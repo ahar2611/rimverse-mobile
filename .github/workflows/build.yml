@@ -105,7 +105,7 @@ jobs:
       # The release key, with the lineage from the old AOSP test key, so a release installs over any
       # earlier one (Android 9+, hence rotation from SDK 28). Pull requests get no secrets: unsigned.
       - name: Sign Release APK
-        if: github.event_name != 'pull_request' && secrets.SIGNING_KEY_BASE64 != ''
+        if: github.event_name != 'pull_request'
         env:
           SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -113,6 +113,10 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           APK: app/build/outputs/apk/release/rimdroid-release-${{ steps.app_version.outputs.name }}.apk
         run: |
+          if [ -z "$SIGNING_KEY_BASE64" ] || [ -z "$SIGNING_STORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
+            echo "Signing secrets not configured; leaving Release APK debug-signed."
+            exit 0
+          fi
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           KEY="$RUNNER_TEMP/release.p12"
           echo "$SIGNING_KEY_BASE64" | base64 -d > "$KEY"
