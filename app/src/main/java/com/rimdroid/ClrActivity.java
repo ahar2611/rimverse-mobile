@@ -339,6 +339,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (boxAspect > 0f) root.addView(surface, new android.widget.FrameLayout.LayoutParams(boxW, boxH, android.view.Gravity.CENTER));
         else root.addView(surface);
         root.setBackgroundColor(0xFF000000);
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            android.view.DisplayCutout cutout = insets.getDisplayCutout();
+            int left = cutout != null ? cutout.getSafeInsetLeft() : 0;
+            int top = cutout != null ? cutout.getSafeInsetTop() : 0;
+            int right = cutout != null ? cutout.getSafeInsetRight() : 0;
+            int bottom = cutout != null ? cutout.getSafeInsetBottom() : 0;
+            if (view.getPaddingLeft() != left || view.getPaddingTop() != top
+                    || view.getPaddingRight() != right || view.getPaddingBottom() != bottom) {
+                view.setPadding(left, top, right, bottom);
+            }
+            return insets;
+        });
         // On-screen controls above the picture (below the log strip and the FPS overlay); touches
         // they do not take fall through to the surface (TouchInput).
         input = new ClrInput(this, root, instanceName);
@@ -352,6 +364,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         root.addView(scroll, new android.widget.FrameLayout.LayoutParams(
                 (int) (getResources().getDisplayMetrics().widthPixels * 0.45f), android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        root.requestApplyInsets();
         addOverlay(root);
         // A physical mouse: Android's own pointer hidden, the drawn cursor is the only one
         // (TouchInput.mouseTo moves it); it doubled up with the drawn one (Mali tester, 2026-10-16).
@@ -704,8 +717,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private float previewX, previewY;
         // Whether the drag's button and the two-finger middle button really went down (they wait
         // PAN_PRESS_DELAY_MS), and where the dragging finger is now.
-        private boolean buttonDown, twoDown;
-        private float lastX, lastY;
+        private boolean buttonDown, twoDown, tapUpPending;
+        private float lastX, lastY, pendingTapX, pendingTapY;
+        private final Runnable pendingTapUp = () -> {
+            if (!tapUpPending) return;
+            tapUpPending = false;
+            inMouse(0, 0, pendingTapX, pendingTapY);
+        };
         private final Runnable delayedPress = () -> {
             if (pressed && !buttonDown) { inMouse(dragButton, 1, gx(lastX), gy(lastY)); buttonDown = true; }
         };
@@ -740,6 +758,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private float gy(float y) { return surface.getHeight() > 0 && bufferH > 0 ? y * bufferH / surface.getHeight() : y; }
 
         private void pressLeft() { press(0); }
+
+        private void flushPendingTapUp() {
+            if (!tapUpPending) return;
+            ui.removeCallbacks(pendingTapUp);
+            tapUpPending = false;
+            inMouse(0, 0, pendingTapX, pendingTapY);
+        }
+
+        private void tapClick(float x, float y) {
+            flushPendingTapUp();
+            pending = false;
+            float tx = gx(x), ty = gy(y);
+            pointerTo(x, y);
+            inMouse(0, 1, tx, ty);
+            pendingTapX = tx;
+            pendingTapY = ty;
+            tapUpPending = true;
+            ui.postDelayed(pendingTapUp, 40);
+        }
 
         private void press(int button) {
             pending = false;
@@ -818,13 +855,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             float x = e.getX(), y = e.getY();
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
+                    flushPendingTapUp();
                     gesture = false; pressed = false; rightClicked = false; radialHolding = false; pending = true; hovering = false;
                     twoPanning = false;
                     placeMode = placingMode() & 3;
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
                     downX = x; downY = y;                     // the clicks carry the finger's position
-                    // Placing on the map: the ghost jumps to the finger at once.
-                    if (placeMode == 1 && !isEdgeTap(x, y)) pointerTo(x, y);
+                    // Always move the game's pointer immediately on finger down so hover state updates
+                    // before ACTION_UP (Waylith/ImGui widgets ignore clicks if hover + down + up share 1 frame).
+                    if (placeMode != 1 || !isEdgeTap(x, y)) pointerTo(x, y);
                     ui.postDelayed(longPress, LONG_PRESS_MS);
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_DOWN:
@@ -916,7 +955,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                                 latchPreviewCell();
                             }
                         } else if (pending) {
-                            pressLeft();                      // a tap
+                            tapClick(downX, downY);           // hold 40ms so Waylith/ImGui widgets register click
                         }
                         release(x, y);
                     }

@@ -19,3 +19,4 @@ AUDIO_FMOD_*.md
 /unity/prepared/
 /unity/.cxx/
 /unity/build/
+/dist/
