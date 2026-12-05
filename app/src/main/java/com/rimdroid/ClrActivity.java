@@ -741,12 +741,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if ((flags & MOD_FLAG_RADIAL_MENU) != 0) {
                 radialHolding = true;
                 try { nativeSetTouchHold(1, gx(downX), gy(downY)); } catch (UnsatisfiedLinkError ignored) {}
-                inMouse(1, 1, gx(downX), gy(downY));
-                inMouse(1, 0, gx(downX), gy(downY));
+                float rx = gx(downX), ry = gy(downY);
+                inMouse(1, 1, rx, ry);
+                ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
             } else {
                 rightClicked = true;
-                inMouse(1, 1, gx(downX), gy(downY));
-                inMouse(1, 0, gx(downX), gy(downY));
+                float rx = gx(downX), ry = gy(downY);
+                inMouse(1, 1, rx, ry);
+                ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
             }
         };
 
@@ -856,6 +858,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
                     flushPendingTapUp();
+                    if (input != null) input.controls.setCursorVisible(false);
                     gesture = false; pressed = false; rightClicked = false; radialHolding = false; pending = true; hovering = false;
                     twoPanning = false;
                     placeMode = placingMode() & 3;

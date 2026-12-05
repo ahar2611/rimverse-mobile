@@ -139,6 +139,7 @@ public class InputControlsView extends View {
     /** Flip the hide-all-controls state (bound to the default "V" button). */
     public void toggleControlsHidden() {
         controlsHidden = !controlsHidden;
+        if (controlsHidden) setCursorVisible(false);
         resetAll();          // release any held inputs from buttons we're about to hide
         invalidate();
     }
@@ -148,6 +149,7 @@ public class InputControlsView extends View {
     public void setControlsHidden(boolean hidden) {
         if (controlsHidden == hidden) return;
         controlsHidden = hidden;
+        if (controlsHidden) setCursorVisible(false);
         resetAll();
         invalidate();
     }
@@ -189,9 +191,8 @@ public class InputControlsView extends View {
         return v < 0 ? 0 : (v > max ? max : v);
     }
 
-    // The overlay cursor is for the stick and the touches; a physical mouse on the native engine has the
-    // game's own cursor under it, and two cursors at once confuse (tester, 2026-10-12).
-    private boolean cursorVisible = true;
+    // The overlay cursor is hidden for direct touch and only shown when a stick, gamepad, or mouse moves it.
+    private boolean cursorVisible = false;
 
     public void setCursorVisible(boolean visible) {
         if (cursorVisible == visible) return;
@@ -215,6 +216,7 @@ public class InputControlsView extends View {
 
     /** Set the cursor to an ABSOLUTE view position (physical mouse). Same clamp/inject as moveCursorBy. */
     public void moveCursorTo(float x, float y) {
+        setCursorVisible(true);
         float minX = gameW > 0 ? gameLeft : 0;
         float maxX = gameW > 0 ? gameLeft + gameW - 1 : getWidth()  - 1;
         float minY = gameH > 0 ? gameTop  : 0;
@@ -323,7 +325,7 @@ public class InputControlsView extends View {
             if (!editMode && controlsHidden && !isControlsToggle(el)) continue;
             el.draw(c);
         }
-        if (!editMode && curX >= 0 && cursorVisible) drawCursor(c);
+        if (!editMode && !controlsHidden && curX >= 0 && cursorVisible) drawCursor(c);
         if (inGameEdit) drawEditBanner(c);
     }
 
