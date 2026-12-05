@@ -2,7 +2,7 @@ package com.rimdroid;
 
 public class C {
 
-    public static final String STORAGE_PROVIDER_AUTHORITY = "com.rimdroid.STORAGE_PROVIDER_AUTHORITY";
+    public static final String STORAGE_PROVIDER_AUTHORITY = BuildConfig.APPLICATION_ID + ".STORAGE_PROVIDER_AUTHORITY";
 
     public static class deps {
         public static final String ROOT = "dependencies";

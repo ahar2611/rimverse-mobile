@@ -1,4 +1,8 @@
-# RimDroid
+# RimDroid Mobile
+
+A mobile-first fork of [udarmolota/RimDroid](https://github.com/udarmolota/RimDroid) (GPL-3), building on the RimWorld 1.7 touch features contributed by [Wishing-Qi](https://github.com/Wishing-Qi/RimDroid).
+
+**Credits:** Huge thanks to **[udarmolota](https://github.com/udarmolota/RimDroid)** for creating RimDroid and porting RimWorld 1.7 (.NET/Waylith) to Android, and **[Wishing-Qi](https://github.com/Wishing-Qi/RimDroid)** for the 1.7 touch placement and two-finger panning work.
 
 **RimDroid** is an unofficial, community-developed compatibility launcher that runs the native
 Linux x86_64 build of [RimWorld](https://rimworldgame.com) on ARM64 Android devices, with GPU

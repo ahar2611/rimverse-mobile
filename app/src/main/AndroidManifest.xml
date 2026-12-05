@@ -107,7 +107,7 @@
 
         <provider
             android:name=".AppStorageProvider"
-            android:authorities="com.rimdroid.STORAGE_PROVIDER_AUTHORITY"
+            android:authorities="${applicationId}.STORAGE_PROVIDER_AUTHORITY"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
@@ -119,7 +119,7 @@
         <!-- Shares the bug-report log zip (from cache) as a content:// URI an email app can attach. -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.rimdroid.fileprovider"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

@@ -37,7 +37,73 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static volatile ClrActivity current;
     /** nativeCreate has been sent: the engine knows this activity. */
     private static volatile boolean waylithCreated;
+    private static volatile boolean clrHostReady;
     private int displayW, displayH, displayHz;   // what the engine is told about the display
+
+    private static final int MOD_FLAG_INIT         = 1 << 0;
+    private static final int MOD_FLAG_RADIAL_MENU  = 1 << 1;
+    private static final int MOD_FLAG_BACK_HANDLER = 1 << 2;
+    private static final int MOD_FLAG_AUTOSAVE     = 1 << 3;
+    private static final int MOD_FLAG_IN_GAME      = 1 << 4;
+    private static final int MOD_FLAG_HAPTICS      = 1 << 5;
+    private static final int ACTION_BACK           = 1;
+
+    private static native int nativeGetModFlags();
+    private static native void nativePushAction(int action);
+    private static native void nativeSetTouchHold(int holding, float x, float y);
+    private static native void nativeBeginPauseSave(int timeoutMs);
+
+    private long lastBackHandledMs;
+    private android.window.OnBackInvokedCallback backInvokedCallback;
+
+    @SuppressWarnings("unused")
+    static void onNativeHaptic(int kind) {
+        ClrActivity a = current;
+        if (a != null) a.triggerHaptic(kind);
+    }
+
+    private void triggerHaptic(int kind) {
+        try {
+            android.os.Vibrator vib;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                android.os.VibratorManager vm =
+                        (android.os.VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE);
+                vib = vm != null ? vm.getDefaultVibrator() : null;
+            } else {
+                vib = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+            }
+            if (vib != null && vib.hasVibrator()) {
+                int effect = kind == 0
+                        ? android.os.VibrationEffect.EFFECT_TICK
+                        : (kind == 2 ? android.os.VibrationEffect.EFFECT_HEAVY_CLICK
+                                     : android.os.VibrationEffect.EFFECT_CLICK);
+                vib.vibrate(android.os.VibrationEffect.createPredefined(effect));
+                return;
+            }
+        } catch (Throwable ignored) {}
+        ui.post(() -> {
+            if (surface != null) {
+                surface.performHapticFeedback(
+                        android.view.HapticFeedbackConstants.LONG_PRESS,
+                        android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+            }
+        });
+    }
+
+    private static int safeModFlags() {
+        if (!clrHostReady) return 0;
+        try { return nativeGetModFlags(); } catch (UnsatisfiedLinkError e) { return 0; }
+    }
+
+    private void handleBackPress() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastBackHandledMs < 80) return;
+        lastBackHandledMs = now;
+        if ((safeModFlags() & MOD_FLAG_BACK_HANDLER) != 0) {
+            try { nativePushAction(ACTION_BACK); return; } catch (UnsatisfiedLinkError ignored) {}
+        }
+        ClrInput.tapKey(ClrInput.ESCAPE);
+    }
 
     /** From libclrhost (rd_clr_waylith_ready), on the runtime's thread: AndroidHost.Initialize ran. */
     @SuppressWarnings("unused")
@@ -188,6 +254,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = this;
+        try {
+            System.loadLibrary("clrhost");
+            clrHostReady = true;
+        } catch (Throwable ignored) {}
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            backInvokedCallback = this::handleBackPress;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backInvokedCallback);
+        }
         System.loadLibrary("glfw");
         String instanceName = getIntent().getStringExtra(EXTRA_INSTANCE);
         InstanceSettings settings = instanceName != null ? new InstanceSettings(instanceName) : null;
@@ -361,13 +436,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     private void append(String s) { ui.post(() -> text.append(s)); }
 
-    // Back is Escape, as on a PC: the game's menu (quitting is there), not an instant close.
-    @Override public void onBackPressed() { ClrInput.tapKey(ClrInput.ESCAPE); }
+    // Back button / edge swipe: routed to the mobile mod's 4-step close/deselect/pause chain when active,
+    // or Escape as on a PC otherwise.
+    @Override public void onBackPressed() { handleBackPress(); }
 
     // A physical keyboard (and the soft keyboard's key events): keys and the characters they type.
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
-            if (e.getAction() == android.view.KeyEvent.ACTION_UP) ClrInput.tapKey(ClrInput.ESCAPE);
+            if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
         }
         // A controller's buttons and D-pad go to the gamepad first: the keyboard path would take its
@@ -554,6 +630,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override protected void onPause() {
         resumed = false;
+        int flags = safeModFlags();
+        if (waylithCreated && (flags & MOD_FLAG_AUTOSAVE) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
+            try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
+        }
         if (waylithCreated) nativeLifecycle(2);
         super.onPause();
         if (gamepad != null) gamepad.stop();
@@ -565,6 +645,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     @Override protected void onDestroy() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && backInvokedCallback != null) {
+            try { getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback); }
+            catch (Throwable ignored) {}
+        }
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;
         super.onDestroy();
@@ -607,7 +691,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final class TouchInput extends android.view.ScaleGestureDetector.SimpleOnScaleGestureListener {
         private static final long LONG_PRESS_MS = 350;   // as on the other engines
         private static final float STEP = 1.12f;   // pinch scale change per wheel step
-        private boolean pending, pressed, gesture, rightClicked;
+        private boolean pending, pressed, gesture, rightClicked, radialHolding;
         private int dragButton;   // the button a moving finger holds: 2 middle (pan) or 0 left
         private float downX, downY, scaleAcc = 1f;
         // Two-finger pan: the fingers' midpoint when the second one landed, and its latest position.
@@ -631,11 +715,21 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private final Runnable longPress = () -> {
             if (!pending || gesture) return;
             pending = false;
-            rightClicked = true;
             hasPreview = false; previewCell = -1;
-            inMouse(1, 1, gx(downX), gy(downY));
-            inMouse(1, 0, gx(downX), gy(downY));
-            input.controls.maybeHaptic();
+            int flags = safeModFlags();
+            if ((flags & MOD_FLAG_INIT) == 0 || (flags & MOD_FLAG_HAPTICS) != 0) {
+                triggerHaptic(1);
+            }
+            if ((flags & MOD_FLAG_RADIAL_MENU) != 0) {
+                radialHolding = true;
+                try { nativeSetTouchHold(1, gx(downX), gy(downY)); } catch (UnsatisfiedLinkError ignored) {}
+                inMouse(1, 1, gx(downX), gy(downY));
+                inMouse(1, 0, gx(downX), gy(downY));
+            } else {
+                rightClicked = true;
+                inMouse(1, 1, gx(downX), gy(downY));
+                inMouse(1, 0, gx(downX), gy(downY));
+            }
         };
 
         /** The game's pointer to the finger; the drawn cursor stays. */
@@ -724,7 +818,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             float x = e.getX(), y = e.getY();
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
-                    gesture = false; pressed = false; rightClicked = false; pending = true; hovering = false;
+                    gesture = false; pressed = false; rightClicked = false; radialHolding = false; pending = true; hovering = false;
                     twoPanning = false;
                     placeMode = placingMode() & 3;
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
@@ -735,6 +829,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_DOWN:
                     ui.removeCallbacks(longPress);
+                    if (radialHolding) {
+                        radialHolding = false;
+                        try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                    }
                     pending = false;
                     release(x, y);
                     endTwoPan();
@@ -759,6 +857,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         } else if (twoPanning) {
                             pointerTo(focusX, focusY);
                         }
+                        break;
+                    }
+                    if (radialHolding) {
+                        pointerTo(x, y);
+                        try { nativeSetTouchHold(1, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
                         break;
                     }
                     if (rightClicked) break;
@@ -787,6 +890,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 case android.view.MotionEvent.ACTION_UP:
                 case android.view.MotionEvent.ACTION_CANCEL:
                     ui.removeCallbacks(longPress);
+                    if (radialHolding) {
+                        radialHolding = false;
+                        pointerTo(x, y);
+                        try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                        pending = false; pressed = false; gesture = false; rightClicked = false;
+                        placeMode = 0; hovering = false;
+                        break;
+                    }
                     if (!gesture && !rightClicked) {
                         if (hovering) {
                             latchPreviewCell();               // the ghost stays where the finger left it

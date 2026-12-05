@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RimDroid</string>
+    <string name="app_name">RimDroid Mobile</string>
     <string name="launch">启动</string>
     <string name="stop">停止</string>
     <string name="install_instance">安装实例（ZIP）…</string>

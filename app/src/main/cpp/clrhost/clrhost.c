@@ -7,10 +7,13 @@
 #include <jni.h>
 #include <android/log.h>
 #include <dlfcn.h>
+#include <errno.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #define TAG "RimDroid/clr"
@@ -91,16 +94,163 @@ static void exit_now(void) { _exit(0); }
 // com.ludeon.waylith.WaylithActivity). RimDroidClrHooks does that from the game's startup hook, which
 // runs on this same thread inside runClr, so the env of this call is the right one.
 static JNIEnv* g_env;
+static JavaVM* g_jvm;
 static jclass g_activity_class;
+static jmethodID g_waylith_ready_method;
+static jmethodID g_haptic_method;
+
+// ---- C# mod <-> ClrActivity bridge (haptics, back, background autosave, radial hold) ----
+static pthread_mutex_t g_bridge_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_save_cond = PTHREAD_COND_INITIALIZER;
+static int g_mod_flags = 0;
+#define ACTION_Q_CAP 32
+static int g_action_q[ACTION_Q_CAP];
+static int g_action_head = 0, g_action_tail = 0;
+static int g_touch_holding = 0;
+static float g_touch_x = 0.0f, g_touch_y = 0.0f;
+static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
+
+static void push_action_locked(int action) {
+    int next = (g_action_tail + 1) % ACTION_Q_CAP;
+    if (next != g_action_head) {
+        g_action_q[g_action_tail] = action;
+        g_action_tail = next;
+    }
+}
+
+static void cache_activity_refs(JNIEnv* env, jclass clazz) {
+    if (!g_jvm) (*env)->GetJavaVM(env, &g_jvm);
+    if (!g_activity_class && clazz) {
+        g_activity_class = (jclass)(*env)->NewGlobalRef(env, clazz);
+    }
+    if (g_activity_class) {
+        if (!g_waylith_ready_method)
+            g_waylith_ready_method = (*env)->GetStaticMethodID(env, g_activity_class, "onWaylithReady", "()V");
+        if (!g_haptic_method)
+            g_haptic_method = (*env)->GetStaticMethodID(env, g_activity_class, "onNativeHaptic", "(I)V");
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    }
+}
+
+JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
+    (void)reserved;
+    g_jvm = vm;
+    JNIEnv* env = NULL;
+    if ((*vm)->GetEnv(vm, (void**)&env, JNI_VERSION_1_6) == JNI_OK && env) {
+        jclass cls = (*env)->FindClass(env, "com/rimdroid/ClrActivity");
+        if (cls) {
+            cache_activity_refs(env, cls);
+            (*env)->DeleteLocalRef(env, cls);
+        } else if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    }
+    return JNI_VERSION_1_6;
+}
 
 __attribute__((visibility("default"))) void* rd_clr_jni_env(void) { return g_env; }
 
 // The startup hook has called AndroidHost.Initialize: ClrActivity may now talk to the engine.
 __attribute__((visibility("default"))) void rd_clr_waylith_ready(void) {
     if (!g_env || !g_activity_class) return;
-    jmethodID m = (*g_env)->GetStaticMethodID(g_env, g_activity_class, "onWaylithReady", "()V");
+    jmethodID m = g_waylith_ready_method
+        ? g_waylith_ready_method
+        : (*g_env)->GetStaticMethodID(g_env, g_activity_class, "onWaylithReady", "()V");
     if (m) (*g_env)->CallStaticVoidMethod(g_env, g_activity_class, m);
     if ((*g_env)->ExceptionCheck(g_env)) (*g_env)->ExceptionClear(g_env);
+}
+
+// Called from any C# thread to trigger an Android haptic feedback effect on ClrActivity.
+__attribute__((visibility("default"))) void rd_clr_haptic(int kind) {
+    JavaVM* vm = g_jvm;
+    jclass cls = g_activity_class;
+    jmethodID m = g_haptic_method;
+    if (!vm || !cls || !m) return;
+    JNIEnv* env = NULL;
+    jint res = (*vm)->GetEnv(vm, (void**)&env, JNI_VERSION_1_6);
+    if (res == JNI_EDETACHED) {
+        if ((*vm)->AttachCurrentThreadAsDaemon(vm, &env, NULL) != JNI_OK) return;
+    } else if (res != JNI_OK) {
+        return;
+    }
+    (*env)->CallStaticVoidMethod(env, cls, m, (jint)kind);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+
+__attribute__((visibility("default"))) void rd_clr_set_mod_flags(int flags) {
+    pthread_mutex_lock(&g_bridge_lock);
+    g_mod_flags = flags;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+__attribute__((visibility("default"))) int rd_clr_poll_action(void) {
+    int action = 0;
+    pthread_mutex_lock(&g_bridge_lock);
+    if (g_action_head != g_action_tail) {
+        action = g_action_q[g_action_head];
+        g_action_head = (g_action_head + 1) % ACTION_Q_CAP;
+    }
+    pthread_mutex_unlock(&g_bridge_lock);
+    return action;
+}
+
+__attribute__((visibility("default"))) void rd_clr_get_touch_hold(int* holding, float* x, float* y) {
+    pthread_mutex_lock(&g_bridge_lock);
+    if (holding) *holding = g_touch_holding;
+    if (x) *x = g_touch_x;
+    if (y) *y = g_touch_y;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+__attribute__((visibility("default"))) void rd_clr_ack_autosave(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    g_save_ack_gen = g_save_gen;
+    pthread_cond_broadcast(&g_save_cond);
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeGetModFlags(JNIEnv* env, jclass clazz) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    int flags = g_mod_flags;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return (jint)flags;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativePushAction(JNIEnv* env, jclass clazz, jint action) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    push_action_locked((int)action);
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetTouchHold(JNIEnv* env, jclass clazz,
+                                                                      jint holding, jfloat x, jfloat y) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_touch_holding = holding ? 1 : 0;
+    g_touch_x = x;
+    g_touch_y = y;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv* env, jclass clazz, jint timeoutMs) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    uint64_t target = ++g_save_gen;
+    push_action_locked(2);   // ACTION_AUTOSAVE
+    if (timeoutMs > 0) {
+        struct timespec ts;
+        clock_gettime(CLOCK_REALTIME, &ts);
+        ts.tv_sec += timeoutMs / 1000;
+        ts.tv_nsec += (long)(timeoutMs % 1000) * 1000000L;
+        if (ts.tv_nsec >= 1000000000L) { ts.tv_sec += 1; ts.tv_nsec -= 1000000000L; }
+        while (g_save_ack_gen < target) {
+            int rc = pthread_cond_timedwait(&g_save_cond, &g_bridge_lock, &ts);
+            if (rc == ETIMEDOUT) break;
+        }
+    }
+    pthread_mutex_unlock(&g_bridge_lock);
 }
 
 // Returns the managed exit code, or a negative number when the runtime could not start.
@@ -109,7 +259,7 @@ JNIEXPORT jint JNICALL
 Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr, jstring jAssembly,
                                      jstring jLogFile, jobjectArray jKeys, jobjectArray jValues, jobjectArray jArgs) {
     g_env = env;
-    g_activity_class = (jclass)(*env)->NewGlobalRef(env, clazz);
+    cache_activity_refs(env, clazz);
     const char* coreclrPath = (*env)->GetStringUTFChars(env, jCoreclr, NULL);
     const char* assembly = (*env)->GetStringUTFChars(env, jAssembly, NULL);
     const char* logFile = (*env)->GetStringUTFChars(env, jLogFile, NULL);
