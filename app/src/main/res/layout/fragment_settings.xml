@@ -513,6 +513,14 @@
             android:text="@string/haptic_label" />
 
         <Switch
+            android:id="@+id/sw_legacy_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textSize="14sp"
+            android:text="Show legacy virtual gamepad overlay" />
+
+        <Switch
             android:id="@+id/sw_drag_pan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

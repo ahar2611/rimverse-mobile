@@ -223,6 +223,15 @@ public class InstanceSettings {
         real.edit().putBoolean(pfx + "haptic", v).apply();
     }
 
+    // --- Legacy virtual gamepad control overlay: hidden completely by default for mobile-native UI. ---
+    public boolean isShowLegacyControls() {
+        return real.getBoolean(pfx + "show_legacy_controls", false);
+    }
+
+    public void setShowLegacyControls(boolean v) {
+        real.edit().putBoolean(pfx + "show_legacy_controls", v).apply();
+    }
+
     // --- Compatibility mode: box64 dynarec tuning that dodges the deep "won't launch past the loading
     // dots / black screen" bug on affected devices (Adreno 610/725, weak-Vulkan Mali). Discovered via a
     // tester: sets BOX64_DYNAREC_WEAKBARRIER=2 + BOX64_DYNAREC_X87DOUBLE=1 in GameLauncher (reshapes the

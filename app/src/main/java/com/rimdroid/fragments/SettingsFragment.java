@@ -170,6 +170,11 @@ public class SettingsFragment extends Fragment {
         });
         swHaptic.setChecked(inst.isHapticFeedback());
         swHaptic.setOnCheckedChangeListener((btn, checked) -> inst.setHapticFeedback(checked));
+        android.widget.Switch swLegacyControls = view.findViewById(R.id.sw_legacy_controls);
+        if (swLegacyControls != null) {
+            swLegacyControls.setChecked(inst.isShowLegacyControls());
+            swLegacyControls.setOnCheckedChangeListener((btn, checked) -> inst.setShowLegacyControls(checked));
+        }
         // In-game overlay — GLOBAL: off / classic FPS counter / full performance bar (ported from
         // ValDroid). Shows the true presented frame rate; the bar adds what it is up against.
         // Takes effect next game launch.

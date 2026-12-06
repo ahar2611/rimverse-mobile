@@ -77,7 +77,9 @@ public class InputControlsView extends View {
     private String instanceName;
 
     /** When true, all controls except the TOGGLE_CONTROLS button(s) are hidden + untouchable. */
-    private boolean controlsHidden = false;
+    private boolean controlsHidden = true;
+    /** When true (default), even the floating toggle/eye icon is hidden outside the editor. */
+    private boolean suppressAllControls = false;
     /** Light haptic tick on button press, when the user enabled it (per-instance, default off). */
     private boolean hapticEnabled = false;
 
@@ -96,7 +98,9 @@ public class InputControlsView extends View {
         loadFromPrefsOrDefault();
         // Haptic preference: per-instance with a global fallback (matches drag-pan etc.).
         if (instanceName != null) {
-            hapticEnabled = new com.rimdroid.InstanceSettings(instanceName).isHapticFeedback();
+            com.rimdroid.InstanceSettings inst = new com.rimdroid.InstanceSettings(instanceName);
+            hapticEnabled = inst.isHapticFeedback();
+            suppressAllControls = !inst.isShowLegacyControls();
         } else {
             LauncherPreferences lp = LauncherPreferences.getSingleton();
             hapticEnabled = lp != null && lp.isHapticFeedback();
@@ -286,6 +290,7 @@ public class InputControlsView extends View {
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (editMode) { handleEditTouch(e); return true; }
+        if (suppressAllControls) return false;
 
         int a = e.getActionMasked();
         boolean down = (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN);
@@ -319,6 +324,7 @@ public class InputControlsView extends View {
     // ============================== drawing ===================================
 
     @Override protected void onDraw(Canvas c) {
+        if (!editMode && suppressAllControls) return;
         if (editMode && snapToGrid) drawGrid(c);
         for (ControlElement el : elements) {
             // In play mode, when hidden, draw only the toggle button. The editor always shows all.

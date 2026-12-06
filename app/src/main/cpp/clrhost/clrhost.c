@@ -108,6 +108,7 @@ static int g_action_q[ACTION_Q_CAP];
 static int g_action_head = 0, g_action_tail = 0;
 static int g_touch_holding = 0;
 static float g_touch_x = 0.0f, g_touch_y = 0.0f;
+static int g_safe_left = 0, g_safe_top = 0, g_safe_right = 0, g_safe_bottom = 0;
 static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 
 static void push_action_locked(int action) {
@@ -202,6 +203,15 @@ __attribute__((visibility("default"))) void rd_clr_get_touch_hold(int* holding, 
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+__attribute__((visibility("default"))) void rd_clr_get_safe_insets(int* left, int* top, int* right, int* bottom) {
+    pthread_mutex_lock(&g_bridge_lock);
+    if (left) *left = g_safe_left;
+    if (top) *top = g_safe_top;
+    if (right) *right = g_safe_right;
+    if (bottom) *bottom = g_safe_bottom;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 __attribute__((visibility("default"))) void rd_clr_ack_autosave(void) {
     pthread_mutex_lock(&g_bridge_lock);
     g_save_ack_gen = g_save_gen;
@@ -231,6 +241,17 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetTouchHold(JNIEnv* 
     g_touch_holding = holding ? 1 : 0;
     g_touch_x = x;
     g_touch_y = y;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetSafeInsets(JNIEnv* env, jclass clazz,
+                                                                       jint left, jint top, jint right, jint bottom) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_safe_left = (int)left;
+    g_safe_top = (int)top;
+    g_safe_right = (int)right;
+    g_safe_bottom = (int)bottom;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 

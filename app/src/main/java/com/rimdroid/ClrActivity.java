@@ -46,12 +46,16 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static final int MOD_FLAG_AUTOSAVE     = 1 << 3;
     private static final int MOD_FLAG_IN_GAME      = 1 << 4;
     private static final int MOD_FLAG_HAPTICS      = 1 << 5;
-    private static final int ACTION_BACK           = 1;
+    private static final int ACTION_BACK             = 1;
+    private static final int ACTION_TWO_FINGER_PAUSE = 3;
 
     private static native int nativeGetModFlags();
     private static native void nativePushAction(int action);
     private static native void nativeSetTouchHold(int holding, float x, float y);
+    private static native void nativeSetSafeInsets(int left, int top, int right, int bottom);
     private static native void nativeBeginPauseSave(int timeoutMs);
+
+    private int cutLeft, cutTop, cutRight, cutBottom;
 
     private long lastBackHandledMs;
     private android.window.OnBackInvokedCallback backInvokedCallback;
@@ -258,6 +262,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             System.loadLibrary("clrhost");
             clrHostReady = true;
         } catch (Throwable ignored) {}
+        android.view.WindowManager.LayoutParams wlp = getWindow().getAttributes();
+        wlp.layoutInDisplayCutoutMode =
+                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        getWindow().setAttributes(wlp);
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             backInvokedCallback = this::handleBackPress;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -296,6 +304,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 }
                 bufferW = w; bufferH = hh;
                 updateInputGeometry();
+                pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
                 if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
             }
@@ -341,14 +350,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         root.setBackgroundColor(0xFF000000);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             android.view.DisplayCutout cutout = insets.getDisplayCutout();
-            int left = cutout != null ? cutout.getSafeInsetLeft() : 0;
-            int top = cutout != null ? cutout.getSafeInsetTop() : 0;
-            int right = cutout != null ? cutout.getSafeInsetRight() : 0;
-            int bottom = cutout != null ? cutout.getSafeInsetBottom() : 0;
-            if (view.getPaddingLeft() != left || view.getPaddingTop() != top
-                    || view.getPaddingRight() != right || view.getPaddingBottom() != bottom) {
-                view.setPadding(left, top, right, bottom);
+            cutLeft = cutout != null ? cutout.getSafeInsetLeft() : 0;
+            cutTop = cutout != null ? cutout.getSafeInsetTop() : 0;
+            cutRight = cutout != null ? cutout.getSafeInsetRight() : 0;
+            cutBottom = cutout != null ? cutout.getSafeInsetBottom() : 0;
+            if (view.getPaddingLeft() != 0 || view.getPaddingTop() != 0
+                    || view.getPaddingRight() != 0 || view.getPaddingBottom() != 0) {
+                view.setPadding(0, 0, 0, 0);
             }
+            pushSafeInsetsToNative();
             return insets;
         });
         // On-screen controls above the picture (below the log strip and the FPS overlay); touches
@@ -445,6 +455,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             Log.e(TAG, "start failed", t);
             append("\n=== could not start: " + t + " ===\n");
         }
+    }
+
+    private void pushSafeInsetsToNative() {
+        if (!clrHostReady) return;
+        int vw = surface != null ? surface.getWidth() : 0;
+        int vh = surface != null ? surface.getHeight() : 0;
+        int l = cutLeft, t = cutTop, r = cutRight, b = cutBottom;
+        if (vw > 0 && vh > 0 && bufferW > 0 && bufferH > 0) {
+            l = Math.round(cutLeft * (float) bufferW / vw);
+            t = Math.round(cutTop * (float) bufferH / vh);
+            r = Math.round(cutRight * (float) bufferW / vw);
+            b = Math.round(cutBottom * (float) bufferH / vh);
+        }
+        try { nativeSetSafeInsets(l, t, r, b); } catch (UnsatisfiedLinkError ignored) {}
     }
 
     private void append(String s) { ui.post(() -> text.append(s)); }
@@ -707,9 +731,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private boolean pending, pressed, gesture, rightClicked, radialHolding;
         private int dragButton;   // the button a moving finger holds: 2 middle (pan) or 0 left
         private float downX, downY, scaleAcc = 1f;
-        // Two-finger pan: the fingers' midpoint when the second one landed, and its latest position.
-        private boolean twoPanning;
-        private float twoDownX, twoDownY, focusX, focusY;
+        // Two-finger pan & two-finger quick-tap pause
+        private boolean twoPanning, twoTapMoved, twoTapFired;
+        private float twoDownX, twoDownY, twoDownSpan, focusX, focusY;
+        private long twoTapDownMs;
         // Building preview: the mode at the finger's landing, whether it is moving the ghost, and where
         // the ghost was left (view pixels, its map cell as placingMode() packs it, -1 for none).
         private int placeMode, previewCell = -1;
@@ -881,6 +906,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     if (e.getPointerCount() >= 2) {
                         twoDownX = focusX = (e.getX(0) + e.getX(1)) * 0.5f;
                         twoDownY = focusY = (e.getY(0) + e.getY(1)) * 0.5f;
+                        twoDownSpan = (float) Math.hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1));
+                        if (e.getPointerCount() == 2) {
+                            twoTapDownMs = android.os.SystemClock.uptimeMillis();
+                            twoTapMoved = false;
+                            twoTapFired = false;
+                        } else {
+                            twoTapMoved = true;
+                        }
                     }
                     gesture = true;
                     scaleAcc = 1f;
@@ -891,6 +924,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         if (e.getPointerCount() < 2) break;
                         focusX = (e.getX(0) + e.getX(1)) * 0.5f;
                         focusY = (e.getY(0) + e.getY(1)) * 0.5f;
+                        float curSpan = (float) Math.hypot(e.getX(0) - e.getX(1), e.getY(0) - e.getY(1));
+                        if (!twoTapMoved && (Math.hypot(focusX - twoDownX, focusY - twoDownY) > dp(14)
+                                || Math.abs(curSpan - twoDownSpan) > dp(18))) {
+                            twoTapMoved = true;
+                        }
                         if (TWO_FINGER_PAN && !twoPanning && Math.hypot(focusX - twoDownX, focusY - twoDownY) > dp(6)) {
                             pointerTo(focusX, focusY);
                             twoPanning = true;
@@ -927,6 +965,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     if (pressed) { lastX = x; lastY = y; pointerTo(x, y); }
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_UP:
+                    if (gesture && e.getPointerCount() == 2 && !twoPanning && !twoTapMoved && !twoTapFired
+                            && (android.os.SystemClock.uptimeMillis() - twoTapDownMs) <= 280) {
+                        twoTapFired = true;
+                        if ((safeModFlags() & (MOD_FLAG_INIT | MOD_FLAG_IN_GAME)) == (MOD_FLAG_INIT | MOD_FLAG_IN_GAME)) {
+                            try { nativePushAction(ACTION_TWO_FINGER_PAUSE); triggerHaptic(0); } catch (UnsatisfiedLinkError ignored) {}
+                        }
+                    }
                     endTwoPan();
                     break;
                 case android.view.MotionEvent.ACTION_UP:
