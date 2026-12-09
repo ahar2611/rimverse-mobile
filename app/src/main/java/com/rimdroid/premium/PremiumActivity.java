@@ -105,6 +105,13 @@ public class PremiumActivity extends AppCompatActivity {
 
     private void bind(HomeModel m, Bitmap hero) {
         model = m;
+        if (m.instance == null) {
+            // Nothing to play yet: the welcome screen signs in and gets the game, by itself.
+            startActivity(new Intent(this, WelcomeActivity.class));
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            finish();
+            return;
+        }
         ImageView heroView = findViewById(R.id.pd_hero);
         if (hero != null) heroView.setImageBitmap(hero);
         else heroView.setImageResource(R.drawable.pd_hero_fallback);
@@ -145,13 +152,19 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     private void bindExpansions(HomeModel m) {
-        LinearLayout row = findViewById(R.id.pd_dlc_row);
+        fillExpansions(findViewById(R.id.pd_dlc_row), m.expansions);
+    }
+
+    /** One small glyph per expansion, in its own colour (shared with the setup screen). */
+    static void fillExpansions(LinearLayout row, java.util.List<String> names) {
+        android.content.Context ctx = row.getContext();
+        float density = ctx.getResources().getDisplayMetrics().density;
         row.removeAllViews();
-        int size = dp(30);
-        for (String name : m.expansions) {
-            TextView t = new TextView(this);
+        int size = Math.round(30 * density);
+        for (String name : names) {
+            TextView t = new TextView(ctx);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-            lp.setMarginEnd(dp(4));
+            lp.setMarginEnd(Math.round(4 * density));
             t.setLayoutParams(lp);
             t.setGravity(Gravity.CENTER);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
@@ -159,7 +172,7 @@ public class PremiumActivity extends AppCompatActivity {
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.OVAL);
             bg.setColor(0x14FFFFFF);
-            bg.setStroke(dp(1), 0x1AFFFFFF);
+            bg.setStroke(Math.round(density), 0x1AFFFFFF);
             t.setBackground(bg);
             switch (name) {
                 case "Royalty": t.setText("♛"); t.setTextColor(0xFFE8C24A); break;
@@ -188,7 +201,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) return;
         GameInstance gi = model == null ? null : model.instance;
-        if (gi == null) { openClassic("download"); return; }
+        if (gi == null) { startActivity(new Intent(this, WelcomeActivity.class)); return; }
         File gameDir = new File(gi.getGamePath());
         boolean direct = DotnetEngine.isWaylith(gi) && DotnetEngine.isAvailable(this)
                 && gi.missingCoreFiles().isEmpty();

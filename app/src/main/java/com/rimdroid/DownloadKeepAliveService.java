@@ -80,6 +80,7 @@ public class DownloadKeepAliveService extends Service {
                 .setContentText(text)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(openApp())
                 .build();
         startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         boolean stopNow;
@@ -91,6 +92,15 @@ public class DownloadKeepAliveService extends Service {
         // Foreground as promised, so a stop that came early is now safe to honour.
         if (stopNow) stopSelf();
         return START_NOT_STICKY;   // don't auto-restart if killed
+    }
+
+    /** Tapping the notification brings the app back where the player left it. */
+    private android.app.PendingIntent openApp() {
+        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        if (open == null) return null;
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        return android.app.PendingIntent.getActivity(this, 0, open,
+                android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     @Override

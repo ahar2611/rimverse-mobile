@@ -238,4 +238,7 @@ dependencies {
     // VZstdUtil decompresses zstd-compressed depot chunks via com.github.luben.zstd (native .so).
     // The @aar variant bundles jni/arm64-v8a/libzstd-jni-*.so — the desktop .jar has no Android natives.
     implementation 'com.github.luben:zstd-jni:1.5.7-6@aar'
+
+    // Premium launcher: draws the Steam sign-in QR code (pure Java, Apache 2.0).
+    implementation 'com.google.zxing:core:3.5.3'
 }

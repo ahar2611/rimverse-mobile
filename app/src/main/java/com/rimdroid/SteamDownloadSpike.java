@@ -124,8 +124,19 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         /** Overall depot progress 0..100 (for a determinate progress bar). Default no-op so older
          *  listeners (e.g. the debug button) need not implement it. */
         default void onPercent(int percent) {}
+        /** One depot's progress, 0..1 (several depots download together in a direct install). */
+        default void onDepotPercent(int depotId, boolean gameDepot, float fraction) {}
         /** GAME mode: the zip of the downloaded build (just packed, or already there), before onDone. */
         default void onGameZip(File zip) {}
+        /** Direct install (premium launcher): the downloaded game folder, in the app's own storage,
+         *  ready for InstallerService to move into an instance. Instead of onGameZip. */
+        default void onGameFolder(File dir) {}
+        /** Direct install: the expansions this account owns and that are being downloaded with the game. */
+        default void onExpansions(List<String> names) {}
+        /** A new sign-in finished. With {@link #persistentSession} the token lasts for months. */
+        default void onSignedIn(String accountName, String refreshToken) {}
+        /** The stored session handed in by {@link #withSession} was refused: sign in again. */
+        default void onSessionRejected() {}
         /** Terminal message (success or error). */
         void onDone(String message);
     }
@@ -151,6 +162,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private final Version version;        // which RimWorld version to fetch (base game + DLC pinning)
     private final String branch;          // Steam branch the game or DLC builds are requested from
     private boolean knownGood17;          // 1.7 game: the build known to work in RimDroid, not the newest
+    private boolean persistentSession;    // ask Steam for a long-lived token (the caller stores it)
+    private boolean directInstall;        // game + every owned expansion into one folder, no zip
+    private boolean sessionProvided;      // started from a stored token: a refusal means "sign in again"
     private final List<Dlc> dlcs;         // DLC mode (non-null) → download these into /Download/RimDroid as zips
     private final List<Long> workshopIds; // MODS mode (non-null) → download these Workshop items (logged-in)
     private final Listener listener;
@@ -209,6 +223,21 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** DLC mode: download each owned DLC and pack it into a zip under /Download/RimDroid. */
     /** 1.7 game: take the latest build known to work in RimDroid instead of the newest Steam serves. */
     public SteamDownloadSpike knownGoodBuild(boolean knownGood) { this.knownGood17 = knownGood; return this; }
+
+    /** Log on with a stored session instead of a password: no approval needed. */
+    public SteamDownloadSpike withSession(String account, String token) {
+        this.accountName = account;
+        this.refreshToken = token;
+        this.sessionProvided = token != null;
+        return this;
+    }
+
+    /** A new sign-in asks Steam for a long-lived token, handed out through Listener.onSignedIn. */
+    public SteamDownloadSpike persistentSession(boolean persist) { this.persistentSession = persist; return this; }
+
+    /** GAME mode: download the game together with every expansion the account owns into one folder
+     *  in the app's storage and hand it over (Listener.onGameFolder) instead of packing a zip. */
+    public SteamDownloadSpike directInstall(boolean direct) { this.directInstall = direct; return this; }
 
     /** {manifest, build id} of the 1.7 build known to work in RimDroid: from GitHub, else built in. */
     private long[] knownGood17() {
@@ -342,7 +371,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             AuthSessionDetails details = new AuthSessionDetails();
             details.username = username;
             details.password = password;
-            details.persistentSession = false;          // do NOT persist — ephemeral token, no storage
+            details.persistentSession = persistentSession;   // long-lived only when the caller stores it
             details.deviceFriendlyName = "RimDroid";
             details.authenticator = new PushAuthenticator();
 
@@ -352,9 +381,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
             AuthPollResult poll = session.pollingWaitForResult().get();
             accountName = poll.getAccountName();
-            refreshToken = poll.getRefreshToken();       // kept in memory only
+            refreshToken = poll.getRefreshToken();       // kept here; stored only by a caller that asked
             Log.i(TAG, "AUTH OK: account=" + accountName
                     + " tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
+            if (listener != null) listener.onSignedIn(accountName, refreshToken);
             logOnWithToken();
         } catch (Throwable t) {
             Log.e(TAG, "Auth failed", t);
@@ -408,7 +438,12 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
     private void onLoggedOn(LoggedOnCallback cb) {
         if (cb.getResult() != EResult.OK) {
-            done("logOn failed: " + cb.getResult());
+            EResult r = cb.getResult();
+            if (sessionProvided && (r == EResult.AccessDenied || r == EResult.InvalidPassword
+                    || r == EResult.Expired || r == EResult.InvalidSignature || r == EResult.Revoked)) {
+                if (listener != null) listener.onSessionRejected();
+            }
+            done("logOn failed: " + r);
             running = false;
             return;
         }
@@ -802,8 +837,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             label = "1.7_" + (build[1] > 0 ? Long.toString(build[1]) : Long.toUnsignedString(gid));
         }
         AppStorage storage = AppStorage.requireSingleton();
+        if (directInstall) label = label + "_full";
         File zip = new File(storage.getDownloadsDir(), "RimWorld_" + label + ".zip");
-        if (zip.isFile()) {
+        if (!directInstall && zip.isFile()) {
             finish(zip, "This build is already downloaded: " + zip.getAbsolutePath());
             return;
         }
@@ -816,7 +852,20 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         if (downloadAttempts == 1 && new File(work, ".DepotDownloader").exists())
             progress("Found partial download — resuming where it stopped…");
         progress("[attempt " + downloadAttempts + "] manifest " + Long.toUnsignedString(gid)
-                + ", branch " + branch + " → " + zip.getName());
+                + ", branch " + branch + " → " + (directInstall ? work.getName() : zip.getName()));
+        List<Integer> depots = new ArrayList<>();
+        List<Long> manifests = new ArrayList<>();
+        depots.add(RIMWORLD_LINUX_DEPOT);
+        manifests.add(gid);
+        if (directInstall) {
+            try {
+                addOwnedExpansions(depots, manifests);
+            } catch (Throwable t) {
+                // The game alone still runs; expansions can be added later.
+                Log.w(TAG, "expansion lookup failed, downloading the game alone", t);
+                progress("Expansions could not be looked up: " + describe(t));
+            }
+        }
         try (DepotDownloader dd = new DepotDownloader(steamClient, licenseList, /* debug */ true,
                         /* useLanCache */ false, DL_MAX_DOWNLOADS, DL_MAX_DECOMPRESS)) {
             dd.addListener(this);
@@ -834,8 +883,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                     /* downloadAllLanguages */ false,
                     /* language */ "english",
                     /* lowViolence */ false,
-                    /* depot */ List.of(RIMWORLD_LINUX_DEPOT),  // explicit → skip the DLC-depot iteration
-                    /* manifest */ List.of(gid),
+                    /* depot */ depots,          // explicit → skip the DLC-depot iteration
+                    /* manifest */ manifests,    // parallel to depots
                     /* verify */ false,
                     /* downloadManifestOnly */ false);
 
@@ -849,7 +898,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
             if (lastError == null) {
                 downloadCompleted = true;   // no reconnect-retry from here on
-                pack(work, zip);
+                if (directInstall) handOver(work);
+                else pack(work, zip);
             } else {
                 // Failed — most likely the CM dropped. onDisconnected will reconnect + retry (until
                 // MAX_DOWNLOAD_ATTEMPTS). If we're still connected (a non-disconnect error) and out
@@ -902,6 +952,57 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         finish(zip, "Downloaded: " + zip.getAbsolutePath());
     }
 
+    /** Direct install: the finished folder goes to the installer as it is (no zip, no public folder). */
+    private void handOver(File work) {
+        if (!new File(work, C.files.RIMWORLD_BIN).isFile() && !new File(work, "RimWorld.runtimeconfig.json").isFile()) {
+            finish(null, "Download failed: no RimWorld game files in it.");
+            return;
+        }
+        String ver = readVersion(work);
+        if (ver != null) progress("Downloaded RimWorld " + ver + ".");
+        downloadInProgress = false;
+        downloadCompleted = true;
+        if (listener != null) listener.onGameFolder(work);
+        done("Downloaded: " + work.getAbsolutePath());
+        running = false;
+        try { steamUser.logOff(); } catch (Throwable ignored) {}
+    }
+
+    /** RimWorld's expansions by Steam app id, in release order. */
+    private static final int[] EXPANSION_APPS = { 1149640, 1392840, 1826140, 2380740, 3022790 };
+    private static final String[] EXPANSION_NAMES = { "Royalty", "Ideology", "Biotech", "Anomaly", "Odyssey" };
+
+    /** Direct install: the Linux depots of every expansion the account owns, with the build that
+     *  matches the game (1.6 pins, or what the branch serves for 1.7). */
+    private void addOwnedExpansions(List<Integer> depots, List<Long> manifests) throws Exception {
+        Set<Integer> owned = new HashSet<>();
+        Map<Integer, List<Integer>> dlcDepots = new HashMap<>();
+        Map<Integer, Long> branchManifests = new HashMap<>();
+        progress("Looking up your expansions...");
+        resolveDlcInfo(owned, dlcDepots, branchManifests);
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < EXPANSION_APPS.length; i++) {
+            int app = EXPANSION_APPS[i];
+            List<Integer> ds = dlcDepots.get(app);
+            if (!owned.contains(app) || ds == null || ds.isEmpty()) continue;
+            List<Long> ms = new ArrayList<>();
+            for (Integer d : ds) {
+                Long m = version == Version.V1_7 ? branchManifests.get(d) : DLC_DEPOT_1_6_MANIFEST.get(d);
+                if (m == null) { ms = null; break; }
+                ms.add(m);
+            }
+            if (ms == null) {
+                progress("• " + EXPANSION_NAMES[i] + ": no matching build on Steam, skipped.");
+                continue;
+            }
+            depots.addAll(ds);
+            manifests.addAll(ms);
+            names.add(EXPANSION_NAMES[i]);
+        }
+        progress("Expansions: " + (names.isEmpty() ? "none" : String.join(", ", names)));
+        if (listener != null) listener.onExpansions(names);
+    }
+
     /** Terminal step of a GAME download: hand over the zip (if any), report, sign off. */
     private void finish(File zip, String message) {
         downloadInProgress = false;
@@ -928,7 +1029,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     @Override public void onChunkCompleted(int depotId, float depotPercentComplete, long compressedBytes, long uncompressedBytes) {
         progress(String.format("depot %d: %.1f%%  (%d MB)", depotId, depotPercentComplete * 100f,
                 uncompressedBytes / (1024 * 1024)));
-        if (listener != null) listener.onPercent(Math.round(depotPercentComplete * 100f));
+        if (listener != null) {
+            listener.onPercent(Math.round(depotPercentComplete * 100f));
+            listener.onDepotPercent(depotId, depotId == RIMWORLD_LINUX_DEPOT, depotPercentComplete);
+        }
     }
     @Override public void onDepotCompleted(int depotId, long compressedBytes, long uncompressedBytes) {
         progress("depot " + depotId + " done: " + uncompressedBytes + " bytes (" + compressedBytes + " compressed)");

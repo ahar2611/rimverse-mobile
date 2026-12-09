@@ -609,4 +609,43 @@ In the cloud: %2$s
     <string name="pd_get_rimworld">Get RimWorld</string>
     <string name="pd_menu_classic">Classic launcher</string>
     <string name="pd_menu_add_game">Add a game copy</string>
+
+    <!-- Premium launcher: welcome, sign-in and setup -->
+    <string name="pd_brand">RimDroid</string>
+    <string name="pd_w_title">Your colony,\nanywhere.</string>
+    <string name="pd_w_meta">Sign in to bring your game, expansions and saves.</string>
+    <string name="pd_w_scan_title">Scan with Steam</string>
+    <string name="pd_w_scan_meta">From the Steam app on another device</string>
+    <string name="pd_w_continue">Continue with Steam</string>
+    <string name="pd_w_other">Other ways to sign in</string>
+    <string name="pd_w_account">Steam account name</string>
+    <string name="pd_w_password">Password</string>
+    <string name="pd_w_sign_in">Sign in</string>
+    <string name="pd_w_back">Back</string>
+    <string name="pd_w_approve_title">Approve in the Steam app</string>
+    <string name="pd_w_approve_meta">A sign-in request is waiting on your phone.</string>
+    <string name="pd_w_code_title">Steam Guard code</string>
+    <string name="pd_w_code_app">Enter the code from the Steam app.</string>
+    <string name="pd_w_code_email">Enter the code sent to %1$s.</string>
+    <string name="pd_w_code_wrong">That code didn\'t work. Try again.</string>
+    <string name="pd_w_code_hint">Code</string>
+    <string name="pd_w_confirm">Confirm</string>
+    <string name="pd_w_wrong_password">Wrong account name or password.</string>
+    <string name="pd_w_expired">Your Steam sign-in expired. Sign in again.</string>
+    <string name="pd_w_signed_in_qr">Signed in</string>
+    <string name="pd_menu_qr">Sign in with a QR code</string>
+    <string name="pd_menu_gog">Sign in with GOG</string>
+    <string name="pd_menu_import">Use a game copy</string>
+    <string name="pd_s_label">Getting RimWorld ready</string>
+    <string name="pd_s_signing_in">Signing in</string>
+    <string name="pd_s_installing">Almost there</string>
+    <string name="pd_s_eta_minutes">About %1$d minutes</string>
+    <string name="pd_s_eta_minute">About a minute</string>
+    <string name="pd_s_eta_starting">Starting</string>
+    <string name="pd_s_with">With your expansions</string>
+    <string name="pd_s_background">Continue in background</string>
+    <string name="pd_s_failed_title">That didn\'t work</string>
+    <string name="pd_s_failed_meta">Check your connection and try again.</string>
+    <string name="pd_s_retry">Try again</string>
+    <string name="pd_s_done">Ready</string>
 </resources>

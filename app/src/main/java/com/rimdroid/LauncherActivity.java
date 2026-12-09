@@ -103,6 +103,8 @@ public class LauncherActivity extends AppCompatActivity {
             case "download": dest = R.id.download_fragment; break;
             case "workshop": dest = R.id.workshop_fragment; break;
             case "settings": dest = R.id.app_settings_fragment; break;
+            case "gog": dest = R.id.gog_login_fragment; break;
+            case "new_instance": dest = R.id.new_instance_fragment; break;
             default: return;
         }
         try {
