@@ -57,7 +57,17 @@
             android:name=".LauncherActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme">
+            android:theme="@style/AppTheme" />
+
+        <!-- Premium launcher home: the app's entry point. The classic screens above
+             stay reachable from it (and from Developer mode). Follows the phone's
+             orientation: landscape uses the left rail, portrait the bottom bar. -->
+        <activity
+            android:name=".premium.PremiumActivity"
+            android:exported="true"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:theme="@style/Theme.RimDroid.Premium">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

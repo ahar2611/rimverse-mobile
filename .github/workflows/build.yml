@@ -79,6 +79,39 @@ jobs:
       - name: Enable the RimWorld 1.7 (.NET) engine
         run: echo "ORG_GRADLE_PROJECT_dotnetEngine=true" >> "$GITHUB_ENV"
 
+      # Mobile UI mod, bundled into the APK so the launcher installs and updates it on its own
+      # (app/src/main/java/com/rimdroid/premium/BundledMobileUiMod.java). It lives in a private
+      # repository: MOBILE_UI_TOKEN is a read-only token for it, MOBILE_UI_REF picks the branch
+      # (default main). Without the token the APK is built without the mod. Never committed here.
+      - name: Bundle the Mobile UI mod
+        env:
+          MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
+          MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/RimWorldMobileUI' }}
+          MOBILE_UI_REF: ${{ vars.MOBILE_UI_REF || 'main' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MOBILE_UI_TOKEN" ]; then
+            echo "::warning::MOBILE_UI_TOKEN is not set; building without the bundled Mobile UI mod."
+            exit 0
+          fi
+          SRC="$RUNNER_TEMP/mobile-ui"
+          DEST=app/src/main/assets/builtinmods/RimWorldMobileUI
+          git clone --depth 1 --branch "$MOBILE_UI_REF" \
+            "https://x-access-token:${MOBILE_UI_TOKEN}@github.com/${MOBILE_UI_REPO}.git" "$SRC"
+          test -f "$SRC/About/About.xml"
+          test -f "$SRC/Assemblies/RimWorldMobileUI.dll"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          for d in About Assemblies Defs Languages Textures Sounds Patches; do
+            [ -d "$SRC/$d" ] && cp -R "$SRC/$d" "$DEST/"
+          done
+          [ -f "$SRC/LoadFolders.xml" ] && cp "$SRC/LoadFolders.xml" "$DEST/"
+          # The stamp the launcher compares to decide whether to update an installed copy.
+          echo "$MOBILE_UI_REF@$(git -C "$SRC" rev-parse --short=12 HEAD)" > "$DEST/rimdroid-bundle.txt"
+          rm -rf "$SRC"
+          echo "Bundled Mobile UI mod $(cat "$DEST/rimdroid-bundle.txt")"
+          find "$DEST" -type f | sort
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 

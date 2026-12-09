@@ -594,4 +594,19 @@ In the cloud: %2$s
     <string name="mods_update_current_one">This mod is up to date.</string>
     <string name="mods_update_found">Updates for %1$d mod(s)</string>
     <string name="mods_update_download">Download</string>
+    <!-- Premium launcher (premium.PremiumActivity). English only for now. -->
+    <string name="pd_continue">Continue</string>
+    <string name="pd_ready">Ready</string>
+    <string name="pd_play">Play</string>
+    <string name="pd_more">More</string>
+    <string name="pd_synced">Synced</string>
+    <string name="pd_update_ready">Update ready</string>
+    <string name="pd_install">Install</string>
+    <string name="pd_new_colony_title">Your first colony</string>
+    <string name="pd_welcome_label">Welcome</string>
+    <string name="pd_welcome_title">Your colony, anywhere.</string>
+    <string name="pd_welcome_meta">Get RimWorld to begin.</string>
+    <string name="pd_get_rimworld">Get RimWorld</string>
+    <string name="pd_menu_classic">Classic launcher</string>
+    <string name="pd_menu_add_game">Add a game copy</string>
 </resources>

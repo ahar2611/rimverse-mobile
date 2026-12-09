@@ -53,6 +53,11 @@ public class LauncherActivity extends AppCompatActivity {
      */
     public static final String ACTION_LAUNCH_INSTANCE = "com.rimdroid.action.LAUNCH_INSTANCE";
     public static final String EXTRA_LAUNCH_INSTANCE = "instance";
+    /**
+     * Opened from the premium launcher (premium.PremiumActivity) for a screen it does not have yet:
+     * "mods", "cloud_saves", "download", "settings" or "workshop". Back returns to the premium Home.
+     */
+    public static final String EXTRA_OPEN = "open";
     private String pendingLaunchInstance;
     /** The request came from the running game (NativeUnityActivity.restartInstance): wait for it to end. */
     private boolean pendingLaunchIsRestart;
@@ -85,6 +90,28 @@ public class LauncherActivity extends AppCompatActivity {
         // Back to the main screen, where LauncherFragment picks the request up on resume.
         if (pendingLaunchInstance != null && navController != null)
             navController.popBackStack(R.id.launcher_fragment, false);
+    }
+
+    /** See EXTRA_OPEN. */
+    private void openRequestedScreen(Intent intent) {
+        String open = intent == null ? null : intent.getStringExtra(EXTRA_OPEN);
+        if (open == null || navController == null) return;
+        int dest;
+        switch (open) {
+            case "mods": dest = R.id.mods_fragment; break;
+            case "cloud_saves": dest = R.id.cloud_saves_fragment; break;
+            case "download": dest = R.id.download_fragment; break;
+            case "workshop": dest = R.id.workshop_fragment; break;
+            case "settings": dest = R.id.app_settings_fragment; break;
+            default: return;
+        }
+        try {
+            // The old home leaves the back stack, so Back from this screen returns to the premium Home.
+            navController.navigate(dest, null, new androidx.navigation.NavOptions.Builder()
+                    .setPopUpTo(R.id.launcher_fragment, true).build());
+        } catch (RuntimeException e) {
+            android.util.Log.w("RimDroid/Launcher", "Cannot open " + open, e);
+        }
     }
 
     private final ActivityResultLauncher<String[]> modZipPicker =
@@ -126,6 +153,7 @@ public class LauncherActivity extends AppCompatActivity {
         NavigationUI.setupWithNavController(binding.launcherNv, navController);
         NavigationUI.setupWithNavController(binding.bottomNav, navController);
         // The bottom bar only on its own screens (as in Zomdroid): elsewhere it would eat height.
+        if (savedInstanceState == null) openRequestedScreen(getIntent());
         navController.addOnDestinationChangedListener((c, dest, args) -> {
             boolean main = false;
             for (int d : BOTTOM_NAV_DESTINATIONS) if (d == dest.getId()) main = true;

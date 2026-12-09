@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portrait Home: the art fills the top and fades into the ground behind the title and Play. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><gradient android:angle="270" android:startColor="#000D0C0B" android:centerColor="#000D0C0B" android:centerY="0.42" android:endColor="#FF0D0C0B" /></shape></item>
+    <item android:gravity="top" android:height="120dp"><shape><gradient android:angle="270" android:startColor="#8C0A0908" android:endColor="#000A0908" /></shape></item>
+</layer-list>

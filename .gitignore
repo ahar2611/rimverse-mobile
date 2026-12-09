@@ -20,3 +20,6 @@ AUDIO_FMOD_*.md
 /unity/.cxx/
 /unity/build/
 /dist/
+
+# Mobile UI mod, copied in by CI from its private repository (see build.yml), never committed
+/app/src/main/assets/builtinmods/RimWorldMobileUI/

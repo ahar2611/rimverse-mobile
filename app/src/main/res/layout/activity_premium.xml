@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premium launcher Home (landscape). The main action sits where the thumb rests:
+     bottom-right; the rail sits mid-left under the left thumb. Ids are shared by both layouts. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/pd_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/pd_ground">
+
+    <ImageView android:id="@+id/pd_hero" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:src="@drawable/pd_hero_fallback" android:importantForAccessibility="no" />
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/pd_scrim_land" />
+
+    <FrameLayout android:id="@+id/pd_content" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:id="@+id/pd_nav" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start" android:layout_marginStart="14dp"
+            android:orientation="vertical" android:padding="6dp" android:background="@drawable/pd_glass_rail">
+        <ImageButton android:id="@+id/pd_nav_home" android:layout_width="@dimen/pd_rail_button" android:layout_height="@dimen/pd_rail_button"
+            android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:background="@drawable/pd_rail_item"
+            android:src="@drawable/ic_pd_home" android:tint="@color/pd_rail_tint" android:contentDescription="Home" />
+        <ImageButton android:id="@+id/pd_nav_colonies" android:layout_width="@dimen/pd_rail_button" android:layout_height="@dimen/pd_rail_button"
+            android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:background="@drawable/pd_rail_item"
+            android:src="@drawable/ic_pd_colonies" android:tint="@color/pd_rail_tint" android:contentDescription="Colonies" />
+        <ImageButton android:id="@+id/pd_nav_mods" android:layout_width="@dimen/pd_rail_button" android:layout_height="@dimen/pd_rail_button"
+            android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:background="@drawable/pd_rail_item"
+            android:src="@drawable/ic_pd_mods" android:tint="@color/pd_rail_tint" android:contentDescription="Mods" />
+        <ImageButton android:id="@+id/pd_nav_store" android:layout_width="@dimen/pd_rail_button" android:layout_height="@dimen/pd_rail_button"
+            android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:background="@drawable/pd_rail_item"
+            android:src="@drawable/ic_pd_store" android:tint="@color/pd_rail_tint" android:contentDescription="Store" />
+        <ImageButton android:id="@+id/pd_nav_settings" android:layout_width="@dimen/pd_rail_button" android:layout_height="@dimen/pd_rail_button"
+            android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:background="@drawable/pd_rail_item"
+            android:src="@drawable/ic_pd_settings" android:tint="@color/pd_rail_tint" android:contentDescription="Settings" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/pd_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_gravity="top|start" android:layout_marginStart="96dp" android:layout_marginTop="22dp">
+            <TextView style="@style/PdText" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/pd_brand"
+                android:gravity="center" android:text="R" android:textSize="15sp" android:textFontWeight="800" android:textColor="@color/pd_on_amber"
+                android:importantForAccessibility="no" />
+            <TextView android:id="@+id/pd_brand_name" style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="10dp" android:text="RimWorld" android:textSize="14sp" android:textFontWeight="700" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/pd_update" android:layout_width="wrap_content" android:layout_height="40dp"
+            android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="6dp"
+            android:background="@drawable/pd_glass_pill" android:clickable="true" android:focusable="true" android:visibility="gone"
+            android:layout_gravity="top|end" android:layout_marginEnd="@dimen/pd_edge" android:layout_marginTop="16dp">
+            <View android:layout_width="7dp" android:layout_height="7dp" android:background="@drawable/pd_dot_amber" />
+            <TextView android:id="@+id/pd_update_text" style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="10dp" android:text="@string/pd_update_ready" android:textSize="13sp" android:textFontWeight="500" />
+            <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="28dp" android:layout_marginStart="10dp"
+                android:background="@drawable/pd_pill_inner" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:text="@string/pd_install" android:textSize="13sp" android:textFontWeight="600" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/pd_info" android:layout_width="470dp" android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_gravity="bottom|start" android:layout_marginStart="96dp" android:layout_marginBottom="28dp">
+            <TextView android:id="@+id/pd_label" style="@style/PdText.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/pd_continue" />
+            <TextView android:id="@+id/pd_title" style="@style/PdText.Hero" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:maxLines="2" android:ellipsize="end" android:text="@string/pd_welcome_title" />
+            <TextView android:id="@+id/pd_meta" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:singleLine="true" android:ellipsize="end" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:id="@+id/pd_sync_chip" android:layout_width="wrap_content" android:layout_height="30dp"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:layout_marginEnd="8dp" android:background="@drawable/pd_glass_pill" android:visibility="gone">
+                    <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ic_pd_check" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/pd_sync_text" style="@style/PdText.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:text="@string/pd_synced" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/pd_dlc_row" android:layout_width="wrap_content" android:layout_height="30dp" android:orientation="horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/pd_actions" android:layout_width="wrap_content" android:layout_height="@dimen/pd_play_height"
+            android:orientation="horizontal"
+            android:layout_gravity="bottom|end" android:layout_marginEnd="@dimen/pd_edge" android:layout_marginBottom="24dp">
+            <ImageButton android:id="@+id/pd_more" android:layout_width="@dimen/pd_play_height" android:layout_height="@dimen/pd_play_height"
+                android:layout_marginEnd="10dp" android:background="@drawable/pd_glass_button" android:src="@drawable/ic_pd_more"
+                android:contentDescription="@string/pd_more" />
+            <LinearLayout android:id="@+id/pd_play" android:layout_width="@dimen/pd_play_width" android:layout_weight="0" android:layout_height="match_parent"
+                android:orientation="horizontal" android:gravity="center" android:background="@drawable/pd_play" android:elevation="10dp"
+                android:clickable="true" android:focusable="true">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_pd_play" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/pd_play_text" style="@style/PdText.Play" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp" android:text="@string/pd_play" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown until the first colony snapshot exists: warm dusk over a dark ground. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#14110E" /></shape></item>
+    <item><shape><gradient android:type="radial" android:gradientRadius="80%p" android:centerX="0.72" android:centerY="0.3" android:startColor="#5A3A22" android:endColor="#0014110E" /></shape></item>
+    <item><shape><gradient android:type="radial" android:gradientRadius="60%p" android:centerX="0.2" android:centerY="0.95" android:startColor="#2E4A3C" android:endColor="#0014110E" /></shape></item>
+</layer-list>

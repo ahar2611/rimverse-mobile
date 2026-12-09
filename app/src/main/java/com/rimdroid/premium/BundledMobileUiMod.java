@@ -1,0 +1,187 @@
+package com.rimdroid.premium;
+
+import android.content.Context;
+import android.content.res.AssetManager;
+import android.util.Log;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+/**
+ * Keeps the Mobile UI mod that ships inside the APK installed in every RimWorld 1.7 instance.
+ *
+ * The files come from assets/builtinmods/RimWorldMobileUI, which the CI build fills from the
+ * private mod repository (never committed to this public fork). A build without them simply has
+ * no bundled mod, and nothing here does anything. The mod is switched on once, the first time it
+ * is installed into an instance; after that the player's own choice in the mod list stands.
+ */
+public final class BundledMobileUiMod {
+    private static final String TAG = "RimDroid/MobileUI";
+    private static final String ASSET_ROOT = "builtinmods/RimWorldMobileUI";
+    private static final String MOD_DIR = "RimWorldMobileUI";
+    public static final String PACKAGE_ID = "ahar2611.rimworldmobileui";
+    private static final String HARMONY_ID = "brrainz.harmony";
+    /** In the APK: aapt drops asset files whose names start with a dot, so this one has none. */
+    private static final String ASSET_STAMP = "rimdroid-bundle.txt";
+    /** In the installed mod folder: marks the copy as the launcher's own. */
+    private static final String STAMP = ".rimdroid-bundle";
+    /** The folders a bundle owns; cleared before an update so files the mod dropped go too. */
+    private static final String[] BUNDLE_FOLDERS = {
+            "About", "Assemblies", "Defs", "Languages", "Textures", "Sounds", "Patches" };
+
+    private BundledMobileUiMod() { }
+
+    /** The bundle's version (the mod commit the CI took), or null when this APK carries no mod. */
+    public static String bundledVersion(Context context) {
+        try (InputStream in = context.getAssets().open(ASSET_ROOT + "/" + ASSET_STAMP)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Idempotent: call before every launch. Only for RimWorld 1.7 instances. Never throws. */
+    public static synchronized void sync(Context context, File instanceDir) {
+        try {
+            if (context == null || instanceDir == null || !instanceDir.isDirectory()) return;
+            if (!new File(instanceDir, "RimWorld.runtimeconfig.json").isFile()) return;
+            String version = bundledVersion(context);
+            if (version == null) return;
+            File modDir = new File(instanceDir, "Mods/" + MOD_DIR);
+            File stamp = new File(modDir, STAMP);
+            boolean firstInstall = !stamp.isFile();
+            if (firstInstall && modDir.isDirectory()) {
+                // A copy the launcher did not put there (a developer build pushed over ADB, or one
+                // the player installed): theirs, never overwritten.
+                Log.i(TAG, "Mobile UI folder without bundle stamp in " + instanceDir.getName() + ": left as is");
+                return;
+            }
+            String installed = firstInstall ? null : readText(stamp);
+            if (!version.equals(installed)) {
+                if (!firstInstall) {
+                    for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
+                }
+                copyAssetTree(context.getAssets(), ASSET_ROOT, modDir);
+                // The stamp goes last, so an interrupted copy is redone on the next launch.
+                try (FileOutputStream o = new FileOutputStream(stamp)) {
+                    o.write(version.getBytes(StandardCharsets.UTF_8));
+                }
+                Log.i(TAG, "Mobile UI " + version + " installed into " + instanceDir.getName());
+            }
+            if (firstInstall) activate(instanceDir);
+        } catch (Throwable t) {
+            // The mod must never make an otherwise valid instance unlaunchable.
+            Log.w(TAG, "Mobile UI sync skipped", t);
+        }
+    }
+
+    private static void activate(File instanceDir) throws Exception {
+        if (com.rimdroid.game.SafeStart.isRunning(instanceDir)) return;
+        File config = new File(instanceDir,
+                "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/ModsConfig.xml");
+        Document doc;
+        if (config.isFile()) {
+            doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(config);
+        } else {
+            File parent = config.getParentFile();
+            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) return;
+            doc = com.rimdroid.mods.ModList.newConfig(instanceDir);
+        }
+        NodeList lists = doc.getElementsByTagName("activeMods");
+        if (lists.getLength() == 0) return;
+        Element active = (Element) lists.item(0);
+        if (has(active, PACKAGE_ID)) return;
+        // Needs Harmony: switch it on only next to an installed Harmony, so the game never starts
+        // with a mod whose dependency is missing.
+        if (!has(active, HARMONY_ID) && !harmonyInstalled(instanceDir)) {
+            Log.i(TAG, "Mobile UI installed but left off: Harmony is not installed yet");
+            return;
+        }
+        if (!has(active, HARMONY_ID)) append(doc, active, HARMONY_ID);
+        append(doc, active, PACKAGE_ID);
+        File tmp = new File(config.getPath() + ".rdtmp");
+        Transformer t = TransformerFactory.newInstance().newTransformer();
+        t.setOutputProperty(OutputKeys.INDENT, "yes");
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            t.transform(new DOMSource(doc), new StreamResult(out));
+        }
+        if (!tmp.renameTo(config)) throw new java.io.IOException("Cannot replace " + config);
+        Log.i(TAG, "Mobile UI switched on in " + instanceDir.getName());
+    }
+
+    private static boolean harmonyInstalled(File instanceDir) {
+        File[] mods = new File(instanceDir, "Mods").listFiles(File::isDirectory);
+        if (mods == null) return false;
+        for (File m : mods) {
+            File about = new File(m, "About/About.xml");
+            if (about.isFile() && readText(about).toLowerCase(java.util.Locale.ROOT)
+                    .contains("<packageid>" + HARMONY_ID + "</packageid>")) return true;
+        }
+        return false;
+    }
+
+    private static boolean has(Element list, String id) {
+        NodeList items = list.getChildNodes();
+        for (int i = 0; i < items.getLength(); i++) {
+            Node n = items.item(i);
+            if (n.getNodeType() == Node.ELEMENT_NODE && id.equalsIgnoreCase(n.getTextContent().trim())) return true;
+        }
+        return false;
+    }
+
+    private static void append(Document doc, Element list, String id) {
+        Element li = doc.createElement("li");
+        li.setTextContent(id);
+        list.appendChild(li);
+    }
+
+    private static String readText(File f) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
+    }
+
+    private static void copyAssetTree(AssetManager assets, String path, File out) throws Exception {
+        String[] children = assets.list(path);
+        if (children != null && children.length > 0) {
+            if (!out.isDirectory() && !out.mkdirs()) throw new java.io.IOException("Cannot create " + out);
+            for (String c : children) {
+                if (path.equals(ASSET_ROOT) && c.equals(ASSET_STAMP)) continue;   // sync() writes STAMP last
+                copyAssetTree(assets, path + "/" + c, new File(out, c));
+            }
+            return;
+        }
+        File parent = out.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new java.io.IOException("Cannot create " + parent);
+        File tmp = new File(out.getPath() + ".rdtmp");
+        try (InputStream in = assets.open(path); FileOutputStream o = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buf)) != -1) o.write(buf, 0, n);
+        }
+        if (!tmp.renameTo(out)) throw new java.io.IOException("Cannot replace " + out);
+    }
+}

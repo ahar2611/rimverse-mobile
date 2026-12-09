@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RimDroid premium launcher (Dec 2026): one dark look shared by every new screen.
+     Tokens match the approved mockups (claude.ai artifact "RimDroid launcher redesign"). -->
+<resources>
+    <color name="pd_ground">#0D0C0B</color>
+    <color name="pd_text">#F4F1EA</color>
+    <color name="pd_text_muted">#A8F4F1EA</color>
+    <color name="pd_text_faint">#73F4F1EA</color>
+    <color name="pd_glass">#C7121417</color>
+    <color name="pd_glass_stroke">#17FFFFFF</color>
+    <color name="pd_ghost">#14FFFFFF</color>
+    <color name="pd_ghost_stroke">#1AFFFFFF</color>
+    <color name="pd_amber_top">#F6C463</color>
+    <color name="pd_amber_bottom">#E3A036</color>
+    <color name="pd_amber">#F2C46A</color>
+    <color name="pd_on_amber">#1D1406</color>
+    <color name="pd_rail_active">#F4F1EA</color>
+    <color name="pd_on_rail_active">#15130F</color>
+    <color name="pd_ok">#8FD28A</color>
+    <color name="pd_info">#7CC4E8</color>
+
+    <dimen name="pd_edge">24dp</dimen>
+    <dimen name="pd_rail_button">52dp</dimen>
+    <dimen name="pd_play_height">64dp</dimen>
+    <dimen name="pd_play_width">210dp</dimen>
+    <dimen name="pd_card_radius">20dp</dimen>
+
+    <style name="Theme.RimDroid.Premium" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/pd_ground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="colorPrimary">@color/pd_amber</item>
+        <item name="colorOnPrimary">@color/pd_on_amber</item>
+        <item name="android:textColor">@color/pd_text</item>
+    </style>
+
+    <style name="PdText">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textColor">@color/pd_text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="PdText.Label">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/pd_text_muted</item>
+    </style>
+    <style name="PdText.Hero">
+        <item name="android:textSize">48sp</item>
+        <item name="android:textFontWeight">800</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+    <style name="PdText.Title">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textFontWeight">800</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="PdText.Meta">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/pd_text_muted</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+    <style name="PdText.Chip">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textColor">@color/pd_text_muted</item>
+    </style>
+    <style name="PdText.Play">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textColor">@color/pd_on_amber</item>
+    </style>
+</resources>
