@@ -202,8 +202,16 @@ target_link_libraries(rdglibc log dl)
 # librdexhelper.so — MonoMod's native exception helper for Android (theirs is glibc-only); librdglibc
 # hands it to MonoMod. The unwinder comes from the NDK's static libunwind.
 enable_language(ASM)
-add_library(rdexhelper SHARED rdglibc/exhelper.c rdglibc/exhelper_arm64.S)
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    add_library(rdexhelper SHARED rdglibc/exhelper.c rdglibc/exhelper_arm64.S)
+else()
+    # x86_64 emulator builds: C part only for now (the managed<->native stubs are arm64 assembly).
+    add_library(rdexhelper SHARED rdglibc/exhelper.c)
+endif()
 
+# box64 and librimdroidlinker run the legacy x86-64 Unity path on arm64 only; x86_64 emulator
+# builds (emulatorAbi) leave them out.
+if(ANDROID_ABI STREQUAL "arm64-v8a")
 # ---------------------------------------------------------------------------
 # box64 — root-level submodule (path: <project_root>/box64)
 # CMAKE_CURRENT_SOURCE_DIR is app/src/main/cpp, so go up 4 levels.
@@ -263,6 +271,8 @@ target_link_libraries(rimdroidlinker PRIVATE
     rimdroid
 )
 target_link_options(rimdroidlinker PRIVATE "-Wl,-z,global")
+
+endif()
 
 # ---------------------------------------------------------------------------
 # librimdroid_exec.so — STANDALONE EXECUTABLE (not a library).

@@ -1096,7 +1096,11 @@ static void handle_fatal_signal(int sig, siginfo_t* info, void* ctx) {
     void* pc = NULL;
     if (ctx) {
         ucontext_t* uc = (ucontext_t*)ctx;
+#if defined(__aarch64__)
         pc = (void*)uc->uc_mcontext.pc;   // arm64 program counter
+#elif defined(__x86_64__)
+        pc = (void*)uc->uc_mcontext.gregs[REG_RIP];   // x86_64 emulator builds
+#endif
     }
     // NOTE: do NOT call dladdr() here — it takes the linker lock, which the
     // crashing Vulkan loader (mid dlopen/dlsym) may already hold → deadlock/hang.

@@ -84,6 +84,8 @@ void *linkernsbypass_namespace_dlopen(const char *filename, int flags, android_n
 #ifndef __NR_memfd_create
 #if defined(__aarch64__)
 #define __NR_memfd_create 279
+#elif defined(__x86_64__)
+#define __NR_memfd_create 319
 #else
 #error Unsupported target architecture!
 #endif
