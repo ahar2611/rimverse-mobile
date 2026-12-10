@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      debuggable:
+        description: "Make the release APK debuggable (adb run-as for test loops)"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -131,7 +136,7 @@ jobs:
           retention-days: 30
 
       - name: Build Release APK
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease ${{ inputs.debuggable && '-PrimdroidDebuggable=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 

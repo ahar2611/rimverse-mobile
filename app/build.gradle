@@ -70,6 +70,8 @@ android {
             // Test-cycle convenience: debug-signed release so adb install -r replaces the
             // debug build without wiping app data. Real distribution re-signs anyway.
             signingConfig signingConfigs.debug
+            // A test build that keeps the release key but allows adb run-as (workflow input "debuggable").
+            debuggable project.findProperty('rimdroidDebuggable') == 'true'
         }
         debug {
             jniDebuggable true
