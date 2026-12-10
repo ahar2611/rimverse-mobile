@@ -152,7 +152,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
             if (!preview && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
-            SteamAccount account = SteamAccount.load(this);
+            // Signed in already: straight to setup (not in the preview, which is for looking around).
+            SteamAccount account = preview ? null : SteamAccount.load(this);
             if (account != null) s.startWithSession(this, account);
         }
         s.attach(this);
