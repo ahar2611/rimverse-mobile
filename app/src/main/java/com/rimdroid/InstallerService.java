@@ -609,7 +609,7 @@ public class InstallerService extends Service {
 
     private void updateNotification(int percent) {
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("RimDroid")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText("Installing... " + percent + "%")
                 .setSmallIcon(android.R.drawable.ic_popup_sync)
                 .setOngoing(true)
@@ -621,7 +621,7 @@ public class InstallerService extends Service {
 
     private Notification buildNotification(String text) {
         return new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("RimDroid")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.ic_popup_sync)
                 .setOngoing(true)

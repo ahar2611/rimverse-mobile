@@ -372,7 +372,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             details.username = username;
             details.password = password;
             details.persistentSession = persistentSession;   // long-lived only when the caller stores it
-            details.deviceFriendlyName = "RimDroid";
+            details.deviceFriendlyName = "Rimverse Mobile";   // what the Steam app shows when asked to approve
             details.authenticator = new PushAuthenticator();
 
             CredentialsAuthSession session =

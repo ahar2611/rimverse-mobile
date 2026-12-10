@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RimDroid Mobile</string>
+    <string name="app_name">Rimverse Mobile</string>
     <string name="launch">启动</string>
     <string name="stop">停止</string>
     <string name="install_instance">安装实例（ZIP）…</string>
@@ -189,7 +189,7 @@
     <string name="editor_done">完成</string>
     <string name="editor_delete">删除元素</string>
     <string name="editor_reset_confirm">把所有屏幕控件重置为默认布局？</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">设置</string>
     <string name="app_settings_theme">主题</string>
     <string name="etc2_cache_title">纹理缓存（MobileGlues）</string>

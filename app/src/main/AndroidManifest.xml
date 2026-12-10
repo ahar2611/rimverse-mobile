@@ -72,6 +72,7 @@
         <activity
             android:name=".premium.PremiumActivity"
             android:exported="true"
+            android:label="@string/app_short_name"
             android:screenOrientation="fullUser"
             android:theme="@style/Theme.RimDroid.Premium">
             <intent-filter>

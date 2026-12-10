@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RimDroid Mobile</string>
+    <string name="app_name">Rimverse Mobile</string>
+    <!-- Under the icon on the home screen: short, so it never gets cut. -->
+    <string name="app_short_name">Rimverse</string>
     <string name="launch">Launch</string>
     <string name="stop">Stop</string>
     <string name="install_instance">Install Instance (ZIP)…</string>
@@ -214,7 +216,7 @@ In the cloud: %2$s
     <string name="editor_done">Done</string>
     <string name="editor_delete">Delete element</string>
     <string name="editor_reset_confirm">Reset all on-screen controls to the default layout?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">Settings</string>
     <string name="app_settings_theme">Theme</string>
     <string name="etc2_cache_title">Texture cache (MobileGlues)</string>
@@ -611,7 +613,7 @@ In the cloud: %2$s
     <string name="pd_menu_add_game">Add a game copy</string>
 
     <!-- Premium launcher: welcome, sign-in and setup -->
-    <string name="pd_brand">RimDroid</string>
+    <string name="pd_brand">Rimverse</string>
     <!-- Premium pages: Colonies, Mods, Settings, Developer mode -->
     <string name="pd_c_title">Colonies</string>
     <plurals name="pd_c_count">

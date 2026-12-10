@@ -206,7 +206,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             details.username = username;
             details.password = password;
             details.persistentSession = false;
-            details.deviceFriendlyName = "RimDroid";
+            details.deviceFriendlyName = "Rimverse Mobile";   // what the Steam app shows when asked to approve
             details.authenticator = new PushAuthenticator();
 
             CredentialsAuthSession session =

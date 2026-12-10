@@ -188,7 +188,7 @@ En la nube: %2$s
     <string name="editor_done">Listo</string>
     <string name="editor_delete">Eliminar elemento</string>
     <string name="editor_reset_confirm">¿Restablecer todos los controles en pantalla al diseño predeterminado?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">Ajustes</string>
     <string name="app_settings_theme">Tema</string>
     <string name="etc2_cache_title">Caché de texturas (MobileGlues)</string>

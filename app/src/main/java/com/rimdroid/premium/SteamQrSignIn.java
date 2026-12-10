@@ -78,7 +78,7 @@ public final class SteamQrSignIn implements Runnable {
             try {
                 AuthSessionDetails details = new AuthSessionDetails();
                 details.persistentSession = true;
-                details.deviceFriendlyName = "RimDroid";
+                details.deviceFriendlyName = "Rimverse Mobile";   // what the Steam app shows when asked to approve
                 QrAuthSession session = new SteamAuthentication(client).beginAuthSessionViaQR(details).get();
                 session.setChallengeUrlChanged(s -> {
                     if (s != null && !cancelled) listener.onCode(s.getChallengeUrl());

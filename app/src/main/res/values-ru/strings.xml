@@ -193,7 +193,7 @@
     <string name="editor_done">Готово</string>
     <string name="editor_delete">Удалить элемент</string>
     <string name="editor_reset_confirm">Сбросить все экранные кнопки к раскладке по умолчанию?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">Настройки</string>
     <string name="app_settings_theme">Тема</string>
     <string name="etc2_cache_title">Кеш текстур (MobileGlues)</string>
