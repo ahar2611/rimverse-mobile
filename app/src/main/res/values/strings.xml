@@ -650,7 +650,11 @@ In the cloud: %2$s
     <string name="pd_m_add_title">Add from the Workshop</string>
     <string name="pd_m_add_meta">Copy a mod\'s link in Steam, then paste it here. Or browse the Workshop.</string>
     <string name="pd_m_paste_none">Copy a mod\'s Workshop link first.</string>
-    <string name="pd_m_sorted">Load order sorted · no conflicts</string>
+    <plurals name="pd_m_sorted_n">
+        <item quantity="one">%d mod on · load order sorted, no conflicts</item>
+        <item quantity="other">%d mods on · load order sorted, no conflicts</item>
+    </plurals>
+    <string name="pd_m_none_on">All mods are off</string>
     <string name="pd_m_missing">Missing: %1$s</string>
     <string name="pd_m_incompatible">Don\'t work together: %1$s</string>
     <string name="pd_m_running">Close the game to change mods</string>

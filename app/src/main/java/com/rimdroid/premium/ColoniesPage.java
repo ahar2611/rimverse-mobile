@@ -70,6 +70,8 @@ final class ColoniesPage {
             HorizontalScrollView hs = new HorizontalScrollView(c);
             hs.setHorizontalScrollBarEnabled(false);
             hs.setClipToPadding(false);
+            // A few cards stretch to the full width, so they line up with the buttons below.
+            hs.setFillViewport(true);
             hs.addView(list, new FrameLayout.LayoutParams(-2, -1));
             body.addView(hs, new FrameLayout.LayoutParams(-1, -1));
         }
@@ -123,7 +125,7 @@ final class ColoniesPage {
             View card = card(saves.get(i), i == 0, now, port);
             LinearLayout.LayoutParams lp = port
                     ? new LinearLayout.LayoutParams(-1, PdUi.dp(c, 104))
-                    : new LinearLayout.LayoutParams(PdUi.dp(c, 232), -1);
+                    : new LinearLayout.LayoutParams(PdUi.dp(c, 232), -1, 1f);
             if (i > 0) {
                 if (port) lp.topMargin = PdUi.dp(c, 10);
                 else lp.setMarginStart(PdUi.dp(c, 14));
@@ -135,13 +137,11 @@ final class ColoniesPage {
     private View card(SaveFiles.Save s, boolean latest, long now, boolean port) {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(port ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        card.setBackground(PdUi.pressable(c, PdUi.rounded(PdUi.GLASS, latest ? 0 : PdUi.GLASS_STROKE, c, 20), 20));
-        if (latest) {
-            // The save Home continues: the same amber ring the mockups use for the chosen colony.
-            android.graphics.drawable.GradientDrawable ring = PdUi.rounded(PdUi.GLASS, 0, c, 20);
-            ring.setStroke(PdUi.dp(c, 2), PdUi.AMBER);
-            card.setBackground(PdUi.pressable(c, ring, 20));
-        }
+        card.setBackground(PdUi.pressable(c, PdUi.rounded(PdUi.GLASS, 0, c, 20), 20));
+        // Drawn over the art too: the edge (amber for the save Home continues) frames the whole card.
+        android.graphics.drawable.GradientDrawable edge = PdUi.rounded(0, 0, c, 20);
+        edge.setStroke(PdUi.dp(c, latest ? 2 : 1), latest ? PdUi.AMBER : PdUi.GLASS_STROKE);
+        card.setForeground(edge);
         card.setClipToOutline(true);
         card.setClickable(true);
         card.setOnClickListener(v -> showActions(v, s));

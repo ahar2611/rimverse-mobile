@@ -75,6 +75,8 @@ final class ModsPage {
         FrameLayout listBox = new FrameLayout(c);
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
+        sv.setVerticalFadingEdgeEnabled(true);
+        sv.setFadingEdgeLength(PdUi.dp(c, 28));
         group = PdUi.group(c);
         sv.addView(group, new FrameLayout.LayoutParams(-1, -2));
         listBox.addView(sv, new FrameLayout.LayoutParams(-1, -2));
@@ -96,6 +98,12 @@ final class ModsPage {
         TextView paste = PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink());
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         if (port) {
+            TextView hint = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
+            hint.setLineSpacing(PdUi.dp(c, 2), 1f);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
+            hlp.topMargin = PdUi.dp(c, 18);
+            hlp.setMarginStart(PdUi.dp(c, 6));
+            main.addView(hint, hlp);
             LinearLayout bar = new LinearLayout(c);
             bar.setOrientation(LinearLayout.HORIZONTAL);
             bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
@@ -103,7 +111,7 @@ final class ModsPage {
             plp.setMarginStart(PdUi.dp(c, 10));
             bar.addView(paste, plp);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
-            blp.topMargin = PdUi.dp(c, 16);
+            blp.topMargin = PdUi.dp(c, 12);
             main.addView(bar, blp);
         } else {
             LinearLayout right = new LinearLayout(c);
@@ -170,20 +178,16 @@ final class ModsPage {
             s.active.addAll(s.order);
             s.sorted = ModSorter.sort(s.order, s.byId, CommunityRules.load(app));
         }
-        List<ModList.Mod> on = new ArrayList<>(), off = new ArrayList<>();
-        if (s.order != null) {
-            for (String id : s.order) {
-                ModList.Mod m = s.byId.get(id);
-                if (m != null && !m.official && !ModList.BUILTIN.equals(id) && !on.contains(m)) on.add(m);
-            }
-        }
+        // A fixed order (the built-in mod, then A to Z): a row never moves under the finger.
         for (ModList.Mod m : all) {
-            if (m.official || ModList.BUILTIN.equals(m.packageId) || on.contains(m)) continue;
-            off.add(m);
+            if (m.official || ModList.BUILTIN.equals(m.packageId)) continue;
+            s.mods.add(m);
         }
-        Collections.sort(off, (a, b) -> a.name.compareToIgnoreCase(b.name));
-        s.mods.addAll(on);
-        s.mods.addAll(off);
+        Collections.sort(s.mods, (a, b) -> {
+            boolean ab = MOBILE_UI.equalsIgnoreCase(a.packageId), bb = MOBILE_UI.equalsIgnoreCase(b.packageId);
+            if (ab != bb) return ab ? -1 : 1;
+            return a.name.compareToIgnoreCase(b.name);
+        });
         return s;
     }
 
@@ -204,11 +208,8 @@ final class ModsPage {
 
     private View row(State s, ModList.Mod m, boolean active) {
         boolean builtIn = MOBILE_UI.equalsIgnoreCase(m.packageId);
-        String sub;
-        if (builtIn) sub = c.getString(R.string.pd_m_built_in);
-        else if (HARMONY.equalsIgnoreCase(m.packageId)) sub = c.getString(R.string.pd_m_harmony);
-        else if (!active) sub = c.getString(R.string.pd_m_off);
-        else sub = m.author.isEmpty() ? c.getString(R.string.pd_m_on_short) : c.getString(R.string.pd_m_by, m.author);
+        // One rule for every row: who made it. On or off is the switch's job.
+        String sub = m.author.isEmpty() ? null : c.getString(R.string.pd_m_by, m.author);
 
         LinearLayout end = new LinearLayout(c);
         end.setOrientation(LinearLayout.HORIZONTAL);
@@ -277,8 +278,13 @@ final class ModsPage {
     private void setStatus(State s) {
         String text;
         boolean good;
+        int on = 0;
+        for (ModList.Mod m : s.mods) if (s.active.contains(m.packageId)) on++;
         if (s.running) {
             text = c.getString(R.string.pd_m_running);
+            good = false;
+        } else if (on == 0) {
+            text = c.getString(R.string.pd_m_none_on);
             good = false;
         } else if (s.sorted != null && !s.sorted.missing.isEmpty()) {
             List<String> names = new ArrayList<>();
@@ -289,7 +295,7 @@ final class ModsPage {
             text = c.getString(R.string.pd_m_incompatible, s.sorted.incompatible.get(0));
             good = false;
         } else {
-            text = c.getString(R.string.pd_m_sorted);
+            text = c.getResources().getQuantityString(R.plurals.pd_m_sorted_n, on, on);
             good = true;
         }
         // Rebuilt rather than edited: the leading mark changes between a check and a dot.

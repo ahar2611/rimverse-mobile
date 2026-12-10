@@ -175,6 +175,7 @@ final class PdUi {
             d.setBackgroundColor(DIVIDER);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, dp(c, 1)));
             lp.setMarginStart(dp(c, 16));
+            lp.setMarginEnd(dp(c, 16));
             group.addView(d, lp);
         }
         group.addView(row, new LinearLayout.LayoutParams(-1, -2));
@@ -219,12 +220,22 @@ final class PdUi {
         v.setTag("value");
         end.addView(v);
         TextView chev = text(c, "›", 20, 400, FAINT);
+        chev.setTag("chevron");
         chev.setPadding(dp(c, 8), 0, dp(c, 4), dp(c, 2));
         end.addView(chev);
         LinearLayout row = row(c, title, null, end);
         row.setBackground(pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
         row.setClickable(true);
         row.setOnClickListener(onClick);
+        return row;
+    }
+
+    /** A value row that opens nothing: same alignment as a link row, without the chevron. */
+    static LinearLayout valueRow(Context c, CharSequence title, CharSequence value) {
+        LinearLayout row = linkRow(c, title, value, null);
+        row.findViewWithTag("chevron").setVisibility(View.INVISIBLE);
+        row.setClickable(false);
+        row.setBackground(null);
         return row;
     }
 

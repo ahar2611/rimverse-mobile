@@ -30,6 +30,8 @@ final class SettingsPage {
     private final PremiumActivity host;
     private final Context c;
     private int versionTaps;
+    /** One toast at a time: each tap replaces the last, so the count never lags behind. */
+    private static Toast toast;
 
     SettingsPage(PremiumActivity host) {
         this.host = host;
@@ -50,21 +52,18 @@ final class SettingsPage {
         root.setOrientation(LinearLayout.VERTICAL);
         root.addView(PdUi.titleRow(c, c.getString(R.string.pd_set_title), null));
 
-        ScrollView sv = new ScrollView(c);
-        sv.setVerticalScrollBarEnabled(false);
-        LinearLayout cols = new LinearLayout(c);
-        cols.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        sv.addView(cols, new FrameLayout.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams svlp = new LinearLayout.LayoutParams(-1, 0, 1f);
-        svlp.topMargin = PdUi.dp(c, port ? 16 : 18);
-        root.addView(sv, svlp);
-
         LinearLayout left = column(), right = port ? left : column();
-        cols.addView(left, port ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f));
-        if (!port) {
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, -2, 1f);
+        if (port) {
+            root.addView(scroller(left), scrollerParams(port));
+        } else {
+            // Two columns that scroll on their own, so Developer never pushes Game off screen.
+            LinearLayout cols = new LinearLayout(c);
+            cols.setOrientation(LinearLayout.HORIZONTAL);
+            cols.addView(scroller(left), new LinearLayout.LayoutParams(0, -1, 1f));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, -1, 1f);
             rlp.setMarginStart(PdUi.dp(c, 18));
-            cols.addView(right, rlp);
+            cols.addView(scroller(right), rlp);
+            root.addView(cols, scrollerParams(port));
         }
 
         GameInstance gi = host.instance();
@@ -73,6 +72,21 @@ final class SettingsPage {
         addAbout(right);
         if (devMode()) addDeveloper(right);
         return root;
+    }
+
+    private ScrollView scroller(View content) {
+        ScrollView sv = new ScrollView(c);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setVerticalFadingEdgeEnabled(true);
+        sv.setFadingEdgeLength(PdUi.dp(c, 24));
+        sv.addView(content, new FrameLayout.LayoutParams(-1, -2));
+        return sv;
+    }
+
+    private LinearLayout.LayoutParams scrollerParams(boolean port) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        lp.topMargin = PdUi.dp(c, port ? 16 : 18);
+        return lp;
     }
 
     private LinearLayout column() {
@@ -155,8 +169,7 @@ final class SettingsPage {
     private void addAbout(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
         String version = BuildConfig.VERSION_NAME.replace("-mobile", "");
-        LinearLayout ver = PdUi.row(c, c.getString(R.string.pd_set_version), null,
-                PdUi.text(c, version, 14, 400, PdUi.MUTED));
+        LinearLayout ver = PdUi.valueRow(c, c.getString(R.string.pd_set_version), version);
         ver.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
         ver.setClickable(true);
         ver.setOnClickListener(v -> tapVersion());
@@ -178,27 +191,33 @@ final class SettingsPage {
         on.setOnCheckedChangeListener((b, checked) -> {
             if (checked) return;
             setDevMode(false);
-            Toast.makeText(c, R.string.pd_dev_off, Toast.LENGTH_SHORT).show();
+            say(c.getString(R.string.pd_dev_off));
             host.showPage(PremiumActivity.PAGE_SETTINGS);
         });
         PdUi.addRow(g, PdUi.row(c, c.getString(R.string.pd_dev_mode), null, on));
         addSection(col, R.string.pd_dev_title, g);
     }
 
+    private void say(CharSequence text) {
+        if (toast != null) toast.cancel();
+        toast = Toast.makeText(c, text, Toast.LENGTH_SHORT);
+        toast.show();
+    }
+
     /** Seven taps on the version, as on Android itself; the last few count down. */
     private void tapVersion() {
         if (devMode()) {
-            Toast.makeText(c, R.string.pd_dev_already, Toast.LENGTH_SHORT).show();
+            say(c.getString(R.string.pd_dev_already));
             return;
         }
         versionTaps++;
         int left = TAPS - versionTaps;
         if (left <= 0) {
             setDevMode(true);
-            Toast.makeText(c, R.string.pd_dev_on, Toast.LENGTH_SHORT).show();
+            say(c.getString(R.string.pd_dev_on));
             host.showPage(PremiumActivity.PAGE_SETTINGS);
         } else if (left <= 3) {
-            Toast.makeText(c, c.getResources().getQuantityString(R.plurals.pd_dev_taps, left, left), Toast.LENGTH_SHORT).show();
+            say(c.getResources().getQuantityString(R.plurals.pd_dev_taps, left, left));
         }
     }
 
