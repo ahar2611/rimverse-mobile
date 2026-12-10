@@ -117,6 +117,33 @@ jobs:
           echo "Bundled Mobile UI mod $(cat "$DEST/rimdroid-bundle.txt")"
           find "$DEST" -type f | sort
 
+      - name: Bundle Harmony (needed by the Mobile UI mod)
+        env:
+          # Pinned release of https://github.com/pardeike/HarmonyRimWorld (MIT). To update: change
+          # both lines to the new release and the sha256 from its HarmonyMod.zip.sha256 asset.
+          HARMONY_VERSION: 3.0.4.0
+          HARMONY_SHA256: 11915764d4546c487a897b014aff5669feaaa2dcb5d7ea917c46fc2a38d30d69
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/harmony"
+          DEST=app/src/main/assets/builtinmods/Harmony
+          rm -rf "$WORK" "$DEST"
+          mkdir -p "$WORK"
+          curl -fsSL --retry 4 -o "$WORK/HarmonyMod.zip" \
+            "https://github.com/pardeike/HarmonyRimWorld/releases/download/v${HARMONY_VERSION}/HarmonyMod.zip"
+          echo "${HARMONY_SHA256}  $WORK/HarmonyMod.zip" | sha256sum -c -
+          unzip -q "$WORK/HarmonyMod.zip" -d "$WORK/x"
+          test -f "$WORK/x/HarmonyMod/About/About.xml"
+          grep -qi '<packageId>brrainz.harmony</packageId>' "$WORK/x/HarmonyMod/About/About.xml"
+          test -f "$WORK/x/HarmonyMod/1.7/Assemblies/0Harmony.dll"
+          mkdir -p "$(dirname "$DEST")"
+          mv "$WORK/x/HarmonyMod" "$DEST"
+          # The stamp the launcher compares to decide whether to update its own installed copy.
+          echo "harmony@${HARMONY_VERSION}" > "$DEST/rimdroid-bundle.txt"
+          rm -rf "$WORK"
+          echo "Bundled $(cat "$DEST/rimdroid-bundle.txt")"
+          find "$DEST" -type f | sort
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 

@@ -22,12 +22,18 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 /**
- * Keeps the Mobile UI mod that ships inside the APK installed in every RimWorld 1.7 instance.
+ * Keeps the Mobile UI mod that ships inside the APK installed in every RimWorld 1.7 instance,
+ * together with Harmony, which it needs.
  *
  * The files come from assets/builtinmods/RimWorldMobileUI, which the CI build fills from the
- * private mod repository (never committed to this public fork). A build without them simply has
- * no bundled mod, and nothing here does anything. The mod is switched on once, the first time it
- * is installed into an instance; after that the player's own choice in the mod list stands.
+ * private mod repository (never committed to this public fork), and assets/builtinmods/Harmony,
+ * which the CI build takes from Harmony's own pinned release (MIT). A build without them simply
+ * has no bundled mod, and nothing here does anything. The mod is switched on once, the first time
+ * it is installed into an instance; after that the player's own choice in the mod list stands.
+ *
+ * Harmony is only put in when the instance has none: a Harmony the player installed (from the
+ * Workshop, or copied in) always wins, and the bundled copy steps aside if one shows up later, so
+ * the game never sees the same package id twice.
  */
 public final class BundledMobileUiMod {
     private static final String TAG = "RimDroid/MobileUI";
@@ -35,6 +41,8 @@ public final class BundledMobileUiMod {
     private static final String MOD_DIR = "RimWorldMobileUI";
     public static final String PACKAGE_ID = "ahar2611.rimworldmobileui";
     private static final String HARMONY_ID = "brrainz.harmony";
+    private static final String HARMONY_ASSET = "builtinmods/Harmony";
+    private static final String HARMONY_DIR = "Harmony";
     /** In the APK: aapt drops asset files whose names start with a dot, so this one has none. */
     private static final String ASSET_STAMP = "rimdroid-bundle.txt";
     /** In the installed mod folder: marks the copy as the launcher's own. */
@@ -47,7 +55,16 @@ public final class BundledMobileUiMod {
 
     /** The bundle's version (the mod commit the CI took), or null when this APK carries no mod. */
     public static String bundledVersion(Context context) {
-        try (InputStream in = context.getAssets().open(ASSET_ROOT + "/" + ASSET_STAMP)) {
+        return assetText(context, ASSET_ROOT + "/" + ASSET_STAMP);
+    }
+
+    /** True when this mod folder is a copy the launcher put there and keeps up to date. */
+    public static boolean isBundledCopy(File modDir) {
+        return modDir != null && new File(modDir, STAMP).isFile();
+    }
+
+    private static String assetText(Context context, String path) {
+        try (InputStream in = context.getAssets().open(path)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
         } catch (Exception e) {
             return null;
@@ -59,6 +76,7 @@ public final class BundledMobileUiMod {
         try {
             if (context == null || instanceDir == null || !instanceDir.isDirectory()) return;
             if (!new File(instanceDir, "RimWorld.runtimeconfig.json").isFile()) return;
+            boolean harmonyNew = syncHarmony(context, instanceDir);
             String version = bundledVersion(context);
             if (version == null) return;
             File modDir = new File(instanceDir, "Mods/" + MOD_DIR);
@@ -75,18 +93,78 @@ public final class BundledMobileUiMod {
                 if (!firstInstall) {
                     for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
                 }
-                copyAssetTree(context.getAssets(), ASSET_ROOT, modDir);
+                copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, modDir);
                 // The stamp goes last, so an interrupted copy is redone on the next launch.
                 try (FileOutputStream o = new FileOutputStream(stamp)) {
                     o.write(version.getBytes(StandardCharsets.UTF_8));
                 }
                 Log.i(TAG, "Mobile UI " + version + " installed into " + instanceDir.getName());
             }
-            if (firstInstall) activate(instanceDir);
+            // Also when Harmony only just arrived: the mod was left off for want of it.
+            if (firstInstall || harmonyNew) activate(instanceDir);
         } catch (Throwable t) {
             // The mod must never make an otherwise valid instance unlaunchable.
             Log.w(TAG, "Mobile UI sync skipped", t);
         }
+    }
+
+    /**
+     * Puts the bundled Harmony into Mods/Harmony when the instance has no Harmony, and keeps that
+     * copy (only that one) at the bundled version. Returns true when it was put in just now.
+     * Never throws.
+     */
+    private static boolean syncHarmony(Context context, File instanceDir) {
+        try {
+            String version = assetText(context, HARMONY_ASSET + "/" + ASSET_STAMP);
+            if (version == null) return false;
+            File mods = new File(instanceDir, "Mods");
+            File ours = new File(mods, HARMONY_DIR);
+            boolean stamped = isBundledCopy(ours);
+            File theirs = findMod(mods, HARMONY_ID, stamped ? ours : null);
+            if (theirs != null) {
+                if (stamped) {
+                    deleteTree(ours);
+                    Log.i(TAG, "Player's own Harmony (" + theirs.getName() + ") found in "
+                            + instanceDir.getName() + ": bundled copy removed");
+                }
+                return false;
+            }
+            if (!stamped && ours.exists()) return false;   // a folder of that name that is not Harmony
+            if (stamped && version.equals(readText(new File(ours, STAMP)))) return false;
+
+            // Built next to Mods (never inside it, where the game would load a half copy), then
+            // moved in whole, with the stamp already in it.
+            File tmp = new File(instanceDir, ".rd_bundle_new");
+            File old = new File(instanceDir, ".rd_bundle_old");
+            deleteTree(tmp);
+            deleteTree(old);
+            copyAssetTree(context.getAssets(), HARMONY_ASSET, HARMONY_ASSET, tmp);
+            try (FileOutputStream o = new FileOutputStream(new File(tmp, STAMP))) {
+                o.write(version.getBytes(StandardCharsets.UTF_8));
+            }
+            if (!mods.isDirectory() && !mods.mkdirs()) throw new java.io.IOException("Cannot create " + mods);
+            if (stamped && !ours.renameTo(old)) throw new java.io.IOException("Cannot move " + ours);
+            if (!tmp.renameTo(ours)) throw new java.io.IOException("Cannot move Harmony into " + mods);
+            deleteTree(old);
+            Log.i(TAG, "Harmony " + version + (stamped ? " updated in " : " installed into ") + instanceDir.getName());
+            return !stamped;
+        } catch (Throwable t) {
+            Log.w(TAG, "Harmony sync skipped", t);
+            return false;
+        }
+    }
+
+    /** The first mod folder under {@code mods} (other than {@code except}) with this package id. */
+    private static File findMod(File mods, String packageId, File except) {
+        File[] dirs = mods.listFiles(File::isDirectory);
+        if (dirs == null) return null;
+        String tag = "<packageid>" + packageId + "</packageid>";
+        for (File m : dirs) {
+            if (m.equals(except)) continue;
+            File about = new File(m, "About/About.xml");
+            if (about.isFile() && readText(about).toLowerCase(java.util.Locale.ROOT).contains(tag)) return m;
+        }
+        return null;
     }
 
     private static void activate(File instanceDir) throws Exception {
@@ -124,14 +202,7 @@ public final class BundledMobileUiMod {
     }
 
     private static boolean harmonyInstalled(File instanceDir) {
-        File[] mods = new File(instanceDir, "Mods").listFiles(File::isDirectory);
-        if (mods == null) return false;
-        for (File m : mods) {
-            File about = new File(m, "About/About.xml");
-            if (about.isFile() && readText(about).toLowerCase(java.util.Locale.ROOT)
-                    .contains("<packageid>" + HARMONY_ID + "</packageid>")) return true;
-        }
-        return false;
+        return findMod(new File(instanceDir, "Mods"), HARMONY_ID, null) != null;
     }
 
     private static boolean has(Element list, String id) {
@@ -164,13 +235,13 @@ public final class BundledMobileUiMod {
         f.delete();
     }
 
-    private static void copyAssetTree(AssetManager assets, String path, File out) throws Exception {
+    private static void copyAssetTree(AssetManager assets, String root, String path, File out) throws Exception {
         String[] children = assets.list(path);
         if (children != null && children.length > 0) {
             if (!out.isDirectory() && !out.mkdirs()) throw new java.io.IOException("Cannot create " + out);
             for (String c : children) {
-                if (path.equals(ASSET_ROOT) && c.equals(ASSET_STAMP)) continue;   // sync() writes STAMP last
-                copyAssetTree(assets, path + "/" + c, new File(out, c));
+                if (path.equals(root) && c.equals(ASSET_STAMP)) continue;   // the caller writes STAMP last
+                copyAssetTree(assets, root, path + "/" + c, new File(out, c));
             }
             return;
         }

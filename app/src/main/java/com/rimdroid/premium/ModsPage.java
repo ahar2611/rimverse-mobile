@@ -204,7 +204,7 @@ final class ModsPage {
     }
 
     private View row(State s, ModList.Mod m, boolean active) {
-        boolean builtIn = MOBILE_UI.equalsIgnoreCase(m.packageId);
+        boolean builtIn = MOBILE_UI.equalsIgnoreCase(m.packageId) || BundledMobileUiMod.isBundledCopy(m.folder);
         // One rule for every row: who made it. On or off is the switch's job.
         String sub = m.author.isEmpty() ? null : c.getString(R.string.pd_m_by, m.author);
 
@@ -308,7 +308,8 @@ final class ModsPage {
 
     private void showActions(View anchor, State s, ModList.Mod m) {
         long wid = ModUpdates.workshopId(m.folder);
-        boolean removable = m.canDelete() && s.editable;
+        // The launcher's own copies (Mobile UI, the Harmony it needs) would only come back on Play.
+        boolean removable = m.canDelete() && s.editable && !BundledMobileUiMod.isBundledCopy(m.folder);
         if (wid <= 0 && !removable) return;
         Sheet sheet = new Sheet(host, m.name);
         if (wid > 0) sheet.item(c.getString(R.string.pd_m_workshop_page),

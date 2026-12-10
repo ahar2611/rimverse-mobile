@@ -21,5 +21,7 @@ AUDIO_FMOD_*.md
 /unity/build/
 /dist/
 
-# Mobile UI mod, copied in by CI from its private repository (see build.yml), never committed
+# Mobile UI mod (from its private repository) and Harmony (pinned release), copied in by CI
+# (see build.yml), never committed
 /app/src/main/assets/builtinmods/RimWorldMobileUI/
+/app/src/main/assets/builtinmods/Harmony/
