@@ -1,0 +1,33 @@
+# Posts each published GitHub release to the Rimverse Mobile Discord server
+# (#releases + #changelog, or #beta-builds for pre-releases).
+# No secrets here: the Rimverse Bot endpoint checks this workflow's GitHub OIDC token,
+# so only releases from this repository can trigger a post.
+name: Discord release post
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to (re)post
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post release to Discord
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=rimverse-bot" | jq -r .value)
+          curl -sf -X POST https://rimverse-bot.vercel.app/api/release \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg tag "$TAG" '{tag: $tag}')"
