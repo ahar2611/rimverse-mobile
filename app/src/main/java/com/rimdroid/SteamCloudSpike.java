@@ -200,7 +200,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 logOnWithToken();
                 return;
             }
-            progress("Connected. Authenticating '" + username + "'...");
+            progress("Connected. Signing in...");
             authAttempts++;
             AuthSessionDetails details = new AuthSessionDetails();
             details.username = username;
@@ -216,7 +216,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             AuthPollResult poll = session.pollingWaitForResult().get();
             accountName = poll.getAccountName();
             refreshToken = poll.getRefreshToken();
-            Log.i(TAG, "AUTH OK: account=" + accountName);
+            Log.i(TAG, "AUTH OK");   // the account name stays out of the log
             logOnWithToken();
         } catch (Throwable t) {
             Log.e(TAG, "Auth failed", t);

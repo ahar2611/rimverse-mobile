@@ -146,7 +146,7 @@ public final class HomeModel {
         return found;
     }
 
-    private static String unescape(String s) {
+    static String unescape(String s) {
         return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
                 .replace("&apos;", "'").replace("&amp;", "&");
     }

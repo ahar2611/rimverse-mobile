@@ -58,6 +58,8 @@ public class LauncherActivity extends AppCompatActivity {
      * "mods", "cloud_saves", "download", "settings" or "workshop". Back returns to the premium Home.
      */
     public static final String EXTRA_OPEN = "open";
+    /** With EXTRA_OPEN "workshop": the Workshop page to open first (a mod's page). */
+    public static final String EXTRA_URL = "url";
     private String pendingLaunchInstance;
     /** The request came from the running game (NativeUnityActivity.restartInstance): wait for it to end. */
     private boolean pendingLaunchIsRestart;
@@ -105,11 +107,18 @@ public class LauncherActivity extends AppCompatActivity {
             case "settings": dest = R.id.app_settings_fragment; break;
             case "gog": dest = R.id.gog_login_fragment; break;
             case "new_instance": dest = R.id.new_instance_fragment; break;
+            case "bug_report": dest = R.id.bug_report_fragment; break;
             default: return;
+        }
+        Bundle args = null;
+        String url = intent.getStringExtra(EXTRA_URL);
+        if (url != null) {
+            args = new Bundle();
+            args.putString(EXTRA_URL, url);
         }
         try {
             // The old home leaves the back stack, so Back from this screen returns to the premium Home.
-            navController.navigate(dest, null, new androidx.navigation.NavOptions.Builder()
+            navController.navigate(dest, args, new androidx.navigation.NavOptions.Builder()
                     .setPopUpTo(R.id.launcher_fragment, true).build());
         } catch (RuntimeException e) {
             android.util.Log.w("RimDroid/Launcher", "Cannot open " + open, e);

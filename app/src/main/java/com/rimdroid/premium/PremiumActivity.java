@@ -36,14 +36,31 @@ import java.io.File;
  * The premium launcher's Home: the colony to continue, over its own snapshot, and one Play button
  * where the thumb rests. Landscape and portrait have their own layouts with the same ids.
  *
- * Screens that are not rebuilt yet (Colonies, Mods, Store, Settings) open in the classic launcher
+ * Colonies, Mods and Settings are pages of this screen: the rail stays, the art dims and the page
+ * takes the space. Store and the tools behind Developer mode still open the classic launcher
  * (LauncherActivity, EXTRA_OPEN); long-pressing the brand opens the classic launcher itself.
  */
 public class PremiumActivity extends AppCompatActivity {
 
+    static final String PAGE_HOME = "home", PAGE_COLONIES = "colonies", PAGE_MODS = "mods",
+            PAGE_SETTINGS = "settings";
+    private static final String STATE_PAGE = "pd_page";
+
     private final Handler ui = new Handler(Looper.getMainLooper());
     private HomeModel model;
+    private Bitmap heroBitmap;
     private boolean launching;
+    private String page = PAGE_HOME;
+    private ColoniesPage colonies;
+    private ModsPage mods;
+    private File pendingExport;
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> importPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                    this::onImportPicked);
+    private final androidx.activity.result.ActivityResultLauncher<String> exportPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream"),
+                    this::onExportPicked);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,20 +78,44 @@ public class PremiumActivity extends AppCompatActivity {
             return insets;
         });
 
-        bindNav(R.id.pd_nav_home, null);
-        bindNav(R.id.pd_nav_colonies, "cloud_saves");
-        bindNav(R.id.pd_nav_mods, "mods");
+        bindPage(R.id.pd_nav_home, PAGE_HOME);
+        bindPage(R.id.pd_nav_colonies, PAGE_COLONIES);
+        bindPage(R.id.pd_nav_mods, PAGE_MODS);
         bindNav(R.id.pd_nav_store, "download");
-        bindNav(R.id.pd_nav_settings, "settings");
-        findViewById(R.id.pd_nav_home).setSelected(true);
+        bindPage(R.id.pd_nav_settings, PAGE_SETTINGS);
+
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                // Back from a page returns Home; Back on Home leaves the app as usual.
+                if (!PAGE_HOME.equals(page)) { showPage(PAGE_HOME); return; }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
+        String restored = savedInstanceState != null ? savedInstanceState.getString(STATE_PAGE) : null;
+        page = restored != null ? restored : PAGE_HOME;
+        selectNav();
 
         findViewById(R.id.pd_play).setOnClickListener(v -> play());
         findViewById(R.id.pd_more).setOnClickListener(this::showMore);
+        // Shortcuts for testing, in Developer mode only: the first-run screens, and the classic launcher.
         findViewById(R.id.pd_more).setOnLongClickListener(v -> {
-            startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
+            if (!SettingsPage.devMode()) return false;
+            openWelcomePreview();
             return true;
         });
-        findViewById(R.id.pd_brand).setOnLongClickListener(v -> { openClassic(null); return true; });
+        findViewById(R.id.pd_brand).setOnLongClickListener(v -> {
+            if (!SettingsPage.devMode()) return false;
+            openClassic(null);
+            return true;
+        });
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(STATE_PAGE, page);
     }
 
     @Override
@@ -85,7 +126,12 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             HomeModel m = HomeModel.load();
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
-            ui.post(() -> { if (!isFinishing()) bind(m, hero); });
+            ui.post(() -> {
+                if (isFinishing()) return;
+                bind(m, hero);
+                // Pages show what may have changed while away (a new save, a downloaded mod).
+                showPage(page);
+            });
         }, "rd-home").start();
     }
 
@@ -101,6 +147,150 @@ public class PremiumActivity extends AppCompatActivity {
         c.hide(WindowInsetsCompat.Type.systemBars());
     }
 
+    private void bindPage(int id, String target) {
+        View v = findViewById(id);
+        if (v != null) v.setOnClickListener(x -> showPage(target));
+    }
+
+    private void selectNav() {
+        int[] ids = {R.id.pd_nav_home, R.id.pd_nav_colonies, R.id.pd_nav_mods, R.id.pd_nav_settings};
+        String[] pages = {PAGE_HOME, PAGE_COLONIES, PAGE_MODS, PAGE_SETTINGS};
+        for (int i = 0; i < ids.length; i++) {
+            View v = findViewById(ids[i]);
+            if (v != null) v.setSelected(pages[i].equals(page));
+        }
+    }
+
+    /** Swaps the space beside the rail between Home and a page; the rail and the art stay. */
+    void showPage(String target) {
+        if (model == null || model.instance == null) target = PAGE_HOME;
+        page = target;
+        selectNav();
+        boolean home = PAGE_HOME.equals(target);
+        int homeVis = home ? View.VISIBLE : View.GONE;
+        for (int id : new int[]{R.id.pd_brand, R.id.pd_info, R.id.pd_actions}) {
+            View v = findViewById(id);
+            if (v != null) v.setVisibility(homeVis);
+        }
+        View update = findViewById(R.id.pd_update);
+        if (update != null && !home) update.setVisibility(View.GONE);
+        findViewById(R.id.pd_dim).setVisibility(home ? View.GONE : View.VISIBLE);
+        android.widget.FrameLayout holder = findViewById(R.id.pd_page);
+        holder.removeAllViews();
+        colonies = null;
+        mods = null;
+        if (home) {
+            holder.setVisibility(View.GONE);
+            return;
+        }
+        View content;
+        switch (target) {
+            case PAGE_COLONIES: colonies = new ColoniesPage(this); content = colonies.build(); break;
+            case PAGE_MODS: mods = new ModsPage(this); content = mods.build(); break;
+            default: content = new SettingsPage(this).build(); break;
+        }
+        holder.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        holder.setVisibility(View.VISIBLE);
+        content.setAlpha(0f);
+        content.animate().alpha(1f).setDuration(160).start();
+    }
+
+    // ---- what the pages use ----
+
+    GameInstance instance() {
+        return model == null ? null : model.instance;
+    }
+
+    /** The colony snapshot Home shows, for the newest save's card; null until the mod writes one. */
+    Bitmap heroArt() {
+        return heroBitmap;
+    }
+
+    /** Home's colony and art again, after the saves changed (restore, delete, import). */
+    void refreshHome() {
+        new Thread(() -> {
+            HomeModel m = HomeModel.load();
+            Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
+            ui.post(() -> { if (!isFinishing()) bind(m, hero); });
+        }, "rd-home").start();
+    }
+
+    void openWorkshop(String url) {
+        Intent i = new Intent(this, LauncherActivity.class)
+                .putExtra(LauncherActivity.EXTRA_OPEN, "workshop")
+                .putExtra(LauncherActivity.EXTRA_URL, url);
+        startActivity(i);
+    }
+
+    void openWelcomePreview() {
+        startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
+    }
+
+    void pickSaveToImport() {
+        try {
+            importPicker.launch(new String[]{"*/*"});
+        } catch (android.content.ActivityNotFoundException e) {
+            android.widget.Toast.makeText(this, R.string.pd_c_failed, android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void onImportPicked(android.net.Uri uri) {
+        GameInstance gi = instance();
+        if (uri == null || gi == null) return;
+        String name = displayName(uri);
+        if (name != null && !name.toLowerCase(java.util.Locale.ROOT).endsWith(".rws")) {
+            android.widget.Toast.makeText(this, R.string.pd_c_not_a_save, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        new Thread(() -> {
+            File dest = null;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in != null) dest = SaveFiles.importFrom(gi, in, name);
+            } catch (Exception ignored) { }
+            File done = dest;
+            ui.post(() -> {
+                android.widget.Toast.makeText(this, done != null ? R.string.pd_c_imported : R.string.pd_c_failed,
+                        android.widget.Toast.LENGTH_SHORT).show();
+                if (colonies != null) colonies.refresh();
+                refreshHome();
+            });
+        }, "rd-import").start();
+    }
+
+    void exportSave(File save) {
+        pendingExport = save;
+        try {
+            exportPicker.launch(save.getName());
+        } catch (android.content.ActivityNotFoundException e) {
+            pendingExport = null;
+            android.widget.Toast.makeText(this, R.string.pd_c_failed, android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void onExportPicked(android.net.Uri uri) {
+        File src = pendingExport;
+        pendingExport = null;
+        if (uri == null || src == null) return;
+        new Thread(() -> {
+            boolean ok = false;
+            try (java.io.InputStream in = new java.io.FileInputStream(src);
+                 java.io.OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
+                if (out != null) { SaveFiles.pipe(in, out); ok = true; }
+            } catch (Exception ignored) { }
+            boolean done = ok;
+            ui.post(() -> android.widget.Toast.makeText(this, done ? R.string.pd_c_exported : R.string.pd_c_failed,
+                    android.widget.Toast.LENGTH_SHORT).show());
+        }, "rd-export").start();
+    }
+
+    private String displayName(android.net.Uri uri) {
+        try (android.database.Cursor cur = getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cur != null && cur.moveToFirst()) return cur.getString(0);
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     private void bindNav(int id, String open) {
         View v = findViewById(id);
         if (v == null) return;
@@ -109,6 +299,7 @@ public class PremiumActivity extends AppCompatActivity {
 
     private void bind(HomeModel m, Bitmap hero) {
         model = m;
+        heroBitmap = hero;
         if (m.instance == null) {
             // Nothing to play yet: the welcome screen signs in and gets the game, by itself.
             startActivity(new Intent(this, WelcomeActivity.class));
@@ -227,7 +418,8 @@ public class PremiumActivity extends AppCompatActivity {
 
     private void showMore(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor, Gravity.END);
-        menu.getMenu().add(0, 1, 0, R.string.pd_menu_classic);
+        // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
+        if (SettingsPage.devMode()) menu.getMenu().add(0, 1, 0, R.string.pd_menu_classic);
         menu.getMenu().add(0, 2, 1, R.string.pd_menu_add_game);
         menu.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 1) openClassic(null);
@@ -237,7 +429,7 @@ public class PremiumActivity extends AppCompatActivity {
         menu.show();
     }
 
-    private void play() {
+    void play() {
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) return;
         GameInstance gi = model == null ? null : model.instance;
@@ -266,7 +458,7 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-play").start();
     }
 
-    private void openClassic(String screen) {
+    void openClassic(String screen) {
         Intent i = new Intent(this, LauncherActivity.class);
         if (screen != null) i.putExtra(LauncherActivity.EXTRA_OPEN, screen);
         startActivity(i);

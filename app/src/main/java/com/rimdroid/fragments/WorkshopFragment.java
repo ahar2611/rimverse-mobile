@@ -173,6 +173,9 @@ public class WorkshopFragment extends Fragment {
                 });
 
         String saved = savedInstanceState != null ? savedInstanceState.getString(STATE_URL) : null;
+        // A mod's page handed in by the new launcher (a pasted link), else the Workshop's front page.
+        String given = getArguments() != null ? getArguments().getString("url") : null;
+        if (saved == null && given != null && given.startsWith("https://steamcommunity.com/")) saved = given;
         web.loadUrl(saved != null && saved.startsWith("https://") ? saved : START_URL);
         updateBar();
     }

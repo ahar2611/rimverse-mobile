@@ -7,8 +7,12 @@
     <ImageView android:id="@+id/pd_hero" android:layout_width="match_parent" android:layout_height="560dp"
         android:scaleType="centerCrop" android:src="@drawable/pd_hero_fallback" android:importantForAccessibility="no" />
     <View android:id="@+id/pd_scrim" android:layout_width="match_parent" android:layout_height="560dp" android:background="@drawable/pd_scrim_port" />
+    <!-- Under a page (Colonies, Mods, Settings) the art dims, so the lists read clearly. -->
+    <View android:id="@+id/pd_dim" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#C70D0C0B" android:visibility="gone" />
 
     <FrameLayout android:id="@+id/pd_content" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@+id/pd_page" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="16dp" android:layout_marginBottom="104dp" android:visibility="gone" />
         <LinearLayout android:id="@+id/pd_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical"
             android:layout_gravity="top|start" android:layout_marginStart="20dp" android:layout_marginTop="16dp">
