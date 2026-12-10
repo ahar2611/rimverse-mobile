@@ -42,7 +42,9 @@ public class RimDroidApplication extends Application {
         boolean mainProcess = (proc == null) || proc.equals(getPackageName());
         if (mainProcess) {
             System.loadLibrary("rimdroid");
-            System.loadLibrary("rimdroidlinker");
+            // x86_64 emulator builds have no box64 / librimdroidlinker (legacy Unity path, arm64 only).
+            try { System.loadLibrary("rimdroidlinker"); }
+            catch (UnsatisfiedLinkError e) { Log.i("RimDroid", "no librimdroidlinker on this ABI: legacy path unavailable"); }
         } else {
             Log.i("RimDroid", "Secondary process '" + proc + "' — skipping box64 native load");
         }

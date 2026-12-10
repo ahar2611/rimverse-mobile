@@ -7,6 +7,10 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
     inputs:
+      emulator:
+        description: "Also build x86_64 (for x86_64 Android emulators)"
+        type: boolean
+        default: false
       debuggable:
         description: "Make the release APK debuggable (adb run-as for test loops)"
         type: boolean
@@ -163,7 +167,7 @@ jobs:
           retention-days: 30
 
       - name: Build Release APK
-        run: ./gradlew assembleRelease ${{ inputs.debuggable && '-PrimdroidDebuggable=true' || '' }}
+        run: ./gradlew assembleRelease ${{ inputs.debuggable && '-PrimdroidDebuggable=true' || '' }} ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 

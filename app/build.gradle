@@ -9,6 +9,9 @@ def dotnetEngineEnabled = (project.findProperty("dotnetEngine") ?: {
     def p = new Properties(); f.withInputStream { p.load(it) }; return p.getProperty("dotnetEngine")
 }()) == "true"
 
+// x86_64 emulator builds (see ndk.abiFilters, fetchDotnetRuntime and CMake's x86_64 branch).
+def emulatorAbiEnabled = (findProperty("emulatorAbi") ?: "false").toString() == "true"
+
 android {
     namespace 'com.rimdroid'
     compileSdk 36
@@ -36,7 +39,10 @@ android {
             }
         }
         ndk {
-            abiFilters "arm64-v8a"
+            // emulatorAbi=true (Gradle property; CI input "emulator") also builds x86_64, so the .NET
+            // engine runs natively on x86_64 emulators instead of through ARM translation.
+            if (emulatorAbiEnabled) abiFilters "arm64-v8a", "x86_64"
+            else abiFilters "arm64-v8a"
         }
     }
 
@@ -112,43 +118,53 @@ android {
 def dotnetVersion = "10.0.12"
 def dotnetSha256 = "7f67905e5e5324e0c2b03920b62a3b09c036737ba84f9e7cb61f7e058d285ad3"
 def dotnetDir = new File(buildDir, "dotnet")
+// Per ABI: NuGet runtime id, jniLibs folder and package hash. x86_64 only with emulatorAbi=true.
+def dotnetRids = [["android-arm64", "arm64-v8a", dotnetSha256]]
+if (emulatorAbiEnabled) dotnetRids << ["android-x64", "x86_64", "c4ffb42fa22ad1f58879289fc3e1dd530c18bb79e71500d8c357d86d39af6927"]
 tasks.register("fetchDotnetRuntime") {
-    def nupkg = new File(dotnetDir, "microsoft.netcore.app.runtime.android-arm64.${dotnetVersion}.nupkg")
-    def stamp = new File(dotnetDir, "extracted-${dotnetVersion}")
+    def stamp = new File(dotnetDir, "extracted-${dotnetVersion}-${dotnetRids.collect { it[0] }.join('+')}")
     outputs.file(stamp)
     onlyIf { dotnetEngineEnabled }
     doLast {
-        if (!nupkg.isFile()) {
-            nupkg.parentFile.mkdirs()
-            new URL("https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.android-arm64/${dotnetVersion}/microsoft.netcore.app.runtime.android-arm64.${dotnetVersion}.nupkg")
-                    .withInputStream { i -> nupkg.withOutputStream { o -> o << i } }
-        }
-        def md = java.security.MessageDigest.getInstance("SHA-256")
-        nupkg.withInputStream { i -> byte[] b = new byte[1 << 16]; int n; while ((n = i.read(b)) > 0) md.update(b, 0, n) }
-        def digest = md.digest().collect { String.format("%02x", it) }.join()
-        if (digest != dotnetSha256) {
-            nupkg.delete()
-            throw new GradleException(".NET runtime ${dotnetVersion}: unexpected package hash ${digest}")
-        }
-        def libs = new File(dotnetDir, "jniLibs/arm64-v8a"), fw = new File(dotnetDir, "assets/dotnet/framework")
-        project.delete(libs, fw)
-        libs.mkdirs(); fw.mkdirs(); new File(dotnetDir, "libs").mkdirs()
-        def zip = new java.util.zip.ZipFile(nupkg)
-        try {
-            zip.entries().each { e ->
-                def name = e.name.substring(e.name.lastIndexOf('/') + 1)
-                File target = null
-                if (e.name.startsWith("runtimes/android-arm64/native/") && name.endsWith(".so")
-                        && !name.startsWith("libmscordaccore") && !name.startsWith("libmscordbi"))
-                    target = new File(libs, name)
-                else if (e.name.startsWith("runtimes/android-arm64/lib/net10.0/") && name.endsWith(".dll"))
-                    target = new File(fw, name)
-                else if (e.name.startsWith("runtimes/android-arm64/native/") && name.endsWith(".jar"))
-                    target = new File(dotnetDir, "libs/" + name)   // Java side of .NET's Android crypto
-                if (target != null) zip.getInputStream(e).withStream { i -> target.withOutputStream { o -> o << i } }
+        def fw = new File(dotnetDir, "assets/dotnet/framework")
+        project.delete(fw)
+        fw.mkdirs(); new File(dotnetDir, "libs").mkdirs()
+        dotnetRids.eachWithIndex { rid, idx ->
+            def (ridName, abi, sha) = rid
+            def nupkg = new File(dotnetDir, "microsoft.netcore.app.runtime.${ridName}.${dotnetVersion}.nupkg")
+            if (!nupkg.isFile()) {
+                nupkg.parentFile.mkdirs()
+                new URL("https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.${ridName}/${dotnetVersion}/microsoft.netcore.app.runtime.${ridName}.${dotnetVersion}.nupkg")
+                        .withInputStream { i -> nupkg.withOutputStream { o -> o << i } }
             }
-        } finally {
-            zip.close()
+            def md = java.security.MessageDigest.getInstance("SHA-256")
+            nupkg.withInputStream { i -> byte[] b = new byte[1 << 16]; int n; while ((n = i.read(b)) > 0) md.update(b, 0, n) }
+            def digest = md.digest().collect { String.format("%02x", it) }.join()
+            if (digest != sha) {
+                nupkg.delete()
+                throw new GradleException(".NET runtime ${ridName} ${dotnetVersion}: unexpected package hash ${digest}")
+            }
+            def libs = new File(dotnetDir, "jniLibs/${abi}")
+            project.delete(libs)
+            libs.mkdirs()
+            def zip = new java.util.zip.ZipFile(nupkg)
+            try {
+                zip.entries().each { e ->
+                    def name = e.name.substring(e.name.lastIndexOf('/') + 1)
+                    File target = null
+                    if (e.name.startsWith("runtimes/${ridName}/native/") && name.endsWith(".so")
+                            && !name.startsWith("libmscordaccore") && !name.startsWith("libmscordbi"))
+                        target = new File(libs, name)
+                    // Managed framework and the Java crypto jar are ABI-neutral: take them from the first RID.
+                    else if (idx == 0 && e.name.startsWith("runtimes/${ridName}/lib/net10.0/") && name.endsWith(".dll"))
+                        target = new File(fw, name)
+                    else if (idx == 0 && e.name.startsWith("runtimes/${ridName}/native/") && name.endsWith(".jar"))
+                        target = new File(dotnetDir, "libs/" + name)
+                    if (target != null) zip.getInputStream(e).withStream { i -> target.withOutputStream { o -> o << i } }
+                }
+            } finally {
+                zip.close()
+            }
         }
         stamp.text = dotnetVersion
     }
