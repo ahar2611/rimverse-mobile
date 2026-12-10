@@ -118,7 +118,15 @@ public class PremiumActivity extends AppCompatActivity {
         }
         ImageView heroView = findViewById(R.id.pd_hero);
         if (hero != null) heroView.setImageBitmap(hero);
-        else heroView.setImageResource(R.drawable.pd_hero_fallback);
+        else {
+            // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
+            heroView.setImageResource(R.drawable.pd_hero_fallback);
+            android.view.ViewGroup.LayoutParams lp = heroView.getLayoutParams();
+            if (lp.height != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
+                lp.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                heroView.setLayoutParams(lp);
+            }
+        }
 
         TextView label = findViewById(R.id.pd_label);
         TextView title = findViewById(R.id.pd_title);

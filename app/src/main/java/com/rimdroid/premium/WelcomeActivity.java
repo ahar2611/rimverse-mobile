@@ -61,6 +61,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private SteamQrSignIn qr;
     private String formError;
     private boolean landscape;
+    private boolean typing;
 
     private View qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
     private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView;
@@ -110,8 +111,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
             v.setPadding(safe.left, safe.top, safe.right, Math.max(safe.bottom, ime.bottom));
             // With the keyboard up only the form matters: the rest would collide with it.
-            boolean typing = ime.bottom > 0;
-            info.setVisibility(typing ? View.INVISIBLE : View.VISIBLE);
+            typing = ime.bottom > 0;
+            updateInfoVisibility();
             if (qrCard != null && typing) qrCard.setVisibility(View.GONE);
             else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME ? View.VISIBLE : View.GONE);
             return insets;
@@ -333,12 +334,20 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 : signingIn || m == Mode.FORM ? R.string.pd_w_back : R.string.pd_w_other);
         if (failed) secondary.setText(R.string.pd_w_other);
 
-        if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME ? View.VISIBLE : View.GONE);
+        if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME && !typing ? View.VISIBLE : View.GONE);
+        updateInfoVisibility();
         if (m == Mode.WELCOME && landscape) startQr(); else stopQr();
         if (m == Mode.FORM && TextUtils.isEmpty(user.getText())) {
             String last = SteamAccount.accountName(this);
             if (last != null) user.setText(last);
         }
+    }
+
+    /** The headline gives way while the keyboard is up, and in portrait to a form or sign-in card
+     *  (they share the lower half there; in landscape they sit side by side). */
+    private void updateInfoVisibility() {
+        boolean card = form.getVisibility() == View.VISIBLE || waitPanel.getVisibility() == View.VISIBLE;
+        info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
     }
 
     private String etaText(PremiumSetup s) {
