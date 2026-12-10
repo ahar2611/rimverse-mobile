@@ -622,6 +622,7 @@ In the cloud: %2$s
     <string name="pd_c_empty">Your colonies show up here once you save a game.</string>
     <string name="pd_c_import">Import</string>
     <string name="pd_c_backups">Backups</string>
+    <string name="pd_c_backups_meta">Tap one to bring it back as a save.</string>
     <string name="pd_c_day">Day %1$d</string>
     <string name="pd_c_latest">Latest · %1$s</string>
     <string name="pd_c_back_up">Back up</string>

@@ -14,7 +14,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -222,18 +221,17 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
-        PopupMenu menu = new PopupMenu(this, anchor, Gravity.CENTER);
-        menu.getMenu().add(0, 1, 0, R.string.pd_menu_gog);
-        menu.getMenu().add(0, 2, 1, R.string.pd_menu_import);
-        menu.getMenu().add(0, 3, 2, R.string.pd_menu_classic);
-        menu.setOnMenuItemClickListener(item -> {
-            Intent i = new Intent(this, LauncherActivity.class);
-            if (item.getItemId() == 1) i.putExtra(LauncherActivity.EXTRA_OPEN, "gog");
-            else if (item.getItemId() == 2) i.putExtra(LauncherActivity.EXTRA_OPEN, "new_instance");
-            startActivity(i);
-            return true;
-        });
-        menu.show();
+        new Sheet(this, getString(R.string.pd_w_other))
+                .item(getString(R.string.pd_menu_gog), () -> openClassicScreen("gog"))
+                .item(getString(R.string.pd_menu_import), () -> openClassicScreen("new_instance"))
+                .item(getString(R.string.pd_menu_classic), () -> openClassicScreen(null))
+                .show();
+    }
+
+    private void openClassicScreen(String screen) {
+        Intent i = new Intent(this, LauncherActivity.class);
+        if (screen != null) i.putExtra(LauncherActivity.EXTRA_OPEN, screen);
+        startActivity(i);
     }
 
     private void goHome() {

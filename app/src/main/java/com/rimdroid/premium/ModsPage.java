@@ -7,12 +7,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.rimdroid.InstanceShortcuts;
 import com.rimdroid.R;
@@ -251,7 +248,7 @@ final class ModsPage {
             GameInstance gi = host.instance();
             State next = gi == null ? s : load(app, gi);
             host.runOnUiThread(() -> {
-                if (!done) Toast.makeText(c, R.string.pd_m_failed, Toast.LENGTH_SHORT).show();
+                if (!done) host.say(c.getString(R.string.pd_m_failed));
                 fill(next);
             });
         }, "rd-mod-toggle").start();
@@ -310,31 +307,23 @@ final class ModsPage {
     }
 
     private void showActions(View anchor, State s, ModList.Mod m) {
-        PopupMenu menu = new PopupMenu(c, anchor, Gravity.END);
         long wid = ModUpdates.workshopId(m.folder);
-        if (wid > 0) menu.getMenu().add(0, 1, 0, R.string.pd_m_workshop_page);
-        if (m.canDelete() && s.editable) menu.getMenu().add(0, 2, 1, R.string.pd_m_remove);
-        if (menu.getMenu().size() == 0) return;
-        menu.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 1) {
-                host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid);
-            } else {
-                new MaterialAlertDialogBuilder(c)
-                        .setTitle(c.getString(R.string.pd_m_remove_title, m.name))
-                        .setMessage(R.string.pd_m_remove_meta)
-                        .setPositiveButton(R.string.pd_m_remove, (d, w) -> new Thread(() -> {
-                            boolean ok = ModList.delete(s.dir, m);
-                            host.runOnUiThread(() -> {
-                                if (!ok) Toast.makeText(c, R.string.pd_m_failed, Toast.LENGTH_SHORT).show();
-                                refresh();
-                            });
-                        }, "rd-mod-remove").start())
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
-            }
-            return true;
-        });
-        menu.show();
+        boolean removable = m.canDelete() && s.editable;
+        if (wid <= 0 && !removable) return;
+        Sheet sheet = new Sheet(host, m.name);
+        if (wid > 0) sheet.item(c.getString(R.string.pd_m_workshop_page),
+                () -> host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid));
+        if (removable) sheet.danger(c.getString(R.string.pd_m_remove), () -> new Sheet(host, c.getString(R.string.pd_m_remove_title, m.name))
+                .message(c.getString(R.string.pd_m_remove_meta))
+                .confirm(c.getString(R.string.pd_m_remove), true, () -> new Thread(() -> {
+                    boolean ok = ModList.delete(s.dir, m);
+                    host.runOnUiThread(() -> {
+                        if (!ok) host.say(c.getString(R.string.pd_m_failed));
+                        refresh();
+                    });
+                }, "rd-mod-remove").start())
+                .show());
+        sheet.show();
     }
 
     /** A Workshop link copied in Steam opens straight on that mod, ready to download. */
@@ -350,7 +339,7 @@ final class ModsPage {
         }
         Matcher mt = text == null ? null : WORKSHOP_ID.matcher(text);
         if (mt == null || !mt.find()) {
-            Toast.makeText(c, R.string.pd_m_paste_none, Toast.LENGTH_LONG).show();
+            host.say(c.getString(R.string.pd_m_paste_none));
             return;
         }
         host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + mt.group(1));

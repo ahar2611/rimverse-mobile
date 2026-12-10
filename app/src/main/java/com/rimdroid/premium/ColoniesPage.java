@@ -8,12 +8,9 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 
@@ -174,41 +171,27 @@ final class ColoniesPage {
     }
 
     private void showActions(View anchor, SaveFiles.Save s) {
-        PopupMenu menu = new PopupMenu(c, anchor, Gravity.END);
-        menu.getMenu().add(0, 1, 0, R.string.pd_c_back_up);
-        menu.getMenu().add(0, 2, 1, R.string.pd_c_export);
-        menu.getMenu().add(0, 3, 2, R.string.pd_c_delete);
-        menu.setOnMenuItemClickListener(item -> {
-            GameInstance gi = host.instance();
-            if (gi == null) return true;
-            switch (item.getItemId()) {
-                case 1:
-                    new Thread(() -> {
-                        File copy = SaveFiles.backUp(gi, s.file);
-                        host.runOnUiThread(() -> toast(copy != null ? R.string.pd_c_backed_up : R.string.pd_c_failed));
-                    }, "rd-backup").start();
-                    break;
-                case 2:
-                    host.exportSave(s.file);
-                    break;
-                default:
-                    new MaterialAlertDialogBuilder(c)
-                            .setTitle(c.getString(R.string.pd_c_delete_title, s.colony))
-                            .setMessage(R.string.pd_c_delete_meta)
-                            .setPositiveButton(R.string.pd_c_delete, (d, w) -> new Thread(() -> {
-                                boolean ok = SaveFiles.remove(gi, s.file);
-                                host.runOnUiThread(() -> {
-                                    toast(ok ? R.string.pd_c_deleted : R.string.pd_c_failed);
-                                    refresh();
-                                    host.refreshHome();
-                                });
-                            }, "rd-delete").start())
-                            .setNegativeButton(android.R.string.cancel, null)
-                            .show();
-            }
-            return true;
-        });
-        menu.show();
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        // The title names the save, so it's clear which card the menu is for.
+        new Sheet(host, s.colony + "  ·  " + s.fileLabel())
+                .item(c.getString(R.string.pd_c_back_up), () -> new Thread(() -> {
+                    File copy = SaveFiles.backUp(gi, s.file);
+                    host.runOnUiThread(() -> toast(copy != null ? R.string.pd_c_backed_up : R.string.pd_c_failed));
+                }, "rd-backup").start())
+                .item(c.getString(R.string.pd_c_export), () -> host.exportSave(s.file))
+                .danger(c.getString(R.string.pd_c_delete), () -> new Sheet(host, c.getString(R.string.pd_c_delete_title, s.colony))
+                        .message(c.getString(R.string.pd_c_delete_meta))
+                        .confirm(c.getString(R.string.pd_c_delete), true, () -> new Thread(() -> {
+                            boolean ok = SaveFiles.remove(gi, s.file);
+                            host.runOnUiThread(() -> {
+                                toast(ok ? R.string.pd_c_deleted : R.string.pd_c_failed);
+                                refresh();
+                                host.refreshHome();
+                            });
+                        }, "rd-delete").start())
+                        .show())
+                .show();
     }
 
     private void showBackups(View anchor) {
@@ -218,35 +201,29 @@ final class ColoniesPage {
             List<File> backups = SaveFiles.backups(gi);
             host.runOnUiThread(() -> {
                 if (backups.isEmpty()) { toast(R.string.pd_c_no_backups); return; }
-                PopupMenu menu = new PopupMenu(c, anchor, Gravity.START);
+                Sheet sheet = new Sheet(host, c.getString(R.string.pd_c_backups))
+                        .message(c.getString(R.string.pd_c_backups_meta));
                 DateFormat df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
-                for (int i = 0; i < backups.size(); i++) {
-                    File b = backups.get(i);
+                for (File b : backups) {
                     String n = b.getName();
                     int dot = n.indexOf(" · ");
                     String name = dot > 0 ? n.substring(0, dot) : n.replace(".rws", "");
-                    menu.getMenu().add(0, i, i, name + "  ·  " + df.format(new Date(b.lastModified())));
-                }
-                menu.setOnMenuItemClickListener(item -> {
-                    File b = backups.get(item.getItemId());
-                    new Thread(() -> {
+                    sheet.item(name + "  ·  " + df.format(new Date(b.lastModified())), () -> new Thread(() -> {
                         File back = SaveFiles.restore(gi, b);
                         host.runOnUiThread(() -> {
                             if (back == null) toast(R.string.pd_c_failed);
-                            else Toast.makeText(c, c.getString(R.string.pd_c_restored,
-                                    back.getName().replace(".rws", "")), Toast.LENGTH_SHORT).show();
+                            else host.say(c.getString(R.string.pd_c_restored, back.getName().replace(".rws", "")));
                             refresh();
                             host.refreshHome();
                         });
-                    }, "rd-restore").start();
-                    return true;
-                });
-                menu.show();
+                    }, "rd-restore").start());
+                }
+                sheet.show();
             });
         }, "rd-backups").start();
     }
 
     private void toast(int res) {
-        Toast.makeText(c, res, Toast.LENGTH_SHORT).show();
+        host.say(c.getString(res));
     }
 }

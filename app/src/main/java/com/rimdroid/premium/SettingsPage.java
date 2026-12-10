@@ -5,12 +5,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.rimdroid.BuildConfig;
 import com.rimdroid.InstanceSettings;
@@ -30,8 +27,7 @@ final class SettingsPage {
     private final PremiumActivity host;
     private final Context c;
     private int versionTaps;
-    /** One toast at a time: each tap replaces the last, so the count never lags behind. */
-    private static Toast toast;
+    private Runnable resetVersion;
 
     SettingsPage(PremiumActivity host) {
         this.host = host;
@@ -106,32 +102,28 @@ final class SettingsPage {
         LinearLayout g = PdUi.group(c);
         LinearLayout[] fps = new LinearLayout[1];
         fps[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_fps), fpsLabel(is.getFpsCap()), v -> {
-            PopupMenu m = new PopupMenu(c, v, Gravity.END);
-            m.getMenu().add(0, 0, 0, R.string.pd_set_fps_max);
-            m.getMenu().add(0, 60, 1, c.getString(R.string.pd_set_fps_n, 60));
-            m.getMenu().add(0, 30, 2, c.getString(R.string.pd_set_fps_n, 30));
-            m.setOnMenuItemClickListener(item -> {
-                is.setFpsCap(item.getItemId());
-                PdUi.setValue(fps[0], fpsLabel(item.getItemId()));
-                return true;
-            });
-            m.show();
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_set_fps));
+            for (int cap : new int[]{0, 60, 30}) {
+                sh.option(fpsLabel(cap), is.getFpsCap() == cap, () -> {
+                    is.setFpsCap(cap);
+                    PdUi.setValue(fps[0], fpsLabel(cap));
+                });
+            }
+            sh.show();
         });
         PdUi.addRow(g, fps[0]);
 
         LauncherPreferences prefs = LauncherPreferences.requireSingleton();
         LinearLayout[] hud = new LinearLayout[1];
         hud[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_hud), hudLabel(prefs.getHudMode()), v -> {
-            PopupMenu m = new PopupMenu(c, v, Gravity.END);
-            m.getMenu().add(0, LauncherPreferences.HUD_OFF, 0, R.string.pd_set_hud_off);
-            m.getMenu().add(0, LauncherPreferences.HUD_FPS, 1, R.string.pd_set_hud_fps);
-            m.getMenu().add(0, LauncherPreferences.HUD_FULL, 2, R.string.pd_set_hud_full);
-            m.setOnMenuItemClickListener(item -> {
-                prefs.setHudMode(item.getItemId());
-                PdUi.setValue(hud[0], hudLabel(item.getItemId()));
-                return true;
-            });
-            m.show();
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_set_hud));
+            for (int mode : new int[]{LauncherPreferences.HUD_OFF, LauncherPreferences.HUD_FPS, LauncherPreferences.HUD_FULL}) {
+                sh.option(hudLabel(mode), prefs.getHudMode() == mode, () -> {
+                    prefs.setHudMode(mode);
+                    PdUi.setValue(hud[0], hudLabel(mode));
+                });
+            }
+            sh.show();
         });
         PdUi.addRow(g, hud[0]);
 
@@ -148,18 +140,16 @@ final class SettingsPage {
         LinearLayout[] steam = new LinearLayout[1];
         steam[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
             if (!SteamAccount.isSignedIn(c)) {
-                Toast.makeText(c, R.string.pd_set_steam_later, Toast.LENGTH_SHORT).show();
+                host.say(c.getString(R.string.pd_set_steam_later));
                 return;
             }
             String name = SteamAccount.accountName(c);
-            new MaterialAlertDialogBuilder(c)
-                    .setTitle(R.string.pd_set_sign_out_title)
-                    .setMessage(name == null ? null : c.getString(R.string.pd_set_sign_out_meta, name))
-                    .setPositiveButton(R.string.pd_set_sign_out, (d, w) -> {
+            new Sheet(host, c.getString(R.string.pd_set_sign_out_title))
+                    .message(name == null ? null : c.getString(R.string.pd_set_sign_out_meta, name))
+                    .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
                         SteamAccount.signOut(c);
                         PdUi.setValue(steam[0], steamLabel());
                     })
-                    .setNegativeButton(android.R.string.cancel, null)
                     .show();
         });
         PdUi.addRow(g, steam[0]);
@@ -172,7 +162,7 @@ final class SettingsPage {
         LinearLayout ver = PdUi.valueRow(c, c.getString(R.string.pd_set_version), version);
         ver.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
         ver.setClickable(true);
-        ver.setOnClickListener(v -> tapVersion());
+        ver.setOnClickListener(v -> tapVersion(ver, version));
         PdUi.addRow(g, ver);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openClassic("bug_report")));
         addSection(col, R.string.pd_set_about, g);
@@ -191,33 +181,30 @@ final class SettingsPage {
         on.setOnCheckedChangeListener((b, checked) -> {
             if (checked) return;
             setDevMode(false);
-            say(c.getString(R.string.pd_dev_off));
+            host.say(c.getString(R.string.pd_dev_off));
             host.showPage(PremiumActivity.PAGE_SETTINGS);
         });
         PdUi.addRow(g, PdUi.row(c, c.getString(R.string.pd_dev_mode), null, on));
         addSection(col, R.string.pd_dev_title, g);
     }
 
-    private void say(CharSequence text) {
-        if (toast != null) toast.cancel();
-        toast = Toast.makeText(c, text, Toast.LENGTH_SHORT);
-        toast.show();
-    }
-
-    /** Seven taps on the version, as on Android itself; the last few count down. */
-    private void tapVersion() {
+    /** Seven taps on the version, as on Android itself; the last few count down in the row. */
+    private void tapVersion(LinearLayout row, String version) {
         if (devMode()) {
-            say(c.getString(R.string.pd_dev_already));
+            host.say(c.getString(R.string.pd_dev_already));
             return;
         }
         versionTaps++;
         int left = TAPS - versionTaps;
         if (left <= 0) {
             setDevMode(true);
-            say(c.getString(R.string.pd_dev_on));
+            host.say(c.getString(R.string.pd_dev_on));
             host.showPage(PremiumActivity.PAGE_SETTINGS);
-        } else if (left <= 3) {
-            say(c.getResources().getQuantityString(R.plurals.pd_dev_taps, left, left));
+        } else if (left <= 4) {
+            PdUi.setValue(row, c.getResources().getQuantityString(R.plurals.pd_dev_taps, left, left));
+            row.removeCallbacks(resetVersion);
+            resetVersion = () -> { versionTaps = 0; PdUi.setValue(row, version); };
+            row.postDelayed(resetVersion, 3000);
         }
     }
 

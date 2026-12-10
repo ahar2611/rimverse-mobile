@@ -12,7 +12,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -230,7 +229,7 @@ public class PremiumActivity extends AppCompatActivity {
         try {
             importPicker.launch(new String[]{"*/*"});
         } catch (android.content.ActivityNotFoundException e) {
-            android.widget.Toast.makeText(this, R.string.pd_c_failed, android.widget.Toast.LENGTH_SHORT).show();
+            say(getString(R.string.pd_c_failed));
         }
     }
 
@@ -239,7 +238,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (uri == null || gi == null) return;
         String name = displayName(uri);
         if (name != null && !name.toLowerCase(java.util.Locale.ROOT).endsWith(".rws")) {
-            android.widget.Toast.makeText(this, R.string.pd_c_not_a_save, android.widget.Toast.LENGTH_LONG).show();
+            say(getString(R.string.pd_c_not_a_save));
             return;
         }
         new Thread(() -> {
@@ -249,8 +248,7 @@ public class PremiumActivity extends AppCompatActivity {
             } catch (Exception ignored) { }
             File done = dest;
             ui.post(() -> {
-                android.widget.Toast.makeText(this, done != null ? R.string.pd_c_imported : R.string.pd_c_failed,
-                        android.widget.Toast.LENGTH_SHORT).show();
+                say(getString(done != null ? R.string.pd_c_imported : R.string.pd_c_failed));
                 if (colonies != null) colonies.refresh();
                 refreshHome();
             });
@@ -263,7 +261,7 @@ public class PremiumActivity extends AppCompatActivity {
             exportPicker.launch(save.getName());
         } catch (android.content.ActivityNotFoundException e) {
             pendingExport = null;
-            android.widget.Toast.makeText(this, R.string.pd_c_failed, android.widget.Toast.LENGTH_SHORT).show();
+            say(getString(R.string.pd_c_failed));
         }
     }
 
@@ -278,8 +276,7 @@ public class PremiumActivity extends AppCompatActivity {
                 if (out != null) { SaveFiles.pipe(in, out); ok = true; }
             } catch (Exception ignored) { }
             boolean done = ok;
-            ui.post(() -> android.widget.Toast.makeText(this, done ? R.string.pd_c_exported : R.string.pd_c_failed,
-                    android.widget.Toast.LENGTH_SHORT).show());
+            ui.post(() -> say(getString(done ? R.string.pd_c_exported : R.string.pd_c_failed)));
         }, "rd-export").start();
     }
 
@@ -417,16 +414,36 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     private void showMore(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor, Gravity.END);
+        Sheet sheet = new Sheet(this, null);
         // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
-        if (SettingsPage.devMode()) menu.getMenu().add(0, 1, 0, R.string.pd_menu_classic);
-        menu.getMenu().add(0, 2, 1, R.string.pd_menu_add_game);
-        menu.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 1) openClassic(null);
-            else openClassic("download");
-            return true;
-        });
-        menu.show();
+        if (SettingsPage.devMode()) sheet.item(getString(R.string.pd_menu_classic), () -> openClassic(null));
+        sheet.item(getString(R.string.pd_menu_add_game), () -> openClassic("download"));
+        sheet.show();
+    }
+
+    private TextView note;
+    private final Runnable hideNote = () -> {
+        if (note != null) note.animate().alpha(0f).setDuration(200).start();
+    };
+
+    /** A short line at the top of the screen, in the app's own style (not a system toast). */
+    void say(CharSequence text) {
+        if (note == null) {
+            note = PdUi.text(this, "", 14, 500, PdUi.TEXT);
+            note.setGravity(Gravity.CENTER);
+            note.setPadding(dp(18), dp(10), dp(18), dp(10));
+            note.setBackground(PdUi.rounded(0xF2141619, PdUi.GLASS_STROKE, this, 100));
+            note.setElevation(dp(12));
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2,
+                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = dp(18);
+            ((android.widget.FrameLayout) findViewById(R.id.pd_content)).addView(note, lp);
+        }
+        note.setText(text);
+        note.setAlpha(0f);
+        note.animate().alpha(1f).setDuration(150).start();
+        ui.removeCallbacks(hideNote);
+        ui.postDelayed(hideNote, 2600);
     }
 
     void play() {
