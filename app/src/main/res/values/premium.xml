@@ -10,8 +10,7 @@
     <color name="pd_glass_stroke">#17FFFFFF</color>
     <color name="pd_ghost">#14FFFFFF</color>
     <color name="pd_ghost_stroke">#1AFFFFFF</color>
-    <color name="pd_amber_top">#F6C463</color>
-    <color name="pd_amber_bottom">#E3A036</color>
+    <color name="pd_amber_solid">#EDB24C</color>
     <color name="pd_amber">#F2C46A</color>
     <color name="pd_on_amber">#1D1406</color>
     <color name="pd_rail_active">#F4F1EA</color>
