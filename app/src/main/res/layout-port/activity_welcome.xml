@@ -11,14 +11,14 @@
     <FrameLayout android:id="@+id/pd_content" android:layout_width="match_parent" android:layout_height="match_parent">
         <LinearLayout android:id="@+id/pd_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical"
-            android:layout_gravity="top|start" android:layout_marginStart="24dp" android:layout_marginTop="28dp">
+            android:layout_gravity="top|start" android:layout_marginStart="20dp" android:layout_marginTop="28dp">
             <TextView style="@style/PdText" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/pd_brand"
                 android:gravity="center" android:text="R" android:textSize="15sp" android:textFontWeight="800" android:textColor="@color/pd_on_amber"
                 android:importantForAccessibility="no" />
             <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="10dp" android:text="@string/pd_brand" android:textSize="14sp" android:textFontWeight="700" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/w_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginBottom="200dp" android:orientation="vertical">
+        <LinearLayout android:id="@+id/w_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="200dp" android:orientation="vertical">
             <TextView android:id="@+id/w_label" style="@style/PdText.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp" android:visibility="gone" />
             <LinearLayout android:id="@+id/w_percent_row" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -43,7 +43,7 @@
                 <LinearLayout android:id="@+id/w_dlc_row" android:layout_width="wrap_content" android:layout_height="30dp" android:orientation="horizontal" />
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/w_panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginBottom="24dp" android:orientation="vertical">
+        <LinearLayout android:id="@+id/w_panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="24dp" android:orientation="vertical">
             <!-- Sign-in form -->
             <LinearLayout android:id="@+id/w_form" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="14dp" android:layout_marginBottom="10dp" android:background="@drawable/pd_glass" android:visibility="gone">

@@ -144,7 +144,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         PremiumSetup s = PremiumSetup.get();
         if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
-            if (HomeModel.load().instance != null) { goHome(); return; }   // a game arrived another way
+            if (HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
             SteamAccount account = SteamAccount.load(this);
             if (account != null) s.startWithSession(this, account);
         }

@@ -143,7 +143,28 @@ public class PremiumActivity extends AppCompatActivity {
             playText.setText(R.string.pd_play);
         }
         meta.setVisibility(meta.length() == 0 ? View.GONE : View.VISIBLE);
+        fitTitle(title);
         bindExpansions(m);
+    }
+
+    /** Big, but never broken inside a word: steps the size down until the longest word fits. */
+    private void fitTitle(TextView title) {
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48);
+        title.post(() -> {
+            int avail = title.getWidth() - title.getPaddingLeft() - title.getPaddingRight();
+            if (avail <= 0) return;
+            android.text.TextPaint p = new android.text.TextPaint(title.getPaint());
+            float density = getResources().getDisplayMetrics().scaledDensity;
+            String[] words = title.getText().toString().split("\\s+");
+            float sp = 48;
+            for (; sp > 26; sp -= 2) {
+                p.setTextSize(sp * density);
+                boolean fits = true;
+                for (String w : words) if (p.measureText(w) > avail) { fits = false; break; }
+                if (fits) break;
+            }
+            if (sp != 48) title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        });
     }
 
     private static StringBuilder sep(StringBuilder sb) {

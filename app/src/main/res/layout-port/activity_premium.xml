@@ -30,7 +30,7 @@
                 android:text="@string/pd_install" android:textSize="13sp" android:textFontWeight="600" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pd_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-            android:layout_gravity="bottom" android:layout_marginStart="24dp" android:layout_marginEnd="24dp" android:layout_marginBottom="196dp">
+            android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="196dp">
             <TextView android:id="@+id/pd_label" style="@style/PdText.Label" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/pd_continue" />
             <TextView android:id="@+id/pd_title" style="@style/PdText.Hero" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -51,7 +51,7 @@
         </LinearLayout>
         <LinearLayout android:id="@+id/pd_actions" android:layout_width="match_parent" android:layout_height="@dimen/pd_play_height"
             android:orientation="horizontal"
-            android:layout_gravity="bottom" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginBottom="104dp">
+            android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="104dp">
             <ImageButton android:id="@+id/pd_more" android:layout_width="@dimen/pd_play_height" android:layout_height="@dimen/pd_play_height"
                 android:layout_marginEnd="10dp" android:background="@drawable/pd_glass_button" android:src="@drawable/ic_pd_more"
                 android:contentDescription="@string/pd_more" />
@@ -64,7 +64,7 @@
             </LinearLayout>
         </LinearLayout>
         <LinearLayout android:id="@+id/pd_nav" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_gravity="bottom" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginBottom="18dp"
+            android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="18dp"
             android:orientation="horizontal" android:padding="6dp" android:background="@drawable/pd_glass_rail">
         <LinearLayout android:id="@+id/pd_nav_home" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center"

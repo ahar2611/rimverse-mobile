@@ -22,7 +22,7 @@ public final class HomeModel {
 
     /** The instance Home plays: the last one played, else the first complete one; null if none. */
     public GameInstance instance;
-    /** The newest save's name without ".rws", or null when the instance has no saves yet. */
+    /** The colony's name from the newest save (its file name if unreadable), or null with no saves yet. */
     public String colonyName;
     /** When that save was written, in ms; 0 when there is none. */
     public long savedAt;
@@ -35,8 +35,20 @@ public final class HomeModel {
     /** Expansion names present in this instance's Data/ folder. */
     public final List<String> expansions = new ArrayList<>();
 
+    /** Whether there is a game to play, without reading any save. */
+    public static boolean hasGame() {
+        return pickInstance() != null;
+    }
+
     public static HomeModel load() {
         HomeModel m = new HomeModel();
+        GameInstance pick = pickInstance();
+        m.instance = pick;
+        if (pick == null) return m;
+        return fill(m, pick);
+    }
+
+    private static GameInstance pickInstance() {
         GameInstanceManager mgr = GameInstanceManager.requireSingleton();
         mgr.reload();
         String last = LauncherPreferences.requireSingleton().getLastInstanceName();
@@ -49,18 +61,24 @@ public final class HomeModel {
                 if (gi.isInstalled()) { pick = gi; break; }
             }
         }
-        m.instance = pick;
-        if (pick == null) return m;
+        return pick;
+    }
 
+    private static HomeModel fill(HomeModel m, GameInstance pick) {
         File userData = pick.getUserDataDir();
         File[] saves = new File(userData, "Saves").listFiles((d, n) -> n.endsWith(".rws"));
+        File newest = null;
         if (saves != null) {
             for (File f : saves) {
                 if (f.lastModified() > m.savedAt) {
                     m.savedAt = f.lastModified();
-                    m.colonyName = f.getName().substring(0, f.getName().length() - 4);
+                    newest = f;
                 }
             }
+        }
+        if (newest != null) {
+            String name = colonyNameOf(newest);
+            m.colonyName = name != null ? name : newest.getName().substring(0, newest.getName().length() - 4);
         }
 
         File session = new File(userData, "RimDroid/last-session.properties");
@@ -84,6 +102,52 @@ public final class HomeModel {
             if (new File(data, e[1]).isDirectory()) m.expansions.add(e[0]);
         }
         return m;
+    }
+
+    private static String cachedPath;
+    private static long cachedStamp;
+    private static String cachedName;
+
+    /**
+     * The player's faction name in a save, which is the name the player gave the colony (an
+     * autosave's file name says nothing). The faction list comes early in the file, so only its
+     * start is read; remembered per file and time, so Home does not read the save again on resume.
+     */
+    static synchronized String colonyNameOf(File save) {
+        String path = save.getAbsolutePath();
+        long stamp = save.lastModified() ^ save.length();
+        if (path.equals(cachedPath) && stamp == cachedStamp) return cachedName;
+        String found = null;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                new java.io.FileInputStream(save), java.nio.charset.StandardCharsets.UTF_8), 1 << 16)) {
+            boolean inFactions = false, playerFaction = false;
+            long read = 0;
+            for (String line; (line = r.readLine()) != null && read < 64L * 1024 * 1024; ) {
+                read += line.length() + 1;
+                if (!inFactions) {
+                    if (line.contains("<allFactions>")) inFactions = true;
+                    continue;
+                }
+                if (line.contains("</allFactions>")) break;
+                String t = line.trim();
+                if (t.equals("<li>")) playerFaction = false;
+                else if (t.startsWith("<def>Player")) playerFaction = true;
+                else if (playerFaction && t.startsWith("<name>") && t.endsWith("</name>")) {
+                    found = unescape(t.substring(6, t.length() - 7)).trim();
+                    if (found.isEmpty()) found = null;
+                    break;
+                }
+            }
+        } catch (Exception ignored) { /* the file name stands in */ }
+        cachedPath = path;
+        cachedStamp = stamp;
+        cachedName = found;
+        return found;
+    }
+
+    private static String unescape(String s) {
+        return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+                .replace("&apos;", "'").replace("&amp;", "&");
     }
 
     /** "12 min ago", "3 h ago", "Yesterday", "4 days ago". */
