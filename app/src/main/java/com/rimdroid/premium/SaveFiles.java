@@ -42,6 +42,10 @@ final class SaveFiles {
             String n = file.getName();
             return n.endsWith(".rws") ? n.substring(0, n.length() - 4) : n;
         }
+        /** The file carries the colony's own name (the game's default), so naming it twice says nothing. */
+        boolean namedAfterColony() {
+            return fileLabel().trim().equalsIgnoreCase(colony.trim());
+        }
     }
 
     static File savesDir(GameInstance gi) {

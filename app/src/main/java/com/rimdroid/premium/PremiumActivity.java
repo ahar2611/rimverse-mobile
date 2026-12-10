@@ -432,11 +432,16 @@ public class PremiumActivity extends AppCompatActivity {
             note = PdUi.text(this, "", 14, 500, PdUi.TEXT);
             note.setGravity(Gravity.CENTER);
             note.setPadding(dp(18), dp(10), dp(18), dp(10));
-            note.setBackground(PdUi.rounded(0xF2141619, PdUi.GLASS_STROKE, this, 100));
+            note.setBackground(PdUi.rounded(PdUi.SHEET, 0x24FFFFFF, this, 100));
             note.setElevation(dp(12));
+            note.setMaxWidth(getResources().getDisplayMetrics().widthPixels - dp(64));
+            // Portrait: just above the bottom bar, where Android's own notes go, so it never sits on
+            // a page title. Landscape: top centre, clear of the title on the left. It takes no
+            // touches, so anything under it still works.
+            boolean port = PdUi.portrait(this);
             android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2,
-                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-            lp.topMargin = dp(18);
+                    (port ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL);
+            if (port) lp.bottomMargin = dp(112); else lp.topMargin = dp(18);
             ((android.widget.FrameLayout) findViewById(R.id.pd_content)).addView(note, lp);
         }
         note.setText(text);

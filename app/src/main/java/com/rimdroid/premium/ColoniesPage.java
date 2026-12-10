@@ -162,9 +162,13 @@ final class ColoniesPage {
         TextView m = PdUi.oneLine(PdUi.text(c, meta, 12.5f, 400, PdUi.MUTED));
         m.setPadding(0, PdUi.dp(c, 5), 0, 0);
         texts.addView(m);
-        TextView f = PdUi.oneLine(PdUi.text(c, latest ? c.getString(R.string.pd_c_latest, s.fileLabel()) : s.fileLabel(),
-                12, 600, latest ? PdUi.AMBER_TEXT : PdUi.FAINT));
+        boolean same = s.namedAfterColony();
+        String fileLine = latest ? (same ? c.getString(R.string.pd_c_latest_only) : c.getString(R.string.pd_c_latest, s.fileLabel()))
+                : s.fileLabel();
+        TextView f = PdUi.oneLine(PdUi.text(c, fileLine, 12, 600, latest ? PdUi.AMBER_TEXT : PdUi.FAINT));
         f.setPadding(0, PdUi.dp(c, 6), 0, 0);
+        // Kept (invisible) so every card stays the same height.
+        if (same && !latest) f.setVisibility(View.INVISIBLE);
         texts.addView(f);
         card.addView(texts, port ? new LinearLayout.LayoutParams(0, -1, 1f) : new LinearLayout.LayoutParams(-1, -2));
         return card;
@@ -174,7 +178,7 @@ final class ColoniesPage {
         GameInstance gi = host.instance();
         if (gi == null) return;
         // The title names the save, so it's clear which card the menu is for.
-        new Sheet(host, s.colony + "  ·  " + s.fileLabel())
+        new Sheet(host, s.namedAfterColony() ? s.colony : s.colony + "  ·  " + s.fileLabel())
                 .item(c.getString(R.string.pd_c_back_up), () -> new Thread(() -> {
                     File copy = SaveFiles.backUp(gi, s.file);
                     host.runOnUiThread(() -> toast(copy != null ? R.string.pd_c_backed_up : R.string.pd_c_failed));

@@ -74,9 +74,11 @@ final class Sheet {
 
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(PdUi.rounded(0xF2141619, PdUi.GLASS_STROKE, a, 20));
+        // Solid: on a dark card even a 5% see-through shows the buttons underneath.
+        card.setBackground(PdUi.rounded(PdUi.SHEET, PdUi.GLASS_STROKE, a, 20));
         card.setClipToOutline(true);
-        card.setPadding(0, PdUi.dp(a, 18), 0, PdUi.dp(a, confirm != null ? 16 : 8));
+        boolean headed = title != null || message != null;
+        card.setPadding(0, PdUi.dp(a, headed ? 18 : 8), 0, PdUi.dp(a, confirm != null ? 16 : 8));
 
         if (title != null) {
             TextView t = PdUi.text(a, title, 17, 700, PdUi.TEXT);
@@ -155,7 +157,9 @@ final class Sheet {
             w.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
             w.setGravity(port ? Gravity.BOTTOM : Gravity.CENTER);
             WindowManager.LayoutParams lp = w.getAttributes();
-            lp.y = port ? PdUi.dp(a, 112) : 0;   // above the bottom bar, under the thumb
+            // Portrait: over the bottom bar, flush with its lower edge, where the thumb is. Covering
+            // the bar whole looks deliberate; a sheet that stops halfway across it does not.
+            lp.y = port ? PdUi.dp(a, 18) : 0;
             lp.dimAmount = 0.55f;
             w.setAttributes(lp);
             w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);

@@ -627,6 +627,7 @@ In the cloud: %2$s
     <string name="pd_c_backups_meta">Tap one to bring it back as a save.</string>
     <string name="pd_c_day">Day %1$d</string>
     <string name="pd_c_latest">Latest · %1$s</string>
+    <string name="pd_c_latest_only">Latest</string>
     <string name="pd_c_back_up">Back up</string>
     <string name="pd_c_export">Save a copy to the phone</string>
     <string name="pd_c_delete">Delete</string>
