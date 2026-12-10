@@ -70,6 +70,10 @@ public class PremiumActivity extends AppCompatActivity {
 
         findViewById(R.id.pd_play).setOnClickListener(v -> play());
         findViewById(R.id.pd_more).setOnClickListener(this::showMore);
+        findViewById(R.id.pd_more).setOnLongClickListener(v -> {
+            startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
+            return true;
+        });
         findViewById(R.id.pd_brand).setOnLongClickListener(v -> { openClassic(null); return true; });
     }
 

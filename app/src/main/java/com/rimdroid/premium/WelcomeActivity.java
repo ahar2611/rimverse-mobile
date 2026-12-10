@@ -51,6 +51,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
     private enum Mode { WELCOME, FORM, SETUP }
 
+    /** Developer preview (long-press More on Home): the first-run flow with a game already
+     *  installed. A sign-in then installs a second copy; Home keeps playing the current one. */
+    public static final String EXTRA_PREVIEW = "preview";
+    private boolean preview;
+
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Mode mode = Mode.WELCOME;
     private SteamQrSignIn qr;
@@ -69,6 +74,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_welcome);
         landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        preview = getIntent().getBooleanExtra(EXTRA_PREVIEW, false);
         immersive();
 
         qrCard = findViewById(R.id.w_qr_card);
@@ -144,7 +150,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         PremiumSetup s = PremiumSetup.get();
         if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
-            if (HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
+            if (!preview && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
             SteamAccount account = SteamAccount.load(this);
             if (account != null) s.startWithSession(this, account);
         }

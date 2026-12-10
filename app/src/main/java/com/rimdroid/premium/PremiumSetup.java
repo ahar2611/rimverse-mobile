@@ -57,6 +57,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     private long percentStartAt;
     private int percentStart;
 
+    private String previousLast;
+
     private PremiumSetup() { }
 
     public Phase phase() { return phase; }
@@ -99,6 +101,9 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     private synchronized void start(Context context, SteamDownloadSpike dl, Phase first) {
         if (isRunning()) return;
         app = context.getApplicationContext();
+        // A copy installed beside an existing game must not take over Home's Play.
+        previousLast = HomeModel.hasGame()
+                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
         error = null;
         sessionRejected = false;
         percent = 0;
@@ -243,7 +248,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                     DownloadKeepAliveService.stop(app);
                     if (ok) {
                         com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
-                        com.rimdroid.LauncherPreferences.requireSingleton().setLastInstanceName(name);
+                        com.rimdroid.LauncherPreferences.requireSingleton()
+                                .setLastInstanceName(previousLast != null ? previousLast : name);
                         set(Phase.DONE);
                     } else {
                         fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
