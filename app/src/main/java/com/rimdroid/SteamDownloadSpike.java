@@ -366,7 +366,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 return;
             }
 
-            progress("Connected. Authenticating '" + username + "'...");
+            progress("Connected. Signing in...");
             authAttempts++;
             AuthSessionDetails details = new AuthSessionDetails();
             details.username = username;
@@ -382,8 +382,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             AuthPollResult poll = session.pollingWaitForResult().get();
             accountName = poll.getAccountName();
             refreshToken = poll.getRefreshToken();       // kept here; stored only by a caller that asked
-            Log.i(TAG, "AUTH OK: account=" + accountName
-                    + " tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
+            // The account name stays out of the log: logs get shared in bug reports.
+            Log.i(TAG, "AUTH OK: tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
             if (listener != null) listener.onSignedIn(accountName, refreshToken);
             logOnWithToken();
         } catch (Throwable t) {
