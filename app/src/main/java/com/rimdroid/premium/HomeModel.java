@@ -22,7 +22,7 @@ public final class HomeModel {
 
     /** The instance Home plays: the last one played, else the first complete one; null if none. */
     public GameInstance instance;
-    /** The colony's name from the newest save (its file name if unreadable), or null with no saves yet. */
+    /** The colony's name from the newest save ("Your colony" if unnamed), or null with no saves yet. */
     public String colonyName;
     /** When that save was written, in ms; 0 when there is none. */
     public long savedAt;
@@ -78,7 +78,8 @@ public final class HomeModel {
         }
         if (newest != null) {
             String name = colonyNameOf(newest);
-            m.colonyName = name != null ? name : newest.getName().substring(0, newest.getName().length() - 4);
+            // A colony the player never named: a friendly stand-in, never a save's file name.
+            m.colonyName = name != null ? name : "Your colony";
         }
 
         File session = new File(userData, "RimDroid/last-session.properties");
