@@ -412,6 +412,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         lod.setUsername(accountName);
         lod.setAccessToken(refreshToken);
         lod.setLoginID(149);
+        // A long-lived token stays valid only when the log-on says so: without this flag Steam
+        // ends the session (and its token) on log-off, and the stored sign-in is refused next time.
+        lod.setShouldRememberPassword(persistentSession || sessionProvided);
         progress("Logging in...");
         steamUser.logOn(lod);
     }

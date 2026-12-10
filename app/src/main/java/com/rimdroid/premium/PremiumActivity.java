@@ -121,11 +121,9 @@ public class PremiumActivity extends AppCompatActivity {
         else {
             // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
             heroView.setImageResource(R.drawable.pd_hero_fallback);
-            android.view.ViewGroup.LayoutParams lp = heroView.getLayoutParams();
-            if (lp.height != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
-                lp.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
-                heroView.setLayoutParams(lp);
-            }
+            // The scrim over it stretches too, or its fade would stop in a line at the art's height.
+            fillHeight(heroView);
+            fillHeight(findViewById(R.id.pd_scrim));
         }
 
         TextView label = findViewById(R.id.pd_label);
@@ -189,6 +187,15 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     /** One small glyph per expansion, in its own colour (shared with the setup screen). */
+    private static void fillHeight(android.view.View v) {
+        if (v == null) return;
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.height != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
+            lp.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+            v.setLayoutParams(lp);
+        }
+    }
+
     static void fillExpansions(LinearLayout row, java.util.List<String> names) {
         android.content.Context ctx = row.getContext();
         float density = ctx.getResources().getDisplayMetrics().density;

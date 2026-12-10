@@ -6,7 +6,7 @@
 
     <ImageView android:id="@+id/pd_hero" android:layout_width="match_parent" android:layout_height="560dp"
         android:scaleType="centerCrop" android:src="@drawable/pd_hero_fallback" android:importantForAccessibility="no" />
-    <View android:layout_width="match_parent" android:layout_height="560dp" android:background="@drawable/pd_scrim_port" />
+    <View android:id="@+id/pd_scrim" android:layout_width="match_parent" android:layout_height="560dp" android:background="@drawable/pd_scrim_port" />
 
     <FrameLayout android:id="@+id/pd_content" android:layout_width="match_parent" android:layout_height="match_parent">
         <LinearLayout android:id="@+id/pd_brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
