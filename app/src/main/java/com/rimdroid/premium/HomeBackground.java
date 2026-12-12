@@ -66,6 +66,23 @@ public final class HomeBackground {
         PdUi.ON_AMBER = a[2];
     }
 
+    /** The Thrumbo's page: this world's planet (up close) and its sky colours, top to bottom. */
+    static int petPlanet(Context c) {
+        switch (current(c)) {
+            case "amber": return R.drawable.pd_pet_planet_amber;
+            case "crimson": return R.drawable.pd_pet_planet_crimson;
+            default: return R.drawable.pd_pet_planet_ringed;
+        }
+    }
+
+    static int[] petSky(Context c) {
+        switch (current(c)) {
+            case "amber": return new int[]{0xFF050505, 0xFF100B09, 0xFF1E120C};
+            case "crimson": return new int[]{0xFF060405, 0xFF13080A, 0xFF240C10};
+            default: return new int[]{0xFF070912, 0xFF120F26, 0xFF24152A};
+        }
+    }
+
     /** The frosted art the pages sit on. */
     public static int frosted(Context c) { return (int) ALL[Math.max(0, index(current(c)))][2]; }
 }

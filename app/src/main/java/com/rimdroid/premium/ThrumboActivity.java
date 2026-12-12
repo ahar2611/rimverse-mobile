@@ -42,11 +42,11 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The Thrumbo's page, opened from its icon on Home: the Thrumbo on a hill under the night sky with
+ * The Thrumbo's page, opened from its icon on Home: the Thrumbo on its world's planet under the night sky with
  * a berry bush beside it, a speech bubble, and a glass panel with its hearts, happiness, tummy, the
  * news it brings and Feed / Pat. Tapping the Thrumbo pats it; tapping the bush feeds it.
  *
- * <p>Portrait: the hill above, the panel below. Landscape: the hill on the left, the panel on the right.
+ * <p>Portrait: the planet above, the panel below. Landscape: the planet on the left, the panel on the right.
  */
 public class ThrumboActivity extends AppCompatActivity {
     private static final int CREAM = 0xFFF3EFE6, INK = 0xFF15130F, PINK = 0xFFF27D8E, BERRY = 0xFFD04A62;
@@ -83,7 +83,7 @@ public class ThrumboActivity extends AppCompatActivity {
         root.addView(sky, new FrameLayout.LayoutParams(-1, -1));
         FrameLayout content = new FrameLayout(this);
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        // The glass panel shows the sky and the hill behind it, blurred.
+        // The glass panel shows the sky and the planet behind it, blurred.
         GlassLook.scene(root, sky);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
             Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -132,7 +132,7 @@ public class ThrumboActivity extends AppCompatActivity {
 
         pet.onPat = this::pat;
         pet.onFeed = this::feed;
-        // The hill sits under the Thrumbo's feet, wherever the layout puts it; the bubble above its head.
+        // The planet sits under the Thrumbo's feet, wherever the layout puts it; the bubble above its head.
         root.getViewTreeObserver().addOnGlobalLayoutListener(this::placeScene);
     }
 
@@ -416,22 +416,26 @@ public class ThrumboActivity extends AppCompatActivity {
         }
     }
 
-    // ---- placing the hill and the bubble ----
+    // ---- placing the planet and the bubble ----
 
-    private float hillX = -1, hillY = -1;
+    private float planetX = -1, planetY = -1, planetR = -1;
+    private Bitmap planetArt;
 
     private void placeScene() {
-        if (pet.getWidth() == 0 || root.getWidth() == 0) return;
+        if (pet.getWidth() == 0 || root.getWidth() == 0 || pet.planetR <= 0) return;
         int[] a = new int[2], b = new int[2];
         pet.getLocationInWindow(a);
         root.getLocationInWindow(b);
-        float x = a[0] - b[0] + pet.img.centerX();
-        float y = a[1] - b[1] + pet.feetY() - PdUi.dp(this, 6);
-        if (Math.abs(x - hillX) > 0.5f || Math.abs(y - hillY) > 0.5f) {
-            hillX = x;
-            hillY = y;
-            // A new drawable each time, so the glass re-blurs the sky with the hill in its new place.
-            sky.setBackground(new Sky(this, x, y, PdUi.portrait(this)));
+        float x = a[0] - b[0] + pet.planetX;
+        float y = a[1] - b[1] + pet.planetY;
+        float r = pet.planetR;
+        if (Math.abs(x - planetX) > 0.5f || Math.abs(y - planetY) > 0.5f || Math.abs(r - planetR) > 0.5f) {
+            planetX = x;
+            planetY = y;
+            planetR = r;
+            if (planetArt == null) planetArt = BitmapFactory.decodeResource(getResources(), HomeBackground.petPlanet(this));
+            // A new drawable each time, so the glass re-blurs the sky with the planet in its new place.
+            sky.setBackground(new Sky(this, planetArt, x, y, r));
         }
         placeBubble();
     }
@@ -492,25 +496,33 @@ public class ThrumboActivity extends AppCompatActivity {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** Night sky with stars, and the amber hill the Thrumbo stands on (its crest at x, y). */
+    /**
+     * The picked world's sky with stars, and its planet up close: the Thrumbo stands on top of it.
+     * The art is the same planet Home shows, drawn with its centre at (x, y) and radius r.
+     */
     private static final class Sky extends Drawable {
-        private final float hx, hy, dp;
-        private final boolean port;
+        // Where the disc sits in the art: centre at (1.6, 1.25) radii from the top left; 3.2 x 2 radii in all.
+        private static final float ART_L = 1.6f, ART_T = 1.25f, ART_B = 0.75f;
+        private final float px, py, pr, dp;
+        private final int[] cols;
+        private final Bitmap planet;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path hill = new Path();
+        private final Paint art = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        private final RectF dst = new RectF();
 
-        Sky(Context c, float x, float y, boolean port) {
-            hx = x;
-            hy = y;
-            this.port = port;
+        Sky(Context c, Bitmap planet, float x, float y, float r) {
+            this.planet = planet;
+            px = x;
+            py = y;
+            pr = r;
+            cols = HomeBackground.petSky(c);
             dp = c.getResources().getDisplayMetrics().density;
         }
 
         @Override public void draw(Canvas c) {
             android.graphics.Rect b = getBounds();
             int w = b.width(), h = b.height();
-            p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0xFF0B0E1A, 0xFF151327, 0xFF2A1D12},
-                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0, 0, 0, h, cols, new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
             c.drawRect(b, p);
             p.setShader(null);
             // Stars: the same sky every time.
@@ -525,35 +537,10 @@ public class ThrumboActivity extends AppCompatActivity {
                 c.drawCircle(sx, sy, sizes[r.nextInt(4)] * dp, p);
             }
             p.setAlpha(255);
-            // The hill: a wide dome from the crest down to the bottom edge.
-            float rx = port ? w * 0.9f : Math.max(w * 0.42f, 300 * dp), ry = port ? 120 * dp : 110 * dp;
-            hill.reset();
-            hill.addOval(hx - rx, hy, hx + rx, hy + 2 * ry, Path.Direction.CW);
-            hill.addRect(hx - rx, hy + ry, hx + rx, Math.max(h, hy + ry) + 1, Path.Direction.CW);
-            hill.setFillType(Path.FillType.WINDING);
-            p.setShader(new LinearGradient(0, hy, 0, Math.max(h, hy + ry), new int[]{0xFF6B4A26, 0xFF3E2A16, 0xFF1C130A},
-                    new float[]{0f, 0.35f, 1f}, Shader.TileMode.CLAMP));
-            c.drawPath(hill, p);
-            p.setShader(null);
-            // The light catches the crest.
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2 * dp);
-            p.setColor(0xCCB07A3C);
-            c.drawArc(hx - rx, hy, hx + rx, hy + 2 * ry, 200, 140, false, p);
-            // Grass tufts along the top.
-            p.setColor(0xFF4C6338);
-            p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeWidth(2.2f * dp);
-            float[] at = {-0.62f, -0.4f, -0.18f, 0.3f, 0.52f, 0.7f};
-            for (float f : at) {
-                float tx = hx + f * rx;
-                double k = (tx - hx) / rx;
-                float ty = hy + ry - (float) (ry * Math.sqrt(Math.max(0, 1 - k * k))) + 2 * dp;
-                c.drawLine(tx, ty, tx - 3 * dp, ty - 6 * dp, p);
-                c.drawLine(tx, ty, tx + 1 * dp, ty - 7 * dp, p);
-                c.drawLine(tx, ty, tx + 4 * dp, ty - 5 * dp, p);
+            if (planet != null) {
+                dst.set(px - ART_L * pr, py - ART_T * pr, px + ART_L * pr, py + ART_B * pr);
+                c.drawBitmap(planet, null, dst, art);
             }
-            p.setStyle(Paint.Style.FILL);
         }
 
         @Override public void setAlpha(int a) {}
@@ -562,12 +549,14 @@ public class ThrumboActivity extends AppCompatActivity {
     }
 
     /**
-     * The Thrumbo standing on its hill, and the berry bush beside it. It breathes and blinks; a pat
+     * The Thrumbo standing on its planet, and the berry bush beside it. It breathes and blinks; a pat
      * shuts its eyes happily and sends hearts up; a berry drops into its mouth and it chews; late at
      * night it naps.
      */
     static final class PetView extends View {
         private static final float IW = 728f, IH = 1184f;
+        /** Each foot in the art: left, right, bottom (fractions of the picture). */
+        private static final float[][] FEET = {{0.03f, 0.25f, 0.972f}, {0.28f, 0.49f, 0.996f}, {0.68f, 0.87f, 0.982f}};
         private final Bitmap body;
         private final boolean port;
         private final float dp;
@@ -577,6 +566,8 @@ public class ThrumboActivity extends AppCompatActivity {
         private final Drawable heart;
         private final Matrix m = new Matrix();
         final RectF img = new RectF();
+        /** The planet under its feet, in this view's coordinates. */
+        float planetX, planetY, planetR;
         private final RectF bush = new RectF(), tmp = new RectF();
         private final long start = SystemClock.uptimeMillis();
         private long patAt = -1, eatAt = -1, berryAt = -1;
@@ -605,14 +596,26 @@ public class ThrumboActivity extends AppCompatActivity {
 
         float feetY() { return img.bottom; }
 
+        /** The planet's top edge at x. */
+        float surfaceY(float x) {
+            float dx = Math.min(Math.abs(x - planetX), planetR);
+            return planetY - (float) Math.sqrt(planetR * planetR - dx * dx);
+        }
+
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-            float ih = Math.min(h * (port ? 0.6f : 0.58f), 250 * dp);
+            float ih = Math.min(h * (port ? 0.56f : 0.54f), 240 * dp);
             float iw = ih * IW / IH;
             float cx = w * (port ? 0.42f : 0.46f);
-            float feet = h - (port ? 46 : 62) * dp;
+            float feet = h - (port ? 70 : 84) * dp;
             img.set(cx - iw / 2, feet - ih, cx + iw / 2, feet);
+            // The planet's edge passes just behind the feet, so every foot (the far ones stand a little
+            // higher in the art) lands on its face, not on the rim's line.
+            planetR = Math.max(port ? w * 0.8f : w * 0.62f, 260 * dp);
+            planetX = cx;
+            planetY = feet - ih * 0.075f + planetR;
             float bw = 62 * dp, bh = 50 * dp;
-            bush.set(img.right + 18 * dp, feet - bh + 6 * dp, img.right + 18 * dp + bw, feet + 6 * dp);
+            float bx = img.right + 18 * dp, by = surfaceY(bx + bw / 2) + 10 * dp;
+            bush.set(bx, by - bh, bx + bw, by);
         }
 
         void pat() {
@@ -659,10 +662,18 @@ public class ThrumboActivity extends AppCompatActivity {
             boolean eating = eatAt > 0 && now - eatAt < 1400;
 
             drawBush(c);
-            // Shadow under the feet.
-            fill.setColor(0x4D000000);
-            tmp.set(img.centerX() - img.width() * 0.62f, img.bottom - 5 * dp, img.centerX() + img.width() * 0.62f, img.bottom + 5 * dp);
+            // A soft shadow under the body, and one under each foot so it sits on the ground.
+            fill.setColor(0x33000000);
+            tmp.set(img.left + img.width() * 0.02f, img.bottom - img.height() * 0.035f,
+                    img.left + img.width() * 0.9f, img.bottom + img.height() * 0.012f);
             c.drawOval(tmp, fill);
+            fill.setColor(0x59000000);
+            for (float[] f : FEET) {
+                float fx0 = img.left + img.width() * f[0], fx1 = img.left + img.width() * f[1];
+                float fy = img.top + img.height() * f[2], fh = img.height() * 0.018f;
+                tmp.set(fx0 - fh * 0.6f, fy - fh * 0.9f, fx1 + fh * 0.6f, fy + fh * 0.7f);
+                c.drawOval(tmp, fill);
+            }
 
             c.save();
             if (patting && moving) {
