@@ -219,6 +219,7 @@ public class ReportActivity extends AppCompatActivity {
                     JsonObject info = ReportSender.info(getApplicationContext(), gi);
                     StringBuilder sb = new StringBuilder();
                     for (Map.Entry<String, JsonElement> e : info.entrySet()) {
+                        if ("version".equals(e.getKey())) continue;   // the App line already says it
                         if (sb.length() > 0) sb.append('\n');
                         JsonElement val = e.getValue();
                         String s = val.isJsonArray() ? (val.getAsJsonArray().size() == 0 ? "-" : join(val)) : val.getAsString();
@@ -248,6 +249,7 @@ public class ReportActivity extends AppCompatActivity {
             case "ramGb": return "Memory (GB)";
             case "gpuDriver": return "Graphics";
             case "mods": return "Mods";
+            case "channel": return "Updates";
             default: return key;
         }
     }
