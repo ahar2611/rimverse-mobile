@@ -219,6 +219,8 @@ final class GlassLook {
                 s = s * 31 + Float.floatToIntBits(l.getAlpha());
                 s = s * 31 + l.getMatrix().hashCode();
                 s = s * 31 + l.getLeft() * 7919L + l.getTop();
+                // Home's turning planet: blur again as it turns.
+                if (l instanceof PlanetMotion) s = s * 31 + ((PlanetMotion) l).glassFrame();
             }
             return s;
         }

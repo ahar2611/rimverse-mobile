@@ -71,6 +71,7 @@ public class PremiumActivity extends AppCompatActivity {
     private WhatsNewCard whatsNew;
     private UpdatePill updates;
     private ThrumboIcon thrumbo;
+    private PlanetMotion planet;
     private Bitmap heroBitmap;
     private boolean launching;
     private String page = PAGE_HOME;
@@ -92,6 +93,7 @@ public class PremiumActivity extends AppCompatActivity {
         HomeBackground.applyAccent(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);
+        planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
         GlassLook.inflated(this);
         PdUi.shadeShortPortrait(this);
         PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.pd_info, R.id.pd_actions, R.id.pd_nav);
@@ -260,6 +262,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (more != null) more.setVisibility(SettingsPage.devMode() ? View.VISIBLE : View.GONE);
         if (updates != null) updates.refresh(home);
         if (thrumbo != null) thrumbo.refresh(home, model);
+        if (planet != null) planet.refresh(home, heroBitmap == null);
         findViewById(R.id.pd_dim).setVisibility(home ? View.GONE : View.VISIBLE);
         if (whatsNew != null) whatsNew.refresh(home);
         // Pages sit on frosted glass: the same art, blurred, under a lighter dim.
@@ -313,6 +316,7 @@ public class PremiumActivity extends AppCompatActivity {
         HomeModel shown = model;
         Context app = getApplicationContext();
         if (shown != null) new Thread(() -> ColonyWidget.updateAll(app, shown), "rd-widget-bg").start();
+        if (planet != null) planet.themeChanged();
         if (heroBitmap != null) return;   // a colony picture is showing instead
         ((ImageView) findViewById(R.id.pd_hero)).setImageResource(
                 PAGE_HOME.equals(page) ? HomeBackground.art(this) : HomeBackground.frosted(this));
@@ -505,6 +509,7 @@ public class PremiumActivity extends AppCompatActivity {
             fillHeight(heroView);
             fillHeight(findViewById(R.id.pd_scrim));
         }
+        if (planet != null) planet.refresh(PAGE_HOME.equals(page), hero == null);
 
         TextView label = findViewById(R.id.pd_label);
         TextView title = findViewById(R.id.pd_title);

@@ -183,6 +183,12 @@ final class SettingsPage {
         LinearLayout pr = PdUi.row(c, "Thrumbo on Home", null, pet);
         pr.setOnClickListener(v -> pet.toggle());
         PdUi.addRow(pg, pr);
+        // Home's planet turns slowly, its clouds drift, the rings shimmer and the stars twinkle.
+        MaterialSwitch moving = PdUi.toggle(c, PlanetMotion.switchedOn());
+        moving.setOnCheckedChangeListener((b, on) -> PlanetMotion.setSwitchedOn(on));
+        LinearLayout mr = PdUi.row(c, "Moving planets", null, moving);
+        mr.setOnClickListener(v -> moving.toggle());
+        PdUi.addRow(pg, mr);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
         plp.topMargin = PdUi.dp(c, 10);
         col.addView(pg, plp);
