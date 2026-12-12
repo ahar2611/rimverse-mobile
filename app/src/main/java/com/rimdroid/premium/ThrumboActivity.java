@@ -569,6 +569,7 @@ public class ThrumboActivity extends AppCompatActivity {
         /** The planet under its feet, in this view's coordinates. */
         float planetX, planetY, planetR;
         private final RectF bush = new RectF(), tmp = new RectF();
+        private float bushTilt;   // degrees, so the bush stands square on the curve
         private final long start = SystemClock.uptimeMillis();
         private long patAt = -1, eatAt = -1, berryAt = -1;
         private final List<long[]> hearts = new ArrayList<>();   // {start, x·100, y·100}
@@ -584,8 +585,19 @@ public class ThrumboActivity extends AppCompatActivity {
             body = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_stand);
             patEyes = PathParser.createPathFromPathData("M106,362 Q123,330 140,360 M224,360 Q246,326 268,358");
             napEyes = PathParser.createPathFromPathData("M106,348 Q123,368 140,350 M224,346 Q246,372 268,348");
-            bushShape = PathParser.createPathFromPathData("M6,46 C-2,40 2,26 12,26 C12,14 26,8 34,16 C42,8 58,14 54,28 C62,32 60,46 52,46 Z");
-            bushLeaves = PathParser.createPathFromPathData("M14,30 q6,-6 12,-2 M34,22 q6,-4 12,2");
+            // Three round lobes on a flat base (62 x 50 units, the base on y 46), one clean outline.
+            bushShape = new Path();
+            bushShape.addCircle(17, 33, 13, Path.Direction.CW);
+            Path p = new Path();
+            p.addCircle(32, 23, 16, Path.Direction.CW);
+            bushShape.op(p, Path.Op.UNION);
+            p.reset();
+            p.addCircle(47, 32, 12.5f, Path.Direction.CW);
+            bushShape.op(p, Path.Op.UNION);
+            p.reset();
+            p.addRoundRect(new RectF(5, 32, 57, 46), new float[]{0, 0, 0, 0, 7, 7, 7, 7}, Path.Direction.CW);
+            bushShape.op(p, Path.Op.UNION);
+            bushLeaves = PathParser.createPathFromPathData("M12,29 q5,-5 10,-2 M27,17 q5,-4 10,0 M43,27 q4,-3 8,0");
             heart = c.getDrawable(R.drawable.ic_pd_heart);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeCap(Paint.Cap.ROUND);
@@ -614,8 +626,13 @@ public class ThrumboActivity extends AppCompatActivity {
             planetX = cx;
             planetY = feet - ih * 0.075f + planetR;
             float bw = 62 * dp, bh = 50 * dp;
-            float bx = img.right + 18 * dp, by = surfaceY(bx + bw / 2) + 14 * dp;
+            float bx = img.right + 16 * dp, bc = bx + bw / 2;
+            // Its base sits on the planet at its middle (a hair under, so the flat base never shows a
+            // gap at the ends) and it leans with the curve.
+            float by = surfaceY(bc) + 2.5f * dp;
             bush.set(bx, by - bh, bx + bw, by);
+            float dx = Math.max(-planetR * 0.95f, Math.min(planetR * 0.95f, bc - planetX));
+            bushTilt = (float) Math.toDegrees(Math.asin(dx / planetR));
         }
 
         void pat() {
@@ -762,18 +779,39 @@ public class ThrumboActivity extends AppCompatActivity {
 
         private void drawBush(Canvas c) {
             c.save();
+            c.rotate(bushTilt, bush.centerX(), bush.bottom);
+            // A soft contact shadow on the ground, like the Thrumbo's.
+            fill.setColor(0x4D000000);
+            tmp.set(bush.left + bush.width() * 0.04f, bush.bottom - 3.5f * dp, bush.right - bush.width() * 0.04f, bush.bottom + 2.5f * dp);
+            c.drawOval(tmp, fill);
             c.translate(bush.left, bush.top);
             c.scale(bush.width() / 62f, bush.height() / 50f);
-            fill.setColor(0xFF33452A);
+            fill.setColor(0xFF3E6A3A);
             c.drawPath(bushShape, fill);
-            line.setColor(0xFF1A2414);
-            line.setStrokeWidth(2.5f);
+            c.save();
+            c.clipPath(bushShape);
+            // Light from the upper left (the same side as the Thrumbo's), shade along the base.
+            fill.setColor(0xFF5C8F4C);
+            c.drawCircle(13, 28, 8, fill);
+            c.drawCircle(27, 17, 10, fill);
+            c.drawCircle(43, 27, 7.5f, fill);
+            fill.setColor(0xFF7DB062);
+            c.drawCircle(25, 13, 4.5f, fill);
+            c.drawCircle(11, 25, 3.5f, fill);
+            fill.setColor(0xFF2B4B2C);
+            c.drawRect(0, 40, 62, 50, fill);
+            c.restore();
+            line.setColor(0xFF141826);
+            line.setStrokeWidth(2.6f);
             c.drawPath(bushShape, line);
-            line.setColor(0xFF4C6338);
+            line.setColor(0xFF2B4B2C);
+            line.setStrokeWidth(1.8f);
             c.drawPath(bushLeaves, line);
             // The berries still left today.
-            float[][] at = {{20, 36}, {34, 30}, {45, 38}};
+            float[][] at = {{20, 36}, {34, 29}, {46, 37}};
             for (int i = 0; i < Math.min(berries, at.length); i++) {
+                fill.setColor(0xFF141826);
+                c.drawCircle(at[i][0], at[i][1], 6.2f, fill);
                 fill.setColor(BERRY);
                 c.drawCircle(at[i][0], at[i][1], 5, fill);
                 fill.setColor(0xFFF7B3BE);

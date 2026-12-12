@@ -101,7 +101,9 @@ public final class BundledMobileUiMod {
                 Log.i(TAG, "Mobile UI " + version + " installed into " + instanceDir.getName());
             }
             // Also when Harmony only just arrived: the mod was left off for want of it.
-            if (firstInstall || harmonyNew) activate(instanceDir);
+            // Always on for players (Arsen's rule): switched back on before every start, unless
+            // Developer mode is on, where it may be switched off for testing.
+            if (firstInstall || harmonyNew || !devMode()) activate(instanceDir);
         } catch (Throwable t) {
             // The mod must never make an otherwise valid instance unlaunchable.
             Log.w(TAG, "Mobile UI sync skipped", t);
@@ -182,15 +184,20 @@ public final class BundledMobileUiMod {
         NodeList lists = doc.getElementsByTagName("activeMods");
         if (lists.getLength() == 0) return;
         Element active = (Element) lists.item(0);
-        if (has(active, PACKAGE_ID)) return;
+        if (has(active, PACKAGE_ID) && has(active, HARMONY_ID)) return;
         // Needs Harmony: switch it on only next to an installed Harmony, so the game never starts
         // with a mod whose dependency is missing.
         if (!has(active, HARMONY_ID) && !harmonyInstalled(instanceDir)) {
             Log.i(TAG, "Mobile UI installed but left off: Harmony is not installed yet");
             return;
         }
-        if (!has(active, HARMONY_ID)) append(doc, active, HARMONY_ID);
-        append(doc, active, PACKAGE_ID);
+        if (!has(active, HARMONY_ID)) {
+            // Harmony loads first, ahead of everything that patches with it.
+            Element li = doc.createElement("li");
+            li.setTextContent(HARMONY_ID);
+            active.insertBefore(li, active.getFirstChild());
+        }
+        if (!has(active, PACKAGE_ID)) append(doc, active, PACKAGE_ID);
         File tmp = new File(config.getPath() + ".rdtmp");
         Transformer t = TransformerFactory.newInstance().newTransformer();
         t.setOutputProperty(OutputKeys.INDENT, "yes");
@@ -199,6 +206,19 @@ public final class BundledMobileUiMod {
         }
         if (!tmp.renameTo(config)) throw new java.io.IOException("Cannot replace " + config);
         Log.i(TAG, "Mobile UI switched on in " + instanceDir.getName());
+    }
+
+    private static boolean devMode() {
+        try {
+            return SettingsPage.devMode();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Mods players can't switch off outside Developer mode: Rimverse Mobile and the Harmony it needs. */
+    static boolean lockedOn(String packageId) {
+        return (PACKAGE_ID.equalsIgnoreCase(packageId) || HARMONY_ID.equalsIgnoreCase(packageId)) && !devMode();
     }
 
     private static boolean harmonyInstalled(File instanceDir) {

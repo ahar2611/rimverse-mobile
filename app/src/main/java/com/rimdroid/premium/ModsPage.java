@@ -230,8 +230,11 @@ final class ModsPage {
             lp.setMarginEnd(PdUi.dp(c, 10));
             end.addView(b, lp);
         }
+        // Rimverse Mobile and Harmony stay on for players; only Developer mode can switch them off.
+        // (Off only when the launcher couldn't switch it on: then the switch still turns it on.)
+        boolean locked = active && BundledMobileUiMod.lockedOn(m.packageId);
         MaterialSwitch sw = PdUi.toggle(c, active);
-        sw.setEnabled(s.editable);
+        sw.setEnabled(s.editable && !locked);
         end.addView(sw);
         LinearLayout row = PdUi.row(c, m.name, sub, end);
         String ws = s.workshopIds.get(m.packageId);
@@ -245,7 +248,10 @@ final class ModsPage {
         }
         sw.setOnCheckedChangeListener((b, checked) -> toggle(s, m, checked));
         row.setOnLongClickListener(v -> { Haptics.play(v, Haptics.LONG_PRESS); showActions(v, s, m); return true; });
-        row.setOnClickListener(v -> { if (s.editable) sw.toggle(); });
+        row.setOnClickListener(v -> {
+            if (locked) host.say(c.getString(MOBILE_UI.equalsIgnoreCase(m.packageId) ? R.string.pd_m_always_on : R.string.pd_m_needed_on), Haptics.TAP);
+            else if (s.editable) sw.toggle();
+        });
         row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
         return row;
     }
