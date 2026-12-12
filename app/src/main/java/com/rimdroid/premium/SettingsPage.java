@@ -84,6 +84,7 @@ final class SettingsPage {
         GameInstance gi = host.instance();
         addPerformance(left);
         if (gi != null) addGame(left, new InstanceSettings(gi.getName()));
+        addDownloads(left);
         addBackground(right);
         addCommunity(right);
         addAccount(right);
@@ -205,6 +206,21 @@ final class SettingsPage {
             if (check != null) check.setVisibility(on ? View.VISIBLE : View.GONE);
             f.setSelected(on);
         }
+    }
+
+    /** L11: big downloads over mobile data ask first. A remembered "Don't ask again" shows below. */
+    private void addDownloads(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        MaterialSwitch ask = PdUi.toggle(c, DataGuard.asking());
+        LinearLayout ar = PdUi.row(c, "Ask before using mobile data", DataGuard.meta(), ask);
+        ask.setOnCheckedChangeListener((b, on) -> {
+            DataGuard.setAsking(on);
+            TextView sub = ar.findViewWithTag("subtitle");
+            if (sub != null) sub.setText(DataGuard.meta());
+        });
+        ar.setOnClickListener(v -> ask.toggle());
+        PdUi.addRow(g, ar);
+        addSection(col, R.string.pd_set_downloads, g);
     }
 
     private void addSection(LinearLayout col, int label, LinearLayout group) {

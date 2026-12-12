@@ -174,7 +174,13 @@ final class UpdatePill {
             TextView later = PdUi.ghostButton(host, host.getString(R.string.pd_upd_later), v -> { if (sheet != null) sheet.dismiss(); });
             row.addView(later, new LinearLayout.LayoutParams(0, h, 1f));
             TextView go = cream(PdUi.primaryButton(host, host.getString(R.string.pd_upd_go),
-                    v -> AppUpdate.download(host, () -> host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR))));
+                    v -> {
+                        // Over mobile data a big update asks first (L11); waiting closes the sheet.
+                        AppUpdate.Release known = AppUpdate.known();
+                        long bytes = known != null ? known.size : -1;
+                        DataGuard.check(host, bytes, () -> AppUpdate.download(host,
+                                () -> host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR)));
+                    }));
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, h, 1f);
             gl.setMarginStart(dp(10));
             row.addView(go, gl);

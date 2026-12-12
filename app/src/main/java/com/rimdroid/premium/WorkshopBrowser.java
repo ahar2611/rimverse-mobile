@@ -1225,13 +1225,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             new Sheet(this, getString(R.string.pd_wb_add_collection_q))
                     .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
                     .message(it.title + "\n" + getString(R.string.pd_wb_collection_meta, it.children.size()))
-                    .confirm(getString(R.string.pd_wb_add_collection), false, () -> startAdd(single(it)))
+                    .confirm(getString(R.string.pd_wb_add_collection), false, () -> startAdd(single(it), -1))
                     .show();
             return;
         }
         List<Long> missing = new ArrayList<>();
         for (Long c : it.children) if (!mine.contains(c) && !WorkshopDownload.get().busyWith(c)) missing.add(c);
-        if (missing.isEmpty()) { startAdd(single(it)); return; }
+        if (missing.isEmpty()) { startAdd(single(it), it.fileSize); return; }
         Haptics.play(list, Haptics.TAP);
         work.execute(() -> {
             List<WorkshopApi.Item> needs;
@@ -1255,7 +1255,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     }
 
     private void askWithNeeds(WorkshopApi.Item it, List<WorkshopApi.Item> needs) {
-        if (needs.isEmpty()) { startAdd(single(it)); return; }
+        if (needs.isEmpty()) { startAdd(single(it), it.fileSize); return; }
         String msg = needs.size() == 1 ? getString(R.string.pd_wb_needs_one, needs.get(0).title)
                 : getString(R.string.pd_wb_needs_many, needs.size());
         LinearLayout rows = PdUi.group(this);
@@ -1274,16 +1274,24 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                     Map<Long, String> m = new LinkedHashMap<>();
                     for (WorkshopApi.Item n : needs) m.put(n.id, n.title);   // what it needs goes first
                     m.put(it.id, it.title);
-                    startAdd(m);
+                    long bytes = 0;
+                    for (WorkshopApi.Item n : all) bytes += Math.max(0, n.fileSize);
+                    startAdd(m, bytes);
                 })
                 .show();
     }
 
-    private void startAdd(Map<Long, String> wanted) {
+    /** Starts the download; a big one over mobile data asks first (L11). bytes < 0: not known. */
+    private void startAdd(Map<Long, String> wanted, long bytes) {
         PdUi.askNotificationsOnce(this);
-        if (!WorkshopDownload.get().add(this, game, wanted)) return;
-        Haptics.play(list, Haptics.SUCCESS);
-        onDownloadChanged();
+        Context app = getApplicationContext();
+        GameInstance gi = game;
+        DataGuard.check(this, bytes, () -> {
+            if (!WorkshopDownload.get().add(isFinishing() ? app : this, gi, wanted)) return;
+            if (isFinishing()) return;
+            Haptics.play(list, Haptics.SUCCESS);
+            onDownloadChanged();
+        });
     }
 
     @Override

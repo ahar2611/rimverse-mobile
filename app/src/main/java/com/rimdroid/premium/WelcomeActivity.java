@@ -176,7 +176,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             if (!preview && !signInOnly && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
             // Signed in already: straight to setup (not in the preview, which is for looking around).
             SteamAccount account = preview || signInOnly ? null : SteamAccount.load(this);
-            if (account != null) { PdUi.askNotificationsOnce(this); s.startWithSession(this, account); }
+            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
         }
         s.attach(this);
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
@@ -216,7 +216,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             s.reset();
             if (signInOnly) { show(Mode.FORM); return; }
             SteamAccount account = SteamAccount.load(this);
-            if (account != null) { PdUi.askNotificationsOnce(this); s.startWithSession(this, account); }
+            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
             else show(Mode.FORM);
             return;
         }
@@ -428,7 +428,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                     Haptics.play(WelcomeActivity.this, Haptics.SUCCESS);
                     qr = null;
                     SteamAccount account = SteamAccount.load(WelcomeActivity.this);
-                    if (account != null) PremiumSetup.get().startWithSession(WelcomeActivity.this, account);
+                    if (account != null) getGame(PremiumSetup.get(), account);
                 });
             }
 
@@ -471,4 +471,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         View f = getCurrentFocus();
         if (imm != null && f != null) imm.hideSoftInputFromWindow(f.getWindowToken(), 0);
     }
+
+    /** The game is gigabytes: over mobile data it asks first (L11), and can wait for Wi-Fi. */
+    private void getGame(PremiumSetup s, SteamAccount account) {
+        android.content.Context app = getApplicationContext();
+        DataGuard.check(this, -1, () -> s.startWithSession(isFinishing() ? app : this, account));
+    }
+
 }

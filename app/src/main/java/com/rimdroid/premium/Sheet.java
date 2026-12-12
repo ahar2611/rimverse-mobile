@@ -78,6 +78,10 @@ final class Sheet {
     /** The question's way out, when "Cancel" isn't the right word ("Not now"). */
     Sheet cancelLabel(CharSequence l) { this.cancelLabel = l; return this; }
 
+    /** The left button does something of its own (not just close): "Use mobile data". */
+    Sheet other(CharSequence l, Runnable action) { this.cancelLabel = l; this.onOther = action; return this; }
+    private Runnable onOther;
+
     /** Own content under the title (the app icon grid), scrolling like the rows do. */
     Sheet content(View v) { this.content = v; return this; }
 
@@ -295,7 +299,10 @@ final class Sheet {
             bar.setBaselineAligned(false);
             if (!single) {
                 TextView cancel = button(cancelLabel != null ? cancelLabel : a.getString(android.R.string.cancel), 0);
-                cancel.setOnClickListener(v -> d.dismiss());
+                cancel.setOnClickListener(v -> {
+                    d.dismiss();
+                    if (onOther != null) onOther.run();
+                });
                 bar.addView(cancel, new LinearLayout.LayoutParams(0, dp(52), 1f));
             }
             if (confirm != null) {

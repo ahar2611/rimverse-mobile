@@ -812,6 +812,7 @@ In the cloud: %2$s
     <string name="pd_m_remove_title">Remove %1$s?</string>
     <string name="pd_m_remove_meta">You can add it again from the Workshop.</string>
     <string name="pd_set_title">Settings</string>
+    <string name="pd_set_downloads">Downloads</string>
     <string name="pd_perf_title">Performance</string>
     <string name="pd_perf_battery">Battery</string>
     <string name="pd_perf_balanced">Balanced</string>
