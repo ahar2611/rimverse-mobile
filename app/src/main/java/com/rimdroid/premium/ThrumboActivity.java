@@ -69,10 +69,15 @@ public class ThrumboActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(e);
     }
 
-    /** Opened by Home's zoom into the planet: the page starts on the planet's face and pulls back. */
-    static final String EXTRA_ARRIVE = "pd_arrive";
+    /**
+     * Opened from Home: where Home's planet is on screen ({x, y, radius}). The planet glides from there
+     * to its place under the Thrumbo, and back again on the way out.
+     */
+    static final String EXTRA_FROM = "pd_planet_from";
+    private float[] from;
     private boolean arriveFromZoom;
-    private int arrive;   // 0 none, 1 waiting for the first layout, 2 flying in
+    private int arrive;   // 0 none, 1 waiting for the first layout, 2 gliding in, 3 gliding back out
+    private Flyer flyer;
     private String pendingSay;
     private View panelView, backView;
 
@@ -119,12 +124,19 @@ public class ThrumboActivity extends AppCompatActivity {
         View panel = buildPanel(port);
         panelView = panel;
         backView = back;
-        arriveFromZoom = getIntent().getBooleanExtra(EXTRA_ARRIVE, false);
+        from = getIntent().getFloatArrayExtra(EXTRA_FROM);
+        if (from != null && from.length < 3) from = null;
+        arriveFromZoom = from != null;
         if (arriveFromZoom && saved == null && ValueAnimator.areAnimatorsEnabled()) {
             arrive = 1;
             panel.setAlpha(0f);
             back.setAlpha(0f);
+            pet.setAlpha(0f);
         }
+        back.setOnClickListener(v -> leave());
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { leave(); }
+        });
         if (port) {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
@@ -158,6 +170,12 @@ public class ThrumboActivity extends AppCompatActivity {
         super.finish();
         // Back to Home, which pulls out of the planet under this fading page.
         if (arriveFromZoom) overridePendingTransition(0, R.anim.pd_fade_out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        GlassLook.hold(root, false);
     }
 
     @Override
@@ -460,68 +478,148 @@ public class ThrumboActivity extends AppCompatActivity {
             planetR = r;
             if (planetArt == null) planetArt = BitmapFactory.decodeResource(getResources(), HomeBackground.petPlanet(this));
             // A new drawable each time, so the glass re-blurs the sky with the planet in its new place.
-            sky.setBackground(new Sky(this, planetArt, x, y, r));
+            // While the planet glides in from Home it's drawn on its own layer, so the sky holds no planet.
+            sky.setBackground(new Sky(this, arrive == 0 ? planetArt : null, x, y, r));
         }
-        if (arrive == 1) flyIn(ox, oy);
+        if (arrive == 1) glideIn();
         placeBubble();
     }
 
     /**
-     * Coming from Home's zoom: the camera starts so close that the planet's face fills the screen (where
-     * Home's zoom ended), then pulls back until the Thrumbo stands on the planet; the panel, Back and the
-     * Thrumbo's first words come in once it has landed. The sky and the Thrumbo scale about one point, so
-     * it stays planted on the planet all the way.
+     * Coming from Home: Home's own planet (its picture, cut round) glides and grows from where it sat on
+     * Home to its place on this page, turning into this page's close-up of it on the way; then the
+     * Thrumbo hops onto it and the panel, Back and its first words come in.
      */
-    private void flyIn(float ox, float oy) {
+    private void glideIn() {
         arrive = 2;
-        float w = root.getWidth(), h = root.getHeight();
-        float r = planetR, cy = planetY, top = cy - r;
-        // The fixed point stays on screen (a wide planet's middle can sit below it), so the zoomed view only
-        // ever shows what's really drawn, never past the scene's edge.
-        float px = planetX, py = Math.min(top + 0.5f * r, h - Math.max(PdUi.dp(this, 24), (h - top) * 0.25f));
-        float s0 = 2f;
-        for (; s0 < 16f; s0 += 0.25f) {
-            float ccy = py + s0 * (cy - py), rr = s0 * r;
-            boolean all = true;
-            for (float[] k : new float[][]{{0, 0}, {w, 0}, {0, h}, {w, h}}) {
-                float dx = k[0] - px, dy = k[1] - ccy;
-                if (dx * dx + dy * dy > rr * rr) { all = false; break; }
-            }
-            if (all) break;
-        }
-        final float from = s0 * 1.06f;
-        sky.setPivotX(px);
-        sky.setPivotY(py);
-        pet.setPivotX(px - ox);
-        pet.setPivotY(py - oy);
+        flyer = new Flyer(this, planetArt);
+        root.addView(flyer, root.indexOfChild(sky) + 1, new FrameLayout.LayoutParams(-1, -1));
+        flyer.set(from[0], from[1], from[2], 0f);
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(620);
-        a.setInterpolator(new android.view.animation.PathInterpolator(0.12f, 0.7f, 0.25f, 1f));
-        pet.setAlpha(0f);
-        a.addUpdateListener(v -> {
-            float k = from + (1 - from) * (float) v.getAnimatedValue();
-            sky.setScaleX(k);
-            sky.setScaleY(k);
-            pet.setScaleX(k);
-            pet.setScaleY(k);
-            // The Thrumbo shows once the camera is far enough out to see it whole, not as a giant blur.
-            float f = Math.max(0f, Math.min(1f, (v.getAnimatedFraction() - 0.3f) / 0.35f));
-            pet.setAlpha(f * f * (3 - 2 * f));
-        });
+        a.setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0f, 0.15f, 1f));
+        a.addUpdateListener(v -> glide((float) v.getAnimatedValue()));
         a.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(android.animation.Animator x) {
-                for (View v : new View[]{sky, pet}) { v.setScaleX(1f); v.setScaleY(1f); }
-                pet.setAlpha(1f);
                 arrive = 0;
+                land();
+                // The Thrumbo hops onto its planet.
+                pet.setTranslationY(-PdUi.dp(ThrumboActivity.this, 22));
+                pet.animate().alpha(1f).translationY(0f).setDuration(340)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
                 // The glass blurs the landed scene before the panel shows.
                 GlassLook.hold(root, false);
                 panelView.setTranslationY(PdUi.dp(ThrumboActivity.this, 14));
-                panelView.animate().alpha(1f).translationY(0f).setDuration(260)
+                panelView.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(260)
                         .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-                backView.animate().alpha(1f).setDuration(260).start();
-                if (pendingSay != null) { String s = pendingSay; pendingSay = null; say(s); }
+                backView.animate().alpha(1f).setStartDelay(120).setDuration(260).start();
+                if (pendingSay != null) {
+                    String s = pendingSay;
+                    pendingSay = null;
+                    bubble.postDelayed(() -> say(s), 260);
+                }
             }
         });
         a.start();
+    }
+
+    /** t 0: the planet as Home showed it; t 1: in its place on this page. */
+    private void glide(float t) {
+        float x = from[0] + (planetX - from[0]) * t;
+        float y = from[1] + (planetY - from[1]) * t;
+        float r = from[2] + (planetR - from[2]) * t;
+        float f = Math.max(0f, Math.min(1f, (t - 0.5f) / 0.45f));
+        flyer.set(x, y, r, f * f * (3 - 2 * f));
+    }
+
+    /** The planet is in place: the sky draws it again and its own layer goes. */
+    private void land() {
+        sky.setBackground(new Sky(this, planetArt, planetX, planetY, planetR));
+        if (flyer != null) { root.removeView(flyer); flyer = null; }
+    }
+
+    /**
+     * Back to Home, the way it came: the panel and the Thrumbo go, the planet glides back to where Home
+     * shows it, and the page fades over Home. Opened another way (or with motion off) it just closes.
+     */
+    private void leave() {
+        if (arrive != 0) return;
+        if (!arriveFromZoom || !ValueAnimator.areAnimatorsEnabled() || planetArt == null) { finish(); return; }
+        arrive = 3;
+        for (View v : new View[]{panelView, backView, bubble, pet}) v.animate().cancel();
+        panelView.animate().alpha(0f).translationY(PdUi.dp(this, 10)).setStartDelay(0).setDuration(150).start();
+        backView.animate().alpha(0f).setStartDelay(0).setDuration(150).start();
+        bubble.animate().alpha(0f).setDuration(120).start();
+        pet.animate().alpha(0f).translationY(-PdUi.dp(this, 14)).setDuration(170).withEndAction(() -> {
+            // Nothing glassy is showing now: the blur rests while the planet moves.
+            GlassLook.hold(root, true);
+            flyer = new Flyer(this, planetArt);
+            root.addView(flyer, root.indexOfChild(sky) + 1, new FrameLayout.LayoutParams(-1, -1));
+            glide(1f);
+            sky.setBackground(new Sky(this, null, planetX, planetY, planetR));
+            ValueAnimator a = ValueAnimator.ofFloat(1f, 0f).setDuration(520);
+            a.setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0f, 0.15f, 1f));
+            a.addUpdateListener(v -> glide((float) v.getAnimatedValue()));
+            a.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator x) { finish(); }
+            });
+            a.start();
+        }).start();
+    }
+
+    /**
+     * The planet on its way between Home and this page: Home's own picture of it, cut round, changing
+     * into this page's close-up (drawn exactly as the sky draws it) as it arrives.
+     */
+    private static final class Flyer extends View {
+        private final Bitmap home, close;
+        private final RectF homeSrc = new RectF();
+        private final android.graphics.Rect src = new android.graphics.Rect();
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        private final Path clip = new Path();
+        private final RectF dst = new RectF();
+        private float x, y, r, mix;
+
+        Flyer(Context c, Bitmap close) {
+            super(c);
+            this.close = close;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            Bitmap b = null;
+            float[] a = PlanetMotion.artPlanet(c);
+            try { b = BitmapFactory.decodeResource(c.getResources(), HomeBackground.art(c)); } catch (Throwable ignored) { }
+            if (b != null && a != null) {
+                float k = b.getWidth() / a[0];
+                homeSrc.set((a[2] - a[4]) * k, (a[3] - a[4]) * k, (a[2] + a[4]) * k, (a[3] + a[4]) * k);
+                homeSrc.round(src);
+            }
+            home = a != null ? b : null;
+        }
+
+        void set(float x, float y, float r, float mix) {
+            this.x = x;
+            this.y = y;
+            this.r = r;
+            this.mix = home == null ? 1f : mix;
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            if (r <= 0) return;
+            if (mix < 1f && home != null) {
+                int save = c.save();
+                clip.reset();
+                clip.addCircle(x, y, r, Path.Direction.CW);
+                c.clipPath(clip);
+                dst.set(x - r, y - r, x + r, y + r);
+                paint.setAlpha(255);
+                c.drawBitmap(home, src, dst, paint);
+                c.restoreToCount(save);
+            }
+            if (mix > 0f && close != null) {
+                dst.set(x - Sky.ART_L * r, y - Sky.ART_T * r, x + Sky.ART_L * r, y + Sky.ART_B * r);
+                paint.setAlpha(Math.round(255 * mix));
+                c.drawBitmap(close, null, dst, paint);
+            }
+        }
     }
 
     private void placeBubble() {

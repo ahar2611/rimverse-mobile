@@ -111,7 +111,7 @@ final class ThrumboIcon extends View {
 
     private void open() {
         Haptics.play(this, Haptics.SELECT);
-        // It hops while the camera flies into the planet; its page opens on the planet's face.
+        // It hops while Home's buttons fade; its page then glides Home's planet to its place under it.
         if (ValueAnimator.areAnimatorsEnabled()) {
             ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(260);
             a.addUpdateListener(v -> { hop = (float) v.getAnimatedValue(); invalidate(); });
@@ -125,8 +125,9 @@ final class ThrumboIcon extends View {
 
     private void launch() {
         Intent i = new Intent(host, ThrumboActivity.class);
-        boolean zoom = ValueAnimator.areAnimatorsEnabled() && host.zoomedIn();
-        i.putExtra(ThrumboActivity.EXTRA_ARRIVE, zoom);
+        float[] from = ValueAnimator.areAnimatorsEnabled() ? host.petFrom() : null;
+        boolean zoom = from != null;
+        if (zoom) i.putExtra(ThrumboActivity.EXTRA_FROM, from);
         ActivityOptions o = zoom
                 ? ActivityOptions.makeCustomAnimation(host, R.anim.pd_fade_in_quick, 0)
                 : ActivityOptions.makeScaleUpAnimation(this, 0, 0, getWidth(), getHeight());

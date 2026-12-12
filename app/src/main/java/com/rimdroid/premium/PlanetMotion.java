@@ -191,12 +191,10 @@ final class PlanetMotion extends View {
     }
 
     /**
-     * Where the world's planet is on screen now, in the picture's own frame: {x, y, radius} in pixels,
-     * or null when the picture's planet isn't known. Home zooms into it on the way to the Thrumbo.
+     * The picked world's planet in its Home art, for the way it's held now: {art width, art height, x, y,
+     * radius} in the art's own units (the art's size may differ; scale by its width). Null if unknown.
      */
-    static float[] planetAt(ImageView hero) {
-        Context c = hero.getContext();
-        if (hero.getDrawable() == null || hero.getWidth() == 0) return null;
+    static float[] artPlanet(Context c) {
         String key = HomeBackground.current(c) + (PdUi.portrait(c) ? "_port" : "_land");
         int id = c.getResources().getIdentifier("pd_pm_stars_" + key, "raw", c.getPackageName());
         if (id == 0) return null;
@@ -207,10 +205,20 @@ final class PlanetMotion extends View {
         } catch (Throwable e) {
             return null;
         }
+        return h[0] > 0 && h[1] > 0 && h[4] > 0 ? h : null;
+    }
+
+    /**
+     * Where the world's planet is on screen now, in the picture's own frame: {x, y, radius} in pixels,
+     * or null when the picture's planet isn't known. The Thrumbo's page glides it from here.
+     */
+    static float[] planetAt(ImageView hero) {
+        float[] h = artPlanet(hero.getContext());
+        if (h == null || hero.getDrawable() == null || hero.getWidth() == 0) return null;
         float iw = hero.getDrawable().getIntrinsicWidth(), ih = hero.getDrawable().getIntrinsicHeight();
-        if (iw <= 0 || ih <= 0 || h[0] <= 0 || h[1] <= 0) return null;
+        if (iw <= 0 || ih <= 0) return null;
         Matrix m = new Matrix(hero.getImageMatrix());
-        m.postTranslate(hero.getPaddingLeft(), hero.getPaddingTop());
+        m.postTranslate(hero.getLeft() + hero.getPaddingLeft(), hero.getTop() + hero.getPaddingTop());
         m.preScale(iw / h[0], ih / h[1]);
         float[] pt = {h[2], h[3]};
         m.mapPoints(pt);
