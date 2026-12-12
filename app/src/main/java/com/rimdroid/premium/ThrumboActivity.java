@@ -494,16 +494,21 @@ public class ThrumboActivity extends AppCompatActivity {
         pet.setPivotY(py - oy);
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(620);
         a.setInterpolator(new android.view.animation.PathInterpolator(0.12f, 0.7f, 0.25f, 1f));
+        pet.setAlpha(0f);
         a.addUpdateListener(v -> {
             float k = from + (1 - from) * (float) v.getAnimatedValue();
             sky.setScaleX(k);
             sky.setScaleY(k);
             pet.setScaleX(k);
             pet.setScaleY(k);
+            // The Thrumbo shows once the camera is far enough out to see it whole, not as a giant blur.
+            float f = Math.max(0f, Math.min(1f, (v.getAnimatedFraction() - 0.3f) / 0.35f));
+            pet.setAlpha(f * f * (3 - 2 * f));
         });
         a.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(android.animation.Animator x) {
                 for (View v : new View[]{sky, pet}) { v.setScaleX(1f); v.setScaleY(1f); }
+                pet.setAlpha(1f);
                 arrive = 0;
                 // The glass blurs the landed scene before the panel shows.
                 GlassLook.hold(root, false);

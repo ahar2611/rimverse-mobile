@@ -397,8 +397,8 @@ public class PremiumActivity extends AppCompatActivity {
             GlassLook.hold(root, false);
             return;
         }
-        zoom = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(520);
-        zoom.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.3f, 1f));
+        zoom = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(600);
+        zoom.setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0.55f, 0.2f, 1f));
         final boolean[] let = {false};
         zoom.addUpdateListener(v -> {
             float t = (float) v.getAnimatedValue();
