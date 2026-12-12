@@ -627,9 +627,9 @@ public class ThrumboActivity extends AppCompatActivity {
             planetY = feet - ih * 0.075f + planetR;
             float bw = 62 * dp, bh = 50 * dp;
             float bx = img.right + 16 * dp, bc = bx + bw / 2;
-            // Its base sits on the planet at its middle (a hair under, so the flat base never shows a
+            // Its base sits on the planet at its middle (a little under, on its face like the feet, so the flat base never shows a
             // gap at the ends) and it leans with the curve.
-            float by = surfaceY(bc) + 2.5f * dp;
+            float by = surfaceY(bc) + 6 * dp;
             bush.set(bx, by - bh, bx + bw, by);
             float dx = Math.max(-planetR * 0.95f, Math.min(planetR * 0.95f, bc - planetX));
             bushTilt = (float) Math.toDegrees(Math.asin(dx / planetR));
