@@ -44,7 +44,7 @@ public final class HomeModel {
         return c.getResources().getQuantityString(com.rimdroid.R.plurals.pd_c_colonists, n, n);
     }
     public String biome;
-    /** The colony snapshot the mod writes when the player leaves the game; null until the first one. */
+    /** The newest save's own picture (the mod writes one per save), for its Colonies card; null without one. */
     public File snapshot;
     /** Expansion names present in this instance's Data/ folder. */
     public final List<String> expansions = new ArrayList<>();
@@ -110,10 +110,8 @@ public final class HomeModel {
                 m.biome = p.getProperty("biome");
             } catch (Exception ignored) { /* details are optional */ }
         }
-        File snap = new File(userData, "RimDroid/snapshot.jpg");
-        if (snap.isFile() && snap.length() > 0) m.snapshot = snap;
-        else if (m.saveName != null) {
-            // No snapshot yet: the newest save's own picture (smaller, written on each save).
+        // Only the save's own picture: the old RimDroid/snapshot.jpg is never read, so it can't turn up anywhere.
+        if (m.saveName != null) {
             File pic = new File(userData, "RimDroid/SaveInfo/" + m.saveName + ".jpg");
             if (pic.isFile() && pic.length() > 0) m.snapshot = pic;
         }

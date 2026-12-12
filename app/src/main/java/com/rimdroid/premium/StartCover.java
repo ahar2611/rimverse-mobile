@@ -30,7 +30,7 @@ import java.io.FileOutputStream;
 
 /**
  * The game's start cover: one calm picture from the tap on Play until the main menu has drawn.
- * The art (or the colony's snapshot), the colony's name and day, and a glass card with the step
+ * The world's art (never a colony picture), the colony's name and day, and a glass card with the step
  * ("Starting the game", "Loading game files", "Loading mods", "Almost there") and a thin bar that
  * only ever moves forward. With mod bridge 5+ the mod reports step and percent in its flags; older
  * mods get a bar paced by how long the last start took. It fades out over 300 ms with a light buzz.

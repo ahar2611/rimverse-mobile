@@ -15,7 +15,7 @@ import java.io.FileOutputStream;
 
 /**
  * Seamless start (L1), the launcher's half: Play hands the game screen the picture Home is showing
- * (the colony's snapshot, else Home's own art) and the colony's name. The game screen keeps that
+ * (the picked world's art, never a colony picture: Arsen's rule) and the colony's name. The game screen keeps that
  * picture up from its first frame, the Mobile UI mod takes it over (RIMVERSE_START_IMAGE /
  * RIMVERSE_START_TITLE) and cross-fades into the menu or the colony.
  */
@@ -35,7 +35,8 @@ final class SeamlessStart {
     /** Adds the cover's picture and title to the game's start intent. Call off the UI thread. */
     static void prepare(Context c, Intent game, HomeModel m) {
         if (!switchedOn()) return;
-        File pic = m != null && m.snapshot != null && m.snapshot.isFile() ? m.snapshot : homeArt(c);
+        // Home and the loading screen always show the world's planet; colony pictures live on Colonies cards.
+        File pic = homeArt(c);
         game.putExtra(ClrActivity.EXTRA_SEAMLESS, true);
         if (pic != null) game.putExtra(ClrActivity.EXTRA_START_IMAGE, pic.getAbsolutePath());
         if (m != null && m.colonyName != null) game.putExtra(ClrActivity.EXTRA_START_TITLE, m.colonyName);

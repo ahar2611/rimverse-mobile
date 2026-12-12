@@ -34,7 +34,7 @@ import com.rimdroid.game.SafeStart;
 import java.io.File;
 
 /**
- * The premium launcher's Home: the colony to continue, over its own snapshot, and one Play button
+ * The premium launcher's Home: the colony to continue, over the picked world's planet, and one Play button
  * where the thumb rests. Landscape and portrait have their own layouts with the same ids.
  *
  * Colonies, Mods and Settings are pages of this screen: the rail stays, the art dims and the page
@@ -266,17 +266,12 @@ public class PremiumActivity extends AppCompatActivity {
         if (more != null) more.setVisibility(SettingsPage.devMode() ? View.VISIBLE : View.GONE);
         if (updates != null) updates.refresh(home);
         if (thrumbo != null) thrumbo.refresh(home, model);
-        if (planet != null) planet.refresh(home, heroBitmap == null);
+        if (planet != null) planet.refresh(home, true);
         findViewById(R.id.pd_dim).setVisibility(home ? View.GONE : View.VISIBLE);
         if (whatsNew != null) whatsNew.refresh(home);
         // Pages sit on frosted glass: the same art, blurred, under a lighter dim.
         ImageView heroView = findViewById(R.id.pd_hero);
-        if (heroBitmap == null) {
-            heroView.setImageResource(home ? HomeBackground.art(this) : HomeBackground.frosted(this));
-        } else if (android.os.Build.VERSION.SDK_INT >= 31) {
-            heroView.setRenderEffect(home ? null : android.graphics.RenderEffect.createBlurEffect(
-                    PdUi.dp(this, 28), PdUi.dp(this, 28), android.graphics.Shader.TileMode.CLAMP));
-        }
+        heroView.setImageResource(home ? HomeBackground.art(this) : HomeBackground.frosted(this));
         findViewById(R.id.pd_dim).setBackgroundColor(0x590D0C0B);
         android.widget.FrameLayout holder = findViewById(R.id.pd_page);
         holder.removeAllViews();
@@ -321,7 +316,6 @@ public class PremiumActivity extends AppCompatActivity {
         Context app = getApplicationContext();
         if (shown != null) new Thread(() -> ColonyWidget.updateAll(app, shown), "rd-widget-bg").start();
         if (planet != null) planet.themeChanged();
-        if (heroBitmap != null) return;   // a colony picture is showing instead
         ((ImageView) findViewById(R.id.pd_hero)).setImageResource(
                 PAGE_HOME.equals(page) ? HomeBackground.art(this) : HomeBackground.frosted(this));
     }
@@ -342,7 +336,6 @@ public class PremiumActivity extends AppCompatActivity {
         return model == null ? null : model.instance;
     }
 
-    /** The colony snapshot Home shows, for the newest save's card; null until the mod writes one. */
     /**
      * The way to the Thrumbo: Home's buttons fade and the camera flies into the world's planet until it
      * fills the screen, drifting it to the middle as it grows; then {@code open} runs (the Thrumbo's page
@@ -426,6 +419,7 @@ public class PremiumActivity extends AppCompatActivity {
         zoom.start();
     }
 
+    /** The newest colony's picture, for its card on Colonies (never shown on Home); null without one. */
     Bitmap heroArt() {
         return heroBitmap;
     }
@@ -577,6 +571,8 @@ public class PremiumActivity extends AppCompatActivity {
 
     private void bind(HomeModel m, Bitmap hero) {
         model = m;
+        // The colony picture only feeds the newest save's card on Colonies; Home always shows the world's
+        // planet (Arsen's rule: no colony pictures on Home or the loading screen).
         heroBitmap = hero;
         if (m.instance == null) {
             // Nothing to play yet: the welcome screen signs in and gets the game, by itself.
@@ -586,8 +582,7 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         ImageView heroView = findViewById(R.id.pd_hero);
-        if (hero != null) heroView.setImageBitmap(hero);
-        else {
+        {
             // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
             // Trial art (fan wallpaper): needs permission or our own before release. A page open
             // behind a refresh (e.g. after a delete) keeps its frosted version.
@@ -596,7 +591,7 @@ public class PremiumActivity extends AppCompatActivity {
             fillHeight(heroView);
             fillHeight(findViewById(R.id.pd_scrim));
         }
-        if (planet != null) planet.refresh(PAGE_HOME.equals(page), hero == null);
+        if (planet != null) planet.refresh(PAGE_HOME.equals(page), true);
 
         TextView label = findViewById(R.id.pd_label);
         TextView title = findViewById(R.id.pd_title);
