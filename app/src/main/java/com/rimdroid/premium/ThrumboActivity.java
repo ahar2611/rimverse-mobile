@@ -476,7 +476,9 @@ public class ThrumboActivity extends AppCompatActivity {
         arrive = 2;
         float w = root.getWidth(), h = root.getHeight();
         float r = planetR, cy = planetY, top = cy - r;
-        float px = planetX, py = top + 0.5f * r;
+        // The fixed point stays on screen (a wide planet's middle can sit below it), so the zoomed view only
+        // ever shows what's really drawn, never past the scene's edge.
+        float px = planetX, py = Math.min(top + 0.5f * r, h - Math.max(PdUi.dp(this, 24), (h - top) * 0.25f));
         float s0 = 2f;
         for (; s0 < 16f; s0 += 0.25f) {
             float ccy = py + s0 * (cy - py), rr = s0 * r;
