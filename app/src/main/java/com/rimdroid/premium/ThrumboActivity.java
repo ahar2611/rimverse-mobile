@@ -501,8 +501,8 @@ public class ThrumboActivity extends AppCompatActivity {
      * The art is the same planet Home shows, drawn with its centre at (x, y) and radius r.
      */
     private static final class Sky extends Drawable {
-        // Where the disc sits in the art: centre at (1.6, 1.25) radii from the top left; 3.2 x 2 radii in all.
-        private static final float ART_L = 1.6f, ART_T = 1.25f, ART_B = 0.75f;
+        // Where the disc sits in the art: centre at (1.6, 1.5) radii from the top left; 3.2 x 2.25 radii in all.
+        private static final float ART_L = 1.6f, ART_T = 1.5f, ART_B = 0.75f;
         private final float px, py, pr, dp;
         private final int[] cols;
         private final Bitmap planet;
@@ -614,7 +614,7 @@ public class ThrumboActivity extends AppCompatActivity {
             planetX = cx;
             planetY = feet - ih * 0.075f + planetR;
             float bw = 62 * dp, bh = 50 * dp;
-            float bx = img.right + 18 * dp, by = surfaceY(bx + bw / 2) + 10 * dp;
+            float bx = img.right + 18 * dp, by = surfaceY(bx + bw / 2) + 14 * dp;
             bush.set(bx, by - bh, bx + bw, by);
         }
 
