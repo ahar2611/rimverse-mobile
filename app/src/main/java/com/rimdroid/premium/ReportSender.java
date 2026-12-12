@@ -71,12 +71,13 @@ final class ReportSender {
     /** The info block, as shown in "What gets sent" and sent with the report. */
     static JsonObject info(Context c, GameInstance gi) {
         JsonObject o = new JsonObject();
-        o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
-        // Beta testers' reports get the Beta tag in Discord, with the exact pre-release version.
+        // The exact version (Discord titles a beta report with it, e.g. "[0.4.0-beta.2] ..."), and
+        // the beta channel for a pre-release build or with "Get beta updates" on (Beta tag).
         String version = BuildConfig.VERSION_NAME.replace("-mobile", "");
+        o.addProperty("appVersion", version);
+        o.addProperty("build", BuildConfig.VERSION_CODE);
         boolean pre = version.matches(".*-(alpha|beta|rc|pre)[.0-9]*$");
-        o.addProperty("channel", pre || AppUpdate.beta() ? "beta" : "release");
-        o.addProperty("version", version);
+        o.addProperty("channel", pre || AppUpdate.beta() ? "beta" : "stable");
         String mod = gi != null ? modVersion(gi) : null;
         if (mod != null) o.addProperty("modVersion", mod);
         o.addProperty("device", cap(android.os.Build.MANUFACTURER) + " " + android.os.Build.MODEL);

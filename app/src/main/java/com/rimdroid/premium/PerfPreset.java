@@ -60,8 +60,11 @@ public final class PerfPreset {
         public final boolean slowWhenPaused;
         /** Render size factor on top of the copy's own render scale (1 = unchanged). */
         public final float scale;
-        Plan(int fps, int maxHz, boolean slowWhenPaused, float scale) {
+        /** Battery (X6): the game's glass rests: no blur behind panels and no grain, the same tint. */
+        public final boolean easyGlass;
+        Plan(int fps, int maxHz, boolean slowWhenPaused, float scale, boolean easyGlass) {
             this.fps = fps; this.maxHz = maxHz; this.slowWhenPaused = slowWhenPaused; this.scale = scale;
+            this.easyGlass = easyGlass;
         }
     }
 
@@ -69,12 +72,12 @@ public final class PerfPreset {
     public static Plan plan(String preset) {
         Plan p;
         switch (preset) {
-            case BATTERY: p = new Plan(30, 60, false, BATTERY_SCALE); break;
-            case SMOOTH: p = new Plan(0, 0, false, 1f); break;
-            default: p = new Plan(60, 60, true, 1f); break;
+            case BATTERY: p = new Plan(30, 60, false, BATTERY_SCALE, true); break;
+            case SMOOTH: p = new Plan(0, 0, false, 1f, false); break;
+            default: p = new Plan(60, 60, true, 1f, false); break;
         }
         int o = fpsOverride();
-        if (o >= 0) p = new Plan(o, o == 0 ? 0 : Math.max(p.maxHz, o), p.slowWhenPaused, p.scale);
+        if (o >= 0) p = new Plan(o, o == 0 ? 0 : Math.max(p.maxHz, o), p.slowWhenPaused, p.scale, p.easyGlass);
         return p;
     }
 

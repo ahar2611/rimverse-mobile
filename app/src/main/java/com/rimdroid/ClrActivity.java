@@ -76,6 +76,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native int nativeGetModBridgeVersion();
     private static native void nativeSetBattery(int percent, int charging, int thermal);
     private static native void nativeSetFrameTarget(int fps);
+    private static native void nativeSetLowPowerGlass(int on);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
 
@@ -840,6 +841,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         displayW = w; displayH = h; displayHz = told;
         perfTarget = plan.fps;
         try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
+        setEasyGlass(plan.easyGlass);
         Log.i(TAG, "display mode " + w + "x" + h + " @ " + best.getRefreshRate() + " Hz (was " + current.getRefreshRate()
                 + "), fps cap " + plan.fps + (perfLow ? " (battery low)" : ""));
         return best.getRefreshRate();
@@ -881,10 +883,22 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.view.Display.Mode mode = slow ? slowestMode() : modeFor(plan);
         applyMode(mode);
         int target = slow ? Math.round(mode.getRefreshRate()) : plan.fps;
+        setEasyGlass(plan.easyGlass);
         if (target != perfTarget) {
             perfTarget = target;
             try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {}
         }
+    }
+
+    private int easyGlassTold = -1;
+
+    /** X6: tells the mod (through the bridge) whether the Battery preset rests its glass. */
+    private void setEasyGlass(boolean on) {
+        int v = on ? 1 : 0;
+        if (v == easyGlassTold) return;
+        easyGlassTold = v;
+        try { nativeSetLowPowerGlass(v); } catch (UnsatisfiedLinkError ignored) {}
+        Log.i(TAG, "battery glass " + (on ? "on" : "off"));
     }
 
     /** How long after the last touch the screen stays at full speed, even paused on Balanced. */

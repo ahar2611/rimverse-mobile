@@ -115,9 +115,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // Bridge version handshake (B1). The app's side: 2 = haptic kinds 3-6, battery/thermal, share;
 // 3 = haptic kinds 7-14 (Select, Success, Error, Warning, Light, Medium, Heavy, Soft);
 // 4 = the start cover holds until the mod's START_DONE (1<<10); 5 = start progress in the flags
-// (percent bits 16-22, step bits 24-25); 6 = the saves gate (RIMVERSE_SAVES_GATE).
+// (percent bits 16-22, step bits 24-25); 6 = the saves gate (RIMVERSE_SAVES_GATE);
+// 7 = rd_clr_get_low_power_glass (X6: the Battery preset eases the glass).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 6
+#define APP_BRIDGE_VERSION 7
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -125,6 +126,9 @@ static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
 static int g_colonists = -1, g_map_size = -1;
 // Performance presets: the frame rate the launcher wants now (-1 = no opinion, 0 = no cap).
 static int g_frame_target = -1;
+// X6: 1 while the Battery preset is on (chosen, or because the battery is low): the mod turns the blur
+// behind its panels and the grain off and keeps the tint. 0 = the player's own look. -1 = not told yet.
+static int g_low_power_glass = -1;
 
 static void push_action_locked(int action) {
     int next = (g_action_tail + 1) % ACTION_Q_CAP;
@@ -264,6 +268,22 @@ __attribute__((visibility("default"))) int rd_clr_get_frame_target(void) {
     int v = g_frame_target;
     pthread_mutex_unlock(&g_bridge_lock);
     return v;
+}
+
+// X6: whether the glass should rest now (see g_low_power_glass). Poll it with the frame target and,
+// when it changes mid-game, fade between the looks (F3 Short), never pop.
+__attribute__((visibility("default"))) int rd_clr_get_low_power_glass(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_low_power_glass;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetLowPowerGlass(JNIEnv* env, jclass clazz, jint on) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_low_power_glass = on ? 1 : 0;
+    pthread_mutex_unlock(&g_bridge_lock);
 }
 
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetFrameTarget(JNIEnv* env, jclass clazz, jint fps) {
