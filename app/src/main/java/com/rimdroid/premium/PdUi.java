@@ -373,9 +373,14 @@ final class PdUi {
                 if (changed && isAttachedToWindow() && isShown()) com.rimdroid.Haptics.play(this, com.rimdroid.Haptics.SELECT);
             }
         };
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        s.setThumbTintList(new ColorStateList(states, new int[]{0xFFFFFFFF, 0xFFE9E6DF}));
-        s.setTrackTintList(new ColorStateList(states, new int[]{AMBER, 0x33FFFFFF}));
+        // A switch that can't be changed (Rimverse Mobile and Harmony outside Developer mode) goes dark,
+        // so it reads as fixed rather than as a live amber "on" (Arsen, Dec 12).
+        int[][] states = {
+                {-android.R.attr.state_enabled, android.R.attr.state_checked},
+                {-android.R.attr.state_enabled},
+                {android.R.attr.state_checked}, {}};
+        s.setThumbTintList(new ColorStateList(states, new int[]{0xFF6E6962, 0xFF4A4642, 0xFFFFFFFF, 0xFFE9E6DF}));
+        s.setTrackTintList(new ColorStateList(states, new int[]{0xFF26231F, 0x14FFFFFF, AMBER, 0x33FFFFFF}));
         s.setTrackDecorationTintList(ColorStateList.valueOf(0x00000000));
         s.setChecked(on);
         return s;
