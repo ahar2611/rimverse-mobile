@@ -1251,6 +1251,21 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             return surface.getWidth() > 0 && bufferW > 0 ? gameCellPx * (float) surface.getWidth() / bufferW : gameCellPx;
         }
 
+        /**
+         * Whether a tap lands on the ghost, by where the finger left it on screen. Not by its map cell:
+         * the cell was read 25 ms after the move, before a slow paused frame (about 15 fps) had seen the
+         * pointer, so it was often the old one, and a 1x2 ghost's middle lies on the next cell; every
+         * tap then only moved the ghost and nothing was ever placed (phone, 2026-12-12).
+         */
+        private boolean onGhost(int raw) {
+            if (!hasPreview) return false;
+            float d = (float) Math.hypot(downX - previewX, downY - previewY);
+            float r = Math.max(cellViewPx(raw) * 1.15f, dp(28));
+            boolean on = d <= r;
+            Log.i(TAG, "placing tap " + (on ? "places" : "moves the ghost") + " (" + Math.round(d) + " px from it, limit " + Math.round(r) + ")");
+            return on;
+        }
+
         /** Remembers the ghost's cell; read again a frame later, once the game has seen the pointer move. */
         private void latchPreviewCell() {
             int raw = placingMode();
@@ -1301,6 +1316,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     ui.removeCallbacks(longPress);
                     radialHolding = false;
                     longHeld = false;
+                    // The ghost follows the pointer to the gesture's middle: forget where it was left.
+                    hasPreview = false; previewCell = -1;
                     // A second finger is a gesture, not a hold.
                     try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
                     pending = false;
@@ -1422,8 +1439,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                             int raw = placingMode();
                             if (isEdgeTap(downX, downY)) {
                                 click(downX, downY, hasPreview);
-                            } else if (hasPreview && previewCell >= 0 && (raw >>> 10) == previewCell
-                                    && Math.hypot(downX - previewX, downY - previewY) <= cellViewPx(raw) * 0.65f) {
+                            } else if (onGhost(raw)) {
                                 hasPreview = false; previewCell = -1;
                                 click(previewX, previewY, false);   // a tap on the ghost places it
                             } else {
