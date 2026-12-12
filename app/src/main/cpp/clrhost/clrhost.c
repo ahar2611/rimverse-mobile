@@ -116,9 +116,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 3 = haptic kinds 7-14 (Select, Success, Error, Warning, Light, Medium, Heavy, Soft);
 // 4 = the start cover holds until the mod's START_DONE (1<<10); 5 = start progress in the flags
 // (percent bits 16-22, step bits 24-25); 6 = the saves gate (RIMVERSE_SAVES_GATE);
-// 7 = rd_clr_get_low_power_glass (X6: the Battery preset eases the glass).
+// 7 = rd_clr_get_low_power_glass (X6: the Battery preset eases the glass);
+// 8 = rd_clr_get_animator_scale_x100 (F3: Android's animation speed, 0 = animations removed).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 7
+#define APP_BRIDGE_VERSION 8
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -129,6 +130,8 @@ static int g_frame_target = -1;
 // X6: 1 while the Battery preset is on (chosen, or because the battery is low): the mod turns the blur
 // behind its panels and the grain off and keeps the tint. 0 = the player's own look. -1 = not told yet.
 static int g_low_power_glass = -1;
+// F3: Android's animator duration scale x 100 (100 = normal, 0 = "Remove animations"), -1 = not told yet.
+static int g_animator_scale_x100 = -1;
 
 static void push_action_locked(int action) {
     int next = (g_action_tail + 1) % ACTION_Q_CAP;
@@ -283,6 +286,22 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetLowPowerGlass(JNIE
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
     g_low_power_glass = on ? 1 : 0;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+// F3: the phone's animation speed (Settings > Accessibility / Developer options), x 100. At 0 the mod
+// makes its motion instant; -1 = unknown (treat as 100).
+__attribute__((visibility("default"))) int rd_clr_get_animator_scale_x100(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_animator_scale_x100;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetAnimatorScale(JNIEnv* env, jclass clazz, jint x100) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_animator_scale_x100 = x100 < 0 ? -1 : x100;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 

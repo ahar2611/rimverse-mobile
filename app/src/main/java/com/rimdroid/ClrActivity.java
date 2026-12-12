@@ -77,6 +77,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetBattery(int percent, int charging, int thermal);
     private static native void nativeSetFrameTarget(int fps);
     private static native void nativeSetLowPowerGlass(int on);
+    private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
 
@@ -842,6 +843,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         perfTarget = plan.fps;
         try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
         setEasyGlass(plan.easyGlass);
+        tellAnimatorScale();
         Log.i(TAG, "display mode " + w + "x" + h + " @ " + best.getRefreshRate() + " Hz (was " + current.getRefreshRate()
                 + "), fps cap " + plan.fps + (perfLow ? " (battery low)" : ""));
         return best.getRefreshRate();
@@ -884,6 +886,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         applyMode(mode);
         int target = slow ? Math.round(mode.getRefreshRate()) : plan.fps;
         setEasyGlass(plan.easyGlass);
+        tellAnimatorScale();
         if (target != perfTarget) {
             perfTarget = target;
             try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {}
@@ -899,6 +902,24 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         easyGlassTold = v;
         try { nativeSetLowPowerGlass(v); } catch (UnsatisfiedLinkError ignored) {}
         Log.i(TAG, "battery glass " + (on ? "on" : "off"));
+    }
+
+    private int animScaleTold = -2;
+
+    /** F3: tells the mod (through the bridge) the phone's animation speed; 0 = animations removed. */
+    private void tellAnimatorScale() {
+        int v;
+        try {
+            float f = android.provider.Settings.Global.getFloat(getContentResolver(),
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+            v = Math.max(0, Math.round(f * 100));
+        } catch (RuntimeException e) {
+            v = -1;
+        }
+        if (v == animScaleTold) return;
+        animScaleTold = v;
+        try { nativeSetAnimatorScale(v); } catch (UnsatisfiedLinkError ignored) {}
+        Log.i(TAG, "animation scale " + v);
     }
 
     /** How long after the last touch the screen stays at full speed, even paused on Balanced. */
