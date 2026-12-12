@@ -170,16 +170,33 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_glfwDisplayMode(JNIEnv* env
 typedef int (*PFN_rd_is_placing)(void);
 static _Atomic PFN_rd_is_placing g_is_placing_cb;
 static _Atomic int g_placing;
+// When the game last answered (CLOCK_MONOTONIC ms). An answer that stops coming (the timer's request
+// lost in the engine's queue, say) must not leave ClrActivity thinking a building is still being
+// placed: every tap on the map then only moved a ghost, and no click reached the game (2026-12-12).
+static _Atomic long long g_placing_ms;
+static long long placing_now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+static void placing_store(int v) { g_placing = v; g_placing_ms = placing_now_ms(); }
 API void rd_set_placing_query(PFN_rd_is_placing cb) { g_is_placing_cb = cb; }
 // RimWorld 1.7.5013+ never calls glfwPollEvents (no GLFW): RimDroidClrHooks calls this on the game's
 // thread instead, through the engine's own event queue.
 API void rd_poll_placing(void) {
     PFN_rd_is_placing cb = g_is_placing_cb;
-    if (cb) g_placing = cb();
+    if (cb) placing_store(cb());
 }
 JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_placingMode(JNIEnv* env, jclass c) {
     (void)env; (void)c;
-    return (jint)g_placing;
+    static _Atomic int told;
+    int v = g_placing;
+    if (v != 0 && placing_now_ms() - g_placing_ms > 600) {   /* stale: not placing */
+        if (!told) { told = 1; LOGI("placing answer stale (%d): taps click as usual", v & 3); }
+        return 0;
+    }
+    told = 0;
+    return (jint)v;
 }
 
 // Presented frames, for the FPS overlay: counted by the libvulkan.so wrapper at each vkQueuePresentKHR.
@@ -427,7 +444,7 @@ static void dispatch(Event* e) {
 
 API void glfwPollEvents(void) {
     PFN_rd_is_placing cb = g_is_placing_cb;
-    if (cb) g_placing = cb();
+    if (cb) placing_store(cb());
     for (;;) {
         Event e;
         pthread_mutex_lock(&g_lock);

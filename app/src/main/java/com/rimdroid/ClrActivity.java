@@ -1240,7 +1240,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private boolean isEdgeTap(float x, float y) {
             int w = surface.getWidth(), h = surface.getHeight();
             if (w <= 0 || h <= 0) return false;
-            return y >= h * 0.72f || x <= w * 0.32f || y <= h * 0.08f;
+            // The right rail (pause, speed, views) too: it used to only move the ghost (2026-12-12).
+            return y >= h * 0.72f || x <= w * 0.32f || y <= h * 0.08f || x >= w * 0.90f;
         }
 
         /** One map cell in view pixels, from placingMode()'s packed cell size. */
