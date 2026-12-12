@@ -36,7 +36,7 @@ public final class PerfPreset {
 
     static void set(String preset) { prefs().edit().putString(KEY, preset).apply(); }
 
-    public static boolean lowBatterySwitch() { return prefs().getBoolean(KEY_LOW, false); }
+    public static boolean lowBatterySwitch() { return prefs().getBoolean(KEY_LOW, true); }
 
     static void setLowBatterySwitch(boolean on) { prefs().edit().putBoolean(KEY_LOW, on).apply(); }
 

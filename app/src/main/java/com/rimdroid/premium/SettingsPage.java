@@ -305,30 +305,12 @@ final class SettingsPage {
         box.addView(meta, mlp);
         PdUi.addRow(g, box);
 
-        MaterialSwitch low = PdUi.toggle(c, PerfPreset.lowBatterySwitch());
-        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setLowBatterySwitch(on));
-        LinearLayout lr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
-        lr.setOnClickListener(v -> low.toggle());
-        PdUi.addRow(g, lr);
         addSection(col, R.string.pd_perf_title, g);
     }
 
     private void addGame(LinearLayout col, InstanceSettings is) {
         LinearLayout g = PdUi.group(c);
         LauncherPreferences prefs = LauncherPreferences.requireSingleton();
-        LinearLayout[] hud = new LinearLayout[1];
-        hud[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_hud), hudLabel(prefs.getHudMode()), v -> {
-            Sheet sh = new Sheet(host, c.getString(R.string.pd_set_hud)).icon(R.drawable.ic_pd_s_gauge, Sheet.TINT_AMBER);
-            for (int mode : new int[]{LauncherPreferences.HUD_OFF, LauncherPreferences.HUD_FPS, LauncherPreferences.HUD_FULL}) {
-                sh.option(mode == LauncherPreferences.HUD_OFF ? R.drawable.ic_pd_s_off : mode == LauncherPreferences.HUD_FPS ? R.drawable.ic_pd_s_pulse : R.drawable.ic_pd_s_bars,
-                        hudLabel(mode), prefs.getHudMode() == mode, () -> {
-                    prefs.setHudMode(mode);
-                    PdUi.setValue(hud[0], hudLabel(mode));
-                });
-            }
-            sh.show();
-        });
-        PdUi.addRow(g, hud[0]);
 
         // One switch for the whole app: launcher, game and the on-screen controls.
         MaterialSwitch haptics = PdUi.toggle(c, Haptics.enabled(c));
@@ -340,29 +322,6 @@ final class SettingsPage {
         hr.setOnClickListener(v -> haptics.toggle());
         PdUi.addRow(g, hr);
 
-        MaterialSwitch recovery = PdUi.toggle(c, CrashWatch.switchedOn());
-        recovery.setOnCheckedChangeListener((b, on) -> CrashWatch.setSwitchedOn(on));
-        LinearLayout rr = PdUi.row(c, c.getString(R.string.pd_set_crash_recovery), null, recovery);
-        rr.setOnClickListener(v -> recovery.toggle());
-        PdUi.addRow(g, rr);
-
-        MaterialSwitch seamless = PdUi.toggle(c, SeamlessStart.switchedOn());
-        seamless.setOnCheckedChangeListener((b, on) -> SeamlessStart.setSwitchedOn(on));
-        LinearLayout sr = PdUi.row(c, c.getString(R.string.pd_set_seamless), null, seamless);
-        sr.setOnClickListener(v -> seamless.toggle());
-        PdUi.addRow(g, sr);
-
-        MaterialSwitch lib = PdUi.toggle(c, SaveMods.switchedOn());
-        lib.setOnCheckedChangeListener((b, on) -> SaveMods.setSwitchedOn(on));
-        LinearLayout lr = PdUi.row(c, c.getString(R.string.pd_set_save_library), null, lib);
-        lr.setOnClickListener(v -> lib.toggle());
-        PdUi.addRow(g, lr);
-
-        MaterialSwitch wn = PdUi.toggle(c, WhatsNew.switchedOn());
-        wn.setOnCheckedChangeListener((b, on) -> WhatsNew.setSwitchedOn(on));
-        LinearLayout wr = PdUi.row(c, c.getString(R.string.pd_set_whats_new), null, wn);
-        wr.setOnClickListener(v -> wn.toggle());
-        PdUi.addRow(g, wr);
 
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_st_title), null,
                 v -> host.showPage(PremiumActivity.PAGE_STORAGE)));
@@ -433,41 +392,10 @@ final class SettingsPage {
                 c.getString(R.string.pd_set_share_results_meta), share);
         shr.setOnClickListener(v -> share.toggle());
         PdUi.addRow(g, shr);
-        MaterialSwitch votes = PdUi.toggle(c, PhoneVotes.switchedOn());
-        votes.setOnCheckedChangeListener((b, on) -> PhoneVotes.setSwitchedOn(on));
-        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
-        vr.setOnClickListener(v -> votes.toggle());
-        PdUi.addRow(g, vr);
-        // The app icon's actions are always there for players; the switch is a developer tool (Arsen).
-        if (devMode()) {
-            MaterialSwitch sc = PdUi.toggle(c, AppShortcuts.switchedOn());
-            sc.setOnCheckedChangeListener((b, on) -> AppShortcuts.setSwitchedOn(c, on));
-            LinearLayout scr = PdUi.row(c, c.getString(R.string.pd_set_app_shortcuts), null, sc);
-            scr.setOnClickListener(v -> sc.toggle());
-            PdUi.addRow(g, scr);
-        }
-        MaterialSwitch nw = PdUi.toggle(c, nativeWorkshop());
-        nw.setOnCheckedChangeListener((b, on) -> LauncherPreferences.requireSingleton().getSharedPrefs()
-                .edit().putBoolean(KEY_NATIVE_WORKSHOP, on).apply());
-        LinearLayout nwr = PdUi.row(c, c.getString(R.string.pd_set_native_workshop),
-                c.getString(R.string.pd_set_native_workshop_meta), nw);
-        nwr.setOnClickListener(v -> nw.toggle());
-        PdUi.addRow(g, nwr);
-        MaterialSwitch rd = PdUi.toggle(c, readyNotices());
-        rd.setOnCheckedChangeListener((b, on) -> LauncherPreferences.requireSingleton().getSharedPrefs()
-                .edit().putBoolean(KEY_READY_NOTICES, on).apply());
-        LinearLayout rdr = PdUi.row(c, c.getString(R.string.pd_set_ready_notices), null, rd);
-        rdr.setOnClickListener(v -> rd.toggle());
-        PdUi.addRow(g, rdr);
         LinearLayout[] icon = new LinearLayout[1];
         icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
                 v -> showIconPicker(icon[0]));
         PdUi.addRow(g, icon[0]);
-        MaterialSwitch upd = PdUi.toggle(c, AppUpdate.switchedOn());
-        upd.setOnCheckedChangeListener((b, on) -> AppUpdate.setSwitchedOn(on));
-        LinearLayout ur = PdUi.row(c, c.getString(R.string.pd_set_updates), c.getString(R.string.pd_set_updates_meta), upd);
-        ur.setOnClickListener(v -> upd.toggle());
-        PdUi.addRow(g, ur);
         // Open beta: pre-releases too, off by default; the beta chat is the Discord from links.json.
         MaterialSwitch beta = PdUi.toggle(c, AppUpdate.beta());
         LinearLayout br = PdUi.row(c, c.getString(R.string.pd_set_beta), c.getString(R.string.pd_set_beta_meta), beta);
@@ -605,6 +533,83 @@ final class SettingsPage {
         }
     }
 
+    /**
+     * Switches players never need (Arsen, Dec 12): they stay at their defaults and show only in
+     * Developer mode, for testing.
+     */
+    private void addDevSwitches(LinearLayout g) {
+        LauncherPreferences prefs = LauncherPreferences.requireSingleton();
+        LinearLayout[] hud = new LinearLayout[1];
+        hud[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_hud), hudLabel(prefs.getHudMode()), v -> {
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_set_hud)).icon(R.drawable.ic_pd_s_gauge, Sheet.TINT_AMBER);
+            for (int mode : new int[]{LauncherPreferences.HUD_OFF, LauncherPreferences.HUD_FPS, LauncherPreferences.HUD_FULL}) {
+                sh.option(mode == LauncherPreferences.HUD_OFF ? R.drawable.ic_pd_s_off : mode == LauncherPreferences.HUD_FPS ? R.drawable.ic_pd_s_pulse : R.drawable.ic_pd_s_bars,
+                        hudLabel(mode), prefs.getHudMode() == mode, () -> {
+                    prefs.setHudMode(mode);
+                    PdUi.setValue(hud[0], hudLabel(mode));
+                });
+            }
+            sh.show();
+        });
+        PdUi.addRow(g, hud[0]);
+        MaterialSwitch low = PdUi.toggle(c, PerfPreset.lowBatterySwitch());
+        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setLowBatterySwitch(on));
+        LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
+        lowr.setOnClickListener(v -> low.toggle());
+        PdUi.addRow(g, lowr);
+        MaterialSwitch recovery = PdUi.toggle(c, CrashWatch.switchedOn());
+        recovery.setOnCheckedChangeListener((b, on) -> CrashWatch.setSwitchedOn(on));
+        LinearLayout rr = PdUi.row(c, c.getString(R.string.pd_set_crash_recovery), null, recovery);
+        rr.setOnClickListener(v -> recovery.toggle());
+        PdUi.addRow(g, rr);
+
+        MaterialSwitch seamless = PdUi.toggle(c, SeamlessStart.switchedOn());
+        seamless.setOnCheckedChangeListener((b, on) -> SeamlessStart.setSwitchedOn(on));
+        LinearLayout sr = PdUi.row(c, c.getString(R.string.pd_set_seamless), null, seamless);
+        sr.setOnClickListener(v -> seamless.toggle());
+        PdUi.addRow(g, sr);
+
+        MaterialSwitch lib = PdUi.toggle(c, SaveMods.switchedOn());
+        lib.setOnCheckedChangeListener((b, on) -> SaveMods.setSwitchedOn(on));
+        LinearLayout lr = PdUi.row(c, c.getString(R.string.pd_set_save_library), null, lib);
+        lr.setOnClickListener(v -> lib.toggle());
+        PdUi.addRow(g, lr);
+
+        MaterialSwitch wn = PdUi.toggle(c, WhatsNew.switchedOn());
+        wn.setOnCheckedChangeListener((b, on) -> WhatsNew.setSwitchedOn(on));
+        LinearLayout wr = PdUi.row(c, c.getString(R.string.pd_set_whats_new), null, wn);
+        wr.setOnClickListener(v -> wn.toggle());
+        PdUi.addRow(g, wr);
+        MaterialSwitch votes = PdUi.toggle(c, PhoneVotes.switchedOn());
+        votes.setOnCheckedChangeListener((b, on) -> PhoneVotes.setSwitchedOn(on));
+        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
+        vr.setOnClickListener(v -> votes.toggle());
+        PdUi.addRow(g, vr);
+        MaterialSwitch sc = PdUi.toggle(c, AppShortcuts.switchedOn());
+        sc.setOnCheckedChangeListener((b, on) -> AppShortcuts.setSwitchedOn(c, on));
+        LinearLayout scr = PdUi.row(c, c.getString(R.string.pd_set_app_shortcuts), null, sc);
+        scr.setOnClickListener(v -> sc.toggle());
+        PdUi.addRow(g, scr);
+        MaterialSwitch nw = PdUi.toggle(c, nativeWorkshop());
+        nw.setOnCheckedChangeListener((b, on) -> LauncherPreferences.requireSingleton().getSharedPrefs()
+                .edit().putBoolean(KEY_NATIVE_WORKSHOP, on).apply());
+        LinearLayout nwr = PdUi.row(c, c.getString(R.string.pd_set_native_workshop),
+                c.getString(R.string.pd_set_native_workshop_meta), nw);
+        nwr.setOnClickListener(v -> nw.toggle());
+        PdUi.addRow(g, nwr);
+        MaterialSwitch rd = PdUi.toggle(c, readyNotices());
+        rd.setOnCheckedChangeListener((b, on) -> LauncherPreferences.requireSingleton().getSharedPrefs()
+                .edit().putBoolean(KEY_READY_NOTICES, on).apply());
+        LinearLayout rdr = PdUi.row(c, c.getString(R.string.pd_set_ready_notices), null, rd);
+        rdr.setOnClickListener(v -> rd.toggle());
+        PdUi.addRow(g, rdr);
+        MaterialSwitch upd = PdUi.toggle(c, AppUpdate.switchedOn());
+        upd.setOnCheckedChangeListener((b, on) -> AppUpdate.setSwitchedOn(on));
+        LinearLayout ur = PdUi.row(c, c.getString(R.string.pd_set_updates), c.getString(R.string.pd_set_updates_meta), upd);
+        ur.setOnClickListener(v -> upd.toggle());
+        PdUi.addRow(g, ur);
+    }
+
     private void addDeveloper(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_classic), null, v -> host.openClassic(null)));
@@ -627,6 +632,7 @@ final class SettingsPage {
             sh.show();
         });
         PdUi.addRow(g, fps[0]);
+        addDevSwitches(g);
         MaterialSwitch on = PdUi.toggle(c, true);
         on.setOnCheckedChangeListener((b, checked) -> {
             if (checked) return;
