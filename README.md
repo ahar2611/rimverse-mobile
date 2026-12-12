@@ -149,14 +149,13 @@ turns it into OpenGL ES instead and needs no Vulkan at all.
 
 ## Supporting development
 
-This is an independent project. To help keep it going, contributions are welcome via
-[Ko-Fi](https://ko-fi.com/udarmolota).
+Rimverse Mobile is free. If you'd like to support its development, you can do so on
+[Ko-fi](https://ko-fi.com/lanney). RimDroid itself was created by udarmolota (see Credits above).
 
 ## Feedback
 
-Please report issues or request features via
-[GitHub Issues](https://github.com/udarmolota/RimDroid/issues). Tap **Report a bug** in the app's
-side menu right after the problem happens — attach the zip so we can see what your device is doing.
+Please report problems or share ideas on the [Rimverse Discord](https://discord.gg/R2zjz4Xjsg), or send
+a report from the app right after the problem happens, so we can see what your device is doing.
 
 Running a big or long-lived colony? **Tell us how it holds up** — long-save reports are exactly the
 data we're missing, and they're how the device recommendations here will get more precise.
