@@ -111,18 +111,25 @@ final class ThrumboIcon extends View {
 
     private void open() {
         Haptics.play(this, Haptics.SELECT);
-        if (!ValueAnimator.areAnimatorsEnabled()) { launch(); return; }
-        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(260);
-        a.addUpdateListener(v -> { hop = (float) v.getAnimatedValue(); invalidate(); });
-        a.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(android.animation.Animator x) { hop = 0; launch(); }
-        });
-        a.start();
+        // It hops while the camera flies into the planet; its page opens on the planet's face.
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(260);
+            a.addUpdateListener(v -> { hop = (float) v.getAnimatedValue(); invalidate(); });
+            a.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator x) { hop = 0; invalidate(); }
+            });
+            a.start();
+        }
+        host.zoomToPlanet(this::launch);
     }
 
     private void launch() {
         Intent i = new Intent(host, ThrumboActivity.class);
-        ActivityOptions o = ActivityOptions.makeScaleUpAnimation(this, 0, 0, getWidth(), getHeight());
+        boolean zoom = ValueAnimator.areAnimatorsEnabled() && host.zoomedIn();
+        i.putExtra(ThrumboActivity.EXTRA_ARRIVE, zoom);
+        ActivityOptions o = zoom
+                ? ActivityOptions.makeCustomAnimation(host, R.anim.pd_fade_in_quick, 0)
+                : ActivityOptions.makeScaleUpAnimation(this, 0, 0, getWidth(), getHeight());
         host.startActivity(i, o.toBundle());
     }
 

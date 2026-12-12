@@ -131,6 +131,19 @@ final class GlassLook {
     }
 
     /**
+     * While a scene's layers zoom and no glass is showing over them (it faded out, or hasn't come in
+     * yet), the blur waits instead of redrawing every frame. Let go before any glass shows again: the
+     * blur then catches up with what is really drawn in the same frame.
+     */
+    static void hold(View container, boolean on) {
+        Object s = container == null ? null : container.getTag(com.rimdroid.R.id.pd_glass_scene);
+        if (s instanceof Scene) {
+            ((Scene) s).held = on;
+            if (!on) container.invalidate();
+        }
+    }
+
+    /**
      * After a layout is inflated: the root's layers under its content (art, scrim, dim) become the
      * scene, and every view drawn with the layout glass (@drawable/pd_glass*) gets this glass instead.
      */
@@ -178,6 +191,7 @@ final class GlassLook {
         final View[] layers;
         Bitmap blurred;
         int version;
+        boolean held;
         private long signature = Long.MIN_VALUE;
 
         Scene(ViewGroup container, View[] layers) {
@@ -200,6 +214,7 @@ final class GlassLook {
         }
 
         @Override public boolean onPreDraw() {
+            if (held) return true;
             long s = signature();
             if (s != signature) {
                 signature = s;

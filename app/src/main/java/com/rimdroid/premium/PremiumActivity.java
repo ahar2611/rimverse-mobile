@@ -74,6 +74,9 @@ public class PremiumActivity extends AppCompatActivity {
     private PlanetMotion planet;
     private Bitmap heroBitmap;
     private boolean launching;
+    // Zooming into the planet on the way to the Thrumbo (and back out when Home returns).
+    private android.animation.ValueAnimator zoom;
+    private boolean zoomed;
     private String page = PAGE_HOME;
     private boolean continueOnLoad;
     private ColoniesPage colonies;
@@ -189,6 +192,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (brand != null && icon != 0) brand.setImageResource(icon);
         launching = false;
         if (morph != null) { morph.undo(); morph = null; }
+        if (zoomed) zoomOut();
         liftBlack();
         if (updates != null) updates.onResume();
         immersive();
@@ -339,6 +343,89 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     /** The colony snapshot Home shows, for the newest save's card; null until the mod writes one. */
+    /**
+     * The way to the Thrumbo: Home's buttons fade and the camera flies into the world's planet until it
+     * fills the screen, drifting it to the middle as it grows; then {@code open} runs (the Thrumbo's page
+     * comes in over the planet's face). With motion off it opens at once.
+     */
+    void zoomToPlanet(Runnable open) {
+        if (zoomed) return;   // already on its way
+        View root = findViewById(R.id.pd_root);
+        ImageView hero = findViewById(R.id.pd_hero);
+        float[] p = PlanetMotion.planetAt(hero);
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled() || !PAGE_HOME.equals(page) || p == null
+                || p[2] <= 0 || root.getWidth() == 0) {
+            open.run();
+            return;
+        }
+        float w = root.getWidth(), h = root.getHeight();
+        // Far enough in that the planet covers every corner once it sits in the middle.
+        float far = Math.max(2f, (float) Math.hypot(w / 2, h / 2) / p[2] * 1.12f);
+        // One fixed point for the whole zoom, chosen so the planet's centre lands in the middle.
+        float qx = (w / 2 - far * p[0]) / (1 - far), qy = (h / 2 - far * p[1]) / (1 - far);
+        View[] layers = {hero, planet};
+        View[] fade = {findViewById(R.id.pd_content), findViewById(R.id.pd_scrim)};
+        for (View l : layers) { l.setPivotX(qx); l.setPivotY(qy); }
+        if (zoom != null) zoom.cancel();
+        zoomed = true;
+        zoom = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(420);
+        zoom.setInterpolator(new android.view.animation.PathInterpolator(0.45f, 0f, 0.85f, 0.35f));
+        final boolean[] held = {false};
+        zoom.addUpdateListener(v -> {
+            float t = (float) v.getAnimatedValue();
+            float k = 1 + (far - 1) * t;
+            for (View l : layers) { l.setScaleX(k); l.setScaleY(k); }
+            float a = Math.max(0f, 1f - v.getAnimatedFraction() / 0.4f);
+            for (View f : fade) f.setAlpha(a);
+            // No glass shows once the buttons are gone: the blur rests while the planet grows.
+            if (a == 0f && !held[0]) { held[0] = true; GlassLook.hold(root, true); }
+        });
+        zoom.addListener(new android.animation.AnimatorListenerAdapter() {
+            boolean cancelled;
+            @Override public void onAnimationCancel(android.animation.Animator x) { cancelled = true; }
+            @Override public void onAnimationEnd(android.animation.Animator x) { if (!cancelled) open.run(); }
+        });
+        zoom.start();
+    }
+
+    boolean zoomedIn() { return zoomed; }
+
+    /** Home again after the Thrumbo: the camera pulls back out of the planet and the buttons return. */
+    private void zoomOut() {
+        zoomed = false;
+        View root = findViewById(R.id.pd_root);
+        View[] layers = {findViewById(R.id.pd_hero), planet};
+        View[] fade = {findViewById(R.id.pd_content), findViewById(R.id.pd_scrim)};
+        if (zoom != null) zoom.cancel();
+        float from = layers[0].getScaleX();
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled() || from <= 1f) {
+            for (View l : layers) { l.setScaleX(1f); l.setScaleY(1f); }
+            for (View f : fade) f.setAlpha(1f);
+            GlassLook.hold(root, false);
+            return;
+        }
+        zoom = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(520);
+        zoom.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.3f, 1f));
+        final boolean[] let = {false};
+        zoom.addUpdateListener(v -> {
+            float t = (float) v.getAnimatedValue();
+            float k = from + (1 - from) * t;
+            for (View l : layers) { l.setScaleX(k); l.setScaleY(k); }
+            float a = Math.max(0f, (v.getAnimatedFraction() - 0.45f) / 0.55f);
+            // The glass comes back with the buttons, blurring the planet as it's really drawn.
+            if (a > 0f && !let[0]) { let[0] = true; GlassLook.hold(root, false); }
+            for (View f : fade) f.setAlpha(a);
+        });
+        zoom.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator x) {
+                for (View l : layers) { l.setScaleX(1f); l.setScaleY(1f); }
+                for (View f : fade) f.setAlpha(1f);
+                GlassLook.hold(root, false);
+            }
+        });
+        zoom.start();
+    }
+
     Bitmap heroArt() {
         return heroBitmap;
     }

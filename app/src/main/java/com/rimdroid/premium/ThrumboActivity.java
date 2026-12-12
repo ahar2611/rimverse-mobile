@@ -69,6 +69,13 @@ public class ThrumboActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(e);
     }
 
+    /** Opened by Home's zoom into the planet: the page starts on the planet's face and pulls back. */
+    static final String EXTRA_ARRIVE = "pd_arrive";
+    private boolean arriveFromZoom;
+    private int arrive;   // 0 none, 1 waiting for the first layout, 2 flying in
+    private String pendingSay;
+    private View panelView, backView;
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -110,6 +117,14 @@ public class ThrumboActivity extends AppCompatActivity {
         stage.addView(back, blp);
 
         View panel = buildPanel(port);
+        panelView = panel;
+        backView = back;
+        arriveFromZoom = getIntent().getBooleanExtra(EXTRA_ARRIVE, false);
+        if (arriveFromZoom && saved == null && ValueAnimator.areAnimatorsEnabled()) {
+            arrive = 1;
+            panel.setAlpha(0f);
+            back.setAlpha(0f);
+        }
         if (port) {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
@@ -134,6 +149,15 @@ public class ThrumboActivity extends AppCompatActivity {
         pet.onFeed = this::feed;
         // The planet sits under the Thrumbo's feet, wherever the layout puts it; the bubble above its head.
         root.getViewTreeObserver().addOnGlobalLayoutListener(this::placeScene);
+        // The glass waits while the scene flies in (the panel is hidden until it lands).
+        if (arrive == 1) GlassLook.hold(root, true);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        // Back to Home, which pulls out of the planet under this fading page.
+        if (arriveFromZoom) overridePendingTransition(0, R.anim.pd_fade_out);
     }
 
     @Override
@@ -403,6 +427,7 @@ public class ThrumboActivity extends AppCompatActivity {
     }
 
     private void say(String s) {
+        if (arrive != 0) { pendingSay = s; return; }
         bubble.setText(s);
         bubble.requestLayout();
         bubble.post(this::placeBubble);
@@ -423,11 +448,11 @@ public class ThrumboActivity extends AppCompatActivity {
 
     private void placeScene() {
         if (pet.getWidth() == 0 || root.getWidth() == 0 || pet.planetR <= 0) return;
-        int[] a = new int[2], b = new int[2];
-        pet.getLocationInWindow(a);
-        root.getLocationInWindow(b);
-        float x = a[0] - b[0] + pet.planetX;
-        float y = a[1] - b[1] + pet.planetY;
+        // Where the pet view sits in root, by layout alone (its own zoom while flying in doesn't count).
+        float ox = 0, oy = 0;
+        for (View v = pet; v != root && v != null; v = (View) v.getParent()) { ox += v.getLeft(); oy += v.getTop(); }
+        float x = ox + pet.planetX;
+        float y = oy + pet.planetY;
         float r = pet.planetR;
         if (Math.abs(x - planetX) > 0.5f || Math.abs(y - planetY) > 0.5f || Math.abs(r - planetR) > 0.5f) {
             planetX = x;
@@ -437,7 +462,59 @@ public class ThrumboActivity extends AppCompatActivity {
             // A new drawable each time, so the glass re-blurs the sky with the planet in its new place.
             sky.setBackground(new Sky(this, planetArt, x, y, r));
         }
+        if (arrive == 1) flyIn(ox, oy);
         placeBubble();
+    }
+
+    /**
+     * Coming from Home's zoom: the camera starts so close that the planet's face fills the screen (where
+     * Home's zoom ended), then pulls back until the Thrumbo stands on the planet; the panel, Back and the
+     * Thrumbo's first words come in once it has landed. The sky and the Thrumbo scale about one point, so
+     * it stays planted on the planet all the way.
+     */
+    private void flyIn(float ox, float oy) {
+        arrive = 2;
+        float w = root.getWidth(), h = root.getHeight();
+        float r = planetR, cy = planetY, top = cy - r;
+        float px = planetX, py = top + 0.5f * r;
+        float s0 = 2f;
+        for (; s0 < 16f; s0 += 0.25f) {
+            float ccy = py + s0 * (cy - py), rr = s0 * r;
+            boolean all = true;
+            for (float[] k : new float[][]{{0, 0}, {w, 0}, {0, h}, {w, h}}) {
+                float dx = k[0] - px, dy = k[1] - ccy;
+                if (dx * dx + dy * dy > rr * rr) { all = false; break; }
+            }
+            if (all) break;
+        }
+        final float from = s0 * 1.06f;
+        sky.setPivotX(px);
+        sky.setPivotY(py);
+        pet.setPivotX(px - ox);
+        pet.setPivotY(py - oy);
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(620);
+        a.setInterpolator(new android.view.animation.PathInterpolator(0.12f, 0.7f, 0.25f, 1f));
+        a.addUpdateListener(v -> {
+            float k = from + (1 - from) * (float) v.getAnimatedValue();
+            sky.setScaleX(k);
+            sky.setScaleY(k);
+            pet.setScaleX(k);
+            pet.setScaleY(k);
+        });
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator x) {
+                for (View v : new View[]{sky, pet}) { v.setScaleX(1f); v.setScaleY(1f); }
+                arrive = 0;
+                // The glass blurs the landed scene before the panel shows.
+                GlassLook.hold(root, false);
+                panelView.setTranslationY(PdUi.dp(ThrumboActivity.this, 14));
+                panelView.animate().alpha(1f).translationY(0f).setDuration(260)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+                backView.animate().alpha(1f).setDuration(260).start();
+                if (pendingSay != null) { String s = pendingSay; pendingSay = null; say(s); }
+            }
+        });
+        a.start();
     }
 
     private void placeBubble() {
@@ -617,7 +694,8 @@ public class ThrumboActivity extends AppCompatActivity {
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             float ih = Math.min(h * (port ? 0.56f : 0.54f), 240 * dp);
             float iw = ih * IW / IH;
-            float cx = w * (port ? 0.42f : 0.46f);
+            // In the middle of the stage, the planet right under it; the bush stands to its right.
+            float cx = w * 0.5f;
             float feet = h - (port ? 70 : 84) * dp;
             img.set(cx - iw / 2, feet - ih, cx + iw / 2, feet);
             // The planet's edge passes just behind the feet, so every foot (the far ones stand a little

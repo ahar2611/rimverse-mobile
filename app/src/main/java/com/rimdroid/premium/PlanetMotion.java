@@ -190,6 +190,33 @@ final class PlanetMotion extends View {
         return true;
     }
 
+    /**
+     * Where the world's planet is on screen now, in the picture's own frame: {x, y, radius} in pixels,
+     * or null when the picture's planet isn't known. Home zooms into it on the way to the Thrumbo.
+     */
+    static float[] planetAt(ImageView hero) {
+        Context c = hero.getContext();
+        if (hero.getDrawable() == null || hero.getWidth() == 0) return null;
+        String key = HomeBackground.current(c) + (PdUi.portrait(c) ? "_port" : "_land");
+        int id = c.getResources().getIdentifier("pd_pm_stars_" + key, "raw", c.getPackageName());
+        if (id == 0) return null;
+        float[] h = new float[5];
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getResources().openRawResource(id)))) {
+            String[] f = r.readLine().trim().split(" ");
+            for (int i = 0; i < 5; i++) h[i] = Float.parseFloat(f[i]);
+        } catch (Throwable e) {
+            return null;
+        }
+        float iw = hero.getDrawable().getIntrinsicWidth(), ih = hero.getDrawable().getIntrinsicHeight();
+        if (iw <= 0 || ih <= 0 || h[0] <= 0 || h[1] <= 0) return null;
+        Matrix m = new Matrix(hero.getImageMatrix());
+        m.postTranslate(hero.getPaddingLeft(), hero.getPaddingTop());
+        m.preScale(iw / h[0], ih / h[1]);
+        float[] pt = {h[2], h[3]};
+        m.mapPoints(pt);
+        return new float[]{pt[0], pt[1], m.mapRadius(h[4])};
+    }
+
     private int res(String name, String type) {
         return getResources().getIdentifier(name, type, getContext().getPackageName());
     }
