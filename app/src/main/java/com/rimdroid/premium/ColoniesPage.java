@@ -193,7 +193,8 @@ final class ColoniesPage {
 
         ImageView art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        Bitmap snap = latest ? host.heroArt() : null;
+        // The save's own picture; the newest save falls back to Home's snapshot; else the tinted glow.
+        Bitmap snap = s.art != null ? s.art : latest ? host.heroArt() : null;
         if (snap != null) art.setImageBitmap(snap);
         else art.setImageDrawable(PdUi.colonyArt(c, s.colony));
         card.addView(art, port ? new LinearLayout.LayoutParams(PdUi.dp(c, 104), -1)

@@ -34,6 +34,10 @@ final class SaveFiles {
         final long savedAt;
         String storyteller;       // "Cassandra", or null
         int colonists = -1;       // from the mod's note on the save, -1 when unknown
+        /** The mod's picture of this save's map (RimDroid/SaveInfo/&lt;name&gt;.jpg), or null. */
+        File picture;
+        /** {@link #picture} decoded small for the card; set off the UI thread by {@link #list}. */
+        android.graphics.Bitmap art;
         /** The mods the save was made with, in load order (lower-case packageIds), with names and Workshop ids. */
         List<String> modIds = new ArrayList<>(), modNames = new ArrayList<>(), modSteamIds = new ArrayList<>();
         Save(File file, String colony, int day) {
@@ -74,9 +78,47 @@ final class SaveFiles {
             s.modNames = i.modNames;
             s.modSteamIds = i.modSteamIds;
             s.colonists = colonists(gi, f);
+            s.picture = picture(gi, f);
+            s.art = s.picture == null ? null : cardArt(s.picture);
             out.add(s);
         }
         return out;
+    }
+
+    private static String label(File save) {
+        String n = save.getName();
+        return n.endsWith(".rws") ? n.substring(0, n.length() - 4) : n;
+    }
+
+    /** The Mobile UI mod's picture of a save (RimDroid/SaveInfo/&lt;name&gt;.jpg, written on each save); null without one. */
+    static File picture(GameInstance gi, File save) {
+        File f = new File(gi.getUserDataDir(), "RimDroid/SaveInfo/" + label(save) + ".jpg");
+        return f.isFile() && f.length() > 0 ? f : null;
+    }
+
+    /** Card art decoded once per picture (path, time and size), so the page opens fast again. */
+    private static final android.util.LruCache<String, android.graphics.Bitmap> ART = new android.util.LruCache<>(24);
+
+    /** A save's picture, decoded at no more than ~480 px wide (a card is 232 dp at most). */
+    static android.graphics.Bitmap cardArt(File f) {
+        String key = f.getPath() + "|" + f.lastModified() + "|" + f.length();
+        android.graphics.Bitmap hit = ART.get(key);
+        if (hit != null) return hit;
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            if (o.outWidth <= 0) return null;
+            int sample = 1;
+            while (o.outWidth / (sample * 2) >= 480) sample *= 2;
+            o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = sample;
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            if (b != null) ART.put(key, b);
+            return b;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     static final class Info {
@@ -293,7 +335,13 @@ final class SaveFiles {
     static boolean remove(GameInstance gi, File save) {
         File copy = backUp(gi, save);
         // The original goes only once its full copy is safely in Backups.
-        return copy != null && copy.isFile() && copy.length() == save.length() && save.delete();
+        boolean gone = copy != null && copy.isFile() && copy.length() == save.length() && save.delete();
+        if (gone) {
+            // Its picture goes with it, so a new save of the same name never shows the old map.
+            File pic = new File(gi.getUserDataDir(), "RimDroid/SaveInfo/" + label(save) + ".jpg");
+            if (pic.isFile()) pic.delete();
+        }
+        return gone;
     }
 
     static List<File> backups(GameInstance gi) {

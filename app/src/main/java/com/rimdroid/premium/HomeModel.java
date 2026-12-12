@@ -112,6 +112,11 @@ public final class HomeModel {
         }
         File snap = new File(userData, "RimDroid/snapshot.jpg");
         if (snap.isFile() && snap.length() > 0) m.snapshot = snap;
+        else if (m.saveName != null) {
+            // No snapshot yet: the newest save's own picture (smaller, written on each save).
+            File pic = new File(userData, "RimDroid/SaveInfo/" + m.saveName + ".jpg");
+            if (pic.isFile() && pic.length() > 0) m.snapshot = pic;
+        }
 
         File data = new File(pick.getGamePath(), "Data");
         for (String[] e : EXPANSIONS) {
