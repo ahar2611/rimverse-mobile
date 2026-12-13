@@ -108,6 +108,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     // L6: the "Runs well on phones" shelf above the front page's list.
     private final List<WorkshopApi.Item> shelfItems = new ArrayList<>();
     private boolean shelfAsked;
+    /** The must-support list (mod-notes.json "shelf"): mods we keep working, so not "not tested". */
+    private volatile Set<String> supported = Collections.emptySet();
 
     // The list.
     private final List<WorkshopApi.Item> loaded = new ArrayList<>();
@@ -668,9 +670,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
      * voted broken. Runs on a worker thread.
      */
     private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
+        ModNotes.Notes notes = ModNotes.load(app);
+        if (supported.isEmpty() && !notes.shelf.isEmpty()) {
+            supported = new HashSet<>(notes.shelf);
+            ui.post(() -> { if (!isFinishing()) adapter.notifyDataSetChanged(); });
+        }
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
-        ModNotes.Notes notes = ModNotes.load(app);
         java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
         for (Map.Entry<String, PhoneVotes.Vote> e : v.entrySet()) if (PhoneVotes.runsWell(e.getValue())) ids.add(e.getKey());
         List<Long> want = new ArrayList<>();
@@ -894,7 +900,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
         if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
-        if (badge == null) {
+        if (badge == null && supported.contains(String.valueOf(it.id))) {
+            t.setText(R.string.pd_wb_supported);
+            t.setTextColor(PdUi.MUTED);
+        } else if (badge == null) {
             t.setText(R.string.pd_wb_untested);
             t.setTextColor(PdUi.FAINT);
         } else {

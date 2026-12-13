@@ -1061,6 +1061,7 @@ In the cloud: %2$s
     <string name="pd_wb_hide_mine">Hide mods I have</string>
     <string name="pd_wb_reset">Reset</string>
     <string name="pd_wb_apply">Show results</string>
+    <string name="pd_wb_supported">Supported by Rimverse</string>
     <string name="pd_wb_shelf">Runs well on phones</string>
     <string name="pd_set_phone_shelf">\"Runs well on phones\" shelf in the Workshop</string>
     <string name="pd_wb_untested">Not tested on phones yet</string>
