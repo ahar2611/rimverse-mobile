@@ -40,6 +40,11 @@ The closer your phone is to a current flagship, the better it plays.
 Found a problem? Use **Settings > Report a problem** in the app right after it happens, or tell us on
 Discord.
 
+## Privacy
+
+No ads, no analytics, no tracking. What the app sends, to whom and when is listed on the
+[privacy page](https://rimverse-mobile.vercel.app/privacy).
+
 ## Credits
 
 Rimverse Mobile is built on [RimDroid](https://github.com/udarmolota/RimDroid) by

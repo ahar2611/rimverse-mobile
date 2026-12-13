@@ -134,6 +134,15 @@ public class ReportActivity extends AppCompatActivity {
         col.addView(discord, fieldLp(14, 52));
 
         col.addView(infoBlock(), fieldLp(14, -2));
+        TextView privacy = PdUi.text(this, getString(R.string.pd_rp_privacy), 13, 600, PdUi.MUTED);
+        privacy.setMinHeight(PdUi.dp(this, 44));
+        privacy.setGravity(Gravity.CENTER_VERTICAL);
+        privacy.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
+        privacy.setOnClickListener(v -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.pd_privacy_url)))); }
+            catch (Exception ignored) {}
+        });
+        col.addView(privacy, fieldLp(0, -2));
 
         error = PdUi.text(this, "", 13, 400, PdUi.AMBER_TEXT);
         error.setVisibility(View.GONE);
