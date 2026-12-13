@@ -27,7 +27,7 @@ import java.util.zip.ZipInputStream;
 /**
  * Keeps our Harmony at Harmony's latest release (Lanney, Dec 13): at most every 6 hours, when the
  * app opens, it asks Harmony's own GitHub releases (pardeike/HarmonyRimWorld, MIT) for the latest
- * one, and a newer one than we have is downloaded, checked against its published sha256, unpacked
+ * one, and a newer one than we have (out for at least 3 days) is downloaded, checked against its published sha256, unpacked
  * and kept in the app's files. {@link BundledMobileUiMod} puts the newest copy we have (this one
  * or the one inside the APK) into the game before each start. Offline, nothing changes.
  */
@@ -35,6 +35,7 @@ final class HarmonyUpdate {
     private static final String TAG = "RimDroid/Harmony";
     private static final String LATEST = "https://api.github.com/repos/pardeike/HarmonyRimWorld/releases/latest";
     private static final long CHECK_MS = 6L * 60 * 60 * 1000;
+    private static final long SETTLE_MS = 3L * 24 * 60 * 60 * 1000;
     private static final long MAX_ZIP = 20L * 1024 * 1024;
     private static final String PREFS = "rd_harmony", KEY_CHECKED = "checkedAt";
 
@@ -105,6 +106,11 @@ final class HarmonyUpdate {
         String tag = rel.get("tag_name").getAsString().trim();
         String latest = tag.startsWith("v") || tag.startsWith("V") ? tag.substring(1) : tag;
         if (!latest.matches("[0-9]+(\\.[0-9]+){1,4}")) return;
+        // A release must be out for SETTLE_MS first: a broken one is usually pulled or fixed by then.
+        if (rel.has("published_at") && !rel.get("published_at").isJsonNull()) {
+            long age = System.currentTimeMillis() - java.time.Instant.parse(rel.get("published_at").getAsString()).toEpochMilli();
+            if (age < SETTLE_MS) { Log.i(TAG, "Harmony " + latest + " is newer than 3 days, waiting"); return; }
+        }
         String mine = version(c);
         String best = mine != null && compare(mine, bundled) > 0 ? mine : bundled;
         if (best != null && compare(latest, best) <= 0) {
