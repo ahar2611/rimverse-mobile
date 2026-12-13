@@ -374,7 +374,7 @@ final class PdUi {
             }
         };
         // A switch that can't be changed (Rimverse Mobile and Harmony outside Developer mode) goes dark,
-        // so it reads as fixed rather than as a live amber "on" (Arsen, Dec 12).
+        // so it reads as fixed rather than as a live amber "on" (Lanney, Dec 12).
         int[][] states = {
                 {-android.R.attr.state_enabled, android.R.attr.state_checked},
                 {-android.R.attr.state_enabled},

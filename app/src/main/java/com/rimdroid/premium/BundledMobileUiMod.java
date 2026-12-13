@@ -101,9 +101,10 @@ public final class BundledMobileUiMod {
                 Log.i(TAG, "Mobile UI " + version + " installed into " + instanceDir.getName());
             }
             // Also when Harmony only just arrived: the mod was left off for want of it.
-            // Always on for players (Arsen's rule): switched back on before every start, unless
+            // Always on for players (Lanney's rule): switched back on before every start, unless
             // Developer mode is on, where it may be switched off for testing.
             if (firstInstall || harmonyNew || !devMode()) activate(instanceDir);
+            if (!devMode()) noResetOnCrash(instanceDir);
         } catch (Throwable t) {
             // The mod must never make an otherwise valid instance unlaunchable.
             Log.w(TAG, "Mobile UI sync skipped", t);
@@ -160,12 +161,27 @@ public final class BundledMobileUiMod {
     private static File findMod(File mods, String packageId, File except) {
         File[] dirs = mods.listFiles(File::isDirectory);
         if (dirs == null) return null;
-        String tag = "<packageid>" + packageId + "</packageid>";
         for (File m : dirs) {
             if (m.equals(except)) continue;
-            File about = new File(m, "About/About.xml");
-            if (about.isFile() && readText(about).toLowerCase(java.util.Locale.ROOT).contains(tag)) return m;
+            if (packageId.equalsIgnoreCase(ownPackageId(new File(m, "About/About.xml")))) return m;
         }
+        return null;
+    }
+
+    /**
+     * The mod's own packageId: ModMetaData's direct child only. A mod that needs Harmony names
+     * brrainz.harmony too, in its modDependencies; matching anywhere in the file took the Mobile UI
+     * for "the player's own Harmony" and deleted the bundled one on the second start.
+     */
+    private static String ownPackageId(File about) {
+        if (!about.isFile()) return null;
+        try {
+            Element root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(about).getDocumentElement();
+            for (Node n = root.getFirstChild(); n != null; n = n.getNextSibling()) {
+                if (n.getNodeType() == Node.ELEMENT_NODE && "packageId".equalsIgnoreCase(n.getNodeName()))
+                    return n.getTextContent().trim();
+            }
+        } catch (Exception ignored) {}
         return null;
     }
 
@@ -206,6 +222,31 @@ public final class BundledMobileUiMod {
         }
         if (!tmp.renameTo(config)) throw new java.io.IOException("Cannot replace " + config);
         Log.i(TAG, "Mobile UI switched on in " + instanceDir.getName());
+    }
+
+    /**
+     * RimWorld's "Auto-reset mods config on crash" switches every mod off at the start after a crash,
+     * inside the game and after the launcher has switched ours on, so the game starts without the
+     * Mobile UI (and the start cover waits for a mod that never comes). On the phone the launcher
+     * keeps the mod list and Safe start covers a broken mod, so the game's reset only does harm:
+     * switched off before every start, outside Developer mode.
+     */
+    private static void noResetOnCrash(File instanceDir) {
+        File prefs = new File(instanceDir, "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/Prefs.xml");
+        if (!prefs.isFile()) return;
+        try {
+            String xml = readText(prefs);
+            String on = "<resetModsConfigOnCrash>True</resetModsConfigOnCrash>";
+            if (!xml.contains(on)) return;
+            File tmp = new File(prefs.getPath() + ".rdtmp");
+            try (FileOutputStream o = new FileOutputStream(tmp)) {
+                o.write(xml.replace(on, "<resetModsConfigOnCrash>False</resetModsConfigOnCrash>").getBytes(StandardCharsets.UTF_8));
+            }
+            if (!tmp.renameTo(prefs)) { tmp.delete(); return; }
+            Log.i(TAG, "game's mods reset on crash switched off in " + instanceDir.getName());
+        } catch (Throwable t) {
+            Log.w(TAG, "cannot change Prefs.xml", t);
+        }
     }
 
     private static boolean devMode() {

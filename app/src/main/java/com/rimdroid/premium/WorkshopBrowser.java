@@ -65,7 +65,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The Steam Workshop drawn by the app itself (Arsen, Dec 11): Steam's lists, search and every filter
+ * The Steam Workshop drawn by the app itself (Lanney, Dec 11): Steam's lists, search and every filter
  * its website has, through {@link WorkshopApi}, plus our own: how a mod does on phones and hiding the
  * mods you already have. A mod's page shows what it needs, and Add brings those along. Downloads go
  * through {@link WorkshopDownload} like before. Steam's own page stays one tap away.

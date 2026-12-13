@@ -15,7 +15,7 @@ import java.io.FileOutputStream;
 
 /**
  * Seamless start (L1), the launcher's half: Play hands the game screen the picture Home is showing
- * (the picked world's art, never a colony picture: Arsen's rule) and the colony's name. The game screen keeps that
+ * (the picked world's art, never a colony picture: Lanney's rule) and the colony's name. The game screen keeps that
  * picture up from its first frame, the Mobile UI mod takes it over (RIMVERSE_START_IMAGE /
  * RIMVERSE_START_TITLE) and cross-fades into the menu or the colony.
  */

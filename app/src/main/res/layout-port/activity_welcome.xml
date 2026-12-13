@@ -35,6 +35,9 @@
                 android:layout_marginTop="14dp" android:text="@string/pd_w_meta" />
             <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
                 android:layout_marginTop="18dp" android:max="100" android:progressDrawable="@drawable/pd_progress" android:visibility="gone" />
+            <!-- The build going in, tested with Rimverse, and what Steam has (GameBuilds). -->
+            <TextView android:id="@+id/w_build" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:textSize="13sp" android:visibility="gone" />
             <LinearLayout android:id="@+id/w_dlc" android:layout_width="wrap_content" android:layout_height="30dp" android:layout_marginTop="18dp"
                 android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
                 <TextView style="@style/PdText.Meta" android:layout_width="wrap_content" android:layout_height="wrap_content"

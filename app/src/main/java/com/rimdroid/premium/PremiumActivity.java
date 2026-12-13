@@ -465,6 +465,22 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-report").start();
     }
 
+    /** The game update's sheet (Settings' RimWorld row), when one is offered or under way. */
+    void openGameUpdate() { if (updates != null) updates.openGame(); }
+
+    /** Developer mode: the tested build back over this game, keeping saves and mods. */
+    void repairGame() {
+        if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }
+        if (!SteamAccount.isSignedIn(this)) { say(getString(R.string.pd_gu_signed_out), Haptics.WARNING); return; }
+        GameUpdate.get().reset();
+        DataGuard.check(this, 1_000_000_000L, () -> {
+            if (GameUpdate.get().start(this, homeInstance(), true)) {
+                if (updates != null) updates.refresh(PAGE_HOME.equals(page));
+                say(getString(R.string.pd_gu_notif));
+            }
+        });
+    }
+
     void openWelcomePreview() {
         startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
     }
@@ -534,10 +550,13 @@ public class PremiumActivity extends AppCompatActivity {
         return null;
     }
 
+    /** The game copy Home is showing, or null before it is read (or without a game). */
+    com.rimdroid.game.GameInstance homeInstance() { return model != null ? model.instance : null; }
+
     private void bind(HomeModel m, Bitmap hero) {
         model = m;
         // The colony picture only feeds the newest save's card on Colonies; Home always shows the world's
-        // planet (Arsen's rule: no colony pictures on Home or the loading screen).
+        // planet (Lanney's rule: no colony pictures on Home or the loading screen).
         heroBitmap = hero;
         if (m.instance == null) {
             // Nothing to play yet: the welcome screen signs in and gets the game, by itself.
@@ -557,6 +576,8 @@ public class PremiumActivity extends AppCompatActivity {
             fillHeight(findViewById(R.id.pd_scrim));
         }
         if (planet != null) planet.refresh(PAGE_HOME.equals(page), true);
+        // A game update is offered per game copy: the pill can only tell once the copy is known.
+        if (updates != null) updates.refresh(PAGE_HOME.equals(page));
 
         TextView label = findViewById(R.id.pd_label);
         TextView title = findViewById(R.id.pd_title);

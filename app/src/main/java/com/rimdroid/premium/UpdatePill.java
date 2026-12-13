@@ -30,23 +30,37 @@ final class UpdatePill {
         this.host = host;
         pill = host.findViewById(R.id.pd_update);
         pillText = host.findViewById(R.id.pd_update_text);
-        if (pill != null) pill.setOnClickListener(v -> openSheet());
+        game = new GameUpdateSheet(host, this::changed);
+        if (pill != null) pill.setOnClickListener(v -> {
+            if (appUpdate() != null) openSheet(); else game.open();
+        });
         AppUpdate.listen(this::changed);
     }
 
+    private final GameUpdateSheet game;
+
+    void openGame() { game.open(); }
+
+    private static AppUpdate.Release appUpdate() { return AppUpdate.switchedOn() ? AppUpdate.known() : null; }
+
     /** At app start (not on a rotation): look for a newer release if 6 hours have passed. */
-    void checkIfDue() { AppUpdate.checkIfDue(host); }
+    void checkIfDue() {
+        AppUpdate.checkIfDue(host);
+        // The tested game build too: Home offers it once it is newer than the game here.
+        com.rimdroid.GameBuilds.refreshIfDue(host, false, this::changed);
+    }
 
     void onResume() { AppUpdate.resumeInstall(host); changed(); }
 
-    void onDestroy() { AppUpdate.listen(null); }
+    void onDestroy() { AppUpdate.listen(null); game.onDestroy(); }
 
     /** Shows the pill on Home while a newer release is known. */
     void refresh(boolean onHome) {
         home = onHome;
         if (pill == null) return;
-        AppUpdate.Release r = AppUpdate.switchedOn() ? AppUpdate.known() : null;
-        boolean show = home && r != null;
+        AppUpdate.Release r = appUpdate();
+        // The app's own update first; otherwise a game update that is offered or under way.
+        boolean show = home && (r != null || game.showing());
         if (show && pill.getVisibility() != View.VISIBLE) {
             pill.setAlpha(0f);
             pill.animate().alpha(1f).setDuration(200).start();
@@ -59,6 +73,7 @@ final class UpdatePill {
     }
 
     private CharSequence pillLabel() {
+        if (appUpdate() == null) return game.pillLabel();
         switch (AppUpdate.state()) {
             case AppUpdate.DOWNLOADING: return progressLabel();
             case AppUpdate.READY: return host.getString(R.string.pd_upd_install_ready);
@@ -76,6 +91,7 @@ final class UpdatePill {
 
     private void changed() {
         if (host.isFinishing() || host.isDestroyed()) return;
+        game.changed();
         refresh(home);
         if (sheet == null || actions == null) return;
         int s = AppUpdate.state();

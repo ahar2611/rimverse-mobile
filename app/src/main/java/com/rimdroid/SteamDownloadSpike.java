@@ -87,17 +87,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** Where RimWorld 1.7 comes from: Steam's main branch since Ludeon released 1.7 there (2026-12-03,
      *  build 27117547, 1.7.5028). The beta branch would later carry the next test builds. */
     private static final String RIMWORLD_1_7_BRANCH = "public";
-    // RimWorld 1.7: the newest build known to work in RimDroid, downloaded when the player asks for it
-    // (a fresh Ludeon build may not run in the port yet; Steam's newest stays the default). Read from
-    // KNOWN_GOOD_URLS (one line to change on GitHub when a newer build is verified, no app release):
-    // Rimverse's own copy first (downloads/known_good.json, kept current by the known-good-sync
-    // workflow), then upstream RimDroid's; these constants are the fallback when neither can be fetched.
-    private static final long RIMWORLD_1_7_KNOWN_GOOD_MANIFEST = 5956968933390295464L;   // 1.7.5026 rev1164
-    private static final long RIMWORLD_1_7_KNOWN_GOOD_BUILD = 27067620L;
-    private static final String[] KNOWN_GOOD_URLS = {
-            "https://raw.githubusercontent.com/ahar2611/rimverse-mobile/master/downloads/known_good.json",
-            "https://raw.githubusercontent.com/udarmolota/RimDroid/master/downloads/known_good.json",
-    };
+    // RimWorld 1.7: the build tested with Rimverse (GameBuilds: downloads/known_good.json in this app's
+    // repository, with its expansions' manifests), used by premium setup and game updates, and by the
+    // classic screen's "known to work" checkbox. Without it the branch's newest build is taken.
 
     /**
      * 1.6 DLC pinned like the game, keyed by the DLC's Linux DEPOT id under the base app 294100
@@ -134,6 +126,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         /** Direct install (premium launcher): the downloaded game folder, in the app's own storage,
          *  ready for InstallerService to move into an instance. Instead of onGameZip. */
         default void onGameFolder(File dir) {}
+        /** The game build being fetched: its version when known (a tested build), and Steam's build id. */
+        default void onBuild(String version, long build) {}
         /** Direct install: the expansions this account owns and that are being downloaded with the game. */
         default void onExpansions(List<String> names) {}
         /** A new sign-in finished. With {@link #persistentSession} the token lasts for months. */
@@ -261,46 +255,35 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
      *  in the app's storage and hand it over (Listener.onGameFolder) instead of packing a zip. */
     public SteamDownloadSpike directInstall(boolean direct) { this.directInstall = direct; return this; }
 
-    /** {manifest, build id} of the 1.7 build known to work: our list, else upstream's, else built in. */
-    private long[] knownGood17() {
-        for (String url : KNOWN_GOOD_URLS) {
-            long[] found = knownGood17(url);
-            if (found != null) return found;
-        }
-        progress("Latest RimWorld 1.7 known to work in RimDroid: 1.7.5026 (build "
-                + RIMWORLD_1_7_KNOWN_GOOD_BUILD + ", built in)");
-        return new long[] { RIMWORLD_1_7_KNOWN_GOOD_MANIFEST, RIMWORLD_1_7_KNOWN_GOOD_BUILD };
-    }
+    /** The tested build (GameBuilds), read when the download starts unless handed in here. */
+    public SteamDownloadSpike pinned(GameBuilds.Build build) { this.pinned = build; this.knownGood17 = build != null; return this; }
 
-    /** One known-good list, or null when it can't be fetched or read. */
-    private long[] knownGood17(String url) {
-        java.net.HttpURLConnection conn = null;
-        try {
-            conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-            conn.setConnectTimeout(6000);
-            conn.setReadTimeout(6000);
-            conn.setUseCaches(false);
-            if (conn.getResponseCode() == java.net.HttpURLConnection.HTTP_OK) {
-                StringBuilder sb = new StringBuilder();
-                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
-                        conn.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
-                    for (String line; (line = r.readLine()) != null; ) sb.append(line).append('\n');
-                }
-                org.json.JSONObject o = new org.json.JSONObject(sb.toString()).getJSONObject("rimworld17");
-                long gid = Long.parseUnsignedLong(o.getString("manifest"));
-                long build = o.optLong("build", 0L);
-                if (gid != 0L) {
-                    progress("Latest RimWorld 1.7 known to work in RimDroid: " + o.optString("version", "?")
-                            + " (build " + build + ")");
-                    return new long[] { gid, build };
-                }
+    private GameBuilds.Build pinned;
+    /** Set while a tested build is downloaded together with its own expansion manifests. */
+    private java.util.Map<Integer, Long> pinnedDlc;
+
+    /** {manifest, build id} of the build to fetch for 1.7: the tested one when asked for, else the branch's newest. */
+    private long[] build17() {
+        pinnedDlc = null;
+        if (!knownGood17) return gameBuildOnBranch();
+        GameBuilds.Build b = pinned != null ? pinned : GameBuilds.fetch(null).tested;
+        String name = b.version != null ? b.version : "build " + b.build;
+        if (directInstall && b.dlc.isEmpty()) {
+            // Expansions must match the game. Without their manifests for the tested build, only
+            // the branch's own build has matching ones: take that when it differs.
+            long[] branchBuild = gameBuildOnBranch();
+            if (branchBuild[0] != 0L && branchBuild[1] != b.build) {
+                progress("RimWorld " + name + " lists no expansion builds; taking Steam's current build "
+                        + branchBuild[1] + " instead.");
+                if (listener != null) listener.onBuild(null, branchBuild[1]);
+                return branchBuild;
             }
-        } catch (Exception e) {
-            Log.w(TAG, "known-good list not fetched: " + url, e);
-        } finally {
-            if (conn != null) conn.disconnect();
+        } else if (!b.dlc.isEmpty()) {
+            pinnedDlc = b.dlc;
         }
-        return null;
+        progress("RimWorld " + name + " (build " + b.build + "), tested with Rimverse.");
+        if (listener != null) listener.onBuild(b.version, b.build);
+        return new long[] { b.manifest, b.build };
     }
 
     public static SteamDownloadSpike forDlc(String username, String password, List<Dlc> dlcs,
@@ -967,8 +950,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             gid = RIMWORLD_1_6_MANIFEST;
             label = "1.6_" + RIMWORLD_1_6_BUILD;
         } else {
-            // 1.7: the branch's newest build, or the one known to work in RimDroid if the player asked.
-            long[] build = knownGood17 ? knownGood17() : gameBuildOnBranch();
+            // 1.7: the tested build (premium setup, game updates, the classic checkbox), else the
+            // branch's newest.
+            long[] build = build17();
             gid = build[0];
             if (gid == 0L) {
                 finish(null, "Cannot download RimWorld 1.7: Steam reports no Linux build on branch " + branch + ".");
@@ -1127,7 +1111,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             if (!owned.contains(app) || ds == null || ds.isEmpty()) continue;
             List<Long> ms = new ArrayList<>();
             for (Integer d : ds) {
-                Long m = version == Version.V1_7 ? branchManifests.get(d) : DLC_DEPOT_1_6_MANIFEST.get(d);
+                Long m = version == Version.V1_7
+                        ? (pinnedDlc != null ? pinnedDlc.get(d) : branchManifests.get(d))
+                        : DLC_DEPOT_1_6_MANIFEST.get(d);
                 if (m == null) { ms = null; break; }
                 ms.add(m);
             }
