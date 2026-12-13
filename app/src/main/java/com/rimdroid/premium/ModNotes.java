@@ -51,6 +51,8 @@ final class ModNotes {
         final Map<String, Note> byWorkshop = new HashMap<>(), byPackage = new HashMap<>();
         /** L6: Workshop ids for the "Runs well on phones" shelf, in order. */
         final java.util.List<String> shelf = new java.util.ArrayList<>();
+        /** The list had a "shelf" array (an older downloaded copy may not). */
+        boolean hasShelf;
 
         /** The note for a mod: by its Workshop id, else by its packageId (a copy made by hand). */
         Note find(String workshopId, String packageId) {
@@ -79,13 +81,17 @@ final class ModNotes {
                 Log.w(TAG, "Downloaded mod notes unreadable, using the bundled copy: " + e);
             }
         }
-        if (n == null) {
+        if (n == null || !n.hasShelf) {
+            Notes bundled;
             try (InputStream in = c.getAssets().open(ASSET)) {
-                n = parse(read(in));
+                bundled = parse(read(in));
             } catch (Exception e) {
                 Log.w(TAG, "Bundled mod notes unreadable: " + e);
-                n = new Notes();
+                bundled = new Notes();
             }
+            // A downloaded list from before the shelf existed keeps the shelf that shipped in the APK.
+            if (n == null) n = bundled;
+            else n.shelf.addAll(bundled.shelf);
         }
         cached = n;
         return n;
@@ -182,6 +188,7 @@ final class ModNotes {
         JSONArray mods = root.getJSONArray("mods");
         Notes out = new Notes();
         JSONArray shelf = root.optJSONArray("shelf");
+        out.hasShelf = shelf != null;
         if (shelf != null) for (int i = 0; i < shelf.length(); i++) out.shelf.add(shelf.getString(i));
         for (int i = 0; i < mods.length(); i++) {
             JSONObject o = mods.getJSONObject(i);
