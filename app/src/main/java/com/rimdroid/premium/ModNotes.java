@@ -26,7 +26,8 @@ import java.util.Map;
 
 /**
  * Mods that Rimverse already covers, or that clash with its touch UI (Lanney's rule, Dec 13): a
- * covered mod gets a badge and stays usable; only a real conflict is switched off before a start.
+ * covered mod gets a badge and stays usable, one that may clash gets a warning, and only a real
+ * conflict is switched off before a start.
  * The list is ours (downloads/mod-notes.json in this repo); a copy ships in the APK and a newer
  * one is fetched at most once a day.
  */
@@ -38,7 +39,7 @@ final class ModNotes {
     private static final long REFRESH_MS = 24L * 60 * 60 * 1000;
     static final String PREF_SWITCHED_OFF = "rd_mods_switched_off";
 
-    static final String COVERED = "covered", PARTLY = "partly", CONFLICT = "conflict";
+    static final String COVERED = "covered", PARTLY = "partly", WARN = "warn", CONFLICT = "conflict";
 
     static final class Note {
         final String name, overlap, note;
@@ -127,6 +128,7 @@ final class ModNotes {
         switch (n.overlap) {
             case COVERED: return c.getString(R.string.pd_mn_covered);
             case PARTLY: return c.getString(R.string.pd_mn_partly);
+            case WARN: return c.getString(R.string.pd_mn_warn);
             case CONFLICT: return c.getString(R.string.pd_mn_conflict);
             default: return null;
         }
@@ -135,7 +137,7 @@ final class ModNotes {
     static int color(Note n) {
         if (n == null) return PdUi.MUTED;
         switch (n.overlap) {
-            case CONFLICT: return PdUi.WARN;
+            case CONFLICT: case WARN: return PdUi.WARN;
             case PARTLY: return PdUi.INFO;
             default: return PdUi.MUTED;
         }

@@ -1049,6 +1049,7 @@ In the cloud: %2$s
     <string name="pd_wb_add">Add to my mods</string>
     <string name="pd_wb_add_collection">Add the whole collection</string>
     <string name="pd_wb_have_it">In your mods</string>
+    <string name="pd_wb_built_in">Built in · always up to date</string>
     <string name="pd_wb_adding">Adding…</string>
     <string name="pd_wb_add_short">Add</string>
     <string name="pd_wb_updated_ago">Updated %1$s</string>
@@ -1181,6 +1182,7 @@ In the cloud: %2$s
     <!-- Mods Rimverse already covers, or that fight its touch UI (ModNotes) -->
     <string name="pd_mn_covered">Not needed</string>
     <string name="pd_mn_partly">Partly covered</string>
+    <string name="pd_mn_warn">May clash</string>
     <string name="pd_mn_conflict">Kept off</string>
     <string name="pd_mn_switched_off">%1$s was switched off: it fights the touch controls</string>
     <string name="pd_mn_stays_off">%1$s stays off: it fights the touch controls</string>

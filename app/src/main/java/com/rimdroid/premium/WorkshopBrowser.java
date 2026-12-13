@@ -629,7 +629,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 java.util.Arrays.fill(have, true);
             }
             // Harmony is built in and kept at its latest release: never something to download.
-            if (gi != null) ids.add(HARMONY_WORKSHOP_ID);
+            ids.add(HARMONY_WORKSHOP_ID);
             Map<String, PhoneVotes.Vote> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
             String fver = ver;
             ui.post(() -> {
@@ -854,6 +854,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private static final int STATE_ADD = 0, STATE_BUSY = 1, STATE_HAVE = 2;
 
     private int state(WorkshopApi.Item it) {
+        if (it.id == HARMONY_WORKSHOP_ID) return STATE_HAVE;   // built in, kept at its latest release
         if (WorkshopDownload.get().busyWith(it.id)) return STATE_BUSY;
         if (have(it)) return STATE_HAVE;
         return STATE_ADD;
@@ -1601,7 +1602,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (detailAction == null || detailItem == null) return;
         int st = state(detailItem);
         boolean can = st == STATE_ADD;
-        detailAction.setText(st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
+        detailAction.setText(detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
+                : st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
                 : st == STATE_BUSY ? getString(R.string.pd_wb_adding)
                 : detailItem.collection ? getString(R.string.pd_wb_add_collection) : getString(R.string.pd_wb_add));
         detailAction.setEnabled(can);
