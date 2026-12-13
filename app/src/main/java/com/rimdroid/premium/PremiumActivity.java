@@ -958,9 +958,12 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-crash-check").start();
     }
 
-    /** Asked once, after the third game: share how the game runs on this phone (D2)? */
+    /**
+     * After every 5 games of 5+ minutes: share how the game runs on this phone (D2)? Share (or the
+     * Settings switch) ends the asking; Not now or closing the sheet asks again 5 games later.
+     */
     private void askDeviceResults() {
-        DeviceResults.markAsked();
+        DeviceResults.askLater();
         android.content.Context app = getApplicationContext();
         new Sheet(this, getString(R.string.pd_dr_ask_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
                 .message(getString(R.string.pd_dr_ask_meta))
