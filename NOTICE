@@ -22,6 +22,28 @@ code for the parts of the Unity runtime used, but shall include the source code
 of the parts of this Program that are combined with it (il2mono, the Vulkan shim
 and the RimDroid bridge assembly, among others).
 
+Additional permission under GNU GPL version 3 section 7 (Rimverse Mobile mod)
+
+Rimverse Mobile changes Copyright (c) 2026 Arsen Harutyunyan.
+
+The Rimverse Mobile mod (the RimWorld mod with packageId ahar2611.rimworldmobileui)
+is a separate work under its own, closed license and is not covered by this License.
+As the copyright holder of the following functions of the libclrhost.so bridge
+(app/src/main/cpp/clrhost/clrhost.c): rd_clr_ack_autosave, rd_clr_bridge_version,
+rd_clr_get_animator_scale_x100, rd_clr_get_battery, rd_clr_get_frame_target,
+rd_clr_get_low_power_glass, rd_clr_get_safe_insets, rd_clr_get_touch_hold,
+rd_clr_haptic, rd_clr_poll_action, rd_clr_set_colony_info,
+rd_clr_set_mod_bridge_version, rd_clr_set_mod_flags and rd_clr_share, and of the
+launcher code that installs, switches on and starts the mod, Arsen Harutyunyan grants
+you additional permission to combine the Rimverse Mobile mod with this Program, to let
+it call those functions at run time, and to convey it together with this Program (for
+example bundled inside the app), without the mod or its source code becoming subject
+to this License. This permission covers only the parts named above. It does not cover
+rd_clr_jni_env, rd_clr_waylith_ready or any other part of this Program written by
+others (udarmolota and the authors listed under THIRD-PARTY COMPONENTS), which stay
+under their own terms. You may remove this additional permission from your copies of
+this Program, as section 7 allows.
+
 RimDroid is an unofficial, community-developed compatibility launcher for running
 the Linux x86_64 version of RimWorld on ARM64 Android devices.
 
