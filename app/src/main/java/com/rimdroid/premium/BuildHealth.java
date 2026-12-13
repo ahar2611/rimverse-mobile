@@ -17,7 +17,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * D8: how the RimWorld build a beta player is on is doing, from rimverse-bot's results
- * (GET /api/builds?game=VERSION: phones with clean games, reports). Read at most every 6 hours,
+ * (GET /api/builds?game=VERSION: phones with a 5+ minute game on it, phones that reported a problem,
+ * each phone counted once). Read at most every 6 hours,
  * kept in prefs; a failure shows nothing.
  */
 final class BuildHealth {
@@ -29,7 +30,7 @@ final class BuildHealth {
     /** What the bot knows about one build. */
     static final class Health {
         final String version;
-        /** Phones with a clean game on it; -1 when the bot has no entry yet. */
+        /** Phones with a 5+ minute game on it; -1 when the bot has no entry yet. */
         final int phones;
         final int reports;
         Health(String version, int phones, int reports) { this.version = version; this.phones = phones; this.reports = reports; }
@@ -84,7 +85,7 @@ final class BuildHealth {
             JsonElement e = builds != null ? builds.get(version) : null;
             if (e == null || !e.isJsonObject()) return new Health(version, -1, 0);
             JsonObject b = e.getAsJsonObject();
-            return new Health(version, num(b, "betaClean"), Math.max(0, num(b, "reported")));
+            return new Health(version, num(b, "phones"), Math.max(0, num(b, "reported")));
         } finally {
             h.disconnect();
         }
