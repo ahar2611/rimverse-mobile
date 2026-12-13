@@ -1204,6 +1204,15 @@ In the cloud: %2$s
     <string name="pd_rp_done">Done</string>
     <string name="pd_rp_queued">Saved for later</string>
     <string name="pd_rp_queued_meta">It goes out on its own once you\'re back online.</string>
+    <!-- D9: known issues that match the report (KnownIssues) -->
+    <string name="pd_rp_match_head">Is it one of these?</string>
+    <string name="pd_rp_this_is_it">This is it</string>
+    <string name="pd_rp_st_open">Reported</string>
+    <string name="pd_rp_st_confirmed">Confirmed</string>
+    <string name="pd_rp_st_fixed_next">Fixed in the next build</string>
+    <string name="pd_rp_plus_done">Added your +1</string>
+    <string name="pd_rp_plus_meta">We\'ll post in Discord when it\'s fixed.</string>
+    <string name="pd_rp_plus_gone">That one was just closed. Send your report instead.</string>
     <!-- Mods Rimverse already covers, or that fight its touch UI (ModNotes) -->
     <string name="pd_mn_covered">Not needed</string>
     <string name="pd_mn_partly">Partly covered</string>

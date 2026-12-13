@@ -9,6 +9,7 @@ import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -35,6 +36,7 @@ import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 
 import java.io.File;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -61,6 +63,9 @@ public class ReportActivity extends AppCompatActivity {
 
     private GameInstance gi;
     private EditText what, steps, discord;
+    private LinearLayout matches;
+    private int lookupGen;
+    private final Runnable lookup = this::lookUpMatches;
     private MaterialSwitch withLog;
     private Uri screenshot;
     private LinearLayout shotRow;
@@ -115,6 +120,11 @@ public class ReportActivity extends AppCompatActivity {
         String start = getIntent().getStringExtra(EXTRA_WHAT);
         if (start != null) { what.setText(start); what.setSelection(what.length()); }
         col.addView(what, fieldLp(0, 112));
+        // D9: open bug posts that match what they're typing, each with a one-tap +1.
+        matches = new LinearLayout(this);
+        matches.setOrientation(LinearLayout.VERTICAL);
+        matches.setVisibility(View.GONE);
+        col.addView(matches, fieldLp(10, -2));
         steps = field(getString(R.string.pd_rp_steps), 3, 1000);
         col.addView(steps, fieldLp(10, 88));
 
@@ -181,9 +191,91 @@ public class ReportActivity extends AppCompatActivity {
         what.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void afterTextChanged(Editable s) { updateSend(); }
+            @Override public void afterTextChanged(Editable s) {
+                updateSend();
+                ui.removeCallbacks(lookup);
+                lookupGen++;
+                if (words(s.toString()) >= 3) ui.postDelayed(lookup, 600);
+                else matches.setVisibility(View.GONE);
+            }
         });
         updateSend();
+    }
+
+    private static int words(String s) {
+        String t = s.trim();
+        return t.isEmpty() ? 0 : t.split("\\s+").length;
+    }
+
+    private void lookUpMatches() {
+        String typed = what.getText().toString().trim();
+        int gen = lookupGen;
+        new Thread(() -> {
+            List<KnownIssues.Issue> found = KnownIssues.match(typed, 2);
+            ui.post(() -> { if (!isFinishing() && gen == lookupGen) showMatches(found); });
+        }, "rd-report-match").start();
+    }
+
+    private void showMatches(List<KnownIssues.Issue> found) {
+        matches.removeAllViews();
+        if (found.isEmpty()) { matches.setVisibility(View.GONE); return; }
+        TextView head = PdUi.text(this, getString(R.string.pd_rp_match_head), 13, 600, PdUi.MUTED);
+        head.setPadding(PdUi.dp(this, 4), 0, 0, PdUi.dp(this, 8));
+        matches.addView(head);
+        LinearLayout g = PdUi.group(this);
+        for (KnownIssues.Issue is : found) {
+            TextView it = PdUi.ghostButton(this, getString(R.string.pd_rp_this_is_it), null);
+            it.setPadding(PdUi.dp(this, 14), 0, PdUi.dp(this, 14), 0);
+            it.setMinHeight(PdUi.dp(this, 44));
+            LinearLayout row = PdUi.row(this, is.title, statusLabel(is.status), it);
+            it.setOnClickListener(v -> plusOne(is, it, row));
+            PdUi.addRow(g, row);
+        }
+        matches.addView(g, new LinearLayout.LayoutParams(-1, -2));
+        matches.setVisibility(View.VISIBLE);
+    }
+
+    private String statusLabel(String status) {
+        switch (status) {
+            case "confirmed": return getString(R.string.pd_rp_st_confirmed);
+            case "fixed_next_build": return getString(R.string.pd_rp_st_fixed_next);
+            default: return getString(R.string.pd_rp_st_open);
+        }
+    }
+
+    private void plusOne(KnownIssues.Issue is, TextView button, View row) {
+        button.setEnabled(false);
+        button.setAlpha(0.45f);
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            KnownIssues.PlusOne r = KnownIssues.plusOne(is.id, ReportSender.info(app, gi));
+            ui.post(() -> {
+                if (isFinishing()) return;
+                button.setEnabled(true);
+                button.setAlpha(1f);
+                switch (r.kind) {
+                    case ADDED:
+                    case ALREADY: {
+                        Haptics.play(this, Haptics.SUCCESS);
+                        String url = r.url != null && !r.url.isEmpty() ? r.url : is.url;
+                        Sheet sh = new Sheet(this, getString(R.string.pd_rp_plus_done)).icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK)
+                                .message(getString(R.string.pd_rp_plus_meta));
+                        if (url != null && !url.isEmpty()) sh.item(R.drawable.ic_pd_s_link, getString(R.string.pd_rp_open_discord), () -> {
+                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                            finish();
+                        });
+                        sh.ok(getString(R.string.pd_rp_done), this::finish).show();
+                        break;
+                    }
+                    case GONE:
+                        ((ViewGroup) row.getParent()).removeView(row);
+                        showError(getString(R.string.pd_rp_plus_gone));
+                        break;
+                    default:
+                        showError(r.message != null ? r.message : getString(R.string.pd_report_failed));
+                }
+            });
+        }, "rd-report-plus1").start();
     }
 
     private EditText field(String hint, int lines, int max) {
