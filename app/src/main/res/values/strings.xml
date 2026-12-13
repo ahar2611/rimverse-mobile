@@ -866,9 +866,12 @@ In the cloud: %2$s
     <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
     <string name="pd_perf_smooth_head">Everything your screen can do</string>
     <string name="pd_perf_smooth_meta">Up to 120 fps and 120 Hz on phones that have it. Uses more battery.</string>
-    <string name="pd_perf_low">Battery preset when low</string>
-    <string name="pd_perf_low_meta">Under 15% and not charging. Back on charge.</string>
-    <string name="pd_perf_low_toast">Battery low: switched to Battery preset</string>
+    <string name="pd_perf_low">Ease off when low or hot</string>
+    <string name="pd_perf_low_meta">Plays on Battery when the battery is under 15% or the phone runs hot</string>
+    <string name="pd_perf_low_toast">Battery low, easing off</string>
+    <string name="pd_perf_hot_toast">Phone is warm, easing off</string>
+    <string name="pd_perf_by_system">%1$s, set by %2$s</string>
+    <string name="pd_perf_by_system_tap">%1$s picks this now. Set Rimverse to Standard there to choose here.</string>
     <string name="pd_perf_next_game">Takes effect next time you play</string>
     <string name="pd_dev_fps">Frame rate cap</string>
     <string name="pd_dev_fps_preset">From preset</string>

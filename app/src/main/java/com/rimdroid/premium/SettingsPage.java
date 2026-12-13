@@ -263,11 +263,16 @@ final class SettingsPage {
                     super.onInitializeAccessibilityNodeInfo(host, info);
                     info.setClassName(android.widget.RadioButton.class.getName());
                     info.setCheckable(true);
-                    info.setChecked(id.equals(PerfPreset.current()));
+                    info.setChecked(id.equals(PerfPreset.effective(c)));
                 }
             });
             TouchHaptics.kind(o, TouchHaptics.NONE);
             o.setOnClickListener(v -> {
+                // B8: while Game Booster (Android's game mode) sets the preset, it wins: say how to undo it.
+                if (PerfPreset.systemPreset(c) != null) {
+                    host.say(c.getString(R.string.pd_perf_by_system_tap, PerfPreset.gameModeApp()), Haptics.WARNING);
+                    return;
+                }
                 if (id.equals(PerfPreset.current())) return;
                 PerfPreset.set(id);
                 Haptics.play(v, Haptics.SELECT);
@@ -279,7 +284,8 @@ final class SettingsPage {
             strip.addView(o, lp);
         }
         paint[0] = () -> {
-            String cur = PerfPreset.current();
+            String sys = PerfPreset.systemPreset(c);
+            String cur = sys != null ? sys : PerfPreset.current();
             for (int i = 0; i < ids.length; i++) {
                 boolean on = ids[i].equals(cur);
                 opts[i].setTextColor(on ? PdUi.ON_PRIMARY : PdUi.TEXT);
@@ -289,7 +295,7 @@ final class SettingsPage {
             int k = PerfPreset.BATTERY.equals(cur) ? 0 : PerfPreset.SMOOTH.equals(cur) ? 2 : 1;
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
-            head.setText(heads[k]);
+            head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp()) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
@@ -600,8 +606,8 @@ final class SettingsPage {
             sh.show();
         });
         PdUi.addRow(g, hud[0]);
-        MaterialSwitch low = PdUi.toggle(c, PerfPreset.lowBatterySwitch());
-        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setLowBatterySwitch(on));
+        MaterialSwitch low = PdUi.toggle(c, PerfPreset.easeOffSwitch());
+        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setEaseOffSwitch(on));
         LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
         lowr.setOnClickListener(v -> low.toggle());
         PdUi.addRow(g, lowr);
