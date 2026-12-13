@@ -34,12 +34,22 @@ final class GameBuildText {
         return steam != null ? line + "  ·  " + steam : line;
     }
 
-    /** Settings, one short line: "Tested 1.7.5028 · Steam 1.7.5028" (Steam's part only when known). */
-    static String settingsMeta(Context c, GameBuilds.Snapshot s) {
-        String tested = name(c, s.tested);
-        if (s.steam == null) return c.getString(R.string.pd_gb_tested, tested);
-        String steam = s.steamSame() ? tested : s.steam.version != null ? s.steam.version
-                : s.steam.build > s.tested.build ? c.getString(R.string.pd_gb_set_steam_newer) : name(c, s.steam);
-        return c.getString(R.string.pd_gb_set_meta, tested, steam);
+    /**
+     * Settings, under the installed version: "Up to date · tested with Rimverse", "1.7.5030 ready ·
+     * tested with Rimverse", "1.7.5031 beta ready · not tested yet", "Up to date · Steam's 1.7.5031 not
+     * tested yet", or for a game newer than the tested one "Newer than the tested 1.7.5028".
+     */
+    static String settingsState(Context c, GameBuilds.Snapshot s, String installed, GameBuilds.Build offered) {
+        if (offered != null) {
+            boolean beta = offered != s.tested;
+            return c.getString(beta ? R.string.pd_gb_state_beta : R.string.pd_gb_state_ready, name(c, offered));
+        }
+        if (installed == null) return c.getString(R.string.pd_gb_tested, name(c, s.tested));
+        if (s.tested.version != null && GameBuilds.compare(installed, s.tested.version) > 0)
+            return c.getString(R.string.pd_gb_state_newer, s.tested.version);
+        boolean steamAhead = s.steam != null && s.steam.build > s.tested.build;
+        return steamAhead
+                ? c.getString(R.string.pd_gb_state_steam_ahead, s.steam.version != null ? s.steam.version : c.getString(R.string.pd_gb_build, s.steam.build))
+                : c.getString(R.string.pd_gb_state_current);
     }
 }
