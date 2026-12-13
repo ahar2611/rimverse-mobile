@@ -118,9 +118,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // (percent bits 16-22, step bits 24-25); 6 = the saves gate (RIMVERSE_SAVES_GATE);
 // 7 = rd_clr_get_low_power_glass (X6: the Battery preset eases the glass);
 // 8 = rd_clr_get_animator_scale_x100 (F3: Android's animation speed, 0 = animations removed);
-// 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset).
+// 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset);
+// 10 = rd_clr_get_cover (S7: the shade, a system dialog or a call covers the game).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 9
+#define APP_BRIDGE_VERSION 10
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -137,6 +138,10 @@ static int g_animator_scale_x100 = -1;
 // bit 2 = the launcher's "Ease off when low or hot" switch is on, bits 8-9 = the player's own preset
 // (0 Battery, 1 Balanced, 2 Smooth). -1 = not told yet.
 static int g_ease_off = -1;
+// S7 (bridge 10): what covers the game now. Bit 0 = the window lost focus (the shade, a system
+// dialog, the share sheet, another app in split screen, or leaving the app); bit 1 = a call is
+// active (Android's audio mode is IN_CALL or IN_COMMUNICATION, which voice chat apps use too).
+static int g_cover = 0;
 
 static void push_action_locked(int action) {
     int next = (g_action_tail + 1) % ACTION_Q_CAP;
@@ -324,6 +329,21 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetEaseOff(JNIEnv* en
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
     g_ease_off = (int)value;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+// S7 (bridge 10): see g_cover. A plain read, fine to poll every frame. 0 = nothing covers the game.
+__attribute__((visibility("default"))) int rd_clr_get_cover(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_cover;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCover(JNIEnv* env, jclass clazz, jint bits) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_cover = (int)bits & 3;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
