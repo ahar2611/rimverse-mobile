@@ -1103,6 +1103,7 @@ In the cloud: %2$s
     <string name="pd_sc_mods">Mods</string>
     <string name="pd_set_ready_notices">Tell me when downloads finish</string>
     <string name="pd_dl_game">Getting RimWorld ready</string>
+    <string name="pd_dl_starting">Starting…</string>
     <string name="pd_dl_game_ready">RimWorld is ready to play</string>
     <string name="pd_dl_tap_to_play">Tap to play</string>
     <string name="pd_dl_mods">Downloading mods</string>
