@@ -22,7 +22,8 @@ final class SaveMods {
 
     /** Mod warnings on the Colonies cards. On by default. */
     static boolean switchedOn() {
-        return com.rimdroid.LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, true);
+        // A Developer-mode switch: outside Developer mode it is always on.
+        return !SettingsPage.devMode() || com.rimdroid.LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, true);
     }
 
     static void setSwitchedOn(boolean on) {

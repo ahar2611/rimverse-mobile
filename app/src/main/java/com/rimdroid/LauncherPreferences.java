@@ -282,8 +282,11 @@ public class LauncherPreferences {
 
     /** Falls back to the old boolean "show_fps", so a counter that was on stays on. */
     public int getHudMode() {
-        if (prefs.contains("hud_mode")) return prefs.getInt("hud_mode", HUD_OFF);
-        return prefs.getBoolean("show_fps", false) ? HUD_FPS : HUD_OFF;
+        int mode = prefs.contains("hud_mode") ? prefs.getInt("hud_mode", HUD_OFF)
+                : prefs.getBoolean("show_fps", false) ? HUD_FPS : HUD_OFF;
+        // The full performance bar is a Developer-mode tool; players get the frame-rate counter.
+        if (mode == HUD_FULL && !prefs.getBoolean("pd_dev_mode", false)) mode = HUD_FPS;
+        return mode;
     }
 
     public void setHudMode(int mode) {

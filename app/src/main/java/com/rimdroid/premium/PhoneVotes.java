@@ -44,12 +44,13 @@ final class PhoneVotes {
 
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
-    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, true); }
+    /** A Developer-mode switch: outside Developer mode it is always on. */
+    static boolean switchedOn() { return !SettingsPage.devMode() || prefs().getBoolean(KEY_ON, true); }
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); }
 
     /** L6: the "Runs well on phones" shelf at the top of the Workshop (Developer mode switch, on by default). */
-    static boolean shelfOn() { return prefs().getBoolean("pd_phone_shelf", true); }
+    static boolean shelfOn() { return !SettingsPage.devMode() || prefs().getBoolean("pd_phone_shelf", true); }
 
     static void setShelfOn(boolean on) { prefs().edit().putBoolean("pd_phone_shelf", on).apply(); }
 

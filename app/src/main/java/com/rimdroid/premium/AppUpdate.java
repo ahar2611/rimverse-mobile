@@ -82,7 +82,8 @@ final class AppUpdate {
 
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
-    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, true); }
+    /** A Developer-mode switch: outside Developer mode updates are always checked. */
+    static boolean switchedOn() { return !SettingsPage.devMode() || prefs().getBoolean(KEY_ON, true); }
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); changed(); }
 

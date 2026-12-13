@@ -25,7 +25,8 @@ final class SeamlessStart {
     private SeamlessStart() {}
 
     static boolean switchedOn() {
-        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, true);
+        // A Developer-mode switch: outside Developer mode it is always on.
+        return !SettingsPage.devMode() || LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, true);
     }
 
     static void setSwitchedOn(boolean on) {

@@ -209,6 +209,25 @@ final class StoragePage {
         TextView note = PdUi.text(c, c.getString(R.string.pd_st_safe), 11.5f, 400, 0x80F4F1EA);
         note.setPadding(PdUi.dp(c, 8), PdUi.dp(c, 8), PdUi.dp(c, 8), 0);
         actions.addView(note);
+
+        // For everyone (Lanney, Dec 13): broken game files get the tested build back, saves and mods kept.
+        if (host.instance() != null) {
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
+            slp.topMargin = PdUi.dp(c, 14);
+            actions.addView(PdUi.section(c, c.getString(R.string.pd_st_fix)), slp);
+            LinearLayout fg = PdUi.group(c);
+            String build = GameBuildText.name(c, com.rimdroid.GameBuilds.cached(c).tested);
+            TextView reinstall = button(R.string.pd_st_reinstall, v -> askReinstall(build));
+            PdUi.addRow(fg, PdUi.row(c, c.getString(R.string.pd_dev_repair), c.getString(R.string.pd_dev_repair_meta, build), reinstall));
+            actions.addView(fg, new LinearLayout.LayoutParams(-1, -2));
+        }
+    }
+
+    private void askReinstall(String build) {
+        new Sheet(host, c.getString(R.string.pd_st_reinstall_title)).icon(R.drawable.ic_pd_s_restore, Sheet.TINT_INFO)
+                .message(c.getString(R.string.pd_st_reinstall_meta, build))
+                .confirm(c.getString(R.string.pd_st_reinstall), false, host::repairGame)
+                .show();
     }
 
     private TextView button(int label, View.OnClickListener l) {

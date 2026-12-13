@@ -80,7 +80,8 @@ public final class PerfPreset {
     public static int index(String preset) { return BATTERY.equals(preset) ? 0 : SMOOTH.equals(preset) ? 2 : 1; }
 
     /** Developer mode's custom cap: -1 when the preset decides, 0 for no cap, else frames a second. */
-    public static int fpsOverride() { return prefs().getInt(KEY_OVERRIDE, -1); }
+    /** Developer mode's test cap; -1 (the preset decides) whenever Developer mode is off. */
+    public static int fpsOverride() { return SettingsPage.devMode() ? prefs().getInt(KEY_OVERRIDE, -1) : -1; }
 
     static void setFpsOverride(int fps) { prefs().edit().putInt(KEY_OVERRIDE, fps).apply(); }
 
