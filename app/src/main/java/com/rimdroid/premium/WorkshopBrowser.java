@@ -841,6 +841,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
         PhoneVotes.Vote v = vote(it);
         String badge = PhoneVotes.badge(this, v);
+        // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
+        if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
         if (badge == null) {
             t.setText(R.string.pd_wb_untested);
@@ -1520,7 +1522,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (PhoneVotes.switchedOn()) {
                 PhoneVotes.Vote v = vote(it);
                 String b = PhoneVotes.badge(this, v);
-                chips.addView(PdUi.badge(this, b != null ? b : getString(R.string.pd_wb_untested), b != null ? PhoneVotes.color(v) : PdUi.MUTED));
+                if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this, b != null ? b : getString(R.string.pd_wb_untested), b != null ? PhoneVotes.color(v) : PdUi.MUTED));
             }
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);
