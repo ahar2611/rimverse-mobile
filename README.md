@@ -174,3 +174,9 @@ data we're missing, and they're how the device recommendations here will get mor
 - [Wishing-Qi](https://github.com/Wishing-Qi/RimDroid) — one-finger building placement on RimWorld 1.7 and two-finger map panning
 - [apomelov](https://github.com/apomelov) — installing several mod / DLC zips at once, "Install missing" for mod dependencies, and Workshop downloads that skip mods already up to date
 - [Zomdroid](https://github.com/udarmolota/zomdroid) (MIT) — architecture reference and inspiration; the gamepad remapper, the on-screen controls layout model and the controls editor are ported from it
+
+## Disclaimer
+
+"Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon."
+
+RimWorld and its related names and trademarks belong to Ludeon Studios Inc. Rimverse Mobile needs your own copy of RimWorld.

@@ -169,8 +169,9 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
-      # The release key, with the lineage from the old AOSP test key, so a release installs over any
-      # earlier one (Android 9+, hence rotation from SDK 28). Pull requests get no secrets: unsigned.
+      # Rimverse's own release key (com.rimverse.mobile is a new app, so no key rotation lineage:
+      # tools/signing/rimdroid.lineage is upstream's, for its own key). Without the secrets the APK
+      # keeps the public CI debug key, which must never be released. Pull requests get no secrets.
       - name: Sign Release APK
         if: github.event_name != 'pull_request'
         env:
@@ -189,10 +190,9 @@ jobs:
           echo "$SIGNING_KEY_BASE64" | base64 -d > "$KEY"
           "$BT/apksigner" sign --ks "$KEY" --ks-type PKCS12 --ks-key-alias "$SIGNING_KEY_ALIAS" \
             --ks-pass env:SIGNING_STORE_PASSWORD --key-pass env:SIGNING_KEY_PASSWORD \
-            --lineage tools/signing/rimdroid.lineage --rotation-min-sdk-version 28 \
-            --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true "$APK"
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true "$APK"
           rm -f "$KEY"
-          "$BT/apksigner" verify --print-certs --min-sdk-version 30 "$APK"
+          "$BT/apksigner" verify --print-certs --min-sdk-version 33 "$APK"
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4

@@ -186,6 +186,32 @@ Bouncy Castle (bcprov) Bouncy Castle License Copyright (c) The Legion of the Bou
 JavaSteam              MIT License          Copyright (c) Lossy / JavaSteam contributors
 javasteam-depotdownloader  MIT License      Copyright (c) JavaSteam contributors
 zstd-jni               BSD 2-Clause License Copyright (c) 2015-2024 Luben Karavelov
+Kotlin standard library Apache License 2.0  Copyright (c) JetBrains s.r.o. and Kotlin
+and kotlinx (coroutines,                    Programming Language contributors
+serialization, io)
+JetBrains annotations  Apache License 2.0   Copyright (c) JetBrains s.r.o.
+Ktor client            Apache License 2.0   Copyright (c) JetBrains s.r.o. and contributors
+OkHttp, Okio           Apache License 2.0   Copyright (c) Square, Inc.
+Apache Commons IO,     Apache License 2.0   Copyright (c) The Apache Software Foundation
+Apache Commons Codec
+ZXing (core)           Apache License 2.0   Copyright (c) ZXing authors
+Guava listenablefuture Apache License 2.0   Copyright (c) The Guava Authors
+Error Prone annotations Apache License 2.0  Copyright (c) Google LLC
+SLF4J API              MIT License          Copyright (c) 2004-2023 QOS.ch Sarl
+.NET runtime (CoreCLR, MIT License          Copyright (c) .NET Foundation and Contributors
+libSystem.* natives and                     https://github.com/dotnet/runtime; its own
+framework assemblies)                       third-party notices: https://github.com/dotnet/
+                                            runtime/blob/main/THIRD-PARTY-NOTICES.TXT
+Slang shader compiler  Apache License 2.0   Copyright (c) Slang project contributors
+(libslang.so,          with LLVM Exception  https://github.com/shader-slang/slang
+libslang-glslang)      (glslang parts: BSD 3-Clause and others, Copyright (c) Khronos Group Inc.
+                       and contributors)
+
+Full license texts, shown in the app under Settings > About > Licenses: LICENSES/Apache-2.0.txt,
+LICENSES/Apache-2.0-LLVM-exception.txt, LICENSES/MIT.txt (with each component's copyright line
+above), LICENSES/BSD-2-Clause.txt, LICENSES/BSD-3-Clause.txt, LICENSES/Zlib.txt,
+LICENSES/0BSD.txt, LICENSES/BouncyCastle-MIT.txt, LICENSES/LGPL-2.1.txt,
+LICENSES/Inter-OFL-1.1.txt and LICENSES/Keyline-Icons-MIT.txt.
 
 --------------------------------------------------------------------------------
 ICONS

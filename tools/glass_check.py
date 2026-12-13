@@ -2,7 +2,7 @@
 """Checks that every launcher glass shows exactly the part of the background under it.
 
 Run the app (a debuggable build) with the check on:
-    adb shell run-as com.rimdroid.mobile sh -c 'echo 0 > files/glass-check'
+    adb shell run-as com.rimverse.mobile sh -c 'echo 0 > files/glass-check'
     (a number in the file shifts every glass by that many pixels: use 6 once to see the check fail)
 Restart the app, open a page, then:
     adb exec-out screencap -p > shot.png
