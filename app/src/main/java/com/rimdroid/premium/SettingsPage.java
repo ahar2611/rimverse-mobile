@@ -429,6 +429,7 @@ final class SettingsPage {
         PdUi.addRow(g, ver);
         // Keeps "0.3.5 ready" true when a switch above changes it or a check comes back.
         AppUpdate.watchFromSettings(() -> PdUi.setValue(ver, versionText()));
+        addGameVersion(g);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy), null, v -> {
             try {
@@ -444,6 +445,33 @@ final class SettingsPage {
         ludeon.setPadding(PdUi.dp(c, 16), PdUi.dp(c, 12), PdUi.dp(c, 16), PdUi.dp(c, 14));
         PdUi.addRow(g, ludeon);
         addSection(col, R.string.pd_set_about, g);
+    }
+
+    /**
+     * RimWorld: the installed version (with "1.7.x ready" when a tested build is newer), and below it
+     * the build tested with Rimverse and what Steam has. A tap opens the update when one is ready.
+     */
+    private void addGameVersion(LinearLayout g) {
+        TextView value = PdUi.text(c, "", 14, 400, PdUi.MUTED);
+        LinearLayout row = PdUi.row(c, c.getString(R.string.pd_set_rimworld), " ", value);
+        TextView meta = row.findViewWithTag("subtitle");
+        Runnable fill = () -> {
+            com.rimdroid.game.GameInstance gi = host.homeInstance();
+            String installed = gi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(gi.getGamePath())) : null;
+            com.rimdroid.GameBuilds.Build newer = GameUpdate.offered(c, gi);
+            value.setText(installed == null ? "" : newer != null
+                    ? c.getString(R.string.pd_set_game_ready, installed, GameBuildText.name(c, newer)) : installed);
+            if (meta != null) meta.setText(GameBuildText.settingsMeta(c, com.rimdroid.GameBuilds.cached(c)));
+            boolean tappable = newer != null || GameUpdate.get().running();
+            row.setClickable(tappable);
+            row.setBackground(tappable ? PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0) : null);
+        };
+        row.setOnClickListener(v -> host.openGameUpdate());
+        fill.run();
+        PdUi.addRow(g, row);
+        GameUpdate.get().listenFromSettings(fill);
+        // Fresh words when the list was read long ago (at most every 6 hours).
+        com.rimdroid.GameBuilds.refreshIfDue(c, false, fill);
     }
 
     /** "0.3.4 · 0.3.5 ready", "0.3.4 · up to date" or just the number. */
@@ -640,6 +668,12 @@ final class SettingsPage {
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_cloud), null, v -> host.openClassic("cloud_saves")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_mods), null, v -> host.openClassic("mods")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_welcome), null, v -> host.openWelcomePreview()));
+        // The tested build back over the game here (a broken install, or to try the update path).
+        LinearLayout repair = PdUi.row(c, c.getString(R.string.pd_dev_repair), c.getString(R.string.pd_dev_repair_meta,
+                GameBuildText.name(c, com.rimdroid.GameBuilds.cached(c).tested)), null);
+        repair.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        repair.setOnClickListener(v -> host.repairGame());
+        PdUi.addRow(g, repair);
         // A custom frame-rate cap on top of the performance preset (the old Settings row).
         LinearLayout[] fps = new LinearLayout[1];
         fps[0] = PdUi.linkRow(c, c.getString(R.string.pd_dev_fps), fpsLabel(PerfPreset.fpsOverride()), v -> {

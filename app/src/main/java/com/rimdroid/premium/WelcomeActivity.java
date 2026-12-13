@@ -77,7 +77,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private boolean typing;
 
     private View qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
-    private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView;
+    private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView, build;
     private EditText user, pass, code;
     private ImageView qrImage;
     private PlanetMotion planet;
@@ -116,6 +116,9 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         eta = findViewById(R.id.w_eta);
         progress = findViewById(R.id.w_progress);
         dlc = findViewById(R.id.w_dlc);
+        build = findViewById(R.id.w_build);
+        // Which build goes in and what Steam has: read fresh for the setup line.
+        com.rimdroid.GameBuilds.refreshIfDue(this, true, () -> { if (!isFinishing()) show(mode); });
         form = findViewById(R.id.w_form);
         user = findViewById(R.id.w_user);
         pass = findViewById(R.id.w_pass);
@@ -349,6 +352,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             percent.setText(String.valueOf(p));
             progress.setProgress(p);
             eta.setText(etaText(s));
+        }
+        // "RimWorld 1.7.5028, tested with Rimverse · Steam has 1.7.5028": while downloading, not once
+        // Steam's current build had to be taken instead (the download then names no version).
+        boolean named = working && phase != PremiumSetup.Phase.INSTALLING
+                && (s.buildVersion() != null || s.percent() == 0);
+        if (build != null) {
+            build.setVisibility(named ? View.VISIBLE : View.GONE);
+            if (named) build.setText(GameBuildText.setup(this, com.rimdroid.GameBuilds.cached(this), s.buildVersion()));
         }
         java.util.List<String> names = s.expansions();
         dlc.setVisibility(working && !names.isEmpty() ? View.VISIBLE : View.GONE);

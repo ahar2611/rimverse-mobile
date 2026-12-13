@@ -1,12 +1,16 @@
-name: Known-good build sync
+name: Game build list sync
 
-# The app reads downloads/known_good.json from this repository first, upstream RimDroid's copy
-# second. Once a week this copies in upstream's entry when it names a NEWER RimWorld 1.7 build
-# (for example after a RimWorld update that upstream has verified). Our own newer or equal entry
-# is never replaced, so a build we pinned ourselves stays.
+# downloads/known_good.json tells the app which RimWorld 1.7 build to install:
+#  - "rimworld17" is the build tested with Rimverse (game + expansion manifests). Setup installs it
+#    and Home offers it as a game update. It is changed BY HAND only, after a new build was tried on
+#    a phone: copy the "steam" block over it.
+#  - "steam" is what Steam's main branch serves now, kept current here every day (from Steam's
+#    public app info), so the app can say "Steam has 1.7.x, not tested yet". Its version comes from
+#    Ludeon's news when a post names it; it may be missing.
+#  - "upstream" is upstream RimDroid's known-good build, for reference.
 on:
   schedule:
-    - cron: "13 18 * * 1"   # Mondays 18:13 UTC, with the weekly upstream check
+    - cron: "13 18 * * *"   # daily 18:13 UTC
   workflow_dispatch:
 
 permissions:
@@ -21,34 +25,72 @@ jobs:
         with:
           ref: master
 
-      - name: Copy in a newer upstream entry
+      - name: Read Steam's build, Ludeon's news and upstream's entry
         id: sync
         run: |
           set -euo pipefail
+          curl -fsSL --retry 3 https://api.steamcmd.net/v1/info/294100 -o "$RUNNER_TEMP/app.json"
+          curl -fsSL --retry 3 \
+            "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=294100&count=20&maxlength=4000&feeds=steam_community_announcements" \
+            -o "$RUNNER_TEMP/news.json" || echo '{}' > "$RUNNER_TEMP/news.json"
           curl -fsSL --retry 3 \
             https://raw.githubusercontent.com/udarmolota/RimDroid/master/downloads/known_good.json \
-            -o "$RUNNER_TEMP/upstream.json"
-          python3 - "$RUNNER_TEMP/upstream.json" downloads/known_good.json <<'EOF'
-          import json, os, sys
-          up_path, ours_path = sys.argv[1], sys.argv[2]
-          up = json.load(open(up_path))
-          ours = json.load(open(ours_path)) if os.path.exists(ours_path) else {}
-          u, o = up.get("rimworld17") or {}, ours.get("rimworld17") or {}
-          # A usable entry has a manifest id and a numeric build.
-          if not str(u.get("manifest", "")).isdigit() or not isinstance(u.get("build"), int):
-              sys.exit("upstream entry is not usable: " + json.dumps(u))
-          changed = u.get("build", 0) > (o.get("build") or 0)
+            -o "$RUNNER_TEMP/upstream.json" || echo '{}' > "$RUNNER_TEMP/upstream.json"
+          python3 - "$RUNNER_TEMP" downloads/known_good.json <<'EOF'
+          import datetime, json, os, re, sys
+          tmp, path = sys.argv[1], sys.argv[2]
+          ours = json.load(open(path))
+          tested = ours["rimworld17"]
+          app = json.load(open(os.path.join(tmp, "app.json")))["data"]["294100"]
+          depots = app["depots"]
+          public = depots["branches"]["public"]
+          build = int(public["buildid"])
+          when = int(public.get("timebuildupdated") or public.get("timeupdated") or 0)
+
+          def gid(depot):
+              m = (depots.get(str(depot)) or {}).get("manifests", {}).get("public")
+              return str(m["gid"] if isinstance(m, dict) else m) if m else None
+
+          game = gid(294103)                                  # the Linux game depot
+          dlc = {d: gid(d) for d in tested.get("dlc", {})}    # the Linux expansion depots
+          if not game or not all(dlc.values()):
+              sys.exit("Steam's app info lacks a Linux manifest: " + json.dumps({"game": game, "dlc": dlc}))
+
+          version = tested["version"] if build == tested["build"] else None
+          if version is None:
+              # Ludeon's newest post from around the build's date that names a 1.x.NNNN version.
+              news = (json.load(open(os.path.join(tmp, "news.json"))).get("appnews") or {}).get("newsitems") or []
+              for item in sorted(news, key=lambda n: -n.get("date", 0)):
+                  if item.get("date", 0) < when - 3 * 86400:
+                      break
+                  found = re.findall(r"\b1\.\d+\.\d{4}\b", item.get("title", "") + " " + item.get("contents", ""))
+                  if found:
+                      version = max(found, key=lambda v: [int(p) for p in v.split(".")])
+                      break
+          old = ours.get("steam") or {}
+          if old.get("build") == build and old.get("version") and not version:
+              version = old["version"]                       # keep a version found earlier
+          steam = {"version": version, "build": build,
+                   "updated": datetime.datetime.fromtimestamp(when, datetime.timezone.utc).strftime("%Y-%m-%d") if when else None,
+                   "manifest": game, "dlc": dlc}
+
+          up = (json.load(open(os.path.join(tmp, "upstream.json"))) or {}).get("rimworld17") or {}
+          upstream = {"version": up.get("version"), "build": up.get("build")} if up.get("build") else ours.get("upstream")
+
+          changed = steam != ours.get("steam") or upstream != ours.get("upstream")
           if changed:
-              ours["rimworld17"] = {"version": u.get("version", "?"), "build": u["build"], "manifest": str(u["manifest"])}
-              with open(ours_path, "w") as f:
+              ours["steam"] = steam
+              if upstream:
+                  ours["upstream"] = upstream
+              with open(path, "w") as f:
                   json.dump(ours, f, indent=2)
                   f.write("\n")
-              print(f"copied upstream {u.get('version')} (build {u['build']}) over ours (build {o.get('build')})")
-          else:
-              print(f"ours (build {o.get('build')}) is current; upstream has build {u.get('build')}")
+          new_build = build != tested["build"]
+          print(f"Steam: {version or '?'} (build {build}); tested: {tested['version']} (build {tested['build']})"
+                + ("; NEW, not tested yet" if new_build else ""))
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"changed={'true' if changed else 'false'}\n")
-              out.write(f"version={u.get('version', '?')}\n")
+              out.write(f"label={version or 'build ' + str(build)}\n")
           EOF
 
       - name: Commit
@@ -57,5 +99,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add downloads/known_good.json
-          git commit -m "Known-good RimWorld 1.7 build: ${{ steps.sync.outputs.version }} (from upstream RimDroid)"
+          git commit -m "Game build list: Steam has ${{ steps.sync.outputs.label }}"
           git push origin HEAD:master

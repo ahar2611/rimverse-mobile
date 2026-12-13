@@ -117,29 +117,47 @@ public final class InstanceUpdater {
     /**
      * Puts the build in {@code zip} into the instance. Throws with a message for the player when it
      * cannot (not 1.7, not enough space, a broken archive); the instance is as it was then.
+     * {@code zip} may also be a folder the Steam download laid out in the app's storage (the premium
+     * launcher's game update): its files are moved in, and what is left of it goes afterwards.
      */
     public static void update(String instance, File zip, Consumer<String> progress) throws Exception {
         File dir = AppStorage.requireSingleton().getInstanceDir(instance);
         if (!canUpdate(dir)) throw new Exception("Only a RimWorld 1.7 instance can be updated this way.");
-        try (ZipFile zf = new ZipFile(zip)) {
-            if (!containsName(zf, WAYLITH_MARKER))
-                throw new Exception("This archive is not a RimWorld 1.7 build. Nothing was changed.");
-            long need = unpackedSize(zf) + treeSize(new File(dir, SAVES_REL)) + MARGIN;
-            long free = backupsRoot().exists() ? backupsRoot().getUsableSpace() : dir.getUsableSpace();
+        boolean folder = zip.isDirectory();
+        if (folder) {
+            if (!new File(zip, WAYLITH_MARKER).isFile())
+                throw new Exception("The download is not a RimWorld 1.7 build. Nothing was changed.");
+            long need = treeSize(new File(dir, SAVES_REL)) + MARGIN;
+            long free = dir.getUsableSpace();
             if (free < need)
                 throw new Exception("Not enough free space: about " + mb(need) + " MB is needed, "
                         + mb(free) + " MB is free. Nothing was changed.");
+        } else {
+            try (ZipFile zf = new ZipFile(zip)) {
+                if (!containsName(zf, WAYLITH_MARKER))
+                    throw new Exception("This archive is not a RimWorld 1.7 build. Nothing was changed.");
+                long need = unpackedSize(zf) + treeSize(new File(dir, SAVES_REL)) + MARGIN;
+                long free = backupsRoot().exists() ? backupsRoot().getUsableSpace() : dir.getUsableSpace();
+                if (free < need)
+                    throw new Exception("Not enough free space: about " + mb(need) + " MB is needed, "
+                            + mb(free) + " MB is free. Nothing was changed.");
+            }
         }
 
         File staging = stagingDir(instance);
         deleteTree(staging);
-        if (!staging.mkdirs()) throw new IOException("cannot create " + staging);
+        if (!folder && !staging.mkdirs()) throw new IOException("cannot create " + staging);
         try {
-            progress.accept("Extracting the new build...");
-            extract(zip, staging);
-            File marker = find(staging, WAYLITH_MARKER);
-            if (marker == null) throw new Exception("RimWorld.runtimeconfig.json not found after extraction.");
-            File newRoot = marker.getParentFile();
+            File newRoot;
+            if (folder) {
+                newRoot = zip;
+            } else {
+                progress.accept("Extracting the new build...");
+                extract(zip, staging);
+                File marker = find(staging, WAYLITH_MARKER);
+                if (marker == null) throw new Exception("RimWorld.runtimeconfig.json not found after extraction.");
+                newRoot = marker.getParentFile();
+            }
             String newVersion = versionOf(newRoot);
             String oldVersion = versionOf(dir);
             progress.accept("Installed: " + (oldVersion.isEmpty() ? "?" : oldVersion)
@@ -172,6 +190,9 @@ public final class InstanceUpdater {
             progress.accept("Backup kept: " + (oldVersion.isEmpty() ? "the previous build" : oldVersion));
         } finally {
             deleteTree(staging);
+            // The download's leftovers (its resume cache, the game's empty Mods/) once its game files
+            // are in; after a failed swap they are all back there, and a retry starts from them.
+            if (folder && !new File(zip, WAYLITH_MARKER).exists()) deleteTree(zip);
         }
     }
 

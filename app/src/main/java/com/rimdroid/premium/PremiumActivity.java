@@ -465,6 +465,22 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-report").start();
     }
 
+    /** The game update's sheet (Settings' RimWorld row), when one is offered or under way. */
+    void openGameUpdate() { if (updates != null) updates.openGame(); }
+
+    /** Developer mode: the tested build back over this game, keeping saves and mods. */
+    void repairGame() {
+        if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }
+        if (!SteamAccount.isSignedIn(this)) { say(getString(R.string.pd_gu_signed_out), Haptics.WARNING); return; }
+        GameUpdate.get().reset();
+        DataGuard.check(this, 1_000_000_000L, () -> {
+            if (GameUpdate.get().start(this, homeInstance(), true)) {
+                if (updates != null) updates.refresh(PAGE_HOME.equals(page));
+                say(getString(R.string.pd_gu_notif));
+            }
+        });
+    }
+
     void openWelcomePreview() {
         startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
     }
@@ -533,6 +549,9 @@ public class PremiumActivity extends AppCompatActivity {
         } catch (Exception ignored) { }
         return null;
     }
+
+    /** The game copy Home is showing, or null before it is read (or without a game). */
+    com.rimdroid.game.GameInstance homeInstance() { return model != null ? model.instance : null; }
 
     private void bind(HomeModel m, Bitmap hero) {
         model = m;

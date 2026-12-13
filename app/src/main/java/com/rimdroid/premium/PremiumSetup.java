@@ -111,6 +111,11 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     }
 
     private volatile boolean signInOnly;
+    private volatile String buildVersion;
+
+    /** The RimWorld version being installed (the tested build), or null until the download names it
+     *  (or when Steam's current build was taken instead). */
+    public String buildVersion() { return buildVersion; }
 
     private synchronized void start(Context context, SteamDownloadSpike dl, Phase first) {
         if (isRunning()) return;
@@ -126,7 +131,9 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         gameFraction = 0f;
         expansionFractions.clear();
         expansions.clear();
-        active = dl.directInstall(true);
+        buildVersion = null;
+        // The build tested with Rimverse (GameBuilds), not whatever Steam serves today.
+        active = dl.directInstall(true).knownGoodBuild(true);
         set(first);
         // Also while only signing in: approving means switching to the Steam app, and in the
         // background, without this, the connection drops and Steam asks for approval again.
@@ -197,6 +204,12 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     public void onSessionRejected() {
         sessionRejected = true;
         if (app != null) SteamAccount.signOut(app);
+    }
+
+    @Override
+    public void onBuild(String version, long build) {
+        buildVersion = version;
+        notifyView();
     }
 
     @Override

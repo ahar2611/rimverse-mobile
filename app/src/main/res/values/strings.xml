@@ -604,6 +604,35 @@ In the cloud: %2$s
     <string name="pd_more">More</string>
     <string name="pd_synced">Synced</string>
     <string name="pd_update_ready">Update ready</string>
+    <!-- Game versions: the build tested with Rimverse (GameBuilds) and Steam's newest -->
+    <string name="pd_gb_build">build %1$d</string>
+    <string name="pd_gb_steam_has">Steam has %1$s</string>
+    <string name="pd_gb_steam_untested">Steam has %1$s, not tested yet</string>
+    <string name="pd_gb_steam_newer_build">Steam has a newer build, not tested yet</string>
+    <string name="pd_gb_installing">RimWorld %1$s, tested with Rimverse</string>
+    <string name="pd_gb_tested">Tested with Rimverse: %1$s</string>
+    <string name="pd_set_rimworld">RimWorld</string>
+    <string name="pd_set_game_ready">%1$s · %2$s ready</string>
+    <!-- Game update (Home pill and sheet) -->
+    <string name="pd_gu_pill">Game update ready</string>
+    <string name="pd_gu_pill_progress">Updating RimWorld · %1$d%%</string>
+    <string name="pd_gu_pill_installing">Putting RimWorld in place</string>
+    <string name="pd_gu_pill_failed">Game update stopped</string>
+    <string name="pd_gu_title">RimWorld %1$s</string>
+    <string name="pd_gu_meta">Tested with Rimverse. About 1 GB to download.</string>
+    <string name="pd_gu_have">You have %1$s now.</string>
+    <string name="pd_gu_keep">Your colonies, settings and mods stay. The saves are copied aside first.</string>
+    <string name="pd_gu_installing">Putting it in place</string>
+    <string name="pd_gu_notif">Updating RimWorld</string>
+    <string name="pd_gu_done">RimWorld %1$s is ready</string>
+    <string name="pd_gu_done_notice">RimWorld %1$s is ready to play</string>
+    <string name="pd_gu_failed_title">The game update stopped</string>
+    <string name="pd_gu_failed_meta">Your game is as it was. Try again on a steady connection.</string>
+    <string name="pd_gu_retry">Try again</string>
+    <string name="pd_gu_signed_out">Sign in to Steam in Settings first.</string>
+    <string name="pd_gu_close_game">Close the game first, then update it.</string>
+    <string name="pd_dev_repair">Reinstall the game, keeping saves and mods</string>
+    <string name="pd_dev_repair_meta">Puts RimWorld %1$s back. About 1 GB to download.</string>
     <string name="pd_install">Install</string>
     <string name="pd_upd_title" translatable="false">Rimverse %1$s is ready</string>
     <string name="pd_upd_meta" translatable="false">%1$s · your colonies and settings stay</string>
