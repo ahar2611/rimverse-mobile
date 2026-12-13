@@ -759,6 +759,12 @@ In the cloud: %2$s
     <string name="pd_st_cache_meta">%1$s. Made again when needed.</string>
     <string name="pd_st_nothing">Nothing to clear right now</string>
     <string name="pd_st_clear">Clear</string>
+    <string name="pd_st_fix">Fix the game</string>
+    <string name="pd_st_reinstall">Reinstall</string>
+    <string name="pd_st_reinstall_title">Reinstall RimWorld?</string>
+    <string name="pd_st_reinstall_meta">Puts RimWorld %1$s back over the game here. Your saves and mods stay. About 1 GB to download.</string>
+    <string name="pd_set_show_fps">Show frame rate</string>
+    <string name="pd_set_show_fps_meta">A small counter in the game\'s corner</string>
     <string name="pd_st_backups_old">Delete old backups</string>
     <plurals name="pd_st_backups_meta">
         <item quantity="one">%1$d backup, %2$s. Keeps the newest %3$d of each colony.</item>

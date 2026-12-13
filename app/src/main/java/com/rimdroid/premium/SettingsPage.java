@@ -32,11 +32,11 @@ final class SettingsPage {
 
     /** The Workshop drawn by the app (on) or Steam's own page (off). */
     static boolean nativeWorkshop() {
-        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_NATIVE_WORKSHOP, true);
+        return !devMode() || LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_NATIVE_WORKSHOP, true);
     }
 
     static boolean readyNotices() {
-        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_READY_NOTICES, true);
+        return !devMode() || LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_READY_NOTICES, true);
     }
 
 
@@ -316,6 +316,13 @@ final class SettingsPage {
         LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
         lowr.setOnClickListener(v -> low.toggle());
         PdUi.addRow(g, lowr);
+        // A frame-rate counter in the game's corner, for everyone (the full performance bar stays in Developer mode).
+        LauncherPreferences lp = LauncherPreferences.requireSingleton();
+        MaterialSwitch fpsOn = PdUi.toggle(c, lp.getHudMode() != LauncherPreferences.HUD_OFF);
+        fpsOn.setOnCheckedChangeListener((b, on) -> lp.setHudMode(on ? LauncherPreferences.HUD_FPS : LauncherPreferences.HUD_OFF));
+        LinearLayout fpsr = PdUi.row(c, c.getString(R.string.pd_set_show_fps), c.getString(R.string.pd_set_show_fps_meta), fpsOn);
+        fpsr.setOnClickListener(v -> fpsOn.toggle());
+        PdUi.addRow(g, fpsr);
 
         addSection(col, R.string.pd_perf_title, g);
     }
@@ -614,8 +621,8 @@ final class SettingsPage {
     }
 
     /**
-     * Switches players never need (Lanney, Dec 12): they stay at their defaults and show only in
-     * Developer mode, for testing.
+     * Switches players never need (Lanney, Dec 12): they show only in Developer mode, for testing,
+     * and outside it each one acts at its default (Lanney, Dec 13), whatever was set while testing.
      */
     private void addDevSwitches(LinearLayout g) {
         LauncherPreferences prefs = LauncherPreferences.requireSingleton();
@@ -699,12 +706,6 @@ final class SettingsPage {
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_cloud), null, v -> host.openClassic("cloud_saves")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_mods), null, v -> host.openClassic("mods")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_welcome), null, v -> host.openWelcomePreview()));
-        // The tested build back over the game here (a broken install, or to try the update path).
-        LinearLayout repair = PdUi.row(c, c.getString(R.string.pd_dev_repair), c.getString(R.string.pd_dev_repair_meta,
-                GameBuildText.name(c, com.rimdroid.GameBuilds.cached(c).tested)), null);
-        repair.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
-        repair.setOnClickListener(v -> host.repairGame());
-        PdUi.addRow(g, repair);
         // A custom frame-rate cap on top of the performance preset (the old Settings row).
         LinearLayout[] fps = new LinearLayout[1];
         fps[0] = PdUi.linkRow(c, c.getString(R.string.pd_dev_fps), fpsLabel(PerfPreset.fpsOverride()), v -> {
