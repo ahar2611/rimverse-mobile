@@ -713,6 +713,7 @@ In the cloud: %2$s
     <string name="pd_st_backups">Backups</string>
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
+    <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
     <string name="pd_st_cache">Clear caches</string>
     <string name="pd_st_cache_meta">%1$s. Made again when needed.</string>

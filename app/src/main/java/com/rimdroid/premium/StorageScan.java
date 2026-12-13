@@ -22,13 +22,13 @@ final class StorageScan {
     private StorageScan() {}
 
     static final String GAME = "game", EXPANSIONS = "expansions", MODS = "mods", SAVES = "saves",
-            BACKUPS = "backups", LOGS = "logs", CACHES = "caches";
+            BACKUPS = "backups", LOGS = "logs", CACHES = "caches", APP = "app";
 
     /** Newest backups of each save that "Delete old backups" always keeps. */
     static final int KEEP_PER_SAVE = 2;
 
     static final class Result {
-        /** Bytes per part, in display order (game, expansions, mods, saves, backups, logs, caches). */
+        /** Bytes per part, in display order (game, expansions, mods, saves, backups, logs, caches, this app). */
         final Map<String, Long> parts = new LinkedHashMap<>();
         long total;
         long freeOnDevice;
@@ -63,6 +63,7 @@ final class StorageScan {
         r.parts.put(BACKUPS, backups);
         r.parts.put(LOGS, logs);
         r.parts.put(CACHES, caches);
+        r.parts.put(APP, appBytes(c));
         for (long v : r.parts.values()) r.total += v;
         r.cacheBytes = caches;
         r.freeOnDevice = game.getUsableSpace();
@@ -70,6 +71,21 @@ final class StorageScan {
         r.oldBackups.addAll(oldBackups(gi));
         for (File f : r.oldBackups) r.oldBackupBytes += f.length();
         return r;
+    }
+
+    /** The launcher itself as Android counts it: its app file and code (not the game, saves or caches above). */
+    static long appBytes(Context c) {
+        try {
+            android.app.usage.StorageStatsManager ssm = c.getSystemService(android.app.usage.StorageStatsManager.class);
+            return ssm.queryStatsForPackage(android.os.storage.StorageManager.UUID_DEFAULT, c.getPackageName(),
+                    android.os.Process.myUserHandle()).getAppBytes();
+        } catch (Throwable e) {
+            long sum = 0;   // fall back to the app files on disk
+            android.content.pm.ApplicationInfo ai = c.getApplicationInfo();
+            sum += new File(ai.sourceDir).length();
+            if (ai.splitSourceDirs != null) for (String s : ai.splitSourceDirs) sum += new File(s).length();
+            return sum;
+        }
     }
 
     /** Folders that are rebuilt when needed: the app's caches and the engine's texture cache. */
