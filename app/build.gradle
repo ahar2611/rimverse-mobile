@@ -18,11 +18,11 @@ android {
 
     defaultConfig {
         applicationId "com.rimdroid.mobile"
-        minSdk = 30
+        minSdk = 33
         targetSdk = 35
         versionCode 51
         versionName "0.3.4-mobile"
-        // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 30 has
+        // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 33 has
         // native multidex, but the build still needs this flag to split the dex.
         multiDexEnabled true
 
