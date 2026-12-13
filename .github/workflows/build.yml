@@ -11,6 +11,14 @@ on:
         description: "Make the release APK debuggable (adb run-as for test loops)"
         type: boolean
         default: false
+      test_version:
+        description: "Test builds only: versionName to build with, e.g. 0.4.0-test.1 (empty keeps app/build.gradle)"
+        type: string
+        default: ""
+      test_version_code:
+        description: "Test builds only: versionCode to build with; keep it below the real release's so the release installs over it"
+        type: string
+        default: ""
 
 jobs:
   build:
@@ -28,7 +36,16 @@ jobs:
       - name: Read app version
         id: app_version
         shell: bash
+        env:
+          TEST_VERSION: ${{ inputs.test_version }}
+          TEST_VERSION_CODE: ${{ inputs.test_version_code }}
         run: |
+          # A test build (update-checker runs) overrides the version in this workspace only.
+          if [ -n "$TEST_VERSION" ]; then
+            [[ "$TEST_VERSION" =~ ^[0-9]+(\.[0-9]+)*-[A-Za-z0-9.]+$ ]] || { echo "test_version must look like 0.4.0-test.1"; exit 1; }
+            [[ "$TEST_VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "test_version needs a numeric test_version_code"; exit 1; }
+            sed -i -E "s/^([[:space:]]*versionName[[:space:]]+)\"[^\"]+\"/\1\"$TEST_VERSION\"/; s/^([[:space:]]*versionCode[[:space:]]+)[0-9]+/\1$TEST_VERSION_CODE/" app/build.gradle
+          fi
           VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' app/build.gradle | head -n 1)
           test -n "$VERSION_NAME"
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
