@@ -431,6 +431,10 @@ final class SettingsPage {
         AppUpdate.watchFromSettings(() -> PdUi.setValue(ver, versionText()));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses), null, v -> showLicenses()));
+        // Ludeon's disclaimer, word for word as the RimWorld EULA asks, in full (no ellipsis).
+        android.widget.TextView ludeon = PdUi.text(c, c.getString(R.string.pd_set_ludeon), 12, 400, PdUi.MUTED);
+        ludeon.setPadding(PdUi.dp(c, 16), PdUi.dp(c, 12), PdUi.dp(c, 16), PdUi.dp(c, 14));
+        PdUi.addRow(g, ludeon);
         addSection(col, R.string.pd_set_about, g);
     }
 
