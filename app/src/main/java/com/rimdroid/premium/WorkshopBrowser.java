@@ -1494,6 +1494,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     private WorkshopApi.Item detailItem;
     private TextView detailAction;
+    /** "Get this one anyway", under the main button when a maintained version is offered instead. */
+    private TextView detailAlt;
     private LinearLayout needsBox;
 
     private void openDetailById(long id) {
@@ -1642,12 +1644,29 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         words.addView(chips, cl);
         // What Rimverse already covers, or why it keeps this mod off: one plain line under the labels.
         ModNotes.Note pageNote = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
-        if (pageNote != null && !pageNote.note.isEmpty()) {
+        if (pageNote != null && !pageNote.note.isEmpty() && !pageNote.hasReplacement()) {
             TextView nt = PdUi.text(this, pageNote.note, 13, 500, ModNotes.color(pageNote));
             nt.setLineSpacing(dp(2), 1f);
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
             nl.topMargin = dp(10);
             words.addView(nt, nl);
+        }
+        // No longer updated, and a maintained version exists: say so, with the way to it.
+        if (pageNote != null && pageNote.hasReplacement() && !mine.contains(pageNote.replacementId)) {
+            LinearLayout notice = new LinearLayout(this);
+            notice.setOrientation(LinearLayout.VERTICAL);
+            notice.setBackground(PdUi.card(this));
+            notice.setPadding(dp(16), dp(14), dp(16), dp(12));
+            notice.addView(PdUi.text(this, getString(R.string.pd_ms_notice_title), 15, 700, PdUi.TEXT));
+            TextView nm = PdUi.text(this, getString(R.string.pd_ms_notice_meta), 13, 400, PdUi.MUTED);
+            nm.setPadding(0, dp(4), 0, dp(4));
+            notice.addView(nm);
+            long rid = pageNote.replacementId;
+            String rname = pageNote.replacementName.isEmpty() ? getString(R.string.pd_ms_found) : pageNote.replacementName;
+            notice.addView(PdUi.linkRow(this, rname, "", v -> openDetailById(rid)));
+            LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2);
+            ql.topMargin = dp(12);
+            words.addView(notice, ql);
         }
         descView = PdUi.text(this, it.shortDescription, 14, 400, 0xD9F4F1EA);
         descView.setLineSpacing(dp(3), 1f);
@@ -1676,10 +1695,18 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         int h = getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         ImageView more = PdUi.iconButton(this, R.drawable.ic_pd_more, getString(R.string.pd_more), v -> detailMore(it));
         bar.addView(more, new LinearLayout.LayoutParams(h, h));
-        detailAction = PdUi.primaryButton(this, "", v -> add(it));
+        detailAction = PdUi.primaryButton(this, "", v -> {
+            ModNotes.Note rn = maintainedInstead(it);
+            if (rn != null) addById(rn.replacementId); else add(it);
+        });
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, h, 1f);
         al.setMarginStart(dp(10));
         bar.addView(detailAction, al);
+        detailAlt = PdUi.ghostButton(this, getString(R.string.pd_ms_get_anyway), v -> add(it));
+        detailAlt.setVisibility(View.GONE);
+        LinearLayout.LayoutParams altl = new LinearLayout.LayoutParams(-1, dp(48));
+        altl.setMargins(dp(14), dp(8), dp(14), 0);
+        col.addView(detailAlt, altl);
         col.addView(bar);
         bindDetailAction();
         return page;
@@ -1707,11 +1734,41 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         return 0;
     }
 
+    /** The note when this mod is no longer updated and its maintained version isn't here yet. */
+    @Nullable
+    private ModNotes.Note maintainedInstead(WorkshopApi.Item it) {
+        if (it == null || it.collection) return null;
+        ModNotes.Note n = ModNotes.load(this).find(String.valueOf(it.id), null);
+        if (n == null || !n.hasReplacement() || mine.contains(n.replacementId)
+                || WorkshopDownload.get().busyWith(n.replacementId)) return null;
+        return state(it) == STATE_ADD ? n : null;
+    }
+
+    /** Adds a mod known only by its Workshop id (the maintained version of the one on screen). */
+    private void addById(long id) {
+        work.execute(() -> {
+            List<WorkshopApi.Item> got;
+            try { got = WorkshopApi.get().details(Collections.singletonList(id)); }
+            catch (Exception e) { got = null; }
+            List<WorkshopApi.Item> items = got;
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (items == null) { note(getString(R.string.pd_ws_offline), Haptics.ERROR); return; }
+                if (items.isEmpty()) { note(getString(R.string.pd_wb_mod_gone), Haptics.WARNING); return; }
+                add(items.get(0));
+                bindDetailAction();
+            });
+        });
+    }
+
     private void bindDetailAction() {
         if (detailAction == null || detailItem == null) return;
         int st = state(detailItem);
         boolean can = st == STATE_ADD;
-        detailAction.setText(detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
+        boolean instead = maintainedInstead(detailItem) != null;
+        if (detailAlt != null) detailAlt.setVisibility(instead ? View.VISIBLE : View.GONE);
+        detailAction.setText(instead ? getString(R.string.pd_ms_get_maintained)
+                : detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
                 : st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
                 : st == STATE_BUSY ? getString(R.string.pd_wb_adding)
                 : detailItem.collection ? getString(R.string.pd_wb_add_collection) : getString(R.string.pd_wb_add));

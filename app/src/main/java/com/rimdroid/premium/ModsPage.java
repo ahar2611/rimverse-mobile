@@ -47,6 +47,8 @@ final class ModsPage {
     private TextView count;
     private LinearLayout status;
     private TextView empty;
+    /** Maintained versions for mods no longer updated: the offer, then Undo after a switch. */
+    private LinearLayout offerCard;
 
     ModsPage(PremiumActivity host) {
         this.host = host;
@@ -92,6 +94,16 @@ final class ModsPage {
         // A small phone on its side: an even split, so the two buttons keep their labels whole.
         boolean small = c.getResources().getConfiguration().screenWidthDp < 720;
         main.addView(left, port ? new LinearLayout.LayoutParams(-1, 0, 1f) : new LinearLayout.LayoutParams(0, -1, small ? 1f : 1.25f));
+        offerCard = new LinearLayout(c);
+        offerCard.setOrientation(LinearLayout.VERTICAL);
+        offerCard.setBackground(PdUi.card(c));
+        offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
+        offerCard.setVisibility(View.GONE);
+        if (port) {
+            LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2);
+            olp.topMargin = PdUi.dp(c, 14);
+            main.addView(offerCard, olp);
+        }
 
         // Getting more mods.
         TextView browse = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)));
@@ -126,6 +138,9 @@ final class ModsPage {
             meta.setPadding(0, PdUi.dp(c, 6), 0, 0);
             meta.setLineSpacing(PdUi.dp(c, 2), 1f);
             info.addView(meta);
+            LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2);
+            olp.bottomMargin = PdUi.dp(c, 12);
+            right.addView(offerCard, olp);
             right.addView(info, new LinearLayout.LayoutParams(-1, -2));
             right.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
             LinearLayout bar = new LinearLayout(c);
@@ -157,6 +172,9 @@ final class ModsPage {
         Map<String, String> workshopIds = new java.util.HashMap<>();   // packageId -> Workshop id
         Map<String, PhoneVotes.Vote> votes = java.util.Collections.emptyMap();
         ModNotes.Notes notes;
+        List<ModSwitch.Offer> offers = new ArrayList<>();
+        /** Old mods put back because their maintained version never downloaded. */
+        List<String> putBack = new ArrayList<>();
     }
 
     void refresh() {
@@ -178,6 +196,7 @@ final class ModsPage {
         s.running = InstanceShortcuts.isGameRunning(app);
         // A new game copy has no ModsConfig.xml until the game's first start: write the one it would.
         if (!s.running) ModList.ensureConfig(s.dir);
+        if (!s.running) s.putBack = ModSwitch.settle(app, s.dir);
         List<ModList.Mod> all = ModList.installed(s.dir);
         s.byId = ModList.byId(all);
         s.order = ModList.activeOrder(s.dir);
@@ -195,6 +214,7 @@ final class ModsPage {
         }
         if (PhoneVotes.switchedOn()) s.votes = PhoneVotes.cached(app);
         s.notes = ModNotes.load(app);
+        if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
         Collections.sort(s.mods, (a, b) -> {
             boolean ab = MOBILE_UI.equalsIgnoreCase(a.packageId), bb = MOBILE_UI.equalsIgnoreCase(b.packageId);
             if (ab != bb) return ab ? -1 : 1;
@@ -216,6 +236,112 @@ final class ModsPage {
         empty.setVisibility(s.mods.isEmpty() ? View.VISIBLE : View.GONE);
         group.setVisibility(s.mods.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         setStatus(s);
+        fillOffer(s);
+        if (!s.putBack.isEmpty()) {
+            host.say(c.getString(R.string.pd_ms_put_back, String.join(", ", s.putBack)), Haptics.WARNING);
+            s.putBack.clear();
+        }
+    }
+
+    /** The offer card: switch the mods that have a maintained version, or Undo the last switch. */
+    private void fillOffer(State s) {
+        offerCard.removeAllViews();
+        int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
+        List<String> last = s.editable && ModSwitch.canUndo(c) ? ModSwitch.lastNames(c) : java.util.Collections.emptyList();
+        if (!last.isEmpty()) {
+            int n = last.size();
+            offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
+                    n == 1 ? last.get(0) : String.valueOf(n)), 16, 700, PdUi.TEXT));
+            TextView undo = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_ms_undo), v -> undo()));
+            LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(-1, h);
+            ul.topMargin = PdUi.dp(c, 14);
+            offerCard.addView(undo, ul);
+            offerCard.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (s.offers.isEmpty()) { offerCard.setVisibility(View.GONE); return; }
+        int n = s.offers.size();
+        String title = n == 1
+                ? c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, 1, s.offers.get(0).mod.name)
+                : c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, n, n);
+        offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_ms_offer_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        String label = n == 2 ? c.getString(R.string.pd_ms_switch_both)
+                : c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, n, n);
+        TextView go = PdUi.fitOneLine(PdUi.primaryButton(c, label, v -> askSwitch(s, s.offers)));
+        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, h);
+        gl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(go, gl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** The question: each mod and its maintained version, each with its own switch. */
+    private void askSwitch(State s, List<ModSwitch.Offer> offers) {
+        if (!s.editable || offers.isEmpty()) return;
+        List<ModSwitch.Offer> picked = new ArrayList<>(offers);
+        LinearLayout rows = PdUi.group(c);
+        for (ModSwitch.Offer o : offers) {
+            MaterialSwitch sw = PdUi.toggle(c, true);
+            sw.setOnCheckedChangeListener((b, on) -> { if (on) { if (!picked.contains(o)) picked.add(o); } else picked.remove(o); });
+            String to = o.note.replacementName.isEmpty() ? o.mod.name : o.note.replacementName;
+            LinearLayout row = PdUi.row(c, to, o.mod.name, sw);
+            row.setOnClickListener(v -> sw.toggle());
+            PdUi.addRow(rows, row);
+        }
+        int n = offers.size();
+        new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_ms_sheet_title, n))
+                .icon(R.drawable.ic_pd_s_restore, Sheet.TINT_AMBER)
+                .message(c.getString(R.string.pd_ms_sheet_meta))
+                .content(rows)
+                .cancelLabel(c.getString(R.string.pd_ms_not_now))
+                .confirm(c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), false, () -> doSwitch(s, picked))
+                .show();
+    }
+
+    private void doSwitch(State s, List<ModSwitch.Offer> picked) {
+        if (picked.isEmpty()) return;
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            Map<Long, String> downloads = ModSwitch.apply(app, s.dir, picked);
+            host.runOnUiThread(() -> {
+                if (downloads == null) {
+                    host.say(c.getString(R.string.pd_ms_failed), Haptics.ERROR);
+                } else {
+                    if (!downloads.isEmpty()) WorkshopDownload.get().add(host, gi, downloads);
+                    Haptics.play(host, Haptics.SUCCESS);
+                    followDownload(0);
+                }
+                refresh();
+            });
+        }, "rd-mod-switch").start();
+    }
+
+    /** While the maintained versions download, the list catches up when each one is in. */
+    private void followDownload(int tick) {
+        if (tick > 100 || group == null) return;
+        group.postDelayed(() -> {
+            if (host.isFinishing() || group.getWindowToken() == null) return;
+            if (WorkshopDownload.get().isRunning()) followDownload(tick + 1);
+            else refresh();
+        }, 3000);
+    }
+
+    private void undo() {
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        File dir = new File(gi.getGamePath());
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            boolean ok = ModSwitch.undoLast(app, dir);
+            host.runOnUiThread(() -> {
+                host.say(c.getString(ok ? R.string.pd_ms_undone : R.string.pd_m_failed), ok ? Haptics.SUCCESS : Haptics.ERROR);
+                refresh();
+            });
+        }, "rd-mod-unswitch").start();
     }
 
     private View row(State s, ModList.Mod m, boolean active) {
@@ -257,6 +383,19 @@ final class ModsPage {
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
             vlp.topMargin = PdUi.dp(c, 6);
             ((LinearLayout) row.getChildAt(0)).addView(badges, vlp);
+        }
+        // No longer updated, and a maintained version exists: one tap to switch just this mod.
+        ModSwitch.Offer offer = null;
+        for (ModSwitch.Offer o : s.offers) if (o.mod == m) offer = o;
+        if (offer != null && row.getChildAt(0) instanceof LinearLayout) {
+            List<ModSwitch.Offer> one = Collections.singletonList(offer);
+            TextView found = PdUi.text(c, c.getString(R.string.pd_ms_found), 13, 600, PdUi.AMBER_TEXT);
+            found.setMinHeight(PdUi.dp(c, 32));
+            found.setGravity(Gravity.CENTER_VERTICAL);
+            found.setOnClickListener(v -> askSwitch(s, one));
+            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-2, -2);
+            flp.topMargin = PdUi.dp(c, 2);
+            ((LinearLayout) row.getChildAt(0)).addView(found, flp);
         }
         // A mod that fights the touch UI stays off for players (Developer mode may still try it).
         boolean blocked = note != null && note.conflict() && !SettingsPage.devMode();
