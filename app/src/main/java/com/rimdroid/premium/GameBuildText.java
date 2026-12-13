@@ -34,10 +34,12 @@ final class GameBuildText {
         return steam != null ? line + "  ·  " + steam : line;
     }
 
-    /** Settings: "Tested with Rimverse: 1.7.5028 · Steam has 1.7.5028". */
+    /** Settings, one short line: "Tested 1.7.5028 · Steam 1.7.5028" (Steam's part only when known). */
     static String settingsMeta(Context c, GameBuilds.Snapshot s) {
-        String line = c.getString(R.string.pd_gb_tested, name(c, s.tested));
-        String steam = steam(c, s);
-        return steam != null ? line + "  ·  " + steam : line;
+        String tested = name(c, s.tested);
+        if (s.steam == null) return c.getString(R.string.pd_gb_tested, tested);
+        String steam = s.steamSame() ? tested : s.steam.version != null ? s.steam.version
+                : s.steam.build > s.tested.build ? c.getString(R.string.pd_gb_set_steam_newer) : name(c, s.steam);
+        return c.getString(R.string.pd_gb_set_meta, tested, steam);
     }
 }

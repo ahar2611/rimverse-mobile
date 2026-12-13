@@ -448,19 +448,22 @@ final class SettingsPage {
     }
 
     /**
-     * RimWorld: the installed version (with "1.7.x ready" when a tested build is newer), and below it
-     * the build tested with Rimverse and what Steam has. A tap opens the update when one is ready.
+     * RimWorld, laid out like Version: "1.7.5026 · update ready" or "1.7.5028 · up to date", and one
+     * short line below with the build tested with Rimverse and what Steam has. A tap opens the update when one is ready.
      */
     private void addGameVersion(LinearLayout g) {
         TextView value = PdUi.text(c, "", 14, 400, PdUi.MUTED);
         LinearLayout row = PdUi.row(c, c.getString(R.string.pd_set_rimworld), " ", value);
         TextView meta = row.findViewWithTag("subtitle");
+        if (meta != null) meta.setMaxLines(1);
         Runnable fill = () -> {
             com.rimdroid.game.GameInstance gi = host.homeInstance();
             String installed = gi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(gi.getGamePath())) : null;
             com.rimdroid.GameBuilds.Build newer = GameUpdate.offered(c, gi);
-            value.setText(installed == null ? "" : newer != null
-                    ? c.getString(R.string.pd_set_game_ready, installed, GameBuildText.name(c, newer)) : installed);
+            String tested = com.rimdroid.GameBuilds.cached(c).tested.version;
+            value.setText(installed == null ? "" : newer != null ? c.getString(R.string.pd_set_game_ready, installed)
+                    : tested != null && com.rimdroid.GameBuilds.compare(installed, tested) >= 0
+                    ? c.getString(R.string.pd_set_version_current, installed) : installed);
             if (meta != null) meta.setText(GameBuildText.settingsMeta(c, com.rimdroid.GameBuilds.cached(c)));
             boolean tappable = newer != null || GameUpdate.get().running();
             row.setClickable(tappable);

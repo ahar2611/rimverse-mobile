@@ -612,7 +612,9 @@ In the cloud: %2$s
     <string name="pd_gb_installing">RimWorld %1$s, tested with Rimverse</string>
     <string name="pd_gb_tested">Tested with Rimverse: %1$s</string>
     <string name="pd_set_rimworld">RimWorld</string>
-    <string name="pd_set_game_ready">%1$s · %2$s ready</string>
+    <string name="pd_set_game_ready">%1$s · update ready</string>
+    <string name="pd_gb_set_meta">Tested %1$s  ·  Steam %2$s</string>
+    <string name="pd_gb_set_steam_newer">has a newer build</string>
     <!-- Game update (Home pill and sheet) -->
     <string name="pd_gu_pill">Game update ready</string>
     <string name="pd_gu_pill_beta">Game beta ready</string>
