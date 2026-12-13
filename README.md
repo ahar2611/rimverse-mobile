@@ -84,7 +84,7 @@ RimDroid runs on a wide range of phones, but **how well it plays depends heavily
 on how big your colony and mod list are.** RimWorld is CPU-bound under emulation, so a phone can
 launch the game and still slow down as a colony matures.
 
-- **To launch and play (small / early colonies):** Android 11+, ARM64, **6 GB RAM**, ~5–10 GB free
+- **To launch and play (small / early colonies):** Android 13+, ARM64, **6 GB RAM**, ~5–10 GB free
   storage, a copy of RimWorld you own (Steam/GOG). Mid-range phones fall here. Expect **single-digit
   to low-teens FPS on large, mature saves** — one real report saw a ~300-day colony run around **8–11
   FPS** on mid-range hardware (playable if you're patient, not smooth).
