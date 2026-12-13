@@ -278,9 +278,9 @@ public class PremiumActivity extends AppCompatActivity {
             View v = findViewById(id);
             if (v != null) v.setVisibility(homeVis);
         }
-        // "…" holds Developer mode's shortcuts only; without them it would open an empty menu.
+        // "…" beside Play: Continue the last colony and Add a game for everyone, the classic launcher in Developer mode.
         View more = findViewById(R.id.pd_more);
-        if (more != null) more.setVisibility(SettingsPage.devMode() ? View.VISIBLE : View.GONE);
+        if (more != null) more.setVisibility(View.VISIBLE);
         if (updates != null) updates.refresh(home);
         if (thrumbo != null) thrumbo.refresh(home, model);
         if (planet != null) planet.refresh(home, true);

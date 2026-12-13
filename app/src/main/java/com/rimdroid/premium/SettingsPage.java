@@ -310,6 +310,12 @@ final class SettingsPage {
         mlp.bottomMargin = PdUi.dp(c, 8);
         box.addView(meta, mlp);
         PdUi.addRow(g, box);
+        // X1+X5: plays on Battery when the battery is low or the phone runs hot (on by default).
+        MaterialSwitch low = PdUi.toggle(c, PerfPreset.easeOffSwitch());
+        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setEaseOffSwitch(on));
+        LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
+        lowr.setOnClickListener(v -> low.toggle());
+        PdUi.addRow(g, lowr);
 
         addSection(col, R.string.pd_perf_title, g);
     }
@@ -626,11 +632,6 @@ final class SettingsPage {
             sh.show();
         });
         PdUi.addRow(g, hud[0]);
-        MaterialSwitch low = PdUi.toggle(c, PerfPreset.easeOffSwitch());
-        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setEaseOffSwitch(on));
-        LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
-        lowr.setOnClickListener(v -> low.toggle());
-        PdUi.addRow(g, lowr);
         MaterialSwitch recovery = PdUi.toggle(c, CrashWatch.switchedOn());
         recovery.setOnCheckedChangeListener((b, on) -> CrashWatch.setSwitchedOn(on));
         LinearLayout rr = PdUi.row(c, c.getString(R.string.pd_set_crash_recovery), null, recovery);
