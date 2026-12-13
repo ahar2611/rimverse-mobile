@@ -576,6 +576,8 @@ public class PremiumActivity extends AppCompatActivity {
             fillHeight(findViewById(R.id.pd_scrim));
         }
         if (planet != null) planet.refresh(PAGE_HOME.equals(page), true);
+        // A game update is offered per game copy: the pill can only tell once the copy is known.
+        if (updates != null) updates.refresh(PAGE_HOME.equals(page));
 
         TextView label = findViewById(R.id.pd_label);
         TextView title = findViewById(R.id.pd_title);
