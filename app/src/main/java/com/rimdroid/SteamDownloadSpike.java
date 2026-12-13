@@ -89,12 +89,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private static final String RIMWORLD_1_7_BRANCH = "public";
     // RimWorld 1.7: the newest build known to work in RimDroid, downloaded when the player asks for it
     // (a fresh Ludeon build may not run in the port yet; Steam's newest stays the default). Read from
-    // KNOWN_GOOD_URL (one line to change on GitHub when a newer build is verified, no app release);
-    // these constants are the fallback when that file cannot be fetched.
+    // KNOWN_GOOD_URLS (one line to change on GitHub when a newer build is verified, no app release):
+    // Rimverse's own copy first (downloads/known_good.json, kept current by the known-good-sync
+    // workflow), then upstream RimDroid's; these constants are the fallback when neither can be fetched.
     private static final long RIMWORLD_1_7_KNOWN_GOOD_MANIFEST = 5956968933390295464L;   // 1.7.5026 rev1164
     private static final long RIMWORLD_1_7_KNOWN_GOOD_BUILD = 27067620L;
-    private static final String KNOWN_GOOD_URL =
-            "https://raw.githubusercontent.com/udarmolota/RimDroid/master/downloads/known_good.json";
+    private static final String[] KNOWN_GOOD_URLS = {
+            "https://raw.githubusercontent.com/ahar2611/rimverse-mobile/master/downloads/known_good.json",
+            "https://raw.githubusercontent.com/udarmolota/RimDroid/master/downloads/known_good.json",
+    };
 
     /**
      * 1.6 DLC pinned like the game, keyed by the DLC's Linux DEPOT id under the base app 294100
@@ -258,11 +261,22 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
      *  in the app's storage and hand it over (Listener.onGameFolder) instead of packing a zip. */
     public SteamDownloadSpike directInstall(boolean direct) { this.directInstall = direct; return this; }
 
-    /** {manifest, build id} of the 1.7 build known to work in RimDroid: from GitHub, else built in. */
+    /** {manifest, build id} of the 1.7 build known to work: our list, else upstream's, else built in. */
     private long[] knownGood17() {
+        for (String url : KNOWN_GOOD_URLS) {
+            long[] found = knownGood17(url);
+            if (found != null) return found;
+        }
+        progress("Latest RimWorld 1.7 known to work in RimDroid: 1.7.5026 (build "
+                + RIMWORLD_1_7_KNOWN_GOOD_BUILD + ", built in)");
+        return new long[] { RIMWORLD_1_7_KNOWN_GOOD_MANIFEST, RIMWORLD_1_7_KNOWN_GOOD_BUILD };
+    }
+
+    /** One known-good list, or null when it can't be fetched or read. */
+    private long[] knownGood17(String url) {
         java.net.HttpURLConnection conn = null;
         try {
-            conn = (java.net.HttpURLConnection) new java.net.URL(KNOWN_GOOD_URL).openConnection();
+            conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
             conn.setConnectTimeout(6000);
             conn.setReadTimeout(6000);
             conn.setUseCaches(false);
@@ -282,13 +296,11 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 }
             }
         } catch (Exception e) {
-            Log.w(TAG, "known-good list not fetched, using the built-in one", e);
+            Log.w(TAG, "known-good list not fetched: " + url, e);
         } finally {
             if (conn != null) conn.disconnect();
         }
-        progress("Latest RimWorld 1.7 known to work in RimDroid: 1.7.5026 (build "
-                + RIMWORLD_1_7_KNOWN_GOOD_BUILD + ", built in)");
-        return new long[] { RIMWORLD_1_7_KNOWN_GOOD_MANIFEST, RIMWORLD_1_7_KNOWN_GOOD_BUILD };
+        return null;
     }
 
     public static SteamDownloadSpike forDlc(String username, String password, List<Dlc> dlcs,
