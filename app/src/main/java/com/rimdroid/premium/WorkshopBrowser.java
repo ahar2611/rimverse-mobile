@@ -1518,12 +1518,24 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 String b = PhoneVotes.badge(this, v);
                 chips.addView(PdUi.badge(this, b != null ? b : getString(R.string.pd_wb_untested), b != null ? PhoneVotes.color(v) : PdUi.MUTED));
             }
+            ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
+            String nb = ModNotes.badge(this, note);
+            if (nb != null) chips.addView(PdUi.badge(this, nb, ModNotes.color(note)));
         } else {
             chips.addView(PdUi.badge(this, getString(R.string.pd_wb_collection, it.children.size()), PdUi.TEXT));
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
         cl.topMargin = dp(12);
         words.addView(chips, cl);
+        // What Rimverse already covers, or why it keeps this mod off: one plain line under the labels.
+        ModNotes.Note pageNote = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
+        if (pageNote != null && !pageNote.note.isEmpty()) {
+            TextView nt = PdUi.text(this, pageNote.note, 13, 500, ModNotes.color(pageNote));
+            nt.setLineSpacing(dp(2), 1f);
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
+            nl.topMargin = dp(10);
+            words.addView(nt, nl);
+        }
         descView = PdUi.text(this, it.shortDescription, 14, 400, 0xD9F4F1EA);
         descView.setLineSpacing(dp(3), 1f);
         descView.setLinkTextColor(PdUi.AMBER_TEXT);

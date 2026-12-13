@@ -197,6 +197,14 @@ public class PremiumActivity extends AppCompatActivity {
         liftBlack();
         if (updates != null) updates.onResume();
         immersive();
+        // A mod that fights the touch UI was switched off at the last start: say so once.
+        android.content.SharedPreferences notes = getSharedPreferences("rd_mod_notes", MODE_PRIVATE);
+        String off = notes.getString(ModNotes.PREF_SWITCHED_OFF, null);
+        if (off != null) {
+            notes.edit().remove(ModNotes.PREF_SWITCHED_OFF).apply();
+            ui.postDelayed(() -> say(getString(R.string.pd_mn_switched_off, off), Haptics.WARNING), 600);
+        }
+        ModNotes.refreshInBackground(this);
         new Thread(() -> {
             HomeModel m = HomeModel.load();
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;

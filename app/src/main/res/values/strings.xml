@@ -1178,4 +1178,10 @@ In the cloud: %2$s
     <string name="pd_rp_done">Done</string>
     <string name="pd_rp_queued">Saved for later</string>
     <string name="pd_rp_queued_meta">It goes out on its own once you\'re back online.</string>
+    <!-- Mods Rimverse already covers, or that fight its touch UI (ModNotes) -->
+    <string name="pd_mn_covered">Not needed</string>
+    <string name="pd_mn_partly">Partly covered</string>
+    <string name="pd_mn_conflict">Kept off</string>
+    <string name="pd_mn_switched_off">%1$s was switched off: it fights the touch controls</string>
+    <string name="pd_mn_stays_off">%1$s stays off: it fights the touch controls</string>
 </resources>

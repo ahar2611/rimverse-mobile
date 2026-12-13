@@ -105,6 +105,12 @@ public final class BundledMobileUiMod {
             // Developer mode is on, where it may be switched off for testing.
             if (firstInstall || harmonyNew || !devMode()) activate(instanceDir);
             if (!devMode()) noResetOnCrash(instanceDir);
+            // Only mods that fight the touch UI (Controller Support): covered ones just get a badge.
+            if (!devMode()) {
+                java.util.List<String> off = ModNotes.switchOffConflicts(context, instanceDir);
+                if (!off.isEmpty()) context.getSharedPreferences("rd_mod_notes", Context.MODE_PRIVATE).edit()
+                        .putString(ModNotes.PREF_SWITCHED_OFF, String.join(", ", off)).apply();
+            }
         } catch (Throwable t) {
             // The mod must never make an otherwise valid instance unlaunchable.
             Log.w(TAG, "Mobile UI sync skipped", t);

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "about": "Mods that Rimverse Mobile already covers or that clash with its touch UI. overlap: covered (badge 'Not needed', stays usable), partly (badge 'Partly covered', stays usable), conflict (switched off before every start outside Developer mode). Matched by Workshop id, then by packageId for hand-copied mods.",
+  "mods": [
+    { "workshopId": "867467808", "packageIds": ["brrainz.cameraplus"], "name": "Camera+", "overlap": "covered",
+      "note": "Rimverse already has wider zoom, fling and edge pan. It still works if you want its zoomed-out markers." },
+    { "workshopId": "1235181370", "packageIds": ["merthsoft.designatorshapes"], "name": "Designator Shapes", "overlap": "covered",
+      "note": "Rimverse's placement bar already has the drawing shapes, a zone brush and undo." },
+    { "workshopId": "1446523594", "packageIds": ["dubwise.dubsmintmenus"], "name": "Dubs Mint Menus", "overlap": "partly",
+      "note": "Rimverse's Build panel already has search and categories. Its bills and gear search still add something." },
+    { "workshopId": "1508850027", "packageIds": ["jaxe.rimhud"], "name": "RimHUD", "overlap": "partly",
+      "note": "Rimverse's inspect panel and colonist strip show much of the same. Its floating HUD still works." },
+    { "workshopId": "730936602", "packageIds": ["brrainz.achtung"], "name": "Achtung!", "overlap": "partly",
+      "note": "Rimverse has Line up, tap to attack and the Queue toggle. Achtung adds forced jobs and more." },
+    { "workshopId": "3723880438", "packageIds": [], "name": "Controller Support", "overlap": "conflict",
+      "note": "It redesigns every menu for a gamepad and fights the touch controls, so Rimverse keeps it off." }
+  ]
+}

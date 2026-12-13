@@ -156,6 +156,7 @@ final class ModsPage {
         Map<String, ModList.Mod> byId;
         Map<String, String> workshopIds = new java.util.HashMap<>();   // packageId -> Workshop id
         Map<String, PhoneVotes.Vote> votes = java.util.Collections.emptyMap();
+        ModNotes.Notes notes;
     }
 
     void refresh() {
@@ -193,6 +194,7 @@ final class ModsPage {
             if (ws != null) s.workshopIds.put(m.packageId, ws);
         }
         if (PhoneVotes.switchedOn()) s.votes = PhoneVotes.cached(app);
+        s.notes = ModNotes.load(app);
         Collections.sort(s.mods, (a, b) -> {
             boolean ab = MOBILE_UI.equalsIgnoreCase(a.packageId), bb = MOBILE_UI.equalsIgnoreCase(b.packageId);
             if (ab != bb) return ab ? -1 : 1;
@@ -240,13 +242,32 @@ final class ModsPage {
         String ws = s.workshopIds.get(m.packageId);
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
         String voteText = PhoneVotes.badge(c, vote);
-        if (voteText != null && row.getChildAt(0) instanceof LinearLayout) {
-            TextView vb = PdUi.badge(c, voteText, PhoneVotes.color(vote));
+        ModNotes.Note note = s.notes == null ? null : s.notes.find(ws, m.packageId);
+        String noteText = ModNotes.badge(c, note);
+        if ((voteText != null || noteText != null) && row.getChildAt(0) instanceof LinearLayout) {
+            // One line of small labels under the name: how it does on phones, then what Rimverse covers.
+            LinearLayout badges = new LinearLayout(c);
+            badges.setOrientation(LinearLayout.HORIZONTAL);
+            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote)));
+            if (noteText != null) {
+                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
+                if (voteText != null) nlp.setMarginStart(PdUi.dp(c, 6));
+                badges.addView(PdUi.badge(c, noteText, ModNotes.color(note)), nlp);
+            }
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
             vlp.topMargin = PdUi.dp(c, 6);
-            ((LinearLayout) row.getChildAt(0)).addView(vb, vlp);
+            ((LinearLayout) row.getChildAt(0)).addView(badges, vlp);
         }
-        sw.setOnCheckedChangeListener((b, checked) -> toggle(s, m, checked));
+        // A mod that fights the touch UI stays off for players (Developer mode may still try it).
+        boolean blocked = note != null && note.conflict() && !SettingsPage.devMode();
+        sw.setOnCheckedChangeListener((b, checked) -> {
+            if (checked && blocked) {
+                b.setChecked(false);
+                host.say(c.getString(R.string.pd_mn_stays_off, m.name), Haptics.WARNING);
+                return;
+            }
+            toggle(s, m, checked);
+        });
         row.setOnLongClickListener(v -> { Haptics.play(v, Haptics.LONG_PRESS); showActions(v, s, m); return true; });
         row.setOnClickListener(v -> {
             if (locked) host.say(c.getString(MOBILE_UI.equalsIgnoreCase(m.packageId) ? R.string.pd_m_always_on : R.string.pd_m_needed_on), Haptics.TAP);
@@ -336,10 +357,12 @@ final class ModsPage {
 
     private void showActions(View anchor, State s, ModList.Mod m) {
         long wid = ModUpdates.workshopId(m.folder);
+        ModNotes.Note note = s.notes == null ? null : s.notes.find(s.workshopIds.get(m.packageId), m.packageId);
         // The launcher's own copies (Mobile UI, the Harmony it needs) would only come back on Play.
         boolean removable = m.canDelete() && s.editable && !BundledMobileUiMod.isBundledCopy(m.folder);
-        if (wid <= 0 && !removable) return;
+        if (wid <= 0 && !removable && note == null) return;
         Sheet sheet = new Sheet(host, m.name);
+        if (note != null && !note.note.isEmpty()) sheet.message(note.note);
         if (wid > 0) sheet.item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_m_workshop_page),
                 () -> host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid));
         if (removable) sheet.danger(c.getString(R.string.pd_m_remove), () -> new Sheet(host, c.getString(R.string.pd_m_remove_title, m.name)).icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN)
