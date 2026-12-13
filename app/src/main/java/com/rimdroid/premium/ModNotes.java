@@ -49,6 +49,8 @@ final class ModNotes {
 
     static final class Notes {
         final Map<String, Note> byWorkshop = new HashMap<>(), byPackage = new HashMap<>();
+        /** L6: Workshop ids for the "Runs well on phones" shelf, in order. */
+        final java.util.List<String> shelf = new java.util.ArrayList<>();
 
         /** The note for a mod: by its Workshop id, else by its packageId (a copy made by hand). */
         Note find(String workshopId, String packageId) {
@@ -176,8 +178,11 @@ final class ModNotes {
     }
 
     private static Notes parse(String json) throws Exception {
-        JSONArray mods = new JSONObject(json).getJSONArray("mods");
+        JSONObject root = new JSONObject(json);
+        JSONArray mods = root.getJSONArray("mods");
         Notes out = new Notes();
+        JSONArray shelf = root.optJSONArray("shelf");
+        if (shelf != null) for (int i = 0; i < shelf.length(); i++) out.shelf.add(shelf.getString(i));
         for (int i = 0; i < mods.length(); i++) {
             JSONObject o = mods.getJSONObject(i);
             Note n = new Note(o.optString("name"), o.optString("overlap"), o.optString("note"));

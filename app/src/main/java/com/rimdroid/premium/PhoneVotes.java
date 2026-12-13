@@ -48,6 +48,16 @@ final class PhoneVotes {
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); }
 
+    /** L6: the "Runs well on phones" shelf at the top of the Workshop (Developer mode switch, on by default). */
+    static boolean shelfOn() { return prefs().getBoolean("pd_phone_shelf", true); }
+
+    static void setShelfOn(boolean on) { prefs().edit().putBoolean("pd_phone_shelf", on).apply(); }
+
+    /** Mostly Works with at least 3 votes: earns a place on the shelf. */
+    static boolean runsWell(Vote v) {
+        return v != null && "works".equals(v.verdict) && v.works >= 3 && v.works * 2 > v.works + v.slow + v.broken;
+    }
+
     private static File cacheFile(Context c) { return new File(c.getFilesDir(), "phone-votes.json"); }
 
     /** The badge for a tally, or null for none (mixed, too few votes, or no tally). */

@@ -659,6 +659,11 @@ final class SettingsPage {
         LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
         vr.setOnClickListener(v -> votes.toggle());
         PdUi.addRow(g, vr);
+        MaterialSwitch shelf = PdUi.toggle(c, PhoneVotes.shelfOn());
+        shelf.setOnCheckedChangeListener((b, on) -> PhoneVotes.setShelfOn(on));
+        LinearLayout shr2 = PdUi.row(c, c.getString(R.string.pd_set_phone_shelf), null, shelf);
+        shr2.setOnClickListener(v -> shelf.toggle());
+        PdUi.addRow(g, shr2);
         MaterialSwitch sc = PdUi.toggle(c, AppShortcuts.switchedOn());
         sc.setOnCheckedChangeListener((b, on) -> AppShortcuts.setSwitchedOn(c, on));
         LinearLayout scr = PdUi.row(c, c.getString(R.string.pd_set_app_shortcuts), null, sc);
