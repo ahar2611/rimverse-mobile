@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Thrumbo's hearts (pet page). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="10dp" android:height="10dp" android:viewportWidth="10" android:viewportHeight="10">
+    <path android:fillColor="#F27D8E" android:pathData="M5,9 L1.3,5.4 A2.2,2.2 0,0 1,5 2.3 A2.2,2.2 0,0 1,8.7 5.4 Z" />
+</vector>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget, small (2x2): the colony's picture, its name and day, and Continue. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pd_w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/pd_widget_bg" android:clipToOutline="true">
+    <ImageView android:id="@+id/pd_w_art" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:src="@drawable/pd_widget_art" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/pd_widget_fade" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+        android:orientation="vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingBottom="10dp">
+        <TextView android:id="@+id/pd_w_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:fontFamily="sans-serif" android:textStyle="bold" android:textSize="15sp" android:textColor="#F4F1EA"
+            android:singleLine="true" android:ellipsize="end" android:text="@string/pd_wg_preview_name" />
+        <TextView android:id="@+id/pd_w_meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="1dp" android:fontFamily="sans-serif" android:textSize="11sp" android:textColor="#BFF4F1EA"
+            android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/pd_w_button" android:layout_width="match_parent" android:layout_height="36dp"
+            android:layout_marginTop="8dp" android:background="@drawable/pd_widget_button" android:gravity="center"
+            android:drawableStart="@drawable/ic_pd_widget_play" android:drawablePadding="6dp"
+            android:paddingStart="10dp" android:paddingEnd="10dp"
+            android:fontFamily="sans-serif" android:textStyle="bold" android:textSize="12.5sp" android:textColor="#15120E"
+            android:singleLine="true" android:ellipsize="end" android:text="@string/pd_wg_continue" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,383 @@
+package com.rimdroid.premium;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
+import android.view.Choreographer;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.rimdroid.Haptics;
+import com.rimdroid.R;
+
+import java.io.File;
+import java.io.FileOutputStream;
+
+/**
+ * The game's start cover: one calm picture from the tap on Play until the main menu has drawn.
+ * The world's art (never a colony picture), the colony's name and day, and a glass card with the step
+ * ("Starting the game", "Loading game files", "Loading mods", "Almost there") and a thin bar that
+ * only ever moves forward. With mod bridge 5+ the mod reports step and percent in its flags; older
+ * mods get a bar paced by how long the last start took. It fades out over 300 ms with a light buzz.
+ */
+public final class StartCover implements Choreographer.FrameCallback {
+    public static final String EXTRA_META = "rimverse.start_meta";
+    /** Where the Play button's bar ended (0..1), so the cover's bar carries on from there. */
+    public static final String EXTRA_PROGRESS = "rimverse.start_progress";
+
+    /** Reads the mod's state through the game screen's bridge. */
+    public interface Source {
+        int flags();
+        int bridge();
+    }
+
+    private static final int FLAG_INIT = 1, FLAG_START_COVER = 1 << 8, FLAG_START_DONE = 1 << 10;
+    private static final long TIMEOUT_MS = 180_000;
+    private static final long GATE_MAX_MS = 90_000;
+    private static final int CREAM = 0xFFF3EFE6;
+
+    private final Activity a;
+    private final Source src;
+    private final FrameLayout cover;
+    /** Black over the cover while the screen turns to landscape; lifts once it has turned. */
+    private final View veil;
+    private long wideSinceMs, fullSinceMs;
+    private boolean veilLifting;
+    private final TextView stepText;
+    private final View[] dots = new View[4];
+    private final Line line = new Line();
+    private final long shownMs;
+    private final long lastInitMs, lastDoneMs;   // the last start's timings, for older mods
+    private long modUpMs, lastFrameNs, gateCheckedMs;
+    private boolean gatePending, leaving, removed;
+    private float shown, target;
+    private int stepShown = -1;
+    private boolean gateShown;
+
+    private StartCover(Activity a, FrameLayout root, Source src) {
+        this.a = a;
+        this.src = src;
+        Intent in = a.getIntent();
+        float d = a.getResources().getDisplayMetrics().density;
+        long[] times = readTimes();
+        lastInitMs = times[0];
+        lastDoneMs = Math.max(times[1], times[0] + 2000);
+
+        cover = new FrameLayout(a);
+        cover.setBackgroundColor(0xFF000000);
+        cover.setClickable(true);   // nothing reaches the game underneath
+        ImageView pic = new ImageView(a);
+        pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        String path = in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_START_IMAGE);
+        Bitmap bmp = path != null ? BitmapFactory.decodeFile(path) : null;
+        if (bmp != null) pic.setImageBitmap(bmp);
+        else pic.setImageResource(HomeBackground.art(a));
+        cover.addView(pic, new FrameLayout.LayoutParams(-1, -1));
+        View shade = new View(a);
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xB8000000, 0x40000000, 0x00000000}));
+        cover.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+
+        Typeface inter = null;
+        try { inter = a.getResources().getFont(R.font.inter); } catch (Throwable ignored) {}
+        if (inter == null) inter = Typeface.DEFAULT;
+
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.BOTTOM);
+        LinearLayout left = new LinearLayout(a);
+        left.setOrientation(LinearLayout.VERTICAL);
+        String title = in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_START_TITLE);
+        if (title != null) {
+            TextView t = text(inter, title, 30, 800, CREAM);
+            t.setLetterSpacing(-0.015f);
+            left.addView(t);
+        }
+        String meta = in.getStringExtra(EXTRA_META);
+        if (meta != null && !meta.isEmpty()) {
+            TextView m = text(inter, meta, 14, 400, 0xC7F3EFE6);
+            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
+            ml.topMargin = Math.round(6 * d);
+            left.addView(m, ml);
+        }
+        row.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Math.round(18 * d), Math.round(14 * d), Math.round(18 * d), Math.round(16 * d));
+        card.setBackground(GlassLook.of(a, PdUi.BUTTON_RADIUS));
+        card.setClipToOutline(true);
+        LinearLayout head = new LinearLayout(a);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        stepText = text(inter, "", 15, 600, CREAM);
+        head.addView(stepText, new LinearLayout.LayoutParams(0, -2, 1f));
+        for (int i = 0; i < dots.length; i++) {
+            View dot = new View(a);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(CREAM);
+            dot.setBackground(g);
+            dot.setAlpha(0.25f);
+            int s = Math.round(6 * d);
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(s, s);
+            if (i > 0) dl.setMarginStart(s);
+            head.addView(dot, dl);
+            dots[i] = dot;
+        }
+        card.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        View bar = new View(a);
+        bar.setBackground(line);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(2, Math.round(3 * d)));
+        bl.topMargin = Math.round(12 * d);
+        card.addView(bar, bl);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(300 * d), -2);
+        cl.setMarginStart(Math.round(24 * d));
+        row.addView(card, cl);
+
+        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        rl.leftMargin = Math.round(64 * d);
+        rl.rightMargin = Math.round(40 * d);
+        rl.bottomMargin = Math.round(32 * d);
+        cover.addView(row, rl);
+        GlassLook.scene(cover, pic, shade);
+
+        // Home dipped to black before the game opened; the cover comes up out of that black once
+        // the screen has turned, so the turn itself is never seen.
+        veil = new View(a);
+        veil.setBackgroundColor(0xFF000000);
+        cover.addView(veil, new FrameLayout.LayoutParams(-1, -1));
+
+        root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+        shownMs = SystemClock.uptimeMillis();
+        shown = target = Math.max(0f, Math.min(0.08f, in.getFloatExtra(EXTRA_PROGRESS, 0f)));
+        line.set(shown);
+        setStep(0);
+        Choreographer.getInstance().postFrameCallback(this);
+    }
+
+    /** Puts the cover up over the game screen, for a start from Play; null when it isn't one. */
+    public static StartCover show(Activity a, FrameLayout root, Source src) {
+        return new StartCover(a, root, src);
+    }
+
+    private TextView text(Typeface face, String s, float sp, int weight, int color) {
+        TextView t = new TextView(a);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setTypeface(Typeface.create(face, weight, false));
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setIncludeFontPadding(false);
+        t.setShadowLayer(14, 0, 0, 0x99000000);
+        return t;
+    }
+
+    @Override public void doFrame(long frameTimeNanos) {
+        if (removed) return;
+        if (a.isFinishing() || a.isDestroyed()) { removed = true; return; }
+        float dt = lastFrameNs == 0 ? 0.016f : Math.min(0.1f, (frameTimeNanos - lastFrameNs) / 1e9f);
+        lastFrameNs = frameTimeNanos;
+        long now = SystemClock.uptimeMillis();
+        liftVeil(now);
+        if (!leaving) tick(now);
+        // The bar eases toward where the start is, never backwards.
+        float k = leaving ? 14f : 3f;
+        shown += (Math.max(target, shown) - shown) * (1f - (float) Math.exp(-k * dt));
+        line.set(shown);
+        Choreographer.getInstance().postFrameCallback(this);
+    }
+
+    /** Two frames drawn wide (the turn is done), or 1.5 s at most: the black fades off the cover. */
+    private void liftVeil(long now) {
+        if (veilLifting) return;
+        // Landscape layout comes before the screen has finished turning: the system's own rotation
+        // animation still shows the cover sideways for a few frames. Stay black until it has settled.
+        boolean wide = cover.getWidth() > cover.getHeight() && cover.getHeight() > 0;
+        if (!wide) wideSinceMs = 0;
+        else if (wideSinceMs == 0) wideSinceMs = now;
+        if ((wideSinceMs == 0 || now - wideSinceMs < 300) && now - shownMs < 2000) return;
+        veilLifting = true;
+        veil.animate().alpha(0f).setDuration(260)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f))
+                .withEndAction(() -> veil.setVisibility(View.GONE)).start();
+    }
+
+    private void tick(long now) {
+        int flags = src.flags();
+        int bridge = src.bridge();
+        boolean modUp = (flags & FLAG_INIT) != 0;
+        if (modUp && modUpMs == 0) modUpMs = now;
+        boolean settled = modUp && now - modUpMs >= 300;   // the mod sets its version just after INIT
+        if (now - gateCheckedMs > 400) {
+            gateCheckedMs = now;
+            gatePending = SavesGate.pending(a) && now - shownMs < GATE_MAX_MS;
+        }
+
+        int step;
+        float t;
+        if (settled && bridge >= 5) {
+            step = (flags >>> 24) & 3;
+            t = ((flags >>> 16) & 0x7F) / 100f;
+        } else if (!modUp) {
+            step = 0;
+            t = 0.08f * ease((now - shownMs) / (float) Math.max(1500, lastInitMs));
+        } else {
+            float g = (now - modUpMs) / (float) Math.max(2000, lastDoneMs - lastInitMs);
+            step = g < 0.55f ? 1 : g < 0.85f ? 2 : 3;
+            t = 0.08f + 0.89f * ease(g);
+        }
+
+        boolean done, quick = false, fallback = false;
+        if (settled && bridge >= 4) {
+            done = (flags & FLAG_START_DONE) != 0;
+            // Never hold the picture over a game that is ready: if the mod says 100% but its
+            // "done" doesn't come, or the start runs far past the usual time, go anyway.
+            boolean full = bridge >= 5 && ((flags >>> 16) & 0x7F) >= 100;
+            if (!full) fullSinceMs = 0;
+            else if (fullSinceMs == 0) fullSinceMs = now;
+            long usual = Math.max(0, lastDoneMs - lastInitMs);
+            if (!done && ((full && now - fullSinceMs > 2500) || now - modUpMs > Math.max(45_000, usual * 3))) done = fallback = true;
+        } else if (modUp && !settled) {
+            // The mod's version isn't known yet; its early START_COVER only means "leave" for old mods.
+            done = false;
+        } else {
+            boolean modCovers = (flags & FLAG_START_COVER) != 0;
+            boolean noModCover = settled && (bridge < 2 || now - modUpMs > 10_000);
+            done = modCovers || noModCover;
+            quick = modCovers;
+        }
+        // Saves still coming down when the game is ready for them: say so and wait.
+        boolean waitingForSaves = gatePending && (done || step >= 3);
+        if (waitingForSaves) { step = 3; t = Math.max(t, 0.97f); }
+        setGate(waitingForSaves);
+        setStep(step);
+        target = Math.max(target, Math.min(done ? 1f : 0.99f, t));
+
+        boolean timedOut = now - shownMs > TIMEOUT_MS;
+        if ((done && !gatePending) || timedOut) leave(quick, done && !timedOut && !fallback, now);
+    }
+
+    private static float ease(float x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        return 1f - (1f - x) * (1f - x);
+    }
+
+    private void setStep(int step) {
+        if (step == stepShown && !gateShown) return;
+        if (step < stepShown) step = stepShown;   // steps only go forward
+        boolean changed = step != stepShown;
+        stepShown = step;
+        for (int i = 0; i < dots.length; i++)
+            dots[i].animate().alpha(i <= step ? 1f : 0.25f).setDuration(220).start();
+        if (changed && !gateShown) swapText(stepLabel(step));
+    }
+
+    private void setGate(boolean on) {
+        if (on == gateShown) return;
+        gateShown = on;
+        swapText(on ? a.getString(R.string.pd_start_saves) : stepLabel(stepShown));
+    }
+
+    private String stepLabel(int step) {
+        int id = step <= 0 ? R.string.pd_start_step_game : step == 1 ? R.string.pd_start_step_files
+                : step == 2 ? R.string.pd_start_step_mods : R.string.pd_start_step_last;
+        return a.getString(id);
+    }
+
+    private void swapText(String s) {
+        if (stepText.length() == 0) { stepText.setText(s); return; }
+        stepText.animate().cancel();
+        stepText.animate().alpha(0f).setDuration(120).withEndAction(() -> {
+            stepText.setText(s);
+            stepText.animate().alpha(1f).setDuration(180).start();
+        }).start();
+    }
+
+    private void leave(boolean quick, boolean normal, long now) {
+        leaving = true;
+        target = 1f;
+        if (normal && modUpMs > 0) writeTimes(modUpMs - shownMs, now - shownMs);
+        // The bar fills, then the picture gives way to the menu.
+        cover.postDelayed(() -> {
+            if (!quick) Haptics.play(a, Haptics.SOFT);
+            cover.animate().alpha(0f).setDuration(quick ? 120 : 300)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .withEndAction(() -> {
+                        removed = true;
+                        if (cover.getParent() instanceof ViewGroup) ((ViewGroup) cover.getParent()).removeView(cover);
+                    }).start();
+        }, quick ? 0 : 160);
+    }
+
+    // ---- the last start's timings (older mods only) ----
+
+    private File timesFile() {
+        return new File(a.getFilesDir(), "start-times.txt");
+    }
+
+    private long[] readTimes() {
+        long[] t = {2500, 12_000};
+        try {
+            byte[] b = java.nio.file.Files.readAllBytes(timesFile().toPath());
+            String[] p = new String(b).trim().split(",");
+            t[0] = Math.max(500, Math.min(60_000, Long.parseLong(p[0])));
+            t[1] = Math.max(2_000, Math.min(170_000, Long.parseLong(p[1])));
+        } catch (Throwable ignored) {}
+        return t;
+    }
+
+    private void writeTimes(long init, long done) {
+        try (FileOutputStream out = new FileOutputStream(timesFile())) {
+            out.write((init + "," + done).getBytes());
+        } catch (Throwable ignored) {}
+    }
+
+    /** The thin bar: a faint track and a cream fill with round ends. */
+    private static final class Line extends Drawable {
+        private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private float f;
+
+        Line() {
+            track.setColor(0x29F3EFE6);
+            fill.setColor(CREAM);
+        }
+
+        void set(float v) {
+            if (Math.abs(v - f) < 0.0005f) return;
+            f = v;
+            invalidateSelf();
+        }
+
+        @Override public void draw(Canvas c) {
+            android.graphics.Rect b = getBounds();
+            float rad = b.height() / 2f;
+            r.set(b);
+            c.drawRoundRect(r, rad, rad, track);
+            r.right = b.left + Math.max(b.height(), b.width() * Math.min(1f, f));
+            c.drawRoundRect(r, rad, rad, fill);
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+}

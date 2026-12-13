@@ -125,7 +125,7 @@ Na nuvem: %2$s
     <string name="bug_report_body">Olá, tenho um novo relato de problema.\n\nDescrição: \n\n\n---\n%1$s</string>
     <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
     <string name="donate_title">Apoiar o desenvolvimento</string>
-    <string name="donate_message">Gostou do RimDroid e quer apoiar o projeto?\n\nCriado e mantido por: ko-fi.com/udarmolota\n\nCada contribuição ajuda o trabalho a continuar. Obrigado! ❤</string>
+    <string name="donate_message">Gostou do RimDroid e quer apoiar o projeto?\n\nApoie aqui: ko-fi.com/lanney\n\nCada contribuição ajuda o trabalho a continuar. Obrigado! ❤</string>
     <string name="on_screen_controls">Controles na tela</string>
     <string name="edit_controls">Editar controles na tela</string>
     <string name="editor_bg_set">Fundo</string>
@@ -190,7 +190,7 @@ Na nuvem: %2$s
     <string name="editor_done">Concluir</string>
     <string name="editor_delete">Excluir item</string>
     <string name="editor_reset_confirm">Restaurar todos os controles na tela para o layout padrão?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">Configurações</string>
     <string name="app_settings_theme">Tema</string>
     <string name="etc2_cache_title">Cache de texturas (MobileGlues)</string>

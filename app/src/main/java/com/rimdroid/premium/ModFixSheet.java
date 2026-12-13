@@ -1,0 +1,222 @@
+package com.rimdroid.premium;
+
+import android.content.Context;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.rimdroid.InstanceShortcuts;
+import com.rimdroid.Haptics;
+import com.rimdroid.R;
+import com.rimdroid.game.GameInstance;
+
+import java.io.File;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * The save card's mod warning (L5): what is missing (with Download where the Workshop has it),
+ * what is on but not in the save, how many mods change place, and "Fix and play". Two columns on
+ * a phone on its side, one in portrait.
+ */
+final class ModFixSheet implements WorkshopDownload.Watcher {
+    private final PremiumActivity host;
+    private final Context c;
+    private final SaveFiles.Save save;
+    private final SaveMods.Check check;
+    private final Runnable afterFix;
+    /** The Download button of the mod being fetched, and that mod, while a download runs. */
+    private TextView waiting;
+    private SaveMods.Entry waitingFor;
+
+    ModFixSheet(PremiumActivity host, SaveFiles.Save save, SaveMods.Check check, Runnable afterFix) {
+        this.host = host;
+        this.c = host;
+        this.save = save;
+        this.check = check;
+        this.afterFix = afterFix;
+    }
+
+    void show() {
+        boolean port = PdUi.portrait(c);
+        LinearLayout body = new LinearLayout(c);
+        body.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        body.setBaselineAligned(false);
+        body.setPadding(PdUi.dp(c, 20), 0, PdUi.dp(c, 20), PdUi.dp(c, 6));
+
+        LinearLayout left = column(), right = port ? left : column();
+        if (!check.missing.isEmpty()) {
+            left.addView(heading(c.getString(R.string.pd_mf_missing_h, check.missing.size()), false));
+            for (SaveMods.Entry e : check.missing) left.addView(missingRow(e));
+        }
+        if (!check.extra.isEmpty()) {
+            right.addView(heading(c.getString(R.string.pd_mf_extra_h, check.extra.size()), right.getChildCount() > 0));
+            for (SaveMods.Entry e : check.extra)
+                right.addView(row(e.name, c.getString(R.string.pd_mf_installed),
+                        PdUi.text(c, c.getString(R.string.pd_mf_off), 12.5f, 600, PdUi.MUTED)));
+        }
+        if (check.moved > 0) {
+            right.addView(heading(c.getString(R.string.pd_mf_order_h), right.getChildCount() > 0));
+            TextView t = PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mf_order_n, check.moved, check.moved),
+                    13.5f, 400, PdUi.TEXT);
+            t.setPadding(0, PdUi.dp(c, 2), 0, PdUi.dp(c, 8));
+            right.addView(t);
+        }
+        if (port) {
+            body.addView(left, new LinearLayout.LayoutParams(-1, -2));
+        } else {
+            // A side with nothing in it gives its room to the other.
+            if (left.getChildCount() > 0) body.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
+            if (right.getChildCount() > 0) {
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, -2, 1f);
+                if (left.getChildCount() > 0) rlp.setMarginStart(PdUi.dp(c, 20));
+                body.addView(right, rlp);
+            }
+        }
+
+        new Sheet(host, c.getString(R.string.pd_mf_title, save.colony))
+                .icon(R.drawable.ic_pd_s_puzzle, Sheet.TINT_AMBER)
+                .message(c.getString(R.string.pd_mf_meta))
+                .content(body)
+                .wide()
+                .cancelLabel(c.getString(R.string.pd_mf_not_now))
+                .confirm(c.getString(R.string.pd_mf_fix), false, this::fixAndPlay)
+                .show();
+    }
+
+    private LinearLayout column() {
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(LinearLayout.VERTICAL);
+        return col;
+    }
+
+    private TextView heading(String s, boolean gap) {
+        TextView t = PdUi.text(c, R.style.PdText_Label, s);
+        t.setPadding(0, PdUi.dp(c, gap ? 14 : 4), 0, PdUi.dp(c, 4));
+        return t;
+    }
+
+    private View missingRow(SaveMods.Entry e) {
+        View end;
+        String sub = null;
+        if (e.installed) {
+            end = PdUi.text(c, c.getString(R.string.pd_mf_turns_on), 12.5f, 600, PdUi.OK);
+        } else if (e.workshopId > 0) {
+            TextView b = PdUi.ghostButton(c, c.getString(R.string.pd_mf_download), null);
+            b.setTextSize(13);
+            b.setOnClickListener(v -> download(e, b));
+            if (WorkshopDownload.get().isRunning()) { downloading(b); watch(e, b); }
+            b.setLayoutParams(new LinearLayout.LayoutParams(-2, PdUi.dp(c, 40)));
+            end = b;
+        } else {
+            end = null;
+            sub = c.getString(R.string.pd_mf_not_here);
+        }
+        return row(e.name, sub, end);
+    }
+
+    private LinearLayout row(String title, String sub, View end) {
+        LinearLayout r = new LinearLayout(c);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(PdUi.dp(c, 52));
+        LinearLayout texts = new LinearLayout(c);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView t = PdUi.text(c, title, 14.5f, 500, PdUi.TEXT);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        texts.addView(t);
+        if (sub != null) {
+            TextView s = PdUi.oneLine(PdUi.text(c, sub, 12, 400, PdUi.MUTED));
+            s.setPadding(0, PdUi.dp(c, 2), 0, 0);
+            texts.addView(s);
+        }
+        r.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
+        if (end != null) {
+            LinearLayout.LayoutParams lp = end.getLayoutParams() instanceof LinearLayout.LayoutParams
+                    ? (LinearLayout.LayoutParams) end.getLayoutParams() : new LinearLayout.LayoutParams(-2, -2);
+            lp.setMarginStart(PdUi.dp(c, 10));
+            r.addView(end, lp);
+        }
+        return r;
+    }
+
+    private void downloading(TextView b) {
+        b.setText(R.string.pd_mf_downloading);
+        b.setEnabled(false);
+        b.setAlpha(0.6f);
+    }
+
+    /** One mod, through the same background download as the Workshop (it switches it on when done). */
+    private void download(SaveMods.Entry e, TextView b) {
+        GameInstance gi = host.instance();
+        if (gi == null || WorkshopDownload.get().isRunning()) return;
+        PdUi.askNotificationsOnce(host);
+        if (WorkshopDownload.get().start(host, gi, Collections.singletonMap(e.workshopId, e.name))) {
+            downloading(b);
+            watch(e, b);
+        }
+    }
+
+    /** Follows the download, so the row says how it went even if the app was away meanwhile. */
+    private void watch(SaveMods.Entry e, TextView b) {
+        waiting = b;
+        waitingFor = e;
+        WorkshopDownload.get().setView(this);
+    }
+
+    @Override public void onDownloadChanged() {
+        if (WorkshopDownload.get().isRunning() || waiting == null) return;
+        WorkshopDownload.get().clearView(this);
+        TextView b = waiting;
+        SaveMods.Entry e = waitingFor;
+        waiting = null;
+        waitingFor = null;
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        File dir = new File(gi.getGamePath());
+        new Thread(() -> {
+            boolean have = false;
+            for (com.rimdroid.mods.ModList.Mod m : com.rimdroid.mods.ModList.installed(dir))
+                if (SaveMods.norm(m.packageId).equals(e.packageId)) { have = true; break; }
+            boolean added = have;
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                if (added) {
+                    Haptics.play(host, Haptics.SUCCESS);
+                    b.setText(R.string.pd_mf_added);
+                    b.setTextColor(PdUi.OK);
+                    b.setAlpha(1f);
+                    b.setEnabled(false);
+                } else {
+                    b.setText(R.string.pd_mf_download);
+                    b.setAlpha(1f);
+                    b.setEnabled(true);
+                }
+            });
+        }, "rd-modfix-check").start();
+    }
+
+    /**
+     * Writes the save's mod list (checked again now: a download may have added a mod since) and
+     * starts the game on that save.
+     */
+    private void fixAndPlay() {
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        if (InstanceShortcuts.isGameRunning(c)) { host.play(); return; }
+        File dir = new File(gi.getGamePath());
+        String label = save.fileLabel();
+        new Thread(() -> {
+            SaveMods.Check fresh = SaveMods.check(dir, save);
+            boolean ok = fresh == null || !fresh.differs() || SaveMods.fix(dir, fresh);
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                if (!ok) { host.say(c.getString(R.string.pd_mf_failed), Haptics.ERROR); return; }
+                if (afterFix != null) afterFix.run();
+                host.play(label, false);
+            });
+        }, "rd-modfix").start();
+    }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon shortcut (long-press on the app icon). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/pd_shortcut_bg_colonies" />
+    <foreground>
+        <inset android:drawable="@drawable/ic_pd_colonies_line" android:inset="34%" />
+    </foreground>
+</adaptive-icon>

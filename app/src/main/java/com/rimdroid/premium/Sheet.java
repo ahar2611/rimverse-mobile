@@ -1,0 +1,549 @@
+package com.rimdroid.premium;
+
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.rimdroid.Haptics;
+import com.rimdroid.R;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The premium screens' one menu and question, in the launcher's own look: a frosted card that
+ * floats a little off the screen's edges, a grab handle (portrait), an icon chip beside the title,
+ * the choices grouped on an inner card with a round check for the current one, a separate group
+ * for anything destructive, and 52 dp buttons. Replaces Android's popup menus and alert dialogs,
+ * which look like a different app. In portrait it sits low, where the thumb is, and a pull down
+ * on its top puts it away.
+ */
+final class Sheet {
+
+    // Header icon tints, by what the sheet is about.
+    static final int TINT_AMBER = 0x00ACCE57 /* the theme's accent, read when shown */, TINT_WARN = PdUi.WARN, TINT_OK = PdUi.OK, TINT_INFO = PdUi.INFO;
+
+    private static final int GROUP_FILL = 0x0DFFFFFF, GROUP_EDGE = 0x17FFFFFF, ROW_DIVIDER = 0x12FFFFFF,
+            PICKED = 0x14F3EFE6, CREAM = 0xFFF3EFE6, RING = 0x59F4F1EA, MESSAGE = 0xADF4F1EA,
+            GHOST_FILL = 0x14FFFFFF, GHOST_EDGE = 0x1FFFFFFF, ON_WARN = 0xFF2A140A;
+
+    private final Activity a;
+    private final CharSequence title;
+    private CharSequence message;
+    private int headIcon, headTint = TINT_AMBER;
+    private final List<CharSequence> labels = new ArrayList<>();
+    private final List<Runnable> actions = new ArrayList<>();
+    private final List<Boolean> danger = new ArrayList<>();
+    private final List<Boolean> checked = new ArrayList<>();
+    private final List<Integer> icons = new ArrayList<>();
+    private CharSequence confirm;
+    private CharSequence cancelLabel;
+    private boolean confirmDanger;
+    private Runnable onConfirm;
+    private boolean single;
+    private View content;
+    private boolean wide;
+    private Dialog shown;
+
+    Sheet(Activity a, CharSequence title) {
+        this.a = a;
+        this.title = title;
+    }
+
+    Sheet message(CharSequence m) { this.message = m; return this; }
+
+    /** The chip beside the title: what the sheet is about, in one of the TINT_ colours. */
+    Sheet icon(int res, int tint) { this.headIcon = res; this.headTint = tint; return this; }
+
+    /** The question's way out, when "Cancel" isn't the right word ("Not now"). */
+    Sheet cancelLabel(CharSequence l) { this.cancelLabel = l; return this; }
+
+    /** The left button does something of its own (not just close): "Use mobile data". */
+    Sheet other(CharSequence l, Runnable action) { this.cancelLabel = l; this.onOther = action; return this; }
+    private Runnable onOther;
+
+    /** Own content under the title (the app icon grid), scrolling like the rows do. */
+    Sheet content(View v) { this.content = v; return this; }
+
+    /** Landscape: up to 640 dp wide instead of 380, for content in two columns. */
+    Sheet wide() { this.wide = true; return this; }
+
+    void dismiss() { if (shown != null) shown.dismiss(); }
+
+    Sheet item(CharSequence label, Runnable action) { return add(0, label, action, false, false); }
+
+    Sheet item(int icon, CharSequence label, Runnable action) { return add(icon, label, action, false, false); }
+
+    Sheet danger(CharSequence label, Runnable action) { return add(R.drawable.ic_pd_s_trash, label, action, true, false); }
+
+    Sheet danger(int icon, CharSequence label, Runnable action) { return add(icon, label, action, true, false); }
+
+    /** A choice among several (frame rate): the current one carries a check. */
+    Sheet option(CharSequence label, boolean current, Runnable action) { return add(0, label, action, false, current); }
+
+    Sheet option(int icon, CharSequence label, boolean current, Runnable action) { return add(icon, label, action, false, current); }
+
+    /** A question: Cancel and this one action, side by side. */
+    Sheet confirm(CharSequence label, boolean isDanger, Runnable action) {
+        confirm = label;
+        confirmDanger = isDanger;
+        onConfirm = action;
+        return this;
+    }
+
+    /** A notice: one full-width button, no Cancel. */
+    Sheet ok(CharSequence label, Runnable action) {
+        confirm(label, false, action);
+        single = true;
+        return this;
+    }
+
+    private Sheet add(int icon, CharSequence label, Runnable action, boolean isDanger, boolean isChecked) {
+        icons.add(icon);
+        labels.add(label);
+        actions.add(action);
+        danger.add(isDanger);
+        checked.add(isChecked);
+        return this;
+    }
+
+    private int dp(float v) { return PdUi.dp(a, v); }
+
+    void show() {
+        Dialog d = new Dialog(a) {
+            private TouchHaptics touch;
+            @Override public boolean dispatchTouchEvent(MotionEvent e) {
+                Window win = getWindow();
+                if (touch == null && win != null) touch = new TouchHaptics(win.getDecorView());
+                if (touch != null) touch.onTouch(e);
+                return super.dispatchTouchEvent(e);
+            }
+        };
+        shown = d;
+        boolean choice = checked.contains(true);
+        // An action menu or a choice list gets a full-width Cancel; a question has its own.
+        boolean menu = confirm == null && !labels.isEmpty();
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        boolean port = PdUi.portrait(a);
+
+        Glass card = new Glass(a, PdUi.CARD_RADIUS);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(port ? 8 : 18), dp(14), dp(14));
+
+        // The top of the card: the handle, and in portrait the place a pull down starts from.
+        LinearLayout top = new LinearLayout(a);
+        top.setOrientation(LinearLayout.VERTICAL);
+        if (port) {
+            View handle = new View(a);
+            handle.setBackground(PdUi.rounded(0x47FFFFFF, 0, a, 2));
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(dp(36), dp(4));
+            hl.gravity = Gravity.CENTER_HORIZONTAL;
+            hl.bottomMargin = dp(12);
+            top.addView(handle, hl);
+        }
+
+        // A long message (a license, a list of mods) scrolls with the rows; a short one sits
+        // under the title.
+        boolean longMessage = message != null && (message.length() > 220 || lines(message) > 4);
+        int icon = headIcon != 0 ? headIcon : confirmDanger ? R.drawable.ic_pd_s_alert : 0;
+        int tint = headIcon != 0 ? (headTint == TINT_AMBER ? PdUi.AMBER : headTint) : TINT_WARN;
+        if (title != null || (message != null && !longMessage)) {
+            LinearLayout head = new LinearLayout(a);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.setPadding(dp(4), 0, dp(4), 0);
+            if (icon != 0) {
+                ImageView chip = new ImageView(a);
+                GradientDrawable g = PdUi.rounded(withAlpha(tint, 0.14f), 0, a, 12);
+                g.setStroke(dp(1), withAlpha(tint, 0.30f));
+                chip.setBackground(g);
+                chip.setImageResource(icon);
+                chip.setColorFilter(tint);
+                chip.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                chip.setPadding(dp(10), dp(10), dp(10), dp(10));
+                chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(dp(40), dp(40));
+                cl.setMarginEnd(dp(12));
+                head.addView(chip, cl);
+            }
+            LinearLayout words = new LinearLayout(a);
+            words.setOrientation(LinearLayout.VERTICAL);
+            if (title != null) {
+                TextView t = PdUi.text(a, title, 18, 700, PdUi.TEXT);
+                t.setMaxLines(3);
+                t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                words.addView(t);
+            }
+            if (message != null && !longMessage) {
+                TextView m = PdUi.text(a, message, 13.5f, 400, MESSAGE);
+                m.setLineSpacing(dp(3), 1f);
+                if (title != null) m.setPadding(0, dp(3), 0, 0);
+                words.addView(m);
+            }
+            head.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
+            top.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        }
+        card.addView(top, new LinearLayout.LayoutParams(-1, -2));
+
+        // What scrolls: a long message, own content, then the groups of rows.
+        LinearLayout body = new LinearLayout(a);
+        body.setOrientation(LinearLayout.VERTICAL);
+        boolean headed = top.getChildCount() > (port ? 1 : 0);
+        if (longMessage) {
+            TextView m = PdUi.text(a, message, 13.5f, 400, MESSAGE);
+            m.setLineSpacing(dp(3), 1f);
+            m.setPadding(dp(4), headed ? dp(10) : 0, dp(4), 0);
+            body.addView(m);
+        }
+        if (content != null) {
+            LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2);
+            ol.topMargin = headed || longMessage ? dp(12) : 0;
+            body.addView(content, ol);
+        }
+        LinearLayout plain = group(), risky = group();
+        for (int i = 0; i < labels.size(); i++) {
+            int index = i;
+            boolean bad = danger.get(i);
+            LinearLayout row = new LinearLayout(a);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dp(port ? 54 : 46));
+            row.setPadding(dp(14), dp(6), dp(14), dp(6));
+            int ink = bad ? PdUi.WARN : PdUi.TEXT;
+            if (icons.get(i) != 0) {
+                ImageView ic = new ImageView(a);
+                ic.setImageResource(icons.get(i));
+                ic.setColorFilter(bad ? PdUi.WARN : PdUi.MUTED);
+                ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(dp(20), dp(20));
+                il.setMarginEnd(dp(12));
+                row.addView(ic, il);
+            }
+            TextView l = PdUi.text(a, labels.get(i), 15, 500, ink);
+            l.setMaxLines(2);
+            l.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            row.addView(l, new LinearLayout.LayoutParams(0, -2, 1f));
+            if (choice) {
+                View mark = radio(checked.get(i));
+                LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(dp(24), dp(24));
+                ml.setMarginStart(dp(12));
+                row.addView(mark, ml);
+                row.setSelected(checked.get(i));
+                row.setContentDescription(labels.get(i));
+            }
+            LinearLayout target = bad ? risky : plain;
+            boolean first = target.getChildCount() == 0;
+            int fill = choice && checked.get(i) ? PICKED : 0;
+            row.setBackground(PdUi.pressable(a, new ColorDrawable(fill), 0));
+            row.setClickable(true);
+            // A choice list plays Select when the pick changes, not a Tap on touch.
+            if (choice) TouchHaptics.kind(row, TouchHaptics.NONE);
+            row.setOnClickListener(v -> {
+                if (choice && !checked.get(index)) Haptics.play(v, Haptics.SELECT);
+                d.dismiss();
+                Runnable r = actions.get(index);
+                if (r != null) r.run();
+            });
+            if (!first) {
+                View line = new View(a);
+                line.setBackgroundColor(ROW_DIVIDER);
+                target.addView(line, new LinearLayout.LayoutParams(-1, 1));
+            }
+            target.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        }
+        boolean anyAbove = longMessage || content != null;
+        if (plain.getChildCount() > 0) {
+            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
+            gl.topMargin = headed || anyAbove ? dp(14) : 0;
+            body.addView(plain, gl);
+        }
+        if (risky.getChildCount() > 0) {
+            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
+            gl.topMargin = plain.getChildCount() > 0 ? dp(10) : headed || anyAbove ? dp(14) : 0;
+            body.addView(risky, gl);
+        }
+        if (body.getChildCount() > 0) {
+            ScrollView sv = new ScrollView(a);
+            sv.setVerticalScrollBarEnabled(false);
+            sv.setVerticalFadingEdgeEnabled(true);
+            sv.setFadingEdgeLength(dp(16));
+            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            sv.addView(body);
+            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (port ? 0.55f : 0.6f));
+            card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2));
+        }
+
+        if (confirm != null || menu) {
+            LinearLayout bar = new LinearLayout(a);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setBaselineAligned(false);
+            if (!single) {
+                TextView cancel = button(cancelLabel != null ? cancelLabel : a.getString(android.R.string.cancel), 0);
+                cancel.setOnClickListener(v -> {
+                    d.dismiss();
+                    if (onOther != null) onOther.run();
+                });
+                bar.addView(cancel, new LinearLayout.LayoutParams(0, dp(52), 1f));
+            }
+            if (confirm != null) {
+                TextView go = button(confirm, confirmDanger ? 2 : 1);
+                // A destructive yes lands with weight when it happens, not on touch.
+                if (confirmDanger) TouchHaptics.kind(go, TouchHaptics.NONE);
+                go.setOnClickListener(v -> {
+                    if (confirmDanger) Haptics.play(v, Haptics.HEAVY);
+                    d.dismiss();
+                    if (onConfirm != null) onConfirm.run();
+                });
+                LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, dp(52), 1f);
+                if (!single) glp.setMarginStart(dp(10));
+                bar.addView(go, glp);
+            }
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
+            bl.topMargin = card.getChildCount() > 1 || headed ? dp(14) : 0;
+            card.addView(bar, bl);
+        }
+
+        // The window is the whole screen, so the card can rise from the bottom edge without being
+        // cut off; its margins keep it off the edges.
+        FrameLayout root = new FrameLayout(a);
+        root.setClipChildren(false);
+        int screen = a.getResources().getDisplayMetrics().widthPixels;
+        int width = port ? Math.min(screen - dp(24), dp(600))
+                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(width, -2,
+                port ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER);
+        if (port) cl.bottomMargin = dp(12);
+        root.addView(card, cl);
+        card.setClickable(true);   // a tap on the card itself is not a tap outside
+        TouchHaptics.kind(card, TouchHaptics.NONE);
+        root.setOnClickListener(v -> d.dismiss());
+        TouchHaptics.kind(root, TouchHaptics.NONE);
+        if (port) pullToClose(top, card, d);
+
+        d.setContentView(root);
+        d.setCanceledOnTouchOutside(true);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            w.setGravity(Gravity.FILL);
+            WindowManager.LayoutParams lp = w.getAttributes();
+            // Android 12+: our own page behind is blurred (in the app, so it works on every phone,
+            // Samsung's too, which turns cross-window blur off) under a lighter dim, and the card
+            // turns to frosted glass over it. Older Android: the dim and the card's frosted picture.
+            boolean blur = android.os.Build.VERSION.SDK_INT >= 31;
+            lp.dimAmount = blur ? 0.30f : 0.55f;
+            lp.windowAnimations = R.style.PdSheetDim;
+            if (blur) {
+                // Counted, so a sheet opened from another sheet keeps the blur when the first one closes.
+                holdBlur(1);
+                d.setOnDismissListener(x -> holdBlur(-1));
+            }
+            card.overBlur(blur);
+            w.setAttributes(lp);
+            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            // Keep the game's full screen: the bars must not pop up because a menu opened.
+            w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            enter(card, port);
+            d.show();
+            // A question that can't be undone gets a heads-up.
+            if (confirmDanger) Haptics.play(a, Haptics.WARNING);
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+            c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.hide(WindowInsetsCompat.Type.systemBars());
+            w.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        } else {
+            d.show();
+        }
+    }
+
+    /** One more (or one fewer) open sheet over our page: blurred while any is open. */
+    private void holdBlur(int delta) {
+        View page = a.findViewById(android.R.id.content);
+        if (page == null) return;
+        Object n = page.getTag(R.id.pd_sheet_blur_count);
+        int open = Math.max(0, (n instanceof Integer ? (Integer) n : 0) + delta);
+        page.setTag(R.id.pd_sheet_blur_count, open);
+        blurPage(open > 0 ? dp(40) : 0);   // the strongest blur, like the game's Strong
+    }
+
+    /** Eases the blur on our page (the activity's content) to {@code radius} px; 0 takes it off. */
+    private void blurPage(int radius) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        View page = a.findViewById(android.R.id.content);
+        if (page == null) return;
+        Object running = page.getTag(R.id.pd_sheet_blur);
+        if (running instanceof android.animation.ValueAnimator) ((android.animation.ValueAnimator) running).cancel();
+        Object now = page.getTag(R.id.pd_sheet_blur_radius);
+        float from = now instanceof Float ? (Float) now : 0f;
+        android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(from, radius);
+        va.setDuration(radius > 0 ? 220 : 160);
+        va.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        va.addUpdateListener(an -> {
+            float r = (Float) an.getAnimatedValue();
+            page.setTag(R.id.pd_sheet_blur_radius, r);
+            page.setRenderEffect(r < 0.5f ? null : android.graphics.RenderEffect.createBlurEffect(
+                    r, r, android.graphics.Shader.TileMode.CLAMP));
+        });
+        page.setTag(R.id.pd_sheet_blur, va);
+        va.start();
+    }
+
+    private static int lines(CharSequence s) {
+        int n = 1;
+        for (int i = 0; i < s.length(); i++) if (s.charAt(i) == '\n') n++;
+        return n;
+    }
+
+    private static int withAlpha(int color, float alpha) {
+        return (Math.round(alpha * 255) << 24) | (color & 0x00FFFFFF);
+    }
+
+    /** The inner card the rows sit on. */
+    private LinearLayout group() {
+        LinearLayout g = new LinearLayout(a);
+        g.setOrientation(LinearLayout.VERTICAL);
+        g.setBackground(PdUi.rounded(GROUP_FILL, GROUP_EDGE, a, 16));
+        g.setClipToOutline(true);
+        return g;
+    }
+
+    /** The round check of a choice: filled cream with a dark tick when picked, an empty ring when not. */
+    private View radio(boolean on) {
+        ImageView v = new ImageView(a);
+        v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        if (on) {
+            g.setColor(CREAM);
+            v.setImageResource(R.drawable.ic_pd_s_check);
+            v.setColorFilter(PdUi.ON_PRIMARY);
+            v.setPadding(dp(5), dp(5), dp(5), dp(5));
+        } else {
+            g.setColor(0);
+            g.setStroke(Math.max(2, dp(1.5f)), RING);
+        }
+        v.setBackground(g);
+        return v;
+    }
+
+    /** kind 0 = ghost (Cancel), 1 = cream primary, 2 = destructive. */
+    private TextView button(CharSequence label, int kind) {
+        int fill = kind == 1 ? CREAM : kind == 2 ? PdUi.WARN : GHOST_FILL;
+        int ink = kind == 1 ? PdUi.ON_PRIMARY : kind == 2 ? ON_WARN : PdUi.TEXT;
+        TextView b = PdUi.oneLine(PdUi.text(a, label, 15, kind == 0 ? 600 : 700, ink));
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(14), 0, dp(14), 0);
+        b.setBackground(PdUi.pressable(a, PdUi.rounded(fill, kind == 0 ? GHOST_EDGE : 0, a, PdUi.BUTTON_RADIUS),
+                PdUi.BUTTON_RADIUS));
+        b.setClickable(true);
+        b.setFocusable(true);
+        return b;
+    }
+
+    /** Portrait: rises from below; landscape: grows in from a touch smaller. */
+    private void enter(View card, boolean port) {
+        if (port) {
+            card.setTranslationY(dp(400));
+            card.post(() -> {
+                card.setTranslationY(card.getHeight() + dp(24));
+                card.animate().translationY(0).setDuration(280)
+                        .setInterpolator(new DecelerateInterpolator(2.2f)).start();
+            });
+        } else {
+            card.setAlpha(0f);
+            card.setScaleX(0.96f);
+            card.setScaleY(0.96f);
+            card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200)
+                    .setInterpolator(new DecelerateInterpolator(2f)).start();
+        }
+    }
+
+    /** A pull down on the top of the sheet follows the finger; far or fast enough, it closes. */
+    private void pullToClose(View grip, View card, Dialog d) {
+        int slop = ViewConfiguration.get(a).getScaledTouchSlop();
+        float[] start = new float[1];
+        boolean[] pulling = new boolean[1];
+        VelocityTracker[] vt = new VelocityTracker[1];
+        grip.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    start[0] = e.getRawY();
+                    pulling[0] = false;
+                    vt[0] = VelocityTracker.obtain();
+                    vt[0].addMovement(e);
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    if (vt[0] != null) vt[0].addMovement(e);
+                    float dy = e.getRawY() - start[0];
+                    if (!pulling[0] && dy > slop) pulling[0] = true;
+                    // Up resists: the sheet gives a little and no more.
+                    if (pulling[0]) card.setTranslationY(dy > 0 ? dy - slop : dy / 6f);
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL: {
+                    float vy = 0;
+                    if (vt[0] != null) {
+                        vt[0].addMovement(e);
+                        vt[0].computeCurrentVelocity(1000);
+                        vy = vt[0].getYVelocity();
+                        vt[0].recycle();
+                        vt[0] = null;
+                    }
+                    float moved = card.getTranslationY();
+                    boolean close = e.getActionMasked() == MotionEvent.ACTION_UP
+                            && (moved > card.getHeight() * 0.3f || moved > dp(120) || (pulling[0] && vy > dp(900)));
+                    if (close) {
+                        Haptics.play(card, Haptics.SOFT);
+                        card.animate().translationY(card.getHeight() + dp(24)).setDuration(180)
+                                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                                .withEndAction(d::dismiss).start();
+                    } else if (moved != 0) {
+                        ValueAnimator back = ValueAnimator.ofFloat(moved, 0);
+                        back.setDuration(220);
+                        back.setInterpolator(new DecelerateInterpolator(2f));
+                        back.addUpdateListener(an -> card.setTranslationY((float) an.getAnimatedValue()));
+                        back.start();
+                    }
+                    pulling[0] = false;
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    /** Lets a long list scroll inside the sheet instead of running off the screen. */
+    private static final class MaxHeight extends FrameLayout {
+        private final int max;
+        MaxHeight(Activity a, View child, int max) {
+            super(a);
+            this.max = max;
+            addView(child);
+        }
+        @Override protected void onMeasure(int w, int h) {
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
+        }
+    }
+}

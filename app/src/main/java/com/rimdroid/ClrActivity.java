@@ -1,6 +1,7 @@
 package com.rimdroid;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -29,6 +30,14 @@ import java.util.List;
  */
 public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_INSTANCE = "rimdroid.instance";
+    /** A save for the Mobile UI mod to load straight away (crash recovery's "Restore last autosave"). */
+    public static final String EXTRA_LOAD_SAVE = "rimverse.load_save";
+    /** Seamless start (L1): the picture Home showed (a file) and the colony's name, for the cover. */
+    public static final String EXTRA_START_IMAGE = "rimverse.start_image";
+    public static final String EXTRA_START_TITLE = "rimverse.start_title";
+    public static final String EXTRA_SEAMLESS = "rimverse.seamless";
+    /** The launcher is still getting saves from Steam Cloud (SavesGate). */
+    public static final String EXTRA_SAVES_GATE = "rimverse.saves_gate";
     private static final String TAG = "RimDroid/clr";
     private static boolean started;   // one runtime per process
 
@@ -46,6 +55,16 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static final int MOD_FLAG_AUTOSAVE     = 1 << 3;
     private static final int MOD_FLAG_IN_GAME      = 1 << 4;
     private static final int MOD_FLAG_HAPTICS      = 1 << 5;
+    /** The mod pauses the game when the app is left (its "resume paused" setting); it needs the leave signal too. */
+    private static final int MOD_FLAG_PAUSE_ON_LEAVE = 1 << 6;
+    /** The Mobile UI mod sets this while one of the game's text fields has the cursor. */
+    private static final int MOD_FLAG_TEXT_FIELD   = 1 << 7;
+    /** Bridge v2 (L1): the mod now draws the start cover itself, so the app's cover can go. */
+    private static final int MOD_FLAG_START_COVER  = 1 << 8;
+    /** The mod sets this while the game is paused (Balanced slows the screen down meanwhile). */
+    private static final int MOD_FLAG_PAUSED       = 1 << 9;
+    /** Bridge v4: the start is done (the main menu has drawn, or a colony asked for is up). */
+    private static final int MOD_FLAG_START_DONE   = 1 << 10;
     private static final int ACTION_BACK             = 1;
     private static final int ACTION_TWO_FINGER_PAUSE = 3;
 
@@ -54,8 +73,56 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetTouchHold(int holding, float x, float y);
     private static native void nativeSetSafeInsets(int left, int top, int right, int bottom);
     private static native void nativeBeginPauseSave(int timeoutMs);
+    private static native int nativeGetModBridgeVersion();
+    private static native void nativeSetBattery(int percent, int charging, int thermal);
+    private static native void nativeSetFrameTarget(int fps);
+    private static native void nativeSetLowPowerGlass(int on);
+    private static native void nativeSetAnimatorScale(int x100);
+    /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
+    private static native void nativeGetColonyInfo(int[] out);
 
     private int cutLeft, cutTop, cutRight, cutBottom;
+
+    /**
+     * The game's own keyboard calls are empty on this engine, so the soft keyboard follows the mod's
+     * text-field flag: shown when a field takes the cursor, hidden when it lets go. Checked ten times
+     * a second while the game is in front.
+     */
+    private boolean textFieldShown;
+    /** When the keyboard was last seen closed while a field kept the cursor (Back closes it), or 0. */
+    private long keyboardClosedAt;
+    /** The last finger down on the game. */
+    private volatile long lastTouchDownMs;
+    private final Runnable textFieldWatch = new Runnable() {
+        @Override public void run() {
+            boolean want = (safeModFlags() & MOD_FLAG_TEXT_FIELD) != 0;
+            if (want != textFieldShown && input != null) {
+                textFieldShown = want;
+                keyboardClosedAt = 0;
+                input.setKeyboard(want);
+                if (!want && surface != null) surface.requestFocus();
+            } else if (want && input != null && !imeVisible()) {
+                // Closed with Back while the field kept the cursor: a tap brings it back. The tap
+                // must have settled (0.25 s), so a tap that moves the cursor out doesn't flash it.
+                long now = android.os.SystemClock.uptimeMillis();
+                if (keyboardClosedAt == 0) keyboardClosedAt = now;
+                else if (lastTouchDownMs > keyboardClosedAt && now - lastTouchDownMs > 250) {
+                    keyboardClosedAt = 0;
+                    input.setKeyboard(true);
+                }
+            } else {
+                keyboardClosedAt = 0;
+            }
+            if (resumed) ui.postDelayed(this, 100);
+        }
+    };
+
+    /** Whether the soft keyboard is on screen (API 30+; older ones are taken as shown). */
+    private boolean imeVisible() {
+        if (android.os.Build.VERSION.SDK_INT < 30) return true;
+        android.view.WindowInsets wi = getWindow().getDecorView().getRootWindowInsets();
+        return wi == null || wi.isVisible(android.view.WindowInsets.Type.ime());
+    }
 
     private long lastBackHandledMs;
     private android.window.OnBackInvokedCallback backInvokedCallback;
@@ -66,32 +133,103 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (a != null) a.triggerHaptic(kind);
     }
 
+    // Haptic kinds from the Mobile UI mod (bridge): 0-2 since v1, 3-6 since v2, 7-14 since v3.
+    // The effects live in Haptics, shared with the launcher so both feel the same.
+
+    /** Plays the mod's haptic; the app's Haptics switch and Android's touch feedback gate it. */
     private void triggerHaptic(int kind) {
+        if (!resumed) return;   // nothing while the game is in the background
+        Haptics.play(this, kind);
+    }
+
+    /**
+     * Bridge v2: the mod asks for Android's share sheet (a screenshot, a log, a save) with a short
+     * text. Only files inside a game copy (files/instances) or cache/shared can be shared.
+     */
+    static void onNativeShare(String path, String text) {
+        ClrActivity a = current;
+        if (a == null) return;
+        a.ui.post(() -> a.share(path, text));
+    }
+
+    private void share(String path, String text) {
         try {
-            android.os.Vibrator vib;
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                android.os.VibratorManager vm =
-                        (android.os.VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE);
-                vib = vm != null ? vm.getDefaultVibrator() : null;
-            } else {
-                vib = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            if (text != null) send.putExtra(Intent.EXTRA_TEXT, text);
+            send.setType("text/plain");
+            if (path != null) {
+                java.io.File f = new java.io.File(path).getCanonicalFile();
+                String files = getFilesDir().getCanonicalPath() + "/instances/",
+                        cache = getCacheDir().getCanonicalPath() + "/shared/";
+                if (!f.isFile() || !(f.getPath().startsWith(files) || f.getPath().startsWith(cache))) {
+                    Log.w(TAG, "share refused: not one of the app's own files");
+                    return;
+                }
+                android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(this,
+                        BuildConfig.APPLICATION_ID + ".fileprovider", f);
+                String type = getContentResolver().getType(uri);
+                send.setType(type != null ? type : "application/octet-stream");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             }
-            if (vib != null && vib.hasVibrator()) {
-                int effect = kind == 0
-                        ? android.os.VibrationEffect.EFFECT_TICK
-                        : (kind == 2 ? android.os.VibrationEffect.EFFECT_HEAVY_CLICK
-                                     : android.os.VibrationEffect.EFFECT_CLICK);
-                vib.vibrate(android.os.VibrationEffect.createPredefined(effect));
-                return;
-            }
-        } catch (Throwable ignored) {}
-        ui.post(() -> {
-            if (surface != null) {
-                surface.performHapticFeedback(
-                        android.view.HapticFeedbackConstants.LONG_PRESS,
-                        android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-            }
-        });
+            startActivity(Intent.createChooser(send, null));
+        } catch (Throwable t) {
+            Log.w(TAG, "share failed: " + t);
+        }
+    }
+
+    // Bridge v2: battery and thermal state for the mod, pushed on change and at most every 30 s
+    // (a change of charging or thermal state goes at once).
+    private int lastPct = -2, lastCharging = -1, lastThermal = -2;
+    private long lastBatteryPushMs;
+    private final android.content.BroadcastReceiver batteryReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) { pushBattery(i); }
+    };
+    private android.os.PowerManager.OnThermalStatusChangedListener thermalListener;
+
+    private void startBatteryWatch() {
+        if (!clrHostReady) return;
+        Intent sticky = registerReceiver(batteryReceiver, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null && thermalListener == null) {
+            thermalListener = status -> pushBattery(null);
+            try { pm.addThermalStatusListener(getMainExecutor(), thermalListener); } catch (Throwable ignored) {}
+        }
+        if (sticky != null) pushBattery(sticky);
+    }
+
+    private void stopBatteryWatch() {
+        try { unregisterReceiver(batteryReceiver); } catch (Throwable ignored) {}
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null && thermalListener != null) {
+            try { pm.removeThermalStatusListener(thermalListener); } catch (Throwable ignored) {}
+        }
+        thermalListener = null;
+    }
+
+    private Intent lastBatteryIntent;
+
+    private void pushBattery(Intent i) {
+        if (i != null) lastBatteryIntent = i;
+        Intent b = lastBatteryIntent;
+        int pct = -1, charging = 0;
+        if (b != null) {
+            int level = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+            int scale = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1);
+            if (level >= 0 && scale > 0) pct = Math.round(level * 100f / scale);
+            int st = b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+            charging = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                    || st == android.os.BatteryManager.BATTERY_STATUS_FULL ? 1 : 0;
+        }
+        int thermal = -1;
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null) thermal = pm.getCurrentThermalStatus();
+        long now = android.os.SystemClock.uptimeMillis();
+        boolean urgent = charging != lastCharging || thermal != lastThermal;
+        if (pct == lastPct && !urgent) return;
+        if (!urgent && now - lastBatteryPushMs < 30_000) return;
+        lastPct = pct; lastCharging = charging; lastThermal = thermal; lastBatteryPushMs = now;
+        try { nativeSetBattery(pct, charging, thermal); } catch (UnsatisfiedLinkError ignored) {}
     }
 
     private static int safeModFlags() {
@@ -255,6 +393,32 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private Handler perfHandler;
     private long fpsLastCount, fpsLastTimeMs;
 
+    // Real-device results (D2): a frame-rate record of this session, kept whether or not the player
+    // shares it (the launcher decides; nothing leaves the phone from here).
+    private final com.rimdroid.premium.DeviceResults.Session session = new com.rimdroid.premium.DeviceResults.Session();
+    private GameInstance sessionInstance;
+    private int sessionTicks;
+    private final Runnable sessionTick = new Runnable() {
+        @Override public void run() {
+            long frames = -1;
+            try { frames = frameCount(); } catch (UnsatisfiedLinkError ignored) {}
+            int flags = safeModFlags();
+            session.tick(frames, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            perfTick(flags);
+            // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
+            if (++sessionTicks % 60 == 0) saveSession();
+            ui.postDelayed(this, 1000);
+        }
+    };
+
+    private void saveSession() {
+        int[] info = { -1, -1 };
+        if (clrHostReady) { try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {} }
+        GameInstance gi = sessionInstance;
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> session.save(app, gi, info[0], info[1]), "rd-session").start();
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = this;
@@ -265,6 +429,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.view.WindowManager.LayoutParams wlp = getWindow().getAttributes();
         wlp.layoutInDisplayCutoutMode =
                 android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        // The turn from the launcher's portrait to the game's landscape cross-fades instead of
+        // spinning the old picture round.
+        wlp.rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE;
         getWindow().setAttributes(wlp);
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             backInvokedCallback = this::handleBackPress;
@@ -275,7 +442,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         String instanceName = getIntent().getStringExtra(EXTRA_INSTANCE);
         InstanceSettings settings = instanceName != null ? new InstanceSettings(instanceName) : null;
         dragPan = settings == null || settings.isDragPan();
-        float refresh = useFastestRefreshRate(settings != null ? settings.getFpsCap() : 0);
+        // Performance preset (Settings): frame rate, screen rate and sharpness. Battery's when the
+        // battery is already low and "Battery preset when low" is on.
+        perfBase = com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.current());
+        perfLow = lowBatteryAtStart();
+        com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
+                ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
+        float refresh = useDisplayMode(startPlan);
         surface = new android.view.SurfaceView(this);
         // The instance's render size (Settings: render scale or a black-margin preset), as on the 1.6
         // native engine: the game draws into a smaller buffer that the compositor scales up; a preset
@@ -292,8 +465,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
         renderW = renderSize != null ? renderSize[0] : boxW;
         renderH = renderSize != null ? renderSize[1] : boxH;
+        if (boxAspect <= 0f) {
+            renderSize = com.rimdroid.premium.PerfPreset.scaleRenderSize(startPlan, renderSize, sw, sh);
+            if (renderSize != null) { renderW = renderSize[0]; renderH = renderSize[1]; }
+        }
         if (renderSize != null) surface.getHolder().setFixedSize(renderSize[0], renderSize[1]);
-        surface.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> updateInputGeometry());
+        surface.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            updateInputGeometry();
+            pushSafeInsetsToNative();   // the view's size settles after the keyboard goes
+        });
         surface.getHolder().addCallback(new android.view.SurfaceHolder.Callback() {
             @Override public void surfaceCreated(android.view.SurfaceHolder h) {}
             @Override public void surfaceChanged(android.view.SurfaceHolder h, int format, int w, int hh) {
@@ -321,6 +501,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // so the same tap could never close it (player report, 2026-11-12). A tap on the strip
             // itself closes it.
             int action = e.getActionMasked();
+            if (action == android.view.MotionEvent.ACTION_DOWN) lastTouchDownMs = android.os.SystemClock.uptimeMillis();
             if (action == android.view.MotionEvent.ACTION_DOWN && logStrip != null && e.getX() < 60 && e.getY() < 60)
                 v.postDelayed(showLogStrip, 2000);
             else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL
@@ -354,6 +535,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             cutTop = cutout != null ? cutout.getSafeInsetTop() : 0;
             cutRight = cutout != null ? cutout.getSafeInsetRight() : 0;
             cutBottom = cutout != null ? cutout.getSafeInsetBottom() : 0;
+            imeShown = insets.isVisible(android.view.WindowInsets.Type.ime());
             if (view.getPaddingLeft() != 0 || view.getPaddingTop() != 0
                     || view.getPaddingRight() != 0 || view.getPaddingBottom() != 0) {
                 view.setPadding(0, 0, 0, 0);
@@ -376,6 +558,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         setContentView(root);
         root.requestApplyInsets();
         addOverlay(root);
+        addStartCover(root);
         // A physical mouse: Android's own pointer hidden, the drawn cursor is the only one
         // (TouchInput.mouseTo moves it); it doubled up with the drawn one (Mali tester, 2026-10-16).
         android.view.PointerIcon noPointer =
@@ -396,6 +579,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         String name = getIntent().getStringExtra(EXTRA_INSTANCE);
         GameInstance gi = name != null ? new GameInstance(name) : null;
         if (gi == null) { finish(); return; }
+        sessionInstance = gi;
         logFile = new File(gi.getGamePath(), "dotnet.log");
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
@@ -425,6 +609,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             android.system.Os.setenv("XDG_CONFIG_HOME", gamePath, true);
             android.system.Os.setenv("XDG_DATA_HOME", gamePath, true);
             android.system.Os.setenv("TMPDIR", getCacheDir().getCanonicalPath(), true);
+            // The runtime leaves two clr-debug-pipe-* files per start in TMPDIR and never removes
+            // them (218 after a few weeks). None belongs to a running game yet: clear them.
+            File[] pipes = getCacheDir().listFiles((d, n) -> n.startsWith("clr-debug-pipe-"));
+            if (pipes != null) for (File p : pipes) //noinspection ResultOfMethodCallIgnored
+                p.delete();
             // .NET's write-xor-execute maps JIT code twice (memfd + two mappings). Some older vendor
             // kernels refuse that and coreclr_initialize fails with 0x8007054F (report 1958, Xiaomi,
             // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
@@ -435,6 +624,32 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             File monomodDrop = new File(getCacheDir(), "monomod");
             if (!monomodDrop.isDirectory()) monomodDrop.mkdirs();
             android.system.Os.setenv("MONOMOD_HelperDropPath", monomodDrop.getCanonicalPath(), true);
+            // The project's links (Website, Discord, Ko-fi) for the Mobile UI mod's menu: same list as
+            // the launcher's Settings.
+            String links = com.rimdroid.premium.CommunityLinks.writeForGame(this);
+            if (links != null) android.system.Os.setenv(com.rimdroid.premium.CommunityLinks.ENV, links, true);
+            // Whether the launcher syncs this game's saves with Steam Cloud ("1"/"0"): the game can't
+            // reach Steam itself, so the Mobile UI menu only asks for the switch when it is off.
+            android.system.Os.setenv("RIMVERSE_CLOUD_SYNC",
+                    com.rimdroid.premium.CloudSync.isOn(this) ? "1" : "0", true);
+            // A save to open at once, skipping the main menu (name without .rws); unset = the menu.
+            String load = getIntent().getStringExtra(EXTRA_LOAD_SAVE);
+            if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
+            else android.system.Os.unsetenv("RIMVERSE_LOAD");
+            // Seamless start: the same picture and title the app's cover shows, for the mod to keep up
+            // until the menu (or the save) is ready, then cross-fade into the game.
+            String startImage = getIntent().getStringExtra(EXTRA_START_IMAGE);
+            String startTitle = getIntent().getStringExtra(EXTRA_START_TITLE);
+            if (startImage != null) android.system.Os.setenv("RIMVERSE_START_IMAGE", startImage, true);
+            else android.system.Os.unsetenv("RIMVERSE_START_IMAGE");
+            if (startTitle != null) android.system.Os.setenv("RIMVERSE_START_TITLE", startTitle, true);
+            else android.system.Os.unsetenv("RIMVERSE_START_TITLE");
+            // Saves still coming down from Steam Cloud while the game starts: the mod waits for this
+            // file to go before it first reads the saves folder (bridge 6).
+            if (getIntent().getBooleanExtra(EXTRA_SAVES_GATE, false))
+                android.system.Os.setenv("RIMVERSE_SAVES_GATE",
+                        com.rimdroid.premium.SavesGate.file(this).getAbsolutePath(), true);
+            else android.system.Os.unsetenv("RIMVERSE_SAVES_GATE");
             // Texture compression tier (Settings → Video), on this engine the smallest texture side
             // that libvulkan.so's shrink takes (see vulkan_wrapper.c): No = only the giants, the
             // 8192 atlas pages and such; Low = the 1024 sprites too; Ultra low = from 512.
@@ -462,8 +677,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
     }
 
+    /** The soft keyboard is up: the view may be resized or panned for it, so its size says nothing about the screen. */
+    private boolean imeShown;
+
+    /** The game's safe area: the display cutout only, never the keyboard. While the keyboard is up the last values stand. */
     private void pushSafeInsetsToNative() {
-        if (!clrHostReady) return;
+        if (!clrHostReady || imeShown) return;
         int vw = surface != null ? surface.getWidth() : 0;
         int vh = surface != null ? surface.getHeight() : 0;
         int l = cutLeft, t = cutTop, r = cutRight, b = cutBottom;
@@ -560,30 +779,185 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         input.controls.setGameRect(surface.getLeft(), surface.getTop(), surface.getWidth(), surface.getHeight());
     }
 
+    // ---- Performance presets (X4 + X2) and low battery (X5) ----
+    private com.rimdroid.premium.PerfPreset.Plan perfBase;
+    private boolean perfLow, perfLowTold;
+    private android.view.Display.Mode[] perfModes;     // the screen's rates at its current resolution
+    private int perfModeId = -1, perfTarget = Integer.MIN_VALUE;
+
+    private boolean lowBatteryAtStart() {
+        Intent b = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (b == null) return false;
+        int level = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
+        int scale = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1);
+        int st = b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+        boolean charging = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
+        int pct = level >= 0 && scale > 0 ? Math.round(level * 100f / scale) : -1;
+        return com.rimdroid.premium.PerfPreset.lowNow(pct, charging);
+    }
+
+    /** The fastest of the screen's rates the plan allows (any rate when it sets no limit). */
+    private android.view.Display.Mode modeFor(com.rimdroid.premium.PerfPreset.Plan plan) {
+        android.view.Display.Mode best = null, slowest = null;
+        for (android.view.Display.Mode m : perfModes) {
+            if (slowest == null || m.getRefreshRate() < slowest.getRefreshRate()) slowest = m;
+            if (plan.maxHz > 0 && m.getRefreshRate() > plan.maxHz + 0.5f) continue;
+            if (best == null || m.getRefreshRate() > best.getRefreshRate()) best = m;
+        }
+        return best != null ? best : slowest;
+    }
+
+    /** The screen's slowest rate, but not under 30 Hz: the paused game's menus still need to feel quick. */
+    private android.view.Display.Mode slowestMode() {
+        android.view.Display.Mode pick = null;
+        for (android.view.Display.Mode m : perfModes) {
+            if (m.getRefreshRate() < 29.5f) continue;
+            if (pick == null || m.getRefreshRate() < pick.getRefreshRate()) pick = m;
+        }
+        return pick != null ? pick : modeFor(perfBase);
+    }
+
     /**
-     * Asks for the display's fastest refresh rate at its current resolution (120 Hz on most recent
-     * phones; Android otherwise may keep a game at 60), and tells the game: RimWorld caps its frame
-     * rate at the refresh rate it reads from GLFW. Returns that rate, 0 if unknown.
+     * Picks the screen's rate for the plan (Android otherwise may keep a game at 60 on a 120 Hz screen,
+     * or at 120 when 60 is asked for) and tells the game: RimWorld caps its frame rate at the refresh
+     * rate it hears. Returns the screen's rate, 0 if unknown.
      */
-    private float useFastestRefreshRate(int fpsCap) {
+    private float useDisplayMode(com.rimdroid.premium.PerfPreset.Plan plan) {
         android.view.Display display = getWindowManager().getDefaultDisplay();
         android.view.Display.Mode current = display.getMode();
-        android.view.Display.Mode best = current;
+        java.util.List<android.view.Display.Mode> same = new java.util.ArrayList<>();
         for (android.view.Display.Mode m : display.getSupportedModes())
-            if (m.getPhysicalWidth() == current.getPhysicalWidth() && m.getPhysicalHeight() == current.getPhysicalHeight()
-                    && m.getRefreshRate() > best.getRefreshRate()) best = m;
-        android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
-        lp.preferredDisplayModeId = best.getModeId();
-        getWindow().setAttributes(lp);
+            if (m.getPhysicalWidth() == current.getPhysicalWidth() && m.getPhysicalHeight() == current.getPhysicalHeight())
+                same.add(m);
+        if (same.isEmpty()) same.add(current);
+        perfModes = same.toArray(new android.view.Display.Mode[0]);
+        android.view.Display.Mode best = modeFor(plan);
+        applyMode(best);
         int w = Math.max(best.getPhysicalWidth(), best.getPhysicalHeight());
         int h = Math.min(best.getPhysicalWidth(), best.getPhysicalHeight());
-        // The instance's frame-rate cap (Settings) is the refresh rate the game hears: RimWorld sets its
-        // own frame limit to it.
         int hz = Math.round(best.getRefreshRate());
-        glfwDisplayMode(w, h, fpsCap > 0 ? Math.min(fpsCap, hz) : hz);
-        displayW = w; displayH = h; displayHz = fpsCap > 0 ? Math.min(fpsCap, hz) : hz;
-        Log.i(TAG, "display mode " + w + "x" + h + " @ " + best.getRefreshRate() + " Hz (was " + current.getRefreshRate() + ")");
+        int told = plan.fps > 0 ? Math.min(plan.fps, hz) : hz;
+        glfwDisplayMode(w, h, told);
+        displayW = w; displayH = h; displayHz = told;
+        perfTarget = plan.fps;
+        try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
+        setEasyGlass(plan.easyGlass);
+        tellAnimatorScale();
+        Log.i(TAG, "display mode " + w + "x" + h + " @ " + best.getRefreshRate() + " Hz (was " + current.getRefreshRate()
+                + "), fps cap " + plan.fps + (perfLow ? " (battery low)" : ""));
         return best.getRefreshRate();
+    }
+
+    private void applyMode(android.view.Display.Mode m) {
+        if (m == null || m.getModeId() == perfModeId) return;
+        perfModeId = m.getModeId();
+        android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.preferredDisplayModeId = m.getModeId();
+        getWindow().setAttributes(lp);
+        if (android.os.Build.VERSION.SDK_INT >= 30 && surface != null) {
+            android.view.Surface s = surface.getHolder().getSurface();
+            if (s != null && s.isValid()) {
+                try { s.setFrameRate(m.getRefreshRate(), android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT); }
+                catch (RuntimeException ignored) {}
+            }
+        }
+    }
+
+    /**
+     * Once a second while playing: Battery while the battery is low (with a one-time notice), the
+     * screen's slowest rate while paused on Balanced, and back again. The mod reads the frame target
+     * through the bridge (rd_clr_get_frame_target); the screen's rate changes here.
+     */
+    private void perfTick(int flags) {
+        if (perfBase == null || perfModes == null) return;
+        boolean low = com.rimdroid.premium.PerfPreset.lowNow(lastPct, lastCharging == 1);
+        if (low && !perfLow && !perfLowTold) {
+            perfLowTold = true;
+            android.widget.Toast.makeText(this, R.string.pd_perf_low_toast, android.widget.Toast.LENGTH_LONG).show();
+        }
+        perfLow = low;
+        com.rimdroid.premium.PerfPreset.Plan plan = low
+                ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
+        boolean touching = android.os.SystemClock.uptimeMillis() - lastTouchMs < PERF_TOUCH_FAST_MS;
+        boolean slow = plan.slowWhenPaused && !touching
+                && (flags & MOD_FLAG_PAUSED) != 0 && (flags & MOD_FLAG_IN_GAME) != 0;
+        android.view.Display.Mode mode = slow ? slowestMode() : modeFor(plan);
+        applyMode(mode);
+        int target = slow ? Math.round(mode.getRefreshRate()) : plan.fps;
+        setEasyGlass(plan.easyGlass);
+        tellAnimatorScale();
+        if (target != perfTarget) {
+            perfTarget = target;
+            try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {}
+        }
+    }
+
+    private int easyGlassTold = -1;
+
+    /** X6: tells the mod (through the bridge) whether the Battery preset rests its glass. */
+    private void setEasyGlass(boolean on) {
+        int v = on ? 1 : 0;
+        if (v == easyGlassTold) return;
+        easyGlassTold = v;
+        try { nativeSetLowPowerGlass(v); } catch (UnsatisfiedLinkError ignored) {}
+        Log.i(TAG, "battery glass " + (on ? "on" : "off"));
+    }
+
+    private int animScaleTold = -2;
+
+    /** F3: tells the mod (through the bridge) the phone's animation speed; 0 = animations removed. */
+    private void tellAnimatorScale() {
+        int v;
+        try {
+            float f = android.provider.Settings.Global.getFloat(getContentResolver(),
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+            v = Math.max(0, Math.round(f * 100));
+        } catch (RuntimeException e) {
+            v = -1;
+        }
+        if (v == animScaleTold) return;
+        animScaleTold = v;
+        try { nativeSetAnimatorScale(v); } catch (UnsatisfiedLinkError ignored) {}
+        Log.i(TAG, "animation scale " + v);
+    }
+
+    /** How long after the last touch the screen stays at full speed, even paused on Balanced. */
+    private static final long PERF_TOUCH_FAST_MS = 2000;
+    private long lastTouchMs;
+
+    /**
+     * A finger on the game: back to full speed at once (the once-a-second tick may have dropped the
+     * screen to its slowest rate while paused, which made one-finger panning choppy, 2026-12-11).
+     */
+    private void perfTouch() {
+        lastTouchMs = android.os.SystemClock.uptimeMillis();
+        if (perfBase == null || perfModes == null) return;
+        com.rimdroid.premium.PerfPreset.Plan plan = perfLow
+                ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
+        applyMode(modeFor(plan));
+        if (perfTarget != plan.fps) {
+            perfTarget = plan.fps;
+            try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
+        }
+    }
+
+    // ---- Seamless start (L1) ----
+    private com.rimdroid.premium.StartCover startCover;
+
+    /**
+     * One calm picture from the tap on Play until the main menu has drawn (StartCover): the art,
+     * the colony's name, the step and a bar that only moves forward, then a 300 ms fade.
+     */
+    private void addStartCover(android.widget.FrameLayout root) {
+        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || started || startCover != null) return;
+        startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
+            @Override public int flags() { return safeModFlags(); }
+            @Override public int bridge() {
+                if (!clrHostReady) return 1;
+                try { return nativeGetModBridgeVersion(); } catch (UnsatisfiedLinkError e) { return 1; }
+            }
+        });
     }
 
     private void addOverlay(android.widget.FrameLayout root) {
@@ -665,16 +1039,28 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (gamepad != null) gamepad.start();
         android.view.Choreographer.getInstance().postFrameCallback(cursorWarp);
         if (surface != null) surface.requestFocus();
+        textFieldShown = false;   // a field still focused on return shows the keyboard again
+        ui.removeCallbacks(textFieldWatch);
+        ui.post(textFieldWatch);
         inputManager = (android.hardware.input.InputManager) getSystemService(INPUT_SERVICE);
         if (inputManager != null) inputManager.registerInputDeviceListener(padListener, null);
         refreshGamepadControls();
+        startBatteryWatch();
+        ui.removeCallbacks(sessionTick);
+        ui.post(sessionTick);
     }
 
     @Override protected void onPause() {
         resumed = false;
         int flags = safeModFlags();
-        if (waylithCreated && (flags & MOD_FLAG_AUTOSAVE) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
+        // The leave signal: the mod saves (background autosave) and/or pauses (resume paused); it skips what is off.
+        if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
+            // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
+            // out its time and only happen on return. Let it run for the save, then unfocus again.
+            boolean unfocused = !hasWindowFocus();
+            if (unfocused) nativeFocus(true);
             try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
+            if (unfocused) nativeFocus(false);
         }
         if (waylithCreated) nativeLifecycle(2);
         super.onPause();
@@ -683,7 +1069,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (inputManager != null) inputManager.unregisterInputDeviceListener(padListener);
         if (input != null) input.controls.resetAll();   // nothing stays held while away
         ui.removeCallbacks(fpsTextTick);
+        ui.removeCallbacks(textFieldWatch);
         if (perfHandler != null) perfHandler.removeCallbacks(perfTick);
+        stopBatteryWatch();
+        ui.removeCallbacks(sessionTick);
+        session.pause();
+        saveSession();
     }
 
     @Override protected void onDestroy() {
@@ -734,6 +1125,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private static final long LONG_PRESS_MS = 350;   // as on the other engines
         private static final float STEP = 1.12f;   // pinch scale change per wheel step
         private boolean pending, pressed, gesture, rightClicked, radialHolding;
+        // After the long-press buzz (no radial menu): lifting there right-clicks, dragging draws the
+        // game's selection box with the left button.
+        private boolean longHeld;
         private int dragButton;   // the button a moving finger holds: 2 middle (pan) or 0 left
         private float downX, downY, scaleAcc = 1f;
         // Two-finger pan & two-finger quick-tap pause
@@ -775,10 +1169,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 inMouse(1, 1, rx, ry);
                 ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
             } else {
-                rightClicked = true;
-                float rx = gx(downX), ry = gy(downY);
-                inMouse(1, 1, rx, ry);
-                ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
+                // 2 tells the mod the long press has fired (it shows what is under the finger).
+                longHeld = true;
+                try { nativeSetTouchHold(2, gx(downX), gy(downY)); } catch (UnsatisfiedLinkError ignored) {}
             }
         };
 
@@ -847,7 +1240,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private boolean isEdgeTap(float x, float y) {
             int w = surface.getWidth(), h = surface.getHeight();
             if (w <= 0 || h <= 0) return false;
-            return y >= h * 0.72f || x <= w * 0.32f || y <= h * 0.08f;
+            // The right rail (pause, speed, views) too: it used to only move the ghost (2026-12-12).
+            return y >= h * 0.72f || x <= w * 0.32f || y <= h * 0.08f || x >= w * 0.90f;
         }
 
         /** One map cell in view pixels, from placingMode()'s packed cell size. */
@@ -855,6 +1249,21 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             int gameCellPx = (raw >>> 2) & 0xFF;
             if (gameCellPx <= 0) return dp(16);
             return surface.getWidth() > 0 && bufferW > 0 ? gameCellPx * (float) surface.getWidth() / bufferW : gameCellPx;
+        }
+
+        /**
+         * Whether a tap lands on the ghost, by where the finger left it on screen. Not by its map cell:
+         * the cell was read 25 ms after the move, before a slow paused frame (about 15 fps) had seen the
+         * pointer, so it was often the old one, and a 1x2 ghost's middle lies on the next cell; every
+         * tap then only moved the ghost and nothing was ever placed (phone, 2026-12-12).
+         */
+        private boolean onGhost(int raw) {
+            if (!hasPreview) return false;
+            float d = (float) Math.hypot(downX - previewX, downY - previewY);
+            float r = Math.max(cellViewPx(raw) * 1.15f, dp(28));
+            boolean on = d <= r;
+            Log.i(TAG, "placing tap " + (on ? "places" : "moves the ghost") + " (" + Math.round(d) + " px from it, limit " + Math.round(r) + ")");
+            return on;
         }
 
         /** Remembers the ghost's cell; read again a frame later, once the game has seen the pointer move. */
@@ -889,7 +1298,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 case android.view.MotionEvent.ACTION_DOWN:
                     flushPendingTapUp();
                     if (input != null) input.controls.setCursorVisible(false);
-                    gesture = false; pressed = false; rightClicked = false; radialHolding = false; pending = true; hovering = false;
+                    perfTouch();
+                    gesture = false; pressed = false; rightClicked = false; radialHolding = false; longHeld = false;
+                    pending = true; hovering = false;
                     twoPanning = false;
                     placeMode = placingMode() & 3;
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
@@ -897,14 +1308,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     // Always move the game's pointer immediately on finger down so hover state updates
                     // before ACTION_UP (Waylith/ImGui widgets ignore clicks if hover + down + up share 1 frame).
                     if (placeMode != 1 || !isEdgeTap(x, y)) pointerTo(x, y);
+                    // The mod sees a hold from the first touch (R2 hold-to-confirm), not only after the long press.
+                    try { nativeSetTouchHold(1, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
                     ui.postDelayed(longPress, LONG_PRESS_MS);
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_DOWN:
                     ui.removeCallbacks(longPress);
-                    if (radialHolding) {
-                        radialHolding = false;
-                        try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
-                    }
+                    radialHolding = false;
+                    longHeld = false;
+                    // The ghost follows the pointer to the gesture's middle: forget where it was left.
+                    hasPreview = false; previewCell = -1;
+                    // A second finger is a gesture, not a hold.
+                    try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
                     pending = false;
                     release(x, y);
                     endTwoPan();
@@ -924,6 +1339,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     scaleAcc = 1f;
                     break;
                 case android.view.MotionEvent.ACTION_MOVE:
+                    lastTouchMs = android.os.SystemClock.uptimeMillis();
                     if (gesture) {
                         // Two fingers: once their midpoint moves, it drags the map with the middle button.
                         if (e.getPointerCount() < 2) break;
@@ -950,6 +1366,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         break;
                     }
                     if (rightClicked) break;
+                    if (longHeld) {
+                        // Dragging after the buzz: the left button from where the finger landed, so the
+                        // game draws its selection box.
+                        if (!pressed && placeMode != 1 && Math.hypot(x - downX, y - downY) > dp(8)) press(0);
+                        if (pressed) { lastX = x; lastY = y; pointerTo(x, y); }
+                        break;
+                    }
                     if (placeMode == 1) {
                         // A single building: sliding moves its ghost, no button down.
                         if (pending && Math.hypot(x - downX, y - downY) > dp(6)) {
@@ -990,6 +1413,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         placeMode = 0; hovering = false;
                         break;
                     }
+                    lastTouchMs = android.os.SystemClock.uptimeMillis();
+                    if (longHeld) {
+                        longHeld = false;
+                        if (pressed) {
+                            release(x, y);                    // the selection box ends here
+                        } else if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                            // Lifted without dragging: the order menu opens now, where the finger was.
+                            final float rx = gx(downX), ry = gy(downY);
+                            pointerTo(downX, downY);
+                            inMouse(1, 1, rx, ry);
+                            ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
+                        }
+                        try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                        endTwoPan();
+                        pending = false; pressed = false; gesture = false; rightClicked = false;
+                        placeMode = 0; hovering = false;
+                        break;
+                    }
+                    try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
                     if (!gesture && !rightClicked) {
                         if (hovering) {
                             latchPreviewCell();               // the ghost stays where the finger left it
@@ -997,8 +1439,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                             int raw = placingMode();
                             if (isEdgeTap(downX, downY)) {
                                 click(downX, downY, hasPreview);
-                            } else if (hasPreview && previewCell >= 0 && (raw >>> 10) == previewCell
-                                    && Math.hypot(downX - previewX, downY - previewY) <= cellViewPx(raw) * 0.65f) {
+                            } else if (onGhost(raw)) {
                                 hasPreview = false; previewCell = -1;
                                 click(previewX, previewY, false);   // a tap on the ghost places it
                             } else {

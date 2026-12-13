@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wide enough for the full welcome text column beside the sign-in panel. -->
+    <dimen name="pd_w_info_width">440dp</dimen>
+</resources>

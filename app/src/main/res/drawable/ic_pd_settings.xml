@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outline icon, solid when its page is selected. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/ic_pd_settings_fill" />
+    <item android:drawable="@drawable/ic_pd_settings_line" />
+</selector>

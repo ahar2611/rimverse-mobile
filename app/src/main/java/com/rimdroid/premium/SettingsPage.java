@@ -1,0 +1,683 @@
+package com.rimdroid.premium;
+
+import android.content.Context;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.rimdroid.BuildConfig;
+import com.rimdroid.Haptics;
+import com.rimdroid.InstanceSettings;
+import com.rimdroid.LauncherPreferences;
+import com.rimdroid.R;
+import com.rimdroid.game.GameInstance;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Settings: the few choices a player makes, in plain words. Everything technical (game copies,
+ * engines, drivers, imports) waits behind Developer mode, opened by tapping the version 7 times.
+ */
+final class SettingsPage {
+    private static final String KEY_READY_NOTICES = "pd_ready_notices";
+
+    /** "Ready to play" when a download finishes in the background (L9). On by default. */
+    private static final String KEY_NATIVE_WORKSHOP = "pd_native_workshop";
+
+    /** The Workshop drawn by the app (on) or Steam's own page (off). */
+    static boolean nativeWorkshop() {
+        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_NATIVE_WORKSHOP, true);
+    }
+
+    static boolean readyNotices() {
+        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_READY_NOTICES, true);
+    }
+
+
+    static final String KEY_DEV = "pd_dev_mode";
+    private static final int TAPS = 7;
+
+    private final PremiumActivity host;
+    private final Context c;
+    private int versionTaps;
+    private Runnable resetVersion;
+
+    SettingsPage(PremiumActivity host) {
+        this.host = host;
+        this.c = host;
+    }
+
+    static boolean devMode() {
+        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_DEV, false);
+    }
+
+    static void setDevMode(boolean on) {
+        LauncherPreferences.requireSingleton().getSharedPrefs().edit().putBoolean(KEY_DEV, on).apply();
+    }
+
+    View build() {
+        boolean port = PdUi.portrait(c);
+        LinearLayout root = new LinearLayout(c);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.addView(PdUi.titleRow(c, c.getString(R.string.pd_set_title), null));
+
+        LinearLayout left = column(), right = port ? left : column();
+        if (port) {
+            root.addView(scroller(left), scrollerParams(port));
+        } else {
+            // Two columns that scroll on their own, so Developer never pushes Game off screen.
+            LinearLayout cols = new LinearLayout(c);
+            cols.setOrientation(LinearLayout.HORIZONTAL);
+            cols.addView(scroller(left), new LinearLayout.LayoutParams(0, -1, 1f));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, -1, 1f);
+            rlp.setMarginStart(PdUi.dp(c, 18));
+            cols.addView(scroller(right), rlp);
+            root.addView(cols, scrollerParams(port));
+        }
+
+        GameInstance gi = host.instance();
+        addPerformance(left);
+        if (gi != null) addGame(left, new InstanceSettings(gi.getName()));
+        addDownloads(left);
+        addBackground(right);
+        addCommunity(right);
+        addAccount(right);
+        addAbout(right);
+        if (devMode()) addDeveloper(right);
+        return root;
+    }
+
+    private ScrollView scroller(View content) {
+        ScrollView sv = new ScrollView(c);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setVerticalFadingEdgeEnabled(true);
+        sv.setFadingEdgeLength(PdUi.dp(c, 24));
+        sv.addView(content, new FrameLayout.LayoutParams(-1, -2));
+        return sv;
+    }
+
+    private LinearLayout.LayoutParams scrollerParams(boolean port) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        lp.topMargin = PdUi.dp(c, port ? 16 : 18);
+        return lp;
+    }
+
+    private LinearLayout column() {
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(LinearLayout.VERTICAL);
+        return col;
+    }
+
+    /** Theme (previews only, no names): a row of square planet tiles, the picked one ringed. */
+    private void addBackground(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        g.setPadding(PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10));
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(c);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout strip = new LinearLayout(c);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        hs.addView(strip);
+        String[] names = c.getResources().getStringArray(R.array.pd_bg_names);
+        List<FrameLayout> frames = new ArrayList<>();
+        for (int i = 0; i < HomeBackground.count(); i++) {
+            String id = HomeBackground.id(i);
+            FrameLayout f = new FrameLayout(c);
+            f.setBackground(PdUi.rounded(0xFF0B0B0C, 0, c, 16));
+            f.setClipToOutline(true);
+            ImageView pic = new ImageView(c);
+            pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            pic.setImageResource(HomeBackground.thumb(i));
+            pic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            f.addView(pic, new FrameLayout.LayoutParams(-1, -1));
+            TextView check = PdUi.text(c, "✓", 9.5f, 800, PdUi.ON_AMBER);
+            check.setGravity(android.view.Gravity.CENTER);
+            check.setBackground(PdUi.rounded(PdUi.AMBER, 0, c, 8));
+            check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            check.setTag("check");
+            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(PdUi.dp(c, 16), PdUi.dp(c, 16),
+                    android.view.Gravity.TOP | android.view.Gravity.END);
+            clp.topMargin = PdUi.dp(c, 4);
+            clp.setMarginEnd(PdUi.dp(c, 4));
+            f.addView(check, clp);
+            // Names stay for screen readers only.
+            f.setContentDescription(i < names.length ? names[i] : null);
+            f.setTag(id);
+            f.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.RadioButton.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(id.equals(HomeBackground.current(c)));
+                }
+            });
+            TouchHaptics.kind(f, TouchHaptics.NONE);
+            f.setOnClickListener(v -> {
+                if (id.equals(HomeBackground.current(c))) return;
+                Haptics.play(v, Haptics.SELECT);
+                HomeBackground.set(c, id);
+                markBackground(frames);
+                host.backgroundChanged();
+            });
+            frames.add(f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PdUi.dp(c, 84), PdUi.dp(c, 84));
+            if (i > 0) lp.setMarginStart(PdUi.dp(c, 8));
+            // Room for the 2 dp ring around the picked one.
+            lp.topMargin = lp.bottomMargin = PdUi.dp(c, 2);
+            if (i == 0) lp.setMarginStart(PdUi.dp(c, 2));
+            strip.addView(f, lp);
+        }
+        markBackground(frames);
+        g.addView(hs, new LinearLayout.LayoutParams(-1, -2));
+        addSection(col, R.string.pd_set_bg, g);
+
+        // The Thrumbo in Home's corner (its page opens from there).
+        LinearLayout pg = PdUi.group(c);
+        MaterialSwitch pet = PdUi.toggle(c, ThrumboPet.switchedOn());
+        pet.setOnCheckedChangeListener((b, on) -> ThrumboPet.setSwitchedOn(on));
+        LinearLayout pr = PdUi.row(c, "Thrumbo on Home", null, pet);
+        pr.setOnClickListener(v -> pet.toggle());
+        PdUi.addRow(pg, pr);
+        // Home's planet turns slowly, its clouds drift, the rings shimmer and the stars twinkle.
+        MaterialSwitch moving = PdUi.toggle(c, PlanetMotion.switchedOn());
+        moving.setOnCheckedChangeListener((b, on) -> PlanetMotion.setSwitchedOn(on));
+        LinearLayout mr = PdUi.row(c, "Moving planets", null, moving);
+        mr.setOnClickListener(v -> moving.toggle());
+        PdUi.addRow(pg, mr);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
+        plp.topMargin = PdUi.dp(c, 10);
+        col.addView(pg, plp);
+    }
+
+    private void markBackground(List<FrameLayout> frames) {
+        String cur = HomeBackground.current(c);
+        for (FrameLayout f : frames) {
+            boolean on = cur.equals(f.getTag());
+            f.setForeground(PdUi.rounded(0, on ? PdUi.AMBER : PdUi.GLASS_STROKE, c, 16));
+            if (on) ((android.graphics.drawable.GradientDrawable) f.getForeground()).setStroke(PdUi.dp(c, 2), PdUi.AMBER);
+            f.setAlpha(on ? 1f : 0.82f);
+            View check = f.findViewWithTag("check");
+            if (check != null) check.setVisibility(on ? View.VISIBLE : View.GONE);
+            f.setSelected(on);
+        }
+    }
+
+    /** L11: big downloads over mobile data ask first. A remembered "Don't ask again" shows below. */
+    private void addDownloads(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        MaterialSwitch ask = PdUi.toggle(c, DataGuard.asking());
+        LinearLayout ar = PdUi.row(c, "Ask before using mobile data", DataGuard.meta(), ask);
+        ask.setOnCheckedChangeListener((b, on) -> {
+            DataGuard.setAsking(on);
+            TextView sub = ar.findViewWithTag("subtitle");
+            if (sub != null) sub.setText(DataGuard.meta());
+        });
+        ar.setOnClickListener(v -> ask.toggle());
+        PdUi.addRow(g, ar);
+        addSection(col, R.string.pd_set_downloads, g);
+    }
+
+    private void addSection(LinearLayout col, int label, LinearLayout group) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        if (col.getChildCount() > 0) lp.topMargin = PdUi.dp(c, 22);
+        col.addView(PdUi.section(c, c.getString(label)), lp);
+        col.addView(group, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /**
+     * Performance presets: three choices in one strip, a line on what the picked one does, and the
+     * low-battery switch. Applies from the next start of the game.
+     */
+    private void addPerformance(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(PdUi.dp(c, 12), PdUi.dp(c, 12), PdUi.dp(c, 12), PdUi.dp(c, 4));
+
+        LinearLayout strip = new LinearLayout(c);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        int in = PdUi.dp(c, 4);
+        strip.setPadding(in, in, in, in);
+        strip.setBackground(PdUi.rounded(0x0FFFFFFF, 0, c, PdUi.BUTTON_RADIUS));
+        TextView head = PdUi.text(c, "", 14, 600, PdUi.TEXT);
+        TextView meta = PdUi.text(c, "", 12, 400, PdUi.MUTED);
+        meta.setLineSpacing(PdUi.dp(c, 2), 1f);
+        String[] ids = { PerfPreset.BATTERY, PerfPreset.BALANCED, PerfPreset.SMOOTH };
+        int[] labels = { R.string.pd_perf_battery, R.string.pd_perf_balanced, R.string.pd_perf_smooth };
+        TextView[] opts = new TextView[ids.length];
+        Runnable[] paint = new Runnable[1];
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            TextView o = PdUi.oneLine(PdUi.text(c, c.getString(labels[i]), 14, 700, PdUi.TEXT));
+            o.setGravity(Gravity.CENTER);
+            o.setClickable(true);
+            o.setFocusable(true);
+            o.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.RadioButton.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(id.equals(PerfPreset.current()));
+                }
+            });
+            TouchHaptics.kind(o, TouchHaptics.NONE);
+            o.setOnClickListener(v -> {
+                if (id.equals(PerfPreset.current())) return;
+                PerfPreset.set(id);
+                Haptics.play(v, Haptics.SELECT);
+                paint[0].run();
+            });
+            opts[i] = o;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, PdUi.dp(c, 44), 1f);
+            if (i > 0) lp.setMarginStart(PdUi.dp(c, 4));
+            strip.addView(o, lp);
+        }
+        paint[0] = () -> {
+            String cur = PerfPreset.current();
+            for (int i = 0; i < ids.length; i++) {
+                boolean on = ids[i].equals(cur);
+                opts[i].setTextColor(on ? PdUi.ON_PRIMARY : PdUi.TEXT);
+                // Nested corners: the strip's 16 dp less its 4 dp inset.
+                opts[i].setBackground(PdUi.pressable(c, PdUi.rounded(on ? 0xFFF3EFE6 : 0, 0, c, 12), 12));
+            }
+            int k = PerfPreset.BATTERY.equals(cur) ? 0 : PerfPreset.SMOOTH.equals(cur) ? 2 : 1;
+            int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
+            int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
+            head.setText(heads[k]);
+            meta.setText(metas[k]);
+        };
+        paint[0].run();
+        box.addView(strip, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
+        hlp.topMargin = PdUi.dp(c, 10);
+        hlp.setMarginStart(PdUi.dp(c, 4));
+        box.addView(head, hlp);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-1, -2);
+        mlp.topMargin = PdUi.dp(c, 3);
+        mlp.setMarginStart(PdUi.dp(c, 4));
+        mlp.bottomMargin = PdUi.dp(c, 8);
+        box.addView(meta, mlp);
+        PdUi.addRow(g, box);
+
+        addSection(col, R.string.pd_perf_title, g);
+    }
+
+    private void addGame(LinearLayout col, InstanceSettings is) {
+        LinearLayout g = PdUi.group(c);
+        LauncherPreferences prefs = LauncherPreferences.requireSingleton();
+
+        // One switch for the whole app: launcher, game and the on-screen controls.
+        MaterialSwitch haptics = PdUi.toggle(c, Haptics.enabled(c));
+        haptics.setOnCheckedChangeListener((b, on) -> {
+            prefs.setHapticFeedback(on);
+            is.setHapticFeedback(on);
+        });
+        LinearLayout hr = PdUi.row(c, c.getString(R.string.pd_set_haptics), c.getString(R.string.pd_set_haptics_sub), haptics);
+        hr.setOnClickListener(v -> haptics.toggle());
+        PdUi.addRow(g, hr);
+
+
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_st_title), null,
+                v -> host.showPage(PremiumActivity.PAGE_STORAGE)));
+        addSection(col, R.string.pd_set_game, g);
+    }
+
+    /** Website, Discord and Ko-fi, from links.json; a link without a URL is not shown. */
+    private void addCommunity(LinearLayout col) {
+        java.util.Map<String, String> links = CommunityLinks.load(c);
+        if (links.isEmpty()) return;
+        LinearLayout g = PdUi.group(c);
+        for (java.util.Map.Entry<String, String> e : links.entrySet()) {
+            int icon, label;
+            switch (e.getKey()) {
+                case "website": icon = R.drawable.ic_pd_link_website; label = R.string.pd_link_website; break;
+                case "discord": icon = R.drawable.ic_pd_link_discord; label = R.string.pd_link_discord; break;
+                case "kofi": icon = R.drawable.ic_pd_link_kofi; label = R.string.pd_link_kofi; break;
+                default: continue;
+            }
+            String url = e.getValue();
+            PdUi.addRow(g, PdUi.iconLinkRow(c, icon, c.getString(label), v -> {
+                try {
+                    host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(url)));
+                } catch (android.content.ActivityNotFoundException ignored) {
+                    host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
+                }
+            }));
+        }
+        if (g.getChildCount() > 0) addSection(col, R.string.pd_set_community, g);
+    }
+
+    private void addAccount(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        LinearLayout[] steam = new LinearLayout[1];
+        steam[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
+            if (!SteamAccount.isSignedIn(c)) {
+                // Sign in only (the game is already here): it keeps saves in step with Steam Cloud.
+                host.startActivity(new android.content.Intent(host, WelcomeActivity.class)
+                        .putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
+                return;
+            }
+            String name = SteamAccount.accountName(c);
+            new Sheet(host, c.getString(R.string.pd_set_sign_out_title)).icon(R.drawable.ic_pd_s_logout, Sheet.TINT_WARN)
+                    .message(name == null ? null : c.getString(R.string.pd_set_sign_out_meta, name))
+                    .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
+                        SteamAccount.signOut(c);
+                        PdUi.setValue(steam[0], steamLabel());
+                    })
+                    .show();
+        });
+        PdUi.addRow(g, steam[0]);
+        // Before Play the cloud's newer saves come down; after the game this phone's go up.
+        MaterialSwitch cloud = PdUi.toggle(c, CloudSync.switchedOn());
+        cloud.setOnCheckedChangeListener((b, on) -> CloudSync.setSwitchedOn(on));
+        LinearLayout cr = PdUi.row(c, c.getString(R.string.pd_set_cloud_sync), null, cloud);
+        cr.setOnClickListener(v -> cloud.toggle());
+        PdUi.addRow(g, cr);
+        addSection(col, R.string.pd_set_account, g);
+    }
+
+    private void addAbout(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        // Real-device results (D2): off until the player says yes.
+        MaterialSwitch share = PdUi.toggle(c, DeviceResults.switchedOn());
+        share.setOnCheckedChangeListener((b, on) -> DeviceResults.setSwitchedOn(on));
+        LinearLayout shr = PdUi.row(c, c.getString(R.string.pd_set_share_results),
+                c.getString(R.string.pd_set_share_results_meta), share);
+        shr.setOnClickListener(v -> share.toggle());
+        PdUi.addRow(g, shr);
+        LinearLayout[] icon = new LinearLayout[1];
+        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
+                v -> showIconPicker(icon[0]));
+        PdUi.addRow(g, icon[0]);
+        // Open beta: pre-releases too, off by default; the beta chat is the Discord from links.json.
+        MaterialSwitch beta = PdUi.toggle(c, AppUpdate.beta());
+        LinearLayout br = PdUi.row(c, c.getString(R.string.pd_set_beta), c.getString(R.string.pd_set_beta_meta), beta);
+        br.setOnClickListener(v -> beta.toggle());
+        PdUi.addRow(g, br);
+        String discord = CommunityLinks.load(c).get("discord");
+        LinearLayout chat = discord == null || discord.isEmpty() ? null
+                : PdUi.iconLinkRow(c, R.drawable.ic_pd_link_discord, c.getString(R.string.pd_set_beta_chat), v -> {
+                    try {
+                        host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(discord)));
+                    } catch (android.content.ActivityNotFoundException ignored) {
+                        host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
+                    }
+                });
+        View[] chatViews = {};
+        if (chat != null) {
+            PdUi.addRow(g, chat);
+            chatViews = new View[]{chat, g.getChildAt(g.indexOfChild(chat) - 1)};   // the row and its line
+            for (View v : chatViews) v.setVisibility(AppUpdate.beta() ? View.VISIBLE : View.GONE);
+        }
+        View[] shownWithBeta = chatViews;
+        beta.setOnCheckedChangeListener((b, on) -> {
+            AppUpdate.setBeta(c, on);
+            for (View v : shownWithBeta) v.setVisibility(on ? View.VISIBLE : View.GONE);
+        });
+        LinearLayout ver = PdUi.valueRow(c, c.getString(R.string.pd_set_version), versionText());
+        ver.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        ver.setClickable(true);
+        ver.setOnClickListener(v -> tapVersion(ver, versionText()));
+        PdUi.addRow(g, ver);
+        // Keeps "0.3.5 ready" true when a switch above changes it or a check comes back.
+        AppUpdate.watchFromSettings(() -> PdUi.setValue(ver, versionText()));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses), null, v -> showLicenses()));
+        addSection(col, R.string.pd_set_about, g);
+    }
+
+    /** "0.3.4 · 0.3.5 ready", "0.3.4 · up to date" or just the number. */
+    private String versionText() {
+        String number = BuildConfig.VERSION_NAME.replace("-mobile", "");
+        AppUpdate.Release newer = AppUpdate.switchedOn() ? AppUpdate.known() : null;
+        return newer != null ? c.getString(R.string.pd_set_version_new, number, newer.version())
+                : AppUpdate.switchedOn() && AppUpdate.upToDate() ? c.getString(R.string.pd_set_version_current, number) : number;
+    }
+
+    /** The home-screen icon's colours as a grid of the real icons; the current one is ringed. */
+    private void showIconPicker(LinearLayout row) {
+        String current = AppIcon.current(c);
+        Sheet sheet = new Sheet(host, c.getString(R.string.pd_set_icon)).icon(R.drawable.ic_pd_s_image, Sheet.TINT_AMBER);
+        android.widget.GridLayout grid = new android.widget.GridLayout(c);
+        int cols = 4;
+        grid.setColumnCount(cols);
+        grid.setPadding(PdUi.dp(c, 12), 0, PdUi.dp(c, 12), PdUi.dp(c, 8));
+        for (int i = 0; i < AppIcon.IDS.length; i++) {
+            String id = AppIcon.IDS[i];
+            LinearLayout tile = new LinearLayout(c);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            tile.setPadding(0, PdUi.dp(c, 8), 0, PdUi.dp(c, 8));
+            android.widget.ImageView img = new android.widget.ImageView(c);
+            int res = AppIcon.mipmap(c, id);
+            if (res != 0) img.setImageDrawable(c.getDrawable(res));   // the adaptive icon, in the phone's own shape
+            int pad = PdUi.dp(c, 3);
+            img.setPadding(pad, pad, pad, pad);
+            if (id.equals(current)) {
+                android.graphics.drawable.GradientDrawable ring = PdUi.rounded(0, 0, c, 22);
+                ring.setStroke(PdUi.dp(c, 2), PdUi.AMBER);
+                img.setBackground(ring);
+            }
+            tile.addView(img, new LinearLayout.LayoutParams(PdUi.dp(c, 62), PdUi.dp(c, 62)));
+            android.widget.TextView name = PdUi.oneLine(PdUi.text(c, AppIcon.LABELS[i], 12, id.equals(current) ? 700 : 500,
+                    id.equals(current) ? PdUi.AMBER_TEXT : PdUi.MUTED));
+            name.setGravity(android.view.Gravity.CENTER);
+            name.setPadding(0, PdUi.dp(c, 6), 0, 0);
+            tile.addView(name, new LinearLayout.LayoutParams(-1, -2));
+            tile.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
+            tile.setClickable(true);
+            tile.setContentDescription(AppIcon.LABELS[i]);
+            tile.setOnClickListener(v -> {
+                sheet.dismiss();
+                if (id.equals(current)) return;
+                AppIcon.set(host, id);   // reopens the app from the new icon, on Settings
+            });
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(i / cols), android.widget.GridLayout.spec(i % cols, 1f));
+            lp.width = 0;
+            grid.addView(tile, lp);
+        }
+        sheet.content(grid).show();
+    }
+
+    /** The notices the app's parts ask to travel with it (assets/licenses, copied from NOTICE and
+     *  LICENSES/ at build time). */
+    private void showLicenses() {
+        String[][] items = {
+                {c.getString(R.string.pd_lic_all), "NOTICE.txt"},
+                {"Keyline Icons", "Keyline-Icons-MIT.txt"},
+                {"Inter", "Inter-OFL-1.1.txt"},
+        };
+        Sheet list = new Sheet(host, c.getString(R.string.pd_set_licenses)).icon(R.drawable.ic_pd_s_doc, Sheet.TINT_INFO);
+        for (String[] it : items) {
+            list.item(R.drawable.ic_pd_s_doc, it[0], () -> new Sheet(host, it[0]).message(readLicense(it[1]))
+                    .ok(c.getString(R.string.pd_done), null).show());
+        }
+        list.show();
+    }
+
+    /** License files are wrapped at 80 columns for a terminal: join each paragraph's lines so the
+     *  phone wraps them itself. Table-like lines (column gaps, rules, list items) stay as they are. */
+    static String unwrap(String text) {
+        StringBuilder sb = new StringBuilder();
+        String prev = null;
+        for (String line : text.replace("\r", "").split("\n", -1)) {
+            boolean keep = line.isEmpty() || line.contains("  ") || line.startsWith("-") || line.startsWith("=")
+                    || line.startsWith("*") || line.startsWith("\t");
+            if (prev != null) {
+                boolean prevKeep = prev.isEmpty() || prev.contains("  ") || prev.startsWith("-") || prev.startsWith("=");
+                sb.append(!keep && !prevKeep ? " " : "\n");
+            }
+            sb.append(keep ? line : line.trim());
+            prev = line;
+        }
+        return sb.toString();
+    }
+
+    private String readLicense(String name) {
+        try (java.io.InputStream in = c.getAssets().open("licenses/" + name)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+            return unwrap(out.toString("UTF-8").trim());
+        } catch (java.io.IOException e) {
+            return name;
+        }
+    }
+
+    /**
+     * Switches players never need (Arsen, Dec 12): they stay at their defaults and show only in
+     * Developer mode, for testing.
+     */
+    private void addDevSwitches(LinearLayout g) {
+        LauncherPreferences prefs = LauncherPreferences.requireSingleton();
+        LinearLayout[] hud = new LinearLayout[1];
+        hud[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_hud), hudLabel(prefs.getHudMode()), v -> {
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_set_hud)).icon(R.drawable.ic_pd_s_gauge, Sheet.TINT_AMBER);
+            for (int mode : new int[]{LauncherPreferences.HUD_OFF, LauncherPreferences.HUD_FPS, LauncherPreferences.HUD_FULL}) {
+                sh.option(mode == LauncherPreferences.HUD_OFF ? R.drawable.ic_pd_s_off : mode == LauncherPreferences.HUD_FPS ? R.drawable.ic_pd_s_pulse : R.drawable.ic_pd_s_bars,
+                        hudLabel(mode), prefs.getHudMode() == mode, () -> {
+                    prefs.setHudMode(mode);
+                    PdUi.setValue(hud[0], hudLabel(mode));
+                });
+            }
+            sh.show();
+        });
+        PdUi.addRow(g, hud[0]);
+        MaterialSwitch low = PdUi.toggle(c, PerfPreset.lowBatterySwitch());
+        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setLowBatterySwitch(on));
+        LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
+        lowr.setOnClickListener(v -> low.toggle());
+        PdUi.addRow(g, lowr);
+        MaterialSwitch recovery = PdUi.toggle(c, CrashWatch.switchedOn());
+        recovery.setOnCheckedChangeListener((b, on) -> CrashWatch.setSwitchedOn(on));
+        LinearLayout rr = PdUi.row(c, c.getString(R.string.pd_set_crash_recovery), null, recovery);
+        rr.setOnClickListener(v -> recovery.toggle());
+        PdUi.addRow(g, rr);
+
+        MaterialSwitch seamless = PdUi.toggle(c, SeamlessStart.switchedOn());
+        seamless.setOnCheckedChangeListener((b, on) -> SeamlessStart.setSwitchedOn(on));
+        LinearLayout sr = PdUi.row(c, c.getString(R.string.pd_set_seamless), null, seamless);
+        sr.setOnClickListener(v -> seamless.toggle());
+        PdUi.addRow(g, sr);
+
+        MaterialSwitch lib = PdUi.toggle(c, SaveMods.switchedOn());
+        lib.setOnCheckedChangeListener((b, on) -> SaveMods.setSwitchedOn(on));
+        LinearLayout lr = PdUi.row(c, c.getString(R.string.pd_set_save_library), null, lib);
+        lr.setOnClickListener(v -> lib.toggle());
+        PdUi.addRow(g, lr);
+
+        MaterialSwitch wn = PdUi.toggle(c, WhatsNew.switchedOn());
+        wn.setOnCheckedChangeListener((b, on) -> WhatsNew.setSwitchedOn(on));
+        LinearLayout wr = PdUi.row(c, c.getString(R.string.pd_set_whats_new), null, wn);
+        wr.setOnClickListener(v -> wn.toggle());
+        PdUi.addRow(g, wr);
+        MaterialSwitch votes = PdUi.toggle(c, PhoneVotes.switchedOn());
+        votes.setOnCheckedChangeListener((b, on) -> PhoneVotes.setSwitchedOn(on));
+        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
+        vr.setOnClickListener(v -> votes.toggle());
+        PdUi.addRow(g, vr);
+        MaterialSwitch sc = PdUi.toggle(c, AppShortcuts.switchedOn());
+        sc.setOnCheckedChangeListener((b, on) -> AppShortcuts.setSwitchedOn(c, on));
+        LinearLayout scr = PdUi.row(c, c.getString(R.string.pd_set_app_shortcuts), null, sc);
+        scr.setOnClickListener(v -> sc.toggle());
+        PdUi.addRow(g, scr);
+        MaterialSwitch nw = PdUi.toggle(c, nativeWorkshop());
+        nw.setOnCheckedChangeListener((b, on) -> LauncherPreferences.requireSingleton().getSharedPrefs()
+                .edit().putBoolean(KEY_NATIVE_WORKSHOP, on).apply());
+        LinearLayout nwr = PdUi.row(c, c.getString(R.string.pd_set_native_workshop),
+                c.getString(R.string.pd_set_native_workshop_meta), nw);
+        nwr.setOnClickListener(v -> nw.toggle());
+        PdUi.addRow(g, nwr);
+        MaterialSwitch rd = PdUi.toggle(c, readyNotices());
+        rd.setOnCheckedChangeListener((b, on) -> LauncherPreferences.requireSingleton().getSharedPrefs()
+                .edit().putBoolean(KEY_READY_NOTICES, on).apply());
+        LinearLayout rdr = PdUi.row(c, c.getString(R.string.pd_set_ready_notices), null, rd);
+        rdr.setOnClickListener(v -> rd.toggle());
+        PdUi.addRow(g, rdr);
+        MaterialSwitch upd = PdUi.toggle(c, AppUpdate.switchedOn());
+        upd.setOnCheckedChangeListener((b, on) -> AppUpdate.setSwitchedOn(on));
+        LinearLayout ur = PdUi.row(c, c.getString(R.string.pd_set_updates), c.getString(R.string.pd_set_updates_meta), upd);
+        ur.setOnClickListener(v -> upd.toggle());
+        PdUi.addRow(g, ur);
+    }
+
+    private void addDeveloper(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_classic), null, v -> host.openClassic(null)));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_add_copy), null, v -> host.openClassic("new_instance")));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_download), null, v -> host.openClassic("download")));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.openClassic("gog")));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_cloud), null, v -> host.openClassic("cloud_saves")));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_mods), null, v -> host.openClassic("mods")));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_welcome), null, v -> host.openWelcomePreview()));
+        // A custom frame-rate cap on top of the performance preset (the old Settings row).
+        LinearLayout[] fps = new LinearLayout[1];
+        fps[0] = PdUi.linkRow(c, c.getString(R.string.pd_dev_fps), fpsLabel(PerfPreset.fpsOverride()), v -> {
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_dev_fps)).icon(R.drawable.ic_pd_s_gauge, Sheet.TINT_AMBER);
+            for (int cap : new int[]{-1, 0, 120, 90, 60, 45, 30}) {
+                sh.option(fpsLabel(cap), PerfPreset.fpsOverride() == cap, () -> {
+                    PerfPreset.setFpsOverride(cap);
+                    PdUi.setValue(fps[0], fpsLabel(cap));
+                });
+            }
+            sh.show();
+        });
+        PdUi.addRow(g, fps[0]);
+        addDevSwitches(g);
+        MaterialSwitch on = PdUi.toggle(c, true);
+        on.setOnCheckedChangeListener((b, checked) -> {
+            if (checked) return;
+            setDevMode(false);
+            host.say(c.getString(R.string.pd_dev_off));
+            host.showPage(PremiumActivity.PAGE_SETTINGS);
+        });
+        PdUi.addRow(g, PdUi.row(c, c.getString(R.string.pd_dev_mode), null, on));
+        addSection(col, R.string.pd_dev_title, g);
+    }
+
+    /** Seven taps on the version, as on Android itself; the last few count down in the row. */
+    private void tapVersion(LinearLayout row, String version) {
+        if (devMode()) {
+            host.say(c.getString(R.string.pd_dev_already));
+            return;
+        }
+        versionTaps++;
+        int left = TAPS - versionTaps;
+        if (left <= 0) {
+            setDevMode(true);
+            host.say(c.getString(R.string.pd_dev_on), Haptics.SUCCESS);
+            host.showPage(PremiumActivity.PAGE_SETTINGS);
+        } else if (left <= 4) {
+            PdUi.setValue(row, c.getResources().getQuantityString(R.plurals.pd_dev_taps, left, left));
+            row.removeCallbacks(resetVersion);
+            resetVersion = () -> { versionTaps = 0; PdUi.setValue(row, version); };
+            row.postDelayed(resetVersion, 3000);
+        }
+    }
+
+    private String fpsLabel(int cap) {
+        if (cap < 0) return c.getString(R.string.pd_dev_fps_preset);
+        return cap > 0 ? c.getString(R.string.pd_set_fps_n, cap) : c.getString(R.string.pd_set_fps_max);
+    }
+
+    private String hudLabel(int mode) {
+        switch (mode) {
+            case LauncherPreferences.HUD_FPS: return c.getString(R.string.pd_set_hud_fps);
+            case LauncherPreferences.HUD_FULL: return c.getString(R.string.pd_set_hud_full);
+            default: return c.getString(R.string.pd_set_hud_off);
+        }
+    }
+
+    private String steamLabel() {
+        return c.getString(SteamAccount.isSignedIn(c) ? R.string.pd_set_signed_in : R.string.pd_set_signed_out);
+    }
+}

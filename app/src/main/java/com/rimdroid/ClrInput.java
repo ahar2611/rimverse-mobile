@@ -60,6 +60,9 @@ final class ClrInput implements InputSink.Backend {
 
     @Override public void toggleKeyboard() { keyboard.toggle(); }
 
+    /** Shows or hides the soft keyboard outright (the game's text field took or lost the cursor). */
+    void setKeyboard(boolean shown) { keyboard.set(shown); }
+
     static void typeText(String text) {
         if (text == null) return;
         text.codePoints().forEach(cp -> { if (cp >= 0x20 && cp != 0x7f) ClrActivity.inChar(cp); });
@@ -280,10 +283,13 @@ final class ClrInput implements InputSink.Backend {
             setFocusableInTouchMode(true);
         }
 
-        void toggle() {
+        void toggle() { set(!accepting); }
+
+        /** Explicit, so closing the keyboard with Back can't leave the state inverted. */
+        void set(boolean on) {
             InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm == null) return;
-            accepting = !accepting;
+            accepting = on;
             requestFocus();
             imm.restartInput(this);
             if (accepting) imm.showSoftInput(this, InputMethodManager.SHOW_FORCED);

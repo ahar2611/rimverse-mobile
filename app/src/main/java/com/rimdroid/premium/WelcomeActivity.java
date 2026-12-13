@@ -1,0 +1,481 @@
+package com.rimdroid.premium;
+
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.rimdroid.LauncherActivity;
+import com.rimdroid.Haptics;
+import com.rimdroid.R;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * First run: sign in to Steam once, then RimWorld and every owned expansion arrive by themselves.
+ *
+ *  - Welcome: "Continue with Steam" (password, approved in the Steam app) and, in landscape, a QR
+ *    code to scan from the Steam app on another device. Other ways (GOG, a game copy) open the
+ *    classic screens.
+ *  - Setup: one percent, the time left and the expansions coming with the game. The download keeps
+ *    going in the background; when the game is installed, Home takes over.
+ *
+ * A stored session skips the welcome entirely and goes straight to setup.
+ */
+public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.View {
+    /** The launcher's Tap on every pressable view (see TouchHaptics). */
+    private TouchHaptics touchHaptics;
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (touchHaptics == null) touchHaptics = new TouchHaptics(getWindow().getDecorView());
+        touchHaptics.onTouch(e);
+        return super.dispatchTouchEvent(e);
+    }
+
+
+    private enum Mode { WELCOME, FORM, SETUP }
+
+    /** Developer preview (long-press More on Home): the first-run flow with a game already
+     *  installed. A sign-in then installs a second copy; Home keeps playing the current one. */
+    public static final String EXTRA_PREVIEW = "preview";
+    private boolean preview;
+    /** Settings, "Steam account", with a game already here: sign in only, then straight back. */
+    public static final String EXTRA_SIGN_IN = "sign_in";
+    private boolean signInOnly;
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private Mode mode = Mode.WELCOME;
+    private SteamQrSignIn qr;
+    private String formError;
+    private boolean landscape;
+    private boolean typing;
+
+    private View qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
+    private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView;
+    private EditText user, pass, code;
+    private ImageView qrImage;
+    private ProgressBar qrWait, progress, waitSpin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        setContentView(R.layout.activity_welcome);
+        GlassLook.inflated(this);
+        PdUi.shadeShortPortrait(this);
+        PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.w_info, R.id.w_panel);
+        int brandIcon = AppIcon.mipmap(this, AppIcon.current(this));
+        android.widget.ImageView brand = findViewById(R.id.pd_brand_icon);
+        if (brand != null && brandIcon != 0) brand.setImageResource(brandIcon);
+        landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        preview = getIntent().getBooleanExtra(EXTRA_PREVIEW, false);
+        signInOnly = getIntent().getBooleanExtra(EXTRA_SIGN_IN, false);
+        if (signInOnly) mode = Mode.FORM;
+        immersive();
+
+        qrCard = findViewById(R.id.w_qr_card);
+        qrImage = findViewById(R.id.w_qr);
+        qrWait = findViewById(R.id.w_qr_wait);
+        info = findViewById(R.id.w_info);
+        label = findViewById(R.id.w_label);
+        title = findViewById(R.id.w_title);
+        meta = findViewById(R.id.w_meta);
+        percentRow = findViewById(R.id.w_percent_row);
+        percent = findViewById(R.id.w_percent);
+        eta = findViewById(R.id.w_eta);
+        progress = findViewById(R.id.w_progress);
+        dlc = findViewById(R.id.w_dlc);
+        form = findViewById(R.id.w_form);
+        user = findViewById(R.id.w_user);
+        pass = findViewById(R.id.w_pass);
+        formErrorView = findViewById(R.id.w_form_error);
+        waitPanel = findViewById(R.id.w_wait);
+        waitSpin = findViewById(R.id.w_wait_spin);
+        waitTitle = findViewById(R.id.w_wait_title);
+        waitMeta = findViewById(R.id.w_wait_meta);
+        code = findViewById(R.id.w_code);
+        primary = findViewById(R.id.w_primary);
+        TouchHaptics.kind(primary, com.rimdroid.Haptics.MEDIUM);
+        primaryIcon = findViewById(R.id.w_primary_icon);
+        primaryText = findViewById(R.id.w_primary_text);
+        secondary = findViewById(R.id.w_secondary);
+
+        View content = findViewById(R.id.pd_content);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(safe.left, safe.top, safe.right, Math.max(safe.bottom, ime.bottom));
+            // With the keyboard up only the form matters: the rest would collide with it.
+            typing = ime.bottom > 0;
+            updateInfoVisibility();
+            if (qrCard != null && typing) qrCard.setVisibility(View.GONE);
+            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME ? View.VISIBLE : View.GONE);
+            return insets;
+        });
+
+        primary.setOnClickListener(v -> onPrimary());
+        secondary.setOnClickListener(this::onSecondary);
+        pass.setOnEditorActionListener((v, id, e) -> {
+            if (id == EditorInfo.IME_ACTION_GO) { onPrimary(); return true; }
+            return false;
+        });
+        code.setOnEditorActionListener((v, id, e) -> {
+            if (id == EditorInfo.IME_ACTION_DONE) { onPrimary(); return true; }
+            return false;
+        });
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (mode == Mode.FORM) { show(Mode.WELCOME); return; }
+                PremiumSetup s = PremiumSetup.get();
+                if (s.phase() == PremiumSetup.Phase.APPROVE || s.phase() == PremiumSetup.Phase.CODE
+                        || s.phase() == PremiumSetup.Phase.SIGNING_IN) {
+                    s.cancel();
+                    return;
+                }
+                if (s.isRunning()) { moveTaskToBack(true); return; }
+                finish();
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        immersive();
+        PremiumSetup s = PremiumSetup.get();
+        if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }
+        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
+            if (!preview && !signInOnly && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
+            // Signed in already: straight to setup (not in the preview, which is for looking around).
+            SteamAccount account = preview || signInOnly ? null : SteamAccount.load(this);
+            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
+        }
+        s.attach(this);
+        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        PremiumSetup.get().detach(this);
+        stopQr();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) immersive();
+    }
+
+    private void immersive() {
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    // ---- actions ----
+
+    private void onPrimary() {
+        PremiumSetup s = PremiumSetup.get();
+        if (s.phase() == PremiumSetup.Phase.CODE) {
+            String c = code.getText().toString().trim();
+            if (c.isEmpty()) return;
+            hideKeyboard();
+            s.submitCode(c);
+            return;
+        }
+        if (s.phase() == PremiumSetup.Phase.FAILED) {
+            s.reset();
+            if (signInOnly) { show(Mode.FORM); return; }
+            SteamAccount account = SteamAccount.load(this);
+            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
+            else show(Mode.FORM);
+            return;
+        }
+        if (mode == Mode.WELCOME) { show(Mode.FORM); return; }
+        if (mode == Mode.FORM) {
+            String u = user.getText().toString().trim();
+            String p = pass.getText().toString();
+            if (u.isEmpty()) { user.requestFocus(); return; }
+            if (p.isEmpty()) { pass.requestFocus(); return; }
+            hideKeyboard();
+            formError = null;
+            pass.setText("");
+            if (signInOnly) s.startSignInOnly(this, u, p);
+            else { PdUi.askNotificationsOnce(this); s.startWithPassword(this, u, p); }
+        }
+    }
+
+    private void onSecondary(View anchor) {
+        PremiumSetup s = PremiumSetup.get();
+        if (s.phase() == PremiumSetup.Phase.DOWNLOADING || s.phase() == PremiumSetup.Phase.INSTALLING) {
+            moveTaskToBack(true);   // the download carries on, with its notification
+            return;
+        }
+        if (s.phase() == PremiumSetup.Phase.APPROVE || s.phase() == PremiumSetup.Phase.CODE
+                || s.phase() == PremiumSetup.Phase.SIGNING_IN) {
+            s.cancel();
+            return;
+        }
+        if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
+        new Sheet(this, getString(R.string.pd_w_other))
+                .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> openClassicScreen("gog"))
+                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), () -> openClassicScreen("new_instance"))
+                .item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null))
+                .show();
+    }
+
+    private void openClassicScreen(String screen) {
+        Intent i = new Intent(this, LauncherActivity.class);
+        if (screen != null) i.putExtra(LauncherActivity.EXTRA_OPEN, screen);
+        startActivity(i);
+    }
+
+    private void goHome() {
+        PremiumSetup.get().reset();
+        if (signInOnly) { finish(); return; }   // back to Settings, which now shows the account
+        startActivity(new Intent(this, PremiumActivity.class));
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        finish();
+    }
+
+    // ---- state ----
+
+    @Override
+    public void onSetupChanged(PremiumSetup s) {
+        switch (s.phase()) {
+            case IDLE:
+                if (mode == Mode.SETUP) show(Mode.WELCOME);
+                return;
+            case DONE:
+                Haptics.play(this, Haptics.SUCCESS);   // RimWorld is ready
+                goHome();
+                return;
+            case FAILED: {
+                String e = s.error() == null ? "" : s.error();
+                if (e.toLowerCase().contains("cancel")) { s.reset(); show(Mode.FORM); return; }
+                Haptics.play(this, Haptics.ERROR);
+                if (s.sessionRejected()) { s.reset(); formError = getString(R.string.pd_w_expired); show(Mode.FORM); return; }
+                int reason = signInError(e);
+                if (reason != 0) {
+                    s.reset();
+                    formError = getString(reason);
+                    show(Mode.FORM);
+                    return;
+                }
+                show(Mode.SETUP);
+                return;
+            }
+            default:
+                show(Mode.SETUP);
+        }
+    }
+
+    /** What to tell the player on the sign-in form for a failed sign-in; 0 = not a sign-in problem. */
+    private static int signInError(String e) {
+        if (e.contains("InvalidPassword") || e.contains("InvalidLoginAuthCode") || e.contains("AccountNotFound")
+                || e.contains("InvalidName") || e.contains("InvalidSignature") && e.contains("auth error")) {
+            return R.string.pd_w_wrong_password;
+        }
+        if (e.contains("RateLimitExceeded") || e.contains("AccountLoginDeniedThrottle")
+                || e.contains("LimitExceeded")) return R.string.pd_w_too_many;
+        if (e.contains("auth error") && (e.contains("AccessDenied") || e.contains("Denied")
+                || e.contains("FileNotFound"))) return R.string.pd_w_declined;
+        if (e.contains("auth error") && (e.contains("Expired") || e.contains("Timeout"))) return R.string.pd_w_timed_out;
+        if (e.contains("Could not connect") || e.contains("connection lost") || e.contains("ConnectFailed")
+                || e.contains("NoConnection")) return R.string.pd_w_no_connection;
+        return 0;
+    }
+
+    private void show(Mode m) {
+        mode = m;
+        PremiumSetup s = PremiumSetup.get();
+        PremiumSetup.Phase phase = m == Mode.SETUP ? s.phase() : PremiumSetup.Phase.IDLE;
+        boolean signingIn = phase == PremiumSetup.Phase.SIGNING_IN || phase == PremiumSetup.Phase.APPROVE
+                || phase == PremiumSetup.Phase.CODE;
+        boolean working = phase == PremiumSetup.Phase.DOWNLOADING || phase == PremiumSetup.Phase.INSTALLING;
+        boolean failed = phase == PremiumSetup.Phase.FAILED;
+
+        // Left / top: the headline, or the progress.
+        label.setVisibility(working ? View.VISIBLE : View.GONE);
+        label.setText(phase == PremiumSetup.Phase.INSTALLING ? R.string.pd_s_installing : R.string.pd_s_label);
+        percentRow.setVisibility(working ? View.VISIBLE : View.GONE);
+        progress.setVisibility(working ? View.VISIBLE : View.GONE);
+        title.setVisibility(working ? View.GONE : View.VISIBLE);
+        meta.setVisibility(working ? View.GONE : View.VISIBLE);
+        if (failed) {
+            title.setText(R.string.pd_s_failed_title);
+            meta.setText(R.string.pd_s_failed_meta);
+        } else {
+            title.setText(R.string.pd_w_title);
+            meta.setText(R.string.pd_w_meta);
+        }
+        if (working) {
+            int p = phase == PremiumSetup.Phase.INSTALLING ? 100 : s.percent();
+            percent.setText(String.valueOf(p));
+            progress.setProgress(p);
+            eta.setText(etaText(s));
+        }
+        java.util.List<String> names = s.expansions();
+        dlc.setVisibility(working && !names.isEmpty() ? View.VISIBLE : View.GONE);
+        if (working) PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
+
+        // Right / bottom: the controls of this step.
+        form.setVisibility(m == Mode.FORM ? View.VISIBLE : View.GONE);
+        formErrorView.setVisibility(m == Mode.FORM && formError != null ? View.VISIBLE : View.GONE);
+        if (formError != null) formErrorView.setText(formError);
+        waitPanel.setVisibility(signingIn ? View.VISIBLE : View.GONE);
+        if (signingIn) {
+            boolean asking = phase == PremiumSetup.Phase.CODE;
+            waitSpin.setVisibility(asking ? View.GONE : View.VISIBLE);
+            boolean sent = phase == PremiumSetup.Phase.APPROVE;
+            waitTitle.setText(asking ? R.string.pd_w_code_title
+                    : sent ? R.string.pd_w_approve_title : R.string.pd_w_connecting);
+            if (asking) {
+                waitMeta.setText(s.codeWasWrong() ? getString(R.string.pd_w_code_wrong)
+                        : s.codeEmail() != null ? getString(R.string.pd_w_code_email, s.codeEmail())
+                        : getString(R.string.pd_w_code_app));
+            } else {
+                waitMeta.setText(sent ? R.string.pd_w_approve_meta
+                        : s.slow() ? R.string.pd_w_slow_meta : R.string.pd_w_connecting_meta);
+            }
+            if (asking && code.getVisibility() != View.VISIBLE) { code.setText(""); code.requestFocus(); }
+            code.setVisibility(asking ? View.VISIBLE : View.GONE);
+        }
+
+        boolean showPrimary = m != Mode.SETUP || failed || phase == PremiumSetup.Phase.CODE;
+        primary.setVisibility(showPrimary ? View.VISIBLE : View.GONE);
+        primaryIcon.setVisibility(m == Mode.WELCOME ? View.VISIBLE : View.GONE);
+        primaryText.setText(m == Mode.WELCOME ? R.string.pd_w_continue
+                : m == Mode.FORM ? R.string.pd_w_sign_in
+                : failed ? R.string.pd_s_retry : R.string.pd_w_confirm);
+        secondary.setText(working ? R.string.pd_s_background
+                : signingIn || m == Mode.FORM ? R.string.pd_w_back : R.string.pd_w_other);
+        if (failed) secondary.setText(R.string.pd_w_other);
+
+        if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME && !typing ? View.VISIBLE : View.GONE);
+        updateInfoVisibility();
+        if (m == Mode.WELCOME && landscape) startQr(); else stopQr();
+        if (m == Mode.FORM && TextUtils.isEmpty(user.getText())) {
+            String last = SteamAccount.accountName(this);
+            if (last != null) user.setText(last);
+        }
+    }
+
+    /** The headline gives way while the keyboard is up, and in portrait to a form or sign-in card
+     *  (they share the lower half there; in landscape they sit side by side). */
+    private void updateInfoVisibility() {
+        boolean card = form.getVisibility() == View.VISIBLE || waitPanel.getVisibility() == View.VISIBLE;
+        info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    private String etaText(PremiumSetup s) {
+        long ms = s.etaMillis();
+        if (s.phase() == PremiumSetup.Phase.INSTALLING || ms < 0) return getString(R.string.pd_s_eta_starting);
+        long min = Math.round(ms / 60000.0);
+        return min <= 1 ? getString(R.string.pd_s_eta_minute) : getString(R.string.pd_s_eta_minutes, (int) min);
+    }
+
+    // ---- QR sign-in (landscape welcome) ----
+
+    private void startQr() {
+        if (qr != null) return;
+        qrImage.setImageDrawable(null);
+        qrWait.setVisibility(View.VISIBLE);
+        qr = new SteamQrSignIn(new SteamQrSignIn.Listener() {
+            @Override
+            public void onCode(String url) {
+                Bitmap b = qrBitmap(url, 216);
+                ui.post(() -> {
+                    if (b == null) return;
+                    qrImage.setImageBitmap(b);
+                    qrWait.setVisibility(View.GONE);
+                });
+            }
+
+            @Override
+            public void onSignedIn(String accountName, String refreshToken) {
+                SteamAccount.save(getApplicationContext(), accountName, refreshToken);
+                ui.post(() -> {
+                    Haptics.play(WelcomeActivity.this, Haptics.SUCCESS);
+                    qr = null;
+                    SteamAccount account = SteamAccount.load(WelcomeActivity.this);
+                    if (account != null) getGame(PremiumSetup.get(), account);
+                });
+            }
+
+            @Override
+            public void onFailed(Throwable error) {
+                // A new code after a short pause: the card simply refreshes.
+                ui.postDelayed(() -> {
+                    qr = null;
+                    if (mode == Mode.WELCOME && !isFinishing() && hasWindowFocus()) startQr();
+                }, 4000);
+            }
+        });
+        qr.start();
+    }
+
+    private void stopQr() {
+        SteamQrSignIn q = qr;
+        qr = null;
+        if (q != null) q.cancel();
+    }
+
+    private static Bitmap qrBitmap(String text, int size) {
+        try {
+            Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
+            hints.put(EncodeHintType.MARGIN, 0);
+            BitMatrix m = new QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, hints);
+            int w = m.getWidth(), h = m.getHeight();
+            int[] px = new int[w * h];
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) px[y * w + x] = m.get(x, y) ? 0xFF111111 : 0xFFFFFFFF;
+            }
+            return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        View f = getCurrentFocus();
+        if (imm != null && f != null) imm.hideSoftInputFromWindow(f.getWindowToken(), 0);
+    }
+
+    /** The game is gigabytes: over mobile data it asks first (L11), and can wait for Wi-Fi. */
+    private void getGame(PremiumSetup s, SteamAccount account) {
+        android.content.Context app = getApplicationContext();
+        DataGuard.check(this, -1, () -> s.startWithSession(isFinishing() ? app : this, account));
+    }
+
+}

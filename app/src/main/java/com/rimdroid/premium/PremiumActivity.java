@@ -1,0 +1,977 @@
+package com.rimdroid.premium;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.rimdroid.Haptics;
+import com.rimdroid.InstanceShortcuts;
+import com.rimdroid.LauncherActivity;
+import com.rimdroid.LauncherPreferences;
+import com.rimdroid.R;
+import com.rimdroid.game.DotnetEngine;
+import com.rimdroid.game.GameInstance;
+import com.rimdroid.game.SafeStart;
+
+import java.io.File;
+
+/**
+ * The premium launcher's Home: the colony to continue, over the picked world's planet, and one Play button
+ * where the thumb rests. Landscape and portrait have their own layouts with the same ids.
+ *
+ * Colonies, Mods and Settings are pages of this screen: the rail stays, the art dims and the page
+ * takes the space. Store and the tools behind Developer mode still open the classic launcher
+ * (LauncherActivity, EXTRA_OPEN); long-pressing the brand opens the classic launcher itself.
+ */
+public class PremiumActivity extends AppCompatActivity {
+    /** The launcher's Tap on every pressable view (see TouchHaptics). */
+    private TouchHaptics touchHaptics;
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (touchHaptics == null) touchHaptics = new TouchHaptics(getWindow().getDecorView());
+        touchHaptics.onTouch(e);
+        return super.dispatchTouchEvent(e);
+    }
+
+
+    static final String PAGE_HOME = "home", PAGE_COLONIES = "colonies", PAGE_MODS = "mods",
+            PAGE_SETTINGS = "settings", PAGE_STORE = "store", PAGE_STORAGE = "storage";
+    /** A page to show when Home comes back to the front (the Workshop's "Go to Mods"). */
+    private static String pageOnReturn;
+
+    static void openPageOnReturn(String target) { pageOnReturn = target; }
+
+    /** The Thrumbo's "Update" news: Home opens the update sheet when it comes back. */
+    private static boolean updateOnReturn;
+
+    static void openUpdateOnReturn() { updateOnReturn = true; }
+    private static final String STATE_PAGE = "pd_page";
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private HomeModel model;
+    private WhatsNewCard whatsNew;
+    private UpdatePill updates;
+    private ThrumboIcon thrumbo;
+    private PlanetMotion planet;
+    private Bitmap heroBitmap;
+    private boolean launching;
+    // Zooming into the planet on the way to the Thrumbo (and back out when Home returns).
+    private android.animation.ValueAnimator zoom;
+    private boolean zoomed;
+    private float[] petFrom;
+    private String page = PAGE_HOME;
+    private boolean continueOnLoad;
+    private ColoniesPage colonies;
+    private ModsPage mods;
+    private File pendingExport;
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> importPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                    this::onImportPicked);
+    private final androidx.activity.result.ActivityResultLauncher<String> exportPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream"),
+                    this::onExportPicked);
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        HomeBackground.applyAccent(this);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        setContentView(R.layout.activity_premium);
+        planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
+        GlassLook.inflated(this);
+        PdUi.shadeShortPortrait(this);
+        PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.pd_info, R.id.pd_actions, R.id.pd_nav);
+        immersive();
+        // Opening the app: Android's start screen (the icon) hands over to Home smoothly; the icon
+        // glides into the brand mark's place while the start screen fades.
+        if (android.os.Build.VERSION.SDK_INT >= 31)
+            getSplashScreen().setOnExitAnimationListener(this::splashToHome);
+        // The classic launcher's "What's new" popup describes classic screens; it must never come
+        // up on top of a classic screen opened from here (Developer mode, Store).
+        LauncherPreferences.requireSingleton().setReleaseNotesShownFor(com.rimdroid.BuildConfig.VERSION_NAME);
+
+        View content = findViewById(R.id.pd_content);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            // Edge to edge, but nothing tappable under the camera cutout or the gesture bar.
+            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return insets;
+        });
+
+        ((ImageView) findViewById(R.id.pd_hero)).setImageResource(HomeBackground.art(this));
+        whatsNew = new WhatsNewCard(this);
+        if (savedInstanceState == null) whatsNew.checkInBackground();
+        updates = new UpdatePill(this);
+        updates.checkIfDue();   // at most every 6 hours
+        thrumbo = ThrumboIcon.attach(this);
+
+        bindPage(R.id.pd_nav_home, PAGE_HOME);
+        bindPage(R.id.pd_nav_colonies, PAGE_COLONIES);
+        bindPage(R.id.pd_nav_mods, PAGE_MODS);
+        bindPage(R.id.pd_nav_store, PAGE_STORE);
+        bindPage(R.id.pd_nav_settings, PAGE_SETTINGS);
+
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                // Back from a page returns Home; Back on Home leaves the app as usual.
+                if (PAGE_STORAGE.equals(page)) { showPage(PAGE_SETTINGS); return; }
+                if (!PAGE_HOME.equals(page)) { showPage(PAGE_HOME); return; }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
+        String restored = savedInstanceState != null ? savedInstanceState.getString(STATE_PAGE) : null;
+        page = restored != null ? restored : PAGE_HOME;
+        // App icon shortcuts (B5): a page, or Continue once Home knows the newest save.
+        Intent start = getIntent();
+        if (savedInstanceState == null && start != null) {
+            if (AppShortcuts.ACTION_OPEN_PAGE.equals(start.getAction()) && start.getStringExtra(AppShortcuts.EXTRA_PAGE) != null)
+                page = start.getStringExtra(AppShortcuts.EXTRA_PAGE);
+            else if (AppShortcuts.ACTION_CONTINUE.equals(start.getAction()))
+                continueOnLoad = true;
+            setIntent(new Intent(this, PremiumActivity.class));
+        }
+        selectNav();
+
+        findViewById(R.id.pd_play).setOnClickListener(v -> play());
+        TouchHaptics.kind(findViewById(R.id.pd_play), Haptics.MEDIUM);   // the big button lands with weight
+        findViewById(R.id.pd_more).setOnClickListener(this::showMore);
+        // Shortcuts for testing, in Developer mode only: the first-run screens, and the classic launcher.
+        findViewById(R.id.pd_more).setOnLongClickListener(v -> {
+            if (!SettingsPage.devMode()) return false;
+            Haptics.play(v, Haptics.LONG_PRESS);
+            openWelcomePreview();
+            return true;
+        });
+        findViewById(R.id.pd_brand).setOnLongClickListener(v -> {
+            if (!SettingsPage.devMode()) return false;
+            Haptics.play(v, Haptics.LONG_PRESS);
+            openClassic(null);
+            return true;
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (updates != null) updates.onDestroy();
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(STATE_PAGE, page);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        int icon = AppIcon.mipmap(this, AppIcon.current(this));
+        android.widget.ImageView brand = findViewById(R.id.pd_brand_icon);
+        if (brand != null && icon != 0) brand.setImageResource(icon);
+        launching = false;
+        if (morph != null) { morph.undo(); morph = null; }
+        if (zoomed) zoomOut();
+        liftBlack();
+        if (updates != null) updates.onResume();
+        immersive();
+        new Thread(() -> {
+            HomeModel m = HomeModel.load();
+            Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
+            // Back from the game (or anywhere): the home screen widget shows the same colony.
+            ColonyWidget.updateAll(getApplicationContext(), m);
+            ui.post(() -> {
+                if (isFinishing()) return;
+                bind(m, hero);
+                if (pageOnReturn != null) { page = pageOnReturn; pageOnReturn = null; }
+                // Pages show what may have changed while away (a new save, a downloaded mod).
+                showPage(page);
+                pushAfterGame();
+                if (updateOnReturn) {
+                    updateOnReturn = false;
+                    if (updates != null && AppUpdate.known() != null) updates.openSheet();
+                }
+                AppShortcuts.publish(getApplicationContext(), m);
+                if (continueOnLoad) {
+                    continueOnLoad = false;
+                    if (m.saveName != null) { play(m.saveName, false); return; }
+                }
+                afterGameCheck();
+                new Thread(() -> ReportSender.flushQueue(getApplicationContext()), "rd-report-queue").start();
+            });
+        }, "rd-home").start();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) immersive();
+    }
+
+    private void immersive() {
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    private void bindPage(int id, String target) {
+        View v = findViewById(id);
+        if (v != null) v.setOnClickListener(x -> showPage(target));
+    }
+
+    private void selectNav() {
+        int[] ids = {R.id.pd_nav_home, R.id.pd_nav_colonies, R.id.pd_nav_mods, R.id.pd_nav_store, R.id.pd_nav_settings};
+        String[] pages = {PAGE_HOME, PAGE_COLONIES, PAGE_MODS, PAGE_STORE, PAGE_SETTINGS};
+        for (int i = 0; i < ids.length; i++) {
+            View v = findViewById(ids[i]);
+            // Storage is a page of Settings: Settings stays lit on the rail.
+            if (v != null) v.setSelected(pages[i].equals(PAGE_STORAGE.equals(page) ? PAGE_SETTINGS : page));
+        }
+    }
+
+    /** Swaps the space beside the rail between Home and a page; the rail and the art stay. */
+    void showPage(String target) {
+        if (model == null || model.instance == null) target = PAGE_HOME;
+        page = target;
+        selectNav();
+        boolean home = PAGE_HOME.equals(target);
+        int homeVis = home ? View.VISIBLE : View.GONE;
+        for (int id : new int[]{R.id.pd_brand, R.id.pd_info, R.id.pd_actions}) {
+            View v = findViewById(id);
+            if (v != null) v.setVisibility(homeVis);
+        }
+        // "…" holds Developer mode's shortcuts only; without them it would open an empty menu.
+        View more = findViewById(R.id.pd_more);
+        if (more != null) more.setVisibility(SettingsPage.devMode() ? View.VISIBLE : View.GONE);
+        if (updates != null) updates.refresh(home);
+        if (thrumbo != null) thrumbo.refresh(home, model);
+        if (planet != null) planet.refresh(home, true);
+        findViewById(R.id.pd_dim).setVisibility(home ? View.GONE : View.VISIBLE);
+        if (whatsNew != null) whatsNew.refresh(home);
+        // Pages sit on frosted glass: the same art, blurred, under a lighter dim.
+        ImageView heroView = findViewById(R.id.pd_hero);
+        heroView.setImageResource(home ? HomeBackground.art(this) : HomeBackground.frosted(this));
+        findViewById(R.id.pd_dim).setBackgroundColor(0x590D0C0B);
+        android.widget.FrameLayout holder = findViewById(R.id.pd_page);
+        holder.removeAllViews();
+        // A tablet held upright: pages keep a phone-like column (names stay near their switches).
+        int wide = getResources().getConfiguration().screenWidthDp;
+        int side = PdUi.portrait(this) && wide > 720 ? PdUi.dp(this, (wide - 40 - 680) / 2f) : 0;
+        holder.setPadding(side, 0, side, 0);
+        colonies = null;
+        mods = null;
+        if (home) {
+            holder.setVisibility(View.GONE);
+            return;
+        }
+        View content;
+        switch (target) {
+            case PAGE_COLONIES: colonies = new ColoniesPage(this); content = colonies.build(); break;
+            case PAGE_MODS: mods = new ModsPage(this); content = mods.build(); break;
+            case PAGE_STORE: content = new StorePage(this).build(); break;
+            case PAGE_STORAGE: content = new StoragePage(this).build(); break;
+            default: content = new SettingsPage(this).build(); break;
+        }
+        holder.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        holder.setVisibility(View.VISIBLE);
+        content.setAlpha(0f);
+        content.animate().alpha(1f).setDuration(160).start();
+    }
+
+    // ---- what the pages use ----
+
+    /** Settings picked another Home background: the page behind shows it at once. */
+    void backgroundChanged() {
+        // The picked world brings its accent: rebuild the open page so its switches show it at once.
+        HomeBackground.applyAccent(this);
+        if (!PAGE_HOME.equals(page)) {
+            android.widget.ScrollView sv = findScroll(findViewById(R.id.pd_page));
+            int y = sv != null ? sv.getScrollY() : 0;
+            showPage(page);
+            android.widget.ScrollView again = findScroll(findViewById(R.id.pd_page));
+            if (again != null) again.post(() -> again.scrollTo(0, y));
+        }
+        HomeModel shown = model;
+        Context app = getApplicationContext();
+        if (shown != null) new Thread(() -> ColonyWidget.updateAll(app, shown), "rd-widget-bg").start();
+        if (planet != null) planet.themeChanged();
+        ((ImageView) findViewById(R.id.pd_hero)).setImageResource(
+                PAGE_HOME.equals(page) ? HomeBackground.art(this) : HomeBackground.frosted(this));
+    }
+
+    private static android.widget.ScrollView findScroll(View v) {
+        if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.widget.ScrollView s = findScroll(g.getChildAt(i));
+                if (s != null) return s;
+            }
+        }
+        return null;
+    }
+
+    GameInstance instance() {
+        return model == null ? null : model.instance;
+    }
+
+    /**
+     * The way to the Thrumbo: Home's buttons fade, leaving the world's planet where it is; then
+     * {@code open} runs and the Thrumbo's page glides that planet to its place under the Thrumbo.
+     * With motion off it opens at once.
+     */
+    void zoomToPlanet(Runnable open) {
+        if (zoomed) return;   // already on its way
+        ImageView hero = findViewById(R.id.pd_hero);
+        float[] p = PlanetMotion.planetAt(hero);
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled() || !PAGE_HOME.equals(page) || p == null || p[2] <= 0) {
+            petFrom = null;
+            open.run();
+            return;
+        }
+        petFrom = p;
+        zoomed = true;
+        View[] fade = {findViewById(R.id.pd_content), findViewById(R.id.pd_scrim)};
+        if (zoom != null) zoom.cancel();
+        zoom = android.animation.ValueAnimator.ofFloat(1f, 0f).setDuration(180);
+        zoom.addUpdateListener(v -> { for (View f : fade) f.setAlpha((float) v.getAnimatedValue()); });
+        zoom.addListener(new android.animation.AnimatorListenerAdapter() {
+            boolean cancelled;
+            @Override public void onAnimationCancel(android.animation.Animator x) { cancelled = true; }
+            @Override public void onAnimationEnd(android.animation.Animator x) { if (!cancelled) open.run(); }
+        });
+        zoom.start();
+    }
+
+    /** Where Home's planet was when the Thrumbo's page opened ({x, y, radius} on screen), or null. */
+    float[] petFrom() { return zoomed ? petFrom : null; }
+
+    /** Home again after the Thrumbo (its page glided the planet back here): the buttons return. */
+    private void zoomOut() {
+        zoomed = false;
+        View[] fade = {findViewById(R.id.pd_content), findViewById(R.id.pd_scrim)};
+        if (zoom != null) zoom.cancel();
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            for (View f : fade) f.setAlpha(1f);
+            return;
+        }
+        float a0 = fade[0].getAlpha();
+        zoom = android.animation.ValueAnimator.ofFloat(a0, 1f).setDuration(280);
+        zoom.setStartDelay(60);
+        zoom.addUpdateListener(v -> { for (View f : fade) f.setAlpha((float) v.getAnimatedValue()); });
+        zoom.start();
+    }
+
+    /** The newest colony's picture, for its card on Colonies (never shown on Home); null without one. */
+    Bitmap heroArt() {
+        return heroBitmap;
+    }
+
+    /** Home's colony and art again, after the saves changed (restore, delete, import). */
+    void refreshHome() {
+        new Thread(() -> {
+            HomeModel m = HomeModel.load();
+            Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
+            ui.post(() -> { if (!isFinishing()) bind(m, hero); });
+        }, "rd-home").start();
+    }
+
+    /** The Workshop in the launcher's own frame; {@code url} (may be null) opens one mod's page. */
+    void openWorkshop(String url) {
+        GameInstance gi = instance();
+        if (gi == null) return;
+        WorkshopBrowser.open(this, gi, url);
+    }
+
+    /** "Share instead" on the report form: the old share sheet. */
+    private final androidx.activity.result.ActivityResultLauncher<Intent> reportForm =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                    r -> { if (r.getResultCode() == RESULT_FIRST_USER) reportProblem(); });
+
+    /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
+    void openReportForm(String area) {
+        GameInstance gi = instance();
+        Intent i = new Intent(this, ReportActivity.class);
+        if (gi != null) i.putExtra(ReportActivity.EXTRA_INSTANCE, gi.getName());
+        if (area != null) i.putExtra(ReportActivity.EXTRA_AREA, area);
+        reportForm.launch(i);
+    }
+
+    /** The logs of this game copy, handed to any app the player picks ("Share instead", crash sheet). */
+    void reportProblem() {
+        GameInstance gi = instance();
+        if (gi == null) return;
+        android.content.Context app = getApplicationContext();
+        say(getString(R.string.pd_report_preparing));
+        new Thread(() -> {
+            android.net.Uri uri = null;
+            try {
+                File dir = new File(app.getCacheDir(), "reports");
+                if (dir.isDirectory() || dir.mkdirs()) {
+                    String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd_HHmm", java.util.Locale.US)
+                            .format(new java.util.Date());
+                    File zip = new File(dir, "rimverse_report_" + stamp + ".zip");
+                    try (java.io.OutputStream out = new java.io.FileOutputStream(zip)) {
+                        com.rimdroid.LogExporter.export(app, gi, out);
+                    }
+                    if (zip.length() > 0) uri = androidx.core.content.FileProvider.getUriForFile(app,
+                            com.rimdroid.BuildConfig.APPLICATION_ID + ".fileprovider", zip);
+                }
+            } catch (Throwable t) {
+                android.util.Log.w("RimDroid/Report", "report failed", t);
+            }
+            android.net.Uri report = uri;
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (report == null) { say(getString(R.string.pd_report_failed), Haptics.ERROR); return; }
+                String body = "Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL
+                        + "\nAndroid: " + android.os.Build.VERSION.RELEASE
+                        + "\nApp: " + com.rimdroid.BuildConfig.VERSION_NAME
+                        + "\n\nWhat happened:\n";
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("application/zip")
+                        .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.pd_report_subject))
+                        .putExtra(Intent.EXTRA_TEXT, body)
+                        .putExtra(Intent.EXTRA_STREAM, report)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivity(Intent.createChooser(send, getString(R.string.pd_report_title)));
+                } catch (android.content.ActivityNotFoundException e) {
+                    say(getString(R.string.pd_report_failed));
+                }
+            });
+        }, "rd-report").start();
+    }
+
+    void openWelcomePreview() {
+        startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
+    }
+
+    void pickSaveToImport() {
+        try {
+            importPicker.launch(new String[]{"*/*"});
+        } catch (android.content.ActivityNotFoundException e) {
+            say(getString(R.string.pd_c_failed));
+        }
+    }
+
+    private void onImportPicked(android.net.Uri uri) {
+        GameInstance gi = instance();
+        if (uri == null || gi == null) return;
+        String name = displayName(uri);
+        if (name != null && !name.toLowerCase(java.util.Locale.ROOT).endsWith(".rws")) {
+            say(getString(R.string.pd_c_not_a_save), Haptics.ERROR);
+            return;
+        }
+        new Thread(() -> {
+            File dest = null;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in != null) dest = SaveFiles.importFrom(gi, in, name);
+            } catch (Exception ignored) { }
+            File done = dest;
+            ui.post(() -> {
+                say(getString(done != null ? R.string.pd_c_imported : R.string.pd_c_failed),
+                        done != null ? Haptics.SUCCESS : Haptics.ERROR);
+                if (colonies != null) colonies.refresh();
+                refreshHome();
+            });
+        }, "rd-import").start();
+    }
+
+    void exportSave(File save) {
+        pendingExport = save;
+        try {
+            exportPicker.launch(save.getName());
+        } catch (android.content.ActivityNotFoundException e) {
+            pendingExport = null;
+            say(getString(R.string.pd_c_failed));
+        }
+    }
+
+    private void onExportPicked(android.net.Uri uri) {
+        File src = pendingExport;
+        pendingExport = null;
+        if (uri == null || src == null) return;
+        new Thread(() -> {
+            boolean ok = false;
+            try (java.io.InputStream in = new java.io.FileInputStream(src);
+                 java.io.OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
+                if (out != null) { SaveFiles.pipe(in, out); ok = true; }
+            } catch (Exception ignored) { }
+            boolean done = ok;
+            ui.post(() -> say(getString(done ? R.string.pd_c_exported : R.string.pd_c_failed),
+                    done ? Haptics.SUCCESS : Haptics.ERROR));
+        }, "rd-export").start();
+    }
+
+    private String displayName(android.net.Uri uri) {
+        try (android.database.Cursor cur = getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cur != null && cur.moveToFirst()) return cur.getString(0);
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    private void bind(HomeModel m, Bitmap hero) {
+        model = m;
+        // The colony picture only feeds the newest save's card on Colonies; Home always shows the world's
+        // planet (Arsen's rule: no colony pictures on Home or the loading screen).
+        heroBitmap = hero;
+        if (m.instance == null) {
+            // Nothing to play yet: the welcome screen signs in and gets the game, by itself.
+            startActivity(new Intent(this, WelcomeActivity.class));
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            finish();
+            return;
+        }
+        ImageView heroView = findViewById(R.id.pd_hero);
+        {
+            // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
+            // Trial art (fan wallpaper): needs permission or our own before release. A page open
+            // behind a refresh (e.g. after a delete) keeps its frosted version.
+            heroView.setImageResource(PAGE_HOME.equals(page) ? HomeBackground.art(this) : HomeBackground.frosted(this));
+            // The scrim over it stretches too, or its fade would stop in a line at the art's height.
+            fillHeight(heroView);
+            fillHeight(findViewById(R.id.pd_scrim));
+        }
+        if (planet != null) planet.refresh(PAGE_HOME.equals(page), true);
+
+        TextView label = findViewById(R.id.pd_label);
+        TextView title = findViewById(R.id.pd_title);
+        TextView meta = findViewById(R.id.pd_meta);
+        TextView playText = findViewById(R.id.pd_play_text);
+
+        if (m.instance == null) {
+            label.setText(R.string.pd_welcome_label);
+            title.setText(R.string.pd_welcome_title);
+            meta.setText(R.string.pd_welcome_meta);
+            playText.setText(R.string.pd_get_rimworld);
+        } else if (m.colonyName == null) {
+            label.setText(R.string.pd_ready);
+            title.setText(R.string.pd_new_colony_title);
+            meta.setText("");
+            playText.setText(R.string.pd_play);
+        } else {
+            label.setText(R.string.pd_last_played);
+            title.setText(m.colonyName);
+            StringBuilder sb = new StringBuilder();
+            if (m.day != null) sb.append(m.day);
+            if (m.colonists != null) sep(sb).append(HomeModel.colonistsText(this, m.colonists));
+            if (m.biome != null) sep(sb).append(m.biome);
+            if (sb.length() == 0) sb.append(HomeModel.ago(m.savedAt, System.currentTimeMillis()));
+            meta.setText(sb);
+            playText.setText(R.string.pd_play);
+        }
+        meta.setVisibility(meta.length() == 0 ? View.GONE : View.VISIBLE);
+        fitTitle(title);
+        bindExpansions(m);
+    }
+
+    /** Big, but never broken inside a word: steps the size down until the longest word fits. */
+    private void fitTitle(TextView title) {
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48);
+        title.post(() -> {
+            int avail = title.getWidth() - title.getPaddingLeft() - title.getPaddingRight();
+            if (avail <= 0) return;
+            android.text.TextPaint p = new android.text.TextPaint(title.getPaint());
+            float density = getResources().getDisplayMetrics().scaledDensity;
+            String[] words = title.getText().toString().split("\\s+");
+            float sp = 48;
+            for (; sp > 26; sp -= 2) {
+                p.setTextSize(sp * density);
+                boolean fits = true;
+                for (String w : words) if (p.measureText(w) > avail) { fits = false; break; }
+                if (fits) break;
+            }
+            if (sp != 48) title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        });
+    }
+
+    private static StringBuilder sep(StringBuilder sb) {
+        if (sb.length() > 0) sb.append("  ·  ");
+        return sb;
+    }
+
+    private void bindExpansions(HomeModel m) {
+        fillExpansions(findViewById(R.id.pd_dlc_row), m.expansions);
+    }
+
+    /** One small glyph per expansion, in its own colour (shared with the setup screen). */
+    private static void fillHeight(android.view.View v) {
+        if (v == null) return;
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.height != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
+            lp.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+            v.setLayoutParams(lp);
+        }
+    }
+
+    static void fillExpansions(LinearLayout row, java.util.List<String> names) {
+        android.content.Context ctx = row.getContext();
+        float density = ctx.getResources().getDisplayMetrics().density;
+        row.removeAllViews();
+        int size = Math.round(30 * density);
+        for (String name : names) {
+            android.widget.ImageView t = new android.widget.ImageView(ctx);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMarginEnd(Math.round(4 * density));
+            t.setLayoutParams(lp);
+            int pad = Math.round(7 * density);
+            t.setPadding(pad, pad, pad, pad);
+            t.setContentDescription(name);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            bg.setColor(0x14FFFFFF);
+            bg.setStroke(Math.round(density), 0x1AFFFFFF);
+            t.setBackground(bg);
+            // Our own drawings of the expansions' marks (Keyline style), each in its colour.
+            int icon, tint;
+            switch (name) {
+                case "Royalty": icon = R.drawable.ic_dlc_royalty; tint = 0xFFE8C95A; break;
+                case "Ideology": icon = R.drawable.ic_dlc_ideology; tint = 0xFFE8675F; break;
+                case "Biotech": icon = R.drawable.ic_dlc_biotech; tint = 0xFF5FB3B8; break;
+                case "Anomaly": icon = R.drawable.ic_dlc_anomaly; tint = 0xFFA9BA7C; break;
+                default: icon = R.drawable.ic_dlc_odyssey; tint = 0xFF9B7FD1; break;
+            }
+            t.setImageResource(icon);
+            t.setImageTintList(android.content.res.ColorStateList.valueOf(tint));
+            row.addView(t);
+        }
+    }
+
+    private void showMore(View anchor) {
+        Sheet sheet = new Sheet(this, null);
+        // Play opens the game's own menu (Continue, new colony, load); straight into the last colony
+        // is here, first, like the widget and the long-press shortcut.
+        if (model != null && model.instance != null && model.saveName != null && model.colonyName != null)
+            sheet.item(R.drawable.ic_pd_play, HomeModel.UNNAMED.equals(model.colonyName)
+                    ? getString(R.string.pd_menu_continue_last) : getString(R.string.pd_menu_continue, model.colonyName), this::playLatest);
+        // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
+        if (SettingsPage.devMode()) sheet.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassic(null));
+        sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () -> openClassic("download"));
+        sheet.show();
+    }
+
+    private Glass note;
+    private ImageView noteIcon;
+    private TextView noteText;
+    private final Runnable hideNote = () -> {
+        if (note == null) return;
+        boolean port = PdUi.portrait(this);
+        note.animate().alpha(0f).translationY(port ? dp(8) : -dp(8)).setDuration(200).start();
+    };
+
+    /** A short notice in the app's own style (not a system toast), marked as information. */
+    void say(CharSequence text) { say(text, -1); }
+
+    /**
+     * A short notice: a glass pill with a small icon that says how it went, and the haptic to
+     * match (Haptics.SUCCESS: a tick, ERROR: a warning sign, WARNING: amber, anything else: info).
+     */
+    void say(CharSequence text, int haptic) {
+        if (haptic >= 0) Haptics.play(this, haptic);
+        boolean port = PdUi.portrait(this);
+        if (note == null) {
+            note = new Glass(this, 24);
+            note.setOrientation(LinearLayout.HORIZONTAL);
+            note.setGravity(Gravity.CENTER_VERTICAL);
+            note.setMinimumHeight(dp(48));
+            note.setPadding(dp(8), dp(8), dp(16), dp(8));
+            note.setElevation(dp(12));
+            noteIcon = new ImageView(this);
+            noteIcon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            noteIcon.setPadding(PdUi.dp(this, 7.5f), PdUi.dp(this, 7.5f), PdUi.dp(this, 7.5f), PdUi.dp(this, 7.5f));
+            noteIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            note.addView(noteIcon, new LinearLayout.LayoutParams(dp(32), dp(32)));
+            noteText = PdUi.text(this, "", 14, 600, PdUi.TEXT);
+            noteText.setMaxWidth(getResources().getDisplayMetrics().widthPixels - dp(120));
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+            tl.setMarginStart(dp(10));
+            note.addView(noteText, tl);
+            note.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            // Portrait: low on the screen, where Android's own notes go, so it never sits on a page
+            // title. Landscape: top centre, clear of the title on the left. It takes no
+            // touches, so anything under it still works.
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2,
+                    (port ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL);
+            // Portrait: above the action row (bottom bar 104 + buttons 64 + a gap), never over a button.
+            if (port) lp.bottomMargin = dp(184); else lp.topMargin = dp(18);
+            ((android.widget.FrameLayout) findViewById(R.id.pd_content)).addView(note, lp);
+        }
+        int tint = haptic == Haptics.SUCCESS ? PdUi.OK : haptic == Haptics.ERROR ? PdUi.WARN
+                : haptic == Haptics.WARNING ? PdUi.AMBER : PdUi.INFO;
+        int icon = haptic == Haptics.SUCCESS ? R.drawable.ic_pd_s_check
+                : haptic == Haptics.ERROR || haptic == Haptics.WARNING ? R.drawable.ic_pd_s_alert : R.drawable.ic_pd_s_info;
+        android.graphics.drawable.GradientDrawable chip = new android.graphics.drawable.GradientDrawable();
+        chip.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        chip.setColor((0x29 << 24) | (tint & 0x00FFFFFF));
+        noteIcon.setBackground(chip);
+        noteIcon.setImageResource(icon);
+        noteIcon.setColorFilter(tint);
+        noteText.setText(text);
+        note.animate().cancel();
+        note.setAlpha(0f);
+        note.setTranslationY(port ? dp(10) : -dp(10));
+        note.invalidate();
+        note.animate().alpha(1f).translationY(0).setDuration(220)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        ui.removeCallbacks(hideNote);
+        ui.postDelayed(hideNote, 2600);
+    }
+
+    void play() { play(null, false); }
+
+    /** Play: straight into the colony Home shows as Continue, or the game's menu when there is none. */
+    void playLatest() { play(model != null ? model.saveName : null, false); }
+
+    /**
+     * Starts the game. {@code loadSave}: a save the Mobile UI mod opens at once (null = main menu);
+     * {@code noExtraMods}: one run with only the game, its expansions, Harmony and Mobile UI.
+     */
+    void play(String loadSave, boolean noExtraMods) {
+        if (launching) return;
+        if (InstanceShortcuts.bringRunningGameToFront(this)) return;
+        GameInstance gi = model == null ? null : model.instance;
+        if (gi == null) { startActivity(new Intent(this, WelcomeActivity.class)); return; }
+        File gameDir = new File(gi.getGamePath());
+        boolean direct = DotnetEngine.isWaylith(gi) && DotnetEngine.isAvailable(this)
+                && gi.missingCoreFiles().isEmpty();
+        if (!direct) {
+            // Older engines keep their checks and prompts in the classic launcher for now.
+            Intent i = new Intent(this, LauncherActivity.class)
+                    .setAction(LauncherActivity.ACTION_LAUNCH_INSTANCE)
+                    .putExtra(LauncherActivity.EXTRA_LAUNCH_INSTANCE, gi.getName());
+            startActivity(i);
+            return;
+        }
+        launching = true;
+        boolean cloud = CloudSync.enabled(this);
+        // Play turns into the start's progress pill; the game's cover carries on from it.
+        morph = PlayMorph.start(this, cloud);
+        long tapped = android.os.SystemClock.uptimeMillis();
+        android.content.Context app = getApplicationContext();
+        if (cloud) {
+            // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
+            // for them (SavesGate) before it first reads the saves folder, under the start cover.
+            // If Steam stops answering for 15 s (or after 3 minutes in all), play what is here.
+            SavesGate.open(app);
+            LauncherPreferences.requireSingleton().getSharedPrefs().edit()
+                    .putString(KEY_PUSH_PENDING, gi.getName()).apply();
+            new Thread(() -> {
+                try {
+                    CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 180_000);
+                    if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
+                } finally {
+                    SavesGate.close(app);
+                }
+            }, "rd-cloud-pull").start();
+        }
+        new Thread(() -> {
+            SafeStart.settle(app, gameDir);
+            CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
+            BundledMobileUiMod.sync(app, gameDir);
+            if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
+            LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
+            Intent game = DotnetEngine.launchIntent(this, gi);
+            if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
+            if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
+            game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
+            HomeModel shown = model;
+            SeamlessStart.prepare(app, game, shown);
+            boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
+            // The pill gets a moment to settle before the game takes over.
+            long wait = Math.max(0, 560 - (android.os.SystemClock.uptimeMillis() - tapped));
+            ui.postDelayed(() -> {
+                if (isFinishing()) return;
+                // Home dips smoothly to black, then the game opens on black: the turn to landscape
+                // happens unseen, and the game's cover comes up out of the black (StartCover).
+                dipToBlack(() -> {
+                    if (isFinishing()) return;
+                    CrashWatch.started(gi);
+                    startActivity(game);
+                    overridePendingTransition(0, 0);
+                });
+            }, wait);
+        }, "rd-play").start();
+    }
+
+    private View blackout;
+
+    /** Fades the whole screen to black over 180 ms, then runs {@code then}. */
+    private void dipToBlack(Runnable then) {
+        android.widget.FrameLayout top = (android.widget.FrameLayout) getWindow().getDecorView();
+        if (blackout == null) {
+            blackout = new View(this);
+            blackout.setBackgroundColor(0xFF000000);
+            blackout.setClickable(true);   // nothing on Home can be tapped mid-fade
+            top.addView(blackout, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        }
+        blackout.animate().cancel();
+        blackout.setVisibility(View.VISIBLE);
+        blackout.setAlpha(0f);
+        blackout.animate().alpha(1f).setDuration(180)
+                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+                .withEndAction(then).start();
+    }
+
+    /** Back from the game: the black lifts off Home. */
+    private void liftBlack() {
+        View b = blackout;
+        if (b == null || b.getVisibility() != View.VISIBLE) return;
+        b.animate().cancel();
+        b.animate().alpha(0f).setStartDelay(40).setDuration(180)
+                .withEndAction(() -> b.setVisibility(View.GONE)).start();
+    }
+
+    @android.annotation.TargetApi(31)
+    private void splashToHome(android.window.SplashScreenView sv) {
+        View iconView = sv.getIconView();
+        View brand = findViewById(R.id.pd_brand_icon);
+        android.view.animation.Interpolator ease = new android.view.animation.DecelerateInterpolator(1.4f);
+        if (iconView != null && brand != null && brand.isShown() && brand.getWidth() > 0 && iconView.getWidth() > 0) {
+            int[] from = new int[2], to = new int[2];
+            iconView.getLocationOnScreen(from);
+            brand.getLocationOnScreen(to);
+            // The start screen's icon sits inside a larger box (Android draws it with padding): its
+            // visible part is about two thirds of the view.
+            float visible = iconView.getWidth() * 0.66f;
+            float scale = brand.getWidth() / Math.max(1f, visible);
+            float dx = (to[0] + brand.getWidth() / 2f) - (from[0] + iconView.getWidth() / 2f);
+            float dy = (to[1] + brand.getHeight() / 2f) - (from[1] + iconView.getHeight() / 2f);
+            iconView.animate().translationX(dx).translationY(dy).scaleX(scale).scaleY(scale)
+                    .setDuration(340).setInterpolator(ease).start();
+        }
+        // The icon lands on the brand mark while still clearly visible, then fades on top of it: no
+        // half-faded copy trailing beside the mark (seen frame by frame on Dec 12).
+        sv.animate().alpha(0f).setStartDelay(140).setDuration(320)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator(1.2f))
+                .withEndAction(sv::remove).start();
+    }
+
+    /** Play's progress pill while the game starts; put back once the player is home again. */
+    private PlayMorph morph;
+
+    /** After a game: put a run without extra mods back, and offer a way back in after a crash. */
+    private void afterGameCheck() {
+        if (InstanceShortcuts.isGameRunning(this)) return;
+        GameInstance gi = model == null ? null : model.instance;
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            if (gi != null) CrashWatch.restoreMods(gi);
+            boolean ask = DeviceResults.afterGame(app);
+            CrashWatch.Crash crash = CrashWatch.check(app);
+            if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
+                if (ask) ui.post(() -> { if (!isFinishing()) askDeviceResults(); });
+                return;
+            }
+            String autosave = CrashWatch.newestAutosave(gi);
+            ui.post(() -> { if (!isFinishing()) showCrashSheet(crash, autosave); });
+        }, "rd-crash-check").start();
+    }
+
+    /** Asked once, after the third game: share how the game runs on this phone (D2)? */
+    private void askDeviceResults() {
+        DeviceResults.markAsked();
+        android.content.Context app = getApplicationContext();
+        new Sheet(this, getString(R.string.pd_dr_ask_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_dr_ask_meta))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .confirm(getString(R.string.pd_dr_ask_yes), false, () -> {
+                    DeviceResults.setSwitchedOn(true);
+                    new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
+                })
+                .show();
+    }
+
+    private void showCrashSheet(CrashWatch.Crash crash, String autosave) {
+        Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again : R.string.pd_crash_meta))
+                .cancelLabel(getString(R.string.pd_crash_not_now));
+        Runnable restore = () -> play(autosave, false);
+        Runnable noMods = () -> play(null, true);
+        Runnable share = this::reportProblem;
+        if (crash.startsBadly || autosave == null) {
+            if (autosave != null) sh.item(R.drawable.ic_pd_s_restore, getString(R.string.pd_crash_restore), restore);
+            sh.item(R.drawable.ic_pd_s_share, getString(R.string.pd_crash_share), share);
+            sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
+        } else {
+            sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
+            sh.item(R.drawable.ic_pd_s_share, getString(R.string.pd_crash_share), share);
+            sh.confirm(getString(R.string.pd_crash_restore), false, restore);
+        }
+        sh.show();
+    }
+
+    /** The instance whose saves go up to Steam Cloud once its game has closed. */
+    private static final String KEY_PUSH_PENDING = "pd_cloud_push_pending";
+
+    /** After a game: send its newer saves up, quietly, once the game has really closed. */
+    private void pushAfterGame() {
+        android.content.SharedPreferences sp = LauncherPreferences.requireSingleton().getSharedPrefs();
+        String name = sp.getString(KEY_PUSH_PENDING, null);
+        if (name == null || InstanceShortcuts.isGameRunning(this)) return;
+        sp.edit().remove(KEY_PUSH_PENDING).apply();
+        GameInstance gi = model == null ? null : model.instance;
+        if (gi == null || !name.equals(gi.getName())) return;
+        new Thread(() -> {
+            // Runs as long as saves keep moving; gives up after 30 s without progress.
+            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, 30_000, 15 * 60_000);
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.moved > 0) say(getResources().getQuantityString(R.plurals.pd_cloud_pushed, r.moved, r.moved), Haptics.SUCCESS);
+                if (r.removed > 0) refreshHome();   // saves deleted elsewhere left: Home's colony may change
+                if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
+            });
+        }, "rd-cloud-push").start();
+    }
+
+    void openClassic(String screen) {
+        Intent i = new Intent(this, LauncherActivity.class);
+        if (screen != null) i.putExtra(LauncherActivity.EXTRA_OPEN, screen);
+        startActivity(i);
+    }
+
+    private Bitmap decodeHero(File f) {
+        try {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getPath(), o);
+            int target = Math.max(getResources().getDisplayMetrics().widthPixels,
+                    getResources().getDisplayMetrics().heightPixels);
+            int sample = 1;
+            while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= target) sample *= 2;
+            o = new BitmapFactory.Options();
+            o.inSampleSize = sample;
+            return BitmapFactory.decodeFile(f.getPath(), o);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

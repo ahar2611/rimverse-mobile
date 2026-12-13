@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RimDroid Mobile</string>
+    <string name="app_name">Rimverse Mobile</string>
+    <!-- Under the icon on the home screen: short, so it never gets cut. -->
+    <string name="app_short_name">Rimverse</string>
     <string name="launch">Launch</string>
     <string name="stop">Stop</string>
     <string name="install_instance">Install Instance (ZIP)…</string>
@@ -145,9 +147,9 @@ In the cloud: %2$s
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
     <string name="donate_title">Support development</string>
-    <string name="donate_message">Enjoying RimDroid and want to support it?\n\nMade and maintained by: ko-fi.com/udarmolota\n\nEvery bit helps keep the work going. Thank you! ❤</string>
+    <string name="donate_message">Enjoying RimDroid and want to support it?\n\nSupport it here: ko-fi.com/lanney\n\nEvery bit helps keep the work going. Thank you! ❤</string>
     <!-- External links. url_x carries what url_reddit used to. -->
-    <string name="url_github_releases" translatable="false">https://github.com/udarmolota/rimdroid/releases</string>
+    <string name="url_github_releases" translatable="false">https://github.com/ahar2611/rimverse-mobile/releases</string>
     <string name="url_x" translatable="false">https://x.com/rimdroid</string>
     <string name="url_reddit_sub" translatable="false">https://www.reddit.com/r/rimdroid/</string>
     <string name="on_screen_controls">On-screen controls</string>
@@ -214,7 +216,7 @@ In the cloud: %2$s
     <string name="editor_done">Done</string>
     <string name="editor_delete">Delete element</string>
     <string name="editor_reset_confirm">Reset all on-screen controls to the default layout?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">Settings</string>
     <string name="app_settings_theme">Theme</string>
     <string name="etc2_cache_title">Texture cache (MobileGlues)</string>
@@ -594,4 +596,542 @@ In the cloud: %2$s
     <string name="mods_update_current_one">This mod is up to date.</string>
     <string name="mods_update_found">Updates for %1$d mod(s)</string>
     <string name="mods_update_download">Download</string>
+    <!-- Premium launcher (premium.PremiumActivity). English only for now. -->
+    <string name="pd_continue">Continue</string>
+    <string name="pd_last_played">Last played</string>
+    <string name="pd_ready">Ready</string>
+    <string name="pd_play">Play</string>
+    <string name="pd_more">More</string>
+    <string name="pd_synced">Synced</string>
+    <string name="pd_update_ready">Update ready</string>
+    <string name="pd_install">Install</string>
+    <string name="pd_upd_title" translatable="false">Rimverse %1$s is ready</string>
+    <string name="pd_upd_meta" translatable="false">%1$s · your colonies and settings stay</string>
+    <string name="pd_upd_meta_plain" translatable="false">Your colonies and settings stay</string>
+    <string name="pd_upd_later" translatable="false">Later</string>
+    <string name="pd_upd_go" translatable="false">Update</string>
+    <string name="pd_upd_downloading" translatable="false">Downloading %1$d of %2$d MB</string>
+    <string name="pd_upd_downloading_plain" translatable="false">Downloading</string>
+    <string name="pd_upd_install_ready" translatable="false">Ready to install</string>
+    <string name="pd_upd_install_hint" translatable="false">Android asks you to confirm the update.</string>
+    <string name="pd_upd_failed" translatable="false">The update didn\'t finish downloading. Try again in a moment.</string>
+    <string name="pd_set_updates" translatable="false">Check for updates</string>
+    <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 6 hours</string>
+    <string name="pd_set_beta" translatable="false">Get beta updates</string>
+    <string name="pd_set_beta_meta" translatable="false">New things first, before everyone else</string>
+    <string name="pd_set_beta_chat" translatable="false">Join the beta chat</string>
+    <string name="pd_upd_title_beta" translatable="false">Rimverse %1$s beta is ready</string>
+    <string name="pd_set_version_current" translatable="false">%1$s · up to date</string>
+    <string name="pd_set_version_new" translatable="false">%1$s · %2$s ready</string>
+    <string name="pd_new_colony_title">Your first colony</string>
+    <string name="pd_welcome_label">Welcome</string>
+    <string name="pd_welcome_title">Your colony, anywhere.</string>
+    <string name="pd_welcome_meta">Get RimWorld to begin.</string>
+    <string name="pd_get_rimworld">Get RimWorld</string>
+    <string name="pd_menu_classic">Classic launcher (RimDroid)</string>
+    <string name="pd_menu_add_game">Add a game copy</string>
+    <string name="pd_menu_continue">Continue %1$s</string>
+    <string name="pd_menu_continue_last">Continue last colony</string>
+
+    <!-- Premium launcher: welcome, sign-in and setup -->
+    <string name="pd_brand">Rimverse</string>
+    <!-- Premium pages: Colonies, Mods, Settings, Developer mode -->
+    <string name="pd_c_title">Colonies</string>
+    <string name="pd_c_synced">synced %1$s</string>
+    <string name="pd_c_kept_cloud">%1$s (Steam Cloud copy)</string>
+    <string name="pd_c_kept_phone">%1$s (this phone\'s copy)</string>
+    <!-- The start, from Play to the game's menu (English only, like the mod's own text). -->
+    <string name="pd_start_saves" translatable="false">Getting your saves</string>
+    <string name="pd_start_step_game" translatable="false">Starting the game</string>
+    <string name="pd_start_step_files" translatable="false">Loading game files</string>
+    <string name="pd_start_step_mods" translatable="false">Loading mods</string>
+    <string name="pd_start_step_last" translatable="false">Almost there</string>
+    <string name="pd_cloud_pulling">Getting your latest saves from Steam Cloud…</string>
+    <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
+    <plurals name="pd_cloud_pushed">
+        <item quantity="one">%d save sent to Steam Cloud</item>
+        <item quantity="other">%d saves sent to Steam Cloud</item>
+    </plurals>
+    <string name="pd_set_cloud_sync">Sync saves with Steam Cloud</string>
+    <plurals name="pd_c_count">
+        <item quantity="one">%d save</item>
+        <item quantity="other">%d saves</item>
+    </plurals>
+    <string name="pd_c_cloud">Steam Cloud</string>
+    <string name="pd_c_empty">Your colonies show up here once you save a game.</string>
+    <string name="pd_c_import">Import</string>
+    <string name="pd_c_backups">Backups</string>
+    <string name="pd_c_backups_meta">Tap one to bring it back as a save.</string>
+    <string name="pd_c_day">Day %1$d</string>
+    <plurals name="pd_c_colonists">
+        <item quantity="one">%1$d colonist</item>
+        <item quantity="other">%1$d colonists</item>
+    </plurals>
+    <plurals name="pd_mf_missing">
+        <item quantity="one">%1$d mod missing</item>
+        <item quantity="other">%1$d mods missing</item>
+    </plurals>
+    <plurals name="pd_mf_extra">
+        <item quantity="one">%1$d extra mod</item>
+        <item quantity="other">%1$d extra mods</item>
+    </plurals>
+    <string name="pd_mf_order">Mod order differs</string>
+    <string name="pd_mf_title">%1$s used other mods</string>
+    <string name="pd_mf_meta">Fix and play only changes which mods are on. Nothing is deleted.</string>
+    <string name="pd_mf_missing_h">Missing · %1$d</string>
+    <string name="pd_mf_extra_h">Not in this save · %1$d</string>
+    <string name="pd_mf_order_h">Order</string>
+    <plurals name="pd_mf_order_n">
+        <item quantity="one">%1$d mod goes back to the order this save had.</item>
+        <item quantity="other">%1$d mods go back to the order this save had.</item>
+    </plurals>
+    <string name="pd_mf_by">by %1$s</string>
+    <string name="pd_mf_download">Download</string>
+    <string name="pd_mf_downloading">Downloading</string>
+    <string name="pd_mf_added">Added</string>
+    <string name="pd_mf_turns_on">Turns on</string>
+    <string name="pd_mf_not_here">Not on this phone</string>
+    <string name="pd_mf_off">Off for this save</string>
+    <string name="pd_mf_installed">Stays installed</string>
+    <string name="pd_mf_not_now">Not now</string>
+    <string name="pd_mf_fix">Fix and play</string>
+    <string name="pd_mf_failed">Couldn\'t change the mod list</string>
+    <string name="pd_wn_title">What\'s new</string>
+    <string name="pd_wn_version">Version %1$s</string>
+    <string name="pd_wn_all">All notes</string>
+    <string name="pd_wn_ok">Got it</string>
+    <string name="pd_set_whats_new">What\'s new after updates</string>
+    <string name="pd_st_title">Storage</string>
+    <string name="pd_st_back">Settings ›</string>
+    <string name="pd_st_back_a11y">Back to Settings</string>
+    <string name="pd_st_measuring">Measuring…</string>
+    <string name="pd_st_used">used by RimWorld · %1$s free on phone</string>
+    <string name="pd_st_game">Game</string>
+    <string name="pd_st_expansions">Expansions</string>
+    <string name="pd_st_mods">Mods</string>
+    <string name="pd_st_saves">Saves</string>
+    <string name="pd_st_backups">Backups</string>
+    <string name="pd_st_logs">Logs</string>
+    <string name="pd_st_caches">Caches</string>
+    <string name="pd_st_free_up">Free up space</string>
+    <string name="pd_st_cache">Clear caches</string>
+    <string name="pd_st_cache_meta">%1$s. Made again when needed.</string>
+    <string name="pd_st_nothing">Nothing to clear right now</string>
+    <string name="pd_st_clear">Clear</string>
+    <string name="pd_st_backups_old">Delete old backups</string>
+    <plurals name="pd_st_backups_meta">
+        <item quantity="one">%1$d backup, %2$s. Keeps the newest %3$d of each colony.</item>
+        <item quantity="other">%1$d backups, %2$s. Keeps the newest %3$d of each colony.</item>
+    </plurals>
+    <string name="pd_st_review">Review</string>
+    <string name="pd_st_safe">Your saves, mods and the game are never removed from here.</string>
+    <string name="pd_st_close_game">Close the game first, then clear caches.</string>
+    <string name="pd_st_wait_download">Wait for the download to finish, then clear caches.</string>
+    <string name="pd_st_cache_textures">Texture cache</string>
+    <string name="pd_st_cache_app">Downloads and pictures</string>
+    <string name="pd_st_cache_q">Clear %1$s of caches?</string>
+    <string name="pd_st_cache_q_meta">The game may take a little longer to start once.</string>
+    <plurals name="pd_st_backups_q">
+        <item quantity="one">Delete %1$d old backup?</item>
+        <item quantity="other">Delete %1$d old backups?</item>
+    </plurals>
+    <plurals name="pd_st_backups_q_meta">
+        <item quantity="one">The newest backup of each colony stays.</item>
+        <item quantity="other">The newest %1$d backups of each colony stay.</item>
+    </plurals>
+    <string name="pd_st_backup_row">%1$s, %2$s</string>
+    <string name="pd_st_delete">Delete</string>
+    <string name="pd_st_freed">Freed %1$s</string>
+    <string name="pd_st_freed_none">Nothing was removed</string>
+    <string name="pd_wg_name_small">Colony</string>
+    <string name="pd_wg_name_wide">Colony, wide</string>
+    <string name="pd_wg_desc">Your last colony, one tap from Continue</string>
+    <string name="pd_wg_continue">Continue</string>
+    <string name="pd_wg_start">Start a colony</string>
+    <string name="pd_wg_open">Open</string>
+    <string name="pd_wg_label">CONTINUE</string>
+    <string name="pd_wg_label_new">READY</string>
+    <string name="pd_wg_saved">Saved %1$s</string>
+    <string name="pd_wg_no_save">No save yet</string>
+    <string name="pd_wg_preview_name">Your colony</string>
+    <string name="pd_wg_no_game">Set up RimWorld to play</string>
+    <string name="pd_set_bg">Theme</string>
+    <!-- For screen readers only: the picker shows pictures, no names. Same order as HomeBackground.ALL. -->
+    <string-array name="pd_bg_names">
+        <item>Ringed world</item>
+        <item>Amber world</item>
+        <item>Crimson world</item>
+    </string-array>
+    <string name="pd_set_save_library">Mod warnings on saves</string>
+    <string name="pd_c_latest">Latest · %1$s</string>
+    <string name="pd_c_latest_only">Latest</string>
+    <string name="pd_c_back_up">Back up</string>
+    <string name="pd_c_play_this">Play this colony</string>
+    <string name="pd_c_export">Save a copy to the phone</string>
+    <string name="pd_c_delete">Delete</string>
+    <string name="pd_c_delete_title">Delete %1$s?</string>
+    <string name="pd_c_delete_title_day">Delete %1$s (day %2$d)?</string>
+    <string name="pd_c_delete_meta">It moves to Backups, so you can bring it back later.</string>
+    <string name="pd_c_deleted">Moved to Backups</string>
+    <string name="pd_c_delete_cloud_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from Steam Cloud, so your PC won\'t get it back.</string>
+    <string name="pd_c_delete_here">Only on this phone</string>
+    <string name="pd_c_delete_everywhere">Delete everywhere</string>
+    <string name="pd_c_deleted_everywhere">Deleted here and from Steam Cloud</string>
+    <string name="pd_c_cloud_delete_failed">Moved to Backups. It couldn\'t be removed from Steam Cloud, so it may come back.</string>
+    <string name="pd_c_backed_up">Backed up</string>
+    <string name="pd_c_no_backups">No backups yet</string>
+    <string name="pd_c_restored">Restored as %1$s</string>
+    <string name="pd_c_imported">Save added</string>
+    <string name="pd_c_exported">Copy saved</string>
+    <string name="pd_c_not_a_save">Pick a RimWorld save (.rws).</string>
+    <string name="pd_c_failed">That didn\'t work. Try again.</string>
+    <string name="pd_m_title">Mods</string>
+    <string name="pd_m_on">%1$d on</string>
+    <string name="pd_m_on_short">On</string>
+    <string name="pd_m_off">Off</string>
+    <string name="pd_m_by">by %1$s</string>
+    <string name="pd_m_built_in">Built in</string>
+    <string name="pd_m_always_on">Rimverse Mobile is always on</string>
+    <string name="pd_m_needed_on">Rimverse Mobile needs Harmony, so it stays on</string>
+    <string name="pd_m_harmony">Needed by most mods</string>
+    <string name="pd_m_empty">No mods yet. Add some from the Workshop.</string>
+    <string name="pd_m_browse">Browse</string>
+    <string name="pd_m_paste">Paste link</string>
+    <string name="pd_m_add_title">Add from the Workshop</string>
+    <string name="pd_m_add_meta">Copy a mod\'s link in Steam, then paste it here. Or browse the Workshop.</string>
+    <string name="pd_m_paste_none">Copy a mod\'s Workshop link first.</string>
+    <plurals name="pd_m_sorted_n">
+        <item quantity="one">%d mod on · load order sorted, no conflicts</item>
+        <item quantity="other">%d mods on · load order sorted, no conflicts</item>
+    </plurals>
+    <string name="pd_m_none_on">All mods are off</string>
+    <string name="pd_m_missing">Missing: %1$s</string>
+    <string name="pd_m_incompatible">Don\'t work together: %1$s</string>
+    <string name="pd_m_running">Close the game to change mods</string>
+    <string name="pd_m_failed">That didn\'t work. Try again.</string>
+    <string name="pd_m_workshop_page">Workshop page</string>
+    <string name="pd_m_remove">Remove</string>
+    <string name="pd_m_remove_title">Remove %1$s?</string>
+    <string name="pd_m_remove_meta">You can add it again from the Workshop.</string>
+    <string name="pd_set_title">Settings</string>
+    <string name="pd_set_downloads">Downloads</string>
+    <string name="pd_perf_title">Performance</string>
+    <string name="pd_perf_battery">Battery</string>
+    <string name="pd_perf_balanced">Balanced</string>
+    <string name="pd_perf_smooth">Smooth</string>
+    <string name="pd_perf_battery_head">Longest play on a charge</string>
+    <string name="pd_perf_battery_meta">30 fps, 60 Hz screen and a slightly softer picture.</string>
+    <string name="pd_perf_balanced_head">Smooth play, cool phone</string>
+    <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
+    <string name="pd_perf_smooth_head">Everything your screen can do</string>
+    <string name="pd_perf_smooth_meta">Up to 120 fps and 120 Hz on phones that have it. Uses more battery.</string>
+    <string name="pd_perf_low">Battery preset when low</string>
+    <string name="pd_perf_low_meta">Under 15% and not charging. Back on charge.</string>
+    <string name="pd_perf_low_toast">Battery low: switched to Battery preset</string>
+    <string name="pd_perf_next_game">Takes effect next time you play</string>
+    <string name="pd_dev_fps">Frame rate cap</string>
+    <string name="pd_dev_fps_preset">From preset</string>
+    <string name="pd_set_game">Game</string>
+    <string name="pd_set_fps">Frame rate</string>
+    <string name="pd_set_fps_max">Max</string>
+    <string name="pd_set_fps_n">%1$d fps</string>
+    <string name="pd_set_hud">Performance overlay</string>
+    <string name="pd_set_hud_off">Off</string>
+    <string name="pd_set_hud_fps">FPS</string>
+    <string name="pd_set_hud_full">Full</string>
+    <string name="pd_set_haptics">Haptics</string>
+    <string name="pd_set_haptics_sub">Gentle taps in the app and the game</string>
+    <string name="pd_set_account">Account</string>
+    <string name="pd_set_steam">Steam account</string>
+    <string name="pd_set_signed_in">Signed in</string>
+    <string name="pd_set_signed_out">Not signed in</string>
+    <string name="pd_set_steam_later">You\'ll be asked to sign in when it\'s needed.</string>
+    <string name="pd_set_sign_out_title">Sign out of Steam?</string>
+    <string name="pd_set_sign_out_meta">Signed in as %1$s.</string>
+    <string name="pd_set_sign_out">Sign out</string>
+    <string name="pd_set_about">About</string>
+    <string name="pd_set_version">Version</string>
+    <string name="pd_set_report">Report a problem</string>
+    <string name="pd_set_icon">App icon</string>
+    <string name="pd_set_community">Community</string>
+    <string name="pd_link_website">Website</string>
+    <string name="pd_link_discord">Discord</string>
+    <string name="pd_link_kofi">Support on Ko-fi</string>
+    <string name="pd_set_licenses">Licenses</string>
+    <string name="pd_lic_all">All notices</string>
+    <string name="pd_done">Done</string>
+    <string name="pd_dev_title">Developer</string>
+    <string name="pd_dev_classic">Classic launcher (RimDroid)</string>
+    <string name="pd_dev_add_copy">Add a game copy from a file</string>
+    <string name="pd_dev_download">Game downloads</string>
+    <string name="pd_dev_gog">Sign in with GOG</string>
+    <string name="pd_dev_cloud">Steam Cloud, manual</string>
+    <string name="pd_dev_mods">Mods, advanced</string>
+    <string name="pd_dev_welcome">First-run screens</string>
+    <string name="pd_dev_mode">Developer mode</string>
+    <string name="pd_dev_on">Developer mode is on</string>
+    <string name="pd_dev_off">Developer mode is off</string>
+    <string name="pd_dev_already">Developer mode is already on</string>
+    <plurals name="pd_dev_taps">
+        <item quantity="one">%d more tap</item>
+        <item quantity="other">%d more taps</item>
+    </plurals>
+    <string name="pd_w_title">Your colony,\nanywhere.</string>
+    <string name="pd_w_meta">Sign in to bring your game, expansions and saves.</string>
+    <string name="pd_w_scan_title">Scan with Steam</string>
+    <string name="pd_w_scan_meta">From the Steam app on another device</string>
+    <string name="pd_w_continue">Continue with Steam</string>
+    <string name="pd_w_other">Other ways to sign in</string>
+    <string name="pd_w_account">Steam account name</string>
+    <string name="pd_w_password">Password</string>
+    <string name="pd_w_sign_in">Sign in</string>
+    <string name="pd_w_back">Back</string>
+    <string name="pd_w_approve_title">Approve in the Steam app</string>
+    <string name="pd_w_approve_meta">A sign-in request is waiting on your phone.</string>
+    <string name="pd_w_connecting">Connecting to Steam</string>
+    <string name="pd_w_connecting_meta">A sign-in request will come to your Steam app in a moment.</string>
+    <string name="pd_w_slow_meta">Your connection is slow. Still trying.</string>
+    <string name="pd_w_code_title">Steam Guard code</string>
+    <string name="pd_w_code_app">Enter the code from the Steam app.</string>
+    <string name="pd_w_code_email">Enter the code sent to %1$s.</string>
+    <string name="pd_w_code_wrong">That code didn\'t work. Try again.</string>
+    <string name="pd_w_code_hint">Code</string>
+    <string name="pd_w_confirm">Confirm</string>
+    <string name="pd_w_wrong_password">Wrong account name or password.</string>
+    <string name="pd_w_too_many">Too many tries. Wait a few minutes, then sign in again.</string>
+    <string name="pd_w_declined">The sign-in was declined in the Steam app.</string>
+    <string name="pd_w_timed_out">The sign-in request ran out of time. Try again.</string>
+    <string name="pd_w_no_connection">Can\'t reach Steam. Check your connection and try again.</string>
+    <string name="pd_w_expired">Your Steam sign-in expired. Sign in again.</string>
+    <string name="pd_w_signed_in_qr">Signed in</string>
+    <string name="pd_menu_qr">Sign in with a QR code</string>
+    <string name="pd_menu_gog">Sign in with GOG</string>
+    <string name="pd_menu_import">Use a game copy</string>
+    <string name="pd_s_label">Getting RimWorld ready</string>
+    <string name="pd_s_signing_in">Signing in</string>
+    <string name="pd_s_installing">Almost there</string>
+    <string name="pd_s_eta_minutes">About %1$d minutes</string>
+    <string name="pd_s_eta_minute">About a minute</string>
+    <string name="pd_s_eta_starting">Starting</string>
+    <string name="pd_s_with">With your expansions</string>
+    <string name="pd_s_background">Continue in background</string>
+    <string name="pd_s_failed_title">That didn\'t work</string>
+    <string name="pd_s_failed_meta">Check your connection and try again.</string>
+    <string name="pd_s_retry">Try again</string>
+    <string name="pd_s_done">Ready</string>
+    <!-- Store page -->
+    <string name="pd_s_title">Store</string>
+    <string name="pd_s_count">%1$d of %2$d expansions</string>
+    <string name="pd_s_expansions">Expansions</string>
+    <string name="pd_s_mods">Mods</string>
+    <string name="pd_s_installed">Installed</string>
+    <string name="pd_s_get">On Steam</string>
+    <string name="pd_s_royalty">Nobles, titles and psychic powers</string>
+    <string name="pd_s_ideology">Beliefs, rituals and relics</string>
+    <string name="pd_s_biotech">Children, genes and mechanoids</string>
+    <string name="pd_s_anomaly">Dark horrors and the monolith</string>
+    <string name="pd_s_odyssey">Gravships and new worlds</string>
+    <string name="pd_s_workshop">Steam Workshop</string>
+    <string name="pd_s_workshop_meta">Thousands of mods made by players. Pick the ones you like and they\'re added to your game, switched on and sorted.</string>
+    <string name="pd_s_browse">Browse the Workshop</string>
+    <string name="pd_s_no_browser">No browser to open Steam with</string>
+
+    <!-- Workshop -->
+    <string name="pd_back">Back</string>
+    <!-- Workshop in the app's own look -->
+    <string name="pd_wb_title">Workshop</string>
+    <string name="pd_wb_browse">BROWSE</string>
+    <string name="pd_wb_popular">Popular</string>
+    <string name="pd_wb_subscribed">Most subscribed</string>
+    <string name="pd_wb_newest">Newest</string>
+    <string name="pd_wb_updated">Recently updated</string>
+    <string name="pd_wb_relevance">Best match</string>
+    <string name="pd_wb_mine">My mods</string>
+    <string name="pd_wb_day">Today</string>
+    <string name="pd_wb_week">This week</string>
+    <string name="pd_wb_month">This month</string>
+    <string name="pd_wb_3months">3 months</string>
+    <string name="pd_wb_6months">6 months</string>
+    <string name="pd_wb_year">This year</string>
+    <string name="pd_wb_all_time">All time</string>
+    <string name="pd_wb_popular_for">Popular for</string>
+    <string name="pd_wb_search_hint">Search mods</string>
+    <string name="pd_wb_clear_search">Clear search</string>
+    <string name="pd_wb_filters">Filters</string>
+    <string name="pd_wb_filters_n">Filters · %1$d</string>
+    <string name="pd_wb_results">%1$s results</string>
+    <string name="pd_wb_one_result">1 result</string>
+    <string name="pd_wb_mine_count">%1$d from the Workshop</string>
+    <string name="pd_wb_empty">Nothing matches</string>
+    <string name="pd_wb_empty_meta">Try other words or fewer filters.</string>
+    <string name="pd_wb_mine_empty">No Workshop mods yet</string>
+    <string name="pd_wb_mine_empty_meta">Mods you add here show up in this list.</string>
+    <string name="pd_wb_loading">Loading…</string>
+    <string name="pd_wb_load_failed">Couldn\'t load more. Tap to try again.</string>
+    <string name="pd_wb_in_search">SEARCH IN</string>
+    <string name="pd_wb_in_all">All text</string>
+    <string name="pd_wb_in_title">Title</string>
+    <string name="pd_wb_in_description">Description</string>
+    <string name="pd_wb_type">TYPE</string>
+    <string name="pd_wb_type_mod">Mods</string>
+    <string name="pd_wb_type_translation">Translations</string>
+    <string name="pd_wb_type_scenario">Scenarios</string>
+    <string name="pd_wb_version">GAME VERSION</string>
+    <string name="pd_wb_expansions">EXPANSIONS</string>
+    <string name="pd_wb_expansions_meta">Tap once: needs it. Tap again: works without it.</string>
+    <string name="pd_wb_needs_x">Needs %1$s</string>
+    <string name="pd_wb_without_x">Without %1$s</string>
+    <string name="pd_wb_owned_only">Only ones my expansions can run</string>
+    <string name="pd_wb_show">SHOW</string>
+    <string name="pd_wb_items">Single mods</string>
+    <string name="pd_wb_collections">Collections</string>
+    <string name="pd_wb_incompatible">Only items marked incompatible</string>
+    <string name="pd_wb_created">MADE</string>
+    <string name="pd_wb_updated_when">UPDATED</string>
+    <string name="pd_wb_any_time">Any time</string>
+    <string name="pd_wb_past_week">Past week</string>
+    <string name="pd_wb_past_month">Past month</string>
+    <string name="pd_wb_past_3months">Past 3 months</string>
+    <string name="pd_wb_past_year">Past year</string>
+    <string name="pd_wb_pick_dates">Pick dates…</string>
+    <string name="pd_wb_on_phones">ON PHONES</string>
+    <string name="pd_wb_phone_any">Any</string>
+    <string name="pd_wb_phone_works">Works on phones</string>
+    <string name="pd_wb_phone_untested">Not tested yet</string>
+    <string name="pd_wb_phone_no_broken">Hide broken</string>
+    <string name="pd_wb_hide_mine">Hide mods I have</string>
+    <string name="pd_wb_reset">Reset</string>
+    <string name="pd_wb_apply">Show results</string>
+    <string name="pd_wb_untested">Not tested on phones yet</string>
+    <string name="pd_wb_add">Add to my mods</string>
+    <string name="pd_wb_add_collection">Add the whole collection</string>
+    <string name="pd_wb_have_it">In your mods</string>
+    <string name="pd_wb_adding">Adding…</string>
+    <string name="pd_wb_add_short">Add</string>
+    <string name="pd_wb_updated_ago">Updated %1$s</string>
+    <string name="pd_wb_players">%1$s players</string>
+    <string name="pd_wb_works_with_game">Works with your game</string>
+    <string name="pd_wb_made_for">Made for %1$s</string>
+    <string name="pd_wb_collection">Collection · %1$d mods</string>
+    <string name="pd_wb_needs">NEEDS</string>
+    <string name="pd_wb_in_collection">IN THIS COLLECTION</string>
+    <string name="pd_wb_already_have">Already in your mods</string>
+    <string name="pd_wb_comes_along">Added with it</string>
+    <string name="pd_wb_about">ABOUT</string>
+    <string name="pd_wb_open_steam">Open on Steam</string>
+    <string name="pd_wb_copy_link">Copy link</string>
+    <string name="pd_wb_link_copied">Link copied</string>
+    <string name="pd_wb_add_q">Add %1$s?</string>
+    <string name="pd_wb_needs_one">It needs %1$s, so that comes along too.</string>
+    <string name="pd_wb_needs_many">It needs %1$d other mods, so they come along too.</string>
+    <string name="pd_wb_add_both">Add both</string>
+    <string name="pd_wb_add_all_n">Add all %1$d</string>
+    <string name="pd_wb_add_collection_q">Add this collection?</string>
+    <string name="pd_wb_collection_meta">%1$d mods download one after another.</string>
+    <string name="pd_wb_added_one">Added %1$s. Ready next time you play.</string>
+    <string name="pd_wb_added_many">Added %1$d mods. Ready next time you play.</string>
+    <string name="pd_wb_added_off">Added. Switch it on in Mods.</string>
+    <string name="pd_wb_queued">Adding %1$s…</string>
+    <string name="pd_wb_steam_page">Steam\'s own Workshop page</string>
+    <string name="pd_wb_mod_gone">This mod isn\'t on the Workshop anymore.</string>
+    <string name="pd_set_native_workshop">Workshop in the app\'s look</string>
+    <string name="pd_set_native_workshop_meta">Off: Steam\'s own Workshop page</string>
+    <string name="pd_ws_title">Steam Workshop</string>
+    <string name="pd_ws_hint">Tap download on a mod to add it</string>
+    <string name="pd_ws_add">Add to download</string>
+    <string name="pd_ws_on_list">✓ Added</string>
+    <string name="pd_ws_download">Download</string>
+    <plurals name="pd_ws_download_n">
+        <item quantity="one">Download %d mod</item>
+        <item quantity="other">Download %d mods</item>
+    </plurals>
+    <plurals name="pd_ws_confirm">
+        <item quantity="one">Download %d mod?</item>
+        <item quantity="other">Download %d mods?</item>
+    </plurals>
+    <string name="pd_ws_and_more">and %d more</string>
+    <string name="pd_ws_downloading">Downloading %1$d of %2$d</string>
+    <string name="pd_ws_installing">Adding to your game…</string>
+    <string name="pd_ws_stop">Stop</string>
+    <plurals name="pd_ws_added">
+        <item quantity="one">%d mod added</item>
+        <item quantity="other">%d mods added</item>
+    </plurals>
+    <string name="pd_ws_added_on">Switched on and sorted, ready for your next game.</string>
+    <string name="pd_ws_added_off">Switch them on in Mods.</string>
+    <string name="pd_ws_failed">Couldn\'t get: %1$s. Some mods can only be downloaded with the game on a PC.</string>
+    <string name="pd_ws_stopped">Download stopped</string>
+    <string name="pd_ws_none">Nothing was downloaded</string>
+    <string name="pd_ws_go_mods">Go to Mods</string>
+    <string name="pd_ws_keep_browsing">Keep browsing</string>
+    <string name="pd_ws_text_larger">Larger text</string>
+    <string name="pd_ws_text_smaller">Smaller text</string>
+    <string name="pd_ws_front_page">Workshop front page</string>
+    <string name="pd_ws_clear">Clear the download list</string>
+    <string name="pd_ws_offline">Can\'t reach Steam</string>
+    <string name="pd_ws_offline_meta">Check your connection and try again.</string>
+    <string name="pd_ws_retry">Try again</string>
+    <string name="pd_ws_game_running">The game is open</string>
+    <string name="pd_ws_game_running_meta">Close the game first, then download.</string>
+
+    <!-- Report a problem -->
+    <string name="pd_report_preparing">Gathering the game\'s logs…</string>
+    <string name="pd_report_failed">Couldn\'t gather the logs</string>
+    <string name="pd_report_title">Send the report with</string>
+    <string name="pd_report_subject">Rimverse Mobile problem report</string>
+    <string name="pd_crash_title">Rimverse closed unexpectedly</string>
+    <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
+    <string name="pd_crash_meta_again">It stopped twice while starting. One start with only the core mods usually gets it going.</string>
+    <string name="pd_crash_restore">Load autosave</string>
+    <string name="pd_crash_no_mods">Core mods only</string>
+    <string name="pd_crash_share">Share log</string>
+    <string name="pd_crash_not_now">Not now</string>
+    <string name="pd_set_crash_recovery">Offer recovery after a crash</string>
+    <string name="pd_set_seamless">Seamless start</string>
+    <string name="pd_set_share_results">Share how the game runs</string>
+    <string name="pd_set_share_results_meta">Frame rate, chip and play time. No names.</string>
+    <string name="pd_dr_ask_title">Help others pick a phone?</string>
+    <string name="pd_dr_ask_meta">After a game of 5 minutes or more, share this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_yes">Share</string>
+    <string name="pd_set_phone_votes">Phone votes on mods</string>
+    <string name="pd_set_app_shortcuts">App icon shortcuts</string>
+    <string name="pd_sc_continue">Continue</string>
+    <string name="pd_sc_continue_long">Continue %1$s</string>
+    <string name="pd_sc_colonies">Colonies</string>
+    <string name="pd_sc_mods">Mods</string>
+    <string name="pd_set_ready_notices">Tell me when downloads finish</string>
+    <string name="pd_dl_game">Getting RimWorld ready</string>
+    <string name="pd_dl_game_ready">RimWorld is ready to play</string>
+    <string name="pd_dl_tap_to_play">Tap to play</string>
+    <string name="pd_dl_mods">Downloading mods</string>
+    <string name="pd_dl_mods_ready">Mods are ready</string>
+    <string name="pd_dl_installing">Putting them in the game</string>
+    <string name="pd_dl_mod_n_of">Mod %1$d of %2$d</string>
+    <string name="pd_dl_min_left">about %1$d min left</string>
+    <string name="pd_dl_hours_left">about %1$d h left</string>
+    <plurals name="pd_dl_mods_ready_meta">
+        <item quantity="one">%1$d mod added and switched on</item>
+        <item quantity="other">%1$d mods added and switched on</item>
+    </plurals>
+    <string name="pd_votes_works">Works on phone · %1$d</string>
+    <string name="pd_votes_slow">Slow on phone</string>
+    <string name="pd_votes_broken">Broken on phone</string>
+    <string name="pd_rp_title">Report a problem</string>
+    <string name="pd_rp_what">What happened?</string>
+    <string name="pd_rp_steps">How can we make it happen? (optional)</string>
+    <string name="pd_rp_log">Attach log</string>
+    <string name="pd_rp_shot">Attach screenshot</string>
+    <string name="pd_rp_shot_none">None</string>
+    <string name="pd_rp_shot_added">Added · tap to remove</string>
+    <string name="pd_rp_discord">Your Discord name, so we can reply (optional)</string>
+    <string name="pd_rp_info">What gets sent</string>
+    <string name="pd_rp_share">Share instead</string>
+    <string name="pd_rp_send">Send</string>
+    <string name="pd_rp_sending">Sending…</string>
+    <string name="pd_rp_too_short">Tell us a little more first.</string>
+    <string name="pd_rp_sent">Sent. Thanks!</string>
+    <string name="pd_rp_open_discord">Open in Discord</string>
+    <string name="pd_rp_done">Done</string>
+    <string name="pd_rp_queued">Saved for later</string>
+    <string name="pd_rp_queued_meta">It goes out on its own once you\'re back online.</string>
 </resources>

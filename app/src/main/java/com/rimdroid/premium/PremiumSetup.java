@@ -1,0 +1,319 @@
+package com.rimdroid.premium;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
+
+import com.rimdroid.AppStorage;
+import com.rimdroid.DownloadKeepAliveService;
+import com.rimdroid.InstallerService;
+import com.rimdroid.SteamDownloadSpike;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Getting RimWorld ready, start to finish, with nothing to pick: sign in (password with Steam app
+ * approval, or a stored session), download the game together with every owned expansion straight
+ * into the app's storage, then install it as an instance. One run at a time; it outlives the screen
+ * (a foreground service keeps the process alive), and the screen re-attaches to watch it.
+ */
+public final class PremiumSetup implements SteamDownloadSpike.Listener {
+    private static final String TAG = "RimDroid/Setup";
+    private static final PremiumSetup INSTANCE = new PremiumSetup();
+
+    public static PremiumSetup get() { return INSTANCE; }
+
+    public enum Phase { IDLE, SIGNING_IN, APPROVE, CODE, DOWNLOADING, INSTALLING, DONE, FAILED }
+
+    /** What the screen shows. Called on the main thread. */
+    public interface View {
+        void onSetupChanged(PremiumSetup s);
+    }
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private Context app;
+    private View view;
+    private SteamDownloadSpike active;
+    private BroadcastReceiver installReceiver;
+
+    private volatile Phase phase = Phase.IDLE;
+    private volatile int percent;
+    private volatile long etaMillis = -1;
+    private volatile boolean codeWasWrong;
+    private volatile String codeEmail;
+    private volatile String error;
+    private volatile boolean sessionRejected;
+    private final List<String> expansions = new ArrayList<>();
+    private CompletableFuture<String> pendingCode;
+    private long percentStartAt;
+    private int percentStart;
+
+    private String previousLast;
+
+    private PremiumSetup() { }
+
+    public Phase phase() { return phase; }
+    /** Reaching Steam is taking long (bad network): the sign-in screen says it is still trying. */
+    public boolean slow() { return slow && phase == Phase.SIGNING_IN; }
+    private volatile boolean slow;
+    public int percent() { return percent; }
+    /** Estimated time left, or -1 until there is enough progress to tell. */
+    public long etaMillis() { return etaMillis; }
+    public boolean codeWasWrong() { return codeWasWrong; }
+    /** The address a code was mailed to, or null for a Steam app code. */
+    public String codeEmail() { return codeEmail; }
+    public String error() { return error; }
+    /** The stored session was refused and has been forgotten: the player signs in again. */
+    public boolean sessionRejected() { return sessionRejected; }
+    public synchronized List<String> expansions() { return new ArrayList<>(expansions); }
+    public boolean isRunning() {
+        Phase p = phase;
+        return p != Phase.IDLE && p != Phase.DONE && p != Phase.FAILED;
+    }
+
+    public void attach(View v) {
+        view = v;
+        if (v != null) v.onSetupChanged(this);
+    }
+
+    public void detach(View v) {
+        if (view == v) view = null;
+    }
+
+    /** With a password: Steam asks for approval in the Steam app (or a code), then keeps a session. */
+    public void startWithPassword(Context context, String user, String password) {
+        signInOnly = false;
+        start(context, new SteamDownloadSpike(user, password, 0L, false, SteamDownloadSpike.Version.V1_7, this)
+                .persistentSession(true), Phase.SIGNING_IN);
+    }
+
+    /** With the stored session: no sign-in step at all. */
+    public void startWithSession(Context context, SteamAccount account) {
+        signInOnly = false;
+        start(context, new SteamDownloadSpike(null, null, 0L, false, SteamDownloadSpike.Version.V1_7, this)
+                .withSession(account.accountName, account.refreshToken), Phase.DOWNLOADING);
+    }
+
+    /** A game is already here: sign in to keep a session (Steam Cloud sync), download nothing. */
+    public void startSignInOnly(Context context, String user, String password) {
+        signInOnly = true;
+        start(context, new SteamDownloadSpike(user, password, 0L, false, SteamDownloadSpike.Version.V1_7, this)
+                .persistentSession(true).signInOnly(true), Phase.SIGNING_IN);
+    }
+
+    private volatile boolean signInOnly;
+
+    private synchronized void start(Context context, SteamDownloadSpike dl, Phase first) {
+        if (isRunning()) return;
+        app = context.getApplicationContext();
+        // A copy installed beside an existing game must not take over Home's Play.
+        previousLast = HomeModel.hasGame()
+                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
+        error = null;
+        sessionRejected = false;
+        percent = 0;
+        etaMillis = -1;
+        percentStartAt = 0;
+        gameFraction = 0f;
+        expansionFractions.clear();
+        expansions.clear();
+        active = dl.directInstall(true);
+        set(first);
+        // Also while only signing in: approving means switching to the Steam app, and in the
+        // background, without this, the connection drops and Steam asks for approval again.
+        try {
+            DownloadKeepAliveService.start(app, signInOnly ? "Signing in to Steam" : "Getting RimWorld ready");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "keep-alive refused", e);
+        }
+        new Thread(active, "rd-premium-setup").start();
+    }
+
+    /** The code the player typed (Steam app code or the one mailed to them). */
+    public synchronized void submitCode(String code) {
+        CompletableFuture<String> f = pendingCode;
+        pendingCode = null;
+        if (f != null) {
+            set(Phase.APPROVE);
+            f.complete(code == null ? "" : code.trim());
+        }
+    }
+
+    public synchronized void cancel() {
+        SteamDownloadSpike dl = active;
+        if (dl != null) dl.cancel();
+    }
+
+    /** Back to the start after a failure the player has seen. */
+    public synchronized void reset() {
+        if (!isRunning()) { phase = Phase.IDLE; error = null; }
+    }
+
+    // ---- downloader callbacks (background threads) ----
+
+    @Override
+    public CompletableFuture<String> requestSteamGuardCode(boolean previousWrong, String email) {
+        CompletableFuture<String> f = new CompletableFuture<>();
+        synchronized (this) {
+            pendingCode = f;
+            codeWasWrong = previousWrong;
+            codeEmail = email;
+        }
+        set(Phase.CODE);
+        return f;
+    }
+
+    @Override
+    public void onProgress(String message) {
+        // The log stays in logcat: the screen shows only the phase, the percent and the time left.
+        if (message != null && message.startsWith("Slow connection")) { slow = true; notifyView(); }
+        if (message != null && message.startsWith("Connected")) { slow = false; notifyView(); }
+        if (phase == Phase.SIGNING_IN && message != null && message.startsWith("Approve")) set(Phase.APPROVE);
+        // A dropped connection throws that request away: say "signing in" again until the next
+        // request has really gone out, so nobody approves one nothing is listening for.
+        if (phase == Phase.APPROVE && message != null && (message.startsWith("Sign-in interrupted")
+                || message.startsWith("Connection lost") || message.startsWith("Connected. Signing in"))) {
+            set(Phase.SIGNING_IN);
+        }
+        if (!signInOnly && message != null && message.startsWith("Logged on")) set(Phase.DOWNLOADING);
+    }
+
+    @Override
+    public void onSignedIn(String accountName, String refreshToken) {
+        if (app != null) SteamAccount.save(app, accountName, refreshToken);
+        if (!signInOnly) set(Phase.DOWNLOADING);
+    }
+
+    @Override
+    public void onSessionRejected() {
+        sessionRejected = true;
+        if (app != null) SteamAccount.signOut(app);
+    }
+
+    @Override
+    public synchronized void onExpansions(List<String> names) {
+        expansions.clear();
+        expansions.addAll(names);
+        notifyView();
+    }
+
+    /** Per depot, 0..1: the game's own depot and the expansions' (keyed by depot id). */
+    private float gameFraction;
+    private final java.util.Map<Integer, Float> expansionFractions = new java.util.HashMap<>();
+
+    @Override
+    public void onDepotPercent(int depotId, boolean gameDepot, float fraction) {
+        int total;
+        synchronized (this) {
+            if (gameDepot) gameFraction = fraction;
+            else expansionFractions.put(depotId, fraction);
+            // The game is most of the download; the expansions share the rest. Each depot's own
+            // fraction only grows, so the overall figure never goes backwards.
+            int n = Math.max(expansions.size(), expansionFractions.size());
+            float sum = 0f;
+            for (float f : expansionFractions.values()) sum += f;
+            float overall = n == 0 ? gameFraction : 0.6f * gameFraction + 0.4f * sum / n;
+            total = Math.round(overall * 100f);
+        }
+        updatePercent(total);
+    }
+
+    @Override
+    public void onPercent(int p) {
+        // Per-depot figure: onDepotPercent combines the depots into one.
+    }
+
+    private void updatePercent(int p) {
+        long now = SystemClock.elapsedRealtime();
+        int clamped = Math.max(0, Math.min(100, p));
+        if (percentStartAt == 0 || clamped < percentStart) { percentStartAt = now; percentStart = clamped; }
+        int gained = clamped - percentStart;
+        long spent = now - percentStartAt;
+        etaMillis = gained >= 2 && spent > 5000 ? spent * (100 - clamped) / gained : -1;
+        if (clamped != percent) {
+            percent = clamped;
+            notifyView();
+            Context c = app;
+            if (c != null) DownloadKeepAliveService.progress(c, c.getString(com.rimdroid.R.string.pd_dl_game),
+                    clamped, PdUi.timeLeft(c, etaMillis));
+        }
+    }
+
+    @Override
+    public void onGameFolder(File dir) {
+        set(Phase.INSTALLING);
+        String name = AppStorage.freeDefaultInstanceName();
+        listenForInstall(name);
+        InstallerService.startInstallInstance(app, dir.getAbsolutePath(), name);
+    }
+
+    @Override
+    public void onDone(String message) {
+        active = null;
+        if (phase == Phase.INSTALLING) return;   // the installer reports the end
+        if (signInOnly && "Signed in.".equals(message) && app != null && SteamAccount.isSignedIn(app)) {
+            DownloadKeepAliveService.stop(app);
+            set(Phase.DONE);
+            return;
+        }
+        if (app != null) DownloadKeepAliveService.stop(app);
+        fail(message);
+    }
+
+    // ---- install ----
+
+    private void listenForInstall(String name) {
+        main.post(() -> {
+            installReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent i) {
+                    boolean ok = InstallerService.BROADCAST_DONE.equals(i.getAction())
+                            && i.getBooleanExtra(InstallerService.EXTRA_SUCCESS, false);
+                    try { app.unregisterReceiver(this); } catch (Exception ignored) { }
+                    installReceiver = null;
+                    DownloadKeepAliveService.stop(app);
+                    if (ok) {
+                        com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
+                        com.rimdroid.LauncherPreferences.requireSingleton()
+                                .setLastInstanceName(previousLast != null ? previousLast : name);
+                        set(Phase.DONE);
+                        if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
+                                app.getString(com.rimdroid.R.string.pd_dl_game_ready), app.getString(com.rimdroid.R.string.pd_dl_tap_to_play));
+                    } else {
+                        fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
+                    }
+                }
+            };
+            IntentFilter f = new IntentFilter();
+            f.addAction(InstallerService.BROADCAST_DONE);
+            f.addAction(InstallerService.BROADCAST_ERROR);
+            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(installReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+            else app.registerReceiver(installReceiver, f);
+        });
+    }
+
+    private void fail(String message) {
+        Log.w(TAG, "setup failed: " + message);
+        error = message;
+        set(Phase.FAILED);
+    }
+
+    private void set(Phase p) {
+        if (p == Phase.IDLE || p == Phase.FAILED) slow = false;
+        phase = p;
+        notifyView();
+    }
+
+    private void notifyView() {
+        main.post(() -> { View v = view; if (v != null) v.onSetupChanged(this); });
+    }
+}

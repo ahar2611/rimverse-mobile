@@ -362,7 +362,19 @@ public final class ModList {
         parent.appendChild(e);
     }
 
+    private static void stripBlank(org.w3c.dom.Node n) {
+        for (org.w3c.dom.Node c = n.getFirstChild(); c != null; ) {
+            org.w3c.dom.Node next = c.getNextSibling();
+            if (c.getNodeType() == org.w3c.dom.Node.TEXT_NODE && c.getNodeValue().trim().isEmpty()) n.removeChild(c);
+            else if (c.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) stripBlank(c);
+            c = next;
+        }
+    }
+
     private static void write(Document doc, File output) throws Exception {
+        // The writer indents on its own; blank text left between entries (after a removal) would
+        // otherwise come back as an extra blank line on every write.
+        stripBlank(doc.getDocumentElement());
         Transformer t = TransformerFactory.newInstance().newTransformer();
         t.setOutputProperty(OutputKeys.ENCODING, "utf-8");
         t.setOutputProperty(OutputKeys.INDENT, "yes");

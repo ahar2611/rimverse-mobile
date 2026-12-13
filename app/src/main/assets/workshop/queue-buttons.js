@@ -15,6 +15,9 @@
     'border:2px solid #fff;background:rgba(23,26,33,.85);color:#fff;font:bold 22px/36px sans-serif;' +
     'text-align:center;padding:0;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}' +
     '.rd-q.on{background:#4c9a2a}' +
+    '.rd-v{position:absolute;left:6px;bottom:6px;z-index:9998;padding:3px 9px;border-radius:100px;' +
+    'font:600 11px/16px sans-serif;background:rgba(18,20,23,.88);pointer-events:none}' +
+    '.rd-v.works{color:#8FD28A}.rd-v.slow{color:#F2C46A}.rd-v.broken{color:#E8A07A}' +
     '.rd-host{position:relative !important}';
   (document.head || document.documentElement).appendChild(style);
 
@@ -60,6 +63,18 @@
     if (on) btn.classList.add('on'); else btn.classList.remove('on');
   }
 
+  // "Works on phone" votes from the Rimverse Discord (the launcher keeps them): a small pill.
+  function badge(card, id) {
+    if (!bridge.voteBadge || card.querySelector('.rd-v')) return;
+    var v = bridge.voteBadge(id) || '';
+    var bar = v.indexOf('|');
+    if (bar < 1) return;
+    var pill = document.createElement('span');
+    pill.className = 'rd-v ' + v.substring(0, bar);
+    pill.textContent = v.substring(bar + 1);
+    card.appendChild(pill);
+  }
+
   function decorate() {
     var links = document.querySelectorAll('a[href*="filedetails/?"]');
     for (var i = 0; i < links.length; i++) {
@@ -85,12 +100,15 @@
         }, true);
       })(btn, card, a, id);
       card.appendChild(btn);
+      badge(card, id);
     }
   }
 
   function refresh() {
     var btns = document.querySelectorAll('button.rd-q');
     for (var i = 0; i < btns.length; i++) paint(btns[i], bridge.isQueued(btns[i].getAttribute('data-rd')));
+    var cards = document.querySelectorAll('[data-rd-id]');
+    for (var j = 0; j < cards.length; j++) badge(cards[j], cards[j].getAttribute('data-rd-id'));
     decorate();
   }
 
