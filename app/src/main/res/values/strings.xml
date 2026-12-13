@@ -866,6 +866,19 @@ In the cloud: %2$s
     <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
     <string name="pd_perf_smooth_head">Everything your screen can do</string>
     <string name="pd_perf_smooth_meta">Up to 120 fps and 120 Hz on phones that have it. Uses more battery.</string>
+    <string name="pd_bh_title">Your RimWorld build</string>
+    <string name="pd_bh_line">RimWorld %1$s · %2$s · %3$s</string>
+    <plurals name="pd_bh_phones">
+        <item quantity="one">tested on %d phone</item>
+        <item quantity="other">tested on %d phones</item>
+    </plurals>
+    <string name="pd_bh_no_reports">no reports</string>
+    <plurals name="pd_bh_reports">
+        <item quantity="one">%d report</item>
+        <item quantity="other">%d reports</item>
+    </plurals>
+    <string name="pd_bh_first">RimWorld %1$s · you\'re one of the first on this build</string>
+    <string name="pd_bh_report_what">Problem with RimWorld build %1$s</string>
     <string name="pd_perf_low">Ease off when low or hot</string>
     <string name="pd_perf_low_meta">Plays on Battery when the battery is under 15% or the phone runs hot</string>
     <string name="pd_perf_low_toast">Battery low, easing off</string>

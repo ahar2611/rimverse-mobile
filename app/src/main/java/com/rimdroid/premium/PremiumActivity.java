@@ -422,11 +422,14 @@ public class PremiumActivity extends AppCompatActivity {
                     r -> { if (r.getResultCode() == RESULT_FIRST_USER) reportProblem(); });
 
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
-    void openReportForm(String area) {
+    void openReportForm(String area) { openReportForm(area, null); }
+
+    void openReportForm(String area, String what) {
         GameInstance gi = instance();
         Intent i = new Intent(this, ReportActivity.class);
         if (gi != null) i.putExtra(ReportActivity.EXTRA_INSTANCE, gi.getName());
         if (area != null) i.putExtra(ReportActivity.EXTRA_AREA, area);
+        if (what != null) i.putExtra(ReportActivity.EXTRA_WHAT, what);
         reportForm.launch(i);
     }
 

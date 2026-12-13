@@ -423,10 +423,30 @@ final class SettingsPage {
             chatViews = new View[]{chat, g.getChildAt(g.indexOfChild(chat) - 1)};   // the row and its line
             for (View v : chatViews) v.setVisibility(AppUpdate.beta() ? View.VISIBLE : View.GONE);
         }
+        // D8: how the player's RimWorld build is doing on other beta phones; a tap reports a problem with it.
+        com.rimdroid.game.GameInstance hgi = host.homeInstance();
+        String build = hgi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(hgi.getGamePath())) : null;
+        LinearLayout health = PdUi.row(c, c.getString(R.string.pd_bh_title), " ", null);
+        health.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        health.setClickable(true);
+        health.setOnClickListener(v -> host.openReportForm("rimworld-build",
+                c.getString(R.string.pd_bh_report_what, build)));
+        PdUi.addRow(g, health);
+        View[] healthViews = { health, g.getChildAt(g.indexOfChild(health) - 1) };
+        Runnable showHealth = () -> {
+            String line = AppUpdate.beta() ? BuildHealth.line(c, BuildHealth.cached(c, build)) : null;
+            TextView sub = health.findViewWithTag("subtitle");
+            if (sub != null && line != null) sub.setText(line);
+            for (View v : healthViews) v.setVisibility(line != null ? View.VISIBLE : View.GONE);
+        };
+        showHealth.run();
+        if (AppUpdate.beta()) BuildHealth.refreshIfDue(c, build, showHealth);
         View[] shownWithBeta = chatViews;
         beta.setOnCheckedChangeListener((b, on) -> {
             AppUpdate.setBeta(c, on);
             for (View v : shownWithBeta) v.setVisibility(on ? View.VISIBLE : View.GONE);
+            showHealth.run();
+            if (on) BuildHealth.refreshIfDue(c, build, showHealth);
         });
         LinearLayout ver = PdUi.valueRow(c, c.getString(R.string.pd_set_version), versionText());
         ver.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
