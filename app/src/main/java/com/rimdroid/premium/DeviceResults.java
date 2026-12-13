@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * Real-device results (D2): how smoothly the game ran on this phone, shared only when the player
- * says yes (off by default; asked after every 5 games of 5+ minutes until the player says Share
+ * says yes (off by default; asked after every 4 games of 5+ minutes until the player says Share
  * or turns it off in Settings). The game process keeps a small
  * record of the session in files/device-results/session.json (frame rate, time played, colony
  * size); once the game has closed, the launcher adds the phone's details and sends it to
@@ -40,7 +40,7 @@ public final class DeviceResults {
     private static final long MIN_GAP = 20L * 3600_000;
     private static final int MIN_MINUTES = 5;
     /** Games of 5+ minutes between asks (Lanney, Dec 13: "after every 5 games"). */
-    private static final int ASK_AFTER = 5;
+    private static final int ASK_AFTER = 4;
 
     private DeviceResults() {}
 
@@ -50,7 +50,7 @@ public final class DeviceResults {
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
 
-    /** "Not now": the count starts again, so the question comes back after 5 more games. */
+    /** "Not now": the count starts again, so the question comes back after 4 more games. */
     static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
 
     private static File sessionFile(Context c) { return new File(new File(c.getFilesDir(), "device-results"), "session.json"); }
