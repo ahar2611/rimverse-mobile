@@ -430,6 +430,14 @@ final class SettingsPage {
         // Keeps "0.3.5 ready" true when a switch above changes it or a check comes back.
         AppUpdate.watchFromSettings(() -> PdUi.setValue(ver, versionText()));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy), null, v -> {
+            try {
+                host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(c.getString(R.string.pd_privacy_url))));
+            } catch (android.content.ActivityNotFoundException ignored) {
+                host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
+            }
+        }));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses), null, v -> showLicenses()));
         // Ludeon's disclaimer, word for word as the RimWorld EULA asks, in full (no ellipsis).
         android.widget.TextView ludeon = PdUi.text(c, c.getString(R.string.pd_set_ludeon), 12, 400, PdUi.MUTED);
