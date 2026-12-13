@@ -431,6 +431,10 @@ final class SettingsPage {
         AppUpdate.watchFromSettings(() -> PdUi.setValue(ver, versionText()));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses), null, v -> showLicenses()));
+        // Ludeon's disclaimer, word for word as the RimWorld EULA asks, in full (no ellipsis).
+        android.widget.TextView ludeon = PdUi.text(c, c.getString(R.string.pd_set_ludeon), 12, 400, PdUi.MUTED);
+        ludeon.setPadding(PdUi.dp(c, 16), PdUi.dp(c, 12), PdUi.dp(c, 16), PdUi.dp(c, 14));
+        PdUi.addRow(g, ludeon);
         addSection(col, R.string.pd_set_about, g);
     }
 
@@ -495,6 +499,15 @@ final class SettingsPage {
                 {c.getString(R.string.pd_lic_all), "NOTICE.txt"},
                 {"Keyline Icons", "Keyline-Icons-MIT.txt"},
                 {"Inter", "Inter-OFL-1.1.txt"},
+                {"Apache License 2.0", "Apache-2.0.txt"},
+                {"Apache 2.0 LLVM Exception", "Apache-2.0-LLVM-exception.txt"},
+                {"MIT License", "MIT.txt"},
+                {"BSD 2-Clause License", "BSD-2-Clause.txt"},
+                {"BSD 3-Clause License", "BSD-3-Clause.txt"},
+                {"zlib License", "Zlib.txt"},
+                {"0BSD License", "0BSD.txt"},
+                {"Bouncy Castle License", "BouncyCastle-MIT.txt"},
+                {"LGPL 2.1", "LGPL-2.1.txt"},
         };
         Sheet list = new Sheet(host, c.getString(R.string.pd_set_licenses)).icon(R.drawable.ic_pd_s_doc, Sheet.TINT_INFO);
         for (String[] it : items) {
