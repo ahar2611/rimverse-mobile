@@ -87,6 +87,7 @@ final class ModSwitch {
                         .put("name", o.mod.name)
                         .put("id", o.mod.packageId)
                         .put("newWs", o.note.replacementId)
+                        .put("newName", o.note.replacementName.isEmpty() ? o.mod.name : o.note.replacementName)
                         .put("newWasHere", installedNew != null)
                         .put("newWasOn", installedNew != null && order.contains(installedNew.packageId));
                 undo.put(u);
@@ -127,6 +128,27 @@ final class ModSwitch {
         try {
             JSONArray a = new JSONArray(prefs(c).getString(PREF_LAST, "[]"));
             for (int i = 0; i < a.length(); i++) out.add(a.getJSONObject(i).optString("name"));
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    /** A maintained version from the last switch that is still downloading or waiting its turn. */
+    static final class Pending {
+        final long workshopId;
+        final String name;
+        Pending(long workshopId, String name) { this.workshopId = workshopId; this.name = name; }
+    }
+
+    /** The last switch's maintained versions still on their way, so the list can show them meanwhile. */
+    static List<Pending> downloading(Context c) {
+        List<Pending> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs(c).getString(PREF_LAST, "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject u = a.getJSONObject(i);
+                long ws = u.optLong("newWs");
+                if (ws > 0 && WorkshopDownload.get().busyWith(ws)) out.add(new Pending(ws, u.optString("newName", u.optString("name"))));
+            }
         } catch (Exception ignored) { }
         return out;
     }

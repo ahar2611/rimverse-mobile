@@ -894,6 +894,14 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** The phone line under a card: the tally's verdict, or "not tested yet". */
     private void bindPhone(TextView t, WorkshopApi.Item it) {
+        // No longer updated says more than any phone verdict: the list shows it as the detail page does.
+        ModNotes.Note gone = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
+        if (gone != null && gone.abandoned()) {
+            t.setVisibility(View.VISIBLE);
+            t.setText(ModNotes.badge(this, gone));
+            t.setTextColor(ModNotes.color(gone));
+            return;
+        }
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
         PhoneVotes.Vote v = vote(it);
         String badge = PhoneVotes.badge(this, v);
@@ -1058,7 +1066,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             ((LinearLayout.LayoutParams) h.itemView.getLayoutParams()).setMarginEnd(dp(10));
             h.title.setText(it.title);
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
-            String nb = ModNotes.badge(this, note);
+            // No longer updated goes on the phone line (bindPhone), not twice.
+            String nb = note != null && note.abandoned() ? null : ModNotes.badge(this, note);
             h.meta.setText(nb != null ? nb : meta(it));
             h.meta.setTextColor(nb != null ? ModNotes.color(note) : PdUi.MUTED);
             bindPhone(h.phone, it);
@@ -1577,6 +1586,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(true);
+        // The text fades out above the buttons instead of stopping in a hard line.
+        sv.setVerticalFadingEdgeEnabled(true);
+        sv.setFadingEdgeLength(dp(28));
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         body.setPadding(dp(14), dp(14), dp(14), dp(14));

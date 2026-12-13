@@ -1244,6 +1244,9 @@ In the cloud: %2$s
         <item quantity="other">Switched %1$s mods</item>
     </plurals>
     <string name="pd_ms_undo">Undo</string>
+    <string name="pd_ms_downloading">Downloading · %1$d%%</string>
+    <string name="pd_ms_waiting">Waiting to download</string>
+    <string name="pd_ms_installing">Putting it in the game</string>
     <string name="pd_ms_put_back">Couldn\'t get the maintained version, so %1$s is back on</string>
     <string name="pd_ms_undone">Back to the old versions</string>
     <string name="pd_ms_failed">Couldn\'t switch. Nothing was changed.</string>

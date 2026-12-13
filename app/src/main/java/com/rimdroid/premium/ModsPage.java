@@ -49,6 +49,12 @@ final class ModsPage {
     private TextView empty;
     /** Maintained versions for mods no longer updated: the offer, then Undo after a switch. */
     private LinearLayout offerCard;
+    private ScrollView list;
+    /** The list was brought to the first offered row once; later refreshes leave the scroll alone. */
+    private boolean offerShown;
+    /** The downloading rows' lines, counted up once a second while the download runs. */
+    private final Map<ModSwitch.Pending, TextView> pendingSubs = new java.util.LinkedHashMap<>();
+    private boolean following;
 
     ModsPage(PremiumActivity host) {
         this.host = host;
@@ -74,6 +80,7 @@ final class ModsPage {
         left.setOrientation(LinearLayout.VERTICAL);
         FrameLayout listBox = new FrameLayout(c);
         ScrollView sv = new ScrollView(c);
+        list = sv;
         sv.setVerticalScrollBarEnabled(false);
         sv.setVerticalFadingEdgeEnabled(true);
         sv.setFadingEdgeLength(PdUi.dp(c, 28));
@@ -175,6 +182,8 @@ final class ModsPage {
         List<ModSwitch.Offer> offers = new ArrayList<>();
         /** Old mods put back because their maintained version never downloaded. */
         List<String> putBack = new ArrayList<>();
+        /** Maintained versions still downloading after a switch: shown as rows meanwhile. */
+        List<ModSwitch.Pending> pending = new ArrayList<>();
     }
 
     void refresh() {
@@ -215,6 +224,11 @@ final class ModsPage {
         if (PhoneVotes.switchedOn()) s.votes = PhoneVotes.cached(app);
         s.notes = ModNotes.load(app);
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
+        if (s.editable) {
+            Set<Long> here = new HashSet<>();
+            for (ModList.Mod m : s.mods) here.add(com.rimdroid.mods.ModUpdates.workshopId(m.folder));
+            for (ModSwitch.Pending p : ModSwitch.downloading(app)) if (!here.contains(p.workshopId)) s.pending.add(p);
+        }
         Collections.sort(s.mods, (a, b) -> {
             boolean ab = MOBILE_UI.equalsIgnoreCase(a.packageId), bb = MOBILE_UI.equalsIgnoreCase(b.packageId);
             if (ab != bb) return ab ? -1 : 1;
@@ -226,11 +240,35 @@ final class ModsPage {
     private void fill(State s) {
         if (host.isFinishing()) return;
         group.removeAllViews();
+        pendingSubs.clear();
         int on = 0;
+        View firstOffer = null;
+        List<ModSwitch.Pending> waiting = new ArrayList<>(s.pending);
         for (ModList.Mod m : s.mods) {
+            // A maintained version on its way sits where it will land, so the switch never looks like a loss.
+            for (java.util.Iterator<ModSwitch.Pending> i = waiting.iterator(); i.hasNext(); ) {
+                ModSwitch.Pending p = i.next();
+                if (MOBILE_UI.equalsIgnoreCase(m.packageId) || p.name.compareToIgnoreCase(m.name) > 0) continue;
+                PdUi.addRow(group, pendingRow(p));
+                on++;
+                i.remove();
+            }
             boolean active = s.active.contains(m.packageId);
             if (active) on++;
-            PdUi.addRow(group, row(s, m, active));
+            View r = row(s, m, active);
+            if (firstOffer == null) for (ModSwitch.Offer o : s.offers) if (o.mod == m) firstOffer = r;
+            PdUi.addRow(group, r);
+        }
+        for (ModSwitch.Pending p : waiting) { PdUi.addRow(group, pendingRow(p)); on++; }
+        if (!pendingSubs.isEmpty()) followDownload(0);
+        // The first time the list has an offer, its row is brought fully into view, clear of the fade.
+        if (firstOffer != null && !offerShown) {
+            offerShown = true;
+            View target = firstOffer;
+            list.post(() -> {
+                int fade = PdUi.dp(c, 28);
+                target.requestRectangleOnScreen(new android.graphics.Rect(0, -fade, target.getWidth(), target.getHeight() + fade), false);
+            });
         }
         count.setText(on > 0 ? c.getString(R.string.pd_m_on, on) : "");
         empty.setVisibility(s.mods.isEmpty() ? View.VISIBLE : View.GONE);
@@ -320,14 +358,44 @@ final class ModsPage {
         }, "rd-mod-switch").start();
     }
 
-    /** While the maintained versions download, the list catches up when each one is in. */
+    /** A maintained version still downloading: its name, how far along, and a switch already on. */
+    private View pendingRow(ModSwitch.Pending p) {
+        MaterialSwitch sw = PdUi.toggle(c, true);
+        sw.setEnabled(false);
+        LinearLayout row = PdUi.row(c, p.name, pendingText(p), sw);
+        if (row.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout words = (LinearLayout) row.getChildAt(0);
+            if (words.getChildCount() > 1 && words.getChildAt(1) instanceof TextView) {
+                TextView sub = (TextView) words.getChildAt(1);
+                sub.setTextColor(PdUi.AMBER_TEXT);
+                pendingSubs.put(p, sub);
+            }
+        }
+        return row;
+    }
+
+    private String pendingText(ModSwitch.Pending p) {
+        WorkshopDownload d = WorkshopDownload.get();
+        if (!p.name.equals(d.current())) return c.getString(R.string.pd_ms_waiting);
+        if (d.installing()) return c.getString(R.string.pd_ms_installing);
+        return c.getString(R.string.pd_ms_downloading, d.percent());
+    }
+
+    /** While the maintained versions download, their rows count up; the list catches up when they are in. */
     private void followDownload(int tick) {
-        if (tick > 100 || group == null) return;
+        if (following && tick == 0) return;
+        following = true;
+        if (tick > 600 || group == null) { following = false; return; }
         group.postDelayed(() -> {
-            if (host.isFinishing() || group.getWindowToken() == null) return;
-            if (WorkshopDownload.get().isRunning()) followDownload(tick + 1);
-            else refresh();
-        }, 3000);
+            if (host.isFinishing() || group.getWindowToken() == null) { following = false; return; }
+            if (WorkshopDownload.get().isRunning()) {
+                for (Map.Entry<ModSwitch.Pending, TextView> e : pendingSubs.entrySet()) e.getValue().setText(pendingText(e.getKey()));
+                followDownload(tick + 1);
+            } else {
+                following = false;
+                refresh();
+            }
+        }, 1000);
     }
 
     private void undo() {
