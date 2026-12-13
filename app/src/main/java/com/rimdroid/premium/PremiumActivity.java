@@ -959,8 +959,8 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     /**
-     * After 3 games of 5+ minutes: share how the game runs on this phone (D2)? Share (or the
-     * Settings switch) ends the asking; Not now or closing the sheet asks again 10 games later.
+     * After every 3 games of 5+ minutes: share how the game runs on this phone (D2)? Share (or the
+     * Settings switch) ends the asking; Not now or closing the sheet asks again 3 games later.
      */
     private void askDeviceResults() {
         DeviceResults.askLater();
