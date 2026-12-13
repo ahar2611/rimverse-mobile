@@ -97,6 +97,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     // The game the mods go into, what it has, and what it can run.
     private GameInstance game;
     private volatile Set<Long> mine = Collections.emptySet();
+    private static final long HARMONY_WORKSHOP_ID = 2009463077L;
     // Names too: a mod copied in by hand has no Workshop id but is still there.
     private volatile Set<String> mineNames = Collections.emptySet();
     private volatile boolean[] owned = { true, true, true, true, true };
@@ -627,6 +628,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             } else {
                 java.util.Arrays.fill(have, true);
             }
+            // Harmony is built in and kept at its latest release: never something to download.
+            ids.add(HARMONY_WORKSHOP_ID);
             Map<String, PhoneVotes.Vote> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
             String fver = ver;
             ui.post(() -> {
@@ -838,6 +841,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
         PhoneVotes.Vote v = vote(it);
         String badge = PhoneVotes.badge(this, v);
+        // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
+        if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
         if (badge == null) {
             t.setText(R.string.pd_wb_untested);
@@ -851,6 +856,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private static final int STATE_ADD = 0, STATE_BUSY = 1, STATE_HAVE = 2;
 
     private int state(WorkshopApi.Item it) {
+        if (it.id == HARMONY_WORKSHOP_ID) return STATE_HAVE;   // built in, kept at its latest release
         if (WorkshopDownload.get().busyWith(it.id)) return STATE_BUSY;
         if (have(it)) return STATE_HAVE;
         return STATE_ADD;
@@ -1516,14 +1522,26 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (PhoneVotes.switchedOn()) {
                 PhoneVotes.Vote v = vote(it);
                 String b = PhoneVotes.badge(this, v);
-                chips.addView(PdUi.badge(this, b != null ? b : getString(R.string.pd_wb_untested), b != null ? PhoneVotes.color(v) : PdUi.MUTED));
+                if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this, b != null ? b : getString(R.string.pd_wb_untested), b != null ? PhoneVotes.color(v) : PdUi.MUTED));
             }
+            ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
+            String nb = ModNotes.badge(this, note);
+            if (nb != null) chips.addView(PdUi.badge(this, nb, ModNotes.color(note)));
         } else {
             chips.addView(PdUi.badge(this, getString(R.string.pd_wb_collection, it.children.size()), PdUi.TEXT));
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
         cl.topMargin = dp(12);
         words.addView(chips, cl);
+        // What Rimverse already covers, or why it keeps this mod off: one plain line under the labels.
+        ModNotes.Note pageNote = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
+        if (pageNote != null && !pageNote.note.isEmpty()) {
+            TextView nt = PdUi.text(this, pageNote.note, 13, 500, ModNotes.color(pageNote));
+            nt.setLineSpacing(dp(2), 1f);
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
+            nl.topMargin = dp(10);
+            words.addView(nt, nl);
+        }
         descView = PdUi.text(this, it.shortDescription, 14, 400, 0xD9F4F1EA);
         descView.setLineSpacing(dp(3), 1f);
         descView.setLinkTextColor(PdUi.AMBER_TEXT);
@@ -1586,7 +1604,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (detailAction == null || detailItem == null) return;
         int st = state(detailItem);
         boolean can = st == STATE_ADD;
-        detailAction.setText(st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
+        detailAction.setText(detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
+                : st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
                 : st == STATE_BUSY ? getString(R.string.pd_wb_adding)
                 : detailItem.collection ? getString(R.string.pd_wb_add_collection) : getString(R.string.pd_wb_add));
         detailAction.setEnabled(can);

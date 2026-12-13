@@ -104,8 +104,12 @@ public class PremiumActivity extends AppCompatActivity {
         immersive();
         // Opening the app: Android's start screen (the icon) hands over to Home smoothly; the icon
         // glides into the brand mark's place while the start screen fades.
-        if (android.os.Build.VERSION.SDK_INT >= 31)
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            splashUp = true;
             getSplashScreen().setOnExitAnimationListener(this::splashToHome);
+            // No start screen this time (opened from inside the app): don't wait for one.
+            ui.postDelayed(this::splashGone, 4000);
+        }
         // The classic launcher's "What's new" popup describes classic screens; it must never come
         // up on top of a classic screen opened from here (Developer mode, Store).
         LauncherPreferences.requireSingleton().setReleaseNotesShownFor(com.rimdroid.BuildConfig.VERSION_NAME);
@@ -197,6 +201,13 @@ public class PremiumActivity extends AppCompatActivity {
         liftBlack();
         if (updates != null) updates.onResume();
         immersive();
+        // A mod that fights the touch UI was switched off at the last start: say so once, when Home
+        // is really in view (not under Android's start screen, and not in the moment between Play
+        // and the game, when the switch-off has only just been written). Until then it waits.
+        Runnable show = () -> ui.postDelayed(this::sayModsSwitchedOff, 600);
+        if (splashUp) afterSplash = show; else show.run();
+        ModNotes.refreshInBackground(this);
+        HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         new Thread(() -> {
             HomeModel m = HomeModel.load();
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
@@ -888,7 +899,34 @@ public class PremiumActivity extends AppCompatActivity {
         // half-faded copy trailing beside the mark (seen frame by frame on Dec 12).
         sv.animate().alpha(0f).setStartDelay(140).setDuration(320)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator(1.2f))
-                .withEndAction(sv::remove).start();
+                .withEndAction(() -> { sv.remove(); splashGone(); }).start();
+    }
+
+    private void sayModsSwitchedOff() { sayModsSwitchedOff(5); }
+
+    private void sayModsSwitchedOff(int tries) {
+        if (isFinishing() || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        // Back from the game: its process can take a moment to go away.
+        if (InstanceShortcuts.isGameRunning(this)) {
+            if (tries > 0) ui.postDelayed(() -> sayModsSwitchedOff(tries - 1), 1000);
+            return;
+        }
+        android.content.SharedPreferences notes = getSharedPreferences("rd_mod_notes", MODE_PRIVATE);
+        String off = notes.getString(ModNotes.PREF_SWITCHED_OFF, null);
+        if (off == null) return;
+        notes.edit().remove(ModNotes.PREF_SWITCHED_OFF).apply();
+        say(getString(R.string.pd_mn_switched_off, off), Haptics.WARNING);
+    }
+
+    /** True while Android's start screen still covers Home; a notice for then waits in afterSplash. */
+    private boolean splashUp;
+    private Runnable afterSplash;
+
+    private void splashGone() {
+        splashUp = false;
+        Runnable r = afterSplash;
+        afterSplash = null;
+        if (r != null) r.run();
     }
 
     /** Play's progress pill while the game starts; put back once the player is home again. */
