@@ -46,7 +46,9 @@ final class GameUpdateSheet {
             case DOWNLOADING: return host.getString(R.string.pd_gu_pill_progress, u.percent());
             case INSTALLING: return host.getString(R.string.pd_gu_pill_installing);
             case FAILED: return host.getString(R.string.pd_gu_pill_failed);
-            default: return host.getString(R.string.pd_gu_pill);
+            default:
+                GameBuilds.Build b = offered();
+                return host.getString(b != null && b != GameBuilds.cached(host).tested ? R.string.pd_gu_pill_beta : R.string.pd_gu_pill);
         }
     }
 
@@ -71,7 +73,9 @@ final class GameUpdateSheet {
         GameBuilds.Snapshot list = GameBuilds.cached(host);
         GameBuilds.Build b = offered();
         if (!u.running() && !failed && b == null) { changed.run(); return; }
-        String version = u.target() != null && (u.running() || failed) ? u.target() : GameBuildText.name(host, list.tested);
+        boolean beta = u.running() || failed ? u.beta() : b != list.tested;
+        String version = u.target() != null && (u.running() || failed) ? u.target()
+                : GameBuildText.name(host, b != null ? b : list.tested);
 
         LinearLayout notes = new LinearLayout(host);
         notes.setOrientation(LinearLayout.VERTICAL);
@@ -80,8 +84,12 @@ final class GameUpdateSheet {
                 ? GameBuilds.installedVersion(new java.io.File(host.homeInstance().getGamePath())) : null;
         if (installed != null) note(notes, host.getString(R.string.pd_gu_have, installed));
         note(notes, host.getString(R.string.pd_gu_keep));
-        String steam = GameBuildText.steam(host, list);
-        if (steam != null) note(notes, steam);
+        if (beta) {
+            note(notes, host.getString(R.string.pd_gu_beta_note, GameBuildText.name(host, list.tested)));
+        } else {
+            String steam = GameBuildText.steam(host, list);
+            if (steam != null) note(notes, steam);
+        }
 
         LinearLayout body = new LinearLayout(host);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -92,8 +100,8 @@ final class GameUpdateSheet {
         body.addView(actions, al);
 
         sheet = new Sheet(host, failed ? host.getString(R.string.pd_gu_failed_title)
-                : host.getString(R.string.pd_gu_title, version))
-                .message(host.getString(failed ? R.string.pd_gu_failed_meta : R.string.pd_gu_meta))
+                : host.getString(beta ? R.string.pd_gu_title_beta : R.string.pd_gu_title, version))
+                .message(host.getString(failed ? R.string.pd_gu_failed_meta : beta ? R.string.pd_gu_meta_beta : R.string.pd_gu_meta))
                 .icon(R.drawable.ic_pd_s_download, failed ? Sheet.TINT_WARN : Sheet.TINT_AMBER)
                 .content(body);
         shown = null;

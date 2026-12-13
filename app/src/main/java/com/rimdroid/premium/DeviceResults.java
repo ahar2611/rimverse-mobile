@@ -114,6 +114,10 @@ public final class DeviceResults {
                     o.add("dlc", dlc);
                     String mv = ReportSender.modVersion(gi);
                     if (mv != null) o.addProperty("modVersion", mv);
+                    // Which RimWorld build ran: beta players' results on a new Steam build are what
+                    // tell us it can go to everyone (GameUpdate).
+                    String gv = com.rimdroid.GameBuilds.installedVersion(new File(gi.getGamePath()));
+                    if (gv != null) o.addProperty("gameVersion", gv);
                 } catch (Throwable ignored) { }
             }
             File f = sessionFile(c);
@@ -204,6 +208,7 @@ public final class DeviceResults {
         o.addProperty("installId", ReportSender.installId());
         o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
         if (session.has("modVersion")) o.add("modVersion", session.get("modVersion"));
+        if (session.has("gameVersion")) o.add("gameVersion", session.get("gameVersion"));
         o.addProperty("device", cap(android.os.Build.MANUFACTURER) + " " + android.os.Build.MODEL);
         o.addProperty("chip", chip());
         String gpu = gpu();

@@ -73,18 +73,51 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     void listenFromSettings(Runnable r) { settingsWatcher = r; }
 
     /**
-     * The tested build when it is newer than the game on Home (same major version: a 1.6 game is
-     * never offered 1.7), or null.
+     * What Home offers for the game on it, or null. Everyone: the tested build once it is newer
+     * than the installed one (same major version: a 1.6 game is never offered 1.7). Beta players
+     * ("Get beta updates" on) first: Steam's newer build that is not tested yet, so they try it
+     * before it goes to everyone; their game-run results are what confirm it.
      */
     static GameBuilds.Build offered(Context c, GameInstance gi) {
         if (gi == null) return null;
-        String installed = GameBuilds.installedVersion(new File(gi.getGamePath()));
-        GameBuilds.Build tested = GameBuilds.cached(c).tested;
-        if (installed == null || tested.version == null) return null;
-        if (!sameMajor(installed, tested.version)) return null;
-        if (!InstanceUpdater.canUpdate(new File(gi.getGamePath()))) return null;
+        File dir = new File(gi.getGamePath());
+        String installed = GameBuilds.installedVersion(dir);
+        if (installed == null || !InstanceUpdater.canUpdate(dir)) return null;
+        GameBuilds.Snapshot s = GameBuilds.cached(c);
+        GameBuilds.Build tested = s.tested;
+        GameBuilds.Build steam = s.steam;
+        if (AppUpdate.beta() && isBeta(s) && (steam.version == null || sameMajor(installed, steam.version))
+                && installedBuild(c, gi, installed, s) < steam.build) return steam;
+        if (tested.version == null || !sameMajor(installed, tested.version)) return null;
         return GameBuilds.compare(tested.version, installed) > 0 ? tested : null;
     }
+
+    /** Steam has a newer build than the tested one, with everything needed to download it. */
+    static boolean isBeta(GameBuilds.Snapshot s) {
+        return s.steam != null && s.steam.build > s.tested.build && s.steam.manifest != 0L && !s.steam.dlc.isEmpty();
+    }
+
+    /**
+     * The Steam build the game here is on. Version.txt names only the version, so: the build this
+     * app last put in (kept per game copy), else the list's build of that version; a version newer
+     * than every known one counts as newest.
+     */
+    private static long installedBuild(Context c, GameInstance gi, String installed, GameBuilds.Snapshot s) {
+        android.content.SharedPreferences p = prefs(c);
+        if (installed.equals(p.getString("version_" + gi.getName(), null))) return p.getLong("build_" + gi.getName(), 0L);
+        if (installed.equals(s.tested.version)) return s.tested.build;
+        if (s.steam != null && installed.equals(s.steam.version)) return s.steam.build;
+        return GameBuilds.compare(installed, s.tested.version) > 0 ? Long.MAX_VALUE : 0L;
+    }
+
+    private static android.content.SharedPreferences prefs(Context c) {
+        return c.getApplicationContext().getSharedPreferences("rimverse_game_update", Context.MODE_PRIVATE);
+    }
+
+    /** The build going in is Steam's untested one (a beta player's update). */
+    public boolean beta() { return beta; }
+    private volatile boolean beta;
+    private volatile long targetBuild;
 
     private static boolean sameMajor(String a, String b) {
         String[] x = a.split("\\."), y = b.split("\\.");
@@ -97,10 +130,13 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         app = context.getApplicationContext();
         SteamAccount account = SteamAccount.load(app);
         if (account == null || gi == null) return false;
-        GameBuilds.Build build = GameBuilds.cached(app).tested;
-        if (!repair && offered(app, gi) == null) return false;
+        GameBuilds.Snapshot list = GameBuilds.cached(app);
+        GameBuilds.Build build = repair ? list.tested : offered(app, gi);
+        if (build == null) return false;
         instance = gi.getName();
-        target = build.version;
+        beta = build != list.tested;
+        target = build.version != null ? build.version : app.getString(R.string.pd_gb_build, build.build);
+        targetBuild = build.build;
         error = null;
         percent = 0;
         etaMillis = -1;
@@ -206,6 +242,11 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
                     if (ok) {
                         // The previous build is not kept: it is a gigabyte, and this build was tested.
                         InstanceUpdater.deleteBackup(instance);
+                        // Which Steam build this copy is on now (Version.txt names only the version).
+                        String now = GameBuilds.installedVersion(
+                                com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance));
+                        prefs(app).edit().putString("version_" + instance, now)
+                                .putLong("build_" + instance, targetBuild).apply();
                         com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
                         set(State.DONE);
                         if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,

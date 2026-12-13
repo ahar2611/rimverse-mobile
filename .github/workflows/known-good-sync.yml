@@ -8,10 +8,18 @@ name: Game build list sync
 #    public app info), so the app can say "Steam has 1.7.x, not tested yet". Its version comes from
 #    Ludeon's news when a post names it; it may be missing.
 #  - "upstream" is upstream RimDroid's known-good build, for reference.
+# Players with "Get beta updates" on are offered the "steam" build first while it is newer than the
+# tested one. Once their game-run results (and the phone test) confirm it, run this workflow by hand
+# with "promote" ticked: the "steam" block becomes "rimworld17", and everyone gets it.
 on:
   schedule:
     - cron: "13 18 * * *"   # daily 18:13 UTC
   workflow_dispatch:
+    inputs:
+      promote:
+        description: "Make Steam's current build the tested one (everyone gets it)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,9 +44,9 @@ jobs:
           curl -fsSL --retry 3 \
             https://raw.githubusercontent.com/udarmolota/RimDroid/master/downloads/known_good.json \
             -o "$RUNNER_TEMP/upstream.json" || echo '{}' > "$RUNNER_TEMP/upstream.json"
-          python3 - "$RUNNER_TEMP" downloads/known_good.json <<'EOF'
+          python3 - "$RUNNER_TEMP" downloads/known_good.json "${{ inputs.promote || false }}" <<'EOF'
           import datetime, json, os, re, sys
-          tmp, path = sys.argv[1], sys.argv[2]
+          tmp, path, promote = sys.argv[1], sys.argv[2], sys.argv[3] == "true"
           ours = json.load(open(path))
           tested = ours["rimworld17"]
           app = json.load(open(os.path.join(tmp, "app.json")))["data"]["294100"]
@@ -77,7 +85,13 @@ jobs:
           up = (json.load(open(os.path.join(tmp, "upstream.json"))) or {}).get("rimworld17") or {}
           upstream = {"version": up.get("version"), "build": up.get("build")} if up.get("build") else ours.get("upstream")
 
-          changed = steam != ours.get("steam") or upstream != ours.get("upstream")
+          promoted = False
+          if promote and build != tested["build"]:
+              if not version:
+                  sys.exit("Steam's build has no known version yet: set steam.version by hand, then promote.")
+              ours["rimworld17"] = {"version": version, "build": build, "manifest": game, "dlc": dlc}
+              promoted = True
+          changed = promoted or steam != ours.get("steam") or upstream != ours.get("upstream")
           if changed:
               ours["steam"] = steam
               if upstream:
@@ -91,6 +105,7 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"changed={'true' if changed else 'false'}\n")
               out.write(f"label={version or 'build ' + str(build)}\n")
+              out.write(f"promoted={'true' if promoted else 'false'}\n")
           EOF
 
       - name: Commit
@@ -99,5 +114,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add downloads/known_good.json
-          git commit -m "Game build list: Steam has ${{ steps.sync.outputs.label }}"
+          if [ "${{ steps.sync.outputs.promoted }}" = "true" ]; then
+            git commit -m "Tested RimWorld build: ${{ steps.sync.outputs.label }} (everyone gets it)"
+          else
+            git commit -m "Game build list: Steam has ${{ steps.sync.outputs.label }}"
+          fi
           git push origin HEAD:master
