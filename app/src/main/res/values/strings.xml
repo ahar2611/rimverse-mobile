@@ -705,7 +705,7 @@ In the cloud: %2$s
     <string name="pd_st_back">Settings ›</string>
     <string name="pd_st_back_a11y">Back to Settings</string>
     <string name="pd_st_measuring">Measuring…</string>
-    <string name="pd_st_used">used by RimWorld · %1$s free on phone</string>
+    <string name="pd_st_used">used by Rimverse · %1$s free on phone</string>
     <string name="pd_st_game">Game</string>
     <string name="pd_st_expansions">Expansions</string>
     <string name="pd_st_mods">Mods</string>

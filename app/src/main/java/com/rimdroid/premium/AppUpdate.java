@@ -76,6 +76,7 @@ final class AppUpdate {
     private static long done, total;
     private static Runnable listener, settingsRow;
     private static boolean checking;
+    private static volatile boolean again;   // the beta switch moved while a check was out: look once more after it
 
     private AppUpdate() {}
 
@@ -90,6 +91,7 @@ final class AppUpdate {
     /** Beta on: look again right away. Off: a beta that was waiting is dropped. */
     static void setBeta(Context c, boolean on) {
         prefs().edit().putBoolean(KEY_BETA, on).remove(KEY_LAST).apply();
+        if (checking) again = true;
         Release r = known();
         if (!on && r != null && r.beta && state != DOWNLOADING) {
             forget();
@@ -151,6 +153,10 @@ final class AppUpdate {
                 Log.i(TAG, "no answer: " + e.getClass().getSimpleName());
             } finally {
                 checking = false;
+                if (again) {
+                    again = false;
+                    UI.post(() -> checkIfDue(app));
+                }
             }
         }, "rd-update-check").start();
     }
