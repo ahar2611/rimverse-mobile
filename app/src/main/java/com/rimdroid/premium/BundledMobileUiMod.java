@@ -161,12 +161,27 @@ public final class BundledMobileUiMod {
     private static File findMod(File mods, String packageId, File except) {
         File[] dirs = mods.listFiles(File::isDirectory);
         if (dirs == null) return null;
-        String tag = "<packageid>" + packageId + "</packageid>";
         for (File m : dirs) {
             if (m.equals(except)) continue;
-            File about = new File(m, "About/About.xml");
-            if (about.isFile() && readText(about).toLowerCase(java.util.Locale.ROOT).contains(tag)) return m;
+            if (packageId.equalsIgnoreCase(ownPackageId(new File(m, "About/About.xml")))) return m;
         }
+        return null;
+    }
+
+    /**
+     * The mod's own packageId: ModMetaData's direct child only. A mod that needs Harmony names
+     * brrainz.harmony too, in its modDependencies; matching anywhere in the file took the Mobile UI
+     * for "the player's own Harmony" and deleted the bundled one on the second start.
+     */
+    private static String ownPackageId(File about) {
+        if (!about.isFile()) return null;
+        try {
+            Element root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(about).getDocumentElement();
+            for (Node n = root.getFirstChild(); n != null; n = n.getNextSibling()) {
+                if (n.getNodeType() == Node.ELEMENT_NODE && "packageId".equalsIgnoreCase(n.getNodeName()))
+                    return n.getTextContent().trim();
+            }
+        } catch (Exception ignored) {}
         return null;
     }
 
