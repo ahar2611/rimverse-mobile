@@ -243,8 +243,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         ImageView back = PdUi.iconButton(this, R.drawable.ic_pd_back, getString(R.string.pd_back), v -> finish());
-        back.setBackground(null);
-        head.addView(back, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        back.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(44), dp(44));
+        backLp.setMarginEnd(PdUi.dp(this, 6));   // a gap, so the pressed tile never touches the title
+        head.addView(back, backLp);
         TextView title = PdUi.oneLine(PdUi.text(this, getString(R.string.pd_wb_title), 18, 700, PdUi.TEXT));
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         rail.addView(head);
@@ -300,8 +302,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(dp(8), dp(4), dp(12), 0);
         ImageView back = PdUi.iconButton(this, R.drawable.ic_pd_back, getString(R.string.pd_back), v -> finish());
-        back.setBackground(null);
-        head.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        back.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(48), dp(48));
+        backLp.setMarginEnd(PdUi.dp(this, 6));   // a gap, so the pressed tile never touches the title
+        head.addView(back, backLp);
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(PdUi.oneLine(PdUi.text(this, getString(R.string.pd_wb_title), 22, 700, PdUi.TEXT)));

@@ -80,6 +80,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView;
     private EditText user, pass, code;
     private ImageView qrImage;
+    private PlanetMotion planet;
     private ProgressBar qrWait, progress, waitSpin;
 
     @Override
@@ -87,6 +88,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_welcome);
+        // The same world as Home, alive the same way (its planet turns), before the glass collects its layers.
+        ImageView hero = findViewById(R.id.pd_hero);
+        hero.setImageResource(HomeBackground.art(this));
+        planet = PlanetMotion.attach(findViewById(R.id.pd_root), hero);
         GlassLook.inflated(this);
         PdUi.shadeShortPortrait(this);
         PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.w_info, R.id.w_panel);
@@ -169,6 +174,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     @Override
     protected void onResume() {
         super.onResume();
+        if (planet != null) planet.refresh(true, true);
         immersive();
         PremiumSetup s = PremiumSetup.get();
         if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }

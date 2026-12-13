@@ -11,6 +11,14 @@ on:
         description: "Make the release APK debuggable (adb run-as for test loops)"
         type: boolean
         default: false
+      test_version:
+        description: "Test builds only: versionName to build with, e.g. 0.4.0-test.1 (empty keeps app/build.gradle)"
+        type: string
+        default: ""
+      test_version_code:
+        description: "Test builds only: versionCode to build with; keep it below the real release's so the release installs over it"
+        type: string
+        default: ""
 
 jobs:
   build:
@@ -28,7 +36,16 @@ jobs:
       - name: Read app version
         id: app_version
         shell: bash
+        env:
+          TEST_VERSION: ${{ inputs.test_version }}
+          TEST_VERSION_CODE: ${{ inputs.test_version_code }}
         run: |
+          # A test build (update-checker runs) overrides the version in this workspace only.
+          if [ -n "$TEST_VERSION" ]; then
+            [[ "$TEST_VERSION" =~ ^[0-9]+(\.[0-9]+)*-[A-Za-z0-9.]+$ ]] || { echo "test_version must look like 0.4.0-test.1"; exit 1; }
+            [[ "$TEST_VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "test_version needs a numeric test_version_code"; exit 1; }
+            sed -i -E "s/^([[:space:]]*versionName[[:space:]]+)\"[^\"]+\"/\1\"$TEST_VERSION\"/; s/^([[:space:]]*versionCode[[:space:]]+)[0-9]+/\1$TEST_VERSION_CODE/" app/build.gradle
+          fi
           VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' app/build.gradle | head -n 1)
           test -n "$VERSION_NAME"
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
@@ -160,8 +177,8 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-debug-${{ steps.app_version.outputs.name }}
-          path: app/build/outputs/apk/debug/rimdroid-debug-${{ steps.app_version.outputs.name }}.apk
+          name: Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug
+          path: app/build/outputs/apk/debug/Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug.apk
           retention-days: 30
 
       - name: Build Release APK
@@ -179,7 +196,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          APK: app/build/outputs/apk/release/rimdroid-release-${{ steps.app_version.outputs.name }}.apk
+          APK: app/build/outputs/apk/release/Rimverse-Mobile-${{ steps.app_version.outputs.name }}.apk
         run: |
           if [ -z "$SIGNING_KEY_BASE64" ] || [ -z "$SIGNING_STORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
             echo "Signing secrets not configured; leaving Release APK debug-signed."
@@ -197,6 +214,6 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-release-${{ steps.app_version.outputs.name }}
-          path: app/build/outputs/apk/release/rimdroid-release-${{ steps.app_version.outputs.name }}.apk
+          name: Rimverse-Mobile-${{ steps.app_version.outputs.name }}
+          path: app/build/outputs/apk/release/Rimverse-Mobile-${{ steps.app_version.outputs.name }}.apk
           retention-days: 30

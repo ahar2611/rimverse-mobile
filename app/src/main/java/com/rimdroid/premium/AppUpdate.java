@@ -76,6 +76,7 @@ final class AppUpdate {
     private static long done, total;
     private static Runnable listener, settingsRow;
     private static boolean checking;
+    private static volatile boolean again;   // the beta switch moved while a check was out: look once more after it
 
     private AppUpdate() {}
 
@@ -90,6 +91,7 @@ final class AppUpdate {
     /** Beta on: look again right away. Off: a beta that was waiting is dropped. */
     static void setBeta(Context c, boolean on) {
         prefs().edit().putBoolean(KEY_BETA, on).remove(KEY_LAST).apply();
+        if (checking) again = true;
         Release r = known();
         if (!on && r != null && r.beta && state != DOWNLOADING) {
             forget();
@@ -151,6 +153,10 @@ final class AppUpdate {
                 Log.i(TAG, "no answer: " + e.getClass().getSimpleName());
             } finally {
                 checking = false;
+                if (again) {
+                    again = false;
+                    UI.post(() -> checkIfDue(app));
+                }
             }
         }, "rd-update-check").start();
     }
@@ -330,7 +336,10 @@ final class AppUpdate {
         if (s != null) s.run();
     }
 
-    /** True if release tag {@code tag} is strictly newer than {@code installed} ("0.3.10" > "0.3.4"). */
+    /**
+     * True if release tag {@code tag} is strictly newer than {@code installed} ("0.3.10" > "0.3.4").
+     * Pre-releases sort before their release and by their own numbers: 0.4.0-test.1 < 0.4.0-test.2 < 0.4.0.
+     */
     static boolean newer(String tag, String installed) {
         String[] pa = core(tag), pb = core(installed);
         int n = Math.max(pa.length, pb.length);
@@ -338,7 +347,16 @@ final class AppUpdate {
             int x = i < pa.length ? num(pa[i]) : 0, y = i < pb.length ? num(pb[i]) : 0;
             if (x != y) return x > y;
         }
-        return false;
+        String qa = pre(tag), qb = pre(installed);
+        if (qa.isEmpty() || qb.isEmpty()) return qa.isEmpty() && !qb.isEmpty();
+        String[] ia = qa.split("\\."), ib = qb.split("\\.");
+        for (int i = 0; i < Math.min(ia.length, ib.length); i++) {
+            boolean da = ia[i].matches("\\d+"), db = ib[i].matches("\\d+");
+            int c = da && db ? Long.compare(Long.parseLong(ia[i]), Long.parseLong(ib[i]))
+                    : da != db ? (da ? -1 : 1) : ia[i].compareTo(ib[i]);
+            if (c != 0) return c > 0;
+        }
+        return ia.length > ib.length;
     }
 
     private static String[] core(String v) {
@@ -346,6 +364,15 @@ final class AppUpdate {
         int cut = v.indexOf('-');
         if (cut >= 0) v = v.substring(0, cut);
         return v.split("[.+ ]");
+    }
+
+    /** The pre-release part after '-' ("test.1"), without build data after '+'; "" for a release. */
+    private static String pre(String v) {
+        int cut = v.indexOf('-');
+        if (cut < 0) return "";
+        String p = v.substring(cut + 1);
+        int plus = p.indexOf('+');
+        return (plus >= 0 ? p.substring(0, plus) : p).trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     private static int num(String s) {
