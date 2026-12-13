@@ -86,7 +86,10 @@ android {
     applicationVariants.all { variant ->
         variant.outputs.all {
             // versionName above is the single source of truth for local and CI filenames.
-            outputFileName = "rimdroid-${variant.buildType.name}-${variant.versionName}.apk"
+            // Release: Rimverse-Mobile-0.4.0.apk, the name players download. Debug keeps "debug" in
+            // its name, so the app's update check never picks it over the release file.
+            def kind = variant.buildType.name == "release" ? "" : "-${variant.buildType.name}"
+            outputFileName = "Rimverse-Mobile-${variant.versionName}${kind}.apk"
         }
     }
 

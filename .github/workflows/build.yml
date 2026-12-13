@@ -177,8 +177,8 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-debug-${{ steps.app_version.outputs.name }}
-          path: app/build/outputs/apk/debug/rimdroid-debug-${{ steps.app_version.outputs.name }}.apk
+          name: Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug
+          path: app/build/outputs/apk/debug/Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug.apk
           retention-days: 30
 
       - name: Build Release APK
@@ -196,7 +196,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          APK: app/build/outputs/apk/release/rimdroid-release-${{ steps.app_version.outputs.name }}.apk
+          APK: app/build/outputs/apk/release/Rimverse-Mobile-${{ steps.app_version.outputs.name }}.apk
         run: |
           if [ -z "$SIGNING_KEY_BASE64" ] || [ -z "$SIGNING_STORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
             echo "Signing secrets not configured; leaving Release APK debug-signed."
@@ -214,6 +214,6 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: rimdroid-release-${{ steps.app_version.outputs.name }}
-          path: app/build/outputs/apk/release/rimdroid-release-${{ steps.app_version.outputs.name }}.apk
+          name: Rimverse-Mobile-${{ steps.app_version.outputs.name }}
+          path: app/build/outputs/apk/release/Rimverse-Mobile-${{ steps.app_version.outputs.name }}.apk
           retention-days: 30
