@@ -201,15 +201,11 @@ public class PremiumActivity extends AppCompatActivity {
         liftBlack();
         if (updates != null) updates.onResume();
         immersive();
-        // A mod that fights the touch UI was switched off at the last start: say so once.
-        android.content.SharedPreferences notes = getSharedPreferences("rd_mod_notes", MODE_PRIVATE);
-        String off = notes.getString(ModNotes.PREF_SWITCHED_OFF, null);
-        if (off != null) {
-            notes.edit().remove(ModNotes.PREF_SWITCHED_OFF).apply();
-            // Not under Android's start screen, where nobody would see it.
-            Runnable show = () -> ui.postDelayed(() -> say(getString(R.string.pd_mn_switched_off, off), Haptics.WARNING), 600);
-            if (splashUp) afterSplash = show; else show.run();
-        }
+        // A mod that fights the touch UI was switched off at the last start: say so once, when Home
+        // is really in view (not under Android's start screen, and not in the moment between Play
+        // and the game, when the switch-off has only just been written). Until then it waits.
+        Runnable show = () -> ui.postDelayed(this::sayModsSwitchedOff, 600);
+        if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         new Thread(() -> {
@@ -904,6 +900,16 @@ public class PremiumActivity extends AppCompatActivity {
         sv.animate().alpha(0f).setStartDelay(140).setDuration(320)
                 .setInterpolator(new android.view.animation.AccelerateInterpolator(1.2f))
                 .withEndAction(() -> { sv.remove(); splashGone(); }).start();
+    }
+
+    private void sayModsSwitchedOff() {
+        if (isFinishing() || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                || InstanceShortcuts.isGameRunning(this)) return;
+        android.content.SharedPreferences notes = getSharedPreferences("rd_mod_notes", MODE_PRIVATE);
+        String off = notes.getString(ModNotes.PREF_SWITCHED_OFF, null);
+        if (off == null) return;
+        notes.edit().remove(ModNotes.PREF_SWITCHED_OFF).apply();
+        say(getString(R.string.pd_mn_switched_off, off), Haptics.WARNING);
     }
 
     /** True while Android's start screen still covers Home; a notice for then waits in afterSplash. */
