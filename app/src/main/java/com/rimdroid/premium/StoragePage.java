@@ -29,10 +29,10 @@ import java.util.Locale;
  */
 final class StoragePage {
     private static final String[] PARTS = {StorageScan.GAME, StorageScan.EXPANSIONS, StorageScan.MODS,
-            StorageScan.SAVES, StorageScan.BACKUPS, StorageScan.LOGS, StorageScan.CACHES};
-    private static final int[] COLORS = {0xFFF3EFE6, 0xFFE8C95A, 0xFF5FB3B8, 0xFF8FD28A, 0xFF9B7FD1, 0xFF7CC4E8, 0xFFE8A07A};
+            StorageScan.SAVES, StorageScan.BACKUPS, StorageScan.LOGS, StorageScan.CACHES, StorageScan.APP};
+    private static final int[] COLORS = {0xFFF3EFE6, 0xFFE8C95A, 0xFF5FB3B8, 0xFF8FD28A, 0xFF9B7FD1, 0xFF7CC4E8, 0xFFE8A07A, 0xFFA8A196};
     private static final int[] LABELS = {R.string.pd_st_game, R.string.pd_st_expansions, R.string.pd_st_mods,
-            R.string.pd_st_saves, R.string.pd_st_backups, R.string.pd_st_logs, R.string.pd_st_caches};
+            R.string.pd_st_saves, R.string.pd_st_backups, R.string.pd_st_logs, R.string.pd_st_caches, R.string.pd_st_app};
 
     private final PremiumActivity host;
     private final Context c;

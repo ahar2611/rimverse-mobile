@@ -705,7 +705,7 @@ In the cloud: %2$s
     <string name="pd_st_back">Settings ›</string>
     <string name="pd_st_back_a11y">Back to Settings</string>
     <string name="pd_st_measuring">Measuring…</string>
-    <string name="pd_st_used">used by RimWorld · %1$s free on phone</string>
+    <string name="pd_st_used">used by Rimverse · %1$s free on phone</string>
     <string name="pd_st_game">Game</string>
     <string name="pd_st_expansions">Expansions</string>
     <string name="pd_st_mods">Mods</string>
@@ -713,6 +713,7 @@ In the cloud: %2$s
     <string name="pd_st_backups">Backups</string>
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
+    <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
     <string name="pd_st_cache">Clear caches</string>
     <string name="pd_st_cache_meta">%1$s. Made again when needed.</string>
@@ -1103,6 +1104,7 @@ In the cloud: %2$s
     <string name="pd_sc_mods">Mods</string>
     <string name="pd_set_ready_notices">Tell me when downloads finish</string>
     <string name="pd_dl_game">Getting RimWorld ready</string>
+    <string name="pd_dl_starting">Starting…</string>
     <string name="pd_dl_game_ready">RimWorld is ready to play</string>
     <string name="pd_dl_tap_to_play">Tap to play</string>
     <string name="pd_dl_mods">Downloading mods</string>

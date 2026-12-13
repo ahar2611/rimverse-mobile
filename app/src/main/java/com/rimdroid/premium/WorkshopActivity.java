@@ -102,8 +102,10 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(PdUi.dp(this, 8), 0, PdUi.dp(this, 16), 0);
         ImageView back = PdUi.iconButton(this, R.drawable.ic_pd_back, getString(R.string.pd_back), v -> goBack());
-        back.setBackground(null);
-        top.addView(back, new LinearLayout.LayoutParams(PdUi.dp(this, 48), PdUi.dp(this, 48)));
+        back.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(PdUi.dp(this, 48), PdUi.dp(this, 48));
+        backLp.setMarginEnd(PdUi.dp(this, 6));   // a gap, so the pressed tile never touches the title
+        top.addView(back, backLp);
         title = PdUi.oneLine(PdUi.text(this, getString(R.string.pd_ws_title), 16, 700, PdUi.TEXT));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
         tlp.setMarginStart(PdUi.dp(this, 4));

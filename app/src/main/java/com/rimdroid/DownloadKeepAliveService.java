@@ -23,7 +23,9 @@ import androidx.core.content.ContextCompat;
  */
 public class DownloadKeepAliveService extends Service {
 
-    private static final String CHANNEL_ID = "rd_download";
+    // Its own channel at normal importance (silent: no sound, no buzz), so the bar shows up with the
+    // other notifications instead of in the low-priority group at the bottom. "rd_download" was LOW.
+    private static final String CHANNEL_ID = "rd_progress";
     private static final int NOTIF_ID = 4242;
 
     /** Intent extra: what the ongoing notification should say (the service is shared by the
@@ -83,16 +85,45 @@ public class DownloadKeepAliveService extends Service {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         String line = percent + "%" + (detail != null && !detail.isEmpty() ? " · " + detail : "");
-        nm.notify(NOTIF_ID, new NotificationCompat.Builder(c, CHANNEL_ID)
+        try {
+            nm.notify(NOTIF_ID, live(c, title, line, Math.max(0, Math.min(100, percent))));
+        } catch (SecurityException ignored) { /* notifications not allowed */ }
+    }
+
+    /**
+     * The ongoing download notification: title, a line, and a bar ({@code percent} &lt; 0: still starting).
+     * On Android 16+ it asks to be a Live Update, so it sits at the top of the shade and on the lock
+     * screen, with the percent in a chip in the status bar, while the player does something else.
+     */
+    static Notification live(Context c, String title, String text, int percent) {
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            Notification.Builder b = new Notification.Builder(c, CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.stat_sys_download)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setProgress(100, Math.max(0, percent), percent < 0)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setShowWhen(false)
+                    .setContentIntent(openApp(c));
+            // Notification.EXTRA_REQUEST_PROMOTED_ONGOING (its setter is newer than our SDK 36 stubs).
+            android.os.Bundle promote = new android.os.Bundle();
+            promote.putBoolean("android.requestPromotedOngoing", true);
+            b.addExtras(promote);
+            if (percent >= 0) b.setShortCriticalText(percent + "%");
+            return b.build();
+        }
+        return new NotificationCompat.Builder(c, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setContentTitle(title)
-                .setContentText(line)
-                .setProgress(100, Math.max(0, Math.min(100, percent)), percent < 0)
+                .setContentText(text)
+                .setProgress(100, Math.max(0, percent), percent < 0)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setSilent(true)
                 .setContentIntent(openApp(c))
-                .build());
+                .build();
     }
 
     private static final String READY_CHANNEL_ID = "rd_ready";
@@ -137,14 +168,8 @@ public class DownloadKeepAliveService extends Service {
         createChannel();
         String text = (intent != null && intent.getStringExtra(EXTRA_TEXT) != null)
                 ? intent.getStringExtra(EXTRA_TEXT) : DEFAULT_TEXT;
-        Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle(getString(R.string.app_name))
-                .setContentText(text)
-                .setOngoing(true)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setContentIntent(openApp())
-                .build();
+        // The first look, until the first percent arrives: the step, with a moving bar.
+        Notification n = live(this, text, getString(R.string.pd_dl_starting), -1);
         startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         foreground = true;
         lastProgress = -1;
@@ -165,8 +190,6 @@ public class DownloadKeepAliveService extends Service {
         super.onDestroy();
     }
 
-    private android.app.PendingIntent openApp() { return openApp(this); }
-
     /** Tapping the notification brings the app back where the player left it. */
     private static android.app.PendingIntent openApp(Context ctx) {
         Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
@@ -181,9 +204,15 @@ public class DownloadKeepAliveService extends Service {
 
     private void createChannel() {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
-            nm.createNotificationChannel(new NotificationChannel(
-                    CHANNEL_ID, "Downloads", NotificationManager.IMPORTANCE_LOW));
+        if (nm == null) return;
+        if (nm.getNotificationChannel("rd_download") != null) nm.deleteNotificationChannel("rd_download");
+        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_ID, "Download progress", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
         }
     }
 }

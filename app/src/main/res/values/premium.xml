@@ -39,6 +39,8 @@
         <item name="colorPrimary">@color/pd_amber</item>
         <item name="colorOnPrimary">@color/pd_on_amber</item>
         <item name="android:textColor">@color/pd_text</item>
+        <!-- No grey focus square after a key press: our own pressed/focus look is the rounded ripple. -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
 
     <!-- Popups: the dim fades in and out; the card itself rises (Sheet). -->
