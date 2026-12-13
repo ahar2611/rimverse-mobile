@@ -108,12 +108,15 @@ final class ThrumboPet {
 
     // ---- news ----
 
-    static final int SYNC = 0, UPDATE = 1, MILESTONE = 2;
+    static final int SYNC = 0, UPDATE = 1, MILESTONE = 2, DISCORD = 3;
 
     static final class News {
         final int kind;
         final String text;
-        News(int kind, String text) { this.kind = kind; this.text = text; }
+        /** The Discord announcement, for DISCORD news. */
+        final DiscordNews.Post post;
+        News(int kind, String text) { this(kind, text, null); }
+        News(int kind, String text, DiscordNews.Post post) { this.kind = kind; this.text = text; this.post = post; }
     }
 
     /** The colony's day as a number, from Home's "Day 60" (0 when unknown). */
@@ -129,6 +132,8 @@ final class ThrumboPet {
             out.add(new News(SYNC, "Saves synced with Steam Cloud"));
         if (AppUpdate.switchedOn() && AppUpdate.known() != null)
             out.add(new News(UPDATE, "Update ready"));
+        DiscordNews.Post post = DiscordNews.latest(c);
+        if (post != null) out.add(new News(DISCORD, post.title, post));
         int day = colonyDay(m);
         if (day > 0) {
             String name = m.colonyName != null && !HomeModel.UNNAMED.equals(m.colonyName) ? m.colonyName : "Your colony";
@@ -138,24 +143,30 @@ final class ThrumboPet {
     }
 
     /** What the news says right now, to tell new news from news already seen. */
-    private static String newsKey(HomeModel m) {
+    private static String newsKey(Context c, HomeModel m) {
         AppUpdate.Release r = AppUpdate.switchedOn() ? AppUpdate.known() : null;
-        return (r != null ? r.tag : "") + "|" + (colonyDay(m) / 10);
+        DiscordNews.Post post = DiscordNews.latest(c);
+        return (r != null ? r.tag : "") + "|" + (colonyDay(m) / 10) + "|" + (post != null ? post.at : 0);
     }
 
-    /** Something new since the page was last opened: an update, or the colony passed another ten days. */
-    static boolean hasNews(HomeModel m) {
-        String seen = prefs().getString(KEY_SEEN, null);
+    /** Old seen-keys had no Discord part: read them as "no announcement seen yet" rather than as new news. */
+    private static String upgrade(String seen) {
+        return seen != null && seen.indexOf('|') == seen.lastIndexOf('|') ? seen + "|0" : seen;
+    }
+
+    /** Something new since the page was last opened: an update, a Discord announcement, or another ten colony days. */
+    static boolean hasNews(Context c, HomeModel m) {
+        String seen = upgrade(prefs().getString(KEY_SEEN, null));
         if (seen == null) return false;   // a new friend brings no news on day one
-        return !seen.equals(newsKey(m));
+        return !seen.equals(newsKey(c, m));
     }
 
-    static void markSeen(HomeModel m) { prefs().edit().putString(KEY_SEEN, newsKey(m)).apply(); }
+    static void markSeen(Context c, HomeModel m) { prefs().edit().putString(KEY_SEEN, newsKey(c, m)).apply(); }
 
     /** Seen-news starts from today on first meeting, so the marks pulse only for what comes later. */
-    static void meet(HomeModel m) {
+    static void meet(Context c, HomeModel m) {
         met();
-        if (prefs().getString(KEY_SEEN, null) == null) markSeen(m);
+        if (prefs().getString(KEY_SEEN, null) == null) markSeen(c, m);
     }
 
     /** What the Thrumbo says when the page opens. */

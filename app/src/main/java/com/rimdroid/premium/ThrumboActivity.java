@@ -188,12 +188,17 @@ public class ThrumboActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 model = m;
-                ThrumboPet.meet(m);
-                ThrumboPet.markSeen(m);
+                ThrumboPet.meet(this, m);
+                ThrumboPet.markSeen(this, m);
                 bind();
                 say(ThrumboPet.greeting(m));
             });
         }, "rd-thrumbo").start();
+        DiscordNews.refreshIfDue(this, () -> {
+            if (isFinishing()) return;
+            if (model != null) ThrumboPet.markSeen(this, model);   // else the model's own load marks it
+            bindNews();
+        });
     }
 
     @Override
@@ -387,16 +392,28 @@ public class ThrumboActivity extends AppCompatActivity {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinimumHeight(PdUi.dp(this, 40));
             ImageView dot = new ImageView(this);
-            int color = n.kind == ThrumboPet.SYNC ? 0xFF9FD3B0 : n.kind == ThrumboPet.UPDATE ? 0xFFF2B347 : 0xFFB9A7F2;
+            boolean discord = n.kind == ThrumboPet.DISCORD;
+            int color = n.kind == ThrumboPet.SYNC ? 0xFF9FD3B0 : n.kind == ThrumboPet.UPDATE ? 0xFFF2B347
+                    : discord ? CREAM : 0xFFB9A7F2;
             dot.setBackground(PdUi.rounded(color, 0, this, 11));
             dot.setImageResource(n.kind == ThrumboPet.SYNC ? R.drawable.ic_pd_s_check
-                    : n.kind == ThrumboPet.UPDATE ? R.drawable.ic_pd_s_download : R.drawable.ic_pd_s_sparkle);
-            dot.setColorFilter(INK);
+                    : n.kind == ThrumboPet.UPDATE ? R.drawable.ic_pd_s_download
+                    : discord ? R.drawable.ic_pd_link_discord : R.drawable.ic_pd_s_sparkle);
+            if (!discord) dot.setColorFilter(INK);   // Discord's mark keeps its own Blurple
             int pad = PdUi.dp(this, 4);
             dot.setPadding(pad, pad, pad, pad);
             dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             row.addView(dot, new LinearLayout.LayoutParams(PdUi.dp(this, 22), PdUi.dp(this, 22)));
             TextView text = PdUi.text(this, n.text, 12.5f, 500, PdUi.TEXT);
+            if (discord) {
+                // One line: the announcement's title, a tap opens it in Discord.
+                PdUi.oneLine(text);
+                String label = n.post.kind != null && !n.post.kind.isEmpty() ? n.post.kind : "Discord";
+                row.setContentDescription(label + ": " + n.post.title
+                        + (n.post.text.isEmpty() ? "" : ". " + n.post.text) + ". Opens in Discord");
+                row.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), 16));
+                row.setOnClickListener(v -> openAnnouncement(n.post));
+            }
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
             tlp.setMarginStart(PdUi.dp(this, 10));
             row.addView(text, tlp);
@@ -422,6 +439,17 @@ public class ThrumboActivity extends AppCompatActivity {
     }
 
     // ---- actions ----
+
+    private void openAnnouncement(DiscordNews.Post post) {
+        String to = DiscordNews.tapTarget(this, post);
+        if (to == null || to.isEmpty()) return;
+        Haptics.play(newsList, Haptics.SELECT);
+        try {
+            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(to)));
+        } catch (android.content.ActivityNotFoundException e) {
+            say("Nothing here can open Discord links");
+        }
+    }
 
     private void feed() {
         if (ThrumboPet.feed()) {

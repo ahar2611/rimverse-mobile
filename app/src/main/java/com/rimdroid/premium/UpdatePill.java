@@ -48,6 +48,8 @@ final class UpdatePill {
         AppUpdate.checkIfDue(host);
         // The tested game build too: Home offers it once it is newer than the game here.
         com.rimdroid.GameBuilds.refreshIfDue(host, false, this::changed);
+        // The Discord announcement the Thrumbo brings; its corner icon pulses for a new one.
+        DiscordNews.refreshIfDue(host, host::refreshThrumbo);
     }
 
     void onResume() { AppUpdate.resumeInstall(host); changed(); }
