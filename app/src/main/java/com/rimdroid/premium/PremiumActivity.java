@@ -902,9 +902,15 @@ public class PremiumActivity extends AppCompatActivity {
                 .withEndAction(() -> { sv.remove(); splashGone(); }).start();
     }
 
-    private void sayModsSwitchedOff() {
-        if (isFinishing() || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-                || InstanceShortcuts.isGameRunning(this)) return;
+    private void sayModsSwitchedOff() { sayModsSwitchedOff(5); }
+
+    private void sayModsSwitchedOff(int tries) {
+        if (isFinishing() || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        // Back from the game: its process can take a moment to go away.
+        if (InstanceShortcuts.isGameRunning(this)) {
+            if (tries > 0) ui.postDelayed(() -> sayModsSwitchedOff(tries - 1), 1000);
+            return;
+        }
         android.content.SharedPreferences notes = getSharedPreferences("rd_mod_notes", MODE_PRIVATE);
         String off = notes.getString(ModNotes.PREF_SWITCHED_OFF, null);
         if (off == null) return;
