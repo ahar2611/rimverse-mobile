@@ -93,7 +93,7 @@ jobs:
       - name: Bundle the Mobile UI mod
         env:
           MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
-          MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/RimWorldMobileUI' }}
+          MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/rimverse-mobile-ui' }}
           MOBILE_UI_REF: ${{ vars.MOBILE_UI_REF || 'main' }}
         run: |
           set -euo pipefail
