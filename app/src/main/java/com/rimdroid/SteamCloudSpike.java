@@ -98,11 +98,16 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     private volatile String accountName;
     private volatile String refreshToken;
 
+    private boolean sessionProvided;   // started from a stored token: a refusal means "sign in again"
+    private boolean autoSync;          // push without questions: newer-here only, never delete
+
     private volatile boolean running;
     private volatile boolean cancelled;
     private volatile boolean doneEmitted;
     private volatile boolean enumerationStarted;
     private volatile boolean enumerationCompleted;
+    /** When this job last showed signs of life (a step, or bytes moving). See {@link #lastActivity()}. */
+    private volatile long lastActivity = System.currentTimeMillis();
     private int authAttempts;
 
     private SteamCloudSpike(String username, String password, int appId, String instanceName,
@@ -143,7 +148,64 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         return new SteamCloudSpike(user, pass, appId, instanceName, false, true, null, l);
     }
 
+    /** Log on with a stored session (premium launcher) instead of a password: no approval needed. */
+    public SteamCloudSpike withSession(String account, String token) {
+        this.accountName = account;
+        this.refreshToken = token;
+        this.sessionProvided = token != null;
+        return this;
+    }
+
+    /**
+     * Push mode for automatic sync: send only saves that are newer here than in the cloud (or not in
+     * the cloud at all), ask nothing, and delete nothing from the cloud.
+     */
+    public SteamCloudSpike autoSync(boolean on) { this.autoSync = on; return this; }
+
+    /** Names (e.g. "Colony.rws") to remove from the cloud, and nothing else: no uploads at all. */
+    private java.util.Set<String> deleteNames;
+    /** Full cloud path of each file in the list, by its name (prefixes differ between PC and phone). */
+    private final java.util.Map<String, String> cloudPathOf = new java.util.HashMap<>();
+    private volatile boolean batchFailed;
+
+    /** With {@link #forPush}: deletes exactly these saves from the cloud and sends nothing. */
+    public SteamCloudSpike deleteOnly(java.util.Set<String> names) { this.deleteNames = names; return this; }
+
+    /** The upload/delete batch hit an error, so a deletion may not have gone through. */
+    public boolean batchFailed() { return batchFailed; }
+
+    private volatile java.util.Set<String> gone = java.util.Collections.emptySet();
+
+    /** Names the cloud lists as deleted (or forgotten) and holds no live copy of; set once listed. */
+    public java.util.Set<String> goneFromCloud() { return gone; }
+
+    /** Steam keeps deleted files in the list, marked: only state 0 (persisted) is really there. */
+    private static boolean isLive(AppFileInfo f) {
+        try {
+            return f.getPersistState() == null || f.getPersistState().getNumber() == 0;
+        } catch (Throwable t) {
+            return true;   // an unknown state: treat as there, the safe side (nothing gets removed)
+        }
+    }
+
+    /**
+     * When the job last moved: a step finished or bytes went over the wire. A caller can wait as long
+     * as this keeps moving, and give up only once it stalls, so a big save on slow Wi-Fi isn't cut off.
+     */
+    public long lastActivity() { return lastActivity; }
+
+    private void touch() { lastActivity = System.currentTimeMillis(); }
+
+    /**
+     * Exceptions from a transfer can carry its signed link, which works for anyone until it expires.
+     * Logs end up in bug reports, so links are cut out of anything we log or show.
+     */
+    public static String redact(Object o) {
+        return o == null ? "null" : String.valueOf(o).replaceAll("https?://\\S+", "<link>");
+    }
+
     private void progress(String m) {
+        touch();
         Log.i(TAG, m);
         if (listener != null) listener.onProgress(m);
     }
@@ -200,13 +262,13 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 logOnWithToken();
                 return;
             }
-            progress("Connected. Authenticating '" + username + "'...");
+            progress("Connected. Signing in...");
             authAttempts++;
             AuthSessionDetails details = new AuthSessionDetails();
             details.username = username;
             details.password = password;
             details.persistentSession = false;
-            details.deviceFriendlyName = "RimDroid";
+            details.deviceFriendlyName = "Rimverse Mobile";   // what the Steam app shows when asked to approve
             details.authenticator = new PushAuthenticator();
 
             CredentialsAuthSession session =
@@ -216,7 +278,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             AuthPollResult poll = session.pollingWaitForResult().get();
             accountName = poll.getAccountName();
             refreshToken = poll.getRefreshToken();
-            Log.i(TAG, "AUTH OK: account=" + accountName);
+            Log.i(TAG, "AUTH OK");   // the account name stays out of the log
             logOnWithToken();
         } catch (Throwable t) {
             Log.e(TAG, "Auth failed", t);
@@ -238,6 +300,8 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         lod.setUsername(accountName);
         lod.setAccessToken(refreshToken);
         lod.setLoginID(151);   // distinct from the downloader's 149 so the two can't collide
+        // A stored long-lived session must survive this log-off, or the next sync is refused.
+        lod.setShouldRememberPassword(sessionProvided);
         progress("Logging in...");
         steamUser.logOn(lod);
     }
@@ -259,7 +323,13 @@ public class SteamCloudSpike implements Runnable, Cancellable {
 
     private void onLoggedOn(LoggedOnCallback cb) {
         if (cb.getResult() != EResult.OK) {
-            done("logOn failed: " + cb.getResult());
+            EResult r = cb.getResult();
+            if (sessionProvided && (r == EResult.AccessDenied || r == EResult.InvalidPassword
+                    || r == EResult.Expired || r == EResult.InvalidSignature || r == EResult.Revoked)) {
+                if (listener != null) listener.onSessionRejected();
+            }
+            enumerationCompleted = true;   // a refused session must not reconnect and retry
+            done("logOn failed: " + r);
             running = false;
             return;
         }
@@ -287,10 +357,23 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     .get(60, TimeUnit.SECONDS);
 
             List<String> prefixes = list.getPathPrefixes();
-            List<AppFileInfo> files = list.getFiles();
+            // A deleted (or forgotten) file stays in the list with a mark instead of leaving it.
+            // Those are gone as far as every client is concerned: never download, compare or
+            // list them, and tell the caller their names so a copy here can follow the delete.
+            List<AppFileInfo> files = new java.util.ArrayList<>();
+            java.util.Set<String> live = new java.util.HashSet<>();
+            java.util.Set<String> marked = new java.util.HashSet<>();
+            for (AppFileInfo f : list.getFiles()) {
+                if (isLive(f)) { files.add(f); live.add(f.getFilename()); }
+                else marked.add(f.getFilename());
+            }
+            marked.removeAll(live);   // deleted once, uploaded again since: it is there
+            gone = java.util.Collections.unmodifiableSet(marked);
             progress("Cloud changelist #" + list.getCurrentChangeNumber()
-                    + ": " + files.size() + " files, "
+                    + ": " + files.size() + " files"
+                    + (marked.isEmpty() ? "" : (" (+" + marked.size() + " deleted)")) + ", "
                     + prefixes.size() + " path prefixes " + prefixes);
+            for (String n : marked) Log.i(TAG, "marked deleted in the cloud: " + n);
 
             long totalBytes = 0;
             StringBuilder sb = new StringBuilder();
@@ -331,6 +414,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     inCloud.put(f.getFilename(), new CloudFile(f.getFilename(), f.getRawFileSize(),
                             f.getTimestamp() == null ? 0L : f.getTimestamp().getTime()));
                     cloudSha.put(f.getFilename(), f.getShaFile());
+                    cloudPathOf.put(f.getFilename(), prefixOf(f, prefixes) + f.getFilename());
                 }
                 uploadAll(cloud, prefixes.isEmpty() ? DEFAULT_CLOUD_PREFIX : prefixes.get(0),
                         inCloud, cloudSha);
@@ -376,7 +460,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     ok++;
                     progress("Downloaded: " + f.getFilename() + " (" + raw.length + " B)");
                 } catch (Throwable t) {
-                    Log.w(TAG, "write failed for " + dest + ": " + t);
+                    Log.w(TAG, "write failed for " + dest + ": " + redact(t));
                     failed++;
                 }
             }
@@ -387,8 +471,8 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     + ". Disconnected from Steam.");
             return;
         } catch (Throwable t) {
-            Log.e(TAG, "enumeration failed", t);
-            done("cloud enumeration failed: " + t);
+            Log.e(TAG, "enumeration failed: " + redact(t));
+            done("cloud enumeration failed: " + redact(t));
         } finally {
             running = false;   // one-shot: end the callback loop either way
         }
@@ -436,10 +520,31 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         java.util.Set<String> localNames = new java.util.HashSet<>();
         for (File f : orEmpty(saveDir.listFiles((d, n) -> n.endsWith(".rws")))) localNames.add(f.getName());
         java.util.List<String> toDelete = new java.util.ArrayList<>();
-        for (String known : state.knownNames())
-            if (!localNames.contains(known) && alreadyInCloud.containsKey(known))
-                toDelete.add(cloudPrefix + known);
+        if (!autoSync) {
+            for (String known : state.knownNames())
+                if (!localNames.contains(known) && alreadyInCloud.containsKey(known))
+                    toDelete.add(cloudPrefix + known);
+        } else {
+            // Automatic: only what is newer here goes up. A cloud copy at least as new stays as it is
+            // (the next pull brings it down instead), and nothing is ever deleted from the cloud.
+            java.util.List<File> newer = new java.util.ArrayList<>();
+            for (File f : picked) {
+                CloudFile cf = alreadyInCloud.get(f.getName());
+                if (cf == null || f.lastModified() > cf.timestampMs + 2000L) newer.add(f);
+            }
+            picked = newer;
+        }
 
+        if (deleteNames != null) {
+            // Only the saves the player chose to delete everywhere: nothing goes up.
+            picked = new java.util.ArrayList<>();
+            toDelete = new java.util.ArrayList<>();
+            for (String n : deleteNames) {
+                String path = cloudPathOf.get(n);
+                if (path != null) toDelete.add(path);
+            }
+            unchanged = 0;
+        }
         if (picked.isEmpty() && toDelete.isEmpty()) {
             enumerationCompleted = true;
             done(unchanged > 0
@@ -459,7 +564,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             CloudFile cf = alreadyInCloud.get(f.getName());
             if (cf != null) clashes.add(cf);
         }
-        if (!clashes.isEmpty() && listener instanceof CloudListener) {
+        if (!clashes.isEmpty() && !autoSync && listener instanceof CloudListener) {
             int answer;
             try {
                 answer = ((CloudListener) listener).resolvePushConflicts(clashes).get(10, TimeUnit.MINUTES);
@@ -485,6 +590,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
 
         long batchId = 0;
         int ok = 0, failed = 0;
+        java.util.List<String> deleted = new java.util.ArrayList<>();
         try {
             java.util.List<String> names = new java.util.ArrayList<>();
             for (File f : picked) names.add(cloudPrefix + f.getName());
@@ -497,6 +603,38 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     .get(60, TimeUnit.SECONDS)
                     .getBatchID();
             Log.i(TAG, "upload batch id=" + batchId);
+
+            // Naming a file in the batch's delete list only announces it: the delete itself is its
+            // own call (what Steam's client sends), tied to this batch. Without it the file stays.
+            if (!toDelete.isEmpty()) {
+                in.dragonbra.javasteam.rpc.service.Cloud svc = steamClient
+                        .getHandler(in.dragonbra.javasteam.steam.handlers.steamunifiedmessages.SteamUnifiedMessages.class)
+                        .createService(in.dragonbra.javasteam.rpc.service.Cloud.class);
+                for (String p : toDelete) {
+                    EResult res;
+                    try {
+                        res = svc.clientDeleteFile(in.dragonbra.javasteam.protobufs.steamclient.SteammessagesCloudSteamclient
+                                        .CCloud_ClientDeleteFile_Request.newBuilder()
+                                        .setAppid(appId)
+                                        .setFilename(p)
+                                        .setIsExplicitDelete(true)
+                                        .setUploadBatchId(batchId)
+                                        .build())
+                                .toFuture().get(60, TimeUnit.SECONDS).getResult();
+                    } catch (Throwable t) {
+                        Log.w(TAG, "delete failed for " + baseName(p) + ": " + redact(t));
+                        res = null;
+                    }
+                    // Already gone counts as done.
+                    if (res == EResult.OK || res == EResult.FileNotFound) {
+                        deleted.add(p);
+                        Log.i(TAG, "deleted from the cloud: " + baseName(p));
+                    } else {
+                        batchFailed = true;
+                        Log.w(TAG, "cloud refused the delete of " + baseName(p) + ": " + res);
+                    }
+                }
+            }
 
             for (File f : picked) {
                 if (!running) break;
@@ -541,26 +679,27 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     }
                     else { failed++; progress("FAILED " + f.getName() + " (sent=" + sent + " committed=" + committed + ")"); }
                 } catch (Throwable t) {
-                    Log.e(TAG, "upload failed for " + f, t);
-                    progress("FAILED " + f.getName() + ": " + t);
+                    Log.e(TAG, "upload failed for " + f + ": " + redact(t));
+                    progress("FAILED " + f.getName() + ": " + redact(t));
                     failed++;
                 }
             }
         } catch (Throwable t) {
-            Log.e(TAG, "upload batch failed", t);
-            progress("Upload batch error: " + t);
+            batchFailed = true;
+            Log.e(TAG, "upload batch failed: " + redact(t));
+            progress("Upload batch error: " + redact(t));
             failed = picked.size() - ok;
         } finally {
             if (batchId != 0) {
                 try { cloud.completeAppUploadBatch(appId, batchId, EResult.OK, ioScope()).get(60, TimeUnit.SECONDS); }
-                catch (Throwable t) { Log.w(TAG, "completeAppUploadBatch: " + t); }
+                catch (Throwable t) { batchFailed = true; Log.w(TAG, "completeAppUploadBatch: " + redact(t)); }
             }
-            // Deletions went out with the batch; drop them from the record so we don't try again.
-            if (batchId != 0) for (String p : toDelete) state.forget(baseName(p));
+            // Deleted ones leave the record, so nothing tries again; a refused one stays on it.
+            for (String p : deleted) state.forget(baseName(p));
             state.save();
             enumerationCompleted = true;
             done("Send complete: " + ok + " uploaded"
-                    + (toDelete.isEmpty() ? "" : (", " + toDelete.size() + " removed from the cloud"))
+                    + (toDelete.isEmpty() ? "" : (", " + deleted.size() + " of " + toDelete.size() + " removed from the cloud"))
                     + (failed > 0 ? (", " + failed + " failed") : "") + "."
                     + (ok > 0 ? " Your PC will pick them up next time Steam syncs RimWorld." : ""));
             running = false;
@@ -593,13 +732,19 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 c.setFixedLengthStreamingMode(body.length);
                 if (b.getRequestHeaders() != null)
                     for (HttpHeaders h : b.getRequestHeaders()) c.setRequestProperty(h.getName(), h.getValue());
-                try (java.io.OutputStream os = c.getOutputStream()) { os.write(body); }
+                try (java.io.OutputStream os = c.getOutputStream()) {
+                    // In slices, so a slow upload still counts as moving (see lastActivity()).
+                    for (int off = 0; off < body.length; off += 1 << 16) {
+                        os.write(body, off, Math.min(1 << 16, body.length - off));
+                        touch();
+                    }
+                }
                 int code = c.getResponseCode();
                 c.disconnect();
                 Log.i(TAG, "block " + (i + 1) + "/" + blocks.size() + " " + body.length + " B -> HTTP " + code);
                 if (code / 100 != 2) return false;
             } catch (Throwable t) {
-                Log.e(TAG, "block " + (i + 1) + " failed", t);
+                Log.e(TAG, "block " + (i + 1) + " failed: " + redact(t));
                 return false;
             }
         }
@@ -679,7 +824,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
 
                     String url = (info.getUseHttps() ? "https://" : "http://")
                             + info.getUrlHost() + info.getUrlPath();
-                    Log.i(TAG, "download info: url=" + url + " encrypted=" + info.getEncrypted()
+                    Log.i(TAG, "download info: host=" + info.getUrlHost() + " encrypted=" + info.getEncrypted()
                             + " fileSize=" + info.getFileSize() + " rawFileSize=" + info.getRawFileSize()
                             + " headers=" + (info.getRequestHeaders() == null ? 0 : info.getRequestHeaders().size()));
                     progress("Downloading " + String.format(java.util.Locale.ROOT, "%,d", info.getFileSize())
@@ -707,7 +852,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     try (java.io.InputStream in = conn.getInputStream()) {
                         byte[] buf = new byte[1 << 16];
                         int n;
-                        while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
+                        while ((n = in.read(buf)) != -1) { bos.write(buf, 0, n); touch(); }
                     } finally {
                         conn.disconnect();
                     }
@@ -720,7 +865,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     }
                     wire = got;
                 } catch (Throwable t) {
-                    Log.w(TAG, "attempt " + attempt + " failed: " + t);
+                    Log.w(TAG, "attempt " + attempt + " failed: " + redact(t));
                     if (attempt < MAX) { try { Thread.sleep(1500L); } catch (InterruptedException ignored) {} }
                 }
             }
@@ -797,8 +942,8 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                     + " B, SHA-1 " + (expect == null ? "(no reference)" : "OK"));
             return raw;
         } catch (Throwable t) {
-            Log.e(TAG, "fetch/decode failed for " + cloudPath, t);
-            progress("FAILED " + baseName(cloudPath) + ": " + t);
+            Log.e(TAG, "fetch/decode failed for " + cloudPath + ": " + redact(t));
+            progress("FAILED " + baseName(cloudPath) + ": " + redact(t));
             return null;
         }
     }

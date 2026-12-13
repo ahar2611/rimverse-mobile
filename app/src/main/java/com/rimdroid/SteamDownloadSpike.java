@@ -124,8 +124,19 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         /** Overall depot progress 0..100 (for a determinate progress bar). Default no-op so older
          *  listeners (e.g. the debug button) need not implement it. */
         default void onPercent(int percent) {}
+        /** One depot's progress, 0..1 (several depots download together in a direct install). */
+        default void onDepotPercent(int depotId, boolean gameDepot, float fraction) {}
         /** GAME mode: the zip of the downloaded build (just packed, or already there), before onDone. */
         default void onGameZip(File zip) {}
+        /** Direct install (premium launcher): the downloaded game folder, in the app's own storage,
+         *  ready for InstallerService to move into an instance. Instead of onGameZip. */
+        default void onGameFolder(File dir) {}
+        /** Direct install: the expansions this account owns and that are being downloaded with the game. */
+        default void onExpansions(List<String> names) {}
+        /** A new sign-in finished. With {@link #persistentSession} the token lasts for months. */
+        default void onSignedIn(String accountName, String refreshToken) {}
+        /** The stored session handed in by {@link #withSession} was refused: sign in again. */
+        default void onSessionRejected() {}
         /** Terminal message (success or error). */
         void onDone(String message);
     }
@@ -151,6 +162,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private final Version version;        // which RimWorld version to fetch (base game + DLC pinning)
     private final String branch;          // Steam branch the game or DLC builds are requested from
     private boolean knownGood17;          // 1.7 game: the build known to work in RimDroid, not the newest
+    private boolean persistentSession;    // ask Steam for a long-lived token (the caller stores it)
+    private boolean directInstall;        // game + every owned expansion into one folder, no zip
+    private boolean sessionProvided;      // started from a stored token: a refusal means "sign in again"
     private final List<Dlc> dlcs;         // DLC mode (non-null) → download these into /Download/RimDroid as zips
     private final List<Long> workshopIds; // MODS mode (non-null) → download these Workshop items (logged-in)
     private final Listener listener;
@@ -174,6 +188,20 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private volatile Throwable lastError;          // set by onDownloadFailed; checked once the download completes
     private int downloadAttempts;
     private int authAttempts;                      // initial-sign-in attempts (drops during approval)
+    /** The sign-in request waiting for approval: after a drop it is polled again, not sent again. */
+    private CredentialsAuthSession pendingAuth;
+    private int authResumes;
+    private static final int MAX_AUTH_RESUMES = 6;
+    /** Hard limits for the sign-in, so it never spins forever on a bad network or a silent CM:
+     *  reaching Steam and getting its answer to the password, and the wait for the approval. */
+    private static final long SIGN_IN_REPLY_MS = 60_000L;
+    private static final long SLOW_HINT_MS = 15_000L;
+    private static final long APPROVAL_MS = 5 * 60_000L;
+    private static final long AUTH_CALL_MS = 30_000L;
+    private static final int MAX_CONNECT_FAILURES = 4;
+    private volatile long signInStartedAt;      // 0 once Steam has answered the password
+    private volatile long approvalStartedAt;    // 0 until the approval request is out
+    private int connectFailures;                // drops before Steam ever answered (no auth yet)
 
     /** GAME mode: download a RimWorld build and pack it into /Download/RimDroid/RimWorld_&lt;build&gt;.zip,
      *  the archive an instance is then created from (no instance is created here). {@code beta}
@@ -209,6 +237,26 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** DLC mode: download each owned DLC and pack it into a zip under /Download/RimDroid. */
     /** 1.7 game: take the latest build known to work in RimDroid instead of the newest Steam serves. */
     public SteamDownloadSpike knownGoodBuild(boolean knownGood) { this.knownGood17 = knownGood; return this; }
+
+    /** Log on with a stored session instead of a password: no approval needed. */
+    public SteamDownloadSpike withSession(String account, String token) {
+        this.accountName = account;
+        this.refreshToken = token;
+        this.sessionProvided = token != null;
+        return this;
+    }
+
+    private boolean signInOnly;
+
+    /** Sign in (handing out the session through Listener.onSignedIn), then stop: no download. */
+    public SteamDownloadSpike signInOnly(boolean only) { this.signInOnly = only; return this; }
+
+    /** A new sign-in asks Steam for a long-lived token, handed out through Listener.onSignedIn. */
+    public SteamDownloadSpike persistentSession(boolean persist) { this.persistentSession = persist; return this; }
+
+    /** GAME mode: download the game together with every expansion the account owns into one folder
+     *  in the app's storage and hand it over (Listener.onGameFolder) instead of packing a zip. */
+    public SteamDownloadSpike directInstall(boolean direct) { this.directInstall = direct; return this; }
 
     /** {manifest, build id} of the 1.7 build known to work in RimDroid: from GitHub, else built in. */
     private long[] knownGood17() {
@@ -278,8 +326,20 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         downloadCompleted = true;            // prevent the disconnect handler from reconnecting/retrying
         Thread w = workerThread;
         if (w != null) w.interrupt();        // break the wait for DepotDownloader; closing it stops its threads
-        try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+        disconnectInBackground();
         done("Download cancelled.");
+    }
+
+    /** disconnect() waits for a lock that a hanging connect() holds (a DNS lookup on a bad
+     *  network can take minutes): never on the caller's thread, which is often the UI's. */
+    private void disconnectInBackground() {
+        SteamClient sc = steamClient;
+        if (sc == null) return;
+        Thread t = new Thread(() -> {
+            try { sc.disconnect(); } catch (Throwable ignored) {}
+        }, "SteamDisconnect");
+        t.setDaemon(true);
+        t.start();
     }
 
     @Override
@@ -299,6 +359,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             manager.subscribe(LicenseListCallback.class, this::onLicenseList);
 
             running = true;
+            if (refreshToken == null) startSignInWatchdog();
             progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
                     + "switching mid-download can drop the sign-in.");
             progress("Connecting to Steam...");
@@ -328,6 +389,40 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         }
     }
 
+    /** Ends a sign-in that has not got anywhere: no answer to the password within a minute
+     *  (the network or Steam never replied), or no approval within five minutes. */
+    private void startSignInWatchdog() {
+        signInStartedAt = System.currentTimeMillis();
+        // Its own thread: connect() itself can hang for minutes in a DNS lookup on a bad network.
+        Thread w = new Thread(() -> {
+            boolean hinted = false;
+            while (running && !doneEmitted && refreshToken == null) {
+                try { Thread.sleep(1000L); } catch (InterruptedException e) { return; }
+                long now = System.currentTimeMillis();
+                long asked = approvalStartedAt, started = signInStartedAt;
+                if (!hinted && asked == 0 && started != 0 && now - started > SLOW_HINT_MS) {
+                    hinted = true;
+                    progress("Slow connection: still trying to reach Steam...");
+                }
+                String why = null;
+                if (asked != 0 && now - asked > APPROVAL_MS) {
+                    why = "auth error: [Expired] the sign-in was not approved in time";
+                } else if (asked == 0 && started != 0 && now - started > SIGN_IN_REPLY_MS) {
+                    why = "Could not connect to Steam (no reply in " + SIGN_IN_REPLY_MS / 1000 + " s)";
+                }
+                if (why != null && refreshToken == null) {
+                    Log.w(TAG, "Sign-in watchdog: " + why);
+                    done(why);
+                    running = false;
+                    disconnectInBackground();
+                    return;
+                }
+            }
+        }, "SteamSignInWatchdog");
+        w.setDaemon(true);
+        w.start();
+    }
+
     private void onConnected(ConnectedCallback cb) {
         try {
             // Reconnect path: reuse the in-memory token, no second Steam Mobile approval.
@@ -337,43 +432,94 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 return;
             }
 
-            progress("Connected. Authenticating '" + username + "'...");
+            CredentialsAuthSession session = pendingAuth;
+            if (session != null) {
+                // Same request as before the drop: an approval already given still counts.
+                authResumes++;
+                progress("Approve the sign-in in your Steam Mobile app (same request)...");
+                AuthPollResult resumed = null;
+                try {
+                    resumed = session.pollingWaitForResult().get();
+                } catch (Throwable t) {
+                    if (isDrop(t) && !cancelled && authResumes < MAX_AUTH_RESUMES) {
+                        progress("Sign-in interrupted by a connection drop — reconnecting...");
+                        return;   // onDisconnected reconnects; the same request is polled again
+                    }
+                    Log.w(TAG, "Pending sign-in request gone, asking again", t);
+                    pendingAuth = null;   // expired or refused: a new request below
+                }
+                if (resumed != null) { finishAuth(resumed); return; }
+            }
+            progress("Connected. Signing in...");
             authAttempts++;
             AuthSessionDetails details = new AuthSessionDetails();
             details.username = username;
             details.password = password;
-            details.persistentSession = false;          // do NOT persist — ephemeral token, no storage
-            details.deviceFriendlyName = "RimDroid";
+            details.persistentSession = persistentSession;   // long-lived only when the caller stores it
+            details.deviceFriendlyName = "Rimverse Mobile";   // what the Steam app shows when asked to approve
             details.authenticator = new PushAuthenticator();
 
-            CredentialsAuthSession session =
-                    new SteamAuthentication(steamClient).beginAuthSessionViaCredentials(details).get();
+            // Bounded: on a silent connection this answer never comes, and the callback loop waits on it.
+            session = new SteamAuthentication(steamClient).beginAuthSessionViaCredentials(details)
+                    .get(AUTH_CALL_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+            pendingAuth = session;
+            signInStartedAt = 0;                              // Steam took the password
+            approvalStartedAt = System.currentTimeMillis();
             progress("Approve the sign-in in your Steam Mobile app...");
-
-            AuthPollResult poll = session.pollingWaitForResult().get();
-            accountName = poll.getAccountName();
-            refreshToken = poll.getRefreshToken();       // kept in memory only
-            Log.i(TAG, "AUTH OK: account=" + accountName
-                    + " tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
-            logOnWithToken();
+            finishAuth(session.pollingWaitForResult().get());
         } catch (Throwable t) {
             Log.e(TAG, "Auth failed", t);
+            if (t instanceof java.util.concurrent.TimeoutException) {
+                done("Could not connect to Steam (no reply to the sign-in)");
+                running = false;
+                disconnectInBackground();
+                return;
+            }
             // A CancellationException here = the CM connection DROPPED while we waited for the Steam
             // Mobile approval (e.g. the user briefly switched to the Steam app to approve), NOT a real
             // auth failure (wrong password / declined). Treat it as a transient drop: keep `running`
-            // true so onDisconnected reconnects and re-runs the sign-in (a fresh approval push), up to
-            // MAX_AUTH_ATTEMPTS. Only give up on a genuine failure or once attempts are exhausted.
-            boolean connectionDropped =
-                    (t instanceof java.util.concurrent.CancellationException)
-                            || (t.getCause() instanceof java.util.concurrent.CancellationException);
-            if (connectionDropped && !cancelled && authAttempts < MAX_AUTH_ATTEMPTS) {
-                progress("Sign-in interrupted by a connection drop — reconnecting and asking you to "
-                        + "approve again (attempt " + authAttempts + "/" + MAX_AUTH_ATTEMPTS + ")…");
-                // running stays true → onDisconnected reconnects → onConnected re-runs the sign-in.
+            // true so onDisconnected reconnects and polls the same request again (pendingAuth), up
+            // to MAX_AUTH_ATTEMPTS. Only give up on a genuine failure or once attempts are exhausted.
+            if (isDrop(t) && !cancelled && authAttempts < MAX_AUTH_ATTEMPTS) {
+                progress("Sign-in interrupted by a connection drop — reconnecting (attempt "
+                        + authAttempts + "/" + MAX_AUTH_ATTEMPTS + ")…");
+                // running stays true → onDisconnected reconnects → onConnected polls pendingAuth.
             } else {
-                done("auth error: " + describe(t));
+                pendingAuth = null;
+                // Steam's own reason (InvalidPassword, AccessDenied, Expired...) first, so the
+                // screen can say what went wrong.
+                String reason = steamResult(t);
+                done("auth error: " + (reason != null ? "[" + reason + "] " : "") + describe(t));
                 running = false;
             }
+        }
+    }
+
+    /** The EResult name carried by a JavaSteam authentication error, if any (read by reflection). */
+    private static String steamResult(Throwable t) {
+        for (Throwable c = t; c != null; c = c.getCause() == c ? null : c.getCause()) {
+            try {
+                Object r = c.getClass().getMethod("getResult").invoke(c);
+                if (r instanceof Enum) return ((Enum<?>) r).name();
+            } catch (Throwable ignored) { /* not one that carries a result */ }
+        }
+        return null;
+    }
+
+    private static boolean isDrop(Throwable t) {
+        return (t instanceof java.util.concurrent.CancellationException)
+                || (t.getCause() instanceof java.util.concurrent.CancellationException);
+    }
+
+    private void finishAuth(AuthPollResult poll) {
+        pendingAuth = null;
+        {
+            accountName = poll.getAccountName();
+            refreshToken = poll.getRefreshToken();       // kept here; stored only by a caller that asked
+            // The account name stays out of the log: logs get shared in bug reports.
+            Log.i(TAG, "AUTH OK: tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
+            if (listener != null) listener.onSignedIn(accountName, refreshToken);
+            logOnWithToken();
         }
     }
 
@@ -382,6 +528,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         lod.setUsername(accountName);
         lod.setAccessToken(refreshToken);
         lod.setLoginID(149);
+        // A long-lived token stays valid only when the log-on says so: without this flag Steam
+        // ends the session (and its token) on log-off, and the stored sign-in is refused next time.
+        lod.setShouldRememberPassword(persistentSession || sessionProvided);
         progress("Logging in...");
         steamUser.logOn(lod);
     }
@@ -390,9 +539,13 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         Log.i(TAG, "Disconnected (userInitiated=" + cb.isUserInitiated() + ")");
         // Stop for good on a user-initiated disconnect, on success, or once retries are exhausted.
         if (cb.isUserInitiated() || downloadCompleted || downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS
-                || (refreshToken == null && authAttempts >= MAX_AUTH_ATTEMPTS)) {
+                || (refreshToken == null && authAttempts >= MAX_AUTH_ATTEMPTS && pendingAuth == null)
+                || (refreshToken == null && authResumes >= MAX_AUTH_RESUMES)
+                || (refreshToken == null && pendingAuth == null && ++connectFailures > MAX_CONNECT_FAILURES)) {
             running = false;
-            if (!downloadCompleted && !cb.isUserInitiated()) {
+            if (!downloadCompleted && !cb.isUserInitiated() && refreshToken == null && pendingAuth == null) {
+                done("Could not connect to Steam (connection lost " + connectFailures + " times)");
+            } else if (!downloadCompleted && !cb.isUserInitiated()) {
                 done("connection lost; gave up after " + downloadAttempts + " attempt(s). "
                         + (lastError != null ? describe(lastError) : ""));
             }
@@ -408,7 +561,17 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
     private void onLoggedOn(LoggedOnCallback cb) {
         if (cb.getResult() != EResult.OK) {
-            done("logOn failed: " + cb.getResult());
+            EResult r = cb.getResult();
+            if (sessionProvided && (r == EResult.AccessDenied || r == EResult.InvalidPassword
+                    || r == EResult.Expired || r == EResult.InvalidSignature || r == EResult.Revoked)) {
+                if (listener != null) listener.onSessionRejected();
+            }
+            done("logOn failed: " + r);
+            running = false;
+            return;
+        }
+        if (signInOnly) {
+            done("Signed in.");
             running = false;
             return;
         }
@@ -802,8 +965,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             label = "1.7_" + (build[1] > 0 ? Long.toString(build[1]) : Long.toUnsignedString(gid));
         }
         AppStorage storage = AppStorage.requireSingleton();
+        if (directInstall) label = label + "_full";
         File zip = new File(storage.getDownloadsDir(), "RimWorld_" + label + ".zip");
-        if (zip.isFile()) {
+        if (!directInstall && zip.isFile()) {
             finish(zip, "This build is already downloaded: " + zip.getAbsolutePath());
             return;
         }
@@ -816,7 +980,20 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         if (downloadAttempts == 1 && new File(work, ".DepotDownloader").exists())
             progress("Found partial download — resuming where it stopped…");
         progress("[attempt " + downloadAttempts + "] manifest " + Long.toUnsignedString(gid)
-                + ", branch " + branch + " → " + zip.getName());
+                + ", branch " + branch + " → " + (directInstall ? work.getName() : zip.getName()));
+        List<Integer> depots = new ArrayList<>();
+        List<Long> manifests = new ArrayList<>();
+        depots.add(RIMWORLD_LINUX_DEPOT);
+        manifests.add(gid);
+        if (directInstall) {
+            try {
+                addOwnedExpansions(depots, manifests);
+            } catch (Throwable t) {
+                // The game alone still runs; expansions can be added later.
+                Log.w(TAG, "expansion lookup failed, downloading the game alone", t);
+                progress("Expansions could not be looked up: " + describe(t));
+            }
+        }
         try (DepotDownloader dd = new DepotDownloader(steamClient, licenseList, /* debug */ true,
                         /* useLanCache */ false, DL_MAX_DOWNLOADS, DL_MAX_DECOMPRESS)) {
             dd.addListener(this);
@@ -834,8 +1011,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                     /* downloadAllLanguages */ false,
                     /* language */ "english",
                     /* lowViolence */ false,
-                    /* depot */ List.of(RIMWORLD_LINUX_DEPOT),  // explicit → skip the DLC-depot iteration
-                    /* manifest */ List.of(gid),
+                    /* depot */ depots,          // explicit → skip the DLC-depot iteration
+                    /* manifest */ manifests,    // parallel to depots
                     /* verify */ false,
                     /* downloadManifestOnly */ false);
 
@@ -849,7 +1026,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
             if (lastError == null) {
                 downloadCompleted = true;   // no reconnect-retry from here on
-                pack(work, zip);
+                if (directInstall) handOver(work);
+                else pack(work, zip);
             } else {
                 // Failed — most likely the CM dropped. onDisconnected will reconnect + retry (until
                 // MAX_DOWNLOAD_ATTEMPTS). If we're still connected (a non-disconnect error) and out
@@ -902,6 +1080,57 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         finish(zip, "Downloaded: " + zip.getAbsolutePath());
     }
 
+    /** Direct install: the finished folder goes to the installer as it is (no zip, no public folder). */
+    private void handOver(File work) {
+        if (!new File(work, C.files.RIMWORLD_BIN).isFile() && !new File(work, "RimWorld.runtimeconfig.json").isFile()) {
+            finish(null, "Download failed: no RimWorld game files in it.");
+            return;
+        }
+        String ver = readVersion(work);
+        if (ver != null) progress("Downloaded RimWorld " + ver + ".");
+        downloadInProgress = false;
+        downloadCompleted = true;
+        if (listener != null) listener.onGameFolder(work);
+        done("Downloaded: " + work.getAbsolutePath());
+        running = false;
+        try { steamUser.logOff(); } catch (Throwable ignored) {}
+    }
+
+    /** RimWorld's expansions by Steam app id, in release order. */
+    private static final int[] EXPANSION_APPS = { 1149640, 1392840, 1826140, 2380740, 3022790 };
+    private static final String[] EXPANSION_NAMES = { "Royalty", "Ideology", "Biotech", "Anomaly", "Odyssey" };
+
+    /** Direct install: the Linux depots of every expansion the account owns, with the build that
+     *  matches the game (1.6 pins, or what the branch serves for 1.7). */
+    private void addOwnedExpansions(List<Integer> depots, List<Long> manifests) throws Exception {
+        Set<Integer> owned = new HashSet<>();
+        Map<Integer, List<Integer>> dlcDepots = new HashMap<>();
+        Map<Integer, Long> branchManifests = new HashMap<>();
+        progress("Looking up your expansions...");
+        resolveDlcInfo(owned, dlcDepots, branchManifests);
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < EXPANSION_APPS.length; i++) {
+            int app = EXPANSION_APPS[i];
+            List<Integer> ds = dlcDepots.get(app);
+            if (!owned.contains(app) || ds == null || ds.isEmpty()) continue;
+            List<Long> ms = new ArrayList<>();
+            for (Integer d : ds) {
+                Long m = version == Version.V1_7 ? branchManifests.get(d) : DLC_DEPOT_1_6_MANIFEST.get(d);
+                if (m == null) { ms = null; break; }
+                ms.add(m);
+            }
+            if (ms == null) {
+                progress("• " + EXPANSION_NAMES[i] + ": no matching build on Steam, skipped.");
+                continue;
+            }
+            depots.addAll(ds);
+            manifests.addAll(ms);
+            names.add(EXPANSION_NAMES[i]);
+        }
+        progress("Expansions: " + (names.isEmpty() ? "none" : String.join(", ", names)));
+        if (listener != null) listener.onExpansions(names);
+    }
+
     /** Terminal step of a GAME download: hand over the zip (if any), report, sign off. */
     private void finish(File zip, String message) {
         downloadInProgress = false;
@@ -928,7 +1157,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     @Override public void onChunkCompleted(int depotId, float depotPercentComplete, long compressedBytes, long uncompressedBytes) {
         progress(String.format("depot %d: %.1f%%  (%d MB)", depotId, depotPercentComplete * 100f,
                 uncompressedBytes / (1024 * 1024)));
-        if (listener != null) listener.onPercent(Math.round(depotPercentComplete * 100f));
+        if (listener != null) {
+            listener.onPercent(Math.round(depotPercentComplete * 100f));
+            listener.onDepotPercent(depotId, depotId == RIMWORLD_LINUX_DEPOT, depotPercentComplete);
+        }
     }
     @Override public void onDepotCompleted(int depotId, long compressedBytes, long uncompressedBytes) {
         progress("depot " + depotId + " done: " + uncompressedBytes + " bytes (" + compressedBytes + " compressed)");

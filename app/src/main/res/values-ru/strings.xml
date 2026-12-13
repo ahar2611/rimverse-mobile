@@ -128,7 +128,7 @@
     <string name="bug_report_subject">RIMDROID REPORT %1$s</string>
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <string name="donate_title">Поддержать разработку</string>
-    <string name="donate_message">Нравится RimDroid и хочешь поддержать?\n\nДелаю и поддерживаю: ko-fi.com/udarmolota\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
+    <string name="donate_message">Нравится RimDroid и хочешь поддержать?\n\nПоддержать: ko-fi.com/lanney\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
     <string name="on_screen_controls">Экранное управление</string>
     <string name="edit_controls">Редактировать экранные кнопки</string>
     <string name="editor_bg_set">Фон</string>
@@ -193,7 +193,7 @@
     <string name="editor_done">Готово</string>
     <string name="editor_delete">Удалить элемент</string>
     <string name="editor_reset_confirm">Сбросить все экранные кнопки к раскладке по умолчанию?</string>
-    <string name="nav_launcher">RimDroid</string>
+    <string name="nav_launcher">Rimverse</string>
     <string name="nav_settings">Настройки</string>
     <string name="app_settings_theme">Тема</string>
     <string name="etc2_cache_title">Кеш текстур (MobileGlues)</string>

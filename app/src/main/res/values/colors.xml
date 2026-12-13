@@ -38,4 +38,7 @@
     <color name="md_theme_surfaceContainer">#E9ECE6</color>
     <color name="md_theme_surfaceContainerHigh">#E4E7E1</color>
     <color name="md_theme_surfaceContainerHighest">#DEE1DB</color>
+    <color name="pd_shortcut_bg_continue">#FFF3EFE6</color>
+    <color name="pd_shortcut_bg_colonies">#FF1E2026</color>
+    <color name="pd_shortcut_bg_mods">#FF1E2026</color>
 </resources>

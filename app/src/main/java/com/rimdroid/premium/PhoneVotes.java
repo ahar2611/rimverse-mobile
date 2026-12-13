@@ -1,0 +1,169 @@
+package com.rimdroid.premium;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.rimdroid.BuildConfig;
+import com.rimdroid.LauncherPreferences;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * "Works on phone" votes for Workshop mods (D5), from the Discord server's /modcheck. Read from
+ * /api/mods (every mod with votes), kept for 12 hours in files/phone-votes.json.
+ */
+final class PhoneVotes {
+    private static final String TAG = "RimDroid/Votes";
+    static final String ENDPOINT = "https://rimverse-bot.vercel.app/api/mods";
+    private static final String KEY_ON = "pd_phone_votes";
+    private static final long MAX_AGE = 12L * 3600_000;
+
+    /** One mod's tally. {@code verdict} is works, slow, broken, mixed or null (under 3 votes). */
+    static final class Vote {
+        final int works, slow, broken;
+        final String verdict;
+        Vote(int works, int slow, int broken, String verdict) {
+            this.works = works; this.slow = slow; this.broken = broken; this.verdict = verdict;
+        }
+    }
+
+    private PhoneVotes() {}
+
+    private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
+
+    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, true); }
+
+    static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); }
+
+    private static File cacheFile(Context c) { return new File(c.getFilesDir(), "phone-votes.json"); }
+
+    /** The badge for a tally, or null for none (mixed, too few votes, or no tally). */
+    static String badge(Context c, Vote v) {
+        if (v == null || v.verdict == null) return null;
+        switch (v.verdict) {
+            case "works": return c.getString(com.rimdroid.R.string.pd_votes_works, v.works);
+            case "slow": return c.getString(com.rimdroid.R.string.pd_votes_slow);
+            case "broken": return c.getString(com.rimdroid.R.string.pd_votes_broken);
+            default: return null;
+        }
+    }
+
+    /** Badge colour for a verdict: green, amber or warm red. */
+    static int color(Vote v) {
+        if (v == null || v.verdict == null) return PdUi.MUTED;
+        switch (v.verdict) {
+            case "works": return PdUi.OK;
+            case "slow": return PdUi.AMBER_TEXT;
+            default: return PdUi.WARN;
+        }
+    }
+
+    /** What is kept on the phone, however old (empty when nothing is). Call off the UI thread. */
+    static Map<String, Vote> cached(Context c) {
+        JsonObject root = readCache(c);
+        return root == null ? Collections.emptyMap() : parse(root.getAsJsonObject("mods"));
+    }
+
+    /**
+     * Fetches every tally (GET /api/mods: only mods with votes, a short list) when the kept copy is
+     * older than 12 hours. Returns the fresh map, or null when the kept one is still good (or offline).
+     * The Mods page and the Workshop share it. Call off the UI thread.
+     */
+    static Map<String, Vote> refresh(Context c) {
+        if (!switchedOn()) return null;
+        JsonObject root = readCache(c);
+        long at = root != null && root.has("fetchedAt") ? root.get("fetchedAt").getAsLong() : 0;
+        long now = System.currentTimeMillis();
+        if (at > 0 && now - at < MAX_AGE && now >= at) return null;
+        JsonObject r;
+        try {
+            r = get(ENDPOINT);
+        } catch (Throwable t) {
+            Log.i(TAG, "votes not refreshed (offline)");
+            return null;
+        }
+        if (r == null) return null;
+        JsonObject mods = r.has("mods") && r.get("mods").isJsonObject() ? r.getAsJsonObject("mods") : new JsonObject();
+        JsonObject out = new JsonObject();
+        out.addProperty("fetchedAt", now);
+        out.add("mods", mods);
+        try {
+            Files.write(cacheFile(c).toPath(), out.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable ignored) { }
+        return parse(mods);
+    }
+
+    /** The Workshop id of a downloaded mod: About/PublishedFileId.txt, else a numeric folder name. */
+    static String workshopId(File modFolder) {
+        if (modFolder == null) return null;
+        try {
+            File f = new File(modFolder, "About/PublishedFileId.txt");
+            if (f.isFile()) {
+                String s = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).trim();
+                if (s.matches("\\d{4,20}")) return s;
+            }
+        } catch (Throwable ignored) { }
+        String n = modFolder.getName();
+        return n.matches("\\d{4,20}") ? n : null;
+    }
+
+    private static Map<String, Vote> parse(JsonObject mods) {
+        Map<String, Vote> out = new HashMap<>();
+        if (mods == null) return out;
+        for (Map.Entry<String, JsonElement> e : mods.entrySet()) {
+            try {
+                JsonObject o = e.getValue().getAsJsonObject();
+                out.put(e.getKey(), new Vote(num(o, "works"), num(o, "slow"), num(o, "broken"),
+                        o.has("verdict") && !o.get("verdict").isJsonNull() ? o.get("verdict").getAsString() : null));
+            } catch (Throwable ignored) { }
+        }
+        return out;
+    }
+
+    private static int num(JsonObject o, String k) {
+        try { return o.has(k) ? o.get(k).getAsInt() : 0; } catch (Throwable t) { return 0; }
+    }
+
+    private static JsonObject readCache(Context c) {
+        File f = cacheFile(c);
+        if (!f.isFile()) return null;
+        try {
+            return JsonParser.parseString(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static JsonObject get(String url) throws java.io.IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            h.setConnectTimeout(10_000);
+            h.setReadTimeout(15_000);
+            h.setRequestProperty("User-Agent", "RimverseMobile/" + BuildConfig.VERSION_NAME);
+            int code = h.getResponseCode();
+            if (code != 200) { Log.i(TAG, "votes: HTTP " + code); return null; }
+            try (InputStream in = h.getInputStream()) {
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0 && bo.size() < 2 * 1024 * 1024) bo.write(buf, 0, n);
+                return JsonParser.parseString(bo.toString("UTF-8")).getAsJsonObject();
+            }
+        } finally {
+            h.disconnect();
+        }
+    }
+}

@@ -61,6 +61,69 @@ public class DownloadKeepAliveService extends Service {
         }
     }
 
+    /** True from onStartCommand until the service ends: progress goes into its notification. */
+    private static volatile boolean foreground;
+
+    /** True while a download keeps the service in the foreground. */
+    public static boolean running() { return foreground; }
+    private static long lastProgressMs;
+    private static int lastProgress = -1;
+
+    /**
+     * Shows how far a download is in the ongoing notification: a bar with the percent and a short
+     * line ("45% · about 3 min left"). Cheap and safe to call often (at most twice a second).
+     */
+    public static void progress(Context ctx, String title, int percent, String detail) {
+        if (!foreground) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (percent == lastProgress || (now - lastProgressMs < 500 && percent < 100)) return;
+        lastProgress = percent;
+        lastProgressMs = now;
+        Context c = ctx.getApplicationContext();
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        String line = percent + "%" + (detail != null && !detail.isEmpty() ? " · " + detail : "");
+        nm.notify(NOTIF_ID, new NotificationCompat.Builder(c, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_sys_download)
+                .setContentTitle(title)
+                .setContentText(line)
+                .setProgress(100, Math.max(0, Math.min(100, percent)), percent < 0)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(openApp(c))
+                .build());
+    }
+
+    private static final String READY_CHANNEL_ID = "rd_ready";
+    private static final int READY_NOTIF_ID = 4243;
+
+    /**
+     * "Ready to play": one notification when a download the player left running in the background
+     * has finished. Not shown while the app is on screen (the screen says it already).
+     */
+    public static void ready(Context ctx, String title, String text) {
+        Context c = ctx.getApplicationContext();
+        android.app.ActivityManager.RunningAppProcessInfo me = new android.app.ActivityManager.RunningAppProcessInfo();
+        android.app.ActivityManager.getMyMemoryState(me);
+        if (me.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) return;
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        if (nm.getNotificationChannel(READY_CHANNEL_ID) == null) {
+            nm.createNotificationChannel(new NotificationChannel(
+                    READY_CHANNEL_ID, "Ready to play", NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        try {
+            nm.notify(READY_NOTIF_ID, new NotificationCompat.Builder(c, READY_CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setAutoCancel(true)
+                    .setContentIntent(openApp(c))
+                    .build());
+        } catch (SecurityException ignored) { /* notifications not allowed */ }
+    }
+
     public static void stop(Context ctx) {
         synchronized (DownloadKeepAliveService.class) {
             if (startPending) { stopPending = true; return; }
@@ -76,12 +139,15 @@ public class DownloadKeepAliveService extends Service {
                 ? intent.getStringExtra(EXTRA_TEXT) : DEFAULT_TEXT;
         Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle("RimDroid")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(openApp())
                 .build();
         startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        foreground = true;
+        lastProgress = -1;
         boolean stopNow;
         synchronized (DownloadKeepAliveService.class) {
             startPending = false;
@@ -91,6 +157,23 @@ public class DownloadKeepAliveService extends Service {
         // Foreground as promised, so a stop that came early is now safe to honour.
         if (stopNow) stopSelf();
         return START_NOT_STICKY;   // don't auto-restart if killed
+    }
+
+    @Override
+    public void onDestroy() {
+        foreground = false;
+        super.onDestroy();
+    }
+
+    private android.app.PendingIntent openApp() { return openApp(this); }
+
+    /** Tapping the notification brings the app back where the player left it. */
+    private static android.app.PendingIntent openApp(Context ctx) {
+        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        if (open == null) return null;
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        return android.app.PendingIntent.getActivity(ctx, 0, open,
+                android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     @Override

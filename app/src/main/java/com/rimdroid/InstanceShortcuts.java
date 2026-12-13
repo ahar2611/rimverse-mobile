@@ -109,6 +109,8 @@ public final class InstanceShortcuts {
 
     /** The app icon's long-press actions: the instances, the first few. Never throws. */
     public static void publish(Context context, List<GameInstance> instances) {
+        // Rimverse: the app icon's actions are Continue, Colonies and Mods (premium AppShortcuts).
+        if (instances != null) return;
         try {
             List<ShortcutInfoCompat> list = new ArrayList<>();
             for (GameInstance gi : instances) {

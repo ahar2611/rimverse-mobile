@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TouchHaptics: the haptic kind a pressable view plays on touch-down instead of Tap. -->
+    <item name="pd_haptic" type="id" />
+</resources>

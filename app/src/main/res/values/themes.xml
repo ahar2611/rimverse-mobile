@@ -57,4 +57,11 @@
         <!-- Rounded, brand-title dialogs (instance picker, confirmations) for every Material dialog. -->
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.RimDroid.Dialog</item>
     </style>
+
+    <!-- The game screen: no starting window, so the launcher's picture stays up until the game's own
+         first frame (seamless start). -->
+    <style name="ClrTheme" parent="AppTheme">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

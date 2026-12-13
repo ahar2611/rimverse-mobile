@@ -118,6 +118,11 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
 
     private List<Long> workshopIds;   // as entered; collections are unfolded into it on start
     private final Listener listener;
+    /** Where the zips go; null = the public Download/RimDroid folder (needs All-files access). */
+    private File outputDir;
+
+    /** The new launcher's Workshop keeps its zips in app storage: no storage permission needed. */
+    public SteamAnonModDownloader outputDir(File dir) { this.outputDir = dir; return this; }
 
     /**
      * Workshop IDs from what the player typed or pasted: bare numbers, and links of mods or
@@ -247,7 +252,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
 
     private void downloadAll() {
         AppStorage storage = AppStorage.requireSingleton();
-        File downloadsDir = storage.getDownloadsDir();
+        File downloadsDir = outputDir != null ? outputDir : storage.getDownloadsDir();
         File tmpRoot = new File(storage.getCachePath(), "anon_mod_work");
         Client cdn = new Client(steamClient);
         int ok = 0, skipped = 0;

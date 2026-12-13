@@ -1,0 +1,327 @@
+package com.rimdroid.premium;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.rimdroid.Haptics;
+import com.rimdroid.R;
+import com.rimdroid.game.GameInstance;
+
+import java.io.File;
+import java.util.Map;
+
+/**
+ * Report a problem (D1): what happened, how to make it happen (optional), the log (on), a
+ * screenshot (optional) and a Discord name (optional, so we can answer). "What gets sent" opens
+ * the info block. Send goes to the Rimverse Discord; "Share instead" is the old share sheet.
+ */
+public class ReportActivity extends AppCompatActivity {
+    /** The launcher's Tap on every pressable view (see TouchHaptics). */
+    private TouchHaptics touchHaptics;
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (touchHaptics == null) touchHaptics = new TouchHaptics(getWindow().getDecorView());
+        touchHaptics.onTouch(e);
+        return super.dispatchTouchEvent(e);
+    }
+
+    public static final String EXTRA_INSTANCE = "instance";
+    public static final String EXTRA_AREA = "area";
+    private static final int WHAT_MIN = 10, WHAT_MAX = 1000;
+
+    private GameInstance gi;
+    private EditText what, steps, discord;
+    private MaterialSwitch withLog;
+    private Uri screenshot;
+    private LinearLayout shotRow;
+    private TextView send, error;
+    private boolean sending;
+    private ActivityResultLauncher<PickVisualMediaRequest> pick;
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    @Override
+    protected void onCreate(@Nullable Bundle saved) {
+        super.onCreate(saved);
+        HomeBackground.applyAccent(this);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        String name = getIntent().getStringExtra(EXTRA_INSTANCE);
+        gi = name != null ? new GameInstance(name) : null;
+        boolean port = PdUi.portrait(this);
+        pick = registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+            if (uri != null) { screenshot = uri; updateShot(); }
+        });
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF0E0F11);
+
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(PdUi.dp(this, 8), 0, PdUi.dp(this, 16), 0);
+        ImageView back = PdUi.iconButton(this, R.drawable.ic_pd_back, getString(R.string.pd_back), v -> finish());
+        back.setBackground(null);
+        top.addView(back, new LinearLayout.LayoutParams(PdUi.dp(this, 48), PdUi.dp(this, 48)));
+        TextView title = PdUi.oneLine(PdUi.text(this, getString(R.string.pd_rp_title), 16, 700, PdUi.TEXT));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tlp.setMarginStart(PdUi.dp(this, 4));
+        top.addView(title, tlp);
+        root.addView(top, new LinearLayout.LayoutParams(-1, PdUi.dp(this, 52)));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        FrameLayout center = new FrameLayout(this);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(PdUi.dp(this, 16), PdUi.dp(this, 4), PdUi.dp(this, 16), PdUi.dp(this, 16));
+        center.addView(col, new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels,
+                PdUi.dp(this, 680)), -2, Gravity.CENTER_HORIZONTAL));
+        scroll.addView(center);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        what = field(getString(R.string.pd_rp_what), 4, WHAT_MAX);
+        col.addView(what, fieldLp(0, 112));
+        steps = field(getString(R.string.pd_rp_steps), 3, 1000);
+        col.addView(steps, fieldLp(10, 88));
+
+        LinearLayout g = PdUi.group(this);
+        withLog = PdUi.toggle(this, true);
+        LinearLayout lr = PdUi.row(this, getString(R.string.pd_rp_log), null, withLog);
+        lr.setOnClickListener(v -> withLog.toggle());
+        PdUi.addRow(g, lr);
+        shotRow = PdUi.linkRow(this, getString(R.string.pd_rp_shot), getString(R.string.pd_rp_shot_none), v -> {
+            if (screenshot != null) { screenshot = null; updateShot(); return; }
+            pick.launch(new PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+        });
+        PdUi.addRow(g, shotRow);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, -2);
+        glp.topMargin = PdUi.dp(this, 14);
+        col.addView(g, glp);
+
+        discord = field(getString(R.string.pd_rp_discord), 1, 40);
+        discord.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        col.addView(discord, fieldLp(14, 52));
+
+        col.addView(infoBlock(), fieldLp(14, -2));
+
+        error = PdUi.text(this, "", 13, 400, PdUi.AMBER_TEXT);
+        error.setVisibility(View.GONE);
+        col.addView(error, fieldLp(10, -2));
+
+        int h = getResources().getDimensionPixelSize(R.dimen.pd_play_height);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setBaselineAligned(false);
+        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
+        TextView share = PdUi.ghostButton(this, getString(R.string.pd_rp_share), v -> {
+            setResult(RESULT_FIRST_USER);   // Home opens its share sheet
+            finish();
+        });
+        bar.addView(share, new LinearLayout.LayoutParams(0, h, 1f));
+        send = PdUi.primaryButton(this, getString(R.string.pd_rp_send), v -> send());
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, h, 1f);
+        slp.setMarginStart(PdUi.dp(this, 10));
+        bar.addView(send, slp);
+        root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+
+        setContentView(root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return insets;
+        });
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { finish(); }
+        });
+        what.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(Editable s) { updateSend(); }
+        });
+        updateSend();
+    }
+
+    private EditText field(String hint, int lines, int max) {
+        // Keep the platform EditText style (focus, touch, selection) and dress it like PdField.
+        // new EditText(ctx, null, 0, R.style.PdField) drops editTextStyle, so the field never takes focus.
+        EditText e = new EditText(this);
+        e.setTypeface(PdUi.inter(this, 400));
+        e.setTextColor(getColor(R.color.pd_text));
+        e.setHintTextColor(getColor(R.color.pd_text_faint));
+        e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
+        e.setBackgroundResource(R.drawable.pd_field);
+        int ph = PdUi.dp(this, 16), pv = PdUi.dp(this, lines > 1 ? 12 : 0);
+        e.setPaddingRelative(ph, pv, ph, pv);
+        e.setTextCursorDrawable(null);
+        e.setHint(hint);
+        e.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(max) });
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                | (lines > 1 ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
+        e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+        if (lines > 1) { e.setGravity(Gravity.TOP | Gravity.START); e.setMinLines(lines); }
+        return e;
+    }
+
+    private LinearLayout.LayoutParams fieldLp(int topDp, int heightDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, heightDp < 0 ? -2 : PdUi.dp(this, heightDp));
+        lp.topMargin = PdUi.dp(this, topDp);
+        return lp;
+    }
+
+    /** "What gets sent": collapsed; a tap shows the info lines. */
+    private View infoBlock() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView head = PdUi.text(this, getString(R.string.pd_rp_info) + "  ▾", 13, 600, PdUi.MUTED);
+        head.setMinHeight(PdUi.dp(this, 44));
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        box.addView(head);
+        TextView lines = PdUi.text(this, "", 12, 400, PdUi.MUTED);
+        lines.setLineSpacing(PdUi.dp(this, 2), 1f);
+        lines.setVisibility(View.GONE);
+        box.addView(lines);
+        head.setOnClickListener(v -> {
+            boolean open = lines.getVisibility() != View.VISIBLE;
+            head.setText(getString(R.string.pd_rp_info) + (open ? "  ▴" : "  ▾"));
+            if (open && lines.length() == 0) {
+                new Thread(() -> {
+                    JsonObject info = ReportSender.info(getApplicationContext(), gi);
+                    StringBuilder sb = new StringBuilder();
+                    for (Map.Entry<String, JsonElement> e : info.entrySet()) {
+                        if (sb.length() > 0) sb.append('\n');
+                        JsonElement val = e.getValue();
+                        String s = val.isJsonArray() ? (val.getAsJsonArray().size() == 0 ? "-" : join(val)) : val.getAsString();
+                        sb.append(label(e.getKey())).append(": ").append(s);
+                    }
+                    ui.post(() -> lines.setText(sb));
+                }, "rd-report-info").start();
+            }
+            lines.setVisibility(open ? View.VISIBLE : View.GONE);
+        });
+        return box;
+    }
+
+    private static String join(JsonElement arr) {
+        StringBuilder sb = new StringBuilder();
+        for (JsonElement e : arr.getAsJsonArray()) { if (sb.length() > 0) sb.append(", "); sb.append(e.getAsString()); }
+        return sb.toString();
+    }
+
+    private String label(String key) {
+        switch (key) {
+            case "appVersion": return "App";
+            case "modVersion": return "Mobile UI";
+            case "device": return "Phone";
+            case "android": return "Android";
+            case "chip": return "Chip";
+            case "ramGb": return "Memory (GB)";
+            case "gpuDriver": return "Graphics";
+            case "mods": return "Mods";
+            case "build": return "Build";
+            case "channel": return "Updates";
+            default: return key;
+        }
+    }
+
+    private void updateShot() {
+        PdUi.setValue(shotRow, getString(screenshot != null ? R.string.pd_rp_shot_added : R.string.pd_rp_shot_none));
+    }
+
+    private void updateSend() {
+        boolean ok = !sending && what.getText().toString().trim().length() >= WHAT_MIN;
+        send.setEnabled(ok);
+        send.setAlpha(ok ? 1f : 0.45f);
+    }
+
+    private void showError(CharSequence s) {
+        Haptics.play(this, Haptics.ERROR);
+        error.setText(s);
+        error.setVisibility(View.VISIBLE);
+    }
+
+    private void send() {
+        String w = what.getText().toString().trim();
+        if (w.length() < WHAT_MIN) { showError(getString(R.string.pd_rp_too_short)); return; }
+        sending = true;
+        updateSend();
+        send.setText(R.string.pd_rp_sending);
+        error.setVisibility(View.GONE);
+        JsonObject report = new JsonObject();
+        report.addProperty("installId", ReportSender.installId());
+        report.addProperty("what", w);
+        String st = steps.getText().toString().trim();
+        if (!st.isEmpty()) report.addProperty("steps", st);
+        String dn = discord.getText().toString().trim();
+        if (!dn.isEmpty()) report.addProperty("discordName", dn);
+        String area = getIntent().getStringExtra(EXTRA_AREA);
+        report.addProperty("area", area != null ? area : "launcher");
+        boolean log = withLog.isChecked();
+        Uri shot = screenshot;
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            report.add("info", ReportSender.info(app, gi));
+            File dir = ReportSender.build(app, gi, report, log, shot);
+            ReportSender.Outcome o = dir == null ? null : ReportSender.send(dir);
+            ui.post(() -> done(o));
+        }, "rd-report-send").start();
+    }
+
+    private void done(ReportSender.Outcome o) {
+        if (isFinishing()) return;
+        sending = false;
+        send.setText(R.string.pd_rp_send);
+        updateSend();
+        if (o == null) { showError(getString(R.string.pd_report_failed)); return; }
+        switch (o.kind) {
+            case SENT: {
+                Haptics.play(this, Haptics.SUCCESS);
+                Sheet sh = new Sheet(this, getString(R.string.pd_rp_sent)).icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK);
+                if (o.url != null) sh.item(R.drawable.ic_pd_s_link, getString(R.string.pd_rp_open_discord), () -> {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(o.url))); } catch (Exception ignored) {}
+                    finish();
+                });
+                sh.ok(getString(R.string.pd_rp_done), this::finish).show();
+                break;
+            }
+            case QUEUED:
+                ReportJob.schedule(getApplicationContext());
+                new Sheet(this, getString(R.string.pd_rp_queued)).icon(R.drawable.ic_pd_s_cloudoff, Sheet.TINT_AMBER).message(getString(R.string.pd_rp_queued_meta))
+                        .ok(getString(R.string.pd_rp_done), this::finish).show();
+                break;
+            case REFUSED:
+                showError(o.message != null ? o.message : getString(R.string.pd_report_failed));
+                break;
+        }
+    }
+}

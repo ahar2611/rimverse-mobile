@@ -324,10 +324,11 @@ public class LauncherPreferences {
         return prefs.getString("env_vars", null);
     }
 
-    // --- Haptic feedback (global default; per-instance override in InstanceSettings). Default OFF. ---
+    // --- Haptics (the one app switch: launcher, game and on-screen controls; per-instance override
+    // in InstanceSettings for the controls). Default ON, like the system. See Haptics. ---
 
     public boolean isHapticFeedback() {
-        return prefs.getBoolean("haptic", false);
+        return prefs.getBoolean("haptic", true);
     }
 
     public void setHapticFeedback(boolean v) {

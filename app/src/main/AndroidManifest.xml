@@ -2,7 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -34,6 +36,7 @@
         android:name=".RimDroidApplication"
         android:appCategory="game"
         android:largeHeap="true"
+        android:resizeableActivity="false"
         android:extractNativeLibs="true"
         android:allowNativeHeapPointerTagging="false"
         android:pageSizeCompat="enabled"
@@ -57,12 +60,212 @@
             android:name=".LauncherActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme">
+            android:theme="@style/AppTheme" />
+
+        <!-- Premium launcher home: the app's entry point. The classic screens above
+             stay reachable from it (and from Developer mode). Follows the phone's
+             orientation: landscape uses the left rail, portrait the bottom bar. -->
+        <activity
+            android:name=".premium.WelcomeActivity"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:theme="@style/Theme.RimDroid.Premium" />
+
+        <activity
+            android:name=".premium.ReportActivity"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.RimDroid.Premium" />
+
+        <activity
+            android:name=".premium.WorkshopBrowser"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.RimDroid.Premium" />
+
+        <activity
+            android:name=".premium.WorkshopActivity"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.RimDroid.Premium" />
+
+        <activity
+            android:name=".premium.ThrumboActivity"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.RimDroid.Premium" />
+
+        <activity
+            android:name=".premium.PremiumActivity"
+            android:exported="true"
+            android:label="@string/app_short_name"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.RimDroid.Premium" />
+
+        <!-- The home-screen entries, one per app icon colour (Settings > App icon, AppIcon.java):
+             exactly one is enabled. Midnight is the default. -->
+        <activity-alias
+            android:name=".premium.Icon_midnight"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="true"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_midnight"
+            android:roundIcon="@mipmap/ic_launcher_midnight">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_graphite"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_graphite"
+            android:roundIcon="@mipmap/ic_launcher_graphite">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_amber"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_amber"
+            android:roundIcon="@mipmap/ic_launcher_amber">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_ember"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_ember"
+            android:roundIcon="@mipmap/ic_launcher_ember">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_forest"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_forest"
+            android:roundIcon="@mipmap/ic_launcher_forest">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_violet"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_violet"
+            android:roundIcon="@mipmap/ic_launcher_violet">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_colony"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_colony"
+            android:roundIcon="@mipmap/ic_launcher_colony">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_aurora"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_aurora"
+            android:roundIcon="@mipmap/ic_launcher_aurora">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_sunset"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_sunset"
+            android:roundIcon="@mipmap/ic_launcher_sunset">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_ocean"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_ocean"
+            android:roundIcon="@mipmap/ic_launcher_ocean">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_icefire"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_icefire"
+            android:roundIcon="@mipmap/ic_launcher_icefire">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".premium.Icon_toxic"
+            android:targetActivity=".premium.PremiumActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_short_name"
+            android:icon="@mipmap/ic_launcher_toxic"
+            android:roundIcon="@mipmap/ic_launcher_toxic">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name=".GameActivity"
@@ -76,7 +279,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|touchscreen"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
-            android:theme="@style/AppTheme" />
+            android:theme="@style/ClrTheme" />
 
         <activity
             android:name=".ControlsEditorActivity"
@@ -86,6 +289,11 @@
         <activity
             android:name=".GamepadMapperActivity"
             android:theme="@style/AppTheme" />
+
+        <service
+            android:name=".premium.ReportJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <service
             android:name=".InstallerService"
@@ -127,6 +335,15 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Home screen widget (B6): the last colony and Continue, in two sizes. -->
+        <receiver android:name=".premium.ColonyWidget$Small" android:exported="false" android:label="@string/pd_wg_name_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/pd_widget_small_info" />
+        </receiver>
+        <receiver android:name=".premium.ColonyWidget$Wide" android:exported="false" android:label="@string/pd_wg_name_wide">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/pd_widget_wide_info" />
+        </receiver>
     </application>
 
 </manifest>

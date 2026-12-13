@@ -1,0 +1,151 @@
+package com.rimdroid.premium;
+
+import com.rimdroid.mods.ModList;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Save library (L4 + L5): how a save's mods differ from the ones switched on now, and the fix.
+ * The fix only changes which mods are on and their order, never deletes a mod.
+ */
+final class SaveMods {
+    private SaveMods() {}
+
+    private static final String KEY_ON = "pd_save_library";
+
+    /** Mod warnings on the Colonies cards. On by default. */
+    static boolean switchedOn() {
+        return com.rimdroid.LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, true);
+    }
+
+    static void setSwitchedOn(boolean on) {
+        com.rimdroid.LauncherPreferences.requireSingleton().getSharedPrefs().edit().putBoolean(KEY_ON, on).apply();
+    }
+
+    /** Mods the launcher keeps on whatever a save says: Harmony, Mobile UI and the controller mod. */
+    private static final Set<String> KEEP = new HashSet<>();
+    static {
+        KEEP.add("brrainz.harmony");
+        KEEP.add(BundledMobileUiMod.PACKAGE_ID);
+        KEEP.add(ModList.BUILTIN);
+    }
+
+    static final class Entry {
+        final String packageId, name;
+        final long workshopId;      // 0 = not on the Workshop (or not known)
+        final boolean installed;    // on the phone (switched off), so the fix turns it on
+        Entry(String packageId, String name, long workshopId, boolean installed) {
+            this.packageId = packageId; this.name = name; this.workshopId = workshopId; this.installed = installed;
+        }
+    }
+
+    static final class Check {
+        /** In the save, not on now: installed (the fix turns them on) or not on the phone. */
+        final List<Entry> missing = new ArrayList<>();
+        /** On now, not in the save: the fix turns them off. */
+        final List<Entry> extra = new ArrayList<>();
+        /** Mods that are on in both but in another place in the load order. */
+        int moved;
+        /** The load order the fix writes. */
+        final List<String> fixed = new ArrayList<>();
+
+        boolean differs() { return !missing.isEmpty() || !extra.isEmpty() || moved > 0; }
+
+        /** Missing mods that are not on the phone at all. */
+        int notInstalled() {
+            int n = 0;
+            for (Entry e : missing) if (!e.installed) n++;
+            return n;
+        }
+
+        /** Workshop id to name, for the ones the download can get. */
+        Map<Long, String> downloadable() {
+            Map<Long, String> out = new LinkedHashMap<>();
+            for (Entry e : missing) if (!e.installed && e.workshopId > 0) out.put(e.workshopId, e.name);
+            return out;
+        }
+    }
+
+    /** "brrainz.harmony_steam" and "brrainz.harmony" are the same mod to a save. */
+    static String norm(String id) {
+        String s = id.toLowerCase(Locale.ROOT).trim();
+        return s.endsWith("_steam") ? s.substring(0, s.length() - 6) : s;
+    }
+
+    /** What is on the phone now, read once for every card. */
+    static final class Now {
+        final List<String> active;
+        final Map<String, ModList.Mod> installed = new LinkedHashMap<>();
+        Now(File gameDir) {
+            active = ModList.activeOrder(gameDir);
+            for (ModList.Mod m : ModList.installed(gameDir)) installed.put(norm(m.packageId), m);
+        }
+    }
+
+    /** Null when the save names no mods or the game has no mod list yet. Reads files: off the UI thread. */
+    static Check check(File gameDir, SaveFiles.Save save) {
+        return check(new Now(gameDir), save);
+    }
+
+    static Check check(Now now, SaveFiles.Save save) {
+        if (save.modIds == null || save.modIds.isEmpty()) return null;
+        List<String> active = now.active;
+        if (active == null) return null;
+        Map<String, ModList.Mod> installed = now.installed;
+        Map<String, String> activeIds = new LinkedHashMap<>();   // normalised -> as written
+        for (String a : active) activeIds.put(norm(a), a);
+
+        Check c = new Check();
+        List<String> saveIds = new ArrayList<>();
+        for (int i = 0; i < save.modIds.size(); i++) {
+            String id = norm(save.modIds.get(i));
+            if (saveIds.contains(id)) continue;
+            saveIds.add(id);
+            ModList.Mod mod = installed.get(id);
+            // Missing: not on now, or still listed as on but no longer on the phone.
+            if (!activeIds.containsKey(id) || mod == null) {
+                String name = mod != null ? mod.name : i < save.modNames.size() ? save.modNames.get(i) : id;
+                long ws = 0;
+                if (i < save.modSteamIds.size()) {
+                    try { ws = Long.parseLong(save.modSteamIds.get(i).trim()); } catch (NumberFormatException ignored) { }
+                }
+                c.missing.add(new Entry(id, name, ws, mod != null));
+            }
+            if (mod != null) c.fixed.add(mod.packageId);
+        }
+        Set<String> inSave = new HashSet<>(saveIds);
+        for (Map.Entry<String, String> a : activeIds.entrySet()) {
+            if (inSave.contains(a.getKey()) || KEEP.contains(a.getKey())) continue;
+            ModList.Mod mod = installed.get(a.getKey());
+            c.extra.add(new Entry(a.getKey(), mod != null ? mod.name : a.getValue(), 0, mod != null));
+        }
+
+        // Order: the mods on in both, compared place by place.
+        List<String> nowCommon = new ArrayList<>(), saveCommon = new ArrayList<>();
+        for (String a : activeIds.keySet()) if (inSave.contains(a)) nowCommon.add(a);
+        for (String s : saveIds) if (activeIds.containsKey(s)) saveCommon.add(s);
+        for (int i = 0; i < Math.min(nowCommon.size(), saveCommon.size()); i++)
+            if (!nowCommon.get(i).equals(saveCommon.get(i))) c.moved++;
+
+        // The mods the launcher keeps on stay on: Harmony right after Core, the others at the end.
+        for (String k : KEEP) {
+            if (!activeIds.containsKey(k) || inSave.contains(k)) continue;
+            String id = activeIds.get(k);
+            if (k.equals("brrainz.harmony")) c.fixed.add(Math.min(1, c.fixed.size()), id);
+            else c.fixed.add(id);
+        }
+        return c;
+    }
+
+    /** Writes the save's mod list. False when the game's list could not be written. */
+    static boolean fix(File gameDir, Check c) {
+        return !c.fixed.isEmpty() && ModList.writeOrder(gameDir, c.fixed);
+    }
+}

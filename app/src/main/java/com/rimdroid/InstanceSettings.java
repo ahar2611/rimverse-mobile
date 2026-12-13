@@ -214,7 +214,7 @@ public class InstanceSettings {
         p.edit().putInt(pfx + "text_scale", percent).apply();
     }
 
-    // --- Haptic feedback: light vibration tick on on-screen button presses. Default OFF. ---
+    // --- Haptic feedback on on-screen button presses. Follows the app's Haptics switch (default on). ---
     public boolean isHapticFeedback() {
         return real.getBoolean(pfx + "haptic", global.isHapticFeedback());
     }

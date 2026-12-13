@@ -1,0 +1,78 @@
+package com.rimdroid.premium;
+
+import android.app.Activity;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
+
+/**
+ * The home-screen icon's colour. Android can't recolour an app icon at run time, so each colour is
+ * its own launcher entry (an activity-alias in the manifest, .premium.Icon_<id>) and exactly one is
+ * enabled. Midnight is the default.
+ */
+final class AppIcon {
+
+    static final String[] IDS = {"midnight", "graphite", "amber", "ember", "forest", "violet",
+            "colony", "aurora", "sunset", "ocean", "icefire", "toxic"};
+    static final String[] LABELS = {"Midnight", "Graphite", "Amber", "Ember", "Forest", "Violet",
+            "Colony", "Aurora", "Sunset", "Ocean dusk", "Ice and fire", "Toxic fallout"};
+
+    private AppIcon() {}
+
+    private static ComponentName alias(Context c, String id) {
+        return new ComponentName(c.getPackageName(), "com.rimdroid.premium.Icon_" + id);
+    }
+
+    private static final String PREFS = "app_icon", KEY = "id";
+
+    /** The colour now on the home screen: the one last picked (right after a switch, both entries
+     *  are briefly on), else whichever entry is on. */
+    static String current(Context c) {
+        String picked = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null);
+        if (picked != null && mipmap(c, picked) != 0) return picked;
+        PackageManager pm = c.getPackageManager();
+        for (String id : IDS) {
+            int st = pm.getComponentEnabledSetting(alias(c, id));
+            if (st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return id;
+        }
+        return IDS[0];   // nothing switched yet: the manifest's default
+    }
+
+    static String label(String id) {
+        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return LABELS[i];
+        return LABELS[0];
+    }
+
+    static int mipmap(Context c, String id) {
+        return c.getResources().getIdentifier("ic_launcher_" + id, "mipmap", c.getPackageName());
+    }
+
+    /** Switches the home-screen icon. Android closes a task whose first screen came from an entry
+     *  that is switched off, so the app reopens itself from the new entry first (on Settings), then
+     *  switches the others off once the old task is gone. */
+    static void set(Activity a, String id) {
+        if (id.equals(current(a))) return;
+        Context app = a.getApplicationContext();
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, id).commit();
+        PackageManager pm = app.getPackageManager();
+        pm.setComponentEnabledSetting(alias(app, id), PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP);
+        PremiumActivity.openPageOnReturn(PremiumActivity.PAGE_SETTINGS);
+        a.startActivity(new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setComponent(alias(app, id))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
+        a.overridePendingTransition(0, 0);
+        a.finishAndRemoveTask();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            for (String other : IDS) {
+                if (other.equals(id)) continue;
+                pm.setComponentEnabledSetting(alias(app, other), PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP);
+            }
+        }, 600);
+    }
+}

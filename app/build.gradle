@@ -70,6 +70,8 @@ android {
             // Test-cycle convenience: debug-signed release so adb install -r replaces the
             // debug build without wiping app data. Real distribution re-signs anyway.
             signingConfig signingConfigs.debug
+            // A test build that keeps the release key but allows adb run-as (workflow input "debuggable").
+            debuggable project.findProperty('rimdroidDebuggable') == 'true'
         }
         debug {
             jniDebuggable true
@@ -94,6 +96,7 @@ android {
     sourceSets {
         main {
             assets.srcDirs += "$buildDir/harmony/assets"
+            assets.srcDirs += "$buildDir/notices/assets"   // Settings > Licenses (copyNotices)
             if (dotnetEngineEnabled) {
                 assets.srcDirs += "$buildDir/dotnet/assets"
                 assets.srcDirs += "src/dotnet/assets"   // RimDroidClrHooks.dll (tools/rimworld17/build_clrhooks.sh)
@@ -188,6 +191,15 @@ tasks.register("fetchHarmony") {
 }
 preBuild.dependsOn fetchHarmony
 
+// Settings > Licenses shows NOTICE and the license texts in LICENSES/ (MIT and OFL ask for their
+// notice to travel with the app, e.g. Keyline Icons and the Inter typeface).
+tasks.register("copyNotices", Copy) {
+    from(rootProject.file("NOTICE")) { rename { "NOTICE.txt" } }
+    from(rootProject.file("LICENSES"))
+    into(new File(buildDir, "notices/assets/licenses"))
+}
+preBuild.dependsOn copyNotices
+
 dependencies {
     // Native Unity player (experimental, ":unity" process). Present only when the build asks for it
     // (nativeEngine=true) and unity/prepared exists, see settings.gradle.kts.
@@ -238,4 +250,7 @@ dependencies {
     // VZstdUtil decompresses zstd-compressed depot chunks via com.github.luben.zstd (native .so).
     // The @aar variant bundles jni/arm64-v8a/libzstd-jni-*.so — the desktop .jar has no Android natives.
     implementation 'com.github.luben:zstd-jni:1.5.7-6@aar'
+
+    // Premium launcher: draws the Steam sign-in QR code (pure Java, Apache 2.0).
+    implementation 'com.google.zxing:core:3.5.3'
 }

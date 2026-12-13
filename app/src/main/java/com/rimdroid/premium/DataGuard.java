@@ -1,0 +1,146 @@
+package com.rimdroid.premium;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.format.Formatter;
+import android.util.Log;
+import android.widget.LinearLayout;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.rimdroid.Haptics;
+import com.rimdroid.LauncherPreferences;
+import com.rimdroid.R;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Mobile data guard (L11): before a big download (over 50 MB: the game, DLC, Workshop mods, app
+ * updates) on mobile data or a metered Wi-Fi (a hotspot), a sheet with the size, "Wait for Wi-Fi"
+ * and "Use mobile data", and "Don't ask again". Waiting starts the download by itself the moment an
+ * unmetered network is back. Small transfers (cloud saves, reports, update checks) never ask.
+ */
+final class DataGuard {
+    private static final String TAG = "RimDroid/DataGuard";
+    private static final String KEY_ASK = "pd_data_ask";        // Settings > Downloads (on)
+    private static final String KEY_ALWAYS = "pd_data_always";  // "" ask, "wifi" or "mobile" (Don't ask again)
+    static final long LIMIT = 50L * 1024 * 1024;
+
+    private static final Handler UI = new Handler(Looper.getMainLooper());
+    private static final List<Runnable> waiting = new ArrayList<>();
+    private static ConnectivityManager.NetworkCallback watch;
+
+    private DataGuard() {}
+
+    private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
+
+    /** The Settings switch: on while the guard asks (no remembered answer). */
+    static boolean asking() { return prefs().getBoolean(KEY_ASK, true) && always().isEmpty(); }
+
+    static String always() { return prefs().getString(KEY_ALWAYS, ""); }
+
+    /** Switched on: ask again (a remembered answer is forgotten). Off: big downloads just go. */
+    static void setAsking(boolean on) {
+        prefs().edit().putBoolean(KEY_ASK, on).putString(KEY_ALWAYS, "").apply();
+    }
+
+    /** Settings' line under the switch. */
+    static String meta() {
+        switch (always()) {
+            case "wifi": return "Big downloads always wait for Wi-Fi";
+            case "mobile": return "Big downloads always use mobile data";
+            default: return "Downloads over 50 MB";
+        }
+    }
+
+    /** On mobile data, or on a Wi-Fi that counts like it (a phone's hotspot). */
+    static boolean metered(Context c) {
+        ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+        if (cm == null || cm.getActiveNetwork() == null) return false;   // offline: the download says so itself
+        return cm.isActiveNetworkMetered();
+    }
+
+    /**
+     * Runs {@code go} now, unless it's a big download on mobile data: then the sheet asks first.
+     * {@code bytes} below 0 means the size isn't known (a collection): it asks without one.
+     */
+    static void check(Activity a, long bytes, Runnable go) {
+        boolean ask = prefs().getBoolean(KEY_ASK, true);
+        if (!ask || !metered(a) || (bytes >= 0 && bytes < LIMIT)) { go.run(); return; }
+        switch (always()) {
+            case "mobile": go.run(); return;
+            case "wifi": waitForWifi(a, go); say(a); return;
+            default: break;
+        }
+        LinearLayout rows = PdUi.group(a);
+        MaterialSwitch remember = PdUi.toggle(a, false);
+        LinearLayout rr = PdUi.row(a, "Don't ask again", "You can change this in Settings", remember);
+        rr.setOnClickListener(v -> remember.toggle());
+        PdUi.addRow(rows, rr);
+        String size = bytes >= 0 ? "This download is about " + Formatter.formatShortFileSize(a, bytes) + ". " : "This download is big. ";
+        new Sheet(a, "You're on mobile data")
+                .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
+                .message(size + "Wait for Wi-Fi, and it starts by itself as soon as you're back on it.")
+                .content(rows)
+                .other("Use mobile data", () -> {
+                    if (remember.isChecked()) prefs().edit().putString(KEY_ALWAYS, "mobile").apply();
+                    go.run();
+                })
+                .confirm("Wait for Wi-Fi", false, () -> {
+                    if (remember.isChecked()) prefs().edit().putString(KEY_ALWAYS, "wifi").apply();
+                    waitForWifi(a, go);
+                    say(a);
+                })
+                .show();
+    }
+
+    private static void say(Activity a) {
+        if (a instanceof PremiumActivity) ((PremiumActivity) a).say("Waiting for Wi-Fi. It starts by itself.", Haptics.TAP);
+        else android.widget.Toast.makeText(a, "Waiting for Wi-Fi. It starts by itself.", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    /** Whether a download waits for Wi-Fi now (the Workshop and the update card can say so). */
+    static synchronized boolean anyWaiting() { return !waiting.isEmpty(); }
+
+    private static synchronized void waitForWifi(Context c, Runnable go) {
+        waiting.add(go);
+        if (watch != null) return;
+        ConnectivityManager cm = c.getApplicationContext().getSystemService(ConnectivityManager.class);
+        if (cm == null) return;
+        watch = new ConnectivityManager.NetworkCallback() {
+            @Override public void onCapabilitiesChanged(Network n, NetworkCapabilities caps) {
+                if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                    UI.post(() -> release(cm));
+                }
+            }
+        };
+        try {
+            cm.registerDefaultNetworkCallback(watch);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "can't watch the network", e);
+            watch = null;
+        }
+    }
+
+    private static void release(ConnectivityManager cm) {
+        List<Runnable> go;
+        synchronized (DataGuard.class) {
+            if (watch == null) return;
+            try { cm.unregisterNetworkCallback(watch); } catch (RuntimeException ignored) {}
+            watch = null;
+            go = new ArrayList<>(waiting);
+            waiting.clear();
+        }
+        Log.i(TAG, "on Wi-Fi again: starting " + go.size() + " waiting download(s)");
+        for (Runnable r : go) {
+            try { r.run(); } catch (RuntimeException e) { Log.w(TAG, "waiting download failed to start", e); }
+        }
+    }
+}

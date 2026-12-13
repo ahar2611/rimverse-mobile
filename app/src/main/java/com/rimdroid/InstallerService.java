@@ -225,6 +225,9 @@ public class InstallerService extends Service {
 
         File zipFile = new File(zipPath);
         if (!zipFile.exists()) throw new Exception("Zip not found: " + zipPath);
+        // (3) A folder the Steam download already laid out in the app's own storage (the premium
+        //     launcher's direct install): moved into place, no archive in between.
+        boolean folder = zipFile.isDirectory();
         // Settings left under this name by a deleted instance (older launchers kept some) must not
         // pass to the new one: it starts from the defaults of its own game version.
         InstanceSettings.delete(instanceName);
@@ -250,8 +253,23 @@ public class InstallerService extends Service {
         //      installers. Extracted by GogInstallerExtractor (strips the data/noarch/game/ prefix,
         //      merges DLC into Data/), yielding RimWorldLinux at the instance root directly.
         //  (2) our normal RimWorld .zip: RimWorldLinux somewhere inside → extract + re-root.
-        boolean gog = GogInstallerExtractor.looksLikeGogBundle(zipFile);
-        if (gog) {
+        boolean gog = !folder && GogInstallerExtractor.looksLikeGogBundle(zipFile);
+        if (folder) {
+            if (findFile(zipFile, C.files.RIMWORLD_BIN) == null && findFile(zipFile, WAYLITH_MARKER) == null) {
+                throw new Exception("No RimWorld game files in " + zipFile + ". Nothing was installed.");
+            }
+            broadcastProgress("Moving the game into place...");
+            File parent = instanceDir.getParentFile();
+            if (parent != null) parent.mkdirs();
+            if (instanceDir.exists()) deleteDir(instanceDir);   // empty: checked above
+            if (!zipFile.renameTo(instanceDir)) {
+                // Another filesystem (should not happen inside the app's storage): copy instead.
+                instanceDir.mkdirs();
+                copyDir(zipFile, instanceDir);
+                deleteDir(zipFile);
+            }
+            deleteDir(new File(instanceDir, ".DepotDownloader"));   // the downloader's resume cache
+        } else if (gog) {
             broadcastProgress("Extracting GOG installer(s)...");
             GogInstallerExtractor.extract(zipFile, instanceDir,
                     new File(storage.getCachePath()), this::broadcastProgress);
@@ -449,6 +467,21 @@ public class InstallerService extends Service {
     /** The file that marks a RimWorld 1.7 (Waylith / .NET) build, which has no RimWorldLinux. */
     private static final String WAYLITH_MARKER = "RimWorld.runtimeconfig.json";
 
+    private static void copyDir(File from, File to) throws IOException {
+        File[] kids = from.listFiles();
+        if (kids == null) return;
+        for (File k : kids) {
+            File dst = new File(to, k.getName());
+            if (k.isDirectory()) {
+                if (!dst.isDirectory() && !dst.mkdirs()) throw new IOException("Cannot create " + dst);
+                copyDir(k, dst);
+            } else {
+                java.nio.file.Files.copy(k.toPath(), dst.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+    }
+
     private boolean zipContainsEntry(File zipFile, String fileName) throws IOException {
         try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(zipFile)) {
             java.util.Enumeration<? extends ZipEntry> en = zf.entries();
@@ -576,7 +609,7 @@ public class InstallerService extends Service {
 
     private void updateNotification(int percent) {
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("RimDroid")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText("Installing... " + percent + "%")
                 .setSmallIcon(android.R.drawable.ic_popup_sync)
                 .setOngoing(true)
@@ -588,7 +621,7 @@ public class InstallerService extends Service {
 
     private Notification buildNotification(String text) {
         return new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("RimDroid")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.ic_popup_sync)
                 .setOngoing(true)

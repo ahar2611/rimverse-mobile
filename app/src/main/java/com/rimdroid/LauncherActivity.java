@@ -53,6 +53,13 @@ public class LauncherActivity extends AppCompatActivity {
      */
     public static final String ACTION_LAUNCH_INSTANCE = "com.rimdroid.action.LAUNCH_INSTANCE";
     public static final String EXTRA_LAUNCH_INSTANCE = "instance";
+    /**
+     * Opened from the premium launcher (premium.PremiumActivity) for a screen it does not have yet:
+     * "mods", "cloud_saves", "download", "settings" or "workshop". Back returns to the premium Home.
+     */
+    public static final String EXTRA_OPEN = "open";
+    /** With EXTRA_OPEN "workshop": the Workshop page to open first (a mod's page). */
+    public static final String EXTRA_URL = "url";
     private String pendingLaunchInstance;
     /** The request came from the running game (NativeUnityActivity.restartInstance): wait for it to end. */
     private boolean pendingLaunchIsRestart;
@@ -85,6 +92,37 @@ public class LauncherActivity extends AppCompatActivity {
         // Back to the main screen, where LauncherFragment picks the request up on resume.
         if (pendingLaunchInstance != null && navController != null)
             navController.popBackStack(R.id.launcher_fragment, false);
+    }
+
+    /** See EXTRA_OPEN. */
+    private void openRequestedScreen(Intent intent) {
+        String open = intent == null ? null : intent.getStringExtra(EXTRA_OPEN);
+        if (open == null || navController == null) return;
+        int dest;
+        switch (open) {
+            case "mods": dest = R.id.mods_fragment; break;
+            case "cloud_saves": dest = R.id.cloud_saves_fragment; break;
+            case "download": dest = R.id.download_fragment; break;
+            case "workshop": dest = R.id.workshop_fragment; break;
+            case "settings": dest = R.id.app_settings_fragment; break;
+            case "gog": dest = R.id.gog_login_fragment; break;
+            case "new_instance": dest = R.id.new_instance_fragment; break;
+            case "bug_report": dest = R.id.bug_report_fragment; break;
+            default: return;
+        }
+        Bundle args = null;
+        String url = intent.getStringExtra(EXTRA_URL);
+        if (url != null) {
+            args = new Bundle();
+            args.putString(EXTRA_URL, url);
+        }
+        try {
+            // The old home leaves the back stack, so Back from this screen returns to the premium Home.
+            navController.navigate(dest, args, new androidx.navigation.NavOptions.Builder()
+                    .setPopUpTo(R.id.launcher_fragment, true).build());
+        } catch (RuntimeException e) {
+            android.util.Log.w("RimDroid/Launcher", "Cannot open " + open, e);
+        }
     }
 
     private final ActivityResultLauncher<String[]> modZipPicker =
@@ -126,6 +164,7 @@ public class LauncherActivity extends AppCompatActivity {
         NavigationUI.setupWithNavController(binding.launcherNv, navController);
         NavigationUI.setupWithNavController(binding.bottomNav, navController);
         // The bottom bar only on its own screens (as in Zomdroid): elsewhere it would eat height.
+        if (savedInstanceState == null) openRequestedScreen(getIntent());
         navController.addOnDestinationChangedListener((c, dest, args) -> {
             boolean main = false;
             for (int d : BOTTOM_NAV_DESTINATIONS) if (d == dest.getId()) main = true;
@@ -200,6 +239,14 @@ public class LauncherActivity extends AppCompatActivity {
         findViewById(R.id.link_reddit).setOnClickListener(v -> openLink(R.string.url_reddit_sub));
         findViewById(R.id.link_support).setOnClickListener(v -> { binding.drawerLayout.close(); showDonateDialog(); });
         findViewById(R.id.link_zomdroid).setOnClickListener(v -> { binding.drawerLayout.close(); showZomdroidDialog(); });
+        // Rimverse Mobile: upstream's own X, Reddit and Zomdroid links aren't ours to show, nor its
+        // author's projects list; the icons stay in the layout so upstream merges stay simple.
+        for (int id : new int[]{R.id.link_x, R.id.link_reddit, R.id.link_zomdroid}) {
+            View cell = findViewById(id);
+            if (cell != null && cell.getParent() instanceof View) ((View) cell.getParent()).setVisibility(View.GONE);
+        }
+        android.view.MenuItem projects = binding.bottomNav.getMenu().findItem(R.id.projects_fragment);
+        if (projects != null) projects.setVisible(false);
     }
 
     /** Cross-promo dialog for Zomdroid (sibling launcher, same author). Link is clickable. */
@@ -405,7 +452,7 @@ public class LauncherActivity extends AppCompatActivity {
     private static String[] fetchLatestTag() {
         try {
             java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                    new java.net.URL("https://api.github.com/repos/udarmolota/rimdroid/releases/latest")
+                    new java.net.URL("https://api.github.com/repos/ahar2611/rimverse-mobile/releases/latest")
                             .openConnection();
             c.setRequestProperty("Accept", "application/vnd.github+json");
             c.setConnectTimeout(8000);
