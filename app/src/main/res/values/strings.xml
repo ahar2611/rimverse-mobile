@@ -866,9 +866,25 @@ In the cloud: %2$s
     <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
     <string name="pd_perf_smooth_head">Everything your screen can do</string>
     <string name="pd_perf_smooth_meta">Up to 120 fps and 120 Hz on phones that have it. Uses more battery.</string>
-    <string name="pd_perf_low">Battery preset when low</string>
-    <string name="pd_perf_low_meta">Under 15% and not charging. Back on charge.</string>
-    <string name="pd_perf_low_toast">Battery low: switched to Battery preset</string>
+    <string name="pd_bh_title">Your RimWorld build</string>
+    <string name="pd_bh_line">RimWorld %1$s · %2$s · %3$s</string>
+    <plurals name="pd_bh_phones">
+        <item quantity="one">tested on %d phone</item>
+        <item quantity="other">tested on %d phones</item>
+    </plurals>
+    <string name="pd_bh_no_reports">no reports</string>
+    <plurals name="pd_bh_reports">
+        <item quantity="one">%d report</item>
+        <item quantity="other">%d reports</item>
+    </plurals>
+    <string name="pd_bh_first">RimWorld %1$s · you\'re one of the first on this build</string>
+    <string name="pd_bh_report_what">Problem with RimWorld build %1$s</string>
+    <string name="pd_perf_low">Ease off when low or hot</string>
+    <string name="pd_perf_low_meta">Plays on Battery when the battery is under 15% or the phone runs hot</string>
+    <string name="pd_perf_low_toast">Battery low, easing off</string>
+    <string name="pd_perf_hot_toast">Phone is warm, easing off</string>
+    <string name="pd_perf_by_system">%1$s, set by %2$s</string>
+    <string name="pd_perf_by_system_tap">%1$s picks this now. Set Rimverse to Standard there to choose here.</string>
     <string name="pd_perf_next_game">Takes effect next time you play</string>
     <string name="pd_dev_fps">Frame rate cap</string>
     <string name="pd_dev_fps_preset">From preset</string>
@@ -1045,6 +1061,9 @@ In the cloud: %2$s
     <string name="pd_wb_hide_mine">Hide mods I have</string>
     <string name="pd_wb_reset">Reset</string>
     <string name="pd_wb_apply">Show results</string>
+    <string name="pd_wb_supported">Supported by Rimverse</string>
+    <string name="pd_wb_shelf">Runs well on phones</string>
+    <string name="pd_set_phone_shelf">\"Runs well on phones\" shelf in the Workshop</string>
     <string name="pd_wb_untested">Not tested on phones yet</string>
     <string name="pd_wb_add">Add to my mods</string>
     <string name="pd_wb_add_collection">Add the whole collection</string>
@@ -1134,8 +1153,8 @@ In the cloud: %2$s
     <string name="pd_set_seamless">Seamless start</string>
     <string name="pd_set_share_results">Share how the game runs</string>
     <string name="pd_set_share_results_meta">Frame rate, chip and play time. No names.</string>
-    <string name="pd_dr_ask_title">Help others pick a phone?</string>
-    <string name="pd_dr_ask_meta">After a game of 5 minutes or more, share this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
+    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game of 5 minutes or more, it shares this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
     <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>

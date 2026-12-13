@@ -30,8 +30,9 @@ The Rimverse Mobile mod (the RimWorld mod with packageId ahar2611.rimworldmobile
 is a separate work under its own, closed license and is not covered by this License.
 As the copyright holder of the following functions of the libclrhost.so bridge
 (app/src/main/cpp/clrhost/clrhost.c): rd_clr_ack_autosave, rd_clr_bridge_version,
-rd_clr_get_animator_scale_x100, rd_clr_get_battery, rd_clr_get_frame_target,
-rd_clr_get_low_power_glass, rd_clr_get_safe_insets, rd_clr_get_touch_hold,
+rd_clr_get_animator_scale_x100, rd_clr_get_battery, rd_clr_get_ease_off,
+rd_clr_get_frame_target, rd_clr_get_low_power_glass, rd_clr_get_safe_insets,
+rd_clr_get_touch_hold,
 rd_clr_haptic, rd_clr_poll_action, rd_clr_set_colony_info,
 rd_clr_set_mod_bridge_version, rd_clr_set_mod_flags and rd_clr_share, and of the
 launcher code that installs, switches on and starts the mod, Lanney grants

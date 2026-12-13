@@ -263,11 +263,16 @@ final class SettingsPage {
                     super.onInitializeAccessibilityNodeInfo(host, info);
                     info.setClassName(android.widget.RadioButton.class.getName());
                     info.setCheckable(true);
-                    info.setChecked(id.equals(PerfPreset.current()));
+                    info.setChecked(id.equals(PerfPreset.effective(c)));
                 }
             });
             TouchHaptics.kind(o, TouchHaptics.NONE);
             o.setOnClickListener(v -> {
+                // B8: while Game Booster (Android's game mode) sets the preset, it wins: say how to undo it.
+                if (PerfPreset.systemPreset(c) != null) {
+                    host.say(c.getString(R.string.pd_perf_by_system_tap, PerfPreset.gameModeApp()), Haptics.WARNING);
+                    return;
+                }
                 if (id.equals(PerfPreset.current())) return;
                 PerfPreset.set(id);
                 Haptics.play(v, Haptics.SELECT);
@@ -279,7 +284,8 @@ final class SettingsPage {
             strip.addView(o, lp);
         }
         paint[0] = () -> {
-            String cur = PerfPreset.current();
+            String sys = PerfPreset.systemPreset(c);
+            String cur = sys != null ? sys : PerfPreset.current();
             for (int i = 0; i < ids.length; i++) {
                 boolean on = ids[i].equals(cur);
                 opts[i].setTextColor(on ? PdUi.ON_PRIMARY : PdUi.TEXT);
@@ -289,7 +295,7 @@ final class SettingsPage {
             int k = PerfPreset.BATTERY.equals(cur) ? 0 : PerfPreset.SMOOTH.equals(cur) ? 2 : 1;
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
-            head.setText(heads[k]);
+            head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp()) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
@@ -304,6 +310,12 @@ final class SettingsPage {
         mlp.bottomMargin = PdUi.dp(c, 8);
         box.addView(meta, mlp);
         PdUi.addRow(g, box);
+        // X1+X5: plays on Battery when the battery is low or the phone runs hot (on by default).
+        MaterialSwitch low = PdUi.toggle(c, PerfPreset.easeOffSwitch());
+        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setEaseOffSwitch(on));
+        LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
+        lowr.setOnClickListener(v -> low.toggle());
+        PdUi.addRow(g, lowr);
 
         addSection(col, R.string.pd_perf_title, g);
     }
@@ -417,10 +429,30 @@ final class SettingsPage {
             chatViews = new View[]{chat, g.getChildAt(g.indexOfChild(chat) - 1)};   // the row and its line
             for (View v : chatViews) v.setVisibility(AppUpdate.beta() ? View.VISIBLE : View.GONE);
         }
+        // D8: how the player's RimWorld build is doing on other beta phones; a tap reports a problem with it.
+        com.rimdroid.game.GameInstance hgi = host.homeInstance();
+        String build = hgi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(hgi.getGamePath())) : null;
+        LinearLayout health = PdUi.row(c, c.getString(R.string.pd_bh_title), " ", null);
+        health.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        health.setClickable(true);
+        health.setOnClickListener(v -> host.openReportForm("rimworld-build",
+                c.getString(R.string.pd_bh_report_what, build)));
+        PdUi.addRow(g, health);
+        View[] healthViews = { health, g.getChildAt(g.indexOfChild(health) - 1) };
+        Runnable showHealth = () -> {
+            String line = AppUpdate.beta() ? BuildHealth.line(c, BuildHealth.cached(c, build)) : null;
+            TextView sub = health.findViewWithTag("subtitle");
+            if (sub != null && line != null) sub.setText(line);
+            for (View v : healthViews) v.setVisibility(line != null ? View.VISIBLE : View.GONE);
+        };
+        showHealth.run();
+        if (AppUpdate.beta()) BuildHealth.refreshIfDue(c, build, showHealth);
         View[] shownWithBeta = chatViews;
         beta.setOnCheckedChangeListener((b, on) -> {
             AppUpdate.setBeta(c, on);
             for (View v : shownWithBeta) v.setVisibility(on ? View.VISIBLE : View.GONE);
+            showHealth.run();
+            if (on) BuildHealth.refreshIfDue(c, build, showHealth);
         });
         LinearLayout ver = PdUi.valueRow(c, c.getString(R.string.pd_set_version), versionText());
         ver.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
@@ -600,11 +632,6 @@ final class SettingsPage {
             sh.show();
         });
         PdUi.addRow(g, hud[0]);
-        MaterialSwitch low = PdUi.toggle(c, PerfPreset.lowBatterySwitch());
-        low.setOnCheckedChangeListener((b, on) -> PerfPreset.setLowBatterySwitch(on));
-        LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
-        lowr.setOnClickListener(v -> low.toggle());
-        PdUi.addRow(g, lowr);
         MaterialSwitch recovery = PdUi.toggle(c, CrashWatch.switchedOn());
         recovery.setOnCheckedChangeListener((b, on) -> CrashWatch.setSwitchedOn(on));
         LinearLayout rr = PdUi.row(c, c.getString(R.string.pd_set_crash_recovery), null, recovery);
@@ -633,6 +660,11 @@ final class SettingsPage {
         LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
         vr.setOnClickListener(v -> votes.toggle());
         PdUi.addRow(g, vr);
+        MaterialSwitch shelf = PdUi.toggle(c, PhoneVotes.shelfOn());
+        shelf.setOnCheckedChangeListener((b, on) -> PhoneVotes.setShelfOn(on));
+        LinearLayout shr2 = PdUi.row(c, c.getString(R.string.pd_set_phone_shelf), null, shelf);
+        shr2.setOnClickListener(v -> shelf.toggle());
+        PdUi.addRow(g, shr2);
         MaterialSwitch sc = PdUi.toggle(c, AppShortcuts.switchedOn());
         sc.setOnCheckedChangeListener((b, on) -> AppShortcuts.setSwitchedOn(c, on));
         LinearLayout scr = PdUi.row(c, c.getString(R.string.pd_set_app_shortcuts), null, sc);

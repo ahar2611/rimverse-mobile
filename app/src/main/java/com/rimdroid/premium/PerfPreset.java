@@ -13,8 +13,11 @@ import com.rimdroid.LauncherPreferences;
  *     rate the screen has.</li>
  * <li>Smooth: as fast as the screen goes (120 fps / 120 Hz on phones that have it).</li>
  * </ul>
- * "Battery preset when low" (X5, off by default) plays on Battery under 15 % while not charging, and
- * goes back on charge. Developer mode keeps a custom frame-rate cap that overrides the preset's.
+ * "Ease off when low or hot" (X1 + X5, on by default) plays on Battery, live, while the battery is
+ * under 15 % and not charging or while the phone runs hot (thermal MODERATE or worse), and goes back
+ * when it charges or passes 20 %, or after 2 minutes back at NONE/LIGHT ({@link EaseOff}). Android's
+ * game mode (B8: Game Booster, Game Dashboard) wins over the player's own preset while it isn't
+ * Standard. Developer mode keeps a custom frame-rate cap that overrides everything.
  */
 public final class PerfPreset {
     public static final String BATTERY = "battery", BALANCED = "balanced", SMOOTH = "smooth";
@@ -22,6 +25,12 @@ public final class PerfPreset {
     private static final String KEY_LOW = "pd_perf_low_battery";
     private static final String KEY_OVERRIDE = "pd_fps_override";   // -1 none, 0 no cap, else fps
     public static final int LOW_PERCENT = 15;
+    /** Back from easing off for the battery when it charges or rises above this. */
+    public static final int RESUME_PERCENT = 20;
+    /** Back from easing off for heat after this long at NONE or LIGHT. */
+    static final long COOL_MS = 2 * 60 * 1000L;
+    /** Why the game is easing off (the bridge's rd_clr_get_ease_off, bits 0-1). */
+    public static final int EASE_NONE = 0, EASE_BATTERY = 1, EASE_HOT = 2;
     /** Battery's picture: this share of the usual render size (never below the device's floor). */
     static final float BATTERY_SCALE = 0.85f;
 
@@ -36,18 +45,69 @@ public final class PerfPreset {
 
     static void set(String preset) { prefs().edit().putString(KEY, preset).apply(); }
 
-    public static boolean lowBatterySwitch() { return prefs().getBoolean(KEY_LOW, true); }
+    /** "Ease off when low or hot" (the key is the old "Battery preset when low" one, so choices carry over). */
+    public static boolean easeOffSwitch() { return prefs().getBoolean(KEY_LOW, true); }
 
-    static void setLowBatterySwitch(boolean on) { prefs().edit().putBoolean(KEY_LOW, on).apply(); }
+    static void setEaseOffSwitch(boolean on) { prefs().edit().putBoolean(KEY_LOW, on).apply(); }
+
+    /**
+     * B8: the preset Android's game mode asks for (Game Booster / Game Dashboard): Performance is
+     * Smooth, Battery is Battery. Null while it's Standard or unsupported: the player's own choice.
+     */
+    public static String systemPreset(android.content.Context c) {
+        try {
+            android.app.GameManager gm = c.getSystemService(android.app.GameManager.class);
+            if (gm == null) return null;
+            int m = gm.getGameMode();
+            if (m == android.app.GameManager.GAME_MODE_PERFORMANCE) return SMOOTH;
+            if (m == android.app.GameManager.GAME_MODE_BATTERY) return BATTERY;
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    /** What the phone calls the place that sets game modes: Samsung's Game Booster, elsewhere Game Dashboard. */
+    public static String gameModeApp() {
+        return "samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER) ? "Game Booster" : "Game Dashboard";
+    }
+
+    /** The preset in force: Android's game mode when it sets one, else the player's own. */
+    public static String effective(android.content.Context c) {
+        String s = systemPreset(c);
+        return s != null ? s : current();
+    }
+
+    /** The bridge's number for a preset (rd_clr_get_ease_off bits 8-9): 0 Battery, 1 Balanced, 2 Smooth. */
+    public static int index(String preset) { return BATTERY.equals(preset) ? 0 : SMOOTH.equals(preset) ? 2 : 1; }
 
     /** Developer mode's custom cap: -1 when the preset decides, 0 for no cap, else frames a second. */
     public static int fpsOverride() { return prefs().getInt(KEY_OVERRIDE, -1); }
 
     static void setFpsOverride(int fps) { prefs().edit().putInt(KEY_OVERRIDE, fps).apply(); }
 
-    /** Whether the low-battery switch puts the game on Battery now. */
-    public static boolean lowNow(int percent, boolean charging) {
-        return lowBatterySwitch() && !charging && percent >= 0 && percent < LOW_PERCENT;
+    /**
+     * X1 + X5: whether the game eases off to Battery now, with hysteresis so it doesn't flap. Feed it
+     * every battery or thermal reading; thermal is PowerManager's status (-1 = unknown, counts as cool).
+     */
+    public static final class EaseOff {
+        private boolean battery, hot;
+        private long coolSince = -1;
+
+        public int update(int percent, boolean charging, int thermal, long nowMs) {
+            if (!easeOffSwitch()) { battery = hot = false; coolSince = -1; return EASE_NONE; }
+            if (!battery) battery = !charging && percent >= 0 && percent < LOW_PERCENT;
+            else if (charging || percent > RESUME_PERCENT) battery = false;
+            if (thermal >= android.os.PowerManager.THERMAL_STATUS_MODERATE) {
+                hot = true;
+                coolSince = -1;
+            } else if (hot) {
+                if (coolSince < 0) coolSince = nowMs;
+                else if (nowMs - coolSince >= COOL_MS) { hot = false; coolSince = -1; }
+            }
+            return state();
+        }
+
+        /** Heat first: its chip also offers a slower game speed. */
+        public int state() { return hot ? EASE_HOT : battery ? EASE_BATTERY : EASE_NONE; }
     }
 
     /** What a preset asks of the game and the screen. */

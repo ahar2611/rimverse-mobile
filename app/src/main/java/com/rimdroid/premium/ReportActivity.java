@@ -55,6 +55,8 @@ public class ReportActivity extends AppCompatActivity {
 
     public static final String EXTRA_INSTANCE = "instance";
     public static final String EXTRA_AREA = "area";
+    /** Text to start the "What happened" field with (D8: "Problem with RimWorld build ..."). */
+    public static final String EXTRA_WHAT = "what";
     private static final int WHAT_MIN = 10, WHAT_MAX = 1000;
 
     private GameInstance gi;
@@ -110,6 +112,8 @@ public class ReportActivity extends AppCompatActivity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         what = field(getString(R.string.pd_rp_what), 4, WHAT_MAX);
+        String start = getIntent().getStringExtra(EXTRA_WHAT);
+        if (start != null) { what.setText(start); what.setSelection(what.length()); }
         col.addView(what, fieldLp(0, 112));
         steps = field(getString(R.string.pd_rp_steps), 3, 1000);
         col.addView(steps, fieldLp(10, 88));

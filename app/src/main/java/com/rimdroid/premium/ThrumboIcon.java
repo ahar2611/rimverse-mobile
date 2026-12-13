@@ -89,8 +89,8 @@ final class ThrumboIcon extends View {
         onHome = home;
         boolean show = home && ThrumboPet.switchedOn();
         if (show) {
-            ThrumboPet.meet(m);
-            news = ThrumboPet.hasNews(m);
+            ThrumboPet.meet(getContext(), m);
+            news = ThrumboPet.hasNews(getContext(), m);
             nap = ThrumboPet.napping();
             setContentDescription(news ? "Thrumbo, has news" : nap ? "Thrumbo, napping" : "Thrumbo");
         }

@@ -77,6 +77,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetBattery(int percent, int charging, int thermal);
     private static native void nativeSetFrameTarget(int fps);
     private static native void nativeSetLowPowerGlass(int on);
+    private static native void nativeSetEaseOff(int value);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
@@ -442,10 +443,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         String instanceName = getIntent().getStringExtra(EXTRA_INSTANCE);
         InstanceSettings settings = instanceName != null ? new InstanceSettings(instanceName) : null;
         dragPan = settings == null || settings.isDragPan();
-        // Performance preset (Settings): frame rate, screen rate and sharpness. Battery's when the
-        // battery is already low and "Battery preset when low" is on.
-        perfBase = com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.current());
-        perfLow = lowBatteryAtStart();
+        // Performance preset (Settings, or Android's game mode): frame rate, screen rate and
+        // sharpness. Battery's when the battery is already low or the phone already hot and "Ease off
+        // when low or hot" is on.
+        perfPreset = com.rimdroid.premium.PerfPreset.effective(this);
+        perfBase = com.rimdroid.premium.PerfPreset.plan(perfPreset);
+        perfLow = easeOffAtStart() != com.rimdroid.premium.PerfPreset.EASE_NONE;
         com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
         float refresh = useDisplayMode(startPlan);
@@ -781,20 +784,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     // ---- Performance presets (X4 + X2) and low battery (X5) ----
     private com.rimdroid.premium.PerfPreset.Plan perfBase;
-    private boolean perfLow, perfLowTold;
+    private String perfPreset;
+    private boolean perfLow;
+    private final com.rimdroid.premium.PerfPreset.EaseOff ease = new com.rimdroid.premium.PerfPreset.EaseOff();
+    private int easeState, easeTold = -1;
     private android.view.Display.Mode[] perfModes;     // the screen's rates at its current resolution
     private int perfModeId = -1, perfTarget = Integer.MIN_VALUE;
 
-    private boolean lowBatteryAtStart() {
+    private int easeOffAtStart() {
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        int thermal = pm != null ? pm.getCurrentThermalStatus() : -1;
         Intent b = registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if (b == null) return false;
+        if (b == null) return easeState = ease.update(-1, false, thermal, android.os.SystemClock.uptimeMillis());
         int level = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1);
         int scale = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1);
         int st = b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
         boolean charging = st == android.os.BatteryManager.BATTERY_STATUS_CHARGING
                 || st == android.os.BatteryManager.BATTERY_STATUS_FULL;
         int pct = level >= 0 && scale > 0 ? Math.round(level * 100f / scale) : -1;
-        return com.rimdroid.premium.PerfPreset.lowNow(pct, charging);
+        return easeState = ease.update(pct, charging, thermal, android.os.SystemClock.uptimeMillis());
     }
 
     /** The fastest of the screen's rates the plan allows (any rate when it sets no limit). */
@@ -844,8 +852,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
         setEasyGlass(plan.easyGlass);
         tellAnimatorScale();
+        tellEaseOff();
         Log.i(TAG, "display mode " + w + "x" + h + " @ " + best.getRefreshRate() + " Hz (was " + current.getRefreshRate()
-                + "), fps cap " + plan.fps + (perfLow ? " (battery low)" : ""));
+                + "), fps cap " + plan.fps + (perfLow ? " (easing off: " + easeState + ")" : ""));
         return best.getRefreshRate();
     }
 
@@ -871,11 +880,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      */
     private void perfTick(int flags) {
         if (perfBase == null || perfModes == null) return;
-        boolean low = com.rimdroid.premium.PerfPreset.lowNow(lastPct, lastCharging == 1);
-        if (low && !perfLow && !perfLowTold) {
-            perfLowTold = true;
-            android.widget.Toast.makeText(this, R.string.pd_perf_low_toast, android.widget.Toast.LENGTH_LONG).show();
+        // B8: Game Booster / Game Dashboard may have changed the mode while the game was in the background.
+        String preset = com.rimdroid.premium.PerfPreset.effective(this);
+        if (!preset.equals(perfPreset)) {
+            perfPreset = preset;
+            perfBase = com.rimdroid.premium.PerfPreset.plan(preset);
+            Log.i(TAG, "preset now " + preset + " (game mode)");
         }
+        int state = ease.update(lastPct, lastCharging == 1, lastThermal, android.os.SystemClock.uptimeMillis());
+        if (state != easeState) {
+            Log.i(TAG, "ease off: " + easeState + " -> " + state + " (battery " + lastPct + "%, charging "
+                    + lastCharging + ", thermal " + lastThermal + ")");
+            // A mod from before bridge 9 has no chip of its own: a plain note instead, on the way in only.
+            if (state != com.rimdroid.premium.PerfPreset.EASE_NONE && modBridgeVersion() < 9)
+                android.widget.Toast.makeText(this, state == com.rimdroid.premium.PerfPreset.EASE_HOT
+                        ? R.string.pd_perf_hot_toast : R.string.pd_perf_low_toast, android.widget.Toast.LENGTH_LONG).show();
+            easeState = state;
+        }
+        tellEaseOff();
+        boolean low = state != com.rimdroid.premium.PerfPreset.EASE_NONE;
         perfLow = low;
         com.rimdroid.premium.PerfPreset.Plan plan = low
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
@@ -894,6 +917,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private int easyGlassTold = -1;
+
+    /** X1 + X5 (bridge 9): why the game eases off, whether the switch is on, and the player's own preset. */
+    private void tellEaseOff() {
+        int v = (easeState & 3) | (com.rimdroid.premium.PerfPreset.easeOffSwitch() ? 4 : 0)
+                | (com.rimdroid.premium.PerfPreset.index(perfPreset) << 8);
+        if (v == easeTold) return;
+        easeTold = v;
+        try { nativeSetEaseOff(v); } catch (UnsatisfiedLinkError ignored) {}
+    }
 
     /** X6: tells the mod (through the bridge) whether the Battery preset rests its glass. */
     private void setEasyGlass(boolean on) {
@@ -949,14 +981,17 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * One calm picture from the tap on Play until the main menu has drawn (StartCover): the art,
      * the colony's name, the step and a bar that only moves forward, then a 300 ms fade.
      */
+    /** The mod's bridge version (1 when it hasn't said, or the host isn't up). */
+    private static int modBridgeVersion() {
+        if (!clrHostReady) return 1;
+        try { return nativeGetModBridgeVersion(); } catch (UnsatisfiedLinkError e) { return 1; }
+    }
+
     private void addStartCover(android.widget.FrameLayout root) {
         if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || started || startCover != null) return;
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
-            @Override public int bridge() {
-                if (!clrHostReady) return 1;
-                try { return nativeGetModBridgeVersion(); } catch (UnsatisfiedLinkError e) { return 1; }
-            }
+            @Override public int bridge() { return modBridgeVersion(); }
         });
     }
 

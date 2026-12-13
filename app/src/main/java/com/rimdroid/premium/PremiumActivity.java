@@ -262,6 +262,11 @@ public class PremiumActivity extends AppCompatActivity {
         }
     }
 
+    /** The Thrumbo icon again, after a Discord announcement came in (its news mark may now pulse). */
+    void refreshThrumbo() {
+        if (thrumbo != null && !isFinishing()) thrumbo.refresh(PAGE_HOME.equals(page), model);
+    }
+
     /** Swaps the space beside the rail between Home and a page; the rail and the art stay. */
     void showPage(String target) {
         if (model == null || model.instance == null) target = PAGE_HOME;
@@ -273,9 +278,9 @@ public class PremiumActivity extends AppCompatActivity {
             View v = findViewById(id);
             if (v != null) v.setVisibility(homeVis);
         }
-        // "…" holds Developer mode's shortcuts only; without them it would open an empty menu.
+        // "…" beside Play: Continue the last colony and Add a game for everyone, the classic launcher in Developer mode.
         View more = findViewById(R.id.pd_more);
-        if (more != null) more.setVisibility(SettingsPage.devMode() ? View.VISIBLE : View.GONE);
+        if (more != null) more.setVisibility(View.VISIBLE);
         if (updates != null) updates.refresh(home);
         if (thrumbo != null) thrumbo.refresh(home, model);
         if (planet != null) planet.refresh(home, true);
@@ -422,11 +427,14 @@ public class PremiumActivity extends AppCompatActivity {
                     r -> { if (r.getResultCode() == RESULT_FIRST_USER) reportProblem(); });
 
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
-    void openReportForm(String area) {
+    void openReportForm(String area) { openReportForm(area, null); }
+
+    void openReportForm(String area, String what) {
         GameInstance gi = instance();
         Intent i = new Intent(this, ReportActivity.class);
         if (gi != null) i.putExtra(ReportActivity.EXTRA_INSTANCE, gi.getName());
         if (area != null) i.putExtra(ReportActivity.EXTRA_AREA, area);
+        if (what != null) i.putExtra(ReportActivity.EXTRA_WHAT, what);
         reportForm.launch(i);
     }
 
@@ -950,9 +958,12 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-crash-check").start();
     }
 
-    /** Asked once, after the third game: share how the game runs on this phone (D2)? */
+    /**
+     * After every 3 games of 5+ minutes: share how the game runs on this phone (D2)? Share (or the
+     * Settings switch) ends the asking; Not now or closing the sheet asks again 3 games later.
+     */
     private void askDeviceResults() {
-        DeviceResults.markAsked();
+        DeviceResults.askLater();
         android.content.Context app = getApplicationContext();
         new Sheet(this, getString(R.string.pd_dr_ask_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
                 .message(getString(R.string.pd_dr_ask_meta))

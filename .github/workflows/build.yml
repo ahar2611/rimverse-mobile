@@ -19,6 +19,10 @@ on:
         description: "Test builds only: versionCode to build with; keep it below the real release's so the release installs over it"
         type: string
         default: ""
+      release:
+        description: "Release build for players: bundles the newest phone-checked mod tag (mod-*), not main"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -107,22 +111,47 @@ jobs:
       # (app/src/main/java/com/rimdroid/premium/BundledMobileUiMod.java). It lives in a private
       # repository: MOBILE_UI_TOKEN is a read-only token for it, MOBILE_UI_REF picks the branch
       # (default main). Without the token the APK is built without the mod. Never committed here.
+      # I16: a release build (input release: true) bundles the newest phone-checked tag, mod-X.Y.Z,
+      # and fails unless that tag's About.xml says <modVersion>X.Y.Z</modVersion>. Only a
+      # phone-checked mod tag ships to players; test and debuggable builds keep following main.
       - name: Bundle the Mobile UI mod
         env:
           MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
           MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/rimverse-mobile-ui' }}
           MOBILE_UI_REF: ${{ vars.MOBILE_UI_REF || 'main' }}
+          RELEASE_BUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.release && 'true' || 'false' }}
         run: |
           set -euo pipefail
           if [ -z "$MOBILE_UI_TOKEN" ]; then
+            if [ "$RELEASE_BUILD" = "true" ]; then
+              echo "::error::A release build needs MOBILE_UI_TOKEN to bundle the checked mod."
+              exit 1
+            fi
             echo "::warning::MOBILE_UI_TOKEN is not set; building without the bundled Mobile UI mod."
             exit 0
           fi
+          URL="https://x-access-token:${MOBILE_UI_TOKEN}@github.com/${MOBILE_UI_REPO}.git"
+          if [ "$RELEASE_BUILD" = "true" ]; then
+            MOBILE_UI_REF=$(git ls-remote --tags --refs "$URL" 'mod-*' | sed 's#.*refs/tags/##' \
+              | grep -E '^mod-[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+            if [ -z "$MOBILE_UI_REF" ]; then
+              echo "::error::No phone-checked mod tag (mod-X.Y.Z) yet: a release build can't bundle main."
+              exit 1
+            fi
+          fi
           SRC="$RUNNER_TEMP/mobile-ui"
           DEST=app/src/main/assets/builtinmods/RimWorldMobileUI
-          git clone --depth 1 --branch "$MOBILE_UI_REF" \
-            "https://x-access-token:${MOBILE_UI_TOKEN}@github.com/${MOBILE_UI_REPO}.git" "$SRC"
+          git clone --depth 1 --branch "$MOBILE_UI_REF" "$URL" "$SRC"
           test -f "$SRC/About/About.xml"
+          if [ "$RELEASE_BUILD" = "true" ]; then
+            WANT="${MOBILE_UI_REF#mod-}"
+            HAVE=$(grep -o '<modVersion>[^<]*' "$SRC/About/About.xml" | head -n 1 | sed 's/<modVersion>//' | tr -d '[:space:]')
+            if [ "$HAVE" != "$WANT" ]; then
+              echo "::error::Tag $MOBILE_UI_REF but About.xml says modVersion '$HAVE': fix the tag or the version."
+              exit 1
+            fi
+            echo "Mobile UI mod inside: **$MOBILE_UI_REF** (modVersion $HAVE). Put it in the release notes." >> "$GITHUB_STEP_SUMMARY"
+          fi
           test -f "$SRC/Assemblies/RimWorldMobileUI.dll"
           rm -rf "$DEST"
           mkdir -p "$DEST"

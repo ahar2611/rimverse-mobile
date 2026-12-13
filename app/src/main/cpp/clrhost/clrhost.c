@@ -117,9 +117,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 4 = the start cover holds until the mod's START_DONE (1<<10); 5 = start progress in the flags
 // (percent bits 16-22, step bits 24-25); 6 = the saves gate (RIMVERSE_SAVES_GATE);
 // 7 = rd_clr_get_low_power_glass (X6: the Battery preset eases the glass);
-// 8 = rd_clr_get_animator_scale_x100 (F3: Android's animation speed, 0 = animations removed).
+// 8 = rd_clr_get_animator_scale_x100 (F3: Android's animation speed, 0 = animations removed);
+// 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 8
+#define APP_BRIDGE_VERSION 9
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -132,6 +133,10 @@ static int g_frame_target = -1;
 static int g_low_power_glass = -1;
 // F3: Android's animator duration scale x 100 (100 = normal, 0 = "Remove animations"), -1 = not told yet.
 static int g_animator_scale_x100 = -1;
+// X1 + X5: bits 0-1 = why the game eases off now (0 = it doesn't, 1 = battery low, 2 = phone hot),
+// bit 2 = the launcher's "Ease off when low or hot" switch is on, bits 8-9 = the player's own preset
+// (0 Battery, 1 Balanced, 2 Smooth). -1 = not told yet.
+static int g_ease_off = -1;
 
 static void push_action_locked(int action) {
     int next = (g_action_tail + 1) % ACTION_Q_CAP;
@@ -302,6 +307,23 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetAnimatorScale(JNIE
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
     g_animator_scale_x100 = x100 < 0 ? -1 : x100;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+// X1 + X5 (bridge 9): see g_ease_off. Poll it with the frame target; the launcher has already moved
+// the frame target and rd_clr_get_low_power_glass to Battery's, the mod shows the chip and stretches
+// its autosave interval. -1 = not told yet (treat as 0 with the switch on).
+__attribute__((visibility("default"))) int rd_clr_get_ease_off(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_ease_off;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetEaseOff(JNIEnv* env, jclass clazz, jint value) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_ease_off = (int)value;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 

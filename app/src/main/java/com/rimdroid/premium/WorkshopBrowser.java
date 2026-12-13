@@ -105,6 +105,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private volatile Map<String, PhoneVotes.Vote> votes = Collections.emptyMap();
     private boolean infoLoaded;
 
+    // L6: the "Runs well on phones" shelf above the front page's list.
+    private final List<WorkshopApi.Item> shelfItems = new ArrayList<>();
+    private boolean shelfAsked;
+    /** The must-support list (mod-notes.json "shelf"): mods we keep working, so not "not tested". */
+    private volatile Set<String> supported = Collections.emptySet();
+
     // The list.
     private final List<WorkshopApi.Item> loaded = new ArrayList<>();
     private final List<WorkshopApi.Item> shown = new ArrayList<>();
@@ -532,7 +538,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         int span = port ? 1 : (getResources().getConfiguration().screenWidthDp >= 1200 ? 4 : 3);
         GridLayoutManager glm = new GridLayoutManager(this, span);
         glm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-            @Override public int getSpanSize(int position) { return position >= shown.size() ? span : 1; }
+            @Override public int getSpanSize(int position) { return adapter.getItemViewType(position) == Adapter.CARD ? 1 : span; }
         });
         list.setLayoutManager(glm);
         adapter = new Adapter();
@@ -642,15 +648,65 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (sortIsMine() || hideMine || phoneFilter != 0) refilter();
                 else adapter.notifyDataSetChanged();
             });
+            Map<String, PhoneVotes.Vote> latest = v;
             if (PhoneVotes.switchedOn()) {
                 Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
-                if (fresh != null) ui.post(() -> {
-                    votes = fresh;
-                    if (phoneFilter != 0) refilter();
-                    else adapter.notifyDataSetChanged();
-                });
+                if (fresh != null) {
+                    latest = fresh;
+                    ui.post(() -> {
+                        votes = fresh;
+                        if (phoneFilter != 0) refilter();
+                        else adapter.notifyDataSetChanged();
+                    });
+                }
             }
+            loadShelf(app, latest);
         }, "rd-wb-info").start();
+    }
+
+    /**
+     * L6: the must-support list (mod-notes.json "shelf", in its order), then mods whose phone votes are
+     * mostly Works with 3+ votes. Never a mod we switch off or one Rimverse makes unneeded, never one
+     * voted broken. Runs on a worker thread.
+     */
+    private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
+        ModNotes.Notes notes = ModNotes.load(app);
+        if (supported.isEmpty() && !notes.shelf.isEmpty()) {
+            supported = new HashSet<>(notes.shelf);
+            ui.post(() -> { if (!isFinishing()) adapter.notifyDataSetChanged(); });
+        }
+        if (shelfAsked || !PhoneVotes.shelfOn()) return;
+        shelfAsked = true;
+        java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
+        for (Map.Entry<String, PhoneVotes.Vote> e : v.entrySet()) if (PhoneVotes.runsWell(e.getValue())) ids.add(e.getKey());
+        List<Long> want = new ArrayList<>();
+        for (String id : ids) {
+            ModNotes.Note n = notes.find(id, null);
+            if (n != null && (n.conflict() || ModNotes.COVERED.equals(n.overlap))) continue;
+            PhoneVotes.Vote vote = v.get(id);
+            if (vote != null && "broken".equals(vote.verdict)) continue;
+            try { want.add(Long.parseLong(id)); } catch (NumberFormatException ignored) {}
+            if (want.size() >= 40) break;
+        }
+        List<WorkshopApi.Item> got;
+        try { got = WorkshopApi.get().details(want); }
+        catch (Exception e) { android.util.Log.i("RimDroid/Workshop", "shelf not loaded: " + e); return; }
+        Map<Long, WorkshopApi.Item> byId = new java.util.HashMap<>();
+        for (WorkshopApi.Item it : got) byId.put(it.id, it);
+        List<WorkshopApi.Item> ordered = new ArrayList<>();
+        for (Long id : want) { WorkshopApi.Item it = byId.get(id); if (it != null && !it.collection) ordered.add(it); }
+        ui.post(() -> {
+            if (isFinishing()) return;
+            shelfItems.clear();
+            shelfItems.addAll(ordered);
+            adapter.notifyDataSetChanged();
+        });
+    }
+
+    /** The shelf shows on the front page only: no search, no filters, not My mods. */
+    private boolean shelfShown() {
+        return !shelfItems.isEmpty() && PhoneVotes.shelfOn() && !sortIsMine() && query.text.isEmpty()
+                && query.filterCount() == 0 && phoneFilter == 0 && !hideMine && !ownedOnly;
     }
 
     private PhoneVotes.Vote vote(WorkshopApi.Item it) { return votes.get(String.valueOf(it.id)); }
@@ -844,7 +900,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
         if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
-        if (badge == null) {
+        if (badge == null && supported.contains(String.valueOf(it.id))) {
+            t.setText(R.string.pd_wb_supported);
+            t.setTextColor(PdUi.MUTED);
+        } else if (badge == null) {
             t.setText(R.string.pd_wb_untested);
             t.setTextColor(PdUi.FAINT);
         } else {
@@ -922,18 +981,25 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     }
 
     private final class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-        private static final int CARD = 0, FOOTER = 1;
+        static final int CARD = 0, FOOTER = 1, SHELF = 2;
 
-        @Override public int getItemCount() { return shown.size() + (footerShown() ? 1 : 0); }
+        private int off() { return shelfShown() ? 1 : 0; }
+
+        @Override public int getItemCount() { return off() + shown.size() + (footerShown() ? 1 : 0); }
 
         private boolean footerShown() { return !shown.isEmpty() && (loading || loadFailed); }
 
         void notifyFooter() { notifyDataSetChanged(); }
 
-        @Override public int getItemViewType(int position) { return position < shown.size() ? CARD : FOOTER; }
+        @Override public int getItemViewType(int position) {
+            int o = off();
+            if (position < o) return SHELF;
+            return position - o < shown.size() ? CARD : FOOTER;
+        }
 
         @NonNull @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            if (type == SHELF) return new RecyclerView.ViewHolder(makeShelf()) {};
             if (type == FOOTER) {
                 TextView t = PdUi.text(WorkshopBrowser.this, "", 14, 500, PdUi.MUTED);
                 t.setGravity(Gravity.CENTER);
@@ -945,6 +1011,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }
 
         @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder vh, int position) {
+            if (getItemViewType(position) == SHELF) { bindShelf((LinearLayout) vh.itemView); return; }
             if (!(vh instanceof Holder)) {
                 TextView t = (TextView) vh.itemView;
                 t.setText(loadFailed ? getString(R.string.pd_wb_load_failed) : getString(R.string.pd_wb_loading));
@@ -952,13 +1019,53 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 return;
             }
             Holder h = (Holder) vh;
-            WorkshopApi.Item it = shown.get(position);
+            WorkshopApi.Item it = shown.get(position - off());
             h.title.setText(it.title);
             h.meta.setText(meta(it));
             bindPhone(h.phone, it);
             WorkshopImages.load(h.image, it.preview, port ? dp(140) : dp(320));
             bindAddButton(h.addButton, it);
             h.itemView.setOnClickListener(v -> openDetail(it));
+        }
+    }
+
+    /** L6: a title and a row of small cards that scrolls sideways. */
+    private LinearLayout makeShelf() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setLayoutParams(new RecyclerView.LayoutParams(-1, -2));
+        TextView title = PdUi.text(this, getString(R.string.pd_wb_shelf), 17, 700, PdUi.TEXT);
+        title.setPadding(dp(4), dp(4), dp(4), dp(8));
+        box.addView(title);
+        android.widget.HorizontalScrollView sc = new android.widget.HorizontalScrollView(this);
+        sc.setHorizontalScrollBarEnabled(false);
+        sc.setClipToPadding(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setTag("shelf-row");
+        sc.addView(row, new FrameLayout.LayoutParams(-2, -2));
+        box.addView(sc, new LinearLayout.LayoutParams(-1, -2));
+        return box;
+    }
+
+    private void bindShelf(LinearLayout box) {
+        LinearLayout row = box.findViewWithTag("shelf-row");
+        row.removeAllViews();
+        int w = dp(port ? 168 : 200);
+        for (WorkshopApi.Item it : shelfItems) {
+            Holder h = makeCard(row);
+            h.itemView.setLayoutParams(new LinearLayout.LayoutParams(w, -2));
+            ((LinearLayout.LayoutParams) h.itemView.getLayoutParams()).setMarginEnd(dp(10));
+            h.title.setText(it.title);
+            ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
+            String nb = ModNotes.badge(this, note);
+            h.meta.setText(nb != null ? nb : meta(it));
+            h.meta.setTextColor(nb != null ? ModNotes.color(note) : PdUi.MUTED);
+            bindPhone(h.phone, it);
+            WorkshopImages.load(h.image, it.preview, w);
+            bindAddButton(h.addButton, it);
+            h.itemView.setOnClickListener(v -> openDetail(it));
+            row.addView(h.itemView);
         }
     }
 
