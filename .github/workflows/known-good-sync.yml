@@ -20,6 +20,10 @@ on:
         description: "Make Steam's current build the tested one (everyone gets it)"
         type: boolean
         default: false
+      force:
+        description: "Promote even if beta players' results don't confirm it yet"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,9 +48,9 @@ jobs:
           curl -fsSL --retry 3 \
             https://raw.githubusercontent.com/udarmolota/RimDroid/master/downloads/known_good.json \
             -o "$RUNNER_TEMP/upstream.json" || echo '{}' > "$RUNNER_TEMP/upstream.json"
-          python3 - "$RUNNER_TEMP" downloads/known_good.json "${{ inputs.promote || false }}" <<'EOF'
-          import datetime, json, os, re, sys
-          tmp, path, promote = sys.argv[1], sys.argv[2], sys.argv[3] == "true"
+          python3 - "$RUNNER_TEMP" downloads/known_good.json "${{ inputs.promote || false }}" "${{ inputs.force || false }}" <<'EOF'
+          import datetime, json, os, re, sys, urllib.request
+          tmp, path, promote, force = sys.argv[1], sys.argv[2], sys.argv[3] == "true", sys.argv[4] == "true"
           ours = json.load(open(path))
           tested = ours["rimworld17"]
           app = json.load(open(os.path.join(tmp, "app.json")))["data"]["294100"]
@@ -89,6 +93,15 @@ jobs:
           if promote and build != tested["build"]:
               if not version:
                   sys.exit("Steam's build has no known version yet: set steam.version by hand, then promote.")
+              # Beta players' results (rimverse-bot): at least 3 phones with clean 5+ minute games, no reports.
+              try:
+                  with urllib.request.urlopen(f"https://rimverse-bot.vercel.app/api/builds?game={version}", timeout=20) as r:
+                      health = (json.load(r).get("builds") or {}).get(version) or {}
+              except Exception as e:
+                  health = {"error": str(e)}
+              print(f"Beta results for {version}: {json.dumps(health)}")
+              if not force and (health.get("betaClean", 0) < 3 or health.get("reported", 0) > 0):
+                  sys.exit("Not promoted: needs betaClean >= 3 and reported 0 (run again with force to override).")
               ours["rimworld17"] = {"version": version, "build": build, "manifest": game, "dlc": dlc}
               promoted = True
           changed = promoted or steam != ours.get("steam") or upstream != ours.get("upstream")

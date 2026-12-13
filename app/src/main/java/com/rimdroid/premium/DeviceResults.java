@@ -209,6 +209,8 @@ public final class DeviceResults {
         o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
         if (session.has("modVersion")) o.add("modVersion", session.get("modVersion"));
         if (session.has("gameVersion")) o.add("gameVersion", session.get("gameVersion"));
+        // Beta players' results are the ones that confirm a new game build (rimverse-bot's betaClean).
+        if (AppUpdate.beta()) o.addProperty("channel", "beta");
         o.addProperty("device", cap(android.os.Build.MANUFACTURER) + " " + android.os.Build.MODEL);
         o.addProperty("chip", chip());
         String gpu = gpu();

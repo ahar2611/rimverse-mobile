@@ -80,6 +80,9 @@ final class ReportSender {
         o.addProperty("channel", pre || AppUpdate.beta() ? "beta" : "stable");
         String mod = gi != null ? modVersion(gi) : null;
         if (mod != null) o.addProperty("modVersion", mod);
+        // The RimWorld build: a report counts against it when deciding whether a build goes to everyone.
+        String game = gi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(gi.getGamePath())) : null;
+        if (game != null) o.addProperty("gameVersion", game);
         o.addProperty("device", cap(android.os.Build.MANUFACTURER) + " " + android.os.Build.MODEL);
         o.addProperty("android", android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")");
         if (android.os.Build.VERSION.SDK_INT >= 31 && !"unknown".equals(android.os.Build.SOC_MODEL))
