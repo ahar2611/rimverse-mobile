@@ -39,7 +39,7 @@ public final class DeviceResults {
     private static final String KEY_LAST_SENT = "pd_device_results_last_sent";
     private static final long MIN_GAP = 20L * 3600_000;
     private static final int MIN_MINUTES = 5;
-    /** Games of 5+ minutes between asks (Lanney, Dec 13: "after every 5 games"). */
+    /** Games of 5+ minutes between asks (Lanney, Dec 13: every 4 games). */
     private static final int ASK_AFTER = 4;
 
     private DeviceResults() {}
