@@ -205,6 +205,7 @@ public class PremiumActivity extends AppCompatActivity {
             ui.postDelayed(() -> say(getString(R.string.pd_mn_switched_off, off), Haptics.WARNING), 600);
         }
         ModNotes.refreshInBackground(this);
+        HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         new Thread(() -> {
             HomeModel m = HomeModel.load();
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;

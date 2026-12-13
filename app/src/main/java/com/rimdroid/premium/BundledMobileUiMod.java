@@ -31,9 +31,9 @@ import javax.xml.transform.stream.StreamResult;
  * has no bundled mod, and nothing here does anything. The mod is switched on once, the first time
  * it is installed into an instance; after that the player's own choice in the mod list stands.
  *
- * Harmony is only put in when the instance has none: a Harmony the player installed (from the
- * Workshop, or copied in) always wins, and the bundled copy steps aside if one shows up later, so
- * the game never sees the same package id twice.
+ * Harmony: the game always gets exactly one, ours, at the newest version we have (the APK's,
+ * Harmony's latest release that {@link HarmonyUpdate} fetched, or a newer one the player has);
+ * any other Harmony folder is removed, so the game never sees the same package id twice.
  */
 public final class BundledMobileUiMod {
     private static final String TAG = "RimDroid/MobileUI";
@@ -117,50 +117,111 @@ public final class BundledMobileUiMod {
         }
     }
 
+    /** The Harmony version inside the APK ("3.0.4.0"), or null when this APK carries none. */
+    static String bundledHarmonyVersion(Context context) {
+        String v = assetText(context, HARMONY_ASSET + "/" + ASSET_STAMP);
+        return v == null ? null : v.replaceFirst("^harmony@", "");
+    }
+
     /**
-     * Puts the bundled Harmony into Mods/Harmony when the instance has no Harmony, and keeps that
-     * copy (only that one) at the bundled version. Returns true when it was put in just now.
-     * Never throws.
+     * Keeps exactly one Harmony in the game: ours, in Mods/Harmony, at the newest version we have
+     * (Lanney, Dec 13: "ours always up to date, ignore that the player subscribed to Harmony").
+     * The newest of the APK's copy, the one {@link HarmonyUpdate} downloaded and any other Harmony
+     * folder the player has is put in as ours; the other folders go, so the game never sees the
+     * same package id twice. Returns true when Harmony was not there before. Never throws.
      */
     private static boolean syncHarmony(Context context, File instanceDir) {
         try {
-            String version = assetText(context, HARMONY_ASSET + "/" + ASSET_STAMP);
-            if (version == null) return false;
+            String apkVersion = bundledHarmonyVersion(context);
             File mods = new File(instanceDir, "Mods");
             File ours = new File(mods, HARMONY_DIR);
             boolean stamped = isBundledCopy(ours);
-            File theirs = findMod(mods, HARMONY_ID, stamped ? ours : null);
-            if (theirs != null) {
-                if (stamped) {
-                    deleteTree(ours);
-                    Log.i(TAG, "Player's own Harmony (" + theirs.getName() + ") found in "
-                            + instanceDir.getName() + ": bundled copy removed");
-                }
+            if (!stamped && ours.exists() && !HARMONY_ID.equalsIgnoreCase(ownPackageId(new File(ours, "About/About.xml")))) {
+                Log.w(TAG, "Mods/Harmony is some other mod: Harmony left as is");
                 return false;
             }
-            if (!stamped && ours.exists()) return false;   // a folder of that name that is not Harmony
-            if (stamped && version.equals(readText(new File(ours, STAMP)))) return false;
-
-            // Built next to Mods (never inside it, where the game would load a half copy), then
-            // moved in whole, with the stamp already in it.
-            File tmp = new File(instanceDir, ".rd_bundle_new");
-            File old = new File(instanceDir, ".rd_bundle_old");
-            deleteTree(tmp);
-            deleteTree(old);
-            copyAssetTree(context.getAssets(), HARMONY_ASSET, HARMONY_ASSET, tmp);
-            try (FileOutputStream o = new FileOutputStream(new File(tmp, STAMP))) {
-                o.write(version.getBytes(StandardCharsets.UTF_8));
+            synchronized (HarmonyUpdate.LOCK) {
+                // The newest source: the APK's copy, the download, or a Harmony the player has.
+                String bestVersion = apkVersion;
+                File bestFolder = null;   // null: the APK's assets
+                String dl = HarmonyUpdate.version(context);
+                if (dl != null && HarmonyUpdate.compare(dl, bestVersion) > 0) {
+                    bestVersion = dl;
+                    bestFolder = HarmonyUpdate.folder(context);
+                }
+                java.util.List<File> others = new java.util.ArrayList<>();
+                File[] dirs = mods.listFiles(File::isDirectory);
+                if (dirs != null) for (File m : dirs) {
+                    if (m.equals(ours) || !HARMONY_ID.equalsIgnoreCase(ownPackageId(new File(m, "About/About.xml")))) continue;
+                    others.add(m);
+                    String v = modVersion(new File(m, "About/About.xml"));
+                    if (v != null && HarmonyUpdate.compare(v, bestVersion) > 0) { bestVersion = v; bestFolder = m; }
+                }
+                if (!stamped && ours.exists()) {
+                    // A Harmony copied in by hand as Mods/Harmony: it counts as one of theirs.
+                    String v = modVersion(new File(ours, "About/About.xml"));
+                    if (v != null && HarmonyUpdate.compare(v, bestVersion) > 0) { bestVersion = v; bestFolder = ours; }
+                }
+                if (bestVersion == null) {
+                    // This APK has no Harmony and we downloaded none: leave whatever is there.
+                    return false;
+                }
+                String stamp = "harmony@" + bestVersion;
+                boolean had = ours.exists();
+                if (!(stamped && stamp.equals(readText(new File(ours, STAMP))))) {
+                    // Built next to Mods (never inside it, where the game would load a half copy),
+                    // then moved in whole, with the stamp already in it.
+                    File tmp = new File(instanceDir, ".rd_bundle_new");
+                    File old = new File(instanceDir, ".rd_bundle_old");
+                    deleteTree(tmp);
+                    deleteTree(old);
+                    if (bestFolder == null) copyAssetTree(context.getAssets(), HARMONY_ASSET, HARMONY_ASSET, tmp);
+                    else copyFileTree(bestFolder, tmp);
+                    new File(tmp, STAMP).delete();
+                    try (FileOutputStream o = new FileOutputStream(new File(tmp, STAMP))) {
+                        o.write(stamp.getBytes(StandardCharsets.UTF_8));
+                    }
+                    if (!mods.isDirectory() && !mods.mkdirs()) throw new java.io.IOException("Cannot create " + mods);
+                    if (ours.exists() && !ours.renameTo(old)) throw new java.io.IOException("Cannot move " + ours);
+                    if (!tmp.renameTo(ours)) throw new java.io.IOException("Cannot move Harmony into " + mods);
+                    deleteTree(old);
+                    Log.i(TAG, "Harmony " + bestVersion + (had ? " updated in " : " installed into ") + instanceDir.getName());
+                }
+                for (File m : others) {
+                    deleteTree(m);
+                    Log.i(TAG, "Extra Harmony (" + m.getName() + ") removed from " + instanceDir.getName() + ": ours is kept");
+                }
+                return !had;
             }
-            if (!mods.isDirectory() && !mods.mkdirs()) throw new java.io.IOException("Cannot create " + mods);
-            if (stamped && !ours.renameTo(old)) throw new java.io.IOException("Cannot move " + ours);
-            if (!tmp.renameTo(ours)) throw new java.io.IOException("Cannot move Harmony into " + mods);
-            deleteTree(old);
-            Log.i(TAG, "Harmony " + version + (stamped ? " updated in " : " installed into ") + instanceDir.getName());
-            return !stamped;
         } catch (Throwable t) {
             Log.w(TAG, "Harmony sync skipped", t);
             return false;
         }
+    }
+
+    /** About.xml's own modVersion ("3.0.4.0"), or null. */
+    private static String modVersion(File about) {
+        if (!about.isFile()) return null;
+        try {
+            Element root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(about).getDocumentElement();
+            for (Node n = root.getFirstChild(); n != null; n = n.getNextSibling()) {
+                if (n.getNodeType() == Node.ELEMENT_NODE && "modVersion".equalsIgnoreCase(n.getNodeName())) {
+                    String v = n.getTextContent().trim();
+                    return v.isEmpty() ? null : v;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static void copyFileTree(File src, File out) throws java.io.IOException {
+        if (src.isDirectory()) {
+            if (!out.isDirectory() && !out.mkdirs()) throw new java.io.IOException("Cannot create " + out);
+            File[] kids = src.listFiles();
+            if (kids != null) for (File k : kids) copyFileTree(k, new File(out, k.getName()));
+            return;
+        }
+        java.nio.file.Files.copy(src.toPath(), out.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
 
     /** The first mod folder under {@code mods} (other than {@code except}) with this package id. */

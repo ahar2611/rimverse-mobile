@@ -97,6 +97,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     // The game the mods go into, what it has, and what it can run.
     private GameInstance game;
     private volatile Set<Long> mine = Collections.emptySet();
+    private static final long HARMONY_WORKSHOP_ID = 2009463077L;
     // Names too: a mod copied in by hand has no Workshop id but is still there.
     private volatile Set<String> mineNames = Collections.emptySet();
     private volatile boolean[] owned = { true, true, true, true, true };
@@ -627,6 +628,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             } else {
                 java.util.Arrays.fill(have, true);
             }
+            // Harmony is built in and kept at its latest release: never something to download.
+            if (gi != null) ids.add(HARMONY_WORKSHOP_ID);
             Map<String, PhoneVotes.Vote> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
             String fver = ver;
             ui.post(() -> {
