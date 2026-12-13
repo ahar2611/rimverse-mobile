@@ -1152,8 +1152,8 @@ In the cloud: %2$s
     <string name="pd_set_seamless">Seamless start</string>
     <string name="pd_set_share_results">Share how the game runs</string>
     <string name="pd_set_share_results_meta">Frame rate, chip and play time. No names.</string>
-    <string name="pd_dr_ask_title">Help others pick a phone?</string>
-    <string name="pd_dr_ask_meta">After a game of 5 minutes or more, share this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
+    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game of 5 minutes or more, it shares this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
     <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
