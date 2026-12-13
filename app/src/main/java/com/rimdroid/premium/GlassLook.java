@@ -29,7 +29,7 @@ import java.util.WeakHashMap;
 
 /**
  * The one glass every launcher surface uses (cards, buttons, pills, the rail, sheets, notices), the same
- * as the game's (Arsen, Dec 11: "apply the settings everywhere please, from now on and always"): the
+ * as the game's (Lanney, Dec 11: "apply the settings everywhere please, from now on and always"): the
  * art behind, blurred as strongly as the game's Strong setting (down to 1/64 and back), under black at
  * 50 %, with a fine grain fixed to the screen and a hairline edge that catches light at the top.
  *
@@ -37,7 +37,7 @@ import java.util.WeakHashMap;
  * the game blurs the map and not its own UI. It is worked out once per background, not per frame. Where no
  * background is known, the glass is the same 50 % black without the blur.
  *
- * <p>Each glass shows exactly the part of the background under it (Arsen, Dec 12: "i never want to see
+ * <p>Each glass shows exactly the part of the background under it (Lanney, Dec 12: "i never want to see
  * this issue anywhere again"): the place is worked out through every transform of the glass and its
  * parents (scroll, translation, scale, rotation), never from the top-left corner alone, and each layer
  * is blurred with its own transform. A debuggable build has a check for it: with

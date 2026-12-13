@@ -582,7 +582,7 @@ final class SettingsPage {
     }
 
     /**
-     * Switches players never need (Arsen, Dec 12): they stay at their defaults and show only in
+     * Switches players never need (Lanney, Dec 12): they stay at their defaults and show only in
      * Developer mode, for testing.
      */
     private void addDevSwitches(LinearLayout g) {

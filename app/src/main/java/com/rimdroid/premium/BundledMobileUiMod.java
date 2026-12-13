@@ -101,7 +101,7 @@ public final class BundledMobileUiMod {
                 Log.i(TAG, "Mobile UI " + version + " installed into " + instanceDir.getName());
             }
             // Also when Harmony only just arrived: the mod was left off for want of it.
-            // Always on for players (Arsen's rule): switched back on before every start, unless
+            // Always on for players (Lanney's rule): switched back on before every start, unless
             // Developer mode is on, where it may be switched off for testing.
             if (firstInstall || harmonyNew || !devMode()) activate(instanceDir);
             if (!devMode()) noResetOnCrash(instanceDir);

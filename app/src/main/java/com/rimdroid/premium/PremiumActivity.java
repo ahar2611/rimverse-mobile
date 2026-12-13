@@ -556,7 +556,7 @@ public class PremiumActivity extends AppCompatActivity {
     private void bind(HomeModel m, Bitmap hero) {
         model = m;
         // The colony picture only feeds the newest save's card on Colonies; Home always shows the world's
-        // planet (Arsen's rule: no colony pictures on Home or the loading screen).
+        // planet (Lanney's rule: no colony pictures on Home or the loading screen).
         heroBitmap = hero;
         if (m.instance == null) {
             // Nothing to play yet: the welcome screen signs in and gets the game, by itself.
