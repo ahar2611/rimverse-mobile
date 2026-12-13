@@ -49,6 +49,10 @@ public final class StartCover implements Choreographer.FrameCallback {
     private static final int FLAG_INIT = 1, FLAG_START_COVER = 1 << 8, FLAG_START_DONE = 1 << 10;
     private static final long TIMEOUT_MS = 180_000;
     private static final long GATE_MAX_MS = 90_000;
+    /** No word from the mod this long: it isn't loaded (RimWorld can switch mods off after a crash). */
+    private static final long NO_MOD_MIN_MS = 25_000;
+    /** From then on a tap on the cover lets the game through. */
+    private static final long TAP_AWAY_MS = 8_000;
     private static final int CREAM = 0xFFF3EFE6;
 
     private final Activity a;
@@ -165,6 +169,12 @@ public final class StartCover implements Choreographer.FrameCallback {
 
         root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
         shownMs = SystemClock.uptimeMillis();
+        // The cover takes every touch, but must never hold the player out of a running game: after a few
+        // seconds a tap lets the game through.
+        cover.setOnClickListener(v -> {
+            long now = SystemClock.uptimeMillis();
+            if (!leaving && now - shownMs > TAP_AWAY_MS) leave(false, false, now);
+        });
         shown = target = Math.max(0f, Math.min(0.08f, in.getFloatExtra(EXTRA_PROGRESS, 0f)));
         line.set(shown);
         setStep(0);
@@ -270,7 +280,11 @@ public final class StartCover implements Choreographer.FrameCallback {
         setStep(step);
         target = Math.max(target, Math.min(done ? 1f : 0.99f, t));
 
-        boolean timedOut = now - shownMs > TIMEOUT_MS;
+        // The mod never checked in: it isn't running, so nothing will ever say "done". The game's own
+        // loading screen and menu are better than a picture over them.
+        boolean noMod = !modUp && now - shownMs > Math.max(NO_MOD_MIN_MS, lastInitMs * 3);
+        if (noMod) android.util.Log.w("RimDroid/StartCover", "the mod has not checked in: letting the game through");
+        boolean timedOut = noMod || now - shownMs > TIMEOUT_MS;
         if ((done && !gatePending) || timedOut) leave(quick, done && !timedOut && !fallback, now);
     }
 

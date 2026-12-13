@@ -104,6 +104,7 @@ public final class BundledMobileUiMod {
             // Always on for players (Arsen's rule): switched back on before every start, unless
             // Developer mode is on, where it may be switched off for testing.
             if (firstInstall || harmonyNew || !devMode()) activate(instanceDir);
+            if (!devMode()) noResetOnCrash(instanceDir);
         } catch (Throwable t) {
             // The mod must never make an otherwise valid instance unlaunchable.
             Log.w(TAG, "Mobile UI sync skipped", t);
@@ -206,6 +207,31 @@ public final class BundledMobileUiMod {
         }
         if (!tmp.renameTo(config)) throw new java.io.IOException("Cannot replace " + config);
         Log.i(TAG, "Mobile UI switched on in " + instanceDir.getName());
+    }
+
+    /**
+     * RimWorld's "Auto-reset mods config on crash" switches every mod off at the start after a crash,
+     * inside the game and after the launcher has switched ours on, so the game starts without the
+     * Mobile UI (and the start cover waits for a mod that never comes). On the phone the launcher
+     * keeps the mod list and Safe start covers a broken mod, so the game's reset only does harm:
+     * switched off before every start, outside Developer mode.
+     */
+    private static void noResetOnCrash(File instanceDir) {
+        File prefs = new File(instanceDir, "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/Prefs.xml");
+        if (!prefs.isFile()) return;
+        try {
+            String xml = readText(prefs);
+            String on = "<resetModsConfigOnCrash>True</resetModsConfigOnCrash>";
+            if (!xml.contains(on)) return;
+            File tmp = new File(prefs.getPath() + ".rdtmp");
+            try (FileOutputStream o = new FileOutputStream(tmp)) {
+                o.write(xml.replace(on, "<resetModsConfigOnCrash>False</resetModsConfigOnCrash>").getBytes(StandardCharsets.UTF_8));
+            }
+            if (!tmp.renameTo(prefs)) { tmp.delete(); return; }
+            Log.i(TAG, "game's mods reset on crash switched off in " + instanceDir.getName());
+        } catch (Throwable t) {
+            Log.w(TAG, "cannot change Prefs.xml", t);
+        }
     }
 
     private static boolean devMode() {
