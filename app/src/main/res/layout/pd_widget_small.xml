@@ -22,4 +22,6 @@
             android:fontFamily="sans-serif" android:textStyle="bold" android:textSize="12.5sp" android:textColor="#15120E"
             android:singleLine="true" android:ellipsize="end" android:text="@string/pd_wg_continue" />
     </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/pd_widget_edge" />
 </FrameLayout>

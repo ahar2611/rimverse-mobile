@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget card's 1 dp glass edge, drawn OVER the picture as well as the panel, so the
+     picture ends exactly where the panel does (under the panel alone it showed 1 dp past it). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#00000000" />
+    <stroke android:width="1dp" android:color="#21FFFFFF" />
+    <corners android:radius="22dp" />
+</shape>

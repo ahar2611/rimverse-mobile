@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Home screen widget, wide (4x2): picture on the left, the colony and Continue on the right. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/pd_w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="horizontal" android:background="@drawable/pd_widget_bg" android:clipToOutline="true">
+    android:background="@drawable/pd_widget_bg" android:clipToOutline="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
     <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.44">
         <ImageView android:id="@+id/pd_w_art" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="centerCrop" android:src="@drawable/pd_widget_art" android:importantForAccessibility="no" />
@@ -31,3 +32,6 @@
             android:singleLine="true" android:ellipsize="end" android:text="@string/pd_wg_continue" />
     </LinearLayout>
 </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/pd_widget_edge" />
+</FrameLayout>
