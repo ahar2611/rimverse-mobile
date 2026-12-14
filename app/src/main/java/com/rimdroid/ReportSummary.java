@@ -32,9 +32,9 @@ public final class ReportSummary {
     /** Only the end of each log is read: failures are at the end, and logs can be huge. */
     private static final int TAIL_BYTES = 2 * 1024 * 1024;
 
-    /** SHA-256 of the release signing certificate (projects_keys/udarmolota_release.p12). */
+    /** SHA-256 of the Rimverse Mobile release certificate (CN=Rimverse Mobile, com.rimverse.mobile). */
     private static final String RELEASE_CERT_SHA256 =
-            "F85A437A5090FB84B9EB2A4CBFF5ABC07E4D3BA2D5C4BE0259636F3A624ED2C6";
+            "2B1A24FF0B96723E5EE49576563603DE07E0EE97C20174905E1E70765412A409";
 
     private ReportSummary() {}
 

@@ -64,6 +64,9 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          # Keeps Gradle's downloads between runs: without it every build fetches the Kotlin and
+          # Android plugin jars from Maven Central again, which answers 429 Too Many Requests at busy times.
+          cache: gradle
     
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
