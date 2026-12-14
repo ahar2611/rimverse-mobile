@@ -1050,6 +1050,7 @@ In the cloud: %2$s
     <string name="pd_wb_mine_empty">No Workshop mods yet</string>
     <string name="pd_wb_mine_empty_meta">Mods you add here show up in this list.</string>
     <string name="pd_wb_loading">Loading…</string>
+    <string name="pd_wb_looking">Looking through the Workshop…</string>
     <string name="pd_wb_load_failed">Couldn\'t load more. Tap to try again.</string>
     <string name="pd_wb_in_search">SEARCH IN</string>
     <string name="pd_wb_in_all">All text</string>

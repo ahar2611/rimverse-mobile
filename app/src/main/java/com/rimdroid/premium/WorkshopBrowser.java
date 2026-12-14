@@ -542,12 +542,20 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         return d;
     }
 
+    private FrameLayout listArea;
+    private int listSpan = 1;
+    private WorkshopSkeleton skeleton;
+    /** Until this time, newly bound items rise in, staggered, as the placeholders fade out. */
+    private long revealUntil;
+
     private View buildListArea() {
         FrameLayout area = new FrameLayout(this);
+        listArea = area;
         list = new RecyclerView(this);
         list.setClipToPadding(false);
         list.setPadding(port ? dp(12) : 0, 0, port ? dp(12) : 0, dp(12));
         int span = port ? 1 : (getResources().getConfiguration().screenWidthDp >= 1200 ? 4 : 3);
+        listSpan = span;
         GridLayoutManager glm = new GridLayoutManager(this, span);
         glm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override public int getSpanSize(int position) { return adapter.getItemViewType(position) == Adapter.CARD ? 1 : span; }
@@ -744,9 +752,39 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         adapter.notifyDataSetChanged();
         list.scrollToPosition(0);
         emptyBox.setVisibility(View.GONE);
+        showSkeleton();
         updateCount();
         if (sortIsMine()) loadMine();
         else loadMore();
+    }
+
+    /** The first page is on its way: glass placeholders shaped like the page, with a shimmer. */
+    private void showSkeleton() {
+        if (listArea == null) return;
+        if (skeleton != null) listArea.removeView(skeleton);
+        boolean shelf = PhoneVotes.shelfOn() && !sortIsMine() && query.text.isEmpty() && query.filterCount() == 0
+                && phoneFilter == 0 && !hideMine && !ownedOnly;
+        skeleton = new WorkshopSkeleton(this, port, listSpan, shelf);
+        // Above the list, below the empty / offline message.
+        listArea.addView(skeleton, 1, new FrameLayout.LayoutParams(-1, -1));
+        list.setVisibility(View.INVISIBLE);
+    }
+
+    /** Mods arrived: the placeholders fade out top to bottom as the real items rise in. */
+    private void revealList() {
+        if (skeleton == null) return;
+        WorkshopSkeleton s = skeleton;
+        skeleton = null;
+        list.setVisibility(View.VISIBLE);
+        revealUntil = android.animation.ValueAnimator.areAnimatorsEnabled() ? android.os.SystemClock.uptimeMillis() + 600 : 0;
+        s.reveal(() -> listArea.removeView(s));
+    }
+
+    /** Nothing to show (offline, or no results): the message replaces the placeholders at once. */
+    private void dropSkeleton() {
+        if (skeleton != null) listArea.removeView(skeleton);
+        skeleton = null;
+        list.setVisibility(View.VISIBLE);
     }
 
     private void loadMore() {
@@ -782,6 +820,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 int before = shown.size();
                 for (WorkshopApi.Item it : page.items) if (passes(it)) shown.add(it);
                 int added = shown.size() - before;
+                if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
                 updateCount();
                 if (shown.isEmpty() && endReached) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
@@ -828,6 +867,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                     if (!words.isEmpty() && !it.title.toLowerCase(Locale.ROOT).contains(words)) continue;
                     if (passes(it)) shown.add(it);
                 }
+                if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
                 updateCount();
                 if (shown.isEmpty()) {
@@ -866,6 +906,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private TextView emptyRetry;
 
     private void showEmpty(String title, String meta) {
+        dropSkeleton();
         emptyTitle.setText(title);
         emptyMeta.setText(meta);
         emptyRetry.setVisibility(View.GONE);
@@ -885,7 +926,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             countLine.setText(total < 0 ? getString(R.string.pd_wb_loading) : getString(R.string.pd_wb_mine_count, total));
             return;
         }
-        if (total < 0) { countLine.setText(getString(R.string.pd_wb_loading)); return; }
+        if (total < 0) { countLine.setText(getString(R.string.pd_wb_looking)); return; }
         String n = total == 1 ? getString(R.string.pd_wb_one_result)
                 : getString(R.string.pd_wb_results, NumberFormat.getIntegerInstance().format(total));
         countLine.setText(n);
@@ -1047,6 +1088,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }
 
         @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder vh, int position) {
+            riseIn(vh.itemView, position);
             if (getItemViewType(position) == SHELF) { bindShelf((LinearLayout) vh.itemView); return; }
             if (!(vh instanceof Holder)) {
                 TextView t = (TextView) vh.itemView;
@@ -1063,6 +1105,21 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             bindAddButton(h.addButton, it);
             h.itemView.setOnClickListener(v -> openDetail(it));
         }
+    }
+
+    /** Right after the first page lands, each item rises in a beat after the one above it. */
+    private void riseIn(View v, int position) {
+        v.animate().cancel();
+        if (android.os.SystemClock.uptimeMillis() > revealUntil || position > 12) {
+            v.setAlpha(1f);
+            v.setTranslationY(0f);
+            return;
+        }
+        int line = port ? position : position / Math.max(1, listSpan);
+        v.setAlpha(0f);
+        v.setTranslationY(dp(6));
+        v.animate().alpha(1f).translationY(0f).setStartDelay(WorkshopSkeleton.STAGGER_MS * line)
+                .setDuration(420).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
     }
 
     /** L6: a title and a row of small cards that scrolls sideways. */
