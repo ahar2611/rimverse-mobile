@@ -130,9 +130,8 @@ tasks.register("fetchDotnetRuntime") {
     outputs.file(stamp)
     onlyIf { dotnetEngineEnabled }
     doLast {
-        def fw = new File(dotnetDir, "assets/dotnet/framework")
-        project.delete(fw)
-        fw.mkdirs(); new File(dotnetDir, "libs").mkdirs()
+        project.delete(new File(dotnetDir, "assets/dotnet"))
+        new File(dotnetDir, "libs").mkdirs()
         dotnetRids.eachWithIndex { rid, idx ->
             def (ridName, abi, sha) = rid
             def nupkg = new File(dotnetDir, "microsoft.netcore.app.runtime.${ridName}.${dotnetVersion}.nupkg")
@@ -148,6 +147,10 @@ tasks.register("fetchDotnetRuntime") {
                 nupkg.delete()
                 throw new GradleException(".NET runtime ${ridName} ${dotnetVersion}: unexpected package hash ${digest}")
             }
+            // The framework is built per CPU too (System.Private.CoreLib): x86_64 gets its own folder
+            // (DotnetEngine.ASSETS picks it at run time).
+            def fw = new File(dotnetDir, idx == 0 ? "assets/dotnet/framework" : "assets/dotnet/framework-x64")
+            fw.mkdirs()
             def libs = new File(dotnetDir, "jniLibs/${abi}")
             project.delete(libs)
             libs.mkdirs()
@@ -159,8 +162,7 @@ tasks.register("fetchDotnetRuntime") {
                     if (e.name.startsWith("runtimes/${ridName}/native/") && name.endsWith(".so")
                             && !name.startsWith("libmscordaccore") && !name.startsWith("libmscordbi"))
                         target = new File(libs, name)
-                    // Managed framework and the Java crypto jar are ABI-neutral: take them from the first RID.
-                    else if (idx == 0 && e.name.startsWith("runtimes/${ridName}/lib/net10.0/") && name.endsWith(".dll"))
+                    else if (e.name.startsWith("runtimes/${ridName}/lib/net10.0/") && name.endsWith(".dll"))
                         target = new File(fw, name)
                     else if (idx == 0 && e.name.startsWith("runtimes/${ridName}/native/") && name.endsWith(".jar"))
                         target = new File(dotnetDir, "libs/" + name)
