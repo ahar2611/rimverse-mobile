@@ -32,13 +32,23 @@ final class AppIcon {
      *  are briefly on), else whichever entry is on. */
     static String current(Context c) {
         String picked = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null);
-        if (picked != null && mipmap(c, picked) != 0) return picked;
         PackageManager pm = c.getPackageManager();
+        String firstOn = null;
         for (String id : IDS) {
-            int st = pm.getComponentEnabledSetting(alias(c, id));
-            if (st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return id;
+            if (!on(pm, c, id)) continue;
+            // The pick, while its entry is on; a pick whose entry is off (a switch that never
+            // finished) loses to what the home screen really shows.
+            if (id.equals(picked) && mipmap(c, picked) != 0) return picked;
+            if (firstOn == null) firstOn = id;
         }
-        return IDS[0];   // nothing switched yet: the manifest's default
+        return firstOn != null ? firstOn : IDS[0];   // nothing on at all: the manifest's default
+    }
+
+    /** Whether this entry is on: switched on, or left at the manifest's own setting (only Midnight's is on). */
+    private static boolean on(PackageManager pm, Context c, String id) {
+        int st = pm.getComponentEnabledSetting(alias(c, id));
+        return st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                || (st == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && id.equals(IDS[0]));
     }
 
     static String label(String id) {

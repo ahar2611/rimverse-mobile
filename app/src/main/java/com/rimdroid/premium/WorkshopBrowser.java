@@ -207,6 +207,18 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (note != null) note.bringToFront();
     }
 
+    /** The add waiting for the answer to Android's notification prompt. */
+    private Runnable afterAsk;
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code != PdUi.ASK_NOTIFICATIONS || afterAsk == null) return;
+        Runnable go = afterAsk;
+        afterAsk = null;
+        if (!isFinishing()) go.run();   // allowed or not, the download goes ahead
+    }
+
     @Override protected void onResume() {
         super.onResume();
         WorkshopDownload.get().setView(this);
@@ -569,6 +581,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         emptyMeta.setGravity(Gravity.CENTER);
         emptyMeta.setPadding(0, dp(6), 0, 0);
         empty.addView(emptyMeta);
+        // Shown only when Steam couldn't be reached: one tap starts the search again.
+        emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> reload());
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
+        rlp.topMargin = dp(16);
+        empty.addView(emptyRetry, rlp);
+        emptyRetry.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
         emptyBox = empty;
         area.addView(empty, new FrameLayout.LayoutParams(-1, -1));
@@ -752,7 +770,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (page == null) {
                     android.util.Log.w("RimDroid/Workshop", "query failed: " + failed);
                     loadFailed = true;
-                    if (loaded.isEmpty()) showEmpty(getString(R.string.pd_ws_offline), getString(R.string.pd_ws_offline_meta));
+                    if (loaded.isEmpty()) showOffline();
                     adapter.notifyFooter();
                     return;
                 }
@@ -797,7 +815,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 endReached = true;
                 if (items == null) {
                     android.util.Log.w("RimDroid/Workshop", "details failed: " + failed);
-                    showEmpty(getString(R.string.pd_ws_offline), getString(R.string.pd_ws_offline_meta));
+                    showOffline();
                     adapter.notifyFooter();
                     return;
                 }
@@ -845,10 +863,20 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (!endReached && shown.size() < 18) { emptyPagesInARow = 0; loadMore(); }
     }
 
+    private TextView emptyRetry;
+
     private void showEmpty(String title, String meta) {
         emptyTitle.setText(title);
         emptyMeta.setText(meta);
+        emptyRetry.setVisibility(View.GONE);
         emptyBox.setVisibility(View.VISIBLE);
+    }
+
+    /** Steam couldn't be reached: say so in the header too (not "Loading…"), with a retry. */
+    private void showOffline() {
+        showEmpty(getString(R.string.pd_ws_offline), getString(R.string.pd_ws_offline_meta));
+        emptyRetry.setVisibility(View.VISIBLE);
+        if (countLine != null) countLine.setText(getString(R.string.pd_ws_offline));
     }
 
     private void updateCount() {
@@ -1409,7 +1437,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** Starts the download; a big one over mobile data asks first (L11). bytes < 0: not known. */
     private void startAdd(Map<Long, String> wanted, long bytes) {
-        PdUi.askNotificationsOnce(this);
+        // Android's notification prompt pauses this screen: the add starts once it's answered,
+        // so the tap that brought the prompt is never lost.
+        if (PdUi.askNotificationsOnce(this)) { afterAsk = () -> startAdd(wanted, bytes); return; }
         Context app = getApplicationContext();
         GameInstance gi = game;
         DataGuard.check(this, bytes, () -> {
@@ -1643,7 +1673,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (PhoneVotes.switchedOn()) {
                 PhoneVotes.Vote v = vote(it);
                 String b = PhoneVotes.badge(this, v);
-                if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this, b != null ? b : getString(R.string.pd_wb_untested), b != null ? PhoneVotes.color(v) : PdUi.MUTED));
+                // Same words as the card in the list: a must-support mod with no votes yet is supported.
+                boolean backed = b == null && supported.contains(String.valueOf(it.id));
+                if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
+                        b != null ? b : getString(backed ? R.string.pd_wb_supported : R.string.pd_wb_untested),
+                        b != null ? PhoneVotes.color(v) : PdUi.MUTED));
             }
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);

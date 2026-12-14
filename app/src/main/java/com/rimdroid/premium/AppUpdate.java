@@ -113,7 +113,12 @@ final class AppUpdate {
     static long total() { return total; }
 
     /** True once GitHub has answered and nothing newer was out. */
-    static boolean upToDate() { return known() == null && prefs().getLong(KEY_OK, 0) > 0; }
+    /** Checked against GitHub in the last day and nothing newer: offline for longer, it says no more than the number. */
+    static boolean upToDate() {
+        long ok = prefs().getLong(KEY_OK, 0);
+        long age = System.currentTimeMillis() - ok;
+        return known() == null && ok > 0 && age >= 0 && age < 24L * 60 * 60 * 1000;
+    }
 
     /** The newer release we know of, or null. Clears itself (and the downloaded file) after the update. */
     static Release known() {

@@ -441,17 +441,22 @@ final class PdUi {
 
     /**
      * Android 13+: ask once for notifications, right before the first download, so "Ready to play"
-     * can reach the player. A no is kept; we never ask again.
+     * can reach the player. A no is kept; we never ask again. Returns true when the prompt is up:
+     * a caller that starts work on the same tap waits for the answer (onRequestPermissionsResult).
      */
-    static void askNotificationsOnce(android.app.Activity a) {
-        if (android.os.Build.VERSION.SDK_INT < 33) return;
+    static boolean askNotificationsOnce(android.app.Activity a) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return false;
         if (a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
         android.content.SharedPreferences p = com.rimdroid.LauncherPreferences.requireSingleton().getSharedPrefs();
-        if (p.getBoolean("pd_asked_notifications", false)) return;
+        if (p.getBoolean("pd_asked_notifications", false)) return false;
         p.edit().putBoolean("pd_asked_notifications", true).apply();
-        a.requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 0x5244);
+        a.requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, ASK_NOTIFICATIONS);
+        return true;
     }
+
+    /** The request code of {@link #askNotificationsOnce}: true when Android's prompt is now showing. */
+    static final int ASK_NOTIFICATIONS = 0x5244;
 
     /** "about 3 min left", or null when unknown. */
     static String timeLeft(Context c, long ms) {
