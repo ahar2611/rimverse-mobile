@@ -1,6 +1,7 @@
 package com.rimdroid.premium;
 
 import android.content.Context;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -254,7 +255,11 @@ final class SettingsPage {
         Runnable[] paint = new Runnable[1];
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
-            TextView o = PdUi.oneLine(PdUi.text(c, c.getString(labels[i]), 14, 700, PdUi.TEXT));
+            TextView o = PdUi.text(c, c.getString(labels[i]), 14, 700, PdUi.TEXT);
+            // With the largest system font the three still fit: the words shrink before they cut.
+            o.setMaxLines(1);
+            o.setAutoSizeTextTypeUniformWithConfiguration(PdUi.dp(c, 9), Math.round(o.getTextSize()), 1,
+                    TypedValue.COMPLEX_UNIT_PX);
             o.setGravity(Gravity.CENTER);
             o.setClickable(true);
             o.setFocusable(true);

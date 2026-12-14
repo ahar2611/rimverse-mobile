@@ -1442,6 +1442,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (PdUi.askNotificationsOnce(this)) { afterAsk = () -> startAdd(wanted, bytes); return; }
         Context app = getApplicationContext();
         GameInstance gi = game;
+        // The zip and the unpacked mod sit side by side for a moment: about twice the size, plus some.
+        long free = gi == null ? -1 : new java.io.File(gi.getGamePath()).getUsableSpace();
+        if (bytes > 0 && free >= 0 && free < bytes * 2 + 100_000_000L) {
+            note(getString(R.string.pd_wb_no_room, android.text.format.Formatter.formatShortFileSize(this, free)), Haptics.WARNING);
+            return;
+        }
         DataGuard.check(this, bytes, () -> {
             if (!WorkshopDownload.get().add(isFinishing() ? app : this, gi, wanted)) return;
             if (isFinishing()) return;

@@ -488,14 +488,27 @@ public class PremiumActivity extends AppCompatActivity {
     void openGameUpdate() { if (updates != null) updates.openGame(); }
 
     /** Developer mode: the tested build back over this game, keeping saves and mods. */
+    /** Room a reinstall needs: the download (about 1 GB) and some to spare while it is put in place. */
+    private static final long REPAIR_ROOM = 1_300_000_000L;
+
     void repairGame() {
         if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }
         if (!SteamAccount.isSignedIn(this)) { say(getString(R.string.pd_gu_signed_out), Haptics.WARNING); return; }
+        // About 1 GB comes down before anything is replaced: say so now, not halfway through.
+        GameInstance gi = homeInstance();
+        long free = gi == null ? -1 : new File(gi.getGamePath()).getUsableSpace();
+        if (free >= 0 && free < REPAIR_ROOM) {
+            say(getString(R.string.pd_gu_no_room, android.text.format.Formatter.formatShortFileSize(this, free)), Haptics.WARNING);
+            return;
+        }
         GameUpdate.get().reset();
         DataGuard.check(this, 1_000_000_000L, () -> {
-            if (GameUpdate.get().start(this, homeInstance(), true)) {
+            if (GameUpdate.get().start(this, gi, true)) {
                 if (updates != null) updates.refresh(PAGE_HOME.equals(page));
                 say(getString(R.string.pd_gu_notif));
+            } else {
+                // No build list yet (offline since install) or the sign-in can't be read: never silent.
+                say(getString(R.string.pd_gu_cant_start), Haptics.ERROR);
             }
         });
     }

@@ -295,7 +295,8 @@ final class PdUi {
         texts.addView(t);
         if (subtitle != null) {
             TextView s = text(c, subtitle, 12, 400, MUTED);
-            s.setMaxLines(2);
+            // A large system font gets the room it needs (two lines would cut most of it off).
+            s.setMaxLines(c.getResources().getConfiguration().fontScale > 1.15f ? 5 : 2);
             s.setEllipsize(android.text.TextUtils.TruncateAt.END);
             s.setPadding(0, dp(c, 3), 0, 0);
             s.setTag("subtitle");

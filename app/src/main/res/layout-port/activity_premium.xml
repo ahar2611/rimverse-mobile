@@ -67,48 +67,48 @@
         <LinearLayout android:id="@+id/pd_nav" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="18dp"
             android:orientation="horizontal" android:padding="6dp" android:background="@drawable/pd_glass_rail">
-        <LinearLayout android:id="@+id/pd_nav_home" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+        <LinearLayout android:id="@+id/pd_nav_home" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center"
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="Home">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_home"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="Home" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/pd_nav_colonies" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+        <LinearLayout android:id="@+id/pd_nav_colonies" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center"
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="Colonies">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_colonies"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="Colonies" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/pd_nav_mods" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+        <LinearLayout android:id="@+id/pd_nav_mods" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center"
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="Mods">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_mods"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="Mods" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/pd_nav_store" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+        <LinearLayout android:id="@+id/pd_nav_store" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center"
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="Store">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_store"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="Store" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/pd_nav_settings" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+        <LinearLayout android:id="@+id/pd_nav_settings" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp"
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center"
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="Settings">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_settings"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="Settings" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
