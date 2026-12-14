@@ -311,7 +311,11 @@ final class PdUi {
             lp.setMarginStart(dp(c, 10));
             row.addView(end, lp);
             // A switch row plays Select when the switch flips, not a Tap as well.
-            if (end instanceof android.widget.CompoundButton) TouchHaptics.kind(row, TouchHaptics.NONE);
+            if (end instanceof android.widget.CompoundButton) {
+                TouchHaptics.kind(row, TouchHaptics.NONE);
+                // TalkBack reads the switch on its own: it says what it switches, not just "Switch, on".
+                if (end.getContentDescription() == null) end.setContentDescription(title);
+            }
         }
         return row;
     }
