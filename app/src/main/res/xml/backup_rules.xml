@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Older backup paths: the same as data_extraction_rules.xml (the agent picks the files; these
-     name what a restore may write). -->
+<!-- Older backup paths: the same fallback as data_extraction_rules.xml. -->
 <full-backup-content>
-    <include domain="file" path="instances/" />
-    <include domain="file" path="backup-stage/" />
     <include domain="sharedpref" path="rimdroid_gamepad.xml" />
     <include domain="sharedpref" path="controls_editor.xml" />
 </full-backup-content>

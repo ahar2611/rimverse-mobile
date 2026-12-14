@@ -202,7 +202,32 @@ public class SaveBackupAgent extends BackupAgent {
         if (path.startsWith(instances)) {
             destination = new File(new File(files, RESTORED), "instances/" + path.substring(instances.length()));
         }
-        super.onRestoreFile(data, size, destination, type, mode, mtime);
+        // Written here rather than by BackupAgent's own onRestoreFile: that one checks each file
+        // against the XML rules, whose folder includes only match folders that already exist,
+        // and on a new phone none of these do (seen on the emulator: every save was skipped).
+        if (type == TYPE_DIRECTORY) {
+            //noinspection ResultOfMethodCallIgnored
+            destination.mkdirs();
+            return;
+        }
+        File parent = destination.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("no folder for " + destination);
+        // The stream belongs to the backup system: read exactly this file's bytes, never close it.
+        java.io.FileInputStream in = new java.io.FileInputStream(data.getFileDescriptor());
+        try (FileOutputStream out = new FileOutputStream(destination)) {
+            byte[] buf = new byte[1 << 16];
+            long left = size;
+            while (left > 0) {
+                int r = in.read(buf, 0, (int) Math.min(buf.length, left));
+                if (r <= 0) throw new IOException("backup stream ended early for " + destination);
+                out.write(buf, 0, r);
+                left -= r;
+            }
+        }
+        if (mtime > 0) {
+            //noinspection ResultOfMethodCallIgnored
+            destination.setLastModified(mtime * 1000);
+        }
     }
 
     @Override
