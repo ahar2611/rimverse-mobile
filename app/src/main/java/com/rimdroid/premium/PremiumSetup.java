@@ -120,6 +120,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     private synchronized void start(Context context, SteamDownloadSpike dl, Phase first) {
         if (isRunning()) return;
         app = context.getApplicationContext();
+        fromFile = false;
         // A copy installed beside an existing game must not take over Home's Play.
         previousLast = HomeModel.hasGame()
                 ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
@@ -143,6 +144,103 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             Log.w(TAG, "keep-alive refused", e);
         }
         new Thread(active, "rd-premium-setup").start();
+    }
+
+    /** Whether the running (or last) setup came from a file the player picked, not from Steam. */
+    public boolean fromFile() { return fromFile; }
+    private volatile boolean fromFile;
+
+    /**
+     * "Use a game copy": a RimWorld archive (zip, or a zip of GOG installers) the player picked.
+     * Copied into the app (the Getting RimWorld ready bar), then installed like a Steam download,
+     * beside any game already here, which keeps Home's Play.
+     */
+    public synchronized void startFromFile(Context context, android.net.Uri uri) {
+        if (isRunning() || uri == null) return;
+        app = context.getApplicationContext();
+        previousLast = HomeModel.hasGame()
+                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
+        fromFile = true;
+        signInOnly = false;
+        error = null;
+        sessionRejected = false;
+        percent = 0;
+        etaMillis = -1;
+        percentStartAt = 0;
+        expansions.clear();
+        buildVersion = null;
+        set(Phase.DOWNLOADING);
+        try {
+            DownloadKeepAliveService.start(app, "Getting RimWorld ready");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "keep-alive refused", e);
+        }
+        Context a = app;
+        new Thread(() -> {
+            File copy = new File(a.getCacheDir(), "instance.zip");
+            try {
+                InstallerService.busy = true;   // the launcher must not clear it while it is copied
+                long size = -1;
+                try (android.database.Cursor c = a.getContentResolver().query(uri,
+                        new String[]{android.provider.OpenableColumns.SIZE}, null, null, null)) {
+                    if (c != null && c.moveToFirst() && !c.isNull(0)) size = c.getLong(0);
+                } catch (Exception ignored) { }
+                // Room for the copy and the unpacked game side by side.
+                long free = a.getCacheDir().getUsableSpace();
+                if (size > 0 && free < size * 3) throw new java.io.IOException("Not enough room: "
+                        + android.text.format.Formatter.formatShortFileSize(a, free) + " free");
+                try (java.io.InputStream in = a.getContentResolver().openInputStream(uri);
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(copy)) {
+                    if (in == null) throw new java.io.IOException("The file can't be opened");
+                    byte[] buf = new byte[1 << 16];
+                    long done = 0;
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        out.write(buf, 0, n);
+                        done += n;
+                        if (size > 0) updatePercent((int) (done * 100 / size));
+                    }
+                }
+                set(Phase.INSTALLING);
+                String name = AppStorage.freeDefaultInstanceName();
+                listenForInstall(name);
+                InstallerService.startInstallInstance(a, copy.getAbsolutePath(), name);
+            } catch (Exception e) {
+                InstallerService.busy = false;
+                copy.delete();
+                DownloadKeepAliveService.stop(a);
+                fail(e.getMessage() != null ? e.getMessage() : "The copy stopped");
+            }
+        }, "rd-premium-file").start();
+    }
+
+    /**
+     * A game file already on the phone (a GOG installer we downloaded): installed in place, with its
+     * expansions' installers, beside any game already here.
+     */
+    public synchronized void startFromPath(Context context, File game, List<String> extras) {
+        if (isRunning() || game == null || !game.isFile()) return;
+        app = context.getApplicationContext();
+        previousLast = HomeModel.hasGame()
+                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
+        fromFile = true;
+        signInOnly = false;
+        error = null;
+        sessionRejected = false;
+        percent = 0;
+        etaMillis = -1;
+        expansions.clear();
+        buildVersion = null;
+        try {
+            DownloadKeepAliveService.start(app, "Getting RimWorld ready");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "keep-alive refused", e);
+        }
+        set(Phase.INSTALLING);
+        String name = AppStorage.freeDefaultInstanceName();
+        listenForInstall(name);
+        InstallerService.startInstallInstance(app, game.getAbsolutePath(), name,
+                extras == null ? new String[0] : extras.toArray(new String[0]));
     }
 
     /** The code the player typed (Steam app code or the one mailed to them). */
