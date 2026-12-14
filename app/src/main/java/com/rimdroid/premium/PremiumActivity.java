@@ -494,7 +494,7 @@ public class PremiumActivity extends AppCompatActivity {
 
     /** Developer mode: the tested build back over this game, keeping saves and mods. */
     /** Room a reinstall needs: the download (about 1 GB) and some to spare while it is put in place. */
-    private static final long REPAIR_ROOM = 1_300_000_000L;
+    static final long REPAIR_ROOM = 1_300_000_000L;
 
     void repairGame() {
         if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }

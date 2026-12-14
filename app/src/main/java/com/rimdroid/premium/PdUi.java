@@ -137,10 +137,33 @@ final class PdUi {
         }
     }
 
-    /** A label that shrinks (down to 12sp) rather than lose its end, for buttons of a set width. */
+    /** A label that shrinks (down to 12 dp) rather than lose its end, for buttons of a set width.
+     *  One line by maxLines, not singleLine: a single-line view scrolls sideways, and auto-size then
+     *  thinks every label fits (the largest system font cut "Paste link" to "Paste..."). The floor is
+     *  12 at the normal font size, so a large system font can still shrink a long label to fit. */
     static TextView fitOneLine(TextView t) {
-        t.setAutoSizeTextTypeUniformWithConfiguration(12, (int) (t.getTextSize() / t.getResources().getDisplayMetrics().scaledDensity),
-                1, TypedValue.COMPLEX_UNIT_SP);
+        t.setSingleLine(false);
+        t.setHorizontallyScrolling(false);
+        t.setMaxLines(1);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        int max = Math.round(t.getTextSize());
+        int min = Math.min(dp(t.getContext(), 12), max);
+        t.setAutoSizeTextTypeUniformWithConfiguration(min, max, 1, TypedValue.COMPLEX_UNIT_PX);
+        return t;
+    }
+
+    /** The system font is set large (Settings > Display > Font size, about a third up or more). */
+    static boolean bigText(Context c) {
+        return c.getResources().getConfiguration().fontScale >= 1.3f;
+    }
+
+    /** Display text (page titles) follows the system font size only up to {@code max} times:
+     *  past that, a word like "Colonies" no longer fits a phone's width and breaks in two. */
+    static TextView capScale(TextView t, float sp, float max) {
+        android.util.DisplayMetrics dm = t.getResources().getDisplayMetrics();
+        float scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm);
+        float cap = sp * dm.density * max;
+        if (scaled > cap) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, cap);
         return t;
     }
 
@@ -237,7 +260,7 @@ final class PdUi {
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.BOTTOM);
-        TextView t = text(c, R.style.PdText_Title, title);
+        TextView t = capScale(text(c, R.style.PdText_Title, title), 28, 1.3f);
         row.addView(t);
         if (count != null) {
             TextView n = text(c, count, 14, 500, MUTED);

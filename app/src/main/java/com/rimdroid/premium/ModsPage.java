@@ -122,7 +122,8 @@ final class ModsPage {
             LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
             hlp.topMargin = PdUi.dp(c, 18);
             hlp.setMarginStart(PdUi.dp(c, 6));
-            main.addView(hint, hlp);
+            // A large system font: the two buttons already say it, and the list keeps the room.
+            if (!PdUi.bigText(c)) main.addView(hint, hlp);
             LinearLayout bar = new LinearLayout(c);
             bar.setOrientation(LinearLayout.HORIZONTAL);
             bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
@@ -423,7 +424,9 @@ final class ModsPage {
         LinearLayout end = new LinearLayout(c);
         end.setOrientation(LinearLayout.HORIZONTAL);
         end.setGravity(Gravity.CENTER_VERTICAL);
-        if (builtIn) {
+        // A large system font: the badge goes under the name (beside the switch it broke the name in two).
+        boolean badgeBelow = builtIn && PdUi.bigText(c);
+        if (builtIn && !badgeBelow) {
             TextView b = PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.setMarginEnd(PdUi.dp(c, 10));
@@ -437,8 +440,15 @@ final class ModsPage {
         // falls through to the row, which says why it stays on.
         sw.setEnabled(s.editable);
         if (locked) { sw.setClickable(false); sw.setFocusable(false); }
+        // TalkBack reads the mod's name with the switch ("Camera+, switch, on"), not just "Switch, on".
+        sw.setContentDescription(m.name);
         end.addView(sw);
         LinearLayout row = PdUi.row(c, m.name, sub, end);
+        if (badgeBelow && row.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+            blp.topMargin = PdUi.dp(c, 6);
+            ((LinearLayout) row.getChildAt(0)).addView(PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT), blp);
+        }
         String ws = s.workshopIds.get(m.packageId);
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
         String voteText = PhoneVotes.badge(c, vote);

@@ -54,7 +54,7 @@ final class ColoniesPage {
         if (port) {
             title.setOrientation(LinearLayout.VERTICAL);
             title.setGravity(Gravity.START);
-            count.setMaxLines(1);
+            count.setMaxLines(PdUi.bigText(c) ? 2 : 1);
             clp.setMarginStart(0);
             clp.bottomMargin = 0;
             clp.topMargin = PdUi.dp(c, 2);
@@ -65,10 +65,21 @@ final class ColoniesPage {
             clp.weight = 1f;
         }
         count.setLayoutParams(clp);
-        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView cloud = PdUi.ghostButton(c, c.getString(R.string.pd_c_cloud), v -> host.openClassic("cloud_saves"));
         cloud.setTextSize(13);
-        header.addView(cloud, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 38)));
+        if (port && PdUi.bigText(c)) {
+            // A large system font: beside the title it broke "Colonies" in two; it goes under it.
+            header.setOrientation(LinearLayout.VERTICAL);
+            header.setGravity(Gravity.START);
+            header.addView(title, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
+            cl.topMargin = PdUi.dp(c, 8);
+            cloud.setMinHeight(PdUi.dp(c, 38));
+            header.addView(cloud, cl);
+        } else {
+            header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+            header.addView(cloud, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 38)));
+        }
         // The manual Steam Cloud screen is still the classic one: only in Developer mode until
         // cloud sync runs by itself.
         if (!SettingsPage.devMode()) cloud.setVisibility(View.GONE);
@@ -169,7 +180,7 @@ final class ColoniesPage {
         for (int i = 0; i < saves.size(); i++) {
             View card = card(saves.get(i), i == 0, now, port, checks == null ? null : checks.get(saves.get(i).file));
             LinearLayout.LayoutParams lp = port
-                    ? new LinearLayout.LayoutParams(-1, PdUi.dp(c, 104))
+                    ? new LinearLayout.LayoutParams(-1, -2)
                     : new LinearLayout.LayoutParams(PdUi.dp(c, narrow ? 200 : 232), tall ? PdUi.dp(c, 340) : -1, 1f);
             if (i > 0) {
                 if (port) lp.topMargin = PdUi.dp(c, 10);
@@ -190,6 +201,10 @@ final class ColoniesPage {
         card.setClipToOutline(true);
         card.setClickable(true);
         card.setOnClickListener(v -> showActions(v, s));
+        // 104 dp tall upright, and taller when a large system font needs it (a set height cut the
+        // name and the chip in half).
+        if (port) card.setMinimumHeight(PdUi.dp(c, 104));
+        boolean big = PdUi.bigText(c);
 
         ImageView art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -204,14 +219,14 @@ final class ColoniesPage {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setGravity(port ? Gravity.CENTER_VERTICAL : Gravity.TOP);
         texts.setPadding(PdUi.dp(c, 14), PdUi.dp(c, 12), PdUi.dp(c, 14), PdUi.dp(c, 14));
-        texts.addView(PdUi.oneLine(PdUi.text(c, s.colony, 16, 700, PdUi.TEXT)));
+        texts.addView(wrapIf(big, PdUi.oneLine(PdUi.text(c, s.colony, 16, 700, PdUi.TEXT))));
         // Day, colonists and storyteller (what each is known of); when none, how long ago.
         StringBuilder meta = new StringBuilder();
         if (s.day > 0) meta.append(c.getString(R.string.pd_c_day, s.day));
         if (s.colonists >= 0) sep(meta).append(c.getResources().getQuantityString(R.plurals.pd_c_colonists, s.colonists, s.colonists));
         if (s.storyteller != null) sep(meta).append(s.storyteller);
         if (s.colonists < 0 && s.storyteller == null) sep(meta).append(HomeModel.ago(s.savedAt, now));
-        TextView m = PdUi.oneLine(PdUi.text(c, meta, 12.5f, 400, PdUi.MUTED));
+        TextView m = wrapIf(big, PdUi.oneLine(PdUi.text(c, meta, 12.5f, 400, PdUi.MUTED)));
         m.setPadding(0, PdUi.dp(c, 5), 0, 0);
         texts.addView(m);
         boolean same = s.namedAfterColony();
@@ -229,6 +244,16 @@ final class ColoniesPage {
         }
         card.addView(texts, port ? new LinearLayout.LayoutParams(0, -1, 1f) : new LinearLayout.LayoutParams(-1, -2));
         return card;
+    }
+
+    /** A large system font: two lines before the ellipsis, so "Day 606 · 5 colonists" stays readable. */
+    private static TextView wrapIf(boolean big, TextView t) {
+        if (big) {
+            t.setSingleLine(false);
+            t.setMaxLines(2);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        }
+        return t;
     }
 
     private static StringBuilder sep(StringBuilder sb) {
@@ -262,7 +287,10 @@ final class ColoniesPage {
         chip.setFocusable(true);
         chip.setOnClickListener(v -> new ModFixSheet(host, s, check, () -> refresh()).show());
         // The chip is 32 dp to look at; the space around it on the card still takes the tap.
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 32));
+        // At least 32 dp; taller when a large system font needs the room.
+        chip.setMinimumHeight(PdUi.dp(c, 32));
+        chip.setPadding(PdUi.dp(c, 10), PdUi.dp(c, 4), PdUi.dp(c, 12), PdUi.dp(c, 4));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = PdUi.dp(c, 6);
         chip.setLayoutParams(lp);
         return chip;
