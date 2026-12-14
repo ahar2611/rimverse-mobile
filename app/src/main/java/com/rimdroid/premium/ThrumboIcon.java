@@ -36,6 +36,8 @@ final class ThrumboIcon extends View {
     private final Paint art = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint lid = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint z = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The closed eye's line, so shut eyes read as asleep, not missing. */
+    private final Paint lash = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final long start = SystemClock.uptimeMillis();
     private boolean news, nap, onHome;
@@ -50,6 +52,10 @@ final class ThrumboIcon extends View {
         head = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_head);
         marks = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_marks);
         lid.setColor(CREAM);
+        lash.setColor(0xFF26231F);
+        lash.setStyle(Paint.Style.STROKE);
+        lash.setStrokeCap(Paint.Cap.ROUND);
+        lash.setStrokeWidth(1.3f * getResources().getDisplayMetrics().density);
         z.setColor(CREAM);
         z.setTypeface(PdUi.inter(host, 800));
         z.setTextAlign(Paint.Align.CENTER);
@@ -177,6 +183,8 @@ final class ThrumboIcon extends View {
     private void drawLid(Canvas c, int w, int h, float x, float y, float lw, float lh, float shut) {
         r.set(w * x, h * y, w * (x + lw), h * (y + lh * shut));
         c.drawOval(r, lid);
+        // The eyes are see-through in the art: a bare lid looked like eyes gone, not shut.
+        if (shut > 0.6f) c.drawArc(r, 20, 140, false, lash);
     }
 
     /** A "z" that drifts up and right and fades, every 2.6 s. */

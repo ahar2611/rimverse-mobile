@@ -82,14 +82,27 @@ public final class BundledMobileUiMod {
             File modDir = new File(instanceDir, "Mods/" + MOD_DIR);
             File stamp = new File(modDir, STAMP);
             boolean firstInstall = !stamp.isFile();
+            boolean ownCopy = false;
             if (firstInstall && modDir.isDirectory()) {
-                // A copy the launcher did not put there (a developer build pushed over ADB, or one
-                // the player installed): theirs, never overwritten.
-                Log.i(TAG, "Mobile UI folder without bundle stamp in " + instanceDir.getName() + ": left as is");
-                return;
+                String id = ownPackageId(new File(modDir, "About/About.xml"));
+                if (id == null) {
+                    // No readable About.xml: not a mod the game can load (a half-copied or half-restored
+                    // folder). Left there, the game started without the Mobile UI and the launcher never
+                    // switched it on, so everything looked vanilla. Replaced by the bundled copy.
+                    Log.w(TAG, "Mobile UI folder without a readable About.xml in " + instanceDir.getName() + ": replaced");
+                    deleteTree(modDir);
+                } else if (!PACKAGE_ID.equalsIgnoreCase(id)) {
+                    Log.i(TAG, "Another mod (" + id + ") in the Mobile UI folder of " + instanceDir.getName() + ": left as is");
+                    return;
+                } else {
+                    // A copy the launcher did not put there (a developer build pushed over ADB, or one
+                    // the player installed): theirs, never overwritten, but still switched on below.
+                    Log.i(TAG, "Mobile UI folder without bundle stamp in " + instanceDir.getName() + ": left as is");
+                    ownCopy = true;
+                }
             }
             String installed = firstInstall ? null : readText(stamp);
-            if (!version.equals(installed)) {
+            if (!ownCopy && !version.equals(installed)) {
                 if (!firstInstall) {
                     for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
                 }
@@ -103,7 +116,7 @@ public final class BundledMobileUiMod {
             // Also when Harmony only just arrived: the mod was left off for want of it.
             // Always on for players (Lanney's rule): switched back on before every start, unless
             // Developer mode is on, where it may be switched off for testing.
-            if (firstInstall || harmonyNew || !devMode()) activate(instanceDir);
+            if ((firstInstall && !ownCopy) || harmonyNew || !devMode()) activate(instanceDir);
             if (!devMode()) noResetOnCrash(instanceDir);
             // Only mods that fight the touch UI (Controller Support): covered ones just get a badge.
             if (!devMode()) {
