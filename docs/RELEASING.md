@@ -53,10 +53,30 @@ plus the mod version and the SHA-256.
 
 ## 5. Publish
 
+**First release only (v0.4.0): keep it silent.** The first release goes out without a Discord
+post; the post comes later, on promo day. Right before you press Publish, switch the post off:
+
+```
+gh api -X PUT repos/ahar2611/rimverse-mobile/actions/workflows/discord-release.yml/disable
+```
+
+On promo day, switch it back on and post by hand:
+
+```
+gh api -X PUT repos/ahar2611/rimverse-mobile/actions/workflows/discord-release.yml/enable
+gh api -X POST repos/ahar2611/rimverse-mobile/actions/workflows/discord-release.yml/dispatches \
+  -f ref=master -f inputs[tag]=v0.4.0
+```
+
+(Or Actions > **Discord release post** > Enable workflow, then Run workflow with tag `v0.4.0`.)
+The app's update check and the website's Download button still go live at Publish; that is fine.
+Later releases leave the post switched on.
+
 Open Releases, read the draft, and press **Publish**. Nothing reaches players before this.
 Publishing then:
 
-- posts it to Discord (`discord-release.yml`: #releases and #changelog, or #beta-builds);
+- posts it to Discord (`discord-release.yml`: #releases and #changelog, or #beta-builds), unless
+  the post is switched off (first release);
 - shows "Update ready" in the app within 6 hours (sooner when the app is opened after that);
 - moves the website's Download button to it.
 
@@ -64,7 +84,7 @@ Publishing then:
 
 - Install it from the website on a phone that had the previous version: it updates in place, and
   colonies and settings stay.
-- Check the Discord post went out. If it didn't: Actions > **Discord release post** > Run workflow
+- Check the Discord post went out (not for the silent first release). If it didn't: Actions > **Discord release post** > Run workflow
   with the tag.
 - Tag nothing else: the version lives in `app/build.gradle` and the release tag.
 
