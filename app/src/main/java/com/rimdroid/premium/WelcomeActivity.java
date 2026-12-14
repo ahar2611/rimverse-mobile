@@ -379,10 +379,13 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             String why = s.fromFile() ? s.error() : null;
             String err = s.error();
             if (err != null && err.startsWith(PremiumSetup.NO_ROOM)) {
+                title.setText(R.string.pd_s_no_room_title);
                 long free;
                 try { free = Long.parseLong(err.substring(PremiumSetup.NO_ROOM.length()).trim()); }
                 catch (NumberFormatException e) { free = 0; }
-                meta.setText(getString(R.string.pd_s_no_room, android.text.format.Formatter.formatShortFileSize(this, free)));
+                // A picked file needs room for itself and the unpacked game, not the Steam download's 1.3 GB.
+                meta.setText(getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room,
+                        android.text.format.Formatter.formatShortFileSize(this, free)));
             } else if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, why));
             else meta.setText(R.string.pd_s_failed_meta);
         } else {
