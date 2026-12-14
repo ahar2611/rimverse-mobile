@@ -32,10 +32,12 @@ final class ThrumboIcon extends View {
     private static final int CREAM = 0xFFF3EFE6;
 
     private final PremiumActivity host;
-    private final Bitmap head, marks;
+    private final Bitmap head, sleep, marks;
     private final Paint art = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint lid = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint z = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The closed eye's line, so shut eyes read as asleep, not missing. */
+    private final Paint lash = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final long start = SystemClock.uptimeMillis();
     private boolean news, nap, onHome;
@@ -48,8 +50,13 @@ final class ThrumboIcon extends View {
         super(host);
         this.host = host;
         head = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_head);
+        sleep = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_head_sleep);
         marks = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_marks);
         lid.setColor(CREAM);
+        lash.setColor(0xFF26231F);
+        lash.setStyle(Paint.Style.STROKE);
+        lash.setStrokeCap(Paint.Cap.ROUND);
+        lash.setStrokeWidth(1.3f * getResources().getDisplayMetrics().density);
         z.setColor(CREAM);
         z.setTypeface(PdUi.inter(host, 800));
         z.setTextAlign(Paint.Align.CENTER);
@@ -150,12 +157,13 @@ final class ThrumboIcon extends View {
         float breath = 1f + 0.04f * wave(t, 3.4f);
         c.scale(breath, breath, w / 2f, h);
         r.set(0, 0, w, h);
-        c.drawBitmap(head, null, r, art);
-        // Lids (the head's own cream): shut while napping, else a blink every 4.6 s.
-        float shut = nap ? 1f : blink(t);
+        // Napping: the asleep art (Lanney's head with eyes and mouth closed, drawn from the art
+        // itself, so nothing is patched over it). Awake: a lid blink every 4.6 s.
+        c.drawBitmap(nap && sleep != null ? sleep : head, null, r, art);
+        float shut = nap ? 0f : blink(t);
         if (shut > 0.01f) {
-            drawLid(c, w, h, 0.276f, 0.356f, 0.098f, 0.082f, shut);
-            drawLid(c, w, h, 0.436f, 0.378f, 0.142f, 0.122f, shut);
+            drawLid(c, w, h, 0.270f, 0.350f, 0.110f, 0.094f, shut);
+            drawLid(c, w, h, 0.430f, 0.372f, 0.154f, 0.134f, shut);
         }
         c.restore();
 
@@ -177,6 +185,8 @@ final class ThrumboIcon extends View {
     private void drawLid(Canvas c, int w, int h, float x, float y, float lw, float lh, float shut) {
         r.set(w * x, h * y, w * (x + lw), h * (y + lh * shut));
         c.drawOval(r, lid);
+        // The eyes are see-through in the art: a bare lid looked like eyes gone, not shut.
+        if (shut > 0.6f) c.drawArc(r, 20, 140, false, lash);
     }
 
     /** A "z" that drifts up and right and fades, every 2.6 s. */

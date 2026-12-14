@@ -915,8 +915,8 @@ public class ThrumboActivity extends AppCompatActivity {
             boolean shut = patting || nap;
             float lids = shut ? 1f : ThrumboIcon.blink(t);
             if (lids > 0.01f) {
-                drawLid(c, 0.132f, 0.269f, 0.074f, 0.056f, lids, !shut);
-                drawLid(c, 0.291f, 0.262f, 0.093f, 0.066f, lids, !shut);
+                drawLid(c, 0.132f, 0.269f, 0.074f, 0.056f, lids);
+                drawLid(c, 0.291f, 0.262f, 0.093f, 0.066f, lids);
             }
             c.save();
             m.setRectToRect(new RectF(0, 0, IW, IH), img, Matrix.ScaleToFit.FILL);
@@ -975,13 +975,14 @@ public class ThrumboActivity extends AppCompatActivity {
             if (moving) postInvalidateOnAnimation();
         }
 
-        private void drawLid(Canvas c, float x, float y, float w, float h, float shut, boolean edge) {
+        private void drawLid(Canvas c, float x, float y, float w, float h, float shut) {
             float l = img.left + img.width() * x, tp = img.top + img.height() * y;
             float r = l + img.width() * w, b = tp + img.height() * h * shut;
             fill.setColor(0xFFFDF6F4);
             tmp.set(l, tp, r, b);
             c.drawOval(tmp, fill);
-            if (edge && shut > 0.6f) {
+            // Also while napping or patted: a lid with no line read as eyes gone, not shut.
+            if (shut > 0.6f) {
                 line.setColor(0xFF141826);
                 line.setStrokeWidth(1.6f * dp);
                 c.drawArc(tmp, 20, 140, false, line);
