@@ -135,6 +135,19 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         buildVersion = null;
         // The build tested with Rimverse (GameBuilds), not whatever Steam serves today.
         active = dl.directInstall(true).knownGoodBuild(true);
+        // The game alone is about 1 GB: say there's no room now, not when the phone fills up halfway.
+        // (A half-finished download already holds part of it: that one is let through.)
+        if (!signInOnly) {
+            File home = new File(com.rimdroid.AppStorage.requireSingleton().getHomePath());
+            File partial = new File(home, "game_download");
+            String[] started = partial.list();
+            long free = home.getUsableSpace();
+            if ((started == null || started.length == 0) && free > 0 && free < SETUP_ROOM) {
+                active = null;
+                fail(NO_ROOM + free);
+                return;
+            }
+        }
         set(first);
         // Also while only signing in: approving means switching to the Steam app, and in the
         // background, without this, the connection drops and Steam asks for approval again.
@@ -187,8 +200,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                 } catch (Exception ignored) { }
                 // Room for the copy and the unpacked game side by side.
                 long free = a.getCacheDir().getUsableSpace();
-                if (size > 0 && free < size * 3) throw new java.io.IOException("Not enough room: "
-                        + android.text.format.Formatter.formatShortFileSize(a, free) + " free");
+                if (size > 0 && free < size * 3) throw new java.io.IOException(NO_ROOM + free);
                 try (java.io.InputStream in = a.getContentResolver().openInputStream(uri);
                      java.io.FileOutputStream out = new java.io.FileOutputStream(copy)) {
                     if (in == null) throw new java.io.IOException("The file can't be opened");
@@ -412,8 +424,25 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         });
     }
 
+    /** Room a first download needs at the least: the game (about 1 GB) and some to spare.
+     *  Owned expansions add to it; those are only known once Steam has answered. */
+    static final long SETUP_ROOM = 1_300_000_000L;
+    /** An error that starts with this means the phone ran out of room (free bytes follow). */
+    public static final String NO_ROOM = "No room: ";
+
+    /** The phone filled up (here or in the installer): the room message, not a raw "ENOSPC". */
+    static String roomError(String message) {
+        if (message == null || message.startsWith(NO_ROOM)) return message;
+        if (message.contains("ENOSPC") || message.contains("No space left")) {
+            File home = new File(com.rimdroid.AppStorage.requireSingleton().getHomePath());
+            return NO_ROOM + home.getUsableSpace();
+        }
+        return message;
+    }
+
     private void fail(String message) {
         Log.w(TAG, "setup failed: " + message);
+        message = roomError(message);
         error = message;
         set(Phase.FAILED);
     }

@@ -182,6 +182,14 @@ final class GameUpdateSheet {
             host.say(host.getString(R.string.pd_gu_signed_out), Haptics.WARNING);
             return;
         }
+        // About 1 GB comes down before anything is replaced: say there's no room now, not halfway.
+        com.rimdroid.game.GameInstance gi = host.homeInstance();
+        long free = gi == null ? -1 : new java.io.File(gi.getGamePath()).getUsableSpace();
+        if (free >= 0 && free < PremiumActivity.REPAIR_ROOM) {
+            host.say(host.getString(R.string.pd_gu_no_room_update,
+                    android.text.format.Formatter.formatShortFileSize(host, free)), Haptics.WARNING);
+            return;
+        }
         GameUpdate.get().reset();
         // About a gigabyte: over mobile data it asks first (L11).
         DataGuard.check(host, 1_000_000_000L, () -> {

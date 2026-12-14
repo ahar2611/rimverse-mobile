@@ -94,6 +94,8 @@ final class StorePage {
         meta.setPadding(0, PdUi.dp(c, 6), 0, 0);
         meta.setLineSpacing(PdUi.dp(c, 2), 1f);
         info.addView(meta);
+        // A large system font in portrait: the expansions keep the room; the button says where it goes.
+        if (port && PdUi.bigText(c)) meta.setVisibility(View.GONE);
         if (port) {
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
             ilp.topMargin = PdUi.dp(c, 14);
@@ -116,8 +118,13 @@ final class StorePage {
     }
 
     private View expansionRow(String name, int appId, String about, boolean installed) {
+        // A large system font: "Installed" / "On Steam" go under the name (beside it, the button
+        // squeezed "Royalty" into "Roy alty"); the whole row still opens the store page.
+        boolean below = PdUi.bigText(c);
         View end;
-        if (installed) {
+        if (below) {
+            end = null;
+        } else if (installed) {
             end = PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED);
         } else {
             TextView get = PdUi.ghostButton(c, c.getString(R.string.pd_s_get), v -> openStore(appId));
@@ -129,6 +136,13 @@ final class StorePage {
         }
         LinearLayout row = PdUi.row(c, name, about, end);
         row.setMinimumHeight(PdUi.dp(c, 64));
+        if (below && row.getChildAt(0) instanceof LinearLayout) {
+            TextView state = installed ? PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED)
+                    : PdUi.text(c, c.getString(R.string.pd_s_get), 13, 700, PdUi.AMBER_TEXT);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+            slp.topMargin = PdUi.dp(c, 6);
+            ((LinearLayout) row.getChildAt(0)).addView(state, slp);
+        }
         // The expansion's own glyph, as on Home.
         LinearLayout glyphs = new LinearLayout(c);
         PremiumActivity.fillExpansions(glyphs, Collections.singletonList(name));

@@ -55,6 +55,14 @@ final class ModsPage {
     /** The downloading rows' lines, counted up once a second while the download runs. */
     private final Map<ModSwitch.Pending, TextView> pendingSubs = new java.util.LinkedHashMap<>();
     private boolean following;
+    /** A long list (more than {@link #SEARCH_FROM} mods) gets a search box over it. */
+    private static final int SEARCH_FROM = 20;
+    private View searchBox;
+    private android.widget.EditText search;
+    private String filter = "";
+    /** Every row of the last fill with what a search matches ("name author", lower case). */
+    private final List<View> rows = new ArrayList<>();
+    private final List<String> rowKeys = new ArrayList<>();
 
     ModsPage(PremiumActivity host) {
         this.host = host;
@@ -91,6 +99,11 @@ final class ModsPage {
         empty.setGravity(Gravity.CENTER);
         empty.setVisibility(View.GONE);
         listBox.addView(empty, new FrameLayout.LayoutParams(-1, -1));
+        searchBox = buildSearch();
+        searchBox.setVisibility(View.GONE);
+        LinearLayout.LayoutParams sblp = new LinearLayout.LayoutParams(-1, PdUi.dp(c, 44));
+        sblp.bottomMargin = PdUi.dp(c, 10);
+        left.addView(searchBox, sblp);
         left.addView(listBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         status = PdUi.status(c, "", true);
         status.setVisibility(View.INVISIBLE);
@@ -122,7 +135,8 @@ final class ModsPage {
             LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
             hlp.topMargin = PdUi.dp(c, 18);
             hlp.setMarginStart(PdUi.dp(c, 6));
-            main.addView(hint, hlp);
+            // A large system font: the two buttons already say it, and the list keeps the room.
+            if (!PdUi.bigText(c)) main.addView(hint, hlp);
             LinearLayout bar = new LinearLayout(c);
             bar.setOrientation(LinearLayout.HORIZONTAL);
             bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
@@ -240,9 +254,81 @@ final class ModsPage {
         return s;
     }
 
+    /** Search over a long list: name or author, as the player types. */
+    private View buildSearch() {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(PdUi.dp(c, 14), 0, PdUi.dp(c, 4), 0);
+        box.setBackground(GlassLook.of(c, PdUi.BUTTON_RADIUS));
+        android.widget.ImageView icon = new android.widget.ImageView(c);
+        icon.setImageResource(R.drawable.ic_pd_search);
+        icon.setColorFilter(PdUi.MUTED);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.addView(icon, new LinearLayout.LayoutParams(PdUi.dp(c, 18), PdUi.dp(c, 18)));
+        search = new android.widget.EditText(c);
+        search.setBackground(null);
+        search.setHint(R.string.pd_m_search_hint);
+        search.setHintTextColor(PdUi.FAINT);
+        search.setTextColor(PdUi.TEXT);
+        search.setTextSize(15);
+        search.setTypeface(PdUi.inter(c, 500));
+        search.setSingleLine(true);
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        search.setPadding(PdUi.dp(c, 10), 0, PdUi.dp(c, 4), 0);
+        box.addView(search, new LinearLayout.LayoutParams(0, -1, 1f));
+        android.widget.ImageView clear = new android.widget.ImageView(c);
+        clear.setImageResource(R.drawable.ic_pd_close);
+        clear.setColorFilter(PdUi.MUTED);
+        clear.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        clear.setContentDescription(c.getString(R.string.pd_wb_clear_search));
+        clear.setClickable(true);
+        clear.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 14));
+        clear.setVisibility(View.GONE);
+        clear.setOnClickListener(v -> search.setText(""));
+        box.addView(clear, new LinearLayout.LayoutParams(PdUi.dp(c, 40), PdUi.dp(c, 40)));
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int b, int n) {}
+            @Override public void onTextChanged(CharSequence t, int a, int b, int n) {}
+            @Override public void afterTextChanged(android.text.Editable t) {
+                clear.setVisibility(t.length() == 0 ? View.GONE : View.VISIBLE);
+                filter = t.toString().trim().toLowerCase(Locale.ROOT);
+                applyFilter();
+                list.scrollTo(0, 0);
+            }
+        });
+        return box;
+    }
+
+    /** Puts back the rows the search matches (all of them when it's empty), with dividers between. */
+    private void applyFilter() {
+        group.removeAllViews();
+        int shown = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            if (!filter.isEmpty() && !rowKeys.get(i).contains(filter)) continue;
+            View r = rows.get(i);
+            if (r.getParent() != null) ((android.view.ViewGroup) r.getParent()).removeView(r);
+            PdUi.addRow(group, r);
+            shown++;
+        }
+        boolean none = shown == 0 && !rows.isEmpty();
+        if (none) empty.setText(c.getString(R.string.pd_m_no_match, filter));
+        else empty.setText(R.string.pd_m_empty);
+        empty.setVisibility(rows.isEmpty() || none ? View.VISIBLE : View.GONE);
+        group.setVisibility(rows.isEmpty() || none ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    private void keep(View row, String name, String author) {
+        rows.add(row);
+        rowKeys.add((name + " " + (author == null ? "" : author)).toLowerCase(Locale.ROOT));
+    }
+
     private void fill(State s) {
         if (host.isFinishing()) return;
         group.removeAllViews();
+        rows.clear();
+        rowKeys.clear();
         pendingSubs.clear();
         int on = 0;
         View firstOffer = null;
@@ -252,7 +338,7 @@ final class ModsPage {
             for (java.util.Iterator<ModSwitch.Pending> i = waiting.iterator(); i.hasNext(); ) {
                 ModSwitch.Pending p = i.next();
                 if (MOBILE_UI.equalsIgnoreCase(m.packageId) || p.name.compareToIgnoreCase(m.name) > 0) continue;
-                PdUi.addRow(group, pendingRow(p));
+                keep(pendingRow(p), p.name, null);
                 on++;
                 i.remove();
             }
@@ -260,9 +346,11 @@ final class ModsPage {
             if (active) on++;
             View r = row(s, m, active);
             if (firstOffer == null) for (ModSwitch.Offer o : s.offers) if (o.mod == m) firstOffer = r;
-            PdUi.addRow(group, r);
+            keep(r, m.name, m.author);
         }
-        for (ModSwitch.Pending p : waiting) { PdUi.addRow(group, pendingRow(p)); on++; }
+        for (ModSwitch.Pending p : waiting) { keep(pendingRow(p), p.name, null); on++; }
+        searchBox.setVisibility(rows.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
+        applyFilter();
         if (!pendingSubs.isEmpty()) followDownload(0);
         // The first time the list has an offer, its row is brought fully into view, clear of the fade.
         if (firstOffer != null && !offerShown) {
@@ -274,8 +362,6 @@ final class ModsPage {
             });
         }
         count.setText(on > 0 ? c.getString(R.string.pd_m_on, on) : "");
-        empty.setVisibility(s.mods.isEmpty() ? View.VISIBLE : View.GONE);
-        group.setVisibility(s.mods.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         setStatus(s);
         fillOffer(s);
         if (!s.putBack.isEmpty()) {
@@ -423,7 +509,9 @@ final class ModsPage {
         LinearLayout end = new LinearLayout(c);
         end.setOrientation(LinearLayout.HORIZONTAL);
         end.setGravity(Gravity.CENTER_VERTICAL);
-        if (builtIn) {
+        // A large system font: the badge goes under the name (beside the switch it broke the name in two).
+        boolean badgeBelow = builtIn && PdUi.bigText(c);
+        if (builtIn && !badgeBelow) {
             TextView b = PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.setMarginEnd(PdUi.dp(c, 10));
@@ -437,8 +525,15 @@ final class ModsPage {
         // falls through to the row, which says why it stays on.
         sw.setEnabled(s.editable);
         if (locked) { sw.setClickable(false); sw.setFocusable(false); }
+        // TalkBack reads the mod's name with the switch ("Camera+, switch, on"), not just "Switch, on".
+        sw.setContentDescription(m.name);
         end.addView(sw);
         LinearLayout row = PdUi.row(c, m.name, sub, end);
+        if (badgeBelow && row.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+            blp.topMargin = PdUi.dp(c, 6);
+            ((LinearLayout) row.getChildAt(0)).addView(PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT), blp);
+        }
         String ws = s.workshopIds.get(m.packageId);
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
         String voteText = PhoneVotes.badge(c, vote);

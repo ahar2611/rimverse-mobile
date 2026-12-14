@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the phone's backup may take. SaveBackupAgent picks the files itself (saves, game settings
+     and the launcher's settings, under Android's 25 MB cloud cap) and writes restored files itself.
+     These rules are only a fallback for any path that skips the agent, and keep that to the small
+     settings files. Never the game, mods, logs or anything holding a Steam sign-in. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="rimdroid_gamepad.xml" />
+        <include domain="sharedpref" path="controls_editor.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="rimdroid_gamepad.xml" />
+        <include domain="sharedpref" path="controls_editor.xml" />
+    </device-transfer>
+</data-extraction-rules>

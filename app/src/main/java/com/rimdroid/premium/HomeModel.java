@@ -62,6 +62,11 @@ public final class HomeModel {
         return fill(m, pick);
     }
 
+    /** The game copy Home plays (the last one played, else the first with a game), or null. */
+    static GameInstance homeInstance() {
+        return pickInstance();
+    }
+
     private static GameInstance pickInstance() {
         GameInstanceManager mgr = GameInstanceManager.requireSingleton();
         mgr.reload();
