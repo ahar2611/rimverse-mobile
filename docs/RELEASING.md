@@ -79,3 +79,8 @@ afterwards.
 
 Don't delete a published release that players may have installed. Fix it, raise the version, and
 release again. Edit the notes in place if only the text was wrong.
+
+To stop the app offering a bad update while the fix is made, edit that release and tick
+**Set as a pre-release**. The stable update check reads only the latest full release, so it goes
+back to offering the previous one. Players already on the bad version keep it until the fix lands.
+Never delete it.
