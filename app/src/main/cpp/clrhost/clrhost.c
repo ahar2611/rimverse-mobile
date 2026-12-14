@@ -142,6 +142,9 @@ static int g_ease_off = -1;
 // dialog, the share sheet, another app in split screen, or leaving the app); bit 1 = a call is
 // active (Android's audio mode is IN_CALL or IN_COMMUNICATION, which voice chat apps use too).
 static int g_cover = 0;
+// Bit 0 stays set until the mod has read it once after focus came back, so a mod whose frames stop
+// while the shade is down still sees cover=1 on its first frame back.
+static int g_cover_latch = 0;
 
 static void push_action_locked(int action) {
     int next = (g_action_tail + 1) % ACTION_Q_CAP;
@@ -335,7 +338,8 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetEaseOff(JNIEnv* en
 // S7 (bridge 10): see g_cover. A plain read, fine to poll every frame. 0 = nothing covers the game.
 __attribute__((visibility("default"))) int rd_clr_get_cover(void) {
     pthread_mutex_lock(&g_bridge_lock);
-    int v = g_cover;
+    int v = g_cover | g_cover_latch;
+    if (!(g_cover & 1)) g_cover_latch = 0;   // focus is back: this read hands over the latched bit
     pthread_mutex_unlock(&g_bridge_lock);
     return v;
 }
@@ -344,6 +348,7 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCover(JNIEnv* env,
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
     g_cover = (int)bits & 3;
+    if (g_cover & 1) g_cover_latch = 1;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
