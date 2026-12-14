@@ -78,6 +78,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetFrameTarget(int fps);
     private static native void nativeSetLowPowerGlass(int on);
     private static native void nativeSetEaseOff(int value);
+    private static native void nativeSetCover(int bits);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
@@ -286,6 +287,35 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         if (waylithCreated) nativeFocus(focus);
+        setCover(1, !focus);
+    }
+
+    // S7 (bridge 10): what covers the game, for the mod's "Pause when the shade comes down".
+    // Bit 0 = the window lost focus, bit 1 = a call (audio mode IN_CALL or IN_COMMUNICATION).
+    private int coverBits;
+    private android.media.AudioManager.OnModeChangedListener callListener;
+
+    private void setCover(int bit, boolean on) {
+        int bits = on ? (coverBits | bit) : (coverBits & ~bit);
+        if (bits == coverBits) return;
+        coverBits = bits;
+        if (!clrHostReady) return;
+        try { nativeSetCover(bits); } catch (UnsatisfiedLinkError ignored) {}
+    }
+
+    private static boolean inCall(int mode) {
+        return mode == android.media.AudioManager.MODE_IN_CALL
+                || mode == android.media.AudioManager.MODE_IN_COMMUNICATION;
+    }
+
+    private void watchCalls() {
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        if (am == null) return;
+        try {
+            callListener = mode -> setCover(2, inCall(mode));
+            am.addOnModeChangedListener(getMainExecutor(), callListener);
+            setCover(2, inCall(am.getMode()));
+        } catch (Throwable ignored) { callListener = null; }
     }
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
@@ -427,6 +457,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             System.loadLibrary("clrhost");
             clrHostReady = true;
         } catch (Throwable ignored) {}
+        watchCalls();
         android.view.WindowManager.LayoutParams wlp = getWindow().getAttributes();
         wlp.layoutInDisplayCutoutMode =
                 android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
@@ -1116,6 +1147,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (android.os.Build.VERSION.SDK_INT >= 33 && backInvokedCallback != null) {
             try { getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback); }
             catch (Throwable ignored) {}
+        }
+        if (callListener != null) {
+            android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+            if (am != null) try { am.removeOnModeChangedListener(callListener); } catch (Throwable ignored) {}
+            callListener = null;
         }
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;

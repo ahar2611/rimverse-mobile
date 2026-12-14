@@ -40,11 +40,18 @@ final class ModNotes {
     static final String PREF_SWITCHED_OFF = "rd_mods_switched_off";
 
     static final String COVERED = "covered", PARTLY = "partly", WARN = "warn", CONFLICT = "conflict";
+    /** No longer updated by its author; {@link Note#replacementId} names a maintained version, if any. */
+    static final String ABANDONED = "abandoned";
 
     static final class Note {
         final String name, overlap, note;
+        /** ABANDONED only: the maintained version's Workshop id (0 = none yet) and title. */
+        long replacementId;
+        String replacementName = "";
         Note(String name, String overlap, String note) { this.name = name; this.overlap = overlap; this.note = note; }
         boolean conflict() { return CONFLICT.equals(overlap); }
+        boolean abandoned() { return ABANDONED.equals(overlap); }
+        boolean hasReplacement() { return abandoned() && replacementId > 0; }
     }
 
     static final class Notes {
@@ -57,7 +64,12 @@ final class ModNotes {
         /** The note for a mod: by its Workshop id, else by its packageId (a copy made by hand). */
         Note find(String workshopId, String packageId) {
             Note n = workshopId == null ? null : byWorkshop.get(workshopId);
-            if (n == null && packageId != null) n = byPackage.get(packageId.toLowerCase(Locale.ROOT));
+            if (n == null && packageId != null) {
+                n = byPackage.get(packageId.toLowerCase(Locale.ROOT));
+                // A maintained version often keeps the old packageId: a Workshop mod is only "no longer
+                // updated" by its own Workshop id.
+                if (n != null && n.abandoned() && workshopId != null) n = null;
+            }
             return n;
         }
     }
@@ -138,6 +150,7 @@ final class ModNotes {
             case PARTLY: return c.getString(R.string.pd_mn_partly);
             case WARN: return c.getString(R.string.pd_mn_warn);
             case CONFLICT: return c.getString(R.string.pd_mn_conflict);
+            case ABANDONED: return c.getString(R.string.pd_mn_abandoned);
             default: return null;
         }
     }
@@ -145,7 +158,7 @@ final class ModNotes {
     static int color(Note n) {
         if (n == null) return PdUi.MUTED;
         switch (n.overlap) {
-            case CONFLICT: case WARN: return PdUi.WARN;
+            case CONFLICT: case WARN: case ABANDONED: return PdUi.WARN;
             case PARTLY: return PdUi.INFO;
             default: return PdUi.MUTED;
         }
@@ -193,6 +206,12 @@ final class ModNotes {
         for (int i = 0; i < mods.length(); i++) {
             JSONObject o = mods.getJSONObject(i);
             Note n = new Note(o.optString("name"), o.optString("overlap"), o.optString("note"));
+            JSONObject rep = o.optJSONObject("replacement");
+            if (rep != null) {
+                try { n.replacementId = Long.parseLong(rep.optString("workshopId", "0")); }
+                catch (NumberFormatException ignored) { }
+                n.replacementName = rep.optString("name");
+            }
             String ws = o.optString("workshopId", "");
             if (!ws.isEmpty()) out.byWorkshop.put(ws, n);
             JSONArray ids = o.optJSONArray("packageIds");
