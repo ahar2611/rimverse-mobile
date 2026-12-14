@@ -65,10 +65,21 @@ final class ColoniesPage {
             clp.weight = 1f;
         }
         count.setLayoutParams(clp);
-        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView cloud = PdUi.ghostButton(c, c.getString(R.string.pd_c_cloud), v -> host.openClassic("cloud_saves"));
         cloud.setTextSize(13);
-        header.addView(cloud, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 38)));
+        if (port && PdUi.bigText(c)) {
+            // A large system font: beside the title it broke "Colonies" in two; it goes under it.
+            header.setOrientation(LinearLayout.VERTICAL);
+            header.setGravity(Gravity.START);
+            header.addView(title, new LinearLayout.LayoutParams(-1, -2));
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
+            cl.topMargin = PdUi.dp(c, 8);
+            cloud.setMinHeight(PdUi.dp(c, 38));
+            header.addView(cloud, cl);
+        } else {
+            header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+            header.addView(cloud, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 38)));
+        }
         // The manual Steam Cloud screen is still the classic one: only in Developer mode until
         // cloud sync runs by itself.
         if (!SettingsPage.devMode()) cloud.setVisibility(View.GONE);

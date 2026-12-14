@@ -424,7 +424,9 @@ final class ModsPage {
         LinearLayout end = new LinearLayout(c);
         end.setOrientation(LinearLayout.HORIZONTAL);
         end.setGravity(Gravity.CENTER_VERTICAL);
-        if (builtIn) {
+        // A large system font: the badge goes under the name (beside the switch it broke the name in two).
+        boolean badgeBelow = builtIn && PdUi.bigText(c);
+        if (builtIn && !badgeBelow) {
             TextView b = PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.setMarginEnd(PdUi.dp(c, 10));
@@ -442,6 +444,11 @@ final class ModsPage {
         sw.setContentDescription(m.name);
         end.addView(sw);
         LinearLayout row = PdUi.row(c, m.name, sub, end);
+        if (badgeBelow && row.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+            blp.topMargin = PdUi.dp(c, 6);
+            ((LinearLayout) row.getChildAt(0)).addView(PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT), blp);
+        }
         String ws = s.workshopIds.get(m.packageId);
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
         String voteText = PhoneVotes.badge(c, vote);
