@@ -638,6 +638,7 @@ In the cloud: %2$s
     <string name="pd_gu_failed_meta">Your game is as it was. Try again on a steady connection.</string>
     <string name="pd_gu_retry">Try again</string>
     <string name="pd_gu_signed_out">Sign in to Steam in Settings first.</string>
+    <string name="pd_gu_no_room_update">Not enough room: the update needs about 1.3 GB, and %1$s is free. Free up space first.</string>
     <string name="pd_gu_no_room">Not enough room: a reinstall needs about 1.3 GB, and %1$s is free. Free up space first.</string>
     <string name="pd_gu_cant_start">Can\'t start the reinstall: Steam\'s build list isn\'t here yet. Try again on a connection.</string>
     <string name="pd_gu_close_game">Close the game first, then update it.</string>
@@ -999,6 +1000,7 @@ In the cloud: %2$s
     <string name="pd_s_background">Continue in background</string>
     <string name="pd_s_failed_title">That didn\'t work</string>
     <string name="pd_s_failed_meta">Check your connection and try again.</string>
+    <string name="pd_s_no_room">Not enough room on this phone. RimWorld needs at least 1.3 GB, more with expansions, and %1$s is free. Free up space, then try again.</string>
     <string name="pd_s_failed_file">%1$s. Pick the RimWorld file again, or another one.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Sign in with your GOG e-mail and password. A sign-in through Google, Facebook or another linked account can\'t finish inside an app: set a GOG password first (gog.com, Sign in, Password reset).</string>

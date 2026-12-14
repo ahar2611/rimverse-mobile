@@ -377,7 +377,13 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             title.setText(R.string.pd_s_failed_title);
             // A picked file fails for its own reasons (not a RimWorld archive, no room): say which.
             String why = s.fromFile() ? s.error() : null;
-            if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, why));
+            String err = s.error();
+            if (err != null && err.startsWith(PremiumSetup.NO_ROOM)) {
+                long free;
+                try { free = Long.parseLong(err.substring(PremiumSetup.NO_ROOM.length()).trim()); }
+                catch (NumberFormatException e) { free = 0; }
+                meta.setText(getString(R.string.pd_s_no_room, android.text.format.Formatter.formatShortFileSize(this, free)));
+            } else if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, why));
             else meta.setText(R.string.pd_s_failed_meta);
         } else {
             title.setText(R.string.pd_w_title);
