@@ -163,6 +163,14 @@ final class ThrumboIcon extends View {
             drawLid(c, w, h, 0.276f, 0.356f, 0.098f, 0.082f, shut);
             drawLid(c, w, h, 0.436f, 0.378f, 0.142f, 0.122f, shut);
         }
+        // Asleep, the mouth closes too: the open mouth is a see-through cut in the art, covered with
+        // the head's cream and a small closed-mouth curve.
+        if (nap) {
+            r.set(w * 0.205f, h * 0.480f, w * 0.410f, h * 0.710f);
+            c.drawOval(r, lid);
+            r.set(w * 0.245f, h * 0.515f, w * 0.375f, h * 0.585f);
+            c.drawArc(r, 25, 130, false, lash);
+        }
         c.restore();
 
         if (news && marks != null) {
