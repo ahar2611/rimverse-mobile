@@ -455,7 +455,8 @@ public class ThrumboActivity extends AppCompatActivity {
         if (ThrumboPet.feed()) {
             Haptics.play(pet, Haptics.SELECT);
             pet.feed();
-            String[] lines = {"Yum! Thank you!", "Mmm, the juicy kind!", "Best berry ever."};
+            String[] lines = pet.nap ? new String[]{"Mmm… berry… zzz", "*sleepy munching*", "Nom… zzz"}
+                    : new String[]{"Yum! Thank you!", "Mmm, the juicy kind!", "Best berry ever."};
             say(lines[talk++ % lines.length]);
             bind();
         } else {
@@ -467,7 +468,9 @@ public class ThrumboActivity extends AppCompatActivity {
         ThrumboPet.pat();
         Haptics.play(pet, Haptics.SELECT);
         pet.pat();
-        String[] lines = {"Hehe, that tickles!", "More, please!", "You're the best."};
+        // Asleep it doesn't wake up: it smiles in its sleep.
+        String[] lines = pet.nap ? new String[]{"Mmm… zzz", "*happy snore*", "Five more minutes…"}
+                : new String[]{"Hehe, that tickles!", "More, please!", "You're the best."};
         say(lines[talk++ % lines.length]);
         bind();
     }
@@ -772,7 +775,7 @@ public class ThrumboActivity extends AppCompatActivity {
         private final float dp;
         private final Paint art = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path patEyes, napEyes, bushShape, bushLeaves;
+        private final Path patEyes, napEyes, napSmile, bushShape, bushLeaves;
         private final Drawable heart;
         private final Matrix m = new Matrix();
         final RectF img = new RectF();
@@ -793,8 +796,16 @@ public class ThrumboActivity extends AppCompatActivity {
             this.port = port;
             dp = c.getResources().getDisplayMetrics().density;
             body = BitmapFactory.decodeResource(getResources(), R.drawable.pd_thrumbo_stand);
-            patEyes = PathParser.createPathFromPathData("M106,362 Q123,330 140,360 M224,360 Q246,326 268,358");
-            napEyes = PathParser.createPathFromPathData("M106,348 Q123,368 140,350 M224,346 Q246,372 268,348");
+            // Shut eyes as filled crescents (thick in the middle, round tapered ends), in the art's own
+            // filled style: happy arches when patted awake, a sleepy curve down while it naps.
+            patEyes = new Path();
+            crescent(patEyes, 107, 365, 145, 365, 126, 324, 348);
+            crescent(patEyes, 222, 363, 270, 363, 246, 320, 346);
+            napEyes = new Path();
+            crescent(napEyes, 107, 349, 145, 349, 126, 378, 360);
+            crescent(napEyes, 222, 347, 270, 347, 246, 380, 362);
+            napSmile = new Path();
+            crescent(napSmile, 136, 470, 182, 470, 159, 500, 482);
             // Three round lobes on a flat base (62 x 50 units, the base on y 46), one clean outline.
             bushShape = new Path();
             bushShape.addCircle(17, 33, 13, Path.Direction.CW);
@@ -914,24 +925,39 @@ public class ThrumboActivity extends AppCompatActivity {
             c.drawBitmap(body, null, img, art);
             boolean shut = patting || nap;
             float lids = shut ? 1f : ThrumboIcon.blink(t);
+            // The lids reach a little past the painted eyes, so no dark edge of them peeks out.
+            // A plain blink draws its line on the lid; a shut state draws its own eye shape instead,
+            // so the two never stack into stray dark bits.
             if (lids > 0.01f) {
-                drawLid(c, 0.132f, 0.269f, 0.074f, 0.056f, lids);
-                drawLid(c, 0.291f, 0.262f, 0.093f, 0.066f, lids);
+                drawLid(c, 0.1264f, 0.2677f, 0.0824f, 0.0608f, lids, !shut);
+                drawLid(c, 0.2871f, 0.2601f, 0.1016f, 0.0701f, lids, !shut);
             }
             c.save();
             m.setRectToRect(new RectF(0, 0, IW, IH), img, Matrix.ScaleToFit.FILL);
             c.concat(m);
-            line.setColor(0xFF141826);
-            line.setStrokeWidth(14);
-            if (patting) c.drawPath(patEyes, line);
-            else if (nap) {
-                c.drawPath(napEyes, line);
+            if (shut) {
+                // Napping it stays asleep through a pat or a berry: sleepy eyes, never the awake grin.
+                fill.setColor(0xFF141826);
+                fill.setStyle(Paint.Style.FILL_AND_STROKE);
+                fill.setStrokeWidth(5);
+                fill.setStrokeJoin(Paint.Join.ROUND);
+                c.drawPath(nap ? napEyes : patEyes, fill);
+                fill.setStyle(Paint.Style.FILL);
+            }
+            if (nap) {
                 fill.setColor(0xFFFDF6F4);
                 c.drawRoundRect(96, 418, 220, 532, 46, 46, fill);
                 fill.setColor(0xFF8E2A2A);
-                c.drawOval(144, 461, 172, 495, fill);
-                line.setStrokeWidth(10);
-                c.drawOval(144, 461, 172, 495, line);
+                if (patting) {
+                    fill.setStyle(Paint.Style.FILL_AND_STROKE);
+                    fill.setStrokeWidth(4);
+                    c.drawPath(napSmile, fill);
+                    fill.setStyle(Paint.Style.FILL);
+                } else {
+                    // A small sleeping "o"; while it eats in its sleep, it chews.
+                    float chew = eating && moving ? 4 * ThrumboIcon.wave((now - eatAt) / 1000f, 0.28f) : 0f;
+                    c.drawOval(146, 462 + chew, 170, 492 - chew, fill);
+                }
             }
             c.restore();
             c.restore();
@@ -975,18 +1001,26 @@ public class ThrumboActivity extends AppCompatActivity {
             if (moving) postInvalidateOnAnimation();
         }
 
-        private void drawLid(Canvas c, float x, float y, float w, float h, float shut) {
+        private void drawLid(Canvas c, float x, float y, float w, float h, float shut, boolean withLine) {
             float l = img.left + img.width() * x, tp = img.top + img.height() * y;
             float r = l + img.width() * w, b = tp + img.height() * h * shut;
             fill.setColor(0xFFFDF6F4);
             tmp.set(l, tp, r, b);
             c.drawOval(tmp, fill);
             // Also while napping or patted: a lid with no line read as eyes gone, not shut.
-            if (shut > 0.6f) {
+            if (withLine && shut > 0.6f) {
                 line.setColor(0xFF141826);
                 line.setStrokeWidth(1.6f * dp);
                 c.drawArc(tmp, 20, 140, false, line);
             }
+        }
+
+        /** A closed crescent from (x0,y0) to (x1,y1): outer curve through cy, inner curve back through iy. */
+        private static void crescent(Path p, float x0, float y0, float x1, float y1, float cx, float cy, float iy) {
+            p.moveTo(x0, y0);
+            p.quadTo(cx, cy, x1, y1);
+            p.quadTo(cx, iy, x0, y0);
+            p.close();
         }
 
         private void drawBush(Canvas c) {
