@@ -710,7 +710,9 @@ public class PremiumActivity extends AppCompatActivity {
                     ? getString(R.string.pd_menu_continue_last) : getString(R.string.pd_menu_continue, model.colonyName), this::playLatest);
         // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
         if (SettingsPage.devMode()) sheet.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassic(null));
-        sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () -> openClassic("download"));
+        // Another copy of the game comes the same way as the first: our own Steam setup screen.
+        sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () ->
+                startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)));
         sheet.show();
     }
 

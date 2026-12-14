@@ -68,6 +68,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     /** Settings, "Steam account", with a game already here: sign in only, then straight back. */
     public static final String EXTRA_SIGN_IN = "sign_in";
     private boolean signInOnly;
+    /** Home's "Add a game copy": the same Steam setup, installed beside the game already here
+     *  (Home keeps playing the current one). Starts only when the player taps Get the game. */
+    public static final String EXTRA_ADD_COPY = "add_copy";
+    private boolean addCopy;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Mode mode = Mode.WELCOME;
@@ -101,6 +105,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         preview = getIntent().getBooleanExtra(EXTRA_PREVIEW, false);
         signInOnly = getIntent().getBooleanExtra(EXTRA_SIGN_IN, false);
+        addCopy = getIntent().getBooleanExtra(EXTRA_ADD_COPY, false);
         if (signInOnly) mode = Mode.FORM;
         immersive();
 
@@ -182,9 +187,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         PremiumSetup s = PremiumSetup.get();
         if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
-            if (!preview && !signInOnly && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
-            // Signed in already: straight to setup (not in the preview, which is for looking around).
-            SteamAccount account = preview || signInOnly ? null : SteamAccount.load(this);
+            if (!preview && !signInOnly && !addCopy && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
+            // Signed in already: straight to setup (not in the preview, which is for looking around,
+            // nor for a second copy, which waits for the tap).
+            SteamAccount account = preview || signInOnly || addCopy ? null : SteamAccount.load(this);
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
         }
         s.attach(this);
@@ -229,7 +235,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             else show(Mode.FORM);
             return;
         }
-        if (mode == Mode.WELCOME) { show(Mode.FORM); return; }
+        if (mode == Mode.WELCOME) {
+            SteamAccount account = addCopy ? SteamAccount.load(this) : null;
+            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); return; }
+            show(Mode.FORM);
+            return;
+        }
         if (mode == Mode.FORM) {
             String u = user.getText().toString().trim();
             String p = pass.getText().toString();
@@ -255,11 +266,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
-        new Sheet(this, getString(R.string.pd_w_other))
+        Sheet other = new Sheet(this, getString(R.string.pd_w_other))
                 .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> openClassicScreen("gog"))
-                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), () -> openClassicScreen("new_instance"))
-                .item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null))
-                .show();
+                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), () -> openClassicScreen("new_instance"));
+        // The classic launcher is a developer tool (as on Home).
+        if (SettingsPage.devMode()) other.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null));
+        other.show();
     }
 
     private void openClassicScreen(String screen) {
