@@ -1,0 +1,139 @@
+# Turns a finished release build into a DRAFT GitHub release, after checking it is the right file.
+# A person then reads the draft and presses Publish; publishing posts it to Discord
+# (discord-release.yml), and the app's update checker and What's new card read it from there.
+# Steps around it: docs/RELEASING.md.
+name: Draft a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the finished release build (Build RimDroid APK on master, release: true)"
+        required: true
+        type: string
+      tag:
+        description: "Release tag: v + the app's versionName, e.g. v0.4.0 (a test pre-release: v0.4.0-test.1)"
+        required: true
+        type: string
+      title:
+        description: "Release title (empty: Rimverse Mobile <version>)"
+        type: string
+        default: ""
+      prerelease:
+        description: "Pre-release: only players with Get beta updates on see it, posted to #beta-builds"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+      PRE: ${{ inputs.prerelease }}
+      # SHA-256 of the Rimverse Mobile release certificate (CN=Rimverse Mobile), as registered with
+      # Google for com.rimverse.mobile. Public: anyone can read it from the APK.
+      RELEASE_CERT: 2b1a24ff0b96723e5ee49576563603de07e0ee97c20174905e1e70765412a409
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check the build run
+        id: run
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "::error::tag must look like v0.4.0"; exit 1; }
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::A release named $TAG already exists."; exit 1
+          fi
+          R=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          path=$(jq -r .path <<<"$R"); event=$(jq -r .event <<<"$R")
+          branch=$(jq -r .head_branch <<<"$R"); concl=$(jq -r .conclusion <<<"$R")
+          sha=$(jq -r .head_sha <<<"$R")
+          [ "$path" = ".github/workflows/build.yml" ] || { echo "::error::Run $RUN_ID is not a Build RimDroid APK run"; exit 1; }
+          [ "$event" = "workflow_dispatch" ] || { echo "::error::Run $RUN_ID was not started by hand (release builds are)"; exit 1; }
+          [ "$branch" = "master" ] || [ "$branch" = "main" ] || { echo "::error::Run $RUN_ID built $branch, not master"; exit 1; }
+          [ "$concl" = "success" ] || { echo "::error::Run $RUN_ID did not succeed ($concl)"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Download the app file
+        id: apk
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          mkdir -p dist
+          gh run download "$RUN_ID" -n "Rimverse-Mobile-$VER" -D dist \
+            || { echo "::error::Run $RUN_ID has no Rimverse-Mobile-$VER file: is the tag's version the build's?"; exit 1; }
+          APK="dist/Rimverse-Mobile-$VER.apk"
+          test -f "$APK"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Android build tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: build-tools;35.0.0
+
+      - name: Check the app file
+        id: check
+        env:
+          APK: ${{ steps.apk.outputs.apk }}
+          VER: ${{ steps.apk.outputs.ver }}
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_SDK_ROOT/build-tools/35.0.0"
+          BADGING=$("$BT/aapt2" dump badging "$APK")
+          grep -q "package: name='com.rimverse.mobile'" <<<"$BADGING" || { echo "::error::Not com.rimverse.mobile"; exit 1; }
+          grep -q "versionName='$VER'" <<<"$BADGING" || { echo "::error::The file's versionName is not $VER"; exit 1; }
+          if grep -q "application-debuggable" <<<"$BADGING"; then
+            echo "::error::This is a debuggable test build: players get a release build"; exit 1
+          fi
+          CERT=$("$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1)
+          [ "$CERT" = "$RELEASE_CERT" ] || { echo "::error::Not signed with the Rimverse Mobile release key"; exit 1; }
+          STAMP=$(unzip -p "$APK" assets/builtinmods/RimWorldMobileUI/rimdroid-bundle.txt | tr -d '[:space:]')
+          [[ "$STAMP" == mod-* ]] || { echo "::error::Mobile UI mod inside is '$STAMP', not a phone-checked mod tag"; exit 1; }
+          SUM=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(du -m "$APK" | cut -f1)
+          echo "stamp=$STAMP" >> "$GITHUB_OUTPUT"
+          echo "sum=$SUM" >> "$GITHUB_OUTPUT"
+          {
+            echo "### $TAG"
+            echo "- File: \`$(basename "$APK")\` ($SIZE MB)"
+            echo "- SHA-256: \`$SUM\`"
+            echo "- Mobile UI mod: \`$STAMP\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the draft release
+        env:
+          APK: ${{ steps.apk.outputs.apk }}
+          VER: ${{ steps.apk.outputs.ver }}
+          SHA: ${{ steps.run.outputs.sha }}
+          STAMP: ${{ steps.check.outputs.stamp }}
+          SUM: ${{ steps.check.outputs.sum }}
+        run: |
+          set -euo pipefail
+          NOTES_SRC="docs/release-notes/$VER.md"
+          [ -f "$NOTES_SRC" ] || NOTES_SRC="docs/release-notes/${VER%%-*}.md"
+          [ -f "$NOTES_SRC" ] || { echo "::error::Write docs/release-notes/$VER.md first"; exit 1; }
+          NOTES="$RUNNER_TEMP/notes.md"
+          {
+            cat "$NOTES_SRC"
+            echo
+            echo "---"
+            echo
+            echo "Rimverse Mobile interface inside: $STAMP"
+            echo
+            echo "SHA-256 of $(basename "$APK"): \`$SUM\`"
+          } > "$NOTES"
+          ( cd dist && sha256sum "$(basename "$APK")" > "$(basename "$APK").sha256" )
+          ARGS=(--draft --target "$SHA" --title "${TITLE:-Rimverse Mobile $VER}" --notes-file "$NOTES")
+          [ "$PRE" = "true" ] && ARGS+=(--prerelease)
+          gh release create "$TAG" "$APK" "$APK.sha256" "${ARGS[@]}"
+          echo "Draft ready: open Releases, read it, then Publish." >> "$GITHUB_STEP_SUMMARY"
