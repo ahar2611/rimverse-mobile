@@ -692,6 +692,20 @@ In the cloud: %2$s
         <item quantity="other">%d saves sent to Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sync saves with Steam Cloud</string>
+    <string name="pd_set_backup">Back up saves with your phone</string>
+    <string name="pd_set_backup_meta">Your saves and settings go into your phone\'s backup, so a new phone gets your colonies back. No account details.</string>
+    <plurals name="pd_set_backup_last">
+        <item quantity="one">Last backup %1$s, %2$d save, %3$s.</item>
+        <item quantity="other">Last backup %1$s, %2$d saves, %3$s.</item>
+    </plurals>
+    <plurals name="pd_set_backup_left">
+        <item quantity="one">%d older save didn\'t fit.</item>
+        <item quantity="other">%d older saves didn\'t fit.</item>
+    </plurals>
+    <plurals name="pd_restored_saves">
+        <item quantity="one">%d save from your old phone is back</item>
+        <item quantity="other">%d saves from your old phone are back</item>
+    </plurals>
     <plurals name="pd_c_count">
         <item quantity="one">%d save</item>
         <item quantity="other">%d saves</item>

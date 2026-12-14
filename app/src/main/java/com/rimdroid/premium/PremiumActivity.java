@@ -210,6 +210,8 @@ public class PremiumActivity extends AppCompatActivity {
         ModNotes.refreshInBackground(this);
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         new Thread(() -> {
+            // Saves that came back with a new phone's backup move in once there is a game for them.
+            int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
             HomeModel m = HomeModel.load();
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
             // Back from the game (or anywhere): the home screen widget shows the same colony.
@@ -231,6 +233,8 @@ public class PremiumActivity extends AppCompatActivity {
                     if (m.saveName != null) { play(m.saveName, false); return; }
                 }
                 afterGameCheck();
+                if (restored > 0) say(getResources().getQuantityString(R.plurals.pd_restored_saves, restored, restored),
+                        Haptics.SUCCESS);
                 new Thread(() -> ReportSender.flushQueue(getApplicationContext()), "rd-report-queue").start();
             });
         }, "rd-home").start();
