@@ -285,9 +285,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onStart() { super.onStart(); if (waylithCreated) nativeLifecycle(0); }
     @Override protected void onStop() { if (waylithCreated) nativeLifecycle(3); super.onStop(); }
     @Override public void onWindowFocusChanged(boolean focus) {
+        // S7 first: the engine's own focus handling below may hold the main thread for a while.
+        setCover(1, !focus);
         super.onWindowFocusChanged(focus);
         if (waylithCreated) nativeFocus(focus);
-        setCover(1, !focus);
     }
 
     // S7 (bridge 10): what covers the game, for the mod's "Pause when the shade comes down".
@@ -299,8 +300,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         int bits = on ? (coverBits | bit) : (coverBits & ~bit);
         if (bits == coverBits) return;
         coverBits = bits;
-        if (!clrHostReady) return;
-        try { nativeSetCover(bits); } catch (UnsatisfiedLinkError ignored) {}
+        pushCover();
+    }
+
+    /** Sends the cover bits to the bridge; logged, so a phone run can see each change in logcat. */
+    private void pushCover() {
+        if (!clrHostReady) { Log.i(TAG, "S7 cover " + coverBits + " (bridge not loaded yet)"); return; }
+        try {
+            nativeSetCover(coverBits);
+            Log.i(TAG, "S7 cover " + coverBits);
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "S7 cover: bridge has no nativeSetCover", e);
+        }
     }
 
     private static boolean inCall(int mode) {
@@ -458,6 +469,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             clrHostReady = true;
         } catch (Throwable ignored) {}
         watchCalls();
+        // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
+        getWindow().getDecorView().getViewTreeObserver()
+                .addOnWindowFocusChangeListener(has -> setCover(1, !has));
         android.view.WindowManager.LayoutParams wlp = getWindow().getAttributes();
         wlp.layoutInDisplayCutoutMode =
                 android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
