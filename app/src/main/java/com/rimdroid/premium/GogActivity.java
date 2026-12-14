@@ -175,10 +175,22 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
             }
             @Override public void onPageFinished(WebView view, String url) {
                 if (establishing && url != null && url.contains("gog.com")) finishSignIn();
+                // GOG's page takes a few seconds: the card stays hidden until it has drawn, not a black box.
+                else if (!codeTaken && !establishing && web.getVisibility() != View.VISIBLE) {
+                    web.setVisibility(View.VISIBLE);
+                    say(getString(R.string.pd_gog_private), false);
+                }
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame() && !codeTaken) {
+                    web.setVisibility(View.INVISIBLE);
+                    say(getString(R.string.pd_gog_offline), false);
+                }
             }
         });
         codeTaken = false;
-        say(getString(R.string.pd_gog_private), false);
+        web.setVisibility(View.INVISIBLE);
+        say(getString(R.string.pd_gog_opening), true);
         web.loadUrl(GogAuth.authUrl());
     }
 

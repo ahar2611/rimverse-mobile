@@ -659,7 +659,39 @@ public class PremiumActivity extends AppCompatActivity {
                 if (fits) break;
             }
             if (sp != 48) title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+            clearPlanet(title, sp);
         });
+    }
+
+    /**
+     * With very large system fonts the colony block grows up into the world's planet and its ring.
+     * Steps the title down (then to one line) until the block's top clears the planet again; the
+     * small label and meta lines keep the size the person asked for.
+     */
+    private void clearPlanet(TextView title, float sp) {
+        title.setMaxLines(2);
+        View info = findViewById(R.id.pd_info);
+        ImageView hero = findViewById(R.id.pd_hero);
+        if (info == null || hero == null || info.getWidth() == 0 || !PAGE_HOME.equals(page)) return;
+        float[] planet = PlanetMotion.planetAt(hero);
+        if (planet == null) return;
+        // The ring leans across the planet: a little room below the planet's own edge keeps it clear.
+        float clear = planet[1] + planet[2] * 1.12f;
+        // Side by side (landscape), the ring reaches out about 1.7 radii: no overlap, nothing to do.
+        if (planet[0] + planet[2] * 1.7f < info.getLeft() || planet[0] - planet[2] * 1.7f > info.getRight()) return;
+        int bottom = info.getBottom();
+        int widthSpec = View.MeasureSpec.makeMeasureSpec(info.getWidth(), View.MeasureSpec.EXACTLY);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        float size = sp;
+        for (int lines = 2; lines >= 1; lines--) {
+            title.setMaxLines(lines);
+            for (size = sp; size >= 26; size -= 2) {
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+                info.measure(widthSpec, heightSpec);
+                if (bottom - info.getMeasuredHeight() >= clear) return;
+            }
+        }
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
     }
 
     private static StringBuilder sep(StringBuilder sb) {
