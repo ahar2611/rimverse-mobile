@@ -135,6 +135,7 @@ public class PremiumActivity extends AppCompatActivity {
         bindPage(R.id.pd_nav_mods, PAGE_MODS);
         bindPage(R.id.pd_nav_store, PAGE_STORE);
         bindPage(R.id.pd_nav_settings, PAGE_SETTINGS);
+        evenNavLabels();
 
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
@@ -640,6 +641,37 @@ public class PremiumActivity extends AppCompatActivity {
         meta.setVisibility(meta.length() == 0 ? View.GONE : View.VISIBLE);
         fitTitle(title);
         bindExpansions(m);
+    }
+
+    /**
+     * Each tab label shrinks on its own to fit, so at a big system font "Colonies" ended up smaller
+     * than "Mods". Once laid out, every label takes the smallest size any of them needed.
+     */
+    private void evenNavLabels() {
+        int[] ids = {R.id.pd_nav_home, R.id.pd_nav_colonies, R.id.pd_nav_mods, R.id.pd_nav_store, R.id.pd_nav_settings};
+        View first = findViewById(ids[0]);
+        if (first == null) return;
+        first.post(() -> {
+            java.util.List<TextView> labels = new java.util.ArrayList<>();
+            float min = Float.MAX_VALUE;
+            for (int id : ids) {
+                View v = findViewById(id);
+                if (!(v instanceof android.view.ViewGroup)) continue;
+                android.view.ViewGroup g = (android.view.ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    if (g.getChildAt(i) instanceof TextView) {
+                        TextView t = (TextView) g.getChildAt(i);
+                        labels.add(t);
+                        min = Math.min(min, t.getTextSize());
+                    }
+                }
+            }
+            if (labels.isEmpty()) return;
+            for (TextView t : labels) {
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithDefaults(t, androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE);
+                t.setTextSize(TypedValue.COMPLEX_UNIT_PX, min);
+            }
+        });
     }
 
     /** Big, but never broken inside a word: steps the size down until the longest word fits. */
