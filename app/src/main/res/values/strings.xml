@@ -859,6 +859,8 @@ In the cloud: %2$s
     <string name="pd_m_always_on">Rimverse Mobile is always on</string>
     <string name="pd_m_needed_on">Rimverse Mobile needs Harmony, so it stays on</string>
     <string name="pd_m_harmony">Needed by most mods</string>
+    <string name="pd_m_search_hint">Search your mods</string>
+    <string name="pd_m_no_match">No mods match \"%1$s\"</string>
     <string name="pd_m_empty">No mods yet. Add some from the Workshop.</string>
     <string name="pd_m_browse">Browse</string>
     <string name="pd_m_paste">Paste link</string>
