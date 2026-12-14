@@ -37,8 +37,10 @@ final class BackupSwitch {
         if (at == 0) return c.getString(com.rimdroid.R.string.pd_set_backup_meta);
         String size = android.text.format.Formatter.formatShortFileSize(c, p.getLong(KEY_BYTES, 0));
         int saves = p.getInt(KEY_SAVES, 0), left = p.getInt(KEY_LEFT, 0);
-        String when = android.text.format.DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(),
-                android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
+        long now = System.currentTimeMillis();
+        String when = now - at < 60_000L ? c.getString(com.rimdroid.R.string.pd_set_backup_just_now)
+                : android.text.format.DateUtils.getRelativeTimeSpanString(at, now,
+                        android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
         String s = c.getResources().getQuantityString(com.rimdroid.R.plurals.pd_set_backup_last, saves, size, saves, when);
         return left > 0 ? s + " " + c.getResources().getQuantityString(com.rimdroid.R.plurals.pd_set_backup_left, left, left) : s;
     }
