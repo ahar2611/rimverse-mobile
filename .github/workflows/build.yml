@@ -208,7 +208,7 @@ jobs:
         run: ./gradlew clean
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
