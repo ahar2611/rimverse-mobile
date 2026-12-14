@@ -214,6 +214,35 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         }, "rd-premium-file").start();
     }
 
+    /**
+     * A game file already on the phone (a GOG installer we downloaded): installed in place, with its
+     * expansions' installers, beside any game already here.
+     */
+    public synchronized void startFromPath(Context context, File game, List<String> extras) {
+        if (isRunning() || game == null || !game.isFile()) return;
+        app = context.getApplicationContext();
+        previousLast = HomeModel.hasGame()
+                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
+        fromFile = true;
+        signInOnly = false;
+        error = null;
+        sessionRejected = false;
+        percent = 0;
+        etaMillis = -1;
+        expansions.clear();
+        buildVersion = null;
+        try {
+            DownloadKeepAliveService.start(app, "Getting RimWorld ready");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "keep-alive refused", e);
+        }
+        set(Phase.INSTALLING);
+        String name = AppStorage.freeDefaultInstanceName();
+        listenForInstall(name);
+        InstallerService.startInstallInstance(app, game.getAbsolutePath(), name,
+                extras == null ? new String[0] : extras.toArray(new String[0]));
+    }
+
     /** The code the player typed (Steam app code or the one mailed to them). */
     public synchronized void submitCode(String code) {
         CompletableFuture<String> f = pendingCode;

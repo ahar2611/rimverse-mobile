@@ -68,6 +68,12 @@
              stay reachable from it (and from Developer mode). Follows the phone's
              orientation: landscape uses the left rail, portrait the bottom bar. -->
         <activity
+            android:name=".premium.GogActivity"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.RimDroid.Premium" />
+        <activity
             android:name=".premium.WelcomeActivity"
             android:exported="false"
             android:screenOrientation="fullUser"

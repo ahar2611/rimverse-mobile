@@ -985,6 +985,19 @@ In the cloud: %2$s
     <string name="pd_s_failed_title">That didn\'t work</string>
     <string name="pd_s_failed_meta">Check your connection and try again.</string>
     <string name="pd_s_failed_file">%1$s. Pick the RimWorld file again, or another one.</string>
+    <string name="pd_gog_title">GOG</string>
+    <string name="pd_gog_note">Sign in with your GOG e-mail and password. A sign-in through Google, Facebook or another linked account can\'t finish inside an app: set a GOG password first (gog.com, Sign in, Password reset).</string>
+    <string name="pd_gog_private">You type your password on GOG\'s own page; Rimverse never sees it.</string>
+    <string name="pd_gog_check">Check again</string>
+    <string name="pd_gog_none">No RimWorld in this GOG account.</string>
+    <string name="pd_gog_game">The game · %1$s</string>
+    <string name="pd_gog_expansion">Expansion · %1$s</string>
+    <string name="pd_gog_get">Get</string>
+    <string name="pd_gog_waiting">Waiting</string>
+    <string name="pd_gog_install">Install</string>
+    <string name="pd_gog_add">Add to game</string>
+    <string name="pd_gog_needs_files">GOG files go to your Download folder, so you can keep them. Allow access to all files, then tap Get again.</string>
+    <string name="pd_gog_dropped">The connection dropped. Tap Get to carry on where it stopped.</string>
     <string name="pd_s_retry">Try again</string>
     <string name="pd_s_done">Ready</string>
     <!-- Store page -->
