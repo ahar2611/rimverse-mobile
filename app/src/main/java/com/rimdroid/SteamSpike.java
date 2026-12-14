@@ -85,7 +85,7 @@ public class SteamSpike implements Runnable {
 
     private void onConnected(ConnectedCallback cb) {
         try {
-            Log.i(TAG, "Connected. Credentials auth for '" + username + "'...");
+            Log.i(TAG, "Connected. Credentials auth...");
             AuthSessionDetails details = new AuthSessionDetails();
             details.username = username;
             details.password = password;
@@ -98,8 +98,8 @@ public class SteamSpike implements Runnable {
 
             AuthPollResult poll = session.pollingWaitForResult().get();
             String token = poll.getRefreshToken();
-            Log.i(TAG, "AUTH OK: account=" + poll.getAccountName()
-                    + " refreshTokenLen=" + (token == null ? 0 : token.length()));
+            // The account name stays out of the log: logs get shared in bug reports.
+            Log.i(TAG, "AUTH OK: refreshTokenLen=" + (token == null ? 0 : token.length()));
             if (listener != null) listener.onResult(poll.getAccountName(), token);
 
             LogOnDetails lod = new LogOnDetails();
