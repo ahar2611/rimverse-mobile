@@ -122,7 +122,8 @@ final class ModsPage {
             LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
             hlp.topMargin = PdUi.dp(c, 18);
             hlp.setMarginStart(PdUi.dp(c, 6));
-            main.addView(hint, hlp);
+            // A large system font: the two buttons already say it, and the list keeps the room.
+            if (!PdUi.bigText(c)) main.addView(hint, hlp);
             LinearLayout bar = new LinearLayout(c);
             bar.setOrientation(LinearLayout.HORIZONTAL);
             bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
@@ -437,6 +438,8 @@ final class ModsPage {
         // falls through to the row, which says why it stays on.
         sw.setEnabled(s.editable);
         if (locked) { sw.setClickable(false); sw.setFocusable(false); }
+        // TalkBack reads the mod's name with the switch ("Camera+, switch, on"), not just "Switch, on".
+        sw.setContentDescription(m.name);
         end.addView(sw);
         LinearLayout row = PdUi.row(c, m.name, sub, end);
         String ws = s.workshopIds.get(m.packageId);

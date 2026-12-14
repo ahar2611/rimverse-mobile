@@ -326,9 +326,14 @@ public class ThrumboActivity extends AppCompatActivity {
         Context c = this;
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(PdUi.text(c, label, 12, 700, PdUi.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+        // The label keeps its whole width; a long note wraps beside it (a large system font broke
+        // "Happiness" in two when the note took the room).
+        row.addView(PdUi.text(c, label, 12, 700, PdUi.TEXT), new LinearLayout.LayoutParams(-2, -2));
         TextView note = PdUi.text(c, "", 12, 400, PdUi.MUTED);
-        row.addView(note);
+        note.setGravity(Gravity.END);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, -2, 1f);
+        nlp.setMarginStart(PdUi.dp(c, 10));
+        row.addView(note, nlp);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
         rlp.topMargin = PdUi.dp(c, topDp);
         p.addView(row, rlp);

@@ -94,6 +94,8 @@ final class StorePage {
         meta.setPadding(0, PdUi.dp(c, 6), 0, 0);
         meta.setLineSpacing(PdUi.dp(c, 2), 1f);
         info.addView(meta);
+        // A large system font in portrait: the expansions keep the room; the button says where it goes.
+        if (port && PdUi.bigText(c)) meta.setVisibility(View.GONE);
         if (port) {
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
             ilp.topMargin = PdUi.dp(c, 14);
