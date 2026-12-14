@@ -638,6 +638,8 @@ In the cloud: %2$s
     <string name="pd_gu_failed_meta">Your game is as it was. Try again on a steady connection.</string>
     <string name="pd_gu_retry">Try again</string>
     <string name="pd_gu_signed_out">Sign in to Steam in Settings first.</string>
+    <string name="pd_gu_no_room">Not enough room: a reinstall needs about 1.3 GB, and %1$s is free. Free up space first.</string>
+    <string name="pd_gu_cant_start">Can\'t start the reinstall: Steam\'s build list isn\'t here yet. Try again on a connection.</string>
     <string name="pd_gu_close_game">Close the game first, then update it.</string>
     <string name="pd_dev_repair">Reinstall the game, keeping saves and mods</string>
     <string name="pd_dev_repair_meta">Puts RimWorld %1$s back. About 1 GB to download.</string>
@@ -1072,6 +1074,7 @@ In the cloud: %2$s
     <string name="pd_set_phone_shelf">\"Runs well on phones\" shelf in the Workshop</string>
     <string name="pd_wb_untested">Not tested on phones yet</string>
     <string name="pd_wb_add">Add to my mods</string>
+    <string name="pd_wb_no_room">Not enough room for this mod: %1$s free. Free up space in Settings, Storage.</string>
     <string name="pd_wb_add_collection">Add the whole collection</string>
     <string name="pd_wb_have_it">In your mods</string>
     <string name="pd_wb_built_in">Built in · always up to date</string>

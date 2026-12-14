@@ -488,14 +488,27 @@ public class PremiumActivity extends AppCompatActivity {
     void openGameUpdate() { if (updates != null) updates.openGame(); }
 
     /** Developer mode: the tested build back over this game, keeping saves and mods. */
+    /** Room a reinstall needs: the download (about 1 GB) and some to spare while it is put in place. */
+    private static final long REPAIR_ROOM = 1_300_000_000L;
+
     void repairGame() {
         if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }
         if (!SteamAccount.isSignedIn(this)) { say(getString(R.string.pd_gu_signed_out), Haptics.WARNING); return; }
+        // About 1 GB comes down before anything is replaced: say so now, not halfway through.
+        GameInstance gi = homeInstance();
+        long free = gi == null ? -1 : new File(gi.getGamePath()).getUsableSpace();
+        if (free >= 0 && free < REPAIR_ROOM) {
+            say(getString(R.string.pd_gu_no_room, android.text.format.Formatter.formatShortFileSize(this, free)), Haptics.WARNING);
+            return;
+        }
         GameUpdate.get().reset();
         DataGuard.check(this, 1_000_000_000L, () -> {
-            if (GameUpdate.get().start(this, homeInstance(), true)) {
+            if (GameUpdate.get().start(this, gi, true)) {
                 if (updates != null) updates.refresh(PAGE_HOME.equals(page));
                 say(getString(R.string.pd_gu_notif));
+            } else {
+                // No build list yet (offline since install) or the sign-in can't be read: never silent.
+                say(getString(R.string.pd_gu_cant_start), Haptics.ERROR);
             }
         });
     }
@@ -710,7 +723,9 @@ public class PremiumActivity extends AppCompatActivity {
                     ? getString(R.string.pd_menu_continue_last) : getString(R.string.pd_menu_continue, model.colonyName), this::playLatest);
         // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
         if (SettingsPage.devMode()) sheet.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassic(null));
-        sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () -> openClassic("download"));
+        // Another copy of the game comes the same way as the first: our own Steam setup screen.
+        sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () ->
+                startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)));
         sheet.show();
     }
 

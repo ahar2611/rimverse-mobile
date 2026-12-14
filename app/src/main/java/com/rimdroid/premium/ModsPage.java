@@ -433,7 +433,10 @@ final class ModsPage {
         // (Off only when the launcher couldn't switch it on: then the switch still turns it on.)
         boolean locked = active && BundledMobileUiMod.lockedOn(m.packageId);
         MaterialSwitch sw = PdUi.toggle(c, active);
-        sw.setEnabled(s.editable && !locked);
+        // A locked switch is drawn as a normal ON switch (a disabled one reads as off); a tap on it
+        // falls through to the row, which says why it stays on.
+        sw.setEnabled(s.editable);
+        if (locked) { sw.setClickable(false); sw.setFocusable(false); }
         end.addView(sw);
         LinearLayout row = PdUi.row(c, m.name, sub, end);
         String ws = s.workshopIds.get(m.packageId);

@@ -46,8 +46,11 @@ public class ColonyWidget extends AppWidgetProvider {
         Context app = c.getApplicationContext();
         new Thread(() -> {
             try {
+                // Every placed widget, both sizes, from one read: a new one never shows another colony
+                // than the ones already on the home screen.
                 HomeModel m = HomeModel.load();
-                push(app, mgr, ids, m, art(m), this);
+                updateAll(app, m);
+                push(app, mgr, ids, m, art(m), this);   // the asked-for ids, even if not yet listed
             } catch (Throwable t) {
                 Log.w(TAG, "update failed", t);
             } finally {
@@ -72,8 +75,16 @@ public class ColonyWidget extends AppWidgetProvider {
         }
     }
 
+    /** One widget failing (a home screen refusing the picture) never leaves the others showing old text. */
     private static void push(Context c, AppWidgetManager mgr, int[] ids, HomeModel m, Bitmap art, ColonyWidget kind) {
-        for (int id : ids) mgr.updateAppWidget(id, views(c, m, art, kind));
+        for (int id : ids) {
+            try {
+                mgr.updateAppWidget(id, views(c, m, art, kind));
+            } catch (Throwable t) {
+                Log.w(TAG, "widget " + id + " (" + (kind.wide() ? "wide" : "small") + ") failed, text only", t);
+                try { mgr.updateAppWidget(id, views(c, m, null, kind)); } catch (Throwable ignored) { }
+            }
+        }
     }
 
     private static RemoteViews views(Context c, HomeModel m, Bitmap art, ColonyWidget kind) {
