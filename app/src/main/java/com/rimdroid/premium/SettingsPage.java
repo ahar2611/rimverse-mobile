@@ -404,6 +404,12 @@ final class SettingsPage {
         LinearLayout cr = PdUi.row(c, c.getString(R.string.pd_set_cloud_sync), null, cloud);
         cr.setOnClickListener(v -> cloud.toggle());
         PdUi.addRow(g, cr);
+        // The phone's own backup (Google account, and moving to a new phone): saves and settings only.
+        MaterialSwitch backup = PdUi.toggle(c, BackupSwitch.switchedOn(c));
+        LinearLayout bkr = PdUi.row(c, c.getString(R.string.pd_set_backup), BackupSwitch.line(c), backup);
+        backup.setOnCheckedChangeListener((b, on) -> BackupSwitch.setSwitchedOn(c, on));
+        bkr.setOnClickListener(v -> backup.toggle());
+        PdUi.addRow(g, bkr);
         addSection(col, R.string.pd_set_account, g);
     }
 
