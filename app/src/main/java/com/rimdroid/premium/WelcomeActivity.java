@@ -74,6 +74,25 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private boolean addCopy;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+
+    /** "Use a game copy": Android's file picker, then our own progress on this screen. */
+    private final androidx.activity.result.ActivityResultLauncher<String[]> gameFile =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                PremiumSetup s = PremiumSetup.get();
+                s.reset();
+                PdUi.askNotificationsOnce(this);
+                s.startFromFile(this, uri);
+                show(Mode.SETUP);
+            });
+
+    private void pickGameFile() {
+        try {
+            gameFile.launch(com.rimdroid.C.mime.GAME_ARCHIVE);
+        } catch (android.content.ActivityNotFoundException e) {
+            openClassicScreen("new_instance");   // no file picker on this phone
+        }
+    }
     private Mode mode = Mode.WELCOME;
     private SteamQrSignIn qr;
     private String formError;
@@ -228,7 +247,9 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (s.phase() == PremiumSetup.Phase.FAILED) {
+            boolean file = s.fromFile();
             s.reset();
+            if (file) { pickGameFile(); return; }   // a file that didn't work: pick it (or another) again
             if (signInOnly) { show(Mode.FORM); return; }
             SteamAccount account = SteamAccount.load(this);
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
@@ -268,7 +289,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
                 .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> openClassicScreen("gog"))
-                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), () -> openClassicScreen("new_instance"));
+                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), this::pickGameFile);
         // The classic launcher is a developer tool (as on Home).
         if (SettingsPage.devMode()) other.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null));
         other.show();
@@ -354,7 +375,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         meta.setVisibility(working ? View.GONE : View.VISIBLE);
         if (failed) {
             title.setText(R.string.pd_s_failed_title);
-            meta.setText(R.string.pd_s_failed_meta);
+            // A picked file fails for its own reasons (not a RimWorld archive, no room): say which.
+            String why = s.fromFile() ? s.error() : null;
+            if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, why));
+            else meta.setText(R.string.pd_s_failed_meta);
         } else {
             title.setText(R.string.pd_w_title);
             meta.setText(R.string.pd_w_meta);

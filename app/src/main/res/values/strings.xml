@@ -984,6 +984,7 @@ In the cloud: %2$s
     <string name="pd_s_background">Continue in background</string>
     <string name="pd_s_failed_title">That didn\'t work</string>
     <string name="pd_s_failed_meta">Check your connection and try again.</string>
+    <string name="pd_s_failed_file">%1$s. Pick the RimWorld file again, or another one.</string>
     <string name="pd_s_retry">Try again</string>
     <string name="pd_s_done">Ready</string>
     <!-- Store page -->
