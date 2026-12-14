@@ -205,6 +205,9 @@ final class ModsPage {
         s.running = InstanceShortcuts.isGameRunning(app);
         // A new game copy has no ModsConfig.xml until the game's first start: write the one it would.
         if (!s.running) ModList.ensureConfig(s.dir);
+        // The launcher's own mod (and its Harmony) as Play would set them up: after an update, or a
+        // broken copy, the list shows them right away instead of only after the next Play.
+        if (!s.running) BundledMobileUiMod.sync(app, s.dir);
         if (!s.running) s.putBack = ModSwitch.settle(app, s.dir);
         List<ModList.Mod> all = ModList.installed(s.dir);
         s.byId = ModList.byId(all);
