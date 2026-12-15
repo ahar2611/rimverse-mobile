@@ -1373,6 +1373,8 @@ In the cloud: %2$s
         <item quantity="one">Download it</item>
         <item quantity="other">Download %1$d mods</item>
     </plurals>
+    <string name="pd_mm_download_1">Download 1 mod</string>
+    <string name="pd_mm_find_1">Find 1 on the Workshop</string>
     <plurals name="pd_mm_remove">
         <item quantity="one">Take it off the list</item>
         <item quantity="other">Take them off the list</item>
