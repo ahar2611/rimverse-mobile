@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Mods that Rimverse Mobile already covers or that clash with its touch UI. overlap: covered (badge 'Not needed', stays usable), partly (badge 'Partly covered', stays usable), warn (badge 'May clash', stays usable), conflict (switched off before every start outside Developer mode), abandoned (badge 'No longer updated'; with a replacement, the Mods page offers a one-tap switch to that maintained version). Matched by Workshop id, then by packageId for hand-copied mods.",
+  "about": "Mods that Rimverse Mobile already covers or that clash with its touch UI. overlap: covered (badge 'Not needed', stays usable), partly (badge 'Partly covered', stays usable), warn (badge 'UI glitches', stays usable), conflict (badge 'Not compatible', switched off before every start outside Developer mode), abandoned (badge 'No longer updated'; with a replacement, the Mods page offers a one-tap switch to that maintained version). Matched by Workshop id, then by packageId for hand-copied mods.",
   "mods": [
     {
       "workshopId": "867467808",
