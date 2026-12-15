@@ -32,11 +32,41 @@ final class MissingMods {
 
     /** Reads files: off the UI thread. Empty when every mod that is on is installed. */
     static List<Entry> find(File savesDir, List<String> order, Map<String, ModList.Mod> installedById) {
+        return find(savesDir, order, installedById, null);
+    }
+
+    /**
+     * As above; {@code workshopByPackage} (from mod-notes.json) fills in Workshop ids that the saves
+     * don't have: a save made with local copies of mods records 0 for every one of them. Workshop
+     * mods with a known id come first, then the ones the player has to find, then DLCs.
+     */
+    static List<Entry> find(File savesDir, List<String> order, Map<String, ModList.Mod> installedById,
+                            Map<String, String> workshopByPackage) {
         List<String> ids = ModList.notInstalled(order, installedById);
         List<Entry> out = new ArrayList<>();
         if (ids.isEmpty()) return out;
         Map<String, String[]> known = fromSaves(savesDir, new HashSet<>(ids));
-        for (String id : ids) out.add(entry(id, known.get(SaveMods.norm(id))));
+        List<Entry> later = new ArrayList<>(), dlcs = new ArrayList<>();
+        for (String id : ids) {
+            Entry e = entry(id, known.get(SaveMods.norm(id)));
+            if (e.workshopId == 0 && !e.dlc && workshopByPackage != null) {
+                String ws = workshopByPackage.get(SaveMods.norm(id));
+                if (ws == null) ws = workshopByPackage.get(id);
+                long n = 0;
+                if (ws != null) try { n = Long.parseLong(ws.trim()); } catch (NumberFormatException ignored) { }
+                if (n > 0) e = new Entry(e.packageId, e.name, n, false);
+            }
+            (e.dlc ? dlcs : e.workshopId > 0 ? out : later).add(e);
+        }
+        out.addAll(later);
+        out.addAll(dlcs);
+        return out;
+    }
+
+    /** Mods the player can look for on the Workshop: not DLCs, Workshop id unknown. */
+    static List<Entry> findable(List<Entry> missing) {
+        List<Entry> out = new ArrayList<>();
+        for (Entry e : missing) if (!e.dlc && e.workshopId == 0) out.add(e);
         return out;
     }
 

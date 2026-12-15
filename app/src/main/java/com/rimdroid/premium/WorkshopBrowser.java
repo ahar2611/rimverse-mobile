@@ -74,6 +74,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     static final String EXTRA_INSTANCE = WorkshopActivity.EXTRA_INSTANCE;
     /** A Workshop id: open straight on that mod's page. */
     static final String EXTRA_ITEM = "item";
+    /** Words to search for on opening (a missing mod's name). */
+    static final String EXTRA_SEARCH = "search";
 
     private static final int PAGE = 30;
     private static final int[] WINDOW_DAYS = { 1, 7, 30, 90, 180, 365, 0 };
@@ -181,7 +183,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         loadGameInfo();
         long item = getIntent().getLongExtra(EXTRA_ITEM, -1);
         if (item > 0) openDetailById(item);
-        reload();
+        String asked = getIntent().getStringExtra(EXTRA_SEARCH);
+        if (item <= 0 && asked != null && !asked.trim().isEmpty() && search != null) {
+            search.setText(asked.trim());
+            runSearch();
+        } else {
+            reload();
+        }
     }
 
     /** Turning the phone swaps between the rail-and-grid layout and the thumb layout, keeping the list and any open page. */
@@ -2003,6 +2011,20 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         while (a < b && Character.isWhitespace(out.charAt(a))) a++;
         while (b > a && Character.isWhitespace(out.charAt(b - 1))) b--;
         return (Spanned) out.subSequence(a, b);
+    }
+
+    /** Opens the Workshop searching for {@code text}: ours, or Steam's own search page. */
+    static void openSearch(android.app.Activity from, GameInstance gi, String text) {
+        Intent i;
+        if (SettingsPage.nativeWorkshop()) {
+            i = new Intent(from, WorkshopBrowser.class).putExtra(EXTRA_INSTANCE, gi.getName()).putExtra(EXTRA_SEARCH, text);
+        } else {
+            String url = "https://steamcommunity.com/workshop/browse/?appid=294100&searchtext="
+                    + android.net.Uri.encode(text);
+            i = new Intent(from, WorkshopActivity.class).putExtra(WorkshopActivity.EXTRA_INSTANCE, gi.getName())
+                    .putExtra(WorkshopActivity.EXTRA_URL, url);
+        }
+        from.startActivity(i);
     }
 
     /** Opens the Workshop: ours, or Steam's own page when Settings says so. */

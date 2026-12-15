@@ -1375,6 +1375,15 @@ In the cloud: %2$s
         <item quantity="one">Took 1 missing mod off the list</item>
         <item quantity="other">Took %1$d missing mods off the list</item>
     </plurals>
+    <plurals name="pd_mm_find">
+        <item quantity="one">Find it on the Workshop</item>
+        <item quantity="other">Find %1$d on the Workshop</item>
+    </plurals>
+    <plurals name="pd_mm_find_title">
+        <item quantity="one">Find this mod</item>
+        <item quantity="other">Find these mods</item>
+    </plurals>
+    <string name="pd_mm_find_meta">Your saves don\'t say which Workshop item each one is. Tap a name to search for it, then pick the right one.</string>
     <string name="pd_mm_downloading">Downloading. They switch on by themselves once they\'re in.</string>
     <string name="pd_mm_failed">Couldn\'t change the mod list. Nothing was changed.</string>
     <string name="pd_ms_notice_title">A maintained version exists</string>
