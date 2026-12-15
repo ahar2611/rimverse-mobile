@@ -244,6 +244,25 @@ public final class ModList {
         }
     }
 
+    /**
+     * The mods that are really on: {@link #activeOrder} without the ids whose mod isn't installed.
+     * ModsConfig.xml can keep naming mods that were deleted or never copied back (a restored Config,
+     * a removed folder); the game skips those, so anything that shows or reports what is ON reads
+     * this. Only code that rewrites the list keeps using activeOrder, so a mod put back later comes
+     * back on, as in the game. Null when there is no ModsConfig.xml yet.
+     */
+    public static List<String> loadedOrder(File instanceDir) {
+        return loadedOrder(activeOrder(instanceDir), byId(installed(instanceDir)));
+    }
+
+    /** {@link #loadedOrder(File)} from lists already read. */
+    public static List<String> loadedOrder(List<String> active, Map<String, Mod> installedById) {
+        if (active == null) return null;
+        List<String> out = new ArrayList<>();
+        for (String id : active) if (id != null && installedById.containsKey(id)) out.add(id);
+        return out;
+    }
+
     /** Enables (appended at the end of the load order, as the game does) or disables a mod. */
     public static boolean setActive(File instanceDir, String packageId, boolean on) {
         File config = configFile(instanceDir);

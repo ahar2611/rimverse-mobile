@@ -207,6 +207,13 @@ jobs:
       - name: Clean
         run: ./gradlew clean
 
+      # Fast JVM checks of the mod-list logic, including the guard that keeps every screen reading
+      # "what is on" from one source (ModStateGuardTest). A failure stops the build before the APKs.
+      - name: Mod list checks
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.rimdroid.mods.*'
+        env:
+          ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
         env:
