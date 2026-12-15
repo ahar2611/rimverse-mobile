@@ -272,5 +272,18 @@
     "2038874626",
     "3526273433",
     "1874644848"
+  ],
+  "tested_about": "Mods we checked ourselves on a real phone and found working (PC-preview checks do not count): they count as a Works vote in the phone badge. Kept by the Mod Support thread from notes/mod-support-list.md section 5.",
+  "tested": [
+    "818773962",
+    "839005762",
+    "3526273433",
+    "1561769193",
+    "1508341791",
+    "2202185773",
+    "798158924",
+    "2773943594",
+    "867467808",
+    "761421485"
   ]
 }

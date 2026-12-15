@@ -60,6 +60,11 @@ final class ModNotes {
         final java.util.List<String> shelf = new java.util.ArrayList<>();
         /** The list had a "shelf" array (an older downloaded copy may not). */
         boolean hasShelf;
+        /** Workshop ids of mods we checked ourselves and found working: each counts as a Works vote. */
+        final java.util.Set<String> tested = new java.util.HashSet<>();
+        boolean hasTested;
+
+        boolean tested(String workshopId) { return workshopId != null && tested.contains(workshopId); }
 
         /** The note for a mod: by its Workshop id, else by its packageId (a copy made by hand). */
         Note find(String workshopId, String packageId) {
@@ -93,7 +98,7 @@ final class ModNotes {
                 Log.w(TAG, "Downloaded mod notes unreadable, using the bundled copy: " + e);
             }
         }
-        if (n == null || !n.hasShelf) {
+        if (n == null || !n.hasShelf || !n.hasTested) {
             Notes bundled;
             try (InputStream in = c.getAssets().open(ASSET)) {
                 bundled = parse(read(in));
@@ -103,7 +108,10 @@ final class ModNotes {
             }
             // A downloaded list from before the shelf existed keeps the shelf that shipped in the APK.
             if (n == null) n = bundled;
-            else n.shelf.addAll(bundled.shelf);
+            else {
+                if (!n.hasShelf) n.shelf.addAll(bundled.shelf);
+                if (!n.hasTested) n.tested.addAll(bundled.tested);
+            }
         }
         cached = n;
         return n;
@@ -125,12 +133,13 @@ final class ModNotes {
                     if (h.getResponseCode() != 200) return;
                     String body;
                     try (InputStream in = h.getInputStream()) { body = read(in); }
-                    Notes n = parse(body);   // only a list that reads is kept
+                    parse(body);   // only a list that reads is kept
                     File dir = f.getParentFile();
                     if (dir != null && !dir.isDirectory() && !dir.mkdirs()) return;
                     File tmp = new File(f.getPath() + ".tmp");
                     try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
-                    if (tmp.renameTo(f)) cached = n;
+                    // The next load() reads it again, filling any part an older list lacks from the APK copy.
+                    if (tmp.renameTo(f)) cached = null;
                 } finally {
                     h.disconnect();
                 }
@@ -203,6 +212,9 @@ final class ModNotes {
         JSONArray shelf = root.optJSONArray("shelf");
         out.hasShelf = shelf != null;
         if (shelf != null) for (int i = 0; i < shelf.length(); i++) out.shelf.add(shelf.getString(i));
+        JSONArray tested = root.optJSONArray("tested");
+        out.hasTested = tested != null;
+        if (tested != null) for (int i = 0; i < tested.length(); i++) out.tested.add(tested.getString(i));
         for (int i = 0; i < mods.length(); i++) {
             JSONObject o = mods.getJSONObject(i);
             Note n = new Note(o.optString("name"), o.optString("overlap"), o.optString("note"));

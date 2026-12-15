@@ -746,6 +746,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     private PhoneVotes.Vote vote(WorkshopApi.Item it) { return votes.get(String.valueOf(it.id)); }
 
+    /** We checked this mod ourselves and it works: counts as a Works vote in the one phone badge. */
+    private boolean checked(WorkshopApi.Item it) {
+        return !it.collection && ModNotes.load(this).tested(String.valueOf(it.id));
+    }
+
     // ---- Loading ----
 
     private void reload() {
@@ -894,8 +899,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         PhoneVotes.Vote v = vote(it);
         String verdict = v == null ? null : v.verdict;
         switch (phoneFilter) {
-            case 1: return "works".equals(verdict);
-            case 2: return verdict == null;
+            case 1: return PhoneVotes.works(v, checked(it));
+            case 2: return verdict == null && !checked(it);
             case 3: return !"broken".equals(verdict);
             default: return true;
         }
@@ -982,7 +987,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
         PhoneVotes.Vote v = vote(it);
-        String badge = PhoneVotes.badge(this, v);
+        boolean ours = checked(it);
+        String badge = PhoneVotes.badge(this, v, ours);
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
         if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
@@ -994,7 +1000,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             t.setTextColor(PdUi.FAINT);
         } else {
             t.setText(badge);
-            t.setTextColor(PhoneVotes.color(v));
+            t.setTextColor(PhoneVotes.color(v, ours));
         }
     }
 
@@ -1745,12 +1751,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (fit != null) chips.addView(PdUi.badge(this, fit, fit.equals(getString(R.string.pd_wb_works_with_game)) ? PdUi.OK : PdUi.WARN));
             if (PhoneVotes.switchedOn()) {
                 PhoneVotes.Vote v = vote(it);
-                String b = PhoneVotes.badge(this, v);
+                boolean ours = checked(it);
+                String b = PhoneVotes.badge(this, v, ours);
                 // Same words as the card in the list: a must-support mod with no votes yet is supported.
                 boolean backed = b == null && supported.contains(String.valueOf(it.id));
                 if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
                         b != null ? b : getString(backed ? R.string.pd_wb_supported : R.string.pd_wb_untested),
-                        b != null ? PhoneVotes.color(v) : PdUi.MUTED));
+                        b != null ? PhoneVotes.color(v, ours) : PdUi.MUTED));
             }
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);

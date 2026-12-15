@@ -737,14 +737,16 @@ final class ModsPage {
         }
         String ws = s.workshopIds.get(m.packageId);
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
-        String voteText = PhoneVotes.badge(c, vote);
+        // One phone badge: players' votes, with our own checks counted as a Works result.
+        boolean ours = s.notes != null && s.notes.tested(ws);
+        String voteText = PhoneVotes.badge(c, vote, ours);
         ModNotes.Note note = s.notes == null ? null : s.notes.find(ws, m.packageId);
         String noteText = ModNotes.badge(c, note);
         if ((voteText != null || noteText != null) && row.getChildAt(0) instanceof LinearLayout) {
             // One line of small labels under the name: how it does on phones, then what Rimverse covers.
             LinearLayout badges = new LinearLayout(c);
             badges.setOrientation(LinearLayout.HORIZONTAL);
-            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote)));
+            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours)));
             if (noteText != null) {
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
                 if (voteText != null) nlp.setMarginStart(PdUi.dp(c, 6));
