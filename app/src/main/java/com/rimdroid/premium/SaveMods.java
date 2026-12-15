@@ -80,6 +80,22 @@ final class SaveMods {
         return s.endsWith("_steam") ? s.substring(0, s.length() - 6) : s;
     }
 
+    private static final java.util.regex.Pattern LI = java.util.regex.Pattern.compile("<li>(.*?)</li>", java.util.regex.Pattern.DOTALL);
+
+    /** The &lt;li&gt; items of one list in a save's &lt;meta&gt; (modIds, modNames, modSteamIds). */
+    static List<String> metaList(String meta, String tag, boolean lower) {
+        List<String> out = new ArrayList<>();
+        int a = meta.indexOf("<" + tag + ">");
+        int b = a < 0 ? -1 : meta.indexOf("</" + tag + ">", a);
+        if (a < 0 || b < 0) return out;
+        java.util.regex.Matcher m = LI.matcher(meta.substring(a, b));
+        while (m.find()) {
+            String v = HomeModel.unescape(m.group(1).trim());
+            out.add(lower ? v.toLowerCase(Locale.ROOT) : v);
+        }
+        return out;
+    }
+
     /** What is on the phone now, read once for every card. */
     static final class Now {
         final List<String> active;

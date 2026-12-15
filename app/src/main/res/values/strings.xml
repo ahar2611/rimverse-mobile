@@ -1355,6 +1355,28 @@ In the cloud: %2$s
     <string name="pd_ms_put_back">Couldn\'t get the maintained version, so %1$s is back on</string>
     <string name="pd_ms_undone">Back to the old versions</string>
     <string name="pd_ms_failed">Couldn\'t switch. Nothing was changed.</string>
+    <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
+    <plurals name="pd_mm_title">
+        <item quantity="one">%1$s is on but not on this phone</item>
+        <item quantity="other">%1$s mods are on but not on this phone</item>
+    </plurals>
+    <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
+    <string name="pd_mm_more">%1$s and %2$d more</string>
+    <string name="pd_mm_dlc">%1$s (DLC)</string>
+    <plurals name="pd_mm_download">
+        <item quantity="one">Download it</item>
+        <item quantity="other">Download %1$d mods</item>
+    </plurals>
+    <plurals name="pd_mm_remove">
+        <item quantity="one">Take it off the list</item>
+        <item quantity="other">Take them off the list</item>
+    </plurals>
+    <plurals name="pd_mm_removed">
+        <item quantity="one">Took 1 missing mod off the list</item>
+        <item quantity="other">Took %1$d missing mods off the list</item>
+    </plurals>
+    <string name="pd_mm_downloading">Downloading. They switch on by themselves once they\'re in.</string>
+    <string name="pd_mm_failed">Couldn\'t change the mod list. Nothing was changed.</string>
     <string name="pd_ms_notice_title">A maintained version exists</string>
     <string name="pd_ms_notice_meta">The same mod, still getting updates from the community.</string>
     <string name="pd_ms_get_maintained">Get the maintained version</string>
