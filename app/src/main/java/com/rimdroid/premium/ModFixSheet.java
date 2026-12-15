@@ -26,9 +26,12 @@ final class ModFixSheet implements WorkshopDownload.Watcher {
     private final SaveFiles.Save save;
     private final SaveMods.Check check;
     private final Runnable afterFix;
-    /** The Download button of the mod being fetched, and that mod, while a download runs. */
-    private TextView waiting;
-    private SaveMods.Entry waitingFor;
+    /** The Download buttons of the mods being fetched (or waiting their turn), and their mods. */
+    private final java.util.Map<TextView, SaveMods.Entry> waiting = new java.util.LinkedHashMap<>();
+    /** Workshop ids known without the network: mod-notes.json and ids found before. */
+    private java.util.Map<String, String> known = java.util.Collections.emptyMap();
+    /** Rows whose Workshop id is still unknown: their end slot, to swap Find for Download once found. */
+    private final java.util.Map<SaveMods.Entry, android.widget.FrameLayout> unresolved = new java.util.LinkedHashMap<>();
 
     ModFixSheet(PremiumActivity host, SaveFiles.Save save, SaveMods.Check check, Runnable afterFix) {
         this.host = host;
@@ -39,6 +42,8 @@ final class ModFixSheet implements WorkshopDownload.Watcher {
     }
 
     void show() {
+        ModNotes.Notes notes = ModNotes.load(c);
+        known = WorkshopLookup.known(c, notes == null ? null : notes.workshopByPackage);
         boolean port = PdUi.portrait(c);
         LinearLayout body = new LinearLayout(c);
         body.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
@@ -83,6 +88,28 @@ final class ModFixSheet implements WorkshopDownload.Watcher {
                 .cancelLabel(c.getString(R.string.pd_mf_not_now))
                 .confirm(c.getString(R.string.pd_mf_fix), false, this::fixAndPlay)
                 .show();
+        lookUp();
+    }
+
+    /** Searches the Workshop for the rows that only have Find; a match becomes a Download button. */
+    private void lookUp() {
+        if (unresolved.isEmpty()) return;
+        java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
+        for (SaveMods.Entry e : unresolved.keySet()) names.put(e.packageId, e.name);
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            java.util.Map<String, Long> found = WorkshopLookup.search(app, names);
+            if (found.isEmpty()) return;
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                for (java.util.Map.Entry<SaveMods.Entry, android.widget.FrameLayout> u : unresolved.entrySet()) {
+                    Long ws = found.get(SaveMods.norm(u.getKey().packageId));
+                    if (ws == null) continue;
+                    u.getValue().removeAllViews();
+                    u.getValue().addView(downloadButton(u.getKey(), ws));
+                }
+            });
+        }, "rd-modfix-lookup").start();
     }
 
     private LinearLayout column() {
@@ -99,21 +126,37 @@ final class ModFixSheet implements WorkshopDownload.Watcher {
 
     private View missingRow(SaveMods.Entry e) {
         View end;
-        String sub = null;
         if (e.installed) {
             end = PdUi.text(c, c.getString(R.string.pd_mf_turns_on), 12.5f, 600, PdUi.OK);
-        } else if (e.workshopId > 0) {
-            TextView b = PdUi.ghostButton(c, c.getString(R.string.pd_mf_download), null);
-            b.setTextSize(13);
-            b.setOnClickListener(v -> download(e, b));
-            if (WorkshopDownload.get().isRunning()) { downloading(b); watch(e, b); }
-            b.setLayoutParams(new LinearLayout.LayoutParams(-2, PdUi.dp(c, 40)));
-            end = b;
         } else {
-            end = null;
-            sub = c.getString(R.string.pd_mf_not_here);
+            long ws = e.workshopId > 0 ? e.workshopId : WorkshopLookup.known(known, e.packageId);
+            android.widget.FrameLayout slot = new android.widget.FrameLayout(c);
+            if (ws > 0) {
+                slot.addView(downloadButton(e, ws));
+            } else {
+                // Not known yet: Find opens the Workshop search; a search runs meanwhile and swaps in Download.
+                TextView f = PdUi.ghostButton(c, c.getString(R.string.pd_mf_find), v -> find(e));
+                f.setTextSize(13);
+                slot.addView(f, new android.widget.FrameLayout.LayoutParams(-2, PdUi.dp(c, 40)));
+                unresolved.put(e, slot);
+            }
+            end = slot;
         }
-        return row(e.name, sub, end);
+        return row(e.name, e.installed ? null : c.getString(R.string.pd_mf_not_here), end);
+    }
+
+    private TextView downloadButton(SaveMods.Entry e, long ws) {
+        TextView b = PdUi.ghostButton(c, c.getString(R.string.pd_mf_download), null);
+        b.setTextSize(13);
+        b.setOnClickListener(v -> download(e, ws, b));
+        if (WorkshopDownload.get().busyWith(ws)) { downloading(b); watch(e, b); }
+        b.setLayoutParams(new android.widget.FrameLayout.LayoutParams(-2, PdUi.dp(c, 40)));
+        return b;
+    }
+
+    private void find(SaveMods.Entry e) {
+        GameInstance gi = host.instance();
+        if (gi != null) WorkshopBrowser.openSearch(host, gi, e.name);
     }
 
     private LinearLayout row(String title, String sub, View end) {
@@ -148,52 +191,52 @@ final class ModFixSheet implements WorkshopDownload.Watcher {
         b.setAlpha(0.6f);
     }
 
-    /** One mod, through the same background download as the Workshop (it switches it on when done). */
-    private void download(SaveMods.Entry e, TextView b) {
+    /** One mod, through the same background download as the Workshop (it switches it on when done); queues behind one running. */
+    private void download(SaveMods.Entry e, long ws, TextView b) {
         GameInstance gi = host.instance();
-        if (gi == null || WorkshopDownload.get().isRunning()) return;
+        if (gi == null) return;
         PdUi.askNotificationsOnce(host);
-        if (WorkshopDownload.get().start(host, gi, Collections.singletonMap(e.workshopId, e.name))) {
+        if (WorkshopDownload.get().add(host, gi, Collections.singletonMap(ws, e.name))) {
             downloading(b);
             watch(e, b);
         }
     }
 
-    /** Follows the download, so the row says how it went even if the app was away meanwhile. */
+    /** Follows the download, so each row says how it went even if the app was away meanwhile. */
     private void watch(SaveMods.Entry e, TextView b) {
-        waiting = b;
-        waitingFor = e;
+        waiting.put(b, e);
         WorkshopDownload.get().setView(this);
     }
 
     @Override public void onDownloadChanged() {
-        if (WorkshopDownload.get().isRunning() || waiting == null) return;
+        if (WorkshopDownload.get().isRunning() || waiting.isEmpty()) return;
         WorkshopDownload.get().clearView(this);
-        TextView b = waiting;
-        SaveMods.Entry e = waitingFor;
-        waiting = null;
-        waitingFor = null;
+        java.util.Map<TextView, SaveMods.Entry> done = new java.util.LinkedHashMap<>(waiting);
+        waiting.clear();
         GameInstance gi = host.instance();
         if (gi == null) return;
         File dir = new File(gi.getGamePath());
         new Thread(() -> {
-            boolean have = false;
-            for (com.rimdroid.mods.ModList.Mod m : com.rimdroid.mods.ModList.installed(dir))
-                if (SaveMods.norm(m.packageId).equals(e.packageId)) { have = true; break; }
-            boolean added = have;
+            java.util.Set<String> have = new java.util.HashSet<>();
+            for (com.rimdroid.mods.ModList.Mod m : com.rimdroid.mods.ModList.installed(dir)) have.add(SaveMods.norm(m.packageId));
             host.runOnUiThread(() -> {
                 if (host.isFinishing()) return;
-                if (added) {
-                    Haptics.play(host, Haptics.SUCCESS);
-                    b.setText(R.string.pd_mf_added);
-                    b.setTextColor(PdUi.OK);
-                    b.setAlpha(1f);
-                    b.setEnabled(false);
-                } else {
-                    b.setText(R.string.pd_mf_download);
-                    b.setAlpha(1f);
-                    b.setEnabled(true);
+                boolean any = false;
+                for (java.util.Map.Entry<TextView, SaveMods.Entry> d : done.entrySet()) {
+                    TextView b = d.getKey();
+                    if (have.contains(d.getValue().packageId)) {
+                        any = true;
+                        b.setText(R.string.pd_mf_added);
+                        b.setTextColor(PdUi.OK);
+                        b.setAlpha(1f);
+                        b.setEnabled(false);
+                    } else {
+                        b.setText(R.string.pd_mf_download);
+                        b.setAlpha(1f);
+                        b.setEnabled(true);
+                    }
                 }
+                if (any) Haptics.play(host, Haptics.SUCCESS);
             });
         }, "rd-modfix-check").start();
     }
