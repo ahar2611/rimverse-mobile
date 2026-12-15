@@ -743,6 +743,7 @@ In the cloud: %2$s
     <string name="pd_mf_by">by %1$s</string>
     <string name="pd_mf_download">Download</string>
     <string name="pd_mf_downloading">Downloading</string>
+    <string name="pd_mf_find">Find</string>
     <string name="pd_mf_added">Added</string>
     <string name="pd_mf_turns_on">Turns on</string>
     <string name="pd_mf_not_here">Not on this phone</string>

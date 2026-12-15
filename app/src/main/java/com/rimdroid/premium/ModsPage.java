@@ -234,6 +234,15 @@ final class ModsPage {
         new Thread(() -> {
             State s = load(app, gi);
             host.runOnUiThread(() -> fill(s));
+            // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
+            Map<String, String> names = new java.util.LinkedHashMap<>();
+            for (MissingMods.Entry e : MissingMods.findable(s.missing))
+                if (WorkshopLookup.worthSearching(app, e.packageId)) names.put(e.packageId, e.name);
+            if (!names.isEmpty() && !WorkshopLookup.search(app, names).isEmpty()) {
+                State again = load(app, gi);
+                again.votes = s.votes;
+                host.runOnUiThread(() -> fill(again));
+            }
             // Phone votes (D5): the kept copy shows at once; a newer one fills in when it arrives.
             Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
             if (fresh != null) host.runOnUiThread(() -> { s.votes = fresh; fill(s); });
@@ -269,7 +278,7 @@ final class ModsPage {
         s.notes = ModNotes.load(app);
         if (s.editable && s.order != null)
             s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId,
-                    s.notes == null ? null : s.notes.workshopByPackage);
+                    WorkshopLookup.known(app, s.notes == null ? null : s.notes.workshopByPackage));
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
         if (s.editable) {
             Set<Long> here = new HashSet<>();
