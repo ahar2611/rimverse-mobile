@@ -499,7 +499,7 @@ final class ModsPage {
         } else if (!get.isEmpty()) {
             int k = get.size();
             TextView go = PdUi.fitOneLine(PdUi.primaryButton(c,
-                    c.getResources().getQuantityString(R.plurals.pd_mm_download, k, k), v -> downloadMissing(get)));
+                    downloadLabel(k, s.missing.size()), v -> downloadMissing(get)));
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, h);
             gl.topMargin = PdUi.dp(c, 14);
             offerCard.addView(go, gl);
@@ -508,7 +508,7 @@ final class ModsPage {
         if (!look.isEmpty()) {
             int k = look.size();
             TextView find = PdUi.fitOneLine(PdUi.ghostButton(c,
-                    c.getResources().getQuantityString(R.plurals.pd_mm_find, k, k), v -> findMissing(look)));
+                    findLabel(k, s.missing.size()), v -> findMissing(look)));
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, h);
             fl.topMargin = PdUi.dp(c, first ? 14 : 8);
             offerCard.addView(find, fl);
@@ -560,13 +560,22 @@ final class ModsPage {
                 .icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER)
                 .message(msg);
         if (!busy && !get.isEmpty())
-            sheet.item(R.drawable.ic_pd_s_download, c.getResources().getQuantityString(R.plurals.pd_mm_download, get.size(), get.size()),
+            sheet.item(R.drawable.ic_pd_s_download, downloadLabel(get.size(), n),
                     () -> downloadMissing(get));
         if (!look.isEmpty())
-            sheet.item(R.drawable.ic_pd_search, c.getResources().getQuantityString(R.plurals.pd_mm_find, look.size(), look.size()),
+            sheet.item(R.drawable.ic_pd_search, findLabel(look.size(), n),
                     () -> findMissing(look));
         sheet.danger(c.getResources().getQuantityString(R.plurals.pd_mm_remove, n), () -> removeMissing(s));
         sheet.cancelLabel(c.getString(R.string.pd_ms_not_now)).show();
+    }
+
+    /** "Download it" only when it is the one missing mod; one of several says "Download 1 mod". */
+    private String downloadLabel(int k, int of) {
+        return k == 1 && of > 1 ? c.getString(R.string.pd_mm_download_1) : c.getResources().getQuantityString(R.plurals.pd_mm_download, k, k);
+    }
+
+    private String findLabel(int k, int of) {
+        return k == 1 && of > 1 ? c.getString(R.string.pd_mm_find_1) : c.getResources().getQuantityString(R.plurals.pd_mm_find, k, k);
     }
 
     private String missingName(MissingMods.Entry e) {
