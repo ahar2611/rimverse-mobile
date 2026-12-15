@@ -1,5 +1,7 @@
 package com.rimdroid;
 
+import android.util.Log;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -88,36 +90,65 @@ public final class ModImporter {
                 if (destName.isEmpty()) destName = sanitize(fallbackName);
                 if (destName.isEmpty()) destName = "mod";
 
-                File destDir = new File(modsDir, destName);
+                File finalDir = new File(modsDir, destName);
+                // Built next to Mods (never inside it, where the game would load a half copy) and
+                // swapped in only once whole. The old copy goes only after the new one is in place:
+                // a failed update (no room, a bad zip) used to leave the mod deleted while
+                // ModsConfig.xml still had it on.
+                File stage = new File(modsDir.getParentFile(), ".rd_import");
+                File destDir = new File(stage, destName);
                 deleteRecursive(destDir);
                 if (!destDir.mkdirs()) { r.errors.add("Cannot create " + destName); continue; }
                 String destCanon = destDir.getCanonicalPath();
+                try {
+                    Enumeration<? extends ZipEntry> e2 = zf.entries();
+                    while (e2.hasMoreElements()) {
+                        ZipEntry ze = e2.nextElement();
+                        String name = ze.getName().replace('\\', '/');
+                        if (!prefix.isEmpty() && !name.startsWith(prefix)) continue;
+                        String rel = prefix.isEmpty() ? name : name.substring(prefix.length());
+                        if (rel.isEmpty()) continue;
 
-                Enumeration<? extends ZipEntry> e2 = zf.entries();
-                while (e2.hasMoreElements()) {
-                    ZipEntry ze = e2.nextElement();
-                    String name = ze.getName().replace('\\', '/');
-                    if (!prefix.isEmpty() && !name.startsWith(prefix)) continue;
-                    String rel = prefix.isEmpty() ? name : name.substring(prefix.length());
-                    if (rel.isEmpty()) continue;
+                        File out = new File(destDir, rel);
+                        // zip-slip guard
+                        String outCanon = out.getCanonicalPath();
+                        if (!outCanon.equals(destCanon) && !outCanon.startsWith(destCanon + File.separator)) continue;
 
-                    File out = new File(destDir, rel);
-                    // zip-slip guard
-                    String outCanon = out.getCanonicalPath();
-                    if (!outCanon.equals(destCanon) && !outCanon.startsWith(destCanon + File.separator)) continue;
-
-                    if (ze.isDirectory()) {
-                        out.mkdirs();
-                    } else {
-                        File parent = out.getParentFile();
-                        if (parent != null) parent.mkdirs();
-                        try (InputStream in = zf.getInputStream(ze)) {
-                            copy(in, out);
+                        if (ze.isDirectory()) {
+                            out.mkdirs();
+                        } else {
+                            File parent = out.getParentFile();
+                            if (parent != null) parent.mkdirs();
+                            try (InputStream in = zf.getInputStream(ze)) {
+                                copy(in, out);
+                            }
                         }
                     }
+                    // Which Workshop version this is, and when it came: the mods screen's update check.
+                    com.rimdroid.mods.ModUpdates.writeMarker(destDir, zf.getComment());
+                } catch (IOException ex) {
+                    deleteRecursive(destDir);   // the installed copy, if any, is untouched
+                    r.errors.add(destName + ": " + (ex.getMessage() != null ? ex.getMessage() : "I/O error"));
+                    continue;
                 }
-                // Which Workshop version this is, and when it came: the mods screen's update check.
-                com.rimdroid.mods.ModUpdates.writeMarker(destDir, zf.getComment());
+                File old = new File(stage, destName + ".old");
+                deleteRecursive(old);
+                if (finalDir.exists() && !finalDir.renameTo(old)) {
+                    deleteRecursive(destDir);
+                    r.errors.add("Cannot replace " + destName);
+                    continue;
+                }
+                if (!destDir.renameTo(finalDir)) {
+                    // Put the old copy back rather than leave the mod missing.
+                    if (old.exists() && !old.renameTo(finalDir)) Log.w("RimDroid/ModImporter", "old copy of " + destName + " kept in " + old);
+                    deleteRecursive(destDir);
+                    r.errors.add("Cannot move " + destName + " into Mods");
+                    continue;
+                }
+                deleteRecursive(old);
+                String[] left = stage.list();
+                if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
+                    stage.delete();
                 r.imported.add(destName);
             }
 
