@@ -204,6 +204,7 @@ final class ModsPage {
         boolean running;
         boolean editable;
         List<ModList.Mod> mods = new ArrayList<>();
+        /** The mods really on: active in ModsConfig AND installed (ModList.loadedOrder). */
         Set<String> active = new HashSet<>();
         List<String> order;
         ModSorter.Result sorted;
@@ -246,7 +247,7 @@ final class ModsPage {
         s.order = ModList.activeOrder(s.dir);
         s.editable = !s.running && s.order != null;
         if (s.order != null) {
-            s.active.addAll(s.order);
+            s.active.addAll(ModList.loadedOrder(s.order, s.byId));
             s.sorted = ModSorter.sort(s.order, s.byId, CommunityRules.load(app));
         }
         // A fixed order (the built-in mod, then A to Z): a row never moves under the finger.

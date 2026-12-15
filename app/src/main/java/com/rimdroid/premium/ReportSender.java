@@ -102,7 +102,7 @@ final class ReportSender {
                 File dir = new File(gi.getGamePath());
                 Map<String, ModList.Mod> mods = ModList.byId(ModList.installed(dir));
                 JsonArray a = new JsonArray();
-                for (String id : ModList.activeOrder(dir)) {
+                for (String id : ModList.loadedOrder(ModList.activeOrder(dir), mods)) {
                     ModList.Mod m = mods.get(id);
                     if (m != null && m.official) continue;
                     a.add(m != null && m.name != null ? m.name : id);

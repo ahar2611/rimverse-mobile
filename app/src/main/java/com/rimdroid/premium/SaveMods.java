@@ -85,8 +85,10 @@ final class SaveMods {
         final List<String> active;
         final Map<String, ModList.Mod> installed = new LinkedHashMap<>();
         Now(File gameDir) {
-            active = ModList.activeOrder(gameDir);
-            for (ModList.Mod m : ModList.installed(gameDir)) installed.put(norm(m.packageId), m);
+            List<ModList.Mod> all = ModList.installed(gameDir);
+            // Only mods really on: a ModsConfig entry for a deleted mod is neither "on now" nor "extra".
+            active = ModList.loadedOrder(ModList.activeOrder(gameDir), ModList.byId(all));
+            for (ModList.Mod m : all) installed.put(norm(m.packageId), m);
         }
     }
 

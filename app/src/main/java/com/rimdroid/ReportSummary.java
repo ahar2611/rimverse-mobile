@@ -134,10 +134,15 @@ public final class ReportSummary {
         sb.append('\n');
         String env = s.getEnvVars();
         if (env != null && !env.trim().isEmpty()) sb.append("Env vars : ").append(env.trim()).append('\n');
-        List<String> active = com.rimdroid.mods.ModList.activeOrder(gamePath);
+        List<String> listed = com.rimdroid.mods.ModList.activeOrder(gamePath);   // raw list: counted against the loaded one below
+        List<String> active = listed == null ? null : com.rimdroid.mods.ModList.loadedOrder(listed,
+                com.rimdroid.mods.ModList.byId(com.rimdroid.mods.ModList.installed(gamePath)));
         if (active == null) {
             sb.append("Mods     : no ModsConfig.xml yet (the game was never started)\n");
         } else {
+            if (listed.size() > active.size())
+                sb.append("Mods     : ").append(listed.size() - active.size())
+                  .append(" listed in ModsConfig.xml but not installed (the game skips them)\n");
             List<String> mods = new ArrayList<>();
             for (String id : active) if (!id.startsWith("ludeon.rimworld")) mods.add(id);
             sb.append("Mods     : ").append(mods.size()).append(" active");
@@ -189,7 +194,7 @@ public final class ReportSummary {
         }
         if (gi != null && gamePath != null) {
             // An active DLC missing from the game folder: the world loads grey, with nothing on it.
-            List<String> active = com.rimdroid.mods.ModList.activeOrder(gamePath);
+            List<String> active = com.rimdroid.mods.ModList.activeOrder(gamePath);   // raw list: finds ids with no folder
             if (active != null) for (String id : active) {
                 if (!id.startsWith("ludeon.rimworld.")) continue;
                 String name = id.substring("ludeon.rimworld.".length());
