@@ -1360,6 +1360,12 @@ In the cloud: %2$s
         <item quantity="one">%1$s is on but not on this phone</item>
         <item quantity="other">%1$s mods are on but not on this phone</item>
     </plurals>
+    <plurals name="pd_mm_short">
+        <item quantity="one">%1$d mod on but missing</item>
+        <item quantity="other">%1$d mods on but missing</item>
+    </plurals>
+    <string name="pd_mm_short_one">%1$s is on but missing</string>
+    <string name="pd_mm_fix">Fix</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
     <string name="pd_mm_more">%1$s and %2$d more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
