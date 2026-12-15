@@ -110,7 +110,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     // L6: the "Runs well on phones" shelf above the front page's list.
     private final List<WorkshopApi.Item> shelfItems = new ArrayList<>();
     private boolean shelfAsked;
-    /** The must-support list (mod-notes.json "shelf"): mods we keep working, so not "not tested". */
 
     // The list.
     private final List<WorkshopApi.Item> loaded = new ArrayList<>();
@@ -706,25 +705,14 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }, "rd-wb-info").start();
     }
 
-    /**
-     * L6: the must-support list (mod-notes.json "shelf", in its order), then mods whose phone votes are
-     * mostly Works with 3+ votes. Never a mod we switch off or one Rimverse makes unneeded, never one
-     * voted broken. Runs on a worker thread.
-     */
+    /** L6: the shelf, only mods whose badge says "Works on phone" (PhoneVotes.shelfIds). Worker thread. */
     private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
         ModNotes.Notes notes = ModNotes.load(app);
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
-        java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
-        for (Map.Entry<String, PhoneVotes.Vote> e : v.entrySet()) if (PhoneVotes.runsWell(e.getValue())) ids.add(e.getKey());
         List<Long> want = new ArrayList<>();
-        for (String id : ids) {
-            ModNotes.Note n = notes.find(id, null);
-            if (n != null && (n.conflict() || ModNotes.COVERED.equals(n.overlap))) continue;
-            PhoneVotes.Vote vote = v.get(id);
-            if (vote != null && "broken".equals(vote.verdict)) continue;
+        for (String id : PhoneVotes.shelfIds(notes, v, 40)) {
             try { want.add(Long.parseLong(id)); } catch (NumberFormatException ignored) {}
-            if (want.size() >= 40) break;
         }
         List<WorkshopApi.Item> got;
         try { got = WorkshopApi.get().details(want); }

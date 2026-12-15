@@ -236,7 +236,7 @@
       "note": "Rimverse's colonist strip already colours each portrait ring by mood, from extreme break risk to happy. It still works if you want its colours on the vanilla bar."
     }
   ],
-  "shelfAbout": "Workshop ids for the 'Runs well on phones' shelf (L6): the must-support list (Dec 13), in this order, then any mod whose phone votes are mostly Works with 3+ votes. Conflict and 'covered' mods never show.",
+  "shelfAbout": "Order for the 'Runs well on phones' shelf (L6): the must-support list (Dec 13). The shelf only shows mods whose badge says Works on phone (in tested, or voted Works), in this order, then the rest of tested, then mods voted Works by 3+ players. Conflict and 'covered' mods never show.",
   "shelf": [
     "1561769193",
     "730936602",
