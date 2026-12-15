@@ -72,6 +72,30 @@ final class PhoneVotes {
         }
     }
 
+    /**
+     * One phone badge: players' votes, with our own checks counted as a Works result. A mod we checked
+     * shows "Works on phone" even with no votes; players' Slow or Broken still wins over our check.
+     */
+    static String badge(Context c, Vote v, boolean weChecked) {
+        if (weChecked && !bad(v)) {
+            return v != null && "works".equals(v.verdict)
+                    ? c.getString(com.rimdroid.R.string.pd_votes_works, v.works)
+                    : c.getString(com.rimdroid.R.string.pd_votes_works_checked);
+        }
+        return badge(c, v);
+    }
+
+    static int color(Vote v, boolean weChecked) { return weChecked && !bad(v) ? PdUi.OK : color(v); }
+
+    /** Works on phones, by votes or by our own check (the Workshop's "Works on phones" filter). */
+    static boolean works(Vote v, boolean weChecked) {
+        return weChecked ? !bad(v) : v != null && "works".equals(v.verdict);
+    }
+
+    private static boolean bad(Vote v) {
+        return v != null && ("slow".equals(v.verdict) || "broken".equals(v.verdict));
+    }
+
     /** Badge colour for a verdict: green, amber or warm red. */
     static int color(Vote v) {
         if (v == null || v.verdict == null) return PdUi.MUTED;

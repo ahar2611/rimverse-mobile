@@ -385,9 +385,12 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
         /** "works|Works on phone · 14", "slow|…", "broken|…", or "" for no badge. */
         @android.webkit.JavascriptInterface
         public String voteBadge(String id) {
-            PhoneVotes.Vote v = votes.get(id == null ? "" : id.trim());
-            String text = PhoneVotes.badge(WorkshopActivity.this, v);
-            return text == null ? "" : v.verdict + "|" + text;
+            String key = id == null ? "" : id.trim();
+            PhoneVotes.Vote v = votes.get(key);
+            boolean ours = ModNotes.load(WorkshopActivity.this).tested(key);
+            String text = PhoneVotes.badge(WorkshopActivity.this, v, ours);
+            if (text == null) return "";
+            return (PhoneVotes.works(v, ours) ? "works" : v.verdict) + "|" + text;
         }
 
         @android.webkit.JavascriptInterface
