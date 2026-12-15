@@ -107,6 +107,7 @@ public class ReportActivity extends AppCompatActivity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        PdUi.fadeV(scroll);
         FrameLayout center = new FrameLayout(this);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -296,7 +297,7 @@ public class ReportActivity extends AppCompatActivity {
                 | (lines > 1 ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
-        if (lines > 1) { e.setGravity(Gravity.TOP | Gravity.START); e.setMinLines(lines); }
+        if (lines > 1) { e.setGravity(Gravity.TOP | Gravity.START); e.setMinLines(lines); PdUi.fadeV(e, 12); }
         return e;
     }
 

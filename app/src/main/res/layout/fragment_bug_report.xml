@@ -2,6 +2,8 @@
 <!-- Report a bug (BugReportFragment): which game, how to send by email, and
      the way without a mail app - the address and Save report to a file. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:requiresFadingEdge="vertical"
+    android:fadingEdgeLength="24dp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

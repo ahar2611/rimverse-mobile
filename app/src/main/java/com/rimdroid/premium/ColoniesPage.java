@@ -91,6 +91,7 @@ final class ColoniesPage {
             list.setOrientation(LinearLayout.VERTICAL);
             ScrollView sv = new ScrollView(c);
             sv.setVerticalScrollBarEnabled(false);
+            PdUi.fadeV(sv);
             sv.setClipToPadding(false);
             sv.addView(list, new FrameLayout.LayoutParams(-1, -2));
             body.addView(sv, new FrameLayout.LayoutParams(-1, -1));
@@ -98,6 +99,7 @@ final class ColoniesPage {
             list.setOrientation(LinearLayout.HORIZONTAL);
             HorizontalScrollView hs = new HorizontalScrollView(c);
             hs.setHorizontalScrollBarEnabled(false);
+            PdUi.fadeH(hs);
             hs.setClipToPadding(false);
             // A few cards stretch to the full width, so they line up with the buttons below.
             hs.setFillViewport(true);

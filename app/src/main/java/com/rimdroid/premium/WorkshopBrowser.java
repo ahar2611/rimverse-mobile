@@ -271,6 +271,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         rail.addView(head);
         ScrollView railScroll = new ScrollView(this);
         railScroll.setVerticalScrollBarEnabled(false);
+        PdUi.fadeV(railScroll);
         LinearLayout railBody = new LinearLayout(this);
         railBody.setOrientation(LinearLayout.VERTICAL);
         TextView label = PdUi.section(this, getString(R.string.pd_wb_browse));
@@ -340,6 +341,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         bottom.setPadding(dp(12), dp(8), dp(12), dp(12));
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
+        PdUi.fadeH(hs);
         sortBox = new LinearLayout(this);
         sortBox.setOrientation(LinearLayout.HORIZONTAL);
         hs.addView(sortBox);
@@ -551,8 +553,15 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private View buildListArea() {
         FrameLayout area = new FrameLayout(this);
         listArea = area;
-        list = new RecyclerView(this);
+        list = new RecyclerView(this) {
+            // Cards scroll on into the bottom padding, so the fade runs to the list's own edge
+            // (by default it stops where the padding starts and leaves a hard band under it).
+            @Override protected boolean isPaddingOffsetRequired() { return true; }
+            @Override protected int getTopPaddingOffset() { return -getPaddingTop(); }
+            @Override protected int getBottomPaddingOffset() { return getPaddingBottom(); }
+        };
         list.setClipToPadding(false);
+        PdUi.fadeV(list);
         list.setPadding(port ? dp(12) : 0, 0, port ? dp(12) : 0, dp(12));
         int span = port ? 1 : (getResources().getConfiguration().screenWidthDp >= 1200 ? 4 : 3);
         listSpan = span;
@@ -1132,6 +1141,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         box.addView(title);
         android.widget.HorizontalScrollView sc = new android.widget.HorizontalScrollView(this);
         sc.setHorizontalScrollBarEnabled(false);
+        PdUi.fadeH(sc);
         sc.setClipToPadding(false);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -1680,8 +1690,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         sv.setVerticalScrollBarEnabled(false);
         sv.setFillViewport(true);
         // The text fades out above the buttons instead of stopping in a hard line.
-        sv.setVerticalFadingEdgeEnabled(true);
-        sv.setFadingEdgeLength(dp(28));
+        PdUi.fadeV(sv);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         body.setPadding(dp(14), dp(14), dp(14), dp(14));
@@ -1705,6 +1714,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         WorkshopImages.load(hero, it.preview, dp(port ? 400 : 560));
         HorizontalScrollView ts = new HorizontalScrollView(this);
         ts.setHorizontalScrollBarEnabled(false);
+        PdUi.fadeH(ts);
         thumbs = new LinearLayout(this);
         thumbs.setOrientation(LinearLayout.HORIZONTAL);
         ts.addView(thumbs);

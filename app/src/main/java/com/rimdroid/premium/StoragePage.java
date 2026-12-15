@@ -76,8 +76,7 @@ final class StoragePage {
         }
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
-        sv.setVerticalFadingEdgeEnabled(true);
-        sv.setFadingEdgeLength(PdUi.dp(c, 24));
+        PdUi.fadeV(sv);
         sv.addView(body, new FrameLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, 0, 1f);
         slp.topMargin = PdUi.dp(c, port ? 16 : 18);

@@ -3,6 +3,8 @@
      WHERE it goes (instance), and WHAT is being installed (type + file). The Install button sits
      outside both, because it acts on the two together. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:requiresFadingEdge="vertical"
+    android:fadingEdgeLength="24dp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

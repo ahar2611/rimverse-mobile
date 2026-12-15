@@ -2,6 +2,8 @@
 <!-- Update the game (UpdateInstanceFragment): a newer RimWorld 1.7 build into this instance, and
      the way back to the backup of the previous one. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:requiresFadingEdge="vertical"
+    android:fadingEdgeLength="24dp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

@@ -97,8 +97,7 @@ final class SettingsPage {
     private ScrollView scroller(View content) {
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
-        sv.setVerticalFadingEdgeEnabled(true);
-        sv.setFadingEdgeLength(PdUi.dp(c, 24));
+        PdUi.fadeV(sv);
         sv.addView(content, new FrameLayout.LayoutParams(-1, -2));
         return sv;
     }
@@ -121,6 +120,7 @@ final class SettingsPage {
         g.setPadding(PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10));
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(c);
         hs.setHorizontalScrollBarEnabled(false);
+        PdUi.fadeH(hs);
         hs.setClipToPadding(false);
         LinearLayout strip = new LinearLayout(c);
         strip.setOrientation(LinearLayout.HORIZONTAL);

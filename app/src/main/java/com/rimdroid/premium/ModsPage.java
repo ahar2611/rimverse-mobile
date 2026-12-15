@@ -93,8 +93,7 @@ final class ModsPage {
         ScrollView sv = new ScrollView(c);
         list = sv;
         sv.setVerticalScrollBarEnabled(false);
-        sv.setVerticalFadingEdgeEnabled(true);
-        sv.setFadingEdgeLength(PdUi.dp(c, 28));
+        PdUi.fadeV(sv);
         // Built in (Core + Extras) on top, then the player's own mods.
         LinearLayout column = new LinearLayout(c);
         column.setOrientation(LinearLayout.VERTICAL);

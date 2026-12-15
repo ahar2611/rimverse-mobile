@@ -48,6 +48,27 @@ final class PdUi {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
 
+    /** Rule (Arsen, Dec 14): nothing that scrolls is cut off at its edge; it fades out instead. */
+    static final int FADE = 24;
+    /** Sideways strips (shelves, chips, thumbnails): a longer edge, so the last peeking card fades out fully. */
+    static final int FADE_SIDE = 32;
+
+    /** A list or page that scrolls up and down: its top and bottom fade while there is more. */
+    static <T extends View> T fadeV(T v) { return fadeV(v, FADE); }
+
+    static <T extends View> T fadeV(T v, int dp) {
+        v.setVerticalFadingEdgeEnabled(true);
+        v.setFadingEdgeLength(dp(v.getContext(), dp));
+        return v;
+    }
+
+    /** A strip that scrolls sideways: its left and right fade while there is more. */
+    static <T extends View> T fadeH(T v) {
+        v.setHorizontalFadingEdgeEnabled(true);
+        v.setFadingEdgeLength(dp(v.getContext(), FADE_SIDE));
+        return v;
+    }
+
     static boolean portrait(Context c) {
         return c.getResources().getConfiguration().orientation
                 == android.content.res.Configuration.ORIENTATION_PORTRAIT;
