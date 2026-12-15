@@ -133,12 +133,13 @@ final class ModNotes {
                     if (h.getResponseCode() != 200) return;
                     String body;
                     try (InputStream in = h.getInputStream()) { body = read(in); }
-                    Notes n = parse(body);   // only a list that reads is kept
+                    parse(body);   // only a list that reads is kept
                     File dir = f.getParentFile();
                     if (dir != null && !dir.isDirectory() && !dir.mkdirs()) return;
                     File tmp = new File(f.getPath() + ".tmp");
                     try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
-                    if (tmp.renameTo(f)) cached = n;
+                    // The next load() reads it again, filling any part an older list lacks from the APK copy.
+                    if (tmp.renameTo(f)) cached = null;
                 } finally {
                     h.disconnect();
                 }
