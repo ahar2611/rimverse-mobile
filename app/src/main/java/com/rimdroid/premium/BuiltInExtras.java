@@ -72,9 +72,12 @@ public final class BuiltInExtras {
         return m;
     }
 
-    public static int onCount() {
+    public static int onCount() { return onCount(null); }
+
+    /** Groups really working: switched on and not standing aside for a real mod that's on. */
+    static int onCount(Set<String> activeIds) {
         int n = 0;
-        for (Group g : GROUPS) if (on(g)) n++;
+        for (Group g : GROUPS) if (on(g) && asideFor(g, activeIds) == null) n++;
         return n;
     }
 

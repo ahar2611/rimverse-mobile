@@ -572,7 +572,7 @@ final class ModsPage {
             addInCard(extraRow(s, g), first);
             first = false;
         }
-        builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(), BuiltInExtras.GROUPS.length));
+        builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(s.active), BuiltInExtras.GROUPS.length));
     }
 
     private TextView subLabel(String text, boolean divider) {
@@ -651,7 +651,7 @@ final class ModsPage {
         withIcon(row, g.icon);
         sw.setOnCheckedChangeListener((b, checked) -> {
             BuiltInExtras.set(g, checked);
-            builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(), BuiltInExtras.GROUPS.length));
+            builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(s.active), BuiltInExtras.GROUPS.length));
         });
         row.setOnClickListener(v -> showExtra(s, g, sw, aside));
         row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
