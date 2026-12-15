@@ -49,6 +49,8 @@ final class ModsPage {
     private TextView empty;
     /** Maintained versions for mods no longer updated: the offer, then Undo after a switch. */
     private LinearLayout offerCard;
+    /** Portrait: the offer card is one slim line (title + one button) so the mod list keeps its room; the rest opens in a sheet. */
+    private boolean slimOffer;
     private ScrollView list;
     /** The list was brought to the first offered row once; later refreshes leave the scroll alone. */
     private boolean offerShown;
@@ -59,6 +61,7 @@ final class ModsPage {
     private static final int SEARCH_FROM = 20;
     /** Names the missing-mods card lists before "+N more". */
     private static final int MISSING_NAMES = 4;
+    private static final int MISSING_NAMES_SHEET = 12;
     private View searchBox;
     private android.widget.EditText search;
     private String filter = "";
@@ -139,6 +142,7 @@ final class ModsPage {
         offerCard.setBackground(PdUi.card(c));
         offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
         offerCard.setVisibility(View.GONE);
+        slimOffer = port;
         if (port) {
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2);
             olp.topMargin = PdUi.dp(c, 14);
@@ -413,10 +417,18 @@ final class ModsPage {
     /** The offer card: switch the mods that have a maintained version, or Undo the last switch. */
     private void fillOffer(State s) {
         offerCard.removeAllViews();
+        offerCard.setOnClickListener(null);
+        offerCard.setClickable(false);
+        offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         List<String> last = s.editable && ModSwitch.canUndo(c) ? ModSwitch.lastNames(c) : java.util.Collections.emptyList();
         if (!last.isEmpty()) {
             int n = last.size();
+            if (slimOffer) {
+                slimRow(c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
+                        n == 1 ? last.get(0) : String.valueOf(n)), c.getString(R.string.pd_ms_undo), false, this::undo);
+                return;
+            }
             offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
                     n == 1 ? last.get(0) : String.valueOf(n)), 16, 700, PdUi.TEXT));
             TextView undo = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_ms_undo), v -> undo()));
@@ -432,6 +444,10 @@ final class ModsPage {
         String title = n == 1
                 ? c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, 1, s.offers.get(0).mod.name)
                 : c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, n, n);
+        if (slimOffer) {
+            slimRow(title, c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), true, () -> askSwitch(s, s.offers));
+            return;
+        }
         offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
         TextView meta = PdUi.text(c, c.getString(R.string.pd_ms_offer_meta), 13, 400, PdUi.MUTED);
         meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
@@ -448,6 +464,20 @@ final class ModsPage {
     /** Mods that are on but not on the phone: Download the Workshop ones, or take them all off the list. */
     private void fillMissing(State s, int h) {
         int n = s.missing.size();
+        Map<Long, String> get = new java.util.LinkedHashMap<>();
+        boolean busy = false;
+        for (Map.Entry<Long, String> e : MissingMods.downloadable(s.missing).entrySet()) {
+            if (WorkshopDownload.get().busyWith(e.getKey())) busy = true;
+            else get.put(e.getKey(), e.getValue());
+        }
+        List<MissingMods.Entry> look = MissingMods.findable(s.missing);
+        if (slimOffer) {
+            boolean waiting = busy;
+            String title = n == 1 ? c.getString(R.string.pd_mm_short_one, missingName(s.missing.get(0)))
+                    : c.getResources().getQuantityString(R.plurals.pd_mm_short, n, n);
+            slimRow(title, c.getString(R.string.pd_mm_fix), true, () -> missingSheet(s, get, waiting, look));
+            return;
+        }
         offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
                 n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)), 16, 700, PdUi.TEXT));
         TextView meta = PdUi.text(c, c.getString(R.string.pd_mm_meta), 13, 400, PdUi.MUTED);
@@ -462,12 +492,6 @@ final class ModsPage {
             list.setPadding(0, PdUi.dp(c, 10), 0, 0);
             offerCard.addView(list);
         }
-        Map<Long, String> get = new java.util.LinkedHashMap<>();
-        boolean busy = false;
-        for (Map.Entry<Long, String> e : MissingMods.downloadable(s.missing).entrySet()) {
-            if (WorkshopDownload.get().busyWith(e.getKey())) busy = true;
-            else get.put(e.getKey(), e.getValue());
-        }
         if (busy) {
             TextView wait = PdUi.text(c, c.getString(R.string.pd_mm_downloading), 13, 500, PdUi.AMBER_TEXT);
             wait.setPadding(0, PdUi.dp(c, 12), 0, 0);
@@ -481,7 +505,6 @@ final class ModsPage {
             offerCard.addView(go, gl);
         }
         boolean first = busy || get.isEmpty();
-        List<MissingMods.Entry> look = MissingMods.findable(s.missing);
         if (!look.isEmpty()) {
             int k = look.size();
             TextView find = PdUi.fitOneLine(PdUi.ghostButton(c,
@@ -497,6 +520,53 @@ final class ModsPage {
         rl.topMargin = PdUi.dp(c, first ? 14 : 8);
         offerCard.addView(remove, rl);
         offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** One slim line in the offer card: what it is, and one button that opens the rest. */
+    private void slimRow(CharSequence title, CharSequence button, boolean primary, Runnable action) {
+        offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setBaselineAligned(false);
+        TextView t = PdUi.text(c, title, 15, 700, PdUi.TEXT);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView b = primary ? PdUi.primaryButton(c, button, v -> action.run()) : PdUi.ghostButton(c, button, v -> action.run());
+        b.setPadding(PdUi.dp(c, 20), 0, PdUi.dp(c, 20), 0);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44));
+        bl.setMarginStart(PdUi.dp(c, 12));
+        row.addView(b, bl);
+        offerCard.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        offerCard.setOnClickListener(v -> action.run());
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** Portrait: the missing mods' names and the three ways out, in a sheet. */
+    private void missingSheet(State s, Map<Long, String> get, boolean busy, List<MissingMods.Entry> look) {
+        int n = s.missing.size();
+        StringBuilder msg = new StringBuilder(c.getString(R.string.pd_mm_meta));
+        if (n > 1) {
+            List<String> names = new ArrayList<>();
+            for (int i = 0; i < Math.min(n, MISSING_NAMES_SHEET); i++) names.add(missingName(s.missing.get(i)));
+            String line = String.join(", ", names);
+            if (n > MISSING_NAMES_SHEET) line = c.getString(R.string.pd_mm_more, line, n - MISSING_NAMES_SHEET);
+            msg.append("\n\n").append(line);
+        }
+        if (busy) msg.append("\n\n").append(c.getString(R.string.pd_mm_downloading));
+        Sheet sheet = new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
+                n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)))
+                .icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER)
+                .message(msg);
+        if (!busy && !get.isEmpty())
+            sheet.item(R.drawable.ic_pd_s_download, c.getResources().getQuantityString(R.plurals.pd_mm_download, get.size(), get.size()),
+                    () -> downloadMissing(get));
+        if (!look.isEmpty())
+            sheet.item(R.drawable.ic_pd_search, c.getResources().getQuantityString(R.plurals.pd_mm_find, look.size(), look.size()),
+                    () -> findMissing(look));
+        sheet.danger(c.getResources().getQuantityString(R.plurals.pd_mm_remove, n), () -> removeMissing(s));
+        sheet.cancelLabel(c.getString(R.string.pd_ms_not_now)).show();
     }
 
     private String missingName(MissingMods.Entry e) {
