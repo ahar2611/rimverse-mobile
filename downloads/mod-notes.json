@@ -273,7 +273,7 @@
     "3526273433",
     "1874644848"
   ],
-  "tested_about": "Mods we checked ourselves on a phone (or the PC preview) and found working: they count as a Works vote in the phone badge. Kept by the Mod Support thread from notes/mod-support-list.md section 5.",
+  "tested_about": "Mods we checked ourselves on a real phone and found working (PC-preview checks do not count): they count as a Works vote in the phone badge. Kept by the Mod Support thread from notes/mod-support-list.md section 5.",
   "tested": [
     "818773962",
     "839005762",
@@ -284,18 +284,6 @@
     "798158924",
     "2773943594",
     "867467808",
-    "3526354009",
-    "3416243474",
-    "3486264784",
-    "3520130671",
-    "3685058533",
-    "2877392159",
-    "761421485",
-    "3491552121",
-    "1677616980",
-    "1718190143",
-    "836308268",
-    "927155256",
-    "2478833213"
+    "761421485"
   ]
 }
