@@ -30,10 +30,15 @@ import java.util.Set;
  */
 public final class DotnetEngine {
     private static final String TAG = "RimDroid/dotnet";
-    /** Where the build put the framework assemblies inside the APK (fetchDotnetRuntime). */
-    static final String ASSETS = "dotnet/framework";
+    /** This process runs x86_64 code: an emulatorAbi build on an x86_64 emulator. The game's
+     *  x64-marked assemblies then load as they are, and the runtime is the android-x64 one. */
+    static final boolean X64 = "x86_64".equals(System.getProperty("os.arch"));
+    /** Where the build put the framework assemblies inside the APK (fetchDotnetRuntime). They are
+     *  built per CPU (System.Private.CoreLib above all), so x86_64 has its own folder. */
+    static final String ASSETS = X64 ? "dotnet/framework-x64" : "dotnet/framework";
 
     private DotnetEngine() {}
+
 
     /** Intent extra: the GPU's own BC support as the launcher asked it (TextureCache.gpuBc). */
     public static final String EXTRA_GPU_BC = "gpu_bc";
@@ -166,7 +171,7 @@ public final class DotnetEngine {
         props.add(new String[] { "APP_PATHS", game.getAbsolutePath() });
         props.add(new String[] { "APP_CONTEXT_BASE_DIRECTORY", game.getAbsolutePath() + "/" });
         props.add(new String[] { "NATIVE_DLL_SEARCH_DIRECTORIES", nativeDirs });
-        props.add(new String[] { "RUNTIME_IDENTIFIER", "android-arm64" });
+        props.add(new String[] { "RUNTIME_IDENTIFIER", X64 ? "android-x64" : "android-arm64" });
         if (hooks != null) props.add(new String[] { "STARTUP_HOOKS", hooks.getCanonicalPath() });
         // Globalization stays on: RimWorld sets real cultures (en-US and the player's language), which
         // invariant mode refuses ("Only the invariant culture is supported"). .NET for Android uses
@@ -193,6 +198,7 @@ public final class DotnetEngine {
 
     /** An IL-only PE32+ assembly marked AMD64 becomes ARM64 (same length, header only). */
     private static void retargetX64(File f, boolean backup) {
+        if (X64) return;   // x86_64 runtime: AMD64 is the right mark
         try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw")) {
             if (raf.length() < 512) return;
             byte[] head = new byte[4096];
@@ -213,6 +219,7 @@ public final class DotnetEngine {
 
     /** {@link #retargetX64(File, boolean)} on an assembly in memory; false if it needs none. */
     static boolean retargetX64(byte[] b) {
+        if (X64) return false;
         int machine = x64Machine(b);
         if (machine < 0) return false;
         b[machine] = (byte) 0x64;

@@ -177,7 +177,12 @@ set_target_properties(steam_api64_stub PROPERTIES OUTPUT_NAME "steam_api64")
 
 # libslang.so is the real Slang 2026.19 (the game's tag) built for Android arm64, prebuilt in
 # jniLibs (2026-10-21): RimWorld 1.7 compiles mod shaders at runtime with it (IsoRim, MineSight).
-# How to rebuild it: docs/slang_android.md. slang_stub/ (build tag only) is no longer built.
+# How to rebuild it: docs/slang_android.md. x86_64 emulator builds have no real Slang yet and get
+# slang_stub/ (build tag only): the game's prebuilt shaders load, mod shaders (GLSL) do not compile.
+if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
+    add_library(slang_stub SHARED slang_stub/slang_stub.c)
+    set_target_properties(slang_stub PROPERTIES OUTPUT_NAME "slang")
+endif()
 
 # With BC re-encoded to ETC2/EAC for GPUs without BC (bctranscode.cpp: bcdec + etcpak, the same
 # encoders as librimdroidtex, compiled in here: that library links the system libvulkan, this one
@@ -202,8 +207,16 @@ target_link_libraries(rdglibc log dl)
 # librdexhelper.so — MonoMod's native exception helper for Android (theirs is glibc-only); librdglibc
 # hands it to MonoMod. The unwinder comes from the NDK's static libunwind.
 enable_language(ASM)
-add_library(rdexhelper SHARED rdglibc/exhelper.c rdglibc/exhelper_arm64.S)
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    add_library(rdexhelper SHARED rdglibc/exhelper.c rdglibc/exhelper_arm64.S)
+else()
+    # x86_64 emulator builds: MonoMod's x86_64 convention (target in rax).
+    add_library(rdexhelper SHARED rdglibc/exhelper.c rdglibc/exhelper_x86_64.S)
+endif()
 
+# box64 and librimdroidlinker run the legacy x86-64 Unity path on arm64 only; x86_64 emulator
+# builds (emulatorAbi) leave them out.
+if(ANDROID_ABI STREQUAL "arm64-v8a")
 # ---------------------------------------------------------------------------
 # box64 — root-level submodule (path: <project_root>/box64)
 # CMAKE_CURRENT_SOURCE_DIR is app/src/main/cpp, so go up 4 levels.
@@ -263,6 +276,8 @@ target_link_libraries(rimdroidlinker PRIVATE
     rimdroid
 )
 target_link_options(rimdroidlinker PRIVATE "-Wl,-z,global")
+
+endif()
 
 # ---------------------------------------------------------------------------
 # librimdroid_exec.so — STANDALONE EXECUTABLE (not a library).

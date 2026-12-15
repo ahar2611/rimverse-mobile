@@ -84,6 +84,8 @@ void *linkernsbypass_namespace_dlopen(const char *filename, int flags, android_n
 #ifndef __NR_memfd_create
 #if defined(__aarch64__)
 #define __NR_memfd_create 279
+#elif defined(__x86_64__)
+#define __NR_memfd_create 319
 #else
 #error Unsupported target architecture!
 #endif
@@ -144,6 +146,11 @@ __attribute__((constructor)) static void resolve_linker_symbols() {
 
     if (android_get_device_api_level() < 28)
         return;
+#if !defined(__aarch64__)
+    // The walk below reads ARM64 branch instructions. x86_64 emulator builds go without the bypass
+    // (only custom Vulkan drivers need it): linkernsbypass_load_status() stays false.
+    return;
+#endif
 
     // ARM64 specific function walking to locate the internal dlopen handler
     auto loader_dlopen{[]() {
