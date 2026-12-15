@@ -850,6 +850,69 @@ In the cloud: %2$s
     <string name="pd_c_exported">Copy saved</string>
     <string name="pd_c_not_a_save">Pick a RimWorld save (.rws).</string>
     <string name="pd_c_failed">That didn\'t work. Try again.</string>
+    <!-- Mods page: Built in (Core + Extras) -->
+    <string name="pd_x_section">Built in</string>
+    <string name="pd_x_count">%1$d of %2$d extras on</string>
+    <string name="pd_x_core">Core</string>
+    <string name="pd_x_extras">Extras</string>
+    <string name="pd_x_your_mods">Your mods</string>
+    <string name="pd_x_core_ui">Rimverse Mobile UI</string>
+    <string name="pd_x_core_ui_sub">Makes the game touch-friendly</string>
+    <string name="pd_x_core_harmony">Harmony</string>
+    <string name="pd_x_core_harmony_sub">Always up to date</string>
+    <string name="pd_x_aside">Off while %1$s is on</string>
+    <string name="pd_x_aside_note">Steps aside by itself while %1$s is on.</string>
+    <string name="pd_x_adds">What it adds</string>
+    <string name="pd_x_on">On</string>
+    <string name="pd_x_close">Close</string>
+    <string name="pd_x_bills">Bill and research tools</string>
+    <string name="pd_x_bills_credit">Inspired by Dubs Mint Menus</string>
+    <string name="pd_x_bills_full">Inspired by Dubs Mint Menus and Nice Bill Tab</string>
+    <string-array name="pd_x_bills_adds">
+        <item>Search bills, research and surgeries</item>
+        <item>Copy and paste bills between benches</item>
+        <item>Add one bill to all matching benches</item>
+        <item>Compare bills and see what they need</item>
+        <item>Queue research to do next</item>
+    </string-array>
+    <string name="pd_x_warn">Colonist warnings</string>
+    <string name="pd_x_warn_credit">Inspired by RimHUD</string>
+    <string-array name="pd_x_warn_adds">
+        <item>A warning dot on colonists who need you</item>
+        <item>Tap the dot to jump to them</item>
+    </string-array>
+    <string name="pd_x_group">Group orders</string>
+    <string name="pd_x_group_credit">Inspired by Achtung!</string>
+    <string-array name="pd_x_group_adds">
+        <item>Group orders in the long-press menu</item>
+        <item>Force a job, even outside allowed areas</item>
+        <item>A pin on the colonist card while forced</item>
+        <item>Drafted groups keep their shape when moved</item>
+    </string-array>
+    <string name="pd_x_build">Build sorting</string>
+    <string name="pd_x_build_credit">Inspired by Better Architect Menu</string>
+    <string name="pd_x_build_full">Inspired by Better Architect Menu and Dubs Mint Menus</string>
+    <string-array name="pd_x_build_adds">
+        <item>Most-used buildings first</item>
+        <item>Sort by any stat</item>
+        <item>Subcategories and tech levels</item>
+        <item>Compare buildings side by side</item>
+    </string-array>
+    <string name="pd_x_gear">Gear and health details</string>
+    <string name="pd_x_gear_credit">Inspired by RPG Style Inventory</string>
+    <string name="pd_x_gear_full">Inspired by RPG Style Inventory, Nice Inventory Tab and Quality Colors</string>
+    <string-array name="pd_x_gear_adds">
+        <item>A bigger gear view with what fits where</item>
+        <item>Why each stat is what it is</item>
+        <item>Quality colours on items</item>
+        <item>Body parts and injury causes in Health</item>
+    </string-array>
+    <string name="pd_x_plant">Plant planner</string>
+    <string name="pd_x_plant_credit">Inspired by Nice Plants Menu</string>
+    <string-array name="pd_x_plant_adds">
+        <item>A planner in the plant picker</item>
+        <item>A frost check before you sow</item>
+    </string-array>
     <string name="pd_m_title">Mods</string>
     <string name="pd_m_on">%1$d on</string>
     <string name="pd_m_on_short">On</string>
