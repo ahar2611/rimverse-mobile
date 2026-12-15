@@ -50,8 +50,8 @@ final class PdUi {
 
     /** Rule (Arsen, Dec 14): nothing that scrolls is cut off at its edge; it fades out instead. */
     static final int FADE = 24;
-    /** Horizontal strips (shelves, chips, thumbnails) fade over a shorter edge. */
-    static final int FADE_SIDE = 20;
+    /** Sideways strips (shelves, chips, thumbnails): a longer edge, so the last peeking card fades out fully. */
+    static final int FADE_SIDE = 32;
 
     /** A list or page that scrolls up and down: its top and bottom fade while there is more. */
     static <T extends View> T fadeV(T v) { return fadeV(v, FADE); }

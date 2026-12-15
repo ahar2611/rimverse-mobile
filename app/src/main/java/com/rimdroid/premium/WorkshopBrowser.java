@@ -553,7 +553,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private View buildListArea() {
         FrameLayout area = new FrameLayout(this);
         listArea = area;
-        list = new RecyclerView(this);
+        list = new RecyclerView(this) {
+            // Cards scroll on into the bottom padding, so the fade runs to the list's own edge
+            // (by default it stops where the padding starts and leaves a hard band under it).
+            @Override protected boolean isPaddingOffsetRequired() { return true; }
+            @Override protected int getTopPaddingOffset() { return -getPaddingTop(); }
+            @Override protected int getBottomPaddingOffset() { return getPaddingBottom(); }
+        };
         list.setClipToPadding(false);
         PdUi.fadeV(list);
         list.setPadding(port ? dp(12) : 0, 0, port ? dp(12) : 0, dp(12));
