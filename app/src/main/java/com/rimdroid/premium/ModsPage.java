@@ -57,6 +57,8 @@ final class ModsPage {
     private boolean following;
     /** A long list (more than {@link #SEARCH_FROM} mods) gets a search box over it. */
     private static final int SEARCH_FROM = 20;
+    /** Names the missing-mods card lists before "+N more". */
+    private static final int MISSING_NAMES = 4;
     private View searchBox;
     private android.widget.EditText search;
     private String filter = "";
@@ -217,6 +219,8 @@ final class ModsPage {
         List<String> putBack = new ArrayList<>();
         /** Maintained versions still downloading after a switch: shown as rows meanwhile. */
         List<ModSwitch.Pending> pending = new ArrayList<>();
+        /** On in ModsConfig.xml but not on the phone: the game skips them (MissingMods). */
+        List<MissingMods.Entry> missing = new ArrayList<>();
     }
 
     void refresh() {
@@ -249,6 +253,7 @@ final class ModsPage {
         if (s.order != null) {
             s.active.addAll(ModList.loadedOrder(s.order, s.byId));
             s.sorted = ModSorter.sort(s.order, s.byId, CommunityRules.load(app));
+            if (s.editable) s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId);
         }
         // A fixed order (the built-in mod, then A to Z): a row never moves under the finger.
         for (ModList.Mod m : all) {
@@ -419,6 +424,7 @@ final class ModsPage {
             offerCard.setVisibility(View.VISIBLE);
             return;
         }
+        if (s.editable && !s.missing.isEmpty()) { fillMissing(s, h); return; }
         if (s.offers.isEmpty()) { offerCard.setVisibility(View.GONE); return; }
         int n = s.offers.size();
         String title = n == 1
@@ -435,6 +441,76 @@ final class ModsPage {
         gl.topMargin = PdUi.dp(c, 14);
         offerCard.addView(go, gl);
         offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** Mods that are on but not on the phone: Download the Workshop ones, or take them all off the list. */
+    private void fillMissing(State s, int h) {
+        int n = s.missing.size();
+        offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
+                n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)), 16, 700, PdUi.TEXT));
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mm_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        if (n > 1) {
+            List<String> names = new ArrayList<>();
+            for (int i = 0; i < Math.min(n, MISSING_NAMES); i++) names.add(missingName(s.missing.get(i)));
+            String line = String.join(", ", names);
+            if (n > MISSING_NAMES) line = c.getString(R.string.pd_mm_more, line, n - MISSING_NAMES);
+            TextView list = PdUi.text(c, line, 13, 500, PdUi.TEXT);
+            list.setPadding(0, PdUi.dp(c, 10), 0, 0);
+            offerCard.addView(list);
+        }
+        Map<Long, String> get = new java.util.LinkedHashMap<>();
+        boolean busy = false;
+        for (Map.Entry<Long, String> e : MissingMods.downloadable(s.missing).entrySet()) {
+            if (WorkshopDownload.get().busyWith(e.getKey())) busy = true;
+            else get.put(e.getKey(), e.getValue());
+        }
+        if (busy) {
+            TextView wait = PdUi.text(c, c.getString(R.string.pd_mm_downloading), 13, 500, PdUi.AMBER_TEXT);
+            wait.setPadding(0, PdUi.dp(c, 12), 0, 0);
+            offerCard.addView(wait);
+        } else if (!get.isEmpty()) {
+            int k = get.size();
+            TextView go = PdUi.fitOneLine(PdUi.primaryButton(c,
+                    c.getResources().getQuantityString(R.plurals.pd_mm_download, k, k), v -> downloadMissing(get)));
+            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, h);
+            gl.topMargin = PdUi.dp(c, 14);
+            offerCard.addView(go, gl);
+        }
+        TextView remove = PdUi.fitOneLine(PdUi.ghostButton(c,
+                c.getResources().getQuantityString(R.plurals.pd_mm_remove, n), v -> removeMissing(s)));
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, h);
+        rl.topMargin = PdUi.dp(c, busy || get.isEmpty() ? 14 : 8);
+        offerCard.addView(remove, rl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    private String missingName(MissingMods.Entry e) {
+        return e.dlc ? c.getString(R.string.pd_mm_dlc, e.name) : e.name;
+    }
+
+    private void downloadMissing(Map<Long, String> get) {
+        GameInstance gi = host.instance();
+        if (gi == null || get.isEmpty()) return;
+        WorkshopDownload.get().add(host, gi, get);
+        Haptics.play(host, Haptics.SUCCESS);
+        followDownload(0);
+        refresh();
+    }
+
+    private void removeMissing(State s) {
+        if (!s.editable || s.order == null || s.missing.isEmpty()) return;
+        int n = s.missing.size();
+        List<String> keep = MissingMods.without(s.order, s.missing);
+        new Thread(() -> {
+            boolean ok = ModList.writeOrder(s.dir, keep);
+            host.runOnUiThread(() -> {
+                if (ok) host.say(c.getResources().getQuantityString(R.plurals.pd_mm_removed, n, n), Haptics.SUCCESS);
+                else host.say(c.getString(R.string.pd_mm_failed), Haptics.ERROR);
+                refresh();
+            });
+        }, "rd-mods-missing").start();
     }
 
     /** The question: each mod and its maintained version, each with its own switch. */

@@ -263,6 +263,19 @@ public final class ModList {
         return out;
     }
 
+    /**
+     * The ids that ModsConfig.xml has on but whose mod isn't installed, in load order, once each.
+     * The game skips them; the Mods page offers to download them or take them off the list.
+     * (A save's "Change loaded mods" writes the save's whole list, installed or not.)
+     */
+    public static List<String> notInstalled(List<String> active, Map<String, Mod> installedById) {
+        List<String> out = new ArrayList<>();
+        if (active == null) return out;
+        for (String id : active)
+            if (id != null && !id.isEmpty() && !installedById.containsKey(id) && !out.contains(id)) out.add(id);
+        return out;
+    }
+
     /** Enables (appended at the end of the load order, as the game does) or disables a mod. */
     public static boolean setActive(File instanceDir, String packageId, boolean on) {
         File config = configFile(instanceDir);

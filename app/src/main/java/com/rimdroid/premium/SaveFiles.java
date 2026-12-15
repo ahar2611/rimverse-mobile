@@ -169,20 +169,9 @@ final class SaveFiles {
         }
     }
 
-    private static final java.util.regex.Pattern LI = java.util.regex.Pattern.compile("<li>(.*?)</li>", java.util.regex.Pattern.DOTALL);
-
     /** The &lt;li&gt; items of one list in the save's &lt;meta&gt;. */
-    private static List<String> metaList(String meta, String tag, boolean lower) {
-        List<String> out = new ArrayList<>();
-        int a = meta.indexOf("<" + tag + ">");
-        int b = a < 0 ? -1 : meta.indexOf("</" + tag + ">", a);
-        if (a < 0 || b < 0) return out;
-        java.util.regex.Matcher m = LI.matcher(meta.substring(a, b));
-        while (m.find()) {
-            String v = HomeModel.unescape(m.group(1).trim());
-            out.add(lower ? v.toLowerCase(Locale.ROOT) : v);
-        }
-        return out;
+    static List<String> metaList(String meta, String tag, boolean lower) {
+        return SaveMods.metaList(meta, tag, lower);
     }
 
     private static final Map<String, Info> CACHE = new HashMap<>();
