@@ -119,9 +119,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 7 = rd_clr_get_low_power_glass (X6: the Battery preset eases the glass);
 // 8 = rd_clr_get_animator_scale_x100 (F3: Android's animation speed, 0 = animations removed);
 // 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset);
-// 10 = rd_clr_get_cover (S7: the shade, a system dialog or a call covers the game).
+// 10 = rd_clr_get_cover (S7: the shade, a system dialog or a call covers the game);
+// 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 10
+#define APP_BRIDGE_VERSION 11
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -142,6 +143,10 @@ static int g_ease_off = -1;
 // dialog, the share sheet, another app in split screen, or leaving the app); bit 1 = a call is
 // active (Android's audio mode is IN_CALL or IN_COMMUNICATION, which voice chat apps use too).
 static int g_cover = 0;
+// Bridge 11: the Built in extras the player keeps on (launcher Mods page). Bit N = group N on:
+// 0 bill and research tools, 1 colonist warnings, 2 group orders, 3 build sorting, 4 gear and health
+// details, 5 plant planner. -1 = not told (an older launcher): treat every group as on.
+static int g_extras = -1;
 // Bit 0 stays set until the mod has read it once after focus came back, so a mod whose frames stop
 // while the shade is down still sees cover=1 on its first frame back.
 static int g_cover_latch = 0;
@@ -332,6 +337,22 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetEaseOff(JNIEnv* en
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
     g_ease_off = (int)value;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+// Bridge 11: see g_extras. Set once before the game starts; read it at start. A group the real mod
+// replaces steps aside on the mod's own check, whatever this says.
+__attribute__((visibility("default"))) int rd_clr_get_extras(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_extras;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetExtras(JNIEnv* env, jclass clazz, jint mask) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_extras = mask < 0 ? -1 : (int)mask;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 

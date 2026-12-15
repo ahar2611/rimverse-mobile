@@ -63,6 +63,9 @@ final class ModsPage {
     /** Every row of the last fill with what a search matches ("name author", lower case). */
     private final List<View> rows = new ArrayList<>();
     private final List<String> rowKeys = new ArrayList<>();
+    /** The Built in card (Core + Extras) and its heading; hidden while a search is typed. */
+    private LinearLayout builtWrap, builtCard, yourHead;
+    private TextView builtCount, yourCount;
 
     ModsPage(PremiumActivity host) {
         this.host = host;
@@ -92,13 +95,29 @@ final class ModsPage {
         sv.setVerticalScrollBarEnabled(false);
         sv.setVerticalFadingEdgeEnabled(true);
         sv.setFadingEdgeLength(PdUi.dp(c, 28));
+        // Built in (Core + Extras) on top, then the player's own mods.
+        LinearLayout column = new LinearLayout(c);
+        column.setOrientation(LinearLayout.VERTICAL);
+        builtWrap = new LinearLayout(c);
+        builtWrap.setOrientation(LinearLayout.VERTICAL);
+        builtCount = PdUi.text(c, "", 12, 500, PdUi.MUTED);
+        builtWrap.addView(sectionHead(c.getString(R.string.pd_x_section), builtCount));
+        builtCard = PdUi.group(c);
+        builtWrap.addView(builtCard, new LinearLayout.LayoutParams(-1, -2));
+        column.addView(builtWrap, new LinearLayout.LayoutParams(-1, -2));
+        yourCount = PdUi.text(c, "", 12, 500, PdUi.MUTED);
+        yourHead = sectionHead(c.getString(R.string.pd_x_your_mods), yourCount);
+        LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(-1, -2);
+        ylp.topMargin = PdUi.dp(c, 20);
+        column.addView(yourHead, ylp);
         group = PdUi.group(c);
-        sv.addView(group, new FrameLayout.LayoutParams(-1, -2));
-        listBox.addView(sv, new FrameLayout.LayoutParams(-1, -2));
-        empty = PdUi.text(c, c.getString(R.string.pd_m_empty), 15, 400, PdUi.MUTED);
-        empty.setGravity(Gravity.CENTER);
+        column.addView(group, new LinearLayout.LayoutParams(-1, -2));
+        empty = PdUi.text(c, c.getString(R.string.pd_m_empty), 14, 400, PdUi.MUTED);
+        empty.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 4), PdUi.dp(c, 6), PdUi.dp(c, 8));
         empty.setVisibility(View.GONE);
-        listBox.addView(empty, new FrameLayout.LayoutParams(-1, -1));
+        column.addView(empty, new LinearLayout.LayoutParams(-1, -2));
+        sv.addView(column, new FrameLayout.LayoutParams(-1, -2));
+        listBox.addView(sv, new FrameLayout.LayoutParams(-1, -2));
         searchBox = buildSearch();
         searchBox.setVisibility(View.GONE);
         LinearLayout.LayoutParams sblp = new LinearLayout.LayoutParams(-1, PdUi.dp(c, 44));
@@ -316,7 +335,10 @@ final class ModsPage {
         if (none) empty.setText(c.getString(R.string.pd_m_no_match, filter));
         else empty.setText(R.string.pd_m_empty);
         empty.setVisibility(rows.isEmpty() || none ? View.VISIBLE : View.GONE);
-        group.setVisibility(rows.isEmpty() || none ? View.INVISIBLE : View.VISIBLE);
+        group.setVisibility(rows.isEmpty() || none ? View.GONE : View.VISIBLE);
+        // A search is about your own mods: the Built in card steps out of the way meanwhile.
+        builtWrap.setVisibility(filter.isEmpty() ? View.VISIBLE : View.GONE);
+        yourHead.setVisibility(filter.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void keep(View row, String name, String author) {
@@ -330,8 +352,10 @@ final class ModsPage {
         rows.clear();
         rowKeys.clear();
         pendingSubs.clear();
-        int on = 0;
+        int on = 0, own = 0;
         View firstOffer = null;
+        boolean dev = SettingsPage.devMode();
+        List<View> coreRows = new ArrayList<>();
         List<ModSwitch.Pending> waiting = new ArrayList<>(s.pending);
         for (ModList.Mod m : s.mods) {
             // A maintained version on its way sits where it will land, so the switch never looks like a loss.
@@ -340,15 +364,24 @@ final class ModsPage {
                 if (MOBILE_UI.equalsIgnoreCase(m.packageId) || p.name.compareToIgnoreCase(m.name) > 0) continue;
                 keep(pendingRow(p), p.name, null);
                 on++;
+                own++;
                 i.remove();
             }
             boolean active = s.active.contains(m.packageId);
             if (active) on++;
+            // Rimverse Mobile UI and Harmony live in Built in > Core; Developer mode keeps their switches there.
+            if (core(m)) {
+                if (dev) coreRows.add(row(s, m, active));
+                continue;
+            }
+            if (active) own++;
             View r = row(s, m, active);
             if (firstOffer == null) for (ModSwitch.Offer o : s.offers) if (o.mod == m) firstOffer = r;
             keep(r, m.name, m.author);
         }
-        for (ModSwitch.Pending p : waiting) { keep(pendingRow(p), p.name, null); on++; }
+        for (ModSwitch.Pending p : waiting) { keep(pendingRow(p), p.name, null); on++; own++; }
+        fillBuiltIn(s, coreRows);
+        yourCount.setText(own > 0 ? c.getString(R.string.pd_m_on, own) : "");
         searchBox.setVisibility(rows.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
         applyFilter();
         if (!pendingSubs.isEmpty()) followDownload(0);
@@ -499,6 +532,175 @@ final class ModsPage {
                 refresh();
             });
         }, "rd-mod-unswitch").start();
+    }
+
+    private static boolean core(ModList.Mod m) {
+        return MOBILE_UI.equalsIgnoreCase(m.packageId) || HARMONY.equalsIgnoreCase(m.packageId)
+                || BundledMobileUiMod.isBundledCopy(m.folder);
+    }
+
+    /** "BUILT IN" / "YOUR MODS" with a small count at the end. */
+    private LinearLayout sectionHead(String label, TextView countView) {
+        LinearLayout head = new LinearLayout(c);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = PdUi.section(c, label);
+        t.setPadding(PdUi.dp(c, 6), 0, 0, 0);
+        head.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        countView.setPadding(PdUi.dp(c, 8), 0, PdUi.dp(c, 6), 0);
+        head.addView(countView);
+        head.setPadding(0, 0, 0, PdUi.dp(c, 8));
+        return head;
+    }
+
+    /** Built in: Core (no switch, or the real switches in Developer mode), then the Extras with theirs. */
+    private void fillBuiltIn(State s, List<View> devCoreRows) {
+        builtCard.removeAllViews();
+        builtCard.addView(subLabel(c.getString(R.string.pd_x_core), false));
+        if (!devCoreRows.isEmpty()) {
+            boolean first = true;
+            for (View r : devCoreRows) { addInCard(r, first); first = false; }
+        } else {
+            addInCard(coreRow(R.drawable.ic_pd_x_core_ui, R.string.pd_x_core_ui, R.string.pd_x_core_ui_sub,
+                    R.string.pd_m_always_on), true);
+            addInCard(coreRow(R.drawable.ic_pd_x_core_harmony, R.string.pd_x_core_harmony, R.string.pd_x_core_harmony_sub,
+                    R.string.pd_m_needed_on), false);
+        }
+        builtCard.addView(subLabel(c.getString(R.string.pd_x_extras), true));
+        boolean first = true;
+        for (BuiltInExtras.Group g : BuiltInExtras.GROUPS) {
+            addInCard(extraRow(s, g), first);
+            first = false;
+        }
+        builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(), BuiltInExtras.GROUPS.length));
+    }
+
+    private TextView subLabel(String text, boolean divider) {
+        TextView t = PdUi.text(c, text.toUpperCase(Locale.ROOT), 11, 700, PdUi.MUTED);
+        t.setLetterSpacing(0.1f);
+        t.setPadding(PdUi.dp(c, 16), PdUi.dp(c, divider ? 14 : 12), PdUi.dp(c, 16), PdUi.dp(c, 2));
+        if (divider) {
+            View d = new View(c);
+            d.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            lp.setMarginStart(PdUi.dp(c, 16));
+            lp.setMarginEnd(PdUi.dp(c, 16));
+            lp.topMargin = PdUi.dp(c, 4);
+            builtCard.addView(d, lp);
+        }
+        return t;
+    }
+
+    private void addInCard(View row, boolean first) {
+        if (!first) {
+            View d = new View(c);
+            d.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            lp.setMarginStart(PdUi.dp(c, 66));
+            lp.setMarginEnd(PdUi.dp(c, 16));
+            builtCard.addView(d, lp);
+        }
+        if (row.getParent() != null) ((android.view.ViewGroup) row.getParent()).removeView(row);
+        builtCard.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** A two-tone icon on a soft tile, put in front of a {@link PdUi#row}. */
+    private void withIcon(LinearLayout row, int icon) {
+        android.widget.ImageView iv = new android.widget.ImageView(c);
+        iv.setImageResource(icon);
+        iv.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        iv.setBackground(PdUi.rounded(0x12F3EFE6, 0, c, 12));
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int size = PdUi.dp(c, 38);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+        lp.setMarginEnd(PdUi.dp(c, 12));
+        row.addView(iv, 0, lp);
+    }
+
+    private View coreRow(int icon, int name, int sub, int tapSays) {
+        TextView badge = PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT);
+        boolean below = PdUi.bigText(c);
+        LinearLayout row = PdUi.row(c, c.getString(name), c.getString(sub), below ? null : badge);
+        if (below && row.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+            blp.topMargin = PdUi.dp(c, 6);
+            ((LinearLayout) row.getChildAt(0)).addView(badge, blp);
+        }
+        withIcon(row, icon);
+        row.setOnClickListener(v -> host.say(c.getString(tapSays), Haptics.TAP));
+        row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        return row;
+    }
+
+    private View extraRow(State s, BuiltInExtras.Group g) {
+        String name = c.getString(g.name);
+        String aside = BuiltInExtras.asideFor(g, s.active);
+        MaterialSwitch sw = PdUi.toggle(c, aside == null && BuiltInExtras.on(g));
+        sw.setContentDescription(name);
+        LinearLayout row = PdUi.row(c, name, c.getString(g.credit), sw);
+        if (aside != null) {
+            // The real mod is on: ours steps aside. The switch shows off and can't be turned on meanwhile.
+            sw.setEnabled(false);
+            sw.setContentDescription(name + ", " + c.getString(R.string.pd_x_aside, aside));
+            if (row.getChildAt(0) instanceof LinearLayout) {
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+                blp.topMargin = PdUi.dp(c, 6);
+                ((LinearLayout) row.getChildAt(0)).addView(PdUi.badge(c, c.getString(R.string.pd_x_aside, aside), PdUi.AMBER_TEXT), blp);
+            }
+        }
+        withIcon(row, g.icon);
+        sw.setOnCheckedChangeListener((b, checked) -> {
+            BuiltInExtras.set(g, checked);
+            builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(), BuiltInExtras.GROUPS.length));
+        });
+        row.setOnClickListener(v -> showExtra(s, g, sw, aside));
+        row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        return row;
+    }
+
+    /** What a group adds, with its switch. */
+    private void showExtra(State s, BuiltInExtras.Group g, MaterialSwitch rowSwitch, String aside) {
+        LinearLayout body = new LinearLayout(c);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.addView(PdUi.section(c, c.getString(R.string.pd_x_adds)));
+        LinearLayout list = PdUi.group(c);
+        for (String line : c.getResources().getStringArray(g.details)) {
+            LinearLayout r = new LinearLayout(c);
+            r.setOrientation(LinearLayout.HORIZONTAL);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setMinimumHeight(PdUi.dp(c, 46));
+            r.setPadding(PdUi.dp(c, 16), PdUi.dp(c, 8), PdUi.dp(c, 16), PdUi.dp(c, 8));
+            View dot = new View(c);
+            dot.setBackground(PdUi.rounded(PdUi.AMBER, 0, c, 3));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(PdUi.dp(c, 6), PdUi.dp(c, 6));
+            dlp.setMarginEnd(PdUi.dp(c, 12));
+            r.addView(dot, dlp);
+            r.addView(PdUi.text(c, line, 14, 400, PdUi.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+            PdUi.addRow(list, r);
+        }
+        body.addView(list, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout swCard = PdUi.group(c);
+        MaterialSwitch sw = PdUi.toggle(c, rowSwitch.isChecked());
+        sw.setEnabled(rowSwitch.isEnabled());
+        sw.setContentDescription(c.getString(g.name));
+        sw.setOnCheckedChangeListener((b, checked) -> rowSwitch.setChecked(checked));
+        LinearLayout swRow = PdUi.row(c, c.getString(R.string.pd_x_on), null, sw);
+        swRow.setOnClickListener(v -> { if (sw.isEnabled()) sw.toggle(); });
+        PdUi.addRow(swCard, swRow);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
+        clp.topMargin = PdUi.dp(c, 14);
+        body.addView(swCard, clp);
+        if (g.asideNames.length > 0) {
+            TextView note = PdUi.text(c, c.getString(R.string.pd_x_aside_note, aside != null ? aside : g.asideNames[0]), 12, 400, PdUi.MUTED);
+            note.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 10), PdUi.dp(c, 6), 0);
+            body.addView(note);
+        }
+        new Sheet(host, c.getString(g.name))
+                .icon(g.icon, Sheet.TINT_AMBER)
+                .message(c.getString(g.fullCredit))
+                .content(body)
+                .cancelLabel(c.getString(R.string.pd_x_close))
+                .show();
     }
 
     private View row(State s, ModList.Mod m, boolean active) {

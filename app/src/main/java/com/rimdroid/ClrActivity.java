@@ -78,6 +78,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetFrameTarget(int fps);
     private static native void nativeSetLowPowerGlass(int on);
     private static native void nativeSetEaseOff(int value);
+    private static native void nativeSetExtras(int mask);
     private static native void nativeSetCover(int bits);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
@@ -468,6 +469,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             System.loadLibrary("clrhost");
             clrHostReady = true;
         } catch (Throwable ignored) {}
+        tellExtras();
         watchCalls();
         // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
         getWindow().getDecorView().getViewTreeObserver()
@@ -962,6 +964,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private int easyGlassTold = -1;
+
+    /** Bridge 11: the Built in extras switched on (Mods page), read by the mod at start. */
+    private void tellExtras() {
+        int mask;
+        try { mask = com.rimdroid.premium.BuiltInExtras.mask(); } catch (RuntimeException e) { return; }
+        try { nativeSetExtras(mask); } catch (UnsatisfiedLinkError ignored) {}
+        Log.i(TAG, "built-in extras 0x" + Integer.toHexString(mask));
+    }
 
     /** X1 + X5 (bridge 9): why the game eases off, whether the switch is on, and the player's own preset. */
     private void tellEaseOff() {
