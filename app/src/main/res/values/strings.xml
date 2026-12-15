@@ -1182,8 +1182,8 @@ In the cloud: %2$s
     <string name="pd_wb_add_short">Add</string>
     <string name="pd_wb_updated_ago">Updated %1$s</string>
     <string name="pd_wb_players">%1$s players</string>
-    <string name="pd_wb_works_with_game">Works with your game</string>
-    <string name="pd_wb_made_for">Made for %1$s</string>
+    <string name="pd_wb_works_with_game">For RimWorld %1$s</string>
+    <string name="pd_wb_made_for">Only for RimWorld %1$s</string>
     <string name="pd_wb_collection">Collection · %1$d mods</string>
     <string name="pd_wb_needs">NEEDS</string>
     <string name="pd_wb_in_collection">IN THIS COLLECTION</string>
