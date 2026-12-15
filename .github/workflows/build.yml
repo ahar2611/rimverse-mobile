@@ -68,9 +68,23 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          # Keeps Gradle's downloads between runs: without it every build fetches the Kotlin and
-          # Android plugin jars from Maven Central again, which answers 429 Too Many Requests at busy times.
-          cache: gradle
+
+      # Keeps Gradle's downloads between runs: without it every build fetches the Kotlin and Android
+      # plugin jars (and the unit tests' junit) from Maven Central again, which answers 429 Too Many
+      # Requests at busy times. Our own key, not setup-java's "cache: gradle": that key only follows the
+      # Gradle files, so its entry (saved before CI ran unit tests) never gained junit and every run
+      # still downloaded it. Bump the version when the set of resolved dependencies changes.
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-v2-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          # First run on the new key: start from setup-java's old entry instead of an empty cache.
+          restore-keys: |
+            gradle-v2-${{ runner.os }}-
+            setup-java-${{ runner.os }}-
     
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
