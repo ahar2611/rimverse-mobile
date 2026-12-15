@@ -109,7 +109,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private final List<WorkshopApi.Item> shelfItems = new ArrayList<>();
     private boolean shelfAsked;
     /** The must-support list (mod-notes.json "shelf"): mods we keep working, so not "not tested". */
-    private volatile Set<String> supported = Collections.emptySet();
 
     // The list.
     private final List<WorkshopApi.Item> loaded = new ArrayList<>();
@@ -706,10 +705,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
      */
     private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
         ModNotes.Notes notes = ModNotes.load(app);
-        if (supported.isEmpty() && !notes.shelf.isEmpty()) {
-            supported = new HashSet<>(notes.shelf);
-            ui.post(() -> { if (!isFinishing()) adapter.notifyDataSetChanged(); });
-        }
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
         java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
@@ -992,10 +987,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
         if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
-        if (badge == null && supported.contains(String.valueOf(it.id))) {
-            t.setText(R.string.pd_wb_supported);
-            t.setTextColor(PdUi.MUTED);
-        } else if (badge == null) {
+        // One phone badge: a mod nobody has run on a phone yet says so, on our list or not.
+        if (badge == null) {
             t.setText(R.string.pd_wb_untested);
             t.setTextColor(PdUi.FAINT);
         } else {
@@ -1753,10 +1746,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 PhoneVotes.Vote v = vote(it);
                 boolean ours = checked(it);
                 String b = PhoneVotes.badge(this, v, ours);
-                // Same words as the card in the list: a must-support mod with no votes yet is supported.
-                boolean backed = b == null && supported.contains(String.valueOf(it.id));
                 if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
-                        b != null ? b : getString(backed ? R.string.pd_wb_supported : R.string.pd_wb_untested),
+                        b != null ? b : getString(R.string.pd_wb_untested),
                         b != null ? PhoneVotes.color(v, ours) : PdUi.MUTED));
             }
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
