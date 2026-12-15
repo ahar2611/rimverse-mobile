@@ -109,7 +109,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private final List<WorkshopApi.Item> shelfItems = new ArrayList<>();
     private boolean shelfAsked;
     /** The must-support list (mod-notes.json "shelf"): mods we keep working, so not "not tested". */
-    private volatile Set<String> supported = Collections.emptySet();
 
     // The list.
     private final List<WorkshopApi.Item> loaded = new ArrayList<>();
@@ -706,10 +705,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
      */
     private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
         ModNotes.Notes notes = ModNotes.load(app);
-        if (supported.isEmpty() && !notes.shelf.isEmpty()) {
-            supported = new HashSet<>(notes.shelf);
-            ui.post(() -> { if (!isFinishing()) adapter.notifyDataSetChanged(); });
-        }
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
         java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
@@ -992,10 +987,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
         if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
-        if (badge == null && supported.contains(String.valueOf(it.id))) {
-            t.setText(R.string.pd_wb_supported);
-            t.setTextColor(PdUi.MUTED);
-        } else if (badge == null) {
+        // One phone badge: a mod nobody has run on a phone yet says so, on our list or not.
+        if (badge == null) {
             t.setText(R.string.pd_wb_untested);
             t.setTextColor(PdUi.FAINT);
         } else {
@@ -1748,15 +1741,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             chips.addView(PdUi.badge(this, getString(R.string.pd_wb_players, compact(it.subscriptions)), PdUi.TEXT));
             if (it.fileSize > 0) chips.addView(PdUi.badge(this, size(it.fileSize), PdUi.TEXT));
             String fit = versionFit(it);
-            if (fit != null) chips.addView(PdUi.badge(this, fit, fit.equals(getString(R.string.pd_wb_works_with_game)) ? PdUi.OK : PdUi.WARN));
+            if (fit != null) chips.addView(PdUi.badge(this, fit, versionColor(it)));
             if (PhoneVotes.switchedOn()) {
                 PhoneVotes.Vote v = vote(it);
                 boolean ours = checked(it);
                 String b = PhoneVotes.badge(this, v, ours);
-                // Same words as the card in the list: a must-support mod with no votes yet is supported.
-                boolean backed = b == null && supported.contains(String.valueOf(it.id));
                 if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
-                        b != null ? b : getString(backed ? R.string.pd_wb_supported : R.string.pd_wb_untested),
+                        b != null ? b : getString(R.string.pd_wb_untested),
                         b != null ? PhoneVotes.color(v, ours) : PdUi.MUTED));
             }
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
@@ -1838,17 +1829,32 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         return page;
     }
 
-    /** "Works with your game", or the newest version it says it is made for. */
+    /**
+     * Which RimWorld version the mod is for, never about phones: "For RimWorld 1.7" when it names the
+     * game's own version, "Only for RimWorld 1.5" when it names only others.
+     */
     @Nullable
     private String versionFit(WorkshopApi.Item it) {
+        if (!gameVersion.isEmpty() && it.tags.contains(gameVersion)) return getString(R.string.pd_wb_works_with_game, gameVersion);
+        String best = newestVersion(it);
+        if (best == null) return null;
         // Without the game's own version (not read yet, or no Version.txt) the newest one the mod names still helps.
-        if (!gameVersion.isEmpty() && it.tags.contains(gameVersion)) return getString(R.string.pd_wb_works_with_game);
+        return getString(gameVersion.isEmpty() ? R.string.pd_wb_works_with_game : R.string.pd_wb_made_for, best);
+    }
+
+    private int versionColor(WorkshopApi.Item it) {
+        if (gameVersion.isEmpty()) return PdUi.MUTED;
+        return it.tags.contains(gameVersion) ? PdUi.OK : PdUi.WARN;
+    }
+
+    @Nullable
+    private static String newestVersion(WorkshopApi.Item it) {
         String best = null;
         for (String t : it.tags) {
             if (!t.matches("\\d+\\.\\d+")) continue;
             if (best == null || compareVersions(t, best) > 0) best = t;
         }
-        return best == null ? null : getString(R.string.pd_wb_made_for, best);
+        return best;
     }
 
     private static int compareVersions(String a, String b) {

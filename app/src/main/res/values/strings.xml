@@ -1170,7 +1170,6 @@ In the cloud: %2$s
     <string name="pd_wb_hide_mine">Hide mods I have</string>
     <string name="pd_wb_reset">Reset</string>
     <string name="pd_wb_apply">Show results</string>
-    <string name="pd_wb_supported">Supported by Rimverse</string>
     <string name="pd_wb_shelf">Runs well on phones</string>
     <string name="pd_set_phone_shelf">\"Runs well on phones\" shelf in the Workshop</string>
     <string name="pd_wb_untested">Not tested on phones yet</string>
@@ -1183,8 +1182,8 @@ In the cloud: %2$s
     <string name="pd_wb_add_short">Add</string>
     <string name="pd_wb_updated_ago">Updated %1$s</string>
     <string name="pd_wb_players">%1$s players</string>
-    <string name="pd_wb_works_with_game">Works with your game</string>
-    <string name="pd_wb_made_for">Made for %1$s</string>
+    <string name="pd_wb_works_with_game">For RimWorld %1$s</string>
+    <string name="pd_wb_made_for">Only for RimWorld %1$s</string>
     <string name="pd_wb_collection">Collection · %1$d mods</string>
     <string name="pd_wb_needs">NEEDS</string>
     <string name="pd_wb_in_collection">IN THIS COLLECTION</string>
@@ -1322,8 +1321,8 @@ In the cloud: %2$s
     <!-- Mods Rimverse already covers, or that fight its touch UI (ModNotes) -->
     <string name="pd_mn_covered">Not needed</string>
     <string name="pd_mn_partly">Partly covered</string>
-    <string name="pd_mn_warn">May clash</string>
-    <string name="pd_mn_conflict">Kept off</string>
+    <string name="pd_mn_warn">UI glitches</string>
+    <string name="pd_mn_conflict">Not compatible</string>
     <string name="pd_mn_switched_off">%1$s was switched off: it fights the touch controls</string>
     <string name="pd_mn_stays_off">%1$s stays off: it fights the touch controls</string>
     <string name="pd_mn_abandoned">No longer updated</string>
