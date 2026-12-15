@@ -596,6 +596,17 @@ final class GlassLook {
                     }
                     break;
                 }
+                // Sideways strips (Workshop shelves, chips) fade at their left and right.
+                if (pv.isHorizontalFadingEdgeEnabled()) {
+                    Rect vis = new Rect();
+                    if (pv.getGlobalVisibleRect(vis)) {
+                        vis.offset(win[0], win[1]);
+                        int fl = pv.getHorizontalFadingEdgeLength();
+                        android.util.Log.i(CHECK_TAG, "fade " + vis.left + " " + vis.top + " " + (vis.left + fl) + " " + vis.bottom);
+                        android.util.Log.i(CHECK_TAG, "fade " + (vis.right - fl) + " " + vis.top + " " + vis.right + " " + vis.bottom);
+                    }
+                    // A shelf can sit inside a list that fades up and down: keep looking.
+                }
             }
             String kind = !blurred ? "plain" : sameWindow(v, s) ? "same" : "window";
             android.util.Log.i(CHECK_TAG, "rect " + kind + " " + now.left + " " + now.top + " " + now.right + " "

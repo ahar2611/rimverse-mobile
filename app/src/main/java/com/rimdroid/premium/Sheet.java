@@ -285,8 +285,7 @@ final class Sheet {
         if (body.getChildCount() > 0) {
             ScrollView sv = new ScrollView(a);
             sv.setVerticalScrollBarEnabled(false);
-            sv.setVerticalFadingEdgeEnabled(true);
-            sv.setFadingEdgeLength(dp(16));
+            PdUi.fadeV(sv, 16);
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
             int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (port ? 0.55f : 0.6f));

@@ -71,8 +71,7 @@ final class StorePage {
         }
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
-        sv.setVerticalFadingEdgeEnabled(true);
-        sv.setFadingEdgeLength(PdUi.dp(c, 28));
+        PdUi.fadeV(sv);
         sv.addView(group);
         left.addView(sv, new LinearLayout.LayoutParams(-1, port ? -2 : 0, port ? 0f : 1f));
         // A small phone on its side: the expansions get most of the width, so names stay whole.

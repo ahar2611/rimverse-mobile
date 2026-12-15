@@ -10,6 +10,8 @@
          descends as more instances are added (no longer pinned to the bottom of the screen).
          Adding a new instance is now only in the drawer's "Add Instance". -->
     <androidx.core.widget.NestedScrollView
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -68,6 +70,8 @@
 
             <!-- One card per instance, each with its own Launch + settings (gear) button. -->
             <androidx.recyclerview.widget.RecyclerView
+                android:requiresFadingEdge="vertical"
+                android:fadingEdgeLength="24dp"
                 android:id="@+id/rv_instances"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -162,6 +166,8 @@
             </LinearLayout>
 
             <ScrollView
+                android:requiresFadingEdge="vertical"
+                android:fadingEdgeLength="24dp"
                 android:id="@+id/scroll_log"
                 android:visibility="gone"
                 android:layout_width="match_parent"

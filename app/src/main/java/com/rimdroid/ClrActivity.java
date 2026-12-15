@@ -573,6 +573,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(0x88000000);
         scroll.addView(text);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(pad * 4);
         scroll.setFillViewport(true);   // the text fills the strip, so a tap anywhere on it closes it
         text.setOnClickListener(x -> scroll.setVisibility(android.view.View.GONE));
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);

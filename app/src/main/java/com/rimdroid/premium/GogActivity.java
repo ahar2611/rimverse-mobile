@@ -239,7 +239,7 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
 
     private void showLibrary() {
         body.removeAllViews();
-        ScrollView sv = new ScrollView(this);
+        ScrollView sv = PdUi.fadeV(new ScrollView(this));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(dp(16), dp(4), dp(16), dp(16));

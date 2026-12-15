@@ -94,6 +94,8 @@
 
     <!-- Per-element settings panel (right side; shown when an element is selected) -->
     <ScrollView
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="24dp"
         android:id="@+id/panel"
         android:layout_width="300dp"
         android:layout_height="match_parent"
