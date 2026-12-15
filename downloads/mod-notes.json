@@ -159,6 +159,9 @@
     },
     {
       "workshopId": "3491552121",
+      "packageIds": [
+        "tixiv.whoshotmylegoff"
+      ],
       "name": "Who shot my leg off?",
       "overlap": "covered",
       "note": "Rimverse's Health tab already shows what caused each injury."
@@ -171,42 +174,54 @@
     },
     {
       "workshopId": "3520130671",
-      "packageIds": [],
+      "packageIds": [
+        "andromeda.nicebilltab"
+      ],
       "name": "Nice Bill Tab",
       "overlap": "covered",
       "note": "Rimverse's Bills screen already has its best parts: item preview, compare, best material and making the ingredients too. It still works if you want its own look."
     },
     {
       "workshopId": "3609897594",
-      "packageIds": [],
+      "packageIds": [
+        "andromeda.niceinventorytab"
+      ],
       "name": "Nice Inventory Tab",
       "overlap": "covered",
       "note": "Rimverse's Gear tab already shows stat explanations, what fits each slot and gear warnings. It still works if you want its own look."
     },
     {
       "workshopId": "2478833213",
-      "packageIds": [],
+      "packageIds": [
+        "sandy.rpgstyleinventory.avilmask.revamped"
+      ],
       "name": "RPG Style Inventory Revamped",
       "overlap": "covered",
       "note": "Rimverse's expanded Gear tab already has a slot doll with empty slots shown. It still works if you want its own look."
     },
     {
       "workshopId": "3513846773",
-      "packageIds": [],
+      "packageIds": [
+        "dawnsglow.qualcolor"
+      ],
       "name": "Quality Colors (Continued)",
       "overlap": "covered",
       "note": "Rimverse already colours item names by quality in its own lists. It still works if you want its colours."
     },
     {
       "workshopId": "3685058533",
-      "packageIds": [],
+      "packageIds": [
+        "andromeda.niceplantsmenu"
+      ],
       "name": "Nice Plants Menu",
       "overlap": "covered",
       "note": "Rimverse's plant picker already shows frost, harvest, how many it feeds and its worth. It still works if you want its own look."
     },
     {
       "workshopId": "1677616980",
-      "packageIds": [],
+      "packageIds": [
+        "automatic.bionicicons"
+      ],
       "name": "Bionic icons",
       "overlap": "covered",
       "note": "Rimverse's Health tab already marks bionics and prosthetics. It still works if you want its icons."
