@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -90,6 +91,27 @@ final class PhoneVotes {
     /** Works on phones, by votes or by our own check (the Workshop's "Works on phones" filter). */
     static boolean works(Vote v, boolean weChecked) {
         return weChecked ? !bad(v) : v != null && "works".equals(v.verdict);
+    }
+
+    /**
+     * The "Runs well on phones" shelf: exactly the mods whose badge says "Works on phone" (our own
+     * check or players' Works votes, by {@link #works}), so the shelf and the badge can never disagree.
+     * Order: the must-support list (mod-notes.json "shelf"), then the rest we checked, then mods voted
+     * Works by 3+ players. Never a mod we switch off or one Rimverse makes unneeded. At most {@code max}.
+     */
+    static List<String> shelfIds(ModNotes.Notes notes, Map<String, Vote> votes, int max) {
+        java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
+        ids.addAll(notes.tested);
+        for (Map.Entry<String, Vote> e : votes.entrySet()) if (runsWell(e.getValue())) ids.add(e.getKey());
+        List<String> out = new java.util.ArrayList<>();
+        for (String id : ids) {
+            ModNotes.Note n = notes.find(id, null);
+            if (n != null && (n.conflict() || ModNotes.COVERED.equals(n.overlap))) continue;
+            if (!works(votes.get(id), notes.tested(id))) continue;
+            out.add(id);
+            if (out.size() >= max) break;
+        }
+        return out;
     }
 
     private static boolean bad(Vote v) {

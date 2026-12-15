@@ -253,7 +253,6 @@ final class ModsPage {
         if (s.order != null) {
             s.active.addAll(ModList.loadedOrder(s.order, s.byId));
             s.sorted = ModSorter.sort(s.order, s.byId, CommunityRules.load(app));
-            if (s.editable) s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId);
         }
         // A fixed order (the built-in mod, then A to Z): a row never moves under the finger.
         for (ModList.Mod m : all) {
@@ -264,6 +263,9 @@ final class ModsPage {
         }
         if (PhoneVotes.switchedOn()) s.votes = PhoneVotes.cached(app);
         s.notes = ModNotes.load(app);
+        if (s.editable && s.order != null)
+            s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId,
+                    s.notes == null ? null : s.notes.workshopByPackage);
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
         if (s.editable) {
             Set<Long> here = new HashSet<>();
@@ -478,10 +480,21 @@ final class ModsPage {
             gl.topMargin = PdUi.dp(c, 14);
             offerCard.addView(go, gl);
         }
+        boolean first = busy || get.isEmpty();
+        List<MissingMods.Entry> look = MissingMods.findable(s.missing);
+        if (!look.isEmpty()) {
+            int k = look.size();
+            TextView find = PdUi.fitOneLine(PdUi.ghostButton(c,
+                    c.getResources().getQuantityString(R.plurals.pd_mm_find, k, k), v -> findMissing(look)));
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, h);
+            fl.topMargin = PdUi.dp(c, first ? 14 : 8);
+            offerCard.addView(find, fl);
+            first = false;
+        }
         TextView remove = PdUi.fitOneLine(PdUi.ghostButton(c,
                 c.getResources().getQuantityString(R.plurals.pd_mm_remove, n), v -> removeMissing(s)));
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, h);
-        rl.topMargin = PdUi.dp(c, busy || get.isEmpty() ? 14 : 8);
+        rl.topMargin = PdUi.dp(c, first ? 14 : 8);
         offerCard.addView(remove, rl);
         offerCard.setVisibility(View.VISIBLE);
     }
@@ -497,6 +510,18 @@ final class ModsPage {
         Haptics.play(host, Haptics.SUCCESS);
         followDownload(0);
         refresh();
+    }
+
+    /** Each mod the saves gave no Workshop id: a tap searches the Workshop for its name. */
+    private void findMissing(List<MissingMods.Entry> look) {
+        GameInstance gi = host.instance();
+        if (gi == null || look.isEmpty()) return;
+        Sheet sheet = new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mm_find_title, look.size()))
+                .icon(R.drawable.ic_pd_search, Sheet.TINT_AMBER)
+                .message(c.getString(R.string.pd_mm_find_meta));
+        for (MissingMods.Entry e : look)
+            sheet.option(R.drawable.ic_pd_search, e.name, false, () -> WorkshopBrowser.openSearch(host, gi, e.name));
+        sheet.cancelLabel(c.getString(R.string.pd_ms_not_now)).show();
     }
 
     private void removeMissing(State s) {

@@ -70,11 +70,12 @@ public class MissingModsTest {
         assertEquals(222L, missing.get(0).workshopId);
         assertFalse(missing.get(0).dlc);
 
-        assertEquals("Ideology", missing.get(1).name);
-        assertTrue(missing.get(1).dlc);
+        // Workshop mods first, then ones to find, then DLCs.
+        assertEquals("unknown.mod", missing.get(1).name);
         assertEquals(0L, missing.get(1).workshopId);
 
-        assertEquals("unknown.mod", missing.get(2).name);
+        assertEquals("Ideology", missing.get(2).name);
+        assertTrue(missing.get(2).dlc);
         assertEquals(0L, missing.get(2).workshopId);
 
         Map<Long, String> get = MissingMods.downloadable(missing);
@@ -88,5 +89,28 @@ public class MissingModsTest {
     public void nothingMissingReadsNoSaves() {
         List<String> order = Arrays.asList("ludeon.rimworld", "brrainz.harmony");
         assertTrue(MissingMods.find(new File("/does/not/exist"), order, installed("ludeon.rimworld", "brrainz.harmony")).isEmpty());
+    }
+
+    @Test
+    public void notesFillInWorkshopIdsAndWorkshopModsComeFirst() throws Exception {
+        File saves = tmp.newFolder("Saves");
+        // A save made with local copies: every Workshop id is 0.
+        Files.write(new File(saves, "Gobilon.rws").toPath(), save(
+                li("ludeon.rimworld", "ludeon.rimworld.royalty", "jaxe.rimhud", "mehni.numbers"),
+                li("Core", "Royalty", "RimHUD", "Numbers"), li("0", "0", "0", "0")).getBytes(StandardCharsets.UTF_8));
+        Map<String, String> notes = new HashMap<>();
+        notes.put("mehni.numbers", "1414302321");
+        List<String> order = Arrays.asList("ludeon.rimworld", "ludeon.rimworld.royalty", "jaxe.rimhud", "mehni.numbers");
+        List<MissingMods.Entry> missing = MissingMods.find(saves, order, installed("ludeon.rimworld"), notes);
+        assertEquals(3, missing.size());
+        assertEquals("Numbers", missing.get(0).name);
+        assertEquals(1414302321L, missing.get(0).workshopId);
+        assertEquals("RimHUD", missing.get(1).name);
+        assertEquals(0L, missing.get(1).workshopId);
+        assertEquals("Royalty", missing.get(2).name);
+        assertTrue(missing.get(2).dlc);
+        List<MissingMods.Entry> look = MissingMods.findable(missing);
+        assertEquals(1, look.size());
+        assertEquals("RimHUD", look.get(0).name);
     }
 }

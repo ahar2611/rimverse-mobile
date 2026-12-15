@@ -210,7 +210,7 @@ jobs:
       # Fast JVM checks of the mod-list logic, including the guard that keeps every screen reading
       # "what is on" from one source (ModStateGuardTest). A failure stops the build before the APKs.
       - name: Mod list checks
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.rimdroid.mods.*' --tests 'com.rimdroid.ModImporterTest' --tests 'com.rimdroid.premium.MissingModsTest'
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.rimdroid.mods.*' --tests 'com.rimdroid.ModImporterTest' --tests 'com.rimdroid.premium.MissingModsTest' --tests 'com.rimdroid.premium.ShelfTest'
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 

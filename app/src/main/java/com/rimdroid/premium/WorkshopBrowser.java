@@ -74,6 +74,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     static final String EXTRA_INSTANCE = WorkshopActivity.EXTRA_INSTANCE;
     /** A Workshop id: open straight on that mod's page. */
     static final String EXTRA_ITEM = "item";
+    /** Words to search for on opening (a missing mod's name). */
+    static final String EXTRA_SEARCH = "search";
 
     private static final int PAGE = 30;
     private static final int[] WINDOW_DAYS = { 1, 7, 30, 90, 180, 365, 0 };
@@ -108,7 +110,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     // L6: the "Runs well on phones" shelf above the front page's list.
     private final List<WorkshopApi.Item> shelfItems = new ArrayList<>();
     private boolean shelfAsked;
-    /** The must-support list (mod-notes.json "shelf"): mods we keep working, so not "not tested". */
 
     // The list.
     private final List<WorkshopApi.Item> loaded = new ArrayList<>();
@@ -181,7 +182,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         loadGameInfo();
         long item = getIntent().getLongExtra(EXTRA_ITEM, -1);
         if (item > 0) openDetailById(item);
-        reload();
+        String asked = getIntent().getStringExtra(EXTRA_SEARCH);
+        if (item <= 0 && asked != null && !asked.trim().isEmpty() && search != null) {
+            search.setText(asked.trim());
+            runSearch();
+        } else {
+            reload();
+        }
     }
 
     /** Turning the phone swaps between the rail-and-grid layout and the thumb layout, keeping the list and any open page. */
@@ -698,25 +705,14 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }, "rd-wb-info").start();
     }
 
-    /**
-     * L6: the must-support list (mod-notes.json "shelf", in its order), then mods whose phone votes are
-     * mostly Works with 3+ votes. Never a mod we switch off or one Rimverse makes unneeded, never one
-     * voted broken. Runs on a worker thread.
-     */
+    /** L6: the shelf, only mods whose badge says "Works on phone" (PhoneVotes.shelfIds). Worker thread. */
     private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
         ModNotes.Notes notes = ModNotes.load(app);
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
-        java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(notes.shelf);
-        for (Map.Entry<String, PhoneVotes.Vote> e : v.entrySet()) if (PhoneVotes.runsWell(e.getValue())) ids.add(e.getKey());
         List<Long> want = new ArrayList<>();
-        for (String id : ids) {
-            ModNotes.Note n = notes.find(id, null);
-            if (n != null && (n.conflict() || ModNotes.COVERED.equals(n.overlap))) continue;
-            PhoneVotes.Vote vote = v.get(id);
-            if (vote != null && "broken".equals(vote.verdict)) continue;
+        for (String id : PhoneVotes.shelfIds(notes, v, 40)) {
             try { want.add(Long.parseLong(id)); } catch (NumberFormatException ignored) {}
-            if (want.size() >= 40) break;
         }
         List<WorkshopApi.Item> got;
         try { got = WorkshopApi.get().details(want); }
@@ -2003,6 +1999,20 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         while (a < b && Character.isWhitespace(out.charAt(a))) a++;
         while (b > a && Character.isWhitespace(out.charAt(b - 1))) b--;
         return (Spanned) out.subSequence(a, b);
+    }
+
+    /** Opens the Workshop searching for {@code text}: ours, or Steam's own search page. */
+    static void openSearch(android.app.Activity from, GameInstance gi, String text) {
+        Intent i;
+        if (SettingsPage.nativeWorkshop()) {
+            i = new Intent(from, WorkshopBrowser.class).putExtra(EXTRA_INSTANCE, gi.getName()).putExtra(EXTRA_SEARCH, text);
+        } else {
+            String url = "https://steamcommunity.com/workshop/browse/?appid=294100&searchtext="
+                    + android.net.Uri.encode(text);
+            i = new Intent(from, WorkshopActivity.class).putExtra(WorkshopActivity.EXTRA_INSTANCE, gi.getName())
+                    .putExtra(WorkshopActivity.EXTRA_URL, url);
+        }
+        from.startActivity(i);
     }
 
     /** Opens the Workshop: ours, or Steam's own page when Settings says so. */

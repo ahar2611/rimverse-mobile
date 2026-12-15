@@ -56,6 +56,8 @@ final class ModNotes {
 
     static final class Notes {
         final Map<String, Note> byWorkshop = new HashMap<>(), byPackage = new HashMap<>();
+        /** packageId (lower case) to Workshop id, for mods the list names both ways. */
+        final Map<String, String> workshopByPackage = new HashMap<>();
         /** L6: Workshop ids for the "Runs well on phones" shelf, in order. */
         final java.util.List<String> shelf = new java.util.ArrayList<>();
         /** The list had a "shelf" array (an older downloaded copy may not). */
@@ -228,7 +230,10 @@ final class ModNotes {
             if (!ws.isEmpty()) out.byWorkshop.put(ws, n);
             JSONArray ids = o.optJSONArray("packageIds");
             if (ids != null) for (int k = 0; k < ids.length(); k++)
+            {
                 out.byPackage.put(ids.getString(k).toLowerCase(Locale.ROOT), n);
+                if (!ws.isEmpty()) out.workshopByPackage.put(ids.getString(k).toLowerCase(Locale.ROOT), ws);
+            }
         }
         return out;
     }
