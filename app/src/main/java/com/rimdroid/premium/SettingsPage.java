@@ -427,7 +427,8 @@ final class SettingsPage {
                 v -> showIconPicker(icon[0]));
         PdUi.addRow(g, icon[0]);
         // Get beta updates: pre-releases too (on by default on a beta build, see AppUpdate.beta()).
-        // Join the beta chat: links.json's betaChat (the testers' channel), else the Discord invite.
+        // Join the beta chat: links.json's betaChat if set, else the Discord invite (members land in the
+        // server, new players join; #beta-feedback is a default channel, so both reach it).
         MaterialSwitch beta = PdUi.toggle(c, AppUpdate.beta());
         LinearLayout br = PdUi.row(c, c.getString(R.string.pd_set_beta), c.getString(R.string.pd_set_beta_meta), beta);
         br.setOnClickListener(v -> beta.toggle());
