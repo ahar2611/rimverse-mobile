@@ -281,6 +281,9 @@ public class PremiumActivity extends AppCompatActivity {
         if (thrumbo != null && !isFinishing()) thrumbo.refresh(PAGE_HOME.equals(page), model);
     }
 
+    /** The page showing now (PAGE_HOME, PAGE_STORE, ...). */
+    boolean onPage(String p) { return p.equals(page) && !isFinishing(); }
+
     /** Swaps the space beside the rail between Home and a page; the rail and the art stay. */
     void showPage(String target) {
         if (model == null || model.instance == null) target = PAGE_HOME;

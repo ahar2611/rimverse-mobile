@@ -16,6 +16,7 @@ import com.rimdroid.game.GameInstance;
 
 import java.io.File;
 import java.util.Collections;
+import java.util.Set;
 
 /**
  * Store: the expansions (the ones in the game, and where to get the rest) and the Steam Workshop.
@@ -64,11 +65,33 @@ final class StorePage {
         left.setOrientation(LinearLayout.VERTICAL);
         left.addView(PdUi.section(c, c.getString(R.string.pd_s_expansions)));
         LinearLayout group = PdUi.group(c);
+        // Owned on Steam but not in the game: Download puts just that expansion in (ExpansionDownload).
+        ExpansionDownload dl = ExpansionDownload.get();
+        owned = ExpansionDownload.owned(c);
         for (Object[] e : EXPANSIONS) {
             String name = (String) e[0];
             boolean installed = data != null && new File(data, name).isDirectory();
             PdUi.addRow(group, expansionRow(name, (Integer) e[1], c.getString((Integer) e[2]), installed));
         }
+        dl.listen(() -> {
+            if (!host.onPage(PremiumActivity.PAGE_STORE) || !root.isAttachedToWindow()) return;
+            ExpansionDownload.State st = dl.state();
+            if (st == ExpansionDownload.State.DOWNLOADING && progressLabel != null) {
+                progressLabel.setText(c.getString(R.string.pd_s_downloading, dl.percent()));
+                return;
+            }
+            if (st == ExpansionDownload.State.FAILED) {
+                host.say(c.getString(R.string.pd_s_dl_failed, ExpansionDownload.name(dl.appId())), Haptics.ERROR);
+                dl.reset();
+            } else if (st == ExpansionDownload.State.DONE) {
+                host.say(c.getString(R.string.pd_s_dl_done, ExpansionDownload.name(dl.appId())), Haptics.SUCCESS);
+                dl.reset();
+            } else if (ExpansionDownload.owned(c).equals(owned)) {
+                return;   // nothing this page shows has changed
+            }
+            host.showPage(PremiumActivity.PAGE_STORE);
+        });
+        if (have < EXPANSIONS.length) dl.checkIfDue(c);
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
         PdUi.fadeV(sv);
@@ -116,15 +139,31 @@ final class StorePage {
         return root;
     }
 
+    private Set<Integer> owned = Collections.emptySet();
+    private TextView progressLabel;
+
     private View expansionRow(String name, int appId, String about, boolean installed) {
         // A large system font: "Installed" / "On Steam" go under the name (beside it, the button
         // squeezed "Royalty" into "Roy alty"); the whole row still opens the store page.
         boolean below = PdUi.bigText(c);
+        ExpansionDownload dl = ExpansionDownload.get();
+        boolean downloading = !installed && dl.running() && dl.appId() == appId;
+        boolean canDownload = !installed && !downloading && owned.contains(appId);
         View end;
-        if (below) {
+        if (downloading) {
+            progressLabel = PdUi.badge(c, c.getString(R.string.pd_s_downloading, dl.percent()), PdUi.AMBER_TEXT);
+            end = below ? null : progressLabel;
+        } else if (below) {
             end = null;
         } else if (installed) {
             end = PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED);
+        } else if (canDownload) {
+            TextView get = PdUi.ghostButton(c, c.getString(R.string.pd_s_download), v -> download(appId, name));
+            get.setTextSize(13);
+            get.setPadding(PdUi.dp(c, 12), 0, PdUi.dp(c, 12), 0);
+            get.setMinHeight(PdUi.dp(c, 44));
+            get.setContentDescription(c.getString(R.string.pd_s_download_desc, name));
+            end = get;
         } else {
             TextView get = PdUi.ghostButton(c, c.getString(R.string.pd_s_get), v -> openStore(appId));
             // A small button inside the row: the row's name keeps the room.
@@ -136,8 +175,10 @@ final class StorePage {
         LinearLayout row = PdUi.row(c, name, about, end);
         row.setMinimumHeight(PdUi.dp(c, 64));
         if (below && row.getChildAt(0) instanceof LinearLayout) {
-            TextView state = installed ? PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED)
-                    : PdUi.text(c, c.getString(R.string.pd_s_get), 13, 700, PdUi.AMBER_TEXT);
+            TextView state = downloading ? progressLabel
+                    : installed ? PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED)
+                    : PdUi.text(c, c.getString(canDownload ? R.string.pd_s_download : R.string.pd_s_get),
+                            13, 700, PdUi.AMBER_TEXT);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
             slp.topMargin = PdUi.dp(c, 6);
             ((LinearLayout) row.getChildAt(0)).addView(state, slp);
@@ -157,9 +198,38 @@ final class StorePage {
         if (!installed) {
             row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
             row.setClickable(true);
-            row.setOnClickListener(v -> openStore(appId));
+            row.setOnClickListener(v -> {
+                if (canDownload) download(appId, name);
+                else if (!downloading) openStore(appId);
+            });
         }
         return row;
+    }
+
+    /** An owned expansion into the game on Home: a few hundred MB, so over mobile data it asks first (L11). */
+    private void download(int appId, String name) {
+        ExpansionDownload dl = ExpansionDownload.get();
+        if (dl.running() || GameUpdate.get().running()) {
+            host.say(c.getString(R.string.pd_s_dl_busy), Haptics.WARNING);
+            return;
+        }
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        long free = new File(gi.getGamePath()).getUsableSpace();
+        if (free >= 0 && free < 1_500_000_000L) {
+            host.say(c.getString(R.string.pd_s_dl_no_room, name,
+                    android.text.format.Formatter.formatShortFileSize(c, free)), Haptics.WARNING);
+            return;
+        }
+        Haptics.play(host, Haptics.TAP);
+        DataGuard.check(host, 600_000_000L, () -> {
+            if (!dl.start(host, host.instance(), appId, name)) {
+                host.say(c.getString(SteamAccount.isSignedIn(c) ? R.string.pd_s_dl_busy : R.string.pd_gu_signed_out),
+                        Haptics.WARNING);
+                return;
+            }
+            host.showPage(PremiumActivity.PAGE_STORE);
+        });
     }
 
     private void openStore(int appId) {
