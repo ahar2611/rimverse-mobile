@@ -83,7 +83,16 @@ final class ModsPage {
         root.setOrientation(LinearLayout.VERTICAL);
         LinearLayout title = PdUi.titleRow(c, c.getString(R.string.pd_m_title), "");
         count = (TextView) title.getChildAt(1);
-        root.addView(title);
+        // "…": share the list, or open one someone shared (L13).
+        LinearLayout header = new LinearLayout(c);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        android.widget.ImageView more = PdUi.iconButton(c, R.drawable.ic_pd_more, c.getString(R.string.pd_more), v -> listMenu());
+        LinearLayout.LayoutParams mrl = new LinearLayout.LayoutParams(PdUi.dp(c, 44), PdUi.dp(c, 44));
+        mrl.setMarginStart(PdUi.dp(c, 10));
+        header.addView(more, mrl);
+        root.addView(header);
 
         LinearLayout main = new LinearLayout(c);
         main.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
@@ -230,6 +239,9 @@ final class ModsPage {
     void refresh() {
         GameInstance gi = host.instance();
         if (gi == null) return;
+        // A shared mod list link opened from outside (L13).
+        String incoming = ModListLink.takeIncoming(c);
+        if (incoming != null) openList(incoming);
         Context app = c.getApplicationContext();
         new Thread(() -> {
             State s = load(app, gi);
@@ -259,6 +271,7 @@ final class ModsPage {
         // broken copy, the list shows them right away instead of only after the next Play.
         if (!s.running) BundledMobileUiMod.sync(app, s.dir);
         if (!s.running) s.putBack = ModSwitch.settle(app, s.dir);
+        if (!s.running && ModListLink.hasPlan(app)) ModListLink.settle(app, s.dir);
         List<ModList.Mod> all = ModList.installed(s.dir);
         s.byId = ModList.byId(all);
         s.order = ModList.activeOrder(s.dir);
@@ -1080,16 +1093,66 @@ final class ModsPage {
     }
 
     /** A Workshop link copied in Steam opens straight on that mod, ready to download. */
-    private void pasteLink() {
+    private String clipboardText() {
         ClipboardManager cm = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
-        String text = null;
         if (cm != null && cm.hasPrimaryClip()) {
             ClipData clip = cm.getPrimaryClip();
             if (clip != null && clip.getItemCount() > 0) {
                 CharSequence t = clip.getItemAt(0).coerceToText(c);
-                if (t != null) text = t.toString();
+                if (t != null) return t.toString();
             }
         }
+        return null;
+    }
+
+    /** The "…" menu: share the mods that are on, or open a list someone shared (a link that lost its app link). */
+    private void listMenu() {
+        new Sheet(host, c.getString(R.string.pd_ml_menu_title))
+                .item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
+                .item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_ml_paste), () -> {
+                    String text = clipboardText();
+                    if (ModListLink.parse(text) == null) host.say(c.getString(R.string.pd_ml_paste_none), Haptics.WARNING);
+                    else openList(text);
+                })
+                .show();
+    }
+
+    /** The mods that are on, as a link, through Android's share sheet. */
+    private void shareList() {
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        File dir = new File(gi.getGamePath());
+        new Thread(() -> {
+            Map<String, ModList.Mod> byId = ModList.byId(ModList.installed(dir));
+            List<ModListLink.Entry> list = ModListLink.fromLoaded(ModList.loadedOrder(ModList.activeOrder(dir), byId), byId);
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                if (list.isEmpty()) { host.say(c.getString(R.string.pd_ml_share_none), Haptics.WARNING); return; }
+                String text = c.getResources().getQuantityString(R.plurals.pd_ml_share_text, list.size(), list.size())
+                        + "\n" + ModListLink.link(list);
+                android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(android.content.Intent.EXTRA_TEXT, text);
+                try {
+                    host.startActivity(android.content.Intent.createChooser(send, c.getString(R.string.pd_ml_share)));
+                } catch (RuntimeException e) {
+                    host.say(c.getString(R.string.pd_ml_share_failed), Haptics.ERROR);
+                }
+            });
+        }, "rd-mods-share").start();
+    }
+
+    /** A shared list from a link or pasted text; a cut-off one says so. */
+    private void openList(String text) {
+        List<ModListLink.Entry> list = ModListLink.parse(text);
+        if (list == null) { host.say(c.getString(R.string.pd_ml_bad_link), Haptics.WARNING); return; }
+        new ModListSheet(host, list, this::refresh).show();
+    }
+
+    private void pasteLink() {
+        String text = clipboardText();
+        // A shared mod list on the clipboard opens as a list.
+        if (ModListLink.parse(text) != null) { openList(text); return; }
         Matcher mt = text == null ? null : WORKSHOP_ID.matcher(text);
         if (mt == null || !mt.find()) {
             host.say(c.getString(R.string.pd_m_paste_none), Haptics.WARNING);

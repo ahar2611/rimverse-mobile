@@ -203,6 +203,11 @@ final class WorkshopDownload {
                     return;
                 }
                 com.rimdroid.DownloadKeepAliveService.stop(app);
+                // A shared mod list (L13) waiting on these downloads: now its load order.
+                if (ModListLink.hasPlan(app)) {
+                    try { ModListLink.settle(app, new File(gi.getGamePath())); }
+                    catch (Throwable t) { Log.w(TAG, "shared list not settled", t); }
+                }
                 int got = r.added.size() + r.updated.size();
                 if (got > 0 && !r.cancelled && SettingsPage.readyNotices()) {
                     com.rimdroid.DownloadKeepAliveService.ready(app, app.getString(com.rimdroid.R.string.pd_dl_mods_ready),
