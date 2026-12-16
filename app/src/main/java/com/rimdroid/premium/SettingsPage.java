@@ -91,7 +91,19 @@ final class SettingsPage {
         addAccount(right);
         addAbout(right);
         if (devMode()) addDeveloper(right);
+        unclamp(root);
         return root;
+    }
+
+    /** Settings explains its switches: a row's description shows whole, never cut with "...". */
+    private static void unclamp(View v) {
+        if (v instanceof TextView && "subtitle".equals(v.getTag())) {
+            ((TextView) v).setMaxLines(Integer.MAX_VALUE);
+            ((TextView) v).setEllipsize(null);
+        } else if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) unclamp(g.getChildAt(i));
+        }
     }
 
     private ScrollView scroller(View content) {
