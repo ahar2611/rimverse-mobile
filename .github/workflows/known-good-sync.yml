@@ -11,6 +11,10 @@ name: Game build list sync
 # Players with "Get beta updates" on are offered the "steam" build first while it is newer than the
 # tested one. Once their game-run results (and the phone test) confirm it, run this workflow by hand
 # with "promote" ticked: the "steam" block becomes "rimworld17", and everyone gets it.
+# HOLD: while known_good.json has a top-level "hold" (a reason, set by hand), a new Steam build is
+# NOT offered to anyone: it is written to "steamHeld" for reference and "steam" stays as it was, and
+# promote refuses (even with force). Use it when a new build breaks the mod; remove "hold" by hand
+# once the mod is fixed and checked on that build, and the next run offers it to beta players.
 on:
   schedule:
     - cron: "13 18 * * *"   # daily 18:13 UTC
@@ -89,7 +93,20 @@ jobs:
           up = (json.load(open(os.path.join(tmp, "upstream.json"))) or {}).get("rimworld17") or {}
           upstream = {"version": up.get("version"), "build": up.get("build")} if up.get("build") else ours.get("upstream")
 
+          hold = ours.get("hold")
+          changed_held = False
+          if hold and steam["build"] != (ours.get("steam") or {}).get("build"):
+              print(f"Held ({hold}): Steam's build {build} is kept in steamHeld, not offered")
+              changed_held = ours.get("steamHeld") != steam
+              ours["steamHeld"] = steam
+              steam = ours.get("steam")
+          elif "steamHeld" in ours and (not hold or steam["build"] == (ours.get("steam") or {}).get("build")):
+              del ours["steamHeld"]
+              changed_held = True
+
           promoted = False
+          if promote and hold:
+              sys.exit(f"Not promoted: the list is on hold ({hold}). Remove \"hold\" first.")
           if promote and build != tested["build"]:
               if not version:
                   sys.exit("Steam's build has no known version yet: set steam.version by hand, then promote.")
@@ -104,7 +121,7 @@ jobs:
                   sys.exit("Not promoted: needs betaClean >= 3 and reported 0 (run again with force to override).")
               ours["rimworld17"] = {"version": version, "build": build, "manifest": game, "dlc": dlc}
               promoted = True
-          changed = promoted or steam != ours.get("steam") or upstream != ours.get("upstream")
+          changed = promoted or changed_held or steam != ours.get("steam") or upstream != ours.get("upstream")
           if changed:
               ours["steam"] = steam
               if upstream:
@@ -117,7 +134,7 @@ jobs:
                 + ("; NEW, not tested yet" if new_build else ""))
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"changed={'true' if changed else 'false'}\n")
-              out.write(f"label={version or 'build ' + str(build)}\n")
+              out.write(f"label={version or 'build ' + str(build)}{' (on hold, not offered)' if hold and build != tested['build'] else ''}\n")
               out.write(f"promoted={'true' if promoted else 'false'}\n")
           EOF
 
