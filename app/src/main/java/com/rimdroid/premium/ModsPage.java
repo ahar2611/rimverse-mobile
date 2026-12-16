@@ -541,10 +541,14 @@ final class ModsPage {
             offerCard.addView(find, fl);
             first = false;
         }
+        TextView file = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_m_add_file), v -> addFromFile()));
+        LinearLayout.LayoutParams fil = new LinearLayout.LayoutParams(-1, h);
+        fil.topMargin = PdUi.dp(c, first ? 14 : 8);
+        offerCard.addView(file, fil);
         TextView remove = PdUi.fitOneLine(PdUi.ghostButton(c,
                 c.getResources().getQuantityString(R.plurals.pd_mm_remove, n), v -> removeMissing(s)));
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, h);
-        rl.topMargin = PdUi.dp(c, first ? 14 : 8);
+        rl.topMargin = PdUi.dp(c, 8);
         offerCard.addView(remove, rl);
         offerCard.setVisibility(View.VISIBLE);
     }
@@ -593,6 +597,7 @@ final class ModsPage {
         if (!look.isEmpty())
             sheet.item(R.drawable.ic_pd_search, findLabel(look.size(), n),
                     () -> findMissing(look));
+        sheet.item(R.drawable.ic_pd_s_archive, c.getString(R.string.pd_m_add_file), this::addFromFile);
         sheet.danger(c.getResources().getQuantityString(R.plurals.pd_mm_remove, n), () -> removeMissing(s));
         sheet.cancelLabel(c.getString(R.string.pd_ms_not_now)).show();
     }
@@ -1115,6 +1120,8 @@ final class ModsPage {
     private void listMenu() {
         new Sheet(host, c.getString(R.string.pd_ml_menu_title))
                 .item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
+                // A mod or an expansion the player has as a ZIP (from GOG, a PC, a friend): the install page.
+                .item(R.drawable.ic_pd_s_archive, c.getString(R.string.pd_m_add_file), this::addFromFile)
                 .item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_ml_paste), () -> {
                     String text = clipboardText();
                     if (ModListLink.parse(text) == null) host.say(c.getString(R.string.pd_ml_paste_none), Haptics.WARNING);
@@ -1122,6 +1129,9 @@ final class ModsPage {
                 })
                 .show();
     }
+
+    /** Mods or expansions from ZIP files (the install page; In-Game UI, Dec 16: the new app had no way there). */
+    private void addFromFile() { host.openClassic("install_content"); }
 
     /** The mods that are on, as a link, through Android's share sheet. */
     private void shareList() {

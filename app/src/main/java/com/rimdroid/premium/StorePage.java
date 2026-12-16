@@ -73,6 +73,10 @@ final class StorePage {
             boolean installed = data != null && new File(data, name).isDirectory();
             PdUi.addRow(group, expansionRow(name, (Integer) e[1], c.getString((Integer) e[2]), installed));
         }
+        // An expansion bought elsewhere (GOG) or copied from a PC comes in as a ZIP: the install page.
+        if (have < EXPANSIONS.length)
+            PdUi.addRow(group, PdUi.linkRow(c, c.getString(R.string.pd_s_add_file), null,
+                    v -> host.openClassic("install_content")));
         dl.listen(() -> {
             if (!host.onPage(PremiumActivity.PAGE_STORE) || !root.isAttachedToWindow()) return;
             ExpansionDownload.State st = dl.state();
