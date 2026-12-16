@@ -130,6 +130,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         default void onBuild(String version, long build) {}
         /** Direct install: the expansions this account owns and that are being downloaded with the game. */
         default void onExpansions(List<String> names) {}
+        /** DLC mode: the expansion app ids (Royalty 1149640, ...) this account owns, read from its licenses. */
+        default void onOwnedExpansions(Set<Integer> appIds) {}
         /** A new sign-in finished. With {@link #persistentSession} the token lasts for months. */
         default void onSignedIn(String accountName, String refreshToken) {}
         /** The stored session handed in by {@link #withSession} was refused: sign in again. */
@@ -290,6 +292,23 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                                             Version version, Listener listener) {
         return new SteamDownloadSpike(username, password, dlcs, null, version, listener);
     }
+
+    /** DLC mode, into a game: the expansions this account owns (and only those) straight into its folder. */
+    private File intoGame;
+    /** With {@link #intoGame}: the expansion builds that match the game (depot to manifest); null = the branch's. */
+    private Map<Integer, Long> dlcPins;
+    /** DLC mode: only read which expansions the account owns (Listener.onOwnedExpansions), download nothing. */
+    private boolean ownedOnly;
+
+    /** DLC mode: put each owned expansion into {@code gameDir} (its Data/&lt;Name&gt; folder) instead of a zip.
+     *  {@code pins}: the builds that match the game there, keyed by depot; null takes the branch's current ones. */
+    public SteamDownloadSpike intoGame(File gameDir, Map<Integer, Long> pins) {
+        this.intoGame = gameDir;
+        this.dlcPins = pins;
+        return this;
+    }
+
+    public SteamDownloadSpike ownedOnly(boolean only) { this.ownedOnly = only; return this; }
 
     /**
      * MODS mode: download public Workshop items by id → zips. Needs a LOGGED-IN account (Workshop UGC
@@ -604,10 +623,12 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         downloadCompleted = true;   // DLC mode is single-pass; disconnect handler won't retry it
         AppStorage storage = AppStorage.requireSingleton();
         File downloadsDir = storage.getDownloadsDir();
-        File tmpRoot = new File(storage.getCachePath(), "dlc_work");
+        // Into a game: the work folder sits inside it (same storage, so the expansion is moved, not copied).
+        File tmpRoot = intoGame != null ? new File(intoGame, ".dlc_work")
+                : new File(storage.getCachePath(), "dlc_work");
         int ok = 0, skipped = 0;
         try {
-            if (!downloadsDir.exists() && !downloadsDir.mkdirs()) {
+            if (intoGame == null && !ownedOnly && !downloadsDir.exists() && !downloadsDir.mkdirs()) {
                 done("Cannot create downloads folder: " + downloadsDir
                         + " (grant All-files access?)");
                 running = false;
@@ -623,6 +644,13 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             progress("Resolving DLC info from Steam...");
             resolveDlcInfo(ownedAppIds, dlcDepots, branchManifests);
             String verName = version == Version.V1_7 ? "1.7" : "1.6";
+            Set<Integer> ownedExpansions = new HashSet<>();
+            for (int app : EXPANSION_APPS) if (ownedAppIds.contains(app)) ownedExpansions.add(app);
+            if (listener != null) listener.onOwnedExpansions(ownedExpansions);
+            if (ownedOnly) {
+                done("Owned expansions: " + ownedExpansions.size());
+                return;
+            }
 
             for (Dlc d : dlcs) {
                 if (!running) { progress("Aborted (disconnected)."); break; }
@@ -643,7 +671,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 // the branch lacks DepotDownloader would silently take the main branch (1.6) instead.
                 List<Long> manifests = new ArrayList<>();
                 for (Integer dep : depots) {
-                    Long m = version == Version.V1_7 ? branchManifests.get(dep) : DLC_DEPOT_1_6_MANIFEST.get(dep);
+                    Long m = version != Version.V1_7 ? DLC_DEPOT_1_6_MANIFEST.get(dep)
+                            : dlcPins != null ? dlcPins.get(dep) : branchManifests.get(dep);
                     if (m == null) { manifests = null; break; }
                     manifests.add(m);
                 }
@@ -698,7 +727,18 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                     Log.e(TAG, "DLC " + d.appId + " download crashed", t);
                     lastError = t;
                 }
-                if (got) {
+                if (got && intoGame != null) {
+                    try {
+                        mergeInto(work, intoGame);
+                        progress("✓ " + d.name + " added to " + intoGame.getName());
+                        ok++;
+                    } catch (Throwable t) {
+                        Log.e(TAG, "adding " + d.name + " failed", t);
+                        progress("✗ " + d.name + ": could not add it — " + describe(t));
+                        lastError = t;
+                        skipped++;
+                    }
+                } else if (got) {
                     try {
                         // Tag the archive with the game version it was downloaded for and the date
                         // (e.g. "Biotech_1.7_15102026.zip"): versions don't get confused, and a later
@@ -719,7 +759,14 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 }
                 deleteRecursive(work);
             }
-            done("DLC done: " + ok + " packed, " + skipped + " skipped. Saved to " + downloadsDir);
+            if (intoGame != null) {
+                deleteRecursive(tmpRoot);
+                done(ok > 0 && skipped == 0 ? "Expansions added: " + ok
+                        : "Expansions: " + ok + " added, " + skipped + " not added"
+                        + (lastError != null ? " (" + describe(lastError) + ")" : ""));
+            } else {
+                done("DLC done: " + ok + " packed, " + skipped + " skipped. Saved to " + downloadsDir);
+            }
         } catch (Throwable t) {
             Log.e(TAG, "downloadDlcs crashed", t);
             done("DLC error: " + describe(t));
@@ -898,6 +945,46 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     }
 
     /** True if {@code dir} contains an About/About.xml anywhere — proof a real mod/DLC was downloaded. */
+    /**
+     * An expansion's downloaded files into the game: each top-level folder of {@code work} (Data/...)
+     * merged into {@code game}. A folder the game lacks moves in whole, under a temporary name first,
+     * so a half-moved expansion never looks installed; files the game has are replaced.
+     */
+    static void mergeInto(File work, File game) throws java.io.IOException {
+        File[] kids = work.listFiles();
+        if (kids == null) throw new java.io.IOException("nothing downloaded");
+        for (File f : kids) {
+            if (f.getName().equals(".DepotDownloader")) continue;
+            File dest = new File(game, f.getName());
+            if (f.isDirectory()) {
+                if (!dest.exists()) {
+                    File part = new File(game, f.getName() + ".part");
+                    deleteRecursive(part);
+                    if (!f.renameTo(part)) copyTree(f, part);
+                    if (!part.renameTo(dest)) throw new java.io.IOException("cannot rename " + part.getName());
+                } else {
+                    if (!dest.isDirectory()) throw new java.io.IOException(dest.getName() + " is not a folder");
+                    mergeInto(f, dest);
+                }
+            } else {
+                File part = new File(game, f.getName() + ".part");
+                copyTree(f, part);
+                if (dest.exists() && !dest.delete()) throw new java.io.IOException("cannot replace " + dest.getName());
+                if (!part.renameTo(dest)) throw new java.io.IOException("cannot rename " + part.getName());
+            }
+        }
+    }
+
+    private static void copyTree(File from, File to) throws java.io.IOException {
+        if (from.isDirectory()) {
+            if (!to.isDirectory() && !to.mkdirs()) throw new java.io.IOException("cannot create " + to.getName());
+            File[] kids = from.listFiles();
+            if (kids != null) for (File k : kids) copyTree(k, new File(to, k.getName()));
+        } else {
+            java.nio.file.Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
     private static boolean containsAboutXml(File dir) {
         File[] kids = dir.listFiles();
         if (kids == null) return false;

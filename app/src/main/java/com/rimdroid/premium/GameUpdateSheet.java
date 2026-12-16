@@ -194,7 +194,8 @@ final class GameUpdateSheet {
         // About a gigabyte: over mobile data it asks first (L11).
         DataGuard.check(host, 1_000_000_000L, () -> {
             if (!GameUpdate.get().start(host, host.homeInstance(), false))
-                host.say(host.getString(R.string.pd_gu_signed_out), Haptics.WARNING);
+                host.say(host.getString(ExpansionDownload.get().running() ? R.string.pd_s_dl_busy
+                        : R.string.pd_gu_signed_out), Haptics.WARNING);
             changed.run();
         });
     }

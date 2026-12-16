@@ -1108,6 +1108,14 @@ In the cloud: %2$s
     <string name="pd_s_mods">Mods</string>
     <string name="pd_s_installed">Installed</string>
     <string name="pd_s_get">On Steam</string>
+    <string name="pd_s_download">Download</string>
+    <string name="pd_s_download_desc">Download %1$s into your game</string>
+    <string name="pd_s_downloading">Downloading %1$d%%</string>
+    <string name="pd_s_dl_notif">Adding %1$s</string>
+    <string name="pd_s_dl_done">%1$s is in your game</string>
+    <string name="pd_s_dl_failed">%1$s could not be added. Check your connection and try again.</string>
+    <string name="pd_s_dl_busy">Another download is running. Try again when it ends.</string>
+    <string name="pd_s_dl_no_room">Not enough room for %1$s: %2$s is free. Free up space, then try again.</string>
     <string name="pd_s_royalty">Nobles, titles and psychic powers</string>
     <string name="pd_s_ideology">Beliefs, rituals and relics</string>
     <string name="pd_s_biotech">Children, genes and mechanoids</string>
