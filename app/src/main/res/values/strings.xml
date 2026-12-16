@@ -881,13 +881,14 @@ In the cloud: %2$s
         <item>Compare bills and see what they need</item>
         <item>Queue research to do next</item>
     </string-array>
-    <string name="pd_x_warn">Colonist warnings</string>
+    <string name="pd_x_warn">Colonist warnings and summary</string>
     <string name="pd_x_warn_credit">Inspired by RimHUD</string>
     <string name="pd_x_warn_full">Inspired by RimHUD and Color Coded Mood Bar</string>
     <string-array name="pd_x_warn_adds">
         <item>A warning dot on colonists who need you</item>
         <item>Tap the dot to jump to them</item>
         <item>Mood colours on the colonist bar</item>
+        <item>A summary of any selected colonist: health, mood, needs, skills and what\'s next</item>
     </string-array>
     <string name="pd_x_group">Group orders</string>
     <string name="pd_x_group_credit">Inspired by Achtung!</string>
@@ -908,12 +909,12 @@ In the cloud: %2$s
     </string-array>
     <string name="pd_x_gear">Gear and health details</string>
     <string name="pd_x_gear_credit">Inspired by RPG Style Inventory</string>
-    <string name="pd_x_gear_full">Inspired by RPG Style Inventory, Nice Inventory Tab and Quality Colors</string>
+    <string name="pd_x_gear_full">Inspired by RPG Style Inventory, Nice Inventory Tab, Quality Colors, Who Shot My Leg Off? and Bionic Icons</string>
     <string-array name="pd_x_gear_adds">
         <item>A bigger gear view with what fits where</item>
         <item>Why each stat is what it is</item>
         <item>Quality colours on items</item>
-        <item>Body parts and injury causes in Health</item>
+        <item>Injury causes and icons for added parts in Health</item>
     </string-array>
     <string name="pd_x_table">Colonist table</string>
     <string name="pd_x_table_credit">Inspired by Numbers</string>

@@ -12,17 +12,13 @@ on:
         required: true
         type: string
       tag:
-        description: "Release tag: v + the app's versionName, e.g. v0.4.0 (a test pre-release: v0.4.0-test.1)"
+        description: "Release tag: v + the app's versionName, e.g. v0.4.0-beta.1 (a beta, made a pre-release) or v0.4.0"
         required: true
         type: string
       title:
         description: "Release title (empty: Rimverse Mobile <version>)"
         type: string
         default: ""
-      prerelease:
-        description: "Pre-release: only players with Get beta updates on see it, posted to #beta-builds"
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -36,7 +32,6 @@ jobs:
       RUN_ID: ${{ inputs.run_id }}
       TAG: ${{ inputs.tag }}
       TITLE: ${{ inputs.title }}
-      PRE: ${{ inputs.prerelease }}
       # SHA-256 of the Rimverse Mobile release certificate (CN=Rimverse Mobile), as registered with
       # Google for com.rimverse.mobile. Public: anyone can read it from the APK.
       RELEASE_CERT: 2b1a24ff0b96723e5ee49576563603de07e0ee97c20174905e1e70765412a409
@@ -49,7 +44,10 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "::error::tag must look like v0.4.0"; exit 1; }
+          # Only the word "beta" marks a pre-release: the app orders pre-release words alphabetically,
+          # so a second word (test, rc) would rank against the betas. A -beta.N tag is always a
+          # pre-release (only Get beta updates sees it; Discord posts it to #beta-builds).
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || { echo "::error::tag must look like v0.4.0-beta.1 or v0.4.0"; exit 1; }
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "::error::A release named $TAG already exists."; exit 1
           fi
@@ -133,7 +131,12 @@ jobs:
             echo "SHA-256 of $(basename "$APK"): \`$SUM\`"
           } > "$NOTES"
           ( cd dist && sha256sum "$(basename "$APK")" > "$(basename "$APK").sha256" )
-          ARGS=(--draft --target "$SHA" --title "${TITLE:-Rimverse Mobile $VER}" --notes-file "$NOTES")
-          [ "$PRE" = "true" ] && ARGS+=(--prerelease)
+          DEF_TITLE="Rimverse Mobile $VER"
+          PRE_ARGS=()
+          if [[ "$VER" == *-beta.* ]]; then
+            DEF_TITLE="Rimverse Mobile ${VER%%-*} beta ${VER##*-beta.}"
+            PRE_ARGS=(--prerelease)
+          fi
+          ARGS=(--draft --target "$SHA" --title "${TITLE:-$DEF_TITLE}" --notes-file "$NOTES" "${PRE_ARGS[@]}")
           gh release create "$TAG" "$APK" "$APK.sha256" "${ARGS[@]}"
           echo "Draft ready: open Releases, read it, then Publish." >> "$GITHUB_STEP_SUMMARY"

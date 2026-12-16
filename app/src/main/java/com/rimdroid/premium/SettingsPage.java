@@ -426,12 +426,15 @@ final class SettingsPage {
         icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
                 v -> showIconPicker(icon[0]));
         PdUi.addRow(g, icon[0]);
-        // Open beta: pre-releases too, off by default; the beta chat is the Discord from links.json.
+        // Get beta updates: pre-releases too (on by default on a beta build, see AppUpdate.beta()).
+        // Join the beta chat: links.json's betaChat if set, else the Discord invite (members land in the
+        // server, new players join; #beta-feedback is a default channel, so both reach it).
         MaterialSwitch beta = PdUi.toggle(c, AppUpdate.beta());
         LinearLayout br = PdUi.row(c, c.getString(R.string.pd_set_beta), c.getString(R.string.pd_set_beta_meta), beta);
         br.setOnClickListener(v -> beta.toggle());
         PdUi.addRow(g, br);
-        String discord = CommunityLinks.load(c).get("discord");
+        java.util.Map<String, String> links = CommunityLinks.load(c);
+        String discord = links.containsKey("betaChat") ? links.get("betaChat") : links.get("discord");
         LinearLayout chat = discord == null || discord.isEmpty() ? null
                 : PdUi.iconLinkRow(c, R.drawable.ic_pd_link_discord, c.getString(R.string.pd_set_beta_chat), v -> {
                     try {
