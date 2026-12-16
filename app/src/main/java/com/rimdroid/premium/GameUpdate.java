@@ -127,6 +127,7 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     /** Downloads the tested build and puts it into {@code gi}. False when it cannot start (signed out). */
     synchronized boolean start(Context context, GameInstance gi, boolean repair) {
         if (running()) return true;
+        if (ExpansionDownload.get().running()) return false;   // one download into the game at a time
         app = context.getApplicationContext();
         SteamAccount account = SteamAccount.load(app);
         if (account == null || gi == null) return false;
