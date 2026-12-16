@@ -15,7 +15,7 @@ public class AppVersionsTest {
         assertTrue(AppVersions.newer("v0.4.1-beta.1", "0.4.0"));
     }
 
-    @Test public void betaSwitchFollowsTheInstalledBuild() {
+    @Test public void betaBuildsArePreReleases() {
         assertTrue(AppVersions.isPre("0.4.0-beta.1"));
         assertFalse(AppVersions.isPre("0.4.0"));
         assertFalse(AppVersions.isPre("0.4.0-mobile"));
