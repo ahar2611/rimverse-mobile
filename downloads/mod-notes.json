@@ -26,8 +26,8 @@
         "dubwise.dubsmintmenus"
       ],
       "name": "Dubs Mint Menus",
-      "overlap": "partly",
-      "note": "Rimverse's Build panel already has search and categories. Its bills and gear search still add something."
+      "overlap": "covered",
+      "note": "Rimverse has its features built in: Build search, pins and sorting, bill copy and paste, compare, add to other benches, research search and queue. Its own menus aren't needed."
     },
     {
       "workshopId": "1508850027",
@@ -44,8 +44,8 @@
         "brrainz.achtung"
       ],
       "name": "Achtung!",
-      "overlap": "partly",
-      "note": "Rimverse has Line up, tap to attack and the Queue toggle. Achtung adds forced jobs and more."
+      "overlap": "covered",
+      "note": "Rimverse has its features built in: group orders, Keep at it (forced work, outside areas too) and moving a group in shape."
     },
     {
       "workshopId": "3723880438",
@@ -65,8 +65,8 @@
       "workshopId": "3563882422",
       "packageIds": [],
       "name": "Better Architect Menu",
-      "overlap": "partly",
-      "note": "Rimverse's Build panel keeps the build menu. Its category changes still show up inside it."
+      "overlap": "covered",
+      "note": "Rimverse's expanded Build page has its features: subcategories, grouping by tech level and sorting."
     },
     {
       "workshopId": "2838035829",
@@ -284,6 +284,6 @@
     "798158924",
     "2773943594",
     "867467808",
-    "761421485"
+    "761421485", "2800857642", "3506573327", "3416243474", "3486264784", "2854310627", "1874644848", "735106432", "1662119905"
   ]
 }
