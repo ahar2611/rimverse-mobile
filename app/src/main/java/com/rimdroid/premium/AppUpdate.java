@@ -46,7 +46,7 @@ final class AppUpdate {
     private static final long EVERY = 6L * 60 * 60 * 1000;
 
     private static final String KEY_ON = "pd_update_check";
-    private static final String KEY_BETA = "pd_update_beta";       // also offer pre-releases (off by default)
+    private static final String KEY_BETA = "pd_update_beta";       // also offer pre-releases (default: see beta())
     private static final String KEY_PRE = "pd_upd_pre";            // the known release is a pre-release
     private static final String KEY_LAST = "pd_upd_last";          // last attempt, ms
     private static final String KEY_OK = "pd_upd_ok";              // last answer from GitHub, ms
@@ -87,7 +87,11 @@ final class AppUpdate {
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); changed(); }
 
-    static boolean beta() { return prefs().getBoolean(KEY_BETA, false); }
+    /**
+     * Get beta updates. Until the player moves the switch it follows the installed build: on for a
+     * beta (0.4.0-beta.1), so beta testers get the next beta, off for a full release.
+     */
+    static boolean beta() { return prefs().getBoolean(KEY_BETA, AppVersions.isPre(BuildConfig.VERSION_NAME)); }
 
     /** Beta on: look again right away. Off: a beta that was waiting is dropped. */
     static void setBeta(Context c, boolean on) {
@@ -342,48 +346,8 @@ final class AppUpdate {
         if (s != null) s.run();
     }
 
-    /**
-     * True if release tag {@code tag} is strictly newer than {@code installed} ("0.3.10" > "0.3.4").
-     * Pre-releases sort before their release and by their own numbers: 0.4.0-test.1 < 0.4.0-test.2 < 0.4.0.
-     */
-    static boolean newer(String tag, String installed) {
-        String[] pa = core(tag), pb = core(installed);
-        int n = Math.max(pa.length, pb.length);
-        for (int i = 0; i < n; i++) {
-            int x = i < pa.length ? num(pa[i]) : 0, y = i < pb.length ? num(pb[i]) : 0;
-            if (x != y) return x > y;
-        }
-        String qa = pre(tag), qb = pre(installed);
-        if (qa.isEmpty() || qb.isEmpty()) return qa.isEmpty() && !qb.isEmpty();
-        String[] ia = qa.split("\\."), ib = qb.split("\\.");
-        for (int i = 0; i < Math.min(ia.length, ib.length); i++) {
-            boolean da = ia[i].matches("\\d+"), db = ib[i].matches("\\d+");
-            int c = da && db ? Long.compare(Long.parseLong(ia[i]), Long.parseLong(ib[i]))
-                    : da != db ? (da ? -1 : 1) : ia[i].compareTo(ib[i]);
-            if (c != 0) return c > 0;
-        }
-        return ia.length > ib.length;
-    }
-
-    private static String[] core(String v) {
-        v = v.trim().replaceFirst("^[vV]", "");
-        int cut = v.indexOf('-');
-        if (cut >= 0) v = v.substring(0, cut);
-        return v.split("[.+ ]");
-    }
-
-    /** The pre-release part after '-' ("test.1"), without build data after '+'; "" for a release. */
-    private static String pre(String v) {
-        int cut = v.indexOf('-');
-        if (cut < 0) return "";
-        String p = v.substring(cut + 1);
-        int plus = p.indexOf('+');
-        return (plus >= 0 ? p.substring(0, plus) : p).trim().toLowerCase(java.util.Locale.ROOT);
-    }
-
-    private static int num(String s) {
-        try { return Integer.parseInt(s.replaceAll("\\D.*$", "")); } catch (Exception e) { return 0; }
-    }
+    /** True if release tag {@code tag} is strictly newer than {@code installed}: see {@link AppVersions#newer}. */
+    static boolean newer(String tag, String installed) { return AppVersions.newer(tag, installed); }
 
     private static String str(JsonObject o, String k) {
         JsonElement e = o.get(k);

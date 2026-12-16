@@ -23,8 +23,10 @@ android {
         applicationId "com.rimverse.mobile"
         minSdk = 33
         targetSdk = 35
-        versionCode 400
-        versionName "0.4.0"
+        // Betas: versionName "0.4.0-beta.N" with versionCode 400 + N; the full 0.4.0 then takes the
+        // next multiple of 10 above them (410), so it installs over every beta (docs/RELEASING.md).
+        versionCode 401
+        versionName "0.4.0-beta.1"
         // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 33 has
         // native multidex, but the build still needs this flag to split the dex.
         multiDexEnabled true
