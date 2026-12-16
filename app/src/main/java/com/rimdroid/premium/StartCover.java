@@ -224,7 +224,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         else if (wideSinceMs == 0) wideSinceMs = now;
         if ((wideSinceMs == 0 || now - wideSinceMs < 300) && now - shownMs < 2000) return;
         veilLifting = true;
-        veil.animate().alpha(0f).setDuration(260)
+        veil.animate().alpha(0f).setDuration(Motion.ms(a, 260))
                 .setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f))
                 .withEndAction(() -> veil.setVisibility(View.GONE)).start();
     }
@@ -300,7 +300,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         boolean changed = step != stepShown;
         stepShown = step;
         for (int i = 0; i < dots.length; i++)
-            dots[i].animate().alpha(i <= step ? 1f : 0.25f).setDuration(220).start();
+            dots[i].animate().alpha(i <= step ? 1f : 0.25f).setDuration(Motion.ms(a, 220)).start();
         if (changed && !gateShown) swapText(stepLabel(step));
     }
 
@@ -319,9 +319,9 @@ public final class StartCover implements Choreographer.FrameCallback {
     private void swapText(String s) {
         if (stepText.length() == 0) { stepText.setText(s); return; }
         stepText.animate().cancel();
-        stepText.animate().alpha(0f).setDuration(120).withEndAction(() -> {
+        stepText.animate().alpha(0f).setDuration(Motion.ms(a, 120)).withEndAction(() -> {
             stepText.setText(s);
-            stepText.animate().alpha(1f).setDuration(180).start();
+            stepText.animate().alpha(1f).setDuration(Motion.ms(a, 180)).start();
         }).start();
     }
 

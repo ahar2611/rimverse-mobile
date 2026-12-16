@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Motion.java: a running fade beside a spring, a view that a press doesn't shrink, a view shrunk by a press now. -->
+    <item name="pd_motion_fade" type="id" />
+    <item name="pd_motion_no_press" type="id" />
+    <item name="pd_motion_pressed" type="id" />
+    <!-- PremiumActivity: a page on its way out; Sheet: the page behind tucked back. -->
+    <item name="pd_page_leaving" type="id" />
+    <item name="pd_sheet_tuck" type="id" />
+    <item name="pd_sheet_tuck_value" type="id" />
+</resources>

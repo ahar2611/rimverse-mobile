@@ -64,7 +64,7 @@
                     android:layout_marginStart="10dp" android:text="@string/pd_play" />
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/pd_nav" android:layout_width="match_parent" android:layout_height="wrap_content"
+        <com.rimdroid.premium.NavRail android:id="@+id/pd_nav" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_gravity="bottom" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginBottom="18dp"
             android:orientation="horizontal" android:padding="6dp" android:background="@drawable/pd_glass_rail">
         <LinearLayout android:id="@+id/pd_nav_home" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="56dp"
@@ -112,6 +112,6 @@
                 android:text="Settings" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
-        </LinearLayout>
+        </com.rimdroid.premium.NavRail>
     </FrameLayout>
 </FrameLayout>

@@ -13,7 +13,6 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -134,15 +133,7 @@ final class Sheet {
     private int dp(float v) { return PdUi.dp(a, v); }
 
     void show() {
-        Dialog d = new Dialog(a) {
-            private TouchHaptics touch;
-            @Override public boolean dispatchTouchEvent(MotionEvent e) {
-                Window win = getWindow();
-                if (touch == null && win != null) touch = new TouchHaptics(win.getDecorView());
-                if (touch != null) touch.onTouch(e);
-                return super.dispatchTouchEvent(e);
-            }
-        };
+        SheetDialog d = new SheetDialog();
         shown = d;
         boolean choice = checked.contains(true);
         // An action menu or a choice list gets a full-width Cancel; a question has its own.
@@ -341,8 +332,12 @@ final class Sheet {
         root.addView(card, cl);
         card.setClickable(true);   // a tap on the card itself is not a tap outside
         TouchHaptics.kind(card, TouchHaptics.NONE);
+        Motion.noPress(card);
         root.setOnClickListener(v -> d.dismiss());
         TouchHaptics.kind(root, TouchHaptics.NONE);
+        Motion.noPress(root);
+        d.card = card;
+        d.port = port;
         if (port) pullToClose(top, card, d);
 
         d.setContentView(root);
@@ -357,12 +352,15 @@ final class Sheet {
             // Samsung's too, which turns cross-window blur off) under a lighter dim, and the card
             // turns to frosted glass over it. Older Android: the dim and the card's frosted picture.
             boolean blur = android.os.Build.VERSION.SDK_INT >= 31;
-            lp.dimAmount = blur ? 0.30f : 0.55f;
+            // iPhone-style, the page behind tucks back a little while the sheet is up (Motion).
+            boolean tuck = tucks();
+            lp.dimAmount = tuck ? 0.45f : blur ? 0.30f : 0.55f;
             lp.windowAnimations = R.style.PdSheetDim;
-            if (blur) {
+            if (blur || tuck) {
                 // Counted, so a sheet opened from another sheet keeps the blur when the first one closes.
                 holdBlur(1);
-                d.setOnDismissListener(x -> holdBlur(-1));
+                d.held = true;
+                d.setOnDismissListener(x -> d.letGoOfPage());
             }
             card.overBlur(blur);
             w.setAttributes(lp);
@@ -382,7 +380,7 @@ final class Sheet {
         }
     }
 
-    /** One more (or one fewer) open sheet over our page: blurred while any is open. */
+    /** One more (or one fewer) open sheet over our page: blurred and tucked back while any is open. */
     private void holdBlur(int delta) {
         View page = a.findViewById(android.R.id.content);
         if (page == null) return;
@@ -390,6 +388,112 @@ final class Sheet {
         int open = Math.max(0, (n instanceof Integer ? (Integer) n : 0) + delta);
         page.setTag(R.id.pd_sheet_blur_count, open);
         blurPage(open > 0 ? dp(40) : 0);   // the strongest blur, like the game's Strong
+        tuckPage(page, open > 0);
+    }
+
+    /** Our own launcher pages tuck back (not the game's screen), with motion on and not easing off. */
+    private boolean tucks() {
+        return a.getClass().getName().startsWith("com.rimdroid.premium.") && Motion.extras(a);
+    }
+
+    /**
+     * The page behind a sheet: back to 0.92 with its corners rounding to 34 dp on Smooth, like an
+     * iPhone; forward again on Quick when the last sheet closes. Starts from wherever it is.
+     */
+    private void tuckPage(View page, boolean back) {
+        Object running = page.getTag(R.id.pd_sheet_tuck);
+        if (running instanceof ValueAnimator) ((ValueAnimator) running).cancel();
+        Object now = page.getTag(R.id.pd_sheet_tuck_value);
+        float from = now instanceof Float ? (Float) now : 0f;
+        float to = back && tucks() ? 1f : 0f;
+        if (from == to) return;
+        float corner = dp(34);
+        if (from == 0f) {
+            page.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(View v, android.graphics.Outline o) {
+                    Object t = v.getTag(R.id.pd_sheet_tuck_value);
+                    float k = t instanceof Float ? (Float) t : 0f;
+                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner * k);
+                }
+            });
+            page.setClipToOutline(true);
+        }
+        ValueAnimator va = Motion.value(a, to > from ? Motion.SMOOTH : Motion.QUICK, from, to);
+        va.addUpdateListener(an -> {
+            float k = (Float) an.getAnimatedValue();
+            page.setTag(R.id.pd_sheet_tuck_value, k);
+            float sc = 1f - 0.08f * k;
+            page.setScaleX(sc);
+            page.setScaleY(sc);
+            page.invalidateOutline();
+        });
+        Motion.after(va, () -> {
+            if (to == 0f) {
+                page.setClipToOutline(false);
+                page.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+            }
+        });
+        page.setTag(R.id.pd_sheet_tuck, va);
+        va.start();
+    }
+
+    /**
+     * The sheet's window: plays the launcher's tap on touch, and closes on Quick (portrait: down off
+     * the screen; landscape: a touch smaller as it fades) before the window goes. The page behind
+     * starts coming forward the moment it starts to close.
+     */
+    private final class SheetDialog extends Dialog {
+        private TouchHaptics touch;
+        View card;
+        boolean port, closing, held;
+
+        SheetDialog() { super(a); }
+
+        @Override public boolean dispatchTouchEvent(MotionEvent e) {
+            Window win = getWindow();
+            if (touch == null && win != null) touch = new TouchHaptics(win.getDecorView());
+            if (touch != null) touch.onTouch(e);
+            return super.dispatchTouchEvent(e);
+        }
+
+        /** The page behind may come forward (once, however the sheet closed). */
+        void letGoOfPage() {
+            if (!held) return;
+            held = false;
+            holdBlur(-1);
+        }
+
+        @Override public void dismiss() {
+            if (closing || card == null || !isShowing() || !Motion.on(a) || card.getHeight() == 0
+                    || a.isFinishing() || a.isDestroyed()) {
+                close();
+                return;
+            }
+            closing = true;
+            letGoOfPage();
+            View c = card;
+            if (port) {
+                float off = c.getHeight() + dp(24);
+                Motion.spring(c, Motion.QUICK).translationY(off)
+                        .setUpdateListener(an -> { if (c.getTranslationY() >= off - 1) close(); })
+                        .withEndAction(this::close).start();
+            } else {
+                Motion.spring(c, Motion.QUICK).scaleX(0.96f).scaleY(0.96f).start();
+                android.animation.Animator f = Motion.fadeAlong(c, 0f, 0);
+                if (f != null) Motion.after(f, this::close);
+                else close();
+            }
+        }
+
+        /** The window goes now (once; never over a page that has gone itself). */
+        private void close() {
+            if (!isShowing()) return;
+            try {
+                super.dismiss();
+            } catch (IllegalArgumentException gone) {
+                // The page closed under the sheet: its window went with it.
+            }
+        }
     }
 
     /** Eases the blur on our page (the activity's content) to {@code radius} px; 0 takes it off. */
@@ -402,7 +506,7 @@ final class Sheet {
         Object now = page.getTag(R.id.pd_sheet_blur_radius);
         float from = now instanceof Float ? (Float) now : 0f;
         android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(from, radius);
-        va.setDuration(radius > 0 ? 220 : 160);
+        va.setDuration(Motion.ms(a, radius > 0 ? 220 : 160));
         va.setInterpolator(new android.view.animation.DecelerateInterpolator());
         va.addUpdateListener(an -> {
             float r = (Float) an.getAnimatedValue();
@@ -467,21 +571,21 @@ final class Sheet {
         return b;
     }
 
-    /** Portrait: rises from below; landscape: grows in from a touch smaller. */
+    /** Portrait: rises from below on Smooth; landscape: grows in from a touch smaller, fading in. */
     private void enter(View card, boolean port) {
+        if (!Motion.on(a)) return;
         if (port) {
             card.setTranslationY(dp(400));
             card.post(() -> {
                 card.setTranslationY(card.getHeight() + dp(24));
-                card.animate().translationY(0).setDuration(280)
-                        .setInterpolator(new DecelerateInterpolator(2.2f)).start();
+                Motion.spring(card, Motion.SMOOTH).translationY(0).start();
             });
         } else {
             card.setAlpha(0f);
             card.setScaleX(0.96f);
             card.setScaleY(0.96f);
-            card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200)
-                    .setInterpolator(new DecelerateInterpolator(2f)).start();
+            Motion.spring(card, Motion.SMOOTH).scaleX(1f).scaleY(1f).start();
+            Motion.fadeAlong(card, 1f, 0);
         }
     }
 
@@ -522,15 +626,9 @@ final class Sheet {
                             && (moved > card.getHeight() * 0.3f || moved > dp(120) || (pulling[0] && vy > dp(900)));
                     if (close) {
                         Haptics.play(card, Haptics.SOFT);
-                        card.animate().translationY(card.getHeight() + dp(24)).setDuration(180)
-                                .setInterpolator(new android.view.animation.AccelerateInterpolator())
-                                .withEndAction(d::dismiss).start();
+                        d.dismiss();   // on down from where the finger left it (Quick)
                     } else if (moved != 0) {
-                        ValueAnimator back = ValueAnimator.ofFloat(moved, 0);
-                        back.setDuration(220);
-                        back.setInterpolator(new DecelerateInterpolator(2f));
-                        back.addUpdateListener(an -> card.setTranslationY((float) an.getAnimatedValue()));
-                        back.start();
+                        Motion.spring(card, Motion.BOUNCY).translationY(0).start();
                     }
                     pulling[0] = false;
                     return true;

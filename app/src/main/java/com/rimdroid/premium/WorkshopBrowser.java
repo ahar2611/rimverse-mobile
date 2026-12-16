@@ -781,7 +781,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         WorkshopSkeleton s = skeleton;
         skeleton = null;
         list.setVisibility(View.VISIBLE);
-        revealUntil = android.animation.ValueAnimator.areAnimatorsEnabled() ? android.os.SystemClock.uptimeMillis() + 600 : 0;
+        revealUntil = Motion.on(this) ? android.os.SystemClock.uptimeMillis() + 600 : 0;
         s.reveal(() -> listArea.removeView(s));
     }
 
@@ -1111,19 +1111,28 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }
     }
 
-    /** Right after the first page lands, each item rises in a beat after the one above it. */
+    /**
+     * Right after the first page lands, the first items rise in (Motion's list rule: 22 dp on Smooth,
+     * 25 ms apart, at most 8; off when easing off).
+     */
     private void riseIn(View v, int position) {
-        v.animate().cancel();
-        if (android.os.SystemClock.uptimeMillis() > revealUntil || position > 12) {
+        Motion.stop(v);
+        if (android.os.SystemClock.uptimeMillis() > revealUntil || !Motion.extras(this)) {
             v.setAlpha(1f);
             v.setTranslationY(0f);
             return;
         }
         int line = port ? position : position / Math.max(1, listSpan);
+        if (line >= Motion.ROW_MAX) {
+            v.setAlpha(1f);
+            v.setTranslationY(0f);
+            return;
+        }
         v.setAlpha(0f);
-        v.setTranslationY(dp(6));
-        v.animate().alpha(1f).translationY(0f).setStartDelay(WorkshopSkeleton.STAGGER_MS * line)
-                .setDuration(420).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        v.setTranslationY(dp(Motion.ROW_RISE_DP));
+        long delay = Motion.ROW_GAP_MS * line;
+        Motion.spring(v, Motion.SMOOTH).setStartDelay(delay).translationY(0f).start();
+        Motion.fadeAlong(v, 1f, delay);
     }
 
     /** L6: a title and a row of small cards that scrolls sideways. */
@@ -1588,14 +1597,20 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         noteText.setText(text);
         noteText.setTextColor(haptic == Haptics.ERROR ? PdUi.WARN : PdUi.TEXT);
         note.bringToFront();
-        note.animate().cancel();
+        Motion.stop(note);
         note.setAlpha(0f);
-        note.animate().alpha(1f).setDuration(200).start();
+        note.setTranslationY(-dp(10));
+        Motion.spring(note, Motion.SMOOTH).translationY(0f).start();
+        Motion.fadeAlong(note, 1f, 0);
         ui.removeCallbacks(hideNote);
         ui.postDelayed(hideNote, 3200);
     }
 
-    private final Runnable hideNote = () -> { if (note != null) note.animate().alpha(0f).setDuration(220).start(); };
+    private final Runnable hideNote = () -> {
+        if (note == null) return;
+        Motion.spring(note, Motion.QUICK).translationY(-dp(8)).start();
+        Motion.fadeAlong(note, 0f, 0);
+    };
 
     // ---- A mod's page ----
 
@@ -1625,10 +1640,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         detailItem = it;
         detail = buildDetail(it);
         content.addView(detail, new FrameLayout.LayoutParams(-1, -1));
+        // A mod's page floats up 30 dp on Smooth, fading in, like the launcher's pages.
         detail.setAlpha(0f);
-        detail.setTranslationY(dp(16));
-        detail.animate().alpha(1f).translationY(0).setDuration(200)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        detail.setTranslationY(dp(30));
+        Motion.spring(detail, Motion.SMOOTH).translationY(0).start();
+        Motion.fadeAlong(detail, 1f, 0);
         if (note != null) note.bringToFront();
         // The full page: the long description, every picture and what it needs.
         work.execute(() -> {
@@ -1657,7 +1673,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         detail = null;
         detailItem = null;
         if (d == null) return;
-        d.animate().alpha(0f).translationY(dp(16)).setDuration(160).withEndAction(() -> content.removeView(d)).start();
+        Motion.spring(d, Motion.QUICK).translationY(dp(30)).start();
+        android.animation.Animator f = Motion.fadeAlong(d, 0f, 0);
+        if (f != null) Motion.after(f, () -> content.removeView(d)); else content.removeView(d);
         if (getIntent().getLongExtra(EXTRA_ITEM, -1) > 0 && loaded.isEmpty() && !loading) reload();
     }
 
@@ -2012,7 +2030,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             i = new Intent(from, WorkshopActivity.class).putExtra(WorkshopActivity.EXTRA_INSTANCE, gi.getName())
                     .putExtra(WorkshopActivity.EXTRA_URL, url);
         }
-        from.startActivity(i);
+        from.startActivity(i, Motion.zoomFromTap(from));   // grows out of the button tapped
     }
 
     /** Opens the Workshop: ours, or Steam's own page when Settings says so. */
@@ -2032,6 +2050,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             i = new Intent(from, WorkshopActivity.class).putExtra(WorkshopActivity.EXTRA_INSTANCE, gi.getName());
             if (url != null) i.putExtra(WorkshopActivity.EXTRA_URL, url);
         }
-        from.startActivity(i);
+        from.startActivity(i, Motion.zoomFromTap(from));   // grows out of the button tapped
     }
 }

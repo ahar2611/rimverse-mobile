@@ -39,8 +39,11 @@ final class WhatsNewCard {
             card = build(n);
             FrameLayout content = host.findViewById(R.id.pd_content);
             content.addView(card, layoutParams());
+            // It rises into place on Smooth, fading in (Motion).
             card.setAlpha(0f);
-            card.animate().alpha(1f).setDuration(200).start();
+            card.setTranslationY(PdUi.dp(host, 22));
+            Motion.spring(card, Motion.SMOOTH).translationY(0f).start();
+            Motion.fadeAlong(card, 1f, 0);
         }
         card.setVisibility(View.VISIBLE);
     }
@@ -124,8 +127,9 @@ final class WhatsNewCard {
         View v = card;
         card = null;
         if (v == null) return;
-        v.animate().alpha(0f).setDuration(160).withEndAction(() -> {
-            if (v.getParent() instanceof FrameLayout) ((FrameLayout) v.getParent()).removeView(v);
-        }).start();
+        Motion.spring(v, Motion.QUICK).scaleX(0.96f).scaleY(0.96f).start();
+        android.animation.Animator f = Motion.fadeAlong(v, 0f, 0);
+        Runnable gone = () -> { if (v.getParent() instanceof FrameLayout) ((FrameLayout) v.getParent()).removeView(v); };
+        if (f != null) Motion.after(f, gone); else gone.run();
     }
 }

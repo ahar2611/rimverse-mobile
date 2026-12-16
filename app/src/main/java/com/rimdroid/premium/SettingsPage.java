@@ -209,6 +209,13 @@ final class SettingsPage {
         LinearLayout mr = PdUi.row(c, "Moving planets", null, moving);
         mr.setOnClickListener(v -> moving.toggle());
         PdUi.addRow(pg, mr);
+        // The launcher's springs, page moves and the press bounce; off, everything switches at once
+        // (like Android's Remove animations, for our screens only).
+        MaterialSwitch anim = PdUi.toggle(c, Motion.switchedOn());
+        anim.setOnCheckedChangeListener((b, on) -> Motion.setSwitchedOn(on));
+        LinearLayout ar = PdUi.row(c, "Animations", null, anim);
+        ar.setOnClickListener(v -> anim.toggle());
+        PdUi.addRow(pg, ar);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
         plp.topMargin = PdUi.dp(c, 10);
         col.addView(pg, plp);
@@ -748,7 +755,7 @@ final class SettingsPage {
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_classic), null, v -> host.openClassic(null)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_add_copy), null, v -> host.openClassic("new_instance")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_download), null, v -> host.openClassic("download")));
-        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.startActivity(new android.content.Intent(c, GogActivity.class))));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.startActivity(new android.content.Intent(c, GogActivity.class), Motion.zoomFromTap(host))));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_cloud), null, v -> host.openClassic("cloud_saves")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_mods), null, v -> host.openClassic("mods")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_welcome), null, v -> host.openWelcomePreview()));
