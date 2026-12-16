@@ -63,5 +63,8 @@
     <style name="ClrTheme" parent="AppTheme">
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowBackground">@android:color/black</item>
+        <!-- A hardware key (Enter) puts Android out of touch mode; its grey focus highlight on the
+             focused game surface made the whole picture about 8% paler. -->
+        <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
 </resources>

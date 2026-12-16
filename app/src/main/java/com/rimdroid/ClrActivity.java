@@ -604,6 +604,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls);
         surface.setFocusable(true);
         surface.setFocusableInTouchMode(true);
+        // No grey focus highlight over the picture after a hardware key press (the theme says so too).
+        surface.setDefaultFocusHighlightEnabled(false);
         surface.requestFocus();
         root.addView(scroll, new android.widget.FrameLayout.LayoutParams(
                 (int) (getResources().getDisplayMetrics().widthPixels * 0.45f), android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
