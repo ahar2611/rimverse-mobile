@@ -6,7 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 
 /**
- * Opens a shared mod list link (L13: rimverse-mobile.vercel.app/m#1.… or /m?d=1.…). Shows nothing
+ * Opens a shared mod list link (L13: rimverse.app/m#1.… or /m?d=1.…; the old rimverse-mobile.vercel.app host too). Shows nothing
  * itself: the link waits in {@link ModListLink#stash} and the launcher opens on its Mods page, which
  * shows the list. Nothing is switched on until the player taps "Get these mods" there.
  */

@@ -6,7 +6,7 @@ Rimverse Mobile is an unofficial, free launcher. Sign in with Steam, and it down
 RimWorld you own, plus your expansions, onto your phone. Then it starts the game with the Rimverse
 Mobile interface: controls sized for thumbs, glass panels, and the layouts you know from the PC.
 
-**Download:** [rimverse-mobile.vercel.app](https://rimverse-mobile.vercel.app), or the latest APK on
+**Download:** [rimverse.app](https://rimverse.app), or the latest APK on
 the [Releases page](https://github.com/ahar2611/rimverse-mobile/releases).
 
 > [!NOTE]
@@ -43,7 +43,7 @@ Discord.
 ## Privacy
 
 No ads, no analytics, no tracking. What the app sends, to whom and when is listed on the
-[privacy page](https://rimverse-mobile.vercel.app/privacy).
+[privacy page](https://rimverse.app/privacy).
 
 ## Credits
 

@@ -781,7 +781,7 @@ In the cloud: %2$s
     <string name="pd_st_backups">Backups</string>
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
-    <string name="pd_privacy_url" translatable="false">https://rimverse-mobile.vercel.app/privacy</string>
+    <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
     <string name="pd_rp_privacy" translatable="false">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>

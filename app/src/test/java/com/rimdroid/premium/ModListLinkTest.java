@@ -28,7 +28,7 @@ public class ModListLinkTest {
 
     @Test public void roundTripKeepsOrderIdsAndLocalNames() {
         String link = ModListLink.link(sample());
-        assertTrue(link, link.startsWith("https://rimverse-mobile.vercel.app/m#1."));
+        assertTrue(link, link.startsWith("https://rimverse.app/m#1."));
         List<ModListLink.Entry> back = ModListLink.parse(link);
         assertEquals("[2009463077, 867467808, ~My Local Mod, 730936602]", String.valueOf(back));
     }
