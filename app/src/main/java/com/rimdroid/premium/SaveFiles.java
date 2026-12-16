@@ -69,6 +69,7 @@ final class SaveFiles {
         File[] fs = savesDir(gi).listFiles((d, n) -> n.endsWith(".rws"));
         List<Save> out = new ArrayList<>();
         if (fs == null) return out;
+        pruneSaveInfo(gi, fs);
         Arrays.sort(fs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
         for (File f : fs) {
             Info i = info(f);
@@ -83,6 +84,28 @@ final class SaveFiles {
             out.add(s);
         }
         return out;
+    }
+
+    /**
+     * The mod's picture and note of a save that is gone (deleted in the game's own save list):
+     * they go too, so they don't pile up or turn up on a later save of the same name. Only ones
+     * older than ten minutes, so a note written just before its save lands is never touched.
+     */
+    private static void pruneSaveInfo(GameInstance gi, File[] saves) {
+        File[] info = new File(gi.getUserDataDir(), "RimDroid/SaveInfo").listFiles(
+                (d, n) -> n.endsWith(".jpg") || n.endsWith(".properties"));
+        if (info == null || info.length == 0) return;
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (File f : saves) names.add(label(f));
+        long cutoff = System.currentTimeMillis() - 10 * 60_000L;
+        for (File f : info) {
+            String n = f.getName();
+            String base = n.substring(0, n.lastIndexOf('.'));
+            if (!names.contains(base) && f.lastModified() < cutoff) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
     }
 
     private static String label(File save) {
@@ -326,9 +349,11 @@ final class SaveFiles {
         // The original goes only once its full copy is safely in Backups.
         boolean gone = copy != null && copy.isFile() && copy.length() == save.length() && save.delete();
         if (gone) {
-            // Its picture goes with it, so a new save of the same name never shows the old map.
+            // Its picture and note go with it, so a new save of the same name never shows the old map.
             File pic = new File(gi.getUserDataDir(), "RimDroid/SaveInfo/" + label(save) + ".jpg");
             if (pic.isFile()) pic.delete();
+            File note = new File(gi.getUserDataDir(), "RimDroid/SaveInfo/" + label(save) + ".properties");
+            if (note.isFile()) note.delete();
         }
         return gone;
     }
