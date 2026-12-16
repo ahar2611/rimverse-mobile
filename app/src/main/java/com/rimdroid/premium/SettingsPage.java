@@ -89,6 +89,7 @@ final class SettingsPage {
         addBackground(right);
         addCommunity(right);
         addAccount(right);
+        addPrivacy(right);
         addAbout(right);
         if (devMode()) addDeveloper(right);
         unclamp(root);
@@ -190,8 +191,13 @@ final class SettingsPage {
         g.addView(hs, new LinearLayout.LayoutParams(-1, -2));
         addSection(col, R.string.pd_set_bg, g);
 
-        // The Thrumbo in Home's corner (its page opens from there).
+        // The app's own icon sits with the look settings (Arsen, Dec 16).
         LinearLayout pg = PdUi.group(c);
+        LinearLayout[] icon = new LinearLayout[1];
+        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
+                v -> showIconPicker(icon[0]));
+        PdUi.addRow(pg, icon[0]);
+        // The Thrumbo in Home's corner (its page opens from there).
         MaterialSwitch pet = PdUi.toggle(c, ThrumboPet.switchedOn());
         pet.setOnCheckedChangeListener((b, on) -> ThrumboPet.setSwitchedOn(on));
         LinearLayout pr = PdUi.row(c, "Thrumbo on Home", null, pet);
@@ -378,16 +384,55 @@ final class SettingsPage {
                 default: continue;
             }
             String url = e.getValue();
-            PdUi.addRow(g, PdUi.iconLinkRow(c, icon, c.getString(label), v -> {
+            boolean discord = "discord".equals(e.getKey());
+            // On betas the Discord row is also the way to the beta chat: links.json's betaChat if set,
+            // else the server invite (#beta-feedback is a default channel, so both reach it).
+            String chat = links.get("betaChat");
+            LinearLayout row = PdUi.iconLinkRow(c, icon, c.getString(label),
+                    discord ? c.getString(R.string.pd_link_discord_beta) : null, v -> {
+                String to = discord && AppUpdate.beta() && chat != null && !chat.isEmpty() ? chat : url;
                 try {
                     host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                            android.net.Uri.parse(url)));
+                            android.net.Uri.parse(to)));
                 } catch (android.content.ActivityNotFoundException ignored) {
                     host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
                 }
-            }));
+            });
+            if (discord) {
+                discordLine = row.findViewWithTag("subtitle");
+                showDiscordLine();
+            }
+            PdUi.addRow(g, row);
         }
         if (g.getChildCount() > 0) addSection(col, R.string.pd_set_community, g);
+    }
+
+    /** The Discord row's "Beta chat and news" line, shown while beta updates are on. */
+    private View discordLine;
+
+    private void showDiscordLine() {
+        if (discordLine != null) discordLine.setVisibility(AppUpdate.beta() ? View.VISIBLE : View.GONE);
+    }
+
+    /** What the app shares: the results switch and the privacy policy (Arsen, Dec 16). */
+    private void addPrivacy(LinearLayout col) {
+        LinearLayout g = PdUi.group(c);
+        // Real-device results (D2): off until the player says yes.
+        MaterialSwitch share = PdUi.toggle(c, DeviceResults.switchedOn());
+        share.setOnCheckedChangeListener((b, on) -> DeviceResults.setSwitchedOn(on));
+        LinearLayout shr = PdUi.row(c, c.getString(R.string.pd_set_share_results),
+                c.getString(R.string.pd_set_share_results_meta), share);
+        shr.setOnClickListener(v -> share.toggle());
+        PdUi.addRow(g, shr);
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy_policy), null, v -> {
+            try {
+                host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(c.getString(R.string.pd_privacy_url))));
+            } catch (android.content.ActivityNotFoundException ignored) {
+                host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
+            }
+        }));
+        addSection(col, R.string.pd_set_privacy_title, g);
     }
 
     private void addAccount(LinearLayout col) {
@@ -425,125 +470,98 @@ final class SettingsPage {
         addSection(col, R.string.pd_set_account, g);
     }
 
+    /** The app, the game, a way to report, and the licenses (Ludeon's notice is inside them). */
     private void addAbout(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
-        // Real-device results (D2): off until the player says yes.
-        MaterialSwitch share = PdUi.toggle(c, DeviceResults.switchedOn());
-        share.setOnCheckedChangeListener((b, on) -> DeviceResults.setSwitchedOn(on));
-        LinearLayout shr = PdUi.row(c, c.getString(R.string.pd_set_share_results),
-                c.getString(R.string.pd_set_share_results_meta), share);
-        shr.setOnClickListener(v -> share.toggle());
-        PdUi.addRow(g, shr);
-        LinearLayout[] icon = new LinearLayout[1];
-        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
-                v -> showIconPicker(icon[0]));
-        PdUi.addRow(g, icon[0]);
+        // Rimverse Mobile: the number on the right, where it stands below ("Up to date", "0.4.1 ready").
+        // Tapping it seven times turns Developer mode on.
+        LinearLayout ver = PdUi.linkRow(c, c.getString(R.string.app_name), " ", versionNumber(), null);
+        ver.findViewWithTag("chevron").setVisibility(View.GONE);
+        ver.setOnClickListener(v -> tapVersion(ver, versionNumber()));
+        Runnable fillVer = () -> {
+            String state = versionState();
+            TextView sub = ver.findViewWithTag("subtitle");
+            if (sub != null) {
+                sub.setText(state == null ? "" : state);
+                sub.setVisibility(state == null ? View.GONE : View.VISIBLE);
+            }
+        };
+        fillVer.run();
+        PdUi.addRow(g, ver);
+        // Keeps "0.4.1 ready" true when a switch changes it or a check comes back.
+        AppUpdate.watchFromSettings(fillVer);
         // Get beta updates: pre-releases too. A beta build always takes them, so it has no switch.
-        // Join the beta chat: links.json's betaChat if set, else the Discord invite (members land in the
-        // server, new players join; #beta-feedback is a default channel, so both reach it).
         MaterialSwitch beta = PdUi.toggle(c, AppUpdate.beta());
         LinearLayout br = PdUi.row(c, c.getString(R.string.pd_set_beta), c.getString(R.string.pd_set_beta_meta), beta);
         br.setOnClickListener(v -> beta.toggle());
         if (!AppUpdate.onBetaBuild()) PdUi.addRow(g, br);
-        java.util.Map<String, String> links = CommunityLinks.load(c);
-        String discord = links.containsKey("betaChat") ? links.get("betaChat") : links.get("discord");
-        LinearLayout chat = discord == null || discord.isEmpty() ? null
-                : PdUi.iconLinkRow(c, R.drawable.ic_pd_link_discord, c.getString(R.string.pd_set_beta_chat), v -> {
-                    try {
-                        host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse(discord)));
-                    } catch (android.content.ActivityNotFoundException ignored) {
-                        host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
-                    }
-                });
-        View[] chatViews = {};
-        if (chat != null) {
-            PdUi.addRow(g, chat);
-            chatViews = new View[]{chat, g.getChildAt(g.indexOfChild(chat) - 1)};   // the row and its line
-            for (View v : chatViews) v.setVisibility(AppUpdate.beta() ? View.VISIBLE : View.GONE);
-        }
-        // D8: how the player's RimWorld build is doing on other beta phones; a tap reports a problem with it.
-        com.rimdroid.game.GameInstance hgi = host.homeInstance();
-        String build = hgi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(hgi.getGamePath())) : null;
-        LinearLayout health = PdUi.row(c, c.getString(R.string.pd_bh_title), " ", null);
-        health.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
-        health.setClickable(true);
-        health.setOnClickListener(v -> host.openReportForm("rimworld-build",
-                c.getString(R.string.pd_bh_report_what, build)));
-        PdUi.addRow(g, health);
-        View[] healthViews = { health, g.getChildAt(g.indexOfChild(health) - 1) };
-        Runnable showHealth = () -> {
-            String line = AppUpdate.beta() ? BuildHealth.line(c, BuildHealth.cached(c, build)) : null;
-            TextView sub = health.findViewWithTag("subtitle");
-            if (sub != null && line != null) sub.setText(line);
-            for (View v : healthViews) v.setVisibility(line != null ? View.VISIBLE : View.GONE);
-        };
-        showHealth.run();
-        if (AppUpdate.beta()) BuildHealth.refreshIfDue(c, build, showHealth);
-        View[] shownWithBeta = chatViews;
+        Runnable gameChanged = addGameVersion(g);
         beta.setOnCheckedChangeListener((b, on) -> {
             AppUpdate.setBeta(c, on);
-            for (View v : shownWithBeta) v.setVisibility(on ? View.VISIBLE : View.GONE);
-            showHealth.run();
-            if (on) BuildHealth.refreshIfDue(c, build, showHealth);
+            showDiscordLine();
+            gameChanged.run();
         });
-        LinearLayout ver = PdUi.valueRow(c, c.getString(R.string.pd_set_version), versionText());
-        ver.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
-        ver.setClickable(true);
-        ver.setOnClickListener(v -> tapVersion(ver, versionText()));
-        PdUi.addRow(g, ver);
-        // Keeps "0.3.5 ready" true when a switch above changes it or a check comes back.
-        AppUpdate.watchFromSettings(() -> PdUi.setValue(ver, versionText()));
-        addGameVersion(g);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
-        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy), null, v -> {
-            try {
-                host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(c.getString(R.string.pd_privacy_url))));
-            } catch (android.content.ActivityNotFoundException ignored) {
-                host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
-            }
-        }));
-        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses), null, v -> showLicenses()));
-        // Ludeon's disclaimer, word for word as the RimWorld EULA asks, in full (no ellipsis).
-        android.widget.TextView ludeon = PdUi.text(c, c.getString(R.string.pd_set_ludeon), 12, 400, PdUi.MUTED);
-        ludeon.setPadding(PdUi.dp(c, 16), PdUi.dp(c, 12), PdUi.dp(c, 16), PdUi.dp(c, 14));
-        PdUi.addRow(g, ludeon);
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses),
+                c.getString(R.string.pd_set_licenses_meta), null, v -> showLicenses()));
         addSection(col, R.string.pd_set_about, g);
     }
 
     /**
-     * RimWorld: the installed version on the right, and below it one line on where it stands
-     * ("Up to date · tested with Rimverse", "1.7.5030 ready · tested with Rimverse"). A tap opens the update when one is ready.
+     * RimWorld: the installed version on the right, and below it where it stands ("Up to date · tested
+     * with Rimverse", "1.7.5030 ready · tested with Rimverse"). On betas a second line appears only when
+     * other testers reported problems with this build (D8); then a tap opens the report form. A tap
+     * opens the update when one is ready. Returns what refreshes the row (beta switched).
      */
-    private void addGameVersion(LinearLayout g) {
+    private Runnable addGameVersion(LinearLayout g) {
         TextView value = PdUi.text(c, "", 14, 400, PdUi.MUTED);
         LinearLayout row = PdUi.row(c, c.getString(R.string.pd_set_rimworld), " ", value);
         TextView meta = row.findViewWithTag("subtitle");
+        String[] build = new String[1];
         Runnable fill = () -> {
             com.rimdroid.game.GameInstance gi = host.homeInstance();
             String installed = gi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(gi.getGamePath())) : null;
+            build[0] = installed;
             com.rimdroid.GameBuilds.Build newer = GameUpdate.offered(c, gi);
             value.setText(installed != null ? installed : "");
-            if (meta != null) meta.setText(GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer));
-            boolean tappable = newer != null || GameUpdate.get().running();
+            int reports = AppUpdate.beta() && installed != null ? BuildHealth.cached(c, installed).reports : 0;
+            CharSequence state = GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer);
+            if (meta != null) meta.setText(reports > 0
+                    ? state + "\n" + c.getResources().getQuantityString(R.plurals.pd_bh_problems, reports, reports)
+                    : state);
+            boolean update = newer != null || GameUpdate.get().running();
+            row.setTag(update ? "update" : reports > 0 ? "report" : null);
+            boolean tappable = row.getTag() != null;
             row.setClickable(tappable);
             row.setBackground(tappable ? PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0) : null);
         };
-        row.setOnClickListener(v -> host.openGameUpdate());
+        row.setOnClickListener(v -> {
+            if ("update".equals(row.getTag())) host.openGameUpdate();
+            else if ("report".equals(row.getTag()))
+                host.openReportForm("rimworld-build", c.getString(R.string.pd_bh_report_what, build[0]));
+        });
         fill.run();
         PdUi.addRow(g, row);
         GameUpdate.get().listenFromSettings(fill);
         // Fresh words when the list was read long ago (at most every 6 hours).
         com.rimdroid.GameBuilds.refreshIfDue(c, false, fill);
+        Runnable health = () -> {
+            fill.run();
+            if (AppUpdate.beta() && build[0] != null) BuildHealth.refreshIfDue(c, build[0], fill);
+        };
+        health.run();
+        return health;
     }
 
-    /** "0.3.4 · 0.3.5 ready", "0.3.4 · up to date" or just the number. */
-    private String versionText() {
-        String number = BuildConfig.VERSION_NAME.replace("-mobile", "");
+    private String versionNumber() {
+        return BuildConfig.VERSION_NAME.replace("-mobile", "");
+    }
+
+    /** "0.4.1 ready", "Up to date", or null when the update check is off or hasn't answered. */
+    private String versionState() {
         AppUpdate.Release newer = AppUpdate.switchedOn() ? AppUpdate.known() : null;
-        return newer != null ? c.getString(R.string.pd_set_version_new, number, newer.version())
-                : AppUpdate.switchedOn() && AppUpdate.upToDate() ? c.getString(R.string.pd_set_version_current, number) : number;
+        return newer != null ? c.getString(R.string.pd_set_app_new, newer.version())
+                : AppUpdate.switchedOn() && AppUpdate.upToDate() ? c.getString(R.string.pd_set_app_current) : null;
     }
 
     /** The home-screen icon's colours as a grid of the real icons; the current one is ringed. */
@@ -609,7 +627,9 @@ final class SettingsPage {
                 {"Bouncy Castle License", "BouncyCastle-MIT.txt"},
                 {"LGPL 2.1", "LGPL-2.1.txt"},
         };
-        Sheet list = new Sheet(host, c.getString(R.string.pd_set_licenses)).icon(R.drawable.ic_pd_s_doc, Sheet.TINT_INFO);
+        // Ludeon's disclaimer heads the sheet, word for word as the RimWorld EULA asks, in full.
+        Sheet list = new Sheet(host, c.getString(R.string.pd_set_licenses)).icon(R.drawable.ic_pd_s_doc, Sheet.TINT_INFO)
+                .message(c.getString(R.string.pd_set_ludeon));
         for (String[] it : items) {
             list.item(R.drawable.ic_pd_s_doc, it[0], () -> new Sheet(host, it[0]).message(readLicense(it[1]))
                     .ok(c.getString(R.string.pd_done), null).show());
