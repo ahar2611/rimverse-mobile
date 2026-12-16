@@ -178,6 +178,15 @@ public class PremiumActivity extends AppCompatActivity {
         });
     }
 
+    /** A shared mod list opened while the launcher is up (L13): its Mods page shows it on resume. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && AppShortcuts.ACTION_OPEN_PAGE.equals(intent.getAction())
+                && intent.getStringExtra(AppShortcuts.EXTRA_PAGE) != null)
+            pageOnReturn = intent.getStringExtra(AppShortcuts.EXTRA_PAGE);
+    }
+
     @Override
     protected void onDestroy() {
         if (updates != null) updates.onDestroy();

@@ -1399,4 +1399,33 @@ In the cloud: %2$s
     <string name="pd_ms_notice_meta">The same mod, still getting updates from the community.</string>
     <string name="pd_ms_get_maintained">Get the maintained version</string>
     <string name="pd_ms_get_anyway">Get this one anyway</string>
+    <!-- L13: share your mod list as a link; open a shared one -->
+    <string name="pd_ml_menu_title">Mod list</string>
+    <string name="pd_ml_share">Share list</string>
+    <string name="pd_ml_paste">Open a shared list</string>
+    <string name="pd_ml_paste_none">Copy a Rimverse mod list link first, then tap here.</string>
+    <string name="pd_ml_share_none">Turn on some mods first. Core, DLCs and Rimverse\'s own mods aren\'t shared.</string>
+    <string name="pd_ml_share_failed">Couldn\'t open sharing on this phone.</string>
+    <plurals name="pd_ml_share_text">
+        <item quantity="one">My Rimverse mod list (%1$d mod)</item>
+        <item quantity="other">My Rimverse mod list (%1$d mods)</item>
+    </plurals>
+    <string name="pd_ml_bad_link">That mod list link is cut off. Ask for it again, or copy it from its web page.</string>
+    <plurals name="pd_ml_title">
+        <item quantity="one">Shared mod list · %1$d mod</item>
+        <item quantity="other">Shared mod list · %1$d mods</item>
+    </plurals>
+    <string name="pd_ml_meta">%1$d here already, %2$d to download. Nothing changes until you tap Get these mods, and your other mods stay on.</string>
+    <string name="pd_ml_get">Get these mods</string>
+    <string name="pd_ml_workshop_mod">Workshop mod %1$d</string>
+    <string name="pd_ml_on">On</string>
+    <string name="pd_ml_downloads">Downloads</string>
+    <string name="pd_ml_stays_off">Stays off</string>
+    <string name="pd_ml_not_workshop">Not on the Workshop</string>
+    <string name="pd_ml_game_running">Close the game first, then get the mods.</string>
+    <plurals name="pd_ml_getting">
+        <item quantity="one">Getting %1$d mod. It switches on when it arrives.</item>
+        <item quantity="other">Getting %1$d mods. They switch on as they arrive.</item>
+    </plurals>
+    <string name="pd_ml_done">Done. The list\'s mods are on, in its order.</string>
 </resources>

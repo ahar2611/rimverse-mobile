@@ -1,0 +1,30 @@
+package com.rimdroid.premium;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+
+/**
+ * Opens a shared mod list link (L13: rimverse-mobile.vercel.app/m#1.… or /m?d=1.…). Shows nothing
+ * itself: the link waits in {@link ModListLink#stash} and the launcher opens on its Mods page, which
+ * shows the list. Nothing is switched on until the player taps "Get these mods" there.
+ */
+public final class ModListLinkActivity extends Activity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Intent in = getIntent();
+        Uri data = in == null ? null : in.getData();
+        if (data != null) {
+            // A cut-off link too: the Mods page says it can't read it.
+            ModListLink.stash(this, data.toString());
+            startActivity(new Intent(this, PremiumActivity.class)
+                    .setAction(AppShortcuts.ACTION_OPEN_PAGE)
+                    .putExtra(AppShortcuts.EXTRA_PAGE, PremiumActivity.PAGE_MODS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        }
+        finish();
+    }
+}
