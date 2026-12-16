@@ -240,8 +240,11 @@ jobs:
           path: app/build/outputs/apk/debug/Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug.apk
           retention-days: 30
 
+      # Builds of a push to master are for our own phone tests, which need adb run-as: their release APK
+      # is debuggable (and signed with the release key like any other). Players never get one:
+      # publish-release.yml takes only hand-started runs and refuses a debuggable APK.
       - name: Build Release APK
-        run: ./gradlew assembleRelease ${{ inputs.debuggable && '-PrimdroidDebuggable=true' || '' }} ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
+        run: ./gradlew assembleRelease ${{ (github.event_name == 'push' || inputs.debuggable) && '-PrimdroidDebuggable=true' || '' }} ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
