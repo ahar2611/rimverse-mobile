@@ -112,8 +112,9 @@
             android:screenOrientation="fullUser"
             android:theme="@style/Theme.RimDroid.Premium" />
 
-        <!-- A shared mod list (L13): rimverse-mobile.vercel.app/m#1.… or /m?d=1.…. Verified by the
-             site's /.well-known/assetlinks.json; it hands the link to the Mods page and closes. -->
+        <!-- A shared mod list (L13): rimverse.app/m#1.… or /m?d=1.… (links shared before Dec 16 use
+             rimverse-mobile.vercel.app, still accepted). Verified by each site's
+             /.well-known/assetlinks.json; it hands the link to the Mods page and closes. -->
         <activity
             android:name=".premium.ModListLinkActivity"
             android:exported="true"
@@ -125,6 +126,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
+                <data android:host="rimverse.app" />
                 <data android:host="rimverse-mobile.vercel.app" />
                 <data android:path="/m" />
             </intent-filter>

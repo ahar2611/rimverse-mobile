@@ -24,14 +24,14 @@ import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
 /**
- * A mod list as a link (L13): {@code https://rimverse-mobile.vercel.app/m#1.<data>}, or with
+ * A mod list as a link (L13): {@code https://rimverse.app/m#1.<data>} (links shared before Dec 16 use rimverse-mobile.vercel.app), or with
  * {@code ?d=1.<data>} (what the web page's "Open in Rimverse Mobile" button sends). The data is
  * base64url, no padding, of raw DEFLATE of UTF-8 lines in load order: a Workshop id, or "~" and the
  * name of a mod that isn't on the Workshop. Ids and names only: no account, no device.
  * The web page at /m reads the same format (Website thread).
  */
 final class ModListLink {
-    static final String SITE = "https://rimverse-mobile.vercel.app/m";
+    static final String SITE = "https://rimverse.app/m";
     private static final String VERSION = "1.";
     /** The code inside a link or on its own: "1." and base64url. */
     private static final Pattern CODE = Pattern.compile("(?:^|[#?&=\\s])(1\\.[A-Za-z0-9_-]{2,})");
