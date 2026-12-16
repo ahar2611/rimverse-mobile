@@ -751,6 +751,11 @@ In the cloud: %2$s
     <string name="pd_mf_installed">Stays installed</string>
     <string name="pd_mf_not_now">Not now</string>
     <string name="pd_mf_fix">Fix and play</string>
+    <string name="pd_mf_find_desc">Find %1$s on the Workshop</string>
+    <string name="pd_mf_open_desc">Open %1$s on the Workshop</string>
+    <string name="pd_mf_download_desc">Download %1$s</string>
+    <string name="pd_mf_downloading_desc">Downloading %1$s</string>
+    <string name="pd_mf_added_desc">%1$s is on this phone now</string>
     <string name="pd_mf_failed">Couldn\'t change the mod list</string>
     <string name="pd_wn_title">What\'s new</string>
     <string name="pd_wn_version">Version %1$s</string>
@@ -878,9 +883,11 @@ In the cloud: %2$s
     </string-array>
     <string name="pd_x_warn">Colonist warnings</string>
     <string name="pd_x_warn_credit">Inspired by RimHUD</string>
+    <string name="pd_x_warn_full">Inspired by RimHUD and Color Coded Mood Bar</string>
     <string-array name="pd_x_warn_adds">
         <item>A warning dot on colonists who need you</item>
         <item>Tap the dot to jump to them</item>
+        <item>Mood colours on the colonist bar</item>
     </string-array>
     <string name="pd_x_group">Group orders</string>
     <string name="pd_x_group_credit">Inspired by Achtung!</string>
@@ -907,6 +914,12 @@ In the cloud: %2$s
         <item>Why each stat is what it is</item>
         <item>Quality colours on items</item>
         <item>Body parts and injury causes in Health</item>
+    </string-array>
+    <string name="pd_x_table">Colonist table</string>
+    <string name="pd_x_table_credit">Inspired by Numbers</string>
+    <string-array name="pd_x_table_adds">
+        <item>All colonists as one sortable table</item>
+        <item>Pick and order the columns you want</item>
     </string-array>
     <string name="pd_x_plant">Plant planner</string>
     <string name="pd_x_plant_credit">Inspired by Nice Plants Menu</string>
@@ -1421,6 +1434,7 @@ In the cloud: %2$s
     <string name="pd_ml_on">On</string>
     <string name="pd_ml_downloads">Downloads</string>
     <string name="pd_ml_stays_off">Stays off</string>
+    <string name="pd_ml_gone">Gone from the Workshop</string>
     <string name="pd_ml_not_workshop">Not on the Workshop</string>
     <string name="pd_ml_game_running">Close the game first, then get the mods.</string>
     <plurals name="pd_ml_getting">

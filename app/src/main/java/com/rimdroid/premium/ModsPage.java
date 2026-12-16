@@ -139,6 +139,9 @@ final class ModsPage {
         left.addView(listBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         status = PdUi.status(c, "", true);
         status.setVisibility(View.INVISIBLE);
+        // A large system font: the lines under the list grow no further than 1.3 times, so the list keeps its room.
+        View statusText = status.findViewWithTag("status");
+        if (port && statusText instanceof TextView) PdUi.capScale((TextView) statusText, 13, 1.3f);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
         slp.topMargin = PdUi.dp(c, 12);
         slp.setMarginStart(PdUi.dp(c, 6));
@@ -159,8 +162,10 @@ final class ModsPage {
         }
 
         // Getting more mods.
-        TextView browse = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)));
-        TextView paste = PdUi.fitOneLine(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()));
+        // Portrait: the labels grow no further than 1.3 times (set before fitOneLine, which only shrinks from there).
+        float cap = port ? 1.3f : 99f;
+        TextView browse = PdUi.fitOneLine(PdUi.capScale(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)), 15, cap));
+        TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         if (port) {
             TextView hint = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
@@ -551,11 +556,12 @@ final class ModsPage {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setBaselineAligned(false);
-        TextView t = PdUi.text(c, title, 15, 700, PdUi.TEXT);
+        TextView t = PdUi.capScale(PdUi.text(c, title, 15, 700, PdUi.TEXT), 15, 1.3f);
         t.setMaxLines(2);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView b = primary ? PdUi.primaryButton(c, button, v -> action.run()) : PdUi.ghostButton(c, button, v -> action.run());
+        PdUi.capScale(b, 15, 1.3f);
         b.setPadding(PdUi.dp(c, 20), 0, PdUi.dp(c, 20), 0);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44));
         bl.setMarginStart(PdUi.dp(c, 12));

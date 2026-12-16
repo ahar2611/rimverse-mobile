@@ -153,9 +153,12 @@
     },
     {
       "workshopId": "1414302321",
+      "packageIds": [
+        "mehni.numbers"
+      ],
       "name": "Numbers",
-      "overlap": "warn",
-      "note": "Not updated for RimWorld 1.7: it fails to load, so there is no Numbers tab. No maintained version yet."
+      "overlap": "covered",
+      "note": "Rimverse's All colonists view already has a sortable colonist table where you pick the columns (Colonist table, under Built in). Numbers itself doesn't load on RimWorld 1.7."
     },
     {
       "workshopId": "3491552121",

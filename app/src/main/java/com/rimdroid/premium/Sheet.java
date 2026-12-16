@@ -72,6 +72,10 @@ final class Sheet {
 
     Sheet message(CharSequence m) { this.message = m; return this; }
 
+    /** The message once shown, so a sheet can correct it when what it counts changes (null before). */
+    TextView messageView() { return messageView; }
+    private TextView messageView;
+
     /** The chip beside the title: what the sheet is about, in one of the TINT_ colours. */
     Sheet icon(int res, int tint) { this.headIcon = res; this.headTint = tint; return this; }
 
@@ -196,6 +200,7 @@ final class Sheet {
             }
             if (message != null && !longMessage) {
                 TextView m = PdUi.text(a, message, 13.5f, 400, MESSAGE);
+                messageView = m;
                 m.setLineSpacing(dp(3), 1f);
                 if (title != null) m.setPadding(0, dp(3), 0, 0);
                 words.addView(m);
@@ -211,6 +216,7 @@ final class Sheet {
         boolean headed = top.getChildCount() > (port ? 1 : 0);
         if (longMessage) {
             TextView m = PdUi.text(a, message, 13.5f, 400, MESSAGE);
+            messageView = m;
             m.setLineSpacing(dp(3), 1f);
             m.setPadding(dp(4), headed ? dp(10) : 0, dp(4), 0);
             body.addView(m);
@@ -285,7 +291,7 @@ final class Sheet {
         if (body.getChildCount() > 0) {
             ScrollView sv = new ScrollView(a);
             sv.setVerticalScrollBarEnabled(false);
-            PdUi.fadeV(sv, 16);
+            PdUi.fadeV(sv);   // the full fade (Arsen: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
             int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (port ? 0.55f : 0.6f));
@@ -450,7 +456,8 @@ final class Sheet {
     private TextView button(CharSequence label, int kind) {
         int fill = kind == 1 ? CREAM : kind == 2 ? PdUi.WARN : GHOST_FILL;
         int ink = kind == 1 ? PdUi.ON_PRIMARY : kind == 2 ? ON_WARN : PdUi.TEXT;
-        TextView b = PdUi.oneLine(PdUi.text(a, label, 15, kind == 0 ? 600 : 700, ink));
+        // One line that shrinks to fit: with a large system font "Get these mods" stays whole.
+        TextView b = PdUi.fitOneLine(PdUi.text(a, label, 15, kind == 0 ? 600 : 700, ink));
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(14), 0, dp(14), 0);
         b.setBackground(PdUi.pressable(a, PdUi.rounded(fill, kind == 0 ? GHOST_EDGE : 0, a, PdUi.BUTTON_RADIUS),
