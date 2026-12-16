@@ -72,6 +72,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativePushAction(int action);
     private static native void nativeSetTouchHold(int holding, float x, float y);
     private static native void nativeSetSafeInsets(int left, int top, int right, int bottom);
+    /** The camera hole on one side (0 left, 1 top, 2 right, 3 bottom), in buffer pixels from the top left; w 0 = none. */
+    private static native void nativeSetCutoutRect(int side, int x, int y, int w, int h);
     private static native void nativeBeginPauseSave(int timeoutMs);
     private static native int nativeGetModBridgeVersion();
     private static native void nativeSetBattery(int percent, int charging, int thermal);
@@ -85,6 +87,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeGetColonyInfo(int[] out);
 
     private int cutLeft, cutTop, cutRight, cutBottom;
+    /** The cutout's own shape on each side (window pixels; empty = none), for rd_clr_get_cutout_rect. */
+    private final android.graphics.Rect[] cutRects = {
+            new android.graphics.Rect(), new android.graphics.Rect(), new android.graphics.Rect(), new android.graphics.Rect()};
 
     /**
      * The game's own keyboard calls are empty on this engine, so the soft keyboard follows the mod's
@@ -587,6 +592,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             cutTop = cutout != null ? cutout.getSafeInsetTop() : 0;
             cutRight = cutout != null ? cutout.getSafeInsetRight() : 0;
             cutBottom = cutout != null ? cutout.getSafeInsetBottom() : 0;
+            cutRects[0].set(cutout != null ? cutout.getBoundingRectLeft() : new android.graphics.Rect());
+            cutRects[1].set(cutout != null ? cutout.getBoundingRectTop() : new android.graphics.Rect());
+            cutRects[2].set(cutout != null ? cutout.getBoundingRectRight() : new android.graphics.Rect());
+            cutRects[3].set(cutout != null ? cutout.getBoundingRectBottom() : new android.graphics.Rect());
             imeShown = insets.isVisible(android.view.WindowInsets.Type.ime());
             if (view.getPaddingLeft() != 0 || view.getPaddingTop() != 0
                     || view.getPaddingRight() != 0 || view.getPaddingBottom() != 0) {
@@ -747,6 +756,23 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             b = Math.round(cutBottom * (float) bufferH / vh);
         }
         try { nativeSetSafeInsets(l, t, r, b); } catch (UnsatisfiedLinkError ignored) {}
+        // The camera hole's own rect, so the game can keep its 12 dp from the notch itself, not
+        // from the whole cut-off strip. Window pixels to buffer pixels, the same scale as above.
+        int[] at = new int[2];
+        if (surface != null) surface.getLocationInWindow(at);
+        float sx = vw > 0 && bufferW > 0 ? (float) bufferW / vw : 1f;
+        float sy = vh > 0 && bufferH > 0 ? (float) bufferH / vh : 1f;
+        for (int side = 0; side < 4; side++) {
+            android.graphics.Rect c = cutRects[side];
+            int x = 0, y = 0, w = 0, h = 0;
+            if (!c.isEmpty()) {
+                x = Math.round((c.left - at[0]) * sx);
+                y = Math.round((c.top - at[1]) * sy);
+                w = Math.round(c.width() * sx);
+                h = Math.round(c.height() * sy);
+            }
+            try { nativeSetCutoutRect(side, x, y, w, h); } catch (UnsatisfiedLinkError ignored) { return; }
+        }
     }
 
     private void append(String s) { ui.post(() -> text.append(s)); }
