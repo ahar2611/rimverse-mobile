@@ -67,14 +67,31 @@ public final class CloudSync {
             LauncherPreferences lp = LauncherPreferences.getSingleton();
             SharedPreferences sp = lp != null ? lp.getSharedPrefs()
                     : c.getSharedPreferences(com.rimdroid.C.shprefs.NAME, Context.MODE_PRIVATE);
-            return SteamAccount.isSignedIn(c) && sp.getBoolean(KEY_ON, true);
+            return SteamAccount.isSignedIn(c) && sp.getBoolean(KEY_ON, false);
         } catch (Throwable t) {
             return false;
         }
     }
 
     static boolean switchedOn() {
-        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, true);
+        return LauncherPreferences.requireSingleton().getSharedPrefs().getBoolean(KEY_ON, false);
+    }
+
+    /**
+     * Sync starts OFF on a new install (Arsen, Dec 16). It used to start on, so an install that
+     * already had the app keeps it on unless its owner switched it off. Writes the answer once.
+     */
+    static void settleDefault(Context c) {
+        SharedPreferences sp = prefs();
+        if (sp.contains(KEY_ON)) return;
+        boolean updated;
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            updated = pi.firstInstallTime != pi.lastUpdateTime;
+        } catch (Exception e) {
+            updated = false;
+        }
+        sp.edit().putBoolean(KEY_ON, updated).apply();
     }
 
     static void setSwitchedOn(boolean on) {
