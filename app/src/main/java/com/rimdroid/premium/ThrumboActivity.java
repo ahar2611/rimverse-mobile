@@ -127,7 +127,7 @@ public class ThrumboActivity extends AppCompatActivity {
         from = getIntent().getFloatArrayExtra(EXTRA_FROM);
         if (from != null && from.length < 3) from = null;
         arriveFromZoom = from != null;
-        if (arriveFromZoom && saved == null && ValueAnimator.areAnimatorsEnabled()) {
+        if (arriveFromZoom && saved == null && Motion.on(this)) {
             arrive = 1;
             panel.setAlpha(0f);
             back.setAlpha(0f);
@@ -485,13 +485,9 @@ public class ThrumboActivity extends AppCompatActivity {
         bubble.setText(s);
         bubble.requestLayout();
         bubble.post(this::placeBubble);
-        if (bubble.getVisibility() != View.VISIBLE || ValueAnimator.areAnimatorsEnabled()) {
+        if (bubble.getVisibility() != View.VISIBLE || Motion.on(this)) {
             bubble.setVisibility(View.VISIBLE);
-            bubble.setScaleX(0.88f);
-            bubble.setScaleY(0.88f);
-            bubble.setAlpha(0f);
-            bubble.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
+            Motion.pop(bubble);   // from 0.7 on Bouncy
         }
     }
 
@@ -531,7 +527,7 @@ public class ThrumboActivity extends AppCompatActivity {
         flyer = new Flyer(this, planetArt);
         root.addView(flyer, root.indexOfChild(sky) + 1, new FrameLayout.LayoutParams(-1, -1));
         flyer.set(from[0], from[1], from[2], 0f);
-        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(620);
+        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(Motion.ms(this, 620));
         a.setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0f, 0.15f, 1f));
         a.addUpdateListener(v -> glide((float) v.getAnimatedValue()));
         a.addListener(new android.animation.AnimatorListenerAdapter() {
@@ -540,14 +536,13 @@ public class ThrumboActivity extends AppCompatActivity {
                 land();
                 // The Thrumbo hops onto its planet.
                 pet.setTranslationY(-PdUi.dp(ThrumboActivity.this, 22));
-                pet.animate().alpha(1f).translationY(0f).setDuration(340)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
+                Motion.spring(pet, Motion.BOUNCY).alpha(1f).translationY(0f).start();
                 // The glass blurs the landed scene before the panel shows.
                 GlassLook.hold(root, false);
                 panelView.setTranslationY(PdUi.dp(ThrumboActivity.this, 14));
-                panelView.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(260)
-                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-                backView.animate().alpha(1f).setStartDelay(120).setDuration(260).start();
+                Motion.spring(panelView, Motion.SMOOTH).setStartDelay(120).translationY(0f).start();
+                Motion.fadeAlong(panelView, 1f, 120);
+                Motion.fadeAlong(backView, 1f, 120);
                 if (pendingSay != null) {
                     String s = pendingSay;
                     pendingSay = null;
@@ -579,20 +574,20 @@ public class ThrumboActivity extends AppCompatActivity {
      */
     private void leave() {
         if (arrive != 0) return;
-        if (!arriveFromZoom || !ValueAnimator.areAnimatorsEnabled() || planetArt == null) { finish(); return; }
+        if (!arriveFromZoom || !Motion.on(this) || planetArt == null) { finish(); return; }
         arrive = 3;
         for (View v : new View[]{panelView, backView, bubble, pet}) v.animate().cancel();
-        panelView.animate().alpha(0f).translationY(PdUi.dp(this, 10)).setStartDelay(0).setDuration(150).start();
-        backView.animate().alpha(0f).setStartDelay(0).setDuration(150).start();
-        bubble.animate().alpha(0f).setDuration(120).start();
-        pet.animate().alpha(0f).translationY(-PdUi.dp(this, 14)).setDuration(170).withEndAction(() -> {
+        panelView.animate().alpha(0f).translationY(PdUi.dp(this, 10)).setStartDelay(0).setDuration(Motion.ms(this, 150)).start();
+        backView.animate().alpha(0f).setStartDelay(0).setDuration(Motion.ms(this, 150)).start();
+        bubble.animate().alpha(0f).setDuration(Motion.ms(this, 120)).start();
+        pet.animate().alpha(0f).translationY(-PdUi.dp(this, 14)).setDuration(Motion.ms(this, 170)).withEndAction(() -> {
             // Nothing glassy is showing now: the blur rests while the planet moves.
             GlassLook.hold(root, true);
             flyer = new Flyer(this, planetArt);
             root.addView(flyer, root.indexOfChild(sky) + 1, new FrameLayout.LayoutParams(-1, -1));
             glide(1f);
             sky.setBackground(new Sky(this, null, planetX, planetY, planetR));
-            ValueAnimator a = ValueAnimator.ofFloat(1f, 0f).setDuration(520);
+            ValueAnimator a = ValueAnimator.ofFloat(1f, 0f).setDuration(Motion.ms(this, 520));
             a.setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0f, 0.15f, 1f));
             a.addUpdateListener(v -> glide((float) v.getAnimatedValue()));
             a.addListener(new android.animation.AnimatorListenerAdapter() {
@@ -899,7 +894,8 @@ public class ThrumboActivity extends AppCompatActivity {
 
         @Override protected void onDraw(Canvas c) {
             if (img.isEmpty() || body == null) return;
-            boolean moving = ValueAnimator.areAnimatorsEnabled() && isShown();
+            // Its idle life is ambient: it rests easing off (low battery, hot).
+            boolean moving = Motion.on(getContext()) && !Motion.easedOff(getContext()) && isShown();
             long now = SystemClock.uptimeMillis();
             float t = moving ? (now - start) / 1000f : 0f;
             boolean patting = patAt > 0 && now - patAt < 1600;

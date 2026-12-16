@@ -22,11 +22,11 @@ import com.rimdroid.R;
 
 /**
  * Home's Thrumbo: a cream close-up of its head on a 56 dp glass button in the top corner. It breathes
- * and blinks; amber marks pulse beside it when it has news; late at night its eyes stay shut and a
+ * and blinks; amber marks beat beside it (the alerts' lub-dub) when it has news; late at night its eyes stay shut and a
  * little "z" drifts up. A tap makes it hop and opens its page (ThrumboActivity).
  *
  * <p>It moves only while Home is on screen, at 30 frames a second, and stands still when Android's
- * animations are switched off (Remove animations).
+ * animations or our Animations switch are off. Easing off (low battery, hot) it rests, news marks aside.
  */
 final class ThrumboIcon extends View {
     private static final int CREAM = 0xFFF3EFE6;
@@ -103,7 +103,7 @@ final class ThrumboIcon extends View {
         }
         if (show && getVisibility() != VISIBLE) {
             setAlpha(0f);
-            animate().alpha(1f).setDuration(220).start();
+            Motion.fade(this, 1f).start();
         }
         setVisibility(show ? VISIBLE : GONE);
         View pill = host.findViewById(R.id.pd_update);
@@ -119,8 +119,8 @@ final class ThrumboIcon extends View {
     private void open() {
         Haptics.play(this, Haptics.SELECT);
         // It hops while Home's buttons fade; its page then glides Home's planet to its place under it.
-        if (ValueAnimator.areAnimatorsEnabled()) {
-            ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(260);
+        if (Motion.on(host)) {
+            ValueAnimator a = ValueAnimator.ofFloat(0f, 1f).setDuration(Motion.ms(host, 260));
             a.addUpdateListener(v -> { hop = (float) v.getAnimatedValue(); invalidate(); });
             a.addListener(new android.animation.AnimatorListenerAdapter() {
                 @Override public void onAnimationEnd(android.animation.Animator x) { hop = 0; invalidate(); }
@@ -132,7 +132,7 @@ final class ThrumboIcon extends View {
 
     private void launch() {
         Intent i = new Intent(host, ThrumboActivity.class);
-        float[] from = ValueAnimator.areAnimatorsEnabled() ? host.petFrom() : null;
+        float[] from = Motion.on(host) ? host.petFrom() : null;
         boolean zoom = from != null;
         if (zoom) i.putExtra(ThrumboActivity.EXTRA_FROM, from);
         ActivityOptions o = zoom
@@ -146,8 +146,13 @@ final class ThrumboIcon extends View {
         super.onDraw(c);
         int w = getWidth(), h = getHeight();
         if (w == 0 || head == null) return;
-        boolean moving = ValueAnimator.areAnimatorsEnabled() && onHome && isShown();
-        float t = moving ? (SystemClock.uptimeMillis() - start) / 1000f : 0f;
+        // Breathing, blinking and the "z" are idle art: they rest while easing off (low battery, hot).
+        // News marks are an alert: they keep their heartbeat.
+        boolean on = Motion.on(getContext()) && onHome && isShown();
+        boolean idle = on && !Motion.easedOff(getContext());
+        boolean moving = on && (idle || news);
+        long ms = SystemClock.uptimeMillis() - start;
+        float t = idle ? ms / 1000f : 0f;
         float dp = getResources().getDisplayMetrics().density;
 
         c.save();
@@ -168,7 +173,8 @@ final class ThrumboIcon extends View {
         c.restore();
 
         if (news && marks != null) {
-            float s = 1f + 0.12f * wave(t, 1.6f);
+            // The one heartbeat (lub-dub every 1.3 s) every alert uses; colour and opacity stay.
+            float s = 1f + 0.09f * (on ? Motion.beat(ms) : 0f);
             c.save();
             c.scale(s, s, w * 0.30f, h * 0.22f);
             r.set(0, 0, w, h);

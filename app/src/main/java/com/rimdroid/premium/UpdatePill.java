@@ -65,7 +65,9 @@ final class UpdatePill {
         boolean show = home && (r != null || game.showing());
         if (show && pill.getVisibility() != View.VISIBLE) {
             pill.setAlpha(0f);
-            pill.animate().alpha(1f).setDuration(200).start();
+            Motion.fade(pill, 1f).start();
+            // "Update ready" wants attention: the alerts' heartbeat, three beats, then it rests.
+            pill.post(() -> Motion.beatTimes(pill, 3));
         }
         pill.setVisibility(show ? View.VISIBLE : View.GONE);
         if (pillText != null) pillText.setText(pillLabel());
@@ -211,7 +213,7 @@ final class UpdatePill {
         if (progressFill == null) return;
         float f = AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f;
         progressFill.animate().cancel();
-        if (animate) progressFill.animate().scaleX(f).setDuration(140).start();
+        if (animate) Motion.spring(progressFill, Motion.SMOOTH).scaleX(f).start();
         else progressFill.setScaleX(f);
     }
 
@@ -222,7 +224,7 @@ final class UpdatePill {
 
     private static void fadeIn(View v) {
         v.setAlpha(0f);
-        v.animate().alpha(1f).setDuration(180).start();
+        Motion.fade(v, 1f).start();
     }
 
     private int dp(float v) { return PdUi.dp(host, v); }
