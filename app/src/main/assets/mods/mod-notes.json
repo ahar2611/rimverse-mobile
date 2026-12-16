@@ -35,8 +35,8 @@
         "jaxe.rimhud"
       ],
       "name": "RimHUD",
-      "overlap": "partly",
-      "note": "Rimverse's colonist panel has its summary built in: tap expand on a colonist (needs attention, health, mood, needs, skills, traits, up next). RimHUD's own HUD doesn't show on Rimverse's screens. Other pawns (prisoners, animals, guests) are coming."
+      "overlap": "covered",
+      "note": "Rimverse has its summary built in: tap + on any selected pawn's panel for needs attention, health, mood, needs, skills, traits and up next. RimHUD's own HUD doesn't show on Rimverse's screens."
     },
     {
       "workshopId": "730936602",
