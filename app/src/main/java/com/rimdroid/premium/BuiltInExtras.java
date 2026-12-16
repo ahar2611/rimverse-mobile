@@ -43,8 +43,11 @@ public final class BuiltInExtras {
     public static final Group[] GROUPS = {
         new Group("bills", 0, R.string.pd_x_bills, R.string.pd_x_bills_credit, R.string.pd_x_bills_full,
                 R.drawable.ic_pd_x_bills, R.array.pd_x_bills_adds, NONE, NONE),
-        new Group("warnings", 1, R.string.pd_x_warn, R.string.pd_x_warn_credit, R.string.pd_x_warn_credit,
+        new Group("warnings", 1, R.string.pd_x_warn, R.string.pd_x_warn_credit, R.string.pd_x_warn_full,
                 R.drawable.ic_pd_x_warn, R.array.pd_x_warn_adds, NONE, NONE),
+        // Bit 6: the Numbers-style table in All colonists (mod side reads it from MobileExtras).
+        new Group("table", 6, R.string.pd_x_table, R.string.pd_x_table_credit, R.string.pd_x_table_credit,
+                R.drawable.ic_pd_x_table, R.array.pd_x_table_adds, NONE, NONE),
         new Group("groups", 2, R.string.pd_x_group, R.string.pd_x_group_credit, R.string.pd_x_group_credit,
                 R.drawable.ic_pd_x_group, R.array.pd_x_group_adds, NONE, NONE),
         new Group("build", 3, R.string.pd_x_build, R.string.pd_x_build_credit, R.string.pd_x_build_full,

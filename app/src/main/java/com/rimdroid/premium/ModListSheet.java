@@ -34,7 +34,8 @@ final class ModListSheet {
     private final List<ModListLink.Entry> list;
     private final Runnable after;
 
-    private static final int HERE_ON = 0, HERE_OFF = 1, DOWNLOAD = 2, STAYS_OFF = 3, NOT_WORKSHOP = 4;
+    private static final int HERE_ON = 0, HERE_OFF = 1, DOWNLOAD = 2, STAYS_OFF = 3, NOT_WORKSHOP = 4, GONE = 5;
+    private Sheet sheet;
 
     /** What one line is on this phone. */
     private static final class Line {
@@ -43,7 +44,7 @@ final class ModListSheet {
         String name;
         ModList.Mod mod;
         ModNotes.Note note;
-        TextView title;
+        TextView title, end;
         ImageView picture;
         Line(ModListLink.Entry e) { entry = e; }
     }
@@ -84,24 +85,28 @@ final class ModListSheet {
     }
 
     private void show(List<Line> lines, ModNotes.Notes notes, Map<String, PhoneVotes.Vote> votes) {
-        int here = 0, get = 0;
-        for (Line l : lines) {
-            if (l.state == HERE_ON || l.state == HERE_OFF) here++;
-            if (l.state == DOWNLOAD) get++;
-        }
         LinearLayout rows = new LinearLayout(c);
         rows.setOrientation(LinearLayout.VERTICAL);
         rows.setPadding(PdUi.dp(c, 20), 0, PdUi.dp(c, 20), PdUi.dp(c, 6));
         for (Line l : lines) rows.addView(row(l, notes, votes));
 
-        String meta = c.getString(R.string.pd_ml_meta, here, get);
-        new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_ml_title, lines.size(), lines.size()))
+        String meta = meta(lines);
+        sheet = new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_ml_title, lines.size(), lines.size()))
                 .icon(R.drawable.ic_pd_s_share, Sheet.TINT_AMBER)
                 .message(meta)
                 .content(rows)
                 .cancelLabel(c.getString(R.string.pd_ms_not_now))
-                .confirm(c.getString(R.string.pd_ml_get), false, () -> getThem(lines))
-                .show();
+                .confirm(c.getString(R.string.pd_ml_get), false, () -> getThem(lines));
+        sheet.show();
+    }
+
+    private String meta(List<Line> lines) {
+        int here = 0, get = 0;
+        for (Line l : lines) {
+            if (l.state == HERE_ON || l.state == HERE_OFF) here++;
+            if (l.state == DOWNLOAD) get++;
+        }
+        return c.getString(R.string.pd_ml_meta, here, get);
     }
 
     private View row(Line l, ModNotes.Notes notes, Map<String, PhoneVotes.Vote> votes) {
@@ -139,14 +144,10 @@ final class ModListSheet {
         String voteText = ws == null ? null : PhoneVotes.badge(c, vote, ours);
         String noteText = ModNotes.badge(c, l.note);
         if (voteText != null || noteText != null) {
-            LinearLayout badges = new LinearLayout(c);
-            badges.setOrientation(LinearLayout.HORIZONTAL);
-            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours)));
-            if (noteText != null) {
-                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-                if (voteText != null) nlp.setMarginStart(PdUi.dp(c, 6));
-                badges.addView(PdUi.badge(c, noteText, ModNotes.color(l.note)), nlp);
-            }
+            // Each badge stays on one line; the second moves under the first when they don't fit side by side.
+            FlowRow badges = new FlowRow(c, PdUi.dp(c, 6), PdUi.dp(c, 4));
+            if (voteText != null) badges.addView(PdUi.oneLine(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours))));
+            if (noteText != null) badges.addView(PdUi.oneLine(PdUi.badge(c, noteText, ModNotes.color(l.note))));
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
             blp.topMargin = PdUi.dp(c, 5);
             texts.addView(badges, blp);
@@ -166,6 +167,10 @@ final class ModListSheet {
         TextView end = PdUi.text(c, c.getString(label), 12.5f, 600, color);
         end.setGravity(Gravity.END);
         end.setMaxWidth(PdUi.dp(c, 110));
+        // Short labels: never split inside a word ("Downloa ds") at a large system font.
+        PdUi.capScale(end, 12.5f, 1.3f);
+        end.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
+        l.end = end;
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-2, -2);
         elp.setMarginStart(PdUi.dp(c, 10));
         r.addView(end, elp);
@@ -188,15 +193,26 @@ final class ModListSheet {
         host.runOnUiThread(() -> {
             if (host.isFinishing()) return;
             int px = PdUi.dp(c, 88);
+            boolean changed = false;
             for (Line l : lines) {
                 WorkshopApi.Item it = byId.get(l.entry.workshopId);
-                if (it == null) continue;
+                if (it == null || it.banned) {
+                    // Steam answered but not for this one: removed or hidden, so there is nothing to download.
+                    if (l.state == DOWNLOAD) {
+                        l.state = GONE;
+                        changed = true;
+                        if (l.end != null) { l.end.setText(R.string.pd_ml_gone); l.end.setTextColor(PdUi.MUTED); }
+                        if (l.title != null) l.title.setTextColor(PdUi.MUTED);
+                    }
+                    continue;
+                }
                 if (l.mod == null && it.title != null && !it.title.isEmpty()) {
                     l.name = it.title;
                     if (l.title != null) l.title.setText(it.title);
                 }
                 if (l.picture != null && it.preview != null) WorkshopImages.load(l.picture, it.preview, px);
             }
+            if (changed && sheet != null && sheet.messageView() != null) sheet.messageView().setText(meta(lines));
         });
     }
 
