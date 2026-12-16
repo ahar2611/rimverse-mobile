@@ -124,7 +124,13 @@ public final class NativeEngine {
         // (list scrolling, DDS textures). Its controller UI still follows the gamepad, as on box64.
         com.rimdroid.BuiltinControllerUiMod.install(context, gameDir);
         if (SafeStart.isRunning(gameDir)) SafeStart.writeModsConfig(gameDir, true);   // the bridge's mod only
-        else com.rimdroid.BuiltinControllerUiMod.setActive(gameDir, true);
+        else {
+            com.rimdroid.BuiltinControllerUiMod.setActive(gameDir, true);
+            // The game never writes knownExpansions back here: without this every installed DLC is
+            // "new" on each start (menu background reset, switched-off DLC back on).
+            java.util.List<String> known = com.rimdroid.mods.ModList.rememberExpansions(gameDir);
+            if (!known.isEmpty()) Log.i(TAG, "Expansions now known: " + known);
+        }
         boolean gamepad = com.rimdroid.input.GamepadHandler.hasConnectedGamepad();
         env.add("RIMDROID_CONTROLLER_UI=" + (gamepad ? "1" : "0"));
         // Texture cache (built by the launcher before this call): the bridge keys entries by the

@@ -187,6 +187,10 @@ public class GameLauncher {
         // instance and repairs a controller mod/config removed after Application startup.
         BuiltinControllerUiMod.install(RimDroidApplication.APP,
                 new java.io.File(gameInstance.getGamePath()));
+        {
+            java.io.File dir = new java.io.File(gameInstance.getGamePath());
+            if (!com.rimdroid.game.SafeStart.isRunning(dir)) com.rimdroid.mods.ModList.rememberExpansions(dir);
+        }
 
         // Rotate box64's per-fault SIGSEGV log. box64 opens it O_APPEND and never truncates, and a
         // GC-heavy modded game repeats the same protected-page fault forever — one field device had
