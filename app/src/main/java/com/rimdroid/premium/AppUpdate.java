@@ -46,7 +46,7 @@ final class AppUpdate {
     private static final long EVERY = 6L * 60 * 60 * 1000;
 
     private static final String KEY_ON = "pd_update_check";
-    private static final String KEY_BETA = "pd_update_beta";       // also offer pre-releases (default: see beta())
+    private static final String KEY_BETA = "pd_update_beta";       // also offer pre-releases (see beta())
     private static final String KEY_PRE = "pd_upd_pre";            // the known release is a pre-release
     private static final String KEY_LAST = "pd_upd_last";          // last attempt, ms
     private static final String KEY_OK = "pd_upd_ok";              // last answer from GitHub, ms
@@ -87,11 +87,11 @@ final class AppUpdate {
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); changed(); }
 
-    /**
-     * Get beta updates. Until the player moves the switch it follows the installed build: on for a
-     * beta (0.4.0-beta.1), so beta testers get the next beta, off for a full release.
-     */
-    static boolean beta() { return prefs().getBoolean(KEY_BETA, AppVersions.isPre(BuildConfig.VERSION_NAME)); }
+    /** This is a beta build (0.4.0-beta.1): it always takes beta updates, and Settings hides the switch. */
+    static boolean onBetaBuild() { return AppVersions.isPre(BuildConfig.VERSION_NAME); }
+
+    /** Get beta updates: always on a beta build; on a full release, the player's switch (off by default). */
+    static boolean beta() { return onBetaBuild() || prefs().getBoolean(KEY_BETA, false); }
 
     /** Beta on: look again right away. Off: a beta that was waiting is dropped. */
     static void setBeta(Context c, boolean on) {

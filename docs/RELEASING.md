@@ -16,9 +16,10 @@ once, and everything else reads it.
 
 Each version goes to beta testers before everyone: `0.4.0-beta.1`, `0.4.0-beta.2`, ... and then
 `0.4.0`. A beta is a GitHub pre-release: only players with **Get beta updates** on are offered it,
-and its Discord post goes to #beta-builds. Anyone who installed a beta has that switch on until
-they turn it off, so they get the next beta, and then the full release, which counts as newer than
-all its betas. Players on a full release have it off and never see betas.
+and its Discord post goes to #beta-builds. A beta build always takes beta updates and doesn't
+show the switch, so testers get the next beta and then the full release, which counts as newer
+than all its betas. On a full release the switch shows again, off, for players who want to keep
+testing; players who leave it off never see betas.
 
 The only pre-release word is `beta`. The app orders pre-release words alphabetically, so a
 `-test` or `-rc` tag would rank against the betas; **Draft a release** refuses any other word.
