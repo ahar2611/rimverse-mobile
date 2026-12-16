@@ -46,6 +46,7 @@ final class ModListSheet {
         ModNotes.Note note;
         TextView title, end;
         ImageView picture;
+        View open;   // the open-on-Workshop button, null when the mod has no Workshop page
         Line(ModListLink.Entry e) { entry = e; }
     }
 
@@ -174,6 +175,22 @@ final class ModListSheet {
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-2, -2);
         elp.setMarginStart(PdUi.dp(c, 10));
         r.addView(end, elp);
+
+        // Open this mod on the Workshop (our own page, or Steam's when Settings says so). Rows with no
+        // Workshop page keep the same gap, so the state labels stay in one column.
+        long wsId = l.entry.workshop() ? l.entry.workshopId : l.mod != null ? ModListLink.workshopId(l.mod) : 0;
+        View open;
+        if (wsId > 0) {
+            open = PdUi.iconButton(c, R.drawable.ic_pd_s_open, c.getString(R.string.pd_mf_open_desc, l.name),
+                    v -> host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wsId));
+            l.open = open;
+        } else {
+            open = new View(c);
+            open.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(PdUi.dp(c, 40), PdUi.dp(c, 40));
+        olp.setMarginStart(PdUi.dp(c, 10));
+        r.addView(open, olp);
         return r;
     }
 
@@ -203,12 +220,14 @@ final class ModListSheet {
                         changed = true;
                         if (l.end != null) { l.end.setText(R.string.pd_ml_gone); l.end.setTextColor(PdUi.MUTED); }
                         if (l.title != null) l.title.setTextColor(PdUi.MUTED);
+                        if (l.open != null) { l.open.setVisibility(View.INVISIBLE); l.open = null; }   // no page left to open
                     }
                     continue;
                 }
                 if (l.mod == null && it.title != null && !it.title.isEmpty()) {
                     l.name = it.title;
                     if (l.title != null) l.title.setText(it.title);
+                    if (l.open != null) l.open.setContentDescription(c.getString(R.string.pd_mf_open_desc, it.title));
                 }
                 if (l.picture != null && it.preview != null) WorkshopImages.load(l.picture, it.preview, px);
             }
