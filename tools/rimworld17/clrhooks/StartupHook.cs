@@ -15,6 +15,8 @@
 //  - DynamicMethods made with Mono-era attributes (Private | Static): see LaxDynamicMethods.cs.
 //  - WaylithClr.LaxCallvirt: a transpiler's callvirt on a static method runs as a call; see LaxCallvirt.cs.
 //  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported).
+//  - A second 0Harmony.dll shipped inside another mod is left out before the game tries it (stock
+//    .NET cannot load it beside ours); see SkipLooseHarmony.cs.
 //  - Steamworks.NET's "steam_api" / "steam_api64" go to our 1.7 Steam stub (RouteSteam).
 //  - MonoMod inside Harmony P/Invokes glibc's "libc" (and "libdl.so.2"); Android's libc is bionic.
 //    Those go to librdglibc.so, which translates the few calls whose ABI differs.
@@ -328,6 +330,7 @@ internal static class StartupHook
             RimDroidLaxDynamicMethods.Install(a, Log);
             RimDroidLaxCallvirt.Install(a, Log);
             RimDroidSkipRuntimeIL.Install(a, Log);
+            RimDroidSkipLooseHarmony.Install(a, Log);
         }
     }
 

@@ -145,7 +145,8 @@ static int g_ease_off = -1;
 static int g_cover = 0;
 // Bridge 11: the Built in extras the player keeps on (launcher Mods page). Bit N = group N on:
 // 0 bill and research tools, 1 colonist warnings, 2 group orders, 3 build sorting, 4 gear and health
-// details, 5 plant planner. -1 = not told (an older launcher): treat every group as on.
+// details, 5 plant planner, 6 colonist table. Bits 16 + N: group N has a switch in this launcher (the
+// mod counts a group the launcher does not name as on). -1 = not told (an older launcher): all on.
 static int g_extras = -1;
 // Bit 0 stays set until the mod has read it once after focus came back, so a mod whose frames stop
 // while the shade is down still sees cover=1 on its first frame back.
