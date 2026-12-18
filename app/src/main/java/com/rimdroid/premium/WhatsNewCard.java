@@ -164,6 +164,13 @@ final class WhatsNewCard {
         return box;
     }
 
+    /** Back on Home: closes the card (as Got it) if it shows. */
+    boolean dismissIfShowing() {
+        if (card == null || card.getVisibility() != View.VISIBLE) return false;
+        dismiss();
+        return true;
+    }
+
     private void dismiss() {
         WhatsNew.dismiss();
         View v = card;
