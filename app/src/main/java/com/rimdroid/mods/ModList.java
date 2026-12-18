@@ -183,6 +183,14 @@ public final class ModList {
         active.insertBefore(li, next);
     }
 
+    /**
+     * Whether an official expansion is really in the game: its Data/<folder>/About/About.xml exists, which
+     * is what the game itself looks for. A bare folder (a download cut short) doesn't count.
+     */
+    public static boolean expansionInstalled(File dataDir, String folder) {
+        return dataDir != null && new File(dataDir, folder + "/About/About.xml").isFile();
+    }
+
     /** The packageId of an official expansion by its Data/ folder name ("Royalty"), null if unknown. */
     public static String expansionId(String folder) {
         for (String[] entry : OFFICIAL_CONTENT) if (entry[0].equalsIgnoreCase(folder)) return entry[1];

@@ -123,7 +123,7 @@ public final class HomeModel {
 
         File data = new File(pick.getGamePath(), "Data");
         for (String[] e : EXPANSIONS) {
-            if (new File(data, e[1]).isDirectory()) m.expansions.add(e[0]);
+            if (com.rimdroid.mods.ModList.expansionInstalled(data, e[1])) m.expansions.add(e[0]);
         }
         return m;
     }
