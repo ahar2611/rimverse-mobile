@@ -86,6 +86,15 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 show(Mode.SETUP);
             });
 
+    /** What a game copy is, before Android's file picker (a bare picker said nothing; Dec 18 check). */
+    private void explainGameFile() {
+        new Sheet(this, getString(R.string.pd_menu_import))
+                .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
+                .message(getString(R.string.pd_w_copy_meta))
+                .confirm(getString(R.string.pd_w_copy_pick), false, this::pickGameFile)
+                .show();
+    }
+
     private void pickGameFile() {
         try {
             gameFile.launch(com.rimdroid.C.mime.GAME_ARCHIVE);
@@ -230,9 +239,13 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     }
 
     private void immersive() {
-        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        c.hide(WindowInsetsCompat.Type.systemBars());
+        // Android's one-time "Viewing full screen" hint would cover the logo: until it has been seen,
+        // the bars stay on the Welcome and the sign-in, and go on the download screen (FullScreen).
+        PremiumSetup.Phase phase = PremiumSetup.get().phase();
+        boolean waiting = mode == Mode.SETUP && (phase == PremiumSetup.Phase.DOWNLOADING
+                || phase == PremiumSetup.Phase.INSTALLING);
+        if (waiting || FullScreen.seen(this)) FullScreen.hide(this);
+        else FullScreen.keepBars(this);
     }
 
     // ---- actions ----
@@ -289,7 +302,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
                 .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> startActivity(new Intent(this, GogActivity.class)))
-                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), this::pickGameFile);
+                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), this::explainGameFile);
         // The classic launcher is a developer tool (as on Home).
         if (SettingsPage.devMode()) other.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null));
         other.show();
@@ -359,6 +372,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
     private void show(Mode m) {
         mode = m;
+        immersive();
         PremiumSetup s = PremiumSetup.get();
         PremiumSetup.Phase phase = m == Mode.SETUP ? s.phase() : PremiumSetup.Phase.IDLE;
         boolean signingIn = phase == PremiumSetup.Phase.SIGNING_IN || phase == PremiumSetup.Phase.APPROVE
