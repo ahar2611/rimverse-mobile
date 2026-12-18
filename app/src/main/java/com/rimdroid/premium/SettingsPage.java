@@ -346,6 +346,12 @@ final class SettingsPage {
         LinearLayout lowr = PdUi.row(c, c.getString(R.string.pd_perf_low), c.getString(R.string.pd_perf_low_meta), low);
         lowr.setOnClickListener(v -> low.toggle());
         PdUi.addRow(g, lowr);
+        // B10: a paused colony lets the screen dim and sleep (on by default).
+        MaterialSwitch sleep = PdUi.toggle(c, PerfPreset.sleepWhenPaused());
+        sleep.setOnCheckedChangeListener((b, on) -> PerfPreset.setSleepWhenPaused(on));
+        LinearLayout sleepr = PdUi.row(c, c.getString(R.string.pd_perf_sleep), c.getString(R.string.pd_perf_sleep_meta), sleep);
+        sleepr.setOnClickListener(v -> sleep.toggle());
+        PdUi.addRow(g, sleepr);
         // A frame-rate counter in the game's corner, for everyone (the full performance bar stays in Developer mode).
         LauncherPreferences lp = LauncherPreferences.requireSingleton();
         MaterialSwitch fpsOn = PdUi.toggle(c, lp.getHudMode() != LauncherPreferences.HUD_OFF);

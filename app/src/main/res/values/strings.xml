@@ -989,6 +989,8 @@ In the cloud: %2$s
     <string name="pd_bh_first">RimWorld %1$s · you\'re one of the first on this build</string>
     <string name="pd_bh_report_what">Problem with RimWorld build %1$s</string>
     <string name="pd_perf_low">Ease off when low or hot</string>
+    <string name="pd_perf_sleep">Let the screen sleep when paused</string>
+    <string name="pd_perf_sleep_meta">A paused colony dims and turns off after your phone\'s usual screen timeout</string>
     <string name="pd_perf_low_meta">Plays on Battery when the battery is under 15% or the phone runs hot</string>
     <string name="pd_perf_low_toast">Battery low, easing off</string>
     <string name="pd_perf_hot_toast">Phone is warm, easing off</string>

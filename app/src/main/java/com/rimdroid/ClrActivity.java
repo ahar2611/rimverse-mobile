@@ -453,6 +453,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             int flags = safeModFlags();
             session.tick(frames, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             perfTick(flags);
+            keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
             if (++sessionTicks % 60 == 0) saveSession();
             ui.postDelayed(this, 1000);
@@ -955,6 +956,24 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * screen's slowest rate while paused on Balanced, and back again. The mod reads the frame target
      * through the bridge (rd_clr_get_frame_target); the screen's rate changes here.
      */
+    private boolean screenKeptOn = true;
+    private Boolean sleepWhenPaused;
+
+    /**
+     * B10 (Arsen, Dec 18): a paused colony lets the screen dim and sleep after the phone's own timeout,
+     * like any other app. The mod's paused bit (TickManager.Paused, any reason) clears the keep-on flag;
+     * time running, the main menu, loading and older mods without the bit keep the screen on as before.
+     * Leaving the app when it sleeps saves and pauses as usual (S2).
+     */
+    private void keepScreenTick(int flags) {
+        if (sleepWhenPaused == null) sleepWhenPaused = com.rimdroid.premium.PerfPreset.sleepWhenPaused();
+        boolean keep = !(sleepWhenPaused && (flags & MOD_FLAG_IN_GAME) != 0 && (flags & MOD_FLAG_PAUSED) != 0);
+        if (keep == screenKeptOn) return;
+        screenKeptOn = keep;
+        if (keep) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     private void perfTick(int flags) {
         if (perfBase == null || perfModes == null) return;
         // B8: Game Booster / Game Dashboard may have changed the mode while the game was in the background.
