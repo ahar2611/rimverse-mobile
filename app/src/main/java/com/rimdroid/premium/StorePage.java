@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -76,8 +77,7 @@ final class StorePage {
         }
         // An expansion bought elsewhere (GOG) or copied from a PC comes in as a ZIP: the install page.
         if (have < EXPANSIONS.length)
-            PdUi.addRow(group, PdUi.linkRow(c, c.getString(R.string.pd_s_add_file), null,
-                    v -> host.openClassic("install_content")));
+            PdUi.addRow(group, zipRow());
         dl.listen(() -> {
             if (!host.onPage(PremiumActivity.PAGE_STORE) || !root.isAttachedToWindow()) return;
             ExpansionDownload.State st = dl.state();
@@ -146,6 +146,29 @@ final class StorePage {
 
     private Set<Integer> owned = Collections.emptySet();
     private TextView progressLabel;
+
+    /** "Add an expansion from a ZIP", with an archive mark in the same round tile as the expansions' glyphs (Arsen, Dec 18). */
+    private View zipRow() {
+        LinearLayout row = PdUi.linkRow(c, c.getString(R.string.pd_s_add_file), null,
+                v -> host.openClassic("install_content"));
+        ImageView mark = new ImageView(c);
+        int pad = PdUi.dp(c, 8);
+        mark.setPadding(pad, pad, pad, pad);
+        mark.setImageResource(R.drawable.ic_pd_s_archive);
+        mark.setImageTintList(android.content.res.ColorStateList.valueOf(PdUi.MUTED));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(0x14FFFFFF);
+        bg.setStroke(Math.max(1, PdUi.dp(c, 1)), 0x1AFFFFFF);
+        mark.setBackground(bg);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PdUi.dp(c, 34), PdUi.dp(c, 34));
+        lp.setMarginEnd(PdUi.dp(c, 12));
+        lp.gravity = Gravity.CENTER_VERTICAL;
+        row.addView(mark, 0, lp);
+        row.setMinimumHeight(PdUi.dp(c, 64));
+        return row;
+    }
 
     private View expansionRow(String name, int appId, String about, boolean installed) {
         // A large system font: "Installed" / "On Steam" go under the name (beside it, the button
