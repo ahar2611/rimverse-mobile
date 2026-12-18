@@ -719,6 +719,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // 8192 atlas pages and such; Low = the 1024 sprites too; Ultra low = from 512.
             int tier = gi.settings().getTexTier();
             android.system.Os.setenv("RIMDROID_TEX_SHRINK", "1", true);
+            // Texture sizes the shrink must leave whole (pictures stored with their top level alone,
+            // 1.7.5041): libvulkan.so reads and adds to this file in the game folder.
+            android.system.Os.setenv("RIMDROID_TEX_KEEP_FILE", new File(gamePath, ".rd_tex_keep").getAbsolutePath(), true);
             // Text size (Settings, 120 % by default; libimgui.so, see imgui_brutal.h): at phone size the
             // game's text was too small to read; windows and boxes keep their size.
             android.system.Os.setenv("RIMDROID_TEXT_SCALE", String.valueOf(gi.settings().getTextScale() / 100f), true);
