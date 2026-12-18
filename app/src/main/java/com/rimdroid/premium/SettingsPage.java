@@ -531,7 +531,9 @@ final class SettingsPage {
             build[0] = installed;
             com.rimdroid.GameBuilds.Build newer = GameUpdate.offered(c, gi);
             value.setText(installed != null ? installed : "");
-            int reports = AppUpdate.beta() && installed != null ? BuildHealth.cached(c, installed).reports : 0;
+            // Not asked yet on a new install (or for a new build): no reports to show until the answer comes.
+            BuildHealth.Health bh = AppUpdate.beta() ? BuildHealth.cached(c, installed) : null;
+            int reports = bh != null ? bh.reports : 0;
             CharSequence state = GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer);
             if (meta != null) meta.setText(reports > 0
                     ? state + "\n" + c.getResources().getQuantityString(R.plurals.pd_bh_problems, reports, reports)
