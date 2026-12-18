@@ -50,6 +50,13 @@ public final class PerfPreset {
 
     static void setEaseOffSwitch(boolean on) { prefs().edit().putBoolean(KEY_LOW, on).apply(); }
 
+    private static final String KEY_SLEEP = "pd_sleep_when_paused";
+
+    /** B10: "Let the screen sleep when paused" (on by default). Read once when the game starts. */
+    public static boolean sleepWhenPaused() { return prefs().getBoolean(KEY_SLEEP, true); }
+
+    static void setSleepWhenPaused(boolean on) { prefs().edit().putBoolean(KEY_SLEEP, on).apply(); }
+
     /**
      * B8: the preset Android's game mode asks for (Game Booster / Game Dashboard): Performance is
      * Smooth, Battery is Battery. Null while it's Standard or unsupported: the player's own choice.
