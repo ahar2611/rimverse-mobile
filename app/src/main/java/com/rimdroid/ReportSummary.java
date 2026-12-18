@@ -75,7 +75,7 @@ public final class ReportSummary {
         }
         sb.append("Device   : ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n');
         sb.append("Android  : ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
-        sb.append("RimDroid : ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE)
+        sb.append("App      : ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE)
                 .append(BuildConfig.DEBUG ? ", debug build" : "").append(")\n");
         sb.append("Signed   : ").append(signature(ctx)).append('\n');
         if (gi != null) {
