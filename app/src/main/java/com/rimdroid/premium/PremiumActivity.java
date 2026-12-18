@@ -264,7 +264,12 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     private void immersive() {
-        FullScreen.hide(this);
+        // Android's one-time "Viewing full screen" hint comes the first time the bars hide. On a first
+        // open Home only hands over to Welcome (no game yet), and hiding here spent the hint over the
+        // Welcome logo (check-1218F2). So until Home knows it has a game, the bars stay unless the
+        // hint was already seen.
+        if (FullScreen.seen(this) || (model != null && model.instance != null)) FullScreen.hide(this);
+        else FullScreen.keepBars(this);
     }
 
     private void bindPage(int id, String target) {
@@ -758,6 +763,7 @@ public class PremiumActivity extends AppCompatActivity {
             finish();
             return;
         }
+        immersive();
         ImageView heroView = findViewById(R.id.pd_hero);
         {
             // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.

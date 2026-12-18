@@ -135,6 +135,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         signInOnly = getIntent().getBooleanExtra(EXTRA_SIGN_IN, false);
         addCopy = getIntent().getBooleanExtra(EXTRA_ADD_COPY, false);
         if (signInOnly) mode = Mode.FORM;
+        // Turning the phone rebuilds the screen: the sign-in panel stays open (it went back to Welcome).
+        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_FORM)) mode = Mode.FORM;
         immersive();
 
         qrCard = findViewById(R.id.w_qr_card);
@@ -223,6 +225,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
         s.attach(this);
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
+    }
+
+    private static final String STATE_FORM = "rv_w_form";
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean(STATE_FORM, mode == Mode.FORM);
     }
 
     @Override
