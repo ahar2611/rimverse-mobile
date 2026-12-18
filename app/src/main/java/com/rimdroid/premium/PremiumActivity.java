@@ -233,9 +233,12 @@ public class PremiumActivity extends AppCompatActivity {
             ui.post(() -> {
                 if (isFinishing()) return;
                 bind(m, hero);
+                boolean samePage = pageOnReturn == null || pageOnReturn.equals(page);
                 if (pageOnReturn != null) { page = pageOnReturn; pageOnReturn = null; }
-                // Pages show what may have changed while away (a new save, a downloaded mod).
-                showPage(page);
+                // Pages show what may have changed while away (a new save, a downloaded mod), at the
+                // place the player left them (back from Report a problem Settings jumped to the top).
+                if (samePage) showPageKeepingScroll();
+                else showPage(page);
                 pushAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
@@ -261,9 +264,7 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     private void immersive() {
-        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        c.hide(WindowInsetsCompat.Type.systemBars());
+        FullScreen.hide(this);
     }
 
     private void bindPage(int id, String target) {
@@ -470,16 +471,22 @@ public class PremiumActivity extends AppCompatActivity {
 
     // ---- what the pages use ----
 
+    /** The open page again, fresh, scrolled where it was. */
+    private void showPageKeepingScroll() {
+        android.widget.ScrollView sv = PAGE_HOME.equals(page) ? null : findScroll(findViewById(R.id.pd_page));
+        int y = sv != null ? sv.getScrollY() : 0;
+        showPage(page);
+        if (y <= 0) return;
+        android.widget.ScrollView again = findScroll(findViewById(R.id.pd_page));
+        if (again != null) again.post(() -> again.scrollTo(0, y));
+    }
+
     /** Settings picked another Home background: the page behind shows it at once. */
     void backgroundChanged() {
         // The picked world brings its accent: rebuild the open page so its switches show it at once.
         HomeBackground.applyAccent(this);
         if (!PAGE_HOME.equals(page)) {
-            android.widget.ScrollView sv = findScroll(findViewById(R.id.pd_page));
-            int y = sv != null ? sv.getScrollY() : 0;
-            showPage(page);
-            android.widget.ScrollView again = findScroll(findViewById(R.id.pd_page));
-            if (again != null) again.post(() -> again.scrollTo(0, y));
+            showPageKeepingScroll();
         }
         HomeModel shown = model;
         Context app = getApplicationContext();

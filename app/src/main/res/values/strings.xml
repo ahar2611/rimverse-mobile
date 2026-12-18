@@ -621,13 +621,13 @@ In the cloud: %2$s
     <string name="pd_gu_pill">Game update ready</string>
     <string name="pd_gu_pill_beta">Game beta ready</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
-    <string name="pd_gu_meta_beta">Steam\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. About 1 GB.</string>
+    <string name="pd_gu_meta_beta">Steam\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
     <string name="pd_gu_beta_note">If something breaks, report it from Settings. Everyone else stays on %1$s until beta players confirm this one.</string>
     <string name="pd_gu_pill_progress">Updating RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Putting RimWorld in place</string>
     <string name="pd_gu_pill_failed">Game update stopped</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
-    <string name="pd_gu_meta">Tested with Rimverse. About 1 GB to download.</string>
+    <string name="pd_gu_meta">Tested with Rimverse. A few hundred MB to download, more with expansions.</string>
     <string name="pd_gu_have">You have %1$s now.</string>
     <string name="pd_gu_keep">Your colonies, settings and mods stay. The saves are copied aside first.</string>
     <string name="pd_gu_installing">Putting it in place</string>
@@ -643,7 +643,7 @@ In the cloud: %2$s
     <string name="pd_gu_cant_start">Can\'t start the reinstall: Steam\'s build list isn\'t here yet. Try again on a connection.</string>
     <string name="pd_gu_close_game">Close the game first, then update it.</string>
     <string name="pd_dev_repair">Reinstall the game, keeping saves and mods</string>
-    <string name="pd_dev_repair_meta">Puts RimWorld %1$s back. About 1 GB to download.</string>
+    <string name="pd_dev_repair_meta">Puts RimWorld %1$s back. A few hundred MB to download, more with expansions.</string>
     <string name="pd_install">Install</string>
     <string name="pd_upd_title" translatable="false">Rimverse %1$s is ready</string>
     <string name="pd_upd_meta" translatable="false">%1$s · your colonies and settings stay</string>
@@ -792,7 +792,7 @@ In the cloud: %2$s
     <string name="pd_st_fix">Fix the game</string>
     <string name="pd_st_reinstall">Reinstall</string>
     <string name="pd_st_reinstall_title">Reinstall RimWorld?</string>
-    <string name="pd_st_reinstall_meta">Puts RimWorld %1$s back over the game here. Your saves and mods stay. About 1 GB to download.</string>
+    <string name="pd_st_reinstall_meta">Puts RimWorld %1$s back over the game here. Your saves and mods stay. A few hundred MB to download, more with expansions.</string>
     <string name="pd_set_show_fps">Show frame rate</string>
     <string name="pd_set_show_fps_meta">A small counter in the game\'s corner</string>
     <string name="pd_st_backups_old">Delete old backups</string>
@@ -1052,6 +1052,9 @@ In the cloud: %2$s
     <string name="pd_w_account">Steam account name</string>
     <string name="pd_w_password">Password</string>
     <string name="pd_w_sign_in">Sign in</string>
+    <string name="pd_w_form_title">Sign in with Steam</string>
+    <string name="pd_w_copy_meta">Pick a zip of RimWorld for Linux (copied from a PC, for example), or GOG\'s Linux installers in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
+    <string name="pd_w_copy_pick">Pick the file</string>
     <string name="pd_w_back">Back</string>
     <string name="pd_w_approve_title">Approve in the Steam app</string>
     <string name="pd_w_approve_meta">A sign-in request is waiting on your phone.</string>

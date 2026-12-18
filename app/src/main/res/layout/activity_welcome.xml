@@ -66,6 +66,14 @@
             <!-- Sign-in form -->
             <LinearLayout android:id="@+id/w_form" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="14dp" android:layout_marginBottom="10dp" android:background="@drawable/pd_glass" android:visibility="gone">
+                <!-- What this form is: on a new phone nothing else on the page said Steam (Dec 18). -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+                    android:gravity="center_vertical" android:layout_marginBottom="12dp" android:paddingStart="2dp">
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="10dp"
+                        android:src="@drawable/ic_pd_steam" android:tint="@color/pd_text" android:importantForAccessibility="no" />
+                    <TextView style="@style/PdText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:text="@string/pd_w_form_title" android:textSize="16sp" android:textFontWeight="700" android:accessibilityHeading="true" />
+                </LinearLayout>
                 <EditText android:id="@+id/w_user" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
                     android:hint="@string/pd_w_account" android:inputType="text|textNoSuggestions" android:autofillHints="username"
                     android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen" />
