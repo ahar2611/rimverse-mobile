@@ -580,7 +580,8 @@ public class InstallerService extends Service {
 
     private void broadcastDone(boolean success, String msg) {
         Log.i(TAG, msg);
-        toast("✓ " + msg);   // ✓ — always visible, even on other screens
+        // No toast: every screen that starts an install shows the result itself, and the old
+        // "installed — ready to launch" toast covered the Play button on a fresh install.
         Intent i = new Intent(BROADCAST_DONE);
         i.setPackage(getPackageName());
         i.putExtra(EXTRA_SUCCESS, success);
