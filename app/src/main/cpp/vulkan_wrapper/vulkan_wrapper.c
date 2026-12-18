@@ -17,6 +17,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/system_properties.h>
 #include <vulkan/vulkan.h>
 
 #define API __attribute__((visibility("default")))
@@ -341,13 +342,18 @@ static uint64_t kgsl_mapped_bytes(void);
 #define SHRUNK 65536                                   // power of two
 #define SHRUNK_LIMIT (SHRUNK / 4 * 3)
 #define SHRUNK_TOMB ((VkImage)(uintptr_t)~(uintptr_t)0)
-typedef struct { VkImage image; uint32_t origMips, newMips; } ShrunkImage;
+// flags: SHRUNK_GOT_TOP = an upload of its dropped level 0 was seen, SHRUNK_GOT_LOWER = one of a
+// smaller level (the levels it keeps), SHRUNK_RESCUED = its kept levels were filled from level 0.
+#define SHRUNK_GOT_TOP 1u
+#define SHRUNK_GOT_LOWER 2u
+#define SHRUNK_RESCUED 4u
+typedef struct { VkImage image; uint32_t origMips, newMips, width, height, flags; VkFormat format; } ShrunkImage;
 static pthread_mutex_t g_smu = PTHREAD_MUTEX_INITIALIZER;
 static ShrunkImage g_shrunk[SHRUNK], g_shrunkSpare[SHRUNK];
 static int g_shrunkUsed;          // set once anything was shrunk: the fast path for everything else
 static unsigned g_shrunkLive, g_shrunkReserved, g_shrunkTombs;
 static int g_shrinkOn = -1;       // -1: not read yet
-static unsigned g_shrinkMin = 2048, g_shrinkCount, g_shrinkReadbacks;
+static unsigned g_shrinkMin = 2048, g_shrinkCount, g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost;
 static VkDeviceSize g_shrinkSavedApprox;
 
 static void mem_summary(void) {   // g_mu held
@@ -361,7 +367,8 @@ static void mem_summary(void) {   // g_mu held
          mb(kgsl_mapped_bytes()));
     cmd_summary();
     pools_summary();
-    if (g_shrinkCount) MLOG("textures shrunk: %u, ~%u MB saved, %u readbacks of a dropped level", g_shrinkCount, mb(g_shrinkSavedApprox), g_shrinkReadbacks);
+    if (g_shrinkCount) MLOG("textures shrunk: %u, ~%u MB saved, %u readbacks of a dropped level, %u filled from their top level, %u top-level-only uploads not filled",
+                           g_shrinkCount, mb(g_shrinkSavedApprox), g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost);
     if (g_nullWrites) MLOG("descriptor writes with a null handle so far: %u", g_nullWrites);
     bc_summary();
 }
@@ -1016,6 +1023,14 @@ static VkResult VKAPI_CALL resetcb_wrap(VkCommandBuffer cb, VkCommandBufferReset
 // mip chains ready-made (BC cannot be blit-filtered), so nothing generates mips from level 0.
 // Readback of a shrunk texture (vkCmdCopyImageToBuffer of level 0) would hand the engine half-size
 // data under the full-size name: logged loudly, not expected with a built texture cache.
+// Top level only (RimWorld 1.7.5041, Dec 18): the game stores some big pictures (the menu backgrounds,
+// a few DLC icons) with their full-size level alone, while the engine still asks for the whole chain
+// and leaves the smaller levels empty for compressed formats. Shrunk, such a texture would keep only
+// empty levels and draw black. So when a shrunk texture's first upload brings its level 0 and nothing
+// smaller, the kept levels are filled from that level 0: every 2nd (4th, 8th...) 4x4 block, a nearest-
+// neighbour downscale done by the copy itself, no memory or encoding. Real smaller levels arriving later
+// overwrite it. With BC conversion on, only the first kept level (its blocks are converted in place in
+// the source buffer, and the deeper levels would pick the same blocks again).
 // RIMDROID_TEX_SHRINK=0 turns it off; RIMDROID_TEX_SHRINK_MIN (default 2048) is the smallest side.
 static PFN_vkDestroyImage g_destroyImage;
 static PFN_vkCreateImageView g_createView;
@@ -1034,6 +1049,9 @@ static void shrink_config(void) {
     if (g_shrinkOn >= 0) return;
     const char* e = getenv("RIMDROID_TEX_SHRINK");
     g_shrinkOn = !(e && e[0] == '0');
+    // A test switch that needs no build: adb shell setprop debug.rimverse.tex_shrink 0 (next game start).
+    char prop[PROP_VALUE_MAX] = "";
+    if (__system_property_get("debug.rimverse.tex_shrink", prop) > 0 && prop[0] == '0') g_shrinkOn = 0;
     e = getenv("RIMDROID_TEX_SHRINK_MIN");
     if (e && atoi(e) >= 256) g_shrinkMin = (unsigned)atoi(e);
     MLOG("texture shrink %s, from %u texels on a side", g_shrinkOn ? "on" : "off", g_shrinkMin);
@@ -1059,13 +1077,11 @@ static int shrunk_index(VkImage img) {
 }
 
 // g_smu held and a slot reserved (g_shrunkLive + g_shrunkReserved < SHRUNK_LIMIT), so one is free.
-static void shrunk_insert(VkImage img, uint32_t origMips, uint32_t newMips) {
-    for (unsigned i = shrunk_slot(img); ; i = (i + 1) & (SHRUNK - 1)) {
+static void shrunk_insert(const ShrunkImage* e) {
+    for (unsigned i = shrunk_slot(e->image); ; i = (i + 1) & (SHRUNK - 1)) {
         if (g_shrunk[i].image != VK_NULL_HANDLE && g_shrunk[i].image != SHRUNK_TOMB) continue;
         if (g_shrunk[i].image == SHRUNK_TOMB) g_shrunkTombs--;
-        g_shrunk[i].image = img;
-        g_shrunk[i].origMips = origMips;
-        g_shrunk[i].newMips = newMips;
+        g_shrunk[i] = *e;
         g_shrunkLive++;
         return;
     }
@@ -1083,7 +1099,7 @@ static void shrunk_remove(int index) {
     g_shrunkTombs = 0;
     for (unsigned i = 0; i < SHRUNK; i++)
         if (g_shrunkSpare[i].image != VK_NULL_HANDLE && g_shrunkSpare[i].image != SHRUNK_TOMB)
-            shrunk_insert(g_shrunkSpare[i].image, g_shrunkSpare[i].origMips, g_shrunkSpare[i].newMips);
+            shrunk_insert(&g_shrunkSpare[i]);
 }
 
 // Old level -> new level; 0 means "dropped". Returns 0 if the whole range is the dropped level.
@@ -1160,7 +1176,8 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
         pthread_mutex_lock(&g_smu);
         g_shrunkReserved--;
         if (r == VK_SUCCESS) {
-            shrunk_insert(*out, info->mipLevels, copy.mipLevels);
+            ShrunkImage e = { *out, info->mipLevels, copy.mipLevels, info->extent.width, info->extent.height, 0, info->format };
+            shrunk_insert(&e);
             g_shrunkUsed = 1;
             g_shrinkCount++;
             g_shrinkSavedApprox += (VkDeviceSize)info->extent.width * info->extent.height * 3 / 4;   // BC: ~1 B/texel, top level = 3/4 of the chain
@@ -1256,12 +1273,107 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
     return r;
 }
 
+// Bytes of a 4x4 block, 0 for formats with other block sizes (see "Top level only" above).
+static uint32_t block4x4_bytes(VkFormat f) {
+    if (f >= VK_FORMAT_BC1_RGB_UNORM_BLOCK && f <= VK_FORMAT_BC1_RGBA_SRGB_BLOCK) return 8;
+    if (f == VK_FORMAT_BC4_UNORM_BLOCK || f == VK_FORMAT_BC4_SNORM_BLOCK) return 8;
+    if (f >= VK_FORMAT_BC2_UNORM_BLOCK && f <= VK_FORMAT_BC7_SRGB_BLOCK) return 16;
+    if (f >= VK_FORMAT_ETC2_R8G8B8_UNORM_BLOCK && f <= VK_FORMAT_ETC2_R8G8B8A1_SRGB_BLOCK) return 8;
+    if (f == VK_FORMAT_ETC2_R8G8B8A8_UNORM_BLOCK || f == VK_FORMAT_ETC2_R8G8B8A8_SRGB_BLOCK) return 16;
+    if (f == VK_FORMAT_EAC_R11_UNORM_BLOCK || f == VK_FORMAT_EAC_R11_SNORM_BLOCK) return 8;
+    if (f == VK_FORMAT_EAC_R11G11_UNORM_BLOCK || f == VK_FORMAT_EAC_R11G11_SNORM_BLOCK) return 16;
+    if (f == VK_FORMAT_ASTC_4x4_UNORM_BLOCK || f == VK_FORMAT_ASTC_4x4_SRGB_BLOCK) return 16;
+    return 0;
+}
+
+// Upload bookkeeping of a shrunk texture: `levels` = the old levels this copy writes (bit 0 = level 0,
+// bit 1 = any smaller one). Returns 1 when this is a top-level-only first upload to fill from (its entry
+// is copied to *out and marked rescued). g_smu held.
+static int shrunk_note_upload(int i, unsigned levels, ShrunkImage* out) {
+    ShrunkImage* e = &g_shrunk[i];
+    if (levels & 2) e->flags |= SHRUNK_GOT_LOWER;
+    if (!(levels & 1)) return 0;
+    e->flags |= SHRUNK_GOT_TOP;
+    if ((levels & 2) || (e->flags & (SHRUNK_GOT_LOWER | SHRUNK_RESCUED))) return 0;
+    e->flags |= SHRUNK_RESCUED;
+    *out = *e;
+    return 1;
+}
+
+// The rescue regions for a top-level-only upload `top` (old level 0, the whole texture): new level m
+// gets old level 0's blocks (s*c, s*r), s = 2^(m+1). Returns the count (0: not possible, nothing to add);
+// *regions is malloc'ed.
+static uint32_t shrunk_fill_regions(const ShrunkImage* e, const VkBufferImageCopy* top, VkBufferImageCopy** regions) {
+    *regions = NULL;
+    uint32_t bytes = block4x4_bytes(e->format);
+    if (!bytes || top->imageOffset.x || top->imageOffset.y || top->imageOffset.z || top->imageSubresource.baseArrayLayer
+        || top->imageSubresource.layerCount != 1 || top->imageExtent.width != e->width || top->imageExtent.height != e->height
+        || top->imageExtent.depth > 1)
+        return 0;
+    uint32_t rowTexels = top->bufferRowLength ? top->bufferRowLength : e->width;
+    uint32_t heightTexels = top->bufferImageHeight ? top->bufferImageHeight : e->height;
+    uint32_t srcBw = (e->width + 3) / 4, srcBh = (e->height + 3) / 4, rowBlocks = (rowTexels + 3) / 4;
+    if (rowBlocks < srcBw || (heightTexels + 3) / 4 < srcBh) return 0;
+    uint32_t levels = bc_convert() ? 1 : e->newMips, total = 0;
+    for (uint32_t m = 0; m < levels && m < 30; m++) {
+        uint32_t lw = e->width >> (m + 1), lh = e->height >> (m + 1);
+        if (lw < 4 || lh < 4) { levels = m; break; }
+        total += (lw + 3) / 4;
+    }
+    if (!total) return 0;
+    VkBufferImageCopy* r = (VkBufferImageCopy*)malloc(total * sizeof *r);
+    if (!r) return 0;
+    uint32_t k = 0;
+    for (uint32_t m = 0; m < levels; m++) {
+        uint32_t step = 1u << (m + 1), lw = e->width >> (m + 1), lh = e->height >> (m + 1);
+        uint32_t bw = (lw + 3) / 4, bh = (lh + 3) / 4;
+        if ((bw - 1) * step >= srcBw || (bh - 1) * step >= srcBh) break;
+        for (uint32_t c = 0; c < bw; c++) {
+            VkBufferImageCopy x = *top;
+            x.bufferOffset = top->bufferOffset + (VkDeviceSize)c * step * bytes;
+            x.bufferRowLength = rowBlocks * step * 4;     // block rows 0, step, 2*step...
+            x.bufferImageHeight = 0;
+            x.imageSubresource.mipLevel = m;
+            x.imageOffset = (VkOffset3D){ (int32_t)(c * 4), 0, 0 };
+            x.imageExtent = (VkExtent3D){ lw - c * 4 < 4 ? lw - c * 4 : 4, lh, 1 };
+            r[k++] = x;
+        }
+    }
+    if (!k) { free(r); return 0; }
+    *regions = r;
+    return k;
+}
+
+static void shrunk_fill_log(const ShrunkImage* e, uint32_t regions) {
+    if (regions) {
+        if (__atomic_add_fetch(&g_shrinkRescued, 1, __ATOMIC_RELAXED) <= 20)
+            MLOG("texture shrink: %ux%u format %d got only its top level (no smaller levels from the engine): smaller levels filled from it (%u copies)",
+                 e->width, e->height, e->format, regions);
+    } else if (__atomic_add_fetch(&g_shrinkTopOnlyLost, 1, __ATOMIC_RELAXED) <= 20)
+        MLOG("texture shrink: %ux%u format %d got only its top level and it could not be filled from it: it will draw black",
+             e->width, e->height, e->format);
+}
+
 // Copies: regions of old level n -> new level n-1, same offsets and extent; level 0 regions dropped.
 static void VKAPI_CALL copyb2i_wrap(VkCommandBuffer cb, VkBuffer src, VkImage dst, VkImageLayout layout, uint32_t n, const VkBufferImageCopy* regions) {
     if (g_shrunkUsed && n > 0) {
+        unsigned levels = 0;
+        int topAt = -1, tops = 0;
+        for (uint32_t j = 0; j < n; j++)
+            if (regions[j].imageSubresource.mipLevel == 0) { levels |= 1; topAt = (int)j; tops++; } else levels |= 2;
+        ShrunkImage e;
         pthread_mutex_lock(&g_smu);
         int i = shrunk_index(dst);
+        int fill = i >= 0 && shrunk_note_upload(i, levels, &e);
         pthread_mutex_unlock(&g_smu);
+        if (fill) {
+            VkBufferImageCopy* r = NULL;
+            uint32_t k = tops == 1 ? shrunk_fill_regions(&e, &regions[topAt], &r) : 0;
+            shrunk_fill_log(&e, k);
+            if (k) { bc_note_copies(cb, src, dst, k, r); g_copyB2I(cb, src, dst, layout, k, r); }
+            free(r);
+            return;   /* level 0 alone: nothing else to pass on */
+        }
         if (i >= 0) {
             VkBufferImageCopy stackKept[32];
             VkBufferImageCopy* kept = n <= 32 ? stackKept : (VkBufferImageCopy*)malloc(n * sizeof(VkBufferImageCopy));
@@ -1424,9 +1536,38 @@ static void VKAPI_CALL barrier2_wrap(VkCommandBuffer cb, const VkDependencyInfo*
 static void VKAPI_CALL copyb2i2_wrap(VkCommandBuffer cb, const VkCopyBufferToImageInfo2* info) {
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
+        unsigned levels = 0;
+        int topAt = -1, tops = 0;
+        for (uint32_t j = 0; j < n; j++)
+            if (info->pRegions[j].imageSubresource.mipLevel == 0) { levels |= 1; topAt = (int)j; tops++; } else levels |= 2;
+        ShrunkImage e;
         pthread_mutex_lock(&g_smu);
         int i = shrunk_index(info->dstImage);
+        int fill = i >= 0 && shrunk_note_upload(i, levels, &e);
         pthread_mutex_unlock(&g_smu);
+        if (fill) {
+            uint32_t k = 0;
+            VkBufferImageCopy* r = NULL;
+            VkBufferImageCopy2* r2 = NULL;
+            if (tops == 1) {
+                const VkBufferImageCopy2* t = &info->pRegions[topAt];
+                VkBufferImageCopy top = { t->bufferOffset, t->bufferRowLength, t->bufferImageHeight, t->imageSubresource,
+                                          t->imageOffset, t->imageExtent };
+                k = shrunk_fill_regions(&e, &top, &r);
+                if (k && !(r2 = (VkBufferImageCopy2*)malloc(k * sizeof *r2))) k = 0;
+                for (uint32_t j = 0; j < k; j++)
+                    r2[j] = (VkBufferImageCopy2){ VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2, NULL, r[j].bufferOffset, r[j].bufferRowLength,
+                                                  r[j].bufferImageHeight, r[j].imageSubresource, r[j].imageOffset, r[j].imageExtent };
+            }
+            shrunk_fill_log(&e, k);
+            if (k) {
+                bc_note_copies2(cb, info->srcBuffer, info->dstImage, k, r2);
+                VkCopyBufferToImageInfo2 copy = *info; copy.regionCount = k; copy.pRegions = r2; g_copyB2I2(cb, &copy);
+            }
+            free(r);
+            free(r2);
+            return;   /* level 0 alone: nothing else to pass on */
+        }
         if (i >= 0) {
             VkBufferImageCopy2 stackKept[32];
             VkBufferImageCopy2* kept = n <= 32 ? stackKept : (VkBufferImageCopy2*)malloc(n * sizeof(VkBufferImageCopy2));
