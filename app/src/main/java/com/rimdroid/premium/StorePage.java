@@ -51,7 +51,7 @@ final class StorePage {
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
         int have = 0;
-        for (Object[] e : EXPANSIONS) if (data != null && new File(data, (String) e[0]).isDirectory()) have++;
+        for (Object[] e : EXPANSIONS) if (ModList.expansionInstalled(data, (String) e[0])) have++;
         root.addView(PdUi.titleRow(c, c.getString(R.string.pd_s_title),
                 c.getString(R.string.pd_s_count, have, EXPANSIONS.length)));
 
@@ -71,7 +71,7 @@ final class StorePage {
         owned = ExpansionDownload.owned(c);
         for (Object[] e : EXPANSIONS) {
             String name = (String) e[0];
-            boolean installed = data != null && new File(data, name).isDirectory();
+            boolean installed = ModList.expansionInstalled(data, name);
             PdUi.addRow(group, expansionRow(name, (Integer) e[1], c.getString((Integer) e[2]), installed));
         }
         // An expansion bought elsewhere (GOG) or copied from a PC comes in as a ZIP: the install page.

@@ -75,4 +75,15 @@ public class ExpansionSwitchTest {
         assertFalse(ModList.setExpansionActive(dir, ModList.CORE, false));
         assertFalse(ModList.setExpansionActive(dir, "some.mod", false));
     }
+
+    @Test public void aBareFolderIsNotAnInstalledExpansion() throws Exception {
+        File data = tmp.newFolder("game", "Data");
+        assertTrue(new File(data, "Biotech").mkdirs());
+        assertFalse(ModList.expansionInstalled(data, "Biotech"));
+        File about = new File(data, "Biotech/About/About.xml");
+        assertTrue(about.getParentFile().mkdirs());
+        Files.write(about.toPath(), "<ModMetaData/>".getBytes(StandardCharsets.UTF_8));
+        assertTrue(ModList.expansionInstalled(data, "Biotech"));
+        assertFalse(ModList.expansionInstalled(null, "Biotech"));
+    }
 }
