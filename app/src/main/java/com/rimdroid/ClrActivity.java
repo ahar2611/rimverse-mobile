@@ -719,6 +719,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // 8192 atlas pages and such; Low = the 1024 sprites too; Ultra low = from 512.
             int tier = gi.settings().getTexTier();
             android.system.Os.setenv("RIMDROID_TEX_SHRINK", "1", true);
+            // From 1.7.5041 the game stores its menu pictures (backgrounds, expansion icons, title) with
+            // their full-size level alone; shrunk, they would lose it (black or jagged menus). Their sizes
+            // stay whole (see vulkan_wrapper.c, keep_full). 1.7.5028 has full chains and keeps shrinking.
+            String gameVersion = GameBuilds.installedVersion(new File(gamePath));
+            if (gameVersion != null && GameBuilds.compare(gameVersion, "1.7.5041") >= 0)
+                android.system.Os.setenv("RIMDROID_TEX_KEEP", "8000x5000,5333x3000,3840x2160,3000x3000,1032x146", true);
+            else android.system.Os.unsetenv("RIMDROID_TEX_KEEP");
             // Text size (Settings, 120 % by default; libimgui.so, see imgui_brutal.h): at phone size the
             // game's text was too small to read; windows and boxes keep their size.
             android.system.Os.setenv("RIMDROID_TEXT_SCALE", String.valueOf(gi.settings().getTextScale() / 100f), true);

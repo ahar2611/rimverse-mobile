@@ -1029,7 +1029,9 @@ static VkResult VKAPI_CALL resetcb_wrap(VkCommandBuffer cb, VkCommandBufferReset
 // empty levels and draw black. So when a shrunk texture's first upload brings its level 0 and nothing
 // smaller, the kept levels are filled from that level 0: every 2nd (4th, 8th...) 4x4 block, a nearest-
 // neighbour downscale done by the copy itself, no memory or encoding. Real smaller levels arriving later
-// overwrite it. With BC conversion on, only the first kept level (its blocks are converted in place in
+// overwrite it (often: the engine may upload level 0 before the rest). The block-picked fill looks
+// jagged, so known top-level-only pictures are not shrunk at all (see keep_full). With BC conversion
+// on, only the first kept level (its blocks are converted in place in
 // the source buffer, and the deeper levels would pick the same blocks again).
 // RIMDROID_TEX_SHRINK=0 turns it off; RIMDROID_TEX_SHRINK_MIN (default 2048) is the smallest side.
 static PFN_vkDestroyImage g_destroyImage;
@@ -1045,8 +1047,39 @@ static PFN_vkCmdCopyImage2 g_copyImage2;
 static PFN_vkCmdBlitImage2 g_blitImage2;
 static PFN_vkCmdCopyImageToBuffer2 g_copyI2B2;
 
+// Keep full size: pictures the game stores with their top level alone (RimWorld 1.7.5041's menu
+// backgrounds, expansion icons and title) are never shrunk, so they keep their one real level. The
+// launcher passes their sizes for game builds that store them so (RIMDROID_TEX_KEEP: "WxH,WxH,...";
+// 1.7.5028 has full chains for the same sizes and keeps shrinking them). It can't be learned at run
+// time: the engine often uploads level 0 first and the smaller levels a moment later, so a level-0-only
+// upload doesn't tell (In-Game UI's 5028 run, Dec 18). The block-picked fill stays as the fallback for
+// pictures not on the list.
+typedef struct { uint32_t w, h; } KeepSig;
+#define KEEP_MAX 32
+static KeepSig g_keep[KEEP_MAX];
+static unsigned g_keepCount;
+
+static int keep_full(uint32_t w, uint32_t h) {
+    for (unsigned i = 0; i < g_keepCount; i++)
+        if (g_keep[i].w == w && g_keep[i].h == h) return 1;
+    return 0;
+}
+
+static void keep_load(void) {
+    const char* e = getenv("RIMDROID_TEX_KEEP");
+    unsigned w, h;
+    int used;
+    while (e && *e && g_keepCount < KEEP_MAX && sscanf(e, "%ux%u%n", &w, &h, &used) == 2) {
+        g_keep[g_keepCount++] = (KeepSig){ w, h };
+        e += used;
+        while (*e == ',' || *e == ' ') e++;
+    }
+    if (g_keepCount) MLOG("texture shrink: %u picture size(s) kept full size (stored with their top level alone)", g_keepCount);
+}
+
 static void shrink_config(void) {
     if (g_shrinkOn >= 0) return;
+    keep_load();
     const char* e = getenv("RIMDROID_TEX_SHRINK");
     g_shrinkOn = !(e && e[0] == '0');
     // A test switch that needs no build: adb shell setprop debug.rimverse.tex_shrink 0 (next game start).
@@ -1119,7 +1152,8 @@ static int shrinkable(const VkImageCreateInfo* info) {
         && !(info->usage & (VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT
                             | VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT))
         && !(info->flags & (VK_IMAGE_CREATE_SPARSE_BINDING_BIT | VK_IMAGE_CREATE_SPARSE_RESIDENCY_BIT))
-        && (info->extent.width >= g_shrinkMin || info->extent.height >= g_shrinkMin);
+        && (info->extent.width >= g_shrinkMin || info->extent.height >= g_shrinkMin)
+        && !keep_full(info->extent.width, info->extent.height);
 }
 
 // Images the driver might back itself (lazily allocated, sparse) or that are simply huge: logged
@@ -1347,7 +1381,7 @@ static uint32_t shrunk_fill_regions(const ShrunkImage* e, const VkBufferImageCop
 static void shrunk_fill_log(const ShrunkImage* e, uint32_t regions) {
     if (regions) {
         if (__atomic_add_fetch(&g_shrinkRescued, 1, __ATOMIC_RELAXED) <= 20)
-            MLOG("texture shrink: %ux%u format %d got only its top level (no smaller levels from the engine): smaller levels filled from it (%u copies)",
+            MLOG("texture shrink: %ux%u format %d: first upload brought level 0 alone, smaller levels filled from it until the real ones arrive (%u copies)",
                  e->width, e->height, e->format, regions);
     } else if (__atomic_add_fetch(&g_shrinkTopOnlyLost, 1, __ATOMIC_RELAXED) <= 20)
         MLOG("texture shrink: %ux%u format %d got only its top level and it could not be filled from it: it will draw black",
