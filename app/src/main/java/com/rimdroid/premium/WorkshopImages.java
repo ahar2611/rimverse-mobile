@@ -43,7 +43,7 @@ final class WorkshopImages {
                 if (url.equals(v.getTag(com.rimdroid.R.id.pd_ws_image_url)) && b != null) {
                     v.setAlpha(0f);
                     v.setImageBitmap(b);
-                    v.animate().alpha(1f).setDuration(160).start();
+                    Motion.fade(v, 1f).start();
                 }
             });
         });

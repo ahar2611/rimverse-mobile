@@ -1,0 +1,97 @@
+// Old copies of 0Harmony.dll inside other mods, left out quietly (Mod Support, 2026-12-15).
+//
+// Some mods still ship their own 0Harmony.dll next to their code: HugsLib a 1.2.0.1 in its root
+// Assemblies folder, Numbers the same, Dubs Mint Minimap a 3.0.0.0 in 1.7/Assemblies. Under Mono and on
+// Ludeon's own .NET a second copy loads side by side and nothing uses it. Stock .NET refuses a second
+// assembly with the same name ("Assembly with same name is already loaded"), so the game logged a red
+// "Exception loading 0Harmony.dll" at every start. Our patch of ModAssemblyHandler.ReloadAll already
+// skips the failed file and loads the rest of that mod (DotnetPatcher.skipFailedModAssemblies), and
+// the mods bind to the Harmony already loaded by name (LaxAssemblyBinding), so the copy never ran.
+//
+// When 0Harmony loads, ModContentPack.GetAllFilesForModPreserveOrder gets a postfix: in a list of
+// Assemblies files, a 0Harmony.dll other than the file already loaded is taken out before ReloadAll
+// tries it. The first Harmony loaded (the Harmony mod, which sits first) stays the only one; every
+// other assembly of that mod loads as before. A copy with exactly the loaded identity would have come
+// back as the same assembly and been listed twice, once under that mod; that is left out too.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+
+public static class RimDroidSkipLooseHarmony
+{
+    static bool patched;
+    static int logged;
+    static string loadedPath;
+    static Action<int, string> log;
+
+    internal static void Install(Assembly harmony, Action<int, string> logger)
+    {
+        if (patched) return;
+        log = logger;
+        try { loadedPath = Path.GetFullPath(harmony.Location); } catch { loadedPath = null; }
+        try
+        {
+            Type pack = null;
+            foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                string n = a.GetName().Name;
+                if (n != "Assembly-CSharp" && n != "RimWorld") continue;
+                pack = a.GetType("Verse.ModContentPack", false);
+                if (pack != null) break;
+            }
+            MethodInfo files = null;
+            if (pack != null)
+                foreach (MethodInfo m in pack.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
+                {
+                    ParameterInfo[] p = m.GetParameters();
+                    if (m.Name == "GetAllFilesForModPreserveOrder" && p.Length >= 2 && p[1].ParameterType == typeof(string)
+                        && m.ReturnType == typeof(List<Tuple<string, FileInfo>>)) { files = m; break; }
+                }
+            if (files == null) { log(5, "loose Harmony: GetAllFilesForModPreserveOrder not found"); return; }
+            Type harmonyType = harmony.GetType("HarmonyLib.Harmony");
+            Type harmonyMethod = harmony.GetType("HarmonyLib.HarmonyMethod");
+            MethodInfo patch = null;
+            foreach (MethodInfo m in harmonyType.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                ParameterInfo[] p = m.GetParameters();
+                if (m.Name == "Patch" && p.Length >= 3 && p[0].ParameterType == typeof(MethodBase)) { patch = m; break; }
+            }
+            if (patch == null) { log(5, "loose Harmony: Harmony.Patch not found"); return; }
+            object instance = Activator.CreateInstance(harmonyType, "rimdroid.skiplooseharmony");
+            object postfix = Activator.CreateInstance(harmonyMethod, typeof(RimDroidSkipLooseHarmony).GetMethod(nameof(Postfix)));
+            object[] args = new object[patch.GetParameters().Length];
+            args[0] = files;
+            args[2] = postfix;   // (original, prefix, postfix, ...)
+            patch.Invoke(instance, args);
+            patched = true;
+            log(4, "loose Harmony: ModContentPack.GetAllFilesForModPreserveOrder patched (Harmony " + harmony.GetName().Version + ")");
+        }
+        catch (Exception e)
+        {
+            log(5, "loose Harmony: cannot patch: " + (e.InnerException ?? e).Message);
+        }
+    }
+
+    // __1 is the content path ("Assemblies/" when ReloadAll asks).
+    public static void Postfix(string __1, List<Tuple<string, FileInfo>> __result)
+    {
+        if (__result == null || __1 == null || !__1.TrimStart('/', '\\').StartsWith("Assemblies", StringComparison.OrdinalIgnoreCase)) return;
+        try
+        {
+            for (int i = __result.Count - 1; i >= 0; i--)
+            {
+                FileInfo f = __result[i]?.Item2;
+                if (f == null || !string.Equals(f.Name, "0Harmony.dll", StringComparison.OrdinalIgnoreCase)) continue;
+                string full = Path.GetFullPath(f.FullName);
+                if (loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal)) continue;
+                __result.RemoveAt(i);
+                if (logged++ < 10) log(4, "loose Harmony: left out " + full + " (Harmony is already loaded)");
+            }
+        }
+        catch (Exception e)
+        {
+            log(5, "loose Harmony: " + e.Message);
+        }
+    }
+}

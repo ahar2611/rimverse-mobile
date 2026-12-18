@@ -68,11 +68,18 @@ public final class BuiltInExtras {
 
     static void set(Group g, boolean on) { prefs().edit().putBoolean(key(g), on).apply(); }
 
-    /** What the bridge hands the mod: bit N = group N switched on. */
+    /**
+     * What the bridge hands the mod: bit N = group N switched on, and in bits 16 and up the groups this
+     * launcher has a switch for (bit 16 + N = group N known). The mod counts a group the launcher does
+     * not name as on, so a new group stays on with older launchers (Mod Support, Dec 15: bit 6).
+     */
     public static int mask() {
-        int m = 0;
-        for (Group g : GROUPS) if (on(g)) m |= 1 << g.bit;
-        return m;
+        int m = 0, known = 0;
+        for (Group g : GROUPS) {
+            known |= 1 << g.bit;
+            if (on(g)) m |= 1 << g.bit;
+        }
+        return m | (known << 16);
     }
 
     public static int onCount() { return onCount(null); }

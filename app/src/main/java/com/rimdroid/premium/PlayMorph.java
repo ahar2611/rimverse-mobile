@@ -82,7 +82,7 @@ final class PlayMorph {
 
         ArgbEvaluator argb = new ArgbEvaluator();
         ValueAnimator fade = ValueAnimator.ofFloat(0f, 1f);
-        fade.setDuration(260);
+        fade.setDuration(Motion.ms(a, 260));
         fade.setInterpolator(new DecelerateInterpolator());
         fade.addUpdateListener(v -> {
             float f = (float) v.getAnimatedValue();
@@ -92,15 +92,15 @@ final class PlayMorph {
         });
         fade.start();
 
-        label.animate().alpha(0f).setDuration(110).withEndAction(() -> {
+        label.animate().alpha(0f).setDuration(Motion.ms(a, 110)).withEndAction(() -> {
             label.setText(gettingSaves ? R.string.pd_start_saves : R.string.pd_start_step_game);
-            label.animate().alpha(1f).setDuration(160).start();
+            label.animate().alpha(1f).setDuration(Motion.ms(a, 160)).start();
         }).start();
         if (icon != null) {
             icon.setImageDrawable(new Ring(d));
             icon.setRotation(0);
             spin = ValueAnimator.ofFloat(0f, 360f);
-            spin.setDuration(900);
+            spin.setDuration(900);   // a spinner goes round even with motion off: it says work is under way
             spin.setRepeatCount(ValueAnimator.INFINITE);
             spin.setInterpolator(new LinearInterpolator());
             spin.addUpdateListener(v -> icon.setRotation((float) v.getAnimatedValue()));
@@ -110,7 +110,7 @@ final class PlayMorph {
         // The pill takes the whole row; the bottom bar steps back.
         if (more != null && more.getVisibility() == View.VISIBLE && oldMoreWidth > 0) {
             ValueAnimator shrink = ValueAnimator.ofFloat(1f, 0f);
-            shrink.setDuration(260);
+            shrink.setDuration(Motion.ms(a, 260));
             shrink.setInterpolator(new DecelerateInterpolator());
             int grow = oldMoreWidth + oldMoreMargin;
             shrink.addUpdateListener(v -> {
@@ -128,10 +128,10 @@ final class PlayMorph {
             });
             shrink.start();
         }
-        if (nav != null) nav.animate().alpha(0.28f).translationY(10 * d).setDuration(260).start();
+        if (nav != null) nav.animate().alpha(0.28f).translationY(10 * d).setDuration(Motion.ms(a, 260)).start();
 
         fill = ValueAnimator.ofFloat(0f, HANDOFF);
-        fill.setDuration(900);
+        fill.setDuration(Motion.ms(a, 900));
         fill.setInterpolator(new DecelerateInterpolator(1.6f));
         fill.addUpdateListener(v -> bar.set((float) v.getAnimatedValue()));
         fill.start();

@@ -137,7 +137,9 @@ final class PlanetMotion extends View {
     /** Home shows the world's art (not a page, not a colony's own picture): the planet may move. */
     void refresh(boolean onHome, boolean artShowing) {
         home = onHome && artShowing;
-        boolean on = home && Build.VERSION.SDK_INT >= 33 && switchedOn() && ValueAnimator.areAnimatorsEnabled();
+        // An ambient loop: off with motion off, and resting while easing off (low battery, hot).
+        boolean on = home && Build.VERSION.SDK_INT >= 33 && switchedOn() && Motion.on(getContext())
+                && !Motion.easedOff(getContext());
         setVisibility(on ? VISIBLE : GONE);
         if (on) invalidate();
     }

@@ -72,6 +72,9 @@ public class PremiumActivity extends AppCompatActivity {
     private UpdatePill updates;
     private ThrumboIcon thrumbo;
     private PlanetMotion planet;
+    /** The world's art, frosted, over the sharp art: pages sit on it, Home sinks into it (Motion). */
+    private ImageView frost;
+    private android.animation.AnimatorSet artMove;
     private Bitmap heroBitmap;
     private boolean launching;
     // Zooming into the planet on the way to the Thrumbo (and back out when Home returns).
@@ -98,6 +101,7 @@ public class PremiumActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);
         planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
+        frost = attachFrost();
         GlassLook.inflated(this);
         PdUi.shadeShortPortrait(this);
         PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.pd_info, R.id.pd_actions, R.id.pd_nav);
@@ -113,6 +117,7 @@ public class PremiumActivity extends AppCompatActivity {
         // The classic launcher's "What's new" popup describes classic screens; it must never come
         // up on top of a classic screen opened from here (Developer mode, Store).
         LauncherPreferences.requireSingleton().setReleaseNotesShownFor(com.rimdroid.BuildConfig.VERSION_NAME);
+        CloudSync.settleDefault(this);
 
         View content = findViewById(R.id.pd_content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
@@ -123,7 +128,7 @@ public class PremiumActivity extends AppCompatActivity {
             return insets;
         });
 
-        ((ImageView) findViewById(R.id.pd_hero)).setImageResource(HomeBackground.art(this));
+        loadArt();
         whatsNew = new WhatsNewCard(this);
         if (savedInstanceState == null) whatsNew.checkInBackground();
         updates = new UpdatePill(this);
@@ -158,7 +163,7 @@ public class PremiumActivity extends AppCompatActivity {
                 continueOnLoad = true;
             setIntent(new Intent(this, PremiumActivity.class));
         }
-        selectNav();
+        selectNav(false);
 
         findViewById(R.id.pd_play).setOnClickListener(v -> play());
         TouchHaptics.kind(findViewById(R.id.pd_play), Haptics.MEDIUM);   // the big button lands with weight
@@ -266,13 +271,139 @@ public class PremiumActivity extends AppCompatActivity {
         if (v != null) v.setOnClickListener(x -> showPage(target));
     }
 
-    private void selectNav() {
+    private void selectNav(boolean animate) {
         int[] ids = {R.id.pd_nav_home, R.id.pd_nav_colonies, R.id.pd_nav_mods, R.id.pd_nav_store, R.id.pd_nav_settings};
         String[] pages = {PAGE_HOME, PAGE_COLONIES, PAGE_MODS, PAGE_STORE, PAGE_SETTINGS};
-        for (int i = 0; i < ids.length; i++) {
-            View v = findViewById(ids[i]);
-            // Storage is a page of Settings: Settings stays lit on the rail.
-            if (v != null) v.setSelected(pages[i].equals(PAGE_STORAGE.equals(page) ? PAGE_SETTINGS : page));
+        // Storage is a page of Settings: Settings stays lit on the rail.
+        String lit = PAGE_STORAGE.equals(page) ? PAGE_SETTINGS : page;
+        View item = null;
+        for (int i = 0; i < ids.length; i++) if (pages[i].equals(lit)) item = findViewById(ids[i]);
+        View rail = findViewById(R.id.pd_nav);
+        if (rail instanceof NavRail) ((NavRail) rail).select(item, animate);
+    }
+
+    /** The frosted art layer, just above the sharp art and its turning planet (under the scrim). */
+    private ImageView attachFrost() {
+        android.widget.FrameLayout root = findViewById(R.id.pd_root);
+        View over = planet != null ? planet : findViewById(R.id.pd_hero);
+        ImageView f = new ImageView(this);
+        f.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        f.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        f.setVisibility(View.GONE);
+        root.addView(f, root.indexOfChild(over) + 1, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        return f;
+    }
+
+    /** The world's art and its frosted version (the frosted one shows on pages). */
+    private void loadArt() {
+        ((ImageView) findViewById(R.id.pd_hero)).setImageResource(HomeBackground.art(this));
+        if (frost != null) frost.setImageResource(HomeBackground.frosted(this));
+    }
+
+    /**
+     * Home's art behind a page: it sinks into the frosted layer (the art grows to 1.08 on Smooth while
+     * the frosted layer fades in over 170 ms, settling from 1.1 to 1.04), and comes back the same way.
+     * Easing off it's only the 170 ms fade; with motion off it switches at once.
+     */
+    private void artFor(boolean home, boolean animate) {
+        View hero = findViewById(R.id.pd_hero), dim = findViewById(R.id.pd_dim);
+        if (artMove != null) artMove.cancel();
+        artMove = null;
+        boolean zoom = Motion.extras(this);
+        float heroScale = home || !zoom ? 1f : 1.08f, frostScale = zoom ? 1.04f : 1f;
+        if (!animate || !Motion.on(this)) {
+            hero.setScaleX(heroScale); hero.setScaleY(heroScale);
+            if (planet != null) { planet.setScaleX(heroScale); planet.setScaleY(heroScale); }
+            frost.setScaleX(frostScale); frost.setScaleY(frostScale);
+            frost.setAlpha(1f);
+            dim.setAlpha(1f);
+            frost.setVisibility(home ? View.GONE : View.VISIBLE);
+            dim.setVisibility(home ? View.GONE : View.VISIBLE);
+            if (planet != null) planet.refresh(home, true);
+            return;
+        }
+        if (!home && frost.getVisibility() != View.VISIBLE) {
+            frost.setAlpha(0f);
+            dim.setAlpha(0f);
+            if (zoom) { frost.setScaleX(1.1f); frost.setScaleY(1.1f); }
+        }
+        frost.setVisibility(View.VISIBLE);
+        dim.setVisibility(View.VISIBLE);
+        // Home again: the planet turns under the fading frost.
+        if (home && planet != null) planet.refresh(true, true);
+        android.animation.ObjectAnimator fa = android.animation.ObjectAnimator.ofFloat(frost, View.ALPHA, home ? 0f : 1f);
+        android.animation.ObjectAnimator da = android.animation.ObjectAnimator.ofFloat(dim, View.ALPHA, home ? 0f : 1f);
+        for (android.animation.ObjectAnimator a : new android.animation.ObjectAnimator[]{fa, da}) {
+            a.setDuration(Motion.ms(this, 170));
+            a.setInterpolator(Motion.LINEAR);
+        }
+        android.animation.AnimatorSet set = new android.animation.AnimatorSet();
+        java.util.List<android.animation.Animator> parts = new java.util.ArrayList<>(java.util.Arrays.asList(fa, da));
+        if (zoom) {
+            float fs = home ? 1.1f : 1.04f;
+            parts.add(springScale(hero, heroScale));
+            // The turning planet is drawn over the art's own: it grows with it.
+            if (planet != null) parts.add(springScale(planet, heroScale));
+            parts.add(springScale(frost, fs));
+        }
+        set.playTogether(parts);
+        Motion.after(set, () -> {
+            if (home) {
+                frost.setVisibility(View.GONE);
+                dim.setVisibility(View.GONE);
+            } else if (planet != null) {
+                planet.refresh(false, true);   // fully under the frost now: it can rest
+            }
+        });
+        artMove = set;
+        set.start();
+    }
+
+    private static android.animation.Animator springScale(View v, float to) {
+        android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofPropertyValuesHolder(v,
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, to),
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, to));
+        a.setDuration(Motion.SMOOTH.ms);
+        a.setInterpolator(Motion.SMOOTH);
+        return a;
+    }
+
+    /** A page on its way out: fades in 90 ms while shrinking to 0.96 on Snappy, then it's gone. */
+    private void leave(android.widget.FrameLayout holder, View old, boolean animate) {
+        old.setTag(R.id.pd_page_leaving, Boolean.TRUE);
+        Runnable gone = () -> {
+            holder.removeView(old);
+            if (holder.getChildCount() == 0 && PAGE_HOME.equals(page)) holder.setVisibility(View.GONE);
+        };
+        if (!animate || !Motion.on(this)) {
+            Motion.stop(old);
+            gone.run();
+            return;
+        }
+        Motion.spring(old, Motion.SNAPPY).scaleX(0.96f).scaleY(0.96f).start();
+        android.animation.Animator f = Motion.fadeAlong(old, 0f, 0);
+        if (f != null) Motion.after(f, gone); else gone.run();
+    }
+
+    /** A new page floats up 30 dp on Smooth and fades in; its first rows follow 25 ms apart. */
+    private void arrive(View content, boolean animate) {
+        if (!animate || !Motion.on(this)) return;
+        content.setAlpha(0f);
+        content.setTranslationY(PdUi.dp(this, 30));
+        Motion.spring(content, Motion.SMOOTH).translationY(0f).start();
+        Motion.fadeAlong(content, 1f, 0);
+        java.util.List<android.widget.ScrollView> lists = new java.util.ArrayList<>();
+        findScrolls(content, lists);
+        for (android.widget.ScrollView sv : lists) {
+            if (sv.getChildAt(0) instanceof android.view.ViewGroup) Motion.rise((android.view.ViewGroup) sv.getChildAt(0));
+        }
+    }
+
+    private static void findScrolls(View v, java.util.List<android.widget.ScrollView> out) {
+        if (v instanceof android.widget.ScrollView) { out.add((android.widget.ScrollView) v); return; }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount() && out.size() < 2; i++) findScrolls(g.getChildAt(i), out);
         }
     }
 
@@ -287,8 +418,11 @@ public class PremiumActivity extends AppCompatActivity {
     /** Swaps the space beside the rail between Home and a page; the rail and the art stay. */
     void showPage(String target) {
         if (model == null || model.instance == null) target = PAGE_HOME;
+        // Only a move to another page animates; the same page built again (after a change) just shows.
+        boolean moving = !target.equals(page) && hasWindowFocus();
+        boolean wasHome = PAGE_HOME.equals(page);
         page = target;
-        selectNav();
+        selectNav(moving);
         boolean home = PAGE_HOME.equals(target);
         int homeVis = home ? View.VISIBLE : View.GONE;
         for (int id : new int[]{R.id.pd_brand, R.id.pd_info, R.id.pd_actions}) {
@@ -300,15 +434,17 @@ public class PremiumActivity extends AppCompatActivity {
         if (more != null) more.setVisibility(View.VISIBLE);
         if (updates != null) updates.refresh(home);
         if (thrumbo != null) thrumbo.refresh(home, model);
-        if (planet != null) planet.refresh(home, true);
-        findViewById(R.id.pd_dim).setVisibility(home ? View.GONE : View.VISIBLE);
         if (whatsNew != null) whatsNew.refresh(home);
-        // Pages sit on frosted glass: the same art, blurred, under a lighter dim.
-        ImageView heroView = findViewById(R.id.pd_hero);
-        heroView.setImageResource(home ? HomeBackground.art(this) : HomeBackground.frosted(this));
+        // Pages sit on frosted glass: the same art, blurred, under a lighter dim. Home's art sinks into it.
+        loadArt();
         findViewById(R.id.pd_dim).setBackgroundColor(0x590D0C0B);
+        // Page to page the frost stays; a sink still running carries on.
+        if (home != wasHome || artMove == null || !artMove.isRunning()) artFor(home, moving && home != wasHome);
         android.widget.FrameLayout holder = findViewById(R.id.pd_page);
-        holder.removeAllViews();
+        for (int i = holder.getChildCount() - 1; i >= 0; i--) {
+            View old = holder.getChildAt(i);
+            if (old.getTag(R.id.pd_page_leaving) == null) leave(holder, old, moving);
+        }
         // A tablet held upright: pages keep a phone-like column (names stay near their switches).
         int wide = getResources().getConfiguration().screenWidthDp;
         int side = PdUi.portrait(this) && wide > 720 ? PdUi.dp(this, (wide - 40 - 680) / 2f) : 0;
@@ -316,7 +452,7 @@ public class PremiumActivity extends AppCompatActivity {
         colonies = null;
         mods = null;
         if (home) {
-            holder.setVisibility(View.GONE);
+            if (holder.getChildCount() == 0) holder.setVisibility(View.GONE);
             return;
         }
         View content;
@@ -329,8 +465,7 @@ public class PremiumActivity extends AppCompatActivity {
         }
         holder.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -1));
         holder.setVisibility(View.VISIBLE);
-        content.setAlpha(0f);
-        content.animate().alpha(1f).setDuration(160).start();
+        arrive(content, moving);
     }
 
     // ---- what the pages use ----
@@ -350,8 +485,7 @@ public class PremiumActivity extends AppCompatActivity {
         Context app = getApplicationContext();
         if (shown != null) new Thread(() -> ColonyWidget.updateAll(app, shown), "rd-widget-bg").start();
         if (planet != null) planet.themeChanged();
-        ((ImageView) findViewById(R.id.pd_hero)).setImageResource(
-                PAGE_HOME.equals(page) ? HomeBackground.art(this) : HomeBackground.frosted(this));
+        loadArt();
     }
 
     private static android.widget.ScrollView findScroll(View v) {
@@ -379,7 +513,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (zoomed) return;   // already on its way
         ImageView hero = findViewById(R.id.pd_hero);
         float[] p = PlanetMotion.planetAt(hero);
-        if (!android.animation.ValueAnimator.areAnimatorsEnabled() || !PAGE_HOME.equals(page) || p == null || p[2] <= 0) {
+        if (!Motion.on(this) || !PAGE_HOME.equals(page) || p == null || p[2] <= 0) {
             petFrom = null;
             open.run();
             return;
@@ -388,7 +522,7 @@ public class PremiumActivity extends AppCompatActivity {
         zoomed = true;
         View[] fade = {findViewById(R.id.pd_content), findViewById(R.id.pd_scrim)};
         if (zoom != null) zoom.cancel();
-        zoom = android.animation.ValueAnimator.ofFloat(1f, 0f).setDuration(180);
+        zoom = android.animation.ValueAnimator.ofFloat(1f, 0f).setDuration(Motion.ms(this, 180));
         zoom.addUpdateListener(v -> { for (View f : fade) f.setAlpha((float) v.getAnimatedValue()); });
         zoom.addListener(new android.animation.AnimatorListenerAdapter() {
             boolean cancelled;
@@ -406,12 +540,12 @@ public class PremiumActivity extends AppCompatActivity {
         zoomed = false;
         View[] fade = {findViewById(R.id.pd_content), findViewById(R.id.pd_scrim)};
         if (zoom != null) zoom.cancel();
-        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
+        if (!Motion.on(this)) {
             for (View f : fade) f.setAlpha(1f);
             return;
         }
         float a0 = fade[0].getAlpha();
-        zoom = android.animation.ValueAnimator.ofFloat(a0, 1f).setDuration(280);
+        zoom = android.animation.ValueAnimator.ofFloat(a0, 1f).setDuration(Motion.ms(this, 280));
         zoom.setStartDelay(60);
         zoom.addUpdateListener(v -> { for (View f : fade) f.setAlpha((float) v.getAnimatedValue()); });
         zoom.start();
@@ -452,7 +586,9 @@ public class PremiumActivity extends AppCompatActivity {
         if (gi != null) i.putExtra(ReportActivity.EXTRA_INSTANCE, gi.getName());
         if (area != null) i.putExtra(ReportActivity.EXTRA_AREA, area);
         if (what != null) i.putExtra(ReportActivity.EXTRA_WHAT, what);
-        reportForm.launch(i);
+        View from = Motion.tappedView(this);   // the form grows out of the row tapped
+        reportForm.launch(i, from == null ? null : androidx.core.app.ActivityOptionsCompat.makeScaleUpAnimation(
+                from, 0, 0, from.getWidth(), from.getHeight()));
     }
 
     /** The logs of this game copy, handed to any app the player picks ("Share instead", crash sheet). */
@@ -531,7 +667,8 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     void openWelcomePreview() {
-        startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true));
+        startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true),
+                Motion.zoomFromTap(this));
     }
 
     void pickSaveToImport() {
@@ -619,12 +756,13 @@ public class PremiumActivity extends AppCompatActivity {
             // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
             // Trial art (fan wallpaper): needs permission or our own before release. A page open
             // behind a refresh (e.g. after a delete) keeps its frosted version.
-            heroView.setImageResource(PAGE_HOME.equals(page) ? HomeBackground.art(this) : HomeBackground.frosted(this));
+            loadArt();
             // The scrim over it stretches too, or its fade would stop in a line at the art's height.
             fillHeight(heroView);
+            fillHeight(frost);
             fillHeight(findViewById(R.id.pd_scrim));
         }
-        if (planet != null) planet.refresh(PAGE_HOME.equals(page), true);
+        if (planet != null) planet.refresh(PAGE_HOME.equals(page) || artMove != null && artMove.isRunning(), true);
         // A game update is offered per game copy: the pill can only tell once the copy is known.
         if (updates != null) updates.refresh(PAGE_HOME.equals(page));
 
@@ -815,7 +953,8 @@ public class PremiumActivity extends AppCompatActivity {
     private final Runnable hideNote = () -> {
         if (note == null) return;
         boolean port = PdUi.portrait(this);
-        note.animate().alpha(0f).translationY(port ? dp(8) : -dp(8)).setDuration(200).start();
+        Motion.spring(note, Motion.QUICK).translationY(port ? dp(8) : -dp(8)).start();
+        Motion.fadeAlong(note, 0f, 0);
     };
 
     /** A short notice in the app's own style (not a system toast), marked as information. */
@@ -866,12 +1005,13 @@ public class PremiumActivity extends AppCompatActivity {
         noteIcon.setImageResource(icon);
         noteIcon.setColorFilter(tint);
         noteText.setText(text);
-        note.animate().cancel();
+        Motion.stop(note);
         note.setAlpha(0f);
         note.setTranslationY(port ? dp(10) : -dp(10));
         note.invalidate();
-        note.animate().alpha(1f).translationY(0).setDuration(220)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        // A notice drops in on Smooth, fading in; it leaves on Quick (Motion).
+        Motion.spring(note, Motion.SMOOTH).translationY(0).start();
+        Motion.fadeAlong(note, 1f, 0);
         ui.removeCallbacks(hideNote);
         ui.postDelayed(hideNote, 2600);
     }
@@ -966,7 +1106,7 @@ public class PremiumActivity extends AppCompatActivity {
         blackout.animate().cancel();
         blackout.setVisibility(View.VISIBLE);
         blackout.setAlpha(0f);
-        blackout.animate().alpha(1f).setDuration(180)
+        blackout.animate().alpha(1f).setDuration(Motion.ms(this, 180))
                 .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
                 .withEndAction(then).start();
     }
@@ -976,7 +1116,7 @@ public class PremiumActivity extends AppCompatActivity {
         View b = blackout;
         if (b == null || b.getVisibility() != View.VISIBLE) return;
         b.animate().cancel();
-        b.animate().alpha(0f).setStartDelay(40).setDuration(180)
+        b.animate().alpha(0f).setStartDelay(40).setDuration(Motion.ms(this, 180))
                 .withEndAction(() -> b.setVisibility(View.GONE)).start();
     }
 
@@ -996,11 +1136,11 @@ public class PremiumActivity extends AppCompatActivity {
             float dx = (to[0] + brand.getWidth() / 2f) - (from[0] + iconView.getWidth() / 2f);
             float dy = (to[1] + brand.getHeight() / 2f) - (from[1] + iconView.getHeight() / 2f);
             iconView.animate().translationX(dx).translationY(dy).scaleX(scale).scaleY(scale)
-                    .setDuration(340).setInterpolator(ease).start();
+                    .setDuration(Motion.ms(this, 340)).setInterpolator(ease).start();
         }
         // The icon lands on the brand mark while still clearly visible, then fades on top of it: no
         // half-faded copy trailing beside the mark (seen frame by frame on Dec 12).
-        sv.animate().alpha(0f).setStartDelay(140).setDuration(320)
+        sv.animate().alpha(0f).setStartDelay(140).setDuration(Motion.ms(this, 320))
                 .setInterpolator(new android.view.animation.AccelerateInterpolator(1.2f))
                 .withEndAction(() -> { sv.remove(); splashGone(); }).start();
     }

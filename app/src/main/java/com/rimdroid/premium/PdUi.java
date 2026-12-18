@@ -371,6 +371,12 @@ final class PdUi {
 
     /** A row that opens something: its value and a chevron at the end. */
     static LinearLayout linkRow(Context c, CharSequence title, CharSequence value, View.OnClickListener onClick) {
+        return linkRow(c, title, null, value, onClick);
+    }
+
+    /** A link row with a line under its title. */
+    static LinearLayout linkRow(Context c, CharSequence title, CharSequence subtitle, CharSequence value,
+                                View.OnClickListener onClick) {
         LinearLayout end = new LinearLayout(c);
         end.setOrientation(LinearLayout.HORIZONTAL);
         end.setGravity(Gravity.CENTER_VERTICAL);
@@ -381,7 +387,7 @@ final class PdUi {
         chev.setTag("chevron");
         chev.setPadding(dp(c, 8), 0, dp(c, 4), dp(c, 2));
         end.addView(chev);
-        LinearLayout row = row(c, title, null, end);
+        LinearLayout row = row(c, title, subtitle, end);
         row.setBackground(pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
         row.setClickable(true);
         row.setOnClickListener(onClick);
@@ -390,7 +396,12 @@ final class PdUi {
 
     /** A link row with a small icon before its title (Community links). */
     static LinearLayout iconLinkRow(Context c, int icon, CharSequence title, View.OnClickListener onClick) {
-        LinearLayout row = linkRow(c, title, null, onClick);
+        return iconLinkRow(c, icon, title, null, onClick);
+    }
+
+    static LinearLayout iconLinkRow(Context c, int icon, CharSequence title, CharSequence subtitle,
+                                    View.OnClickListener onClick) {
+        LinearLayout row = linkRow(c, title, subtitle, null, onClick);
         android.widget.ImageView i = new android.widget.ImageView(c);
         i.setImageResource(icon);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20));

@@ -232,7 +232,7 @@ final class ModFixSheet implements WorkshopDownload.Watcher {
             root.setContentDescription(c.getString(state == DONE ? R.string.pd_mf_added_desc
                     : state == BUSY ? R.string.pd_mf_downloading_desc : R.string.pd_mf_download_desc, e.name));
             if (state != BUSY) return;
-            if (!android.animation.ValueAnimator.areAnimatorsEnabled()) { arrow.setAlpha(0.55f); return; }
+            if (!Motion.on(c)) { arrow.setAlpha(0.55f); return; }
             float from = -PdUi.dp(c, 6), to = PdUi.dp(c, 5);
             drop = android.animation.ValueAnimator.ofFloat(0f, 1f);
             drop.setDuration(1000);

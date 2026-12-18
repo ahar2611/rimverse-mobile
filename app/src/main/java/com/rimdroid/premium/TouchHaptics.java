@@ -33,7 +33,10 @@ final class TouchHaptics {
     private View target;
     private int targetKind;
     private float downX, downY;
-    private final Runnable fire = () -> play();
+    /** The view a press shrinks (Motion's 0.95 + Bouncy release), and whether it's down yet. */
+    private View pressed;
+    private boolean pressShown;
+    private final Runnable fire = () -> { showPress(); play(); };
 
     TouchHaptics(View root) {
         this.root = root;
@@ -46,26 +49,36 @@ final class TouchHaptics {
     void onTouch(MotionEvent e) {
         try {
             switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
+                case MotionEvent.ACTION_DOWN: {
                     cancel();
                     downX = e.getRawX();
                     downY = e.getRawY();
-                    target = find(root, (int) downX, (int) downY);
-                    if (target == null) return;
+                    View hit = find(root, (int) downX, (int) downY);
+                    pressed = hit != null && shrinks(hit) ? hit : null;
+                    target = hit;
+                    if (hit == null) return;
                     Object k = target.getTag(R.id.pd_haptic);
                     targetKind = k instanceof Integer ? (Integer) k
                             : target instanceof CompoundButton || target instanceof EditText ? NONE
                             : Haptics.TAP;
-                    if (targetKind == NONE) { target = null; return; }
-                    if (inScroller(target)) root.postDelayed(fire, tapTimeout);
-                    else play();
+                    if (targetKind == NONE) target = null;
+                    // In a list the press (and its tick) waits for the finger to settle, so a scroll never shows one.
+                    if (inScroller(hit)) root.postDelayed(fire, tapTimeout);
+                    else { showPress(); play(); }
                     break;
+                }
                 case MotionEvent.ACTION_MOVE:
-                    if (target != null && (Math.abs(e.getRawX() - downX) > slop
+                    if ((target != null || pressed != null) && (Math.abs(e.getRawX() - downX) > slop
                             || Math.abs(e.getRawY() - downY) > slop)) cancel();
                     break;
                 case MotionEvent.ACTION_UP:
-                    if (target != null) { root.removeCallbacks(fire); play(); }
+                    if (target != null || pressed != null) {
+                        Motion.tapped(pressed != null ? pressed : target);
+                        root.removeCallbacks(fire);
+                        showPress();
+                        play();
+                        releasePress(true);
+                    }
                     break;
                 case MotionEvent.ACTION_CANCEL:
                 case MotionEvent.ACTION_POINTER_DOWN:
@@ -86,6 +99,35 @@ final class TouchHaptics {
     private void cancel() {
         root.removeCallbacks(fire);
         target = null;
+        releasePress(false);
+    }
+
+    private void showPress() {
+        if (pressed != null && !pressShown) {
+            pressShown = true;
+            Motion.pressDown(pressed);
+        }
+    }
+
+    /** Back to full size on Bouncy; a tap too quick to see still shows its press for a moment. */
+    private void releasePress(boolean tapped) {
+        View p = pressed;
+        pressed = null;
+        boolean shown = pressShown;
+        pressShown = false;
+        if (p == null || !shown) return;
+        if (tapped) p.postDelayed(() -> Motion.pressUp(p), Motion.PRESS_MS);
+        else Motion.pressUp(p);
+    }
+
+    /**
+     * Whether a press shrinks the view: buttons, chips, cards and rows do; switches and fields (they
+     * move themselves), sliders and surfaces taller than half the screen (a sheet's backdrop) don't.
+     */
+    private boolean shrinks(View v) {
+        return Motion.presses(v) && !(v instanceof CompoundButton) && !(v instanceof EditText)
+                && !(v instanceof android.widget.AbsSeekBar)
+                && v.getHeight() <= root.getHeight() / 2 && v.isEnabled();
     }
 
     private static boolean inScroller(View v) {

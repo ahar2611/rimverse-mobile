@@ -110,6 +110,9 @@ static int g_action_head = 0, g_action_tail = 0;
 static int g_touch_holding = 0;
 static float g_touch_x = 0.0f, g_touch_y = 0.0f;
 static int g_safe_left = 0, g_safe_top = 0, g_safe_right = 0, g_safe_bottom = 0;
+// The display cutout's own rect per side (0 left, 1 top, 2 right, 3 bottom): x, y, w, h in buffer
+// pixels from the top left; w or h 0 = no cutout on that side.
+static int g_cutout[4][4];
 static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 
 // Bridge version handshake (B1). The app's side: 2 = haptic kinds 3-6, battery/thermal, share;
@@ -120,9 +123,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 8 = rd_clr_get_animator_scale_x100 (F3: Android's animation speed, 0 = animations removed);
 // 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset);
 // 10 = rd_clr_get_cover (S7: the shade, a system dialog or a call covers the game);
-// 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on).
+// 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on);
+// 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 11
+#define APP_BRIDGE_VERSION 12
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -145,7 +149,8 @@ static int g_ease_off = -1;
 static int g_cover = 0;
 // Bridge 11: the Built in extras the player keeps on (launcher Mods page). Bit N = group N on:
 // 0 bill and research tools, 1 colonist warnings, 2 group orders, 3 build sorting, 4 gear and health
-// details, 5 plant planner. -1 = not told (an older launcher): treat every group as on.
+// details, 5 plant planner, 6 colonist table. Bits 16 + N: group N has a switch in this launcher (the
+// mod counts a group the launcher does not name as on). -1 = not told (an older launcher): all on.
 static int g_extras = -1;
 // Bit 0 stays set until the mod has read it once after focus came back, so a mod whose frames stop
 // while the shade is down still sees cover=1 on its first frame back.
@@ -441,6 +446,20 @@ __attribute__((visibility("default"))) void rd_clr_get_safe_insets(int* left, in
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// The display cutout on one side (0 left, 1 top, 2 right, 3 bottom): 1 and its rect (buffer pixels,
+// from the top left) when there is one, else 0. The safe insets above stay as they are.
+__attribute__((visibility("default"))) int rd_clr_get_cutout_rect(int side, int* x, int* y, int* w, int* h) {
+    if (side < 0 || side > 3) return 0;
+    pthread_mutex_lock(&g_bridge_lock);
+    int cx = g_cutout[side][0], cy = g_cutout[side][1], cw = g_cutout[side][2], ch = g_cutout[side][3];
+    pthread_mutex_unlock(&g_bridge_lock);
+    if (x) *x = cx;
+    if (y) *y = cy;
+    if (w) *w = cw;
+    if (h) *h = ch;
+    return cw > 0 && ch > 0 ? 1 : 0;
+}
+
 __attribute__((visibility("default"))) void rd_clr_ack_autosave(void) {
     pthread_mutex_lock(&g_bridge_lock);
     g_save_ack_gen = g_save_gen;
@@ -481,6 +500,18 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetSafeInsets(JNIEnv*
     g_safe_top = (int)top;
     g_safe_right = (int)right;
     g_safe_bottom = (int)bottom;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCutoutRect(JNIEnv* env, jclass clazz,
+                                                                       jint side, jint x, jint y, jint w, jint h) {
+    (void)env; (void)clazz;
+    if (side < 0 || side > 3) return;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_cutout[side][0] = (int)x;
+    g_cutout[side][1] = (int)y;
+    g_cutout[side][2] = (int)w;
+    g_cutout[side][3] = (int)h;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 

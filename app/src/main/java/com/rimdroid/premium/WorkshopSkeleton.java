@@ -26,7 +26,7 @@ import com.rimdroid.R;
  */
 final class WorkshopSkeleton extends FrameLayout {
     private static final float PERIOD = 1.6f;       // seconds for one sweep across the screen
-    static final long STAGGER_MS = 45, FADE_MS = 350;
+    static final long STAGGER_MS = Motion.ROW_GAP_MS, FADE_MS = Motion.FADE_IN;
 
     private final LinearLayout column;
     private final float dp;
@@ -82,7 +82,7 @@ final class WorkshopSkeleton extends FrameLayout {
      * stagger the real items use to come in. Ends hidden.
      */
     void reveal(Runnable done) {
-        if (!ValueAnimator.areAnimatorsEnabled()) { setVisibility(GONE); if (done != null) done.run(); return; }
+        if (!Motion.on(getContext())) { setVisibility(GONE); if (done != null) done.run(); return; }
         int k = 0;
         for (int i = 0; i < column.getChildCount(); i++) {
             View v = column.getChildAt(i);
@@ -190,7 +190,8 @@ final class WorkshopSkeleton extends FrameLayout {
                 band = new LinearGradient(-half, 0, half, 0, new int[]{0, LIGHT, 0}, null, Shader.TileMode.CLAMP);
                 glow.setShader(band);
             }
-            boolean moving = ValueAnimator.areAnimatorsEnabled() && isShown();
+            // The shimmer is an ambient loop: it rests easing off (low battery, hot).
+            boolean moving = Motion.on(getContext()) && !Motion.easedOff(getContext()) && isShown();
             float t = moving ? (SystemClock.uptimeMillis() % (long) (PERIOD * 1000)) / (PERIOD * 1000f) : 0.35f;
             getLocationInWindow(at);
             // Sweep from just off the left edge to just off the right; tilted, so lower blocks trail.

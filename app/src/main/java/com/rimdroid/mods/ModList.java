@@ -125,6 +125,135 @@ public final class ModList {
         return doc;
     }
 
+    /**
+     * Lists every installed DLC under {@code <knownExpansions>} before a launch. The game switches on
+     * any installed expansion it doesn't find there and moves Options > Menu background to the newest
+     * one, but on the phone it never writes the list back (it is closed, not quit). So a DLC added
+     * after the instance's ModsConfig.xml was made (the launcher's DLC installer, a GOG copy) was
+     * "new" on every start: the player's menu background was reset and a DLC they had switched off
+     * came back on. A DLC seen here for the first time is switched on once, as the game would
+     * (after Core and the DLC before it); after that the player's choice stays.
+     * Returns the DLC ids added, empty when nothing changed or there is no ModsConfig.xml yet.
+     */
+    public static List<String> rememberExpansions(File instanceDir) {
+        List<String> added = new ArrayList<>();
+        File config = configFile(instanceDir);
+        if (!config.isFile()) return added;
+        try {
+            Document doc = factory().newDocumentBuilder().parse(config);
+            Element active = activeElement(doc);
+            if (active == null) return added;
+            Element known = child(doc.getDocumentElement(), "knownExpansions");
+            if (known == null) {
+                known = doc.createElement("knownExpansions");
+                doc.getDocumentElement().appendChild(known);
+            }
+            List<String> knownIds = new ArrayList<>();
+            for (Element li : children(known, "li")) knownIds.add(li.getTextContent().trim().toLowerCase(Locale.ROOT));
+            File data = new File(instanceDir, "Data");
+            for (String[] entry : OFFICIAL_CONTENT) {
+                String id = entry[1];
+                if (CORE.equals(id) || knownIds.contains(id)) continue;
+                if (!new File(data, entry[0] + "/About/About.xml").isFile()) continue;
+                appendText(doc, known, "li", id);
+                knownIds.add(id);
+                added.add(id);
+                switchOnAfterOfficial(doc, active, id);
+            }
+            if (!added.isEmpty()) write(doc, config);
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot update knownExpansions: " + e);
+            added.clear();
+        }
+        return added;
+    }
+
+    /** Puts a DLC in the load order right after the last Core/DLC entry, unless it is already there. */
+    private static void switchOnAfterOfficial(Document doc, Element active, String id) {
+        Element after = null;
+        for (Element li : children(active, "li")) {
+            String v = li.getTextContent().trim().toLowerCase(Locale.ROOT);
+            if (v.equals(id)) return;
+            for (String[] entry : OFFICIAL_CONTENT) if (entry[1].equals(v)) after = li;
+        }
+        Element li = doc.createElement("li");
+        li.appendChild(doc.createTextNode(id));
+        Node next = after == null ? active.getFirstChild() : after.getNextSibling();
+        while (next != null && next.getNodeType() != Node.ELEMENT_NODE) next = next.getNextSibling();
+        active.insertBefore(li, next);
+    }
+
+    /** The packageId of an official expansion by its Data/ folder name ("Royalty"), null if unknown. */
+    public static String expansionId(String folder) {
+        for (String[] entry : OFFICIAL_CONTENT) if (entry[0].equalsIgnoreCase(folder)) return entry[1];
+        return null;
+    }
+
+    /** Whether an expansion is on. With no ModsConfig.xml yet it is: the game starts with every installed one on. */
+    public static boolean expansionOn(File instanceDir, String id) {
+        List<String> order = activeOrder(instanceDir);
+        return order == null || order.contains(id);
+    }
+
+    /**
+     * Switches an installed expansion on or off (the Store page's switch). It is also listed under
+     * knownExpansions, so the check before each launch ({@link #rememberExpansions}) never turns a
+     * switched-off one back on. On puts it in its own place among Core and the expansions. The game
+     * must not be running (it rewrites the file when it exits). False when nothing could be written.
+     */
+    public static boolean setExpansionActive(File instanceDir, String id, boolean on) {
+        if (id == null || CORE.equals(id) || officialRank(id) < 0 || !ensureConfig(instanceDir)) return false;
+        File config = configFile(instanceDir);
+        try {
+            Document doc = factory().newDocumentBuilder().parse(config);
+            Element active = activeElement(doc);
+            if (active == null) return false;
+            Element known = child(doc.getDocumentElement(), "knownExpansions");
+            if (known == null) {
+                known = doc.createElement("knownExpansions");
+                doc.getDocumentElement().appendChild(known);
+            }
+            boolean listed = false;
+            for (Element li : children(known, "li")) if (li.getTextContent().trim().equalsIgnoreCase(id)) listed = true;
+            if (!listed) appendText(doc, known, "li", id);
+            if (on) {
+                placeExpansion(doc, active, id);
+            } else {
+                for (Element li : children(active, "li"))
+                    if (li.getTextContent().trim().equalsIgnoreCase(id)) active.removeChild(li);
+            }
+            write(doc, config);
+            return true;
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot switch expansion " + id + ": " + e);
+            return false;
+        }
+    }
+
+    private static int officialRank(String id) {
+        for (int i = 0; i < OFFICIAL_CONTENT.length; i++) if (OFFICIAL_CONTENT[i][1].equals(id)) return i;
+        return -1;
+    }
+
+    /** Puts a DLC before the first Core/DLC entry that belongs after it, else after the last one; nothing if it is on. */
+    private static void placeExpansion(Document doc, Element active, String id) {
+        int rank = officialRank(id);
+        Element last = null, before = null;
+        for (Element li : children(active, "li")) {
+            String v = li.getTextContent().trim().toLowerCase(Locale.ROOT);
+            if (v.equals(id)) return;
+            int r = officialRank(v);
+            if (r < 0 || before != null) continue;
+            if (r > rank) before = li;
+            else last = li;
+        }
+        Element li = doc.createElement("li");
+        li.appendChild(doc.createTextNode(id));
+        Node next = before != null ? before : last == null ? active.getFirstChild() : last.getNextSibling();
+        while (next != null && next.getNodeType() != Node.ELEMENT_NODE) next = next.getNextSibling();
+        active.insertBefore(li, next);
+    }
+
     /** Writes {@link #newConfig} when the instance has no ModsConfig.xml yet; false if it could not. */
     public static boolean ensureConfig(File instanceDir) {
         File config = configFile(instanceDir);

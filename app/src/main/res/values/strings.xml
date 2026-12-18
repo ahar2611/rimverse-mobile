@@ -19,7 +19,7 @@
     <string name="delete_instance_confirm">Delete instance \"%1$s\" and all its files? This cannot be undone.</string>
     <string name="log">Log</string>
     <string name="renderer">Renderer</string>
-    <string name="renderer_info">RimDroid currently renders only through Zink ZFA.</string>
+    <string name="renderer_info">Rimverse Mobile currently renders only through Zink ZFA.</string>
     <string name="vulkan_driver">Vulkan driver</string>
     <string name="vulkan_driver_hint">Pick the driver that matches your GPU — non-Snapdragon devices should choose the System driver. If not works try another one.</string>
     <string name="driver_recommend">Recommended driver (detect GPU)</string>
@@ -128,8 +128,8 @@ In the cloud: %2$s
     <string name="release_notes_title">What\'s new in v%1$s</string>
     <string name="release_notes_body"><b>– RimWorld 1.7.5026 works</b>\nBuilds 5013 and newer start again. More 1.7 mods work, Adaptive Storage too.\n\n<b>– Mod updates</b>\nMods screen: tap the round arrows to check a mod, or the top button to check them all. Green = update ready.\n\n<b>– Build with one finger on 1.6</b>\nSame as on 1.7, on the native engine.\n\n<b>– Move buttons in the game</b>\nHold the eye button (V), drag, hold it again. New: a touchpad and a scroll bar.\n\n<b>– Safe start</b>\nInstance card → ⋮ → Safe start: the game without your mods, to tell launcher problems from mod problems.\n\n<i>Before updating, back up your saves: bottom bar → Import → Saves → Export.</i></string>
     <!-- Drawer footer icon labels (accessibility) -->
-    <string name="link_x">RimDroid on X</string>
-    <string name="link_reddit">RimDroid on Reddit</string>
+    <string name="link_x">RimDroid (original project) on X</string>
+    <string name="link_reddit">RimDroid (original project) on Reddit</string>
     <string name="link_support">Support the developer</string>
     <string name="link_soon">Coming soon</string>
     <!-- Captions shown under each drawer-footer icon. Brand names stay untranslated. -->
@@ -147,7 +147,7 @@ In the cloud: %2$s
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
     <string name="donate_title">Support development</string>
-    <string name="donate_message">Enjoying RimDroid and want to support it?\n\nSupport it here: ko-fi.com/lanney\n\nEvery bit helps keep the work going. Thank you! ❤</string>
+    <string name="donate_message">Enjoying Rimverse Mobile and want to support it?\n\nSupport it here: ko-fi.com/lanney\n\nEvery bit helps keep the work going. Thank you! ❤</string>
     <!-- External links. url_x carries what url_reddit used to. -->
     <string name="url_github_releases" translatable="false">https://github.com/ahar2611/rimverse-mobile/releases</string>
     <string name="url_x" translatable="false">https://x.com/rimdroid</string>
@@ -181,7 +181,7 @@ In the cloud: %2$s
     <string name="icon_packs_imported">Pack «%1$s» imported: %2$d pictures</string>
     <string name="icon_packs_import_failed">Could not import the pack: %1$s</string>
     <string name="controls_transfer_import_title">Import a layout</string>
-    <string name="controls_transfer_import_hint">A controls .json exported from RimDroid. It replaces this instance\'s on-screen controls.</string>
+    <string name="controls_transfer_import_hint">A controls .json exported from Rimverse Mobile. It replaces this instance\'s on-screen controls.</string>
     <string name="controls_transfer_import">Import…</string>
     <string name="controls_transfer_import_confirm">Replace the on-screen controls of %1$s with %2$s?</string>
     <string name="controls_transfer_export_title">Export the layout</string>
@@ -263,7 +263,7 @@ In the cloud: %2$s
     <string name="download_version_16">RimWorld 1.6</string>
     <string name="download_version_17">RimWorld 1.7</string>
     <string name="download_version_17_note">RimWorld 1.7 comes from Steam\'s main branch, the official release.</string>
-    <string name="download_17_known_good">Latest build compatible with RimDroid</string>
+    <string name="download_17_known_good">Latest build compatible with Rimverse Mobile</string>
     <string name="download_unstable">Manifest from the unstable branch (beta)</string>
     <string name="download_user_hint">Steam username</string>
     <string name="download_pass_hint">Steam password</string>
@@ -274,7 +274,7 @@ In the cloud: %2$s
     <string name="nav_gog_login">Sign in to GOG</string>
     <string name="gog_login_note">Sign in with your GOG e-mail and password. Signing in through a linked account does not complete inside an app — if that is how you normally log in, set a GOG password first: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Disclaimer</string>
-    <string name="gog_disclaimer_text">RimDroid never sees your password — you type it on GOG\'s own page. The access token is kept in memory only and is gone when the app closes; the sign-in cookies stay in this app\'s private storage so you are not asked every time, and signing out clears both.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile never sees your password — you type it on GOG\'s own page. The access token is kept in memory only and is gone when the app closes; the sign-in cookies stay in this app\'s private storage so you are not asked every time, and signing out clears both.</string>
     <string name="gog_login_finishing">Completing sign-in…</string>
     <string name="gog_login_ok">Signed in to GOG</string>
     <string name="gog_login_failed">Sign-in failed: %1$s</string>
@@ -448,12 +448,12 @@ In the cloud: %2$s
     <string name="nav_saves_transfer">Import / export saves</string>
     <string name="nav_settings_transfer">Import / export settings</string>
     <string name="saves_transfer_import_title">Import saves</string>
-    <string name="saves_transfer_import_hint">A saves zip exported from RimDroid. Saves with the same names in this instance are replaced.</string>
+    <string name="saves_transfer_import_hint">A saves zip exported from Rimverse Mobile. Saves with the same names in this instance are replaced.</string>
     <string name="saves_transfer_import_confirm">Import %1$s into the saves of %2$s? Saves with the same names are replaced.</string>
     <string name="saves_transfer_export_title">Export saves</string>
     <string name="saves_transfer_export_hint">Saves this instance\'s saves as a zip, to back them up or to move them to another instance or phone.</string>
     <string name="settings_transfer_import_title">Import settings</string>
-    <string name="settings_transfer_import_hint">A settings zip exported from RimDroid. It replaces this instance\'s game settings: options, key bindings, the mod list and mod settings.</string>
+    <string name="settings_transfer_import_hint">A settings zip exported from Rimverse Mobile. It replaces this instance\'s game settings: options, key bindings, the mod list and mod settings.</string>
     <string name="settings_transfer_import_confirm">Import %1$s into the game settings of %2$s? Its current settings, mod list included, are replaced.</string>
     <string name="settings_transfer_export_title">Export settings</string>
     <string name="settings_transfer_export_hint">Saves this instance\'s game settings (options, key bindings, the mod list and mod settings) as a zip.</string>
@@ -659,16 +659,23 @@ In the cloud: %2$s
     <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 6 hours</string>
     <string name="pd_set_beta" translatable="false">Get beta updates</string>
     <string name="pd_set_beta_meta" translatable="false">New things first, before everyone else</string>
-    <string name="pd_set_beta_chat" translatable="false">Join the beta chat</string>
+    <string name="pd_link_discord_beta" translatable="false">Beta chat and news</string>
+    <string name="pd_set_app_current" translatable="false">Up to date</string>
+    <string name="pd_set_app_new" translatable="false">%1$s ready</string>
+    <string name="pd_set_privacy_title">Privacy</string>
+    <string name="pd_set_privacy_policy">Privacy policy</string>
+    <string name="pd_set_licenses_meta">Ludeon\'s notice and open-source licenses</string>
+    <plurals name="pd_bh_problems">
+        <item quantity="one">%d problem report on this build</item>
+        <item quantity="other">%d problem reports on this build</item>
+    </plurals>
     <string name="pd_upd_title_beta" translatable="false">Rimverse %1$s beta is ready</string>
-    <string name="pd_set_version_current" translatable="false">%1$s · up to date</string>
-    <string name="pd_set_version_new" translatable="false">%1$s · %2$s ready</string>
     <string name="pd_new_colony_title">Your first colony</string>
     <string name="pd_welcome_label">Welcome</string>
     <string name="pd_welcome_title">Your colony, anywhere.</string>
     <string name="pd_welcome_meta">Get RimWorld to begin.</string>
     <string name="pd_get_rimworld">Get RimWorld</string>
-    <string name="pd_menu_classic">Classic launcher (RimDroid)</string>
+    <string name="pd_menu_classic">Classic launcher</string>
     <string name="pd_menu_add_game">Add a game copy</string>
     <string name="pd_menu_continue">Continue %1$s</string>
     <string name="pd_menu_continue_last">Continue last colony</string>
@@ -774,8 +781,7 @@ In the cloud: %2$s
     <string name="pd_st_backups">Backups</string>
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
-    <string name="pd_privacy_url" translatable="false">https://rimverse-mobile.vercel.app/privacy</string>
-    <string name="pd_set_privacy" translatable="false">Privacy</string>
+    <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
     <string name="pd_rp_privacy" translatable="false">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
@@ -970,7 +976,6 @@ In the cloud: %2$s
     <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
     <string name="pd_perf_smooth_head">Everything your screen can do</string>
     <string name="pd_perf_smooth_meta">Up to 120 fps and 120 Hz on phones that have it. Uses more battery.</string>
-    <string name="pd_bh_title">Your RimWorld build</string>
     <string name="pd_bh_line">RimWorld %1$s · %2$s · %3$s</string>
     <plurals name="pd_bh_phones">
         <item quantity="one">tested on %d phone</item>
@@ -1011,7 +1016,6 @@ In the cloud: %2$s
     <string name="pd_set_sign_out_meta">Signed in as %1$s.</string>
     <string name="pd_set_sign_out">Sign out</string>
     <string name="pd_set_about">About</string>
-    <string name="pd_set_version">Version</string>
     <string name="pd_set_report">Report a problem</string>
     <string name="pd_set_icon">App icon</string>
     <string name="pd_set_community">Community</string>
@@ -1024,7 +1028,7 @@ In the cloud: %2$s
     <string name="pd_lic_all">All notices</string>
     <string name="pd_done">Done</string>
     <string name="pd_dev_title">Developer</string>
-    <string name="pd_dev_classic">Classic launcher (RimDroid)</string>
+    <string name="pd_dev_classic">Classic launcher</string>
     <string name="pd_dev_add_copy">Add a game copy from a file</string>
     <string name="pd_dev_download">Game downloads</string>
     <string name="pd_dev_gog">Sign in with GOG</string>
@@ -1114,6 +1118,11 @@ In the cloud: %2$s
     <string name="pd_s_dl_notif">Adding %1$s</string>
     <string name="pd_s_dl_done">%1$s is in your game</string>
     <string name="pd_s_dl_failed">%1$s could not be added. Check your connection and try again.</string>
+    <string name="pd_s_switch_desc">%1$s on or off</string>
+    <string name="pd_s_switch_on">%1$s is on from your next game start.</string>
+    <string name="pd_s_switch_off">%1$s is off from your next game start.</string>
+    <string name="pd_s_switch_running">Close the game first, then switch expansions here.</string>
+    <string name="pd_s_switch_failed">%1$s could not be switched. Try again.</string>
     <string name="pd_s_dl_busy">Another download is running. Try again when it ends.</string>
     <string name="pd_s_dl_no_room">Not enough room for %1$s: %2$s is free. Free up space, then try again.</string>
     <string name="pd_s_royalty">Nobles, titles and psychic powers</string>
@@ -1389,6 +1398,8 @@ In the cloud: %2$s
     </plurals>
     <string name="pd_mm_short_one">%1$s is on but missing</string>
     <string name="pd_mm_fix">Fix</string>
+    <string name="pd_m_add_file">Add from a file (ZIP)</string>
+    <string name="pd_s_add_file">Add an expansion from a ZIP</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
     <string name="pd_mm_more">%1$s and %2$d more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>

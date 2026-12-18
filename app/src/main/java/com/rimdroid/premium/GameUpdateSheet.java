@@ -213,7 +213,7 @@ final class GameUpdateSheet {
         GameUpdate u = GameUpdate.get();
         float f = u.state() == GameUpdate.State.INSTALLING ? 1f : u.percent() / 100f;
         progressFill.animate().cancel();
-        if (animate) progressFill.animate().scaleX(f).setDuration(140).start();
+        if (animate) Motion.spring(progressFill, Motion.SMOOTH).scaleX(f).start();
         else progressFill.setScaleX(f);
     }
 

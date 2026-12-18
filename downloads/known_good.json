@@ -1,4 +1,5 @@
 {
+  "hold": "RimWorld 1.7.5041 (Dec 16) loses the start-page glass picture; In-Game UI is fixing the mod. Remove this line once the fix is checked on 5041.",
   "rimworld17": {
     "version": "1.7.5028",
     "build": 27117547,

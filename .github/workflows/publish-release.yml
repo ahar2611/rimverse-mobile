@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Run id of the finished release build (Build RimDroid APK on master, release: true)"
+        description: "Run id of the finished release build (Build Rimverse Mobile APK on master, release: true)"
         required: true
         type: string
       tag:
@@ -55,7 +55,7 @@ jobs:
           path=$(jq -r .path <<<"$R"); event=$(jq -r .event <<<"$R")
           branch=$(jq -r .head_branch <<<"$R"); concl=$(jq -r .conclusion <<<"$R")
           sha=$(jq -r .head_sha <<<"$R")
-          [ "$path" = ".github/workflows/build.yml" ] || { echo "::error::Run $RUN_ID is not a Build RimDroid APK run"; exit 1; }
+          [ "$path" = ".github/workflows/build.yml" ] || { echo "::error::Run $RUN_ID is not a Build Rimverse Mobile APK run"; exit 1; }
           [ "$event" = "workflow_dispatch" ] || { echo "::error::Run $RUN_ID was not started by hand (release builds are)"; exit 1; }
           [ "$branch" = "master" ] || [ "$branch" = "main" ] || { echo "::error::Run $RUN_ID built $branch, not master"; exit 1; }
           [ "$concl" = "success" ] || { echo "::error::Run $RUN_ID did not succeed ($concl)"; exit 1; }

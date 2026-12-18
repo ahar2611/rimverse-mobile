@@ -54,9 +54,11 @@ Discord post and the app's What's new card, so:
 
 ## 3. Build the release
 
-Actions > **Build RimDroid APK** > Run workflow on `master`, with **release** ticked (leave
+Actions > **Build Rimverse Mobile APK** > Run workflow on `master`, with **release** ticked (leave
 debuggable off). The run's summary names the mod tag inside, e.g. `mod-0.4.0`. A release build
-fails on purpose if there is no `mod-*` tag or its `modVersion` doesn't match.
+fails on purpose if there is no `mod-*` tag or its `modVersion` doesn't match. The builds GitHub makes on
+every push to `master` are debuggable test builds (for `adb run-as` on our own phones): never
+publish one; the draft step refuses them anyway.
 
 ## 4. Make the draft
 
