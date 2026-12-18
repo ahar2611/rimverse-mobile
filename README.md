@@ -13,6 +13,21 @@ the [Releases page](https://github.com/ahar2611/rimverse-mobile/releases).
 > Rimverse Mobile is in public beta. It needs your own copy of RimWorld on Steam. It doesn't include
 > the game, and it doesn't sell it.
 
+<p align="center">
+  <img src="docs/media/panels-grow.gif" width="720" alt="In the game: the Build and Orders panels grow out of their buttons on the left rail">
+</p>
+
+<p align="center">
+  <img src="docs/media/launcher-home-portrait.jpg" width="240" alt="The launcher's Home screen with the last colony and a Play button">
+  <img src="docs/media/launcher-mods.jpg" width="240" alt="The Mods page with built-in extras and Workshop mods">
+  <img src="docs/media/launcher-settings.jpg" width="240" alt="Settings with performance presets and haptics">
+</p>
+
+<p align="center">
+  <img src="docs/media/game-build.jpg" width="720" alt="Building walls with the Build panel and drag shapes">
+  <img src="docs/media/game-work.jpg" width="720" alt="The Work tab, where you tap or drag to set priorities">
+</p>
+
 ## What you need
 
 - An Android 13 or newer phone with a 64-bit (ARM64) chip
