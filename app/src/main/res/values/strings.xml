@@ -1118,6 +1118,11 @@ In the cloud: %2$s
     <string name="pd_s_dl_notif">Adding %1$s</string>
     <string name="pd_s_dl_done">%1$s is in your game</string>
     <string name="pd_s_dl_failed">%1$s could not be added. Check your connection and try again.</string>
+    <string name="pd_s_switch_desc">%1$s on or off</string>
+    <string name="pd_s_switch_on">%1$s is on from your next game start.</string>
+    <string name="pd_s_switch_off">%1$s is off from your next game start.</string>
+    <string name="pd_s_switch_running">Close the game first, then switch expansions here.</string>
+    <string name="pd_s_switch_failed">%1$s could not be switched. Try again.</string>
     <string name="pd_s_dl_busy">Another download is running. Try again when it ends.</string>
     <string name="pd_s_dl_no_room">Not enough room for %1$s: %2$s is free. Free up space, then try again.</string>
     <string name="pd_s_royalty">Nobles, titles and psychic powers</string>

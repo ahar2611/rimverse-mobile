@@ -13,6 +13,7 @@ import android.widget.TextView;
 import com.rimdroid.Haptics;
 import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
+import com.rimdroid.mods.ModList;
 
 import java.io.File;
 import java.util.Collections;
@@ -157,10 +158,10 @@ final class StorePage {
         if (downloading) {
             progressLabel = PdUi.badge(c, c.getString(R.string.pd_s_downloading, dl.percent()), PdUi.AMBER_TEXT);
             end = below ? null : progressLabel;
+        } else if (installed) {
+            end = expansionSwitch(name);
         } else if (below) {
             end = null;
-        } else if (installed) {
-            end = PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED);
         } else if (canDownload) {
             TextView get = PdUi.ghostButton(c, c.getString(R.string.pd_s_download), v -> download(appId, name));
             get.setTextSize(13);
@@ -208,6 +209,39 @@ final class StorePage {
             });
         }
         return row;
+    }
+
+    /**
+     * An installed expansion's on/off switch (Arsen, Dec 18). It writes the game's mod list
+     * (ModsConfig.xml), so it takes effect the next time the game starts; while the game runs it is
+     * locked, since the game rewrites that list when it closes.
+     */
+    private View expansionSwitch(String name) {
+        GameInstance gi = host.instance();
+        String id = ModList.expansionId(name);
+        File dir = gi == null ? null : new File(gi.getGamePath());
+        boolean on = dir == null || id == null || ModList.expansionOn(dir, id);
+        com.google.android.material.materialswitch.MaterialSwitch sw = PdUi.toggle(c, on);
+        sw.setContentDescription(c.getString(R.string.pd_s_switch_desc, name));
+        if (dir == null || id == null) {
+            sw.setEnabled(false);
+            return sw;
+        }
+        // While the game runs a tap flips it back and says why (a dark switch would not say anything).
+        sw.setOnCheckedChangeListener((b, checked) -> {
+            if (com.rimdroid.InstanceShortcuts.isGameRunning(c)) {
+                b.setChecked(!checked);
+                host.say(c.getString(R.string.pd_s_switch_running));
+                return;
+            }
+            if (!ModList.setExpansionActive(dir, id, checked)) {
+                b.setChecked(!checked);
+                host.say(c.getString(R.string.pd_s_switch_failed, name), Haptics.ERROR);
+                return;
+            }
+            host.say(c.getString(checked ? R.string.pd_s_switch_on : R.string.pd_s_switch_off, name));
+        });
+        return sw;
     }
 
     /** An owned expansion into the game on Home: a few hundred MB, so over mobile data it asks first (L11). */
