@@ -745,6 +745,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Text size (Settings, 120 % by default; libimgui.so, see imgui_brutal.h): at phone size the
             // game's text was too small to read; windows and boxes keep their size.
             android.system.Os.setenv("RIMDROID_TEXT_SCALE", String.valueOf(gi.settings().getTextScale() / 100f), true);
+            // The phone's real screen for the mod's automatic UI size (inside the game Screen.dpi is
+            // always 96 and the size is the render-scaled one).
+            android.system.Os.setenv("RIMVERSE_DISPLAY", displaySpec(), true);
             android.system.Os.setenv("RIMDROID_TEX_SHRINK_MIN", tier == com.rimdroid.InstanceSettings.TEX_ULTRA ? "512"
                     : tier == com.rimdroid.InstanceSettings.TEX_LOW ? "1024" : "2048", true);
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
@@ -881,6 +884,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (input == null || surface == null || surface.getWidth() <= 0 || bufferW <= 0) return;
         input.controls.setRenderScale(bufferW / (float) surface.getWidth());
         input.controls.setGameRect(surface.getLeft(), surface.getTop(), surface.getWidth(), surface.getHeight());
+    }
+
+    /**
+     * "widthPx,heightPx,xdpi,ydpi,densityDpi" of the whole screen in landscape, before the render
+     * scale: xdpi/ydpi are the panel's physical ones, densityDpi Android's own (it follows the user's
+     * Display size setting). Read by the mod (RIMVERSE_DISPLAY) for its automatic UI size.
+     */
+    private String displaySpec() {
+        android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+        boolean portrait = dm.widthPixels < dm.heightPixels;
+        int w = portrait ? dm.heightPixels : dm.widthPixels, h = portrait ? dm.widthPixels : dm.heightPixels;
+        float xdpi = portrait ? dm.ydpi : dm.xdpi, ydpi = portrait ? dm.xdpi : dm.ydpi;
+        return String.format(java.util.Locale.ROOT, "%d,%d,%.1f,%.1f,%d", w, h, xdpi, ydpi, dm.densityDpi);
     }
 
     // ---- Performance presets (X4 + X2) and low battery (X5) ----
