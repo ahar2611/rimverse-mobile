@@ -102,6 +102,12 @@ Publishing then:
 
 ## 6. After
 
+- **Virus scan, every release** (Arsen, Dec 19): right after Publish, give the APK's GitHub
+  download link to [virustotal.com](https://www.virustotal.com) (URL tab) and let it scan. Read the
+  report: one or two small engines sometimes flag sideloaded apps by mistake, so look before linking
+  it. If it's clean, run Actions > **Add virus scan link** with the tag: it adds the report
+  (`virustotal.com/gui/file/<sha256>`) to the release notes. Also put it beside the SHA-256 on
+  rimverse.app.
 - Install it from the website on a phone that had the previous version: it updates in place, and
   colonies and settings stay.
 - Check the Discord post went out. If it didn't: Actions > **Discord release post** > Run workflow
