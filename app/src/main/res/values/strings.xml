@@ -971,6 +971,10 @@ In the cloud: %2$s
     <string name="pd_perf_balanced">Balanced</string>
     <string name="pd_perf_smooth">Smooth</string>
     <string name="pd_perf_battery_head">Longest play on a charge</string>
+    <string name="pd_perf_auto_head">Picked for this phone</string>
+    <string name="pd_perf_copy">Copy phone + FPS</string>
+    <string name="pd_perf_copy_meta">Paste it in Discord</string>
+    <string name="pd_perf_copied">Copied. Paste it in Discord</string>
     <string name="pd_perf_battery_meta">30 fps, 60 Hz screen and a slightly softer picture.</string>
     <string name="pd_perf_balanced_head">Smooth play, cool phone</string>
     <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
