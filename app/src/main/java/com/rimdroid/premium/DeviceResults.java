@@ -248,10 +248,10 @@ public final class DeviceResults {
             try {
                 JsonObject s = JsonParser.parseString(last).getAsJsonObject();
                 if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
-                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin" }) if (s.has(k)) o.add(k, s.get(k));
+                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "preset" }) if (s.has(k)) o.add(k, s.get(k));
             } catch (Throwable ignored) { }
         }
-        o.addProperty("preset", PerfPreset.effective(c));
+        if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
         o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT));
         if (android.os.Build.VERSION.SDK_INT >= 31 && !"unknown".equalsIgnoreCase(android.os.Build.SOC_MODEL))
             o.addProperty("soc", android.os.Build.SOC_MODEL);
