@@ -254,7 +254,7 @@ public class BugReportFragment extends Fragment {
         Toast.makeText(app, R.string.bug_report_preparing, Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String error;
-            try (OutputStream out = app.getContentResolver().openOutputStream(uri)) {
+            try (OutputStream out = com.rimdroid.UriFiles.openReplace(app.getContentResolver(), uri)) {
                 if (out == null) throw new java.io.IOException("cannot open the file");
                 LogExporter.Result r = LogExporter.export(app, instance, out);
                 error = r.ok() ? null : r.error;
