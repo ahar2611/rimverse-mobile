@@ -156,12 +156,20 @@ public final class DotnetEngine {
         DotnetPatcher.laxGameAssembly(game);
         patchMods(game);
         File[] gameFiles = game.listFiles();
+        // Precompiled copies (PrecompiledGame, a test switch): each used only while it matches the
+        // file it was compiled from, which the patchers above have just brought up to date.
+        File r2r = PrecompiledGame.wanted(gi) ? new File(game, PrecompiledGame.DIR) : null;
+        int precompiled = 0;
         if (gameFiles != null) for (File f : gameFiles) {
             String n = f.getName();
             if (!n.endsWith(".dll") || names.contains(n.toLowerCase(Locale.ROOT))) continue;
-            tpa.append(':').append(f.getAbsolutePath());
+            File copy = r2r != null && r2r.isDirectory() ? PrecompiledGame.pick(f, r2r) : null;
+            if (copy != null) precompiled++;
+            tpa.append(':').append((copy != null ? copy : f).getAbsolutePath());
             gameCount++;
         }
+        if (r2r != null) Log.i(TAG, "precompiled game assemblies: " + precompiled + " of " + gameCount
+                + (r2r.isDirectory() ? "" : " (no " + PrecompiledGame.DIR + "/ folder)"));
         // The startup hook in the TPA too: mods refer to it (AccessChecks' attribute type).
         if (hooks != null) tpa.append(':').append(hooks.getCanonicalPath());
         Log.i(TAG, "TPA: " + names.size() + " framework + " + gameCount + " game assemblies");
