@@ -71,7 +71,7 @@ final class CrashWatch {
      * Home is back and the game is not running: how did the last one end? Returns a crash once (the
      * started mark is used up), or null for a clean end, nothing to check, or recovery switched off.
      */
-    static Crash check(Context c) {
+    static synchronized Crash check(Context c) {
         SharedPreferences p = prefs();
         long started = p.getLong(KEY_STARTED, 0);
         String instance = p.getString(KEY_INSTANCE, null);

@@ -192,7 +192,7 @@ public final class DeviceResults {
      * ASK_SHARE when the one-time question should be shown now, ASK_RATING when "How did it run?"
      * should be (answered or not: {@link #rated}). Call off the UI thread.
      */
-    static int afterGame(Context c) {
+    static synchronized int afterGame(Context c) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
         JsonObject s = readSession(c);
         if (s == null) return NOTHING;
@@ -327,7 +327,9 @@ public final class DeviceResults {
             long session = Long.parseLong(f[0]);
             int avg = Integer.parseInt(f[1]), low = Integer.parseInt(f[2]), min = Integer.parseInt(f[3]);
             if (session == p.getLong(KEY_SLOW_TIP_SESSION, -1) || min < 3) return null;
-            if (avg >= 30 && (low < 0 || low >= 10)) return null;
+            // A 1% low of 0 is a whole second without a frame (an autosave, a load), not a slow
+            // phone: on the emulator every session had one (check-1219b). Only the average counts then.
+            if (avg >= 30 && (low <= 0 || low >= 10)) return null;
             return new int[] { avg, low };
         } catch (NumberFormatException e) {
             return null;
@@ -348,7 +350,7 @@ public final class DeviceResults {
     static String lastGame() { return prefs().getString(KEY_LAST_GAME, null); }
 
     /** Sends the waiting result if there is one and it may go. Call off the UI thread. */
-    static void flush(Context c) {
+    static synchronized void flush(Context c) {
         if (!switchedOn() || InstanceShortcuts.isGameRunning(c)) return;
         File f = sessionFile(c);
         JsonObject s = readSession(c);
