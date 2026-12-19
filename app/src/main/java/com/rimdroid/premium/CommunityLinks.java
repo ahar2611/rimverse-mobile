@@ -12,7 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The project's links (download page, Discord, Ko-fi): one list, assets/links.json, that the
+ * The project's links (download page, Discord, YouTube, Ko-fi): one list, assets/links.json, that the
  * launcher's Settings show and the game's Mobile UI mod reads too. ClrActivity writes it to the
  * app's files and passes the path in RIMVERSE_LINKS. An empty URL means the link is hidden.
  */
