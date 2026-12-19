@@ -148,6 +148,11 @@ public final class ContentInstaller {
         new Thread(() -> {
             final List<String> allImported = new ArrayList<>();
             final List<String> allErrors = new ArrayList<>();
+            // An expansion that goes in (a DLC zip, a GOG installer) is marked with the game's
+            // version, for the Store's "made for 1.7" line after a game update (Dec 19).
+            final File gameRoot = new File(instance.getGamePath());
+            final File dataDir = new File(gameRoot, "Data");
+            final java.util.Map<String, String> expansionsBefore = com.rimdroid.premium.ExpansionVersions.snapshot(dataDir);
 
             int index = 0;
             for (Uri zipUri : zipUris) {
@@ -190,6 +195,8 @@ public final class ContentInstaller {
                 }
             }
 
+            com.rimdroid.premium.ExpansionVersions.markChanged(dataDir, expansionsBefore,
+                    GameBuilds.installedVersion(gameRoot));
             final String afterText = extras == null || allImported.isEmpty() ? null : extras.afterInstall();
             main.post(() -> {
                 String msg;

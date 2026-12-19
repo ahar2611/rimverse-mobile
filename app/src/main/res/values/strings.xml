@@ -1480,6 +1480,9 @@ In the cloud: %2$s
     <string name="pd_mm_fix">Fix</string>
     <string name="pd_m_add_file">Add from a file (ZIP)</string>
     <string name="pd_s_add_file">Add an expansion from a ZIP</string>
+    <string name="pd_s_update_file">Add or update an expansion from a ZIP</string>
+    <string name="pd_s_version">Version %1$s</string>
+    <string name="pd_s_version_old">Made for %1$s. Add it again from a ZIP for %2$s</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
     <string name="pd_mm_more">%1$s and %2$d more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
