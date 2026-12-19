@@ -55,6 +55,8 @@ of small fixes is too much for the release page and the Discord post.
   one line each), known issues, and how to report a problem. Leave out small fixes and polish (text
   that fits, tidier spacing, one-tap bugs); the commit history keeps them.
 - Read it as it will look in Discord: if it needs scrolling, cut it.
+- Betas never sound like a major update (Arsen, Dec 19: there will be many). Keep the tone low-key,
+  for example "A small beta update: ...", and save big words for the full release.
 - Name people as Lanney (and credit others by their public names). End with Ludeon's exact
   disclaimer.
 - Don't add the SHA-256 or the mod version: the draft step adds both.
