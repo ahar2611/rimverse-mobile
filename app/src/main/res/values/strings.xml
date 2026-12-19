@@ -871,7 +871,7 @@ In the cloud: %2$s
     <string name="pd_x_core_ui">Rimverse Mobile UI</string>
     <string name="pd_x_core_ui_sub">Makes the game touch-friendly</string>
     <string name="pd_x_core_harmony">Harmony</string>
-    <string name="pd_x_core_harmony_sub">Always up to date</string>
+    <string name="pd_x_core_harmony_sub">Required for Rimverse Mobile UI</string>
     <string name="pd_x_aside">Off while %1$s is on</string>
     <string name="pd_x_aside_note">Steps aside by itself while %1$s is on.</string>
     <string name="pd_x_adds">What it adds</string>
@@ -1342,6 +1342,8 @@ In the cloud: %2$s
     <string name="pd_votes_works">Works on phone · %1$d</string>
     <!-- A mod we checked ourselves, no player votes yet: the same badge without a count. -->
     <string name="pd_votes_works_checked">Works on phone</string>
+    <!-- A mod we checked, updated on the Workshop since that check (no player votes yet). -->
+    <string name="pd_votes_updated_since">Updated since tested</string>
     <string name="pd_votes_slow">Slow on phone</string>
     <string name="pd_votes_broken">Broken on phone</string>
     <string name="pd_rp_title">Report a problem</string>
@@ -1436,6 +1438,10 @@ In the cloud: %2$s
     <string name="pd_mu_undo_sheet">Use this if an update broke something. The updates will be offered again later.</string>
     <string name="pd_mu_keep">Keep the updates</string>
     <string name="pd_mu_undone">Back to the earlier versions</string>
+    <string name="pd_mu_undone_one">Back to the earlier version</string>
+    <!-- A mod's long-press menu -->
+    <string name="pd_mu_menu_update">Update</string>
+    <string name="pd_mu_menu_undo">Undo update</string>
     <string name="pd_set_auto_mods">Update mods automatically</string>
     <string name="pd_set_auto_mods_sub">On Wi-Fi, when you open the app. You can undo it on the Mods page for 3 days.</string>
     <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
