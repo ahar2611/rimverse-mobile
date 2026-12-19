@@ -88,6 +88,23 @@ final class PhoneVotes {
 
     static int color(Vote v, boolean weChecked) { return weChecked && !bad(v) ? PdUi.OK : color(v); }
 
+    /**
+     * As {@link #badge(Context, Vote, boolean)}, where our check was of an older version when
+     * {@code updatedSince}: then it no longer counts, and without players' votes the badge says
+     * "Updated since tested" (Arsen, Dec 19).
+     */
+    static String badge(Context c, Vote v, boolean weChecked, boolean updatedSince) {
+        String b = badge(c, v, weChecked && !updatedSince);
+        if (b == null && weChecked && updatedSince) return c.getString(com.rimdroid.R.string.pd_votes_updated_since);
+        return b;
+    }
+
+    static int color(Vote v, boolean weChecked, boolean updatedSince) {
+        if (weChecked && updatedSince && (v == null || v.verdict == null
+                || !("works".equals(v.verdict) || "slow".equals(v.verdict) || "broken".equals(v.verdict)))) return PdUi.MUTED;
+        return color(v, weChecked && !updatedSince);
+    }
+
     /** Works on phones, by votes or by our own check (the Workshop's "Works on phones" filter). */
     static boolean works(Vote v, boolean weChecked) {
         return weChecked ? !bad(v) : v != null && "works".equals(v.verdict);

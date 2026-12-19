@@ -1342,6 +1342,8 @@ In the cloud: %2$s
     <string name="pd_votes_works">Works on phone · %1$d</string>
     <!-- A mod we checked ourselves, no player votes yet: the same badge without a count. -->
     <string name="pd_votes_works_checked">Works on phone</string>
+    <!-- A mod we checked, updated on the Workshop since that check (no player votes yet). -->
+    <string name="pd_votes_updated_since">Updated since tested</string>
     <string name="pd_votes_slow">Slow on phone</string>
     <string name="pd_votes_broken">Broken on phone</string>
     <string name="pd_rp_title">Report a problem</string>

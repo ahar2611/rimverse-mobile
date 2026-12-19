@@ -244,6 +244,8 @@ final class ModsPage {
         List<ModList.Mod> outdated = new ArrayList<>();
         /** The last update batch, while its earlier versions can still come back. */
         List<String> undoNames = new ArrayList<>();
+        /** Installed folder to its Workshop version (Steam's time_updated), as the last update check knows it. */
+        java.util.Map<String, Long> versionTimes = new java.util.HashMap<>();
         /** An update batch is downloading. */
         boolean updating;
     }
@@ -324,6 +326,7 @@ final class ModsPage {
             long now = System.currentTimeMillis();
             ModUpdateUndo.expire(s.dir, now);
             s.outdated = ModUpdater.outdated(app, s.dir);
+            s.versionTimes = ModUpdater.versionTimes(app, s.dir);
             if (ModUpdateUndo.available(s.dir, now)) s.undoNames = ModUpdateUndo.names(s.dir);
         }
         if (s.editable) {
@@ -1095,14 +1098,16 @@ final class ModsPage {
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
         // One phone badge: players' votes, with our own checks counted as a Works result.
         boolean ours = s.notes != null && s.notes.tested(ws);
-        String voteText = PhoneVotes.badge(c, vote, ours);
+        Long vt = s.versionTimes.get(m.folder.getName());
+        boolean since = ours && s.notes.updatedSince(ws, vt == null ? 0 : vt);
+        String voteText = PhoneVotes.badge(c, vote, ours, since);
         ModNotes.Note note = s.notes == null ? null : s.notes.find(ws, m.packageId);
         String noteText = ModNotes.badge(c, note);
         if ((voteText != null || noteText != null) && row.getChildAt(0) instanceof LinearLayout) {
             // One line of small labels under the name: how it does on phones, then what Rimverse covers.
             LinearLayout badges = new LinearLayout(c);
             badges.setOrientation(LinearLayout.HORIZONTAL);
-            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours)));
+            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours, since)));
             if (noteText != null) {
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
                 if (voteText != null) nlp.setMarginStart(PdUi.dp(c, 6));

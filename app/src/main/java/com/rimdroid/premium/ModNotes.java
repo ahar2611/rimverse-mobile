@@ -68,6 +68,23 @@ final class ModNotes {
 
         boolean tested(String workshopId) { return workshopId != null && tested.contains(workshopId); }
 
+        /** The Workshop version we checked (Steam's time_updated, seconds), per Workshop id ("tested_at"). */
+        final Map<String, Long> testedAt = new HashMap<>();
+
+        /**
+         * Our check was of an older version: {@code versionSeconds} (Steam's time_updated of the version
+         * at hand, 0 = unknown) is newer than the one we tested. False without a recorded version.
+         */
+        boolean updatedSince(String workshopId, long versionSeconds) {
+            Long t = workshopId == null ? null : testedAt.get(workshopId);
+            return tested(workshopId) && t != null && t > 0 && versionSeconds > t + 60;
+        }
+
+        /** Our check still counts: we tested this mod and it hasn't been updated since. */
+        boolean testedNow(String workshopId, long versionSeconds) {
+            return tested(workshopId) && !updatedSince(workshopId, versionSeconds);
+        }
+
         /** The note for a mod: by its Workshop id, else by its packageId (a copy made by hand). */
         Note find(String workshopId, String packageId) {
             Note n = workshopId == null ? null : byWorkshop.get(workshopId);
@@ -112,7 +129,7 @@ final class ModNotes {
             if (n == null) n = bundled;
             else {
                 if (!n.hasShelf) n.shelf.addAll(bundled.shelf);
-                if (!n.hasTested) n.tested.addAll(bundled.tested);
+                if (!n.hasTested) { n.tested.addAll(bundled.tested); n.testedAt.putAll(bundled.testedAt); }
             }
         }
         cached = n;
@@ -217,6 +234,11 @@ final class ModNotes {
         JSONArray tested = root.optJSONArray("tested");
         out.hasTested = tested != null;
         if (tested != null) for (int i = 0; i < tested.length(); i++) out.tested.add(tested.getString(i));
+        JSONObject at = root.optJSONObject("tested_at");
+        if (at != null) for (java.util.Iterator<String> k = at.keys(); k.hasNext(); ) {
+            String id = k.next();
+            out.testedAt.put(id, at.optLong(id, 0));
+        }
         for (int i = 0; i < mods.length(); i++) {
             JSONObject o = mods.getJSONObject(i);
             Note n = new Note(o.optString("name"), o.optString("overlap"), o.optString("note"));

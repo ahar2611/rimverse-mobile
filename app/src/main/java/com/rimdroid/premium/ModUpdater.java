@@ -79,6 +79,26 @@ final class ModUpdater {
         return out;
     }
 
+    /**
+     * The Workshop version (Steam's time_updated, seconds) of each installed mod folder, as far as the
+     * last check knows it: a mod without a waiting update is Steam's newest. Outdated or unchecked mods
+     * are left out (unknown).
+     */
+    static Map<String, Long> versionTimes(Context c, File dir) {
+        Map<String, Long> out = new java.util.HashMap<>();
+        Set<String> steam = prefs(c).getStringSet("steam_" + key(dir), null);
+        if (steam == null) return out;
+        Set<String> outdated = prefs(c).getStringSet("outdated_" + key(dir), new HashSet<>());
+        for (String e : steam) {
+            int eq = e.lastIndexOf('=');
+            if (eq <= 0) continue;
+            String folder = e.substring(0, eq);
+            if (outdated.contains(folder)) continue;
+            try { out.put(folder, Long.parseLong(e.substring(eq + 1))); } catch (NumberFormatException ignored) { }
+        }
+        return out;
+    }
+
     /** Updated: no longer outdated. */
     static synchronized void forget(Context c, File dir, String folder) {
         String k = "outdated_" + key(dir);
@@ -112,7 +132,10 @@ final class ModUpdater {
         List<ModList.Mod> mods = candidates(dir);
         List<File> folders = new ArrayList<>();
         for (ModList.Mod m : mods) folders.add(m.folder);
-        Map<File, ModUpdates.Status> st = folders.isEmpty() ? new java.util.HashMap<>() : ModUpdates.check(folders);
+        Map<File, Long> times = new java.util.HashMap<>();
+        Map<File, ModUpdates.Status> st = folders.isEmpty() ? new java.util.HashMap<>() : ModUpdates.check(folders, times);
+        Set<String> steam = new HashSet<>();
+        for (Map.Entry<File, Long> e : times.entrySet()) steam.add(e.getKey().getName() + "=" + e.getValue());
         int known = 0;
         Set<String> names = new HashSet<>();
         List<ModList.Mod> out = new ArrayList<>();
@@ -127,7 +150,8 @@ final class ModUpdater {
             Log.w(TAG, "no answer from Steam for " + mods.size() + " mods");
             return null;
         }
-        prefs(c).edit().putStringSet("outdated_" + key(dir), names).putLong("checked_" + key(dir), System.currentTimeMillis()).apply();
+        prefs(c).edit().putStringSet("outdated_" + key(dir), names).putStringSet("steam_" + key(dir), steam)
+                .putLong("checked_" + key(dir), System.currentTimeMillis()).apply();
         Log.i(TAG, "checked " + mods.size() + " mods: " + out.size() + " with an update");
         return out;
     }
