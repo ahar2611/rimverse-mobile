@@ -206,6 +206,7 @@ static _Atomic unsigned long long g_frames;
 // how many gaps passed 50 ms and 100 ms since the probe last read them. Only the render thread ticks.
 static unsigned long long g_lastPresentNs;
 static _Atomic unsigned int g_gapMaxUs, g_gaps50, g_gaps100;
+static _Atomic unsigned long long g_stutters;   // gaps over 100 ms since start, never reset (session record)
 API void rd_frame_tick(void) {
     g_frames++;
     struct timespec ts;
@@ -218,7 +219,7 @@ API void rd_frame_tick(void) {
             unsigned int us = (unsigned int)(gap / 1000);
             if (us > g_gapMaxUs) g_gapMaxUs = us;
             if (us > 50000) g_gaps50++;
-            if (us > 100000) g_gaps100++;
+            if (us > 100000) { g_gaps100++; g_stutters++; }
         }
     }
     g_lastPresentNs = now;
@@ -254,6 +255,11 @@ API int rd_surface_stale(void) {
 JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_frameCount(JNIEnv* env, jclass c) {
     (void)env; (void)c;
     return (jlong)g_frames;
+}
+// Gaps of over 100 ms between presents so far (visible stutters), for the session's frame-rate record.
+JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_stutterCount(JNIEnv* env, jclass c) {
+    (void)env; (void)c;
+    return (jlong)g_stutters;
 }
 
 // A mouse button (0 left, 1 right, 2 middle) at a position: the on-screen controls and the touches.

@@ -420,6 +420,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void glfwDisplayMode(int width, int height, int refreshHz);
     /** Frames presented so far (counted at vkQueuePresentKHR by the libvulkan.so wrapper). */
     static native long frameCount();
+    /** Gaps of over 100 ms between presents so far (libglfw.so, rd_frame_tick): visible stutters. */
+    static native long stutterCount();
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
@@ -449,9 +451,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final Runnable sessionTick = new Runnable() {
         @Override public void run() {
             long frames = -1;
-            try { frames = frameCount(); } catch (UnsatisfiedLinkError ignored) {}
+            long stutters = -1;
+            try { frames = frameCount(); stutters = stutterCount(); } catch (UnsatisfiedLinkError ignored) {}
             int flags = safeModFlags();
-            session.tick(frames, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             perfTick(flags);
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
