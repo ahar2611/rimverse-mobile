@@ -366,14 +366,34 @@ final class SettingsPage {
         LinearLayout fpsr = PdUi.row(c, c.getString(R.string.pd_set_show_fps), c.getString(R.string.pd_set_show_fps_meta), fpsOn);
         fpsr.setOnClickListener(v -> fpsOn.toggle());
         PdUi.addRow(g, fpsr);
-        // The phone, its chip and the last game's frame rate in one line, for a post in Discord (Dec 19).
-        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_perf_copy), c.getString(R.string.pd_perf_copy_meta), null, v -> {
-            String line = DeviceClass.summary(c);
+        // Send to devs (Dec 19, Arsen: "We need data"): one tap posts the phone, the last game's frame
+        // rate and stutters, and the game's log to us. A long press still copies the one-line summary.
+        boolean[] sending = { false };
+        LinearLayout sendr = PdUi.linkRow(c, c.getString(R.string.pd_perf_send), c.getString(R.string.pd_perf_send_meta), null, v -> {
+            if (sending[0]) return;
+            sending[0] = true;
+            host.say(c.getString(R.string.pd_perf_sending));
+            com.rimdroid.game.GameInstance gi = host.instance();
+            android.content.Context app = c.getApplicationContext();
+            new Thread(() -> {
+                ReportSender.Outcome o = ReportSender.quick(app, gi, ReportSender.KIND_SEND, null);
+                v.post(() -> {
+                    sending[0] = false;
+                    if (o == null) host.say(c.getString(R.string.pd_report_failed), Haptics.ERROR);
+                    else if (o.kind == ReportSender.Outcome.Kind.SENT) host.say(c.getString(R.string.pd_perf_sent), Haptics.SUCCESS);
+                    else if (o.kind == ReportSender.Outcome.Kind.QUEUED) host.say(c.getString(R.string.pd_perf_queued));
+                    else host.say(o.message != null ? o.message : c.getString(R.string.pd_report_failed), Haptics.ERROR);
+                });
+            }, "rd-send-devs").start();
+        });
+        sendr.setOnLongClickListener(v -> {
             android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
-            if (cm == null) return;
-            cm.setPrimaryClip(android.content.ClipData.newPlainText("Rimverse phone + FPS", line));
+            if (cm == null) return false;
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Rimverse phone + FPS", DeviceClass.summary(c)));
             host.say(c.getString(R.string.pd_perf_copied), Haptics.SUCCESS);
-        }));
+            return true;
+        });
+        PdUi.addRow(g, sendr);
 
         addSection(col, R.string.pd_perf_title, g);
     }

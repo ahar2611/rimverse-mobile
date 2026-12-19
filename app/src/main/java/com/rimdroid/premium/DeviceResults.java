@@ -22,12 +22,13 @@ import java.nio.file.Files;
 import java.util.Map;
 
 /**
- * Real-device results (D2): how smoothly the game ran on this phone, shared only when the player
- * says yes (off by default; asked after every 3 games of 5+ minutes until the player says Share
- * or turns it off in Settings). The game process keeps a small
+ * Real-device results (D2): how smoothly the game ran on this phone. Stable installs share only
+ * when the player says yes (asked after every 3 games of 5+ minutes until the player says Share or
+ * turns it off in Settings); beta installs share by default. The game process keeps a small
  * record of the session in files/device-results/session.json (frame rate, time played, colony
- * size); once the game has closed, the launcher adds the phone's details and sends it to
- * /api/devices, at most once every 20 hours. Offline, only the latest result waits.
+ * size); once the game has closed, the launcher adds the phone's details, whether the game
+ * crashed and the player's "How did it run?" answer, and sends it to /api/devices: every game of 5+
+ * minutes and every crash (Dec 19), at most 8 a day. Offline, only the latest result waits.
  */
 public final class DeviceResults {
     private static final String TAG = "RimDroid/Devices";
@@ -37,7 +38,14 @@ public final class DeviceResults {
     private static final String KEY_SESSIONS = "pd_device_results_sessions";
     private static final String KEY_LAST_SEEN = "pd_device_results_last_session";
     private static final String KEY_LAST_SENT = "pd_device_results_last_sent";
-    private static final long MIN_GAP = 20L * 3600_000;
+    /** Every game sends its summary now (Dec 19, Arsen: "We need data"), with a short gap and a daily cap. */
+    private static final long MIN_GAP = 30L * 60_000;
+    private static final int MAX_PER_DAY = 8;
+    private static final String KEY_SENT_DAY = "pd_device_results_sent_day";   // "day,count"
+    private static final String KEY_RATING_AT = "pd_device_results_rating_at";
+    private static final String KEY_RATING_SKIPS = "pd_device_results_rating_skips";
+    /** "How did it run?" at most once in this long, and never after 3 closes in a row without a face. */
+    private static final long RATING_GAP = 20L * 3600_000;
     private static final int MIN_MINUTES = 5;
     /** Games of 5+ minutes before each ask (Lanney, Dec 13: every 3 games). */
     private static final int ASK_AFTER = 3;
@@ -46,7 +54,8 @@ public final class DeviceResults {
 
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
-    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, false); }
+    /** On by default for beta installs (Dec 19, Arsen; the beta welcome says so, with a one-tap off). */
+    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
 
@@ -56,12 +65,12 @@ public final class DeviceResults {
     private static final String KEY_BETA_WELCOME = "pd_beta_welcome_shown";
 
     /**
-     * The beta welcome (Dec 19, Arsen): once, on a beta install with a game ready, before the
-     * player has answered the results question; it asks that question right away instead of after
-     * 3 games.
+     * The beta welcome (Dec 19, Arsen): once on a beta install with a game ready, fresh installs and
+     * updates from an earlier beta alike. It says results are shared (on by default for beta) with a
+     * one-tap off. Someone who already switched sharing off in Settings keeps it off and isn't asked.
      */
     static boolean betaWelcomeDue() {
-        return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && !answered();
+        return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
     }
 
     static void betaWelcomeShown() { prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply(); }
@@ -174,28 +183,105 @@ public final class DeviceResults {
 
     // ---- Launcher side ----
 
+    /** What Home shows after a game ({@link #afterGame}). */
+    static final int NOTHING = 0, ASK_SHARE = 1, ASK_RATING = 2;
+
     /**
-     * After a game: counts the session and sends it when the player shares results. Returns true
-     * when the one-time question should be shown now. Call off the UI thread.
+     * After a game: counts the session, notes whether it ended in a crash (call
+     * {@link CrashWatch#check} first), and sends it when the player shares results. Returns
+     * ASK_SHARE when the one-time question should be shown now, ASK_RATING when "How did it run?"
+     * should be (answered or not: {@link #rated}). Call off the UI thread.
      */
-    static boolean afterGame(Context c) {
-        if (InstanceShortcuts.isGameRunning(c)) return false;
+    static int afterGame(Context c) {
+        if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
         JsonObject s = readSession(c);
-        if (s == null) return false;
+        if (s == null) return NOTHING;
         SharedPreferences p = prefs();
         long id = s.has("session") ? s.get("session").getAsLong() : 0;
         int minutes = s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0;
         keepLastGame(s);
-        if (id != 0 && id != p.getLong(KEY_LAST_SEEN, 0)) {
+        boolean fresh = id != 0 && id != p.getLong(KEY_LAST_SEEN, 0);
+        if (fresh) {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
+            String end = CrashWatch.lastEnd();
+            if (end != null) {
+                s.addProperty("crashed", !end.isEmpty());
+                if (!end.isEmpty()) s.addProperty("exitReason", end.length() > 120 ? end.substring(0, 120) : end);
+                writeSession(c, s);
+                CrashWatch.forgetEnd();
+            }
         }
         if (switchedOn()) {
+            boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
             flush(c);
-            return false;
+            if (fresh && !crashed && minutes >= MIN_MINUTES && ratingDue()) {
+                p.edit().putLong(KEY_RATING_AT, System.currentTimeMillis()).apply();
+                return ASK_RATING;
+            }
+            return NOTHING;
         }
-        return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER;
+        return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER ? ASK_SHARE : NOTHING;
+    }
+
+    private static boolean ratingDue() {
+        SharedPreferences p = prefs();
+        return p.getInt(KEY_RATING_SKIPS, 0) < 3
+                && System.currentTimeMillis() - p.getLong(KEY_RATING_AT, 0) >= RATING_GAP;
+    }
+
+    /** "How did it run?" got a face (true) or was closed without one: 3 closes in a row end the asking. */
+    static void rated(boolean answered) {
+        SharedPreferences p = prefs();
+        p.edit().putInt(KEY_RATING_SKIPS, answered ? 0 : p.getInt(KEY_RATING_SKIPS, 0) + 1).apply();
+    }
+
+    /**
+     * The last colony session, as the report API's "session" object (Send to devs, crash, rating).
+     * {@code now} adds the phone's heat and battery at this moment.
+     */
+    static JsonObject sessionObject(Context c, boolean now) {
+        JsonObject o = new JsonObject();
+        String last = prefs().getString(KEY_LAST_SESSION, null);
+        if (last != null) {
+            try {
+                JsonObject s = JsonParser.parseString(last).getAsJsonObject();
+                if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
+                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "preset" }) if (s.has(k)) o.add(k, s.get(k));
+            } catch (Throwable ignored) { }
+        }
+        if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
+        o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT));
+        if (android.os.Build.VERSION.SDK_INT >= 31 && !"unknown".equalsIgnoreCase(android.os.Build.SOC_MODEL))
+            o.addProperty("soc", android.os.Build.SOC_MODEL);
+        if (now) {
+            try {
+                android.os.PowerManager pm = c.getSystemService(android.os.PowerManager.class);
+                String[] heat = { "none", "light", "moderate", "severe", "critical", "emergency", "shutdown" };
+                int t = pm.getCurrentThermalStatus();
+                if (t >= 0 && t < heat.length) o.addProperty("thermal", heat[t]);
+            } catch (Throwable ignored) { }
+            try {
+                android.os.BatteryManager bm = c.getSystemService(android.os.BatteryManager.class);
+                int pct = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (pct > 0) o.addProperty("batteryPct", pct);
+            } catch (Throwable ignored) { }
+        }
+        return o;
+    }
+
+    private static final String KEY_LAST_SESSION = "pd_device_results_last_session_json";
+
+    private static void writeSession(Context c, JsonObject s) {
+        File f = sessionFile(c);
+        try {
+            File tmp = new File(f.getParentFile(), "session.tmp");
+            Files.write(tmp.toPath(), s.toString().getBytes(StandardCharsets.UTF_8));
+            if (!tmp.renameTo(f)) Log.w(TAG, "could not update the session record");
+        } catch (Throwable t) {
+            Log.w(TAG, "session record not updated", t);
+        }
     }
 
     private static final String KEY_LAST_GAME = "pd_device_results_last_game";
@@ -211,7 +297,7 @@ public final class DeviceResults {
         if (s.has("colonists")) sb.append(", ").append(s.get("colonists").getAsInt()).append(" colonists");
         if (s.has("modsCount")) sb.append(", ").append(s.get("modsCount").getAsInt()).append(" mods");
         int low = s.has("fps1Low") ? (int) Math.round(s.get("fps1Low").getAsDouble()) : -1;
-        prefs().edit().putString(KEY_LAST_GAME, sb.toString())
+        prefs().edit().putString(KEY_LAST_GAME, sb.toString()).putString(KEY_LAST_SESSION, s.toString())
                 .putString(KEY_LAST_FPS, (s.has("session") ? s.get("session").getAsLong() : 0) + ","
                         + Math.round(s.get("fpsAvg").getAsDouble()) + "," + low + ","
                         + (s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0))
@@ -268,17 +354,25 @@ public final class DeviceResults {
         JsonObject s = readSession(c);
         if (s == null) return;
         int minutes = s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0;
-        long last = prefs().getLong(KEY_LAST_SENT, 0);
+        boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
+        SharedPreferences p = prefs();
+        long last = p.getLong(KEY_LAST_SENT, 0);
         long now = System.currentTimeMillis();
-        if (minutes < MIN_MINUTES || (last > 0 && now - last < MIN_GAP && now > last)) {
-            f.delete();   // too short, or one already went today: the server would refuse it
+        long day = now / 86_400_000L;
+        String[] sd = p.getString(KEY_SENT_DAY, "").split(",");
+        int today = sd.length == 2 && sd[0].equals(String.valueOf(day)) ? parse(sd[1]) : 0;
+        // A crash goes however short the game was: those are the ones we most need to hear about.
+        boolean tooShort = minutes < MIN_MINUTES && !crashed;
+        boolean tooSoon = !crashed && last > 0 && now - last < MIN_GAP && now > last;
+        if (tooShort || tooSoon || today >= MAX_PER_DAY) {
+            f.delete();
             return;
         }
         JsonObject body = payload(c, s);
         try {
             int code = post(body);
             if (code >= 200 && code < 300) {
-                prefs().edit().putLong(KEY_LAST_SENT, now).apply();
+                p.edit().putLong(KEY_LAST_SENT, now).putString(KEY_SENT_DAY, day + "," + (today + 1)).apply();
                 f.delete();
                 Log.i(TAG, "device result sent");
             } else if (code >= 400 && code < 500) {   // 400 bad request, 429 one already today
@@ -292,6 +386,10 @@ public final class DeviceResults {
             ReportJob.schedule(c);
             Log.i(TAG, "device result waits (offline)");
         }
+    }
+
+    private static int parse(String s) {
+        try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { return 0; }
     }
 
     /** True when a result is waiting to go (the job keeps retrying while this holds). */
@@ -317,6 +415,10 @@ public final class DeviceResults {
         } catch (Exception e) {
             o.addProperty("android", android.os.Build.VERSION.RELEASE);
         }
+        // Dec 19: every game's summary, so the server can tell games apart and count crashes.
+        if (session.has("session")) o.add("session", session.get("session"));
+        for (String k : new String[] { "crashed", "exitReason" })
+            if (session.has(k)) o.add(k, session.get(k));
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc" })
             if (session.has(k)) o.add(k, session.get(k));
         // X8 phone classes: the raw chip id, the class it got and the preset and hitches it ran with,
