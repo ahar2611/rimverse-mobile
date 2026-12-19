@@ -62,6 +62,10 @@ final class Sheet {
     private boolean single;
     private View content;
     private boolean wide;
+    private boolean tall;
+
+    /** Portrait: lets own content grow to most of the screen before it scrolls (the beta welcome). */
+    Sheet tall() { this.tall = true; return this; }
     private Dialog shown;
 
     Sheet(Activity a, CharSequence title) {
@@ -289,7 +293,7 @@ final class Sheet {
             PdUi.fadeV(sv);   // the full fade (Arsen: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
-            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (port ? 0.55f : 0.6f));
+            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? 0.78f : port ? 0.55f : 0.6f));
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2));
         }
 

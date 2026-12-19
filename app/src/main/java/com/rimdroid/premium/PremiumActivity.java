@@ -1287,8 +1287,8 @@ public class PremiumActivity extends AppCompatActivity {
         if (!DeviceResults.betaWelcomeDue()) return;
         DeviceResults.betaWelcomeShown();
         android.content.Context app = getApplicationContext();
-        new Sheet(this, getString(R.string.pd_bw_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
-                .message(getString(R.string.pd_bw_meta))
+        new Sheet(this, null).tall()
+                .content(betaWelcomeView())
                 .other(getString(R.string.pd_bw_no), () -> {
                     DeviceResults.setSwitchedOn(false);
                     say(getString(R.string.pd_bw_off_done));
@@ -1298,6 +1298,77 @@ public class PremiumActivity extends AppCompatActivity {
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
                 .show();
+    }
+
+    /**
+     * The beta welcome's own layout (Dec 19, Arsen: "make it cover more of the screen and text more
+     * appealing"): a big sparkle, a two-line hello, three things we learn, each with its icon, and
+     * the privacy promise. No paragraphs.
+     */
+    private View betaWelcomeView() {
+        android.widget.LinearLayout col = new android.widget.LinearLayout(this);
+        col.setOrientation(android.widget.LinearLayout.VERTICAL);
+        col.setPadding(dp(6), dp(10), dp(6), dp(6));
+
+        android.widget.ImageView star = new android.widget.ImageView(this);
+        star.setImageResource(R.drawable.ic_pd_s_sparkle);
+        star.setColorFilter(PdUi.AMBER);
+        star.setPadding(dp(16), dp(16), dp(16), dp(16));
+        android.graphics.drawable.GradientDrawable halo = PdUi.rounded((PdUi.AMBER & 0x00FFFFFF) | 0x24000000, 0, this, 24);
+        halo.setStroke(dp(1), (PdUi.AMBER & 0x00FFFFFF) | 0x4D000000);
+        star.setBackground(halo);
+        android.widget.LinearLayout.LayoutParams sl = new android.widget.LinearLayout.LayoutParams(dp(72), dp(72));
+        sl.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        col.addView(star, sl);
+
+        TextView title = PdUi.text(this, getString(R.string.pd_bw_title), 26, 700, PdUi.TEXT);
+        title.setGravity(android.view.Gravity.CENTER);
+        android.widget.LinearLayout.LayoutParams tl = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        tl.topMargin = dp(18);
+        col.addView(title, tl);
+        TextView sub = PdUi.text(this, getString(R.string.pd_bw_sub), 16, 400, PdUi.MUTED);
+        sub.setGravity(android.view.Gravity.CENTER);
+        sub.setLineSpacing(dp(3), 1f);
+        android.widget.LinearLayout.LayoutParams subl = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        subl.topMargin = dp(8);
+        subl.bottomMargin = dp(22);
+        col.addView(sub, subl);
+
+        int[][] rows = {
+                { R.drawable.ic_pd_s_gauge, R.string.pd_bw_row_fps, R.string.pd_bw_row_fps_sub, PdUi.INFO },
+                { R.drawable.ic_pd_s_info, R.string.pd_bw_row_phone, R.string.pd_bw_row_phone_sub, PdUi.INFO },
+                { R.drawable.ic_pd_s_alert, R.string.pd_bw_row_crash, R.string.pd_bw_row_crash_sub, PdUi.WARN },
+                { R.drawable.ic_pd_s_check, R.string.pd_bw_row_private, R.string.pd_bw_row_private_sub, PdUi.OK },
+        };
+        for (int[] r : rows) {
+            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(4), dp(9), dp(4), dp(9));
+            android.widget.ImageView ic = new android.widget.ImageView(this);
+            ic.setImageResource(r[0]);
+            ic.setColorFilter(r[3]);
+            ic.setPadding(dp(10), dp(10), dp(10), dp(10));
+            android.graphics.drawable.GradientDrawable chip = PdUi.rounded((r[3] & 0x00FFFFFF) | 0x24000000, 0, this, 14);
+            chip.setStroke(dp(1), (r[3] & 0x00FFFFFF) | 0x4D000000);
+            ic.setBackground(chip);
+            row.addView(ic, new android.widget.LinearLayout.LayoutParams(dp(44), dp(44)));
+            android.widget.LinearLayout words = new android.widget.LinearLayout(this);
+            words.setOrientation(android.widget.LinearLayout.VERTICAL);
+            words.setPadding(dp(14), 0, 0, 0);
+            words.addView(PdUi.text(this, getString(r[1]), 16, 600, PdUi.TEXT));
+            TextView rs = PdUi.text(this, getString(r[2]), 13.5f, 400, PdUi.MUTED);
+            rs.setPadding(0, dp(2), 0, 0);
+            words.addView(rs);
+            row.addView(words, new android.widget.LinearLayout.LayoutParams(0, -2, 1f));
+            col.addView(row, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        }
+        TextView foot = PdUi.text(this, getString(R.string.pd_bw_foot), 12.5f, 400, PdUi.FAINT);
+        foot.setGravity(android.view.Gravity.CENTER);
+        android.widget.LinearLayout.LayoutParams fl = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        fl.topMargin = dp(18);
+        col.addView(foot, fl);
+        return col;
     }
 
     /** The last game ran slow (DeviceResults.slowTipDue): one tap puts the game on Battery (30 fps, steadier). */
