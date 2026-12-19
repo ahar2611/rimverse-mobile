@@ -133,7 +133,13 @@ public class AppStorageProvider extends DocumentsProvider {
     @Override
     public ParcelFileDescriptor openDocument(String documentId, String mode, CancellationSignal signal) throws FileNotFoundException {
         final File file = getFileForDocId(documentId);
-        final int accessMode = ParcelFileDescriptor.parseMode(mode);
+        int accessMode = ParcelFileDescriptor.parseMode(mode);
+        // Since Android 10, parseMode("w") is O_WRONLY|O_CREAT WITHOUT O_TRUNC. A file manager (or
+        // ContentResolver.openOutputStream(uri), whose default mode is "w") that writes a SHORTER
+        // file over a save would leave the old file's last bytes at the end and corrupt it
+        // (Dec 19). Plain "w" means "replace the file", so truncate it. "wa" appends and "rw" is
+        // random access: both keep the existing bytes, as asked.
+        if ("w".equals(mode)) accessMode |= ParcelFileDescriptor.MODE_TRUNCATE;
         return ParcelFileDescriptor.open(file, accessMode);
     }
 

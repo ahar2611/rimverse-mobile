@@ -763,7 +763,7 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             boolean ok = false;
             try (java.io.InputStream in = new java.io.FileInputStream(src);
-                 java.io.OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
+                 java.io.OutputStream out = com.rimdroid.UriFiles.openReplace(getContentResolver(), uri)) {
                 if (out != null) { SaveFiles.pipe(in, out); ok = true; }
             } catch (Exception ignored) { }
             boolean done = ok;

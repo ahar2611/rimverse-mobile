@@ -235,7 +235,7 @@ public class TransferFragment extends Fragment {
         final Context app = requireContext().getApplicationContext();
         new Thread(() -> {
             String msg;
-            try (OutputStream out = app.getContentResolver().openOutputStream(uri)) {
+            try (OutputStream out = com.rimdroid.UriFiles.openReplace(app.getContentResolver(), uri)) {
                 if (out == null) throw new java.io.IOException("cannot open the file");
                 if (what == CONTROLS) {
                     // An instance with no layout of its own plays the bundled default: export that.
