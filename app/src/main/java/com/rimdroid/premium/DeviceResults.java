@@ -496,7 +496,7 @@ public final class DeviceResults {
     }
 
     /** Memory as sold (12 for a phone that reports 11.2 GB): the next common size up. */
-    static int ramGb(Context c) {
+    public static int ramGb(Context c) {
         try {
             android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
             android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();

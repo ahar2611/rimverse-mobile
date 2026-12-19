@@ -723,6 +723,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // environment once at start.
             android.system.Os.setenv("RIMVERSE_DEVICE_CLASS",
                     com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this)).toUpperCase(java.util.Locale.ROOT), true);
+            // A bigger first-generation GC budget (check-1219p, S25 Ultra, Dec 19): .NET picks a tiny one
+            // here (from the CPU cache size Android reports), so starting a colony ran 10,987 gen0
+            // collections in 30 s with 7.1 s of pauses; with 64 MB it was 44 and 1.6 s, start to colony
+            // 26-29 s instead of 35-41 s, play hitches no worse. 32 MB on phones with less than 8 GB
+            // (the size another .NET Android app settled on for cheap phones). The environment field
+            // below can still override it (DOTNET_GCgen0size=0 brings back .NET's own choice).
+            int ramGb = com.rimdroid.premium.DeviceResults.ramGb(this);
+            android.system.Os.setenv("DOTNET_GCgen0size", ramGb > 0 && ramGb < 8 ? "0x2000000" : "0x4000000", true);
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
