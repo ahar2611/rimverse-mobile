@@ -52,6 +52,7 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     private volatile String error;
     private volatile String target;     // the version going in
     private volatile String instance;   // the game copy it goes into
+    private volatile java.util.Map<String, String> expansionsBefore = new java.util.HashMap<>();
     private long percentStartAt;
     private int percentStart;
     private float gameFraction;
@@ -135,6 +136,13 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         GameBuilds.Build build = repair ? list.tested : offered(app, gi);
         if (build == null) return false;
         instance = gi.getName();
+        // Expansions with no version yet get the game's current one, so one this update leaves
+        // alone (added from a GOG zip) still shows what it was made for; afterwards the ones the
+        // update put in get the new version (Dec 19).
+        File gameDir = new File(gi.getGamePath());
+        File dataDir = new File(gameDir, "Data");
+        ExpansionVersions.baseline(dataDir, GameBuilds.installedVersion(gameDir));
+        expansionsBefore = ExpansionVersions.snapshot(dataDir);
         beta = build != list.tested;
         target = build.version != null ? build.version : app.getString(R.string.pd_gb_build, build.build);
         targetBuild = build.build;
@@ -246,6 +254,8 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
                         // Which Steam build this copy is on now (Version.txt names only the version).
                         String now = GameBuilds.installedVersion(
                                 com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance));
+                        File dataNow = new File(com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance), "Data");
+                        ExpansionVersions.markChanged(dataNow, expansionsBefore, now);
                         prefs(app).edit().putString("version_" + instance, now)
                                 .putLong("build_" + instance, targetBuild).apply();
                         com.rimdroid.game.GameInstanceManager.requireSingleton().reload();

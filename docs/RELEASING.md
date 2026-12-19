@@ -91,7 +91,7 @@ Publishing then:
 
 - posts it to Discord (`discord-release.yml`: #releases and #changelog, or #beta-builds for a
   beta);
-- shows "Update ready" in the app within 6 hours (sooner when the app is opened after that): a
+- shows "Update ready" in the app within 2 hours (sooner when the app is opened after that): a
   beta only to players with Get beta updates on;
 - moves the website's Download button to it (a full release; betas are linked from #beta-builds).
 

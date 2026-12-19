@@ -48,6 +48,9 @@ final class StorePage {
         boolean port = PdUi.portrait(c);
         GameInstance gi = host.instance();
         File data = gi == null ? null : new File(gi.getGamePath(), "Data");
+        gameVersion = gi == null ? null : com.rimdroid.GameBuilds.installedVersion(new File(gi.getGamePath()));
+        ExpansionVersions.baseline(data, gameVersion);
+        this.data = data;
 
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -76,8 +79,8 @@ final class StorePage {
             PdUi.addRow(group, expansionRow(name, (Integer) e[1], c.getString((Integer) e[2]), installed));
         }
         // An expansion bought elsewhere (GOG) or copied from a PC comes in as a ZIP: the install page.
-        if (have < EXPANSIONS.length)
-            PdUi.addRow(group, zipRow());
+        // Always there (Arsen, Dec 19): after a game update an expansion from a ZIP goes in again.
+        PdUi.addRow(group, zipRow(have < EXPANSIONS.length));
         dl.listen(() -> {
             if (!host.onPage(PremiumActivity.PAGE_STORE) || !root.isAttachedToWindow()) return;
             ExpansionDownload.State st = dl.state();
@@ -146,10 +149,12 @@ final class StorePage {
 
     private Set<Integer> owned = Collections.emptySet();
     private TextView progressLabel;
+    private File data;
+    private String gameVersion;
 
     /** "Add an expansion from a ZIP", with an archive mark in the same round tile as the expansions' glyphs (Arsen, Dec 18). */
-    private View zipRow() {
-        LinearLayout row = PdUi.linkRow(c, c.getString(R.string.pd_s_add_file), null,
+    private View zipRow(boolean missing) {
+        LinearLayout row = PdUi.linkRow(c, c.getString(missing ? R.string.pd_s_add_file : R.string.pd_s_update_file), null,
                 v -> host.openClassic("install_content"));
         ImageView mark = new ImageView(c);
         int pad = PdUi.dp(c, 8);
@@ -210,6 +215,20 @@ final class StorePage {
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
             slp.topMargin = PdUi.dp(c, 6);
             ((LinearLayout) row.getChildAt(0)).addView(state, slp);
+        }
+        // Which game version it went in for (Arsen, Dec 19); amber when the game has moved on (1.7 under 1.8).
+        if (installed && row.getChildAt(0) instanceof LinearLayout) {
+            String v = ExpansionVersions.get(data, name);
+            if (v != null) {
+                boolean old = ExpansionVersions.outOfDate(v, gameVersion);
+                TextView ver = PdUi.text(c, old
+                                ? c.getString(R.string.pd_s_version_old, ExpansionVersions.minor(v), ExpansionVersions.minor(gameVersion))
+                                : c.getString(R.string.pd_s_version, v),
+                        12, old ? 700 : 400, old ? PdUi.AMBER_TEXT : PdUi.MUTED);
+                LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
+                vlp.topMargin = PdUi.dp(c, 4);
+                ((LinearLayout) row.getChildAt(0)).addView(ver, vlp);
+            }
         }
         // The expansion's own glyph, as on Home.
         LinearLayout glyphs = new LinearLayout(c);
