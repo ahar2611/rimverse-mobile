@@ -1307,6 +1307,17 @@ In the cloud: %2$s
     <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
     <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game of 5 minutes or more, it shares this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
+    <!-- "Running slow?" tip after a laggy game (DeviceResults.slowTipDue, Dec 19) -->
+    <string name="pd_slow_title">Running slow? Try Battery mode</string>
+    <string name="pd_slow_meta">Your last game averaged %1$d fps and dipped to %2$d. Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
+    <string name="pd_slow_meta_avg">Your last game averaged %1$d fps. Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
+    <string name="pd_slow_yes">Switch to Battery</string>
+    <string name="pd_slow_done">Battery mode is on from your next game</string>
+    <!-- Beta welcome, once after setup on a beta install (Dec 19) -->
+    <string name="pd_bw_title">Thanks for joining the beta!</string>
+    <string name="pd_bw_meta">This is a beta, so we need to know how Rimverse runs on lots of different phones. Can we collect how the game runs on yours?\n\nAfter a game of 5 minutes or more, it sends this phone\'s model, chip and graphics, memory, Android version, frame rate and stutters, and play time. No names, accounts or saves.\n\nYou can change this any time in Settings, under Privacy. Bugs and ideas are welcome in our Discord.</string>
+    <string name="pd_bw_yes">Allow</string>
+    <string name="pd_bw_no">No thanks</string>
     <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
     <string name="pd_sc_continue">Continue</string>
@@ -1397,6 +1408,36 @@ In the cloud: %2$s
     <string name="pd_ms_put_back">Couldn\'t get the maintained version, so %1$s is back on</string>
     <string name="pd_ms_undone">Back to the old versions</string>
     <string name="pd_ms_failed">Couldn\'t switch. Nothing was changed.</string>
+    <!-- Workshop mod updates (ModUpdater): check, Update all, auto-update, Undo -->
+    <plurals name="pd_mu_title">
+        <item quantity="one">Update for %1$s</item>
+        <item quantity="other">%1$d mod updates</item>
+    </plurals>
+    <plurals name="pd_mu_update_n">
+        <item quantity="one">Update</item>
+        <item quantity="other">Update all</item>
+    </plurals>
+    <string name="pd_mu_meta">From the Workshop. On/off and load order stay as they are, and you can undo it for 3 days.</string>
+    <string name="pd_mu_updating">Updating %1$d of %2$d · %3$d%%</string>
+    <string name="pd_mu_installing">Putting the updates in</string>
+    <string name="pd_mu_row_ready">Update ready</string>
+    <string name="pd_mu_row_updating">Updating…</string>
+    <string name="pd_mu_wait">Wait for the download that\'s running to finish</string>
+    <string name="pd_mu_failed">Couldn\'t update %1$s. The version you had is still there.</string>
+    <plurals name="pd_mu_updated">
+        <item quantity="one">Updated %1$s</item>
+        <item quantity="other">Updated %1$s mods</item>
+    </plurals>
+    <string name="pd_mu_undo_meta">The earlier versions are kept for 3 days</string>
+    <plurals name="pd_mu_undo_title">
+        <item quantity="one">Go back to the earlier version?</item>
+        <item quantity="other">Go back to the earlier versions?</item>
+    </plurals>
+    <string name="pd_mu_undo_sheet">Use this if an update broke something. The updates will be offered again later.</string>
+    <string name="pd_mu_keep">Keep the updates</string>
+    <string name="pd_mu_undone">Back to the earlier versions</string>
+    <string name="pd_set_auto_mods">Update mods automatically</string>
+    <string name="pd_set_auto_mods_sub">On Wi-Fi, when you open the app. You can undo it on the Mods page for 3 days.</string>
     <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s is on but not on this phone</item>

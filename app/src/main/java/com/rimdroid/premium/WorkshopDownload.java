@@ -12,6 +12,7 @@ import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.CommunityRules;
 import com.rimdroid.mods.ModList;
 import com.rimdroid.mods.ModSorter;
+import com.rimdroid.mods.ModUpdateUndo;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -59,8 +60,19 @@ final class WorkshopDownload {
     private volatile String current;
     private volatile boolean installing;
     private Result result;
+    private volatile boolean updateBatch;
+    /** The last update batch's outcome, for the Mods page (kept apart from the Workshop screen's summary). */
+    private Result updateResult;
+
+    synchronized Result takeUpdateResult() {
+        Result r = updateResult;
+        updateResult = null;
+        return r;
+    }
 
     boolean isRunning() { return running; }
+    /** The running batch updates installed mods (ModUpdater), not new ones. */
+    boolean updating() { return running && updateBatch; }
     int index() { return index; }
     int total() { return total; }
     int percent() { return percent; }
@@ -109,7 +121,21 @@ final class WorkshopDownload {
 
     /** Starts downloading {@code wanted} (Workshop id to title) into {@code gi}; false if one is running. */
     synchronized boolean start(Context ctx, GameInstance gi, Map<Long, String> wanted) {
+        return start(ctx, gi, wanted, null);
+    }
+
+    /**
+     * Downloads new versions of installed mods: {@code folders} is each one's folder now. The old
+     * copies move aside for Undo (ModUpdateUndo); on/off and the load order stay as they are.
+     * False if a download is already running.
+     */
+    synchronized boolean startUpdate(Context ctx, GameInstance gi, Map<Long, String> wanted, Map<Long, File> folders) {
+        return start(ctx, gi, wanted, new LinkedHashMap<>(folders));
+    }
+
+    private synchronized boolean start(Context ctx, GameInstance gi, Map<Long, String> wanted, Map<Long, File> updateFolders) {
         if (running || wanted.isEmpty()) return false;
+        updateBatch = updateFolders != null;
         Context app = ctx.getApplicationContext();
         appContext = app;
         running = true;
@@ -175,7 +201,8 @@ final class WorkshopDownload {
                 current = null;
                 installing = !got.isEmpty();
                 changed();
-                install(app, gi, got, r);
+                if (updateFolders != null) installUpdates(app, gi, got, updateFolders, titles, r);
+                else install(app, gi, got, r);
             } catch (Throwable t) {
                 Log.e(TAG, "workshop download failed", t);
             } finally {
@@ -184,14 +211,17 @@ final class WorkshopDownload {
                 Map<Long, String> next;
                 GameInstance nextGame;
                 synchronized (WorkshopDownload.this) {
-                    if (result != null) {   // an earlier batch nobody has seen yet: one summary
+                    if (updateFolders != null) {
+                        updateResult = r;
+                    } else if (result != null) {   // an earlier batch nobody has seen yet: one summary
                         r.added.addAll(0, result.added);
                         r.updated.addAll(0, result.updated);
                         r.failed.addAll(0, result.failed);
                         r.notSwitchedOn |= result.notSwitchedOn;
                     }
-                    result = r;
+                    if (updateFolders == null) result = r;
                     running = false;
+                    updateBatch = false;
                     inFlight.clear();
                     next = r.cancelled ? new LinkedHashMap<>() : new LinkedHashMap<>(pending);
                     nextGame = pendingGame;
@@ -217,6 +247,49 @@ final class WorkshopDownload {
             }
         }, "rd-workshop").start();
         return true;
+    }
+
+    /**
+     * New versions of installed mods: each old folder moves aside (Undo), the new copy goes in under
+     * the same name, and a failed one puts the old copy back. ModsConfig is untouched: a mod that was
+     * on stays on, in its place.
+     */
+    private static void installUpdates(Context app, GameInstance gi, Map<Long, File> zips, Map<Long, File> folders,
+                                       Map<Long, String> titles, Result r) {
+        if (zips.isEmpty()) return;
+        File dir = new File(gi.getGamePath());
+        File mods = new File(dir, "Mods");
+        boolean begun = false;
+        for (Map.Entry<Long, File> e : zips.entrySet()) {
+            long id = e.getKey();
+            File zip = e.getValue();
+            File old = folders.get(id);
+            String title = titles.get(id) != null ? titles.get(id) : old != null ? old.getName() : String.valueOf(id);
+            try {
+                if (InstanceShortcuts.isGameRunning(app)) { r.failed.add(title); continue; }   // never under the game
+                if (old == null || !old.isDirectory()) {   // gone meanwhile: a plain install, nothing to undo
+                    if (!ModImporter.importZip(zip, mods, String.valueOf(id)).imported.isEmpty()) r.updated.add(title);
+                    else r.failed.add(title);
+                    continue;
+                }
+                if (!begun) { ModUpdateUndo.begin(dir, System.currentTimeMillis()); begun = true; }
+                File aside = ModUpdateUndo.moveAside(dir, old);
+                if (aside == null) { r.failed.add(title); continue; }
+                ModImporter.Result ir = ModImporter.importZip(zip, mods, old.getName());
+                if (ir.imported.isEmpty()) {
+                    Log.w(TAG, "update of " + title + " failed: " + ir.errors);
+                    if (!ModUpdateUndo.putBack(aside, old)) Log.w(TAG, "old copy of " + title + " stays in " + aside);
+                    r.failed.add(title);
+                } else {
+                    ModUpdateUndo.record(dir, old.getName(), ir.imported, title);
+                    ModUpdater.forget(app, dir, old.getName());
+                    r.updated.add(title);
+                }
+            } finally {
+                //noinspection ResultOfMethodCallIgnored
+                zip.delete();
+            }
+        }
     }
 
     /** Unpack each zip into Mods, then switch the new mods on with what they need, sorted. */

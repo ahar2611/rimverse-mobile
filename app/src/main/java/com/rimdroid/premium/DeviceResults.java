@@ -50,6 +50,22 @@ public final class DeviceResults {
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
 
+    /** Whether the player has answered (Share, No thanks, or the Settings switch). */
+    static boolean answered() { return prefs().getBoolean(KEY_ASKED, false); }
+
+    private static final String KEY_BETA_WELCOME = "pd_beta_welcome_shown";
+
+    /**
+     * The beta welcome (Dec 19, Arsen): once, on a beta install with a game ready, before the
+     * player has answered the results question; it asks that question right away instead of after
+     * 3 games.
+     */
+    static boolean betaWelcomeDue() {
+        return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && !answered();
+    }
+
+    static void betaWelcomeShown() { prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply(); }
+
     /** "Not now": the count starts again, so the question comes back after 3 more games. */
     static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
 
@@ -183,7 +199,52 @@ public final class DeviceResults {
         if (s.has("fps1Low")) sb.append(", 1% low ").append(Math.round(s.get("fps1Low").getAsDouble()));
         if (s.has("colonists")) sb.append(", ").append(s.get("colonists").getAsInt()).append(" colonists");
         if (s.has("modsCount")) sb.append(", ").append(s.get("modsCount").getAsInt()).append(" mods");
-        prefs().edit().putString(KEY_LAST_GAME, sb.toString()).apply();
+        int low = s.has("fps1Low") ? (int) Math.round(s.get("fps1Low").getAsDouble()) : -1;
+        prefs().edit().putString(KEY_LAST_GAME, sb.toString())
+                .putString(KEY_LAST_FPS, (s.has("session") ? s.get("session").getAsLong() : 0) + ","
+                        + Math.round(s.get("fpsAvg").getAsDouble()) + "," + low + ","
+                        + (s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0))
+                .apply();
+    }
+
+    private static final String KEY_LAST_FPS = "pd_last_game_fps";   // "session,avg,1% low,minutes"
+    private static final String KEY_SLOW_TIP_AT = "pd_slow_tip_at";
+    private static final String KEY_SLOW_TIP_SESSION = "pd_slow_tip_session";
+    private static final String KEY_SLOW_TIP_NO = "pd_slow_tip_declined";
+    private static final long SLOW_TIP_GAP = 2L * 24 * 3600_000;
+
+    /**
+     * "Running slow? Try Battery mode" (Dec 19, Arsen): the last colony session of 3+ minutes ran
+     * below 30 fps on average or dipped under 10 (1% low), and the phone isn't on Battery already.
+     * Once per session, at most every 2 days, and never again after two "Not now". Returns
+     * {avg, low} of that game, or null when no tip is due. Local only: nothing is sent.
+     */
+    static int[] slowTipDue() {
+        SharedPreferences p = prefs();
+        if (PerfPreset.BATTERY.equals(PerfPreset.current())) return null;
+        if (p.getInt(KEY_SLOW_TIP_NO, 0) >= 2) return null;
+        if (System.currentTimeMillis() - p.getLong(KEY_SLOW_TIP_AT, 0) < SLOW_TIP_GAP) return null;
+        String[] f = p.getString(KEY_LAST_FPS, "").split(",");
+        if (f.length < 4) return null;
+        try {
+            long session = Long.parseLong(f[0]);
+            int avg = Integer.parseInt(f[1]), low = Integer.parseInt(f[2]), min = Integer.parseInt(f[3]);
+            if (session == p.getLong(KEY_SLOW_TIP_SESSION, -1) || min < 3) return null;
+            if (avg >= 30 && (low < 0 || low >= 10)) return null;
+            return new int[] { avg, low };
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** The tip was shown for the last game; {@code declined} counts a "Not now". */
+    static void slowTipShown(boolean declined) {
+        SharedPreferences p = prefs();
+        String[] f = p.getString(KEY_LAST_FPS, "").split(",");
+        SharedPreferences.Editor e = p.edit().putLong(KEY_SLOW_TIP_AT, System.currentTimeMillis());
+        try { e.putLong(KEY_SLOW_TIP_SESSION, Long.parseLong(f[0])); } catch (NumberFormatException ignored) { }
+        if (declined) e.putInt(KEY_SLOW_TIP_NO, p.getInt(KEY_SLOW_TIP_NO, 0) + 1);
+        e.apply();
     }
 
     /** What keepLastGame kept, or null before the first colony session of 30 s or more. */
