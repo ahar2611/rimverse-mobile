@@ -32,7 +32,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The launcher's own update check: when the app opens (at most every 6 hours) it asks GitHub for
+ * The launcher's own update check: when the app opens (at most every 2 hours) it asks GitHub for
  * the newest Rimverse release. A newer one shows an "Update ready" pill on Home; the update
  * downloads inside the app and Android's installer takes it from there. Colonies, mods and
  * settings stay, since an update keeps the app's data. One state for the whole app, so the pill
@@ -43,7 +43,7 @@ final class AppUpdate {
     private static final String LATEST = "https://api.github.com/repos/ahar2611/rimverse-mobile/releases/latest";
     /** Beta updates: the newest few releases, pre-releases included. */
     private static final String RECENT = "https://api.github.com/repos/ahar2611/rimverse-mobile/releases?per_page=15";
-    private static final long EVERY = 6L * 60 * 60 * 1000;
+    private static final long EVERY = 2L * 60 * 60 * 1000;   // Arsen, Dec 19: 2 h, not 6
 
     private static final String KEY_ON = "pd_update_check";
     private static final String KEY_BETA = "pd_update_beta";       // also offer pre-releases (see beta())
@@ -144,7 +144,7 @@ final class AppUpdate {
         if (state != DOWNLOADING) state = IDLE;
     }
 
-    /** At app start: drops an old download and, if 6 hours have passed, asks GitHub again. */
+    /** At app start: drops an old download and, if 2 hours have passed, asks GitHub again. */
     static void checkIfDue(Context c) {
         Context app = c.getApplicationContext();
         if (known() == null) deleteDownloads(app);

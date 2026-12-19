@@ -656,7 +656,7 @@ In the cloud: %2$s
     <string name="pd_upd_install_hint" translatable="false">Android asks you to confirm the update.</string>
     <string name="pd_upd_failed" translatable="false">The update didn\'t finish downloading. Try again in a moment.</string>
     <string name="pd_set_updates" translatable="false">Check for updates</string>
-    <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 6 hours</string>
+    <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 2 hours</string>
     <string name="pd_set_beta" translatable="false">Get beta updates</string>
     <string name="pd_set_beta_meta" translatable="false">New things first, before everyone else</string>
     <string name="pd_link_discord_beta" translatable="false">Beta chat and news</string>
