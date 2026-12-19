@@ -1,0 +1,41 @@
+# Adds the VirusTotal report link to a published release's notes (Arsen, Dec 19: show a malware
+# check). Run it after the APK's download link was scanned on virustotal.com and the report came
+# back clean (docs/RELEASING.md, step 6). The link is the report page for the APK's SHA-256, read
+# from the release's own .sha256 file. Running it twice changes nothing. Editing a release does not
+# post to Discord again (that runs on "published" only).
+name: Add virus scan link
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v0.4.0-beta.3"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Add the report link
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)*(-[A-Za-z0-9.]+)?$ ]] || { echo "::error::Not a release tag: $TAG"; exit 1; }
+          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")
+          ID=$(jq -r .id <<<"$REL")
+          [ "$(jq -r .draft <<<"$REL")" = "false" ] || { echo "::error::$TAG is still a draft: publish it, scan it, then run this"; exit 1; }
+          SHA_URL=$(jq -r '.assets[] | select(.name | endswith(".apk.sha256")) | .browser_download_url' <<<"$REL" | head -n 1)
+          [ -n "$SHA_URL" ] || { echo "::error::$TAG has no .apk.sha256 file"; exit 1; }
+          SUM=$(curl -fsSL "$SHA_URL" | awk '{print $1}')
+          [[ "$SUM" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Unreadable SHA-256: $SUM"; exit 1; }
+          BODY="$RUNNER_TEMP/body.md"
+          jq -r .body <<<"$REL" > "$BODY"
+          if grep -qi "virustotal.com" "$BODY"; then echo "Already linked."; exit 0; fi
+          printf '\nVirus scan: [VirusTotal report](https://www.virustotal.com/gui/file/%s)\n' "$SUM" >> "$BODY"
+          jq -n --rawfile b "$BODY" '{body: $b}' | gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" --input - --jq .html_url
