@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -70,6 +71,8 @@ final class WhatsNewCard {
             limit = p[1] - q[1];
         }
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) c.getLayoutParams();
+        int top = topMargin();
+        if (lp.topMargin != top) { lp.topMargin = top; c.setLayoutParams(lp); }
         int max = limit - lp.topMargin - PdUi.dp(host, 12);
         if (max <= 0) return;
         // Its natural height, as if uncapped.
@@ -92,12 +95,31 @@ final class WhatsNewCard {
         int width = Math.min(318, screen - 40);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(PdUi.dp(host, width), -2,
                 port ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.TOP | Gravity.END);
-        // Under the brand in portrait; in the free top corner on a phone on its side.
-        lp.topMargin = PdUi.dp(host, port ? 62 : 16);
+        lp.topMargin = topMargin();
         lp.setMarginEnd(port ? 0 : host.getResources().getDimensionPixelSize(R.dimen.pd_edge));
-        View update = host.findViewById(R.id.pd_update);
-        if (update != null && update.getVisibility() == View.VISIBLE) lp.topMargin += PdUi.dp(host, 48);
         return lp;
+    }
+
+    /**
+     * Under the brand in portrait; in the top corner on a phone on its side, but below the Thrumbo
+     * (and the update pill beside it) when they show, so the card never covers them.
+     */
+    private int topMargin() {
+        boolean port = PdUi.portrait(host);
+        int top = PdUi.dp(host, port ? 62 : 16);
+        View update = host.findViewById(R.id.pd_update);
+        if (update != null && update.getVisibility() == View.VISIBLE) top += PdUi.dp(host, 48);
+        if (!port) {
+            ViewGroup content = host.findViewById(R.id.pd_content);
+            for (int i = 0; content != null && i < content.getChildCount(); i++) {
+                View v = content.getChildAt(i);
+                if (v instanceof ThrumboIcon && v.getVisibility() == View.VISIBLE) {
+                    FrameLayout.LayoutParams tlp = (FrameLayout.LayoutParams) v.getLayoutParams();
+                    top = Math.max(top, tlp.topMargin + tlp.height + PdUi.dp(host, 8));
+                }
+            }
+        }
+        return top;
     }
 
     private View build(WhatsNew.Notes n) {
@@ -120,6 +142,17 @@ final class WhatsNewCard {
         vlp.setMarginStart(PdUi.dp(host, 8));
         head.addView(ver, vlp);
         box.addView(head);
+        // With very large text the version no longer fits beside the title: it moves under it, whole.
+        head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            boolean cut = ver.getLayout() != null && ver.getLayout().getEllipsisCount(0) > 0;
+            if (!cut || head.getOrientation() == LinearLayout.VERTICAL) return;
+            v.post(() -> {
+                head.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams below = new LinearLayout.LayoutParams(-1, -2);
+                below.topMargin = PdUi.dp(host, 2);
+                ver.setLayoutParams(below);
+            });
+        });
 
         LinearLayout list = new LinearLayout(host);
         list.setOrientation(LinearLayout.VERTICAL);
