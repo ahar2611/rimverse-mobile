@@ -420,6 +420,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void glfwDisplayMode(int width, int height, int refreshHz);
     /** Frames presented so far (counted at vkQueuePresentKHR by the libvulkan.so wrapper). */
     static native long frameCount();
+    /** Gaps of over 100 ms between presents so far (libglfw.so, rd_frame_tick): visible stutters. */
+    static native long stutterCount();
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
@@ -449,9 +451,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final Runnable sessionTick = new Runnable() {
         @Override public void run() {
             long frames = -1;
-            try { frames = frameCount(); } catch (UnsatisfiedLinkError ignored) {}
+            long stutters = -1;
+            try { frames = frameCount(); stutters = stutterCount(); } catch (UnsatisfiedLinkError ignored) {}
             int flags = safeModFlags();
-            session.tick(frames, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             perfTick(flags);
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
@@ -685,14 +688,22 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
             // faster without it.
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
+            // The phone class (HIGH, MID, LOW) for the mod: thinner glass corner slices on slower phones
+            // (In-Game UI, MobileDisplay.DeviceClass). Before the runtime starts: .NET copies the
+            // environment once at start.
+            android.system.Os.setenv("RIMVERSE_DEVICE_CLASS",
+                    com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this)).toUpperCase(java.util.Locale.ROOT), true);
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
-            // the runtime. Nothing else from that field is applied here.
+            // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
+            // tools/rimworld17/clrhooks/PerfProbe.cs). Nothing else from that field is applied here.
             try {
                 String raw = gi.settings().getEnvVars();
                 if (raw != null) for (String token : raw.trim().split("\\s+")) {
                     int eq = token.indexOf('=');
-                    if (eq <= 7 || !token.startsWith("DOTNET_")) continue;
+                    boolean runtime = token.startsWith("DOTNET_") && eq > 7;
+                    boolean hook = token.startsWith("RIMVERSE_") && eq > 9;
+                    if (!runtime && !hook) continue;
                     android.system.Os.setenv(token.substring(0, eq), token.substring(eq + 1), true);
                     Log.i(TAG, "runtime setting " + token);
                 }

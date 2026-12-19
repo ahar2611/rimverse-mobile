@@ -80,9 +80,13 @@ public final class DeviceResults {
         private int seconds;
         private long frames;
         private long lastFrames = -1, lastMs;
+        private long stutters, lastStutters = -1;
 
-        /** Call about once a second with the engine's frame count; {@code inColony} false skips the menus. */
-        public void tick(long frameCount, boolean inColony) {
+        /**
+         * Call about once a second with the engine's frame count and its count of frames that took
+         * over 100 ms (-1 when unknown); {@code inColony} false skips the menus.
+         */
+        public void tick(long frameCount, long stutterCount, boolean inColony) {
             long now = android.os.SystemClock.elapsedRealtime();
             if (frameCount >= 0 && lastFrames >= 0 && inColony) {
                 double dt = (now - lastMs) / 1000.0;
@@ -92,14 +96,16 @@ public final class DeviceResults {
                     perSecond[fps]++;
                     seconds++;
                     frames += d;
+                    if (stutterCount >= 0 && lastStutters >= 0) stutters += Math.max(0, stutterCount - lastStutters);
                 }
             }
             lastFrames = frameCount;
+            lastStutters = stutterCount;
             lastMs = now;
         }
 
         /** Stop counting the gap while the game is away (a pause is not slow frames). */
-        public void pause() { lastFrames = -1; }
+        public void pause() { lastFrames = -1; lastStutters = -1; }
 
         /**
          * Writes the record so far (overwriting the last one). Call off the UI thread.
@@ -111,6 +117,8 @@ public final class DeviceResults {
             o.addProperty("session", id);
             o.addProperty("fpsAvg", Math.round(frames * 10.0 / seconds) / 10.0);
             o.addProperty("fps1Low", percentile(0.01));
+            // Frames of over 100 ms per minute: the hitches a per-second frame rate averages away.
+            o.addProperty("stuttersPerMin", Math.round(stutters * 600.0 / seconds) / 10.0);
             o.addProperty("sessionMin", seconds / 60);
             if (colonists > 0) o.addProperty("colonists", colonists);
             if (mapSize > 0) o.addProperty("mapSize", mapSize);
@@ -197,6 +205,7 @@ public final class DeviceResults {
         if (s.has("sessionMin")) sb.append(s.get("sessionMin").getAsInt()).append(" min: ");
         sb.append(Math.round(s.get("fpsAvg").getAsDouble())).append(" fps avg");
         if (s.has("fps1Low")) sb.append(", 1% low ").append(Math.round(s.get("fps1Low").getAsDouble()));
+        if (s.has("stuttersPerMin")) sb.append(", ").append(s.get("stuttersPerMin").getAsDouble()).append(" stutters/min");
         if (s.has("colonists")) sb.append(", ").append(s.get("colonists").getAsInt()).append(" colonists");
         if (s.has("modsCount")) sb.append(", ").append(s.get("modsCount").getAsInt()).append(" mods");
         int low = s.has("fps1Low") ? (int) Math.round(s.get("fps1Low").getAsDouble()) : -1;

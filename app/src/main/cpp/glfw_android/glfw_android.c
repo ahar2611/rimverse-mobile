@@ -11,6 +11,7 @@
 #include <android/native_window_jni.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -201,7 +202,35 @@ JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_placingMode(JNIEnv* env, jc
 
 // Presented frames, for the FPS overlay: counted by the libvulkan.so wrapper at each vkQueuePresentKHR.
 static _Atomic unsigned long long g_frames;
-API void rd_frame_tick(void) { g_frames++; }
+// Frame gaps for the stutter probe (clrhooks PerfProbe.cs): the longest gap between two presents and
+// how many gaps passed 50 ms and 100 ms since the probe last read them. Only the render thread ticks.
+static unsigned long long g_lastPresentNs;
+static _Atomic unsigned int g_gapMaxUs, g_gaps50, g_gaps100;
+static _Atomic unsigned long long g_stutters;   // gaps over 100 ms since start, never reset (session record)
+API void rd_frame_tick(void) {
+    g_frames++;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    unsigned long long now = (unsigned long long)ts.tv_sec * 1000000000ull + (unsigned long long)ts.tv_nsec;
+    if (g_lastPresentNs) {
+        unsigned long long gap = now - g_lastPresentNs;
+        // A gap of over 2 s is a pause (background, loading screen), not a stutter.
+        if (gap < 2000000000ull) {
+            unsigned int us = (unsigned int)(gap / 1000);
+            if (us > g_gapMaxUs) g_gapMaxUs = us;
+            if (us > 50000) g_gaps50++;
+            if (us > 100000) { g_gaps100++; g_stutters++; }
+        }
+    }
+    g_lastPresentNs = now;
+}
+// Read and reset the gap stats: frames so far, longest gap (microseconds), gaps over 50 and 100 ms.
+API void rd_frame_stats(unsigned long long* frames, unsigned int* maxUs, unsigned int* over50, unsigned int* over100) {
+    *frames = g_frames;
+    *maxUs = atomic_exchange(&g_gapMaxUs, 0);
+    *over50 = atomic_exchange(&g_gaps50, 0);
+    *over100 = atomic_exchange(&g_gaps100, 0);
+}
 
 // 1 and the window's size while there is an Android surface.
 API int rd_surface_size(int* w, int* h) {
@@ -226,6 +255,11 @@ API int rd_surface_stale(void) {
 JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_frameCount(JNIEnv* env, jclass c) {
     (void)env; (void)c;
     return (jlong)g_frames;
+}
+// Gaps of over 100 ms between presents so far (visible stutters), for the session's frame-rate record.
+JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_stutterCount(JNIEnv* env, jclass c) {
+    (void)env; (void)c;
+    return (jlong)g_stutters;
 }
 
 // A mouse button (0 left, 1 right, 2 middle) at a position: the on-screen controls and the touches.
