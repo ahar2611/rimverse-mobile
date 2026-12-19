@@ -62,10 +62,6 @@ final class Sheet {
     private boolean single;
     private View content;
     private boolean wide;
-    private boolean tall;
-
-    /** Portrait: lets own content grow to most of the screen before it scrolls (the beta welcome). */
-    Sheet tall() { this.tall = true; return this; }
     private Dialog shown;
 
     Sheet(Activity a, CharSequence title) {
@@ -98,6 +94,10 @@ final class Sheet {
 
     /** Landscape: up to 640 dp wide instead of 380, for content in two columns. */
     Sheet wide() { this.wide = true; return this; }
+
+    /** Most of the screen, for a welcome with a picture: its content may take 0.8 of the height. */
+    Sheet tall() { this.tall = true; return this; }
+    private boolean tall;
 
     void dismiss() { if (shown != null) shown.dismiss(); }
 
@@ -293,7 +293,7 @@ final class Sheet {
             PdUi.fadeV(sv);   // the full fade (Arsen: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
-            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? 0.78f : port ? 0.55f : 0.6f));
+            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2));
         }
 
