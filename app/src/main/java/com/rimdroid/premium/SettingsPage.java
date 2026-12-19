@@ -246,6 +246,12 @@ final class SettingsPage {
         });
         ar.setOnClickListener(v -> ask.toggle());
         PdUi.addRow(g, ar);
+        // Workshop mods update themselves (off by default): a mod update can change a running playthrough.
+        MaterialSwitch auto = PdUi.toggle(c, ModUpdater.autoUpdate());
+        auto.setOnCheckedChangeListener((b, on) -> ModUpdater.setAutoUpdate(on));
+        LinearLayout aur = PdUi.row(c, c.getString(R.string.pd_set_auto_mods), c.getString(R.string.pd_set_auto_mods_sub), auto);
+        aur.setOnClickListener(v -> auto.toggle());
+        PdUi.addRow(g, aur);
         addSection(col, R.string.pd_set_downloads, g);
     }
 

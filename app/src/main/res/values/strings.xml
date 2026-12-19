@@ -1393,6 +1393,36 @@ In the cloud: %2$s
     <string name="pd_ms_put_back">Couldn\'t get the maintained version, so %1$s is back on</string>
     <string name="pd_ms_undone">Back to the old versions</string>
     <string name="pd_ms_failed">Couldn\'t switch. Nothing was changed.</string>
+    <!-- Workshop mod updates (ModUpdater): check, Update all, auto-update, Undo -->
+    <plurals name="pd_mu_title">
+        <item quantity="one">Update for %1$s</item>
+        <item quantity="other">%1$d mod updates</item>
+    </plurals>
+    <plurals name="pd_mu_update_n">
+        <item quantity="one">Update</item>
+        <item quantity="other">Update all</item>
+    </plurals>
+    <string name="pd_mu_meta">From the Workshop. On/off and load order stay as they are, and you can undo it for 3 days.</string>
+    <string name="pd_mu_updating">Updating %1$d of %2$d · %3$d%%</string>
+    <string name="pd_mu_installing">Putting the updates in</string>
+    <string name="pd_mu_row_ready">Update ready</string>
+    <string name="pd_mu_row_updating">Updating…</string>
+    <string name="pd_mu_wait">Wait for the download that\'s running to finish</string>
+    <string name="pd_mu_failed">Couldn\'t update %1$s. The version you had is still there.</string>
+    <plurals name="pd_mu_updated">
+        <item quantity="one">Updated %1$s</item>
+        <item quantity="other">Updated %1$s mods</item>
+    </plurals>
+    <string name="pd_mu_undo_meta">The earlier versions are kept for 3 days</string>
+    <plurals name="pd_mu_undo_title">
+        <item quantity="one">Go back to the earlier version?</item>
+        <item quantity="other">Go back to the earlier versions?</item>
+    </plurals>
+    <string name="pd_mu_undo_sheet">Use this if an update broke something. The updates will be offered again later.</string>
+    <string name="pd_mu_keep">Keep the updates</string>
+    <string name="pd_mu_undone">Back to the earlier versions</string>
+    <string name="pd_set_auto_mods">Update mods automatically</string>
+    <string name="pd_set_auto_mods_sub">On Wi-Fi, when you open the app. You can undo it on the Mods page for 3 days.</string>
     <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s is on but not on this phone</item>

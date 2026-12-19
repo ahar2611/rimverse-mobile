@@ -224,6 +224,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
+        ModUpdater.autoInBackground(this);   // Settings > Downloads > Update mods automatically (off by default)
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;

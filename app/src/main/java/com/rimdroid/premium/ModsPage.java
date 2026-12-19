@@ -18,6 +18,7 @@ import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.CommunityRules;
 import com.rimdroid.mods.ModList;
 import com.rimdroid.mods.ModSorter;
+import com.rimdroid.mods.ModUpdateUndo;
 import com.rimdroid.mods.ModUpdates;
 
 import java.io.File;
@@ -239,6 +240,12 @@ final class ModsPage {
         List<ModSwitch.Pending> pending = new ArrayList<>();
         /** On in ModsConfig.xml but not on the phone: the game skips them (MissingMods). */
         List<MissingMods.Entry> missing = new ArrayList<>();
+        /** Mods with a newer Workshop version (ModUpdater's last check). */
+        List<ModList.Mod> outdated = new ArrayList<>();
+        /** The last update batch, while its earlier versions can still come back. */
+        List<String> undoNames = new ArrayList<>();
+        /** An update batch is downloading. */
+        boolean updating;
     }
 
     void refresh() {
@@ -251,6 +258,20 @@ final class ModsPage {
         new Thread(() -> {
             State s = load(app, gi);
             host.runOnUiThread(() -> fill(s));
+            // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
+            // (and no mobile data) what it finds starts updating right away.
+            if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
+                List<ModList.Mod> found = ModUpdater.check(app, s.dir);
+                if (found != null) {
+                    boolean auto = ModUpdater.autoUpdate() && !found.isEmpty() && !DataGuard.metered(app);
+                    State again = load(app, gi);
+                    again.votes = s.votes;
+                    host.runOnUiThread(() -> {
+                        if (auto && ModUpdater.update(host, gi, found)) { again.updating = true; followDownload(0); }
+                        fill(again);
+                    });
+                }
+            }
             // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
             Map<String, String> names = new java.util.LinkedHashMap<>();
             for (MissingMods.Entry e : MissingMods.findable(s.missing))
@@ -298,6 +319,13 @@ final class ModsPage {
             s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId,
                     WorkshopLookup.known(app, s.notes == null ? null : s.notes.workshopByPackage));
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
+        s.updating = WorkshopDownload.get().updating();
+        if (s.editable) {
+            long now = System.currentTimeMillis();
+            ModUpdateUndo.expire(s.dir, now);
+            s.outdated = ModUpdater.outdated(app, s.dir);
+            if (ModUpdateUndo.available(s.dir, now)) s.undoNames = ModUpdateUndo.names(s.dir);
+        }
         if (s.editable) {
             Set<Long> here = new HashSet<>();
             for (ModList.Mod m : s.mods) here.add(com.rimdroid.mods.ModUpdates.workshopId(m.folder));
@@ -422,7 +450,10 @@ final class ModsPage {
         yourCount.setText(own > 0 ? c.getString(R.string.pd_m_on, own) : "");
         searchBox.setVisibility(rows.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
         applyFilter();
-        if (!pendingSubs.isEmpty()) followDownload(0);
+        if (!pendingSubs.isEmpty() || s.updating) followDownload(0);
+        WorkshopDownload.Result ur = s.updating ? null : WorkshopDownload.get().takeUpdateResult();
+        if (ur != null && !ur.failed.isEmpty())
+            host.say(c.getString(R.string.pd_mu_failed, String.join(", ", ur.failed)), Haptics.WARNING);
         // The first time the list has an offer, its row is brought fully into view, clear of the fade.
         if (firstOffer != null && !offerShown) {
             offerShown = true;
@@ -466,7 +497,13 @@ final class ModsPage {
             return;
         }
         if (s.editable && !s.missing.isEmpty()) { fillMissing(s, h); return; }
-        if (s.offers.isEmpty()) { offerCard.setVisibility(View.GONE); return; }
+        if (s.updating) { fillUpdating(h); return; }
+        if (s.editable && !s.outdated.isEmpty()) { fillUpdates(s, h); return; }
+        if (s.offers.isEmpty()) {
+            if (s.editable && !s.undoNames.isEmpty()) { fillUpdateUndo(s, h); return; }
+            offerCard.setVisibility(View.GONE);
+            return;
+        }
         int n = s.offers.size();
         String title = n == 1
                 ? c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, 1, s.offers.get(0).mod.name)
@@ -554,7 +591,7 @@ final class ModsPage {
     }
 
     /** One slim line in the offer card: what it is, and one button that opens the rest. */
-    private void slimRow(CharSequence title, CharSequence button, boolean primary, Runnable action) {
+    private TextView slimRow(CharSequence title, CharSequence button, boolean primary, Runnable action) {
         offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10));
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -573,6 +610,110 @@ final class ModsPage {
         offerCard.addView(row, new LinearLayout.LayoutParams(-1, -2));
         offerCard.setOnClickListener(v -> action.run());
         offerCard.setVisibility(View.VISIBLE);
+        return t;
+    }
+
+    // ---- Workshop updates (ModUpdater) ------------------------------------------------------------
+
+    /** The update batch's line while it downloads; followDownload keeps it counting. */
+    private TextView updateLine;
+
+    private String updatingText() {
+        WorkshopDownload d = WorkshopDownload.get();
+        if (d.installing()) return c.getString(R.string.pd_mu_installing);
+        return c.getString(R.string.pd_mu_updating, Math.max(1, d.index()), Math.max(1, d.total()), d.percent());
+    }
+
+    private void fillUpdating(int h) {
+        Runnable cancel = () -> WorkshopDownload.get().cancel();
+        if (slimOffer) {
+            updateLine = slimRow(updatingText(), c.getString(android.R.string.cancel), false, cancel);
+            return;
+        }
+        updateLine = PdUi.text(c, updatingText(), 16, 700, PdUi.TEXT);
+        offerCard.addView(updateLine);
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mu_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        TextView stop = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(android.R.string.cancel), v -> cancel.run()));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, h);
+        sl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(stop, sl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** "3 mod updates · Update all". */
+    private void fillUpdates(State s, int h) {
+        int n = s.outdated.size();
+        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_title, 1, s.outdated.get(0).name)
+                : c.getResources().getQuantityString(R.plurals.pd_mu_title, n, n);
+        String label = c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
+        Runnable go = () -> updateMods(s, s.outdated);
+        if (slimOffer) { slimRow(title, label, true, go); return; }
+        offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mu_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        TextView b = PdUi.fitOneLine(PdUi.primaryButton(c, label, v -> go.run()));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, h);
+        bl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(b, bl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** "Updated 3 mods · Undo", while the earlier versions are kept. */
+    private void fillUpdateUndo(State s, int h) {
+        int n = s.undoNames.size();
+        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_updated, 1, s.undoNames.get(0))
+                : c.getResources().getQuantityString(R.plurals.pd_mu_updated, n, String.valueOf(n));
+        Runnable ask = () -> undoSheet(s);
+        if (slimOffer) { slimRow(title, c.getString(R.string.pd_ms_undo), false, ask); return; }
+        offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mu_undo_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        TextView b = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_ms_undo), v -> ask.run()));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, h);
+        bl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(b, bl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    private void updateMods(State s, List<ModList.Mod> mods) {
+        GameInstance gi = host.instance();
+        if (gi == null || !s.editable || mods.isEmpty()) return;
+        if (WorkshopDownload.get().isRunning()) { host.say(c.getString(R.string.pd_mu_wait), Haptics.WARNING); return; }
+        List<ModList.Mod> todo = new ArrayList<>(mods);
+        DataGuard.check(host, -1, () -> {
+            if (ModUpdater.update(host, gi, todo)) {
+                Haptics.play(host, Haptics.SUCCESS);
+                refresh();
+            } else {
+                host.say(c.getString(R.string.pd_mu_wait), Haptics.WARNING);
+            }
+        });
+    }
+
+    private void undoSheet(State s) {
+        if (!s.editable || s.undoNames.isEmpty()) return;
+        int n = s.undoNames.size();
+        File dir = s.dir;
+        Context app = c.getApplicationContext();
+        new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mu_undo_title, n))
+                .icon(R.drawable.ic_pd_s_restore, Sheet.TINT_AMBER)
+                .message(String.join(", ", s.undoNames) + "\n\n" + c.getString(R.string.pd_mu_undo_sheet))
+                .other(c.getString(R.string.pd_mu_keep), () -> new Thread(() -> {
+                    ModUpdateUndo.clear(dir);
+                    host.runOnUiThread(this::refresh);
+                }, "rd-mod-update-keep").start())
+                .confirm(c.getString(R.string.pd_ms_undo), false, () -> new Thread(() -> {
+                    boolean ok = ModUpdater.undo(app, dir);
+                    host.runOnUiThread(() -> {
+                        host.say(c.getString(ok ? R.string.pd_mu_undone : R.string.pd_m_failed), ok ? Haptics.SUCCESS : Haptics.ERROR);
+                        refresh();
+                    });
+                }, "rd-mod-update-undo").start())
+                .show();
     }
 
     /** Portrait: the missing mods' names and the three ways out, in a sheet. */
@@ -725,6 +866,7 @@ final class ModsPage {
             if (host.isFinishing() || group.getWindowToken() == null) { following = false; return; }
             if (WorkshopDownload.get().isRunning()) {
                 for (Map.Entry<ModSwitch.Pending, TextView> e : pendingSubs.entrySet()) e.getValue().setText(pendingText(e.getKey()));
+                if (updateLine != null && WorkshopDownload.get().updating()) updateLine.setText(updatingText());
                 followDownload(tick + 1);
             } else {
                 following = false;
@@ -982,6 +1124,22 @@ final class ModsPage {
             LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-2, -2);
             flp.topMargin = PdUi.dp(c, 2);
             ((LinearLayout) row.getChildAt(0)).addView(found, flp);
+        }
+        // A newer Workshop version: one tap updates just this mod.
+        if (row.getChildAt(0) instanceof LinearLayout && s.editable) {
+            boolean outdated = false;
+            for (ModList.Mod o : s.outdated) if (o.folder.equals(m.folder)) outdated = true;
+            long wid = ModUpdates.workshopId(m.folder);
+            boolean busy = s.updating && wid > 0 && WorkshopDownload.get().busyWith(wid);
+            if (outdated || busy) {
+                TextView up = PdUi.text(c, c.getString(busy ? R.string.pd_mu_row_updating : R.string.pd_mu_row_ready), 13, 600, PdUi.AMBER_TEXT);
+                up.setMinHeight(PdUi.dp(c, 32));
+                up.setGravity(Gravity.CENTER_VERTICAL);
+                if (!busy) up.setOnClickListener(v -> updateMods(s, Collections.singletonList(m)));
+                LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(-2, -2);
+                ulp.topMargin = PdUi.dp(c, 2);
+                ((LinearLayout) row.getChildAt(0)).addView(up, ulp);
+            }
         }
         // A mod that fights the touch UI stays off for players (Developer mode may still try it).
         boolean blocked = note != null && note.conflict() && !SettingsPage.devMode();
