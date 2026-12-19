@@ -871,7 +871,7 @@ In the cloud: %2$s
     <string name="pd_x_core_ui">Rimverse Mobile UI</string>
     <string name="pd_x_core_ui_sub">Makes the game touch-friendly</string>
     <string name="pd_x_core_harmony">Harmony</string>
-    <string name="pd_x_core_harmony_sub">Always up to date</string>
+    <string name="pd_x_core_harmony_sub">Required for Rimverse Mobile UI</string>
     <string name="pd_x_aside">Off while %1$s is on</string>
     <string name="pd_x_aside_note">Steps aside by itself while %1$s is on.</string>
     <string name="pd_x_adds">What it adds</string>
