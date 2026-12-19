@@ -719,6 +719,19 @@ final class ModsPage {
                 .show();
     }
 
+    /** The mod menu's "Undo update": this mod alone goes back to its earlier version. */
+    private void undoOne(State s, String oldFolder) {
+        File dir = s.dir;
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            boolean ok = ModUpdater.undoOne(app, dir, oldFolder);
+            host.runOnUiThread(() -> {
+                host.say(c.getString(ok ? R.string.pd_mu_undone_one : R.string.pd_m_failed), ok ? Haptics.SUCCESS : Haptics.ERROR);
+                refresh();
+            });
+        }, "rd-mod-update-undo-one").start();
+    }
+
     /** Portrait: the missing mods' names and the three ways out, in a sheet. */
     private void missingSheet(State s, Map<Long, String> get, boolean busy, List<MissingMods.Entry> look) {
         int n = s.missing.size();
@@ -1248,9 +1261,18 @@ final class ModsPage {
         ModNotes.Note note = s.notes == null ? null : s.notes.find(s.workshopIds.get(m.packageId), m.packageId);
         // The launcher's own copies (Mobile UI, the Harmony it needs) would only come back on Play.
         boolean removable = m.canDelete() && s.editable && !BundledMobileUiMod.isBundledCopy(m.folder);
-        if (wid <= 0 && !removable && note == null) return;
+        // Its own update, and Undo while the earlier version is kept (Arsen, Dec 19).
+        boolean outdated = false;
+        for (ModList.Mod o : s.outdated) if (o.folder.equals(m.folder)) outdated = true;
+        boolean busy = s.updating && wid > 0 && WorkshopDownload.get().busyWith(wid);
+        String undoFolder = s.editable ? ModUpdateUndo.oldFolderFor(s.dir, m.folder.getName()) : null;
+        if (wid <= 0 && !removable && note == null && undoFolder == null) return;
         Sheet sheet = new Sheet(host, m.name);
         if (note != null && !note.note.isEmpty()) sheet.message(note.note);
+        if (outdated && !busy && s.editable) sheet.item(R.drawable.ic_pd_s_download, c.getString(R.string.pd_mu_menu_update),
+                () -> updateMods(s, Collections.singletonList(m)));
+        if (undoFolder != null && !busy) sheet.item(R.drawable.ic_pd_s_restore, c.getString(R.string.pd_mu_menu_undo),
+                () -> undoOne(s, undoFolder));
         if (wid > 0) sheet.item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_m_workshop_page),
                 () -> host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid));
         if (removable) sheet.danger(c.getString(R.string.pd_m_remove), () -> new Sheet(host, c.getString(R.string.pd_m_remove_title, m.name)).icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN)

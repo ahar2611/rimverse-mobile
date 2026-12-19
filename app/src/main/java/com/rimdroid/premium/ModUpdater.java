@@ -184,6 +184,14 @@ final class ModUpdater {
         return ok;
     }
 
+    /** Undo for one mod (its old folder name, ModUpdateUndo.oldFolderFor); its update waits again. */
+    static boolean undoOne(Context c, File dir, String oldFolder) {
+        if (InstanceShortcuts.isGameRunning(c) || oldFolder == null) return false;
+        boolean ok = ModUpdateUndo.undo(dir, oldFolder);
+        if (ok) remember(c, dir, java.util.Collections.singleton(oldFolder));
+        return ok;
+    }
+
     /**
      * When the app opens: with auto-update on, the game closed and Wi-Fi (no mobile data), checks
      * (every {@link #CHECK_EVERY_MS}) and updates what has an update. Quiet: the Mods page shows the

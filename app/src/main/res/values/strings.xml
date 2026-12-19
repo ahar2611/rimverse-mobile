@@ -1438,6 +1438,10 @@ In the cloud: %2$s
     <string name="pd_mu_undo_sheet">Use this if an update broke something. The updates will be offered again later.</string>
     <string name="pd_mu_keep">Keep the updates</string>
     <string name="pd_mu_undone">Back to the earlier versions</string>
+    <string name="pd_mu_undone_one">Back to the earlier version</string>
+    <!-- A mod's long-press menu -->
+    <string name="pd_mu_menu_update">Update</string>
+    <string name="pd_mu_menu_undo">Undo update</string>
     <string name="pd_set_auto_mods">Update mods automatically</string>
     <string name="pd_set_auto_mods_sub">On Wi-Fi, when you open the app. You can undo it on the Mods page for 3 days.</string>
     <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
