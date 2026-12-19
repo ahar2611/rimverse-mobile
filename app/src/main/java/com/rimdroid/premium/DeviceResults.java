@@ -128,6 +128,8 @@ public final class DeviceResults {
             o.addProperty("fps1Low", percentile(0.01));
             // Frames of over 100 ms per minute: the hitches a per-second frame rate averages away.
             o.addProperty("stuttersPerMin", Math.round(stutters * 600.0 / seconds) / 10.0);
+            // X8: the preset that ran, so the weekly phone ranking compares like with like.
+            try { o.addProperty("preset", cap(PerfPreset.effective(c))); } catch (Throwable ignored) { }
             o.addProperty("sessionMin", seconds / 60);
             if (colonists > 0) o.addProperty("colonists", colonists);
             if (mapSize > 0) o.addProperty("mapSize", mapSize);
@@ -418,6 +420,14 @@ public final class DeviceResults {
         for (String k : new String[] { "crashed", "exitReason" })
             if (session.has(k)) o.add(k, session.get(k));
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc" })
+            if (session.has(k)) o.add(k, session.get(k));
+        // X8 phone classes: the raw chip id, the class it got and the preset and hitches it ran with,
+        // for the weekly ranking that tunes phone-classes.json (contract: discord/data-api.md).
+        String soc = android.os.Build.SOC_MODEL;
+        if (soc != null && !soc.isEmpty()) o.addProperty("soc", soc);
+        try { o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT)); }
+        catch (Throwable ignored) { }
+        for (String k : new String[] { "preset", "stuttersPerMin" })
             if (session.has(k)) o.add(k, session.get(k));
         return o;
     }

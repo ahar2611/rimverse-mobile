@@ -1,0 +1,988 @@
+{
+ "version": 1,
+ "date": "2026-12-19",
+ "about": "Starting phone class per chip for Rimverse Mobile. The app matches Build.SOC_MODEL against soc and uses class; memory still decides first (6 GB or less is low, high needs 8 GB). Chips not listed use the app's built-in rules.",
+ "scores": {
+  "cpu": "Geekbench 5 single-core, Notebookcheck average",
+  "gpu": "GFXBench 3.1 Manhattan ES 3.1 offscreen fps, Notebookcheck average"
+ },
+ "cutoffs": {
+  "high": {
+   "cpu": 1300,
+   "gpu": 140
+  },
+  "low": {
+   "cpu": 700,
+   "gpu": 40
+  },
+  "noBcLean": 1.2
+ },
+ "ram": {
+  "lowMaxGb": 6,
+  "highMinGb": 8
+ },
+ "chips": [
+  {
+   "soc": [
+    "SM8850"
+   ],
+   "name": "Snapdragon 8 Elite Gen 5",
+   "gpuName": "Adreno 840",
+   "cpu": 2428,
+   "gpu": 360,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck (gpu est)"
+  },
+  {
+   "soc": [
+    "SM8845"
+   ],
+   "name": "Snapdragon 8 Gen 5",
+   "gpuName": "Adreno 829",
+   "cpu": 1897,
+   "gpu": 250,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck (gpu est)"
+  },
+  {
+   "soc": [
+    "SM8750"
+   ],
+   "name": "Snapdragon 8 Elite",
+   "gpuName": "Adreno 830",
+   "cpu": 2202,
+   "gpu": 296,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck (anchor: Galaxy S25 Ultra)"
+  },
+  {
+   "soc": [
+    "SM8735"
+   ],
+   "name": "Snapdragon 8s Gen 4",
+   "gpuName": "Adreno 825",
+   "cpu": 1574,
+   "gpu": 254,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8650"
+   ],
+   "name": "Snapdragon 8 Gen 3",
+   "gpuName": "Adreno 750",
+   "cpu": 1676,
+   "gpu": 248,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8635"
+   ],
+   "name": "Snapdragon 8s Gen 3",
+   "gpuName": "Adreno 735",
+   "cpu": 1449,
+   "gpu": 176,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8550"
+   ],
+   "name": "Snapdragon 8 Gen 2",
+   "gpuName": "Adreno 740",
+   "cpu": 1489,
+   "gpu": 213,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8475"
+   ],
+   "name": "Snapdragon 8+ Gen 1",
+   "gpuName": "Adreno 730",
+   "cpu": 1321,
+   "gpu": 143,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8450"
+   ],
+   "name": "Snapdragon 8 Gen 1",
+   "gpuName": "Adreno 730",
+   "cpu": 1236,
+   "gpu": 143,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8350"
+   ],
+   "name": "Snapdragon 888 / 888+",
+   "gpuName": "Adreno 660",
+   "cpu": 1129,
+   "gpu": 95,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8250"
+   ],
+   "name": "Snapdragon 865 / 870",
+   "gpuName": "Adreno 650",
+   "cpu": 910,
+   "gpu": 88,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM8150"
+   ],
+   "name": "Snapdragon 855 / 860",
+   "gpuName": "Adreno 640",
+   "cpu": 744,
+   "gpu": 69,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7750"
+   ],
+   "name": "Snapdragon 7 Gen 4",
+   "gpuName": "Adreno 722",
+   "cpu": 1005,
+   "gpu": 124,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7675"
+   ],
+   "name": "Snapdragon 7+ Gen 3",
+   "gpuName": "Adreno 732",
+   "cpu": 1134,
+   "gpu": 191,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7635"
+   ],
+   "name": "Snapdragon 7s Gen 3",
+   "gpuName": "Adreno 710",
+   "cpu": 883,
+   "gpu": 53,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7550"
+   ],
+   "name": "Snapdragon 7 Gen 3",
+   "gpuName": "Adreno 720",
+   "cpu": 874,
+   "gpu": 84,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7475"
+   ],
+   "name": "Snapdragon 7+ Gen 2",
+   "gpuName": "Adreno 725",
+   "cpu": 1225,
+   "gpu": 137,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7450"
+   ],
+   "name": "Snapdragon 7 Gen 1",
+   "gpuName": "Adreno 644",
+   "cpu": 786,
+   "gpu": 65,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7435"
+   ],
+   "name": "Snapdragon 7s Gen 2",
+   "gpuName": "Adreno 710",
+   "cpu": 788,
+   "gpu": 53,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7350"
+   ],
+   "name": "Snapdragon 780G",
+   "gpuName": "Adreno 642",
+   "cpu": 809,
+   "gpu": 65,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7325"
+   ],
+   "name": "Snapdragon 778G / 782G",
+   "gpuName": "Adreno 642L",
+   "cpu": 787,
+   "gpu": 57,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7250"
+   ],
+   "name": "Snapdragon 765G",
+   "gpuName": "Adreno 620",
+   "cpu": 606,
+   "gpu": 37,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7225"
+   ],
+   "name": "Snapdragon 750G",
+   "gpuName": "Adreno 619",
+   "cpu": 643,
+   "gpu": 34,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7150"
+   ],
+   "name": "Snapdragon 730G / 732G",
+   "gpuName": "Adreno 618",
+   "cpu": 547,
+   "gpu": 30,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM7125"
+   ],
+   "name": "Snapdragon 720G",
+   "gpuName": "Adreno 618",
+   "cpu": 567,
+   "gpu": 30,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6650"
+   ],
+   "name": "Snapdragon 6 Gen 4",
+   "gpuName": "Adreno 810",
+   "cpu": 800,
+   "gpu": 62,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck (cpu est)"
+  },
+  {
+   "soc": [
+    "SM6475"
+   ],
+   "name": "Snapdragon 6 Gen 3",
+   "gpuName": "Adreno 710",
+   "cpu": 786,
+   "gpu": 53,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6450"
+   ],
+   "name": "Snapdragon 6 Gen 1",
+   "gpuName": "Adreno 710",
+   "cpu": 732,
+   "gpu": 53,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6375"
+   ],
+   "name": "Snapdragon 695 / 6s Gen 3",
+   "gpuName": "Adreno 619",
+   "cpu": 674,
+   "gpu": 34,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6350"
+   ],
+   "name": "Snapdragon 690",
+   "gpuName": "Adreno 619L",
+   "cpu": 600,
+   "gpu": 26,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6225"
+   ],
+   "name": "Snapdragon 680 / 685",
+   "gpuName": "Adreno 610",
+   "cpu": 440,
+   "gpu": 13,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck (anchor: Redmi Note 12 (4G))"
+  },
+  {
+   "soc": [
+    "SM6150"
+   ],
+   "name": "Snapdragon 675",
+   "gpuName": "Adreno 612",
+   "cpu": 486,
+   "gpu": 15,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6125"
+   ],
+   "name": "Snapdragon 665",
+   "gpuName": "Adreno 610",
+   "cpu": 311,
+   "gpu": 13,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM6115"
+   ],
+   "name": "Snapdragon 662",
+   "gpuName": "Adreno 610",
+   "cpu": 309,
+   "gpu": 13,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM4450"
+   ],
+   "name": "Snapdragon 4 Gen 2",
+   "gpuName": "Adreno 613",
+   "cpu": 687,
+   "gpu": 20,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM4375"
+   ],
+   "name": "Snapdragon 4 Gen 1",
+   "gpuName": "Adreno 619",
+   "cpu": 642,
+   "gpu": 34,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck (anchor: Redmi Note 12 (5G))"
+  },
+  {
+   "soc": [
+    "SM4350"
+   ],
+   "name": "Snapdragon 480 / 480+",
+   "gpuName": "Adreno 619",
+   "cpu": 510,
+   "gpu": 34,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "SM4250"
+   ],
+   "name": "Snapdragon 460",
+   "gpuName": "Adreno 610",
+   "cpu": 254,
+   "gpu": 13,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6993"
+   ],
+   "name": "Dimensity 9500",
+   "gpuName": "Mali-G1-Ultra MC12",
+   "cpu": 2392,
+   "gpu": 346,
+   "noBc": true,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6991"
+   ],
+   "name": "Dimensity 9400 / 9400+",
+   "gpuName": "Immortalis-G925 MC12",
+   "cpu": 1870,
+   "gpu": 315,
+   "noBc": true,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6989"
+   ],
+   "name": "Dimensity 9300 / 9300+",
+   "gpuName": "Immortalis-G720 MC12",
+   "cpu": 1604,
+   "gpu": 241,
+   "noBc": true,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6985"
+   ],
+   "name": "Dimensity 9200 / 9200+",
+   "gpuName": "Immortalis-G715 MC11",
+   "cpu": 1246,
+   "gpu": 113,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6983"
+   ],
+   "name": "Dimensity 9000 / 9000+",
+   "gpuName": "Mali-G710 MC10",
+   "cpu": 1248,
+   "gpu": 149,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6899"
+   ],
+   "name": "Dimensity 8400",
+   "gpuName": "Mali-G720 MC7",
+   "cpu": 1160,
+   "gpu": 188,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6897"
+   ],
+   "name": "Dimensity 8300",
+   "gpuName": "Mali-G615 MC6",
+   "cpu": 1044,
+   "gpu": 163,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6896"
+   ],
+   "name": "Dimensity 8200",
+   "gpuName": "Mali-G610 MC6",
+   "cpu": 1015,
+   "gpu": 99,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6895"
+   ],
+   "name": "Dimensity 8100",
+   "gpuName": "Mali-G610 MC6",
+   "cpu": 907,
+   "gpu": 99,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6893"
+   ],
+   "name": "Dimensity 1200 / 1300 / 8020 / 8050",
+   "gpuName": "Mali-G77 MC9",
+   "cpu": 833,
+   "gpu": 78,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6891"
+   ],
+   "name": "Dimensity 1100",
+   "gpuName": "Mali-G77 MC9",
+   "cpu": 655,
+   "gpu": 78,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6886"
+   ],
+   "name": "Dimensity 7200",
+   "gpuName": "Mali-G610 MC4",
+   "cpu": 889,
+   "gpu": 73,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6878"
+   ],
+   "name": "Dimensity 7300 / 7400",
+   "gpuName": "Mali-G615 MC2",
+   "cpu": 805,
+   "gpu": 56,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6877"
+   ],
+   "name": "Dimensity 900 / 920 / 1080 / 7050",
+   "gpuName": "Mali-G68 MC4",
+   "cpu": 765,
+   "gpu": 42,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6855"
+   ],
+   "name": "Dimensity 930 / 7020 / 7025",
+   "gpuName": "IMG BXM-8-256",
+   "cpu": 697,
+   "gpu": 35,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck (PowerVR)"
+  },
+  {
+   "soc": [
+    "MT6853"
+   ],
+   "name": "Dimensity 720 / 800U",
+   "gpuName": "Mali-G57 MC3",
+   "cpu": 599,
+   "gpu": 28,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6835"
+   ],
+   "name": "Dimensity 6100+ / 6300",
+   "gpuName": "Mali-G57 MC2",
+   "cpu": 530,
+   "gpu": 25,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6833"
+   ],
+   "name": "Dimensity 700 / 6020 / 6080",
+   "gpuName": "Mali-G57 MC2",
+   "cpu": 547,
+   "gpu": 25,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6789"
+   ],
+   "name": "Helio G99 / G100",
+   "gpuName": "Mali-G57 MC2",
+   "cpu": 548,
+   "gpu": 25,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6781"
+   ],
+   "name": "Helio G96",
+   "gpuName": "Mali-G57 MC2",
+   "cpu": 528,
+   "gpu": 25,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6785"
+   ],
+   "name": "Helio G90T / G95",
+   "gpuName": "Mali-G76 MC4",
+   "cpu": 510,
+   "gpu": 30,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6769"
+   ],
+   "name": "Helio G70 / G80 / G85 / G88",
+   "gpuName": "Mali-G52 MC2",
+   "cpu": 365,
+   "gpu": 15,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "MT6765"
+   ],
+   "name": "Helio G35 / G37 / P35",
+   "gpuName": "PowerVR GE8320",
+   "cpu": 170,
+   "gpu": 7,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck (PowerVR)"
+  },
+  {
+   "soc": [
+    "S5E9965"
+   ],
+   "name": "Exynos 2600",
+   "gpuName": "Xclipse 960",
+   "cpu": 2139,
+   "gpu": 333,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E9955"
+   ],
+   "name": "Exynos 2500",
+   "gpuName": "Xclipse 950",
+   "cpu": 1687,
+   "gpu": 268,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E9945"
+   ],
+   "name": "Exynos 2400 / 2400e",
+   "gpuName": "Xclipse 940",
+   "cpu": 1560,
+   "gpu": 230,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E9925"
+   ],
+   "name": "Exynos 2200",
+   "gpuName": "Xclipse 920",
+   "cpu": 1150,
+   "gpu": 125,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E9840"
+   ],
+   "name": "Exynos 2100",
+   "gpuName": "Mali-G78 MP14",
+   "cpu": 1100,
+   "gpu": 83,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E8855"
+   ],
+   "name": "Exynos 1580",
+   "gpuName": "Xclipse 540",
+   "cpu": 1020,
+   "gpu": 85,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E8845"
+   ],
+   "name": "Exynos 1480",
+   "gpuName": "Xclipse 530",
+   "cpu": 891,
+   "gpu": 67,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E8835"
+   ],
+   "name": "Exynos 1380",
+   "gpuName": "Mali-G68 MP5",
+   "cpu": 783,
+   "gpu": 52,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E8825"
+   ],
+   "name": "Exynos 1280",
+   "gpuName": "Mali-G68 MP4",
+   "cpu": 740,
+   "gpu": 42,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E8535"
+   ],
+   "name": "Exynos 1330",
+   "gpuName": "Mali-G68 MP2",
+   "cpu": 729,
+   "gpu": 24,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "S5E3830"
+   ],
+   "name": "Exynos 850",
+   "gpuName": "Mali-G52 MP1",
+   "cpu": 178,
+   "gpu": 9,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "GS101",
+    "TENSOR"
+   ],
+   "name": "Tensor G1",
+   "gpuName": "Mali-G78 MP20",
+   "cpu": 1041,
+   "gpu": 65,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "GS201",
+    "TENSOR G2"
+   ],
+   "name": "Tensor G2",
+   "gpuName": "Mali-G710 MP7",
+   "cpu": 1049,
+   "gpu": 97,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "ZUMA",
+    "TENSOR G3"
+   ],
+   "name": "Tensor G3",
+   "gpuName": "Mali-G715 MP7",
+   "cpu": 1267,
+   "gpu": 135,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "ZUMAPRO",
+    "TENSOR G4"
+   ],
+   "name": "Tensor G4",
+   "gpuName": "Mali-G715 MP7",
+   "cpu": 1374,
+   "gpu": 135,
+   "noBc": true,
+   "byScore": "mid",
+   "class": "mid",
+   "src": "Notebookcheck"
+  },
+  {
+   "soc": [
+    "LAGA",
+    "TENSOR G5"
+   ],
+   "name": "Tensor G5",
+   "gpuName": "IMG DXT-48-1536",
+   "cpu": 1633,
+   "gpu": 183,
+   "noBc": true,
+   "byScore": "high",
+   "class": "high",
+   "src": "Notebookcheck (PowerVR)"
+  }
+ ]
+}
