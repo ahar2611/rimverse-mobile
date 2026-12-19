@@ -88,6 +88,10 @@ final class Sheet {
     /** Own content under the title (the app icon grid), scrolling like the rows do. */
     Sheet content(View v) { this.content = v; return this; }
 
+    /** Runs once when the sheet goes away, however it was closed (after any button's own action). */
+    Sheet onClose(Runnable r) { this.onClose = r; return this; }
+    private Runnable onClose;
+
     /** Landscape: up to 640 dp wide instead of 380, for content in two columns. */
     Sheet wide() { this.wide = true; return this; }
 
@@ -361,6 +365,11 @@ final class Sheet {
                 holdBlur(1);
                 d.held = true;
                 d.setOnDismissListener(x -> d.letGoOfPage());
+            }
+            if (onClose != null) {
+                Runnable closed = onClose;
+                boolean held = d.held;
+                d.setOnDismissListener(x -> { if (held) d.letGoOfPage(); closed.run(); });
             }
             card.overBlur(blur);
             w.setAttributes(lp);

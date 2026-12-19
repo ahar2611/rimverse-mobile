@@ -1201,12 +1201,14 @@ public class PremiumActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             if (gi != null) CrashWatch.restoreMods(gi);
-            boolean ask = DeviceResults.afterGame(app);
+            // How the game ended first: the session summary says whether it crashed.
             CrashWatch.Crash crash = CrashWatch.check(app);
+            int next = DeviceResults.afterGame(app);
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
-                int[] slow = ask ? null : DeviceResults.slowTipDue();
-                if (ask) ui.post(() -> { if (!isFinishing()) askDeviceResults(); });
+                int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
+                if (next == DeviceResults.ASK_SHARE) ui.post(() -> { if (!isFinishing()) askDeviceResults(); });
                 else if (slow != null) ui.post(() -> { if (!isFinishing()) slowTip(slow[0], slow[1]); });
+                else if (next == DeviceResults.ASK_RATING) ui.post(() -> { if (!isFinishing()) askRating(); });
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
@@ -1219,6 +1221,40 @@ public class PremiumActivity extends AppCompatActivity {
      * for joining, and may the app share how the game runs on this phone (D2)? Allow / No thanks
      * both end the asking; Settings > Privacy changes it later.
      */
+    /**
+     * "How did it run?" (Dec 19, Arsen): after a game of 5+ minutes, at most once a day, while the
+     * player shares results. One tap on a face sends it; a sad face also offers the report form.
+     * Three closes in a row without a face end the asking.
+     */
+    private void askRating() {
+        GameInstance gi = instance();
+        android.content.Context app = getApplicationContext();
+        boolean[] answered = { false };
+        java.util.function.Consumer<String> rate = r -> {
+            answered[0] = true;
+            DeviceResults.rated(true);
+            com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
+            extra.addProperty("rating", r);
+            new Thread(() -> ReportSender.quick(app, gi, ReportSender.KIND_RATING, extra), "rd-rating").start();
+            if ("bad".equals(r)) {
+                new Sheet(this, getString(R.string.pd_rate_bad_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                        .message(getString(R.string.pd_rate_bad_meta))
+                        .cancelLabel(getString(R.string.pd_crash_not_now))
+                        .confirm(getString(R.string.pd_rate_bad_tell), false, () -> openReportForm("performance"))
+                        .show();
+            } else {
+                say(getString(R.string.pd_rate_thanks), Haptics.SUCCESS);
+            }
+        };
+        new Sheet(this, getString(R.string.pd_rate_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_rate_meta))
+                .item(getString(R.string.pd_rate_good), () -> rate.accept("good"))
+                .item(getString(R.string.pd_rate_ok), () -> rate.accept("ok"))
+                .item(getString(R.string.pd_rate_bad), () -> rate.accept("bad"))
+                .onClose(() -> { if (!answered[0]) DeviceResults.rated(false); })
+                .show();
+    }
+
     private void betaWelcome() {
         if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
         if (model == null || model.instance == null || !model.instance.isInstalled() || InstanceShortcuts.isGameRunning(this)) return;
@@ -1227,7 +1263,10 @@ public class PremiumActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Sheet(this, getString(R.string.pd_bw_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
                 .message(getString(R.string.pd_bw_meta))
-                .other(getString(R.string.pd_bw_no), () -> DeviceResults.setSwitchedOn(false))
+                .other(getString(R.string.pd_bw_no), () -> {
+                    DeviceResults.setSwitchedOn(false);
+                    say(getString(R.string.pd_bw_off_done));
+                })
                 .confirm(getString(R.string.pd_bw_yes), false, () -> {
                     DeviceResults.setSwitchedOn(true);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
@@ -1272,16 +1311,28 @@ public class PremiumActivity extends AppCompatActivity {
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
-        Runnable share = this::reportProblem;
         if (crash.startsBadly || autosave == null) {
             if (autosave != null) sh.item(R.drawable.ic_pd_s_restore, getString(R.string.pd_crash_restore), restore);
-            sh.item(R.drawable.ic_pd_s_share, getString(R.string.pd_crash_share), share);
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
         } else {
             sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
-            sh.item(R.drawable.ic_pd_s_share, getString(R.string.pd_crash_share), share);
             sh.confirm(getString(R.string.pd_crash_restore), false, restore);
         }
+        // Dec 19 (Arsen, "We need data"): what happened goes to us when the sheet closes, whichever
+        // way, unless the player turns this switch off. One tap at most.
+        com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, true);
+        android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
+        row.setOnClickListener(v -> send.toggle());
+        sh.content(row);
+        GameInstance gi = instance();
+        android.content.Context app = getApplicationContext();
+        sh.onClose(() -> {
+            if (!send.isChecked() || gi == null) return;
+            com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
+            extra.add("crash", CrashWatch.crashObject());
+            new Thread(() -> ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra), "rd-crash-send").start();
+            say(getString(R.string.pd_crash_sent), Haptics.SUCCESS);
+        });
         sh.show();
     }
 

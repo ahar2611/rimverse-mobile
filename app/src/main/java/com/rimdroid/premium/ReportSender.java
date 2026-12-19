@@ -129,6 +129,41 @@ final class ReportSender {
         }
     }
 
+    // ---- One-tap reports (Dec 19, beta.3): Send to devs, a crash, How did it run? ----
+
+    static final String KIND_SEND = "send", KIND_CRASH = "crash", KIND_RATING = "rating";
+
+    /**
+     * Builds and sends a report of {@code kind} with no form: the phone's details, the last
+     * session, and for send/crash the game's log (crash: also Android's trace of the crash, when
+     * there is one). {@code extra} is added to the report JSON (crash object, rating, note). Queued
+     * when offline, like the form's. Call off the UI thread; null when it couldn't be built.
+     */
+    static Outcome quick(Context c, GameInstance gi, String kind, JsonObject extra) {
+        JsonObject report = new JsonObject();
+        report.addProperty("installId", installId());
+        report.addProperty("kind", kind);
+        if (KIND_CRASH.equals(kind)) report.addProperty("area", "crash");
+        else if (KIND_SEND.equals(kind)) report.addProperty("area", "performance");
+        if (extra != null) for (Map.Entry<String, com.google.gson.JsonElement> e : extra.entrySet()) report.add(e.getKey(), e.getValue());
+        report.add("info", info(c, gi));
+        report.add("session", DeviceResults.sessionObject(c, KIND_SEND.equals(kind)));
+        File dir = build(c, gi, report, !KIND_RATING.equals(kind), null);
+        if (dir == null) return null;
+        if (KIND_CRASH.equals(kind)) {
+            File trace = CrashWatch.traceFile(c);
+            if (trace.isFile() && trace.length() <= TRACE_MAX) {
+                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable ignored) { }
+            }
+            trace.delete();
+        }
+        Outcome o = send(dir);
+        if (o.kind == Outcome.Kind.QUEUED) ReportJob.schedule(c);
+        return o;
+    }
+
+    static final int TRACE_MAX = 512 * 1024;
+
     // ---- Building a report on disk (so a queued one survives the app closing) ----
 
     /**
@@ -239,11 +274,12 @@ final class ReportSender {
     /** Sends one built report. Sent or refused: its folder is removed. Otherwise it stays queued. */
     static Outcome send(File dir) {
         File json = new File(dir, "report.json"), log = new File(dir, "player.log.gz"), shot = new File(dir, "screenshot.jpg");
+        File trace = new File(dir, "trace.gz");
         try {
-            Result r = post(json, log, shot.isFile() ? shot : null);
+            Result r = post(json, log, shot.isFile() ? shot : null, trace);
             if (r.code == 413 && shot.isFile()) {   // too big: once more without the picture
                 shot.delete();
-                r = post(json, log, null);
+                r = post(json, log, null, trace);
             }
             JsonObject body = r.body != null ? parse(r.body) : null;
             if (r.code == 200) {
@@ -267,7 +303,7 @@ final class ReportSender {
 
     private static final class Result { int code; String body; }
 
-    private static Result post(File json, File log, File shot) throws java.io.IOException {
+    private static Result post(File json, File log, File shot, File trace) throws java.io.IOException {
         String boundary = "----rimverse" + UUID.randomUUID().toString().replace("-", "");
         HttpURLConnection h = (HttpURLConnection) new URL(ENDPOINT).openConnection();
         h.setConnectTimeout(15_000);
@@ -281,6 +317,7 @@ final class ReportSender {
             part(out, boundary, "report", null, "application/json", Files.readAllBytes(json.toPath()));
             if (log.isFile()) part(out, boundary, "log", "player.log.gz", "application/gzip", Files.readAllBytes(log.toPath()));
             if (shot != null) part(out, boundary, "screenshot", "screenshot.jpg", "image/jpeg", Files.readAllBytes(shot.toPath()));
+            if (trace.isFile()) part(out, boundary, "trace", "trace.gz", "application/gzip", Files.readAllBytes(trace.toPath()));
             out.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         }
         Result r = new Result();
