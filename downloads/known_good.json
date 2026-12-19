@@ -1,5 +1,5 @@
 {
-  "hold": "RimWorld 1.7.5041 (Dec 16) loses the start-page glass picture; In-Game UI is fixing the mod. Remove this line once the fix is checked on 5041.",
+  "hold": "RimWorld 1.7.5041 (Dec 16): its menu pictures went black under the launcher's texture shrink; fixed in launcher PR 78 (checked on the emulator Dec 18) but beta.2 players don't have it yet. Lift (5041 manifests in here) once a build with PR 78 is published and 5041's speed is checked.",
   "rimworld17": {
     "version": "1.7.5028",
     "build": 27117547,
