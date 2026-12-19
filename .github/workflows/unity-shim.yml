@@ -2,12 +2,11 @@
 # PIE x86_64 Linux executable — the thing box64 runs instead of the game's own non-PIE launcher on
 # devices where its fixed load address is already taken. No local Linux toolchain needed.
 #
-# Artifact: rd-unity-shim -> `rd_unity_shim.pack`, the gzipped ELF. Drop it into
-# app/src/main/assets/shim/ AS IS — UnityShimInstaller opens it through a GZIPInputStream, and the
-# compression is what stops the build's 16 KB page-alignment check from finding an ELF header in an
-# asset. Putting a BARE ELF there brings the warning back and makes the installer fail silently
-# (it catches the IOException and skips the swap), so 1.6 stops launching on the devices that need
-# the stand-in. At runtime it is deployed into an instance as "RimWorldLinux" (original kept as
+# Artifact: rd-unity-shim -> `rd_unity_shim.pack`, the gzipped ELF. Put it in downloads/ AS IS
+# (NOT in the APK's assets: one VirusTotal engine flagged the whole APK because of it, Dec 19) and
+# put the SHA-256 of the UNPACKED ELF in UnityShimInstaller.SHA256 in the same commit. The app
+# downloads it once, only when a RimWorld 1.6 instance exists, checks that hash, and keeps it in
+# files/shim/. At runtime it is deployed into an instance as "RimWorldLinux" (original kept as
 # RimWorldLinux.rdorig).
 
 name: Build Unity launcher shim

@@ -39,7 +39,19 @@ public final class UnityShimInstaller {
     private static final String BIN    = C.files.RIMWORLD_BIN;      // "RimWorldLinux"
     private static final String ORIG   = BIN + ".rdorig";
     private static final String MARKER = ".rd_unity_shim";
-    private static final String ASSET  = "shim/rd_unity_shim.pack";
+    /** Where the stand-in comes from. It is NOT in the APK: one antivirus engine on VirusTotal
+     *  (Jiangmin) flagged the whole APK as "Exploit.Linux.dzr" because of this tiny x86_64 launcher
+     *  (Dec 19, beta.3; found by the "Virus scan test" workflow: an APK with only this file kept is
+     *  still flagged, one without it is clean). Only RimWorld 1.6 on some devices needs it, so it is
+     *  fetched once, checked against SHA256 below, and kept in files/shim/. */
+    private static final String URL =
+            "https://raw.githubusercontent.com/ahar2611/rimverse-mobile/master/downloads/rd_unity_shim.pack";
+    /** SHA-256 of the unpacked ELF (shim/rd_unity_shim.c built by unity-shim.yml). Update it
+     *  together with downloads/rd_unity_shim.pack. */
+    private static final String SHA256 =
+            "e33d53cf6535889c255a969abd25e83997501c9ef67a62929013788a61831036";
+    private static final String LOCAL_DIR  = "shim";
+    private static final String LOCAL_NAME = "rd_unity_shim";
 
     private UnityShimInstaller() {}
 
@@ -64,18 +76,20 @@ public final class UnityShimInstaller {
             }
             if (!bin.isFile()) return;   // nothing installed here yet
 
+            File local = localCopy(ctx);
+            if (!local.isFile()) {
+                // ensureDownloaded runs at app start and at install time; this launch is offline
+                // or came first. The game tries its own launcher this time.
+                Log.w(TAG, "stand-in not downloaded yet (" + local + ")");
+                GameLauncher.postLog("RimWorld 1.6 needs a small launcher file on this device. "
+                        + "Open Rimverse once with internet so it can download it.");
+                return;
+            }
             File tmp = new File(instanceDir, BIN + ".rdtmp");
-            // Shipped gzip-compressed (".pack") so the build's 16 KB page-alignment check cannot
-            // find an ELF header in it. That check reads the CONTENT of every file in the APK, so
-            // renaming does not fool it, and ".gz" is worse — AGP's asset merger decompresses that
-            // back into a bare ELF. The alignment rule does not apply to this file in the first
-            // place: it is a GUEST x86_64 binary that box64 loads inside the emulation, never
-            // something Android's linker sees. Same trick, same reasoning, as
-            // RimWorldInstanceSetup.ensureGameFixAssets.
-            try (InputStream in = new java.util.zip.GZIPInputStream(ctx.getAssets().open(ASSET))) {
+            try (InputStream in = new java.io.FileInputStream(local)) {
                 copy(in, tmp);
             } catch (IOException e) {
-                Log.w(TAG, "no bundled stand-in (" + ASSET + "): " + e);
+                Log.w(TAG, "cannot copy the stand-in: " + e);
                 tmp.delete();
                 return;
             }
@@ -97,6 +111,71 @@ public final class UnityShimInstaller {
             Log.i(TAG, "stand-in installed in " + instanceDir.getName());
         } catch (Throwable t) {
             Log.w(TAG, "stand-in setup failed", t);
+        }
+    }
+
+    private static File localCopy(Context ctx) {
+        return new File(new File(ctx.getFilesDir(), LOCAL_DIR), LOCAL_NAME);
+    }
+
+    /**
+     * Downloads the stand-in once if any installed instance is RimWorld 1.6 and it is not here yet
+     * (or does not match SHA256). Blocking network call: run it off the UI thread. Never throws.
+     */
+    public static void ensureDownloaded(Context ctx, File instancesDir) {
+        try {
+            File local = localCopy(ctx);
+            if (local.isFile() && SHA256.equals(sha256(local))) return;
+            if (!anyVersion16(instancesDir)) return;
+            File dir = local.getParentFile();
+            if (dir == null || (!dir.isDirectory() && !dir.mkdirs())) return;
+            File tmp = new File(dir, LOCAL_NAME + ".part");
+            java.net.HttpURLConnection conn =
+                    (java.net.HttpURLConnection) new java.net.URL(URL).openConnection();
+            try {
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(15000);
+                if (conn.getResponseCode() != java.net.HttpURLConnection.HTTP_OK) {
+                    Log.w(TAG, "stand-in download: HTTP " + conn.getResponseCode());
+                    return;
+                }
+                // The file is gzip-compressed in the repository (".pack", as unity-shim.yml makes it).
+                try (InputStream in = new java.util.zip.GZIPInputStream(conn.getInputStream())) {
+                    copy(in, tmp);
+                }
+            } finally {
+                conn.disconnect();
+            }
+            if (!SHA256.equals(sha256(tmp))) {
+                Log.e(TAG, "stand-in download has the wrong SHA-256; discarded");
+                tmp.delete();
+                return;
+            }
+            if (!tmp.renameTo(local)) { tmp.delete(); return; }
+            Log.i(TAG, "stand-in downloaded (" + local.length() + " bytes)");
+        } catch (Throwable t) {
+            Log.w(TAG, "stand-in download failed (will retry next start): " + t);
+        }
+    }
+
+    private static boolean anyVersion16(File instancesDir) {
+        File[] dirs = instancesDir == null ? null : instancesDir.listFiles(File::isDirectory);
+        if (dirs == null) return false;
+        for (File d : dirs) if (isVersion16(d)) return true;
+        return false;
+    }
+
+    private static String sha256(File f) {
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
         }
     }
 

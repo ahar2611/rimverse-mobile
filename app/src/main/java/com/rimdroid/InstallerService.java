@@ -335,6 +335,8 @@ public class InstallerService extends Service {
         // Game-fix reference assets must exist before configure (steam-lib normalization reads
         // them from files/gamefix). Idempotent; normally a no-op after first app start.
         RimWorldInstanceSetup.ensureGameFixAssets(getApplicationContext());
+        // A new 1.6 instance may need RimWorld 1.6's relocatable launcher (downloaded, not bundled).
+        UnityShimInstaller.ensureDownloaded(getApplicationContext(), instanceDir.getParentFile());
         // Written for every 1.6 instance (box64 needs it if the instance is ever switched to it);
         // the message names the engine the instance will actually start on.
         if (RimWorldInstanceSetup.configureDetected(instanceDir))

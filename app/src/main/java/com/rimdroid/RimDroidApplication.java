@@ -29,6 +29,9 @@ public class RimDroidApplication extends Application {
             RimWorldInstanceSetup.ensureGameFixAssets(RimDroidApplication.this);
             RimWorldInstanceSetup.reconcileExistingInstances(
                     AppStorage.requireSingleton().getInstancesDir());
+            // RimWorld 1.6's relocatable launcher is downloaded, not bundled (see UnityShimInstaller).
+            UnityShimInstaller.ensureDownloaded(RimDroidApplication.this,
+                    AppStorage.requireSingleton().getInstancesDir());
         }, "rd-player-reconcile").start();
         // Apply the user's theme choice (System / Light / Dark) before any activity is shown.
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
