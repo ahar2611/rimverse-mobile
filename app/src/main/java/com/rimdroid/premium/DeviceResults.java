@@ -159,6 +159,7 @@ public final class DeviceResults {
         SharedPreferences p = prefs();
         long id = s.has("session") ? s.get("session").getAsLong() : 0;
         int minutes = s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0;
+        keepLastGame(s);
         if (id != 0 && id != p.getLong(KEY_LAST_SEEN, 0)) {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
@@ -170,6 +171,23 @@ public final class DeviceResults {
         }
         return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER;
     }
+
+    private static final String KEY_LAST_GAME = "pd_device_results_last_game";
+
+    /** The last colony session's frame rate, kept for "Copy phone + FPS" (the record itself is sent and deleted). */
+    private static void keepLastGame(JsonObject s) {
+        if (!s.has("fpsAvg")) return;
+        StringBuilder sb = new StringBuilder("last game ");
+        if (s.has("sessionMin")) sb.append(s.get("sessionMin").getAsInt()).append(" min: ");
+        sb.append(Math.round(s.get("fpsAvg").getAsDouble())).append(" fps avg");
+        if (s.has("fps1Low")) sb.append(", 1% low ").append(Math.round(s.get("fps1Low").getAsDouble()));
+        if (s.has("colonists")) sb.append(", ").append(s.get("colonists").getAsInt()).append(" colonists");
+        if (s.has("modsCount")) sb.append(", ").append(s.get("modsCount").getAsInt()).append(" mods");
+        prefs().edit().putString(KEY_LAST_GAME, sb.toString()).apply();
+    }
+
+    /** What keepLastGame kept, or null before the first colony session of 30 s or more. */
+    static String lastGame() { return prefs().getString(KEY_LAST_GAME, null); }
 
     /** Sends the waiting result if there is one and it may go. Call off the UI thread. */
     static void flush(Context c) {
@@ -284,7 +302,7 @@ public final class DeviceResults {
         return (maker == null || "unknown".equalsIgnoreCase(maker) ? "" : maker + " ") + model;
     }
 
-    private static String gpu() {
+    static String gpu() {
         try {
             com.rimdroid.GpuInfo g = com.rimdroid.GpuInfo.query();
             return g != null && g.renderer != null ? g.renderer : null;
@@ -294,7 +312,7 @@ public final class DeviceResults {
     }
 
     /** Memory as sold (12 for a phone that reports 11.2 GB): the next common size up. */
-    private static int ramGb(Context c) {
+    static int ramGb(Context c) {
         try {
             android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
             android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();

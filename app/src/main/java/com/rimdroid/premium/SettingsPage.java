@@ -331,7 +331,8 @@ final class SettingsPage {
             int k = PerfPreset.BATTERY.equals(cur) ? 0 : PerfPreset.SMOOTH.equals(cur) ? 2 : 1;
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
-            head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp()) : c.getString(heads[k]));
+            head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp())
+                    : PerfPreset.autoPicked() && k == 0 ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
@@ -365,6 +366,14 @@ final class SettingsPage {
         LinearLayout fpsr = PdUi.row(c, c.getString(R.string.pd_set_show_fps), c.getString(R.string.pd_set_show_fps_meta), fpsOn);
         fpsr.setOnClickListener(v -> fpsOn.toggle());
         PdUi.addRow(g, fpsr);
+        // The phone, its chip and the last game's frame rate in one line, for a post in Discord (Dec 19).
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_perf_copy), c.getString(R.string.pd_perf_copy_meta), null, v -> {
+            String line = DeviceClass.summary(c);
+            android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
+            if (cm == null) return;
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Rimverse phone + FPS", line));
+            host.say(c.getString(R.string.pd_perf_copied), Haptics.SUCCESS);
+        }));
 
         addSection(col, R.string.pd_perf_title, g);
     }
