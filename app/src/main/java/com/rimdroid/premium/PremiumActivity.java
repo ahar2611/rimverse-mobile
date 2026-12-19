@@ -1234,11 +1234,11 @@ public class PremiumActivity extends AppCompatActivity {
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
-                else if (next == DeviceResults.ASK_RATING) onLiveScreen(PremiumActivity::askRating);
+                else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
-            onLiveScreen(a -> a.showCrashSheet(crash, autosave));
+            onLiveScreen(a -> a.showCrashSheet(crash, autosave, gi));
         }, "rd-crash-check").start();
     }
 
@@ -1252,8 +1252,8 @@ public class PremiumActivity extends AppCompatActivity {
      * player shares results. One tap on a face sends it; a sad face also offers the report form.
      * Three closes in a row without a face end the asking.
      */
-    private void askRating() {
-        GameInstance gi = instance();
+    private void askRating(GameInstance played) {
+        GameInstance gi = played != null ? played : instance();
         android.content.Context app = getApplicationContext();
         boolean[] answered = { false };
         java.util.function.Consumer<String> rate = r -> {
@@ -1330,7 +1330,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showCrashSheet(CrashWatch.Crash crash, String autosave) {
+    private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed) {
         Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again
                         : autosave == null ? R.string.pd_crash_meta_no_save : R.string.pd_crash_meta))
@@ -1350,7 +1350,9 @@ public class PremiumActivity extends AppCompatActivity {
         android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
         row.setOnClickListener(v -> send.toggle());
         sh.content(row);
-        GameInstance gi = instance();
+        // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
+        // loaded its own model yet, and then nothing would be sent (launcher-1219c).
+        GameInstance gi = crashed != null ? crashed : instance();
         android.content.Context app = getApplicationContext();
         sh.onClose(() -> {
             if (!send.isChecked() || gi == null) return;
