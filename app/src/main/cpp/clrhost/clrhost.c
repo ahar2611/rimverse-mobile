@@ -124,9 +124,10 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset);
 // 10 = rd_clr_get_cover (S7: the shade, a system dialog or a call covers the game);
 // 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on);
-// 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch).
+// 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
+// 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 12
+#define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -152,6 +153,9 @@ static int g_cover = 0;
 // details, 5 plant planner, 6 colonist table. Bits 16 + N: group N has a switch in this launcher (the
 // mod counts a group the launcher does not name as on). -1 = not told (an older launcher): all on.
 static int g_extras = -1;
+// A8 (bridge 13): the phone's ringer mode as Android names it: 0 silent, 1 vibrate, 2 normal.
+// -1 = not told yet (treat as normal). Kept current by ClrActivity (RINGER_MODE_CHANGED_ACTION).
+static int g_ringer = -1;
 // Bit 0 stays set until the mod has read it once after focus came back, so a mod whose frames stop
 // while the shade is down still sees cover=1 on its first frame back.
 static int g_cover_latch = 0;
@@ -368,6 +372,22 @@ __attribute__((visibility("default"))) int rd_clr_get_cover(void) {
     if (!(g_cover & 1)) g_cover_latch = 0;   // focus is back: this read hands over the latched bit
     pthread_mutex_unlock(&g_bridge_lock);
     return v;
+}
+
+// A8 (bridge 13): see g_ringer. A plain read, fine to poll every frame. The mod goes quiet on 0 or 1
+// when its "Hush on silent" switch is on.
+__attribute__((visibility("default"))) int rd_clr_get_ringer_mode(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_ringer;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetRinger(JNIEnv* env, jclass clazz, jint mode) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_ringer = mode < 0 || mode > 2 ? -1 : (int)mode;
+    pthread_mutex_unlock(&g_bridge_lock);
 }
 
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCover(JNIEnv* env, jclass clazz, jint bits) {
