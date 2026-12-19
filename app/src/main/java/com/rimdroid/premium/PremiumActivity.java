@@ -220,7 +220,10 @@ public class PremiumActivity extends AppCompatActivity {
         // A mod that fights the touch UI was switched off at the last start: say so once, when Home
         // is really in view (not under Android's start screen, and not in the moment between Play
         // and the game, when the switch-off has only just been written). Until then it waits.
-        Runnable show = () -> ui.postDelayed(this::sayModsSwitchedOff, 600);
+        Runnable show = () -> {
+            ui.postDelayed(this::sayModsSwitchedOff, 600);
+            ui.postDelayed(this::betaWelcome, 900);
+        };
         if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
@@ -1200,12 +1203,49 @@ public class PremiumActivity extends AppCompatActivity {
             boolean ask = DeviceResults.afterGame(app);
             CrashWatch.Crash crash = CrashWatch.check(app);
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
+                int[] slow = ask ? null : DeviceResults.slowTipDue();
                 if (ask) ui.post(() -> { if (!isFinishing()) askDeviceResults(); });
+                else if (slow != null) ui.post(() -> { if (!isFinishing()) slowTip(slow[0], slow[1]); });
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
             ui.post(() -> { if (!isFinishing()) showCrashSheet(crash, autosave); });
         }, "rd-crash-check").start();
+    }
+
+    /**
+     * Beta testers, once, when Home first has a game to play (right after setup's download): thanks
+     * for joining, and may the app share how the game runs on this phone (D2)? Allow / No thanks
+     * both end the asking; Settings > Privacy changes it later.
+     */
+    private void betaWelcome() {
+        if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        if (model == null || model.instance == null || !model.instance.isInstalled() || InstanceShortcuts.isGameRunning(this)) return;
+        if (!DeviceResults.betaWelcomeDue()) return;
+        DeviceResults.betaWelcomeShown();
+        android.content.Context app = getApplicationContext();
+        new Sheet(this, getString(R.string.pd_bw_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_bw_meta))
+                .other(getString(R.string.pd_bw_no), () -> DeviceResults.setSwitchedOn(false))
+                .confirm(getString(R.string.pd_bw_yes), false, () -> {
+                    DeviceResults.setSwitchedOn(true);
+                    new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
+                })
+                .show();
+    }
+
+    /** The last game ran slow (DeviceResults.slowTipDue): one tap puts the game on Battery (30 fps, steadier). */
+    private void slowTip(int avg, int low) {
+        new Sheet(this, getString(R.string.pd_slow_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(low >= 0 ? getString(R.string.pd_slow_meta, avg, low) : getString(R.string.pd_slow_meta_avg, avg))
+                .other(getString(R.string.pd_crash_not_now), () -> DeviceResults.slowTipShown(true))
+                .confirm(getString(R.string.pd_slow_yes), false, () -> {
+                    DeviceResults.slowTipShown(false);
+                    PerfPreset.set(PerfPreset.BATTERY);
+                    say(getString(R.string.pd_slow_done), Haptics.SUCCESS);
+                })
+                .show();
+        DeviceResults.slowTipShown(false);   // shown: not again for this game, even if the sheet is just closed
     }
 
     /**
