@@ -748,6 +748,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // The phone's real screen for the mod's automatic UI size (inside the game Screen.dpi is
             // always 96 and the size is the render-scaled one).
             android.system.Os.setenv("RIMVERSE_DISPLAY", displaySpec(), true);
+            // HIGH / MID / LOW (DeviceClass): the mod picks its glass blur's cost by it.
+            android.system.Os.setenv("RIMVERSE_DEVICE_CLASS",
+                    com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this)).toUpperCase(java.util.Locale.ROOT), true);
             android.system.Os.setenv("RIMDROID_TEX_SHRINK_MIN", tier == com.rimdroid.InstanceSettings.TEX_ULTRA ? "512"
                     : tier == com.rimdroid.InstanceSettings.TEX_LOW ? "1024" : "2048", true);
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
