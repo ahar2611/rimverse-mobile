@@ -226,6 +226,7 @@ public class PremiumActivity extends AppCompatActivity {
         };
         if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
+        PhoneClasses.refreshInBackground(this);   // X8: the phone class list from rimverse.app
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         ModUpdater.autoInBackground(this);   // Settings > Downloads > Update mods automatically (off by default)
         new Thread(() -> {

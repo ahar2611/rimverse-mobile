@@ -82,6 +82,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetEaseOff(int value);
     private static native void nativeSetExtras(int mask);
     private static native void nativeSetCover(int bits);
+    private static native void nativeSetRinger(int mode);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
@@ -334,6 +335,34 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             setCover(2, inCall(am.getMode()));
         } catch (Throwable ignored) { callListener = null; }
     }
+    // A8 (bridge 13): the phone's ringer mode (silent / vibrate / normal) for the mod's "Hush on silent".
+    private final android.content.BroadcastReceiver ringerReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) { pushRinger(); }
+    };
+    private boolean ringerWatched;
+
+    private void pushRinger() {
+        if (!clrHostReady) return;
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        if (am == null) return;
+        int mode = am.getRingerMode();
+        try {
+            nativeSetRinger(mode);
+            Log.i(TAG, "A8 ringer " + mode);
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "A8 ringer: bridge has no nativeSetRinger", e);
+        }
+    }
+
+    private void watchRinger() {
+        if (ringerWatched || !clrHostReady) return;
+        try {
+            registerReceiver(ringerReceiver, new android.content.IntentFilter(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION));
+            ringerWatched = true;
+        } catch (Throwable ignored) { }
+        pushRinger();
+    }
+
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         if (waylithCreated) nativeTrimMemory(level);
@@ -480,6 +509,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         } catch (Throwable ignored) {}
         tellExtras();
         watchCalls();
+        watchRinger();
         // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
         getWindow().getDecorView().getViewTreeObserver()
                 .addOnWindowFocusChangeListener(has -> setCover(1, !has));
@@ -1276,6 +1306,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
             if (am != null) try { am.removeOnModeChangedListener(callListener); } catch (Throwable ignored) {}
             callListener = null;
+        }
+        if (ringerWatched) {
+            try { unregisterReceiver(ringerReceiver); } catch (Throwable ignored) {}
+            ringerWatched = false;
         }
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;
