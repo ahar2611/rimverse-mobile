@@ -685,6 +685,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
             // faster without it.
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
+            // The phone class (HIGH, MID, LOW) for the mod: thinner glass corner slices on slower phones
+            // (In-Game UI, MobileDisplay.DeviceClass). Before the runtime starts: .NET copies the
+            // environment once at start.
+            android.system.Os.setenv("RIMVERSE_DEVICE_CLASS",
+                    com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this)).toUpperCase(java.util.Locale.ROOT), true);
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
