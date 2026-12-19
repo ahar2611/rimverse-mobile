@@ -147,6 +147,7 @@ public class PremiumActivity extends AppCompatActivity {
                 // Back from a page returns Home; Back on Home leaves the app as usual.
                 if (PAGE_STORAGE.equals(page)) { showPage(PAGE_SETTINGS); return; }
                 if (!PAGE_HOME.equals(page)) { showPage(PAGE_HOME); return; }
+                if (whatsNew != null && whatsNew.dismissIfShowing()) return;   // Back closes What's new first
                 setEnabled(false);
                 getOnBackPressedDispatcher().onBackPressed();
                 setEnabled(true);

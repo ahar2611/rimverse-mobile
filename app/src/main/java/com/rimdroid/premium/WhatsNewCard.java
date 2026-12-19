@@ -6,6 +6,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.rimdroid.R;
@@ -13,10 +14,15 @@ import com.rimdroid.R;
 /**
  * Home's "What's new" card (L8): after an update, up to five lines from this version's release
  * notes in the top corner, with "All notes" and "Got it". Gone for good once dismissed.
+ * The card never reaches Play: on a phone on its side with big text the notes made it taller than
+ * the screen, over Play and with Got it off the bottom (beta.2 promo run, Dec 18). Its height is
+ * capped above the Play row; the notes scroll (fading at the edges) and the buttons stay in view.
  */
 final class WhatsNewCard {
     private final PremiumActivity host;
     private View card;
+    private ScrollView notes;
+    private View.OnLayoutChangeListener fit;
 
     WhatsNewCard(PremiumActivity host) { this.host = host; }
 
@@ -39,6 +45,8 @@ final class WhatsNewCard {
             card = build(n);
             FrameLayout content = host.findViewById(R.id.pd_content);
             content.addView(card, layoutParams());
+            fit = (v, l, t, r, b, ol, ot, or, ob) -> v.post(this::fitAbovePlay);
+            content.addOnLayoutChangeListener(fit);
             // It rises into place on Smooth, fading in (Motion).
             card.setAlpha(0f);
             card.setTranslationY(PdUi.dp(host, 22));
@@ -46,6 +54,36 @@ final class WhatsNewCard {
             Motion.fadeAlong(card, 1f, 0);
         }
         card.setVisibility(View.VISIBLE);
+        card.post(this::fitAbovePlay);
+    }
+
+    /** Caps the card's height so its bottom stays 12 dp above the Play row; the notes take what's left. */
+    private void fitAbovePlay() {
+        View c = card, play = host.findViewById(R.id.pd_play);
+        if (c == null || notes == null || !(c.getParent() instanceof View)) return;
+        View content = (View) c.getParent();
+        int limit = content.getHeight();
+        if (play != null && play.isShown() && play.getHeight() > 0) {
+            int[] p = new int[2], q = new int[2];
+            play.getLocationInWindow(p);
+            content.getLocationInWindow(q);
+            limit = p[1] - q[1];
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) c.getLayoutParams();
+        int max = limit - lp.topMargin - PdUi.dp(host, 12);
+        if (max <= 0) return;
+        // Its natural height, as if uncapped.
+        c.measure(View.MeasureSpec.makeMeasureSpec(c.getWidth() > 0 ? c.getWidth() : lp.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        boolean capped = c.getMeasuredHeight() > max;
+        int height = capped ? max : -2;
+        LinearLayout.LayoutParams nlp = (LinearLayout.LayoutParams) notes.getLayoutParams();
+        if (lp.height == height && (nlp.weight > 0) == capped) return;
+        lp.height = height;
+        nlp.height = capped ? 0 : -2;
+        nlp.weight = capped ? 1f : 0f;
+        notes.setLayoutParams(nlp);
+        c.setLayoutParams(lp);
     }
 
     private FrameLayout.LayoutParams layoutParams() {
@@ -100,7 +138,11 @@ final class WhatsNewCard {
             li.addView(t, tlp);
             list.addView(li);
         }
-        box.addView(list);
+        notes = PdUi.fadeV(new ScrollView(host));
+        notes.setVerticalScrollBarEnabled(false);
+        notes.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        notes.addView(list);
+        box.addView(notes, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout bar = new LinearLayout(host);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -122,10 +164,20 @@ final class WhatsNewCard {
         return box;
     }
 
+    /** Back on Home: closes the card (as Got it) if it shows. */
+    boolean dismissIfShowing() {
+        if (card == null || card.getVisibility() != View.VISIBLE) return false;
+        dismiss();
+        return true;
+    }
+
     private void dismiss() {
         WhatsNew.dismiss();
         View v = card;
         card = null;
+        notes = null;
+        if (v != null && fit != null && v.getParent() instanceof View) ((View) v.getParent()).removeOnLayoutChangeListener(fit);
+        fit = null;
         if (v == null) return;
         Motion.spring(v, Motion.QUICK).scaleX(0.96f).scaleY(0.96f).start();
         android.animation.Animator f = Motion.fadeAlong(v, 0f, 0);
