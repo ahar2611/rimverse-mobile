@@ -501,6 +501,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // when low or hot" is on.
         perfPreset = com.rimdroid.premium.PerfPreset.effective(this);
         perfBase = com.rimdroid.premium.PerfPreset.plan(perfPreset);
+        Log.i(TAG, "phone class " + com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this))
+                + ", preset " + perfPreset + (com.rimdroid.premium.PerfPreset.autoPicked() ? " (auto)" : ""));
         perfLow = easeOffAtStart() != com.rimdroid.premium.PerfPreset.EASE_NONE;
         com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
@@ -683,6 +685,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
             // faster without it.
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
+            // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
+            // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
+            // the runtime. Nothing else from that field is applied here.
+            try {
+                String raw = gi.settings().getEnvVars();
+                if (raw != null) for (String token : raw.trim().split("\\s+")) {
+                    int eq = token.indexOf('=');
+                    if (eq <= 7 || !token.startsWith("DOTNET_")) continue;
+                    android.system.Os.setenv(token.substring(0, eq), token.substring(eq + 1), true);
+                    Log.i(TAG, "runtime setting " + token);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "runtime settings from the environment field not applied: " + e);
+            }
             // Harmony's MonoMod drops a native helper into /tmp, which Android does not have
             // (mkstemp: permission denied, every patch failed); librdglibc swaps the helper there.
             File monomodDrop = new File(getCacheDir(), "monomod");

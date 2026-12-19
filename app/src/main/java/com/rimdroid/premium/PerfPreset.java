@@ -39,8 +39,27 @@ public final class PerfPreset {
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
     public static String current() {
-        String p = prefs().getString(KEY, BALANCED);
+        String p = prefs().getString(KEY, null);
+        if (p == null) return autoDefault();
         return BATTERY.equals(p) || SMOOTH.equals(p) ? p : BALANCED;
+    }
+
+    /** True while the player hasn't picked a preset: the phone's class picked it (autoDefault). */
+    public static boolean autoPicked() { return !prefs().contains(KEY); }
+
+    /**
+     * The preset before the player picks one: Balanced on a flagship, Battery (30 fps, glass at rest,
+     * a slightly softer picture) on everything else, where 60 fps of drawing takes the time the
+     * colony itself needs (Dec 19: the first outside tester found the game "super laggy" and left).
+     */
+    static String autoDefault() {
+        android.content.Context c = com.rimdroid.RimDroidApplication.APP;
+        if (c == null) return BALANCED;
+        try {
+            return DeviceClass.get(c) == DeviceClass.HIGH ? BALANCED : BATTERY;
+        } catch (RuntimeException e) {
+            return BALANCED;
+        }
     }
 
     static void set(String preset) { prefs().edit().putString(KEY, preset).apply(); }
