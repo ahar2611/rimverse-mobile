@@ -205,9 +205,35 @@ public class PremiumActivity extends AppCompatActivity {
         out.putString(STATE_PAGE, page);
     }
 
+    /**
+     * The launcher screen on show now. After a game crash Android can build this screen twice in a
+     * row (check-1219b): the copy that runs the after-game check may already be gone, so what it
+     * finds is shown on whichever copy is live.
+     */
+    private static java.lang.ref.WeakReference<PremiumActivity> live = new java.lang.ref.WeakReference<>(null);
+
+    private static PremiumActivity liveScreen() {
+        PremiumActivity a = live.get();
+        return a == null || a.isFinishing() || a.isDestroyed() ? null : a;
+    }
+
+    /** Runs {@code show} on the live screen, waiting up to 3 s for one (a crashed game's relaunch). */
+    private static void onLiveScreen(java.util.function.Consumer<PremiumActivity> show) {
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        Runnable[] tryIt = new Runnable[1];
+        int[] left = { 20 };
+        tryIt[0] = () -> {
+            PremiumActivity a = liveScreen();
+            if (a != null && a.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) show.accept(a);
+            else if (--left[0] > 0) main.postDelayed(tryIt[0], 150);
+        };
+        main.post(tryIt[0]);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        live = new java.lang.ref.WeakReference<>(this);
         int icon = AppIcon.mipmap(this, AppIcon.current(this));
         android.widget.ImageView brand = findViewById(R.id.pd_brand_icon);
         if (brand != null && icon != 0) brand.setImageResource(icon);
@@ -1206,13 +1232,13 @@ public class PremiumActivity extends AppCompatActivity {
             int next = DeviceResults.afterGame(app);
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
-                if (next == DeviceResults.ASK_SHARE) ui.post(() -> { if (!isFinishing()) askDeviceResults(); });
-                else if (slow != null) ui.post(() -> { if (!isFinishing()) slowTip(slow[0], slow[1]); });
-                else if (next == DeviceResults.ASK_RATING) ui.post(() -> { if (!isFinishing()) askRating(); });
+                if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
+                else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
+                else if (next == DeviceResults.ASK_RATING) onLiveScreen(PremiumActivity::askRating);
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
-            ui.post(() -> { if (!isFinishing()) showCrashSheet(crash, autosave); });
+            onLiveScreen(a -> a.showCrashSheet(crash, autosave));
         }, "rd-crash-check").start();
     }
 
@@ -1261,8 +1287,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (!DeviceResults.betaWelcomeDue()) return;
         DeviceResults.betaWelcomeShown();
         android.content.Context app = getApplicationContext();
-        new Sheet(this, getString(R.string.pd_bw_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
-                .message(getString(R.string.pd_bw_meta))
+        new Sheet(this, null).tall().wide().content(BetaWelcome.view(this))
                 .other(getString(R.string.pd_bw_no), () -> {
                     DeviceResults.setSwitchedOn(false);
                     say(getString(R.string.pd_bw_off_done));
@@ -1277,7 +1302,7 @@ public class PremiumActivity extends AppCompatActivity {
     /** The last game ran slow (DeviceResults.slowTipDue): one tap puts the game on Battery (30 fps, steadier). */
     private void slowTip(int avg, int low) {
         new Sheet(this, getString(R.string.pd_slow_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
-                .message(low >= 0 ? getString(R.string.pd_slow_meta, avg, low) : getString(R.string.pd_slow_meta_avg, avg))
+                .message(low > 0 ? getString(R.string.pd_slow_meta, avg, low) : getString(R.string.pd_slow_meta_avg, avg))
                 .other(getString(R.string.pd_crash_not_now), () -> DeviceResults.slowTipShown(true))
                 .confirm(getString(R.string.pd_slow_yes), false, () -> {
                     DeviceResults.slowTipShown(false);
@@ -1307,7 +1332,8 @@ public class PremiumActivity extends AppCompatActivity {
 
     private void showCrashSheet(CrashWatch.Crash crash, String autosave) {
         Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
-                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again : R.string.pd_crash_meta))
+                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again
+                        : autosave == null ? R.string.pd_crash_meta_no_save : R.string.pd_crash_meta))
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
@@ -1330,8 +1356,16 @@ public class PremiumActivity extends AppCompatActivity {
             if (!send.isChecked() || gi == null) return;
             com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
             extra.add("crash", CrashWatch.crashObject());
-            new Thread(() -> ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra), "rd-crash-send").start();
-            say(getString(R.string.pd_crash_sent), Haptics.SUCCESS);
+            new Thread(() -> {
+                ReportSender.Outcome o = ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra);
+                // Said once the bot has it (or it waits for the network), on whichever screen is up.
+                if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
+                boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
+                onLiveScreen(a -> {
+                    if (sent) a.say(a.getString(R.string.pd_crash_sent), Haptics.SUCCESS);
+                    else a.say(a.getString(R.string.pd_perf_queued));
+                });
+            }, "rd-crash-send").start();
         });
         sh.show();
     }

@@ -71,7 +71,7 @@ final class CrashWatch {
      * Home is back and the game is not running: how did the last one end? Returns a crash once (the
      * started mark is used up), or null for a clean end, nothing to check, or recovery switched off.
      */
-    static Crash check(Context c) {
+    static synchronized Crash check(Context c) {
         SharedPreferences p = prefs();
         long started = p.getLong(KEY_STARTED, 0);
         String instance = p.getString(KEY_INSTANCE, null);
@@ -86,7 +86,7 @@ final class CrashWatch {
                 .putLong(KEY_END_AT, end.getTimestamp() - started).apply();
         keepTrace(c, crashed ? end : null);
         if (crashed) p.edit().putString(KEY_END_REASON, reasonName(end.getReason())).putString(KEY_END_SUMMARY, describe(end))
-                .putString(KEY_END_SIGNAL, end.getReason() == ApplicationExitInfo.REASON_SIGNALED ? signalName(end.getStatus()) : "")
+                .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
                 + ", importance " + end.getImportance() + (crashed ? " -> crash" : ""));
@@ -184,6 +184,14 @@ final class CrashWatch {
         }
     }
 
+    /** The signal that ended the game, for a signal or a native crash; "" otherwise. */
+    static String signalOf(ApplicationExitInfo e) {
+        int st = e.getStatus();
+        boolean known = st == 4 || st == 6 || st == 7 || st == 8 || st == 11;
+        if (e.getReason() == ApplicationExitInfo.REASON_SIGNALED) return signalName(st);
+        return e.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE && known ? signalName(st) : "";
+    }
+
     static String signalName(int s) {
         switch (s) {
             case 4: return "SIGILL";
@@ -207,9 +215,15 @@ final class CrashWatch {
             case ApplicationExitInfo.REASON_LOW_MEMORY: what = "out of memory"; break;
             default: what = "reason " + e.getReason(); break;
         }
+        // A native crash is a signal too (status); say which, e.g. "native crash (SIGSEGV)".
+        int st = e.getStatus();
+        if (e.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE && (st == 4 || st == 6 || st == 7 || st == 8 || st == 11))
+            what += " (" + signalName(st) + ")";
         String d = e.getDescription();
-        if (d != null && !d.isEmpty()) what += ": " + (d.length() > 160 ? d.substring(0, 160) : d);
-        return what;
+        // Android's own words, unless they only repeat the reason ("crash").
+        if (d != null && !d.isEmpty() && !what.toLowerCase(java.util.Locale.ROOT).contains(d.trim().toLowerCase(java.util.Locale.ROOT)))
+            what += ": " + (d.length() > 160 ? d.substring(0, 160) : d);
+        return what.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + what.substring(1);
     }
 
     private static ApplicationExitInfo lastGameExit(Context c, long since) {

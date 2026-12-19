@@ -1298,6 +1298,7 @@ In the cloud: %2$s
     <string name="pd_report_subject">Rimverse Mobile problem report</string>
     <string name="pd_crash_title">Rimverse closed unexpectedly</string>
     <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
+    <string name="pd_crash_meta_no_save">Start once with only the core mods to check whether a mod caused it.</string>
     <string name="pd_crash_meta_again">It stopped twice while starting. One start with only the core mods usually gets it going.</string>
     <string name="pd_crash_restore">Load autosave</string>
     <string name="pd_crash_no_mods">Core mods only</string>
@@ -1316,8 +1317,15 @@ In the cloud: %2$s
     <string name="pd_slow_yes">Switch to Battery</string>
     <string name="pd_slow_done">Battery mode is on from your next game</string>
     <!-- Beta welcome, once after setup on a beta install (Dec 19) -->
-    <string name="pd_bw_title">Thanks for joining the beta!</string>
-    <string name="pd_bw_meta">This is a beta, so we need to know how Rimverse runs on lots of different phones. Sharing how the game runs is on.\n\nAfter each game it sends this phone\'s model, chip and graphics, memory, Android version, frame rate and stutters, play time, and whether the game crashed. No names, accounts or saves.\n\nYou can turn it off here, or any time in Settings under Privacy. Bugs and ideas are welcome in our Discord.</string>
+    <string name="pd_bw_title">Welcome to the beta!</string>
+    <string name="pd_bw_meta">Your games help us make Rimverse smooth on every phone. Sharing how it runs is on.</string>
+    <string name="pd_bw_game">How it runs</string>
+    <string name="pd_bw_game_meta">Frame rate, crashes, play time, colony, mods</string>
+    <string name="pd_bw_phone">Your phone</string>
+    <string name="pd_bw_phone_meta">Model, chip, graphics, memory, Android</string>
+    <string name="pd_bw_never">Never shared</string>
+    <string name="pd_bw_never_meta">Names, accounts or saves</string>
+    <string name="pd_bw_later">Change it any time in Settings, under Privacy.</string>
     <string name="pd_bw_yes">Keep it on</string>
     <string name="pd_bw_no">Turn off</string>
     <string name="pd_bw_off_done">Sharing is off</string>
