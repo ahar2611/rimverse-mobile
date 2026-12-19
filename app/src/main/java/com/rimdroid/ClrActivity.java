@@ -687,12 +687,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
-            // the runtime. Nothing else from that field is applied here.
+            // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
+            // tools/rimworld17/clrhooks/PerfProbe.cs). Nothing else from that field is applied here.
             try {
                 String raw = gi.settings().getEnvVars();
                 if (raw != null) for (String token : raw.trim().split("\\s+")) {
                     int eq = token.indexOf('=');
-                    if (eq <= 7 || !token.startsWith("DOTNET_")) continue;
+                    boolean runtime = token.startsWith("DOTNET_") && eq > 7;
+                    boolean hook = token.startsWith("RIMVERSE_") && eq > 9;
+                    if (!runtime && !hook) continue;
                     android.system.Os.setenv(token.substring(0, eq), token.substring(eq + 1), true);
                     Log.i(TAG, "runtime setting " + token);
                 }
