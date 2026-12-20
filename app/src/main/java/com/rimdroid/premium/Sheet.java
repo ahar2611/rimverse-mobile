@@ -95,6 +95,10 @@ final class Sheet {
     /** Landscape: up to 640 dp wide instead of 380, for content in two columns. */
     Sheet wide() { this.wide = true; return this; }
 
+    /** A sheet with a text field: it rises above the keyboard while the keyboard is up. */
+    Sheet typing() { this.typing = true; return this; }
+    private boolean typing;
+
     /** Most of the screen, for a welcome with a picture: its content may take 0.8 of the height. */
     Sheet tall() { this.tall = true; return this; }
     private boolean tall;
@@ -351,6 +355,16 @@ final class Sheet {
         d.setContentView(root);
         d.setCanceledOnTouchOutside(true);
         Window w = d.getWindow();
+        if (w != null && typing) {
+            // The keyboard's height comes in as an inset: the card's room shrinks by it, so it sits above the keys.
+            w.setDecorFitsSystemWindows(false);
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                int ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                v.setPadding(0, 0, 0, ime);
+                return insets;
+            });
+        }
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
