@@ -239,23 +239,37 @@ public class AppStorageProvider extends DocumentsProvider {
         final LinkedList<File> pending = new LinkedList<>();
         pending.add(parent);
 
+        // Compare canonical paths on both sides: getFilesDir() says /data/user/0/... while a canonical
+        // path can come back as /data/data/..., and the old one-sided check matched nothing, so search
+        // in the Files app always said "No matches" (phone check, Dec 20).
+        String home;
+        try {
+            home = new File(AppStorage.requireSingleton().getHomePath()).getCanonicalPath();
+        } catch (IOException e) {
+            home = AppStorage.requireSingleton().getHomePath();
+        }
+        final String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (needle.isEmpty()) return result;
+
         final int MAX_SEARCH_RESULTS = 50;
-        while (!pending.isEmpty() && result.getCount() < MAX_SEARCH_RESULTS) {
+        // A game copy holds tens of thousands of files: stop walking after this many.
+        final int MAX_VISITED = 40_000;
+        int visited = 0;
+        while (!pending.isEmpty() && result.getCount() < MAX_SEARCH_RESULTS && visited++ < MAX_VISITED) {
             final File file = pending.removeFirst();
             boolean isInsideHome;
             try {
-                isInsideHome = file.getCanonicalPath().startsWith(AppStorage.requireSingleton().getHomePath());
+                isInsideHome = file.getCanonicalPath().startsWith(home);
             } catch (IOException e) {
-                isInsideHome = true;
+                isInsideHome = false;
             }
-            if (isInsideHome) {
-                if (file.isDirectory()) {
-                    Collections.addAll(pending, file.listFiles());
-                } else {
-                    if (file.getName().toLowerCase(Locale.ROOT).contains(query)) {
-                        includeFile(result, null, file);
-                    }
-                }
+            if (!isInsideHome) continue;
+            if (file != parent && file.getName().toLowerCase(Locale.ROOT).contains(needle)) {
+                includeFile(result, null, file);
+            }
+            if (file.isDirectory()) {
+                File[] kids = file.listFiles();
+                if (kids != null) Collections.addAll(pending, kids);
             }
         }
 
