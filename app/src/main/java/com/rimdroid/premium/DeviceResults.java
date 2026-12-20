@@ -27,8 +27,8 @@ import java.util.Map;
  * turns it off in Settings); beta installs share by default. The game process keeps a small
  * record of the session in files/device-results/session.json (frame rate, time played, colony
  * size); once the game has closed, the launcher adds the phone's details, whether the game
- * crashed and the player's "How did it run?" answer, and sends it to /api/devices: every game of 5+
- * minutes and every crash (Dec 19), at most 8 a day. Offline, only the latest result waits.
+ * crashed and the player's "How did it run?" answer, and sends it to /api/devices: every game with 30 s+ in a
+ * colony and every crash, even one in the menus (Dec 20), at most 8 a day. Offline, only the latest result waits.
  */
 public final class DeviceResults {
     private static final String TAG = "RimDroid/Devices";
@@ -192,9 +192,10 @@ public final class DeviceResults {
      * ASK_SHARE when the one-time question should be shown now, ASK_RATING when "How did it run?"
      * should be (answered or not: {@link #rated}). Call off the UI thread.
      */
-    static synchronized int afterGame(Context c) {
+    static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
         JsonObject s = readSession(c);
+        if (s == null) s = crashOnly(c, gi);
         if (s == null) return NOTHING;
         SharedPreferences p = prefs();
         long id = s.has("session") ? s.get("session").getAsLong() : 0;
@@ -223,6 +224,33 @@ public final class DeviceResults {
             return NOTHING;
         }
         return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER ? ASK_SHARE : NOTHING;
+    }
+
+    /**
+     * A game that crashed before 30 s in a colony (in the menus, while loading) leaves no session
+     * record, so nothing was sent for it: beta.3 had almost no rows (Discord, Dec 20). Such a crash
+     * gets a record of its own (crashed, why, 0 minutes, which build) and goes like any other.
+     */
+    private static JsonObject crashOnly(Context c, GameInstance gi) {
+        String end = CrashWatch.lastEnd();
+        if (end == null || end.isEmpty()) return null;
+        JsonObject o = new JsonObject();
+        o.addProperty("session", System.currentTimeMillis());
+        o.addProperty("sessionMin", 0);
+        try { o.addProperty("preset", cap(PerfPreset.effective(c))); } catch (Throwable ignored) { }
+        if (gi != null) {
+            try {
+                String mv = ReportSender.modVersion(gi);
+                if (mv != null) o.addProperty("modVersion", mv);
+                String gv = com.rimdroid.GameBuilds.installedVersion(new File(gi.getGamePath()));
+                if (gv != null) o.addProperty("gameVersion", gv);
+            } catch (Throwable ignored) { }
+        }
+        File dir = sessionFile(c).getParentFile();
+        if (dir != null) //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+        writeSession(c, o);   // afterGame adds crashed + exitReason and forgets the end
+        return o;
     }
 
     private static boolean ratingDue() {
@@ -355,7 +383,6 @@ public final class DeviceResults {
         File f = sessionFile(c);
         JsonObject s = readSession(c);
         if (s == null) return;
-        int minutes = s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0;
         boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
         SharedPreferences p = prefs();
         long last = p.getLong(KEY_LAST_SENT, 0);
@@ -364,9 +391,10 @@ public final class DeviceResults {
         String[] sd = p.getString(KEY_SENT_DAY, "").split(",");
         int today = sd.length == 2 && sd[0].equals(String.valueOf(day)) ? parse(sd[1]) : 0;
         // A crash goes however short the game was: those are the ones we most need to hear about.
-        boolean tooShort = minutes < MIN_MINUTES && !crashed;
+        // Dec 20: every game with a session record goes (that is 30 s+ in a colony); the server
+        // filters short ones out of the frame-rate ranking but counts them for build health.
         boolean tooSoon = !crashed && last > 0 && now - last < MIN_GAP && now > last;
-        if (tooShort || tooSoon || today >= MAX_PER_DAY) {
+        if (tooSoon || today >= MAX_PER_DAY) {
             f.delete();
             return;
         }
