@@ -1098,6 +1098,7 @@ In the cloud: %2$s
     <string name="pd_link_website">Website</string>
     <string name="pd_link_discord">Discord</string>
     <string name="pd_link_youtube">YouTube</string>
+    <string name="pd_link_tiktok" translatable="false">TikTok</string>
     <string name="pd_link_kofi">Support on Ko-fi</string>
     <string name="pd_set_licenses">Licenses</string>
     <!-- Ludeon's required disclaimer, word for word (RimWorld EULA). -->

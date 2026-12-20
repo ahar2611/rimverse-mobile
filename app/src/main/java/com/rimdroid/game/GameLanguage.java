@@ -37,13 +37,29 @@ public final class GameLanguage {
                 if (folder != null) {
                     File dir = prefs.getParentFile();
                     if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-                    Files.write(prefs.toPath(), withLanguage(xml, folder).getBytes(StandardCharsets.UTF_8));
+                    writeSynced(prefs, withLanguage(xml, folder).getBytes(StandardCharsets.UTF_8));
                     Log.i(TAG, "first game in the phone's language: " + folder);
                 }
             }
             is.setLanguageDefaulted();
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "cannot set the game language in " + prefs, e);
+        }
+    }
+
+    /**
+     * Writes through a temp file that is synced to disk before it replaces Prefs.xml, so a crash
+     * right after Play (the flag below is set once) never leaves an empty or half-written file.
+     */
+    private static void writeSynced(File target, byte[] data) throws IOException {
+        File tmp = new File(target.getParentFile(), target.getName() + ".rdtmp");
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+            out.write(data);
+            out.getFD().sync();
+        }
+        if (!tmp.renameTo(target)) {
+            tmp.delete();
+            throw new IOException("cannot replace " + target);
         }
     }
 

@@ -418,7 +418,7 @@ final class SettingsPage {
         addSection(col, R.string.pd_set_game, g);
     }
 
-    /** Website, Discord, YouTube and Ko-fi, from links.json; a link without a URL is not shown. */
+    /** Website, Discord, YouTube, TikTok and Ko-fi, from links.json; a link without a URL is not shown. */
     private void addCommunity(LinearLayout col) {
         java.util.Map<String, String> links = CommunityLinks.load(c);
         if (links.isEmpty()) return;
@@ -429,6 +429,7 @@ final class SettingsPage {
                 case "website": icon = R.drawable.ic_pd_link_website; label = R.string.pd_link_website; break;
                 case "discord": icon = R.drawable.ic_pd_link_discord; label = R.string.pd_link_discord; break;
                 case "youtube": icon = R.drawable.ic_pd_link_youtube; label = R.string.pd_link_youtube; break;
+                case "tiktok": icon = R.drawable.ic_pd_link_tiktok; label = R.string.pd_link_tiktok; break;
                 case "kofi": icon = R.drawable.ic_pd_link_kofi; label = R.string.pd_link_kofi; break;
                 default: continue;
             }
