@@ -14,7 +14,9 @@
 //  - WaylithClr.LaxPrivateFieldNames: see LaxFieldNames.cs (Harmony's field lookups).
 //  - DynamicMethods made with Mono-era attributes (Private | Static): see LaxDynamicMethods.cs.
 //  - WaylithClr.LaxCallvirt: a transpiler's callvirt on a static method runs as a call; see LaxCallvirt.cs.
-//  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported).
+//  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported). The game's red
+//    "field injection is turned off" line becomes a message, since the launcher gives those
+//    accessors bodies; see QuietFieldInjection.cs.
 //  - A second 0Harmony.dll shipped inside another mod is left out before the game tries it (stock
 //    .NET cannot load it beside ours); see SkipLooseHarmony.cs.
 //  - Steamworks.NET's "steam_api" / "steam_api64" go to our 1.7 Steam stub (RouteSteam).
@@ -334,6 +336,7 @@ internal static class StartupHook
             RimDroidLaxCallvirt.Install(a, Log);
             RimDroidSkipRuntimeIL.Install(a, Log);
             RimDroidSkipLooseHarmony.Install(a, Log);
+            RimDroidQuietFieldInjection.Install(a, Log);
         }
     }
 
