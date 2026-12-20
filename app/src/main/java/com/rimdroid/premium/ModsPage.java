@@ -194,9 +194,15 @@ final class ModsPage {
         selectButton.setTextSize(14);
         PdUi.capScale(selectButton, 14, 1.3f);
         selectButton.setVisibility(View.GONE);
-        LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
-        sbl.setMarginStart(PdUi.dp(c, 4));
-        yourHead.addView(selectButton, sbl);
+        if (folderLayout) {
+            // Landscape with the folder column: no "Your mods" line (the column says it), so the
+            // list starts level with the column and Select sits up in the header beside "…".
+            header.addView(selectButton, header.indexOfChild(moreButton), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44)));
+        } else {
+            LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
+            sbl.setMarginStart(PdUi.dp(c, 4));
+            yourHead.addView(selectButton, sbl);
+        }
         LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(-1, -2);
         ylp.topMargin = PdUi.dp(c, 20);
         column.addView(yourHead, ylp);
@@ -686,7 +692,7 @@ final class ModsPage {
         builtWrap.setVisibility(searching ? View.GONE : folderLayout && !builtOnly ? View.GONE : View.VISIBLE);
         if (builtOnly) { builtWrap.setVisibility(View.VISIBLE); showBuilt(true); }
         else if (folderLayout) showBuilt(false);
-        yourHead.setVisibility(searching || builtOnly ? View.GONE : View.VISIBLE);
+        yourHead.setVisibility(searching || builtOnly || folderLayout ? View.GONE : View.VISIBLE);
         // Nothing above "Your mods" (landscape column): no gap above it either.
         if (yourHead.getLayoutParams() instanceof LinearLayout.LayoutParams) {
             LinearLayout.LayoutParams yl = (LinearLayout.LayoutParams) yourHead.getLayoutParams();
@@ -1931,7 +1937,7 @@ final class ModsPage {
         moreButton.setVisibility(on ? View.GONE : View.VISIBLE);
         boolean canSelect = last != null && last.editable && !entries.isEmpty();
         // Ticking: the button only hides (its line keeps its height, so the list doesn't jump).
-        selectButton.setVisibility(!canSelect ? View.GONE : on ? View.INVISIBLE : View.VISIBLE);
+        selectButton.setVisibility(!canSelect || (on && folderLayout) ? View.GONE : on ? View.INVISIBLE : View.VISIBLE);
         if (landBar != null) {
             landBar.setVisibility(on ? View.VISIBLE : View.GONE);
             if (addBar != null) addBar.setVisibility(on ? View.GONE : View.VISIBLE);
