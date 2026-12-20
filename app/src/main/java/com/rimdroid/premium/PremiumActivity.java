@@ -90,6 +90,12 @@ public class PremiumActivity extends AppCompatActivity {
     private final androidx.activity.result.ActivityResultLauncher<String[]> importPicker =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
                     this::onImportPicked);
+    // "Add from a file": mods (Mods page) or an expansion (Store), picked with Android's file picker.
+    private boolean zipIntoData;
+    private final androidx.activity.result.ActivityResultLauncher<String[]> zipPicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments(),
+                    uris -> ZipInstall.run(this, instance() != null ? instance() : HomeModel.homeInstance(), uris, zipIntoData,
+                            this::afterZipInstall));
     private final androidx.activity.result.ActivityResultLauncher<String> exportPicker =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream"),
                     this::onExportPicked);
@@ -103,6 +109,7 @@ public class PremiumActivity extends AppCompatActivity {
         planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
         frost = attachFrost();
         GlassLook.inflated(this);
+        if (savedInstanceState != null) zipIntoData = savedInstanceState.getBoolean("zip_into_data");
         PdUi.shadeShortPortrait(this);
         PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.pd_info, R.id.pd_actions, R.id.pd_nav);
         immersive();
@@ -204,6 +211,7 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putString(STATE_PAGE, page);
+        out.putBoolean("zip_into_data", zipIntoData);
     }
 
     /**
@@ -714,6 +722,21 @@ public class PremiumActivity extends AppCompatActivity {
     void openWelcomePreview() {
         startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true),
                 Motion.zoomFromTap(this));
+    }
+
+    /** Add mods ({@code dlc} false) or an expansion from zip files the player picks. */
+    void pickZips(boolean dlc) {
+        zipIntoData = dlc;
+        try {
+            zipPicker.launch(com.rimdroid.C.mime.GAME_ARCHIVE);
+        } catch (android.content.ActivityNotFoundException e) {
+            say(getString(R.string.pd_c_failed));
+        }
+    }
+
+    private void afterZipInstall() {
+        if (PAGE_MODS.equals(page) && mods != null) mods.refresh();
+        else if (PAGE_STORE.equals(page)) showPageKeepingScroll();
     }
 
     void pickSaveToImport() {

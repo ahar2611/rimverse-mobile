@@ -2425,7 +2425,7 @@ final class ModsPage {
         dragMoved = false;
         boolean ok;
         try {
-            ok = row.startDragAndDrop(null, new LiftShadow(row), new Lifted(s, m, row), View.DRAG_FLAG_OPAQUE);
+            ok = row.startDragAndDrop(null, new LiftShadow(row, m.name), new Lifted(s, m, row), View.DRAG_FLAG_OPAQUE);
         } catch (RuntimeException e) {
             ok = false;
         }
@@ -2435,33 +2435,49 @@ final class ModsPage {
         return true;
     }
 
-    /** The lifted row: the row itself on a glass card, held where the finger is. */
+    /**
+     * The lifted mod: a small pill with its name, floating just above the finger, so the folder
+     * under the finger stays in sight and lit (Arsen, Dec 20: the full-size card covered the
+     * folder it was dropped on, leaving only a sliver of its outline). Transparent below the pill.
+     */
     private final class LiftShadow extends View.DragShadowBuilder {
-        LiftShadow(View v) { super(v); }
+        private final android.text.TextPaint ink = new android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final String label;
+        private final int pillH, padX, gap, maxW;
+        private int pillW;
+
+        LiftShadow(View v, String name) {
+            super(v);
+            ink.setColor(PdUi.TEXT);
+            ink.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 15,
+                    c.getResources().getDisplayMetrics()));
+            ink.setTypeface(PdUi.inter(c, 600));
+            pillH = PdUi.dp(c, 44);
+            padX = PdUi.dp(c, 18);
+            gap = PdUi.dp(c, 36);
+            maxW = Math.max(pillH * 2, Math.round(v.getWidth() * 0.72f));
+            label = android.text.TextUtils.ellipsize(name == null ? "" : name, ink, maxW - 2f * padX,
+                    android.text.TextUtils.TruncateAt.END).toString();
+            pillW = Math.min(maxW, Math.round(ink.measureText(label)) + 2 * padX);
+        }
 
         @Override public void onProvideShadowMetrics(android.graphics.Point size, android.graphics.Point touch) {
-            View v = getView();
-            size.set(Math.max(1, v.getWidth()), Math.max(1, v.getHeight()));
-            int[] at = new int[2];
-            v.getLocationOnScreen(at);
-            touch.set(Math.max(0, Math.min(size.x - 1, Math.round(downX - at[0]))),
-                    Math.max(0, Math.min(size.y - 1, Math.round(downY - at[1]))));
+            size.set(Math.max(1, pillW), pillH + gap);
+            touch.set(pillW / 2, pillH + gap - 1);
         }
 
         @Override public void onDrawShadow(android.graphics.Canvas canvas) {
-            View v = getView();
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            float r = pillH / 2f;
             p.setColor(0xFF202226);
-            float r = PdUi.dp(c, 16);
-            canvas.drawRoundRect(0, 0, v.getWidth(), v.getHeight(), r, r, p);
+            canvas.drawRoundRect(0, 0, pillW, pillH, r, r, p);
             p.setStyle(android.graphics.Paint.Style.STROKE);
-            p.setStrokeWidth(Math.max(1, PdUi.dp(c, 1)));
-            p.setColor((PdUi.AMBER & 0x00FFFFFF) | 0x66000000);
-            canvas.drawRoundRect(0, 0, v.getWidth(), v.getHeight(), r, r, p);
-            float a = v.getAlpha();
-            v.setAlpha(1f);
-            v.draw(canvas);
-            v.setAlpha(a);
+            float sw = Math.max(1, PdUi.dp(c, 1));
+            p.setStrokeWidth(sw);
+            p.setColor((PdUi.AMBER & 0x00FFFFFF) | 0x99000000);
+            canvas.drawRoundRect(sw / 2, sw / 2, pillW - sw / 2, pillH - sw / 2, r, r, p);
+            android.graphics.Paint.FontMetrics fm = ink.getFontMetrics();
+            canvas.drawText(label, padX, pillH / 2f - (fm.ascent + fm.descent) / 2f, ink);
         }
     }
 
@@ -2571,7 +2587,7 @@ final class ModsPage {
     }
 
     /** Mods or expansions from ZIP files (the install page; In-Game UI, Dec 16: the new app had no way there). */
-    private void addFromFile() { host.openClassic("install_content"); }
+    private void addFromFile() { host.pickZips(false); }
 
     /** The mods that are on, as a link, through Android's share sheet. */
     private void shareList() {

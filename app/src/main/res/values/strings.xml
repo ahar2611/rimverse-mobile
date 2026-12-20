@@ -1548,6 +1548,36 @@ In the cloud: %2$s
     <string name="pd_m_add_file">Add from a file (ZIP)</string>
     <string name="pd_s_add_file">Add an expansion from a ZIP</string>
     <string name="pd_s_update_file">Add or update an expansion from a ZIP</string>
+    <!-- Adding from a ZIP in the launcher's look (premium ZipInstall, Dec 20) -->
+    <string name="pd_zi_adding_one">Adding %1$s</string>
+    <string name="pd_zi_adding_many">Adding %1$d files</string>
+    <string name="pd_zi_wait">A big file can take a minute. You can hide this; it keeps going.</string>
+    <string name="pd_zi_hide">Hide</string>
+    <string name="pd_zi_done">Done</string>
+    <string name="pd_zi_added_one">%1$s added</string>
+    <string name="pd_zi_added_mods">%1$d mods added</string>
+    <string name="pd_zi_added_dlcs">%1$d expansions added</string>
+    <string name="pd_zi_mod_off_one">It\'s in your mods, switched off. Switch it on to play with it.</string>
+    <string name="pd_zi_mod_off_many">They\'re in your mods, switched off. Switch them on to play with them.</string>
+    <string name="pd_zi_dlc_ready">It\'s ready the next time you start the game.</string>
+    <string name="pd_zi_replaced_one">It replaced the copy you already had.</string>
+    <string name="pd_zi_replaced_many">Replaced the copies you already had: %1$s</string>
+    <plurals name="pd_zi_copies_removed">
+        <item quantity="one">An older copy of the same mod was removed.</item>
+        <item quantity="other">%1$d older copies of the same mod were removed.</item>
+    </plurals>
+    <string name="pd_zi_partly">Some of it didn\'t go in</string>
+    <string name="pd_zi_went_in">Added: %1$s</string>
+    <string name="pd_zi_didnt">Didn\'t work: %1$s</string>
+    <string name="pd_zi_failed_one">Couldn\'t add %1$s</string>
+    <string name="pd_zi_failed_many">Couldn\'t add these files</string>
+    <string name="pd_zi_err_no_mod">There\'s no mod in this zip. A mod has an About folder with About.xml in it.</string>
+    <string name="pd_zi_err_read">The file couldn\'t be read. Try picking it again.</string>
+    <string name="pd_zi_err_space">Your phone is out of space. Free some up and try again.</string>
+    <string name="pd_zi_err_not_zip">This isn\'t a zip file, or it\'s damaged.</string>
+    <string name="pd_zi_err_unknown">Something went wrong. Try again.</string>
+    <string name="pd_zi_no_game_title">Add the game first</string>
+    <string name="pd_zi_no_game">Mods and expansions go into a game copy, and there isn\'t one yet.</string>
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Made for %1$s. Add it again from a ZIP for %2$s</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
