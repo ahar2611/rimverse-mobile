@@ -149,6 +149,7 @@ public final class ContentInstaller {
             final List<String> allImported = new ArrayList<>();
             final List<String> allErrors = new ArrayList<>();
             final int[] copiesRemoved = { 0 };
+            final List<String> allUpdated = new ArrayList<>();
             // An expansion that goes in (a DLC zip, a GOG installer) is marked with the game's
             // version, for the Store's "made for 1.7" line after a game update (Dec 19).
             final File gameRoot = new File(instance.getGamePath());
@@ -182,6 +183,7 @@ public final class ContentInstaller {
 
                 ModImporter.Result r = ModImporter.importZip(cache, destDir, fallback, !intoData);
                 copiesRemoved[0] += r.copiesRemoved;
+                allUpdated.addAll(r.updated);
                 //noinspection ResultOfMethodCallIgnored
                 cache.delete();
 
@@ -211,6 +213,11 @@ public final class ContentInstaller {
                 } else {
                     msg = "Install failed:\n" + String.join("\n", allErrors.isEmpty() ? Collections.singletonList("Unknown error") : allErrors);
                 }
+                // A mod that was already there: say it was replaced, not added beside it.
+                if (!allUpdated.isEmpty())
+                    msg += "\n\n" + (allUpdated.size() == 1 && allImported.size() == 1
+                            ? "It replaced the copy that was already installed."
+                            : "Replaced the copy already installed:" + bullets(allUpdated));
                 if (copiesRemoved[0] > 0)
                     msg += "\n\nRemoved " + copiesRemoved[0] + (copiesRemoved[0] == 1 ? " older copy" : " older copies")
                             + " of the same mod.";

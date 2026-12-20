@@ -60,4 +60,19 @@ public class ModImporterTest {
         File[] inMods = mods.listFiles();
         assertEquals("nothing half-copied inside Mods", 1, inMods == null ? 0 : inMods.length);
     }
+
+    /** Windows PowerShell writes folder entries as "dir\\": they are folders, not empty files (Dec 20). */
+    @Test public void backslashFolderEntriesAreFolders() throws IOException {
+        File mods = tmp.newFolder("inst", "Mods");
+        File z = tmp.newFile("ps.zip");
+        zip(z, "Filth\\About\\", "", "Filth\\About\\About.xml", "<ModMetaData/>",
+                "Filth\\.git\\logs\\refs\\remotes\\", "",
+                "Filth\\.git\\logs\\refs\\remotes\\origin\\HEAD", "ref");
+        ModImporter.Result r = ModImporter.importZip(z, mods, "x");
+        assertTrue(r.errors.toString(), r.errors.isEmpty());
+        assertTrue(new File(mods, "Filth/.git/logs/refs/remotes").isDirectory());
+        assertEquals("ref", read(new File(mods, "Filth/.git/logs/refs/remotes/origin/HEAD")));
+        assertTrue("a new mod is not an update", r.updated.isEmpty());
+        assertEquals("[Filth]", ModImporter.importZip(z, mods, "x").updated.toString());
+    }
 }
