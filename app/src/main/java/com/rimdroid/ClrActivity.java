@@ -86,6 +86,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
+    private static native String nativeScreenTags(long since);
 
     private int cutLeft, cutTop, cutRight, cutBottom;
     /** The cutout's own shape on each side (window pixels; empty = none), for rd_clr_get_cutout_rect. */
@@ -451,6 +452,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native long frameCount();
     /** Gaps of over 100 ms between presents so far (libglfw.so, rd_frame_tick): visible stutters. */
     static native long stutterCount();
+    /** X9: start times of the last 64 stutters (out[i % 64] for stutter i); returns the count so far. */
+    static native long stutterStarts(long[] out);
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
@@ -483,7 +486,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             long stutters = -1;
             try { frames = frameCount(); stutters = stutterCount(); } catch (UnsatisfiedLinkError ignored) {}
             int flags = safeModFlags();
-            session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            screensTick(counted);
             perfTick(flags);
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
@@ -491,6 +495,36 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             ui.postDelayed(this, 1000);
         }
     };
+
+    // X9 stutters by screen: the screen tags the mod sent (clrhost) and the stutters' start times (libglfw)
+    // read since the last tick; the session record splits this second's stutters and time between them.
+    private long screenTagsSeen = 0;
+    private final long[] stutterStartsBuf = new long[64];
+    private void screensTick(boolean counted) {
+        if (!clrHostReady) return;
+        String tags;
+        long total;
+        try {
+            tags = nativeScreenTags(screenTagsSeen);
+            total = stutterStarts(stutterStartsBuf);
+        } catch (UnsatisfiedLinkError e) {
+            return;
+        }
+        String[] lines = tags.split("\n");
+        int n = lines.length - 1;
+        long[] tagNs = new long[n];
+        String[] tagNames = new String[n];
+        int k = 0;
+        for (int i = 1; i < lines.length; i++) {
+            int sp = lines[i].indexOf(' ');
+            if (sp <= 0) continue;
+            try { tagNs[k] = Long.parseLong(lines[i].substring(0, sp)); } catch (NumberFormatException e) { continue; }
+            tagNames[k++] = lines[i].substring(sp + 1);
+        }
+        try { screenTagsSeen = Long.parseLong(lines[0]); } catch (NumberFormatException ignored) { }
+        session.screens(System.nanoTime(), java.util.Arrays.copyOf(tagNs, k), java.util.Arrays.copyOf(tagNames, k),
+                total, stutterStartsBuf, counted);
+    }
 
     private void saveSession() {
         int[] info = { -1, -1 };

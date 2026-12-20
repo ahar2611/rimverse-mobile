@@ -207,6 +207,12 @@ static _Atomic unsigned long long g_frames;
 static unsigned long long g_lastPresentNs;
 static _Atomic unsigned int g_gapMaxUs, g_gaps50, g_gaps100;
 static _Atomic unsigned long long g_stutters;   // gaps over 100 ms since start, never reset (session record)
+// X9 stutters by screen: when each of the last STUTTER_RING stutters began (the present before the gap,
+// CLOCK_MONOTONIC ns), slot = its number % STUTTER_RING. The session record matches each to the screen
+// the mod had named at that moment (clrhost's screen tags), so a hitch counts against the screen that
+// made it, not the one that came after.
+#define STUTTER_RING 64
+static unsigned long long g_stutterStartNs[STUTTER_RING];
 API void rd_frame_tick(void) {
     g_frames++;
     struct timespec ts;
@@ -219,7 +225,11 @@ API void rd_frame_tick(void) {
             unsigned int us = (unsigned int)(gap / 1000);
             if (us > g_gapMaxUs) g_gapMaxUs = us;
             if (us > 50000) g_gaps50++;
-            if (us > 100000) { g_gaps100++; g_stutters++; }
+            if (us > 100000) {
+                g_gaps100++;
+                g_stutterStartNs[g_stutters % STUTTER_RING] = g_lastPresentNs;   // slot first, then the count
+                g_stutters++;
+            }
         }
     }
     g_lastPresentNs = now;
@@ -260,6 +270,18 @@ JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_frameCount(JNIEnv* env, jc
 JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_stutterCount(JNIEnv* env, jclass c) {
     (void)env; (void)c;
     return (jlong)g_stutters;
+}
+
+// X9: the start times of the last stutters (out[i % 64] for stutter i) and how many there were so far.
+JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_stutterStarts(JNIEnv* env, jclass c, jlongArray out) {
+    (void)c;
+    unsigned long long total = g_stutters;
+    if (out && (*env)->GetArrayLength(env, out) >= STUTTER_RING) {
+        jlong v[STUTTER_RING];
+        for (int i = 0; i < STUTTER_RING; i++) v[i] = (jlong)g_stutterStartNs[i];
+        (*env)->SetLongArrayRegion(env, out, 0, STUTTER_RING, v);
+    }
+    return (jlong)total;
 }
 
 // A mouse button (0 left, 1 right, 2 middle) at a position: the on-screen controls and the touches.

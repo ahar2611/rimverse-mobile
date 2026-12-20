@@ -19,6 +19,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -95,8 +97,9 @@ public final class DeviceResults {
          * Call about once a second with the engine's frame count and its count of frames that took
          * over 100 ms (-1 when unknown); {@code inColony} false skips the menus.
          */
-        public void tick(long frameCount, long stutterCount, boolean inColony) {
+        public boolean tick(long frameCount, long stutterCount, boolean inColony) {
             long now = android.os.SystemClock.elapsedRealtime();
+            boolean counted = false;
             if (frameCount >= 0 && lastFrames >= 0 && inColony) {
                 double dt = (now - lastMs) / 1000.0;
                 if (dt > 0.5 && dt < 3) {
@@ -106,15 +109,89 @@ public final class DeviceResults {
                     seconds++;
                     frames += d;
                     if (stutterCount >= 0 && lastStutters >= 0) stutters += Math.max(0, stutterCount - lastStutters);
+                    counted = true;
                 }
             }
             lastFrames = frameCount;
             lastStutters = stutterCount;
             lastMs = now;
+            return counted;
+        }
+
+        // X9 stutters by screen: per screen tag the mod names (map, world, trade, window:<class>, ...),
+        // the stutters that began there and the time spent there (ns), in the same seconds tick() counts.
+        private final Map<String, long[]> screens = new java.util.HashMap<>();
+        private String screen;               // the tag now; null before the first (or with an older mod)
+        private long screensLastNs = -1, stutterSeen = -1;
+
+        /**
+         * Call right after {@link #tick} with its answer. {@code tagNs}/{@code tags}: the screens the mod
+         * named since the last call and when (System.nanoTime's clock), oldest first; {@code starts}: when
+         * each of the last stutters began (stutter i at i % length) and {@code stutterTotal} their count.
+         */
+        public void screens(long nowNs, long[] tagNs, String[] tags, long stutterTotal, long[] starts, boolean counted) {
+            synchronized (screens) {
+                long from = screensLastNs;
+                if (counted && from >= 0 && nowNs > from) {
+                    String cur = screen;
+                    long t = from;
+                    for (int i = 0; i < tags.length; i++) {
+                        long at = Math.max(t, Math.min(nowNs, tagNs[i]));
+                        if (cur != null && at > t) addScreen(cur, 0, at - t);
+                        cur = tags[i];
+                        t = at;
+                    }
+                    if (cur != null && nowNs > t) addScreen(cur, 0, nowNs - t);
+                    // Each stutter counts against the screen that was up when its slow frame began.
+                    long first = stutterSeen < 0 ? stutterTotal : Math.max(stutterSeen, stutterTotal - starts.length);
+                    for (long i = first; i < stutterTotal; i++) {
+                        long began = starts[(int) (i % starts.length)];
+                        String at = screen;
+                        for (int j = 0; j < tags.length && tagNs[j] <= began; j++) at = tags[j];
+                        if (at != null) addScreen(at, 1, 0);
+                    }
+                }
+                if (tags.length > 0) screen = tags[tags.length - 1];
+                screensLastNs = nowNs;
+                stutterSeen = stutterTotal;
+            }
+        }
+
+        private void addScreen(String tag, long stutters, long ns) {
+            long[] v = screens.get(tag);
+            if (v == null) screens.put(tag, v = new long[2]);
+            v[0] += stutters;
+            v[1] += ns;
+        }
+
+        /** The 6 screens with the most stutters (then the most time): screen, stutters, min. Null with no tags. */
+        private JsonArray topScreens() {
+            List<Map.Entry<String, long[]>> l;
+            synchronized (screens) {
+                if (screens.isEmpty()) return null;
+                l = new ArrayList<>();
+                for (Map.Entry<String, long[]> e : screens.entrySet())
+                    l.add(new java.util.AbstractMap.SimpleEntry<>(e.getKey(), e.getValue().clone()));
+            }
+            l.sort((a, b) -> a.getValue()[0] != b.getValue()[0] ? Long.compare(b.getValue()[0], a.getValue()[0])
+                    : Long.compare(b.getValue()[1], a.getValue()[1]));
+            JsonArray arr = new JsonArray();
+            for (int i = 0; i < l.size() && i < 6; i++) {
+                JsonObject e = new JsonObject();
+                e.addProperty("screen", l.get(i).getKey());
+                e.addProperty("stutters", l.get(i).getValue()[0]);
+                e.addProperty("min", Math.round(l.get(i).getValue()[1] / 6e9) / 10.0);
+                arr.add(e);
+            }
+            return arr;
         }
 
         /** Stop counting the gap while the game is away (a pause is not slow frames). */
-        public void pause() { lastFrames = -1; lastStutters = -1; }
+        public void pause() {
+            lastFrames = -1;
+            lastStutters = -1;
+            synchronized (screens) { screensLastNs = -1; stutterSeen = -1; }
+        }
 
         /**
          * Writes the record so far (overwriting the last one). Call off the UI thread.
@@ -128,6 +205,9 @@ public final class DeviceResults {
             o.addProperty("fps1Low", percentile(0.01));
             // Frames of over 100 ms per minute: the hitches a per-second frame rate averages away.
             o.addProperty("stuttersPerMin", Math.round(stutters * 600.0 / seconds) / 10.0);
+            // X9: where they happened (screen tags from the mod; an older mod names none, so no field).
+            JsonArray byScreen = topScreens();
+            if (byScreen != null) o.add("stuttersByScreen", byScreen);
             // X8: the preset that ran, so the weekly phone ranking compares like with like.
             try { o.addProperty("preset", cap(PerfPreset.effective(c))); } catch (Throwable ignored) { }
             o.addProperty("sessionMin", seconds / 60);
@@ -276,7 +356,7 @@ public final class DeviceResults {
             try {
                 JsonObject s = JsonParser.parseString(last).getAsJsonObject();
                 if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
-                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "preset" }) if (s.has(k)) o.add(k, s.get(k));
+                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset" }) if (s.has(k)) o.add(k, s.get(k));
             } catch (Throwable ignored) { }
         }
         if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
@@ -322,6 +402,8 @@ public final class DeviceResults {
         sb.append(Math.round(s.get("fpsAvg").getAsDouble())).append(" fps avg");
         if (s.has("fps1Low")) sb.append(", 1% low ").append(Math.round(s.get("fps1Low").getAsDouble()));
         if (s.has("stuttersPerMin")) sb.append(", ").append(s.get("stuttersPerMin").getAsDouble()).append(" stutters/min");
+        String most = mostStutters(s);
+        if (most != null) sb.append(", most stutters: ").append(most);
         if (s.has("colonists")) sb.append(", ").append(s.get("colonists").getAsInt()).append(" colonists");
         if (s.has("modsCount")) sb.append(", ").append(s.get("modsCount").getAsInt()).append(" mods");
         int low = s.has("fps1Low") ? (int) Math.round(s.get("fps1Low").getAsDouble()) : -1;
@@ -330,6 +412,41 @@ public final class DeviceResults {
                         + Math.round(s.get("fpsAvg").getAsDouble()) + "," + low + ","
                         + (s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0))
                 .apply();
+    }
+
+    /** X9: "World map (12/min)" for the screen with the most stutters, or null (none, or no tags). */
+    static String mostStutters(JsonObject s) {
+        try {
+            if (!s.has("stuttersByScreen")) return null;
+            JsonArray a = s.getAsJsonArray("stuttersByScreen");
+            if (a.size() == 0) return null;
+            JsonObject top = a.get(0).getAsJsonObject();
+            long n = top.get("stutters").getAsLong();
+            double min = top.get("min").getAsDouble();
+            if (n < 1) return null;
+            String rate = min >= 0.1 ? Math.round(n / min) + "/min" : n + " in under a minute";
+            return screenName(top.get("screen").getAsString()) + " (" + rate + ")";
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** A screen tag in words: map -> "Colony map", window:Dialog_Trade -> "Dialog_Trade window". */
+    static String screenName(String tag) {
+        switch (tag) {
+            case "map": return "Colony map";
+            case "world": return "World map";
+            case "research": return "Research";
+            case "trade": return "Trade";
+            case "caravan": return "Caravan";
+            case "menu": return "Main menu";
+            case "newcolony": return "New colony";
+            case "loading": return "Loading or saving";
+            default:
+                if (tag.startsWith("window:")) return tag.substring(7) + " window";
+                if (tag.startsWith("mod:")) return "Mod window (" + tag.substring(4) + ")";
+                return tag;
+        }
     }
 
     private static final String KEY_LAST_FPS = "pd_last_game_fps";   // "session,avg,1% low,minutes"
@@ -457,7 +574,7 @@ public final class DeviceResults {
         if (soc != null && !soc.isEmpty()) o.addProperty("soc", soc);
         try { o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT)); }
         catch (Throwable ignored) { }
-        for (String k : new String[] { "preset", "stuttersPerMin" })
+        for (String k : new String[] { "preset", "stuttersPerMin", "stuttersByScreen" })
             if (session.has(k)) o.add(k, session.get(k));
         return o;
     }
