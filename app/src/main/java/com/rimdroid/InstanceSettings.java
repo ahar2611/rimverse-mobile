@@ -154,6 +154,15 @@ public class InstanceSettings {
         p.edit().putBoolean(pfx + "ui_scale_defaulted", true).apply();
     }
 
+    // B11: the first game starts in the phone's language, once per instance (GameLanguage).
+    public boolean isLanguageDefaulted() {
+        return p.getBoolean(pfx + "language_defaulted", false);
+    }
+
+    public void setLanguageDefaulted() {
+        p.edit().putBoolean(pfx + "language_defaulted", true).apply();
+    }
+
     public int getFpsCap() {
         return p.getInt(pfx + "fps_cap", 0);
     }

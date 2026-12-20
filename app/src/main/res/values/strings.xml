@@ -656,7 +656,7 @@ In the cloud: %2$s
     <string name="pd_upd_install_hint" translatable="false">Android asks you to confirm the update.</string>
     <string name="pd_upd_failed" translatable="false">The update didn\'t finish downloading. Try again in a moment.</string>
     <string name="pd_set_updates" translatable="false">Check for updates</string>
-    <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 6 hours</string>
+    <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 2 hours</string>
     <string name="pd_set_beta" translatable="false">Get beta updates</string>
     <string name="pd_set_beta_meta" translatable="false">New things first, before everyone else</string>
     <string name="pd_link_discord_beta" translatable="false">Beta chat and news</string>
@@ -871,7 +871,7 @@ In the cloud: %2$s
     <string name="pd_x_core_ui">Rimverse Mobile UI</string>
     <string name="pd_x_core_ui_sub">Makes the game touch-friendly</string>
     <string name="pd_x_core_harmony">Harmony</string>
-    <string name="pd_x_core_harmony_sub">Always up to date</string>
+    <string name="pd_x_core_harmony_sub">Required for Rimverse Mobile UI</string>
     <string name="pd_x_aside">Off while %1$s is on</string>
     <string name="pd_x_aside_note">Steps aside by itself while %1$s is on.</string>
     <string name="pd_x_adds">What it adds</string>
@@ -964,6 +964,73 @@ In the cloud: %2$s
     <string name="pd_m_remove">Remove</string>
     <string name="pd_m_remove_title">Remove %1$s?</string>
     <string name="pd_m_remove_meta">You can add it again from the Workshop.</string>
+    <!-- Mods in folders (L14) -->
+    <string name="pd_mf_state_on">All on</string>
+    <string name="pd_mf_state_some">Some on</string>
+    <string name="pd_mf_state_off">Off</string>
+    <plurals name="pd_mf_mods">
+        <item quantity="one">%d mod</item>
+        <item quantity="other">%d mods</item>
+    </plurals>
+    <string name="pd_mf_all_on">all on</string>
+    <string name="pd_mf_all_off">all off</string>
+    <string name="pd_mf_n_on">%1$d on</string>
+    <string name="pd_mf_head_sub">%1$s · %2$s</string>
+    <string name="pd_mf_off_line">Off · %1$d</string>
+    <string name="pd_mf_select">Select</string>
+    <string name="pd_mf_selected">%1$d selected</string>
+    <string name="pd_mf_select_all">Select all</string>
+    <string name="pd_mf_none_pick">Clear</string>
+    <string name="pd_mf_chip_all">All</string>
+    <string name="pd_mf_chip_on">On</string>
+    <string name="pd_mf_chip_off">Off</string>
+    <string name="pd_mf_chip_updates">Updates</string>
+    <string name="pd_mf_move">Move</string>
+    <string name="pd_mf_turn_on">Turn on</string>
+    <string name="pd_mf_turn_off">Turn off</string>
+    <string name="pd_mf_delete">Delete</string>
+    <plurals name="pd_mf_move_title">
+        <item quantity="one">Move %d mod to</item>
+        <item quantity="other">Move %d mods to</item>
+    </plurals>
+    <string name="pd_mf_not_in_folder">Not in a folder</string>
+    <string name="pd_mf_new_folder">New folder</string>
+    <string name="pd_mf_name_hint">Folder name</string>
+    <string name="pd_mf_create">Create</string>
+    <string name="pd_mf_save">Save</string>
+    <string name="pd_mf_rename">Rename</string>
+    <string name="pd_mf_color">Colour</string>
+    <string name="pd_mf_remove_folder">Remove folder</string>
+    <string name="pd_mf_remove_folder_title">Remove %1$s?</string>
+    <string name="pd_mf_remove_folder_meta">Its mods go to Not in a folder. No mod is deleted.</string>
+    <plurals name="pd_mf_delete_title">
+        <item quantity="one">Delete %d mod?</item>
+        <item quantity="other">Delete %d mods?</item>
+    </plurals>
+    <plurals name="pd_mf_delete_meta">
+        <item quantity="one">A colony that uses it will ask for it when you load it. You can get it back from the Workshop.</item>
+        <item quantity="other">A colony that uses them will ask for them when you load it. You can get them back from the Workshop.</item>
+    </plurals>
+    <string name="pd_mf_keep">Keep</string>
+    <plurals name="pd_mf_deleted">
+        <item quantity="one">%d mod deleted</item>
+        <item quantity="other">%d mods deleted</item>
+    </plurals>
+    <plurals name="pd_mf_turned_off">
+        <item quantity="one">%d mod turned off</item>
+        <item quantity="other">%d mods turned off</item>
+    </plurals>
+    <string name="pd_mf_undo">Undo</string>
+    <string name="pd_mf_drop_here">Drop to move it here</string>
+    <string name="pd_mf_moved">Moved to %1$s</string>
+    <string name="pd_mf_built_sub">Mobile UI, Harmony · %1$s</string>
+    <string name="pd_mf_move_menu">Move to folder</string>
+    <string name="pd_mf_filter_none">No mods here.</string>
+    <string name="pd_mf_pick_some">Tick a mod first.</string>
+    <string name="pd_mf_folder_desc">%1$s, folder, %2$s</string>
+    <string name="pd_mf_open">Open</string>
+    <string name="pd_mf_shut">Close</string>
+    <string name="pd_mf_folder_switch">All mods in %1$s</string>
     <string name="pd_set_title">Settings</string>
     <string name="pd_set_downloads">Downloads</string>
     <string name="pd_perf_title">Performance</string>
@@ -971,6 +1038,13 @@ In the cloud: %2$s
     <string name="pd_perf_balanced">Balanced</string>
     <string name="pd_perf_smooth">Smooth</string>
     <string name="pd_perf_battery_head">Longest play on a charge</string>
+    <string name="pd_perf_auto_head">Picked for this phone</string>
+    <string name="pd_perf_send">Send to devs</string>
+    <string name="pd_perf_send_meta">Phone, frame rate and game log. Hold to copy instead</string>
+    <string name="pd_perf_sending">Sending…</string>
+    <string name="pd_perf_sent">Sent. Thanks!</string>
+    <string name="pd_perf_queued">No connection. It goes when you\'re back online</string>
+    <string name="pd_perf_copied">Copied. Paste it in Discord</string>
     <string name="pd_perf_battery_meta">30 fps, 60 Hz screen and a slightly softer picture.</string>
     <string name="pd_perf_balanced_head">Smooth play, cool phone</string>
     <string name="pd_perf_balanced_meta">60 fps and 60 Hz while playing; the screen slows right down when paused.</string>
@@ -1291,10 +1365,10 @@ In the cloud: %2$s
     <string name="pd_report_subject">Rimverse Mobile problem report</string>
     <string name="pd_crash_title">Rimverse closed unexpectedly</string>
     <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
+    <string name="pd_crash_meta_no_save">Start once with only the core mods to check whether a mod caused it.</string>
     <string name="pd_crash_meta_again">It stopped twice while starting. One start with only the core mods usually gets it going.</string>
     <string name="pd_crash_restore">Load autosave</string>
     <string name="pd_crash_no_mods">Core mods only</string>
-    <string name="pd_crash_share">Share log</string>
     <string name="pd_crash_not_now">Not now</string>
     <string name="pd_set_crash_recovery">Offer recovery after a crash</string>
     <string name="pd_set_seamless">Seamless start</string>
@@ -1303,6 +1377,37 @@ In the cloud: %2$s
     <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
     <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game of 5 minutes or more, it shares this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
+    <!-- "Running slow?" tip after a laggy game (DeviceResults.slowTipDue, Dec 19) -->
+    <string name="pd_slow_title">Running slow? Try Battery mode</string>
+    <string name="pd_slow_meta">Your last game averaged %1$d fps and dipped to %2$d. Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
+    <string name="pd_slow_meta_avg">Your last game averaged %1$d fps. Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
+    <string name="pd_slow_yes">Switch to Battery</string>
+    <string name="pd_slow_done">Battery mode is on from your next game</string>
+    <!-- Beta welcome, once after setup on a beta install (Dec 19) -->
+    <string name="pd_bw_title">Welcome to the beta!</string>
+    <string name="pd_bw_meta">Your games help us make Rimverse smooth on every phone. Sharing how it runs is on.</string>
+    <string name="pd_bw_game">How it runs</string>
+    <string name="pd_bw_game_meta">Frame rate, crashes, play time, colony, mods</string>
+    <string name="pd_bw_phone">Your phone</string>
+    <string name="pd_bw_phone_meta">Model, chip, graphics, memory, Android</string>
+    <string name="pd_bw_never">Never shared</string>
+    <string name="pd_bw_never_meta">Names, accounts or saves</string>
+    <string name="pd_bw_later">Change it any time in Settings, under Privacy.</string>
+    <string name="pd_bw_yes">Keep it on</string>
+    <string name="pd_bw_no">Turn off</string>
+    <string name="pd_bw_off_done">Sharing is off</string>
+    <string name="pd_rate_title">How did it run?</string>
+    <string name="pd_rate_meta">One tap tells us how the game felt on this phone.</string>
+    <string name="pd_rate_good">🙂  Smooth</string>
+    <string name="pd_rate_ok">😐  Okay</string>
+    <string name="pd_rate_bad">🙁  Not great</string>
+    <string name="pd_rate_thanks">Thanks!</string>
+    <string name="pd_rate_bad_title">Sorry it wasn\'t great</string>
+    <string name="pd_rate_bad_meta">Want to tell us what felt off? A line or two helps a lot.</string>
+    <string name="pd_rate_bad_tell">Tell us</string>
+    <string name="pd_crash_send">Send what happened</string>
+    <string name="pd_crash_send_meta">The game log and the crash details go to the devs</string>
+    <string name="pd_crash_sent">Crash sent. Thanks!</string>
     <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
     <string name="pd_sc_continue">Continue</string>
@@ -1327,6 +1432,8 @@ In the cloud: %2$s
     <string name="pd_votes_works">Works on phone · %1$d</string>
     <!-- A mod we checked ourselves, no player votes yet: the same badge without a count. -->
     <string name="pd_votes_works_checked">Works on phone</string>
+    <!-- A mod we checked, updated on the Workshop since that check (no player votes yet). -->
+    <string name="pd_votes_updated_since">Updated since tested</string>
     <string name="pd_votes_slow">Slow on phone</string>
     <string name="pd_votes_broken">Broken on phone</string>
     <string name="pd_rp_title">Report a problem</string>
@@ -1393,6 +1500,40 @@ In the cloud: %2$s
     <string name="pd_ms_put_back">Couldn\'t get the maintained version, so %1$s is back on</string>
     <string name="pd_ms_undone">Back to the old versions</string>
     <string name="pd_ms_failed">Couldn\'t switch. Nothing was changed.</string>
+    <!-- Workshop mod updates (ModUpdater): check, Update all, auto-update, Undo -->
+    <plurals name="pd_mu_title">
+        <item quantity="one">Update for %1$s</item>
+        <item quantity="other">%1$d mod updates</item>
+    </plurals>
+    <plurals name="pd_mu_update_n">
+        <item quantity="one">Update</item>
+        <item quantity="other">Update all</item>
+    </plurals>
+    <string name="pd_mu_meta">From the Workshop. On/off and load order stay as they are, and you can undo it for 3 days.</string>
+    <string name="pd_mu_updating">Updating %1$d of %2$d · %3$d%%</string>
+    <string name="pd_mu_installing">Putting the updates in</string>
+    <string name="pd_mu_row_ready">Update ready</string>
+    <string name="pd_mu_row_updating">Updating…</string>
+    <string name="pd_mu_wait">Wait for the download that\'s running to finish</string>
+    <string name="pd_mu_failed">Couldn\'t update %1$s. The version you had is still there.</string>
+    <plurals name="pd_mu_updated">
+        <item quantity="one">Updated %1$s</item>
+        <item quantity="other">Updated %1$s mods</item>
+    </plurals>
+    <string name="pd_mu_undo_meta">The earlier versions are kept for 3 days</string>
+    <plurals name="pd_mu_undo_title">
+        <item quantity="one">Go back to the earlier version?</item>
+        <item quantity="other">Go back to the earlier versions?</item>
+    </plurals>
+    <string name="pd_mu_undo_sheet">Use this if an update broke something. The updates will be offered again later.</string>
+    <string name="pd_mu_keep">Keep the updates</string>
+    <string name="pd_mu_undone">Back to the earlier versions</string>
+    <string name="pd_mu_undone_one">Back to the earlier version</string>
+    <!-- A mod's long-press menu -->
+    <string name="pd_mu_menu_update">Update</string>
+    <string name="pd_mu_menu_undo">Undo update</string>
+    <string name="pd_set_auto_mods">Update mods automatically</string>
+    <string name="pd_set_auto_mods_sub">On Wi-Fi, when you open the app. You can undo it on the Mods page for 3 days.</string>
     <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s is on but not on this phone</item>
@@ -1406,6 +1547,9 @@ In the cloud: %2$s
     <string name="pd_mm_fix">Fix</string>
     <string name="pd_m_add_file">Add from a file (ZIP)</string>
     <string name="pd_s_add_file">Add an expansion from a ZIP</string>
+    <string name="pd_s_update_file">Add or update an expansion from a ZIP</string>
+    <string name="pd_s_version">Version %1$s</string>
+    <string name="pd_s_version_old">Made for %1$s. Add it again from a ZIP for %2$s</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
     <string name="pd_mm_more">%1$s and %2$d more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>

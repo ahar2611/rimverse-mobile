@@ -103,7 +103,10 @@ public final class ModUpdates {
      * Asks Steam about every given mod folder (network: call off the UI thread). Folders without a
      * Workshop ID, or ones Steam does not know, come back UNKNOWN.
      */
-    public static Map<File, Status> check(List<File> modDirs) {
+    public static Map<File, Status> check(List<File> modDirs) { return check(modDirs, null); }
+
+    /** As {@link #check(List)}; also puts Steam's time_updated (seconds) of each known mod in {@code steamTimes}. */
+    public static Map<File, Status> check(List<File> modDirs, Map<File, Long> steamTimes) {
         Map<File, Status> out = new HashMap<>();
         Map<Long, List<File>> byId = new HashMap<>();
         for (File d : modDirs) {
@@ -117,7 +120,10 @@ public final class ModUpdates {
             Map<Long, long[]> details = details(chunk);   // id -> {manifest, time_updated seconds}
             for (long id : chunk) {
                 long[] d = details.get(id);
-                for (File dir : byId.get(id)) out.put(dir, d == null ? Status.UNKNOWN : compare(dir, d[0], d[1]));
+                for (File dir : byId.get(id)) {
+                    out.put(dir, d == null ? Status.UNKNOWN : compare(dir, d[0], d[1]));
+                    if (d != null && d[1] > 0 && steamTimes != null) steamTimes.put(dir, d[1]);
+                }
             }
         }
         return out;

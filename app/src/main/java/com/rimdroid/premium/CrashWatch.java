@@ -71,16 +71,23 @@ final class CrashWatch {
      * Home is back and the game is not running: how did the last one end? Returns a crash once (the
      * started mark is used up), or null for a clean end, nothing to check, or recovery switched off.
      */
-    static Crash check(Context c) {
+    static synchronized Crash check(Context c) {
         SharedPreferences p = prefs();
         long started = p.getLong(KEY_STARTED, 0);
         String instance = p.getString(KEY_INSTANCE, null);
         if (started == 0 || instance == null) return null;
-        p.edit().remove(KEY_STARTED).remove(KEY_INSTANCE).apply();
+        p.edit().remove(KEY_STARTED).remove(KEY_INSTANCE).remove(KEY_END).remove(KEY_END_AT).apply();
 
         ApplicationExitInfo end = lastGameExit(c, started);
         if (end == null) return null;   // no record: say nothing rather than guess
         boolean crashed = isCrash(end);
+        // For the session summary and a crash report: how this game ended, in a few words.
+        p.edit().putString(KEY_END, crashed ? describe(end) : "")
+                .putLong(KEY_END_AT, end.getTimestamp() - started).apply();
+        keepTrace(c, crashed ? end : null);
+        if (crashed) p.edit().putString(KEY_END_REASON, reasonName(end.getReason())).putString(KEY_END_SUMMARY, describe(end))
+                .putString(KEY_END_SIGNAL, signalOf(end))
+                .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
                 + ", importance " + end.getImportance() + (crashed ? " -> crash" : ""));
         if (!crashed) {
@@ -92,6 +99,131 @@ final class CrashWatch {
         p.edit().putInt(KEY_QUICK, count).apply();
         if (!switchedOn()) return null;
         return new Crash(instance, count >= 2);
+    }
+
+    private static final String KEY_END = "pd_crash_last_end";
+    private static final String KEY_END_AT = "pd_crash_last_end_after";
+
+    /**
+     * How the last checked game ended: null when unknown (no record yet), "" for a clean end, else
+     * a few words such as "native crash (signal 11)". Set by {@link #check}.
+     */
+    static String lastEnd() { return prefs().getString(KEY_END, null); }
+
+    /** Used up by the session summary, so it never sticks to a later game. */
+    static void forgetEnd() { prefs().edit().remove(KEY_END).apply(); }
+
+    /** Minutes the last checked game ran before it ended, or -1. */
+    static int lastEndMinutes() {
+        long ms = prefs().getLong(KEY_END_AT, -1);
+        return ms < 0 ? -1 : (int) (ms / 60_000);
+    }
+
+    private static final String KEY_END_REASON = "pd_crash_last_reason";
+    private static final String KEY_END_SIGNAL = "pd_crash_last_signal";
+    private static final String KEY_END_TIME = "pd_crash_last_time";
+
+    /** Android's trace of the last crash (ANR stack, native tombstone), gzipped, for the crash report. */
+    static File traceFile(Context c) { return new File(c.getCacheDir(), "crash-trace.gz"); }
+
+    private static void keepTrace(Context c, ApplicationExitInfo e) {
+        File f = traceFile(c);
+        f.delete();
+        if (e == null) return;
+        try (java.io.InputStream in = e.getTraceInputStream()) {
+            if (in == null) return;
+            try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(new java.io.FileOutputStream(f))) {
+                byte[] b = new byte[16384];
+                long total = 0;
+                int n;
+                while ((n = in.read(b)) > 0 && total < 4L * 1024 * 1024) { gz.write(b, 0, n); total += n; }
+            }
+            if (f.length() > ReportSender.TRACE_MAX) f.delete();
+        } catch (Throwable t) {
+            f.delete();
+            Log.w(TAG, "no crash trace: " + t);
+        }
+    }
+
+    /**
+     * The report API's "crash" object for the last crash: reason, signal, when, minutes in, and a
+     * one-line summary for the post's title.
+     */
+    static com.google.gson.JsonObject crashObject() {
+        SharedPreferences p = prefs();
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        String reason = p.getString(KEY_END_REASON, null);
+        if (reason != null) o.addProperty("reason", reason);
+        String sig = p.getString(KEY_END_SIGNAL, "");
+        if (!sig.isEmpty()) o.addProperty("signal", sig);
+        long at = p.getLong(KEY_END_TIME, 0);
+        if (at > 0) {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.ROOT);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            o.addProperty("at", f.format(new java.util.Date(at)));
+        }
+        int min = lastEndMinutes();
+        if (min >= 0) o.addProperty("minutes", min);
+        String end = p.getString(KEY_END_SUMMARY, null);
+        if (end != null && !end.isEmpty()) o.addProperty("summary", end.length() > 80 ? end.substring(0, 80) : end);
+        return o;
+    }
+
+    private static final String KEY_END_SUMMARY = "pd_crash_last_summary";
+
+    static String reasonName(int r) {
+        switch (r) {
+            case ApplicationExitInfo.REASON_CRASH: return "CRASH";
+            case ApplicationExitInfo.REASON_CRASH_NATIVE: return "CRASH_NATIVE";
+            case ApplicationExitInfo.REASON_ANR: return "ANR";
+            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "INITIALIZATION_FAILURE";
+            case ApplicationExitInfo.REASON_SIGNALED: return "SIGNALED";
+            case ApplicationExitInfo.REASON_EXIT_SELF: return "EXIT_SELF";
+            case ApplicationExitInfo.REASON_LOW_MEMORY: return "LOW_MEMORY";
+            default: return "REASON_" + r;
+        }
+    }
+
+    /** The signal that ended the game, for a signal or a native crash; "" otherwise. */
+    static String signalOf(ApplicationExitInfo e) {
+        int st = e.getStatus();
+        boolean known = st == 4 || st == 6 || st == 7 || st == 8 || st == 11;
+        if (e.getReason() == ApplicationExitInfo.REASON_SIGNALED) return signalName(st);
+        return e.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE && known ? signalName(st) : "";
+    }
+
+    static String signalName(int s) {
+        switch (s) {
+            case 4: return "SIGILL";
+            case 6: return "SIGABRT";
+            case 7: return "SIGBUS";
+            case 8: return "SIGFPE";
+            case 11: return "SIGSEGV";
+            default: return "signal " + s;
+        }
+    }
+
+    static String describe(ApplicationExitInfo e) {
+        String what;
+        switch (e.getReason()) {
+            case ApplicationExitInfo.REASON_CRASH: what = "crash"; break;
+            case ApplicationExitInfo.REASON_CRASH_NATIVE: what = "native crash"; break;
+            case ApplicationExitInfo.REASON_ANR: what = "not responding (ANR)"; break;
+            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: what = "failed to start"; break;
+            case ApplicationExitInfo.REASON_SIGNALED: what = "signal " + e.getStatus(); break;
+            case ApplicationExitInfo.REASON_EXIT_SELF: what = "exit code " + e.getStatus(); break;
+            case ApplicationExitInfo.REASON_LOW_MEMORY: what = "out of memory"; break;
+            default: what = "reason " + e.getReason(); break;
+        }
+        // A native crash is a signal too (status); say which, e.g. "native crash (SIGSEGV)".
+        int st = e.getStatus();
+        if (e.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE && (st == 4 || st == 6 || st == 7 || st == 8 || st == 11))
+            what += " (" + signalName(st) + ")";
+        String d = e.getDescription();
+        // Android's own words, unless they only repeat the reason ("crash").
+        if (d != null && !d.isEmpty() && !what.toLowerCase(java.util.Locale.ROOT).contains(d.trim().toLowerCase(java.util.Locale.ROOT)))
+            what += ": " + (d.length() > 160 ? d.substring(0, 160) : d);
+        return what.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + what.substring(1);
     }
 
     private static ApplicationExitInfo lastGameExit(Context c, long since) {

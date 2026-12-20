@@ -43,6 +43,7 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
     private Runnable watcher;
     private volatile State state = State.IDLE;
     private volatile int appId;          // the expansion going in
+    private volatile File game;          // the game it goes into
     private volatile int percent;
     private volatile String error;
     private volatile boolean checking;
@@ -103,6 +104,7 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         SteamAccount account = SteamAccount.load(app);
         if (account == null) return false;
         File game = new File(gi.getGamePath());
+        this.game = game;
         appId = expansionApp;
         percent = 0;
         error = null;
@@ -195,6 +197,8 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         boolean ok = message != null && message.startsWith("Expansions added");
         if (ok) {
             Log.i(TAG, message);
+            File g = game;
+            if (g != null) ExpansionVersions.mark(new File(g, "Data"), name(appId), GameBuilds.installedVersion(g));
             try { com.rimdroid.game.GameInstanceManager.requireSingleton().reload(); } catch (Throwable ignored) { }
             set(State.DONE);
             if (c != null && SettingsPage.readyNotices()) DownloadKeepAliveService.ready(c,

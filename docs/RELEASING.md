@@ -45,9 +45,18 @@ notes of its version (`0.4.0-beta.2` falls back to `0.4.0.md`); give it its own 
 say what changed since the last beta. The same text is the GitHub release, the
 Discord post and the app's What's new card, so:
 
+**Keep it short (Arsen's rule from beta.3 on).** Players read only what's important; a long list
+of small fixes is too much for the release page and the Discord post.
+
 - Start with one plain sentence, then **3 to 5 short bullets**: the What's new card shows the first
-  five top-level bullets, so put the biggest changes first.
-- Then any sections you like: what else is new, known issues, how to report a problem.
+  five top-level bullets, so put the biggest changes first. Each bullet is a few words on one line
+  (about 6 words, no commas or "and" lists, no explanation after a dash).
+- After that, only what matters to players: at most one short "Also new" section (5 bullets or fewer,
+  one line each), known issues, and how to report a problem. Leave out small fixes and polish (text
+  that fits, tidier spacing, one-tap bugs); the commit history keeps them.
+- Read it as it will look in Discord: if it needs scrolling, cut it.
+- Betas never sound like a major update (Arsen, Dec 19: there will be many). Keep the tone low-key,
+  for example "A small beta update: ...", and save big words for the full release.
 - Name people as Lanney (and credit others by their public names). End with Ludeon's exact
   disclaimer.
 - Don't add the SHA-256 or the mod version: the draft step adds both.
@@ -82,7 +91,7 @@ Publishing then:
 
 - posts it to Discord (`discord-release.yml`: #releases and #changelog, or #beta-builds for a
   beta);
-- shows "Update ready" in the app within 6 hours (sooner when the app is opened after that): a
+- shows "Update ready" in the app within 2 hours (sooner when the app is opened after that): a
   beta only to players with Get beta updates on;
 - moves the website's Download button to it (a full release; betas are linked from #beta-builds).
 

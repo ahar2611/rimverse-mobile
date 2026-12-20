@@ -82,9 +82,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetEaseOff(int value);
     private static native void nativeSetExtras(int mask);
     private static native void nativeSetCover(int bits);
+    private static native void nativeSetRinger(int mode);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
+    private static native String nativeScreenTags(long since);
 
     private int cutLeft, cutTop, cutRight, cutBottom;
     /** The cutout's own shape on each side (window pixels; empty = none), for rd_clr_get_cutout_rect. */
@@ -334,6 +336,34 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             setCover(2, inCall(am.getMode()));
         } catch (Throwable ignored) { callListener = null; }
     }
+    // A8 (bridge 13): the phone's ringer mode (silent / vibrate / normal) for the mod's "Hush on silent".
+    private final android.content.BroadcastReceiver ringerReceiver = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) { pushRinger(); }
+    };
+    private boolean ringerWatched;
+
+    private void pushRinger() {
+        if (!clrHostReady) return;
+        android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+        if (am == null) return;
+        int mode = am.getRingerMode();
+        try {
+            nativeSetRinger(mode);
+            Log.i(TAG, "A8 ringer " + mode);
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "A8 ringer: bridge has no nativeSetRinger", e);
+        }
+    }
+
+    private void watchRinger() {
+        if (ringerWatched || !clrHostReady) return;
+        try {
+            registerReceiver(ringerReceiver, new android.content.IntentFilter(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION));
+            ringerWatched = true;
+        } catch (Throwable ignored) { }
+        pushRinger();
+    }
+
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         if (waylithCreated) nativeTrimMemory(level);
@@ -420,6 +450,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void glfwDisplayMode(int width, int height, int refreshHz);
     /** Frames presented so far (counted at vkQueuePresentKHR by the libvulkan.so wrapper). */
     static native long frameCount();
+    /** Gaps of over 100 ms between presents so far (libglfw.so, rd_frame_tick): visible stutters. */
+    static native long stutterCount();
+    /** X9: start times of the last 64 stutters (out[i % 64] for stutter i); returns the count so far. */
+    static native long stutterStarts(long[] out);
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
@@ -449,9 +483,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final Runnable sessionTick = new Runnable() {
         @Override public void run() {
             long frames = -1;
-            try { frames = frameCount(); } catch (UnsatisfiedLinkError ignored) {}
+            long stutters = -1;
+            try { frames = frameCount(); stutters = stutterCount(); } catch (UnsatisfiedLinkError ignored) {}
             int flags = safeModFlags();
-            session.tick(frames, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            screensTick(counted);
             perfTick(flags);
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
@@ -459,6 +495,36 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             ui.postDelayed(this, 1000);
         }
     };
+
+    // X9 stutters by screen: the screen tags the mod sent (clrhost) and the stutters' start times (libglfw)
+    // read since the last tick; the session record splits this second's stutters and time between them.
+    private long screenTagsSeen = 0;
+    private final long[] stutterStartsBuf = new long[64];
+    private void screensTick(boolean counted) {
+        if (!clrHostReady) return;
+        String tags;
+        long total;
+        try {
+            tags = nativeScreenTags(screenTagsSeen);
+            total = stutterStarts(stutterStartsBuf);
+        } catch (UnsatisfiedLinkError e) {
+            return;
+        }
+        String[] lines = tags.split("\n");
+        int n = lines.length - 1;
+        long[] tagNs = new long[n];
+        String[] tagNames = new String[n];
+        int k = 0;
+        for (int i = 1; i < lines.length; i++) {
+            int sp = lines[i].indexOf(' ');
+            if (sp <= 0) continue;
+            try { tagNs[k] = Long.parseLong(lines[i].substring(0, sp)); } catch (NumberFormatException e) { continue; }
+            tagNames[k++] = lines[i].substring(sp + 1);
+        }
+        try { screenTagsSeen = Long.parseLong(lines[0]); } catch (NumberFormatException ignored) { }
+        session.screens(System.nanoTime(), java.util.Arrays.copyOf(tagNs, k), java.util.Arrays.copyOf(tagNames, k),
+                total, stutterStartsBuf, counted);
+    }
 
     private void saveSession() {
         int[] info = { -1, -1 };
@@ -477,6 +543,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         } catch (Throwable ignored) {}
         tellExtras();
         watchCalls();
+        watchRinger();
         // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
         getWindow().getDecorView().getViewTreeObserver()
                 .addOnWindowFocusChangeListener(has -> setCover(1, !has));
@@ -501,6 +568,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // when low or hot" is on.
         perfPreset = com.rimdroid.premium.PerfPreset.effective(this);
         perfBase = com.rimdroid.premium.PerfPreset.plan(perfPreset);
+        Log.i(TAG, "phone class " + com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this))
+                + ", preset " + perfPreset + (com.rimdroid.premium.PerfPreset.autoPicked() ? " (auto)" : ""));
         perfLow = easeOffAtStart() != com.rimdroid.premium.PerfPreset.EASE_NONE;
         com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
@@ -683,6 +752,36 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
             // faster without it.
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
+            // The phone class (HIGH, MID, LOW) for the mod: thinner glass corner slices on slower phones
+            // (In-Game UI, MobileDisplay.DeviceClass). Before the runtime starts: .NET copies the
+            // environment once at start.
+            android.system.Os.setenv("RIMVERSE_DEVICE_CLASS",
+                    com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this)).toUpperCase(java.util.Locale.ROOT), true);
+            // A bigger first-generation GC budget (check-1219p, S25 Ultra, Dec 19): .NET picks a tiny one
+            // here (from the CPU cache size Android reports), so starting a colony ran 10,987 gen0
+            // collections in 30 s with 7.1 s of pauses; with 64 MB it was 44 and 1.6 s, start to colony
+            // 26-29 s instead of 35-41 s, play hitches no worse. 32 MB on phones with less than 8 GB
+            // (the size another .NET Android app settled on for cheap phones). The environment field
+            // below can still override it (DOTNET_GCgen0size=0 brings back .NET's own choice).
+            int ramGb = com.rimdroid.premium.DeviceResults.ramGb(this);
+            android.system.Os.setenv("DOTNET_GCgen0size", ramGb > 0 && ramGb < 8 ? "0x2000000" : "0x4000000", true);
+            // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
+            // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
+            // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
+            // tools/rimworld17/clrhooks/PerfProbe.cs). Nothing else from that field is applied here.
+            try {
+                String raw = gi.settings().getEnvVars();
+                if (raw != null) for (String token : raw.trim().split("\\s+")) {
+                    int eq = token.indexOf('=');
+                    boolean runtime = token.startsWith("DOTNET_") && eq > 7;
+                    boolean hook = token.startsWith("RIMVERSE_") && eq > 9;
+                    if (!runtime && !hook) continue;
+                    android.system.Os.setenv(token.substring(0, eq), token.substring(eq + 1), true);
+                    Log.i(TAG, "runtime setting " + token);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "runtime settings from the environment field not applied: " + e);
+            }
             // Harmony's MonoMod drops a native helper into /tmp, which Android does not have
             // (mkstemp: permission denied, every patch failed); librdglibc swaps the helper there.
             File monomodDrop = new File(getCacheDir(), "monomod");
@@ -729,11 +828,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Text size (Settings, 120 % by default; libimgui.so, see imgui_brutal.h): at phone size the
             // game's text was too small to read; windows and boxes keep their size.
             android.system.Os.setenv("RIMDROID_TEXT_SCALE", String.valueOf(gi.settings().getTextScale() / 100f), true);
+            // The phone's real screen for the mod's automatic UI size (inside the game Screen.dpi is
+            // always 96 and the size is the render-scaled one).
+            android.system.Os.setenv("RIMVERSE_DISPLAY", displaySpec(), true);
             android.system.Os.setenv("RIMDROID_TEX_SHRINK_MIN", tier == com.rimdroid.InstanceSettings.TEX_ULTRA ? "512"
                     : tier == com.rimdroid.InstanceSettings.TEX_LOW ? "1024" : "2048", true);
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
             // turned the engine's GPU encoder off for it (propertiesFor, above).
             if (DotnetEngine.bcConversion(gi)) android.system.Os.setenv("RIMDROID_BC_CONVERT", "1", true);
+            com.rimdroid.game.GameLanguage.defaultToPhone(gi, gi.settings());
             DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
             // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
             com.rimdroid.BuiltinControllerUiMod.setActive(new File(gamePath), false);
@@ -865,6 +968,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (input == null || surface == null || surface.getWidth() <= 0 || bufferW <= 0) return;
         input.controls.setRenderScale(bufferW / (float) surface.getWidth());
         input.controls.setGameRect(surface.getLeft(), surface.getTop(), surface.getWidth(), surface.getHeight());
+    }
+
+    /**
+     * "widthPx,heightPx,xdpi,ydpi,densityDpi" of the whole screen in landscape, before the render
+     * scale: xdpi/ydpi are the panel's physical ones, densityDpi Android's own (it follows the user's
+     * Display size setting). Read by the mod (RIMVERSE_DISPLAY) for its automatic UI size.
+     */
+    private String displaySpec() {
+        android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+        boolean portrait = dm.widthPixels < dm.heightPixels;
+        int w = portrait ? dm.heightPixels : dm.widthPixels, h = portrait ? dm.widthPixels : dm.heightPixels;
+        float xdpi = portrait ? dm.ydpi : dm.xdpi, ydpi = portrait ? dm.xdpi : dm.ydpi;
+        return String.format(java.util.Locale.ROOT, "%d,%d,%.1f,%.1f,%d", w, h, xdpi, ydpi, dm.densityDpi);
     }
 
     // ---- Performance presets (X4 + X2) and low battery (X5) ----
@@ -1232,6 +1349,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
             if (am != null) try { am.removeOnModeChangedListener(callListener); } catch (Throwable ignored) {}
             callListener = null;
+        }
+        if (ringerWatched) {
+            try { unregisterReceiver(ringerReceiver); } catch (Throwable ignored) {}
+            ringerWatched = false;
         }
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;

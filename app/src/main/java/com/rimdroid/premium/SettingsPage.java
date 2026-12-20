@@ -246,6 +246,12 @@ final class SettingsPage {
         });
         ar.setOnClickListener(v -> ask.toggle());
         PdUi.addRow(g, ar);
+        // Workshop mods update themselves (off by default): a mod update can change a running playthrough.
+        MaterialSwitch auto = PdUi.toggle(c, ModUpdater.autoUpdate());
+        auto.setOnCheckedChangeListener((b, on) -> ModUpdater.setAutoUpdate(on));
+        LinearLayout aur = PdUi.row(c, c.getString(R.string.pd_set_auto_mods), c.getString(R.string.pd_set_auto_mods_sub), auto);
+        aur.setOnClickListener(v -> auto.toggle());
+        PdUi.addRow(g, aur);
         addSection(col, R.string.pd_set_downloads, g);
     }
 
@@ -325,7 +331,8 @@ final class SettingsPage {
             int k = PerfPreset.BATTERY.equals(cur) ? 0 : PerfPreset.SMOOTH.equals(cur) ? 2 : 1;
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
-            head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp()) : c.getString(heads[k]));
+            head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp())
+                    : PerfPreset.autoPicked() && k == 0 ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
@@ -359,6 +366,34 @@ final class SettingsPage {
         LinearLayout fpsr = PdUi.row(c, c.getString(R.string.pd_set_show_fps), c.getString(R.string.pd_set_show_fps_meta), fpsOn);
         fpsr.setOnClickListener(v -> fpsOn.toggle());
         PdUi.addRow(g, fpsr);
+        // Send to devs (Dec 19, Arsen: "We need data"): one tap posts the phone, the last game's frame
+        // rate and stutters, and the game's log to us. A long press still copies the one-line summary.
+        boolean[] sending = { false };
+        LinearLayout sendr = PdUi.linkRow(c, c.getString(R.string.pd_perf_send), c.getString(R.string.pd_perf_send_meta), null, v -> {
+            if (sending[0]) return;
+            sending[0] = true;
+            host.say(c.getString(R.string.pd_perf_sending));
+            com.rimdroid.game.GameInstance gi = host.instance();
+            android.content.Context app = c.getApplicationContext();
+            new Thread(() -> {
+                ReportSender.Outcome o = ReportSender.quick(app, gi, ReportSender.KIND_SEND, null);
+                v.post(() -> {
+                    sending[0] = false;
+                    if (o == null) host.say(c.getString(R.string.pd_report_failed), Haptics.ERROR);
+                    else if (o.kind == ReportSender.Outcome.Kind.SENT) host.say(c.getString(R.string.pd_perf_sent), Haptics.SUCCESS);
+                    else if (o.kind == ReportSender.Outcome.Kind.QUEUED) host.say(c.getString(R.string.pd_perf_queued));
+                    else host.say(o.message != null ? o.message : c.getString(R.string.pd_report_failed), Haptics.ERROR);
+                });
+            }, "rd-send-devs").start();
+        });
+        sendr.setOnLongClickListener(v -> {
+            android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
+            if (cm == null) return false;
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Rimverse phone + FPS", DeviceClass.summary(c)));
+            host.say(c.getString(R.string.pd_perf_copied), Haptics.SUCCESS);
+            return true;
+        });
+        PdUi.addRow(g, sendr);
 
         addSection(col, R.string.pd_perf_title, g);
     }

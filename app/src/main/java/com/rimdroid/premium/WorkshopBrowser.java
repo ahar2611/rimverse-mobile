@@ -720,7 +720,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         Map<Long, WorkshopApi.Item> byId = new java.util.HashMap<>();
         for (WorkshopApi.Item it : got) byId.put(it.id, it);
         List<WorkshopApi.Item> ordered = new ArrayList<>();
-        for (Long id : want) { WorkshopApi.Item it = byId.get(id); if (it != null && !it.collection) ordered.add(it); }
+        for (Long id : want) {
+            WorkshopApi.Item it = byId.get(id);
+            if (it == null || it.collection) continue;
+            // Updated since our check: off the shelf, unless players' votes put it there.
+            if (notes.updatedSince(String.valueOf(id), it.timeUpdated) && !PhoneVotes.runsWell(v.get(String.valueOf(id)))) continue;
+            ordered.add(it);
+        }
         ui.post(() -> {
             if (isFinishing()) return;
             shelfItems.clear();
@@ -739,7 +745,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** We checked this mod ourselves and it works: counts as a Works vote in the one phone badge. */
     private boolean checked(WorkshopApi.Item it) {
-        return !it.collection && ModNotes.load(this).tested(String.valueOf(it.id));
+        return !it.collection && ModNotes.load(this).testedNow(String.valueOf(it.id), it.timeUpdated);
+    }
+
+    /** We checked an older version: the Workshop's newest came out after our check. */
+    private boolean updatedSince(WorkshopApi.Item it) {
+        return !it.collection && ModNotes.load(this).updatedSince(String.valueOf(it.id), it.timeUpdated);
     }
 
     // ---- Loading ----
@@ -978,8 +989,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         }
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
         PhoneVotes.Vote v = vote(it);
-        boolean ours = checked(it);
-        String badge = PhoneVotes.badge(this, v, ours);
+        boolean since = updatedSince(it), ours = checked(it) || since;
+        String badge = PhoneVotes.badge(this, v, ours, since);
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
         if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
@@ -989,7 +1000,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             t.setTextColor(PdUi.FAINT);
         } else {
             t.setText(badge);
-            t.setTextColor(PhoneVotes.color(v, ours));
+            t.setTextColor(PhoneVotes.color(v, ours, since));
         }
     }
 
@@ -1758,11 +1769,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (fit != null) chips.addView(PdUi.badge(this, fit, versionColor(it)));
             if (PhoneVotes.switchedOn()) {
                 PhoneVotes.Vote v = vote(it);
-                boolean ours = checked(it);
-                String b = PhoneVotes.badge(this, v, ours);
+                boolean since = updatedSince(it), ours = checked(it) || since;
+                String b = PhoneVotes.badge(this, v, ours, since);
                 if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
                         b != null ? b : getString(R.string.pd_wb_untested),
-                        b != null ? PhoneVotes.color(v, ours) : PdUi.MUTED));
+                        b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED));
             }
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);

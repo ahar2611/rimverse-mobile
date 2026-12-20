@@ -1,0 +1,55 @@
+package com.rimdroid.game;
+
+import static org.junit.Assert.*;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import org.junit.Test;
+
+public class GameLanguageTest {
+    private static final List<String> GAME = Arrays.asList("ChineseSimplified (简体中文)", "ChineseTraditional (繁體中文)",
+            "English", "German (Deutsch)", "Japanese (日本語)", "Korean (한국어)", "Portuguese (Português)",
+            "PortugueseBrazilian (Português Brasileiro)", "Spanish (Español(Castellano))", "SpanishLatin (Español(Latinoamérica))");
+
+    @Test public void firstMatchingPhoneLanguageWins() {
+        assertEquals("Japanese (日本語)", GameLanguage.pick(Arrays.asList(Locale.JAPAN, Locale.GERMANY), GAME));
+        assertEquals("German (Deutsch)", GameLanguage.pick(Arrays.asList(new Locale("xx"), Locale.GERMANY), GAME));
+    }
+
+    @Test public void englishFirstOrNoMatchKeepsEnglish() {
+        assertNull(GameLanguage.pick(Arrays.asList(Locale.US, Locale.JAPAN), GAME));
+        assertNull(GameLanguage.pick(Arrays.asList(new Locale("xx")), GAME));
+        assertNull(GameLanguage.pick(Arrays.asList(Locale.FRANCE), GAME));   // not installed
+    }
+
+    @Test public void chineseScriptsAndRegionalVariants() {
+        assertEquals("ChineseTraditional (繁體中文)", GameLanguage.pick(Arrays.asList(Locale.TAIWAN), GAME));
+        assertEquals("ChineseSimplified (简体中文)", GameLanguage.pick(Arrays.asList(Locale.CHINA), GAME));
+        assertEquals("ChineseTraditional (繁體中文)",
+                GameLanguage.pick(Arrays.asList(Locale.forLanguageTag("zh-Hant-CN")), GAME));
+        assertEquals("PortugueseBrazilian (Português Brasileiro)",
+                GameLanguage.pick(Arrays.asList(Locale.forLanguageTag("pt-BR")), GAME));
+        assertEquals("Spanish (Español(Castellano))", GameLanguage.pick(Arrays.asList(Locale.forLanguageTag("es-ES")), GAME));
+        assertEquals("SpanishLatin (Español(Latinoamérica))", GameLanguage.pick(Arrays.asList(Locale.forLanguageTag("es-MX")), GAME));
+    }
+
+    @Test public void prefsLanguageIsSetOnlyWhereMissing() {
+        assertFalse(GameLanguage.hasLanguage("<PrefsData><uiScale>1.25</uiScale></PrefsData>"));
+        assertFalse(GameLanguage.hasLanguage("<PrefsData><langFolderName></langFolderName></PrefsData>"));
+        assertTrue(GameLanguage.hasLanguage("<PrefsData><langFolderName>English</langFolderName></PrefsData>"));
+        String fresh = GameLanguage.withLanguage(null, "Japanese (日本語)");
+        assertTrue(fresh.contains("<PrefsData>\n  <langFolderName>Japanese (日本語)</langFolderName>\n</PrefsData>"));
+        String kept = GameLanguage.withLanguage("<PrefsData>\n  <uiScale>1.25</uiScale>\n</PrefsData>", "Korean (한국어)");
+        assertTrue(kept.contains("<uiScale>1.25</uiScale>"));
+        assertTrue(kept.contains("<langFolderName>Korean (한국어)</langFolderName>"));
+        String empty = GameLanguage.withLanguage("<PrefsData><langFolderName></langFolderName></PrefsData>", "German (Deutsch)");
+        assertEquals("<PrefsData><langFolderName>German (Deutsch)</langFolderName></PrefsData>", empty);
+    }
+
+    @Test public void tarPacksAreNamedWithoutTheirExtension() {
+        assertEquals("Japanese", GameLanguage.keyOf("Japanese (日本語)"));
+        assertEquals("SpanishLatin", GameLanguage.keyOf("SpanishLatin (Español(Latinoamérica))"));
+        assertEquals("English", GameLanguage.keyOf("English"));
+    }
+}

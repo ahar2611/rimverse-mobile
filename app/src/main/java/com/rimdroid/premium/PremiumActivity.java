@@ -145,6 +145,7 @@ public class PremiumActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 // Back from a page returns Home; Back on Home leaves the app as usual.
+                if (mods != null && PAGE_MODS.equals(page) && mods.back()) return;   // ticking mods: Back stops ticking
                 if (PAGE_STORAGE.equals(page)) { showPage(PAGE_SETTINGS); return; }
                 if (!PAGE_HOME.equals(page)) { showPage(PAGE_HOME); return; }
                 if (whatsNew != null && whatsNew.dismissIfShowing()) return;   // Back closes What's new first
@@ -205,9 +206,35 @@ public class PremiumActivity extends AppCompatActivity {
         out.putString(STATE_PAGE, page);
     }
 
+    /**
+     * The launcher screen on show now. After a game crash Android can build this screen twice in a
+     * row (check-1219b): the copy that runs the after-game check may already be gone, so what it
+     * finds is shown on whichever copy is live.
+     */
+    private static java.lang.ref.WeakReference<PremiumActivity> live = new java.lang.ref.WeakReference<>(null);
+
+    private static PremiumActivity liveScreen() {
+        PremiumActivity a = live.get();
+        return a == null || a.isFinishing() || a.isDestroyed() ? null : a;
+    }
+
+    /** Runs {@code show} on the live screen, waiting up to 3 s for one (a crashed game's relaunch). */
+    private static void onLiveScreen(java.util.function.Consumer<PremiumActivity> show) {
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        Runnable[] tryIt = new Runnable[1];
+        int[] left = { 20 };
+        tryIt[0] = () -> {
+            PremiumActivity a = liveScreen();
+            if (a != null && a.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) show.accept(a);
+            else if (--left[0] > 0) main.postDelayed(tryIt[0], 150);
+        };
+        main.post(tryIt[0]);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        live = new java.lang.ref.WeakReference<>(this);
         int icon = AppIcon.mipmap(this, AppIcon.current(this));
         android.widget.ImageView brand = findViewById(R.id.pd_brand_icon);
         if (brand != null && icon != 0) brand.setImageResource(icon);
@@ -220,10 +247,15 @@ public class PremiumActivity extends AppCompatActivity {
         // A mod that fights the touch UI was switched off at the last start: say so once, when Home
         // is really in view (not under Android's start screen, and not in the moment between Play
         // and the game, when the switch-off has only just been written). Until then it waits.
-        Runnable show = () -> ui.postDelayed(this::sayModsSwitchedOff, 600);
+        Runnable show = () -> {
+            ui.postDelayed(this::sayModsSwitchedOff, 600);
+            ui.postDelayed(this::betaWelcome, 900);
+        };
         if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
+        PhoneClasses.refreshInBackground(this);   // X8: the phone class list from rimverse.app
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
+        ModUpdater.autoInBackground(this);   // Settings > Downloads > Update mods automatically (off by default)
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
@@ -732,7 +764,7 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             boolean ok = false;
             try (java.io.InputStream in = new java.io.FileInputStream(src);
-                 java.io.OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
+                 java.io.OutputStream out = com.rimdroid.UriFiles.openReplace(getContentResolver(), uri)) {
                 if (out != null) { SaveFiles.pipe(in, out); ok = true; }
             } catch (Exception ignored) { }
             boolean done = ok;
@@ -1196,15 +1228,90 @@ public class PremiumActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             if (gi != null) CrashWatch.restoreMods(gi);
-            boolean ask = DeviceResults.afterGame(app);
+            // How the game ended first: the session summary says whether it crashed.
             CrashWatch.Crash crash = CrashWatch.check(app);
+            int next = DeviceResults.afterGame(app, gi);
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
-                if (ask) ui.post(() -> { if (!isFinishing()) askDeviceResults(); });
+                int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
+                if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
+                else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
+                else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
-            ui.post(() -> { if (!isFinishing()) showCrashSheet(crash, autosave); });
+            onLiveScreen(a -> a.showCrashSheet(crash, autosave, gi));
         }, "rd-crash-check").start();
+    }
+
+    /**
+     * Beta testers, once, when Home first has a game to play (right after setup's download): thanks
+     * for joining, and may the app share how the game runs on this phone (D2)? Allow / No thanks
+     * both end the asking; Settings > Privacy changes it later.
+     */
+    /**
+     * "How did it run?" (Dec 19, Arsen): after a game of 5+ minutes, at most once a day, while the
+     * player shares results. One tap on a face sends it; a sad face also offers the report form.
+     * Three closes in a row without a face end the asking.
+     */
+    private void askRating(GameInstance played) {
+        GameInstance gi = played != null ? played : instance();
+        android.content.Context app = getApplicationContext();
+        boolean[] answered = { false };
+        java.util.function.Consumer<String> rate = r -> {
+            answered[0] = true;
+            DeviceResults.rated(true);
+            com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
+            extra.addProperty("rating", r);
+            new Thread(() -> ReportSender.quick(app, gi, ReportSender.KIND_RATING, extra), "rd-rating").start();
+            if ("bad".equals(r)) {
+                new Sheet(this, getString(R.string.pd_rate_bad_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                        .message(getString(R.string.pd_rate_bad_meta))
+                        .cancelLabel(getString(R.string.pd_crash_not_now))
+                        .confirm(getString(R.string.pd_rate_bad_tell), false, () -> openReportForm("performance"))
+                        .show();
+            } else {
+                say(getString(R.string.pd_rate_thanks), Haptics.SUCCESS);
+            }
+        };
+        new Sheet(this, getString(R.string.pd_rate_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_rate_meta))
+                .item(getString(R.string.pd_rate_good), () -> rate.accept("good"))
+                .item(getString(R.string.pd_rate_ok), () -> rate.accept("ok"))
+                .item(getString(R.string.pd_rate_bad), () -> rate.accept("bad"))
+                .onClose(() -> { if (!answered[0]) DeviceResults.rated(false); })
+                .show();
+    }
+
+    private void betaWelcome() {
+        if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        if (model == null || model.instance == null || !model.instance.isInstalled() || InstanceShortcuts.isGameRunning(this)) return;
+        if (!DeviceResults.betaWelcomeDue()) return;
+        DeviceResults.betaWelcomeShown();
+        android.content.Context app = getApplicationContext();
+        new Sheet(this, null).tall().wide().content(BetaWelcome.view(this))
+                .other(getString(R.string.pd_bw_no), () -> {
+                    DeviceResults.setSwitchedOn(false);
+                    say(getString(R.string.pd_bw_off_done));
+                })
+                .confirm(getString(R.string.pd_bw_yes), false, () -> {
+                    DeviceResults.setSwitchedOn(true);
+                    new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
+                })
+                .show();
+    }
+
+    /** The last game ran slow (DeviceResults.slowTipDue): one tap puts the game on Battery (30 fps, steadier). */
+    private void slowTip(int avg, int low) {
+        new Sheet(this, getString(R.string.pd_slow_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(low > 0 ? getString(R.string.pd_slow_meta, avg, low) : getString(R.string.pd_slow_meta_avg, avg))
+                .other(getString(R.string.pd_crash_not_now), () -> DeviceResults.slowTipShown(true))
+                .confirm(getString(R.string.pd_slow_yes), false, () -> {
+                    DeviceResults.slowTipShown(false);
+                    PerfPreset.set(PerfPreset.BATTERY);
+                    say(getString(R.string.pd_slow_done), Haptics.SUCCESS);
+                })
+                .show();
+        DeviceResults.slowTipShown(false);   // shown: not again for this game, even if the sheet is just closed
     }
 
     /**
@@ -1224,22 +1331,45 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showCrashSheet(CrashWatch.Crash crash, String autosave) {
+    private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed) {
         Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
-                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again : R.string.pd_crash_meta))
+                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again
+                        : autosave == null ? R.string.pd_crash_meta_no_save : R.string.pd_crash_meta))
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
-        Runnable share = this::reportProblem;
         if (crash.startsBadly || autosave == null) {
             if (autosave != null) sh.item(R.drawable.ic_pd_s_restore, getString(R.string.pd_crash_restore), restore);
-            sh.item(R.drawable.ic_pd_s_share, getString(R.string.pd_crash_share), share);
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
         } else {
             sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
-            sh.item(R.drawable.ic_pd_s_share, getString(R.string.pd_crash_share), share);
             sh.confirm(getString(R.string.pd_crash_restore), false, restore);
         }
+        // Dec 19 (Arsen, "We need data"): what happened goes to us when the sheet closes, whichever
+        // way, unless the player turns this switch off. One tap at most.
+        com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, true);
+        android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
+        row.setOnClickListener(v -> send.toggle());
+        sh.content(row);
+        // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
+        // loaded its own model yet, and then nothing would be sent (launcher-1219c).
+        GameInstance gi = crashed != null ? crashed : instance();
+        android.content.Context app = getApplicationContext();
+        sh.onClose(() -> {
+            if (!send.isChecked() || gi == null) return;
+            com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
+            extra.add("crash", CrashWatch.crashObject());
+            new Thread(() -> {
+                ReportSender.Outcome o = ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra);
+                // Said once the bot has it (or it waits for the network), on whichever screen is up.
+                if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
+                boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
+                onLiveScreen(a -> {
+                    if (sent) a.say(a.getString(R.string.pd_crash_sent), Haptics.SUCCESS);
+                    else a.say(a.getString(R.string.pd_perf_queued));
+                });
+            }, "rd-crash-send").start();
+        });
         sh.show();
     }
 

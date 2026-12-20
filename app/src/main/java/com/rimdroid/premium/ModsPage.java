@@ -16,8 +16,10 @@ import com.rimdroid.InstanceShortcuts;
 import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.CommunityRules;
+import com.rimdroid.mods.ModFolders;
 import com.rimdroid.mods.ModList;
 import com.rimdroid.mods.ModSorter;
+import com.rimdroid.mods.ModUpdateUndo;
 import com.rimdroid.mods.ModUpdates;
 
 import java.io.File;
@@ -43,7 +45,6 @@ final class ModsPage {
 
     private final PremiumActivity host;
     private final Context c;
-    private LinearLayout group;
     private TextView count;
     private LinearLayout status;
     private TextView empty;
@@ -66,8 +67,47 @@ final class ModsPage {
     private android.widget.EditText search;
     private String filter = "";
     /** Every row of the last fill with what a search matches ("name author", lower case). */
-    private final List<View> rows = new ArrayList<>();
-    private final List<String> rowKeys = new ArrayList<>();
+    // ---- Mods in folders (L14) ----
+    /** Folder colours, by ModFolders.Folder.color: blue, coral, green, amber, violet, stone. */
+    static final int[] FOLDER_COLORS = {0xFF7CC4E8, 0xFFE8857A, 0xFF9FD08A, 0xFFEDB24C, 0xFFB79BE8, 0xFFB3ADA4};
+    private static final String CHIP_ALL = "all", CHIP_ON = "on", CHIP_OFF = "off", CHIP_UPDATES = "updates";
+    /** Landscape column picks besides a folder's id. */
+    private static final String PICK_BUILT = "#built", PICK_LOOSE = "#loose";
+    private static final String PREF_BUILT_OPEN = "pd_mods_built_open";
+    private static final long UNDO_MS = 8000;
+
+    /** One of the player's own mods (or a download on its way) as the list shows it. */
+    private static final class Entry {
+        ModList.Mod mod;            // null: a maintained version still downloading
+        View row;
+        android.widget.ImageView mark;   // the tick, while selecting
+        String key;                 // what the search matches
+        boolean on, outdated;
+        String folder;              // its folder's id, null when in none
+    }
+
+    private final List<Entry> entries = new ArrayList<>();
+    private ModFolders folders = new ModFolders();
+    private State last;
+    private String chip = CHIP_ALL;
+    private boolean selecting;
+    private final Set<String> picked = new java.util.LinkedHashSet<>();
+    /** Mods deleted while their Undo still shows: hidden, their files still there. */
+    private final Set<String> hidden = new HashSet<>();
+    private FrameLayout frame;
+    private LinearLayout folderBox, chipRow, navCol, builtHead;
+    private View chipBox;
+    private TextView selectButton, cancelButton;
+    private android.widget.ImageView moreButton;
+    private boolean folderLayout;
+    private String landPick;
+    private View addBar;
+    /** Portrait: the Browse / Paste link row (the Undo pill sits above it). */
+    private View portAdd;
+    private LinearLayout landBar, portBar;
+    private float downX, downY;
+    /** Load-order writes for many mods at once, one after another (a quick Undo lands after the change). */
+    private static final java.util.concurrent.ExecutorService WRITES = java.util.concurrent.Executors.newSingleThreadExecutor();
     /** The Built in card (Core + Extras) and its heading; hidden while a search is typed. */
     private LinearLayout builtWrap, builtCard, yourHead;
     private TextView builtCount, yourCount;
@@ -78,20 +118,50 @@ final class ModsPage {
     }
 
     View build() {
+        GameInstance gi = host.instance();
+        if (gi != null) folders = ModFolders.load(new File(gi.getGamePath()));
+        frame = new FrameLayout(c);
+        frame.addView(buildInner(), new FrameLayout.LayoutParams(-1, -1));
+        // Drag a mod onto a folder (L14): the page hears where the finger is, and when it lets go.
+        frame.setOnDragListener((v, e) -> onDrag(v, e, null, null, null));
+        frame.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+            @Override public void onViewDetachedFromWindow(View v) {
+                // Leaving the page: a pending delete goes through, the select bar goes away.
+                finishUndo();
+                if (selecting) { selecting = false; picked.clear(); selectChrome(false); }
+            }
+        });
+        refresh();
+        return frame;
+    }
+
+    /** Back while ticking mods leaves the ticks (true), else the page's own Back. */
+    boolean back() {
+        if (!selecting) return false;
+        exitSelect();
+        return true;
+    }
+
+    private View buildInner() {
         boolean port = PdUi.portrait(c);
+        folderLayout = !port && !folders.isEmpty();
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
         LinearLayout title = PdUi.titleRow(c, c.getString(R.string.pd_m_title), "");
         count = (TextView) title.getChildAt(1);
-        // "…": share the list, or open one someone shared (L13).
+        // "…": share the list, or open one someone shared (L13). Ticking mods: Cancel in its place.
         LinearLayout header = new LinearLayout(c);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        android.widget.ImageView more = PdUi.iconButton(c, R.drawable.ic_pd_more, c.getString(R.string.pd_more), v -> listMenu());
+        cancelButton = PdUi.ghostButton(c, c.getString(android.R.string.cancel), v -> exitSelect());
+        cancelButton.setVisibility(View.GONE);
+        header.addView(cancelButton, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44)));
+        moreButton = PdUi.iconButton(c, R.drawable.ic_pd_more, c.getString(R.string.pd_more), v -> listMenu());
         LinearLayout.LayoutParams mrl = new LinearLayout.LayoutParams(PdUi.dp(c, 44), PdUi.dp(c, 44));
         mrl.setMarginStart(PdUi.dp(c, 10));
-        header.addView(more, mrl);
+        header.addView(moreButton, mrl);
         root.addView(header);
 
         LinearLayout main = new LinearLayout(c);
@@ -108,23 +178,49 @@ final class ModsPage {
         list = sv;
         sv.setVerticalScrollBarEnabled(false);
         PdUi.fadeV(sv);
-        // Built in (Core + Extras) on top, then the player's own mods.
+        // Built in (Core + Extras, folded into one row) on top, then the player's own mods.
         LinearLayout column = new LinearLayout(c);
         column.setOrientation(LinearLayout.VERTICAL);
         builtWrap = new LinearLayout(c);
         builtWrap.setOrientation(LinearLayout.VERTICAL);
         builtCount = PdUi.text(c, "", 12, 500, PdUi.MUTED);
-        builtWrap.addView(sectionHead(c.getString(R.string.pd_x_section), builtCount));
         builtCard = PdUi.group(c);
         builtWrap.addView(builtCard, new LinearLayout.LayoutParams(-1, -2));
         column.addView(builtWrap, new LinearLayout.LayoutParams(-1, -2));
         yourCount = PdUi.text(c, "", 12, 500, PdUi.MUTED);
         yourHead = sectionHead(c.getString(R.string.pd_x_your_mods), yourCount);
+        // Select: tick several mods to move, switch or delete them together.
+        selectButton = PdUi.ghostButton(c, c.getString(R.string.pd_mf_select), v -> enterSelect(null));
+        selectButton.setTextSize(14);
+        PdUi.capScale(selectButton, 14, 1.3f);
+        selectButton.setVisibility(View.GONE);
+        if (folderLayout) {
+            // Landscape with the folder column: no "Your mods" line (the column says it), so the
+            // list starts level with the column and Select sits up in the header beside "…".
+            header.addView(selectButton, header.indexOfChild(moreButton), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44)));
+        } else {
+            LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
+            sbl.setMarginStart(PdUi.dp(c, 4));
+            yourHead.addView(selectButton, sbl);
+        }
         LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(-1, -2);
         ylp.topMargin = PdUi.dp(c, 20);
         column.addView(yourHead, ylp);
-        group = PdUi.group(c);
-        column.addView(group, new LinearLayout.LayoutParams(-1, -2));
+        android.widget.HorizontalScrollView chips = new android.widget.HorizontalScrollView(c);
+        chips.setHorizontalScrollBarEnabled(false);
+        chips.setHorizontalFadingEdgeEnabled(true);
+        chips.setFadingEdgeLength(PdUi.dp(c, 24));
+        chipRow = new LinearLayout(c);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chips.addView(chipRow);
+        chipBox = chips;
+        chips.setVisibility(View.GONE);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
+        clp.bottomMargin = PdUi.dp(c, 12);
+        column.addView(chips, clp);
+        folderBox = new LinearLayout(c);
+        folderBox.setOrientation(LinearLayout.VERTICAL);
+        column.addView(folderBox, new LinearLayout.LayoutParams(-1, -2));
         empty = PdUi.text(c, c.getString(R.string.pd_m_empty), 14, 400, PdUi.MUTED);
         empty.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 4), PdUi.dp(c, 6), PdUi.dp(c, 8));
         empty.setVisibility(View.GONE);
@@ -148,13 +244,31 @@ final class ModsPage {
         left.addView(status, slp);
         // A small phone on its side: an even split, so the two buttons keep their labels whole.
         boolean small = c.getResources().getConfiguration().screenWidthDp < 720;
-        main.addView(left, port ? new LinearLayout.LayoutParams(-1, 0, 1f) : new LinearLayout.LayoutParams(0, -1, small ? 1f : 1.25f));
+        navCol = null;
+        if (folderLayout) {
+            // Landscape with folders: the folders as a column on the left, the picked one's mods beside it.
+            LinearLayout split = new LinearLayout(c);
+            split.setOrientation(LinearLayout.HORIZONTAL);
+            ScrollView ns = new ScrollView(c);
+            ns.setVerticalScrollBarEnabled(false);
+            PdUi.fadeV(ns);
+            navCol = PdUi.group(c);
+            navCol.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6));
+            ns.addView(navCol, new FrameLayout.LayoutParams(-1, -2));
+            split.addView(ns, new LinearLayout.LayoutParams(PdUi.dp(c, small ? 176 : 196), -1));
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, -1, 1f);
+            llp.setMarginStart(PdUi.dp(c, 12));
+            split.addView(left, llp);
+            main.addView(split, new LinearLayout.LayoutParams(0, -1, small ? 1.5f : 1.9f));
+        } else {
+            main.addView(left, port ? new LinearLayout.LayoutParams(-1, 0, 1f) : new LinearLayout.LayoutParams(0, -1, small ? 1f : 1.25f));
+        }
         offerCard = new LinearLayout(c);
         offerCard.setOrientation(LinearLayout.VERTICAL);
         offerCard.setBackground(PdUi.card(c));
         offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
         offerCard.setVisibility(View.GONE);
-        slimOffer = port;
+        slimOffer = port || folderLayout;
         if (port) {
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2);
             olp.topMargin = PdUi.dp(c, 14);
@@ -167,6 +281,8 @@ final class ModsPage {
         TextView browse = PdUi.fitOneLine(PdUi.capScale(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)), 15, cap));
         TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
+        landBar = null;
+        portAdd = null;
         if (port) {
             TextView hint = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
             hint.setLineSpacing(PdUi.dp(c, 2), 1f);
@@ -185,37 +301,51 @@ final class ModsPage {
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
             blp.topMargin = PdUi.dp(c, 12);
             main.addView(bar, blp);
+            portAdd = bar;
         } else {
             LinearLayout right = new LinearLayout(c);
             right.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout info = new LinearLayout(c);
-            info.setOrientation(LinearLayout.VERTICAL);
-            info.setBackground(PdUi.card(c));
-            info.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
-            info.addView(PdUi.text(c, c.getString(R.string.pd_m_add_title), 16, 700, PdUi.TEXT));
-            TextView meta = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
-            meta.setPadding(0, PdUi.dp(c, 6), 0, 0);
-            meta.setLineSpacing(PdUi.dp(c, 2), 1f);
-            info.addView(meta);
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2);
             olp.bottomMargin = PdUi.dp(c, 12);
             right.addView(offerCard, olp);
-            right.addView(info, new LinearLayout.LayoutParams(-1, -2));
+            // With the folder column there is room for the buttons only (the list says the rest).
+            if (!folderLayout) {
+                LinearLayout info = new LinearLayout(c);
+                info.setOrientation(LinearLayout.VERTICAL);
+                info.setBackground(PdUi.card(c));
+                info.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
+                info.addView(PdUi.text(c, c.getString(R.string.pd_m_add_title), 16, 700, PdUi.TEXT));
+                TextView meta = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
+                meta.setPadding(0, PdUi.dp(c, 6), 0, 0);
+                meta.setLineSpacing(PdUi.dp(c, 2), 1f);
+                info.addView(meta);
+                right.addView(info, new LinearLayout.LayoutParams(-1, -2));
+            }
             right.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
             LinearLayout bar = new LinearLayout(c);
-            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setOrientation(folderLayout ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
             bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
-            bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, h, 1f);
-            plp.setMarginStart(PdUi.dp(c, 10));
-            bar.addView(paste, plp);
+            if (folderLayout) {
+                bar.addView(browse, new LinearLayout.LayoutParams(-1, h));
+                LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, h);
+                plp.topMargin = PdUi.dp(c, 10);
+                bar.addView(paste, plp);
+            } else {
+                bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
+                LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, h, 1f);
+                plp.setMarginStart(PdUi.dp(c, 10));
+                bar.addView(paste, plp);
+            }
             right.addView(bar, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, -1, 1f);
-            rlp.setMarginStart(PdUi.dp(c, small ? 20 : 40));
+            // Ticking mods: the actions take the buttons' place.
+            landBar = selectActions(false);
+            landBar.setVisibility(View.GONE);
+            right.addView(landBar, new LinearLayout.LayoutParams(-1, -2));
+            addBar = bar;
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, -1, folderLayout ? 0.8f : 1f);
+            rlp.setMarginStart(PdUi.dp(c, small ? 20 : folderLayout ? 24 : 40));
             main.addView(right, rlp);
         }
-
-        refresh();
         return root;
     }
 
@@ -239,6 +369,14 @@ final class ModsPage {
         List<ModSwitch.Pending> pending = new ArrayList<>();
         /** On in ModsConfig.xml but not on the phone: the game skips them (MissingMods). */
         List<MissingMods.Entry> missing = new ArrayList<>();
+        /** Mods with a newer Workshop version (ModUpdater's last check). */
+        List<ModList.Mod> outdated = new ArrayList<>();
+        /** The last update batch, while its earlier versions can still come back. */
+        List<String> undoNames = new ArrayList<>();
+        /** Installed folder to its Workshop version (Steam's time_updated), as the last update check knows it. */
+        java.util.Map<String, Long> versionTimes = new java.util.HashMap<>();
+        /** An update batch is downloading. */
+        boolean updating;
     }
 
     void refresh() {
@@ -251,6 +389,20 @@ final class ModsPage {
         new Thread(() -> {
             State s = load(app, gi);
             host.runOnUiThread(() -> fill(s));
+            // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
+            // (and no mobile data) what it finds starts updating right away.
+            if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
+                List<ModList.Mod> found = ModUpdater.check(app, s.dir);
+                if (found != null) {
+                    boolean auto = ModUpdater.autoUpdate() && !found.isEmpty() && !DataGuard.metered(app);
+                    State again = load(app, gi);
+                    again.votes = s.votes;
+                    host.runOnUiThread(() -> {
+                        if (auto && ModUpdater.update(host, gi, found)) { again.updating = true; followDownload(0); }
+                        fill(again);
+                    });
+                }
+            }
             // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
             Map<String, String> names = new java.util.LinkedHashMap<>();
             for (MissingMods.Entry e : MissingMods.findable(s.missing))
@@ -298,6 +450,14 @@ final class ModsPage {
             s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId,
                     WorkshopLookup.known(app, s.notes == null ? null : s.notes.workshopByPackage));
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
+        s.updating = WorkshopDownload.get().updating();
+        if (s.editable) {
+            long now = System.currentTimeMillis();
+            ModUpdateUndo.expire(s.dir, now);
+            s.outdated = ModUpdater.outdated(app, s.dir);
+            s.versionTimes = ModUpdater.versionTimes(app, s.dir);
+            if (ModUpdateUndo.available(s.dir, now)) s.undoNames = ModUpdateUndo.names(s.dir);
+        }
         if (s.editable) {
             Set<Long> here = new HashSet<>();
             for (ModList.Mod m : s.mods) here.add(com.rimdroid.mods.ModUpdates.workshopId(m.folder));
@@ -351,94 +511,496 @@ final class ModsPage {
             @Override public void afterTextChanged(android.text.Editable t) {
                 clear.setVisibility(t.length() == 0 ? View.GONE : View.VISIBLE);
                 filter = t.toString().trim().toLowerCase(Locale.ROOT);
-                applyFilter();
+                layoutList();
                 list.scrollTo(0, 0);
             }
         });
         return box;
     }
 
-    /** Puts back the rows the search matches (all of them when it's empty), with dividers between. */
-    private void applyFilter() {
-        group.removeAllViews();
-        int shown = 0;
-        for (int i = 0; i < rows.size(); i++) {
-            if (!filter.isEmpty() && !rowKeys.get(i).contains(filter)) continue;
-            View r = rows.get(i);
-            if (r.getParent() != null) ((android.view.ViewGroup) r.getParent()).removeView(r);
-            PdUi.addRow(group, r);
-            shown++;
-        }
-        boolean none = shown == 0 && !rows.isEmpty();
-        if (none) empty.setText(c.getString(R.string.pd_m_no_match, filter));
-        else empty.setText(R.string.pd_m_empty);
-        empty.setVisibility(rows.isEmpty() || none ? View.VISIBLE : View.GONE);
-        group.setVisibility(rows.isEmpty() || none ? View.GONE : View.VISIBLE);
-        // A search is about your own mods: the Built in card steps out of the way meanwhile.
-        builtWrap.setVisibility(filter.isEmpty() ? View.VISIBLE : View.GONE);
-        yourHead.setVisibility(filter.isEmpty() ? View.VISIBLE : View.GONE);
-    }
-
-    private void keep(View row, String name, String author) {
-        rows.add(row);
-        rowKeys.add((name + " " + (author == null ? "" : author)).toLowerCase(Locale.ROOT));
-    }
-
     private void fill(State s) {
         if (host.isFinishing()) return;
-        group.removeAllViews();
-        rows.clear();
-        rowKeys.clear();
+        last = s;
+        entries.clear();
         pendingSubs.clear();
-        int on = 0, own = 0;
+        int on = 0, own = 0, off = 0, ups = 0;
         View firstOffer = null;
         boolean dev = SettingsPage.devMode();
         List<View> coreRows = new ArrayList<>();
         List<ModSwitch.Pending> waiting = new ArrayList<>(s.pending);
+        Set<String> present = new HashSet<>();
         for (ModList.Mod m : s.mods) {
             // A maintained version on its way sits where it will land, so the switch never looks like a loss.
             for (java.util.Iterator<ModSwitch.Pending> i = waiting.iterator(); i.hasNext(); ) {
                 ModSwitch.Pending p = i.next();
                 if (MOBILE_UI.equalsIgnoreCase(m.packageId) || p.name.compareToIgnoreCase(m.name) > 0) continue;
-                keep(pendingRow(p), p.name, null);
+                entries.add(pendingEntry(p));
                 on++;
                 own++;
                 i.remove();
             }
+            if (hidden.contains(m.packageId)) continue;
             boolean active = s.active.contains(m.packageId);
             if (active) on++;
             // Rimverse Mobile UI and Harmony live in Built in > Core; Developer mode keeps their switches there.
             if (core(m)) {
-                if (dev) coreRows.add(row(s, m, active));
+                if (dev) coreRows.add(row(s, m, active, null));
                 continue;
             }
-            if (active) own++;
-            View r = row(s, m, active);
-            if (firstOffer == null) for (ModSwitch.Offer o : s.offers) if (o.mod == m) firstOffer = r;
-            keep(r, m.name, m.author);
+            Entry e = new Entry();
+            e.mod = m;
+            e.on = active;
+            for (ModList.Mod o : s.outdated) if (o.folder.equals(m.folder)) e.outdated = true;
+            ModFolders.Folder f = folders.folderOf(m.packageId);
+            e.folder = f == null ? null : f.id;
+            e.key = (m.name + " " + (m.author == null ? "" : m.author)).toLowerCase(Locale.ROOT);
+            e.row = row(s, m, active, e);
+            if (active) own++; else off++;
+            if (e.outdated) ups++;
+            present.add(m.packageId);
+            if (firstOffer == null) for (ModSwitch.Offer o : s.offers) if (o.mod == m) firstOffer = e.row;
+            entries.add(e);
         }
-        for (ModSwitch.Pending p : waiting) { keep(pendingRow(p), p.name, null); on++; own++; }
+        for (ModSwitch.Pending p : waiting) { entries.add(pendingEntry(p)); on++; own++; }
+        picked.retainAll(present);
         fillBuiltIn(s, coreRows);
         yourCount.setText(own > 0 ? c.getString(R.string.pd_m_on, own) : "");
-        searchBox.setVisibility(rows.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
-        applyFilter();
-        if (!pendingSubs.isEmpty()) followDownload(0);
+        searchBox.setVisibility(entries.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
+        layoutList();
+        if (!pendingSubs.isEmpty() || s.updating) followDownload(0);
+        WorkshopDownload.Result ur = s.updating ? null : WorkshopDownload.get().takeUpdateResult();
+        if (ur != null && !ur.failed.isEmpty())
+            host.say(c.getString(R.string.pd_mu_failed, String.join(", ", ur.failed)), Haptics.WARNING);
         // The first time the list has an offer, its row is brought fully into view, clear of the fade.
         if (firstOffer != null && !offerShown) {
             offerShown = true;
             View target = firstOffer;
             list.post(() -> {
+                if (target.getParent() == null) return;
                 int fade = PdUi.dp(c, 28);
                 target.requestRectangleOnScreen(new android.graphics.Rect(0, -fade, target.getWidth(), target.getHeight() + fade), false);
             });
         }
         count.setText(on > 0 ? c.getString(R.string.pd_m_on, on) : "");
+        selectChrome(selecting);
         setStatus(s);
         fillOffer(s);
         if (!s.putBack.isEmpty()) {
             host.say(c.getString(R.string.pd_ms_put_back, String.join(", ", s.putBack)), Haptics.WARNING);
             s.putBack.clear();
         }
+    }
+
+    private Entry pendingEntry(ModSwitch.Pending p) {
+        Entry e = new Entry();
+        e.on = true;
+        e.row = pendingRow(p);
+        e.key = p.name.toLowerCase(Locale.ROOT);
+        return e;
+    }
+
+    // ---- the list, in folders (L14) ----
+
+    private boolean matches(Entry e) {
+        if (!filter.isEmpty() && !e.key.contains(filter)) return false;
+        switch (chip) {
+            case CHIP_ON: return e.on;
+            case CHIP_OFF: return !e.on;
+            case CHIP_UPDATES: return e.outdated;
+            default: return true;
+        }
+    }
+
+    private List<Entry> in(String folderId) {
+        List<Entry> out = new ArrayList<>();
+        for (Entry e : entries) {
+            String f = e.folder != null && folders.find(e.folder) == null ? null : e.folder;
+            if (folderId == null ? f == null : folderId.equals(f)) out.add(e);
+        }
+        return out;
+    }
+
+    private List<Entry> matching(List<Entry> all) {
+        List<Entry> out = new ArrayList<>();
+        for (Entry e : all) if (matches(e)) out.add(e);
+        return out;
+    }
+
+    /**
+     * Lays the rows out: a card per folder (open or shut), then the mods in no folder. In each card
+     * the mods that are on come first, the ones that are off under a small OFF line. The search
+     * and the chips narrow every card; a card with nothing left steps out of the way.
+     */
+    private void layoutList() {
+        if (folderBox == null) return;
+        folderBox.removeAllViews();
+        boolean searching = !filter.isEmpty();
+        boolean narrowed = searching || !CHIP_ALL.equals(chip);
+        List<ModFolders.Folder> fs = folders.folders();
+        if (folderLayout) {
+            boolean known = PICK_BUILT.equals(landPick) || PICK_LOOSE.equals(landPick) || folders.find(landPick) != null;
+            if (!known) landPick = fs.isEmpty() ? PICK_LOOSE : fs.get(0).id;
+            fillNav();
+        }
+        boolean builtOnly = folderLayout && !searching && PICK_BUILT.equals(landPick);
+        // The chips count what the list can show: in landscape, the picked folder's mods.
+        fillChips(folderLayout && !searching && !builtOnly ? in(PICK_LOOSE.equals(landPick) ? null : landPick) : entries);
+        int shown = 0;
+        for (ModFolders.Folder f : fs) {
+            if (folderLayout && !searching && !f.id.equals(landPick)) continue;
+            List<Entry> all = in(f.id), match = matching(all);
+            if (narrowed && match.isEmpty()) continue;
+            boolean open = folderLayout || narrowed || f.open;
+            LinearLayout card = PdUi.group(c);
+            LinearLayout head = folderHead(f, all, open);
+            card.addView(head, new LinearLayout.LayoutParams(-1, -2));
+            if (open) addRows(card, match);
+            shown += open ? match.size() : all.size();
+            dropTarget(card, f.id, head);
+            addCard(card);
+        }
+        boolean showLoose = !folderLayout || searching || PICK_LOOSE.equals(landPick);
+        List<Entry> loose = in(null), looseMatch = matching(loose);
+        if (showLoose && !looseMatch.isEmpty()) {
+            LinearLayout card = PdUi.group(c);
+            boolean labelled = !fs.isEmpty() && !folderLayout;
+            if (labelled || selecting) {
+                // With folders: the rest sit under their own small line. Ticking: "Select all" for them too.
+                LinearLayout lh = new LinearLayout(c);
+                lh.setOrientation(LinearLayout.HORIZONTAL);
+                lh.setGravity(Gravity.CENTER_VERTICAL);
+                lh.setTag(LOOSE_HEAD);
+                TextView label = PdUi.section(c, labelled ? c.getString(R.string.pd_mf_not_in_folder) : "");
+                lh.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+                if (selecting) lh.addView(selectAllButton(looseMatch), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 34)));
+                LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, -2);
+                llp.topMargin = folderBox.getChildCount() > 0 ? PdUi.dp(c, 20) : 0;
+                llp.bottomMargin = PdUi.dp(c, selecting ? 6 : 0);
+                folderBox.addView(lh, llp);
+            }
+            addRows(card, looseMatch);
+            shown += looseMatch.size();
+            if (!fs.isEmpty()) dropTarget(card, PICK_LOOSE, null);
+            addCard(card);
+        }
+        if (builtOnly) shown = 1;
+        if (entries.isEmpty()) empty.setText(R.string.pd_m_empty);
+        else if (searching) empty.setText(c.getString(R.string.pd_m_no_match, filter));
+        else empty.setText(R.string.pd_mf_filter_none);
+        empty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+        // A search is about your own mods: the Built in card steps out of the way meanwhile.
+        builtWrap.setVisibility(searching ? View.GONE : folderLayout && !builtOnly ? View.GONE : View.VISIBLE);
+        if (builtOnly) { builtWrap.setVisibility(View.VISIBLE); showBuilt(true); }
+        else if (folderLayout) showBuilt(false);
+        yourHead.setVisibility(searching || builtOnly || folderLayout ? View.GONE : View.VISIBLE);
+        // Nothing above "Your mods" (landscape column): no gap above it either.
+        if (yourHead.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams yl = (LinearLayout.LayoutParams) yourHead.getLayoutParams();
+            int top = builtWrap.getVisibility() == View.VISIBLE ? PdUi.dp(c, 20) : 0;
+            if (yl.topMargin != top) { yl.topMargin = top; yourHead.setLayoutParams(yl); }
+        }
+        chipBox.setVisibility(searching || builtOnly || !chipsWanted ? View.GONE : View.VISIBLE);
+    }
+
+    private void addCard(LinearLayout card) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        if (folderBox.getChildCount() > 0 && folderBox.getChildAt(folderBox.getChildCount() - 1).getTag() != LOOSE_HEAD)
+            lp.topMargin = PdUi.dp(c, 10);
+        folderBox.addView(card, lp);
+    }
+
+    /** The mods that are on, then an "OFF · n" line and the ones that are off. */
+    private void addRows(LinearLayout card, List<Entry> list) {
+        List<Entry> on = new ArrayList<>(), off = new ArrayList<>();
+        for (Entry e : list) (e.on ? on : off).add(e);
+        boolean line = !on.isEmpty() && !off.isEmpty();
+        for (Entry e : on) addRow(card, e.row, card.getChildCount() > 0);
+        if (line) {
+            TextView t = PdUi.text(c, c.getString(R.string.pd_mf_off_line, off.size()).toUpperCase(Locale.ROOT), 11, 700, PdUi.MUTED);
+            t.setLetterSpacing(0.1f);
+            t.setPadding(PdUi.dp(c, 16), PdUi.dp(c, 10), PdUi.dp(c, 16), PdUi.dp(c, 2));
+            View d = new View(c);
+            d.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            dl.setMarginStart(PdUi.dp(c, 16));
+            dl.setMarginEnd(PdUi.dp(c, 16));
+            card.addView(d, dl);
+            card.addView(t, new LinearLayout.LayoutParams(-1, -2));
+        }
+        for (int i = 0; i < off.size(); i++) {
+            Entry e = off.get(i);
+            // The mods that are off read quieter.
+            e.row.setAlpha(selecting ? 1f : 0.62f);
+            addRow(card, e.row, card.getChildCount() > 0 && !(line && i == 0));
+        }
+        for (Entry e : on) e.row.setAlpha(1f);
+    }
+
+    private void addRow(LinearLayout card, View row, boolean divider) {
+        if (row.getParent() != null) ((android.view.ViewGroup) row.getParent()).removeView(row);
+        if (divider) {
+            View d = new View(c);
+            d.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            lp.setMarginStart(PdUi.dp(c, 16));
+            lp.setMarginEnd(PdUi.dp(c, 16));
+            card.addView(d, lp);
+        }
+        card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private boolean chipsWanted;
+
+    /** All / On / Off / Updates, with their counts (a short list needs none of them). */
+    private void fillChips(List<Entry> scope) {
+        chipRow.removeAllViews();
+        int on = 0, off = 0, ups = 0;
+        for (Entry e : scope) {
+            if (e.on) on++; else off++;
+            if (e.outdated) ups++;
+        }
+        int all = on + off;
+        if (ups == 0 && CHIP_UPDATES.equals(chip)) chip = CHIP_ALL;
+        chipsWanted = all >= 6 || !folders.isEmpty() || !CHIP_ALL.equals(chip);
+        if (!chipsWanted) { chip = CHIP_ALL; return; }
+        addChip(CHIP_ALL, R.string.pd_mf_chip_all, all);
+        addChip(CHIP_ON, R.string.pd_mf_chip_on, on);
+        addChip(CHIP_OFF, R.string.pd_mf_chip_off, off);
+        if (ups > 0) addChip(CHIP_UPDATES, R.string.pd_mf_chip_updates, ups);
+    }
+
+    private void addChip(String id, int label, int n) {
+        boolean pickedChip = id.equals(chip);
+        int ink = pickedChip ? PdUi.ON_PRIMARY : PdUi.TEXT;
+        android.text.SpannableStringBuilder t = new android.text.SpannableStringBuilder(c.getString(label));
+        int start = t.length();
+        t.append("  ").append(String.valueOf(n));
+        t.setSpan(new android.text.style.ForegroundColorSpan((ink & 0x00FFFFFF) | 0x99000000), start, t.length(), 0);
+        TextView v = PdUi.oneLine(PdUi.text(c, t, 13, 600, ink));
+        PdUi.capScale(v, 13, 1.3f);
+        v.setGravity(Gravity.CENTER);
+        v.setPadding(PdUi.dp(c, 14), 0, PdUi.dp(c, 14), 0);
+        v.setMinHeight(PdUi.dp(c, 36));
+        v.setBackground(PdUi.pressable(c, pickedChip ? PdUi.rounded(0xFFF3EFE6, 0, c, PdUi.BUTTON_RADIUS)
+                : GlassLook.of(c, PdUi.BUTTON_RADIUS), PdUi.BUTTON_RADIUS));
+        v.setClickable(true);
+        v.setSelected(pickedChip);
+        v.setOnClickListener(x -> {
+            if (chip.equals(id)) return;
+            Haptics.play(x, Haptics.SELECT);
+            chip = id;
+            if (last != null) fill(last);
+            list.scrollTo(0, 0);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
+        if (chipRow.getChildCount() > 0) lp.setMarginStart(PdUi.dp(c, 8));
+        chipRow.addView(v, lp);
+    }
+
+    /** A folder's colour tile with its folder mark. */
+    private android.widget.ImageView folderTile(int color, int sizeDp) {
+        android.widget.ImageView iv = new android.widget.ImageView(c);
+        iv.setImageResource(R.drawable.ic_pd_s_folder);
+        iv.setColorFilter(color);
+        iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        int pad = PdUi.dp(c, sizeDp >= 36 ? 9 : 6);
+        iv.setPadding(pad, pad, pad, pad);
+        iv.setBackground(PdUi.rounded((color & 0x00FFFFFF) | 0x24000000, 0, c, sizeDp >= 36 ? 12 : 9));
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return iv;
+    }
+
+    private String folderSub(List<Entry> all) {
+        int n = all.size(), on = 0;
+        for (Entry e : all) if (e.on) on++;
+        String mods = c.getResources().getQuantityString(R.plurals.pd_mf_mods, n, n);
+        if (n == 0) return mods;
+        String state = on == n ? c.getString(R.string.pd_mf_all_on) : on == 0 ? c.getString(R.string.pd_mf_all_off)
+                : c.getString(R.string.pd_mf_n_on, on);
+        return c.getString(R.string.pd_mf_head_sub, mods, state);
+    }
+
+    /**
+     * A folder's header: colour tile, name, "4 mods · 3 on", the first mods' initials when shut,
+     * its switch for all of them (half when only some are on), and the fold chevron. A tap opens or
+     * shuts it; a long-press renames, recolours or removes it.
+     */
+    private LinearLayout folderHead(ModFolders.Folder f, List<Entry> all, boolean open) {
+        int color = FOLDER_COLORS[Math.floorMod(f.color, FOLDER_COLORS.length)];
+        int n = all.size(), on = 0;
+        for (Entry e : all) if (e.on) on++;
+        LinearLayout end = new LinearLayout(c);
+        end.setOrientation(LinearLayout.HORIZONTAL);
+        end.setGravity(Gravity.CENTER_VERTICAL);
+        if (!open && n > 0 && !selecting && !PdUi.bigText(c)) {
+            FrameLayout stack = new FrameLayout(c);
+            int shown = Math.min(3, n);
+            int size = PdUi.dp(c, 22), step = PdUi.dp(c, 18);
+            for (int i = 0; i < shown; i++) {
+                Entry e = all.get(i);
+                TextView t = PdUi.text(c, initials(e.mod == null ? e.key : e.mod.name), 8, 700, PdUi.TEXT);
+                t.setGravity(Gravity.CENTER);
+                t.setIncludeFontPadding(false);
+                t.setBackground(PdUi.rounded(initialsColor(e.key), 0xFF15120E, c, 6));
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size);
+                lp.leftMargin = i * step;
+                stack.addView(t, lp);
+            }
+            stack.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(size + step * (shown - 1), size);
+            sl.setMarginEnd(PdUi.dp(c, 10));
+            end.addView(stack, sl);
+        }
+        if (selecting) {
+            end.addView(selectAllButton(all), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 34)));
+        } else {
+            TriSwitch sw = new TriSwitch(c, n == 0 || on == 0 ? TriSwitch.OFF : on == n ? TriSwitch.ON : TriSwitch.HALF);
+            sw.setEnabled(last != null && last.editable && n > 0);
+            sw.setContentDescription(c.getString(R.string.pd_mf_folder_switch, f.name));
+            sw.listen(allOn -> {
+                List<ModList.Mod> mods = new ArrayList<>();
+                for (Entry e : all) if (e.mod != null && e.on != allOn) mods.add(e.mod);
+                setMany(mods, allOn);
+            });
+            // All off: as quiet as an off mod's switch (those rows are dimmed).
+            if (n == 0 || on == 0) sw.setAlpha(0.62f);
+            end.addView(sw);
+        }
+        if (!folderLayout) {
+            android.widget.ImageView chev = new android.widget.ImageView(c);
+            chev.setImageResource(R.drawable.ic_pd_s_chevron);
+            chev.setColorFilter(PdUi.FAINT);
+            chev.setRotation(open ? 180f : 0f);
+            chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(PdUi.dp(c, 20), PdUi.dp(c, 20));
+            cl.setMarginStart(PdUi.dp(c, 10));
+            end.addView(chev, cl);
+        }
+        LinearLayout head = PdUi.row(c, f.name, folderSub(all), end);
+        View name = head.getChildAt(0) instanceof LinearLayout ? ((LinearLayout) head.getChildAt(0)).getChildAt(0) : null;
+        if (name instanceof TextView) ((TextView) name).setTypeface(PdUi.inter(c, 600));
+        android.widget.ImageView tile = folderTile(color, 38);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(PdUi.dp(c, 38), PdUi.dp(c, 38));
+        tl.setMarginEnd(PdUi.dp(c, 12));
+        head.addView(tile, 0, tl);
+        head.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        head.setContentDescription(c.getString(R.string.pd_mf_folder_desc, f.name, folderSub(all)));
+        if (!folderLayout) {
+            head.setOnClickListener(v -> {
+                f.open = !f.open;
+                saveFolders();
+                layoutList();
+            });
+            head.setStateDescription(c.getString(open ? R.string.pd_mf_open : R.string.pd_mf_shut));
+        }
+        head.setOnLongClickListener(v -> { Haptics.play(v, Haptics.LONG_PRESS); folderMenu(f); return true; });
+        return head;
+    }
+
+    private static final Object LOOSE_HEAD = new Object();
+
+    /** Ticking: "Select all" for a group of mods, or "Clear" once they are all ticked. */
+    private TextView selectAllButton(List<Entry> all) {
+        int n = 0;
+        boolean every = true;
+        for (Entry e : all) {
+            if (e.mod == null) continue;
+            n++;
+            if (!picked.contains(e.mod.packageId)) every = false;
+        }
+        boolean allIn = every && n > 0;
+        TextView b = PdUi.ghostButton(c, c.getString(allIn ? R.string.pd_mf_none_pick : R.string.pd_mf_select_all), v -> {
+            for (Entry e : all) if (e.mod != null) { if (allIn) picked.remove(e.mod.packageId); else picked.add(e.mod.packageId); }
+            Haptics.play(v, Haptics.SELECT);
+            if (last != null) fill(last);
+        });
+        b.setTextSize(13);
+        PdUi.capScale(b, 13, 1.3f);
+        b.setEnabled(n > 0);
+        b.setAlpha(n > 0 ? 1f : 0.4f);
+        return b;
+    }
+
+    private static String initials(String name) {
+        StringBuilder b = new StringBuilder();
+        for (String w : name.trim().split("[\\s_\\-]+")) {
+            if (w.isEmpty() || !Character.isLetterOrDigit(w.charAt(0))) continue;
+            b.appendCodePoint(Character.toUpperCase(w.codePointAt(0)));
+            if (b.length() >= 2) break;
+        }
+        if (b.length() == 0 && !name.isEmpty()) b.append(name.substring(0, 1).toUpperCase(Locale.ROOT));
+        return b.toString();
+    }
+
+    private static int initialsColor(String key) {
+        int[] tints = {0xFF5A4A2E, 0xFF34503E, 0xFF4A3A5A, 0xFF2E4656, 0xFF5A3630, 0xFF4E4832};
+        return tints[Math.floorMod(key == null ? 0 : key.hashCode(), tints.length)];
+    }
+
+    // ---- landscape: the folder column ----
+
+    private void fillNav() {
+        if (navCol == null) return;
+        navCol.removeAllViews();
+        int extrasOn = last == null ? 0 : BuiltInExtras.onCount(last.active);
+        navItem(PICK_BUILT, null, c.getString(R.string.pd_x_section),
+                c.getString(R.string.pd_x_count, extrasOn, BuiltInExtras.GROUPS.length), PdUi.MUTED);
+        for (ModFolders.Folder f : folders.folders())
+            navItem(f.id, f, f.name, navSub(in(f.id)), FOLDER_COLORS[Math.floorMod(f.color, FOLDER_COLORS.length)]);
+        navItem(PICK_LOOSE, null, c.getString(R.string.pd_mf_not_in_folder), navSub(in(null)), PdUi.MUTED);
+        TextView add = PdUi.text(c, "+  " + c.getString(R.string.pd_mf_new_folder), 14, 600, PdUi.TEXT);
+        add.setGravity(Gravity.CENTER_VERTICAL);
+        add.setMinHeight(PdUi.dp(c, 44));
+        add.setPadding(PdUi.dp(c, 12), 0, PdUi.dp(c, 8), 0);
+        add.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 14));
+        add.setClickable(true);
+        add.setOnClickListener(v -> nameSheet(null, name -> { ModFolders.Folder f = folders.add(name); landPick = f.id; saveFolders(); layoutList(); }));
+        navCol.addView(add, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private String navSub(List<Entry> all) {
+        int on = 0;
+        for (Entry e : all) if (e.on) on++;
+        if (all.isEmpty()) return "0";
+        return all.size() + " · " + (on == all.size() ? c.getString(R.string.pd_mf_all_on) : c.getString(R.string.pd_mf_n_on, on));
+    }
+
+    private void navItem(String id, ModFolders.Folder f, String name, String sub, int color) {
+        LinearLayout item = new LinearLayout(c);
+        item.setOrientation(LinearLayout.HORIZONTAL);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+        item.setMinimumHeight(PdUi.dp(c, 52));
+        item.setPadding(PdUi.dp(c, 8), PdUi.dp(c, 6), PdUi.dp(c, 8), PdUi.dp(c, 6));
+        android.widget.ImageView tile = folderTile(color, 30);
+        if (PICK_BUILT.equals(id)) tile.setImageResource(R.drawable.ic_pd_x_core_ui);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(PdUi.dp(c, 30), PdUi.dp(c, 30));
+        tl.setMarginEnd(PdUi.dp(c, 10));
+        item.addView(tile, tl);
+        LinearLayout words = new LinearLayout(c);
+        words.setOrientation(LinearLayout.VERTICAL);
+        TextView t = PdUi.text(c, name, 14, 600, PdUi.TEXT);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        words.addView(t);
+        TextView st = PdUi.text(c, sub, 12, 400, PdUi.MUTED);
+        st.setSingleLine(true);
+        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        words.addView(st);
+        item.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
+        boolean on = id.equals(landPick);
+        item.setBackground(PdUi.pressable(c, on ? PdUi.rounded(0x14F3EFE6, 0, c, 14) : new android.graphics.drawable.ColorDrawable(0), 14));
+        item.setSelected(on);
+        item.setClickable(true);
+        item.setOnClickListener(v -> {
+            if (id.equals(landPick)) return;
+            Haptics.play(v, Haptics.SELECT);
+            landPick = id;
+            layoutList();
+            list.scrollTo(0, 0);
+        });
+        if (f != null) item.setOnLongClickListener(v -> { Haptics.play(v, Haptics.LONG_PRESS); folderMenu(f); return true; });
+        if (f != null || PICK_LOOSE.equals(id)) dropTarget(item, f == null ? PICK_LOOSE : f.id, null);
+        navCol.addView(item, new LinearLayout.LayoutParams(-1, -2));
     }
 
     /** The offer card: switch the mods that have a maintained version, or Undo the last switch. */
@@ -466,7 +1028,13 @@ final class ModsPage {
             return;
         }
         if (s.editable && !s.missing.isEmpty()) { fillMissing(s, h); return; }
-        if (s.offers.isEmpty()) { offerCard.setVisibility(View.GONE); return; }
+        if (s.updating) { fillUpdating(h); return; }
+        if (s.editable && !s.outdated.isEmpty()) { fillUpdates(s, h); return; }
+        if (s.offers.isEmpty()) {
+            if (s.editable && !s.undoNames.isEmpty()) { fillUpdateUndo(s, h); return; }
+            offerCard.setVisibility(View.GONE);
+            return;
+        }
         int n = s.offers.size();
         String title = n == 1
                 ? c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, 1, s.offers.get(0).mod.name)
@@ -554,7 +1122,7 @@ final class ModsPage {
     }
 
     /** One slim line in the offer card: what it is, and one button that opens the rest. */
-    private void slimRow(CharSequence title, CharSequence button, boolean primary, Runnable action) {
+    private TextView slimRow(CharSequence title, CharSequence button, boolean primary, Runnable action) {
         offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10));
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -573,6 +1141,123 @@ final class ModsPage {
         offerCard.addView(row, new LinearLayout.LayoutParams(-1, -2));
         offerCard.setOnClickListener(v -> action.run());
         offerCard.setVisibility(View.VISIBLE);
+        return t;
+    }
+
+    // ---- Workshop updates (ModUpdater) ------------------------------------------------------------
+
+    /** The update batch's line while it downloads; followDownload keeps it counting. */
+    private TextView updateLine;
+
+    private String updatingText() {
+        WorkshopDownload d = WorkshopDownload.get();
+        if (d.installing()) return c.getString(R.string.pd_mu_installing);
+        return c.getString(R.string.pd_mu_updating, Math.max(1, d.index()), Math.max(1, d.total()), d.percent());
+    }
+
+    private void fillUpdating(int h) {
+        Runnable cancel = () -> WorkshopDownload.get().cancel();
+        if (slimOffer) {
+            updateLine = slimRow(updatingText(), c.getString(android.R.string.cancel), false, cancel);
+            return;
+        }
+        updateLine = PdUi.text(c, updatingText(), 16, 700, PdUi.TEXT);
+        offerCard.addView(updateLine);
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mu_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        TextView stop = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(android.R.string.cancel), v -> cancel.run()));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, h);
+        sl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(stop, sl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** "3 mod updates · Update all". */
+    private void fillUpdates(State s, int h) {
+        int n = s.outdated.size();
+        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_title, 1, s.outdated.get(0).name)
+                : c.getResources().getQuantityString(R.plurals.pd_mu_title, n, n);
+        String label = c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
+        Runnable go = () -> updateMods(s, s.outdated);
+        if (slimOffer) { slimRow(title, label, true, go); return; }
+        offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mu_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        TextView b = PdUi.fitOneLine(PdUi.primaryButton(c, label, v -> go.run()));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, h);
+        bl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(b, bl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    /** "Updated 3 mods · Undo", while the earlier versions are kept. */
+    private void fillUpdateUndo(State s, int h) {
+        int n = s.undoNames.size();
+        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_updated, 1, s.undoNames.get(0))
+                : c.getResources().getQuantityString(R.plurals.pd_mu_updated, n, String.valueOf(n));
+        Runnable ask = () -> undoSheet(s);
+        if (slimOffer) { slimRow(title, c.getString(R.string.pd_ms_undo), false, ask); return; }
+        offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_mu_undo_meta), 13, 400, PdUi.MUTED);
+        meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+        offerCard.addView(meta);
+        TextView b = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_ms_undo), v -> ask.run()));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, h);
+        bl.topMargin = PdUi.dp(c, 14);
+        offerCard.addView(b, bl);
+        offerCard.setVisibility(View.VISIBLE);
+    }
+
+    private void updateMods(State s, List<ModList.Mod> mods) {
+        GameInstance gi = host.instance();
+        if (gi == null || !s.editable || mods.isEmpty()) return;
+        if (WorkshopDownload.get().isRunning()) { host.say(c.getString(R.string.pd_mu_wait), Haptics.WARNING); return; }
+        List<ModList.Mod> todo = new ArrayList<>(mods);
+        DataGuard.check(host, -1, () -> {
+            if (ModUpdater.update(host, gi, todo)) {
+                Haptics.play(host, Haptics.SUCCESS);
+                refresh();
+            } else {
+                host.say(c.getString(R.string.pd_mu_wait), Haptics.WARNING);
+            }
+        });
+    }
+
+    private void undoSheet(State s) {
+        if (!s.editable || s.undoNames.isEmpty()) return;
+        int n = s.undoNames.size();
+        File dir = s.dir;
+        Context app = c.getApplicationContext();
+        new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mu_undo_title, n))
+                .icon(R.drawable.ic_pd_s_restore, Sheet.TINT_AMBER)
+                .message(String.join(", ", s.undoNames) + "\n\n" + c.getString(R.string.pd_mu_undo_sheet))
+                .other(c.getString(R.string.pd_mu_keep), () -> new Thread(() -> {
+                    ModUpdateUndo.clear(dir);
+                    host.runOnUiThread(this::refresh);
+                }, "rd-mod-update-keep").start())
+                .confirm(c.getString(R.string.pd_ms_undo), false, () -> new Thread(() -> {
+                    boolean ok = ModUpdater.undo(app, dir);
+                    host.runOnUiThread(() -> {
+                        host.say(c.getString(ok ? R.string.pd_mu_undone : R.string.pd_m_failed), ok ? Haptics.SUCCESS : Haptics.ERROR);
+                        refresh();
+                    });
+                }, "rd-mod-update-undo").start())
+                .show();
+    }
+
+    /** The mod menu's "Undo update": this mod alone goes back to its earlier version. */
+    private void undoOne(State s, String oldFolder) {
+        File dir = s.dir;
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            boolean ok = ModUpdater.undoOne(app, dir, oldFolder);
+            host.runOnUiThread(() -> {
+                host.say(c.getString(ok ? R.string.pd_mu_undone_one : R.string.pd_m_failed), ok ? Haptics.SUCCESS : Haptics.ERROR);
+                refresh();
+            });
+        }, "rd-mod-update-undo-one").start();
     }
 
     /** Portrait: the missing mods' names and the three ways out, in a sheet. */
@@ -720,11 +1405,13 @@ final class ModsPage {
     private void followDownload(int tick) {
         if (following && tick == 0) return;
         following = true;
-        if (tick > 600 || group == null) { following = false; return; }
-        group.postDelayed(() -> {
-            if (host.isFinishing() || group.getWindowToken() == null) { following = false; return; }
+        if (tick > 600 || folderBox == null) { following = false; return; }
+        View anchor = folderBox;
+        anchor.postDelayed(() -> {
+            if (host.isFinishing() || anchor.getWindowToken() == null) { following = false; return; }
             if (WorkshopDownload.get().isRunning()) {
                 for (Map.Entry<ModSwitch.Pending, TextView> e : pendingSubs.entrySet()) e.getValue().setText(pendingText(e.getKey()));
+                if (updateLine != null && WorkshopDownload.get().updating()) updateLine.setText(updatingText());
                 followDownload(tick + 1);
             } else {
                 following = false;
@@ -766,10 +1453,30 @@ final class ModsPage {
         return head;
     }
 
-    /** Built in: Core (no switch, or the real switches in Developer mode), then the Extras with theirs. */
+    /**
+     * Built in, folded into one row (L14): "Mobile UI, Harmony · 7 of 7 extras on". Opened, Core
+     * (no switch, or the real switches in Developer mode), then the Extras with theirs.
+     */
     private void fillBuiltIn(State s, List<View> devCoreRows) {
         builtCard.removeAllViews();
-        builtCard.addView(subLabel(c.getString(R.string.pd_x_core), false));
+        android.widget.ImageView chev = new android.widget.ImageView(c);
+        chev.setImageResource(R.drawable.ic_pd_s_chevron);
+        chev.setColorFilter(PdUi.FAINT);
+        chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        chev.setLayoutParams(new LinearLayout.LayoutParams(PdUi.dp(c, 20), PdUi.dp(c, 20)));
+        builtHead = PdUi.row(c, c.getString(R.string.pd_x_section), builtSub(s), chev);
+        builtHead.setTag(chev);
+        View name = builtHead.getChildAt(0) instanceof LinearLayout ? ((LinearLayout) builtHead.getChildAt(0)).getChildAt(0) : null;
+        if (name instanceof TextView) ((TextView) name).setTypeface(PdUi.inter(c, 600));
+        withIcon(builtHead, R.drawable.ic_pd_x_core_ui);
+        builtHead.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
+        builtHead.setOnClickListener(v -> {
+            boolean open = !builtOpen();
+            c.getSharedPreferences("rd_mods_page", Context.MODE_PRIVATE).edit().putBoolean(PREF_BUILT_OPEN, open).apply();
+            showBuilt(open);
+        });
+        builtCard.addView(builtHead, new LinearLayout.LayoutParams(-1, -2));
+        builtCard.addView(subLabel(c.getString(R.string.pd_x_core), true));
         if (!devCoreRows.isEmpty()) {
             boolean first = true;
             for (View r : devCoreRows) { addInCard(r, first); first = false; }
@@ -786,6 +1493,30 @@ final class ModsPage {
             first = false;
         }
         builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(s.active), BuiltInExtras.GROUPS.length));
+        showBuilt(folderLayout ? PICK_BUILT.equals(landPick) : builtOpen());
+    }
+
+    private String builtSub(State s) {
+        return c.getString(R.string.pd_mf_built_sub,
+                c.getString(R.string.pd_x_count, BuiltInExtras.onCount(s.active), BuiltInExtras.GROUPS.length));
+    }
+
+    private boolean builtOpen() {
+        return c.getSharedPreferences("rd_mods_page", Context.MODE_PRIVATE).getBoolean(PREF_BUILT_OPEN, false);
+    }
+
+    /** Opens or folds the Built in card (landscape with folders: always open when picked, no header). */
+    private void showBuilt(boolean open) {
+        if (builtHead == null) return;
+        for (int i = 0; i < builtCard.getChildCount(); i++) {
+            View v = builtCard.getChildAt(i);
+            // With no header (landscape column), the line under it would sit alone on top.
+            boolean headLine = i == 1 && folderLayout;
+            if (v != builtHead) v.setVisibility(open && !headLine ? View.VISIBLE : View.GONE);
+        }
+        builtHead.setVisibility(folderLayout ? View.GONE : View.VISIBLE);
+        if (builtHead.getTag() instanceof View) ((View) builtHead.getTag()).setRotation(open ? 180f : 0f);
+        builtHead.setStateDescription(c.getString(open ? R.string.pd_mf_open : R.string.pd_mf_shut));
     }
 
     private TextView subLabel(String text, boolean divider) {
@@ -865,6 +1596,7 @@ final class ModsPage {
         sw.setOnCheckedChangeListener((b, checked) -> {
             BuiltInExtras.set(g, checked);
             builtCount.setText(c.getString(R.string.pd_x_count, BuiltInExtras.onCount(s.active), BuiltInExtras.GROUPS.length));
+            if (builtHead != null) PdUi.setSubtitle(builtHead, builtSub(s));
         });
         row.setOnClickListener(v -> showExtra(s, g, sw, aside));
         row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
@@ -916,7 +1648,7 @@ final class ModsPage {
                 .show();
     }
 
-    private View row(State s, ModList.Mod m, boolean active) {
+    private View row(State s, ModList.Mod m, boolean active, Entry entry) {
         boolean builtIn = MOBILE_UI.equalsIgnoreCase(m.packageId) || BundledMobileUiMod.isBundledCopy(m.folder);
         // One rule for every row: who made it. On or off is the switch's job.
         String sub = m.author.isEmpty() ? null : c.getString(R.string.pd_m_by, m.author);
@@ -953,14 +1685,16 @@ final class ModsPage {
         PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
         // One phone badge: players' votes, with our own checks counted as a Works result.
         boolean ours = s.notes != null && s.notes.tested(ws);
-        String voteText = PhoneVotes.badge(c, vote, ours);
+        Long vt = s.versionTimes.get(m.folder.getName());
+        boolean since = ours && s.notes.updatedSince(ws, vt == null ? 0 : vt);
+        String voteText = PhoneVotes.badge(c, vote, ours, since);
         ModNotes.Note note = s.notes == null ? null : s.notes.find(ws, m.packageId);
         String noteText = ModNotes.badge(c, note);
         if ((voteText != null || noteText != null) && row.getChildAt(0) instanceof LinearLayout) {
             // One line of small labels under the name: how it does on phones, then what Rimverse covers.
             LinearLayout badges = new LinearLayout(c);
             badges.setOrientation(LinearLayout.HORIZONTAL);
-            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours)));
+            if (voteText != null) badges.addView(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours, since)));
             if (noteText != null) {
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
                 if (voteText != null) nlp.setMarginStart(PdUi.dp(c, 6));
@@ -983,6 +1717,22 @@ final class ModsPage {
             flp.topMargin = PdUi.dp(c, 2);
             ((LinearLayout) row.getChildAt(0)).addView(found, flp);
         }
+        // A newer Workshop version: one tap updates just this mod.
+        if (row.getChildAt(0) instanceof LinearLayout && s.editable) {
+            boolean outdated = false;
+            for (ModList.Mod o : s.outdated) if (o.folder.equals(m.folder)) outdated = true;
+            long wid = ModUpdates.workshopId(m.folder);
+            boolean busy = s.updating && wid > 0 && WorkshopDownload.get().busyWith(wid);
+            if (outdated || busy) {
+                TextView up = PdUi.text(c, c.getString(busy ? R.string.pd_mu_row_updating : R.string.pd_mu_row_ready), 13, 600, PdUi.AMBER_TEXT);
+                up.setMinHeight(PdUi.dp(c, 32));
+                up.setGravity(Gravity.CENTER_VERTICAL);
+                if (!busy) up.setOnClickListener(v -> updateMods(s, Collections.singletonList(m)));
+                LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(-2, -2);
+                ulp.topMargin = PdUi.dp(c, 2);
+                ((LinearLayout) row.getChildAt(0)).addView(up, ulp);
+            }
+        }
         // A mod that fights the touch UI stays off for players (Developer mode may still try it).
         boolean blocked = note != null && note.conflict() && !SettingsPage.devMode();
         sw.setOnCheckedChangeListener((b, checked) -> {
@@ -993,11 +1743,47 @@ final class ModsPage {
             }
             toggle(s, m, checked);
         });
-        row.setOnLongClickListener(v -> { Haptics.play(v, Haptics.LONG_PRESS); showActions(v, s, m); return true; });
-        row.setOnClickListener(v -> {
-            if (locked) host.say(c.getString(MOBILE_UI.equalsIgnoreCase(m.packageId) ? R.string.pd_m_always_on : R.string.pd_m_needed_on), Haptics.TAP);
-            else if (s.editable) sw.toggle();
+        // Where the finger went down: a long-press lifts the row from there (L14 drag).
+        row.setOnTouchListener((v, ev) -> {
+            if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) { downX = ev.getRawX(); downY = ev.getRawY(); }
+            return false;
         });
+        if (entry != null && selecting) {
+            // Ticking mods: a round tick in front, the switch steps aside, a tap ticks.
+            sw.setVisibility(View.GONE);
+            android.widget.ImageView mark = new android.widget.ImageView(c);
+            entry.mark = mark;
+            markLook(mark, picked.contains(m.packageId));
+            mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(PdUi.dp(c, 24), PdUi.dp(c, 24));
+            ml.setMarginEnd(PdUi.dp(c, 14));
+            row.addView(mark, 0, ml);
+            TouchHaptics.kind(row, TouchHaptics.NONE);
+            row.setOnClickListener(v -> {
+                boolean now = !picked.contains(m.packageId);
+                if (now) picked.add(m.packageId); else picked.remove(m.packageId);
+                Haptics.play(v, Haptics.SELECT);
+                markLook(mark, now);
+                row.setSelected(now);
+                selectChrome(true);
+            });
+            row.setSelected(picked.contains(m.packageId));
+            row.setOnLongClickListener(null);
+            row.setLongClickable(false);
+        } else {
+            // Hold: with folders, lift the row to drop it on one; let go where it was for the menu
+            // (Update / Undo update / Workshop page / Move / Select / Remove; Arsen, Dec 19: keep it).
+            row.setOnLongClickListener(v -> {
+                if (entry != null && s.editable && !folders.isEmpty() && startDrag(v, s, m)) return true;
+                Haptics.play(v, Haptics.LONG_PRESS);
+                showActions(v, s, m);
+                return true;
+            });
+            row.setOnClickListener(v -> {
+                if (locked) host.say(c.getString(MOBILE_UI.equalsIgnoreCase(m.packageId) ? R.string.pd_m_always_on : R.string.pd_m_needed_on), Haptics.TAP);
+                else if (s.editable) sw.toggle();
+            });
+        }
         row.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 0));
         return row;
     }
@@ -1085,9 +1871,23 @@ final class ModsPage {
         ModNotes.Note note = s.notes == null ? null : s.notes.find(s.workshopIds.get(m.packageId), m.packageId);
         // The launcher's own copies (Mobile UI, the Harmony it needs) would only come back on Play.
         boolean removable = m.canDelete() && s.editable && !BundledMobileUiMod.isBundledCopy(m.folder);
-        if (wid <= 0 && !removable && note == null) return;
+        // Its own update, and Undo while the earlier version is kept (Arsen, Dec 19).
+        boolean outdated = false;
+        for (ModList.Mod o : s.outdated) if (o.folder.equals(m.folder)) outdated = true;
+        boolean busy = s.updating && wid > 0 && WorkshopDownload.get().busyWith(wid);
+        String undoFolder = s.editable ? ModUpdateUndo.oldFolderFor(s.dir, m.folder.getName()) : null;
+        boolean mine = s.editable && !core(m);
+        if (wid <= 0 && !removable && note == null && undoFolder == null && !mine) return;
         Sheet sheet = new Sheet(host, m.name);
         if (note != null && !note.note.isEmpty()) sheet.message(note.note);
+        if (outdated && !busy && s.editable) sheet.item(R.drawable.ic_pd_s_download, c.getString(R.string.pd_mu_menu_update),
+                () -> updateMods(s, Collections.singletonList(m)));
+        if (undoFolder != null && !busy) sheet.item(R.drawable.ic_pd_s_restore, c.getString(R.string.pd_mu_menu_undo),
+                () -> undoOne(s, undoFolder));
+        // Folders (L14): this one to a folder, or start ticking with it.
+        if (mine) sheet.item(R.drawable.ic_pd_s_folder_move, c.getString(R.string.pd_mf_move_menu),
+                () -> moveSheet(Collections.singletonList(m.packageId)));
+        if (mine) sheet.item(R.drawable.ic_pd_s_on, c.getString(R.string.pd_mf_select), () -> enterSelect(m.packageId));
         if (wid > 0) sheet.item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_m_workshop_page),
                 () -> host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid));
         if (removable) sheet.danger(c.getString(R.string.pd_m_remove), () -> new Sheet(host, c.getString(R.string.pd_m_remove_title, m.name)).icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN)
@@ -1101,6 +1901,646 @@ final class ModsPage {
                 }, "rd-mod-remove").start())
                 .show());
         sheet.show();
+    }
+
+    // ---- selecting several mods (L14) ----
+
+    /** The round tick: cream with a dark tick when picked, an empty ring when not. */
+    private void markLook(android.widget.ImageView mark, boolean on) {
+        mark.setImageResource(on ? R.drawable.ic_pd_s_check : 0);
+        mark.setColorFilter(PdUi.ON_PRIMARY);
+        int pad = PdUi.dp(c, 4);
+        mark.setPadding(pad, pad, pad, pad);
+        mark.setBackground(on ? PdUi.rounded(0xFFF3EFE6, 0, c, 12) : PdUi.rounded(0, 0x59F4F1EA, c, 12));
+    }
+
+    private void enterSelect(String first) {
+        if (last == null || !last.editable) return;
+        selecting = true;
+        picked.clear();
+        if (first != null) picked.add(first);
+        fill(last);
+    }
+
+    private void exitSelect() {
+        if (!selecting) return;
+        selecting = false;
+        picked.clear();
+        if (last != null) fill(last); else selectChrome(false);
+    }
+
+    /** Title, header buttons and the action bar for ticking (or back to normal). */
+    private void selectChrome(boolean on) {
+        if (count == null) return;
+        if (on) count.setText(c.getString(R.string.pd_mf_selected, picked.size()));
+        cancelButton.setVisibility(on ? View.VISIBLE : View.GONE);
+        moreButton.setVisibility(on ? View.GONE : View.VISIBLE);
+        boolean canSelect = last != null && last.editable && !entries.isEmpty();
+        // Ticking: the button only hides (its line keeps its height, so the list doesn't jump).
+        selectButton.setVisibility(!canSelect || (on && folderLayout) ? View.GONE : on ? View.INVISIBLE : View.VISIBLE);
+        if (landBar != null) {
+            landBar.setVisibility(on ? View.VISIBLE : View.GONE);
+            if (addBar != null) addBar.setVisibility(on ? View.GONE : View.VISIBLE);
+            barEnabled(landBar);
+        } else {
+            View nav = host.findViewById(R.id.pd_nav);
+            android.widget.FrameLayout content = host.findViewById(R.id.pd_content);
+            if (on && portBar == null && content != null) {
+                portBar = selectActions(true);
+                android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+                lp.setMarginStart(PdUi.dp(c, 20));
+                lp.setMarginEnd(PdUi.dp(c, 20));
+                lp.bottomMargin = PdUi.dp(c, 18);
+                content.addView(portBar, lp);
+                portBar.setAlpha(0f);
+                portBar.setTranslationY(PdUi.dp(c, 12));
+                portBar.animate().alpha(1f).translationY(0).setDuration(Motion.ms(c, 180)).setInterpolator(Motion.GLIDE).start();
+                if (nav != null) nav.animate().alpha(0f).setDuration(Motion.ms(c, 120)).withEndAction(() -> nav.setVisibility(View.INVISIBLE)).start();
+            } else if (!on && portBar != null) {
+                View bar = portBar;
+                portBar = null;
+                bar.animate().alpha(0f).setDuration(Motion.ms(c, 120)).withEndAction(() -> {
+                    if (bar.getParent() != null) ((android.view.ViewGroup) bar.getParent()).removeView(bar);
+                }).start();
+                if (nav != null) {
+                    nav.animate().cancel();
+                    nav.setVisibility(View.VISIBLE);
+                    nav.animate().alpha(1f).setDuration(Motion.ms(c, 180)).start();
+                }
+            }
+            if (portBar != null) barEnabled(portBar);
+        }
+    }
+
+    /** Move, Turn on, Turn off, Delete: an icon over its word, in a glass bar like the tab bar. */
+    private LinearLayout selectActions(boolean asTabBar) {
+        LinearLayout bar = new LinearLayout(c);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setBaselineAligned(false);
+        bar.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6));
+        bar.setBackground(asTabBar ? c.getDrawable(R.drawable.pd_glass_rail) : PdUi.card(c));
+        bar.setClickable(true);   // taps between buttons don't reach the list under it
+        barButton(bar, R.drawable.ic_pd_s_folder_move, R.string.pd_mf_move, PdUi.TEXT, () -> moveSheet(new ArrayList<>(picked)));
+        barButton(bar, R.drawable.ic_pd_s_on, R.string.pd_mf_turn_on, PdUi.TEXT, () -> { setMany(pickedMods(), true); exitSelect(); });
+        barButton(bar, R.drawable.ic_pd_s_power, R.string.pd_mf_turn_off, PdUi.TEXT, () -> { setMany(pickedMods(), false); exitSelect(); });
+        barButton(bar, R.drawable.ic_pd_s_trash, R.string.pd_mf_delete, PdUi.WARN, () -> deleteMany(pickedMods()));
+        return bar;
+    }
+
+    private void barButton(LinearLayout bar, int icon, int label, int ink, Runnable action) {
+        LinearLayout b = new LinearLayout(c);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        b.setMinimumHeight(PdUi.dp(c, 56));
+        b.setPadding(0, PdUi.dp(c, 6), 0, PdUi.dp(c, 6));
+        android.widget.ImageView iv = new android.widget.ImageView(c);
+        iv.setImageResource(icon);
+        iv.setColorFilter(ink);
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        b.addView(iv, new LinearLayout.LayoutParams(PdUi.dp(c, 22), PdUi.dp(c, 22)));
+        TextView t = PdUi.oneLine(PdUi.text(c, c.getString(label), 12, 600, ink));
+        PdUi.capScale(t, 12, 1.3f);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
+        tl.topMargin = PdUi.dp(c, 4);
+        b.addView(t, tl);
+        b.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 16));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setContentDescription(c.getString(label));
+        b.setOnClickListener(v -> {
+            if (picked.isEmpty()) { host.say(c.getString(R.string.pd_mf_pick_some), Haptics.WARNING); return; }
+            action.run();
+        });
+        bar.addView(b, new LinearLayout.LayoutParams(0, -2, 1f));
+    }
+
+    private void barEnabled(LinearLayout bar) {
+        for (int i = 0; i < bar.getChildCount(); i++) bar.getChildAt(i).setAlpha(picked.isEmpty() ? 0.4f : 1f);
+    }
+
+    private List<ModList.Mod> pickedMods() {
+        List<ModList.Mod> out = new ArrayList<>();
+        for (Entry e : entries) if (e.mod != null && picked.contains(e.mod.packageId)) out.add(e.mod);
+        return out;
+    }
+
+    /** Turns several mods on (with what they need) or off at once; many off at once offers Undo. */
+    private void setMany(List<ModList.Mod> mods, boolean on) {
+        State s = last;
+        if (s == null || !s.editable || mods.isEmpty()) return;
+        List<ModList.Mod> todo = new ArrayList<>();
+        for (ModList.Mod m : mods) {
+            ModNotes.Note note = s.notes == null ? null : s.notes.find(s.workshopIds.get(m.packageId), m.packageId);
+            // A mod that fights the touch UI stays off for players, in a folder too.
+            if (on && note != null && note.conflict() && !SettingsPage.devMode()) {
+                host.say(c.getString(R.string.pd_mn_stays_off, m.name), Haptics.WARNING);
+                continue;
+            }
+            if (!core(m)) todo.add(m);
+        }
+        if (todo.isEmpty()) { fill(s); return; }
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            List<String> order = ModList.activeOrder(s.dir);
+            List<String> before = order == null ? null : new ArrayList<>(order);
+            boolean ok = order != null;
+            int changed = 0;
+            if (ok) {
+                for (ModList.Mod m : todo) {
+                    if (on) {
+                        if (!order.contains(m.packageId)) { order.add(m.packageId); changed++; }
+                        for (String dep : requirements(m, s.byId)) if (!order.contains(dep)) order.add(dep);
+                    } else if (order.removeAll(Collections.singleton(m.packageId))) changed++;
+                }
+                ModSorter.Result r = ModSorter.sort(order, s.byId, CommunityRules.load(app));
+                ok = ModList.writeOrder(s.dir, r.order);
+            }
+            boolean done = ok;
+            int n = changed;
+            GameInstance gi = host.instance();
+            State next = gi == null ? s : load(app, gi);
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                fill(next);
+                if (!done) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
+                else if (!on && n >= 2 && before != null)
+                    showUndo(c.getResources().getQuantityString(R.plurals.pd_mf_turned_off, n, n), () -> putOrderBack(s.dir, before), null);
+            });
+        }, "rd-mods-many").start();
+    }
+
+    private void putOrderBack(File dir, List<String> order) {
+        Context app = c.getApplicationContext();
+        WRITES.execute(() -> {
+            boolean ok = ModList.writeOrder(dir, order);
+            GameInstance gi = host.instance();
+            State next = gi == null ? null : load(app, gi);
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                if (!ok) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
+                if (next != null) fill(next);
+            });
+        });
+    }
+
+    /** Asks once, with the names; the mods leave the list at once and their files go when Undo fades. */
+    private void deleteMany(List<ModList.Mod> mods) {
+        State s = last;
+        if (s == null || !s.editable) return;
+        List<ModList.Mod> gone = new ArrayList<>();
+        for (ModList.Mod m : mods) if (m.canDelete() && !core(m) && !BundledMobileUiMod.isBundledCopy(m.folder)) gone.add(m);
+        if (gone.isEmpty()) return;
+        int n = gone.size();
+        LinearLayout names = new LinearLayout(c);
+        names.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < Math.min(n, 8); i++) {
+            ModList.Mod m = gone.get(i);
+            LinearLayout r = new LinearLayout(c);
+            r.setOrientation(LinearLayout.HORIZONTAL);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            TextView chipView = PdUi.text(c, initials(m.name), 8, 700, PdUi.TEXT);
+            chipView.setGravity(Gravity.CENTER);
+            chipView.setBackground(PdUi.rounded(initialsColor(m.name.toLowerCase(Locale.ROOT)), 0, c, 6));
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(PdUi.dp(c, 22), PdUi.dp(c, 22));
+            cl.setMarginEnd(PdUi.dp(c, 10));
+            r.addView(chipView, cl);
+            TextView t = PdUi.text(c, m.name, 15, 500, PdUi.TEXT);
+            t.setSingleLine(true);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+            rl.topMargin = PdUi.dp(c, i == 0 ? 0 : 8);
+            names.addView(r, rl);
+        }
+        if (n > 8) {
+            TextView more = PdUi.text(c, "+" + (n - 8), 13, 600, PdUi.MUTED);
+            more.setPadding(PdUi.dp(c, 32), PdUi.dp(c, 8), 0, 0);
+            names.addView(more);
+        }
+        TextView meta = PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mf_delete_meta, n), 13, 400, PdUi.MUTED);
+        meta.setLineSpacing(PdUi.dp(c, 2), 1f);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
+        ml.topMargin = PdUi.dp(c, 14);
+        names.addView(meta, ml);
+        names.setPadding(PdUi.dp(c, 4), 0, PdUi.dp(c, 4), 0);
+        new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mf_delete_title, n, n))
+                .icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN)
+                .content(names)
+                .cancelLabel(c.getString(R.string.pd_mf_keep))
+                .confirm(c.getString(R.string.pd_mf_delete), true, () -> deleteNow(s, gone))
+                .show();
+    }
+
+    private void deleteNow(State s, List<ModList.Mod> gone) {
+        List<String> ids = new ArrayList<>();
+        for (ModList.Mod m : gone) ids.add(m.packageId);
+        hidden.addAll(ids);
+        selecting = false;
+        picked.clear();
+        fill(s);
+        Context app = c.getApplicationContext();
+        File dir = s.dir;
+        // Off at once (Play right after must not load them); the files wait for the Undo to fade.
+        List<String> before = s.order == null ? null : new ArrayList<>(s.order);
+        WRITES.execute(() -> {
+            List<String> order = ModList.activeOrder(dir);
+            if (order != null) {
+                order.removeAll(ids);
+                ModList.writeOrder(dir, order);
+            }
+            GameInstance gi = host.instance();
+            State next = gi == null ? null : load(app, gi);
+            host.runOnUiThread(() -> { if (next != null && !host.isFinishing()) fill(next); });
+        });
+        int n = gone.size();
+        showUndo(c.getResources().getQuantityString(R.plurals.pd_mf_deleted, n, n), () -> {
+            hidden.removeAll(ids);
+            if (before != null) putOrderBack(dir, before);
+            else refresh();
+        }, () -> WRITES.execute(() -> {
+            boolean ok = true;
+            for (ModList.Mod m : gone) ok &= ModList.delete(dir, m);
+            boolean all = ok;
+            host.runOnUiThread(() -> {
+                hidden.removeAll(ids);
+                if (!all && !host.isFinishing()) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
+                if (frame != null && frame.isAttachedToWindow()) refresh();
+            });
+        }));
+    }
+
+    // ---- Undo (L14) ----
+
+    private static final class Undo {
+        View view;
+        Runnable back, commit;
+        boolean done;
+    }
+
+    private Undo undo;
+
+    /** "2 mods deleted · Undo" for 8 seconds; then {@code commit} runs (or at once when the page goes). */
+    private void showUndo(CharSequence text, Runnable back, Runnable commit) {
+        finishUndo();
+        android.widget.FrameLayout content = host.findViewById(R.id.pd_content);
+        if (content == null) { if (commit != null) commit.run(); return; }
+        Undo u = new Undo();
+        u.back = back;
+        u.commit = commit;
+        Glass pill = new Glass(host, 24);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setMinimumHeight(PdUi.dp(c, 52));
+        pill.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6));
+        pill.setElevation(PdUi.dp(c, 12));
+        pill.setClickable(true);
+        TextView t = PdUi.text(c, text, 14, 600, PdUi.TEXT);
+        pill.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView b = PdUi.oneLine(PdUi.text(c, "↶  " + c.getString(R.string.pd_mf_undo), 14, 700, PdUi.ON_PRIMARY));
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(PdUi.dp(c, 16), 0, PdUi.dp(c, 16), 0);
+        b.setBackground(PdUi.pressable(c, PdUi.rounded(0xFFF3EFE6, 0, c, PdUi.BUTTON_RADIUS), PdUi.BUTTON_RADIUS));
+        b.setClickable(true);
+        b.setOnClickListener(v -> { Haptics.play(v, Haptics.CONFIRM); finish(u, true); });
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 40));
+        bl.setMarginStart(PdUi.dp(c, 12));
+        pill.addView(b, bl);
+        pill.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        boolean port = PdUi.portrait(c);
+        int screen = c.getResources().getDisplayMetrics().widthPixels;
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                Math.min(screen - PdUi.dp(c, 40), PdUi.dp(c, 440)), -2,
+                (port ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL);
+        // Portrait: just above Browse / Paste link (never over them); landscape: top centre, clear of the title.
+        if (port) lp.bottomMargin = aboveAddBar(content); else lp.topMargin = PdUi.dp(c, 18);
+        content.addView(pill, lp);
+        u.view = pill;
+        pill.setAlpha(0f);
+        pill.setTranslationY(PdUi.dp(c, port ? 10 : -10));
+        pill.animate().alpha(1f).translationY(0).setDuration(Motion.ms(c, 200)).setInterpolator(Motion.GLIDE).start();
+        undo = u;
+        pill.postDelayed(() -> finish(u, false), UNDO_MS);
+    }
+
+    private int aboveAddBar(android.widget.FrameLayout content) {
+        int fallback = PdUi.dp(c, 96);
+        View bar = portAdd;
+        if (bar == null || !bar.isAttachedToWindow() || bar.getVisibility() != View.VISIBLE || content.getHeight() == 0) return fallback;
+        int[] b = new int[2], f = new int[2];
+        bar.getLocationInWindow(b);
+        content.getLocationInWindow(f);
+        int fromBottom = content.getHeight() - (b[1] - f[1]) + PdUi.dp(c, 10);
+        return fromBottom > 0 && fromBottom < content.getHeight() / 2 ? fromBottom : fallback;
+    }
+
+    private void finish(Undo u, boolean takeBack) {
+        if (u.done) return;
+        u.done = true;
+        if (undo == u) undo = null;
+        View v = u.view;
+        if (v != null) v.animate().alpha(0f).setDuration(Motion.ms(c, 160)).withEndAction(() -> {
+            if (v.getParent() != null) ((android.view.ViewGroup) v.getParent()).removeView(v);
+        }).start();
+        if (takeBack) { if (u.back != null) u.back.run(); }
+        else if (u.commit != null) u.commit.run();
+    }
+
+    private void finishUndo() {
+        if (undo != null) finish(undo, false);
+    }
+
+    // ---- folders: move, name, colour, remove (L14) ----
+
+    private void saveFolders() {
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        if (!folders.save(new File(gi.getGamePath()))) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
+    }
+
+    /** After a folder comes or goes: landscape swaps between the plain page and the folder column. */
+    private void foldersChanged() {
+        saveFolders();
+        boolean wantColumn = !PdUi.portrait(c) && !folders.isEmpty();
+        if (wantColumn != folderLayout && frame != null) {
+            filter = "";
+            frame.removeAllViews();
+            frame.addView(buildInner(), new FrameLayout.LayoutParams(-1, -1));
+            if (last != null) fill(last); else refresh();
+        } else if (last != null) fill(last);
+    }
+
+    /** "Move 2 mods to": the folders with their counts, Not in a folder, and New folder. */
+    private void moveSheet(List<String> ids) {
+        if (ids.isEmpty()) return;
+        String same = null;
+        boolean one = true;
+        for (String id : ids) {
+            ModFolders.Folder f = folders.folderOf(id);
+            String fid = f == null ? "" : f.id;
+            if (same == null) same = fid; else if (!same.equals(fid)) one = false;
+        }
+        String now = one ? same : null;
+        int n = ids.size();
+        Sheet sheet = new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mf_move_title, n, n));
+        for (ModFolders.Folder f : folders.folders()) {
+            String label = f.name + "  ·  " + c.getResources().getQuantityString(R.plurals.pd_mf_mods, in(f.id).size(), in(f.id).size());
+            if (f.id.equals(now)) continue;   // where they already are
+            sheet.item(R.drawable.ic_pd_s_folder, label, () -> moveTo(ids, f.id));
+        }
+        if (!folders.isEmpty() && !"".equals(now)) sheet.item(R.drawable.ic_pd_s_folder, c.getString(R.string.pd_mf_not_in_folder), () -> moveTo(ids, null));
+        sheet.item(R.drawable.ic_pd_plus, c.getString(R.string.pd_mf_new_folder),
+                () -> nameSheet(null, name -> { ModFolders.Folder f = folders.add(name); moveTo(ids, f.id); }));
+        sheet.show();
+    }
+
+    private void moveTo(List<String> ids, String folderId) {
+        folders.move(ids, folderId);
+        ModFolders.Folder f = folders.find(folderId);
+        if (f != null) { f.open = true; if (folderLayout) landPick = f.id; }
+        selecting = false;
+        picked.clear();
+        foldersChanged();
+        Haptics.play(host, Haptics.SUCCESS);
+        host.say(c.getString(R.string.pd_mf_moved, f == null ? c.getString(R.string.pd_mf_not_in_folder) : f.name), -1);
+    }
+
+    interface Named { void name(String name); }
+
+    /** A name for a new folder (or a new name for one): a field, Cancel and Create / Save. */
+    private void nameSheet(ModFolders.Folder f, Named done) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(PdUi.dp(c, 14), 0, PdUi.dp(c, 14), 0);
+        box.setBackground(GlassLook.of(c, PdUi.BUTTON_RADIUS));
+        android.widget.EditText field = new android.widget.EditText(c);
+        field.setBackground(null);
+        field.setHint(R.string.pd_mf_name_hint);
+        field.setHintTextColor(PdUi.FAINT);
+        field.setTextColor(PdUi.TEXT);
+        field.setTextSize(16);
+        field.setTypeface(PdUi.inter(c, 500));
+        field.setSingleLine(true);
+        field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
+        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        if (f != null) { field.setText(f.name); field.setSelection(f.name.length()); }
+        box.addView(field, new LinearLayout.LayoutParams(-1, PdUi.dp(c, 52)));
+        Runnable go = () -> {
+            String name = field.getText().toString().trim();
+            if (name.isEmpty()) return;
+            done.name(name);
+        };
+        Sheet sheet = new Sheet(host, c.getString(f == null ? R.string.pd_mf_new_folder : R.string.pd_mf_rename))
+                .icon(R.drawable.ic_pd_s_folder, Sheet.TINT_AMBER)
+                .typing()
+                .content(box)
+                .confirm(c.getString(f == null ? R.string.pd_mf_create : R.string.pd_mf_save), false, go);
+        field.setOnEditorActionListener((v, action, ev) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
+            sheet.dismiss();
+            go.run();
+            return true;
+        });
+        sheet.show();
+        field.postDelayed(() -> {
+            field.requestFocus();
+            android.view.inputmethod.InputMethodManager im =
+                    (android.view.inputmethod.InputMethodManager) c.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (im != null) im.showSoftInput(field, 0);
+        }, 250);
+    }
+
+    /** A folder's long-press: Rename, Colour, Remove folder (its mods go to Not in a folder). */
+    private void folderMenu(ModFolders.Folder f) {
+        new Sheet(host, f.name)
+                .item(R.drawable.ic_pd_s_edit, c.getString(R.string.pd_mf_rename),
+                        () -> nameSheet(f, name -> { f.name = name; foldersChanged(); }))
+                .item(R.drawable.ic_pd_s_palette, c.getString(R.string.pd_mf_color), () -> colorSheet(f))
+                .danger(R.drawable.ic_pd_s_trash, c.getString(R.string.pd_mf_remove_folder), () ->
+                        new Sheet(host, c.getString(R.string.pd_mf_remove_folder_title, f.name))
+                                .icon(R.drawable.ic_pd_s_folder, Sheet.TINT_WARN)
+                                .message(c.getString(R.string.pd_mf_remove_folder_meta))
+                                .confirm(c.getString(R.string.pd_mf_remove_folder), true, () -> {
+                                    folders.remove(f.id);
+                                    if (f.id.equals(landPick)) landPick = null;
+                                    foldersChanged();
+                                })
+                                .show())
+                .show();
+    }
+
+    private void colorSheet(ModFolders.Folder f) {
+        LinearLayout dots = new LinearLayout(c);
+        dots.setOrientation(LinearLayout.HORIZONTAL);
+        dots.setGravity(Gravity.CENTER);
+        Sheet[] sheet = new Sheet[1];
+        for (int i = 0; i < FOLDER_COLORS.length; i++) {
+            int index = i;
+            android.widget.ImageView dot = folderTile(FOLDER_COLORS[i], 44);
+            boolean now = f.color == i;
+            if (now) dot.setBackground(PdUi.rounded((FOLDER_COLORS[i] & 0x00FFFFFF) | 0x40000000, FOLDER_COLORS[i], c, 14));
+            dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            dot.setContentDescription(c.getString(R.string.pd_mf_color) + " " + (i + 1));
+            dot.setSelected(now);
+            dot.setClickable(true);
+            dot.setOnClickListener(v -> {
+                Haptics.play(v, Haptics.SELECT);
+                f.color = index;
+                if (sheet[0] != null) sheet[0].dismiss();
+                foldersChanged();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PdUi.dp(c, 44), PdUi.dp(c, 44));
+            lp.setMarginStart(PdUi.dp(c, i == 0 ? 0 : 10));
+            dots.addView(dot, lp);
+        }
+        sheet[0] = new Sheet(host, c.getString(R.string.pd_mf_color)).icon(R.drawable.ic_pd_s_palette, Sheet.TINT_AMBER).content(dots);
+        sheet[0].show();
+    }
+
+    // ---- drag a mod onto a folder (L14) ----
+
+    private static final class Lifted {
+        final State s;
+        final ModList.Mod mod;
+        final View row;
+        Lifted(State s, ModList.Mod mod, View row) { this.s = s; this.mod = mod; this.row = row; }
+    }
+
+    private float dragFromX, dragFromY;
+    private boolean dragMoved;
+    private int scrollDir;
+    private final Runnable edgeScroll = new Runnable() {
+        @Override public void run() {
+            if (scrollDir == 0 || list == null) return;
+            list.scrollBy(0, scrollDir * PdUi.dp(c, 10));
+            list.postDelayed(this, 16);
+        }
+    };
+
+    /** Lifts the row under the finger. False when Android won't start a drag (the menu opens instead). */
+    private boolean startDrag(View row, State s, ModList.Mod m) {
+        dragFromX = downX;
+        dragFromY = downY;
+        dragMoved = false;
+        boolean ok;
+        try {
+            ok = row.startDragAndDrop(null, new LiftShadow(row), new Lifted(s, m, row), View.DRAG_FLAG_OPAQUE);
+        } catch (RuntimeException e) {
+            ok = false;
+        }
+        if (!ok) return false;
+        Haptics.play(row, Haptics.LONG_PRESS);
+        row.animate().alpha(0.3f).setDuration(Motion.ms(c, 120)).start();
+        return true;
+    }
+
+    /** The lifted row: the row itself on a glass card, held where the finger is. */
+    private final class LiftShadow extends View.DragShadowBuilder {
+        LiftShadow(View v) { super(v); }
+
+        @Override public void onProvideShadowMetrics(android.graphics.Point size, android.graphics.Point touch) {
+            View v = getView();
+            size.set(Math.max(1, v.getWidth()), Math.max(1, v.getHeight()));
+            int[] at = new int[2];
+            v.getLocationOnScreen(at);
+            touch.set(Math.max(0, Math.min(size.x - 1, Math.round(downX - at[0]))),
+                    Math.max(0, Math.min(size.y - 1, Math.round(downY - at[1]))));
+        }
+
+        @Override public void onDrawShadow(android.graphics.Canvas canvas) {
+            View v = getView();
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            p.setColor(0xFF202226);
+            float r = PdUi.dp(c, 16);
+            canvas.drawRoundRect(0, 0, v.getWidth(), v.getHeight(), r, r, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1, PdUi.dp(c, 1)));
+            p.setColor((PdUi.AMBER & 0x00FFFFFF) | 0x66000000);
+            canvas.drawRoundRect(0, 0, v.getWidth(), v.getHeight(), r, r, p);
+            float a = v.getAlpha();
+            v.setAlpha(1f);
+            v.draw(canvas);
+            v.setAlpha(a);
+        }
+    }
+
+    /** A folder (its card, or its item in the landscape column) takes a dropped mod. */
+    private void dropTarget(View target, String folderId, LinearLayout head) {
+        target.setOnDragListener((v, e) -> onDrag(v, e, folderId, target, head));
+    }
+
+    private boolean onDrag(View v, android.view.DragEvent e, String folderId, View target, LinearLayout head) {
+        if (!(e.getLocalState() instanceof Lifted)) return false;
+        Lifted d = (Lifted) e.getLocalState();
+        switch (e.getAction()) {
+            case android.view.DragEvent.ACTION_DRAG_STARTED:
+                return true;
+            case android.view.DragEvent.ACTION_DRAG_LOCATION:
+                track(v, e.getX(), e.getY());
+                return true;
+            case android.view.DragEvent.ACTION_DRAG_ENTERED:
+                if (folderId != null) { lit(target, head, true); Haptics.play(v, Haptics.SELECT); }
+                return true;
+            case android.view.DragEvent.ACTION_DRAG_EXITED:
+                if (folderId != null) lit(target, head, false);
+                return true;
+            case android.view.DragEvent.ACTION_DROP:
+                if (folderId == null) return false;
+                lit(target, head, false);
+                ModFolders.Folder now = folders.folderOf(d.mod.packageId);
+                String to = PICK_LOOSE.equals(folderId) ? null : folderId;
+                if (to == null ? now == null : now != null && now.id.equals(to)) return true;
+                v.post(() -> moveTo(Collections.singletonList(d.mod.packageId), to));
+                return true;
+            case android.view.DragEvent.ACTION_DRAG_ENDED:
+                if (folderId != null) { lit(target, head, false); return true; }
+                scrollDir = 0;
+                boolean wasOn = last != null && last.active.contains(d.mod.packageId);
+                d.row.animate().alpha(wasOn || selecting ? 1f : 0.62f).setDuration(Motion.ms(c, 120)).start();
+                // Held and let go where it was: the row's menu, as before folders.
+                if (!e.getResult() && !dragMoved) v.post(() -> showActions(d.row, d.s, d.mod));
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    /** Where the finger is: past a small slop it's a real drag; near the list's ends the list scrolls. */
+    private void track(View v, float x, float y) {
+        int[] at = new int[2];
+        v.getLocationOnScreen(at);
+        float rx = at[0] + x, ry = at[1] + y;
+        if (Math.hypot(rx - dragFromX, ry - dragFromY) > PdUi.dp(c, 16)) dragMoved = true;
+        if (list == null) return;
+        int[] la = new int[2];
+        list.getLocationOnScreen(la);
+        int edge = PdUi.dp(c, 56);
+        int dir = ry < la[1] + edge ? -1 : ry > la[1] + list.getHeight() - edge ? 1 : 0;
+        if (rx < la[0] || rx > la[0] + list.getWidth()) dir = 0;
+        if (dir != scrollDir) {
+            scrollDir = dir;
+            list.removeCallbacks(edgeScroll);
+            if (dir != 0) list.post(edgeScroll);
+        }
+    }
+
+    /** A folder lit as a drop place: an amber edge, and its line says "Drop to move it here". */
+    private void lit(View target, LinearLayout head, boolean on) {
+        target.setForeground(on ? PdUi.rounded((PdUi.AMBER & 0x00FFFFFF) | 0x10000000, (PdUi.AMBER & 0x00FFFFFF) | 0xCC000000, c, target == null || target.getParent() == navCol ? 14 : PdUi.CARD_RADIUS) : null);
+        if (head == null) return;
+        View sub = head.findViewWithTag("subtitle");
+        if (!(sub instanceof TextView)) return;
+        TextView t = (TextView) sub;
+        if (on) {
+            if (t.getTag(R.id.pd_mf_was) == null) t.setTag(R.id.pd_mf_was, t.getText());
+            t.setText(R.string.pd_mf_drop_here);
+            t.setTextColor(PdUi.AMBER_TEXT);
+        } else if (t.getTag(R.id.pd_mf_was) instanceof CharSequence) {
+            t.setText((CharSequence) t.getTag(R.id.pd_mf_was));
+            t.setTag(R.id.pd_mf_was, null);
+            t.setTextColor(PdUi.MUTED);
+        }
     }
 
     /** A Workshop link copied in Steam opens straight on that mod, ready to download. */

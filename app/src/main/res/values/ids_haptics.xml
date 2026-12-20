@@ -2,4 +2,6 @@
 <resources>
     <!-- TouchHaptics: the haptic kind a pressable view plays on touch-down instead of Tap. -->
     <item name="pd_haptic" type="id" />
+    <!-- Mods page (L14): a folder line's own text while it says "Drop to move it here". -->
+    <item name="pd_mf_was" type="id" />
 </resources>

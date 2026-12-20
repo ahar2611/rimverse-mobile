@@ -1,0 +1,130 @@
+name: Virus scan test
+
+# Finds which part of a release APK an antivirus engine reacts to.
+# It downloads the APK from a release, makes copies with parts taken out,
+# uploads each copy to VirusTotal and lists every engine's verdict per copy.
+# Needs the repository secret VT_API_KEY (a free VirusTotal key: 4 requests
+# a minute, so a run with 8 copies takes about 15 minutes).
+#
+# Each line of "variants" is one copy:  name: pattern pattern ...
+# The patterns are zip entry names for `zip -d` (wildcards allowed).
+# A line "name: keep pattern ..." keeps only those entries (plus the manifest).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (e.g. v0.4.0-beta.3)
+        required: true
+      engine:
+        description: Engine to report on first
+        default: Jiangmin
+      variants:
+        description: "One copy per line as name, colon, patterns (see the workflow file)"
+        default: |
+          no-lib: lib/*
+          no-assets: assets/*
+          no-dex: classes*.dex
+          no-res: res/* resources.arsc
+          no-exec: lib/arm64-v8a/librimdroid_exec.so
+          no-box64: lib/arm64-v8a/librimdroidlinker.so
+          only-lib: keep lib/*
+          only-assets: keep assets/*
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Get the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9A-Za-z.+-]+$ ]] || { echo "Bad tag"; exit 1; }
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.apk' -O original.apk
+          sha256sum original.apk
+
+      - name: Make the copies
+        env:
+          VARIANTS: ${{ inputs.variants }}
+        run: |
+          set -euo pipefail
+          mkdir -p copies
+          : > copies.txt
+          while IFS= read -r line; do
+            line="${line%%#*}"; [ -z "${line// }" ] && continue
+            name="${line%%:*}"; name="$(echo "$name" | tr -cd 'A-Za-z0-9._-')"
+            pats="${line#*:}"
+            [ -n "$name" ] || continue
+            cp original.apk "copies/$name.apk"
+            read -r -a arr <<< "$pats"
+            if [ "${arr[0]:-}" = keep ]; then
+              keep=("${arr[@]:1}")
+              mapfile -t drop < <(unzip -Z1 original.apk | python3 -c '
+          import sys, fnmatch
+          keep = sys.argv[1:] + ["AndroidManifest.xml"]
+          for n in sys.stdin.read().splitlines():
+              if not any(fnmatch.fnmatchcase(n, k) for k in keep):
+                  print(n)' "${keep[@]}")
+              printf '%s\n' "${drop[@]}" | zip -q -d "copies/$name.apk" -@ || true
+            else
+              set -f
+              zip -q -d "copies/$name.apk" ${arr[@]} || true
+              set +f
+            fi
+            n=$(unzip -Z1 "copies/$name.apk" | wc -l)
+            echo "$name $(stat -c %s "copies/$name.apk") bytes, $n entries"
+            echo "$name" >> copies.txt
+          done <<< "$VARIANTS"
+
+      - name: Scan on VirusTotal
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          ENGINE: ${{ inputs.engine }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [ -n "$VT_API_KEY" ] || { echo "VT_API_KEY secret is missing"; exit 1; }
+          api() { sleep 16; curl -sS --retry 3 -H "x-apikey: $VT_API_KEY" "$@"; }
+          : > analyses.txt
+          while read -r name; do
+            f="copies/$name.apk"
+            url=$(api https://www.virustotal.com/api/v3/files/upload_url | jq -r .data)
+            id=$(api -X POST "$url" -F "file=@$f" | jq -r .data.id)
+            echo "$name uploaded ($id)"
+            echo "$name $id $(sha256sum "$f" | cut -d' ' -f1)" >> analyses.txt
+          done < copies.txt
+          {
+            echo "### Virus scan test: $TAG"
+            echo
+            echo "| Copy | Flagged | $ENGINE | Other engines that flag it | Report |"
+            echo "|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r name id sum; do
+            for i in $(seq 1 60); do
+              r=$(api "https://www.virustotal.com/api/v3/analyses/$id")
+              [ "$(echo "$r" | jq -r .data.attributes.status)" = completed ] && break
+            done
+            echo "$r" > "copies/$name.json"
+            mal=$(echo "$r" | jq -r '.data.attributes.stats.malicious')
+            tot=$(echo "$r" | jq -r '[.data.attributes.stats.malicious,.data.attributes.stats.undetected,.data.attributes.stats.suspicious,.data.attributes.stats.harmless]|add')
+            eng=$(echo "$r" | jq -r --arg e "$ENGINE" '.data.attributes.results[$e].result // .data.attributes.results[$e].category // "-"')
+            others=$(echo "$r" | jq -r --arg e "$ENGINE" '[.data.attributes.results[] | select(.category=="malicious" and .engine_name!=$e) | "\(.engine_name) \(.result)"] | join(", ")')
+            echo "$name: $mal/$tot, $ENGINE: $eng, others: ${others:-none}"
+            echo "| $name | $mal/$tot | $eng | ${others:-none} | [report](https://www.virustotal.com/gui/file/$sum) |" >> "$GITHUB_STEP_SUMMARY"
+          done < analyses.txt
+
+      - name: Keep the raw results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vt-results
+          path: |
+            copies/*.json
+            analyses.txt
+          if-no-files-found: ignore

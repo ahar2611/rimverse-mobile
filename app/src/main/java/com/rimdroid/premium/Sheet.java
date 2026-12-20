@@ -88,8 +88,20 @@ final class Sheet {
     /** Own content under the title (the app icon grid), scrolling like the rows do. */
     Sheet content(View v) { this.content = v; return this; }
 
+    /** Runs once when the sheet goes away, however it was closed (after any button's own action). */
+    Sheet onClose(Runnable r) { this.onClose = r; return this; }
+    private Runnable onClose;
+
     /** Landscape: up to 640 dp wide instead of 380, for content in two columns. */
     Sheet wide() { this.wide = true; return this; }
+
+    /** A sheet with a text field: it rises above the keyboard while the keyboard is up. */
+    Sheet typing() { this.typing = true; return this; }
+    private boolean typing;
+
+    /** Most of the screen, for a welcome with a picture: its content may take 0.8 of the height. */
+    Sheet tall() { this.tall = true; return this; }
+    private boolean tall;
 
     void dismiss() { if (shown != null) shown.dismiss(); }
 
@@ -285,7 +297,7 @@ final class Sheet {
             PdUi.fadeV(sv);   // the full fade (Arsen: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
-            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (port ? 0.55f : 0.6f));
+            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2));
         }
 
@@ -343,6 +355,16 @@ final class Sheet {
         d.setContentView(root);
         d.setCanceledOnTouchOutside(true);
         Window w = d.getWindow();
+        if (w != null && typing) {
+            // The keyboard's height comes in as an inset: the card's room shrinks by it, so it sits above the keys.
+            w.setDecorFitsSystemWindows(false);
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                int ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                v.setPadding(0, 0, 0, ime);
+                return insets;
+            });
+        }
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
@@ -361,6 +383,11 @@ final class Sheet {
                 holdBlur(1);
                 d.held = true;
                 d.setOnDismissListener(x -> d.letGoOfPage());
+            }
+            if (onClose != null) {
+                Runnable closed = onClose;
+                boolean held = d.held;
+                d.setOnDismissListener(x -> { if (held) d.letGoOfPage(); closed.run(); });
             }
             card.overBlur(blur);
             w.setAttributes(lp);

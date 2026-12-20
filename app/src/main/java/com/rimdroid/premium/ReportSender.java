@@ -47,6 +47,7 @@ final class ReportSender {
     private static final String KEY_INSTALL = "pd_report_install_id";
     private static final String KEY_NEXT_TRY = "pd_report_next_try";
     private static final int LOG_MAX = 2 * 1024 * 1024;
+    private static final int DOTNET_TAIL = 96 * 1024;
     private static final int SHOT_MAX = 1536 * 1024;
     private static final long QUEUE_MAX_AGE = 24L * 3600_000;
 
@@ -129,6 +130,41 @@ final class ReportSender {
         }
     }
 
+    // ---- One-tap reports (Dec 19, beta.3): Send to devs, a crash, How did it run? ----
+
+    static final String KIND_SEND = "send", KIND_CRASH = "crash", KIND_RATING = "rating";
+
+    /**
+     * Builds and sends a report of {@code kind} with no form: the phone's details, the last
+     * session, and for send/crash the game's log (crash: also Android's trace of the crash, when
+     * there is one). {@code extra} is added to the report JSON (crash object, rating, note). Queued
+     * when offline, like the form's. Call off the UI thread; null when it couldn't be built.
+     */
+    static Outcome quick(Context c, GameInstance gi, String kind, JsonObject extra) {
+        JsonObject report = new JsonObject();
+        report.addProperty("installId", installId());
+        report.addProperty("kind", kind);
+        if (KIND_CRASH.equals(kind)) report.addProperty("area", "crash");
+        else if (KIND_SEND.equals(kind)) report.addProperty("area", "performance");
+        if (extra != null) for (Map.Entry<String, com.google.gson.JsonElement> e : extra.entrySet()) report.add(e.getKey(), e.getValue());
+        report.add("info", info(c, gi));
+        report.add("session", DeviceResults.sessionObject(c, KIND_SEND.equals(kind)));
+        File dir = build(c, gi, report, !KIND_RATING.equals(kind), null);
+        if (dir == null) return null;
+        if (KIND_CRASH.equals(kind)) {
+            File trace = CrashWatch.traceFile(c);
+            if (trace.isFile() && trace.length() <= TRACE_MAX) {
+                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable ignored) { }
+            }
+            trace.delete();
+        }
+        Outcome o = sendBuilt(dir);
+        if (o.kind == Outcome.Kind.QUEUED) ReportJob.schedule(c);
+        return o;
+    }
+
+    static final int TRACE_MAX = 512 * 1024;
+
     // ---- Building a report on disk (so a queued one survives the app closing) ----
 
     /**
@@ -136,9 +172,20 @@ final class ReportSender {
      * screenshot. Returns the folder, or null on failure. Call off the UI thread.
      */
     static File build(Context c, GameInstance gi, JsonObject report, boolean withLog, Uri screenshot) {
-        File dir = new File(new File(c.getFilesDir(), "report-queue"), String.valueOf(System.currentTimeMillis()));
-        if (!dir.mkdirs()) return null;
+        File queue = new File(c.getFilesDir(), "report-queue");
+        File dir = null;
+        for (long t = System.currentTimeMillis(); dir == null; t++) {
+            File d = new File(queue, String.valueOf(t));
+            if (!d.exists()) dir = d;
+        }
+        // Ours until the caller's send() is over: Home's queue run starts at the same moment as the
+        // crash sheet's send and took the same folder, so one crash was posted 3 times (Dec 20).
+        if (!claim(dir)) return null;
+        if (!dir.mkdirs()) { release(dir); return null; }
         try {
+            // The bot can drop a repeat of the same report (one that went out while the phone gave
+            // up waiting for the answer, then went again from the queue).
+            report.addProperty("reportId", installId() + "-" + dir.getName());
             write(new File(dir, "report.json"), new Gson().toJson(report).getBytes(StandardCharsets.UTF_8));
             if (withLog && gi != null) {
                 byte[] log = gzLog(c, gi);
@@ -152,23 +199,41 @@ final class ReportSender {
         } catch (Throwable t) {
             Log.w(TAG, "cannot build the report: " + t);
             deleteTree(dir);
+            release(dir);
             return null;
         }
+    }
+
+    /** Report folders being built or sent right now: never sent twice at once. */
+    private static final java.util.Set<String> BUSY = new java.util.HashSet<>();
+
+    private static boolean claim(File dir) {
+        synchronized (BUSY) { return BUSY.add(dir.getAbsolutePath()); }
+    }
+
+    private static void release(File dir) {
+        synchronized (BUSY) { BUSY.remove(dir.getAbsolutePath()); }
     }
 
     private static void write(File f, byte[] b) throws java.io.IOException {
         try (FileOutputStream out = new FileOutputStream(f)) { out.write(b); }
     }
 
-    /** The game's newest Player.log, last part only, scrubbed and gzipped to at most 2 MB. */
+    /**
+     * The game's newest Player.log, last part only, then the end of the runtime's dotnet.log (why
+     * .NET aborted: "Aborting process." leaves only native frames in Android's tombstone, Dec 20),
+     * scrubbed and gzipped to at most 2 MB.
+     */
     private static byte[] gzLog(Context c, GameInstance gi) throws java.io.IOException {
         File userDir = new File(gi.getGamePath(), "unity3d/Ludeon Studios/RimWorld by Ludeon Studios");
         File log = new File(userDir, "Player.log");
         if (!log.isFile()) log = new File(userDir, "Logs/Player.log");
-        if (!log.isFile()) return null;
+        File dotnet = new File(gi.getGamePath(), "dotnet.log");
+        String runtime = dotnet.isFile() ? "\n\n===== dotnet.log (last part) =====\n" + tail(dotnet, DOTNET_TAIL) : "";
+        if (!log.isFile() && runtime.isEmpty()) return null;
         int take = 6 * 1024 * 1024;   // text compresses ~5-10x; trimmed again below if needed
         for (int round = 0; round < 4; round++) {
-            String text = scrub(c, tail(log, take));
+            String text = scrub(c, (log.isFile() ? tail(log, take) : "") + runtime);
             ByteArrayOutputStream bo = new ByteArrayOutputStream();
             try (GZIPOutputStream gz = new GZIPOutputStream(bo)) { gz.write(text.getBytes(StandardCharsets.UTF_8)); }
             if (bo.size() <= LOG_MAX) return bo.toByteArray();
@@ -237,13 +302,23 @@ final class ReportSender {
     // ---- Sending ----
 
     /** Sends one built report. Sent or refused: its folder is removed. Otherwise it stays queued. */
-    static Outcome send(File dir) {
-        File json = new File(dir, "report.json"), log = new File(dir, "player.log.gz"), shot = new File(dir, "screenshot.jpg");
+    /** A folder {@link #build} made: still claimed by it, sent, then let go. */
+    static Outcome sendBuilt(File dir) {
         try {
-            Result r = post(json, log, shot.isFile() ? shot : null);
+            return sendClaimed(dir);
+        } finally {
+            release(dir);
+        }
+    }
+
+    private static Outcome sendClaimed(File dir) {
+        File json = new File(dir, "report.json"), log = new File(dir, "player.log.gz"), shot = new File(dir, "screenshot.jpg");
+        File trace = new File(dir, "trace.gz");
+        try {
+            Result r = post(json, log, shot.isFile() ? shot : null, trace);
             if (r.code == 413 && shot.isFile()) {   // too big: once more without the picture
                 shot.delete();
-                r = post(json, log, null);
+                r = post(json, log, null, trace);
             }
             JsonObject body = r.body != null ? parse(r.body) : null;
             if (r.code == 200) {
@@ -267,7 +342,7 @@ final class ReportSender {
 
     private static final class Result { int code; String body; }
 
-    private static Result post(File json, File log, File shot) throws java.io.IOException {
+    private static Result post(File json, File log, File shot, File trace) throws java.io.IOException {
         String boundary = "----rimverse" + UUID.randomUUID().toString().replace("-", "");
         HttpURLConnection h = (HttpURLConnection) new URL(ENDPOINT).openConnection();
         h.setConnectTimeout(15_000);
@@ -281,6 +356,7 @@ final class ReportSender {
             part(out, boundary, "report", null, "application/json", Files.readAllBytes(json.toPath()));
             if (log.isFile()) part(out, boundary, "log", "player.log.gz", "application/gzip", Files.readAllBytes(log.toPath()));
             if (shot != null) part(out, boundary, "screenshot", "screenshot.jpg", "image/jpeg", Files.readAllBytes(shot.toPath()));
+            if (trace.isFile()) part(out, boundary, "trace", "trace.gz", "application/gzip", Files.readAllBytes(trace.toPath()));
             out.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         }
         Result r = new Result();
@@ -318,6 +394,17 @@ final class ReportSender {
 
     /** @param online the system says a network is up (ReportJob), so skip the wait after a failed try. */
     static int flushQueue(Context c, boolean online) {
+        if (!FLUSHING.compareAndSet(false, true)) return 0;   // Home and the network job at once
+        try {
+            return flushOnce(c, online);
+        } finally {
+            FLUSHING.set(false);
+        }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean FLUSHING = new java.util.concurrent.atomic.AtomicBoolean();
+
+    private static int flushOnce(Context c, boolean online) {
         android.content.SharedPreferences p = LauncherPreferences.requireSingleton().getSharedPrefs();
         File[] dirs = new File(c.getFilesDir(), "report-queue").listFiles(File::isDirectory);
         if (dirs == null || dirs.length == 0) return 0;
@@ -329,7 +416,8 @@ final class ReportSender {
             long made;
             try { made = Long.parseLong(d.getName()); } catch (NumberFormatException e) { made = 0; }
             if (now - made > QUEUE_MAX_AGE || !new File(d, "report.json").isFile()) { deleteTree(d); continue; }
-            Outcome o = send(d);
+            if (!claim(d)) continue;   // being built or sent elsewhere right now (the crash sheet's)
+            Outcome o = sendBuilt(d);
             if (o.kind == Outcome.Kind.QUEUED) {
                 long wait = Math.min(6 * 3600_000L, Math.max(60_000L, (now - made) / 2));
                 p.edit().putLong(KEY_NEXT_TRY, now + wait).apply();

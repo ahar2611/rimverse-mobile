@@ -124,9 +124,11 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 9 = rd_clr_get_ease_off (X1 + X5: easing off for a low battery or heat, its switch, the own preset);
 // 10 = rd_clr_get_cover (S7: the shade, a system dialog or a call covers the game);
 // 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on);
-// 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch).
+// 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
+// 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
+// (No number: rd_clr_set_screen_tag, X9 stutters by screen; the mod finds it by its symbol.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
-#define APP_BRIDGE_VERSION 12
+#define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
 // Battery and thermal state, kept current by ClrActivity (on change, at most every 30 s).
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
@@ -152,6 +154,17 @@ static int g_cover = 0;
 // details, 5 plant planner, 6 colonist table. Bits 16 + N: group N has a switch in this launcher (the
 // mod counts a group the launcher does not name as on). -1 = not told (an older launcher): all on.
 static int g_extras = -1;
+// A8 (bridge 13): the phone's ringer mode as Android names it: 0 silent, 1 vibrate, 2 normal.
+// -1 = not told yet (treat as normal). Kept current by ClrActivity (RINGER_MODE_CHANGED_ACTION).
+static int g_ringer = -1;
+// X9 stutters by screen: the screens the mod has named (rd_clr_set_screen_tag), with when each began
+// (CLOCK_MONOTONIC ns), the last SCREEN_RING of them; entry n sits at n % SCREEN_RING. ClrActivity reads
+// the new ones once a second and matches them to the stutter start times (libglfw's stutterStarts).
+#define SCREEN_RING 32
+#define SCREEN_TAG_MAX 64
+static char g_screen_tag[SCREEN_RING][SCREEN_TAG_MAX + 1];
+static unsigned long long g_screen_ns[SCREEN_RING];
+static unsigned long long g_screen_count = 0;
 // Bit 0 stays set until the mod has read it once after focus came back, so a mod whose frames stop
 // while the shade is down still sees cover=1 on its first frame back.
 static int g_cover_latch = 0;
@@ -370,6 +383,53 @@ __attribute__((visibility("default"))) int rd_clr_get_cover(void) {
     return v;
 }
 
+// X9: the screen the player is on now, as a coarse tag with nothing personal in it (map, world, research,
+// trade, caravan, menu, newcolony, loading, window:<WindowClass>, mod:<packageId>). The mod calls it only
+// when the tag changes and finds it by its symbol (a missing one = an older app), so it has no bridge
+// number. The pointer is the mod's for the call only: keep a copy, at most 64 of [A-Za-z0-9._:-].
+__attribute__((visibility("default"))) void rd_clr_set_screen_tag(const char* tag) {
+    if (!tag) return;
+    char buf[SCREEN_TAG_MAX + 1];
+    int n = 0;
+    for (const char* p = tag; *p && n < SCREEN_TAG_MAX; p++) {
+        char ch = *p;
+        int ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
+                 || ch == '.' || ch == '_' || ch == ':' || ch == '-';
+        if (ok) buf[n++] = ch;
+    }
+    buf[n] = 0;
+    if (n == 0) return;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    unsigned long long now = (unsigned long long)ts.tv_sec * 1000000000ull + (unsigned long long)ts.tv_nsec;
+    pthread_mutex_lock(&g_bridge_lock);
+    int same = g_screen_count > 0 && strcmp(g_screen_tag[(g_screen_count - 1) % SCREEN_RING], buf) == 0;
+    if (!same) {
+        unsigned long long i = g_screen_count % SCREEN_RING;
+        memcpy(g_screen_tag[i], buf, (size_t)n + 1);
+        g_screen_ns[i] = now;
+        g_screen_count++;
+    }
+    pthread_mutex_unlock(&g_bridge_lock);
+    if (!same) LOGI("screen: %s", buf);
+}
+
+// A8 (bridge 13): see g_ringer. A plain read, fine to poll every frame. The mod goes quiet on 0 or 1
+// when its "Hush on silent" switch is on.
+__attribute__((visibility("default"))) int rd_clr_get_ringer_mode(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_ringer;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetRinger(JNIEnv* env, jclass clazz, jint mode) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_ringer = mode < 0 || mode > 2 ? -1 : (int)mode;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCover(JNIEnv* env, jclass clazz, jint bits) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
@@ -392,6 +452,25 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetColonyInfo(JNIEnv*
     jint v[2] = { g_colonists, g_map_size };
     pthread_mutex_unlock(&g_bridge_lock);
     (*env)->SetIntArrayRegion(env, out, 0, 2, v);
+}
+
+// X9: the screens named since entry `since`, as "<count>" then one "\n<ns> <tag>" per entry (oldest
+// first; those that fell out of the ring are skipped). Tags hold no spaces or line breaks.
+JNIEXPORT jstring JNICALL Java_com_rimdroid_ClrActivity_nativeScreenTags(JNIEnv* env, jclass clazz, jlong since) {
+    (void)clazz;
+    char out[64 + SCREEN_RING * (24 + SCREEN_TAG_MAX)];
+    pthread_mutex_lock(&g_bridge_lock);
+    unsigned long long count = g_screen_count;
+    unsigned long long from = since < 0 ? 0 : (unsigned long long)since;
+    if (from > count) from = 0;   // a new game process: start over
+    if (count - from > SCREEN_RING) from = count - SCREEN_RING;
+    int len = snprintf(out, sizeof out, "%llu", count);
+    for (unsigned long long k = from; k < count && len > 0 && len < (int)sizeof out; k++) {
+        unsigned long long i = k % SCREEN_RING;
+        len += snprintf(out + len, sizeof out - (size_t)len, "\n%llu %s", g_screen_ns[i], g_screen_tag[i]);
+    }
+    pthread_mutex_unlock(&g_bridge_lock);
+    return (*env)->NewStringUTF(env, out);
 }
 
 JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeGetModBridgeVersion(JNIEnv* env, jclass clazz) {
