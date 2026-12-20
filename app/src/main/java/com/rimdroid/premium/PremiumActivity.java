@@ -1229,7 +1229,7 @@ public class PremiumActivity extends AppCompatActivity {
             if (gi != null) CrashWatch.restoreMods(gi);
             // How the game ended first: the session summary says whether it crashed.
             CrashWatch.Crash crash = CrashWatch.check(app);
-            int next = DeviceResults.afterGame(app);
+            int next = DeviceResults.afterGame(app, gi);
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);

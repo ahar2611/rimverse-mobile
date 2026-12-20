@@ -400,7 +400,7 @@ public class ReportActivity extends AppCompatActivity {
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
             File dir = ReportSender.build(app, gi, report, log, shot);
-            ReportSender.Outcome o = dir == null ? null : ReportSender.send(dir);
+            ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(dir);
             ui.post(() -> done(o));
         }, "rd-report-send").start();
     }

@@ -28,6 +28,8 @@ public final class ModImporter {
     public static final class Result {
         public final List<String> imported = new ArrayList<>();
         public final List<String> errors = new ArrayList<>();
+        /** Older copies of an imported mod (same packageId, another folder) that were removed. */
+        public int copiesRemoved;
         public boolean ok() { return errors.isEmpty() && !imported.isEmpty(); }
     }
 
@@ -39,10 +41,20 @@ public final class ModImporter {
      * @param fallbackName name to use if a mod sits at the zip root (no wrapping folder)
      */
     public static Result importZip(File zipFile, File modsDir, String fallbackName) {
-        return importZip(zipFile, modsDir, fallbackName, true);
+        return importZip(zipFile, modsDir, fallbackName, true, false);
     }
 
-    private static Result importZip(File zipFile, File modsDir, String fallbackName, boolean openInnerZips) {
+    /**
+     * @param oneCopy a player's own zip: a mod already in {@code modsDir} under another folder name
+     *                (same packageId) is replaced in its folder, and any further copies of it go.
+     *                Imports used to add "Mod (1)", "Mod-v2"… beside the old one, and the game then
+     *                logged every duplicate packageId at each start (Discord, Dec 20).
+     */
+    public static Result importZip(File zipFile, File modsDir, String fallbackName, boolean oneCopy) {
+        return importZip(zipFile, modsDir, fallbackName, true, oneCopy);
+    }
+
+    private static Result importZip(File zipFile, File modsDir, String fallbackName, boolean openInnerZips, boolean oneCopy) {
         Result r = new Result();
         ZipFile zf = null;
         try {
@@ -131,6 +143,9 @@ public final class ModImporter {
                     r.errors.add(destName + ": " + (ex.getMessage() != null ? ex.getMessage() : "I/O error"));
                     continue;
                 }
+                // The same mod under another folder name: it goes into that folder instead.
+                List<File> copies = oneCopy ? sameMod(modsDir, ownPackageId(destDir)) : new ArrayList<>();
+                if (!copies.isEmpty() && !copies.contains(finalDir)) finalDir = copies.get(0);
                 File old = new File(stage, destName + ".old");
                 deleteRecursive(old);
                 if (finalDir.exists() && !finalDir.renameTo(old)) {
@@ -146,10 +161,16 @@ public final class ModImporter {
                     continue;
                 }
                 deleteRecursive(old);
+                for (File extra : copies) {
+                    if (extra.equals(finalDir)) continue;
+                    deleteRecursive(extra);
+                    r.copiesRemoved++;
+                    Log.i("RimDroid/ModImporter", "older copy of " + finalDir.getName() + " removed: " + extra.getName());
+                }
                 String[] left = stage.list();
                 if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
                     stage.delete();
-                r.imported.add(destName);
+                r.imported.add(finalDir.getName());
             }
 
             // 3. Each inner zip: copied out next to the outer one, installed, deleted.
@@ -159,8 +180,9 @@ public final class ModImporter {
                 File tmp = new File(zipFile.getParentFile(), "inner_" + sanitize(name) + ".zip");
                 try {
                     try (InputStream in = zf.getInputStream(zf.getEntry(entryName))) { copy(in, tmp); }
-                    Result inner = importZip(tmp, modsDir, name, false);
+                    Result inner = importZip(tmp, modsDir, name, false, oneCopy);
                     r.imported.addAll(inner.imported);
+                    r.copiesRemoved += inner.copiesRemoved;
                     for (String err : inner.errors) r.errors.add(base + ": " + err);
                 } finally {
                     //noinspection ResultOfMethodCallIgnored
@@ -173,6 +195,48 @@ public final class ModImporter {
             if (zf != null) try { zf.close(); } catch (IOException ignored) {}
         }
         return r;
+    }
+
+    /** The folders under {@code modsDir} whose own packageId is {@code packageId}; empty for "". */
+    static List<File> sameMod(File modsDir, String packageId) {
+        List<File> out = new ArrayList<>();
+        if (packageId == null || packageId.isEmpty()) return out;
+        File[] dirs = modsDir.listFiles(File::isDirectory);
+        if (dirs == null) return out;
+        java.util.Arrays.sort(dirs);
+        for (File d : dirs) {
+            if (d.getName().startsWith(".")) continue;
+            if (packageId.equalsIgnoreCase(ownPackageId(d))) out.add(d);
+        }
+        return out;
+    }
+
+    /**
+     * The mod's own packageId (a direct child of ModMetaData, never one named in its dependencies),
+     * lower case; "" when there is none. About/About.xml is matched without regard to case.
+     */
+    static String ownPackageId(File modDir) {
+        File about = child(child(modDir, "About"), "About.xml");
+        if (about == null || !about.isFile()) return "";
+        try {
+            org.w3c.dom.Element root = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder().parse(about).getDocumentElement();
+            for (org.w3c.dom.Node n = root.getFirstChild(); n != null; n = n.getNextSibling()) {
+                if (n.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE && "packageId".equalsIgnoreCase(n.getNodeName()))
+                    return n.getTextContent().trim().toLowerCase(java.util.Locale.ROOT);
+            }
+        } catch (Exception ignored) {
+        }
+        return "";
+    }
+
+    private static File child(File dir, String name) {
+        if (dir == null) return null;
+        File exact = new File(dir, name);
+        if (exact.exists()) return exact;
+        File[] kids = dir.listFiles();
+        if (kids != null) for (File k : kids) if (k.getName().equalsIgnoreCase(name)) return k;
+        return null;
     }
 
     private static String lastSegment(String prefix) {
