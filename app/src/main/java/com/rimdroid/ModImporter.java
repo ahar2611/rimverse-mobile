@@ -30,6 +30,8 @@ public final class ModImporter {
         public final List<String> errors = new ArrayList<>();
         /** Older copies of an imported mod (same packageId, another folder) that were removed. */
         public int copiesRemoved;
+        /** Imported folders that replaced a copy already installed (an update, not a new mod). */
+        public final List<String> updated = new ArrayList<>();
         public boolean ok() { return errors.isEmpty() && !imported.isEmpty(); }
     }
 
@@ -126,7 +128,10 @@ public final class ModImporter {
                         String outCanon = out.getCanonicalPath();
                         if (!outCanon.equals(destCanon) && !outCanon.startsWith(destCanon + File.separator)) continue;
 
-                        if (ze.isDirectory()) {
+                        if (ze.isDirectory() || name.endsWith("/")) {
+                            // A folder entry. Windows PowerShell writes them as "dir\", which
+                            // ZipEntry.isDirectory() misses: written as a file, the folder's own files
+                            // then failed with ENOTDIR (a mod shipping its .git folder, Dec 20).
                             out.mkdirs();
                         } else {
                             File parent = out.getParentFile();
@@ -148,6 +153,7 @@ public final class ModImporter {
                 if (!copies.isEmpty() && !copies.contains(finalDir)) finalDir = copies.get(0);
                 File old = new File(stage, destName + ".old");
                 deleteRecursive(old);
+                boolean replacing = finalDir.exists();
                 if (finalDir.exists() && !finalDir.renameTo(old)) {
                     deleteRecursive(destDir);
                     r.errors.add("Cannot replace " + destName);
@@ -171,6 +177,7 @@ public final class ModImporter {
                 if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
                     stage.delete();
                 r.imported.add(finalDir.getName());
+                if (replacing) r.updated.add(finalDir.getName());
             }
 
             // 3. Each inner zip: copied out next to the outer one, installed, deleted.
@@ -183,6 +190,7 @@ public final class ModImporter {
                     Result inner = importZip(tmp, modsDir, name, false, oneCopy);
                     r.imported.addAll(inner.imported);
                     r.copiesRemoved += inner.copiesRemoved;
+                    r.updated.addAll(inner.updated);
                     for (String err : inner.errors) r.errors.add(base + ": " + err);
                 } finally {
                     //noinspection ResultOfMethodCallIgnored
