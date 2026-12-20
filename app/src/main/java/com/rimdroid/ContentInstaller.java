@@ -148,6 +148,7 @@ public final class ContentInstaller {
         new Thread(() -> {
             final List<String> allImported = new ArrayList<>();
             final List<String> allErrors = new ArrayList<>();
+            final int[] copiesRemoved = { 0 };
             // An expansion that goes in (a DLC zip, a GOG installer) is marked with the game's
             // version, for the Store's "made for 1.7" line after a game update (Dec 19).
             final File gameRoot = new File(instance.getGamePath());
@@ -179,7 +180,8 @@ public final class ContentInstaller {
                     continue;
                 }
 
-                ModImporter.Result r = ModImporter.importZip(cache, destDir, fallback);
+                ModImporter.Result r = ModImporter.importZip(cache, destDir, fallback, !intoData);
+                copiesRemoved[0] += r.copiesRemoved;
                 //noinspection ResultOfMethodCallIgnored
                 cache.delete();
 
@@ -209,6 +211,9 @@ public final class ContentInstaller {
                 } else {
                     msg = "Install failed:\n" + String.join("\n", allErrors.isEmpty() ? Collections.singletonList("Unknown error") : allErrors);
                 }
+                if (copiesRemoved[0] > 0)
+                    msg += "\n\nRemoved " + copiesRemoved[0] + (copiesRemoved[0] == 1 ? " older copy" : " older copies")
+                            + " of the same mod.";
                 if (afterText != null && !afterText.isEmpty()) msg += "\n\n" + afterText;
                 String note = extras == null ? null : extras.note();
                 if (note != null && !note.isEmpty()) msg += "\n\n" + note;

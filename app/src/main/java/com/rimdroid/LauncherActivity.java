@@ -377,7 +377,7 @@ public class LauncherActivity extends AppCompatActivity {
                 ui.post(() -> toast("Read failed: " + ex.getMessage()));
                 return;
             }
-            ModImporter.Result res = ModImporter.importZip(cacheZip, modsDir, fallback);
+            ModImporter.Result res = ModImporter.importZip(cacheZip, modsDir, fallback, true);
             //noinspection ResultOfMethodCallIgnored
             cacheZip.delete();
             ui.post(() -> {
