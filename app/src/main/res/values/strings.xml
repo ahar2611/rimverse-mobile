@@ -1007,7 +1007,10 @@ In the cloud: %2$s
         <item quantity="one">Delete %d mod?</item>
         <item quantity="other">Delete %d mods?</item>
     </plurals>
-    <string name="pd_mf_delete_meta">A colony that uses them will ask for them when you load it. You can get them back from the Workshop.</string>
+    <plurals name="pd_mf_delete_meta">
+        <item quantity="one">A colony that uses it will ask for it when you load it. You can get it back from the Workshop.</item>
+        <item quantity="other">A colony that uses them will ask for them when you load it. You can get them back from the Workshop.</item>
+    </plurals>
     <string name="pd_mf_keep">Keep</string>
     <plurals name="pd_mf_deleted">
         <item quantity="one">%d mod deleted</item>
