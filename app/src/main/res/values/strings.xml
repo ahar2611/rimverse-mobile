@@ -964,6 +964,70 @@ In the cloud: %2$s
     <string name="pd_m_remove">Remove</string>
     <string name="pd_m_remove_title">Remove %1$s?</string>
     <string name="pd_m_remove_meta">You can add it again from the Workshop.</string>
+    <!-- Mods in folders (L14) -->
+    <string name="pd_mf_state_on">All on</string>
+    <string name="pd_mf_state_some">Some on</string>
+    <string name="pd_mf_state_off">Off</string>
+    <plurals name="pd_mf_mods">
+        <item quantity="one">%d mod</item>
+        <item quantity="other">%d mods</item>
+    </plurals>
+    <string name="pd_mf_all_on">all on</string>
+    <string name="pd_mf_all_off">all off</string>
+    <string name="pd_mf_n_on">%1$d on</string>
+    <string name="pd_mf_head_sub">%1$s · %2$s</string>
+    <string name="pd_mf_off_line">Off · %1$d</string>
+    <string name="pd_mf_select">Select</string>
+    <string name="pd_mf_selected">%1$d selected</string>
+    <string name="pd_mf_select_all">Select all</string>
+    <string name="pd_mf_none_pick">Clear</string>
+    <string name="pd_mf_chip_all">All</string>
+    <string name="pd_mf_chip_on">On</string>
+    <string name="pd_mf_chip_off">Off</string>
+    <string name="pd_mf_chip_updates">Updates</string>
+    <string name="pd_mf_move">Move</string>
+    <string name="pd_mf_turn_on">Turn on</string>
+    <string name="pd_mf_turn_off">Turn off</string>
+    <string name="pd_mf_delete">Delete</string>
+    <plurals name="pd_mf_move_title">
+        <item quantity="one">Move %d mod to</item>
+        <item quantity="other">Move %d mods to</item>
+    </plurals>
+    <string name="pd_mf_not_in_folder">Not in a folder</string>
+    <string name="pd_mf_new_folder">New folder</string>
+    <string name="pd_mf_name_hint">Folder name</string>
+    <string name="pd_mf_create">Create</string>
+    <string name="pd_mf_save">Save</string>
+    <string name="pd_mf_rename">Rename</string>
+    <string name="pd_mf_color">Colour</string>
+    <string name="pd_mf_remove_folder">Remove folder</string>
+    <string name="pd_mf_remove_folder_title">Remove %1$s?</string>
+    <string name="pd_mf_remove_folder_meta">Its mods go to Not in a folder. No mod is deleted.</string>
+    <plurals name="pd_mf_delete_title">
+        <item quantity="one">Delete %d mod?</item>
+        <item quantity="other">Delete %d mods?</item>
+    </plurals>
+    <string name="pd_mf_delete_meta">A colony that uses them will ask for them when you load it. You can get them back from the Workshop.</string>
+    <string name="pd_mf_keep">Keep</string>
+    <plurals name="pd_mf_deleted">
+        <item quantity="one">%d mod deleted</item>
+        <item quantity="other">%d mods deleted</item>
+    </plurals>
+    <plurals name="pd_mf_turned_off">
+        <item quantity="one">%d mod turned off</item>
+        <item quantity="other">%d mods turned off</item>
+    </plurals>
+    <string name="pd_mf_undo">Undo</string>
+    <string name="pd_mf_drop_here">Drop to move it here</string>
+    <string name="pd_mf_moved">Moved to %1$s</string>
+    <string name="pd_mf_built_sub">Mobile UI, Harmony · %1$s</string>
+    <string name="pd_mf_move_menu">Move to folder</string>
+    <string name="pd_mf_filter_none">No mods here.</string>
+    <string name="pd_mf_pick_some">Tick a mod first.</string>
+    <string name="pd_mf_folder_desc">%1$s, folder, %2$s</string>
+    <string name="pd_mf_open">Open</string>
+    <string name="pd_mf_shut">Close</string>
+    <string name="pd_mf_folder_switch">All mods in %1$s</string>
     <string name="pd_set_title">Settings</string>
     <string name="pd_set_downloads">Downloads</string>
     <string name="pd_perf_title">Performance</string>

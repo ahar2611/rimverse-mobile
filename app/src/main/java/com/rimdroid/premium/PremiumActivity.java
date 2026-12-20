@@ -145,6 +145,7 @@ public class PremiumActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 // Back from a page returns Home; Back on Home leaves the app as usual.
+                if (mods != null && PAGE_MODS.equals(page) && mods.back()) return;   // ticking mods: Back stops ticking
                 if (PAGE_STORAGE.equals(page)) { showPage(PAGE_SETTINGS); return; }
                 if (!PAGE_HOME.equals(page)) { showPage(PAGE_HOME); return; }
                 if (whatsNew != null && whatsNew.dismissIfShowing()) return;   // Back closes What's new first
