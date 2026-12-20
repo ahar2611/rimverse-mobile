@@ -361,7 +361,12 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
         File dest = AppStorage.requireSingleton().getDownloadsDir();
         File done = GogDownloader.completed(r.file, dest);
         if (done != null) {
-            if (r.dlc) { openClassic("install_content"); return; }
+            if (r.dlc) {
+                // An expansion alone goes into the game copy Home plays, in the launcher's look.
+                ZipInstall.run(this, HomeModel.homeInstance(),
+                        java.util.Collections.singletonList(android.net.Uri.fromFile(done)), true, this::refresh);
+                return;
+            }
             List<String> extras = new ArrayList<>();
             for (Row o : rows) {
                 if (!o.dlc || o.game != r.game) continue;

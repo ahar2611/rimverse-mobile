@@ -155,7 +155,7 @@ final class StorePage {
     /** "Add an expansion from a ZIP", with an archive mark in the same round tile as the expansions' glyphs (Arsen, Dec 18). */
     private View zipRow(boolean missing) {
         LinearLayout row = PdUi.linkRow(c, c.getString(missing ? R.string.pd_s_add_file : R.string.pd_s_update_file), null,
-                v -> host.openClassic("install_content"));
+                v -> host.pickZips(true));
         ImageView mark = new ImageView(c);
         int pad = PdUi.dp(c, 8);
         mark.setPadding(pad, pad, pad, pad);

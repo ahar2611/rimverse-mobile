@@ -136,72 +136,89 @@ public final class ContentInstaller {
         default String note() { return null; }
     }
 
+    /** What one install did: the folders that went in, the errors, the copies it replaced. */
+    public static final class Outcome {
+        public final List<String> imported = new ArrayList<>();
+        public final List<String> errors = new ArrayList<>();
+        /** Folders that were already there and were replaced (a mod updated from a zip). */
+        public final List<String> updated = new ArrayList<>();
+        /** Older copies of the same mod (other folder names, same packageId) taken away. */
+        public int copiesRemoved;
+        /** What {@link Extras#afterInstall()} returned, or null. */
+        public String afterText;
+    }
+
+    /**
+     * Copy the picked file(s) to cache and import them into the instance's Mods or Data folder.
+     * Runs on the caller's thread (never the main one); shows nothing. Used by the new-look
+     * install sheet (premium ZipInstall) and by {@link #install} below.
+     */
+    public static Outcome installNow(Context ctx, List<Uri> zipUris, GameInstance instance, boolean intoData,
+                                     Extras extras) {
+        Outcome o = new Outcome();
+        final File destDir = new File(instance.getGamePath(), intoData ? "Data" : "Mods");
+        final int totalFiles = zipUris.size();
+        // An expansion that goes in (a DLC zip, a GOG installer) is marked with the game's
+        // version, for the Store's "made for 1.7" line after a game update (Dec 19).
+        final File gameRoot = new File(instance.getGamePath());
+        final File dataDir = new File(gameRoot, "Data");
+        final java.util.Map<String, String> expansionsBefore = com.rimdroid.premium.ExpansionVersions.snapshot(dataDir);
+
+        int index = 0;
+        for (Uri zipUri : zipUris) {
+            String fileName = displayName(ctx, zipUri);
+            String fallback = stripExt(fileName);
+            File cache = new File(ctx.getCacheDir(), "import_content_" + (index++) + ".zip");
+            try (InputStream in = ctx.getContentResolver().openInputStream(zipUri);
+                 FileOutputStream out = new FileOutputStream(cache)) {
+                if (in == null) throw new java.io.IOException("Unable to open input stream");
+                byte[] b = new byte[65536];
+                int n;
+                // Stop only on EOF (-1) — read() may return 0 without EOF, and ">0" would truncate
+                // the cached copy of a large pack (caused a patch file to land as 0 bytes).
+                while ((n = in.read(b)) != -1) out.write(b, 0, n);
+            } catch (Exception e) {
+                o.errors.add(fileName + ": Read failed - " + e.getMessage());
+                //noinspection ResultOfMethodCallIgnored
+                cache.delete();
+                continue;
+            }
+
+            if (GogInstallerExtractor.looksLikeGogBundle(cache)) {
+                installGogInstaller(ctx, cache, instance, fileName, o.imported, o.errors);
+                continue;
+            }
+
+            ModImporter.Result r = ModImporter.importZip(cache, destDir, fallback, !intoData);
+            o.copiesRemoved += r.copiesRemoved;
+            o.updated.addAll(r.updated);
+            //noinspection ResultOfMethodCallIgnored
+            cache.delete();
+
+            o.imported.addAll(r.imported);
+            if (!r.ok())
+                for (String err : r.errors) o.errors.add(totalFiles > 1 ? fileName + ": " + err : err);
+        }
+
+        com.rimdroid.premium.ExpansionVersions.markChanged(dataDir, expansionsBefore,
+                GameBuilds.installedVersion(gameRoot));
+        o.afterText = extras == null || o.imported.isEmpty() ? null : extras.afterInstall();
+        return o;
+    }
+
     /** As above; {@code extras} (may be null) adds the steps of {@link Extras}. */
     public static void install(Activity act, List<Uri> zipUris, GameInstance instance, boolean intoData,
                                Extras extras) {
         if (zipUris == null || zipUris.isEmpty()) return;
         final Handler main = new Handler(Looper.getMainLooper());
-        final File destDir = new File(instance.getGamePath(), intoData ? "Data" : "Mods");
         final int totalFiles = zipUris.size();
         Toast.makeText(act, totalFiles > 1 ? "Installing " + totalFiles + " files…" : "Installing…", Toast.LENGTH_SHORT).show();
 
         new Thread(() -> {
-            final List<String> allImported = new ArrayList<>();
-            final List<String> allErrors = new ArrayList<>();
-            final int[] copiesRemoved = { 0 };
-            final List<String> allUpdated = new ArrayList<>();
-            // An expansion that goes in (a DLC zip, a GOG installer) is marked with the game's
-            // version, for the Store's "made for 1.7" line after a game update (Dec 19).
-            final File gameRoot = new File(instance.getGamePath());
-            final File dataDir = new File(gameRoot, "Data");
-            final java.util.Map<String, String> expansionsBefore = com.rimdroid.premium.ExpansionVersions.snapshot(dataDir);
-
-            int index = 0;
-            for (Uri zipUri : zipUris) {
-                String fileName = displayName(act, zipUri);
-                String fallback = stripExt(fileName);
-                File cache = new File(act.getCacheDir(), "import_content_" + (index++) + ".zip");
-                try (InputStream in = act.getContentResolver().openInputStream(zipUri);
-                     FileOutputStream out = new FileOutputStream(cache)) {
-                    if (in == null) throw new java.io.IOException("Unable to open input stream");
-                    byte[] b = new byte[65536];
-                    int n;
-                    // Stop only on EOF (-1) — read() may return 0 without EOF, and ">0" would truncate
-                    // the cached copy of a large pack (caused a patch file to land as 0 bytes).
-                    while ((n = in.read(b)) != -1) out.write(b, 0, n);
-                } catch (Exception e) {
-                    allErrors.add(fileName + ": Read failed - " + e.getMessage());
-                    //noinspection ResultOfMethodCallIgnored
-                    cache.delete();
-                    continue;
-                }
-
-                if (GogInstallerExtractor.looksLikeGogBundle(cache)) {
-                    installGogInstaller(act, cache, instance, fileName, allImported, allErrors);
-                    continue;
-                }
-
-                ModImporter.Result r = ModImporter.importZip(cache, destDir, fallback, !intoData);
-                copiesRemoved[0] += r.copiesRemoved;
-                allUpdated.addAll(r.updated);
-                //noinspection ResultOfMethodCallIgnored
-                cache.delete();
-
-                if (r.ok()) {
-                    allImported.addAll(r.imported);
-                } else {
-                    if (!r.imported.isEmpty()) {
-                        allImported.addAll(r.imported);
-                    }
-                    for (String err : r.errors) {
-                        allErrors.add(totalFiles > 1 ? fileName + ": " + err : err);
-                    }
-                }
-            }
-
-            com.rimdroid.premium.ExpansionVersions.markChanged(dataDir, expansionsBefore,
-                    GameBuilds.installedVersion(gameRoot));
-            final String afterText = extras == null || allImported.isEmpty() ? null : extras.afterInstall();
+            final Outcome o = installNow(act, zipUris, instance, intoData, extras);
+            final List<String> allImported = o.imported, allErrors = o.errors, allUpdated = o.updated;
+            final int[] copiesRemoved = { o.copiesRemoved };
+            final String afterText = o.afterText;
             main.post(() -> {
                 String msg;
                 if (allErrors.isEmpty() && !allImported.isEmpty()) {
@@ -265,7 +282,7 @@ public final class ContentInstaller {
      *  {@code instance}: extract into the game root — its payload is game-relative, so a DLC's
      *  Data/&lt;Expansion&gt; lands where RimWorld expects it — and report the folders that appeared.
      *  Runs on the caller's worker thread. */
-    private static void installGogInstaller(Activity act, File src, GameInstance instance,
+    private static void installGogInstaller(Context act, File src, GameInstance instance,
                                            String fileName, List<String> allImported, List<String> allErrors) {
         File gameRoot = new File(instance.getGamePath());
         File dataDir  = new File(gameRoot, "Data");
@@ -296,7 +313,7 @@ public final class ContentInstaller {
         return names;
     }
 
-    private static String displayName(Context context, Uri uri) {
+    public static String displayName(Context context, Uri uri) {
         try (Cursor c = context.getContentResolver().query(uri,
                 new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst()) {
