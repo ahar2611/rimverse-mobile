@@ -48,12 +48,17 @@ Discord post and the app's What's new card, so:
 **Keep it short (Arsen's rule from beta.3 on).** Players read only what's important; a long list
 of small fixes is too much for the release page and the Discord post.
 
-- Start with one plain sentence, then **3 to 5 short bullets**: the What's new card shows the first
-  five top-level bullets, so put the biggest changes first. Each bullet is a few words on one line
-  (about 6 words, no commas or "and" lists, no explanation after a dash).
-- After that, only what matters to players: at most one short "Also new" section (5 bullets or fewer,
-  one line each), known issues, and how to report a problem. Leave out small fixes and polish (text
-  that fits, tidier spacing, one-tap bugs); the commit history keeps them.
+- **New things and fixes go in separate sections** (Arsen, Dec 20). Layout:
+  1. One plain sentence.
+  2. `## New`: **3 to 5 short bullets**, biggest first. The What's new card shows the first five
+     top-level bullets, so new things come before fixes.
+  3. `## Fixes`: 5 bullets or fewer, only fixes players notice or reported (a crash, a setting that
+     didn't stick, a language that showed boxes). Leave this section out when there are none.
+  4. Then only what matters to players: known issues, and how to report a problem.
+- Each bullet is a few words on one line (about 6 words, no commas or "and" lists, no explanation
+  after a dash). Fixes say what works now ("Language choice stays after a restart"), not what broke.
+- Leave out small fixes and polish (text that fits, tidier spacing, one-tap bugs); the commit history
+  keeps them.
 - Read it as it will look in Discord: if it needs scrolling, cut it.
 - Betas never sound like a major update (Arsen, Dec 19: there will be many). Keep the tone low-key,
   for example "A small beta update: ...", and save big words for the full release.
