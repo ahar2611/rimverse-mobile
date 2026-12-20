@@ -2534,6 +2534,10 @@ final class ModsPage {
         int edge = PdUi.dp(c, 56);
         int dir = ry < la[1] + edge ? -1 : ry > la[1] + list.getHeight() - edge ? 1 : 0;
         if (rx < la[0] || rx > la[0] + list.getWidth()) dir = 0;
+        // A row picked up near an end doesn't scroll the list by itself: only a finger that has
+        // moved toward that end does (Dec 20 re-shoot: the list jumped ~650 px at the lift).
+        int toward = PdUi.dp(c, 12);
+        if (!dragMoved || (dir < 0 && ry > dragFromY - toward) || (dir > 0 && ry < dragFromY + toward)) dir = 0;
         if (dir != scrollDir) {
             scrollDir = dir;
             list.removeCallbacks(edgeScroll);

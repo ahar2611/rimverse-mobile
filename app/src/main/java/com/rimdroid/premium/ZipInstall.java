@@ -65,6 +65,12 @@ final class ZipInstall {
             ContentInstaller.Outcome o;
             try {
                 o = ContentInstaller.installNow(a, uris, gi, dlc, null);
+                if (!dlc) {
+                    // Say the mod's own name (as the Mods list does), not its folder's.
+                    java.io.File mods = new java.io.File(gi.getGamePath(), "Mods");
+                    named(mods, o.imported);
+                    named(mods, o.updated);
+                }
             } catch (RuntimeException e) {
                 o = new ContentInstaller.Outcome();
                 o.errors.add(e.getMessage() != null ? e.getMessage() : e.toString());
@@ -113,6 +119,25 @@ final class ZipInstall {
                 .ok(a.getString(R.string.pd_zi_done), null)
                 .show();
         Haptics.play(a.getWindow().getDecorView(), clean ? Haptics.SUCCESS : Haptics.ERROR);
+    }
+
+    private static final java.util.regex.Pattern NAME =
+            java.util.regex.Pattern.compile("<name>\\s*([^<]+?)\\s*</name>", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** Folder names to the names in their About/About.xml, where there is one. */
+    private static void named(java.io.File mods, List<String> folders) {
+        for (int i = 0; i < folders.size(); i++) {
+            java.io.File about = new java.io.File(new java.io.File(mods, folders.get(i)), "About/About.xml");
+            if (!about.isFile() || about.length() > 512 * 1024) continue;
+            try {
+                String xml = new String(java.nio.file.Files.readAllBytes(about.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                java.util.regex.Matcher m = NAME.matcher(xml);
+                if (m.find()) {
+                    String n = android.text.Html.fromHtml(m.group(1), android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim();
+                    if (!n.isEmpty()) folders.set(i, n);
+                }
+            } catch (Exception ignored) { }
+        }
     }
 
     /** The importer's errors, the known ones in plain words. */
