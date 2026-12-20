@@ -414,18 +414,30 @@ public final class DeviceResults {
                 .apply();
     }
 
-    /** X9: "World map (12/min)" for the screen with the most stutters, or null (none, or no tags). */
+    /**
+     * X9: "World map (12/min)": the screen with the most stutters per minute among those the player
+     * spent 30 s or more on, or null. "loading" is left out: loads and autosaves always hitch, and
+     * there the rate says nothing about a screen (check-1220x9: 6 in 0.1 min = 60/min).
+     */
     static String mostStutters(JsonObject s) {
         try {
             if (!s.has("stuttersByScreen")) return null;
             JsonArray a = s.getAsJsonArray("stuttersByScreen");
-            if (a.size() == 0) return null;
-            JsonObject top = a.get(0).getAsJsonObject();
-            long n = top.get("stutters").getAsLong();
-            double min = top.get("min").getAsDouble();
-            if (n < 1) return null;
-            String rate = min >= 0.1 ? Math.round(n / min) + "/min" : n + " in under a minute";
-            return screenName(top.get("screen").getAsString()) + " (" + rate + ")";
+            String best = null;
+            double bestRate = 0;
+            for (int i = 0; i < a.size(); i++) {
+                JsonObject r = a.get(i).getAsJsonObject();
+                String screen = r.get("screen").getAsString();
+                long n = r.get("stutters").getAsLong();
+                double min = r.get("min").getAsDouble();
+                if ("loading".equals(screen) || n < 1 || min < 0.5) continue;
+                double rate = n / min;
+                if (rate > bestRate) { bestRate = rate; best = screen; }
+            }
+            if (best == null) return null;
+            String rate = bestRate >= 10 ? String.valueOf(Math.round(bestRate))
+                    : String.valueOf(Math.round(bestRate * 10) / 10.0);
+            return screenName(best) + " (" + rate + "/min)";
         } catch (Throwable t) {
             return null;
         }

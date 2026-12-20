@@ -76,4 +76,21 @@ public class ScreenStuttersTest {
         s.add("stuttersByScreen", a);
         assertEquals("World map (12/min)", DeviceResults.mostStutters(s));
     }
+
+    @Test public void mostLineSkipsLoadingAndShortStops() {
+        // check-1220x9 on emulator 5554: loading tied the map on count in 0.1 min.
+        JsonObject s = new JsonObject();
+        JsonArray a = new JsonArray();
+        String[][] rows = { { "map", "6", "3.5" }, { "loading", "6", "0.1" }, { "world", "2", "1.6" },
+                { "window:Dialog_Trade", "3", "0.2" } };
+        for (String[] r : rows) {
+            JsonObject o = new JsonObject();
+            o.addProperty("screen", r[0]);
+            o.addProperty("stutters", Long.parseLong(r[1]));
+            o.addProperty("min", Double.parseDouble(r[2]));
+            a.add(o);
+        }
+        s.add("stuttersByScreen", a);
+        assertEquals("Colony map (1.7/min)", DeviceResults.mostStutters(s));
+    }
 }
