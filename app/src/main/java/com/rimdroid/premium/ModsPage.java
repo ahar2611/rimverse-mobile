@@ -102,6 +102,8 @@ final class ModsPage {
     private boolean folderLayout;
     private String landPick;
     private View addBar;
+    /** Portrait: the Browse / Paste link row (the Undo pill sits above it). */
+    private View portAdd;
     private LinearLayout landBar, portBar;
     private float downX, downY;
     /** Load-order writes for many mods at once, one after another (a quick Undo lands after the change). */
@@ -274,6 +276,7 @@ final class ModsPage {
         TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         landBar = null;
+        portAdd = null;
         if (port) {
             TextView hint = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
             hint.setLineSpacing(PdUi.dp(c, 2), 1f);
@@ -292,6 +295,7 @@ final class ModsPage {
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
             blp.topMargin = PdUi.dp(c, 12);
             main.addView(bar, blp);
+            portAdd = bar;
         } else {
             LinearLayout right = new LinearLayout(c);
             right.setOrientation(LinearLayout.VERTICAL);
@@ -555,7 +559,6 @@ final class ModsPage {
         picked.retainAll(present);
         fillBuiltIn(s, coreRows);
         yourCount.setText(own > 0 ? c.getString(R.string.pd_m_on, own) : "");
-        fillChips(own, off, ups);
         searchBox.setVisibility(entries.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
         layoutList();
         if (!pendingSubs.isEmpty() || s.updating) followDownload(0);
@@ -634,6 +637,8 @@ final class ModsPage {
             fillNav();
         }
         boolean builtOnly = folderLayout && !searching && PICK_BUILT.equals(landPick);
+        // The chips count what the list can show: in landscape, the picked folder's mods.
+        fillChips(folderLayout && !searching && !builtOnly ? in(PICK_LOOSE.equals(landPick) ? null : landPick) : entries);
         int shown = 0;
         for (ModFolders.Folder f : fs) {
             if (folderLayout && !searching && !f.id.equals(landPick)) continue;
@@ -652,12 +657,20 @@ final class ModsPage {
         List<Entry> loose = in(null), looseMatch = matching(loose);
         if (showLoose && !looseMatch.isEmpty()) {
             LinearLayout card = PdUi.group(c);
-            if (!fs.isEmpty() && !folderLayout) {
-                // With folders: the rest sit under their own small line.
-                TextView label = PdUi.section(c, c.getString(R.string.pd_mf_not_in_folder));
+            boolean labelled = !fs.isEmpty() && !folderLayout;
+            if (labelled || selecting) {
+                // With folders: the rest sit under their own small line. Ticking: "Select all" for them too.
+                LinearLayout lh = new LinearLayout(c);
+                lh.setOrientation(LinearLayout.HORIZONTAL);
+                lh.setGravity(Gravity.CENTER_VERTICAL);
+                lh.setTag(LOOSE_HEAD);
+                TextView label = PdUi.section(c, labelled ? c.getString(R.string.pd_mf_not_in_folder) : "");
+                lh.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+                if (selecting) lh.addView(selectAllButton(looseMatch), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 34)));
                 LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-1, -2);
-                llp.topMargin = folderBox.getChildCount() > 0 ? PdUi.dp(c, 8) : 0;
-                folderBox.addView(label, llp);
+                llp.topMargin = folderBox.getChildCount() > 0 ? PdUi.dp(c, 20) : 0;
+                llp.bottomMargin = PdUi.dp(c, selecting ? 6 : 0);
+                folderBox.addView(lh, llp);
             }
             addRows(card, looseMatch);
             shown += looseMatch.size();
@@ -674,12 +687,18 @@ final class ModsPage {
         if (builtOnly) { builtWrap.setVisibility(View.VISIBLE); showBuilt(true); }
         else if (folderLayout) showBuilt(false);
         yourHead.setVisibility(searching || builtOnly ? View.GONE : View.VISIBLE);
+        // Nothing above "Your mods" (landscape column): no gap above it either.
+        if (yourHead.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams yl = (LinearLayout.LayoutParams) yourHead.getLayoutParams();
+            int top = builtWrap.getVisibility() == View.VISIBLE ? PdUi.dp(c, 20) : 0;
+            if (yl.topMargin != top) { yl.topMargin = top; yourHead.setLayoutParams(yl); }
+        }
         chipBox.setVisibility(searching || builtOnly || !chipsWanted ? View.GONE : View.VISIBLE);
     }
 
     private void addCard(LinearLayout card) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        if (folderBox.getChildCount() > 0 && !(folderBox.getChildAt(folderBox.getChildCount() - 1) instanceof TextView))
+        if (folderBox.getChildCount() > 0 && folderBox.getChildAt(folderBox.getChildCount() - 1).getTag() != LOOSE_HEAD)
             lp.topMargin = PdUi.dp(c, 10);
         folderBox.addView(card, lp);
     }
@@ -727,8 +746,13 @@ final class ModsPage {
     private boolean chipsWanted;
 
     /** All / On / Off / Updates, with their counts (a short list needs none of them). */
-    private void fillChips(int on, int off, int ups) {
+    private void fillChips(List<Entry> scope) {
         chipRow.removeAllViews();
+        int on = 0, off = 0, ups = 0;
+        for (Entry e : scope) {
+            if (e.on) on++; else off++;
+            if (e.outdated) ups++;
+        }
         int all = on + off;
         if (ups == 0 && CHIP_UPDATES.equals(chip)) chip = CHIP_ALL;
         chipsWanted = all >= 6 || !folders.isEmpty() || !CHIP_ALL.equals(chip);
@@ -805,7 +829,7 @@ final class ModsPage {
         if (!open && n > 0 && !selecting && !PdUi.bigText(c)) {
             FrameLayout stack = new FrameLayout(c);
             int shown = Math.min(3, n);
-            int size = PdUi.dp(c, 20), step = PdUi.dp(c, 14);
+            int size = PdUi.dp(c, 22), step = PdUi.dp(c, 18);
             for (int i = 0; i < shown; i++) {
                 Entry e = all.get(i);
                 TextView t = PdUi.text(c, initials(e.mod == null ? e.key : e.mod.name), 8, 700, PdUi.TEXT);
@@ -822,19 +846,7 @@ final class ModsPage {
             end.addView(stack, sl);
         }
         if (selecting) {
-            boolean every = n > 0;
-            for (Entry e : all) if (e.mod == null || !picked.contains(e.mod.packageId)) every = false;
-            boolean allIn = every;
-            TextView b = PdUi.ghostButton(c, c.getString(every ? R.string.pd_mf_none_pick : R.string.pd_mf_select_all), v -> {
-                for (Entry e : all) if (e.mod != null) { if (allIn) picked.remove(e.mod.packageId); else picked.add(e.mod.packageId); }
-                Haptics.play(v, Haptics.SELECT);
-                if (last != null) fill(last);
-            });
-            b.setTextSize(13);
-            PdUi.capScale(b, 13, 1.3f);
-            b.setEnabled(n > 0);
-            b.setAlpha(n > 0 ? 1f : 0.4f);
-            end.addView(b, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 34)));
+            end.addView(selectAllButton(all), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 34)));
         } else {
             TriSwitch sw = new TriSwitch(c, n == 0 || on == 0 ? TriSwitch.OFF : on == n ? TriSwitch.ON : TriSwitch.HALF);
             sw.setEnabled(last != null && last.editable && n > 0);
@@ -844,6 +856,8 @@ final class ModsPage {
                 for (Entry e : all) if (e.mod != null && e.on != allOn) mods.add(e.mod);
                 setMany(mods, allOn);
             });
+            // All off: as quiet as an off mod's switch (those rows are dimmed).
+            if (n == 0 || on == 0) sw.setAlpha(0.62f);
             end.addView(sw);
         }
         if (!folderLayout) {
@@ -875,6 +889,30 @@ final class ModsPage {
         }
         head.setOnLongClickListener(v -> { Haptics.play(v, Haptics.LONG_PRESS); folderMenu(f); return true; });
         return head;
+    }
+
+    private static final Object LOOSE_HEAD = new Object();
+
+    /** Ticking: "Select all" for a group of mods, or "Clear" once they are all ticked. */
+    private TextView selectAllButton(List<Entry> all) {
+        int n = 0;
+        boolean every = true;
+        for (Entry e : all) {
+            if (e.mod == null) continue;
+            n++;
+            if (!picked.contains(e.mod.packageId)) every = false;
+        }
+        boolean allIn = every && n > 0;
+        TextView b = PdUi.ghostButton(c, c.getString(allIn ? R.string.pd_mf_none_pick : R.string.pd_mf_select_all), v -> {
+            for (Entry e : all) if (e.mod != null) { if (allIn) picked.remove(e.mod.packageId); else picked.add(e.mod.packageId); }
+            Haptics.play(v, Haptics.SELECT);
+            if (last != null) fill(last);
+        });
+        b.setTextSize(13);
+        PdUi.capScale(b, 13, 1.3f);
+        b.setEnabled(n > 0);
+        b.setAlpha(n > 0 ? 1f : 0.4f);
+        return b;
     }
 
     private static String initials(String name) {
@@ -1466,7 +1504,9 @@ final class ModsPage {
         if (builtHead == null) return;
         for (int i = 0; i < builtCard.getChildCount(); i++) {
             View v = builtCard.getChildAt(i);
-            if (v != builtHead) v.setVisibility(open ? View.VISIBLE : View.GONE);
+            // With no header (landscape column), the line under it would sit alone on top.
+            boolean headLine = i == 1 && folderLayout;
+            if (v != builtHead) v.setVisibility(open && !headLine ? View.VISIBLE : View.GONE);
         }
         builtHead.setVisibility(folderLayout ? View.GONE : View.VISIBLE);
         if (builtHead.getTag() instanceof View) ((View) builtHead.getTag()).setRotation(open ? 180f : 0f);
@@ -1890,7 +1930,8 @@ final class ModsPage {
         cancelButton.setVisibility(on ? View.VISIBLE : View.GONE);
         moreButton.setVisibility(on ? View.GONE : View.VISIBLE);
         boolean canSelect = last != null && last.editable && !entries.isEmpty();
-        selectButton.setVisibility(!on && canSelect ? View.VISIBLE : View.GONE);
+        // Ticking: the button only hides (its line keeps its height, so the list doesn't jump).
+        selectButton.setVisibility(!canSelect ? View.GONE : on ? View.INVISIBLE : View.VISIBLE);
         if (landBar != null) {
             landBar.setVisibility(on ? View.VISIBLE : View.GONE);
             if (addBar != null) addBar.setVisibility(on ? View.GONE : View.VISIBLE);
@@ -2070,7 +2111,7 @@ final class ModsPage {
             more.setPadding(PdUi.dp(c, 32), PdUi.dp(c, 8), 0, 0);
             names.addView(more);
         }
-        TextView meta = PdUi.text(c, c.getString(R.string.pd_mf_delete_meta), 13, 400, PdUi.MUTED);
+        TextView meta = PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mf_delete_meta, n), 13, 400, PdUi.MUTED);
         meta.setLineSpacing(PdUi.dp(c, 2), 1f);
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-1, -2);
         ml.topMargin = PdUi.dp(c, 14);
@@ -2164,8 +2205,8 @@ final class ModsPage {
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
                 Math.min(screen - PdUi.dp(c, 40), PdUi.dp(c, 440)), -2,
                 (port ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL);
-        // Portrait: just above the tab bar; landscape: top centre, clear of the title.
-        if (port) lp.bottomMargin = PdUi.dp(c, 96); else lp.topMargin = PdUi.dp(c, 18);
+        // Portrait: just above Browse / Paste link (never over them); landscape: top centre, clear of the title.
+        if (port) lp.bottomMargin = aboveAddBar(content); else lp.topMargin = PdUi.dp(c, 18);
         content.addView(pill, lp);
         u.view = pill;
         pill.setAlpha(0f);
@@ -2173,6 +2214,17 @@ final class ModsPage {
         pill.animate().alpha(1f).translationY(0).setDuration(Motion.ms(c, 200)).setInterpolator(Motion.GLIDE).start();
         undo = u;
         pill.postDelayed(() -> finish(u, false), UNDO_MS);
+    }
+
+    private int aboveAddBar(android.widget.FrameLayout content) {
+        int fallback = PdUi.dp(c, 96);
+        View bar = portAdd;
+        if (bar == null || !bar.isAttachedToWindow() || bar.getVisibility() != View.VISIBLE || content.getHeight() == 0) return fallback;
+        int[] b = new int[2], f = new int[2];
+        bar.getLocationInWindow(b);
+        content.getLocationInWindow(f);
+        int fromBottom = content.getHeight() - (b[1] - f[1]) + PdUi.dp(c, 10);
+        return fromBottom > 0 && fromBottom < content.getHeight() / 2 ? fromBottom : fallback;
     }
 
     private void finish(Undo u, boolean takeBack) {
@@ -2367,7 +2419,7 @@ final class ModsPage {
         dragMoved = false;
         boolean ok;
         try {
-            ok = row.startDragAndDrop(null, new LiftShadow(row), new Lifted(s, m, row), 0);
+            ok = row.startDragAndDrop(null, new LiftShadow(row), new Lifted(s, m, row), View.DRAG_FLAG_OPAQUE);
         } catch (RuntimeException e) {
             ok = false;
         }
@@ -2393,12 +2445,12 @@ final class ModsPage {
         @Override public void onDrawShadow(android.graphics.Canvas canvas) {
             View v = getView();
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-            p.setColor(0xF2202226);
+            p.setColor(0xFF202226);
             float r = PdUi.dp(c, 16);
             canvas.drawRoundRect(0, 0, v.getWidth(), v.getHeight(), r, r, p);
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1, PdUi.dp(c, 1)));
-            p.setColor(0x33FFFFFF);
+            p.setColor((PdUi.AMBER & 0x00FFFFFF) | 0x66000000);
             canvas.drawRoundRect(0, 0, v.getWidth(), v.getHeight(), r, r, p);
             float a = v.getAlpha();
             v.setAlpha(1f);
@@ -2469,7 +2521,7 @@ final class ModsPage {
 
     /** A folder lit as a drop place: an amber edge, and its line says "Drop to move it here". */
     private void lit(View target, LinearLayout head, boolean on) {
-        target.setForeground(on ? PdUi.rounded(0x10EDB24C, 0xCCEDB24C, c, target == null || target.getParent() == navCol ? 14 : PdUi.CARD_RADIUS) : null);
+        target.setForeground(on ? PdUi.rounded((PdUi.AMBER & 0x00FFFFFF) | 0x10000000, (PdUi.AMBER & 0x00FFFFFF) | 0xCC000000, c, target == null || target.getParent() == navCol ? 14 : PdUi.CARD_RADIUS) : null);
         if (head == null) return;
         View sub = head.findViewWithTag("subtitle");
         if (!(sub instanceof TextView)) return;
