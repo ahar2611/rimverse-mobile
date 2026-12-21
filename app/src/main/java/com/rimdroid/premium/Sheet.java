@@ -405,6 +405,7 @@ final class Sheet {
         } else {
             d.show();
         }
+        TextFitAudit.sheet(d);   // test builds only: the language tour checks open sheets too
     }
 
     /** One more (or one fewer) open sheet over our page: blurred and tucked back while any is open. */
