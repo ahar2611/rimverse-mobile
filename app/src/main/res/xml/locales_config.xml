@@ -2,6 +2,7 @@
 <!-- The launcher's languages (Settings > Language, Language.java). Keep in step with Language.TAGS. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
+    <locale android:name="de" />
     <locale android:name="ru" />
     <locale android:name="es" />
     <locale android:name="pt-BR" />
