@@ -102,6 +102,16 @@ public final class PerfPreset {
         return s != null ? s : current();
     }
 
+    /**
+     * Who chose the preset in force, for the results and reports (Dec 21: a Snapdragon 8 Elite was
+     * reported on Battery and nobody could tell why): "system" (Android's game mode), "auto" (the
+     * phone's class, the player never picked one) or "player" (Settings, or the "Running slow?" tip).
+     */
+    public static String source(android.content.Context c) {
+        if (systemPreset(c) != null) return "system";
+        return autoPicked() ? "auto" : "player";
+    }
+
     /** The bridge's number for a preset (rd_clr_get_ease_off bits 8-9): 0 Battery, 1 Balanced, 2 Smooth. */
     public static int index(String preset) { return BATTERY.equals(preset) ? 0 : SMOOTH.equals(preset) ? 2 : 1; }
 

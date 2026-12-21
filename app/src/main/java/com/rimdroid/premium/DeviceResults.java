@@ -209,7 +209,10 @@ public final class DeviceResults {
             JsonArray byScreen = topScreens();
             if (byScreen != null) o.add("stuttersByScreen", byScreen);
             // X8: the preset that ran, so the weekly phone ranking compares like with like.
-            try { o.addProperty("preset", cap(PerfPreset.effective(c))); } catch (Throwable ignored) { }
+            try {
+                o.addProperty("preset", cap(PerfPreset.effective(c)));
+                o.addProperty("presetSource", PerfPreset.source(c));
+            } catch (Throwable ignored) { }
             o.addProperty("sessionMin", seconds / 60);
             if (colonists > 0) o.addProperty("colonists", colonists);
             if (mapSize > 0) o.addProperty("mapSize", mapSize);
@@ -317,7 +320,10 @@ public final class DeviceResults {
         JsonObject o = new JsonObject();
         o.addProperty("session", System.currentTimeMillis());
         o.addProperty("sessionMin", 0);
-        try { o.addProperty("preset", cap(PerfPreset.effective(c))); } catch (Throwable ignored) { }
+        try {
+            o.addProperty("preset", cap(PerfPreset.effective(c)));
+            o.addProperty("presetSource", PerfPreset.source(c));
+        } catch (Throwable ignored) { }
         if (gi != null) {
             try {
                 String mv = ReportSender.modVersion(gi);
@@ -356,10 +362,13 @@ public final class DeviceResults {
             try {
                 JsonObject s = JsonParser.parseString(last).getAsJsonObject();
                 if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
-                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset" }) if (s.has(k)) o.add(k, s.get(k));
+                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource" }) if (s.has(k)) o.add(k, s.get(k));
             } catch (Throwable ignored) { }
         }
         if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
+        // Auto (the phone's class), player or system (Android's game mode); a record from before
+        // beta.4 has none, so it's who chose the preset now.
+        if (!o.has("presetSource")) o.addProperty("presetSource", PerfPreset.source(c));
         o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT));
         if (android.os.Build.VERSION.SDK_INT >= 31 && !"unknown".equalsIgnoreCase(android.os.Build.SOC_MODEL))
             o.addProperty("soc", android.os.Build.SOC_MODEL);
@@ -586,7 +595,7 @@ public final class DeviceResults {
         if (soc != null && !soc.isEmpty()) o.addProperty("soc", soc);
         try { o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT)); }
         catch (Throwable ignored) { }
-        for (String k : new String[] { "preset", "stuttersPerMin", "stuttersByScreen" })
+        for (String k : new String[] { "preset", "presetSource", "stuttersPerMin", "stuttersByScreen" })
             if (session.has(k)) o.add(k, session.get(k));
         return o;
     }
