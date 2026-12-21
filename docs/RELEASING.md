@@ -117,6 +117,11 @@ Publishing then:
   colonies and settings stay.
 - Check the Discord post went out. If it didn't: Actions > **Discord release post** > Run workflow
   with the tag.
+- Show the virus scan on rimverse.app: once VirusTotal has scanned this APK (and only once it
+  reads 0, Lanney's rule), add a row to the website's `virustotal.json` (project files
+  `website/virustotal.json`): `"files": { "<lowercase sha256>": { "release": "<tag>",
+  "detections": 0, "engines": <engines>, "checked": "<YYYY-MM-DD>" } }`, then have the website
+  redeployed. The Download section shows "VirusTotal: 0/<engines>" for the file it offers.
 - Tag nothing else: the version lives in `app/build.gradle` and the release tag.
 
 ## Testing the update checker

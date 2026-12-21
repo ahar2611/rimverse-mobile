@@ -97,7 +97,9 @@ final class ModsPage {
     private FrameLayout frame;
     private LinearLayout folderBox, chipRow, navCol, builtHead;
     private View chipBox;
-    private TextView selectButton, cancelButton;
+    private TextView selectButton, cancelButton, rowCancel;
+    /** Ticking without folders: "Select all" sits in the Your mods line, beside Cancel (Arsen, Dec 21). */
+    private LinearLayout rowAllSlot;
     private android.widget.ImageView moreButton;
     private boolean folderLayout;
     private String landPick;
@@ -199,9 +201,26 @@ final class ModsPage {
             // list starts level with the column and Select sits up in the header beside "…".
             header.addView(selectButton, header.indexOfChild(moreButton), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44)));
         } else {
+            // Ticking: Cancel takes Select's place, and with no folders "Select all" sits just before
+            // it, so nothing moves and the list doesn't jump (Arsen, Dec 21: "Why isnt cancel in the
+            // same place as select?").
+            rowAllSlot = new LinearLayout(c);
+            rowAllSlot.setOrientation(LinearLayout.HORIZONTAL);
+            rowAllSlot.setGravity(Gravity.CENTER_VERTICAL);
+            rowAllSlot.setVisibility(View.GONE);
+            LinearLayout.LayoutParams ral = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
+            ral.setMarginStart(PdUi.dp(c, 4));
+            yourHead.addView(rowAllSlot, ral);
             LinearLayout.LayoutParams sbl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
             sbl.setMarginStart(PdUi.dp(c, 4));
             yourHead.addView(selectButton, sbl);
+            rowCancel = PdUi.ghostButton(c, c.getString(android.R.string.cancel), v -> exitSelect());
+            rowCancel.setTextSize(14);
+            PdUi.capScale(rowCancel, 14, 1.3f);
+            rowCancel.setVisibility(View.GONE);
+            LinearLayout.LayoutParams rcl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
+            rcl.setMarginStart(PdUi.dp(c, 8));
+            yourHead.addView(rowCancel, rcl);
         }
         LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(-1, -2);
         ylp.topMargin = PdUi.dp(c, 20);
@@ -659,12 +678,19 @@ final class ModsPage {
             dropTarget(card, f.id, head);
             addCard(card);
         }
+        if (rowAllSlot != null) { rowAllSlot.removeAllViews(); rowAllSlot.setVisibility(View.GONE); }
         boolean showLoose = !folderLayout || searching || PICK_LOOSE.equals(landPick);
         List<Entry> loose = in(null), looseMatch = matching(loose);
         if (showLoose && !looseMatch.isEmpty()) {
             LinearLayout card = PdUi.group(c);
             boolean labelled = !fs.isEmpty() && !folderLayout;
-            if (labelled || selecting) {
+            // No folders: their "Select all" is in the Your mods line (rowAllSlot), not a line of its own.
+            boolean allInRow = selecting && rowAllSlot != null && fs.isEmpty();
+            if (allInRow) {
+                rowAllSlot.addView(selectAllButton(looseMatch), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 34)));
+                rowAllSlot.setVisibility(View.VISIBLE);
+            }
+            if (labelled || (selecting && !allInRow)) {
                 // With folders: the rest sit under their own small line. Ticking: "Select all" for them too.
                 LinearLayout lh = new LinearLayout(c);
                 lh.setOrientation(LinearLayout.HORIZONTAL);
@@ -1933,11 +1959,27 @@ final class ModsPage {
     private void selectChrome(boolean on) {
         if (count == null) return;
         if (on) count.setText(c.getString(R.string.pd_mf_selected, picked.size()));
-        cancelButton.setVisibility(on ? View.VISIBLE : View.GONE);
-        moreButton.setVisibility(on ? View.GONE : View.VISIBLE);
         boolean canSelect = last != null && last.editable && !entries.isEmpty();
-        // Ticking: the button only hides (its line keeps its height, so the list doesn't jump).
-        selectButton.setVisibility(!canSelect || (on && folderLayout) ? View.GONE : on ? View.INVISIBLE : View.VISIBLE);
+        if (folderLayout) {
+            // Landscape with the folder column: Select is in the header, so Cancel is there too, in its
+            // place ("…" only hides, so Cancel ends where Select's right edge was).
+            cancelButton.setVisibility(on ? View.VISIBLE : View.GONE);
+            moreButton.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+            selectButton.setVisibility(!canSelect || on ? View.GONE : View.VISIBLE);
+        } else {
+            // Cancel (and with no folders "Select all") in the Your mods line, where Select was.
+            cancelButton.setVisibility(View.GONE);
+            moreButton.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+            selectButton.setVisibility(!canSelect ? View.GONE : on ? View.GONE : View.VISIBLE);
+            if (rowCancel != null) rowCancel.setVisibility(on && canSelect ? View.VISIBLE : View.GONE);
+            boolean rowAll = on && rowAllSlot != null && rowAllSlot.getChildCount() > 0;
+            if (rowAllSlot != null) {
+                rowAllSlot.setVisibility(rowAll ? View.VISIBLE : View.GONE);
+                if (!on) rowAllSlot.removeAllViews();
+            }
+            // The "17 on" count makes room for Select all and Cancel.
+            if (yourCount != null) yourCount.setVisibility(on ? View.GONE : View.VISIBLE);
+        }
         if (landBar != null) {
             landBar.setVisibility(on ? View.VISIBLE : View.GONE);
             if (addBar != null) addBar.setVisibility(on ? View.GONE : View.VISIBLE);
