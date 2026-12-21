@@ -1130,12 +1130,52 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.view.Display.Mode mode = slow ? slowestMode() : modeFor(plan);
         applyMode(mode);
         int target = slow ? Math.round(mode.getRefreshRate()) : plan.fps;
+        if (!slow && !low && heatWarm() && (target <= 0 || target > HEAT_WARM_FPS)) target = HEAT_WARM_FPS;
         setEasyGlass(plan.easyGlass);
         tellAnimatorScale();
         if (target != perfTarget) {
             perfTarget = target;
             try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(target);
         }
+    }
+
+    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager, Android 11+; 1.0 =
+    // the phone starts throttling hard) read every 10 s. While it says the phone will be warm in 10 s,
+    // frames above 60 are dropped (Smooth on a 90-120 Hz screen only), so the phone cools before it
+    // reaches MODERATE, where "Ease off when hot" would go all the way to Battery and the system would
+    // cut the clocks. Never below 60 (Arsen: the fps a preset promises never drops further than that).
+    // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
+    private static final int HEAT_WARM_FPS = 60;
+    private static final float HEAT_WARM_ON = 0.8f, HEAT_WARM_OFF = 0.65f;
+    private static final long HEAT_READ_MS = 10_000, HEAT_COOL_MS = 60_000;
+    private long heatReadMs, heatCoolSinceMs = -1;
+    private boolean heatWarm;
+    private Boolean heatForecastOn;
+
+    private boolean heatWarm() {
+        if (heatForecastOn == null) {
+            String env = System.getenv("RIMVERSE_HEAT_FORECAST");
+            heatForecastOn = !"0".equals(env);
+            if (!heatForecastOn) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
+        }
+        if (!heatForecastOn || !com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = false;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - heatReadMs < HEAT_READ_MS) return heatWarm;
+        heatReadMs = now;
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        float h = Float.NaN;
+        try { if (pm != null) h = pm.getThermalHeadroom(10); } catch (Throwable ignored) {}
+        if (Float.isNaN(h)) return heatWarm;   // not supported here, or asked too soon
+        boolean was = heatWarm;
+        if (h >= HEAT_WARM_ON) { heatWarm = true; heatCoolSinceMs = -1; }
+        else if (heatWarm && h < HEAT_WARM_OFF) {
+            if (heatCoolSinceMs < 0) heatCoolSinceMs = now;
+            else if (now - heatCoolSinceMs >= HEAT_COOL_MS) { heatWarm = false; heatCoolSinceMs = -1; }
+        } else heatCoolSinceMs = -1;
+        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "warm soon" : "cool again")
+                + " (headroom in 10 s " + String.format(java.util.Locale.ROOT, "%.2f", h) + ")"
+                + (heatWarm ? ", frames above " + HEAT_WARM_FPS + " dropped" : ""));
+        return heatWarm;
     }
 
     // The frame budget for the performance hints: the cap, or the screen's rate when there is none.
