@@ -1102,7 +1102,7 @@ In the cloud: %2$s
     <string name="pd_link_kofi">Support on Ko-fi</string>
     <string name="pd_set_licenses">Licenses</string>
     <!-- Ludeon's required disclaimer, word for word (RimWorld EULA). -->
-    <string name="pd_set_ludeon">Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.</string>
+    <string name="pd_set_ludeon" translatable="false">Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.</string>
     <string name="pd_lic_all">All notices</string>
     <string name="pd_done">Done</string>
     <string name="pd_dev_title">Developer</string>
@@ -1478,6 +1478,7 @@ In the cloud: %2$s
         <item quantity="one">Updated version for %1$s</item>
         <item quantity="other">Updated versions for %1$d mods</item>
     </plurals>
+    <string name="pd_ms_offer_title_one">Updated version for %1$s</string>
     <string name="pd_ms_offer_meta">Same mods, still getting updates</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Switch</item>
@@ -1510,6 +1511,7 @@ In the cloud: %2$s
         <item quantity="one">Update</item>
         <item quantity="other">Update all</item>
     </plurals>
+    <string name="pd_mu_title_one">Update for %1$s</string>
     <string name="pd_mu_meta">From the Workshop. On/off and load order stay as they are, and you can undo it for 3 days.</string>
     <string name="pd_mu_updating">Updating %1$d of %2$d · %3$d%%</string>
     <string name="pd_mu_installing">Putting the updates in</string>
@@ -1643,4 +1645,10 @@ In the cloud: %2$s
         <item quantity="other">Getting %1$d mods. They switch on as they arrive.</item>
     </plurals>
     <string name="pd_ml_done">Done. The list\'s mods are on, in its order.</string>
+    <string name="pd_set_lang">Language</string>
+    <string name="pd_set_lang_system">Phone\'s language</string>
+    <string name="pd_set_pet">Thrumbo on Home</string>
+    <string name="pd_set_moving">Moving planets</string>
+    <string name="pd_set_anim">Animations</string>
+    <string name="pd_set_ask_data">Ask before using mobile data</string>
 </resources>

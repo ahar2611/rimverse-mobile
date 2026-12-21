@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_short_name">Rimverse</string>
+    <string name="pd_continue">Продолжить</string>
+    <string name="pd_last_played">Последняя игра</string>
+    <string name="pd_ready">Готово</string>
+    <string name="pd_play">Играть</string>
+    <string name="pd_more">Ещё</string>
+    <string name="pd_synced">Синхронизировано</string>
+    <string name="pd_update_ready">Есть обновление</string>
+    <string name="pd_gb_build">сборка %1$d</string>
+    <string name="pd_gb_steam_has">В Steam есть %1$s</string>
+    <string name="pd_gb_steam_untested">В Steam есть %1$s, ещё не проверена</string>
+    <string name="pd_gb_steam_newer_build">В Steam есть сборка новее, ещё не проверена</string>
+    <string name="pd_gb_installing">RimWorld %1$s, проверена с Rimverse</string>
+    <string name="pd_gb_tested">Проверена с Rimverse: %1$s</string>
+    <string name="pd_set_rimworld">RimWorld</string>
+    <string name="pd_gb_state_current">Последняя версия · проверена с Rimverse</string>
+    <string name="pd_gb_state_ready">%1$s готова · проверена с Rimverse</string>
+    <string name="pd_gb_state_beta">Бета %1$s готова · ещё не проверена</string>
+    <string name="pd_gb_state_steam_ahead">Последняя версия · %1$s из Steam ещё не проверена</string>
+    <string name="pd_gb_state_newer">Новее проверенной %1$s</string>
+    <string name="pd_gu_pill">Есть обновление игры</string>
+    <string name="pd_gu_pill_beta">Есть бета игры</string>
+    <string name="pd_gu_title_beta">Бета RimWorld %1$s</string>
+    <string name="pd_gu_meta_beta">Новейшая сборка из Steam, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_gu_beta_note">Если что-то сломается, сообщи об этом из Настроек. Остальные остаются на %1$s, пока бета-игроки не подтвердят эту версию.</string>
+    <string name="pd_gu_pill_progress">Обновляем RimWorld · %1$d%%</string>
+    <string name="pd_gu_pill_installing">Устанавливаем RimWorld</string>
+    <string name="pd_gu_pill_failed">Обновление игры остановилось</string>
+    <string name="pd_gu_title">RimWorld %1$s</string>
+    <string name="pd_gu_meta">Проверена с Rimverse. Скачать нужно несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_gu_have">Сейчас у тебя %1$s.</string>
+    <string name="pd_gu_keep">Колонии, настройки и моды остаются. Сохранения сначала копируются в сторону.</string>
+    <string name="pd_gu_installing">Устанавливаем</string>
+    <string name="pd_gu_notif">Обновляем RimWorld</string>
+    <string name="pd_gu_done">RimWorld %1$s готова</string>
+    <string name="pd_gu_done_notice">RimWorld %1$s готова к игре</string>
+    <string name="pd_gu_failed_title">Обновление игры остановилось</string>
+    <string name="pd_gu_failed_meta">Игра осталась как была. Попробуй ещё раз при стабильном соединении.</string>
+    <string name="pd_gu_retry">Ещё раз</string>
+    <string name="pd_gu_signed_out">Сначала войди в Steam в Настройках.</string>
+    <string name="pd_gu_no_room_update">Мало места: обновлению нужно около 1,3 ГБ, а свободно %1$s. Сначала освободи место.</string>
+    <string name="pd_gu_no_room">Мало места: переустановке нужно около 1,3 ГБ, а свободно %1$s. Сначала освободи место.</string>
+    <string name="pd_gu_cant_start">Не удаётся начать переустановку: список сборок Steam ещё не загружен. Попробуй ещё раз при подключении к сети.</string>
+    <string name="pd_gu_close_game">Сначала закрой игру, потом обновляй.</string>
+    <string name="pd_dev_repair">Переустановить игру, сохранив сейвы и моды</string>
+    <string name="pd_dev_repair_meta">Возвращает RimWorld %1$s. Скачать нужно несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_install">Установить</string>
+    <string name="pd_set_privacy_title">Конфиденциальность</string>
+    <string name="pd_set_privacy_policy">Политика конфиденциальности</string>
+    <string name="pd_set_licenses_meta">Уведомление Ludeon и лицензии открытого ПО</string>
+    <plurals name="pd_bh_problems">
+        <item quantity="one">%d сообщение о проблеме на этой сборке</item>
+        <item quantity="few">%d сообщения о проблемах на этой сборке</item>
+        <item quantity="many">%d сообщений о проблемах на этой сборке</item>
+        <item quantity="other">%d сообщения о проблемах на этой сборке</item>
+    </plurals>
+    <string name="pd_new_colony_title">Твоя первая колония</string>
+    <string name="pd_welcome_label">Добро пожаловать</string>
+    <string name="pd_welcome_title">Твоя колония, где угодно.</string>
+    <string name="pd_welcome_meta">Чтобы начать, установи RimWorld.</string>
+    <string name="pd_get_rimworld">Установить RimWorld</string>
+    <string name="pd_menu_classic">Классический лаунчер</string>
+    <string name="pd_menu_add_game">Добавить копию игры</string>
+    <string name="pd_menu_continue">Продолжить %1$s</string>
+    <string name="pd_menu_continue_last">Продолжить последнюю колонию</string>
+    <string name="pd_brand">Rimverse</string>
+    <string name="pd_c_title">Колонии</string>
+    <string name="pd_c_synced">синхронизировано %1$s</string>
+    <string name="pd_c_kept_cloud">%1$s (копия из Steam Cloud)</string>
+    <string name="pd_c_kept_phone">%1$s (копия с этого телефона)</string>
+    <string name="pd_cloud_pulling">Забираем последние сохранения из Steam Cloud…</string>
+    <string name="pd_cloud_rejected">Войди в Steam ещё раз, чтобы сохранения синхронизировались</string>
+    <plurals name="pd_cloud_pushed">
+        <item quantity="one">%d сохранение отправлено в Steam Cloud</item>
+        <item quantity="few">%d сохранения отправлены в Steam Cloud</item>
+        <item quantity="many">%d сохранений отправлено в Steam Cloud</item>
+        <item quantity="other">%d сохранения отправлено в Steam Cloud</item>
+    </plurals>
+    <string name="pd_set_cloud_sync">Синхронизировать сохранения со Steam Cloud</string>
+    <string name="pd_set_backup">Резервная копия сохранений телефоном</string>
+    <string name="pd_set_backup_meta">Сохранения и настройки попадают в резервную копию телефона, и новый телефон вернёт твои колонии. Без данных аккаунта.</string>
+    <string name="pd_set_backup_just_now">только что</string>
+    <plurals name="pd_set_backup_last">
+        <item quantity="one">Последняя копия %1$s, %2$d сохранение, %3$s.</item>
+        <item quantity="few">Последняя копия %1$s, %2$d сохранения, %3$s.</item>
+        <item quantity="many">Последняя копия %1$s, %2$d сохранений, %3$s.</item>
+        <item quantity="other">Последняя копия %1$s, %2$d сохранения, %3$s.</item>
+    </plurals>
+    <plurals name="pd_set_backup_left">
+        <item quantity="one">%d старое сохранение не поместилось.</item>
+        <item quantity="few">%d старых сохранения не поместились.</item>
+        <item quantity="many">%d старых сохранений не поместились.</item>
+        <item quantity="other">%d старых сохранения не поместились.</item>
+    </plurals>
+    <plurals name="pd_restored_saves">
+        <item quantity="one">%d сохранение со старого телефона вернулось</item>
+        <item quantity="few">%d сохранения со старого телефона вернулись</item>
+        <item quantity="many">%d сохранений со старого телефона вернулись</item>
+        <item quantity="other">%d сохранения со старого телефона вернулись</item>
+    </plurals>
+    <plurals name="pd_c_count">
+        <item quantity="one">%d сохранение</item>
+        <item quantity="few">%d сохранения</item>
+        <item quantity="many">%d сохранений</item>
+        <item quantity="other">%d сохранения</item>
+    </plurals>
+    <string name="pd_c_cloud">Steam Cloud</string>
+    <string name="pd_c_empty">Колонии появятся здесь, когда ты сохранишь игру.</string>
+    <string name="pd_c_import">Импорт</string>
+    <string name="pd_c_backups">Резервные копии</string>
+    <string name="pd_c_backups_meta">Нажми на копию, чтобы вернуть её как сохранение.</string>
+    <string name="pd_c_day">День %1$d</string>
+    <plurals name="pd_c_colonists">
+        <item quantity="one">%1$d колонист</item>
+        <item quantity="few">%1$d колониста</item>
+        <item quantity="many">%1$d колонистов</item>
+        <item quantity="other">%1$d колониста</item>
+    </plurals>
+    <plurals name="pd_mf_missing">
+        <item quantity="one">Не хватает %1$d мода</item>
+        <item quantity="few">Не хватает %1$d модов</item>
+        <item quantity="many">Не хватает %1$d модов</item>
+        <item quantity="other">Не хватает %1$d мода</item>
+    </plurals>
+    <plurals name="pd_mf_extra">
+        <item quantity="one">%1$d лишний мод</item>
+        <item quantity="few">%1$d лишних мода</item>
+        <item quantity="many">%1$d лишних модов</item>
+        <item quantity="other">%1$d лишнего мода</item>
+    </plurals>
+    <string name="pd_mf_order">Порядок модов другой</string>
+    <string name="pd_mf_title">В %1$s были другие моды</string>
+    <string name="pd_mf_meta">«Исправить и играть» меняет только то, какие моды включены. Ничего не удаляется.</string>
+    <string name="pd_mf_missing_h">Не хватает · %1$d</string>
+    <string name="pd_mf_extra_h">Нет в этом сохранении · %1$d</string>
+    <string name="pd_mf_order_h">Порядок</string>
+    <plurals name="pd_mf_order_n">
+        <item quantity="one">%1$d мод вернётся на место, как в этом сохранении.</item>
+        <item quantity="few">%1$d мода вернутся на свои места, как в этом сохранении.</item>
+        <item quantity="many">%1$d модов вернутся на свои места, как в этом сохранении.</item>
+        <item quantity="other">%1$d мода вернутся на свои места, как в этом сохранении.</item>
+    </plurals>
+    <string name="pd_mf_by">от %1$s</string>
+    <string name="pd_mf_download">Скачать</string>
+    <string name="pd_mf_downloading">Скачивается</string>
+    <string name="pd_mf_find">Найти</string>
+    <string name="pd_mf_added">Добавлен</string>
+    <string name="pd_mf_turns_on">Включится</string>
+    <string name="pd_mf_not_here">Нет на этом телефоне</string>
+    <string name="pd_mf_off">Выключен для этого сохранения</string>
+    <string name="pd_mf_installed">Остаётся установленным</string>
+    <string name="pd_mf_not_now">Не сейчас</string>
+    <string name="pd_mf_fix">Исправить и играть</string>
+    <string name="pd_mf_find_desc">Найти %1$s в Мастерской</string>
+    <string name="pd_mf_open_desc">Открыть %1$s в Мастерской</string>
+    <string name="pd_mf_download_desc">Скачать %1$s</string>
+    <string name="pd_mf_downloading_desc">Скачивается %1$s</string>
+    <string name="pd_mf_added_desc">%1$s теперь на этом телефоне</string>
+    <string name="pd_mf_failed">Не удалось изменить список модов</string>
+    <string name="pd_wn_title">Что нового</string>
+    <string name="pd_wn_version">Версия %1$s</string>
+    <string name="pd_wn_all">Все заметки</string>
+    <string name="pd_wn_ok">Понятно</string>
+    <string name="pd_set_whats_new">«Что нового» после обновлений</string>
+    <string name="pd_st_title">Память</string>
+    <string name="pd_st_back">Настройки ›</string>
+    <string name="pd_st_back_a11y">Назад в Настройки</string>
+    <string name="pd_st_measuring">Считаем…</string>
+    <string name="pd_st_used">занимает Rimverse · %1$s свободно на телефоне</string>
+    <string name="pd_st_game">Игра</string>
+    <string name="pd_st_expansions">Дополнения</string>
+    <string name="pd_st_mods">Моды</string>
+    <string name="pd_st_saves">Сохранения</string>
+    <string name="pd_st_backups">Резервные копии</string>
+    <string name="pd_st_logs">Логи</string>
+    <string name="pd_st_caches">Кэш</string>
+    <string name="pd_st_app">Приложение Rimverse</string>
+    <string name="pd_st_free_up">Освободить место</string>
+    <string name="pd_st_cache">Очистить кэш</string>
+    <string name="pd_st_cache_meta">%1$s. Создаётся заново, когда нужно.</string>
+    <string name="pd_st_nothing">Сейчас нечего очищать</string>
+    <string name="pd_st_clear">Очистить</string>
+    <string name="pd_st_fix">Починить игру</string>
+    <string name="pd_st_reinstall">Переустановить</string>
+    <string name="pd_st_reinstall_title">Переустановить RimWorld?</string>
+    <string name="pd_st_reinstall_meta">Ставит RimWorld %1$s поверх игры здесь. Сохранения и моды остаются. Скачать нужно несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_set_show_fps">Показывать частоту кадров</string>
+    <string name="pd_set_show_fps_meta">Маленький счётчик в углу игры</string>
+    <string name="pd_st_backups_old">Удалить старые копии</string>
+    <plurals name="pd_st_backups_meta">
+        <item quantity="one">%1$d копия, %2$s. Хранятся %3$d самых новых для каждой колонии.</item>
+        <item quantity="few">%1$d копии, %2$s. Хранятся %3$d самых новых для каждой колонии.</item>
+        <item quantity="many">%1$d копий, %2$s. Хранятся %3$d самых новых для каждой колонии.</item>
+        <item quantity="other">%1$d копии, %2$s. Хранятся %3$d самых новых для каждой колонии.</item>
+    </plurals>
+    <string name="pd_st_review">Посмотреть</string>
+    <string name="pd_st_safe">Сохранения, моды и сама игра отсюда никогда не удаляются.</string>
+    <string name="pd_st_close_game">Сначала закрой игру, потом очищай кэш.</string>
+    <string name="pd_st_wait_download">Дождись конца загрузки, потом очищай кэш.</string>
+    <string name="pd_st_cache_textures">Кэш текстур</string>
+    <string name="pd_st_cache_app">Загрузки и картинки</string>
+    <string name="pd_st_cache_q">Очистить %1$s кэша?</string>
+    <string name="pd_st_cache_q_meta">Игра может один раз запускаться чуть дольше.</string>
+    <plurals name="pd_st_backups_q">
+        <item quantity="one">Удалить %1$d старую копию?</item>
+        <item quantity="few">Удалить %1$d старые копии?</item>
+        <item quantity="many">Удалить %1$d старых копий?</item>
+        <item quantity="other">Удалить %1$d старой копии?</item>
+    </plurals>
+    <plurals name="pd_st_backups_q_meta">
+        <item quantity="one">Самая новая копия каждой колонии остаётся.</item>
+        <item quantity="few">%1$d самые новые копии каждой колонии остаются.</item>
+        <item quantity="many">%1$d самых новых копий каждой колонии остаются.</item>
+        <item quantity="other">%1$d самой новой копии каждой колонии остаются.</item>
+    </plurals>
+    <string name="pd_st_backup_row">%1$s, %2$s</string>
+    <string name="pd_st_delete">Удалить</string>
+    <string name="pd_st_freed">Освобождено %1$s</string>
+    <string name="pd_st_freed_none">Ничего не удалено</string>
+    <string name="pd_wg_name_small">Колония</string>
+    <string name="pd_wg_name_wide">Колония, широкий</string>
+    <string name="pd_wg_desc">Последняя колония в одном нажатии от «Продолжить»</string>
+    <string name="pd_wg_continue">Продолжить</string>
+    <string name="pd_wg_start">Начать колонию</string>
+    <string name="pd_wg_open">Открыть</string>
+    <string name="pd_wg_label">ПРОДОЛЖИТЬ</string>
+    <string name="pd_wg_label_new">ГОТОВО</string>
+    <string name="pd_wg_saved">Сохранено %1$s</string>
+    <string name="pd_wg_no_save">Пока нет сохранений</string>
+    <string name="pd_wg_preview_name">Твоя колония</string>
+    <string name="pd_wg_no_game">Установи RimWorld, чтобы играть</string>
+    <string name="pd_set_bg">Тема</string>
+    <string-array name="pd_bg_names">
+        <item>Мир с кольцами</item>
+        <item>Янтарный мир</item>
+        <item>Багровый мир</item>
+    </string-array>
+    <string name="pd_set_save_library">Предупреждения о модах в сохранениях</string>
+    <string name="pd_c_latest">Последнее · %1$s</string>
+    <string name="pd_c_latest_only">Последнее</string>
+    <string name="pd_c_back_up">Сделать копию</string>
+    <string name="pd_c_play_this">Играть в эту колонию</string>
+    <string name="pd_c_export">Сохранить копию на телефон</string>
+    <string name="pd_c_delete">Удалить</string>
+    <string name="pd_c_delete_title">Удалить %1$s?</string>
+    <string name="pd_c_delete_title_day">Удалить %1$s (день %2$d)?</string>
+    <string name="pd_c_delete_meta">Оно уйдёт в Резервные копии, и его можно будет вернуть.</string>
+    <string name="pd_c_deleted">Перемещено в Резервные копии</string>
+    <string name="pd_c_delete_cloud_meta">На этом телефоне оно уйдёт в Резервные копии. Удаление везде убирает его и из Steam Cloud, так что ПК его не вернёт.</string>
+    <string name="pd_c_delete_here">Только на этом телефоне</string>
+    <string name="pd_c_delete_everywhere">Удалить везде</string>
+    <string name="pd_c_deleted_everywhere">Удалено здесь и из Steam Cloud</string>
+    <string name="pd_c_cloud_delete_failed">Перемещено в Резервные копии. Из Steam Cloud удалить не вышло, поэтому оно может вернуться.</string>
+    <string name="pd_c_backed_up">Копия сделана</string>
+    <string name="pd_c_no_backups">Пока нет копий</string>
+    <string name="pd_c_restored">Восстановлено как %1$s</string>
+    <string name="pd_c_imported">Сохранение добавлено</string>
+    <string name="pd_c_exported">Копия сохранена</string>
+    <string name="pd_c_not_a_save">Выбери сохранение RimWorld (.rws).</string>
+    <string name="pd_c_failed">Не получилось. Попробуй ещё раз.</string>
+    <string name="pd_x_section">Встроенное</string>
+    <string name="pd_x_count">Включено дополнений: %1$d из %2$d</string>
+    <string name="pd_x_core">Основа</string>
+    <string name="pd_x_extras">Дополнения</string>
+    <string name="pd_x_your_mods">Твои моды</string>
+    <string name="pd_x_core_ui">Rimverse Mobile UI</string>
+    <string name="pd_x_core_ui_sub">Делает игру удобной для пальцев</string>
+    <string name="pd_x_core_harmony">Harmony</string>
+    <string name="pd_x_core_harmony_sub">Нужен для Rimverse Mobile UI</string>
+    <string name="pd_x_aside">Выключено, пока включён %1$s</string>
+    <string name="pd_x_aside_note">Само отходит в сторону, пока включён %1$s.</string>
+    <string name="pd_x_adds">Что добавляет</string>
+    <string name="pd_x_on">Вкл.</string>
+    <string name="pd_x_close">Закрыть</string>
+    <string name="pd_x_bills">Инструменты для заказов и исследований</string>
+    <string name="pd_x_bills_credit">По мотивам Dubs Mint Menus</string>
+    <string name="pd_x_bills_full">По мотивам Dubs Mint Menus и Nice Bill Tab</string>
+    <string-array name="pd_x_bills_adds">
+        <item>Поиск по заказам, исследованиям и операциям</item>
+        <item>Копирование и вставка заказов между станками</item>
+        <item>Один заказ сразу на все подходящие станки</item>
+        <item>Сравнение заказов и того, что им нужно</item>
+        <item>Очередь исследований</item>
+    </string-array>
+    <string name="pd_x_warn">Предупреждения и сводка по колонистам</string>
+    <string name="pd_x_warn_credit">По мотивам RimHUD</string>
+    <string name="pd_x_warn_full">По мотивам RimHUD и Color Coded Mood Bar</string>
+    <string-array name="pd_x_warn_adds">
+        <item>Точка-предупреждение на колонистах, которым ты нужен</item>
+        <item>Нажми на точку, чтобы перейти к колонисту</item>
+        <item>Цвета настроения на панели колонистов</item>
+        <item>Сводка по выбранному колонисту: здоровье, настроение, потребности, навыки и что дальше</item>
+    </string-array>
+    <string name="pd_x_group">Групповые приказы</string>
+    <string name="pd_x_group_credit">По мотивам Achtung!</string>
+    <string-array name="pd_x_group_adds">
+        <item>Групповые приказы в меню долгого нажатия</item>
+        <item>Принудительная работа, даже вне разрешённых зон</item>
+        <item>Значок на карточке колониста, пока работа принудительная</item>
+        <item>Призванные группы сохраняют строй при движении</item>
+    </string-array>
+    <string name="pd_x_build">Сортировка построек</string>
+    <string name="pd_x_build_credit">По мотивам Better Architect Menu</string>
+    <string name="pd_x_build_full">По мотивам Better Architect Menu и Dubs Mint Menus</string>
+    <string-array name="pd_x_build_adds">
+        <item>Самые используемые постройки первыми</item>
+        <item>Сортировка по любому параметру</item>
+        <item>Подкатегории и технологические уровни</item>
+        <item>Сравнение построек рядом</item>
+    </string-array>
+    <string name="pd_x_gear">Подробности снаряжения и здоровья</string>
+    <string name="pd_x_gear_credit">По мотивам RPG Style Inventory</string>
+    <string name="pd_x_gear_full">По мотивам RPG Style Inventory, Nice Inventory Tab, Quality Colors, Who Shot My Leg Off? и Bionic Icons</string>
+    <string-array name="pd_x_gear_adds">
+        <item>Крупный вид снаряжения: что куда надевается</item>
+        <item>Почему каждый параметр именно такой</item>
+        <item>Цвета качества на предметах</item>
+        <item>Причины ранений и значки протезов во вкладке Здоровье</item>
+    </string-array>
+    <string name="pd_x_table">Таблица колонистов</string>
+    <string name="pd_x_table_credit">По мотивам Numbers</string>
+    <string-array name="pd_x_table_adds">
+        <item>Все колонисты в одной сортируемой таблице</item>
+        <item>Выбирай столбцы и их порядок</item>
+    </string-array>
+    <string name="pd_x_plant">Планировщик посадок</string>
+    <string name="pd_x_plant_credit">По мотивам Nice Plants Menu</string>
+    <string-array name="pd_x_plant_adds">
+        <item>Планировщик в выборе растений</item>
+        <item>Проверка заморозков перед посевом</item>
+    </string-array>
+    <string name="pd_m_title">Моды</string>
+    <string name="pd_m_on">Вкл.: %1$d</string>
+    <string name="pd_m_on_short">Вкл.</string>
+    <string name="pd_m_off">Выкл.</string>
+    <string name="pd_m_by">от %1$s</string>
+    <string name="pd_m_built_in">Встроенное</string>
+    <string name="pd_m_always_on">Rimverse Mobile всегда включён</string>
+    <string name="pd_m_needed_on">Rimverse Mobile нужен Harmony, поэтому он остаётся включённым</string>
+    <string name="pd_m_harmony">Нужен большинству модов</string>
+    <string name="pd_m_search_hint">Поиск по модам</string>
+    <string name="pd_m_no_match">Нет модов по запросу «%1$s»</string>
+    <string name="pd_m_empty">Модов пока нет. Добавь их из Мастерской.</string>
+    <string name="pd_m_browse">Обзор</string>
+    <string name="pd_m_paste">Вставить ссылку</string>
+    <string name="pd_m_add_title">Добавить из Мастерской</string>
+    <string name="pd_m_add_meta">Скопируй ссылку на мод в Steam и вставь её сюда. Или открой Мастерскую.</string>
+    <string name="pd_m_paste_none">Сначала скопируй ссылку на мод из Мастерской.</string>
+    <plurals name="pd_m_sorted_n">
+        <item quantity="one">%d мод включён · порядок загрузки отсортирован, конфликтов нет</item>
+        <item quantity="few">%d мода включены · порядок загрузки отсортирован, конфликтов нет</item>
+        <item quantity="many">%d модов включено · порядок загрузки отсортирован, конфликтов нет</item>
+        <item quantity="other">%d мода включено · порядок загрузки отсортирован, конфликтов нет</item>
+    </plurals>
+    <string name="pd_m_none_on">Все моды выключены</string>
+    <string name="pd_m_missing">Не хватает: %1$s</string>
+    <string name="pd_m_incompatible">Не работают вместе: %1$s</string>
+</resources>
