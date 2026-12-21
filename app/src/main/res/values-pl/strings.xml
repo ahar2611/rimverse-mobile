@@ -1764,4 +1764,8 @@
     <string name="pd_start_step_mods">Wczytuję mody</string>
     <string name="pd_start_step_last">Prawie gotowe</string>
     <string name="pd_rp_privacy">Jak traktujemy zgłoszenia: Prywatność  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s tu nie zadziała</string>
+    <string name="pd_old_game_meta">Rimverse Mobile działa z RimWorld 1.7. Pobierz 1.7 swoim kontem Steam albo dodaj kopię gry 1.7.</string>
+    <string name="pd_old_game_get">Pobierz RimWorld 1.7</string>
 </resources>

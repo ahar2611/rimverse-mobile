@@ -601,4 +601,8 @@
     <string name="pd_start_step_mods">正在加载模组</string>
     <string name="pd_start_step_last">马上就好</string>
     <string name="pd_rp_privacy">报告如何处理：隐私  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s 无法在这里运行</string>
+    <string name="pd_old_game_meta">Rimverse Mobile 运行的是 RimWorld 1.7。请用你的 Steam 账号下载 1.7，或添加一份 1.7 的游戏副本。</string>
+    <string name="pd_old_game_get">获取 RimWorld 1.7</string>
 </resources>

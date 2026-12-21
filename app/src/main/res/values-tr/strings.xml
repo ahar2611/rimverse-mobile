@@ -1668,4 +1668,8 @@
     <string name="pd_start_step_mods">Modlar yükleniyor</string>
     <string name="pd_start_step_last">Neredeyse hazır</string>
     <string name="pd_rp_privacy">Raporlar nasıl işlenir: Gizlilik  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s burada çalışmaz</string>
+    <string name="pd_old_game_meta">Rimverse Mobile, RimWorld 1.7 ile çalışır. 1.7\'yi Steam hesabınla indir ya da 1.7 oyun kopyası ekle.</string>
+    <string name="pd_old_game_get">RimWorld 1.7\'yi al</string>
 </resources>

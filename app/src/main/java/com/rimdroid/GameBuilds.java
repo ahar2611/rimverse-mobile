@@ -148,18 +148,7 @@ public final class GameBuilds {
     }
 
     /** Compares dotted versions number by number ("1.7.5030" &gt; "1.7.5028"). Unreadable parts count as 0. */
-    public static int compare(String a, String b) {
-        String[] x = a == null ? new String[0] : a.split("\\."), y = b == null ? new String[0] : b.split("\\.");
-        for (int i = 0; i < Math.max(x.length, y.length); i++) {
-            long p = i < x.length ? num(x[i]) : 0, q = i < y.length ? num(y[i]) : 0;
-            if (p != q) return p < q ? -1 : 1;
-        }
-        return 0;
-    }
-
-    private static long num(String s) {
-        try { return Long.parseLong(s.replaceAll("[^0-9].*$", "")); } catch (Exception e) { return 0; }
-    }
+    public static int compare(String a, String b) { return Versions.compare(a, b); }
 
     /**
      * Debug builds only: a list pushed to the app's own external folder (known_good_test.json, via
