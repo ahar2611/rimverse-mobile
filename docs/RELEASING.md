@@ -89,6 +89,17 @@ Mobile key, is debuggable, has the wrong version, or carries the mod's `main` in
 then makes a **draft** with the file `Rimverse-Mobile-<version>.apk`, its `.sha256`, and the notes
 plus the mod version and the SHA-256.
 
+### Virus scan, every release (Arsen, Dec 19 and 20)
+
+Before Publish: Actions > **Virus scan test** > Run workflow with `run_id` = the build run, `tag` =
+the draft's tag and `variants` = `full:` (one line). It uploads that exact APK to VirusTotal (needs the
+`VT_API_KEY` secret) and lists the verdict in the run summary; check the SHA-256 matches the draft's.
+One or two small engines sometimes flag sideloaded apps by mistake, so read the report before linking
+it. If it's clean, run Actions > **Add virus scan link** with the tag: it adds the report
+(`virustotal.com/gui/file/<sha256>`) to the draft's notes, so the app, the website's notes and the
+Discord post carry it. Also put it beside the SHA-256 on rimverse.app. If an engine flags it, don't
+link it: run Virus scan test with its default variants to find the part it reacts to.
+
 ## 5. Publish
 
 Open Releases, read the draft, and press **Publish**. Nothing reaches players before this.
@@ -106,6 +117,11 @@ Publishing then:
   colonies and settings stay.
 - Check the Discord post went out. If it didn't: Actions > **Discord release post** > Run workflow
   with the tag.
+- Show the virus scan on rimverse.app: once VirusTotal has scanned this APK (and only once it
+  reads 0, Lanney's rule), add a row to the website's `virustotal.json` (project files
+  `website/virustotal.json`): `"files": { "<lowercase sha256>": { "release": "<tag>",
+  "detections": 0, "engines": <engines>, "checked": "<YYYY-MM-DD>" } }`, then have the website
+  redeployed. The Download section shows "VirusTotal: 0/<engines>" for the file it offers.
 - Tag nothing else: the version lives in `app/build.gradle` and the release tag.
 
 ## Testing the update checker

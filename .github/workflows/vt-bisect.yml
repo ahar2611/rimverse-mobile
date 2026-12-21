@@ -14,8 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to test (e.g. v0.4.0-beta.3)
+        description: Release tag to test (e.g. v0.4.0-beta.3), or a label when run_id is set
         required: true
+      run_id:
+        description: "Optional: a build run's id. Scans that run's release APK (not its -debug one) instead of the release's, e.g. for a draft"
+        default: ""
       engine:
         description: Engine to report on first
         default: Jiangmin
@@ -33,6 +36,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   scan:
@@ -43,10 +47,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          RUN_ID: ${{ inputs.run_id }}
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^v[0-9A-Za-z.+-]+$ ]] || { echo "Bad tag"; exit 1; }
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.apk' -O original.apk
+          if [ -n "$RUN_ID" ]; then
+            # A draft has no tag the workflow's token can read: take the APK from its build run.
+            [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "Bad run id"; exit 1; }
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -D art
+            apk=$(find art -name '*.apk' -not -path '*-debug*' | head -n 1)
+            [ -n "$apk" ] || { echo "No release APK in run $RUN_ID"; exit 1; }
+            cp "$apk" original.apk
+          else
+            [[ "$TAG" =~ ^v[0-9A-Za-z.+-]+$ ]] || { echo "Bad tag"; exit 1; }
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.apk' -O original.apk
+          fi
           sha256sum original.apk
 
       - name: Make the copies
