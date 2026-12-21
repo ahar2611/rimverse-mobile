@@ -1,8 +1,9 @@
-# Adds the VirusTotal report link to a published release's notes (Arsen, Dec 19: show a malware
-# check). Run it after the APK's download link was scanned on virustotal.com and the report came
-# back clean (docs/RELEASING.md, step 6). The link is the report page for the APK's SHA-256, read
-# from the release's own .sha256 file. Running it twice changes nothing. Editing a release does not
-# post to Discord again (that runs on "published" only).
+# Adds the VirusTotal report link to a release's notes (Arsen, Dec 19: show a malware check; Dec 20:
+# "scan go in website and wherever you want it"). Run it once the APK scanned clean (docs/RELEASING.md,
+# step 4: Actions > "Virus scan test" with the build's run_id), best while the release is still a
+# draft, so the link is in the notes the app, the website and Discord show from Publish on. The link
+# is the report page for the APK's SHA-256, read from the release's own .sha256 file. Running it twice
+# changes nothing. Editing a published release does not post to Discord again ("published" only).
 name: Add virus scan link
 
 on:
@@ -27,12 +28,13 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)*(-[A-Za-z0-9.]+)?$ ]] || { echo "::error::Not a release tag: $TAG"; exit 1; }
-          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")
+          # A draft has no tag yet, so look it up in the list (drafts included) by its tag name.
+          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" | jq -c --arg t "$TAG" '[.[] | select(.tag_name == $t)][0] // empty')
+          [ -n "$REL" ] || { echo "::error::No release or draft named $TAG"; exit 1; }
           ID=$(jq -r .id <<<"$REL")
-          [ "$(jq -r .draft <<<"$REL")" = "false" ] || { echo "::error::$TAG is still a draft: publish it, scan it, then run this"; exit 1; }
-          SHA_URL=$(jq -r '.assets[] | select(.name | endswith(".apk.sha256")) | .browser_download_url' <<<"$REL" | head -n 1)
-          [ -n "$SHA_URL" ] || { echo "::error::$TAG has no .apk.sha256 file"; exit 1; }
-          SUM=$(curl -fsSL "$SHA_URL" | awk '{print $1}')
+          ASSET=$(jq -r '.assets[] | select(.name | endswith(".apk.sha256")) | .id' <<<"$REL" | head -n 1)
+          [ -n "$ASSET" ] || { echo "::error::$TAG has no .apk.sha256 file"; exit 1; }
+          SUM=$(gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" | awk '{print $1}')
           [[ "$SUM" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Unreadable SHA-256: $SUM"; exit 1; }
           BODY="$RUNNER_TEMP/body.md"
           jq -r .body <<<"$REL" > "$BODY"
