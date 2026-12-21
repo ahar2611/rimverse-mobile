@@ -74,9 +74,23 @@ static PFN_vkQueuePresentKHR g_present;
 static PFN_vkAcquireNextImageKHR g_acquire;
 // libglfw.so (glfw_android.c): one tick per presented frame, read by the FPS overlay.
 extern void rd_frame_tick(void) __attribute__((weak));
+// libglfw.so: this frame's CPU work for the phone's performance hints (ADPF).
+extern void rd_frame_work(long long ns) __attribute__((weak));
+static long long g_lastPresentDoneNs, g_acquireWaitNs;
+static long long mono_ns(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+}
 
 static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info) {
+    if (rd_frame_work) {
+        long long now = mono_ns();
+        if (g_lastPresentDoneNs) rd_frame_work(now - g_lastPresentDoneNs - g_acquireWaitNs);
+        g_acquireWaitNs = 0;
+    }
     VkResult r = g_present(q, info);
+    if (rd_frame_work) g_lastPresentDoneNs = mono_ns();
     if (rd_frame_tick) rd_frame_tick();
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
     if (info->pResults) for (uint32_t i = 0; i < info->swapchainCount; i++)
@@ -85,7 +99,9 @@ static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info)
 }
 static VkResult VKAPI_CALL acquire_wrap(VkDevice d, VkSwapchainKHR sc, uint64_t timeout, VkSemaphore sem, VkFence f, uint32_t* idx) {
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
+    long long t0 = rd_frame_work ? mono_ns() : 0;
     VkResult r = g_acquire(d, sc, timeout, sem, f, idx);
+    if (t0) g_acquireWaitNs += mono_ns() - t0;   // waiting for a free image is not work
     return r == VK_SUBOPTIMAL_KHR ? VK_SUCCESS : r;
 }
 

@@ -452,6 +452,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native long frameCount();
     /** Gaps of over 100 ms between presents so far (libglfw.so, rd_frame_tick): visible stutters. */
     static native long stutterCount();
+    /** libglfw: the frame budget for the phone's performance hints (ADPF), as frames a second. */
+    static native void perfHintFps(int fps);
     /** X9: start times of the last 64 stutters (out[i % 64] for stutter i); returns the count so far. */
     static native long stutterStarts(long[] out);
     /**
@@ -1051,7 +1053,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         glfwDisplayMode(w, h, told);
         displayW = w; displayH = h; displayHz = told;
         perfTarget = plan.fps;
-        try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
+        try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(plan.fps);
         setEasyGlass(plan.easyGlass);
         tellAnimatorScale();
         tellEaseOff();
@@ -1132,8 +1134,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         tellAnimatorScale();
         if (target != perfTarget) {
             perfTarget = target;
-            try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {}
+            try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(target);
         }
+    }
+
+    // The frame budget for the performance hints: the cap, or the screen's rate when there is none.
+    private void tellPerfHint(int fps) {
+        try { perfHintFps(fps > 0 ? fps : displayHz > 0 ? displayHz : 60); } catch (UnsatisfiedLinkError ignored) {}
     }
 
     private int easyGlassTold = -1;
@@ -1198,7 +1205,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         applyMode(modeFor(plan));
         if (perfTarget != plan.fps) {
             perfTarget = plan.fps;
-            try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {}
+            try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(plan.fps);
         }
     }
 
