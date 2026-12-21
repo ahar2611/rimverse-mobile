@@ -5,6 +5,9 @@
 // engine imports exists, so nothing fails with "entry point not found"; what a phone has no use for
 // (gamma, joystick, other platforms' native handles, OpenGL contexts) answers with an empty value.
 // The engine is Vulkan-only, so no GL/EGL.
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE   // cpu_set_t and sched_setaffinity (big cores)
+#endif
 #include <jni.h>
 #include <android/log.h>
 #include <android/native_window.h>
@@ -12,7 +15,10 @@
 #include <android/performance_hint.h>
 #include <dlfcn.h>
 #include <errno.h>
+#include <dirent.h>
 #include <pthread.h>
+#include <sched.h>
+#include <stdio.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -280,9 +286,177 @@ static void hint_start(void) {
          (int)me, g_hintN > 1 ? " + game " : "", g_hintN > 1 ? gt : 0, g_hintTargetNs / 1000);
 }
 
+// ---- big cores for the game's busy threads (2026-12-21) ---------------------------------------------
+// Since 1.6 the game runs pathfinding and lighting as batches on worker threads, and a batch is done
+// when its slowest worker is. Android's scheduler places a thread by how busy it has been, so a worker
+// that only wakes for short batches often lands on a slow little core and the whole batch waits for
+// it. A low-priority thread here looks at the process's threads every 5 s and keeps every busy one
+// (10% of a core or more: the game's thread, the presenting thread, the workers, whatever they are
+// named) on the phone's big cores: those with at least half the fastest core's capacity. Phones whose
+// cores are all big (S25) or that have fewer than 3 big ones are left alone. Once a minute the busiest
+// threads are logged ("threads:"), which is also the thread map for tuning this.
+// RIMVERSE_BIGCORES=0 in the instance's environment turns it off (for A/B runs). Tag RimDroid/glfw.
+#define BC_SCAN_S 5
+#define BC_MAX 256
+static cpu_set_t g_bigSet;
+static int g_bigCount, g_cpuCount;
+
+static long bc_read_long(const char* path) {
+    FILE* f = fopen(path, "r");
+    if (!f) return -1;
+    long v = -1;
+    if (fscanf(f, "%ld", &v) != 1) v = -1;
+    fclose(f);
+    return v;
+}
+
+// The big cores: capacity (or, without it, top clock) at least half the fastest core's.
+static int bc_find_big(char* desc, size_t n) {
+    long cap[64];
+    long best = 0;
+    int cpus = 0;
+    for (int c = 0; c < 64; c++) {
+        char p[96];
+        snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpu_capacity", c);
+        long v = bc_read_long(p);
+        if (v <= 0) {
+            snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", c);
+            v = bc_read_long(p);
+        }
+        if (v <= 0) {
+            snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d", c);
+            if (access(p, F_OK) != 0) break;
+            v = 0;
+        }
+        cap[c] = v;
+        if (v > best) best = v;
+        cpus = c + 1;
+    }
+    g_cpuCount = cpus;
+    CPU_ZERO(&g_bigSet);
+    g_bigCount = 0;
+    int m = 0;
+    desc[0] = 0;
+    for (int c = 0; c < cpus; c++) {
+        if (best > 0 && cap[c] * 2 >= best) { CPU_SET(c, &g_bigSet); g_bigCount++; }
+        m += snprintf(desc + m, m < (int)n ? n - m : 0, "%s%d:%ld", c ? " " : "", c, cap[c]);
+        if (m >= (int)n) m = (int)n - 1;
+    }
+    return g_bigCount;
+}
+
+// One /proc/self/task/<tid>/stat: the name and the CPU ticks (user + system) so far.
+static int bc_stat(int tid, char* name, size_t n, unsigned long long* ticks) {
+    char p[64], buf[512];
+    snprintf(p, sizeof p, "/proc/self/task/%d/stat", tid);
+    FILE* f = fopen(p, "r");
+    if (!f) return 0;
+    size_t got = fread(buf, 1, sizeof buf - 1, f);
+    fclose(f);
+    buf[got] = 0;
+    char* open = strchr(buf, '(');
+    char* close = strrchr(buf, ')');
+    if (!open || !close || close < open) return 0;
+    size_t len = (size_t)(close - open - 1);
+    if (len >= n) len = n - 1;
+    memcpy(name, open + 1, len);
+    name[len] = 0;
+    // After ") ": state(3) ppid pgrp session tty tpgid flags minflt cminflt majflt cmajflt utime(14) stime(15)
+    unsigned long long ut = 0, st = 0;
+    if (sscanf(close + 2, "%*c %*d %*d %*d %*d %*d %*u %*u %*u %*u %*u %llu %llu", &ut, &st) != 2) return 0;
+    *ticks = ut + st;
+    return 1;
+}
+
+static int bc_excluded(const char* name) {
+    static const char* const skip[] = { "binder", "Binder", "hwui", "HeapTaskDaemon", "Rimverse", "Signal Catcher",
+                                        "perfetto", "Profile Saver", "ReferenceQueue", "Finalizer" };
+    for (size_t i = 0; i < sizeof skip / sizeof *skip; i++)
+        if (!strncmp(name, skip[i], strlen(skip[i]))) return 1;
+    return 0;
+}
+
+struct bc_thread { int tid; unsigned long long ticks; int pinned; char name[20]; int pct; };
+
+static void* bc_run(void* arg) {
+    (void)arg;
+    setpriority(PRIO_PROCESS, gettid(), 10);
+    static struct bc_thread prev[BC_MAX], cur[BC_MAX];
+    int np = 0, scans = 0, repins = 0;
+    long hz = sysconf(_SC_CLK_TCK);
+    if (hz <= 0) hz = 100;
+    for (;;) {
+        sleep(BC_SCAN_S);
+        DIR* d = opendir("/proc/self/task");
+        if (!d) continue;
+        int nc = 0;
+        struct dirent* e;
+        while ((e = readdir(d)) && nc < BC_MAX) {
+            int tid = atoi(e->d_name);
+            if (tid <= 0) continue;
+            struct bc_thread t = { tid, 0, 0, "", 0 };
+            if (!bc_stat(tid, t.name, sizeof t.name, &t.ticks)) continue;
+            for (int k = 0; k < np; k++)
+                if (prev[k].tid == tid) {
+                    t.pinned = prev[k].pinned;
+                    if (t.ticks >= prev[k].ticks) t.pct = (int)((t.ticks - prev[k].ticks) * 100 / (unsigned long long)(hz * BC_SCAN_S));
+                    break;
+                }
+            if (t.pct >= 10 && !bc_excluded(t.name)) {
+                cpu_set_t now;
+                CPU_ZERO(&now);
+                int same = sched_getaffinity(tid, sizeof now, &now) == 0 && CPU_EQUAL(&now, &g_bigSet);
+                if (!same) {
+                    int r = sched_setaffinity(tid, sizeof g_bigSet, &g_bigSet);
+                    if (!t.pinned) LOGI("perf: big cores for thread %d '%s' (%d%% of a core) %s", tid, t.name, t.pct, r == 0 ? "ok" : strerror(errno));
+                    else if (r == 0 && ++repins % 20 == 1) LOGI("perf: big cores again for '%s' (moved back %d times so far)", t.name, repins);
+                    if (r == 0) t.pinned = 1;
+                } else t.pinned = 1;
+            }
+            cur[nc++] = t;
+        }
+        closedir(d);
+        memcpy(prev, cur, (size_t)nc * sizeof *cur);
+        np = nc;
+        if (++scans % (60 / BC_SCAN_S) == 0) {   // the thread map: the busiest threads of the last 5 s
+            char line[700];
+            int m = snprintf(line, sizeof line, "perf: threads:");
+            for (int shown = 0; shown < 10; shown++) {
+                int bi = -1;
+                for (int k = 0; k < np; k++)
+                    if (prev[k].pct > 0 && (bi < 0 || prev[k].pct > prev[bi].pct)) bi = k;
+                if (bi < 0) break;
+                m += snprintf(line + m, m < (int)sizeof line ? sizeof line - m : 0, " %s/%d %d%%%s,", prev[bi].name, prev[bi].tid,
+                              prev[bi].pct, prev[bi].pinned ? " big" : "");
+                if (m >= (int)sizeof line) break;
+                prev[bi].pct = -prev[bi].pct - 1;   // taken; put back below
+            }
+            for (int k = 0; k < np; k++) if (prev[k].pct < 0) prev[k].pct = -prev[k].pct - 1;
+            LOGI("%s", line);
+        }
+    }
+    return NULL;
+}
+
+static void bigcores_start(void) {
+    const char* e = getenv("RIMVERSE_BIGCORES");
+    if (e && e[0] == '0') { LOGI("perf: big cores off (RIMVERSE_BIGCORES=0)"); return; }
+    char desc[400];
+    int big = bc_find_big(desc, sizeof desc);
+    if (big < 3 || big >= g_cpuCount) {
+        LOGI("perf: big cores left to the scheduler (%d of %d cores are big; capacities %s)", big, g_cpuCount, desc);
+        return;
+    }
+    LOGI("perf: big cores on: %d of %d (capacities %s)", big, g_cpuCount, desc);
+    pthread_t t;
+    if (pthread_create(&t, NULL, bc_run, NULL) == 0) pthread_detach(t);
+}
+
 // Once per presented frame, on the presenting thread, from libvulkan.so: the CPU time this frame's
 // work took (from the last present to this one, less any wait for a free swapchain image).
 API void rd_frame_work(long long ns) {
+    static int bigcoresTried;
+    if (!bigcoresTried) { bigcoresTried = 1; bigcores_start(); }
     if (g_hintState == 0) hint_start();
     if (g_hintState != 1) return;
     int gt = g_gameTid;

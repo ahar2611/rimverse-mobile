@@ -33,6 +33,14 @@ internal static class PerfProbe
     [DllImport("glfw")]
     static extern void rd_frame_stats(out ulong frames, out uint maxUs, out uint over50, out uint over100);
 
+    [DllImport("vulkan")]
+    static extern long rd_gpu_wait_ns();
+
+    static long GpuWaitNs()
+    {
+        try { return rd_gpu_wait_ns(); } catch { return -1; }
+    }
+
     [DllImport("c")]
     static extern int gettid();
 
@@ -119,6 +127,7 @@ internal static class PerfProbe
             + ", cpus " + Environment.ProcessorCount);
 
         Counters windowStart = Counters.Now(), second = windowStart;
+        long gpuWaitStart = GpuWaitNs();
         ulong windowFrames = 0, lastFrames = 0;
         uint windowMaxUs = 0, window50 = 0, window100 = 0;
         int seconds = 0, hitchLines = 0;
@@ -152,10 +161,14 @@ internal static class PerfProbe
 
                 long heapMb = -1;
                 try { heapMb = GC.GetGCMemoryInfo().HeapSizeBytes >> 20; } catch { }
+                long gpuWaitNow = GpuWaitNs();
+                string gpuWait = gpuWaitStart >= 0 && gpuWaitNow >= gpuWaitStart
+                    ? " | gpu wait " + ((gpuWaitNow - gpuWaitStart) / 10000000L / seconds) + "%" : "";
+                gpuWaitStart = gpuWaitNow;
                 Log("perf " + seconds + "s: "
                     + (frames ? windowFrames + " frames (" + (windowFrames / (ulong)seconds) + " fps), longest "
                         + (windowMaxUs / 1000) + " ms, " + window50 + " >50 ms, " + window100 + " >100 ms | " : "")
-                    + Counters.Delta(windowStart, now) + " | heap " + heapMb + " MB");
+                    + Counters.Delta(windowStart, now) + " | heap " + heapMb + " MB" + gpuWait);
                 windowStart = now;
                 windowFrames = 0; windowMaxUs = 0; window50 = 0; window100 = 0;
                 seconds = 0; hitchLines = 0;
