@@ -25,7 +25,8 @@ import javax.xml.transform.stream.StreamResult;
  * Keeps the Mobile UI mod that ships inside the APK installed in every RimWorld 1.7 instance,
  * together with Harmony, which it needs.
  *
- * The files come from assets/builtinmods/RimWorldMobileUI, which the CI build fills from the
+ * The files come from assets/builtinmods/RimWorldMobileUI, or from a newer copy that
+ * {@link MobileUiUpdate} downloaded from the Mobile UI channel. The assets are what the CI build fills from the
  * private mod repository (never committed to this public fork), and assets/builtinmods/Harmony,
  * which the CI build takes from Harmony's own pinned release (MIT). A build without them simply
  * has no bundled mod, and nothing here does anything. The mod is switched on once, the first time
@@ -77,8 +78,11 @@ public final class BundledMobileUiMod {
             if (context == null || instanceDir == null || !instanceDir.isDirectory()) return;
             if (!new File(instanceDir, "RimWorld.runtimeconfig.json").isFile()) return;
             boolean harmonyNew = syncHarmony(context, instanceDir);
-            String version = bundledVersion(context);
-            if (version == null) return;
+            // The APK's own copy, or a newer one MobileUiUpdate downloaded from the channel.
+            String[] pick = MobileUiUpdate.pick(context, bundledVersion(context));
+            if (pick == null) return;
+            String version = pick[0];
+            File source = pick[1] == null ? null : new File(pick[1]);
             File modDir = new File(instanceDir, "Mods/" + MOD_DIR);
             File stamp = new File(modDir, STAMP);
             boolean firstInstall = !stamp.isFile();
@@ -106,7 +110,11 @@ public final class BundledMobileUiMod {
                 if (!firstInstall) {
                     for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
                 }
-                copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, modDir);
+                if (source == null) {
+                    copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, modDir);
+                } else synchronized (MobileUiUpdate.LOCK) {
+                    copyFileTree(source, modDir);
+                }
                 // The stamp goes last, so an interrupted copy is redone on the next launch.
                 try (FileOutputStream o = new FileOutputStream(stamp)) {
                     o.write(version.getBytes(StandardCharsets.UTF_8));
