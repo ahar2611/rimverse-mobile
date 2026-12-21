@@ -18,10 +18,10 @@ final class Language {
     private Language() {}
 
     /** "" is the phone's language; the rest match res/xml/locales_config.xml. */
-    static final String[] TAGS = {"", "en", "de", "ru", "es", "pt-BR", "zh-CN"};
+    static final String[] TAGS = {"", "en", "de", "fr", "ru", "es", "pt-BR", "zh-CN"};
 
     /** Each language in its own words, so it can be found whatever the app is showing. */
-    private static final String[] NATIVE = {null, "English", "Deutsch", "Русский", "Español", "Português", "简体中文"};
+    private static final String[] NATIVE = {null, "English", "Deutsch", "Français", "Русский", "Español", "Português", "简体中文"};
 
     static String label(Context c, int i) {
         return i == 0 ? c.getString(R.string.pd_set_lang_system) : NATIVE[i];
