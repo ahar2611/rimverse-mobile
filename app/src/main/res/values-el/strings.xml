@@ -1668,4 +1668,8 @@
     <string name="pd_start_step_mods">Φόρτωση mods</string>
     <string name="pd_start_step_last">Σχεδόν έτοιμο</string>
     <string name="pd_rp_privacy">Πώς χειριζόμαστε τις αναφορές: Απόρρητο  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">Το RimWorld %1$s δεν τρέχει εδώ</string>
+    <string name="pd_old_game_meta">Το Rimverse Mobile τρέχει το RimWorld 1.7. Κατέβασε την 1.7 με τον λογαριασμό σου στο Steam ή πρόσθεσε ένα αντίγραφο του παιχνιδιού 1.7.</string>
+    <string name="pd_old_game_get">Λήψη RimWorld 1.7</string>
 </resources>

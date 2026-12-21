@@ -1650,4 +1650,8 @@
     <string name="pd_start_step_mods">正在載入模組</string>
     <string name="pd_start_step_last">馬上就好</string>
     <string name="pd_rp_privacy">報告如何處理：隱私  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s 無法在這裡執行</string>
+    <string name="pd_old_game_meta">Rimverse Mobile 執行的是 RimWorld 1.7。請用你的 Steam 帳號下載 1.7，或新增一份 1.7 的遊戲副本。</string>
+    <string name="pd_old_game_get">取得 RimWorld 1.7</string>
 </resources>

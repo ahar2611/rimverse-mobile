@@ -1764,4 +1764,8 @@
     <string name="pd_start_step_mods">Načítáme módy</string>
     <string name="pd_start_step_last">Skoro hotovo</string>
     <string name="pd_rp_privacy">Jak se nakládá s hlášeními: Soukromí  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s tady nepoběží</string>
+    <string name="pd_old_game_meta">Rimverse Mobile běží s RimWorldem 1.7. Stáhni si 1.7 se svým účtem Steam, nebo přidej kopii hry 1.7.</string>
+    <string name="pd_old_game_get">Získat RimWorld 1.7</string>
 </resources>

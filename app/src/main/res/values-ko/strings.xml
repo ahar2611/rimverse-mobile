@@ -1620,4 +1620,8 @@
     <string name="pd_start_step_mods">모드 불러오는 중</string>
     <string name="pd_start_step_last">거의 다 됐어요</string>
     <string name="pd_rp_privacy">보고서 처리 방식: 개인정보 보호  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s은(는) 여기서 실행할 수 없어요</string>
+    <string name="pd_old_game_meta">Rimverse Mobile은 RimWorld 1.7로 실행돼요. Steam 계정으로 1.7을 다운로드하거나 1.7 게임 사본을 추가하세요.</string>
+    <string name="pd_old_game_get">RimWorld 1.7 받기</string>
 </resources>

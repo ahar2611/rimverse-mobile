@@ -1668,4 +1668,8 @@
     <string name="pd_start_step_mods">Laadin mode</string>
     <string name="pd_start_step_last">Peaaegu valmis</string>
     <string name="pd_rp_privacy">Kuidas raporteid käsitletakse: Privaatsus  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s siin ei käivitu</string>
+    <string name="pd_old_game_meta">Rimverse Mobile kasutab RimWorldi 1.7. Laadi 1.7 alla oma Steami kontoga või lisa mängu 1.7 koopia.</string>
+    <string name="pd_old_game_get">Hangi RimWorld 1.7</string>
 </resources>

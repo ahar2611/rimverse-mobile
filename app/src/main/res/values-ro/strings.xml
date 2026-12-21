@@ -1716,4 +1716,8 @@
     <string name="pd_start_step_mods">Se încarcă modurile</string>
     <string name="pd_start_step_last">Aproape gata</string>
     <string name="pd_rp_privacy">Cum sunt tratate rapoartele: Confidențialitate  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s nu poate rula aici</string>
+    <string name="pd_old_game_meta">Rimverse Mobile rulează RimWorld 1.7. Descarcă 1.7 cu contul tău Steam sau adaugă o copie a jocului 1.7.</string>
+    <string name="pd_old_game_get">Obține RimWorld 1.7</string>
 </resources>

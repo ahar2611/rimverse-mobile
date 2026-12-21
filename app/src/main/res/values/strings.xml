@@ -1748,4 +1748,8 @@ In the cloud: %2$s
     <string name="pd_icon_ocean">Ocean dusk</string>
     <string name="pd_icon_icefire">Ice and fire</string>
     <string name="pd_icon_toxic">Toxic fallout</string>
+    <!-- Play on a RimWorld 1.6 (or older) copy: Rimverse runs 1.7 only (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s can\'t run here</string>
+    <string name="pd_old_game_meta">Rimverse Mobile runs RimWorld 1.7. Download 1.7 with your Steam account, or add a 1.7 game copy.</string>
+    <string name="pd_old_game_get">Get RimWorld 1.7</string>
 </resources>

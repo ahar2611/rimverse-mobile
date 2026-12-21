@@ -597,4 +597,8 @@
     <string name="pd_start_step_mods">Загрузка модов</string>
     <string name="pd_start_step_last">Почти готово</string>
     <string name="pd_rp_privacy">Как обрабатываются отчёты: Конфиденциальность  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s здесь не запустится</string>
+    <string name="pd_old_game_meta">Rimverse Mobile работает с RimWorld 1.7. Скачай 1.7 через свой аккаунт Steam или добавь копию игры 1.7.</string>
+    <string name="pd_old_game_get">Получить RimWorld 1.7</string>
 </resources>
