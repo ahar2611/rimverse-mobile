@@ -1643,4 +1643,29 @@
     <string name="pd_icon_ocean">Meeresdämmerung</string>
     <string name="pd_icon_icefire">Eis und Feuer</string>
     <string name="pd_icon_toxic">Giftiger Fallout</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s ist bereit</string>
+    <string name="pd_upd_meta">%1$s · deine Kolonien und Einstellungen bleiben</string>
+    <string name="pd_upd_meta_plain">Deine Kolonien und Einstellungen bleiben</string>
+    <string name="pd_upd_later">Später</string>
+    <string name="pd_upd_go">Aktualisieren</string>
+    <string name="pd_upd_downloading">%1$d von %2$d MB geladen</string>
+    <string name="pd_upd_downloading_plain">Wird geladen</string>
+    <string name="pd_upd_install_ready">Bereit zur Installation</string>
+    <string name="pd_upd_install_hint">Android bittet dich, das Update zu bestätigen.</string>
+    <string name="pd_upd_failed">Das Update wurde nicht fertig geladen. Versuch es gleich noch einmal.</string>
+    <string name="pd_set_updates">Nach Updates suchen</string>
+    <string name="pd_set_updates_meta">Beim Öffnen der App, höchstens alle 2 Stunden</string>
+    <string name="pd_set_beta">Beta-Updates erhalten</string>
+    <string name="pd_set_beta_meta">Neues zuerst, vor allen anderen</string>
+    <string name="pd_link_discord_beta">Beta-Chat und News</string>
+    <string name="pd_set_app_current">Aktuell</string>
+    <string name="pd_set_app_new">%1$s bereit</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s Beta ist bereit</string>
+    <string name="pd_start_saves">Deine Spielstände werden geholt</string>
+    <string name="pd_start_step_game">Spiel wird gestartet</string>
+    <string name="pd_start_step_files">Spieldateien werden geladen</string>
+    <string name="pd_start_step_mods">Mods werden geladen</string>
+    <string name="pd_start_step_last">Fast geschafft</string>
+    <string name="pd_rp_privacy">So werden Berichte behandelt: Datenschutz  ›</string>
 </resources>

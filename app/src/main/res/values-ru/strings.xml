@@ -572,4 +572,29 @@
     <string name="mods_update_current_one">Мод актуален.</string>
     <string name="mods_update_found">Обновления для модов: %1$d</string>
     <string name="mods_update_download">Скачать</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s готов</string>
+    <string name="pd_upd_meta">%1$s · колонии и настройки останутся</string>
+    <string name="pd_upd_meta_plain">Колонии и настройки останутся</string>
+    <string name="pd_upd_later">Позже</string>
+    <string name="pd_upd_go">Обновить</string>
+    <string name="pd_upd_downloading">Загрузка: %1$d из %2$d МБ</string>
+    <string name="pd_upd_downloading_plain">Загрузка</string>
+    <string name="pd_upd_install_ready">Готово к установке</string>
+    <string name="pd_upd_install_hint">Android попросит подтвердить обновление.</string>
+    <string name="pd_upd_failed">Обновление не догрузилось. Попробуй ещё раз чуть позже.</string>
+    <string name="pd_set_updates">Проверять обновления</string>
+    <string name="pd_set_updates_meta">При открытии приложения, не чаще раза в 2 часа</string>
+    <string name="pd_set_beta">Получать бета-обновления</string>
+    <string name="pd_set_beta_meta">Новое раньше всех</string>
+    <string name="pd_link_discord_beta">Бета-чат и новости</string>
+    <string name="pd_set_app_current">Актуальная версия</string>
+    <string name="pd_set_app_new">%1$s готова</string>
+    <string name="pd_upd_title_beta">Бета Rimverse %1$s готова</string>
+    <string name="pd_start_saves">Забираем твои сохранения</string>
+    <string name="pd_start_step_game">Запуск игры</string>
+    <string name="pd_start_step_files">Загрузка файлов игры</string>
+    <string name="pd_start_step_mods">Загрузка модов</string>
+    <string name="pd_start_step_last">Почти готово</string>
+    <string name="pd_rp_privacy">Как обрабатываются отчёты: Конфиденциальность  ›</string>
 </resources>

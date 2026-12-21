@@ -1643,4 +1643,29 @@
     <string name="pd_icon_ocean">Havsskymning</string>
     <string name="pd_icon_icefire">Is och eld</string>
     <string name="pd_icon_toxic">Giftigt nedfall</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s är klar</string>
+    <string name="pd_upd_meta">%1$s · dina kolonier och inställningar finns kvar</string>
+    <string name="pd_upd_meta_plain">Dina kolonier och inställningar finns kvar</string>
+    <string name="pd_upd_later">Senare</string>
+    <string name="pd_upd_go">Uppdatera</string>
+    <string name="pd_upd_downloading">Laddar ned %1$d av %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Laddar ned</string>
+    <string name="pd_upd_install_ready">Redo att installera</string>
+    <string name="pd_upd_install_hint">Android ber dig bekräfta uppdateringen.</string>
+    <string name="pd_upd_failed">Uppdateringen laddades inte ned klart. Försök igen om en stund.</string>
+    <string name="pd_set_updates">Sök efter uppdateringar</string>
+    <string name="pd_set_updates_meta">När du öppnar appen, högst varannan timme</string>
+    <string name="pd_set_beta">Få betauppdateringar</string>
+    <string name="pd_set_beta_meta">Nyheter först, före alla andra</string>
+    <string name="pd_link_discord_beta">Betachatt och nyheter</string>
+    <string name="pd_set_app_current">Uppdaterad</string>
+    <string name="pd_set_app_new">%1$s klar</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s beta är klar</string>
+    <string name="pd_start_saves">Hämtar dina sparfiler</string>
+    <string name="pd_start_step_game">Startar spelet</string>
+    <string name="pd_start_step_files">Läser in spelfiler</string>
+    <string name="pd_start_step_mods">Läser in moddar</string>
+    <string name="pd_start_step_last">Nästan klart</string>
+    <string name="pd_rp_privacy">Så hanteras rapporter: Integritet  ›</string>
 </resources>

@@ -570,4 +570,29 @@ En la nube: %2$s
     <string name="mods_update_current_one">Este mod está al día.</string>
     <string name="mods_update_found">Actualizaciones para %1$d mod(s)</string>
     <string name="mods_update_download">Descargar</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s está listo</string>
+    <string name="pd_upd_meta">%1$s · tus colonias y ajustes se quedan</string>
+    <string name="pd_upd_meta_plain">Tus colonias y ajustes se quedan</string>
+    <string name="pd_upd_later">Más tarde</string>
+    <string name="pd_upd_go">Actualizar</string>
+    <string name="pd_upd_downloading">Descargando %1$d de %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Descargando</string>
+    <string name="pd_upd_install_ready">Listo para instalar</string>
+    <string name="pd_upd_install_hint">Android te pedirá que confirmes la actualización.</string>
+    <string name="pd_upd_failed">La actualización no terminó de descargarse. Vuelve a intentarlo en un momento.</string>
+    <string name="pd_set_updates">Buscar actualizaciones</string>
+    <string name="pd_set_updates_meta">Al abrir la app, como mucho cada 2 horas</string>
+    <string name="pd_set_beta">Recibir actualizaciones beta</string>
+    <string name="pd_set_beta_meta">Las novedades primero, antes que nadie</string>
+    <string name="pd_link_discord_beta">Chat y noticias de la beta</string>
+    <string name="pd_set_app_current">Al día</string>
+    <string name="pd_set_app_new">%1$s listo</string>
+    <string name="pd_upd_title_beta">La beta de Rimverse %1$s está lista</string>
+    <string name="pd_start_saves">Trayendo tus partidas</string>
+    <string name="pd_start_step_game">Iniciando el juego</string>
+    <string name="pd_start_step_files">Cargando archivos del juego</string>
+    <string name="pd_start_step_mods">Cargando mods</string>
+    <string name="pd_start_step_last">Casi listo</string>
+    <string name="pd_rp_privacy">Cómo se tratan los informes: Privacidad  ›</string>
 </resources>

@@ -87,4 +87,18 @@ public class GameLanguageTest {
         assertNull(GameLanguage.folderIn("<PrefsData><langFolderName></langFolderName></PrefsData>"));
         assertNull(GameLanguage.folderIn(null));
     }
+
+    @Test
+    public void chineseScriptsAreTwoLanguages() {
+        String simplified = GameLanguage.launcherLanguage(Locale.forLanguageTag(GameLanguage.launcherTag("ChineseSimplified (简体中文)")));
+        String traditional = GameLanguage.launcherLanguage(Locale.forLanguageTag(GameLanguage.launcherTag("ChineseTraditional (繁體中文)")));
+        assertEquals("zh-CN", simplified);
+        assertEquals("zh-TW", traditional);
+        assertEquals("zh-TW", GameLanguage.launcherLanguage(Locale.forLanguageTag("zh-Hant-HK")));
+        assertEquals("zh-TW", GameLanguage.launcherLanguage(Locale.forLanguageTag("zh-HK")));
+        assertEquals("zh-CN", GameLanguage.launcherLanguage(Locale.forLanguageTag("zh-Hans-TW")));
+        assertEquals("zh-CN", GameLanguage.launcherLanguage(Locale.forLanguageTag("zh")));
+        assertEquals("pt", GameLanguage.launcherLanguage(Locale.forLanguageTag("pt-BR")));
+        assertEquals("es", GameLanguage.launcherLanguage(Locale.forLanguageTag("es-MX")));
+    }
 }
