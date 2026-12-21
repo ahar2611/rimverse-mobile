@@ -19,7 +19,7 @@
     <string name="delete_instance_confirm">¿Eliminar la instancia \"%1$s\" y todos sus archivos? Esto no se puede deshacer.</string>
     <string name="log">Registro</string>
     <string name="renderer">Renderizador</string>
-    <string name="renderer_info">Por ahora RimDroid solo renderiza mediante Zink ZFA.</string>
+    <string name="renderer_info">Por ahora Rimverse Mobile solo renderiza mediante Zink ZFA.</string>
     <string name="vulkan_driver">Controlador Vulkan</string>
     <string name="vulkan_driver_hint">Elige el controlador que corresponda a tu GPU: los dispositivos que no son Snapdragon deben usar el controlador del sistema. Si no funciona, prueba otro.</string>
     <string name="driver_recommend">Controlador recomendado (detectar GPU)</string>
@@ -123,7 +123,7 @@ En la nube: %2$s
     <string name="bug_report_body">Hola, tengo un nuevo reporte de error.\n\nDescripción: \n\n\n---\n%1$s</string>
     <!-- Support dialog (heart icon). ko-fi link is made clickable at runtime. -->
     <string name="donate_title">Apoyar el desarrollo</string>
-    <string name="donate_message">¿Te gusta RimDroid y quieres apoyarlo?\n\nApóyalo aquí: ko-fi.com/lanney\n\nCada aporte ayuda a que el trabajo siga adelante. ¡Gracias! ❤</string>
+    <string name="donate_message">¿Te gusta Rimverse Mobile y quieres apoyarlo?\n\nApóyalo aquí: ko-fi.com/lanney\n\nCada aporte ayuda a que el trabajo siga adelante. ¡Gracias! ❤</string>
     <string name="on_screen_controls">Controles en pantalla</string>
     <string name="edit_controls">Editar controles en pantalla</string>
     <string name="editor_bg_set">Fondo</string>
@@ -153,7 +153,7 @@ En la nube: %2$s
     <string name="icon_packs_imported">Paquete «%1$s» importado: %2$d imágenes</string>
     <string name="icon_packs_import_failed">No se pudo importar el paquete: %1$s</string>
     <string name="controls_transfer_import_title">Importar un diseño</string>
-    <string name="controls_transfer_import_hint">Un .json de controles exportado desde RimDroid. Sustituye los controles en pantalla de esta instancia.</string>
+    <string name="controls_transfer_import_hint">Un .json de controles exportado desde Rimverse Mobile. Sustituye los controles en pantalla de esta instancia.</string>
     <string name="controls_transfer_import">Importar…</string>
     <string name="controls_transfer_import_confirm">¿Sustituir los controles en pantalla de %1$s por %2$s?</string>
     <string name="controls_transfer_export_title">Exportar el diseño</string>
@@ -235,7 +235,7 @@ En la nube: %2$s
     <string name="download_version_16">RimWorld 1.6</string>
     <string name="download_version_17">RimWorld 1.7</string>
     <string name="download_version_17_note">RimWorld 1.7 se descarga de la rama principal de Steam, la versión oficial.</string>
-    <string name="download_17_known_good">Última compilación compatible con RimDroid</string>
+    <string name="download_17_known_good">Última compilación compatible con Rimverse Mobile</string>
     <string name="download_unstable">Manifiesto de la rama unstable (beta)</string>
     <string name="download_user_hint">Usuario de Steam</string>
     <string name="download_pass_hint">Contraseña de Steam</string>
@@ -244,7 +244,7 @@ En la nube: %2$s
     <string name="nav_gog_login">Iniciar sesión en GOG</string>
     <string name="gog_login_note">Inicia sesión con tu correo y contraseña de GOG. El inicio de sesión mediante una cuenta vinculada no se completa dentro de una app: si sueles entrar así, primero establece una contraseña de GOG en gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Aviso</string>
-    <string name="gog_disclaimer_text">RimDroid nunca ve tu contraseña: la escribes en la página de GOG. El token de acceso se guarda solo en memoria y desaparece al cerrar la app; las cookies de la sesión se quedan en el almacenamiento privado de esta app para no preguntarte cada vez, y cerrar sesión borra ambos.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile nunca ve tu contraseña: la escribes en la página de GOG. El token de acceso se guarda solo en memoria y desaparece al cerrar la app; las cookies de la sesión se quedan en el almacenamiento privado de esta app para no preguntarte cada vez, y cerrar sesión borra ambos.</string>
     <string name="gog_login_finishing">Completando el inicio de sesión…</string>
     <string name="gog_login_ok">Sesión iniciada en GOG</string>
     <string name="gog_login_failed">No se pudo iniciar sesión: %1$s</string>
@@ -423,12 +423,12 @@ En la nube: %2$s
     <string name="nav_saves_transfer">Importar / exportar partidas</string>
     <string name="nav_settings_transfer">Importar / exportar ajustes</string>
     <string name="saves_transfer_import_title">Importar partidas</string>
-    <string name="saves_transfer_import_hint">Un zip de partidas exportado desde RimDroid. Las partidas con el mismo nombre en esta instancia se reemplazan.</string>
+    <string name="saves_transfer_import_hint">Un zip de partidas exportado desde Rimverse Mobile. Las partidas con el mismo nombre en esta instancia se reemplazan.</string>
     <string name="saves_transfer_import_confirm">¿Importar %1$s en las partidas de %2$s? Las partidas con el mismo nombre se reemplazan.</string>
     <string name="saves_transfer_export_title">Exportar partidas</string>
     <string name="saves_transfer_export_hint">Guarda las partidas de esta instancia en un zip, como copia de seguridad o para llevarlas a otra instancia u otro teléfono.</string>
     <string name="settings_transfer_import_title">Importar ajustes</string>
-    <string name="settings_transfer_import_hint">Un zip de ajustes exportado desde RimDroid. Reemplaza los ajustes del juego de esta instancia: opciones, teclas, la lista de mods y sus ajustes.</string>
+    <string name="settings_transfer_import_hint">Un zip de ajustes exportado desde Rimverse Mobile. Reemplaza los ajustes del juego de esta instancia: opciones, teclas, la lista de mods y sus ajustes.</string>
     <string name="settings_transfer_import_confirm">¿Importar %1$s en los ajustes del juego de %2$s? Se reemplazan los ajustes actuales, lista de mods incluida.</string>
     <string name="settings_transfer_export_title">Exportar ajustes</string>
     <string name="settings_transfer_export_hint">Guarda los ajustes del juego de esta instancia (opciones, teclas, la lista de mods y sus ajustes) en un zip.</string>

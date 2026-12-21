@@ -16,7 +16,7 @@
     <string name="delete_instance_confirm">Удалить инстанс \"%1$s\" и все его файлы? Это нельзя отменить.</string>
     <string name="log">Лог</string>
     <string name="renderer">Рендерер</string>
-    <string name="renderer_info">Сейчас RimDroid работает только через Zink ZFA.</string>
+    <string name="renderer_info">Сейчас Rimverse Mobile работает только через Zink ZFA.</string>
     <string name="vulkan_driver">Vulkan-драйвер</string>
     <string name="vulkan_driver_hint">Выберите драйвер под ваш GPU — на устройствах не с Snapdragon выбирайте системный. Если не сработало — попробуйте другой.</string>
     <string name="upload_custom_driver">Загрузить свой драйвер</string>
@@ -128,7 +128,7 @@
     <string name="bug_report_subject">RIMDROID REPORT %1$s</string>
     <string name="bug_report_body">Hi, I have a new bug report.\n\nDescription: \n\n\n---\n%1$s</string>
     <string name="donate_title">Поддержать разработку</string>
-    <string name="donate_message">Нравится RimDroid и хочешь поддержать?\n\nПоддержать: ko-fi.com/lanney\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
+    <string name="donate_message">Нравится Rimverse Mobile и хочешь поддержать?\n\nПоддержать: ko-fi.com/lanney\n\nЛюбая помощь помогает продолжать работу. Спасибо! ❤</string>
     <string name="on_screen_controls">Экранное управление</string>
     <string name="edit_controls">Редактировать экранные кнопки</string>
     <string name="editor_bg_set">Фон</string>
@@ -158,7 +158,7 @@
     <string name="icon_packs_imported">Пакет «%1$s» импортирован, картинок: %2$d</string>
     <string name="icon_packs_import_failed">Не удалось импортировать пакет: %1$s</string>
     <string name="controls_transfer_import_title">Импорт раскладки</string>
-    <string name="controls_transfer_import_hint">Файл .json с раскладкой, экспортированный из RimDroid. Он заменит экранное управление этой копии игры.</string>
+    <string name="controls_transfer_import_hint">Файл .json с раскладкой, экспортированный из Rimverse Mobile. Он заменит экранное управление этой копии игры.</string>
     <string name="controls_transfer_import">Импортировать…</string>
     <string name="controls_transfer_import_confirm">Заменить экранное управление %1$s файлом %2$s?</string>
     <string name="controls_transfer_export_title">Экспорт раскладки</string>
@@ -240,7 +240,7 @@
     <string name="download_version_16">RimWorld 1.6</string>
     <string name="download_version_17">RimWorld 1.7</string>
     <string name="download_version_17_note">RimWorld 1.7 скачивается из основной ветки Steam — это официальный релиз.</string>
-    <string name="download_17_known_good">Последняя совместимая с RimDroid сборка</string>
+    <string name="download_17_known_good">Последняя совместимая с Rimverse Mobile сборка</string>
     <string name="download_unstable">Манифест из ветки unstable (бета)</string>
     <string name="download_user_hint">Логин Steam</string>
     <string name="download_pass_hint">Пароль Steam</string>
@@ -249,7 +249,7 @@
     <string name="nav_gog_login">Вход в GOG</string>
     <string name="gog_login_note">Входите по почте и паролю GOG. Вход через привязанный аккаунт внутри приложения не доходит до конца — если вы обычно заходите так, сначала задайте пароль GOG: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Дисклеймер</string>
-    <string name="gog_disclaimer_text">Пароль RimDroid не видит — вы вводите его на странице самого GOG. Токен доступа хранится только в памяти и исчезает при закрытии приложения; куки входа остаются в личном хранилище приложения, чтобы не спрашивать каждый раз, а выход из аккаунта удаляет и то, и другое.</string>
+    <string name="gog_disclaimer_text">Пароль Rimverse Mobile не видит — вы вводите его на странице самого GOG. Токен доступа хранится только в памяти и исчезает при закрытии приложения; куки входа остаются в личном хранилище приложения, чтобы не спрашивать каждый раз, а выход из аккаунта удаляет и то, и другое.</string>
     <string name="gog_login_finishing">Завершаем вход…</string>
     <string name="gog_login_ok">Вход в GOG выполнен</string>
     <string name="gog_login_failed">Не удалось войти: %1$s</string>
@@ -425,12 +425,12 @@
     <string name="nav_saves_transfer">Импорт / экспорт сейвов</string>
     <string name="nav_settings_transfer">Импорт / экспорт настроек</string>
     <string name="saves_transfer_import_title">Импорт сейвов</string>
-    <string name="saves_transfer_import_hint">Zip с сейвами, выгруженный из RimDroid. Сейвы с такими же именами в этом экземпляре заменятся.</string>
+    <string name="saves_transfer_import_hint">Zip с сейвами, выгруженный из Rimverse Mobile. Сейвы с такими же именами в этом экземпляре заменятся.</string>
     <string name="saves_transfer_import_confirm">Загрузить %1$s в сейвы %2$s? Сейвы с такими же именами заменятся.</string>
     <string name="saves_transfer_export_title">Экспорт сейвов</string>
     <string name="saves_transfer_export_hint">Сохраняет сейвы этого экземпляра в zip — для резервной копии или чтобы перенести их в другой экземпляр или на другой телефон.</string>
     <string name="settings_transfer_import_title">Импорт настроек</string>
-    <string name="settings_transfer_import_hint">Zip с настройками, выгруженный из RimDroid. Заменяет настройки игры этого экземпляра: параметры, клавиши, список модов и настройки модов.</string>
+    <string name="settings_transfer_import_hint">Zip с настройками, выгруженный из Rimverse Mobile. Заменяет настройки игры этого экземпляра: параметры, клавиши, список модов и настройки модов.</string>
     <string name="settings_transfer_import_confirm">Загрузить %1$s в настройки игры %2$s? Текущие настройки, включая список модов, заменятся.</string>
     <string name="settings_transfer_export_title">Экспорт настроек</string>
     <string name="settings_transfer_export_hint">Сохраняет настройки игры этого экземпляра (параметры, клавиши, список модов и настройки модов) в zip.</string>
