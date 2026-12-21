@@ -85,7 +85,7 @@ final class CrashWatch {
         p.edit().putString(KEY_END, crashed ? describe(end) : "")
                 .putLong(KEY_END_AT, end.getTimestamp() - started).apply();
         keepTrace(c, crashed ? end : null);
-        if (crashed) p.edit().putString(KEY_END_REASON, reasonName(end.getReason())).putString(KEY_END_SUMMARY, describe(end))
+        if (crashed) p.edit().putString(KEY_END_REASON, reasonName(end)).putString(KEY_END_SUMMARY, describe(end))
                 .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
@@ -184,6 +184,11 @@ final class CrashWatch {
         }
     }
 
+    /** As {@link #reasonName(int)}, but Android 17's per-app memory limit (REASON_OTHER) gets its own name. */
+    static String reasonName(ApplicationExitInfo e) {
+        return com.rimdroid.ReportSummary.isMemoryLimit(e) ? "MEMORY_LIMIT" : reasonName(e.getReason());
+    }
+
     /** The signal that ended the game, for a signal or a native crash; "" otherwise. */
     static String signalOf(ApplicationExitInfo e) {
         int st = e.getStatus();
@@ -213,7 +218,10 @@ final class CrashWatch {
             case ApplicationExitInfo.REASON_SIGNALED: what = "signal " + e.getStatus(); break;
             case ApplicationExitInfo.REASON_EXIT_SELF: what = "exit code " + e.getStatus(); break;
             case ApplicationExitInfo.REASON_LOW_MEMORY: what = "out of memory"; break;
-            default: what = "reason " + e.getReason(); break;
+            default:
+                what = com.rimdroid.ReportSummary.isMemoryLimit(e)
+                        ? "out of memory (Android's per-app memory limit)" : "reason " + e.getReason();
+                break;
         }
         // A native crash is a signal too (status); say which, e.g. "native crash (SIGSEGV)".
         int st = e.getStatus();
@@ -257,6 +265,10 @@ final class CrashWatch {
             case ApplicationExitInfo.REASON_LOW_MEMORY:
                 // Out of memory on screen feels like a crash; tidied up in the background it doesn't.
                 return e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+            case ApplicationExitInfo.REASON_OTHER:
+                // Android 17's per-app memory limit: the same as a memory kill.
+                return com.rimdroid.ReportSummary.isMemoryLimit(e)
+                        && e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
             default:
                 return false;   // swiped away, force-stopped, app update, ...
         }
