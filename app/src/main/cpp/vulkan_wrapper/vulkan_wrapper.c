@@ -84,14 +84,24 @@ static long long mono_ns(void) {
     return (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
 }
 
+// GPU-bound or CPU-bound (2026-12-21): all the time the game's threads spent blocked on the GPU or the
+// display (acquiring a swapchain image, presenting, waiting for fences), summed. The perf probe logs
+// its share of each window ("gpu wait"): high with fps below the cap means the GPU (or the compositor)
+// is the limit, so a lower render scale or an upscaler would help; low means the CPU is.
+static _Atomic long long g_gpuWaitNs;
+API long long rd_gpu_wait_ns(void) { return g_gpuWaitNs; }
+
 static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info) {
     if (rd_frame_work) {
         long long now = mono_ns();
         if (g_lastPresentDoneNs) rd_frame_work(now - g_lastPresentDoneNs - g_acquireWaitNs);
         g_acquireWaitNs = 0;
     }
+    long long p0 = mono_ns();
     VkResult r = g_present(q, info);
-    if (rd_frame_work) g_lastPresentDoneNs = mono_ns();
+    long long p1 = mono_ns();
+    g_gpuWaitNs += p1 - p0;
+    if (rd_frame_work) g_lastPresentDoneNs = p1;
     if (rd_frame_tick) rd_frame_tick();
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
     if (info->pResults) for (uint32_t i = 0; i < info->swapchainCount; i++)
@@ -100,9 +110,11 @@ static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info)
 }
 static VkResult VKAPI_CALL acquire_wrap(VkDevice d, VkSwapchainKHR sc, uint64_t timeout, VkSemaphore sem, VkFence f, uint32_t* idx) {
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
-    long long t0 = rd_frame_work ? mono_ns() : 0;
+    long long t0 = mono_ns();
     VkResult r = g_acquire(d, sc, timeout, sem, f, idx);
-    if (t0) g_acquireWaitNs += mono_ns() - t0;   // waiting for a free image is not work
+    long long waited = mono_ns() - t0;
+    g_gpuWaitNs += waited;
+    if (rd_frame_work) g_acquireWaitNs += waited;   // waiting for a free image is not work
     return r == VK_SUBOPTIMAL_KHR ? VK_SUCCESS : r;
 }
 
@@ -1802,7 +1814,9 @@ static VkResult VKAPI_CALL submit2_wrap(VkQueue q, uint32_t n, const VkSubmitInf
 }
 
 static VkResult VKAPI_CALL waitfences_wrap(VkDevice d, uint32_t n, const VkFence* f, VkBool32 all, uint64_t timeout) {
+    long long t0 = timeout ? mono_ns() : 0;
     VkResult r = g_waitFences(d, n, f, all, timeout);
+    if (t0) g_gpuWaitNs += mono_ns() - t0;
     if (timeout) ring_add("waited for %u fence(s) -> %d", n, r);
     if (r != VK_SUCCESS && r != VK_TIMEOUT) { char why[64]; snprintf(why, sizeof why, "vkWaitForFences -> %d", r); ring_dump(why); }
     return r;
