@@ -75,7 +75,7 @@ public final class GameLanguage {
     /** The launcher's languages (premium/Language.java): RimWorld's key for each. */
     private static final String[][] LAUNCHER = {
             {"en", "English"}, {"ru", "Russian"}, {"es", "Spanish"}, {"es", "SpanishLatin"},
-            {"pt-BR", "PortugueseBrazilian"}, {"pt-BR", "Portuguese"}, {"zh-CN", "ChineseSimplified"}, {"de", "German"}, {"fr", "French"}, {"ja", "Japanese"}, {"ko", "Korean"}, {"pl", "Polish"}};
+            {"pt-BR", "PortugueseBrazilian"}, {"pt-BR", "Portuguese"}, {"zh-CN", "ChineseSimplified"}, {"de", "German"}, {"fr", "French"}, {"ja", "Japanese"}, {"ko", "Korean"}, {"pl", "Polish"}, {"it", "Italian"}};
 
     /** The launcher's language tag for a game language folder, or null for one the launcher doesn't have. */
     static String launcherTag(String folder) {
