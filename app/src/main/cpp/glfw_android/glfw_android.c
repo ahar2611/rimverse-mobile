@@ -9,13 +9,17 @@
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
+#include <android/performance_hint.h>
 #include <dlfcn.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <time.h>
+#include <unistd.h>
 
 #define TAG "RimDroid/glfw"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -184,7 +188,9 @@ static void placing_store(int v) { g_placing = v; g_placing_ms = placing_now_ms(
 API void rd_set_placing_query(PFN_rd_is_placing cb) { g_is_placing_cb = cb; }
 // RimWorld 1.7.5013+ never calls glfwPollEvents (no GLFW): RimDroidClrHooks calls this on the game's
 // thread instead, through the engine's own event queue.
+static _Atomic int g_gameTid;   // the game's own thread (it calls rd_poll_placing each frame), for the perf hints
 API void rd_poll_placing(void) {
+    if (!g_gameTid) g_gameTid = gettid();
     PFN_rd_is_placing cb = g_is_placing_cb;
     if (cb) placing_store(cb());
 }
@@ -234,6 +240,72 @@ API void rd_frame_tick(void) {
     }
     g_lastPresentNs = now;
 }
+// ---- CPU performance hints (Android ADPF) and thread priority -------------------------------------
+// The phone's scheduler only learns that a game needs fast cores after its frames are already late;
+// a hint session tells it every frame how long the work took against the frame budget, so it raises
+// the clocks (or lets them drop) before a frame misses (Android 13+, APerformanceHint). The session
+// covers the thread that presents frames and the game's own thread when that is another one. Both
+// also run at display priority (nice -8, as Android's own RenderThread) so background work waits
+// for them. RIMVERSE_ADPF=0 in the instance's environment turns both off (for A/B runs).
+static APerformanceHintSession* g_hint;
+static int g_hintState;                     // 0 not tried yet, 1 on, -1 off or failed
+static int32_t g_hintTids[2];
+static int g_hintN;
+static _Atomic long long g_hintTargetNs = 16666667;   // the frame budget: 1 s / the fps the launcher wants
+static long long g_hintTold;
+
+static void hint_threads_priority(void) {
+    for (int i = 0; i < g_hintN; i++) {
+        errno = 0;
+        int before = getpriority(PRIO_PROCESS, g_hintTids[i]);
+        int r = setpriority(PRIO_PROCESS, g_hintTids[i], -8);
+        LOGI("perf: thread %d priority %d -> -8 %s", g_hintTids[i], before, r == 0 ? "ok" : strerror(errno));
+    }
+}
+
+static void hint_start(void) {
+    const char* e = getenv("RIMVERSE_ADPF");
+    if (e && e[0] == '0') { g_hintState = -1; LOGI("perf: hints and thread priority off (RIMVERSE_ADPF=0)"); return; }
+    int32_t me = gettid();
+    int gt = g_gameTid;
+    g_hintN = 0;
+    g_hintTids[g_hintN++] = me;
+    if (gt && gt != me) g_hintTids[g_hintN++] = gt;
+    hint_threads_priority();
+    APerformanceHintManager* m = APerformanceHint_getManager();
+    g_hint = m ? APerformanceHint_createSession(m, g_hintTids, (size_t)g_hintN, g_hintTargetNs) : NULL;
+    g_hintTold = g_hintTargetNs;
+    g_hintState = g_hint ? 1 : -1;
+    LOGI("perf: ADPF hint session %s (threads %d%s%d, budget %lld us)", g_hint ? "on" : "not available",
+         (int)me, g_hintN > 1 ? " + game " : "", g_hintN > 1 ? gt : 0, g_hintTargetNs / 1000);
+}
+
+// Once per presented frame, on the presenting thread, from libvulkan.so: the CPU time this frame's
+// work took (from the last present to this one, less any wait for a free swapchain image).
+API void rd_frame_work(long long ns) {
+    if (g_hintState == 0) hint_start();
+    if (g_hintState != 1) return;
+    int gt = g_gameTid;
+    if (gt && g_hintN == 1 && gt != g_hintTids[0]) {   // the game's thread showed up after the start: add it
+        APerformanceHint_closeSession(g_hint);
+        g_hint = NULL;
+        g_hintState = 0;
+        return;
+    }
+    long long t = g_hintTargetNs;
+    if (t != g_hintTold) {
+        APerformanceHint_updateTargetWorkDuration(g_hint, t);
+        g_hintTold = t;
+    }
+    if (ns > 0 && ns < 2000000000LL) APerformanceHint_reportActualWorkDuration(g_hint, ns);
+}
+
+// The fps the launcher wants now (0 or less: 60). ClrActivity calls it with every frame-rate change.
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintFps(JNIEnv* env, jclass c, jint fps) {
+    (void)env; (void)c;
+    g_hintTargetNs = 1000000000LL / (fps > 0 ? fps : 60);
+}
+
 // Read and reset the gap stats: frames so far, longest gap (microseconds), gaps over 50 and 100 ms.
 API void rd_frame_stats(unsigned long long* frames, unsigned int* maxUs, unsigned int* over50, unsigned int* over100) {
     *frames = g_frames;
