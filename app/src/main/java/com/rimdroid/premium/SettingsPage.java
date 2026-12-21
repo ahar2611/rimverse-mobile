@@ -194,26 +194,31 @@ final class SettingsPage {
         // The app's own icon sits with the look settings (Arsen, Dec 16).
         LinearLayout pg = PdUi.group(c);
         LinearLayout[] icon = new LinearLayout[1];
-        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
+        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(c, AppIcon.current(c)),
                 v -> showIconPicker(icon[0]));
         PdUi.addRow(pg, icon[0]);
+        // The launcher's language: the phone's by default, or one picked here (Arsen, Dec 20).
+        LinearLayout[] lang = new LinearLayout[1];
+        lang[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_lang), Language.label(c, Language.current(c)),
+                v -> showLanguagePicker());
+        PdUi.addRow(pg, lang[0]);
         // The Thrumbo in Home's corner (its page opens from there).
         MaterialSwitch pet = PdUi.toggle(c, ThrumboPet.switchedOn());
         pet.setOnCheckedChangeListener((b, on) -> ThrumboPet.setSwitchedOn(on));
-        LinearLayout pr = PdUi.row(c, "Thrumbo on Home", null, pet);
+        LinearLayout pr = PdUi.row(c, c.getString(R.string.pd_set_pet), null, pet);
         pr.setOnClickListener(v -> pet.toggle());
         PdUi.addRow(pg, pr);
         // Home's planet turns slowly, its clouds drift, the rings shimmer and the stars twinkle.
         MaterialSwitch moving = PdUi.toggle(c, PlanetMotion.switchedOn());
         moving.setOnCheckedChangeListener((b, on) -> PlanetMotion.setSwitchedOn(on));
-        LinearLayout mr = PdUi.row(c, "Moving planets", null, moving);
+        LinearLayout mr = PdUi.row(c, c.getString(R.string.pd_set_moving), null, moving);
         mr.setOnClickListener(v -> moving.toggle());
         PdUi.addRow(pg, mr);
         // The launcher's springs, page moves and the press bounce; off, everything switches at once
         // (like Android's Remove animations, for our screens only).
         MaterialSwitch anim = PdUi.toggle(c, Motion.switchedOn());
         anim.setOnCheckedChangeListener((b, on) -> Motion.setSwitchedOn(on));
-        LinearLayout ar = PdUi.row(c, "Animations", null, anim);
+        LinearLayout ar = PdUi.row(c, c.getString(R.string.pd_set_anim), null, anim);
         ar.setOnClickListener(v -> anim.toggle());
         PdUi.addRow(pg, ar);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
@@ -238,7 +243,7 @@ final class SettingsPage {
     private void addDownloads(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
         MaterialSwitch ask = PdUi.toggle(c, DataGuard.asking());
-        LinearLayout ar = PdUi.row(c, "Ask before using mobile data", DataGuard.meta(), ask);
+        LinearLayout ar = PdUi.row(c, c.getString(R.string.pd_set_ask_data), DataGuard.meta(), ask);
         ask.setOnCheckedChangeListener((b, on) -> {
             DataGuard.setAsking(on);
             TextView sub = ar.findViewWithTag("subtitle");
@@ -616,6 +621,19 @@ final class SettingsPage {
                 : AppUpdate.switchedOn() && AppUpdate.upToDate() ? c.getString(R.string.pd_set_app_current) : null;
     }
 
+    /** The launcher's languages, each in its own words; Android reopens the app's screens in the new one. */
+    private void showLanguagePicker() {
+        int cur = Language.current(c);
+        Sheet sh = new Sheet(host, c.getString(R.string.pd_set_lang)).icon(R.drawable.ic_pd_s_globe, Sheet.TINT_AMBER);
+        for (int i = 0; i < Language.TAGS.length; i++) {
+            final int pick = i;
+            sh.option(Language.label(c, i), i == cur, () -> {
+                if (pick != cur) Language.set(c, pick);
+            });
+        }
+        sh.show();
+    }
+
     /** The home-screen icon's colours as a grid of the real icons; the current one is ringed. */
     private void showIconPicker(LinearLayout row) {
         String current = AppIcon.current(c);
@@ -641,14 +659,14 @@ final class SettingsPage {
                 img.setBackground(ring);
             }
             tile.addView(img, new LinearLayout.LayoutParams(PdUi.dp(c, 62), PdUi.dp(c, 62)));
-            android.widget.TextView name = PdUi.oneLine(PdUi.text(c, AppIcon.LABELS[i], 12, id.equals(current) ? 700 : 500,
+            android.widget.TextView name = PdUi.oneLine(PdUi.text(c, AppIcon.label(c, i), 12, id.equals(current) ? 700 : 500,
                     id.equals(current) ? PdUi.AMBER_TEXT : PdUi.MUTED));
             name.setGravity(android.view.Gravity.CENTER);
             name.setPadding(0, PdUi.dp(c, 6), 0, 0);
             tile.addView(name, new LinearLayout.LayoutParams(-1, -2));
             tile.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
             tile.setClickable(true);
-            tile.setContentDescription(AppIcon.LABELS[i]);
+            tile.setContentDescription(AppIcon.label(c, i));
             tile.setOnClickListener(v -> {
                 sheet.dismiss();
                 if (id.equals(current)) return;

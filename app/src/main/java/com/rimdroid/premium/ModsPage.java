@@ -1063,7 +1063,7 @@ final class ModsPage {
         }
         int n = s.offers.size();
         String title = n == 1
-                ? c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, 1, s.offers.get(0).mod.name)
+                ? c.getString(R.string.pd_ms_offer_title_one, s.offers.get(0).mod.name)
                 : c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, n, n);
         if (slimOffer) {
             slimRow(title, c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), true, () -> askSwitch(s, s.offers));
@@ -1202,7 +1202,7 @@ final class ModsPage {
     /** "3 mod updates · Update all". */
     private void fillUpdates(State s, int h) {
         int n = s.outdated.size();
-        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_title, 1, s.outdated.get(0).name)
+        String title = n == 1 ? c.getString(R.string.pd_mu_title_one, s.outdated.get(0).name)
                 : c.getResources().getQuantityString(R.plurals.pd_mu_title, n, n);
         String label = c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
         Runnable go = () -> updateMods(s, s.outdated);

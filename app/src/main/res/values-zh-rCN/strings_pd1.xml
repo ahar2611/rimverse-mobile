@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_short_name">Rimverse</string>
+    <string name="pd_continue">继续</string>
+    <string name="pd_last_played">上次游玩</string>
+    <string name="pd_ready">就绪</string>
+    <string name="pd_play">开始游戏</string>
+    <string name="pd_more">更多</string>
+    <string name="pd_synced">已同步</string>
+    <string name="pd_update_ready">有可用更新</string>
+    <string name="pd_gb_build">版本号 %1$d</string>
+    <string name="pd_gb_steam_has">Steam 上已有 %1$s</string>
+    <string name="pd_gb_steam_untested">Steam 上已有 %1$s，尚未测试</string>
+    <string name="pd_gb_steam_newer_build">Steam 上有更新的版本，尚未测试</string>
+    <string name="pd_gb_installing">RimWorld %1$s，已通过 Rimverse 测试</string>
+    <string name="pd_gb_tested">已通过 Rimverse 测试：%1$s</string>
+    <string name="pd_set_rimworld">RimWorld</string>
+    <string name="pd_gb_state_current">已是最新 · 已通过 Rimverse 测试</string>
+    <string name="pd_gb_state_ready">%1$s 已就绪 · 已通过 Rimverse 测试</string>
+    <string name="pd_gb_state_beta">%1$s 测试版已就绪 · 尚未测试</string>
+    <string name="pd_gb_state_steam_ahead">已是最新 · Steam 的 %1$s 尚未测试</string>
+    <string name="pd_gb_state_newer">比已测试的 %1$s 更新</string>
+    <string name="pd_gu_pill">游戏更新已就绪</string>
+    <string name="pd_gu_pill_beta">游戏测试版已就绪</string>
+    <string name="pd_gu_title_beta">RimWorld %1$s 测试版</string>
+    <string name="pd_gu_meta_beta">Steam 上的最新版本，尚未通过 Rimverse 测试。因为你开启了“获取测试版更新”，所以你会最先拿到。几百 MB，含扩展包会更大。</string>
+    <string name="pd_gu_beta_note">如果出了问题，请在设置里反馈。其他玩家会停留在 %1$s，直到测试版玩家确认这个版本没问题。</string>
+    <string name="pd_gu_pill_progress">正在更新 RimWorld · %1$d%%</string>
+    <string name="pd_gu_pill_installing">正在安装 RimWorld</string>
+    <string name="pd_gu_pill_failed">游戏更新已中断</string>
+    <string name="pd_gu_title">RimWorld %1$s</string>
+    <string name="pd_gu_meta">已通过 Rimverse 测试。需下载几百 MB，含扩展包会更大。</string>
+    <string name="pd_gu_have">你现在是 %1$s。</string>
+    <string name="pd_gu_keep">你的殖民地、设置和模组都会保留。存档会先另存一份。</string>
+    <string name="pd_gu_installing">正在安装</string>
+    <string name="pd_gu_notif">正在更新 RimWorld</string>
+    <string name="pd_gu_done">RimWorld %1$s 已就绪</string>
+    <string name="pd_gu_done_notice">RimWorld %1$s 可以玩了</string>
+    <string name="pd_gu_failed_title">游戏更新已中断</string>
+    <string name="pd_gu_failed_meta">你的游戏没有变化。请在网络稳定时重试。</string>
+    <string name="pd_gu_retry">重试</string>
+    <string name="pd_gu_signed_out">请先在设置里登录 Steam。</string>
+    <string name="pd_gu_no_room_update">空间不足：更新需要约 1.3 GB，当前只剩 %1$s。请先清理空间。</string>
+    <string name="pd_gu_no_room">空间不足：重新安装需要约 1.3 GB，当前只剩 %1$s。请先清理空间。</string>
+    <string name="pd_gu_cant_start">无法开始重新安装：还没拿到 Steam 的版本列表。请联网后重试。</string>
+    <string name="pd_gu_close_game">请先关闭游戏，再进行更新。</string>
+    <string name="pd_dev_repair">重新安装游戏，保留存档和模组</string>
+    <string name="pd_dev_repair_meta">重新装回 RimWorld %1$s。需下载几百 MB，含扩展包会更大。</string>
+    <string name="pd_install">安装</string>
+    <string name="pd_set_privacy_title">隐私</string>
+    <string name="pd_set_privacy_policy">隐私政策</string>
+    <string name="pd_set_licenses_meta">Ludeon 声明和开源许可</string>
+    <plurals name="pd_bh_problems">
+        <item quantity="other">此版本有 %d 个问题反馈</item>
+    </plurals>
+    <string name="pd_new_colony_title">你的第一个殖民地</string>
+    <string name="pd_welcome_label">欢迎</string>
+    <string name="pd_welcome_title">你的殖民地，随时随地。</string>
+    <string name="pd_welcome_meta">先获取 RimWorld 吧。</string>
+    <string name="pd_get_rimworld">获取 RimWorld</string>
+    <string name="pd_menu_classic">经典启动器</string>
+    <string name="pd_menu_add_game">添加一份游戏副本</string>
+    <string name="pd_menu_continue">继续 %1$s</string>
+    <string name="pd_menu_continue_last">继续上一个殖民地</string>
+    <string name="pd_brand">Rimverse</string>
+    <string name="pd_c_title">殖民地</string>
+    <string name="pd_c_synced">%1$s 已同步</string>
+    <string name="pd_c_kept_cloud">%1$s（Steam 云副本）</string>
+    <string name="pd_c_kept_phone">%1$s（本机副本）</string>
+    <string name="pd_cloud_pulling">正在从 Steam 云获取最新存档…</string>
+    <string name="pd_cloud_rejected">请重新登录 Steam，以保持存档同步</string>
+    <plurals name="pd_cloud_pushed">
+        <item quantity="other">已将 %d 个存档上传到 Steam 云</item>
+    </plurals>
+    <string name="pd_set_cloud_sync">与 Steam 云同步存档</string>
+    <string name="pd_set_backup">用手机备份存档</string>
+    <string name="pd_set_backup_meta">你的存档和设置会进入手机备份，换新手机时殖民地也能找回。不包含账号信息。</string>
+    <string name="pd_set_backup_just_now">刚刚</string>
+    <plurals name="pd_set_backup_last">
+        <item quantity="other">上次备份 %1$s，%2$d 个存档，%3$s。</item>
+    </plurals>
+    <plurals name="pd_set_backup_left">
+        <item quantity="other">有 %d 个较旧的存档放不下。</item>
+    </plurals>
+    <plurals name="pd_restored_saves">
+        <item quantity="other">旧手机上的 %d 个存档已找回</item>
+    </plurals>
+    <plurals name="pd_c_count">
+        <item quantity="other">%d 个存档</item>
+    </plurals>
+    <string name="pd_c_cloud">Steam 云</string>
+    <string name="pd_c_empty">保存游戏后，你的殖民地会显示在这里。</string>
+    <string name="pd_c_import">导入</string>
+    <string name="pd_c_backups">备份</string>
+    <string name="pd_c_backups_meta">点一下即可恢复为存档。</string>
+    <string name="pd_c_day">第 %1$d 天</string>
+    <plurals name="pd_c_colonists">
+        <item quantity="other">%1$d 名殖民者</item>
+    </plurals>
+    <plurals name="pd_mf_missing">
+        <item quantity="other">缺少 %1$d 个模组</item>
+    </plurals>
+    <plurals name="pd_mf_extra">
+        <item quantity="other">多出 %1$d 个模组</item>
+    </plurals>
+    <string name="pd_mf_order">模组顺序不同</string>
+    <string name="pd_mf_title">%1$s 用的是其他模组</string>
+    <string name="pd_mf_meta">“修复并游玩”只会改变哪些模组开启，不会删除任何东西。</string>
+    <string name="pd_mf_missing_h">缺少 · %1$d</string>
+    <string name="pd_mf_extra_h">不在此存档中 · %1$d</string>
+    <string name="pd_mf_order_h">顺序</string>
+    <plurals name="pd_mf_order_n">
+        <item quantity="other">%1$d 个模组会恢复到此存档原来的顺序。</item>
+    </plurals>
+    <string name="pd_mf_by">作者 %1$s</string>
+    <string name="pd_mf_download">下载</string>
+    <string name="pd_mf_downloading">下载中</string>
+    <string name="pd_mf_find">查找</string>
+    <string name="pd_mf_added">已添加</string>
+    <string name="pd_mf_turns_on">将开启</string>
+    <string name="pd_mf_not_here">不在这台手机上</string>
+    <string name="pd_mf_off">在此存档中关闭</string>
+    <string name="pd_mf_installed">保持安装</string>
+    <string name="pd_mf_not_now">暂不</string>
+    <string name="pd_mf_fix">修复并游玩</string>
+    <string name="pd_mf_find_desc">在创意工坊查找 %1$s</string>
+    <string name="pd_mf_open_desc">在创意工坊打开 %1$s</string>
+    <string name="pd_mf_download_desc">下载 %1$s</string>
+    <string name="pd_mf_downloading_desc">正在下载 %1$s</string>
+    <string name="pd_mf_added_desc">%1$s 已在这台手机上</string>
+    <string name="pd_mf_failed">无法更改模组列表</string>
+    <string name="pd_wn_title">新内容</string>
+    <string name="pd_wn_version">版本 %1$s</string>
+    <string name="pd_wn_all">全部说明</string>
+    <string name="pd_wn_ok">知道了</string>
+    <string name="pd_set_whats_new">更新后显示新内容</string>
+    <string name="pd_st_title">存储空间</string>
+    <string name="pd_st_back">设置 ›</string>
+    <string name="pd_st_back_a11y">返回设置</string>
+    <string name="pd_st_measuring">正在计算…</string>
+    <string name="pd_st_used">由 Rimverse 占用 · 手机剩余 %1$s</string>
+    <string name="pd_st_game">游戏</string>
+    <string name="pd_st_expansions">扩展包</string>
+    <string name="pd_st_mods">模组</string>
+    <string name="pd_st_saves">存档</string>
+    <string name="pd_st_backups">备份</string>
+    <string name="pd_st_logs">日志</string>
+    <string name="pd_st_caches">缓存</string>
+    <string name="pd_st_app">Rimverse 应用</string>
+    <string name="pd_st_free_up">释放空间</string>
+    <string name="pd_st_cache">清除缓存</string>
+    <string name="pd_st_cache_meta">%1$s。需要时会重新生成。</string>
+    <string name="pd_st_nothing">现在没有可清除的内容</string>
+    <string name="pd_st_clear">清除</string>
+    <string name="pd_st_fix">修复游戏</string>
+    <string name="pd_st_reinstall">重新安装</string>
+    <string name="pd_st_reinstall_title">重新安装 RimWorld？</string>
+    <string name="pd_st_reinstall_meta">在这里的游戏上重新装回 RimWorld %1$s。存档和模组都会保留。需下载几百 MB，含扩展包会更大。</string>
+    <string name="pd_set_show_fps">显示帧率</string>
+    <string name="pd_set_show_fps_meta">游戏角落的小计数器</string>
+    <string name="pd_st_backups_old">删除旧备份</string>
+    <plurals name="pd_st_backups_meta">
+        <item quantity="other">%1$d 个备份，%2$s。每个殖民地保留最新的 %3$d 个。</item>
+    </plurals>
+    <string name="pd_st_review">查看</string>
+    <string name="pd_st_safe">你的存档、模组和游戏本身绝不会从这里被删除。</string>
+    <string name="pd_st_close_game">请先关闭游戏，再清除缓存。</string>
+    <string name="pd_st_wait_download">请等下载完成后再清除缓存。</string>
+    <string name="pd_st_cache_textures">纹理缓存</string>
+    <string name="pd_st_cache_app">下载内容和图片</string>
+    <string name="pd_st_cache_q">清除 %1$s 缓存？</string>
+    <string name="pd_st_cache_q_meta">游戏下次启动可能会稍慢一些。</string>
+    <plurals name="pd_st_backups_q">
+        <item quantity="other">删除 %1$d 个旧备份？</item>
+    </plurals>
+    <plurals name="pd_st_backups_q_meta">
+        <item quantity="other">每个殖民地最新的 %1$d 个备份会保留。</item>
+    </plurals>
+    <string name="pd_st_backup_row">%1$s，%2$s</string>
+    <string name="pd_st_delete">删除</string>
+    <string name="pd_st_freed">已释放 %1$s</string>
+    <string name="pd_st_freed_none">没有删除任何内容</string>
+    <string name="pd_wg_name_small">殖民地</string>
+    <string name="pd_wg_name_wide">殖民地（宽）</string>
+    <string name="pd_wg_desc">上一个殖民地，一点即可继续</string>
+    <string name="pd_wg_continue">继续</string>
+    <string name="pd_wg_start">开始新殖民地</string>
+    <string name="pd_wg_open">打开</string>
+    <string name="pd_wg_label">继续</string>
+    <string name="pd_wg_label_new">就绪</string>
+    <string name="pd_wg_saved">保存于 %1$s</string>
+    <string name="pd_wg_no_save">还没有存档</string>
+    <string name="pd_wg_preview_name">你的殖民地</string>
+    <string name="pd_wg_no_game">安装 RimWorld 后即可游玩</string>
+    <string name="pd_set_bg">主题</string>
+    <string-array name="pd_bg_names">
+        <item>星环世界</item>
+        <item>琥珀世界</item>
+        <item>绯红世界</item>
+    </string-array>
+    <string name="pd_set_save_library">存档的模组提醒</string>
+    <string name="pd_c_latest">最新 · %1$s</string>
+    <string name="pd_c_latest_only">最新</string>
+    <string name="pd_c_back_up">备份</string>
+    <string name="pd_c_play_this">玩这个殖民地</string>
+    <string name="pd_c_export">保存副本到手机</string>
+    <string name="pd_c_delete">删除</string>
+    <string name="pd_c_delete_title">删除 %1$s？</string>
+    <string name="pd_c_delete_title_day">删除 %1$s（第 %2$d 天）？</string>
+    <string name="pd_c_delete_meta">它会移到“备份”，之后还能找回。</string>
+    <string name="pd_c_deleted">已移到备份</string>
+    <string name="pd_c_delete_cloud_meta">在这台手机上它会移到“备份”。全部删除还会从 Steam 云移除，电脑上也找不回来。</string>
+    <string name="pd_c_delete_here">仅在这台手机上</string>
+    <string name="pd_c_delete_everywhere">全部删除</string>
+    <string name="pd_c_deleted_everywhere">已从本机和 Steam 云删除</string>
+    <string name="pd_c_cloud_delete_failed">已移到备份。无法从 Steam 云移除，所以它可能会回来。</string>
+    <string name="pd_c_backed_up">已备份</string>
+    <string name="pd_c_no_backups">还没有备份</string>
+    <string name="pd_c_restored">已恢复为 %1$s</string>
+    <string name="pd_c_imported">已添加存档</string>
+    <string name="pd_c_exported">副本已保存</string>
+    <string name="pd_c_not_a_save">请选择 RimWorld 存档（.rws）。</string>
+    <string name="pd_c_failed">没有成功，请重试。</string>
+    <string name="pd_x_section">内置</string>
+    <string name="pd_x_count">已开启 %1$d / %2$d 个附加功能</string>
+    <string name="pd_x_core">核心</string>
+    <string name="pd_x_extras">附加功能</string>
+    <string name="pd_x_your_mods">你的模组</string>
+    <string name="pd_x_core_ui">Rimverse Mobile UI</string>
+    <string name="pd_x_core_ui_sub">让游戏适合触屏操作</string>
+    <string name="pd_x_core_harmony">Harmony</string>
+    <string name="pd_x_core_harmony_sub">Rimverse Mobile UI 必需</string>
+    <string name="pd_x_aside">%1$s 开启时关闭</string>
+    <string name="pd_x_aside_note">%1$s 开启时会自动让位。</string>
+    <string name="pd_x_adds">新增内容</string>
+    <string name="pd_x_on">开</string>
+    <string name="pd_x_close">关闭</string>
+    <string name="pd_x_bills">清单和研究工具</string>
+    <string name="pd_x_bills_credit">灵感来自 Dubs Mint Menus</string>
+    <string name="pd_x_bills_full">灵感来自 Dubs Mint Menus 和 Nice Bill Tab</string>
+    <string-array name="pd_x_bills_adds">
+        <item>搜索清单、研究和手术</item>
+        <item>在工作台之间复制粘贴清单</item>
+        <item>一次给所有相同工作台添加清单</item>
+        <item>比较清单并查看所需材料</item>
+        <item>排队安排后续研究</item>
+    </string-array>
+    <string name="pd_x_warn">殖民者提醒和概览</string>
+    <string name="pd_x_warn_credit">灵感来自 RimHUD</string>
+    <string name="pd_x_warn_full">灵感来自 RimHUD 和 Color Coded Mood Bar</string>
+    <string-array name="pd_x_warn_adds">
+        <item>需要你关注的殖民者身上有提醒圆点</item>
+        <item>点圆点即可跳到该殖民者</item>
+        <item>殖民者栏显示心情颜色</item>
+        <item>所选殖民者的概览：健康、心情、需求、技能和接下来要做的事</item>
+    </string-array>
+    <string name="pd_x_group">群组命令</string>
+    <string name="pd_x_group_credit">灵感来自 Achtung!</string>
+    <string-array name="pd_x_group_adds">
+        <item>长按菜单里的群组命令</item>
+        <item>强制执行工作，即使在允许区域之外</item>
+        <item>强制期间殖民者卡片上显示图钉</item>
+        <item>征召的队伍移动时保持阵型</item>
+    </string-array>
+    <string name="pd_x_build">建筑排序</string>
+    <string name="pd_x_build_credit">灵感来自 Better Architect Menu</string>
+    <string name="pd_x_build_full">灵感来自 Better Architect Menu 和 Dubs Mint Menus</string>
+    <string-array name="pd_x_build_adds">
+        <item>最常用的建筑排在前面</item>
+        <item>按任意属性排序</item>
+        <item>子分类和科技等级</item>
+        <item>并排比较建筑</item>
+    </string-array>
+    <string name="pd_x_gear">装备和健康详情</string>
+    <string name="pd_x_gear_credit">灵感来自 RPG Style Inventory</string>
+    <string name="pd_x_gear_full">灵感来自 RPG Style Inventory、Nice Inventory Tab、Quality Colors、Who Shot My Leg Off? 和 Bionic Icons</string>
+    <string-array name="pd_x_gear_adds">
+        <item>更大的装备界面，显示什么装在哪里</item>
+        <item>每项属性为何是这个数值</item>
+        <item>物品显示品质颜色</item>
+        <item>健康页显示伤因和植入部件图标</item>
+    </string-array>
+    <string name="pd_x_table">殖民者表格</string>
+    <string name="pd_x_table_credit">灵感来自 Numbers</string>
+    <string-array name="pd_x_table_adds">
+        <item>所有殖民者在一张可排序的表格里</item>
+        <item>自选列并调整顺序</item>
+    </string-array>
+    <string name="pd_x_plant">种植规划</string>
+    <string name="pd_x_plant_credit">灵感来自 Nice Plants Menu</string>
+    <string-array name="pd_x_plant_adds">
+        <item>作物选择器里的规划工具</item>
+        <item>播种前检查霜冻</item>
+    </string-array>
+    <string name="pd_m_title">模组</string>
+    <string name="pd_m_on">已开启 %1$d 个</string>
+    <string name="pd_m_on_short">开</string>
+    <string name="pd_m_off">关</string>
+    <string name="pd_m_by">作者 %1$s</string>
+    <string name="pd_m_built_in">内置</string>
+    <string name="pd_m_always_on">Rimverse Mobile 始终开启</string>
+    <string name="pd_m_needed_on">Rimverse Mobile 需要 Harmony，所以它保持开启</string>
+    <string name="pd_m_harmony">大多数模组都需要</string>
+    <string name="pd_m_search_hint">搜索你的模组</string>
+    <string name="pd_m_no_match">没有匹配“%1$s”的模组</string>
+    <string name="pd_m_empty">还没有模组。去创意工坊添加一些吧。</string>
+    <string name="pd_m_browse">浏览</string>
+    <string name="pd_m_paste">粘贴链接</string>
+    <string name="pd_m_add_title">从创意工坊添加</string>
+    <string name="pd_m_add_meta">在 Steam 里复制模组链接，再粘贴到这里。或者直接浏览创意工坊。</string>
+    <string name="pd_m_paste_none">请先复制模组的创意工坊链接。</string>
+    <plurals name="pd_m_sorted_n">
+        <item quantity="other">已开启 %d 个模组 · 加载顺序已排好，无冲突</item>
+    </plurals>
+    <string name="pd_m_none_on">所有模组都已关闭</string>
+    <string name="pd_m_missing">缺少：%1$s</string>
+    <string name="pd_m_incompatible">互不兼容：%1$s</string>
+</resources>

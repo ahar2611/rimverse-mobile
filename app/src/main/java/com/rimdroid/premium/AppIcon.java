@@ -1,5 +1,6 @@
 package com.rimdroid.premium;
 
+import com.rimdroid.R;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
@@ -51,9 +52,15 @@ final class AppIcon {
                 || (st == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && id.equals(IDS[0]));
     }
 
-    static String label(String id) {
-        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return LABELS[i];
-        return LABELS[0];
+    static String label(Context c, String id) {
+        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return label(c, i);
+        return label(c, 0);
+    }
+
+    /** The icon's name in the app's language (pd_icon_<id>). */
+    static String label(Context c, int i) {
+        int res = c.getResources().getIdentifier("pd_icon_" + IDS[i], "string", c.getPackageName());
+        return res != 0 ? c.getString(res) : LABELS[i];
     }
 
     static int mipmap(Context c, String id) {

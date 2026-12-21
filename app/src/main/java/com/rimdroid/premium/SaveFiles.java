@@ -1,5 +1,6 @@
 package com.rimdroid.premium;
 
+import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 
 import java.io.File;
@@ -73,7 +74,7 @@ final class SaveFiles {
         Arrays.sort(fs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
         for (File f : fs) {
             Info i = info(f);
-            Save s = new Save(f, i.colony != null ? i.colony : "Your colony", i.day);
+            Save s = new Save(f, i.colony != null ? i.colony : com.rimdroid.RimDroidApplication.APP.getString(R.string.pd_your_colony), i.day);
             s.storyteller = i.storyteller;
             s.modIds = i.modIds;
             s.modNames = i.modNames;

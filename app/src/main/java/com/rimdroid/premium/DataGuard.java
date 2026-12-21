@@ -53,9 +53,9 @@ final class DataGuard {
     /** Settings' line under the switch. */
     static String meta() {
         switch (always()) {
-            case "wifi": return "Big downloads always wait for Wi-Fi";
-            case "mobile": return "Big downloads always use mobile data";
-            default: return "Downloads over 50 MB";
+            case "wifi": return com.rimdroid.RimDroidApplication.APP.getString(R.string.pd_dg_meta_wifi);
+            case "mobile": return com.rimdroid.RimDroidApplication.APP.getString(R.string.pd_dg_meta_mobile);
+            default: return com.rimdroid.RimDroidApplication.APP.getString(R.string.pd_dg_meta);
         }
     }
 
@@ -80,19 +80,19 @@ final class DataGuard {
         }
         LinearLayout rows = PdUi.group(a);
         MaterialSwitch remember = PdUi.toggle(a, false);
-        LinearLayout rr = PdUi.row(a, "Don't ask again", "You can change this in Settings", remember);
+        LinearLayout rr = PdUi.row(a, a.getString(R.string.pd_dg_remember), a.getString(R.string.pd_dg_remember_meta), remember);
         rr.setOnClickListener(v -> remember.toggle());
         PdUi.addRow(rows, rr);
-        String size = bytes >= 0 ? "This download is about " + Formatter.formatShortFileSize(a, bytes) + ". " : "This download is big. ";
-        new Sheet(a, "You're on mobile data")
+        String message = bytes >= 0 ? a.getString(R.string.pd_dg_msg_size, Formatter.formatShortFileSize(a, bytes)) : a.getString(R.string.pd_dg_msg);
+        new Sheet(a, a.getString(R.string.pd_dg_title))
                 .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
-                .message(size + "Wait for Wi-Fi, and it starts by itself as soon as you're back on it.")
+                .message(message)
                 .content(rows)
-                .other("Use mobile data", () -> {
+                .other(a.getString(R.string.pd_dg_use_mobile), () -> {
                     if (remember.isChecked()) prefs().edit().putString(KEY_ALWAYS, "mobile").apply();
                     go.run();
                 })
-                .confirm("Wait for Wi-Fi", false, () -> {
+                .confirm(a.getString(R.string.pd_dg_wait), false, () -> {
                     if (remember.isChecked()) prefs().edit().putString(KEY_ALWAYS, "wifi").apply();
                     waitForWifi(a, go);
                     say(a);
@@ -101,8 +101,8 @@ final class DataGuard {
     }
 
     private static void say(Activity a) {
-        if (a instanceof PremiumActivity) ((PremiumActivity) a).say("Waiting for Wi-Fi. It starts by itself.", Haptics.TAP);
-        else android.widget.Toast.makeText(a, "Waiting for Wi-Fi. It starts by itself.", android.widget.Toast.LENGTH_SHORT).show();
+        if (a instanceof PremiumActivity) ((PremiumActivity) a).say(a.getString(R.string.pd_dg_waiting), Haptics.TAP);
+        else android.widget.Toast.makeText(a, a.getString(R.string.pd_dg_waiting), android.widget.Toast.LENGTH_SHORT).show();
     }
 
     /** Whether a download waits for Wi-Fi now (the Workshop and the update card can say so). */

@@ -1,5 +1,6 @@
 package com.rimdroid.premium;
 
+import com.rimdroid.R;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -152,7 +153,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         // Also while only signing in: approving means switching to the Steam app, and in the
         // background, without this, the connection drops and Steam asks for approval again.
         try {
-            DownloadKeepAliveService.start(app, signInOnly ? "Signing in to Steam" : "Getting RimWorld ready");
+            DownloadKeepAliveService.start(app, app.getString(signInOnly ? R.string.pd_setup_steam_sign_in : R.string.pd_dl_game));
         } catch (RuntimeException e) {
             Log.w(TAG, "keep-alive refused", e);
         }
@@ -184,7 +185,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         buildVersion = null;
         set(Phase.DOWNLOADING);
         try {
-            DownloadKeepAliveService.start(app, "Getting RimWorld ready");
+            DownloadKeepAliveService.start(app, app.getString(R.string.pd_dl_game));
         } catch (RuntimeException e) {
             Log.w(TAG, "keep-alive refused", e);
         }
@@ -221,7 +222,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                 InstallerService.busy = false;
                 copy.delete();
                 DownloadKeepAliveService.stop(a);
-                fail(e.getMessage() != null ? e.getMessage() : "The copy stopped");
+                fail(e.getMessage() != null ? e.getMessage() : com.rimdroid.RimDroidApplication.APP.getString(R.string.pd_setup_copy_stopped));
             }
         }, "rd-premium-file").start();
     }
@@ -244,7 +245,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         expansions.clear();
         buildVersion = null;
         try {
-            DownloadKeepAliveService.start(app, "Getting RimWorld ready");
+            DownloadKeepAliveService.start(app, app.getString(R.string.pd_dl_game));
         } catch (RuntimeException e) {
             Log.w(TAG, "keep-alive refused", e);
         }

@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_short_name">Rimverse</string>
+    <string name="pd_continue">Continuar</string>
+    <string name="pd_last_played">Último jogo</string>
+    <string name="pd_ready">Pronto</string>
+    <string name="pd_play">Jogar</string>
+    <string name="pd_more">Mais</string>
+    <string name="pd_synced">Sincronizado</string>
+    <string name="pd_update_ready">Atualização pronta</string>
+    <string name="pd_gb_build">build %1$d</string>
+    <string name="pd_gb_steam_has">A Steam tem a %1$s</string>
+    <string name="pd_gb_steam_untested">A Steam tem a %1$s, ainda não testada</string>
+    <string name="pd_gb_steam_newer_build">A Steam tem uma build mais nova, ainda não testada</string>
+    <string name="pd_gb_installing">RimWorld %1$s, testada com o Rimverse</string>
+    <string name="pd_gb_tested">Testada com o Rimverse: %1$s</string>
+    <string name="pd_set_rimworld">RimWorld</string>
+    <string name="pd_gb_state_current">Atualizado · testado com o Rimverse</string>
+    <string name="pd_gb_state_ready">%1$s pronta · testada com o Rimverse</string>
+    <string name="pd_gb_state_beta">Beta %1$s pronta · ainda não testada</string>
+    <string name="pd_gb_state_steam_ahead">Atualizado · a %1$s da Steam ainda não foi testada</string>
+    <string name="pd_gb_state_newer">Mais nova que a %1$s testada</string>
+    <string name="pd_gu_pill">Atualização do jogo pronta</string>
+    <string name="pd_gu_pill_beta">Beta do jogo pronta</string>
+    <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
+    <string name="pd_gu_meta_beta">A build mais nova da Steam, ainda não testada com o Rimverse. Você recebe primeiro porque Receber atualizações beta está ligado. Algumas centenas de MB, mais com expansões.</string>
+    <string name="pd_gu_beta_note">Se algo quebrar, avise pelas Configurações. Todos os outros ficam na %1$s até os jogadores beta confirmarem esta.</string>
+    <string name="pd_gu_pill_progress">Atualizando o RimWorld · %1$d%%</string>
+    <string name="pd_gu_pill_installing">Instalando o RimWorld</string>
+    <string name="pd_gu_pill_failed">A atualização do jogo parou</string>
+    <string name="pd_gu_title">RimWorld %1$s</string>
+    <string name="pd_gu_meta">Testada com o Rimverse. Algumas centenas de MB para baixar, mais com expansões.</string>
+    <string name="pd_gu_have">Você está na %1$s agora.</string>
+    <string name="pd_gu_keep">Suas colônias, configurações e mods ficam. Os jogos salvos são copiados antes.</string>
+    <string name="pd_gu_installing">Instalando</string>
+    <string name="pd_gu_notif">Atualizando o RimWorld</string>
+    <string name="pd_gu_done">RimWorld %1$s está pronto</string>
+    <string name="pd_gu_done_notice">RimWorld %1$s está pronto para jogar</string>
+    <string name="pd_gu_failed_title">A atualização do jogo parou</string>
+    <string name="pd_gu_failed_meta">Seu jogo ficou como estava. Tente de novo com uma conexão estável.</string>
+    <string name="pd_gu_retry">Tentar de novo</string>
+    <string name="pd_gu_signed_out">Entre na Steam nas Configurações primeiro.</string>
+    <string name="pd_gu_no_room_update">Sem espaço: a atualização precisa de cerca de 1,3 GB e há %1$s livres. Libere espaço primeiro.</string>
+    <string name="pd_gu_no_room">Sem espaço: reinstalar precisa de cerca de 1,3 GB e há %1$s livres. Libere espaço primeiro.</string>
+    <string name="pd_gu_cant_start">Não dá para reinstalar: a lista de builds da Steam ainda não chegou. Tente de novo com conexão.</string>
+    <string name="pd_gu_close_game">Feche o jogo primeiro e depois atualize.</string>
+    <string name="pd_dev_repair">Reinstalar o jogo, mantendo jogos salvos e mods</string>
+    <string name="pd_dev_repair_meta">Coloca o RimWorld %1$s de volta. Algumas centenas de MB para baixar, mais com expansões.</string>
+    <string name="pd_install">Instalar</string>
+    <string name="pd_set_privacy_title">Privacidade</string>
+    <string name="pd_set_privacy_policy">Política de privacidade</string>
+    <string name="pd_set_licenses_meta">Aviso da Ludeon e licenças de código aberto</string>
+    <plurals name="pd_bh_problems">
+        <item quantity="one">%d relato de problema nesta build</item>
+        <item quantity="other">%d relatos de problemas nesta build</item>
+    </plurals>
+    <string name="pd_new_colony_title">Sua primeira colônia</string>
+    <string name="pd_welcome_label">Boas-vindas</string>
+    <string name="pd_welcome_title">Sua colônia, em qualquer lugar.</string>
+    <string name="pd_welcome_meta">Pegue o RimWorld para começar.</string>
+    <string name="pd_get_rimworld">Pegar o RimWorld</string>
+    <string name="pd_menu_classic">Launcher clássico</string>
+    <string name="pd_menu_add_game">Adicionar uma cópia do jogo</string>
+    <string name="pd_menu_continue">Continuar %1$s</string>
+    <string name="pd_menu_continue_last">Continuar a última colônia</string>
+    <string name="pd_brand">Rimverse</string>
+    <string name="pd_c_title">Colônias</string>
+    <string name="pd_c_synced">sincronizado %1$s</string>
+    <string name="pd_c_kept_cloud">%1$s (cópia da Steam Cloud)</string>
+    <string name="pd_c_kept_phone">%1$s (cópia deste celular)</string>
+    <string name="pd_cloud_pulling">Trazendo seus últimos jogos salvos da Steam Cloud…</string>
+    <string name="pd_cloud_rejected">Entre na Steam de novo para manter seus jogos salvos sincronizados</string>
+    <plurals name="pd_cloud_pushed">
+        <item quantity="one">%d jogo salvo enviado para a Steam Cloud</item>
+        <item quantity="other">%d jogos salvos enviados para a Steam Cloud</item>
+    </plurals>
+    <string name="pd_set_cloud_sync">Sincronizar jogos salvos com a Steam Cloud</string>
+    <string name="pd_set_backup">Fazer backup dos jogos salvos com o celular</string>
+    <string name="pd_set_backup_meta">Seus jogos salvos e configurações entram no backup do celular, então um celular novo recebe suas colônias de volta. Sem dados da conta.</string>
+    <string name="pd_set_backup_just_now">agora mesmo</string>
+    <plurals name="pd_set_backup_last">
+        <item quantity="one">Último backup %1$s, %2$d jogo salvo, %3$s.</item>
+        <item quantity="other">Último backup %1$s, %2$d jogos salvos, %3$s.</item>
+    </plurals>
+    <plurals name="pd_set_backup_left">
+        <item quantity="one">%d jogo salvo antigo não coube.</item>
+        <item quantity="other">%d jogos salvos antigos não couberam.</item>
+    </plurals>
+    <plurals name="pd_restored_saves">
+        <item quantity="one">%d jogo salvo do seu celular antigo voltou</item>
+        <item quantity="other">%d jogos salvos do seu celular antigo voltaram</item>
+    </plurals>
+    <plurals name="pd_c_count">
+        <item quantity="one">%d jogo salvo</item>
+        <item quantity="other">%d jogos salvos</item>
+    </plurals>
+    <string name="pd_c_cloud">Steam Cloud</string>
+    <string name="pd_c_empty">Suas colônias aparecem aqui quando você salvar um jogo.</string>
+    <string name="pd_c_import">Importar</string>
+    <string name="pd_c_backups">Backups</string>
+    <string name="pd_c_backups_meta">Toque em um para trazê-lo de volta como jogo salvo.</string>
+    <string name="pd_c_day">Dia %1$d</string>
+    <plurals name="pd_c_colonists">
+        <item quantity="one">%1$d colono</item>
+        <item quantity="other">%1$d colonos</item>
+    </plurals>
+    <plurals name="pd_mf_missing">
+        <item quantity="one">%1$d mod faltando</item>
+        <item quantity="other">%1$d mods faltando</item>
+    </plurals>
+    <plurals name="pd_mf_extra">
+        <item quantity="one">%1$d mod a mais</item>
+        <item quantity="other">%1$d mods a mais</item>
+    </plurals>
+    <string name="pd_mf_order">A ordem dos mods é diferente</string>
+    <string name="pd_mf_title">%1$s usava outros mods</string>
+    <string name="pd_mf_meta">Corrigir e jogar só muda quais mods estão ligados. Nada é apagado.</string>
+    <string name="pd_mf_missing_h">Faltando · %1$d</string>
+    <string name="pd_mf_extra_h">Não estão neste jogo salvo · %1$d</string>
+    <string name="pd_mf_order_h">Ordem</string>
+    <plurals name="pd_mf_order_n">
+        <item quantity="one">%1$d mod volta para a ordem que este jogo salvo tinha.</item>
+        <item quantity="other">%1$d mods voltam para a ordem que este jogo salvo tinha.</item>
+    </plurals>
+    <string name="pd_mf_by">por %1$s</string>
+    <string name="pd_mf_download">Baixar</string>
+    <string name="pd_mf_downloading">Baixando</string>
+    <string name="pd_mf_find">Procurar</string>
+    <string name="pd_mf_added">Adicionado</string>
+    <string name="pd_mf_turns_on">Vai ligar</string>
+    <string name="pd_mf_not_here">Não está neste celular</string>
+    <string name="pd_mf_off">Desligado para este jogo salvo</string>
+    <string name="pd_mf_installed">Continua instalado</string>
+    <string name="pd_mf_not_now">Agora não</string>
+    <string name="pd_mf_fix">Corrigir e jogar</string>
+    <string name="pd_mf_find_desc">Procurar %1$s na Oficina</string>
+    <string name="pd_mf_open_desc">Abrir %1$s na Oficina</string>
+    <string name="pd_mf_download_desc">Baixar %1$s</string>
+    <string name="pd_mf_downloading_desc">Baixando %1$s</string>
+    <string name="pd_mf_added_desc">%1$s já está neste celular</string>
+    <string name="pd_mf_failed">Não foi possível mudar a lista de mods</string>
+    <string name="pd_wn_title">Novidades</string>
+    <string name="pd_wn_version">Versão %1$s</string>
+    <string name="pd_wn_all">Todas as notas</string>
+    <string name="pd_wn_ok">Entendi</string>
+    <string name="pd_set_whats_new">Novidades depois das atualizações</string>
+    <string name="pd_st_title">Armazenamento</string>
+    <string name="pd_st_back">Configurações ›</string>
+    <string name="pd_st_back_a11y">Voltar às Configurações</string>
+    <string name="pd_st_measuring">Medindo…</string>
+    <string name="pd_st_used">usado pelo Rimverse · %1$s livres no celular</string>
+    <string name="pd_st_game">Jogo</string>
+    <string name="pd_st_expansions">Expansões</string>
+    <string name="pd_st_mods">Mods</string>
+    <string name="pd_st_saves">Jogos salvos</string>
+    <string name="pd_st_backups">Backups</string>
+    <string name="pd_st_logs">Logs</string>
+    <string name="pd_st_caches">Caches</string>
+    <string name="pd_st_app">App Rimverse</string>
+    <string name="pd_st_free_up">Liberar espaço</string>
+    <string name="pd_st_cache">Limpar caches</string>
+    <string name="pd_st_cache_meta">%1$s. Refeitos quando necessário.</string>
+    <string name="pd_st_nothing">Nada para limpar agora</string>
+    <string name="pd_st_clear">Limpar</string>
+    <string name="pd_st_fix">Consertar o jogo</string>
+    <string name="pd_st_reinstall">Reinstalar</string>
+    <string name="pd_st_reinstall_title">Reinstalar o RimWorld?</string>
+    <string name="pd_st_reinstall_meta">Coloca o RimWorld %1$s de volta por cima do jogo daqui. Seus jogos salvos e mods ficam. Algumas centenas de MB para baixar, mais com expansões.</string>
+    <string name="pd_set_show_fps">Mostrar FPS</string>
+    <string name="pd_set_show_fps_meta">Um contador pequeno no canto do jogo</string>
+    <string name="pd_st_backups_old">Apagar backups antigos</string>
+    <plurals name="pd_st_backups_meta">
+        <item quantity="one">%1$d backup, %2$s. Guarda os %3$d mais novos de cada colônia.</item>
+        <item quantity="other">%1$d backups, %2$s. Guarda os %3$d mais novos de cada colônia.</item>
+    </plurals>
+    <string name="pd_st_review">Revisar</string>
+    <string name="pd_st_safe">Seus jogos salvos, mods e o jogo nunca são apagados daqui.</string>
+    <string name="pd_st_close_game">Feche o jogo primeiro e depois limpe os caches.</string>
+    <string name="pd_st_wait_download">Espere o download terminar e depois limpe os caches.</string>
+    <string name="pd_st_cache_textures">Cache de texturas</string>
+    <string name="pd_st_cache_app">Downloads e imagens</string>
+    <string name="pd_st_cache_q">Limpar %1$s de caches?</string>
+    <string name="pd_st_cache_q_meta">O jogo pode demorar um pouco mais para abrir uma vez.</string>
+    <plurals name="pd_st_backups_q">
+        <item quantity="one">Apagar %1$d backup antigo?</item>
+        <item quantity="other">Apagar %1$d backups antigos?</item>
+    </plurals>
+    <plurals name="pd_st_backups_q_meta">
+        <item quantity="one">O backup mais novo de cada colônia fica.</item>
+        <item quantity="other">Os %1$d backups mais novos de cada colônia ficam.</item>
+    </plurals>
+    <string name="pd_st_backup_row">%1$s, %2$s</string>
+    <string name="pd_st_delete">Apagar</string>
+    <string name="pd_st_freed">%1$s liberados</string>
+    <string name="pd_st_freed_none">Nada foi removido</string>
+    <string name="pd_wg_name_small">Colônia</string>
+    <string name="pd_wg_name_wide">Colônia, largo</string>
+    <string name="pd_wg_desc">Sua última colônia, a um toque de Continuar</string>
+    <string name="pd_wg_continue">Continuar</string>
+    <string name="pd_wg_start">Começar uma colônia</string>
+    <string name="pd_wg_open">Abrir</string>
+    <string name="pd_wg_label">CONTINUAR</string>
+    <string name="pd_wg_label_new">PRONTO</string>
+    <string name="pd_wg_saved">Salvo %1$s</string>
+    <string name="pd_wg_no_save">Nenhum jogo salvo ainda</string>
+    <string name="pd_wg_preview_name">Sua colônia</string>
+    <string name="pd_wg_no_game">Instale o RimWorld para jogar</string>
+    <string name="pd_set_bg">Tema</string>
+    <string-array name="pd_bg_names">
+        <item>Mundo com anéis</item>
+        <item>Mundo âmbar</item>
+        <item>Mundo carmesim</item>
+    </string-array>
+    <string name="pd_set_save_library">Avisos de mods nos jogos salvos</string>
+    <string name="pd_c_latest">Mais recente · %1$s</string>
+    <string name="pd_c_latest_only">Mais recente</string>
+    <string name="pd_c_back_up">Fazer backup</string>
+    <string name="pd_c_play_this">Jogar esta colônia</string>
+    <string name="pd_c_export">Salvar uma cópia no celular</string>
+    <string name="pd_c_delete">Apagar</string>
+    <string name="pd_c_delete_title">Apagar %1$s?</string>
+    <string name="pd_c_delete_title_day">Apagar %1$s (dia %2$d)?</string>
+    <string name="pd_c_delete_meta">Vai para Backups, então você pode trazer de volta depois.</string>
+    <string name="pd_c_deleted">Movido para Backups</string>
+    <string name="pd_c_delete_cloud_meta">Neste celular vai para Backups. Apagar em todo lugar também tira da Steam Cloud, então seu PC não vai recuperar.</string>
+    <string name="pd_c_delete_here">Só neste celular</string>
+    <string name="pd_c_delete_everywhere">Apagar em todo lugar</string>
+    <string name="pd_c_deleted_everywhere">Apagado aqui e na Steam Cloud</string>
+    <string name="pd_c_cloud_delete_failed">Movido para Backups. Não deu para tirar da Steam Cloud, então pode voltar.</string>
+    <string name="pd_c_backed_up">Backup feito</string>
+    <string name="pd_c_no_backups">Nenhum backup ainda</string>
+    <string name="pd_c_restored">Restaurado como %1$s</string>
+    <string name="pd_c_imported">Jogo salvo adicionado</string>
+    <string name="pd_c_exported">Cópia salva</string>
+    <string name="pd_c_not_a_save">Escolha um jogo salvo do RimWorld (.rws).</string>
+    <string name="pd_c_failed">Não deu certo. Tente de novo.</string>
+    <string name="pd_x_section">Embutido</string>
+    <string name="pd_x_count">%1$d de %2$d extras ligados</string>
+    <string name="pd_x_core">Base</string>
+    <string name="pd_x_extras">Extras</string>
+    <string name="pd_x_your_mods">Seus mods</string>
+    <string name="pd_x_core_ui">Rimverse Mobile UI</string>
+    <string name="pd_x_core_ui_sub">Deixa o jogo fácil de usar no toque</string>
+    <string name="pd_x_core_harmony">Harmony</string>
+    <string name="pd_x_core_harmony_sub">Necessário para o Rimverse Mobile UI</string>
+    <string name="pd_x_aside">Desligado enquanto %1$s estiver ligado</string>
+    <string name="pd_x_aside_note">Sai do caminho sozinho enquanto %1$s estiver ligado.</string>
+    <string name="pd_x_adds">O que adiciona</string>
+    <string name="pd_x_on">Ligado</string>
+    <string name="pd_x_close">Fechar</string>
+    <string name="pd_x_bills">Ferramentas de pedidos e pesquisa</string>
+    <string name="pd_x_bills_credit">Inspirado em Dubs Mint Menus</string>
+    <string name="pd_x_bills_full">Inspirado em Dubs Mint Menus e Nice Bill Tab</string>
+    <string-array name="pd_x_bills_adds">
+        <item>Buscar pedidos, pesquisas e cirurgias</item>
+        <item>Copiar e colar pedidos entre bancadas</item>
+        <item>Adicionar um pedido a todas as bancadas iguais</item>
+        <item>Comparar pedidos e ver do que precisam</item>
+        <item>Pôr pesquisas na fila</item>
+    </string-array>
+    <string name="pd_x_warn">Avisos e resumo dos colonos</string>
+    <string name="pd_x_warn_credit">Inspirado em RimHUD</string>
+    <string name="pd_x_warn_full">Inspirado em RimHUD e Color Coded Mood Bar</string>
+    <string-array name="pd_x_warn_adds">
+        <item>Um ponto de aviso nos colonos que precisam de você</item>
+        <item>Toque no ponto para ir até eles</item>
+        <item>Cores de humor na barra de colonos</item>
+        <item>Um resumo do colono selecionado: saúde, humor, necessidades, habilidades e o que vem a seguir</item>
+    </string-array>
+    <string name="pd_x_group">Ordens em grupo</string>
+    <string name="pd_x_group_credit">Inspirado em Achtung!</string>
+    <string-array name="pd_x_group_adds">
+        <item>Ordens em grupo no menu de toque longo</item>
+        <item>Forçar um trabalho, mesmo fora das áreas permitidas</item>
+        <item>Um alfinete no cartão do colono enquanto forçado</item>
+        <item>Grupos recrutados mantêm a formação ao se mover</item>
+    </string-array>
+    <string name="pd_x_build">Organização de construções</string>
+    <string name="pd_x_build_credit">Inspirado em Better Architect Menu</string>
+    <string name="pd_x_build_full">Inspirado em Better Architect Menu e Dubs Mint Menus</string>
+    <string-array name="pd_x_build_adds">
+        <item>Construções mais usadas primeiro</item>
+        <item>Ordenar por qualquer atributo</item>
+        <item>Subcategorias e níveis tecnológicos</item>
+        <item>Comparar construções lado a lado</item>
+    </string-array>
+    <string name="pd_x_gear">Detalhes de equipamento e saúde</string>
+    <string name="pd_x_gear_credit">Inspirado em RPG Style Inventory</string>
+    <string name="pd_x_gear_full">Inspirado em RPG Style Inventory, Nice Inventory Tab, Quality Colors, Who Shot My Leg Off? e Bionic Icons</string>
+    <string-array name="pd_x_gear_adds">
+        <item>Uma visão maior do equipamento, com o que vai onde</item>
+        <item>Por que cada atributo tem o valor que tem</item>
+        <item>Cores de qualidade nos itens</item>
+        <item>Causas de ferimentos e ícones de partes adicionadas em Saúde</item>
+    </string-array>
+    <string name="pd_x_table">Tabela de colonos</string>
+    <string name="pd_x_table_credit">Inspirado em Numbers</string>
+    <string-array name="pd_x_table_adds">
+        <item>Todos os colonos numa tabela que dá para ordenar</item>
+        <item>Escolha e ordene as colunas que quiser</item>
+    </string-array>
+    <string name="pd_x_plant">Planejador de plantio</string>
+    <string name="pd_x_plant_credit">Inspirado em Nice Plants Menu</string>
+    <string-array name="pd_x_plant_adds">
+        <item>Um planejador no seletor de plantas</item>
+        <item>Uma checagem de geada antes de semear</item>
+    </string-array>
+    <string name="pd_m_title">Mods</string>
+    <string name="pd_m_on">%1$d ligados</string>
+    <string name="pd_m_on_short">Ligado</string>
+    <string name="pd_m_off">Desligado</string>
+    <string name="pd_m_by">por %1$s</string>
+    <string name="pd_m_built_in">Embutido</string>
+    <string name="pd_m_always_on">O Rimverse Mobile está sempre ligado</string>
+    <string name="pd_m_needed_on">O Rimverse Mobile precisa do Harmony, então ele fica ligado</string>
+    <string name="pd_m_harmony">Necessário para a maioria dos mods</string>
+    <string name="pd_m_search_hint">Buscar nos seus mods</string>
+    <string name="pd_m_no_match">Nenhum mod corresponde a \"%1$s\"</string>
+    <string name="pd_m_empty">Nenhum mod ainda. Adicione alguns pela Oficina.</string>
+    <string name="pd_m_browse">Explorar</string>
+    <string name="pd_m_paste">Colar link</string>
+    <string name="pd_m_add_title">Adicionar pela Oficina</string>
+    <string name="pd_m_add_meta">Copie o link de um mod na Steam e cole aqui. Ou explore a Oficina.</string>
+    <string name="pd_m_paste_none">Copie primeiro o link da Oficina de um mod.</string>
+    <plurals name="pd_m_sorted_n">
+        <item quantity="one">%d mod ligado · ordem de carregamento organizada, sem conflitos</item>
+        <item quantity="other">%d mods ligados · ordem de carregamento organizada, sem conflitos</item>
+    </plurals>
+    <string name="pd_m_none_on">Todos os mods estão desligados</string>
+    <string name="pd_m_missing">Faltando: %1$s</string>
+    <string name="pd_m_incompatible">Não funcionam juntos: %1$s</string>
+</resources>

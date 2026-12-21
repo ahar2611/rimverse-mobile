@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pd_dg_meta_wifi">大型下载始终等待 Wi-Fi</string>
+    <string name="pd_dg_meta_mobile">大型下载始终使用移动数据</string>
+    <string name="pd_dg_meta">超过 50 MB 的下载</string>
+    <string name="pd_dg_remember">不再询问</string>
+    <string name="pd_dg_remember_meta">可以在设置中更改</string>
+    <string name="pd_dg_title">你正在使用移动数据</string>
+    <string name="pd_dg_msg_size">这次下载约 %1$s。等待 Wi-Fi，重新连上后会自动开始。</string>
+    <string name="pd_dg_msg">这次下载比较大。等待 Wi-Fi，重新连上后会自动开始。</string>
+    <string name="pd_dg_use_mobile">使用移动数据</string>
+    <string name="pd_dg_wait">等待 Wi-Fi</string>
+    <string name="pd_dg_waiting">正在等待 Wi-Fi，会自动开始。</string>
+    <string name="pd_ago_now">刚刚</string>
+    <string name="pd_ago_min">%1$d 分钟前</string>
+    <string name="pd_ago_h">%1$d 小时前</string>
+    <string name="pd_ago_yesterday">昨天</string>
+    <plurals name="pd_ago_days">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <string name="pd_your_colony">你的殖民地</string>
+    <string name="pd_th_settings">Thrumbo 设置</string>
+    <string name="pd_th_happiness">开心值</string>
+    <string name="pd_th_tummy">肚子</string>
+    <string name="pd_th_feed">喂食</string>
+    <string name="pd_th_pat">摸摸</string>
+    <plurals name="pd_th_friends">
+        <item quantity="other">%1$s · 已经做了 %2$d 天朋友</item>
+    </plurals>
+    <string name="pd_th_loves">最爱被摸摸</string>
+    <string name="pd_th_wants">想被摸摸</string>
+    <string name="pd_th_berries">%1$d / %2$d 颗浆果</string>
+    <string name="pd_th_left">还剩 %1$d</string>
+    <string name="pd_th_full">吃饱了</string>
+    <string name="pd_th_opens_discord">在 Discord 中打开</string>
+    <string name="pd_th_update">更新</string>
+    <string name="pd_th_quiet">今天没有新消息。边缘世界一切平静。</string>
+    <string name="pd_th_no_discord">这里没有能打开 Discord 链接的应用</string>
+    <string-array name="pd_th_eat_nap">
+        <item>嗯……浆果……呼呼</item>
+        <item>*迷迷糊糊地嚼着*</item>
+        <item>吧唧……呼呼</item>
+    </string-array>
+    <string-array name="pd_th_eat">
+        <item>好吃！谢谢！</item>
+        <item>嗯，是多汁的那种！</item>
+        <item>史上最好吃的浆果。</item>
+    </string-array>
+    <string name="pd_th_full_say">我吃饱啦！明天再吃浆果。</string>
+    <string-array name="pd_th_pat_nap">
+        <item>嗯……呼呼</item>
+        <item>*开心地打呼*</item>
+        <item>再睡五分钟……</item>
+    </string-array>
+    <string-array name="pd_th_pat_lines">
+        <item>嘿嘿，好痒！</item>
+        <item>再来，拜托！</item>
+        <item>你最好了。</item>
+    </string-array>
+    <string name="pd_th_cd">Thrumbo。点它摸摸，点灌木丛喂食。</string>
+    <string name="pd_th_icon_news">Thrumbo，有新消息</string>
+    <string name="pd_th_icon_nap">Thrumbo，正在打盹</string>
+    <string name="pd_th_mood_sleepy">困了</string>
+    <string name="pd_th_mood_happy">开心</string>
+    <string name="pd_th_mood_content">满足</string>
+    <string name="pd_th_mood_missed">想你了</string>
+    <string name="pd_th_news_sync">存档已与 Steam 云同步</string>
+    <string name="pd_th_news_update">更新已就绪</string>
+    <string name="pd_th_news_day">%1$s 已到第 %2$d 天</string>
+    <string name="pd_th_hi_nap">呼呼……哦，嗨。我只是在让我的角歇一歇。</string>
+    <string name="pd_th_hi_update">嘘！有个更新在等你。</string>
+    <string name="pd_th_hi_day10">已经第 %1$d 天了！你的殖民地发展得很好。</string>
+    <string name="pd_th_hi_berry">我现在真想吃颗浆果。</string>
+    <string name="pd_th_hi_missed">你回来啦！我好想你。</string>
+    <string name="pd_th_hi_day">第 %1$d 天！你的殖民者有你真幸运。</string>
+    <string name="pd_th_hi">嗨！真高兴你来了。</string>
+    <string name="pd_rpi_app">应用</string>
+    <string name="pd_rpi_phone">手机</string>
+    <string name="pd_rpi_chip">芯片</string>
+    <string name="pd_rpi_memory">内存（GB）</string>
+    <string name="pd_rpi_graphics">显卡</string>
+    <string name="pd_rpi_build">版本</string>
+    <string name="pd_rpi_updates">更新</string>
+    <string name="pd_setup_steam_sign_in">正在登录 Steam</string>
+    <string name="pd_setup_copy_stopped">复制中断了</string>
+    <string name="pd_icon_midnight">午夜</string>
+    <string name="pd_icon_graphite">石墨</string>
+    <string name="pd_icon_amber">琥珀</string>
+    <string name="pd_icon_ember">余烬</string>
+    <string name="pd_icon_forest">森林</string>
+    <string name="pd_icon_violet">紫罗兰</string>
+    <string name="pd_icon_colony">殖民地</string>
+    <string name="pd_icon_aurora">极光</string>
+    <string name="pd_icon_sunset">日落</string>
+    <string name="pd_icon_ocean">海上黄昏</string>
+    <string name="pd_icon_icefire">冰与火</string>
+    <string name="pd_icon_toxic">毒尘</string>
+</resources>

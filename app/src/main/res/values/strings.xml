@@ -1102,7 +1102,7 @@ In the cloud: %2$s
     <string name="pd_link_kofi">Support on Ko-fi</string>
     <string name="pd_set_licenses">Licenses</string>
     <!-- Ludeon's required disclaimer, word for word (RimWorld EULA). -->
-    <string name="pd_set_ludeon">Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.</string>
+    <string name="pd_set_ludeon" translatable="false">Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.</string>
     <string name="pd_lic_all">All notices</string>
     <string name="pd_done">Done</string>
     <string name="pd_dev_title">Developer</string>
@@ -1478,6 +1478,7 @@ In the cloud: %2$s
         <item quantity="one">Updated version for %1$s</item>
         <item quantity="other">Updated versions for %1$d mods</item>
     </plurals>
+    <string name="pd_ms_offer_title_one">Updated version for %1$s</string>
     <string name="pd_ms_offer_meta">Same mods, still getting updates</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Switch</item>
@@ -1510,6 +1511,7 @@ In the cloud: %2$s
         <item quantity="one">Update</item>
         <item quantity="other">Update all</item>
     </plurals>
+    <string name="pd_mu_title_one">Update for %1$s</string>
     <string name="pd_mu_meta">From the Workshop. On/off and load order stay as they are, and you can undo it for 3 days.</string>
     <string name="pd_mu_updating">Updating %1$d of %2$d · %3$d%%</string>
     <string name="pd_mu_installing">Putting the updates in</string>
@@ -1643,4 +1645,107 @@ In the cloud: %2$s
         <item quantity="other">Getting %1$d mods. They switch on as they arrive.</item>
     </plurals>
     <string name="pd_ml_done">Done. The list\'s mods are on, in its order.</string>
+    <string name="pd_set_lang">Language</string>
+    <string name="pd_set_lang_system">Phone\'s language</string>
+    <string name="pd_set_pet">Thrumbo on Home</string>
+    <string name="pd_set_moving">Moving planets</string>
+    <string name="pd_set_anim">Animations</string>
+    <string name="pd_set_ask_data">Ask before using mobile data</string>
+    <string name="pd_dg_meta_wifi">Big downloads always wait for Wi-Fi</string>
+    <string name="pd_dg_meta_mobile">Big downloads always use mobile data</string>
+    <string name="pd_dg_meta">Downloads over 50 MB</string>
+    <string name="pd_dg_remember">Don\'t ask again</string>
+    <string name="pd_dg_remember_meta">You can change this in Settings</string>
+    <string name="pd_dg_title">You\'re on mobile data</string>
+    <string name="pd_dg_msg_size">This download is about %1$s. Wait for Wi-Fi, and it starts by itself as soon as you\'re back on it.</string>
+    <string name="pd_dg_msg">This download is big. Wait for Wi-Fi, and it starts by itself as soon as you\'re back on it.</string>
+    <string name="pd_dg_use_mobile">Use mobile data</string>
+    <string name="pd_dg_wait">Wait for Wi-Fi</string>
+    <string name="pd_dg_waiting">Waiting for Wi-Fi. It starts by itself.</string>
+    <string name="pd_ago_now">Just now</string>
+    <string name="pd_ago_min">%1$d min ago</string>
+    <string name="pd_ago_h">%1$d h ago</string>
+    <string name="pd_ago_yesterday">Yesterday</string>
+    <plurals name="pd_ago_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="pd_your_colony">Your colony</string>
+    <string name="pd_th_settings">Thrumbo settings</string>
+    <string name="pd_th_happiness">Happiness</string>
+    <string name="pd_th_tummy">Tummy</string>
+    <string name="pd_th_feed">Feed</string>
+    <string name="pd_th_pat">Pat</string>
+    <plurals name="pd_th_friends">
+        <item quantity="one">%1$s · friends for %2$d day</item>
+        <item quantity="other">%1$s · friends for %2$d days</item>
+    </plurals>
+    <string name="pd_th_loves">Loves pats</string>
+    <string name="pd_th_wants">Wants a pat</string>
+    <string name="pd_th_berries">%1$d of %2$d berries</string>
+    <string name="pd_th_left">%1$d left</string>
+    <string name="pd_th_full">full</string>
+    <string name="pd_th_opens_discord">Opens in Discord</string>
+    <string name="pd_th_update">Update</string>
+    <string name="pd_th_quiet">No news today. All quiet on the rim.</string>
+    <string name="pd_th_no_discord">Nothing here can open Discord links</string>
+    <string-array name="pd_th_eat_nap">
+        <item>Mmm… berry… zzz</item>
+        <item>*sleepy munching*</item>
+        <item>Nom… zzz</item>
+    </string-array>
+    <string-array name="pd_th_eat">
+        <item>Yum! Thank you!</item>
+        <item>Mmm, the juicy kind!</item>
+        <item>Best berry ever.</item>
+    </string-array>
+    <string name="pd_th_full_say">I\'m full! More berries tomorrow.</string>
+    <string-array name="pd_th_pat_nap">
+        <item>Mmm… zzz</item>
+        <item>*happy snore*</item>
+        <item>Five more minutes…</item>
+    </string-array>
+    <string-array name="pd_th_pat_lines">
+        <item>Hehe, that tickles!</item>
+        <item>More, please!</item>
+        <item>You\'re the best.</item>
+    </string-array>
+    <string name="pd_th_cd">Thrumbo. Tap to pat it, tap the bush to feed it.</string>
+    <string name="pd_th_icon_news">Thrumbo, has news</string>
+    <string name="pd_th_icon_nap">Thrumbo, napping</string>
+    <string name="pd_th_mood_sleepy">Sleepy</string>
+    <string name="pd_th_mood_happy">Happy</string>
+    <string name="pd_th_mood_content">Content</string>
+    <string name="pd_th_mood_missed">Missed you</string>
+    <string name="pd_th_news_sync">Saves synced with Steam Cloud</string>
+    <string name="pd_th_news_update">Update ready</string>
+    <string name="pd_th_news_day">%1$s reached day %2$d</string>
+    <string name="pd_th_hi_nap">Zzz… oh, hi. Just resting my horn.</string>
+    <string name="pd_th_hi_update">Psst! There\'s an update ready for you.</string>
+    <string name="pd_th_hi_day10">Day %1$d already! Your colony is doing great.</string>
+    <string name="pd_th_hi_berry">I could really go for a berry right now.</string>
+    <string name="pd_th_hi_missed">You\'re back! I missed you.</string>
+    <string name="pd_th_hi_day">Day %1$d! Your colonists are lucky to have you.</string>
+    <string name="pd_th_hi">Hi! I\'m so glad you\'re here.</string>
+    <string name="pd_rpi_app">App</string>
+    <string name="pd_rpi_phone">Phone</string>
+    <string name="pd_rpi_chip">Chip</string>
+    <string name="pd_rpi_memory">Memory (GB)</string>
+    <string name="pd_rpi_graphics">Graphics</string>
+    <string name="pd_rpi_build">Build</string>
+    <string name="pd_rpi_updates">Updates</string>
+    <string name="pd_setup_steam_sign_in">Signing in to Steam</string>
+    <string name="pd_setup_copy_stopped">The copy stopped</string>
+    <string name="pd_icon_midnight">Midnight</string>
+    <string name="pd_icon_graphite">Graphite</string>
+    <string name="pd_icon_amber">Amber</string>
+    <string name="pd_icon_ember">Ember</string>
+    <string name="pd_icon_forest">Forest</string>
+    <string name="pd_icon_violet">Violet</string>
+    <string name="pd_icon_colony">Colony</string>
+    <string name="pd_icon_aurora">Aurora</string>
+    <string name="pd_icon_sunset">Sunset</string>
+    <string name="pd_icon_ocean">Ocean dusk</string>
+    <string name="pd_icon_icefire">Ice and fire</string>
+    <string name="pd_icon_toxic">Toxic fallout</string>
 </resources>
