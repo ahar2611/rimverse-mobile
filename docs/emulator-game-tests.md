@@ -30,9 +30,36 @@ other CI debug builds (not over the release-key build).
 
 ## Emulator
 
-- x86_64 image, Android 14+; give it RAM: `emulator -avd <name> -memory 8192 -cores 8`.
+- x86_64 image, Android 14+; give it RAM: `emulator -avd <name> -memory 8192 -cores 6`.
   The game alone uses ~3 GB.
 - Host GPU (default `-gpu auto`) is needed for Vulkan.
+
+## Two game emulators
+
+The test PC has two x86_64 AVDs set up the same way (same launcher build, game copy,
+mods, test save and screen size 1080x2400, density 420):
+
+| Serial | AVD | Start with |
+|---|---|---|
+| `emulator-5554` | `Pixel_9_Pro_XL` | `emulator -avd Pixel_9_Pro_XL -port 5554 -memory 8192 -cores 6` |
+| `emulator-5556` | `Pixel_9_Pro_XL_2` (folder `Pixel_9_Pro_XL_2_2.avd`) | `emulator -avd Pixel_9_Pro_XL_2 -port 5556 -memory 8192 -cores 6` |
+
+- Every adb call names its serial (`adb -s emulator-5556 ...`). Never restart adb while
+  another emulator is in use. The mod repo's `tools/emulator/emu.sh` takes
+  `SERIAL=emulator-5556`.
+- Back up app data before a test, and make the backup fail loud if it's empty. Restore
+  after the test, including `wm size`/`wm density`, then `sync` and do a normal shutdown.
+  Killing the emulator (`adb emu kill`) or powering off the PC has left game files at 0 bytes.
+- 5556 has only about 3 GB free: large mod sets can fill it.
+- Both share the PC's GPU. Don't measure speed (TPS/FPS) on one while the other, or a
+  desktop RimWorld, is running a game.
+
+## Game speed (TPS)
+
+At 3x the game runs at most 360 ticks a second (multiplier 6). It's 720 while every colonist
+sleeps and nothing is dangerous, so keep runs out of the night. Measure with no windows
+open (the Debug log can open itself when a save lists missing mods): unpause for exactly
+180 s, save under a new name, and divide the `ticksGame` difference between the two saves by 180.
 
 ## Game files
 
