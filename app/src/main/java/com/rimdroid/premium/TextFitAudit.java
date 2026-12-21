@@ -1,0 +1,264 @@
+package com.rimdroid.premium;
+
+import android.app.Activity;
+import android.app.Application;
+import android.app.Dialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Layout;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.HorizontalScrollView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Test builds only (debuggable): finds text that doesn't fit, for the language tour (Arsen, Dec 21:
+ * "Please do proper checks for all languages"). A broadcast opens a page and, a moment later, walks
+ * every shown text of the screen (the whole page, scrolled or not) and of an open sheet, and writes
+ * what it finds to files/textfit/&lt;label&gt;.txt in the app's external folder (adb pull-able):
+ * <ul>
+ * <li>CUT: the text ends in "…"</li>
+ * <li>WIDE: a line is wider than its box</li>
+ * <li>TALL: the lines are taller than their box (the bottom is cut)</li>
+ * <li>CLIP: the box itself runs past a parent that cuts it (or the screen edge)</li>
+ * <li>ROW: a sideways-scrolling row whose items don't all show (fine if meant to scroll)</li>
+ * <li>ENGLISH: the text is a launcher text this language has no translation for</li>
+ * </ul>
+ * adb shell am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label et-home [--es page mods]
+ * [--es open ThrumboActivity] [--ei scroll 1] ; tools/textfit-tour.sh runs it for every language.
+ */
+public final class TextFitAudit {
+    static final String ACTION = "com.rimverse.TEXTFIT";
+    private static final String TAG = "TextFit";
+    private static WeakReference<Activity> top = new WeakReference<>(null);
+    private static WeakReference<Dialog> lastSheet = new WeakReference<>(null);
+    private static Map<String, String> englishOnly;
+
+    private TextFitAudit() {}
+
+    static boolean on(Context c) {
+        return (c.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    }
+
+    public static void install(Application app) {
+        if (!on(app)) return;
+        app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(Activity a) { top = new WeakReference<>(a); }
+            @Override public void onActivityCreated(Activity a, Bundle b) {}
+            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityPaused(Activity a) {}
+            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+            @Override public void onActivityDestroyed(Activity a) {}
+        });
+        app.registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) { handle(app, i); }
+        }, new IntentFilter(ACTION), Context.RECEIVER_EXPORTED);
+    }
+
+    static void sheet(Dialog d) {
+        if (on(d.getContext())) lastSheet = new WeakReference<>(d);
+    }
+
+    private static void handle(Application app, Intent i) {
+        String label = i.getStringExtra("label");
+        String page = i.getStringExtra("page");
+        String open = i.getStringExtra("open");
+        int scroll = i.getIntExtra("scroll", -1);
+        Handler h = new Handler(Looper.getMainLooper());
+        if (open != null) {
+            try {
+                Intent go = new Intent(app, Class.forName("com.rimdroid.premium." + open));
+                go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                app.startActivity(go);
+            } catch (ClassNotFoundException e) {
+                Log.w(TAG, "no screen " + open);
+            }
+        }
+        Activity a = top.get();
+        if (page != null && a instanceof PremiumActivity) ((PremiumActivity) a).showPage(page);
+        h.postDelayed(() -> {
+            Activity now = top.get();
+            if (now == null) return;
+            if (scroll >= 0) scrollPage(now.getWindow().getDecorView(), scroll);
+            if (label != null) h.postDelayed(() -> write(app, now, label), 500);
+        }, open != null ? 1500 : 900);
+    }
+
+    /** Scrolls the page's biggest up-and-down list to screenful n (0 = top), for screenshots. */
+    private static void scrollPage(View root, int n) {
+        ScrollView best = null;
+        List<View> all = new ArrayList<>();
+        collect(root, all);
+        for (View v : all)
+            if (v instanceof ScrollView && v.isShown() && (best == null || v.getHeight() > best.getHeight()))
+                best = (ScrollView) v;
+        if (best != null) best.scrollTo(0, (int) (n * best.getHeight() * 0.85f));
+    }
+
+    private static void collect(View v, List<View> out) {
+        out.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), out);
+        }
+    }
+
+    private static void write(Application app, Activity a, String label) {
+        List<String> found = new ArrayList<>();
+        audit(a, a.getWindow().getDecorView(), "page", found);
+        Dialog d = lastSheet.get();
+        if (d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
+        StringBuilder out = new StringBuilder();
+        out.append("# ").append(label).append(" · ").append(a.getClass().getSimpleName())
+                .append(" · ").append(a.getResources().getConfiguration().getLocales().get(0).toLanguageTag())
+                .append(" · ").append(found.size()).append(" found\n");
+        for (String f : found) out.append(f).append('\n');
+        File dir = new File(app.getExternalFilesDir(null), "textfit");
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("mkdir " + dir);
+            try (FileOutputStream o = new FileOutputStream(new File(dir, label.replaceAll("[^A-Za-z0-9._-]", "_") + ".txt"))) {
+                o.write(out.toString().getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "cannot write " + label, e);
+        }
+        Log.i(TAG, label + ": " + found.size() + " found");
+    }
+
+    static void audit(Activity a, View root, String where, List<String> found) {
+        List<View> all = new ArrayList<>();
+        collect(root, all);
+        int screenW = root.getWidth();
+        Map<String, String> english = englishOnly(a);
+        float px = a.getResources().getDisplayMetrics().density;
+        for (View v : all) {
+            if (v instanceof HorizontalScrollView && v.isShown()) {
+                ViewGroup g = (ViewGroup) v;
+                if (g.getChildCount() > 0 && g.getChildAt(0).getWidth() > v.getWidth() + 1)
+                    found.add("ROW   " + where + " " + name(v) + " items " + px(g.getChildAt(0).getWidth(), px)
+                            + "dp in " + px(v.getWidth(), px) + "dp: " + texts(g.getChildAt(0)));
+            }
+            if (!(v instanceof TextView) || !v.isShown() || v.getWidth() <= 0 || v.getHeight() <= 0) continue;
+            TextView t = (TextView) v;
+            CharSequence text = t.getText();
+            if (text == null || text.length() == 0) continue;
+            String s = text.toString().replace('\n', ' ');
+            String id = name(t);
+            Layout l = t.getLayout();
+            if (l != null) {
+                int boxW = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight();
+                int boxH = t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom();
+                boolean cut = false;
+                for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) cut = true;
+                if (cut) found.add("CUT   " + where + " " + id + " \"" + s + "\"");
+                float widest = 0;
+                for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineWidth(i));
+                if (!cut && !t.isHorizontallyScrollable() && widest > boxW + px)
+                    found.add("WIDE  " + where + " " + id + " \"" + s + "\" " + px((int) widest, px) + "dp in " + px(boxW, px) + "dp");
+                else if (!cut && t.isHorizontallyScrollable() && widest > boxW + px)
+                    found.add("WIDE  " + where + " " + id + " \"" + s + "\" one line " + px((int) widest, px) + "dp in " + px(boxW, px) + "dp");
+                if (l.getHeight() > boxH + 2 * px)
+                    found.add("TALL  " + where + " " + id + " \"" + s + "\" " + l.getLineCount() + " lines, "
+                            + px(l.getHeight(), px) + "dp in " + px(boxH, px) + "dp");
+            }
+            String clip = clippedBy(t, screenW);
+            if (clip != null) found.add("CLIP  " + where + " " + id + " \"" + s + "\" by " + clip);
+            String key = english.get(s);
+            if (key != null) found.add("ENGLISH " + where + " " + id + " \"" + s + "\" (" + key + ")");
+        }
+    }
+
+    /** The first parent that cuts this box off at the side, unless that parent scrolls sideways. */
+    private static String clippedBy(View v, int screenW) {
+        int[] me = new int[2];
+        v.getLocationInWindow(me);
+        int left = me[0], right = me[0] + v.getWidth();
+        for (View p = parentOf(v); p != null; p = parentOf(p)) {
+            if (p instanceof HorizontalScrollView || p.getClass().getName().contains("RecyclerView")
+                    || p.getClass().getName().contains("ViewPager")) return null;
+            int[] at = new int[2];
+            p.getLocationInWindow(at);
+            boolean clips = !(p instanceof ViewGroup) || ((ViewGroup) p).getClipChildren();
+            if (clips && (left < at[0] - 1 || right > at[0] + p.getWidth() + 1)) return name(p);
+        }
+        if (left < -1 || right > screenW + 1) return "screen edge";
+        return null;
+    }
+
+    private static View parentOf(View v) {
+        return v.getParent() instanceof View ? (View) v.getParent() : null;
+    }
+
+    private static String texts(View v) {
+        List<View> all = new ArrayList<>();
+        collect(v, all);
+        StringBuilder b = new StringBuilder();
+        for (View x : all)
+            if (x instanceof TextView && x.isShown()) {
+                if (b.length() > 0) b.append(" | ");
+                b.append(((TextView) x).getText().toString().replace('\n', ' '));
+            }
+        return b.toString();
+    }
+
+    private static int px(int value, float density) { return Math.round(value / density); }
+
+    private static String name(View v) {
+        if (v.getId() == View.NO_ID) return v.getClass().getSimpleName();
+        try {
+            return v.getResources().getResourceEntryName(v.getId());
+        } catch (Resources.NotFoundException e) {
+            return v.getClass().getSimpleName();
+        }
+    }
+
+    /**
+     * English texts the current language shows in English because it has no translation for them
+     * (a launcher text, not a name: names like Mods, Steam or Ko-fi are the same in many languages,
+     * so a hit is a hint to look at, not proof). Empty for English.
+     */
+    private static Map<String, String> englishOnly(Context c) {
+        Locale now = c.getResources().getConfiguration().getLocales().get(0);
+        if ("en".equals(now.getLanguage())) return new HashMap<>();
+        if (englishOnly != null && now.toLanguageTag().equals(englishOnly.get("\u0000lang"))) return englishOnly;
+        Map<String, String> out = new HashMap<>();
+        Configuration en = new Configuration(c.getResources().getConfiguration());
+        en.setLocale(Locale.ENGLISH);
+        Resources enRes = c.createConfigurationContext(en).getResources();
+        Resources here = c.getResources();
+        for (Field f : com.rimdroid.R.string.class.getFields()) {
+            try {
+                int id = f.getInt(null);
+                String e = enRes.getString(id), l = here.getString(id);
+                if (e.equals(l) && e.trim().length() > 3 && e.contains(" ") && !e.startsWith("http"))
+                    out.put(e.replace('\n', ' '), f.getName());
+            } catch (IllegalAccessException | Resources.NotFoundException | IllegalArgumentException ignored) {
+            }
+        }
+        out.put("\u0000lang", now.toLanguageTag());
+        englishOnly = out;
+        return out;
+    }
+}
