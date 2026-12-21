@@ -1668,4 +1668,8 @@
     <string name="pd_start_step_mods">Mods laden</string>
     <string name="pd_start_step_last">Bijna klaar</string>
     <string name="pd_rp_privacy">Hoe meldingen worden behandeld: Privacy  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s werkt hier niet</string>
+    <string name="pd_old_game_meta">Rimverse Mobile draait RimWorld 1.7. Download 1.7 met je Steam-account of voeg een kopie van het spel in 1.7 toe.</string>
+    <string name="pd_old_game_get">RimWorld 1.7 ophalen</string>
 </resources>

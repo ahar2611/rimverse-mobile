@@ -1668,4 +1668,8 @@
     <string name="pd_start_step_mods">Läser in moddar</string>
     <string name="pd_start_step_last">Nästan klart</string>
     <string name="pd_rp_privacy">Så hanteras rapporter: Integritet  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s kan inte köras här</string>
+    <string name="pd_old_game_meta">Rimverse Mobile kör RimWorld 1.7. Ladda ned 1.7 med ditt Steam-konto, eller lägg till en kopia av spelet i version 1.7.</string>
+    <string name="pd_old_game_get">Skaffa RimWorld 1.7</string>
 </resources>

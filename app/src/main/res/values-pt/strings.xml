@@ -597,4 +597,8 @@ Na nuvem: %2$s
     <string name="pd_start_step_mods">Carregando mods</string>
     <string name="pd_start_step_last">Quase lá</string>
     <string name="pd_rp_privacy">Como os relatórios são tratados: Privacidade  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s não roda aqui</string>
+    <string name="pd_old_game_meta">O Rimverse Mobile roda o RimWorld 1.7. Baixe a 1.7 com sua conta Steam ou adicione uma cópia do jogo 1.7.</string>
+    <string name="pd_old_game_get">Obter RimWorld 1.7</string>
 </resources>

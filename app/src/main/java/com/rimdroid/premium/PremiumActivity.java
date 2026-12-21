@@ -1103,6 +1103,17 @@ public class PremiumActivity extends AppCompatActivity {
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null) { startActivity(new Intent(this, WelcomeActivity.class)); return; }
         File gameDir = new File(gi.getGamePath());
+        String version = com.rimdroid.GameBuilds.installedVersion(gameDir);
+        if (!DotnetEngine.isWaylith(gi) && com.rimdroid.Versions.tooOld(version)) {
+            // A 1.6 (or older) copy went to the classic launcher and crashed after the menu (beta.4 report,
+            // Dec 21). Rimverse runs RimWorld 1.7 only (Arsen, Dec 20): say so instead.
+            new Sheet(this, getString(R.string.pd_old_game_title, version)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
+                    .message(getString(R.string.pd_old_game_meta))
+                    .confirm(getString(R.string.pd_old_game_get), false, () ->
+                            startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)))
+                    .show();
+            return;
+        }
         boolean direct = DotnetEngine.isWaylith(gi) && DotnetEngine.isAvailable(this)
                 && gi.missingCoreFiles().isEmpty();
         if (!direct) {
