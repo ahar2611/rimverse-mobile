@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pd_dg_meta_wifi">Downloads grandes sempre esperam o Wi-Fi</string>
+    <string name="pd_dg_meta_mobile">Downloads grandes sempre usam dados móveis</string>
+    <string name="pd_dg_meta">Downloads acima de 50 MB</string>
+    <string name="pd_dg_remember">Não perguntar de novo</string>
+    <string name="pd_dg_remember_meta">Você pode mudar isso nas Configurações</string>
+    <string name="pd_dg_title">Você está usando dados móveis</string>
+    <string name="pd_dg_msg_size">Este download tem cerca de %1$s. Espere o Wi-Fi e ele começa sozinho assim que você se conectar.</string>
+    <string name="pd_dg_msg">Este download é grande. Espere o Wi-Fi e ele começa sozinho assim que você se conectar.</string>
+    <string name="pd_dg_use_mobile">Usar dados móveis</string>
+    <string name="pd_dg_wait">Esperar o Wi-Fi</string>
+    <string name="pd_dg_waiting">Esperando o Wi-Fi. Começa sozinho.</string>
+    <string name="pd_ago_now">Agora mesmo</string>
+    <string name="pd_ago_min">há %1$d min</string>
+    <string name="pd_ago_h">há %1$d h</string>
+    <string name="pd_ago_yesterday">Ontem</string>
+    <plurals name="pd_ago_days">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <string name="pd_your_colony">Sua colônia</string>
+    <string name="pd_th_settings">Configurações do Thrumbo</string>
+    <string name="pd_th_happiness">Felicidade</string>
+    <string name="pd_th_tummy">Barriguinha</string>
+    <string name="pd_th_feed">Alimentar</string>
+    <string name="pd_th_pat">Fazer carinho</string>
+    <plurals name="pd_th_friends">
+        <item quantity="one">%1$s · amigos há %2$d dia</item>
+        <item quantity="other">%1$s · amigos há %2$d dias</item>
+    </plurals>
+    <string name="pd_th_loves">Adora carinho</string>
+    <string name="pd_th_wants">Quer um carinho</string>
+    <string name="pd_th_berries">%1$d de %2$d frutinhas</string>
+    <string name="pd_th_left">faltam %1$d</string>
+    <string name="pd_th_full">cheio</string>
+    <string name="pd_th_opens_discord">Abre no Discord</string>
+    <string name="pd_th_update">Atualizar</string>
+    <string name="pd_th_quiet">Nenhuma novidade hoje. Tudo calmo na Orla.</string>
+    <string name="pd_th_no_discord">Nada aqui consegue abrir links do Discord</string>
+    <string-array name="pd_th_eat_nap">
+        <item>Hmm… frutinha… zzz</item>
+        <item>*mastigando com sono*</item>
+        <item>Nhac… zzz</item>
+    </string-array>
+    <string-array name="pd_th_eat">
+        <item>Nhac! Obrigado!</item>
+        <item>Hmm, das suculentas!</item>
+        <item>A melhor frutinha de todas.</item>
+    </string-array>
+    <string name="pd_th_full_say">Estou cheio! Mais frutinhas amanhã.</string>
+    <string-array name="pd_th_pat_nap">
+        <item>Hmm… zzz</item>
+        <item>*ronco feliz*</item>
+        <item>Só mais cinco minutinhos…</item>
+    </string-array>
+    <string-array name="pd_th_pat_lines">
+        <item>Hehe, faz cócegas!</item>
+        <item>Mais, por favor!</item>
+        <item>Você é demais.</item>
+    </string-array>
+    <string name="pd_th_cd">Thrumbo. Toque para fazer carinho, toque no arbusto para alimentar.</string>
+    <string name="pd_th_icon_news">Thrumbo, tem novidades</string>
+    <string name="pd_th_icon_nap">Thrumbo, tirando um cochilo</string>
+    <string name="pd_th_mood_sleepy">Com sono</string>
+    <string name="pd_th_mood_happy">Feliz</string>
+    <string name="pd_th_mood_content">Contente</string>
+    <string name="pd_th_mood_missed">Sentiu sua falta</string>
+    <string name="pd_th_news_sync">Jogos salvos sincronizados com o Steam Cloud</string>
+    <string name="pd_th_news_update">Atualização pronta</string>
+    <string name="pd_th_news_day">%1$s chegou ao dia %2$d</string>
+    <string name="pd_th_hi_nap">Zzz… ah, oi. Só descansando o chifre.</string>
+    <string name="pd_th_hi_update">Psiu! Tem uma atualização pronta para você.</string>
+    <string name="pd_th_hi_day10">Já é o dia %1$d! Sua colônia está indo muito bem.</string>
+    <string name="pd_th_hi_berry">Agora eu bem que comeria uma frutinha.</string>
+    <string name="pd_th_hi_missed">Você voltou! Senti sua falta.</string>
+    <string name="pd_th_hi_day">Dia %1$d! Seus colonos têm sorte de ter você.</string>
+    <string name="pd_th_hi">Oi! Que bom que você está aqui.</string>
+    <string name="pd_rpi_app">App</string>
+    <string name="pd_rpi_phone">Celular</string>
+    <string name="pd_rpi_chip">Chip</string>
+    <string name="pd_rpi_memory">Memória (GB)</string>
+    <string name="pd_rpi_graphics">Gráficos</string>
+    <string name="pd_rpi_build">Build</string>
+    <string name="pd_rpi_updates">Atualizações</string>
+    <string name="pd_setup_steam_sign_in">Entrando no Steam</string>
+    <string name="pd_setup_copy_stopped">A cópia parou</string>
+    <string name="pd_icon_midnight">Meia-noite</string>
+    <string name="pd_icon_graphite">Grafite</string>
+    <string name="pd_icon_amber">Âmbar</string>
+    <string name="pd_icon_ember">Brasa</string>
+    <string name="pd_icon_forest">Floresta</string>
+    <string name="pd_icon_violet">Violeta</string>
+    <string name="pd_icon_colony">Colônia</string>
+    <string name="pd_icon_aurora">Aurora</string>
+    <string name="pd_icon_sunset">Pôr do sol</string>
+    <string name="pd_icon_ocean">Crepúsculo no mar</string>
+    <string name="pd_icon_icefire">Gelo e fogo</string>
+    <string name="pd_icon_toxic">Chuva tóxica</string>
+</resources>

@@ -348,16 +348,16 @@ public class ReportActivity extends AppCompatActivity {
 
     private String label(String key) {
         switch (key) {
-            case "appVersion": return "App";
+            case "appVersion": return getString(R.string.pd_rpi_app);
             case "modVersion": return "Mobile UI";
-            case "device": return "Phone";
+            case "device": return getString(R.string.pd_rpi_phone);
             case "android": return "Android";
-            case "chip": return "Chip";
-            case "ramGb": return "Memory (GB)";
-            case "gpuDriver": return "Graphics";
-            case "mods": return "Mods";
-            case "build": return "Build";
-            case "channel": return "Updates";
+            case "chip": return getString(R.string.pd_rpi_chip);
+            case "ramGb": return getString(R.string.pd_rpi_memory);
+            case "gpuDriver": return getString(R.string.pd_rpi_graphics);
+            case "mods": return getString(R.string.pd_sc_mods);
+            case "build": return getString(R.string.pd_rpi_build);
+            case "channel": return getString(R.string.pd_rpi_updates);
             default: return key;
         }
     }

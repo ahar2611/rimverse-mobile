@@ -115,7 +115,7 @@ public class ThrumboActivity extends AppCompatActivity {
         bubble.setElevation(PdUi.dp(this, 6));
         bubble.setVisibility(View.INVISIBLE);
         stage.addView(bubble, new FrameLayout.LayoutParams(-2, -2));
-        ImageView back = PdUi.iconButton(this, R.drawable.ic_pd_back, "Back", v -> finish());
+        ImageView back = PdUi.iconButton(this, R.drawable.ic_pd_back, getString(R.string.pd_back), v -> finish());
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(PdUi.dp(this, 44), PdUi.dp(this, 44), Gravity.TOP | Gravity.START);
         blp.topMargin = PdUi.dp(this, port ? 12 : 16);
         blp.setMarginStart(PdUi.dp(this, port ? 18 : 22));
@@ -247,7 +247,7 @@ public class ThrumboActivity extends AppCompatActivity {
         gear.setColorFilter(0xFFC9C3BA);
         gear.setScaleType(ImageView.ScaleType.CENTER);
         gear.setBackground(PdUi.pressable(c, null, PdUi.BUTTON_RADIUS));
-        gear.setContentDescription("Thrumbo settings");
+        gear.setContentDescription(getString(R.string.pd_th_settings));
         gear.setOnClickListener(v -> {
             PremiumActivity.openPageOnReturn(PremiumActivity.PAGE_SETTINGS);
             finish();
@@ -258,10 +258,10 @@ public class ThrumboActivity extends AppCompatActivity {
         head.addView(gear, glp);
         p.addView(head);
 
-        View[] h = bar(p, "Happiness", PINK, 10);
+        View[] h = bar(p, getString(R.string.pd_th_happiness), PINK, 10);
         happyNote = (TextView) h[0];
         happyFill = h[1];
-        View[] t = bar(p, "Tummy", BERRY, 10);
+        View[] t = bar(p, getString(R.string.pd_th_tummy), BERRY, 10);
         tummyNote = (TextView) t[0];
         tummyFill = t[1];
 
@@ -289,7 +289,7 @@ public class ThrumboActivity extends AppCompatActivity {
         f.addView(berry, new LinearLayout.LayoutParams(PdUi.dp(c, 22), PdUi.dp(c, 22)));
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-2, -2);
         flp.setMarginStart(PdUi.dp(c, 8));
-        f.addView(PdUi.oneLine(PdUi.text(c, "Feed", 15, 700, PdUi.ON_PRIMARY)), flp);
+        f.addView(PdUi.oneLine(PdUi.text(c, getString(R.string.pd_th_feed), 15, 700, PdUi.ON_PRIMARY)), flp);
         feedLeft = PdUi.oneLine(PdUi.text(c, "", 12, 600, 0xFF6B655C));
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-2, -2);
         llp.setMarginStart(PdUi.dp(c, 8));
@@ -308,7 +308,7 @@ public class ThrumboActivity extends AppCompatActivity {
         pt.addView(heart, new LinearLayout.LayoutParams(PdUi.dp(c, 16), PdUi.dp(c, 16)));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.setMarginStart(PdUi.dp(c, 8));
-        pt.addView(PdUi.oneLine(PdUi.text(c, "Pat", 15, 700, PdUi.TEXT)), tlp);
+        pt.addView(PdUi.oneLine(PdUi.text(c, getString(R.string.pd_th_pat), 15, 700, PdUi.TEXT)), tlp);
         pt.setClickable(true);
         pt.setFocusable(true);
         pt.setOnClickListener(v -> pat());
@@ -373,15 +373,15 @@ public class ThrumboActivity extends AppCompatActivity {
             hearts.addView(h, lp);
         }
         int days = ThrumboPet.friendDays();
-        subtitle.setText(ThrumboPet.moodWord() + " · friends for " + days + (days == 1 ? " day" : " days"));
+        subtitle.setText(getResources().getQuantityString(R.plurals.pd_th_friends, days, ThrumboPet.moodWord(), days));
         float happy = ThrumboPet.happiness();
         setFill(happyFill, happy);
-        happyNote.setText(happy >= 0.7f ? "Loves pats" : "Wants a pat");
+        happyNote.setText(getString(happy >= 0.7f ? R.string.pd_th_loves : R.string.pd_th_wants));
         int fed = ThrumboPet.berriesToday();
         setFill(tummyFill, fed / (float) ThrumboPet.BERRIES_PER_DAY);
-        tummyNote.setText(fed + " of " + ThrumboPet.BERRIES_PER_DAY + " berries");
+        tummyNote.setText(getString(R.string.pd_th_berries, fed, ThrumboPet.BERRIES_PER_DAY));
         int left = ThrumboPet.berriesLeft();
-        feedLeft.setText(left > 0 ? left + " left" : "full");
+        feedLeft.setText(left > 0 ? getString(R.string.pd_th_left, left) : getString(R.string.pd_th_full));
         feed.setAlpha(left > 0 ? 1f : 0.6f);
         pet.berries = left;
         pet.nap = ThrumboPet.napping();
@@ -415,7 +415,7 @@ public class ThrumboActivity extends AppCompatActivity {
                 PdUi.oneLine(text);
                 String label = n.post.kind != null && !n.post.kind.isEmpty() ? n.post.kind : "Discord";
                 row.setContentDescription(label + ": " + n.post.title
-                        + (n.post.text.isEmpty() ? "" : ". " + n.post.text) + ". Opens in Discord");
+                        + (n.post.text.isEmpty() ? "" : ". " + n.post.text) + ". " + getString(R.string.pd_th_opens_discord));
                 row.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), 16));
                 row.setOnClickListener(v -> openAnnouncement(n.post));
             }
@@ -423,7 +423,7 @@ public class ThrumboActivity extends AppCompatActivity {
             tlp.setMarginStart(PdUi.dp(this, 10));
             row.addView(text, tlp);
             if (n.kind == ThrumboPet.UPDATE) {
-                TextView up = PdUi.oneLine(PdUi.text(this, "Update", 12, 700, PdUi.ON_PRIMARY));
+                TextView up = PdUi.oneLine(PdUi.text(this, getString(R.string.pd_th_update), 12, 700, PdUi.ON_PRIMARY));
                 up.setGravity(Gravity.CENTER);
                 up.setPadding(PdUi.dp(this, 14), 0, PdUi.dp(this, 14), 0);
                 up.setBackground(getDrawable(R.drawable.pd_play));
@@ -436,7 +436,7 @@ public class ThrumboActivity extends AppCompatActivity {
             newsList.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
         if (newsList.getChildCount() == 0) {
-            TextView quiet = PdUi.text(this, "No news today. All quiet on the rim.", 12.5f, 400, PdUi.MUTED);
+            TextView quiet = PdUi.text(this, getString(R.string.pd_th_quiet), 12.5f, 400, PdUi.MUTED);
             quiet.setMinHeight(PdUi.dp(this, 40));
             quiet.setGravity(Gravity.CENTER_VERTICAL);
             newsList.addView(quiet, new LinearLayout.LayoutParams(-1, -2));
@@ -452,7 +452,7 @@ public class ThrumboActivity extends AppCompatActivity {
         try {
             startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(to)));
         } catch (android.content.ActivityNotFoundException e) {
-            say("Nothing here can open Discord links");
+            say(getString(R.string.pd_th_no_discord));
         }
     }
 
@@ -460,12 +460,11 @@ public class ThrumboActivity extends AppCompatActivity {
         if (ThrumboPet.feed()) {
             Haptics.play(pet, Haptics.SELECT);
             pet.feed();
-            String[] lines = pet.nap ? new String[]{"Mmm… berry… zzz", "*sleepy munching*", "Nom… zzz"}
-                    : new String[]{"Yum! Thank you!", "Mmm, the juicy kind!", "Best berry ever."};
+            String[] lines = getResources().getStringArray(pet.nap ? R.array.pd_th_eat_nap : R.array.pd_th_eat);
             say(lines[talk++ % lines.length]);
             bind();
         } else {
-            say("I'm full! More berries tomorrow.");
+            say(getString(R.string.pd_th_full_say));
         }
     }
 
@@ -474,8 +473,7 @@ public class ThrumboActivity extends AppCompatActivity {
         Haptics.play(pet, Haptics.SELECT);
         pet.pat();
         // Asleep it doesn't wake up: it smiles in its sleep.
-        String[] lines = pet.nap ? new String[]{"Mmm… zzz", "*happy snore*", "Five more minutes…"}
-                : new String[]{"Hehe, that tickles!", "More, please!", "You're the best."};
+        String[] lines = getResources().getStringArray(pet.nap ? R.array.pd_th_pat_nap : R.array.pd_th_pat_lines);
         say(lines[talk++ % lines.length]);
         bind();
     }
@@ -823,7 +821,7 @@ public class ThrumboActivity extends AppCompatActivity {
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeCap(Paint.Cap.ROUND);
             line.setStrokeJoin(Paint.Join.ROUND);
-            setContentDescription("Thrumbo. Tap to pat it, tap the bush to feed it.");
+            setContentDescription(getContext().getString(R.string.pd_th_cd));
             setClickable(true);
         }
 

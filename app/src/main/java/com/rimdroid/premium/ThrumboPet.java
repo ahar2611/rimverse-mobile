@@ -1,5 +1,6 @@
 package com.rimdroid.premium;
 
+import com.rimdroid.R;
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -99,11 +100,12 @@ final class ThrumboPet {
     }
 
     static String moodWord() {
-        if (napping()) return "Sleepy";
+        android.content.Context c = com.rimdroid.RimDroidApplication.APP;
+        if (napping()) return c.getString(R.string.pd_th_mood_sleepy);
         float h = happiness();
-        if (h >= 0.7f) return "Happy";
-        if (h >= 0.4f) return "Content";
-        return "Missed you";
+        if (h >= 0.7f) return c.getString(R.string.pd_th_mood_happy);
+        if (h >= 0.4f) return c.getString(R.string.pd_th_mood_content);
+        return c.getString(R.string.pd_th_mood_missed);
     }
 
     // ---- news ----
@@ -129,15 +131,14 @@ final class ThrumboPet {
     static List<News> news(Context c, HomeModel m) {
         List<News> out = new ArrayList<>();
         if (m != null && m.instance != null && CloudSync.isOn(c) && CloudSync.lastSync(m.instance) > 0)
-            out.add(new News(SYNC, "Saves synced with Steam Cloud"));
+            out.add(new News(SYNC, c.getString(R.string.pd_th_news_sync)));
         if (AppUpdate.switchedOn() && AppUpdate.known() != null)
-            out.add(new News(UPDATE, "Update ready"));
+            out.add(new News(UPDATE, c.getString(R.string.pd_th_news_update)));
         DiscordNews.Post post = DiscordNews.latest(c);
         if (post != null) out.add(new News(DISCORD, post.title, post));
         int day = colonyDay(m);
         if (day > 0) {
-            String name = m.colonyName != null && !HomeModel.UNNAMED.equals(m.colonyName) ? m.colonyName : "Your colony";
-            out.add(new News(MILESTONE, name + " reached day " + day));
+            out.add(new News(MILESTONE, c.getString(R.string.pd_th_news_day, HomeModel.displayName(c, m.colonyName), day)));
         }
         return out;
     }
@@ -171,13 +172,14 @@ final class ThrumboPet {
 
     /** What the Thrumbo says when the page opens. */
     static String greeting(HomeModel m) {
-        if (napping()) return "Zzz… oh, hi. Just resting my horn.";
-        if (AppUpdate.switchedOn() && AppUpdate.known() != null) return "Psst! There's an update ready for you.";
+        android.content.Context c = com.rimdroid.RimDroidApplication.APP;
+        if (napping()) return c.getString(R.string.pd_th_hi_nap);
+        if (AppUpdate.switchedOn() && AppUpdate.known() != null) return c.getString(R.string.pd_th_hi_update);
         int day = colonyDay(m);
-        if (day > 0 && day % 10 == 0) return "Day " + day + " already! Your colony is doing great.";
-        if (berriesToday() == 0) return "I could really go for a berry right now.";
-        if (happiness() < 0.4f) return "You're back! I missed you.";
-        if (day > 0) return "Day " + day + "! Your colonists are lucky to have you.";
-        return "Hi! I'm so glad you're here.";
+        if (day > 0 && day % 10 == 0) return c.getString(R.string.pd_th_hi_day10, day);
+        if (berriesToday() == 0) return c.getString(R.string.pd_th_hi_berry);
+        if (happiness() < 0.4f) return c.getString(R.string.pd_th_hi_missed);
+        if (day > 0) return c.getString(R.string.pd_th_hi_day, day);
+        return c.getString(R.string.pd_th_hi);
     }
 }

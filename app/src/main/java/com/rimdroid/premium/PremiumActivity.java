@@ -268,6 +268,8 @@ public class PremiumActivity extends AppCompatActivity {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
             HomeModel m = HomeModel.load();
+            // A language picked in the game is the launcher's too; Android reopens the screens in it.
+            com.rimdroid.game.GameLanguage.syncFromGame(getApplicationContext(), m.instance);
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
             // Back from the game (or anywhere): the home screen widget shows the same colony.
             ColonyWidget.updateAll(getApplicationContext(), m);
@@ -852,7 +854,7 @@ public class PremiumActivity extends AppCompatActivity {
             playText.setText(R.string.pd_play);
         } else {
             label.setText(R.string.pd_last_played);
-            title.setText(m.colonyName);
+            title.setText(HomeModel.displayName(this, m.colonyName));
             StringBuilder sb = new StringBuilder();
             if (m.day != null) sb.append(m.day);
             if (m.colonists != null) sep(sb).append(HomeModel.colonistsText(this, m.colonists));

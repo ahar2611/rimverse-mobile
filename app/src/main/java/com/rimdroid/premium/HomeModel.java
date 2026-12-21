@@ -1,5 +1,6 @@
 package com.rimdroid.premium;
 
+import com.rimdroid.R;
 import com.rimdroid.LauncherPreferences;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.game.GameInstanceManager;
@@ -174,16 +175,22 @@ public final class HomeModel {
                 .replace("&apos;", "'").replace("&amp;", "&");
     }
 
+    /** The UNNAMED colony in the app's language (UNNAMED itself is only a marker). */
+    static String displayName(android.content.Context c, String name) {
+        return name == null || UNNAMED.equals(name) ? c.getString(R.string.pd_your_colony) : name;
+    }
+
     /** "12 min ago", "3 h ago", "Yesterday", "4 days ago"; past a month, the date ("3 Mar 2024"). */
     public static String ago(long then, long now) {
         long min = Math.max(0, (now - then) / 60000L);
-        if (min < 1) return "Just now";
-        if (min < 60) return min + " min ago";
+        android.content.Context c = com.rimdroid.RimDroidApplication.APP;
+        if (min < 1) return c.getString(R.string.pd_ago_now);
+        if (min < 60) return c.getString(R.string.pd_ago_min, (int) min);
         long h = min / 60;
-        if (h < 24) return h + " h ago";
+        if (h < 24) return c.getString(R.string.pd_ago_h, (int) h);
         long d = h / 24;
-        if (d == 1) return "Yesterday";
-        if (d < 31) return d + " days ago";
+        if (d == 1) return c.getString(R.string.pd_ago_yesterday);
+        if (d < 31) return c.getResources().getQuantityString(R.plurals.pd_ago_days, (int) d, (int) d);
         java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance();
         a.setTimeInMillis(then);
         b.setTimeInMillis(now);

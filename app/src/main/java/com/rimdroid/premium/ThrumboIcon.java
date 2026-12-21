@@ -99,7 +99,7 @@ final class ThrumboIcon extends View {
             ThrumboPet.meet(getContext(), m);
             news = ThrumboPet.hasNews(getContext(), m);
             nap = ThrumboPet.napping();
-            setContentDescription(news ? "Thrumbo, has news" : nap ? "Thrumbo, napping" : "Thrumbo");
+            setContentDescription(news ? getContext().getString(R.string.pd_th_icon_news) : nap ? getContext().getString(R.string.pd_th_icon_nap) : "Thrumbo");
         }
         if (show && getVisibility() != VISIBLE) {
             setAlpha(0f);

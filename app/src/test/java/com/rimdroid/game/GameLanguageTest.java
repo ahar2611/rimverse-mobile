@@ -52,4 +52,19 @@ public class GameLanguageTest {
         assertEquals("SpanishLatin", GameLanguage.keyOf("SpanishLatin (Español(Latinoamérica))"));
         assertEquals("English", GameLanguage.keyOf("English"));
     }
+
+    @Test public void gameLanguagesMapToTheLaunchers() {
+        assertEquals("ru", GameLanguage.launcherTag("Russian (Русский)"));
+        assertEquals("es", GameLanguage.launcherTag("SpanishLatin (Español(Latinoamérica))"));
+        assertEquals("es", GameLanguage.launcherTag("Spanish (Español(Castellano))"));
+        assertEquals("pt-BR", GameLanguage.launcherTag("PortugueseBrazilian (Português Brasileiro)"));
+        assertEquals("zh-CN", GameLanguage.launcherTag("ChineseSimplified (简体中文)"));
+        assertEquals("en", GameLanguage.launcherTag("English"));
+        assertEquals("en", GameLanguage.launcherTag(null));
+        assertNull(GameLanguage.launcherTag("German (Deutsch)"));
+        assertNull(GameLanguage.launcherTag("ChineseTraditional (繁體中文)"));
+        assertEquals("Russian (Русский)", GameLanguage.folderIn("<PrefsData><langFolderName>Russian (Русский)</langFolderName></PrefsData>"));
+        assertNull(GameLanguage.folderIn("<PrefsData><langFolderName></langFolderName></PrefsData>"));
+        assertNull(GameLanguage.folderIn(null));
+    }
 }

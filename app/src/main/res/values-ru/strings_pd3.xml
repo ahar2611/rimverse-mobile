@@ -384,7 +384,7 @@
     <string name="pd_ml_done">Готово. Моды из списка включены в его порядке.</string>
     <string name="pd_set_lang">Язык</string>
     <string name="pd_set_lang_system">Язык телефона</string>
-    <string name="pd_set_pet">Трамбо на главной</string>
+    <string name="pd_set_pet">Thrumbo на главной</string>
     <string name="pd_set_moving">Движущиеся планеты</string>
     <string name="pd_set_anim">Анимации</string>
     <string name="pd_set_ask_data">Спрашивать перед загрузкой по мобильной сети</string>

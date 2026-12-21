@@ -194,7 +194,7 @@ final class SettingsPage {
         // The app's own icon sits with the look settings (Arsen, Dec 16).
         LinearLayout pg = PdUi.group(c);
         LinearLayout[] icon = new LinearLayout[1];
-        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(AppIcon.current(c)),
+        icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(c, AppIcon.current(c)),
                 v -> showIconPicker(icon[0]));
         PdUi.addRow(pg, icon[0]);
         // The launcher's language: the phone's by default, or one picked here (Arsen, Dec 20).
@@ -659,14 +659,14 @@ final class SettingsPage {
                 img.setBackground(ring);
             }
             tile.addView(img, new LinearLayout.LayoutParams(PdUi.dp(c, 62), PdUi.dp(c, 62)));
-            android.widget.TextView name = PdUi.oneLine(PdUi.text(c, AppIcon.LABELS[i], 12, id.equals(current) ? 700 : 500,
+            android.widget.TextView name = PdUi.oneLine(PdUi.text(c, AppIcon.label(c, i), 12, id.equals(current) ? 700 : 500,
                     id.equals(current) ? PdUi.AMBER_TEXT : PdUi.MUTED));
             name.setGravity(android.view.Gravity.CENTER);
             name.setPadding(0, PdUi.dp(c, 6), 0, 0);
             tile.addView(name, new LinearLayout.LayoutParams(-1, -2));
             tile.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
             tile.setClickable(true);
-            tile.setContentDescription(AppIcon.LABELS[i]);
+            tile.setContentDescription(AppIcon.label(c, i));
             tile.setOnClickListener(v -> {
                 sheet.dismiss();
                 if (id.equals(current)) return;

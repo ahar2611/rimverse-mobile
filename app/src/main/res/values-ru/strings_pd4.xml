@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pd_dg_meta_wifi">Большие загрузки всегда ждут Wi-Fi</string>
+    <string name="pd_dg_meta_mobile">Большие загрузки всегда идут по мобильной сети</string>
+    <string name="pd_dg_meta">Загрузки больше 50 МБ</string>
+    <string name="pd_dg_remember">Больше не спрашивать</string>
+    <string name="pd_dg_remember_meta">Это можно изменить в настройках</string>
+    <string name="pd_dg_title">Ты на мобильной сети</string>
+    <string name="pd_dg_msg_size">Эта загрузка весит около %1$s. Подожди Wi-Fi — она начнётся сама, как только ты подключишься.</string>
+    <string name="pd_dg_msg">Это большая загрузка. Подожди Wi-Fi — она начнётся сама, как только ты подключишься.</string>
+    <string name="pd_dg_use_mobile">Использовать мобильную сеть</string>
+    <string name="pd_dg_wait">Ждать Wi-Fi</string>
+    <string name="pd_dg_waiting">Ждём Wi-Fi. Загрузка начнётся сама.</string>
+    <string name="pd_ago_now">Только что</string>
+    <string name="pd_ago_min">%1$d мин назад</string>
+    <string name="pd_ago_h">%1$d ч назад</string>
+    <string name="pd_ago_yesterday">Вчера</string>
+    <plurals name="pd_ago_days">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <string name="pd_your_colony">Твоя колония</string>
+    <string name="pd_th_settings">Настройки Thrumbo</string>
+    <string name="pd_th_happiness">Счастье</string>
+    <string name="pd_th_tummy">Животик</string>
+    <string name="pd_th_feed">Покормить</string>
+    <string name="pd_th_pat">Погладить</string>
+    <plurals name="pd_th_friends">
+        <item quantity="one">%1$s · дружим %2$d день</item>
+        <item quantity="few">%1$s · дружим %2$d дня</item>
+        <item quantity="many">%1$s · дружим %2$d дней</item>
+        <item quantity="other">%1$s · дружим %2$d дня</item>
+    </plurals>
+    <string name="pd_th_loves">Обожает, когда гладят</string>
+    <string name="pd_th_wants">Хочет, чтобы погладили</string>
+    <string name="pd_th_berries">%1$d из %2$d ягод</string>
+    <string name="pd_th_left">осталось %1$d</string>
+    <string name="pd_th_full">сыт</string>
+    <string name="pd_th_opens_discord">Откроется в Discord</string>
+    <string name="pd_th_update">Обновить</string>
+    <string name="pd_th_quiet">Сегодня новостей нет. На Окраине всё спокойно.</string>
+    <string name="pd_th_no_discord">Здесь нечем открыть ссылки Discord</string>
+    <string-array name="pd_th_eat_nap">
+        <item>Ммм… ягодка… хррр</item>
+        <item>*сонно жуёт*</item>
+        <item>Ням… хррр</item>
+    </string-array>
+    <string-array name="pd_th_eat">
+        <item>Ням! Спасибо!</item>
+        <item>Ммм, сочная!</item>
+        <item>Лучшая ягода на свете.</item>
+    </string-array>
+    <string name="pd_th_full_say">Я наелся! Ещё ягод — завтра.</string>
+    <string-array name="pd_th_pat_nap">
+        <item>Ммм… хррр</item>
+        <item>*довольно сопит*</item>
+        <item>Ещё пять минуточек…</item>
+    </string-array>
+    <string-array name="pd_th_pat_lines">
+        <item>Хи-хи, щекотно!</item>
+        <item>Ещё, пожалуйста!</item>
+        <item>Ты лучше всех.</item>
+    </string-array>
+    <string name="pd_th_cd">Thrumbo. Нажми, чтобы погладить, нажми на куст, чтобы покормить.</string>
+    <string name="pd_th_icon_news">Thrumbo, есть новости</string>
+    <string name="pd_th_icon_nap">Thrumbo, дремлет</string>
+    <string name="pd_th_mood_sleepy">Сонный</string>
+    <string name="pd_th_mood_happy">Счастлив</string>
+    <string name="pd_th_mood_content">Доволен</string>
+    <string name="pd_th_mood_missed">Скучал по тебе</string>
+    <string name="pd_th_news_sync">Сохранения синхронизированы со Steam Cloud</string>
+    <string name="pd_th_news_update">Обновление готово</string>
+    <string name="pd_th_news_day">%1$s: уже %2$d-й день</string>
+    <string name="pd_th_hi_nap">Хррр… а, привет. Просто даю рогу отдохнуть.</string>
+    <string name="pd_th_hi_update">Псс! Для тебя готово обновление.</string>
+    <string name="pd_th_hi_day10">Уже %1$d-й день! Твоя колония отлично справляется.</string>
+    <string name="pd_th_hi_berry">Я бы сейчас не отказался от ягодки.</string>
+    <string name="pd_th_hi_missed">Ты вернулся! Я скучал.</string>
+    <string name="pd_th_hi_day">%1$d-й день! Твоим колонистам с тобой повезло.</string>
+    <string name="pd_th_hi">Привет! Как здорово, что ты здесь.</string>
+    <string name="pd_rpi_app">Приложение</string>
+    <string name="pd_rpi_phone">Телефон</string>
+    <string name="pd_rpi_chip">Чип</string>
+    <string name="pd_rpi_memory">Память (ГБ)</string>
+    <string name="pd_rpi_graphics">Графика</string>
+    <string name="pd_rpi_build">Сборка</string>
+    <string name="pd_rpi_updates">Обновления</string>
+    <string name="pd_setup_steam_sign_in">Вход в Steam</string>
+    <string name="pd_setup_copy_stopped">Копирование прервалось</string>
+    <string name="pd_icon_midnight">Полночь</string>
+    <string name="pd_icon_graphite">Графит</string>
+    <string name="pd_icon_amber">Янтарь</string>
+    <string name="pd_icon_ember">Угли</string>
+    <string name="pd_icon_forest">Лес</string>
+    <string name="pd_icon_violet">Фиалка</string>
+    <string name="pd_icon_colony">Колония</string>
+    <string name="pd_icon_aurora">Сияние</string>
+    <string name="pd_icon_sunset">Закат</string>
+    <string name="pd_icon_ocean">Сумерки над океаном</string>
+    <string name="pd_icon_icefire">Лёд и пламя</string>
+    <string name="pd_icon_toxic">Токсичные осадки</string>
+</resources>

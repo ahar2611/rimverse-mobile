@@ -1,5 +1,8 @@
 package com.rimdroid.game;
 
+import android.app.LocaleManager;
+import android.content.Context;
+import android.os.LocaleList;
 import android.util.Log;
 
 import com.rimdroid.InstanceSettings;
@@ -11,40 +14,185 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * B11 (Arsen, Dec 20): the first game of an install starts in the phone's language. Once per
- * instance, and only while the game has no language of its own yet (no Prefs.xml, or one without
- * langFolderName), the first of the phone's languages that RimWorld ships goes into Prefs.xml.
- * After that the main menu's language list is the control (the mod saves a pick at once).
+ * The game's language (Prefs.xml langFolderName) and the launcher's stay the same (Arsen, Dec 21).
+ * A launcher change reaches the game at its next start ({@link #syncToGame}); a pick in the game's
+ * own language list (the mod saves it at once) reaches the launcher when it comes back to the front
+ * ({@link #syncFromGame}). The first game of an install starts in the launcher's or phone's language
+ * (B11, Dec 20).
  */
 public final class GameLanguage {
     private static final String TAG = "RimDroid/GameLanguage";
 
     private GameLanguage() {}
 
-    /** Call before the game starts, with the instance's Config/Prefs.xml. */
-    public static void defaultToPhone(GameInstance gi, InstanceSettings is) {
-        if (is.isLanguageDefaulted()) return;
-        File prefs = new File(new File(gi.getConfigDataDir(), "Config"), "Prefs.xml");
+    /** The instance's Config/Prefs.xml. */
+    private static File prefsFile(GameInstance gi) {
+        return new File(new File(gi.getConfigDataDir(), "Config"), "Prefs.xml");
+    }
+
+    /** What the launcher and the game were last in step on: beside Prefs.xml, read fresh by both processes. */
+    private static File stateFile(GameInstance gi) {
+        return new File(new File(gi.getConfigDataDir(), "Config"), "rimverse-language.properties");
+    }
+
+    private static Properties readState(GameInstance gi) {
+        Properties p = new Properties();
+        File f = stateFile(gi);
+        if (f.isFile()) {
+            try (java.io.InputStream in = new java.io.FileInputStream(f)) { p.load(in); } catch (IOException ignored) {}
+        }
+        return p;
+    }
+
+    private static void writeState(GameInstance gi, String game, String launcher) throws IOException {
+        Properties p = new Properties();
+        p.setProperty("game", game == null ? "" : game);
+        p.setProperty("launcher", launcher);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        p.store(out, "Rimverse: launcher and game language last in step");
+        File f = stateFile(gi);
+        File dir = f.getParentFile();
+        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        writeSynced(f, out.toByteArray());
+    }
+
+    /** The game's language folder from Prefs.xml, or null when it names none (English then). */
+    static String folderIn(String xml) {
+        if (xml == null) return null;
+        Matcher m = LANG.matcher(xml);
+        return m.find() && !m.group(1).isEmpty() ? m.group(1) : null;
+    }
+
+    private static String readPrefs(File prefs) throws IOException {
+        return prefs.isFile() ? new String(Files.readAllBytes(prefs.toPath()), StandardCharsets.UTF_8) : null;
+    }
+
+    /** The launcher's languages (premium/Language.java): RimWorld's key for each. */
+    private static final String[][] LAUNCHER = {
+            {"en", "English"}, {"ru", "Russian"}, {"es", "Spanish"}, {"es", "SpanishLatin"},
+            {"pt-BR", "PortugueseBrazilian"}, {"pt-BR", "Portuguese"}, {"zh-CN", "ChineseSimplified"}};
+
+    /** The launcher's language tag for a game language folder, or null for one the launcher doesn't have. */
+    static String launcherTag(String folder) {
+        String key = folder == null ? "English" : keyOf(folder);
+        for (String[] l : LAUNCHER) if (l[1].equalsIgnoreCase(key)) return l[0];
+        return null;
+    }
+
+    private static LocaleList appLocales(Context c) {
+        LocaleManager lm = c.getSystemService(LocaleManager.class);
+        return lm != null ? lm.getApplicationLocales() : LocaleList.getEmptyLocaleList();
+    }
+
+    private static LocaleList systemLocales(Context c) {
+        LocaleManager lm = c.getSystemService(LocaleManager.class);
+        return lm != null ? lm.getSystemLocales() : LocaleList.getDefault();
+    }
+
+    /** The launcher's language setting: the one picked in the app, or the phone's. */
+    public static String launcherKey(Context c) {
+        LocaleList app = appLocales(c);
+        if (!app.isEmpty()) return "app:" + app.get(0).toLanguageTag();
+        LocaleList sys = systemLocales(c);
+        return "sys:" + (sys.isEmpty() ? "" : sys.get(0).toLanguageTag());
+    }
+
+    /**
+     * Before the game starts (Arsen, Dec 21: the launcher and the game always speak the same language).
+     * When the launcher's language changed since they were last in step, the game gets it too: the
+     * first of its languages RimWorld ships, English when none. The first game of an install starts
+     * in the launcher's (or the phone's) language, as B11 did; a language the player already picked
+     * in the game before this existed stays.
+     */
+    public static void syncToGame(Context c, GameInstance gi, InstanceSettings is) {
+        File prefs = prefsFile(gi);
         try {
-            String xml = prefs.isFile() ? new String(Files.readAllBytes(prefs.toPath()), StandardCharsets.UTF_8) : null;
-            if (xml == null || !hasLanguage(xml)) {
-                List<String> installed = installed(new File(gi.getGamePath(), "Data/Core/Languages"));
-                String folder = pick(phoneLocales(), installed);
-                if (folder != null) {
-                    File dir = prefs.getParentFile();
-                    if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-                    writeSynced(prefs, withLanguage(xml, folder).getBytes(StandardCharsets.UTF_8));
-                    Log.i(TAG, "first game in the phone's language: " + folder);
-                }
+            String xml = readPrefs(prefs);
+            String game = folderIn(xml);
+            String key = launcherKey(c);
+            String synced = readState(gi).getProperty("launcher");
+            if (synced == null && game != null) {   // in step from here on, the player's pick stands
+                writeState(gi, game, key);
+                is.setLanguageDefaulted();
+                return;
             }
+            if (key.equals(synced)) return;
+            List<String> installed = installed(new File(gi.getGamePath(), "Data/Core/Languages"));
+            LocaleList app = appLocales(c);
+            String folder = pick(toList(app.isEmpty() ? systemLocales(c) : app), installed);
+            if (folder == null) folder = game == null ? null : english(installed);
+            if (folder != null && !folder.equals(game)) {
+                File dir = prefs.getParentFile();
+                if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+                writeSynced(prefs, withLanguage(xml, folder).getBytes(StandardCharsets.UTF_8));
+                Log.i(TAG, "game language follows the launcher: " + folder);
+            }
+            writeState(gi, folder != null ? folder : game, key);
             is.setLanguageDefaulted();
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "cannot set the game language in " + prefs, e);
         }
+    }
+
+    /**
+     * When the launcher comes back to the front: a language picked in the game since they were last
+     * in step becomes the launcher's too (Android then reopens the launcher's screens in it). A game
+     * language the launcher doesn't have leaves the launcher as it is. True when it changed the launcher.
+     */
+    public static boolean syncFromGame(Context c, GameInstance gi) {
+        if (gi == null) return false;
+        try {
+            String game = folderIn(readPrefs(prefsFile(gi)));
+            Properties st = readState(gi);
+            String synced = st.getProperty("game");
+            if (game == null || game.equals(synced)) return false;
+            String tag = launcherTag(game);
+            LocaleList app = appLocales(c), sys = systemLocales(c);
+            String phone = sys.isEmpty() ? "en" : sys.get(0).getLanguage();
+            String key = launcherKey(c);
+            boolean changed = false;
+            if (tag != null) {
+                String want = Locale.forLanguageTag(tag).getLanguage();
+                String shown = shownLanguage(app.isEmpty() ? phone : app.get(0).getLanguage());
+                if (!want.equals(shown)) {
+                    LocaleManager lm = c.getSystemService(LocaleManager.class);
+                    if (lm != null) {
+                        boolean followPhone = want.equals(phone);
+                        lm.setApplicationLocales(followPhone ? LocaleList.getEmptyLocaleList() : LocaleList.forLanguageTags(tag));
+                        key = followPhone ? "sys:" + sys.get(0).toLanguageTag() : "app:" + Locale.forLanguageTag(tag).toLanguageTag();
+                        changed = true;
+                        Log.i(TAG, "launcher language follows the game: " + game);
+                    }
+                }
+            }
+            writeState(gi, game, key);
+            return changed;
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "cannot read the game language", e);
+            return false;
+        }
+    }
+
+    /** The language the launcher shows for a locale's language: its own, or English. */
+    private static String shownLanguage(String lang) {
+        for (String[] l : LAUNCHER) if (Locale.forLanguageTag(l[0]).getLanguage().equals(lang)) return lang;
+        return "en";
+    }
+
+    private static String english(List<String> installed) {
+        for (String f : installed) if ("English".equalsIgnoreCase(keyOf(f))) return f;
+        return "English";
+    }
+
+    private static List<Locale> toList(LocaleList list) {
+        List<Locale> out = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) out.add(list.get(i));
+        return out;
     }
 
     /**
@@ -95,13 +243,6 @@ public final class GameLanguage {
             out.add(n.toLowerCase(Locale.ROOT).endsWith(".tar") ? n.substring(0, n.length() - 4) : n);
         }
         java.util.Collections.sort(out);
-        return out;
-    }
-
-    private static List<Locale> phoneLocales() {
-        List<Locale> out = new ArrayList<>();
-        android.os.LocaleList list = android.os.LocaleList.getDefault();
-        for (int i = 0; i < list.size(); i++) out.add(list.get(i));
         return out;
     }
 
