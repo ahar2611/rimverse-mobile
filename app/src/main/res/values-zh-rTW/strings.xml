@@ -1625,4 +1625,29 @@
     <string name="pd_icon_ocean">海上黃昏</string>
     <string name="pd_icon_icefire">冰與火</string>
     <string name="pd_icon_toxic">毒塵</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s 已就緒</string>
+    <string name="pd_upd_meta">%1$s · 你的殖民地和設定都會保留</string>
+    <string name="pd_upd_meta_plain">你的殖民地和設定都會保留</string>
+    <string name="pd_upd_later">稍後</string>
+    <string name="pd_upd_go">更新</string>
+    <string name="pd_upd_downloading">正在下載 %1$d / %2$d MB</string>
+    <string name="pd_upd_downloading_plain">正在下載</string>
+    <string name="pd_upd_install_ready">可以安裝了</string>
+    <string name="pd_upd_install_hint">Android 會請你確認這次更新。</string>
+    <string name="pd_upd_failed">更新沒有下載完。請稍後再試。</string>
+    <string name="pd_set_updates">檢查更新</string>
+    <string name="pd_set_updates_meta">開啟應用程式時，最多每 2 小時一次</string>
+    <string name="pd_set_beta">取得測試版更新</string>
+    <string name="pd_set_beta_meta">搶先體驗新內容</string>
+    <string name="pd_link_discord_beta">測試版聊天和新聞</string>
+    <string name="pd_set_app_current">已是最新</string>
+    <string name="pd_set_app_new">%1$s 已就緒</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s 測試版已就緒</string>
+    <string name="pd_start_saves">正在取得你的存檔</string>
+    <string name="pd_start_step_game">正在啟動遊戲</string>
+    <string name="pd_start_step_files">正在載入遊戲檔案</string>
+    <string name="pd_start_step_mods">正在載入模組</string>
+    <string name="pd_start_step_last">馬上就好</string>
+    <string name="pd_rp_privacy">報告如何處理：隱私  ›</string>
 </resources>

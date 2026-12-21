@@ -1691,4 +1691,29 @@
     <string name="pd_icon_ocean">Ocean în amurg</string>
     <string name="pd_icon_icefire">Gheață și foc</string>
     <string name="pd_icon_toxic">Ploaie toxică</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s e gata</string>
+    <string name="pd_upd_meta">%1$s · coloniile și setările tale rămân</string>
+    <string name="pd_upd_meta_plain">Coloniile și setările tale rămân</string>
+    <string name="pd_upd_later">Mai târziu</string>
+    <string name="pd_upd_go">Actualizează</string>
+    <string name="pd_upd_downloading">Se descarcă %1$d din %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Se descarcă</string>
+    <string name="pd_upd_install_ready">Gata de instalare</string>
+    <string name="pd_upd_install_hint">Android îți va cere să confirmi actualizarea.</string>
+    <string name="pd_upd_failed">Actualizarea nu s-a descărcat complet. Încearcă din nou peste puțin timp.</string>
+    <string name="pd_set_updates">Caută actualizări</string>
+    <string name="pd_set_updates_meta">La deschiderea aplicației, cel mult o dată la 2 ore</string>
+    <string name="pd_set_beta">Primește actualizări beta</string>
+    <string name="pd_set_beta_meta">Noutățile primele, înaintea tuturor</string>
+    <string name="pd_link_discord_beta">Chat și noutăți beta</string>
+    <string name="pd_set_app_current">La zi</string>
+    <string name="pd_set_app_new">%1$s gata</string>
+    <string name="pd_upd_title_beta">Beta Rimverse %1$s e gata</string>
+    <string name="pd_start_saves">Se aduc salvările tale</string>
+    <string name="pd_start_step_game">Se pornește jocul</string>
+    <string name="pd_start_step_files">Se încarcă fișierele jocului</string>
+    <string name="pd_start_step_mods">Se încarcă modurile</string>
+    <string name="pd_start_step_last">Aproape gata</string>
+    <string name="pd_rp_privacy">Cum sunt tratate rapoartele: Confidențialitate  ›</string>
 </resources>

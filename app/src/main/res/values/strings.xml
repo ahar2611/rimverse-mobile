@@ -645,23 +645,23 @@ In the cloud: %2$s
     <string name="pd_dev_repair">Reinstall the game, keeping saves and mods</string>
     <string name="pd_dev_repair_meta">Puts RimWorld %1$s back. A few hundred MB to download, more with expansions.</string>
     <string name="pd_install">Install</string>
-    <string name="pd_upd_title" translatable="false">Rimverse %1$s is ready</string>
-    <string name="pd_upd_meta" translatable="false">%1$s · your colonies and settings stay</string>
-    <string name="pd_upd_meta_plain" translatable="false">Your colonies and settings stay</string>
-    <string name="pd_upd_later" translatable="false">Later</string>
-    <string name="pd_upd_go" translatable="false">Update</string>
-    <string name="pd_upd_downloading" translatable="false">Downloading %1$d of %2$d MB</string>
-    <string name="pd_upd_downloading_plain" translatable="false">Downloading</string>
-    <string name="pd_upd_install_ready" translatable="false">Ready to install</string>
-    <string name="pd_upd_install_hint" translatable="false">Android asks you to confirm the update.</string>
-    <string name="pd_upd_failed" translatable="false">The update didn\'t finish downloading. Try again in a moment.</string>
-    <string name="pd_set_updates" translatable="false">Check for updates</string>
-    <string name="pd_set_updates_meta" translatable="false">When you open the app, at most every 2 hours</string>
-    <string name="pd_set_beta" translatable="false">Get beta updates</string>
-    <string name="pd_set_beta_meta" translatable="false">New things first, before everyone else</string>
-    <string name="pd_link_discord_beta" translatable="false">Beta chat and news</string>
-    <string name="pd_set_app_current" translatable="false">Up to date</string>
-    <string name="pd_set_app_new" translatable="false">%1$s ready</string>
+    <string name="pd_upd_title">Rimverse %1$s is ready</string>
+    <string name="pd_upd_meta">%1$s · your colonies and settings stay</string>
+    <string name="pd_upd_meta_plain">Your colonies and settings stay</string>
+    <string name="pd_upd_later">Later</string>
+    <string name="pd_upd_go">Update</string>
+    <string name="pd_upd_downloading">Downloading %1$d of %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Downloading</string>
+    <string name="pd_upd_install_ready">Ready to install</string>
+    <string name="pd_upd_install_hint">Android asks you to confirm the update.</string>
+    <string name="pd_upd_failed">The update didn\'t finish downloading. Try again in a moment.</string>
+    <string name="pd_set_updates">Check for updates</string>
+    <string name="pd_set_updates_meta">When you open the app, at most every 2 hours</string>
+    <string name="pd_set_beta">Get beta updates</string>
+    <string name="pd_set_beta_meta">New things first, before everyone else</string>
+    <string name="pd_link_discord_beta">Beta chat and news</string>
+    <string name="pd_set_app_current">Up to date</string>
+    <string name="pd_set_app_new">%1$s ready</string>
     <string name="pd_set_privacy_title">Privacy</string>
     <string name="pd_set_privacy_policy">Privacy policy</string>
     <string name="pd_set_licenses_meta">Ludeon\'s notice and open-source licenses</string>
@@ -669,7 +669,7 @@ In the cloud: %2$s
         <item quantity="one">%d problem report on this build</item>
         <item quantity="other">%d problem reports on this build</item>
     </plurals>
-    <string name="pd_upd_title_beta" translatable="false">Rimverse %1$s beta is ready</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s beta is ready</string>
     <string name="pd_new_colony_title">Your first colony</string>
     <string name="pd_welcome_label">Welcome</string>
     <string name="pd_welcome_title">Your colony, anywhere.</string>
@@ -688,11 +688,11 @@ In the cloud: %2$s
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud copy)</string>
     <string name="pd_c_kept_phone">%1$s (this phone\'s copy)</string>
     <!-- The start, from Play to the game's menu (English only, like the mod's own text). -->
-    <string name="pd_start_saves" translatable="false">Getting your saves</string>
-    <string name="pd_start_step_game" translatable="false">Starting the game</string>
-    <string name="pd_start_step_files" translatable="false">Loading game files</string>
-    <string name="pd_start_step_mods" translatable="false">Loading mods</string>
-    <string name="pd_start_step_last" translatable="false">Almost there</string>
+    <string name="pd_start_saves">Getting your saves</string>
+    <string name="pd_start_step_game">Starting the game</string>
+    <string name="pd_start_step_files">Loading game files</string>
+    <string name="pd_start_step_mods">Loading mods</string>
+    <string name="pd_start_step_last">Almost there</string>
     <string name="pd_cloud_pulling">Getting your latest saves from Steam Cloud…</string>
     <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
     <plurals name="pd_cloud_pushed">
@@ -782,7 +782,7 @@ In the cloud: %2$s
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
     <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
-    <string name="pd_rp_privacy" translatable="false">How reports are handled: Privacy  ›</string>
+    <string name="pd_rp_privacy">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
     <string name="pd_st_cache">Clear caches</string>

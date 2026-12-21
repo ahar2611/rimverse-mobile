@@ -1643,4 +1643,29 @@
     <string name="pd_icon_ocean">Okyanusta alacakaranlık</string>
     <string name="pd_icon_icefire">Buz ve ateş</string>
     <string name="pd_icon_toxic">Zehirli serpinti</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s hazır</string>
+    <string name="pd_upd_meta">%1$s · kolonilerin ve ayarların kalır</string>
+    <string name="pd_upd_meta_plain">Kolonilerin ve ayarların kalır</string>
+    <string name="pd_upd_later">Sonra</string>
+    <string name="pd_upd_go">Güncelle</string>
+    <string name="pd_upd_downloading">İndiriliyor: %1$d / %2$d MB</string>
+    <string name="pd_upd_downloading_plain">İndiriliyor</string>
+    <string name="pd_upd_install_ready">Kurmaya hazır</string>
+    <string name="pd_upd_install_hint">Android güncellemeyi onaylamanı isteyecek.</string>
+    <string name="pd_upd_failed">Güncellemenin indirilmesi bitmedi. Birazdan tekrar dene.</string>
+    <string name="pd_set_updates">Güncellemeleri denetle</string>
+    <string name="pd_set_updates_meta">Uygulamayı açtığında, en fazla 2 saatte bir</string>
+    <string name="pd_set_beta">Beta güncellemelerini al</string>
+    <string name="pd_set_beta_meta">Yenilikler herkesten önce</string>
+    <string name="pd_link_discord_beta">Beta sohbeti ve haberler</string>
+    <string name="pd_set_app_current">Güncel</string>
+    <string name="pd_set_app_new">%1$s hazır</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s beta hazır</string>
+    <string name="pd_start_saves">Kayıtların alınıyor</string>
+    <string name="pd_start_step_game">Oyun başlatılıyor</string>
+    <string name="pd_start_step_files">Oyun dosyaları yükleniyor</string>
+    <string name="pd_start_step_mods">Modlar yükleniyor</string>
+    <string name="pd_start_step_last">Neredeyse hazır</string>
+    <string name="pd_rp_privacy">Raporlar nasıl işlenir: Gizlilik  ›</string>
 </resources>

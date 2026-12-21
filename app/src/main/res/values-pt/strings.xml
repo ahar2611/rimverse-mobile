@@ -572,4 +572,29 @@ Na nuvem: %2$s
     <string name="mods_update_current_one">Este mod está atualizado.</string>
     <string name="mods_update_found">Atualizações para %1$d mod(s)</string>
     <string name="mods_update_download">Baixar</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s está pronto</string>
+    <string name="pd_upd_meta">%1$s · suas colônias e configurações ficam</string>
+    <string name="pd_upd_meta_plain">Suas colônias e configurações ficam</string>
+    <string name="pd_upd_later">Mais tarde</string>
+    <string name="pd_upd_go">Atualizar</string>
+    <string name="pd_upd_downloading">Baixando %1$d de %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Baixando</string>
+    <string name="pd_upd_install_ready">Pronto para instalar</string>
+    <string name="pd_upd_install_hint">O Android vai pedir para você confirmar a atualização.</string>
+    <string name="pd_upd_failed">A atualização não terminou de baixar. Tente de novo daqui a pouco.</string>
+    <string name="pd_set_updates">Procurar atualizações</string>
+    <string name="pd_set_updates_meta">Ao abrir o app, no máximo a cada 2 horas</string>
+    <string name="pd_set_beta">Receber atualizações beta</string>
+    <string name="pd_set_beta_meta">Novidades primeiro, antes de todo mundo</string>
+    <string name="pd_link_discord_beta">Chat e notícias da beta</string>
+    <string name="pd_set_app_current">Atualizado</string>
+    <string name="pd_set_app_new">%1$s pronta</string>
+    <string name="pd_upd_title_beta">A beta do Rimverse %1$s está pronta</string>
+    <string name="pd_start_saves">Trazendo seus jogos salvos</string>
+    <string name="pd_start_step_game">Iniciando o jogo</string>
+    <string name="pd_start_step_files">Carregando arquivos do jogo</string>
+    <string name="pd_start_step_mods">Carregando mods</string>
+    <string name="pd_start_step_last">Quase lá</string>
+    <string name="pd_rp_privacy">Como os relatórios são tratados: Privacidade  ›</string>
 </resources>
