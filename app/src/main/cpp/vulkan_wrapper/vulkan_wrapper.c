@@ -33,6 +33,7 @@ static PFN_vkVoidFunction debug_utils_stub(const char* name);
 static void* g_real;
 static PFN_vkGetInstanceProcAddr g_gipa;
 static PFN_vkGetDeviceProcAddr g_gdpa;
+static VkPhysicalDevice g_pcPd;   // the device's GPU, for the saved pipeline cache's header check
 static PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR g_caps;
 static PFN_vkCreateSwapchainKHR g_swapchain;
 
@@ -297,6 +298,7 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
         for (const VkBaseInStructure* x = (const VkBaseInStructure*)info->pNext; x; x = x->pNext) pd_app(buf, &m, " [sType %d]", (int)x->sType);
         PDIAG("%s", buf);
     }
+    g_pcPd = pd;   // the saved pipeline cache's header is checked against this GPU
     if (g_realBc < 0) {
         PFN_vkGetPhysicalDeviceFeatures gf = g_getFeatures ? g_getFeatures : (PFN_vkGetPhysicalDeviceFeatures)real("vkGetPhysicalDeviceFeatures");
         if (gf) { VkPhysicalDeviceFeatures f; gf(pd, &f); g_realBc = f.textureCompressionBC; }
@@ -2297,6 +2299,192 @@ static VkResult VKAPI_CALL map_wrap(VkDevice d, VkDeviceMemory m, VkDeviceSize o
     return r;
 }
 
+// ---- saved pipeline cache (2026-12-21) --------------------------------------------------------------
+// Building a pipeline compiles its shaders in the driver: tens of ms each on a phone, and the engine
+// builds them the first time a screen, effect or material shows, so every start hitched on them again.
+// The engine passes no VkPipelineCache of its own (logged below if it ever does), so pipelines made
+// without one go through ours, which is loaded from $HOME/rd_pipeline_cache.bin when the device is
+// made and written back (temp file + rename) a few seconds after pipelines stop being built. The
+// driver checks the data itself; the header is checked here too, so a file from another GPU or driver
+// is never handed over. RIMVERSE_PIPECACHE=0 turns it off. RimDroid/pipecache.
+#define PCLOG(...) __android_log_print(ANDROID_LOG_INFO, "RimDroid/pipecache", __VA_ARGS__)
+#define PC_MAX_BYTES (48u << 20)   // a file larger than this is dropped, not saved or loaded
+static pthread_mutex_t g_pcMu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_rwlock_t g_pcLock = PTHREAD_RWLOCK_INITIALIZER;   // read: building pipelines; write: saving
+static int g_pcState;              // 0 not tried, 1 on, -1 off
+static VkDevice g_pcDev;
+static VkPipelineCache g_pcCache;
+static PFN_vkGetPipelineCacheData g_pcGetData;
+static unsigned g_pcBuilt, g_pcBuiltSaved, g_pcEngineOwn;
+static long long g_pcLastBuildNs, g_pcBuildNs;   // when the last pipeline was built; time spent building
+static size_t g_pcLoaded;
+
+static void pc_path(char* out, size_t n, const char* suffix) {
+    const char* home = getenv("HOME");
+    snprintf(out, n, "%s/rd_pipeline_cache.bin%s", home ? home : ".", suffix);
+}
+
+// Vulkan's cache header (VK_PIPELINE_CACHE_HEADER_VERSION_ONE): size, version, vendor, device, UUID.
+static int pc_header_ok(const unsigned char* d, size_t n) {
+    if (n < 32 || !g_pcPd) return 0;
+    PFN_vkGetPhysicalDeviceProperties gp = (PFN_vkGetPhysicalDeviceProperties)real("vkGetPhysicalDeviceProperties");
+    if (!gp) return 0;
+    VkPhysicalDeviceProperties p;
+    gp(g_pcPd, &p);
+    uint32_t h[4];
+    memcpy(h, d, sizeof h);
+    return h[0] >= 32 && h[0] <= n && h[1] == VK_PIPELINE_CACHE_HEADER_VERSION_ONE && h[2] == p.vendorID &&
+           h[3] == p.deviceID && !memcmp(d + 16, p.pipelineCacheUUID, VK_UUID_SIZE);
+}
+
+static void* pc_saver(void* arg);
+
+// Our cache for this device, made on the first pipeline built without one; NULL when off.
+static VkPipelineCache pc_get(VkDevice d) {
+    if (g_pcState == 1 && g_pcDev == d) return g_pcCache;
+    if (g_pcState < 0) return VK_NULL_HANDLE;
+    pthread_mutex_lock(&g_pcMu);
+    if (g_pcState == 0) {
+        const char* e = getenv("RIMVERSE_PIPECACHE");
+        PFN_vkCreatePipelineCache create = g_gdpa ? (PFN_vkCreatePipelineCache)g_gdpa(d, "vkCreatePipelineCache") : NULL;
+        g_pcGetData = g_gdpa ? (PFN_vkGetPipelineCacheData)g_gdpa(d, "vkGetPipelineCacheData") : NULL;
+        if (e && e[0] == '0') {
+            PCLOG("off (RIMVERSE_PIPECACHE=0)");
+            g_pcState = -1;
+        } else if (!create || !g_pcGetData) {
+            PCLOG("off: the driver has no pipeline cache functions");
+            g_pcState = -1;
+        } else {
+            char path[600];
+            pc_path(path, sizeof path, "");
+            unsigned char* data = NULL;
+            size_t n = 0;
+            const char* why = "no saved cache yet";
+            FILE* f = fopen(path, "rb");
+            if (f) {
+                struct stat st;
+                if (fstat(fileno(f), &st) == 0 && st.st_size > 0 && (size_t)st.st_size <= PC_MAX_BYTES &&
+                    (data = (unsigned char*)malloc((size_t)st.st_size)) && fread(data, 1, (size_t)st.st_size, f) == (size_t)st.st_size)
+                    n = (size_t)st.st_size;
+                fclose(f);
+                if (!n) why = "saved cache unreadable or too big";
+                else if (!pc_header_ok(data, n)) { why = "saved cache is from another GPU or driver"; n = 0; }
+                else why = "loaded";
+            }
+            VkPipelineCacheCreateInfo ci = { VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO, NULL, 0, n, n ? data : NULL };
+            VkResult r = create(d, &ci, NULL, &g_pcCache);
+            if (r != VK_SUCCESS && n) {   // the driver refused the data: start empty
+                why = "driver refused the saved cache";
+                g_pcLoaded = 0;
+                ci.initialDataSize = 0; ci.pInitialData = NULL;
+                r = create(d, &ci, NULL, &g_pcCache);
+            } else g_pcLoaded = n;
+            free(data);
+            if (r == VK_SUCCESS) {
+                g_pcDev = d;
+                g_pcState = 1;
+                PCLOG("on: %s (%zu KB)", why, g_pcLoaded >> 10);
+                static int saverStarted;
+                pthread_t t;
+                if (!saverStarted && pthread_create(&t, NULL, pc_saver, NULL) == 0) { pthread_detach(t); saverStarted = 1; }
+            } else {
+                PCLOG("off: vkCreatePipelineCache -> %d", r);
+                g_pcState = -1;
+            }
+        }
+    }
+    VkPipelineCache c = (g_pcState == 1 && g_pcDev == d) ? g_pcCache : VK_NULL_HANDLE;
+    pthread_mutex_unlock(&g_pcMu);
+    return c;
+}
+
+// Called with g_pcMu held.
+static void pc_save(void) {
+    if (g_pcState != 1) return;
+    size_t n = 0;
+    pthread_rwlock_wrlock(&g_pcLock);
+    unsigned built = g_pcBuilt;
+    VkResult r = g_pcGetData(g_pcDev, g_pcCache, &n, NULL);
+    unsigned char* data = (r == VK_SUCCESS && n > 0 && n <= PC_MAX_BYTES) ? (unsigned char*)malloc(n) : NULL;
+    if (data) r = g_pcGetData(g_pcDev, g_pcCache, &n, data);
+    pthread_rwlock_unlock(&g_pcLock);
+    g_pcBuiltSaved = built;
+    if (!data || (r != VK_SUCCESS && r != VK_INCOMPLETE)) {
+        PCLOG("not saved: %zu bytes, result %d", n, r);
+        free(data);
+        return;
+    }
+    char path[600], tmp[600];
+    pc_path(path, sizeof path, "");
+    pc_path(tmp, sizeof tmp, ".tmp");
+    FILE* f = fopen(tmp, "wb");
+    int ok = f && fwrite(data, 1, n, f) == n;
+    if (f) { ok = fflush(f) == 0 && ok; fsync(fileno(f)); fclose(f); }
+    ok = ok && rename(tmp, path) == 0;
+    if (!ok) unlink(tmp);
+    PCLOG("%s %zu KB: %u pipelines built this run, %lld ms building them%s", ok ? "saved" : "SAVE FAILED", n >> 10, built,
+          g_pcBuildNs / 1000000, g_pcEngineOwn ? "; the engine also passed its own cache" : "");
+    free(data);
+}
+
+// Saves a few seconds after the last new pipeline, so a burst of building is written once.
+static void* pc_saver(void* arg) {
+    (void)arg;
+    for (;;) {
+        sleep(2);
+        if (g_pcBuilt == g_pcBuiltSaved || mono_ns() - __atomic_load_n(&g_pcLastBuildNs, __ATOMIC_RELAXED) < 4000000000LL) continue;
+        pthread_mutex_lock(&g_pcMu);
+        pc_save();
+        pthread_mutex_unlock(&g_pcMu);
+    }
+    return NULL;
+}
+
+// Around each vkCreate*Pipelines call: our cache when the engine gave none, and the time it took.
+static VkPipelineCache pc_begin(VkDevice d, VkPipelineCache c, long long* t0) {
+    *t0 = mono_ns();
+    if (c) {
+        if (!__atomic_fetch_add(&g_pcEngineOwn, 1, __ATOMIC_RELAXED)) PCLOG("the engine passed its own pipeline cache: left alone");
+        return c;
+    }
+    VkPipelineCache ours = pc_get(d);
+    if (ours) pthread_rwlock_rdlock(&g_pcLock);
+    return ours;
+}
+
+static void pc_end(VkPipelineCache used, VkPipelineCache engines, uint32_t n, long long t0) {
+    long long now = mono_ns();
+    if (used && !engines) pthread_rwlock_unlock(&g_pcLock);
+    __atomic_add_fetch(&g_pcBuildNs, now - t0, __ATOMIC_RELAXED);
+    if (!used || engines) return;
+    __atomic_store_n(&g_pcLastBuildNs, now, __ATOMIC_RELAXED);
+    __atomic_add_fetch(&g_pcBuilt, n, __ATOMIC_RELAXED);
+}
+
+// The device going away (the engine replacing it): saved first, and the next device makes a new cache.
+static PFN_vkDestroyDevice g_destroyDev;
+static void VKAPI_CALL destroydevice_wrap(VkDevice d, const VkAllocationCallbacks* a) {
+    pthread_mutex_lock(&g_pcMu);
+    if (g_pcState == 1 && g_pcDev == d) {
+        if (g_pcBuilt != g_pcBuiltSaved) pc_save();
+        PFN_vkDestroyPipelineCache destroy = (PFN_vkDestroyPipelineCache)g_gdpa(d, "vkDestroyPipelineCache");
+        if (destroy) destroy(d, g_pcCache, NULL);
+        g_pcCache = VK_NULL_HANDLE;
+        g_pcDev = VK_NULL_HANDLE;
+        g_pcBuilt = g_pcBuiltSaved = 0;
+        g_pcState = 0;
+    }
+    pthread_mutex_unlock(&g_pcMu);
+    g_destroyDev(d, a);
+}
+
+// The engine making a cache of its own is logged (with how much data it brought), not changed.
+static PFN_vkCreatePipelineCache g_createPc;
+static VkResult VKAPI_CALL createpc_wrap(VkDevice d, const VkPipelineCacheCreateInfo* i, const VkAllocationCallbacks* a, VkPipelineCache* out) {
+    PCLOG("the engine makes a pipeline cache: %zu KB of initial data", i ? i->initialDataSize >> 10 : 0);
+    return g_createPc(d, i, a, out);
+}
+
 static VkResult VKAPI_CALL gfxpipes_wrap(VkDevice d, VkPipelineCache c, uint32_t n, const VkGraphicsPipelineCreateInfo* i, const VkAllocationCallbacks* a, VkPipeline* p) {
     unsigned total = __atomic_add_fetch(&g_pipelines, n, __ATOMIC_RELAXED);
     // ImGui's vertex shader in front of a fragment shader that is not ImGui's: the flat-output copy
@@ -2334,7 +2522,10 @@ static VkResult VKAPI_CALL gfxpipes_wrap(VkDevice d, VkPipelineCache c, uint32_t
             PDIAG("pipeline #%u: material UI draw, vertex stage -> flat-output ImGui shader", total - n + k + 1);
         }
     }
-    VkResult r = g_gfxPipes(d, c, n, fixedInfos ? fixedInfos : i, a, p);
+    long long pcT0;
+    VkPipelineCache pc = pc_begin(d, c, &pcT0);
+    VkResult r = g_gfxPipes(d, pc, n, fixedInfos ? fixedInfos : i, a, p);
+    pc_end(pc, c, n, pcT0);
     free(fixedInfos);
     free(fixedStages);
     for (uint32_t k = 0; k < n && k < 4; k++) {
@@ -2401,7 +2592,11 @@ static VkResult VKAPI_CALL gfxpipes_wrap(VkDevice d, VkPipelineCache c, uint32_t
 
 static VkResult VKAPI_CALL comppipes_wrap(VkDevice d, VkPipelineCache c, uint32_t n, const VkComputePipelineCreateInfo* i, const VkAllocationCallbacks* a, VkPipeline* p) {
     __atomic_add_fetch(&g_pipelines, n, __ATOMIC_RELAXED);
-    return g_compPipes(d, c, n, i, a, p);
+    long long pcT0;
+    VkPipelineCache pc = pc_begin(d, c, &pcT0);
+    VkResult r = g_compPipes(d, pc, n, i, a, p);
+    pc_end(pc, c, n, pcT0);
+    return r;
 }
 
 static VkResult VKAPI_CALL swapchain_wrap(VkDevice device, const VkSwapchainCreateInfoKHR* info,
@@ -2521,6 +2716,8 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkResetDescriptorPool")) { g_resetDescPool = (PFN_vkResetDescriptorPool)f; return (PFN_vkVoidFunction)resetdescpool_wrap; }
     if (!strcmp(name, "vkDestroyDescriptorPool")) { g_destroyDescPool = (PFN_vkDestroyDescriptorPool)f; return (PFN_vkVoidFunction)destroydescpool_wrap; }
     if (!strcmp(name, "vkCreateGraphicsPipelines")) { g_gfxPipes = (PFN_vkCreateGraphicsPipelines)f; return (PFN_vkVoidFunction)gfxpipes_wrap; }
+    if (!strcmp(name, "vkDestroyDevice")) { g_destroyDev = (PFN_vkDestroyDevice)f; return (PFN_vkVoidFunction)destroydevice_wrap; }
+    if (!strcmp(name, "vkCreatePipelineCache")) { g_createPc = (PFN_vkCreatePipelineCache)f; return (PFN_vkVoidFunction)createpc_wrap; }
     if (!strcmp(name, "vkCreateComputePipelines")) { g_compPipes = (PFN_vkCreateComputePipelines)f; return (PFN_vkVoidFunction)comppipes_wrap; }
     if (!strcmp(name, "vkCreateCommandPool")) { g_createPool = (PFN_vkCreateCommandPool)f; return (PFN_vkVoidFunction)createpool_wrap; }
     if (!strcmp(name, "vkDestroyCommandPool")) { g_destroyPool = (PFN_vkDestroyCommandPool)f; return (PFN_vkVoidFunction)destroypool_wrap; }
