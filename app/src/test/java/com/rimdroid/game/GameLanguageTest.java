@@ -69,7 +69,8 @@ public class GameLanguageTest {
         assertEquals("it", GameLanguage.launcherTag("Italian (Italiano)"));
         assertEquals("tr", GameLanguage.launcherTag("Turkish (Türkçe)"));
         assertEquals("uk", GameLanguage.launcherTag("Ukrainian (Українська)"));
-        assertNull(GameLanguage.launcherTag("Czech (Čeština)"));
+        assertEquals("cs", GameLanguage.launcherTag("Czech (Čeština)"));
+        assertNull(GameLanguage.launcherTag("ChineseTraditional (繁體中文)"));
         assertNull(GameLanguage.launcherTag("ChineseTraditional (繁體中文)"));
         assertEquals("Russian (Русский)", GameLanguage.folderIn("<PrefsData><langFolderName>Russian (Русский)</langFolderName></PrefsData>"));
         assertNull(GameLanguage.folderIn("<PrefsData><langFolderName></langFolderName></PrefsData>"));
