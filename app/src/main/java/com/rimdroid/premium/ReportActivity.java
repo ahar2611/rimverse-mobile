@@ -131,7 +131,7 @@ public class ReportActivity extends AppCompatActivity {
 
         LinearLayout g = PdUi.group(this);
         withLog = PdUi.toggle(this, true);
-        LinearLayout lr = PdUi.row(this, getString(R.string.pd_rp_log), null, withLog);
+        LinearLayout lr = PdUi.row(this, getString(R.string.pd_rp_log), getString(R.string.pd_rp_log_meta), withLog);
         lr.setOnClickListener(v -> withLog.toggle());
         PdUi.addRow(g, lr);
         shotRow = PdUi.linkRow(this, getString(R.string.pd_rp_shot), getString(R.string.pd_rp_shot_none), v -> {
@@ -339,6 +339,9 @@ public class ReportActivity extends AppCompatActivity {
                         String s = val.isJsonArray() ? (val.getAsJsonArray().size() == 0 ? "-" : join(val)) : val.getAsString();
                         sb.append(label(e.getKey())).append(": ").append(s);
                     }
+                    // The full set of logs, by name (LogExporter): the switch above turns all of it off.
+                    sb.append('\n').append(getString(R.string.pd_rp_log)).append(": ").append(getString(R.string.pd_rpi_logs))
+                            .append(" (Player.log, dotnet.log, logcat, Prefs.xml, ModsConfig.xml)");
                     ui.post(() -> lines.setText(sb));
                 }, "rd-report-info").start();
             }
@@ -406,7 +409,7 @@ public class ReportActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
-            File dir = ReportSender.build(app, gi, report, log, shot);
+            File dir = ReportSender.build(app, gi, report, log, shot, null);
             ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(dir);
             ui.post(() -> done(o));
         }, "rd-report-send").start();

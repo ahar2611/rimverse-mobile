@@ -93,7 +93,7 @@
     <string name="pd_perf_battery_head">Дольше всего на одном заряде</string>
     <string name="pd_perf_auto_head">Выбрано для этого телефона</string>
     <string name="pd_perf_send">Отправить разработчикам</string>
-    <string name="pd_perf_send_meta">Телефон, частота кадров и лог игры. Удерживай, чтобы скопировать</string>
+    <string name="pd_perf_send_meta">Телефон, частота кадров и лог игры попадут в наш Discord, полные логи — только разработчикам. Удерживай, чтобы скопировать</string>
     <string name="pd_perf_sending">Отправляем…</string>
     <string name="pd_perf_sent">Отправлено. Спасибо!</string>
     <string name="pd_perf_queued">Нет сети. Отправится, когда появится соединение</string>

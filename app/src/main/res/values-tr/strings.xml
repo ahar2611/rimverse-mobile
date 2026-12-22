@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Tek şarjla en uzun oyun</string>
     <string name="pd_perf_auto_head">Bu telefon için seçildi</string>
     <string name="pd_perf_send">Geliştiricilere gönder</string>
-    <string name="pd_perf_send_meta">Telefon, kare hızı ve oyun günlüğü. Bunun yerine kopyalamak için basılı tut</string>
+    <string name="pd_perf_send_meta">Telefon, kare hızı ve oyun günlüğü Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider. Bunun yerine kopyalamak için basılı tut</string>
     <string name="pd_perf_sending">Gönderiliyor…</string>
     <string name="pd_perf_sent">Gönderildi. Teşekkürler!</string>
     <string name="pd_perf_queued">Bağlantı yok. Tekrar çevrimiçi olduğunda gider</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Neyin kötü hissettirdiğini bize anlatır mısın? Bir iki satır çok yardımcı olur.</string>
     <string name="pd_rate_bad_tell">Anlat</string>
     <string name="pd_crash_send">Ne olduğunu gönder</string>
-    <string name="pd_crash_send_meta">Oyun günlüğü ve çökme ayrıntıları geliştiricilere gider</string>
+    <string name="pd_crash_send_meta">Oyun günlüğü ve çökme ayrıntıları Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider</string>
     <string name="pd_crash_sent">Çökme gönderildi. Teşekkürler!</string>
     <string name="pd_set_phone_votes">Modlar için telefon oyları</string>
     <string name="pd_set_app_shortcuts">Uygulama simgesi kısayolları</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Ne oldu?</string>
     <string name="pd_rp_steps">Bunu nasıl tekrarlayabiliriz? (isteğe bağlı)</string>
     <string name="pd_rp_log">Günlüğü ekle</string>
+    <string name="pd_rp_log_meta">Oyun günlüğü Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider</string>
+    <string name="pd_rpi_logs">Bu oyun ve bir önceki, ayrıca son oyunların neden kapandığı</string>
     <string name="pd_rp_shot">Ekran görüntüsü ekle</string>
     <string name="pd_rp_shot_none">Yok</string>
     <string name="pd_rp_shot_added">Eklendi · kaldırmak için dokun</string>

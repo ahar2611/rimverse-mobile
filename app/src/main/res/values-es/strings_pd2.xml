@@ -81,7 +81,7 @@
     <string name="pd_perf_battery_head">Más tiempo de juego por carga</string>
     <string name="pd_perf_auto_head">Elegido para este teléfono</string>
     <string name="pd_perf_send">Enviar a los desarrolladores</string>
-    <string name="pd_perf_send_meta">Teléfono, FPS y registro del juego. Mantén pulsado para copiar</string>
+    <string name="pd_perf_send_meta">Teléfono, FPS y registro del juego van a nuestro Discord; los registros completos, solo a los desarrolladores. Mantén pulsado para copiar</string>
     <string name="pd_perf_sending">Enviando…</string>
     <string name="pd_perf_sent">Enviado. ¡Gracias!</string>
     <string name="pd_perf_queued">Sin conexión. Se enviará cuando vuelvas a estar en línea</string>

@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #define STB_VORBIS_HEADER_ONLY
@@ -192,6 +193,15 @@ static void on_ma_log(void* user, ma_uint32 level, const char* message) {
     else if (level == MA_LOG_LEVEL_INFO) LOGI("miniaudio: %s", message);
 }
 
+// Counts the times the output asked for sound: the engine's own clock stands still while nothing plays.
+static ma_uint32 g_asked;   // atomic
+
+static void on_output(ma_device* d, void* out, const void* in, ma_uint32 frames) {
+    (void)in;
+    ma_atomic_fetch_add_32(&g_asked, 1);
+    ma_engine_read_pcm_frames((ma_engine*)d->pUserData, out, frames, NULL);
+}
+
 static ma_result engine_on(const ma_backend* backends, ma_uint32 count, uint32_t sampleRate, uint32_t channels,
                            int periodFrames) {
     if (!g_haveLog && ma_log_init(NULL, &g_log) == MA_SUCCESS) {
@@ -207,6 +217,7 @@ static ma_result engine_on(const ma_backend* backends, ma_uint32 count, uint32_t
     c.pContext = &g_context;
     c.sampleRate = sampleRate;
     c.channels = channels;
+    c.dataCallback = on_output;
     if (periodFrames > 0) c.periodSizeInFrames = (ma_uint32)periodFrames;
     r = ma_engine_init(&c, &g_engine);
     if (r != MA_SUCCESS) {
@@ -215,6 +226,141 @@ static ma_result engine_on(const ma_backend* backends, ma_uint32 count, uint32_t
         g_haveContext = 0;
     }
     return r;
+}
+
+// ---- keeping the output running ----
+//
+// One thread owns starting and stopping the output; wa_set_master_paused only says what it should be.
+// When Android moves the sound elsewhere (headphones, a cable, a screen recording) while the game is
+// away, the return can go wrong inside miniaudio: the start fails on the old stream, miniaudio's own
+// job thread closes that stream and opens a new one, sees a device that isn't "started" yet and leaves
+// the new one alone, and nobody ever starts it. The game then stayed silent until the app was
+// restarted (S25, 2026-12-21). So the start waits for a running re-route, is tried again when it
+// fails, and an output that should play but asks for no sound for 1.5 s is started again, then
+// opened anew.
+
+#define KEEPER_TICK_MS 500
+#define KEEPER_STALL_TICKS 3
+
+static pthread_mutex_t g_keepLock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_keepWake;     // on the monotonic clock, set up in keeper_start
+static pthread_t g_keeper;
+static int g_keeperOn, g_keeperQuit, g_wantPaused;   // guarded by g_keepLock
+static ma_uint32 g_recoveries;                       // atomic
+
+static int is_aaudio(ma_device* d) {
+#ifdef MA_HAS_AAUDIO
+    return d->pContext->backend == ma_backend_aaudio;
+#else
+    (void)d; return 0;
+#endif
+}
+
+// A re-route and a start or stop never overlap: the job thread holds this lock while it swaps streams.
+static ma_result output_run(ma_device* d, int run) {
+#ifdef MA_HAS_AAUDIO
+    if (is_aaudio(d)) ma_mutex_lock(&d->aaudio.rerouteLock);
+#endif
+    ma_result r = run ? ma_device_start(d) : ma_device_stop(d);
+#ifdef MA_HAS_AAUDIO
+    if (is_aaudio(d)) ma_mutex_unlock(&d->aaudio.rerouteLock);
+#endif
+    return r;
+}
+
+// Throws the stream away and opens a new one on the current default output. The device is stopped.
+static ma_result output_reopen(ma_device* d) {
+#ifdef MA_HAS_AAUDIO
+    if (is_aaudio(d)) return ma_device_reinit__aaudio(d, ma_device_type_playback);
+#endif
+    (void)d;
+    return MA_SUCCESS;
+}
+
+static void* keeper_main(void* arg) {
+    ma_device* d = (ma_device*)arg;
+    ma_uint32 last = ma_atomic_load_32(&g_asked);
+    int running = 1, still = 0, tries = 0, wait = 0;   // the engine starts its device in ma_engine_init
+    pthread_mutex_lock(&g_keepLock);
+    while (!g_keeperQuit) {
+        int paused = g_wantPaused;
+        pthread_mutex_unlock(&g_keepLock);
+
+        if (paused) {
+            if (running) {
+                ma_result r = output_run(d, 0);
+                if (r != MA_SUCCESS) LOGW("audio output did not stop cleanly: %d", r);
+                running = 0;
+            }
+        } else if (!running) {
+            ma_result r = output_run(d, 1);
+            if (r != MA_SUCCESS) LOGW("audio output did not start (%d), trying again", r);
+            running = 1; still = r == MA_SUCCESS ? 0 : KEEPER_STALL_TICKS - 1;
+            tries = 0; wait = 0;
+            last = ma_atomic_load_32(&g_asked);
+        } else {
+            ma_uint32 now = ma_atomic_load_32(&g_asked);
+            if (now != last) {
+                if (tries > 0) {
+                    LOGI("audio output plays again after %d tries", tries);
+                    ma_atomic_fetch_add_32(&g_recoveries, 1);
+                }
+                still = 0; tries = 0; wait = 0;
+            } else if (++still >= KEEPER_STALL_TICKS + wait) {
+                tries++;
+                int state = (int)ma_device_get_state(d);
+                output_run(d, 0);
+                ma_result opened = tries > 1 ? output_reopen(d) : MA_SUCCESS;
+                ma_result r = output_run(d, 1);
+                if (r != MA_SUCCESS && tries == 1) { opened = output_reopen(d); r = output_run(d, 1); }
+                // A few quick lines, then one per minute at most.
+                LOGW("audio output took no sound (state %d), restarted it: try %d, open %d, start %d",
+                     state, tries, opened, r);
+                still = 0;
+                if (tries >= 3) wait = wait ? (wait < 60 ? wait * 2 : 120) : 4;
+            }
+            last = now;
+        }
+
+        pthread_mutex_lock(&g_keepLock);
+        if (g_keeperQuit || g_wantPaused != paused) continue;
+        if (paused) {
+            pthread_cond_wait(&g_keepWake, &g_keepLock);
+        } else {
+            struct timespec t;
+            clock_gettime(CLOCK_MONOTONIC, &t);
+            t.tv_nsec += KEEPER_TICK_MS * 1000000L;
+            if (t.tv_nsec >= 1000000000L) { t.tv_sec++; t.tv_nsec -= 1000000000L; }
+            pthread_cond_timedwait(&g_keepWake, &g_keepLock, &t);
+        }
+    }
+    pthread_mutex_unlock(&g_keepLock);
+    return NULL;
+}
+
+static void keeper_start(void) {
+    ma_device* d = ma_engine_get_device(&g_engine);
+    if (!d || g_keeperOn) return;
+    pthread_condattr_t a;
+    pthread_condattr_init(&a);
+    pthread_condattr_setclock(&a, CLOCK_MONOTONIC);
+    pthread_cond_init(&g_keepWake, &a);
+    pthread_condattr_destroy(&a);
+    g_keeperQuit = 0;
+    g_wantPaused = 0;
+    g_keeperOn = pthread_create(&g_keeper, NULL, keeper_main, d) == 0;
+    if (!g_keeperOn) { LOGW("no thread to watch the audio output"); pthread_cond_destroy(&g_keepWake); }
+}
+
+static void keeper_stop(void) {
+    if (!g_keeperOn) return;
+    pthread_mutex_lock(&g_keepLock);
+    g_keeperQuit = 1;
+    pthread_cond_signal(&g_keepWake);
+    pthread_mutex_unlock(&g_keepLock);
+    pthread_join(g_keeper, NULL);
+    pthread_cond_destroy(&g_keepWake);
+    g_keeperOn = 0;
 }
 
 // The output sometimes refused to open on a game's first start and worked on the next one (Android 17
@@ -248,6 +394,7 @@ API int wa_init(uint32_t sampleRate, uint32_t channels, int periodFrames) {
     LOGI("audio up: %u Hz, %u channels, period %u frames, backend %s", ma_engine_get_sample_rate(&g_engine),
          ma_engine_get_channels(&g_engine), d ? d->playback.internalPeriodSizeInFrames : 0,
          d ? ma_get_backend_name(d->pContext->backend) : "?");
+    keeper_start();
     unlock();
     return 0;
 }
@@ -255,6 +402,7 @@ API int wa_init(uint32_t sampleRate, uint32_t channels, int periodFrames) {
 API void wa_shutdown(void) {
     lock();
     if (!g_ready) { unlock(); return; }
+    keeper_stop();
     for (uint32_t i = 0; i < g_voices.cap; i++) if (g_voices.items[i]) voice_free(g_voices.items[i]);
     for (uint32_t i = 0; i < g_groups.cap; i++) if (g_groups.items[i]) {
         Group* g = g_groups.items[i];
@@ -269,9 +417,9 @@ API void wa_shutdown(void) {
 }
 
 API int wa_last_error(void) { return g_error; }
-// 1.7.4995 polls these each frame to log a lost or restarted output device; miniaudio's AAudio
-// backend reroutes on its own here.
-API uint32_t wa_device_recoveries(void) { return 0; }
+// 1.7.4995 polls these each frame to log a lost or restarted output device. An ordinary change of
+// output is miniaudio's own business; the count is the times the keeper had to bring the sound back.
+API uint32_t wa_device_recoveries(void) { return ma_atomic_load_32(&g_recoveries); }
 API uint32_t wa_device_lost(void) { return 0; }
 API uint32_t wa_channels(void) { return g_ready ? ma_engine_get_channels(&g_engine) : 0; }
 API uint32_t wa_sample_rate(void) { return g_ready ? ma_engine_get_sample_rate(&g_engine) : 0; }
@@ -284,7 +432,17 @@ API uint64_t wa_time_frames(void) { return g_ready ? ma_engine_get_time_in_pcm_f
 API void wa_set_master_volume(float v) { if (g_ready) ma_engine_set_volume(&g_engine, v); }
 API void wa_set_master_paused(int paused) {
     if (!g_ready) return;
-    if (paused) ma_engine_stop(&g_engine); else ma_engine_start(&g_engine);
+    if (!g_keeperOn) {
+        if (paused) ma_engine_stop(&g_engine); else ma_engine_start(&g_engine);
+        return;
+    }
+    pthread_mutex_lock(&g_keepLock);
+    if (g_wantPaused != !!paused) {
+        g_wantPaused = !!paused;
+        LOGI("audio output %s", paused ? "pauses" : "resumes");
+        pthread_cond_signal(&g_keepWake);
+    }
+    pthread_mutex_unlock(&g_keepLock);
 }
 
 API void wa_set_listener(float px, float py, float pz, float fx, float fy, float fz, float ux, float uy, float uz) {

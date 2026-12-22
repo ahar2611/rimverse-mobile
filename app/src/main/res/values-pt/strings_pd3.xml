@@ -108,7 +108,7 @@
     <string name="pd_rate_bad_meta">Quer contar o que pareceu errado? Uma ou duas linhas ajudam muito.</string>
     <string name="pd_rate_bad_tell">Contar</string>
     <string name="pd_crash_send">Enviar o que aconteceu</string>
-    <string name="pd_crash_send_meta">O log do jogo e os detalhes do travamento vão para os devs</string>
+    <string name="pd_crash_send_meta">O log do jogo e os detalhes do travamento vão para o nosso Discord; os logs completos, só para os devs</string>
     <string name="pd_crash_sent">Travamento enviado. Valeu!</string>
     <string name="pd_set_phone_votes">Votos de celulares nos mods</string>
     <string name="pd_set_app_shortcuts">Atalhos do ícone do app</string>
@@ -140,6 +140,8 @@
     <string name="pd_rp_what">O que aconteceu?</string>
     <string name="pd_rp_steps">Como fazer acontecer de novo? (opcional)</string>
     <string name="pd_rp_log">Anexar log</string>
+    <string name="pd_rp_log_meta">O log do jogo vai para o nosso Discord; os logs completos, só para os devs</string>
+    <string name="pd_rpi_logs">Deste jogo e do anterior, e por que os últimos fecharam</string>
     <string name="pd_rp_shot">Anexar captura de tela</string>
     <string name="pd_rp_shot_none">Nenhuma</string>
     <string name="pd_rp_shot_added">Adicionada · toque para remover</string>

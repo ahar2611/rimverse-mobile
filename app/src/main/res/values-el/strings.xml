@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Περισσότερο παιχνίδι με μία φόρτιση</string>
     <string name="pd_perf_auto_head">Επιλέχθηκε για αυτό το κινητό</string>
     <string name="pd_perf_send">Αποστολή στους δημιουργούς</string>
-    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής. Κράτα πατημένο για αντιγραφή</string>
+    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς. Κράτα πατημένο για αντιγραφή</string>
     <string name="pd_perf_sending">Αποστολή…</string>
     <string name="pd_perf_sent">Στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_perf_queued">Χωρίς σύνδεση. Θα σταλεί όταν συνδεθείς ξανά</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Θέλεις να μας πεις τι δεν πήγε καλά; Μια δυο γραμμές βοηθούν πολύ.</string>
     <string name="pd_rate_bad_tell">Πες μας</string>
     <string name="pd_crash_send">Στείλε τι συνέβη</string>
-    <string name="pd_crash_send_meta">Το αρχείο καταγραφής του παιχνιδιού και τα στοιχεία του κρασαρίσματος πηγαίνουν στους δημιουργούς</string>
+    <string name="pd_crash_send_meta">Το αρχείο καταγραφής και τα στοιχεία του κρασαρίσματος πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
     <string name="pd_crash_sent">Το κρασάρισμα στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_set_phone_votes">Ψήφοι κινητών για τα mods</string>
     <string name="pd_set_app_shortcuts">Συντομεύσεις εικονιδίου εφαρμογής</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Τι συνέβη;</string>
     <string name="pd_rp_steps">Πώς μπορούμε να το αναπαράγουμε; (προαιρετικό)</string>
     <string name="pd_rp_log">Επισύναψη αρχείου καταγραφής</string>
+    <string name="pd_rp_log_meta">Το αρχείο καταγραφής του παιχνιδιού πηγαίνει στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
+    <string name="pd_rpi_logs">Από αυτό το παιχνίδι και το προηγούμενο, και γιατί έκλεισαν τα τελευταία</string>
     <string name="pd_rp_shot">Επισύναψη στιγμιότυπου</string>
     <string name="pd_rp_shot_none">Κανένα</string>
     <string name="pd_rp_shot_added">Προστέθηκε · πάτα για αφαίρεση</string>

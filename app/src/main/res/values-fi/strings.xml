@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Pisin peliaika yhdellä latauksella</string>
     <string name="pd_perf_auto_head">Valittu tälle puhelimelle</string>
     <string name="pd_perf_send">Lähetä kehittäjille</string>
-    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki. Pidä painettuna kopioidaksesi</string>
+    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki menevät Discordiimme, täydet lokit vain kehittäjille. Pidä painettuna kopioidaksesi</string>
     <string name="pd_perf_sending">Lähetetään…</string>
     <string name="pd_perf_sent">Lähetetty. Kiitos!</string>
     <string name="pd_perf_queued">Ei yhteyttä. Se lähtee, kun olet taas verkossa</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Haluatko kertoa, mikä tuntui oudolta? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_rate_bad_tell">Kerro meille</string>
     <string name="pd_crash_send">Lähetä, mitä tapahtui</string>
-    <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät kehittäjille</string>
+    <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät Discordiimme, täydet lokit vain kehittäjille</string>
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
     <string name="pd_set_phone_votes">Puhelinäänet modeista</string>
     <string name="pd_set_app_shortcuts">Sovelluskuvakkeen pikakuvakkeet</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Mitä tapahtui?</string>
     <string name="pd_rp_steps">Miten saamme sen toistumaan? (valinnainen)</string>
     <string name="pd_rp_log">Liitä loki</string>
+    <string name="pd_rp_log_meta">Pelin loki menee Discordiimme, täydet lokit vain kehittäjille</string>
+    <string name="pd_rpi_logs">Tästä ja edellisestä pelistä, ja miksi viimeisimmät sulkeutuivat</string>
     <string name="pd_rp_shot">Liitä kuvakaappaus</string>
     <string name="pd_rp_shot_none">Ei mitään</string>
     <string name="pd_rp_shot_added">Lisätty · napauta poistaaksesi</string>

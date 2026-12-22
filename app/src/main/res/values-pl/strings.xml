@@ -996,7 +996,7 @@
     <string name="pd_perf_battery_head">Najdłuższa gra na jednym ładowaniu</string>
     <string name="pd_perf_auto_head">Dobrany do tego telefonu</string>
     <string name="pd_perf_send">Wyślij twórcom</string>
-    <string name="pd_perf_send_meta">Telefon, liczba klatek i log gry. Przytrzymaj, aby zamiast tego skopiować</string>
+    <string name="pd_perf_send_meta">Telefon, liczba klatek i log gry trafiają na nasz Discord, pełne logi tylko do twórców. Przytrzymaj, aby zamiast tego skopiować</string>
     <string name="pd_perf_sending">Wysyłam…</string>
     <string name="pd_perf_sent">Wysłano. Dzięki!</string>
     <string name="pd_perf_queued">Brak połączenia. Wyśle się, gdy wrócisz do sieci</string>
@@ -1364,7 +1364,7 @@
     <string name="pd_rate_bad_meta">Powiesz nam, co było nie tak? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_rate_bad_tell">Powiedz nam</string>
     <string name="pd_crash_send">Wyślij, co się stało</string>
-    <string name="pd_crash_send_meta">Log gry i szczegóły awarii trafiają do twórców</string>
+    <string name="pd_crash_send_meta">Log gry i szczegóły awarii trafiają na nasz Discord, pełne logi tylko do twórców</string>
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>
     <string name="pd_set_phone_votes">Głosy telefonów na mody</string>
     <string name="pd_set_app_shortcuts">Skróty na ikonie aplikacji</string>
@@ -1398,6 +1398,8 @@
     <string name="pd_rp_what">Co się stało?</string>
     <string name="pd_rp_steps">Jak możemy to powtórzyć? (opcjonalnie)</string>
     <string name="pd_rp_log">Dołącz log</string>
+    <string name="pd_rp_log_meta">Log gry trafia na nasz Discord, pełne logi tylko do twórców</string>
+    <string name="pd_rpi_logs">Z tej i poprzedniej gry oraz powody zamknięcia ostatnich gier</string>
     <string name="pd_rp_shot">Dołącz zrzut ekranu</string>
     <string name="pd_rp_shot_none">Brak</string>
     <string name="pd_rp_shot_added">Dodano · stuknij, aby usunąć</string>
