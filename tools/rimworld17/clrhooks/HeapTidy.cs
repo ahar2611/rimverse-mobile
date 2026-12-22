@@ -19,9 +19,8 @@
 //    load, holds the XML of every def (38 MB with its strings).
 //
 // Every 30 s a line in $HOME/memory.log says how big the heap is and how much of it is empty.
-// RIMVERSE_HEAP_TIDY=0 (or "heaptidy" in the phone list) turns the tidying off, not the lines. =2 is for a
-// comparison: after loads .NET keeps the freed memory for the next big need (opening the world map, an
-// autosave) and hands it back bit by bit, instead of all at once.
+// RIMVERSE_HEAP_TIDY=0 (or "heaptidy" in the phone list) turns the tidying off, not the lines. Compared on
+// an S25 (2026-12-22): the same stutters with and without, 554 MB less one minute into a colony.
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -52,7 +51,7 @@ internal static class HeapTidy
     static int started;
     static Assembly game;
     static FieldInfo currentEvent, eventQueue, whenFinished;
-    static bool tidy, keepAfterLoad;
+    static bool tidy;
     static long allocatedAtTidy;
 
     static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
@@ -62,9 +61,7 @@ internal static class HeapTidy
     {
         if (Interlocked.Exchange(ref started, 1) != 0) return;
         game = gameAssembly;
-        string mode = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY");
-        tidy = mode != "0";
-        keepAfterLoad = mode == "2";
+        tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
@@ -124,7 +121,7 @@ internal static class HeapTidy
     {
         bool bound = false;
         try { bound = Bind(); } catch { }
-        Log(!tidy ? "tidying off (RIMVERSE_HEAP_TIDY=0)" : bound ? "tidied after long loads and in the background" + (keepAfterLoad ? ", .NET keeps what loads free (RIMVERSE_HEAP_TIDY=2)" : "")
+        Log(!tidy ? "tidying off (RIMVERSE_HEAP_TIDY=0)" : bound ? "tidied after long loads and in the background"
             : "tidied in the background only (the game's LongEventHandler was not understood)");
         var clock = Stopwatch.StartNew();
         double loadingSince = -1, awaySince = -1, nextLine = 30;
@@ -145,7 +142,7 @@ internal static class HeapTidy
                 {
                     double took = now - loadingSince;
                     loadingSince = -1;
-                    if (took >= MinLoadSeconds) Tidy("after a load of " + took.ToString("0") + " s" + DropLeftovers(), keepAfterLoad);
+                    if (took >= MinLoadSeconds) Tidy("after a load of " + took.ToString("0") + " s" + DropLeftovers());
                 }
 
                 if (!background || ++polls % 7 != 0 && awaySince < 0) continue;
@@ -156,7 +153,7 @@ internal static class HeapTidy
                 else if (!doneAway && !loading && now - awaySince >= BackgroundSeconds)
                 {
                     doneAway = true;
-                    if (GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt) Tidy("in the background", false);
+                    if (GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt) Tidy("in the background");
                 }
             }
             catch (Exception e)
@@ -167,7 +164,7 @@ internal static class HeapTidy
         }
     }
 
-    static void Tidy(string when, bool keep)
+    static void Tidy(string when)
     {
         GCMemoryInfo a = GC.GetGCMemoryInfo(GCKind.Any);
         TimeSpan pause = GC.GetTotalPauseDuration();
@@ -177,7 +174,7 @@ internal static class HeapTidy
         try
         {
             GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-            GC.Collect(GC.MaxGeneration, keep ? GCCollectionMode.Forced : GCCollectionMode.Aggressive, true, true);
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
         }
         finally { try { if (tid != 0) setpriority(0, tid, 0); } catch { } }
         allocatedAtTidy = GC.GetTotalAllocatedBytes(false);
