@@ -258,6 +258,7 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(this::reportNews, 1500);
         };
         if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
@@ -1320,6 +1321,32 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * Our answer to a report sent from this phone (Dec 21, Arsen: "do all"): asked for at most every 6
+     * hours, and only when a report was sent in the last 60 days. Shown once on Home, never over
+     * another sheet; it stays in Settings > Your reports.
+     */
+    private void reportNews() {
+        if (showReportNews()) return;
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            ReportBook.refresh(app, false);
+            if (ReportBook.news(app) != null) onLiveScreen(PremiumActivity::showReportNews);
+        }, "rd-report-news").start();
+    }
+
+    private boolean showReportNews() {
+        if (isFinishing() || launching || !PAGE_HOME.equals(page) || InstanceShortcuts.isGameRunning(this)
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return false;
+        View content = findViewById(android.R.id.content);
+        Object open = content == null ? null : content.getTag(R.id.pd_sheet_blur_count);
+        if (open instanceof Integer && (Integer) open > 0) return false;   // another sheet is up: next time
+        ReportBook.Entry e = ReportBook.news(this);
+        if (e == null) return false;
+        ReportSheets.news(this, e);
+        return true;
+    }
+
     private void betaWelcome() {
         if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
         if (model == null || model.instance == null || !model.instance.isInstalled() || InstanceShortcuts.isGameRunning(this)) return;
@@ -1403,7 +1430,8 @@ public class PremiumActivity extends AppCompatActivity {
                 if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
                 boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
                 onLiveScreen(a -> {
-                    if (sent) a.say(a.getString(R.string.pd_crash_sent), Haptics.SUCCESS);
+                    if (sent) a.say(a.getString(R.string.pd_crash_sent)
+                            + (o.code != null ? "\n" + a.getString(R.string.pd_rb_code, o.code) : ""), Haptics.SUCCESS);
                     else a.say(a.getString(R.string.pd_perf_queued));
                 });
             }, "rd-crash-send").start();

@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Paku pärast kokkujooksmist taastamist</string>
     <string name="pd_set_seamless">Sujuv käivitus</string>
     <string name="pd_set_share_results">Jaga, kuidas mäng töötab</string>
-    <string name="pd_set_share_results_meta">Kaadrisagedus, kiip ja mänguaeg. Nimesid mitte.</string>
+    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised ja mänguaeg. Nimesid mitte.</string>
     <string name="pd_dr_ask_title">Kas jagada, kuidas see su telefonis töötab?</string>
-    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast vähemalt 5-minutilist mängu jagatakse selle telefoni kiipi, mälu, Androidi versiooni, kaadrisagedust ja mänguaega. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
+    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja modide arv. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
     <string name="pd_dr_ask_yes">Jaga</string>
     <string name="pd_slow_title">Töötab aeglaselt? Proovi Aku režiimi</string>
     <string name="pd_slow_meta">Su viimase mängu keskmine oli %1$d fps ja langes kuni %2$d-ni. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Tere tulemast beetasse!</string>
     <string name="pd_bw_meta">Su mängud aitavad meil teha Rimverse\'i sujuvaks igas telefonis. Töötamise jagamine on sees.</string>
     <string name="pd_bw_game">Kuidas see töötab</string>
-    <string name="pd_bw_game_meta">Kaadrisagedus, kokkujooksmised, mänguaeg, koloonia, modid</string>
+    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, modid</string>
     <string name="pd_bw_phone">Sinu telefon</string>
     <string name="pd_bw_phone_meta">Mudel, kiip, graafika, mälu, Android</string>
     <string name="pd_bw_never">Ei jagata kunagi</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">RimWorld %1$s siin ei käivitu</string>
     <string name="pd_old_game_meta">Rimverse Mobile kasutab RimWorldi 1.7. Laadi 1.7 alla oma Steami kontoga või lisa mängu 1.7 koopia.</string>
     <string name="pd_old_game_get">Hangi RimWorld 1.7</string>
+    <string name="pd_rb_code">Teate kood %1$s</string>
+    <string name="pd_rb_code_meta">Kleebi see kood Discordi või Redditisse ja me leiame su teate üles. Meie vastus ilmub ka rakenduses.</string>
+    <string name="pd_rb_copy">Kopeeri</string>
+    <string name="pd_rb_copied">Kopeeritud</string>
+    <string name="pd_rb_title">Sinu teated</string>
+    <string name="pd_rb_meta">Koodid, olek ja meie vastused</string>
+    <string name="pd_rb_news">Uudis sinu teate kohta</string>
+    <string name="pd_rb_no_answer">Vastust veel pole. See ilmub siia ja avalehele.</string>
+    <string name="pd_rb_wont_fix">Seda ei parandata</string>
+    <string name="pd_rpi_last_game">Viimane mäng</string>
+    <string name="pd_rpi_last_game_val">Kaadrisagedus, mälu ja viimased ekraanid</string>
+    <string name="pd_set_share_setup">Jaga seadistamist ja laadimisaegu</string>
+    <string name="pd_set_share_setup_meta">Milline seadistamise samm, kui kaua see kestis ja vead. Nimesid mitte.</string>
 </resources>

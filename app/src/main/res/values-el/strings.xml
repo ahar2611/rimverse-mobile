@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Πρόταση ανάκτησης μετά από κρασάρισμα</string>
     <string name="pd_set_seamless">Ομαλή εκκίνηση</string>
     <string name="pd_set_share_results">Κοινοποίηση του πώς τρέχει το παιχνίδι</string>
-    <string name="pd_set_share_results_meta">Ρυθμός καρέ, chip και χρόνος παιχνιδιού. Χωρίς ονόματα.</string>
+    <string name="pd_set_share_results_meta">Μοντέλο κινητού, ρυθμός καρέ, χρήση μνήμης, κρασαρίσματα και χρόνος παιχνιδιού. Χωρίς ονόματα.</string>
     <string name="pd_dr_ask_title">Να κοινοποιείται πώς τρέχει στο κινητό σου;</string>
-    <string name="pd_dr_ask_meta">Βοηθά εμάς και άλλους παίκτες να ξέρουμε σε ποια κινητά τρέχει καλά το παιχνίδι. Μετά από παιχνίδι 5 λεπτών ή περισσότερο, κοινοποιεί το chip, τη μνήμη, την έκδοση Android, τον ρυθμό καρέ και τον χρόνο παιχνιδιού αυτού του κινητού. Χωρίς ονόματα ή λογαριασμούς. Μπορείς να το απενεργοποιήσεις στις Ρυθμίσεις.</string>
+    <string name="pd_dr_ask_meta">Βοηθά εμάς και άλλους παίκτες να ξέρουμε σε ποια κινητά τρέχει καλά το παιχνίδι. Μετά από ένα παιχνίδι κοινοποιεί το μοντέλο, το chip, τη μνήμη και την έκδοση Android αυτού του κινητού, και πώς έτρεξε το παιχνίδι: ρυθμός καρέ, χρήση μνήμης, χρόνος παιχνιδιού, κρασαρίσματα, μέγεθος αποικίας και αριθμός mods. Χωρίς ονόματα ή λογαριασμούς. Μπορείς να το απενεργοποιήσεις στις Ρυθμίσεις.</string>
     <string name="pd_dr_ask_yes">Κοινοποίηση</string>
     <string name="pd_slow_title">Τρέχει αργά; Δοκίμασε τη λειτουργία Μπαταρία</string>
     <string name="pd_slow_meta">Το τελευταίο σου παιχνίδι είχε μέσο όρο %1$d fps και έπεσε στα %2$d. Η λειτουργία Μπαταρία περιορίζει το παιχνίδι στα 30 fps και ηρεμεί τα εφέ γυαλιού, κάτι που το κρατά πιο σταθερό στα περισσότερα κινητά. Μπορείς να το αλλάξεις όποτε θέλεις στις Ρυθμίσεις, στις Επιδόσεις.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Καλώς ήρθες στη beta!</string>
     <string name="pd_bw_meta">Τα παιχνίδια σου μας βοηθούν να κάνουμε το Rimverse ομαλό σε κάθε κινητό. Η κοινοποίηση του πώς τρέχει είναι ενεργή.</string>
     <string name="pd_bw_game">Πώς τρέχει</string>
-    <string name="pd_bw_game_meta">Ρυθμός καρέ, κρασαρίσματα, χρόνος παιχνιδιού, αποικία, mods</string>
+    <string name="pd_bw_game_meta">Ρυθμός καρέ, χρήση μνήμης, κρασαρίσματα, χρόνος παιχνιδιού, αποικία, mods</string>
     <string name="pd_bw_phone">Το κινητό σου</string>
     <string name="pd_bw_phone_meta">Μοντέλο, chip, γραφικά, μνήμη, Android</string>
     <string name="pd_bw_never">Δεν κοινοποιούνται ποτέ</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">Το RimWorld %1$s δεν τρέχει εδώ</string>
     <string name="pd_old_game_meta">Το Rimverse Mobile τρέχει το RimWorld 1.7. Κατέβασε την 1.7 με τον λογαριασμό σου στο Steam ή πρόσθεσε ένα αντίγραφο του παιχνιδιού 1.7.</string>
     <string name="pd_old_game_get">Λήψη RimWorld 1.7</string>
+    <string name="pd_rb_code">Κωδικός αναφοράς %1$s</string>
+    <string name="pd_rb_code_meta">Επικόλλησε αυτόν τον κωδικό στο Discord ή στο Reddit και θα βρούμε την αναφορά σου. Η απάντησή μας εμφανίζεται και στην εφαρμογή.</string>
+    <string name="pd_rb_copy">Αντιγραφή</string>
+    <string name="pd_rb_copied">Αντιγράφηκε</string>
+    <string name="pd_rb_title">Οι αναφορές σου</string>
+    <string name="pd_rb_meta">Κωδικοί, κατάσταση και οι απαντήσεις μας</string>
+    <string name="pd_rb_news">Νέα για την αναφορά σου</string>
+    <string name="pd_rb_no_answer">Καμία απάντηση ακόμα. Θα εμφανιστεί εδώ και στην Αρχική.</string>
+    <string name="pd_rb_wont_fix">Δεν θα διορθωθεί</string>
+    <string name="pd_rpi_last_game">Τελευταίο παιχνίδι</string>
+    <string name="pd_rpi_last_game_val">Ρυθμός καρέ, μνήμη και οι τελευταίες οθόνες</string>
+    <string name="pd_set_share_setup">Κοινοποίηση ρύθμισης και χρόνων φόρτωσης</string>
+    <string name="pd_set_share_setup_meta">Ποιο βήμα της ρύθμισης, πόσο κράτησε και σφάλματα. Χωρίς ονόματα.</string>
 </resources>

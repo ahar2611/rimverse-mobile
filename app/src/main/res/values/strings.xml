@@ -1374,9 +1374,9 @@ In the cloud: %2$s
     <string name="pd_set_crash_recovery">Offer recovery after a crash</string>
     <string name="pd_set_seamless">Seamless start</string>
     <string name="pd_set_share_results">Share how the game runs</string>
-    <string name="pd_set_share_results_meta">Frame rate, chip and play time. No names.</string>
+    <string name="pd_set_share_results_meta">Phone model, frame rate, memory use, crashes and play time. No names.</string>
     <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
-    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game of 5 minutes or more, it shares this phone\'s chip, memory, Android version, frame rate and play time. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size and number of mods. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
     <!-- "Running slow?" tip after a laggy game (DeviceResults.slowTipDue, Dec 19) -->
     <string name="pd_slow_title">Running slow? Try Battery mode</string>
@@ -1388,7 +1388,7 @@ In the cloud: %2$s
     <string name="pd_bw_title">Welcome to the beta!</string>
     <string name="pd_bw_meta">Your games help us make Rimverse smooth on every phone. Sharing how it runs is on.</string>
     <string name="pd_bw_game">How it runs</string>
-    <string name="pd_bw_game_meta">Frame rate, crashes, play time, colony, mods</string>
+    <string name="pd_bw_game_meta">Frame rate, memory use, crashes, play time, colony, mods</string>
     <string name="pd_bw_phone">Your phone</string>
     <string name="pd_bw_phone_meta">Model, chip, graphics, memory, Android</string>
     <string name="pd_bw_never">Never shared</string>
@@ -1754,4 +1754,17 @@ In the cloud: %2$s
     <string name="pd_old_game_title">RimWorld %1$s can\'t run here</string>
     <string name="pd_old_game_meta">Rimverse Mobile runs RimWorld 1.7. Download 1.7 with your Steam account, or add a 1.7 game copy.</string>
     <string name="pd_old_game_get">Get RimWorld 1.7</string>
+    <string name="pd_rb_code">Report code %1$s</string>
+    <string name="pd_rb_code_meta">Paste this code on Discord or Reddit and we\'ll find your report. Our answer shows up in the app too.</string>
+    <string name="pd_rb_copy">Copy</string>
+    <string name="pd_rb_copied">Copied</string>
+    <string name="pd_rb_title">Your reports</string>
+    <string name="pd_rb_meta">Codes, status and our answers</string>
+    <string name="pd_rb_news">News on your report</string>
+    <string name="pd_rb_no_answer">No answer yet. It shows up here and on Home.</string>
+    <string name="pd_rb_wont_fix">Won\'t be fixed</string>
+    <string name="pd_rpi_last_game">Last game</string>
+    <string name="pd_rpi_last_game_val">Frame rate, memory and the last screens</string>
+    <string name="pd_set_share_setup">Share setup and loading times</string>
+    <string name="pd_set_share_setup_meta">Which setup step, how long it took and errors. No names.</string>
 </resources>

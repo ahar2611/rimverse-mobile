@@ -85,6 +85,7 @@ final class CrashWatch {
         p.edit().putString(KEY_END, crashed ? describe(end) : "")
                 .putLong(KEY_END_AT, end.getTimestamp() - started).apply();
         keepTrace(c, crashed ? end : null);
+        keepTrail(c, crashed, started);
         if (crashed) p.edit().putString(KEY_END_REASON, reasonName(end)).putString(KEY_END_SUMMARY, describe(end))
                 .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
@@ -117,6 +118,22 @@ final class CrashWatch {
     static int lastEndMinutes() {
         long ms = prefs().getLong(KEY_END_AT, -1);
         return ms < 0 ? -1 : (int) (ms / 60_000);
+    }
+
+    /**
+     * The crashed game's trail (memory each minute, the last things it did), kept aside by {@link #check}:
+     * the next game writes its own as soon as it starts, often before the crash report is built. A game
+     * that crashed before it wrote anything has none, and never gets an older game's.
+     */
+    static com.google.gson.JsonObject trail(Context c) { return GameTrail.read(trailFile(c)); }
+
+    private static File trailFile(Context c) { return new File(c.getCacheDir(), "crash-trail.json"); }
+
+    private static void keepTrail(Context c, boolean crashed, long started) {
+        File kept = trailFile(c);
+        kept.delete();
+        com.google.gson.JsonObject t = crashed ? GameTrail.read(GameTrail.file(c)) : null;
+        if (GameTrail.from(t, started)) GameTrail.write(kept, t.toString());
     }
 
     private static final String KEY_END_REASON = "pd_crash_last_reason";

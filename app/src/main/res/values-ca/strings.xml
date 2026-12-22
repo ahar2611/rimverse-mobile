@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Ofereix recuperació després d\'una fallada</string>
     <string name="pd_set_seamless">Inici sense talls</string>
     <string name="pd_set_share_results">Comparteix com funciona el joc</string>
-    <string name="pd_set_share_results_meta">Fotogrames per segon, xip i temps de joc. Sense noms.</string>
+    <string name="pd_set_share_results_meta">Model del telèfon, fotogrames per segon, ús de memòria, fallades i temps de joc. Sense noms.</string>
     <string name="pd_dr_ask_title">Vols compartir com funciona al teu telèfon?</string>
-    <string name="pd_dr_ask_meta">Ens ajuda, a nosaltres i a altres jugadors, a saber quins telèfons mouen bé el joc. Després d\'una partida de 5 minuts o més, comparteix el xip d\'aquest telèfon, la memòria, la versió d\'Android, els fotogrames per segon i el temps de joc. Sense noms ni comptes. Ho pots desactivar a la Configuració.</string>
+    <string name="pd_dr_ask_meta">Ens ajuda, a nosaltres i a altres jugadors, a saber quins telèfons mouen bé el joc. Després d\'una partida, comparteix el model, el xip, la memòria i la versió d\'Android d\'aquest telèfon, i com ha anat el joc: fotogrames per segon, ús de memòria, temps de joc, fallades, mida de la colònia i nombre de mods. Sense noms ni comptes. Ho pots desactivar a la Configuració.</string>
     <string name="pd_dr_ask_yes">Comparteix</string>
     <string name="pd_slow_title">Va lent? Prova el mode Bateria</string>
     <string name="pd_slow_meta">La teva última partida va fer una mitjana de %1$d fps i va baixar fins a %2$d. El mode Bateria limita el joc a 30 fps i suavitza els efectes de vidre, cosa que el fa més estable a la majoria de telèfons. Ho pots canviar quan vulguis a Configuració, a Rendiment.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Et donem la benvinguda a la beta!</string>
     <string name="pd_bw_meta">Les teves partides ens ajuden a fer que Rimverse vagi fluid a tots els telèfons. Compartir com funciona està activat.</string>
     <string name="pd_bw_game">Com funciona</string>
-    <string name="pd_bw_game_meta">Fotogrames per segon, fallades, temps de joc, colònia, mods</string>
+    <string name="pd_bw_game_meta">Fotogrames per segon, ús de memòria, fallades, temps de joc, colònia, mods</string>
     <string name="pd_bw_phone">El teu telèfon</string>
     <string name="pd_bw_phone_meta">Model, xip, gràfics, memòria, Android</string>
     <string name="pd_bw_never">Mai no es comparteix</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">RimWorld %1$s no funciona aquí</string>
     <string name="pd_old_game_meta">Rimverse Mobile funciona amb RimWorld 1.7. Baixa la 1.7 amb el teu compte de Steam o afegeix una còpia del joc 1.7.</string>
     <string name="pd_old_game_get">Obtén RimWorld 1.7</string>
+    <string name="pd_rb_code">Codi de l\'informe: %1$s</string>
+    <string name="pd_rb_code_meta">Enganxa aquest codi a Discord o Reddit i trobarem el teu informe. La nostra resposta també sortirà a l\'app.</string>
+    <string name="pd_rb_copy">Copia</string>
+    <string name="pd_rb_copied">Copiat</string>
+    <string name="pd_rb_title">Els teus informes</string>
+    <string name="pd_rb_meta">Codis, estat i les nostres respostes</string>
+    <string name="pd_rb_news">Novetats del teu informe</string>
+    <string name="pd_rb_no_answer">Encara sense resposta. Sortirà aquí i a l\'Inici.</string>
+    <string name="pd_rb_wont_fix">No s\'arreglarà</string>
+    <string name="pd_rpi_last_game">Última partida</string>
+    <string name="pd_rpi_last_game_val">Fotogrames per segon, memòria i les últimes pantalles</string>
+    <string name="pd_set_share_setup">Comparteix la configuració i els temps de càrrega</string>
+    <string name="pd_set_share_setup_meta">Quin pas de la configuració, quant ha trigat i els errors. Sense noms.</string>
 </resources>

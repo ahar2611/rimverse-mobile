@@ -1333,9 +1333,9 @@
     <string name="pd_set_crash_recovery">Proponuj przywrócenie po awarii</string>
     <string name="pd_set_seamless">Płynny start</string>
     <string name="pd_set_share_results">Udostępniaj, jak działa gra</string>
-    <string name="pd_set_share_results_meta">Liczba klatek, chip i czas gry. Bez nazw.</string>
+    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie i czas gry. Bez nazw.</string>
     <string name="pd_dr_ask_title">Udostępnić, jak gra działa na twoim telefonie?</string>
-    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze trwającej 5 minut lub dłużej udostępnia chip tego telefonu, pamięć, wersję Androida, liczbę klatek i czas gry. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
+    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i liczbę modów. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
     <string name="pd_dr_ask_yes">Udostępniaj</string>
     <string name="pd_slow_title">Gra zwalnia? Spróbuj trybu Bateria</string>
     <string name="pd_slow_meta">Twoja ostatnia gra miała średnio %1$d fps i spadała do %2$d. Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
@@ -1345,7 +1345,7 @@
     <string name="pd_bw_title">Witaj w becie!</string>
     <string name="pd_bw_meta">Twoje gry pomagają nam sprawić, by Rimverse działał płynnie na każdym telefonie. Udostępnianie działania jest włączone.</string>
     <string name="pd_bw_game">Jak działa</string>
-    <string name="pd_bw_game_meta">Liczba klatek, awarie, czas gry, kolonia, mody</string>
+    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody</string>
     <string name="pd_bw_phone">Twój telefon</string>
     <string name="pd_bw_phone_meta">Model, chip, grafika, pamięć, Android</string>
     <string name="pd_bw_never">Nigdy nie udostępniamy</string>
@@ -1770,4 +1770,17 @@
     <string name="pd_old_game_title">RimWorld %1$s tu nie zadziała</string>
     <string name="pd_old_game_meta">Rimverse Mobile działa z RimWorld 1.7. Pobierz 1.7 swoim kontem Steam albo dodaj kopię gry 1.7.</string>
     <string name="pd_old_game_get">Pobierz RimWorld 1.7</string>
+    <string name="pd_rb_code">Kod zgłoszenia: %1$s</string>
+    <string name="pd_rb_code_meta">Wklej ten kod na Discordzie lub Reddicie, a znajdziemy twoje zgłoszenie. Nasza odpowiedź pojawi się też w aplikacji.</string>
+    <string name="pd_rb_copy">Kopiuj</string>
+    <string name="pd_rb_copied">Skopiowano</string>
+    <string name="pd_rb_title">Twoje zgłoszenia</string>
+    <string name="pd_rb_meta">Kody, stan i nasze odpowiedzi</string>
+    <string name="pd_rb_news">Nowości o twoim zgłoszeniu</string>
+    <string name="pd_rb_no_answer">Jeszcze bez odpowiedzi. Pojawi się tutaj i na ekranie Start.</string>
+    <string name="pd_rb_wont_fix">Nie będzie naprawione</string>
+    <string name="pd_rpi_last_game">Ostatnia gra</string>
+    <string name="pd_rpi_last_game_val">Liczba klatek, pamięć i ostatnie ekrany</string>
+    <string name="pd_set_share_setup">Udostępniaj konfigurację i czasy ładowania</string>
+    <string name="pd_set_share_setup_meta">Który krok konfiguracji, ile trwał i błędy. Bez nazw.</string>
 </resources>

@@ -60,7 +60,11 @@ final class ReportSender {
         final Kind kind;
         final String url;       // SENT: the Discord post
         final String message;   // REFUSED: the bot's own words (rate limit, bad request)
-        Outcome(Kind kind, String url, String message) { this.kind = kind; this.url = url; this.message = message; }
+        final String code;      // SENT: the report's short code ("RV-7K3Q9M"), or null (a rating, an older bot)
+        Outcome(Kind kind, String url, String message) { this(kind, url, message, null); }
+        Outcome(Kind kind, String url, String message, String code) {
+            this.kind = kind; this.url = url; this.message = message; this.code = code;
+        }
     }
 
     private ReportSender() {}
@@ -156,7 +160,7 @@ final class ReportSender {
         File dir = build(c, gi, report, !KIND_RATING.equals(kind), null, trace);
         if (trace != null) trace.delete();
         if (dir == null) return null;
-        Outcome o = sendBuilt(dir);
+        Outcome o = sendBuilt(c, dir);
         if (o.kind == Outcome.Kind.QUEUED) ReportJob.schedule(c);
         return o;
     }
@@ -184,7 +188,12 @@ final class ReportSender {
             // The bot can drop a repeat of the same report (one that went out while the phone gave
             // up waiting for the answer, then went again from the queue).
             report.addProperty("reportId", installId() + "-" + dir.getName());
-            if (withLog) report.add("exits", CrashWatch.exits(c));
+            if (withLog) {
+                report.add("exits", CrashWatch.exits(c));
+                // The game the log is from: how it ran, its memory each minute and the last things it did.
+                if (!report.has("session")) report.add("session", DeviceResults.sessionObject(c, false));
+                GameTrail.addTo(report, report.has("crash") ? CrashWatch.trail(c) : GameTrail.read(GameTrail.file(c)), true);
+            }
             write(new File(dir, "report.json"), new Gson().toJson(report).getBytes(StandardCharsets.UTF_8));
             if (withLog && gi != null) {
                 byte[] log = gzLog(c, gi);
@@ -300,17 +309,19 @@ final class ReportSender {
 
     // ---- Sending ----
 
-    /** Sends one built report. Sent or refused: its folder is removed. Otherwise it stays queued. */
-    /** A folder {@link #build} made: still claimed by it, sent, then let go. */
-    static Outcome sendBuilt(File dir) {
+    /**
+     * Sends a report {@link #build} made (still claimed by it, then let go). Sent or refused: its folder
+     * is removed. Otherwise it stays queued.
+     */
+    static Outcome sendBuilt(Context c, File dir) {
         try {
-            return sendClaimed(dir);
+            return sendClaimed(c, dir);
         } finally {
             release(dir);
         }
     }
 
-    private static Outcome sendClaimed(File dir) {
+    private static Outcome sendClaimed(Context c, File dir) {
         File json = new File(dir, "report.json"), log = new File(dir, "player.log.gz"), shot = new File(dir, "screenshot.jpg");
         File trace = new File(dir, "trace.gz"), logs = new File(dir, "logs.zip");
         try {
@@ -322,8 +333,11 @@ final class ReportSender {
                 }
             JsonObject body = r.body != null ? parse(r.body) : null;
             if (r.code == 200) {
+                String url = body != null && body.has("url") && !body.get("url").isJsonNull() ? body.get("url").getAsString() : null;
+                String code = body != null && body.has("code") && !body.get("code").isJsonNull() ? body.get("code").getAsString() : null;
+                if (code != null) ReportBook.sent(c, code, url, readJson(json));
                 deleteTree(dir);
-                return new Outcome(Outcome.Kind.SENT, body != null && body.has("url") ? body.get("url").getAsString() : null, null);
+                return new Outcome(Outcome.Kind.SENT, url, null, code);
             }
             if (r.code == 429 || r.code == 400 || r.code == 413) {
                 deleteTree(dir);
@@ -334,6 +348,10 @@ final class ReportSender {
             Log.w(TAG, "report kept for later: " + t.getClass().getSimpleName());
         }
         return new Outcome(Outcome.Kind.QUEUED, null, null);
+    }
+
+    private static JsonObject readJson(File f) {
+        try { return parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)); } catch (Throwable t) { return null; }
     }
 
     private static JsonObject parse(String s) {
@@ -418,7 +436,7 @@ final class ReportSender {
             try { made = Long.parseLong(d.getName()); } catch (NumberFormatException e) { made = 0; }
             if (now - made > QUEUE_MAX_AGE || !new File(d, "report.json").isFile()) { deleteTree(d); continue; }
             if (!claim(d)) continue;   // being built or sent elsewhere right now (the crash sheet's)
-            Outcome o = sendBuilt(d);
+            Outcome o = sendBuilt(c, d);
             if (o.kind == Outcome.Kind.QUEUED) {
                 long wait = Math.min(6 * 3600_000L, Math.max(60_000L, (now - made) / 2));
                 p.edit().putLong(KEY_NEXT_TRY, now + wait).apply();

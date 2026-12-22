@@ -77,9 +77,9 @@
     <string name="pd_set_crash_recovery">Ofrecer recuperación tras un cierre</string>
     <string name="pd_set_seamless">Inicio sin cortes</string>
     <string name="pd_set_share_results">Compartir cómo funciona el juego</string>
-    <string name="pd_set_share_results_meta">FPS, chip y tiempo de juego. Sin nombres.</string>
+    <string name="pd_set_share_results_meta">Modelo del teléfono, FPS, uso de memoria, cierres y tiempo de juego. Sin nombres.</string>
     <string name="pd_dr_ask_title">¿Compartir cómo funciona en tu teléfono?</string>
-    <string name="pd_dr_ask_meta">Nos ayuda a nosotros y a otros jugadores a saber qué teléfonos mueven bien el juego. Tras una partida de 5 minutos o más, comparte el chip, la memoria, la versión de Android, los FPS y el tiempo de juego de este teléfono. Sin nombres ni cuentas. Puedes desactivarlo en Ajustes.</string>
+    <string name="pd_dr_ask_meta">Nos ayuda a nosotros y a otros jugadores a saber qué teléfonos mueven bien el juego. Tras una partida comparte el modelo, el chip, la memoria y la versión de Android de este teléfono, y cómo fue el juego: FPS, uso de memoria, tiempo de juego, cierres, tamaño de la colonia y número de mods. Sin nombres ni cuentas. Puedes desactivarlo en Ajustes.</string>
     <string name="pd_dr_ask_yes">Compartir</string>
     <string name="pd_slow_title">¿Va lento? Prueba el modo Batería</string>
     <string name="pd_slow_meta">Tu última partida promedió %1$d FPS y bajó a %2$d. El modo Batería limita el juego a 30 FPS y suaviza los efectos de cristal, lo que lo hace más estable en la mayoría de teléfonos. Puedes cambiarlo cuando quieras en Ajustes, en Rendimiento.</string>
@@ -89,7 +89,7 @@
     <string name="pd_bw_title">¡Bienvenido a la beta!</string>
     <string name="pd_bw_meta">Tus partidas nos ayudan a que Rimverse vaya fluido en todos los teléfonos. Compartir cómo funciona está activado.</string>
     <string name="pd_bw_game">Cómo funciona</string>
-    <string name="pd_bw_game_meta">FPS, cierres, tiempo de juego, colonia, mods</string>
+    <string name="pd_bw_game_meta">FPS, uso de memoria, cierres, tiempo de juego, colonia, mods</string>
     <string name="pd_bw_phone">Tu teléfono</string>
     <string name="pd_bw_phone_meta">Modelo, chip, gráficos, memoria, Android</string>
     <string name="pd_bw_never">Nunca se comparte</string>

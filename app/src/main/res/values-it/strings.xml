@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Proponi il ripristino dopo un crash</string>
     <string name="pd_set_seamless">Avvio senza interruzioni</string>
     <string name="pd_set_share_results">Condividi come gira il gioco</string>
-    <string name="pd_set_share_results_meta">Frame rate, chip e tempo di gioco. Nessun nome.</string>
+    <string name="pd_set_share_results_meta">Modello del telefono, frame rate, uso della memoria, crash e tempo di gioco. Nessun nome.</string>
     <string name="pd_dr_ask_title">Condividere come gira sul tuo telefono?</string>
-    <string name="pd_dr_ask_meta">Aiuta noi e gli altri giocatori a sapere su quali telefoni il gioco gira bene. Dopo una partita di 5 minuti o più, condivide chip, memoria, versione di Android, frame rate e tempo di gioco di questo telefono. Nessun nome o account. Puoi disattivarlo nelle Impostazioni.</string>
+    <string name="pd_dr_ask_meta">Aiuta noi e gli altri giocatori a sapere su quali telefoni il gioco gira bene. Dopo una partita condivide modello, chip, memoria e versione di Android di questo telefono, e come è andato il gioco: frame rate, uso della memoria, tempo di gioco, crash, dimensione della colonia e numero di mod. Nessun nome o account. Puoi disattivarlo nelle Impostazioni.</string>
     <string name="pd_dr_ask_yes">Condividi</string>
     <string name="pd_slow_title">Gira lento? Prova la modalità Batteria</string>
     <string name="pd_slow_meta">La tua ultima partita ha avuto in media %1$d fps ed è scesa a %2$d. La modalità Batteria limita il gioco a 30 fps e attenua gli effetti vetro, rendendolo più stabile sulla maggior parte dei telefoni. Puoi cambiarla quando vuoi nelle Impostazioni, in Prestazioni.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Ti diamo il benvenuto nella beta!</string>
     <string name="pd_bw_meta">Le tue partite ci aiutano a rendere Rimverse fluido su ogni telefono. La condivisione di come gira è attiva.</string>
     <string name="pd_bw_game">Come gira</string>
-    <string name="pd_bw_game_meta">Frame rate, crash, tempo di gioco, colonia, mod</string>
+    <string name="pd_bw_game_meta">Frame rate, uso della memoria, crash, tempo di gioco, colonia, mod</string>
     <string name="pd_bw_phone">Il tuo telefono</string>
     <string name="pd_bw_phone_meta">Modello, chip, grafica, memoria, Android</string>
     <string name="pd_bw_never">Mai condivisi</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">RimWorld %1$s non può girare qui</string>
     <string name="pd_old_game_meta">Rimverse Mobile usa RimWorld 1.7. Scarica la 1.7 con il tuo account Steam o aggiungi una copia del gioco 1.7.</string>
     <string name="pd_old_game_get">Ottieni RimWorld 1.7</string>
+    <string name="pd_rb_code">Codice segnalazione %1$s</string>
+    <string name="pd_rb_code_meta">Incolla questo codice su Discord o Reddit e troveremo la tua segnalazione. La nostra risposta appare anche nell\'app.</string>
+    <string name="pd_rb_copy">Copia</string>
+    <string name="pd_rb_copied">Copiato</string>
+    <string name="pd_rb_title">Le tue segnalazioni</string>
+    <string name="pd_rb_meta">Codici, stato e le nostre risposte</string>
+    <string name="pd_rb_news">Novità sulla tua segnalazione</string>
+    <string name="pd_rb_no_answer">Ancora nessuna risposta. Apparirà qui e nella Home.</string>
+    <string name="pd_rb_wont_fix">Non verrà risolto</string>
+    <string name="pd_rpi_last_game">Ultima partita</string>
+    <string name="pd_rpi_last_game_val">Frame rate, memoria e le ultime schermate</string>
+    <string name="pd_set_share_setup">Condividi configurazione e tempi di caricamento</string>
+    <string name="pd_set_share_setup_meta">Quale passaggio della configurazione, quanto è durato e gli errori. Nessun nome.</string>
 </resources>

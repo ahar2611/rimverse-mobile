@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Helyreállítás felajánlása összeomlás után</string>
     <string name="pd_set_seamless">Zökkenőmentes indítás</string>
     <string name="pd_set_share_results">Annak megosztása, hogyan fut a játék</string>
-    <string name="pd_set_share_results_meta">Képkockasebesség, chip és játékidő. Nevek nélkül.</string>
+    <string name="pd_set_share_results_meta">Telefonmodell, képkockasebesség, memóriahasználat, összeomlások és játékidő. Nevek nélkül.</string>
     <string name="pd_dr_ask_title">Megosztod, hogyan fut a telefonodon?</string>
-    <string name="pd_dr_ask_meta">Segít nekünk és más játékosoknak tudni, mely telefonokon fut jól a játék. Egy legalább 5 perces játék után megosztja a telefon chipjét, memóriáját, Android-verzióját, a képkockasebességet és a játékidőt. Nevek és fiókok nélkül. A Beállításokban kikapcsolhatod.</string>
+    <string name="pd_dr_ask_meta">Segít nekünk és más játékosoknak tudni, mely telefonokon fut jól a játék. Játék után megosztja a telefon modelljét, chipjét, memóriáját és Android-verzióját, valamint azt, hogyan futott a játék: képkockasebesség, memóriahasználat, játékidő, összeomlások, a kolónia mérete és a modok száma. Nevek és fiókok nélkül. A Beállításokban kikapcsolhatod.</string>
     <string name="pd_dr_ask_yes">Megosztás</string>
     <string name="pd_slow_title">Lassan fut? Próbáld az Akkumulátor módot</string>
     <string name="pd_slow_meta">Az utolsó játékod átlagosan %1$d fps-sel futott, és %2$d-ig esett. Az Akkumulátor mód 30 fps-re korlátozza a játékot, és visszafogja az üveghatásokat, így a legtöbb telefonon egyenletesebb marad. Bármikor módosíthatod a Beállításokban, a Teljesítmény részben.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Üdv a bétában!</string>
     <string name="pd_bw_meta">A játékaid segítenek nekünk, hogy a Rimverse minden telefonon simán fusson. Annak megosztása, hogyan fut, be van kapcsolva.</string>
     <string name="pd_bw_game">Hogyan fut</string>
-    <string name="pd_bw_game_meta">Képkockasebesség, összeomlások, játékidő, kolónia, modok</string>
+    <string name="pd_bw_game_meta">Képkockasebesség, memóriahasználat, összeomlások, játékidő, kolónia, modok</string>
     <string name="pd_bw_phone">A telefonod</string>
     <string name="pd_bw_phone_meta">Modell, chip, grafika, memória, Android</string>
     <string name="pd_bw_never">Soha nem osztjuk meg</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">A RimWorld %1$s itt nem fut</string>
     <string name="pd_old_game_meta">A Rimverse Mobile a RimWorld 1.7-et futtatja. Töltsd le az 1.7-et a Steam-fiókoddal, vagy adj hozzá egy 1.7-es játékpéldányt.</string>
     <string name="pd_old_game_get">RimWorld 1.7 beszerzése</string>
+    <string name="pd_rb_code">Jelentés kódja: %1$s</string>
+    <string name="pd_rb_code_meta">Illeszd be ezt a kódot a Discordra vagy a Redditre, és megtaláljuk a jelentésedet. A válaszunk az appban is megjelenik.</string>
+    <string name="pd_rb_copy">Másolás</string>
+    <string name="pd_rb_copied">Másolva</string>
+    <string name="pd_rb_title">Jelentéseid</string>
+    <string name="pd_rb_meta">Kódok, állapot és a válaszaink</string>
+    <string name="pd_rb_news">Hír a jelentésedről</string>
+    <string name="pd_rb_no_answer">Még nincs válasz. Itt és a Kezdőlapon jelenik majd meg.</string>
+    <string name="pd_rb_wont_fix">Nem lesz javítva</string>
+    <string name="pd_rpi_last_game">Legutóbbi játék</string>
+    <string name="pd_rpi_last_game_val">Képkockasebesség, memória és az utolsó képernyők</string>
+    <string name="pd_set_share_setup">Beállítás és betöltési idők megosztása</string>
+    <string name="pd_set_share_setup_meta">A beállítás melyik lépése, meddig tartott, és a hibák. Nevek nélkül.</string>
 </resources>

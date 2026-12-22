@@ -339,6 +339,7 @@ public class ReportActivity extends AppCompatActivity {
                         String s = val.isJsonArray() ? (val.getAsJsonArray().size() == 0 ? "-" : join(val)) : val.getAsString();
                         sb.append(label(e.getKey())).append(": ").append(s);
                     }
+                    sb.append('\n').append(getString(R.string.pd_rpi_last_game)).append(": ").append(getString(R.string.pd_rpi_last_game_val));
                     // The full set of logs, by name (LogExporter): the switch above turns all of it off.
                     sb.append('\n').append(getString(R.string.pd_rp_log)).append(": ").append(getString(R.string.pd_rpi_logs))
                             .append(" (Player.log, dotnet.log, logcat, Prefs.xml, ModsConfig.xml)");
@@ -410,7 +411,7 @@ public class ReportActivity extends AppCompatActivity {
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
             File dir = ReportSender.build(app, gi, report, log, shot, null);
-            ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(dir);
+            ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(app, dir);
             ui.post(() -> done(o));
         }, "rd-report-send").start();
     }
@@ -424,12 +425,7 @@ public class ReportActivity extends AppCompatActivity {
         switch (o.kind) {
             case SENT: {
                 Haptics.play(this, Haptics.SUCCESS);
-                Sheet sh = new Sheet(this, getString(R.string.pd_rp_sent)).icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK);
-                if (o.url != null) sh.item(R.drawable.ic_pd_s_link, getString(R.string.pd_rp_open_discord), () -> {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(o.url))); } catch (Exception ignored) {}
-                    finish();
-                });
-                sh.ok(getString(R.string.pd_rp_done), this::finish).show();
+                ReportSheets.sent(this, o.code, o.url, this::finish);
                 break;
             }
             case QUEUED:

@@ -291,8 +291,11 @@ public final class DeviceResults {
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
             String end = CrashWatch.lastEnd();
             if (end != null) {
-                s.addProperty("crashed", !end.isEmpty());
-                if (!end.isEmpty()) s.addProperty("exitReason", end.length() > 120 ? end.substring(0, 120) : end);
+                boolean crashed = !end.isEmpty();
+                s.addProperty("crashed", crashed);
+                if (crashed) s.addProperty("exitReason", end.length() > 120 ? end.substring(0, 120) : end);
+                // Its memory each minute; after a crash also what was going on just before.
+                GameTrail.addTo(s, crashed ? CrashWatch.trail(c) : GameTrail.read(GameTrail.file(c)), crashed);
                 writeSession(c, s);
                 CrashWatch.forgetEnd();
             }
@@ -587,7 +590,7 @@ public final class DeviceResults {
         if (session.has("session")) o.add("session", session.get("session"));
         for (String k : new String[] { "crashed", "exitReason" })
             if (session.has(k)) o.add(k, session.get(k));
-        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc" })
+        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
         // X8 phone classes: the raw chip id, the class it got and the preset and hitches it ran with,
         // for the weekly ranking that tunes phone-classes.json (contract: discord/data-api.md).
