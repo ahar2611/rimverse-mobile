@@ -13,7 +13,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
-/** The Store page's per-expansion switch (Arsen, Dec 18) and how it lives with the pre-launch check. */
+/** The Store page's per-expansion switch (Lanney, Dec 18) and how it lives with the pre-launch check. */
 public class ExpansionSwitchTest {
     @Rule public TemporaryFolder tmp = new TemporaryFolder();
 

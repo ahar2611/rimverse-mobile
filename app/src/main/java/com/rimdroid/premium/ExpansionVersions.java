@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Which game version each installed expansion was put in for (Arsen, Dec 19: "show version under
+ * Which game version each installed expansion was put in for (Lanney, Dec 19: "show version under
  * each dlc", and after a game update like 1.8 an expansion added from a ZIP must be easy to put in
  * again). An expansion's own files name no version, so the launcher keeps one line in
  * Data/&lt;Expansion&gt;/.rimverse_version: the game version at the time the expansion went in (a ZIP or

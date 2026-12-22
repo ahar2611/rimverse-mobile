@@ -48,7 +48,7 @@ final class PdUi {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
 
-    /** Rule (Arsen, Dec 14): nothing that scrolls is cut off at its edge; it fades out instead. */
+    /** Rule (Lanney, Dec 14): nothing that scrolls is cut off at its edge; it fades out instead. */
     static final int FADE = 24;
     /** Sideways strips (shelves, chips, thumbnails): a longer edge, so the last peeking card fades out fully. */
     static final int FADE_SIDE = 32;

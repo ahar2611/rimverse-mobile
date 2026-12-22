@@ -78,7 +78,7 @@ public final class CloudSync {
     }
 
     /**
-     * Sync starts OFF on a new install (Arsen, Dec 16). It used to start on, so an install that
+     * Sync starts OFF on a new install (Lanney, Dec 16). It used to start on, so an install that
      * already had the app keeps it on unless its owner switched it off. Writes the answer once.
      */
     static void settleDefault(Context c) {

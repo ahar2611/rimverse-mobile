@@ -1091,7 +1091,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private Boolean sleepWhenPaused;
 
     /**
-     * B10 (Arsen, Dec 18): a paused colony lets the screen dim and sleep after the phone's own timeout,
+     * B10 (Lanney, Dec 18): a paused colony lets the screen dim and sleep after the phone's own timeout,
      * like any other app. The mod's paused bit (TickManager.Paused, any reason) clears the keep-on flag;
      * time running, the main menu, loading and older mods without the bit keep the screen on as before.
      * Leaving the app when it sleeps saves and pauses as usual (S2).
@@ -1153,7 +1153,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // the phone starts throttling hard) read every 10 s. While it says the phone will be warm in 10 s,
     // frames above 60 are dropped (Smooth on a 90-120 Hz screen only), so the phone cools before it
     // reaches MODERATE, where "Ease off when hot" would go all the way to Battery and the system would
-    // cut the clocks. Never below 60 (Arsen: the fps a preset promises never drops further than that).
+    // cut the clocks. Never below 60 (Lanney: the fps a preset promises never drops further than that).
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
     private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;

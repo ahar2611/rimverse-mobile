@@ -91,7 +91,7 @@ final class PhoneVotes {
     /**
      * As {@link #badge(Context, Vote, boolean)}, where our check was of an older version when
      * {@code updatedSince}: then it no longer counts, and without players' votes the badge says
-     * "Updated since tested" (Arsen, Dec 19).
+     * "Updated since tested" (Lanney, Dec 19).
      */
     static String badge(Context c, Vote v, boolean weChecked, boolean updatedSince) {
         String b = badge(c, v, weChecked && !updatedSince);

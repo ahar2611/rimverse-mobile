@@ -191,13 +191,13 @@ final class SettingsPage {
         g.addView(hs, new LinearLayout.LayoutParams(-1, -2));
         addSection(col, R.string.pd_set_bg, g);
 
-        // The app's own icon sits with the look settings (Arsen, Dec 16).
+        // The app's own icon sits with the look settings (Lanney, Dec 16).
         LinearLayout pg = PdUi.group(c);
         LinearLayout[] icon = new LinearLayout[1];
         icon[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_icon), AppIcon.label(c, AppIcon.current(c)),
                 v -> showIconPicker(icon[0]));
         PdUi.addRow(pg, icon[0]);
-        // The launcher's language: the phone's by default, or one picked here (Arsen, Dec 20).
+        // The launcher's language: the phone's by default, or one picked here (Lanney, Dec 20).
         LinearLayout[] lang = new LinearLayout[1];
         lang[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_lang), Language.label(c, Language.current(c)),
                 v -> showLanguagePicker());
@@ -372,7 +372,7 @@ final class SettingsPage {
         LinearLayout fpsr = PdUi.row(c, c.getString(R.string.pd_set_show_fps), c.getString(R.string.pd_set_show_fps_meta), fpsOn);
         fpsr.setOnClickListener(v -> fpsOn.toggle());
         PdUi.addRow(g, fpsr);
-        // Send to devs (Dec 19, Arsen: "We need data"): one tap posts the phone, the last game's frame
+        // Send to devs (Dec 19, Lanney: "We need data"): one tap posts the phone, the last game's frame
         // rate and stutters, and the game's log to us. A long press still copies the one-line summary.
         boolean[] sending = { false };
         LinearLayout sendr = PdUi.linkRow(c, c.getString(R.string.pd_perf_send), c.getString(R.string.pd_perf_send_meta), null, v -> {
@@ -470,7 +470,7 @@ final class SettingsPage {
         if (discordLine != null) discordLine.setVisibility(AppUpdate.beta() ? View.VISIBLE : View.GONE);
     }
 
-    /** What the app shares: the results switch and the privacy policy (Arsen, Dec 16). */
+    /** What the app shares: the results switch and the privacy policy (Lanney, Dec 16). */
     private void addPrivacy(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
         // Real-device results (D2): off until the player says yes.

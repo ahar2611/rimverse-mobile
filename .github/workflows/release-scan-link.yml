@@ -1,4 +1,4 @@
-# Adds the VirusTotal report link to a release's notes (Arsen, Dec 19: show a malware check; Dec 20:
+# Adds the VirusTotal report link to a release's notes (Lanney, Dec 19: show a malware check; Dec 20:
 # "scan go in website and wherever you want it"). Run it once the APK scanned clean (docs/RELEASING.md,
 # step 4: Actions > "Virus scan test" with the build's run_id), best while the release is still a
 # draft, so the link is in the notes the app, the website and Discord show from Publish on. The link

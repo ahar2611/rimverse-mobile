@@ -14,7 +14,7 @@ import android.widget.TextView;
 import com.rimdroid.R;
 
 /**
- * What the beta welcome shows (Dec 19, Arsen: "make it cover more of the screen and text more
+ * What the beta welcome shows (Dec 19, Lanney: "make it cover more of the screen and text more
  * appealing"): the Thrumbo on its planet, a big thank-you, one sentence, and three short rows for
  * what is shared and what never is. Landscape: the picture on the left, the words on the right.
  */

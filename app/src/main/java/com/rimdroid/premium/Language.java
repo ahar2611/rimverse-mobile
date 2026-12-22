@@ -9,7 +9,7 @@ import com.rimdroid.R;
 import java.util.Locale;
 
 /**
- * The launcher's language (Arsen, Dec 20): it follows the phone by default, and Settings > Language
+ * The launcher's language (Lanney, Dec 20): it follows the phone by default, and Settings > Language
  * picks one for this app only. Android keeps the choice (per-app language, Android 13+), so the
  * phone's own Settings > Apps > Rimverse > Language shows and changes the same thing. Android
  * reopens the open screens in the new language by itself.

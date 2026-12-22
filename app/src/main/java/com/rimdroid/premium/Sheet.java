@@ -294,7 +294,7 @@ final class Sheet {
         if (body.getChildCount() > 0) {
             ScrollView sv = new ScrollView(a);
             sv.setVerticalScrollBarEnabled(false);
-            PdUi.fadeV(sv);   // the full fade (Arsen: rows fade out under the header, never cut)
+            PdUi.fadeV(sv);   // the full fade (Lanney: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
             int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));

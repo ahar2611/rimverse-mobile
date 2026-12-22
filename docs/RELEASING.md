@@ -45,10 +45,10 @@ notes of its version (`0.4.0-beta.2` falls back to `0.4.0.md`); give it its own 
 say what changed since the last beta. The same text is the GitHub release, the
 Discord post and the app's What's new card, so:
 
-**Keep it short (Arsen's rule from beta.3 on).** Players read only what's important; a long list
+**Keep it short (Lanney's rule from beta.3 on).** Players read only what's important; a long list
 of small fixes is too much for the release page and the Discord post.
 
-- **New things and fixes go in separate sections** (Arsen, Dec 20). Layout:
+- **New things and fixes go in separate sections** (Lanney, Dec 20). Layout:
   1. One plain sentence.
   2. `## New`: **3 to 5 short bullets**, biggest first. The What's new card shows the first five
      top-level bullets, so new things come before fixes.
@@ -60,7 +60,7 @@ of small fixes is too much for the release page and the Discord post.
 - Leave out small fixes and polish (text that fits, tidier spacing, one-tap bugs); the commit history
   keeps them.
 - Read it as it will look in Discord: if it needs scrolling, cut it.
-- Betas never sound like a major update (Arsen, Dec 19: there will be many). Keep the tone low-key,
+- Betas never sound like a major update (Lanney, Dec 19: there will be many). Keep the tone low-key,
   for example "A small beta update: ...", and save big words for the full release.
 - Name people as Lanney (and credit others by their public names). End with Ludeon's exact
   disclaimer.
@@ -89,7 +89,7 @@ Mobile key, is debuggable, has the wrong version, or carries the mod's `main` in
 then makes a **draft** with the file `Rimverse-Mobile-<version>.apk`, its `.sha256`, and the notes
 plus the mod version and the SHA-256.
 
-### Virus scan, every release (Arsen, Dec 19 and 20)
+### Virus scan, every release (Lanney, Dec 19 and 20)
 
 Before Publish: Actions > **Virus scan test** > Run workflow with `run_id` = the build run, `tag` =
 the draft's tag and `variants` = `full:` (one line). It uploads that exact APK to VirusTotal (needs the

@@ -43,7 +43,7 @@ final class AppUpdate {
     private static final String LATEST = "https://api.github.com/repos/ahar2611/rimverse-mobile/releases/latest";
     /** Beta updates: the newest few releases, pre-releases included. */
     private static final String RECENT = "https://api.github.com/repos/ahar2611/rimverse-mobile/releases?per_page=15";
-    private static final long EVERY = 2L * 60 * 60 * 1000;   // Arsen, Dec 19: 2 h, not 6
+    private static final long EVERY = 2L * 60 * 60 * 1000;   // Lanney, Dec 19: 2 h, not 6
 
     private static final String KEY_ON = "pd_update_check";
     private static final String KEY_BETA = "pd_update_beta";       // also offer pre-releases (see beta())
