@@ -26,7 +26,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 public class InstallerService extends Service {
 
@@ -271,8 +270,13 @@ public class InstallerService extends Service {
             deleteDir(new File(instanceDir, ".DepotDownloader"));   // the downloader's resume cache
         } else if (gog) {
             broadcastProgress("Extracting GOG installer(s)...");
-            GogInstallerExtractor.extract(zipFile, instanceDir,
-                    new File(storage.getCachePath()), this::broadcastProgress);
+            try {
+                GogInstallerExtractor.extract(zipFile, instanceDir,
+                        new File(storage.getCachePath()), this::broadcastProgress);
+            } catch (IOException e) {
+                deleteDir(instanceDir);   // half a game would only take the room the next try needs
+                throw e;
+            }
         } else {
             // Validate the archive BEFORE creating any folders (Zomdroid-style): it must contain the
             // RimWorldLinux binary somewhere. Otherwise we'd extract a non-RimWorld archive and leave
@@ -284,7 +288,12 @@ public class InstallerService extends Service {
             }
             instanceDir.mkdirs();
             broadcastProgress("Extracting instance...");
-            extractZip(zipFile, instanceDir);
+            try {
+                extractZip(zipFile, instanceDir);
+            } catch (IOException e) {
+                deleteDir(instanceDir);
+                throw e;
+            }
         }
 
         // Re-root: the game files may sit inside a wrapper folder (e.g. "game/RimWorldLinux") at any
@@ -432,36 +441,15 @@ public class InstallerService extends Service {
     // =========================================================================
 
     private void extractZip(File zipFile, File destDir) throws IOException {
-        destDir.mkdirs();
-        int total = 0, done = 0;
-        try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(zipFile)) { total = zf.size(); }
-        catch (IOException ignored) { }
-        long lastPost = 0;
-        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
-            ZipEntry entry;
-            byte[] buf = new byte[65536];
-            while ((entry = zis.getNextEntry()) != null) {
-                done++;
-                long now = android.os.SystemClock.uptimeMillis();
-                if (total > 0 && now - lastPost >= 300) {   // the launcher's bar and the notification
-                    lastPost = now;
-                    int pct = Math.min(100, done * 100 / total);
-                    postState(null, null, pct);
-                    updateNotification(pct);
-                }
-                File out = new File(destDir, entry.getName());
-                if (entry.isDirectory()) {
-                    out.mkdirs();
-                } else {
-                    out.getParentFile().mkdirs();
-                    try (FileOutputStream fos = new FileOutputStream(out)) {
-                        int len;
-                        while ((len = zis.read(buf)) != -1) fos.write(buf, 0, len);
-                    }
-                }
-                zis.closeEntry();
-            }
-        }
+        long[] lastPost = { 0 };
+        Zips.unpack(zipFile, destDir, (done, total) -> {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (total <= 0 || now - lastPost[0] < 300) return;   // the launcher's bar and the notification
+            lastPost[0] = now;
+            int pct = Math.min(100, done * 100 / total);
+            postState(null, null, pct);
+            updateNotification(pct);
+        });
     }
 
     /** True if the archive contains an entry whose file name (last path segment) equals {@code fileName}.
@@ -593,7 +581,11 @@ public class InstallerService extends Service {
 
     private void broadcastError(String msg) {
         Log.e(TAG, "ERROR: " + msg);
-        toast("Install failed: " + (msg != null ? msg : "unknown error"));
+        // The new look's setup and update screens say what went wrong themselves; over them the toast
+        // covered the button to try again (a player's screenshot, 2026-12-22).
+        if (!com.rimdroid.premium.PremiumSetup.get().isRunning()
+                && com.rimdroid.premium.GameUpdate.get().state() != com.rimdroid.premium.GameUpdate.State.INSTALLING)
+            toast("Install failed: " + (msg != null ? msg : "unknown error"));
         Intent i = new Intent(BROADCAST_ERROR);
         i.setPackage(getPackageName());
         i.putExtra(EXTRA_MESSAGE, msg);

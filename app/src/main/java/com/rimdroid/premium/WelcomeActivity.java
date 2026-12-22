@@ -206,6 +206,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                     return;
                 }
                 if (s.isRunning()) { moveTaskToBack(true); return; }
+                if (fileFailed(s)) { s.reset(); show(Mode.WELCOME); return; }
                 finish();
             }
         });
@@ -313,6 +314,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
     }
 
+    private static boolean fileFailed(PremiumSetup s) {
+        return s.phase() == PremiumSetup.Phase.FAILED && s.fromFile();
+    }
+
     private void onSecondary(View anchor) {
         PremiumSetup s = PremiumSetup.get();
         if (s.phase() == PremiumSetup.Phase.DOWNLOADING || s.phase() == PremiumSetup.Phase.INSTALLING) {
@@ -325,6 +330,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
+        if (fileFailed(s)) { s.reset(); show(Mode.WELCOME); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
                 .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> startActivity(new Intent(this, GogActivity.class)))
                 .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), this::explainGameFile);
@@ -487,7 +493,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 : failed ? R.string.pd_s_retry : R.string.pd_w_confirm);
         secondary.setText(working ? R.string.pd_s_background
                 : signingIn || m == Mode.FORM ? R.string.pd_w_back : R.string.pd_w_other);
-        if (failed) secondary.setText(R.string.pd_w_other);
+        if (failed) {
+            // A picked file didn't work: pick one again, or back to the start with every way in.
+            boolean room = s.error() != null && s.error().startsWith(PremiumSetup.NO_ROOM);
+            if (s.fromFile() && !room) primaryText.setText(R.string.pd_w_copy_pick);
+            secondary.setText(s.fromFile() ? R.string.pd_w_back : R.string.pd_w_other);
+        }
 
         if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME && !typing ? View.VISIBLE : View.GONE);
         updateInfoVisibility();

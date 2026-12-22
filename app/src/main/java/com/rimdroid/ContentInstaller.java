@@ -36,10 +36,10 @@ import java.util.List;
  *   • DLC zip → instance/Data/&lt;folder&gt;   (where RimWorld expects official expansions)
  * Both reuse {@link ModImporter} (finds the About/About.xml root and strips wrappers like the depot's
  * {@code Data/} folder).
- *   • zipped GOG DLC installer (a {@code .sh} inside the zip) → extracted by
+ *   • GOG DLC installer (a {@code .sh}, as it is or inside a zip) → extracted by
  *     {@link GogInstallerExtractor} into the instance root, since its payload is already
  *     game-relative (carries a ready-made {@code Data/<Expansion>}). It has no About/About.xml, so
- *     the ModImporter path can't handle it. (We only accept zips — see {@link C.mime#GAME_ARCHIVE}.)
+ *     the ModImporter path can't handle it.
  */
 public final class ContentInstaller {
     private static final String TAG = "RimDroid/Content";
