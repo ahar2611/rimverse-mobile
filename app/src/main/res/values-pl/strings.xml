@@ -1403,7 +1403,7 @@
     <string name="pd_rp_shot_added">Dodano · stuknij, aby usunąć</string>
     <string name="pd_rp_discord">Twoja nazwa na Discordzie, żebyśmy mogli odpowiedzieć (opcjonalnie)</string>
     <string name="pd_rp_info">Co zostanie wysłane</string>
-    <string name="pd_rp_share">Udostępnij zamiast tego</string>
+    <string name="pd_rp_share">Tylko udostępnij</string>
     <string name="pd_rp_send">Wyślij</string>
     <string name="pd_rp_sending">Wysyłam…</string>
     <string name="pd_rp_too_short">Napisz nam najpierw trochę więcej.</string>
@@ -1674,7 +1674,7 @@
     <string name="pd_th_loves">Uwielbia głaskanie</string>
     <string name="pd_th_wants">Chce głaskania</string>
     <string name="pd_th_berries">Jagody: %1$d z %2$d</string>
-    <string name="pd_th_left">Zostało: %1$d</string>
+    <string name="pd_th_left">jeszcze %1$d</string>
     <string name="pd_th_full">pełny</string>
     <string name="pd_th_opens_discord">Otwiera się na Discordzie</string>
     <string name="pd_th_update">Aktualizacja</string>

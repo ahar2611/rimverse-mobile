@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -114,23 +115,31 @@ final class ColoniesPage {
         blp.topMargin = PdUi.dp(c, port ? 16 : 18);
         root.addView(body, blp);
 
-        LinearLayout bar = new LinearLayout(c);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBaselineAligned(false);
         // One height for the whole bar, like every other pair of buttons in the launcher.
         int bh = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
-        bar.addView(PdUi.ghostButton(c, c.getString(R.string.pd_c_import), v -> host.pickSaveToImport()),
-                new LinearLayout.LayoutParams(-2, bh));
-        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, bh);
-        gap.setMarginStart(PdUi.dp(c, 8));
-        bar.addView(PdUi.ghostButton(c, c.getString(R.string.pd_c_backups), this::showBackups), gap);
-        // Portrait: Play takes whatever the two leave, so it fits on a small phone too.
-        if (!port) bar.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
-        LinearLayout.LayoutParams plp = port ? new LinearLayout.LayoutParams(0, bh, 1f)
-                : new LinearLayout.LayoutParams(c.getResources().getDimensionPixelSize(R.dimen.pd_play_width), bh);
-        plp.setMarginStart(PdUi.dp(c, 10));
-        bar.addView(PdUi.playButton(c, c.getString(R.string.pd_play), v -> host.play()), plp);
+        View importSave = PdUi.ghostButton(c, c.getString(R.string.pd_c_import), v -> host.pickSaveToImport());
+        View backups = PdUi.ghostButton(c, c.getString(R.string.pd_c_backups), this::showBackups);
+        View play = PdUi.playButton(c, c.getString(R.string.pd_play), v -> host.play());
+        ViewGroup bar;
+        if (port) {
+            // Play takes whatever the two leave, or a line of its own when the labels are long.
+            bar = new FitBar(c, bh, importSave, backups, play);
+        } else {
+            LinearLayout line = new LinearLayout(c);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setBaselineAligned(false);
+            line.addView(importSave, new LinearLayout.LayoutParams(-2, bh));
+            LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, bh);
+            gap.setMarginStart(PdUi.dp(c, 8));
+            line.addView(backups, gap);
+            line.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                    c.getResources().getDimensionPixelSize(R.dimen.pd_play_width), bh);
+            plp.setMarginStart(PdUi.dp(c, 10));
+            line.addView(play, plp);
+            bar = line;
+        }
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, -2);
         barLp.topMargin = PdUi.dp(c, 16);
         root.addView(bar, barLp);
