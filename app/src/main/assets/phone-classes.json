@@ -21,6 +21,7 @@
   "lowMaxGb": 6,
   "highMinGb": 8
  },
+ "tricks": {},
  "chips": [
   {
    "soc": [
