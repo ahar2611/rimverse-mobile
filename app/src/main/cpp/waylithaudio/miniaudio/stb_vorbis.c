@@ -3704,7 +3704,10 @@ static int start_decoder(vorb *f)
    }
    #endif
 
-   crc32_init(); // always init it, to avoid multithread race conditions
+   // Rimverse: once for the process. Several clips open at the same time here, and rewriting the table on
+   // each open is a data race with the threads that are reading it.
+   static pthread_once_t crc_once = PTHREAD_ONCE_INIT;
+   pthread_once(&crc_once, crc32_init);
 
    if (get8_packet(f) != VORBIS_packet_setup)       return error(f, VORBIS_invalid_setup);
    for (i=0; i < 6; ++i) header[i] = get8_packet(f);

@@ -39,6 +39,9 @@ public final class Tricks {
     /** Fewer frames above 60 when the phone says it will be warm soon (ClrActivity.heatWarm). */
     public static final String HEAT = "heat";
 
+    /** Sound effects kept packed until they play (waylithaudio.c). */
+    public static final String SOUNDS = "sounds";
+
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
     static {
@@ -47,6 +50,7 @@ public final class Tricks {
         ENV.put(BIG_CORES, "RIMVERSE_BIGCORES");
         ENV.put(PIPE_CACHE, "RIMVERSE_PIPECACHE");
         ENV.put(HEAT, "RIMVERSE_HEAT_FORECAST");
+        ENV.put(SOUNDS, "RIMVERSE_PACKED_SOUNDS");
     }
 
     private Tricks() {}
