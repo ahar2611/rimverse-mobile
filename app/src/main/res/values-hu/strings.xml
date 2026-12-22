@@ -1277,6 +1277,14 @@
     <string name="pd_crash_meta_again">Indításkor kétszer is leállt. Egy indítás csak az alapmodokkal általában beindítja.</string>
     <string name="pd_crash_restore">Automatikus mentés betöltése</string>
     <string name="pd_crash_no_mods">Csak alapmodok</string>
+    <string name="pd_crash_mem_title">Elfogyott a telefonod memóriája</string>
+    <string name="pd_crash_mem_meta">Bezárta a játékot, hogy helyet csináljon. Segíthet, ha játék előtt bezárod a többi alkalmazást.</string>
+    <string name="pd_crash_memp_title">A telefonod bezárta a játékot</string>
+    <string name="pd_crash_memp_meta">Valószínűleg elfogyott a memóriája. Segíthet, ha játék előtt bezárod a többi alkalmazást.</string>
+    <string name="pd_crash_lim_title">A játék túl sok memóriát használt</string>
+    <string name="pd_crash_lim_meta">Az Android korlátozza, mennyi memóriát használhat egy alkalmazás, ezért bezárta a játékot.</string>
+    <string name="pd_crash_free">Fusson a Rimverse korlátozás nélkül</string>
+    <string name="pd_crash_free_meta">Megnyitja a telefon beállításait a Rimverse-hez. Válaszd az „Akkumulátor”, majd a „Korlátlan” lehetőséget.</string>
     <string name="pd_crash_not_now">Most nem</string>
     <string name="pd_set_crash_recovery">Helyreállítás felajánlása összeomlás után</string>
     <string name="pd_set_seamless">Zökkenőmentes indítás</string>

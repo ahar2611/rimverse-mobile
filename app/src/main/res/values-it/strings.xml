@@ -1277,6 +1277,14 @@
     <string name="pd_crash_meta_again">Si è fermato due volte all\'avvio. Un avvio solo con le mod di base di solito lo sblocca.</string>
     <string name="pd_crash_restore">Carica il salvataggio automatico</string>
     <string name="pd_crash_no_mods">Solo mod di base</string>
+    <string name="pd_crash_mem_title">Il telefono ha esaurito la memoria RAM</string>
+    <string name="pd_crash_mem_meta">Ha chiuso il gioco per fare spazio. Chiudere le altre app prima di giocare può aiutare.</string>
+    <string name="pd_crash_memp_title">Il telefono ha chiuso il gioco</string>
+    <string name="pd_crash_memp_meta">Probabilmente ha esaurito la memoria RAM. Chiudere le altre app prima di giocare può aiutare.</string>
+    <string name="pd_crash_lim_title">Il gioco ha usato troppa memoria</string>
+    <string name="pd_crash_lim_meta">Android limita la memoria che una singola app può usare, quindi ha chiuso il gioco.</string>
+    <string name="pd_crash_free">Lascia che Rimverse funzioni senza limiti</string>
+    <string name="pd_crash_free_meta">Apre le impostazioni del telefono per Rimverse. Scegli «Batteria», poi «Senza limitazioni».</string>
     <string name="pd_crash_not_now">Non ora</string>
     <string name="pd_set_crash_recovery">Proponi il ripristino dopo un crash</string>
     <string name="pd_set_seamless">Avvio senza interruzioni</string>

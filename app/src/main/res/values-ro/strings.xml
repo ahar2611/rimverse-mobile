@@ -1303,6 +1303,14 @@
     <string name="pd_crash_meta_again">S-a oprit de două ori la pornire. O pornire doar cu modurile de bază de obicei îl repune pe picioare.</string>
     <string name="pd_crash_restore">Încarcă salvarea automată</string>
     <string name="pd_crash_no_mods">Doar modurile de bază</string>
+    <string name="pd_crash_mem_title">Telefonul a rămas fără memorie RAM</string>
+    <string name="pd_crash_mem_meta">A închis jocul ca să facă loc. Poate ajuta să închizi alte aplicații înainte să joci.</string>
+    <string name="pd_crash_memp_title">Telefonul a închis jocul</string>
+    <string name="pd_crash_memp_meta">Probabil a rămas fără memorie RAM. Poate ajuta să închizi alte aplicații înainte să joci.</string>
+    <string name="pd_crash_lim_title">Jocul a folosit prea multă memorie</string>
+    <string name="pd_crash_lim_meta">Android limitează câtă memorie poate folosi o aplicație, așa că a închis jocul.</string>
+    <string name="pd_crash_free">Lasă Rimverse să ruleze fără limite</string>
+    <string name="pd_crash_free_meta">Deschide setările telefonului pentru Rimverse. Alege „Baterie”, apoi „Fără restricții”.</string>
     <string name="pd_crash_not_now">Nu acum</string>
     <string name="pd_set_crash_recovery">Oferă recuperare după o închidere neașteptată</string>
     <string name="pd_set_seamless">Pornire fără întreruperi</string>

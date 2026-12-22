@@ -1251,6 +1251,14 @@
     <string name="pd_crash_meta_again">起動中に 2 回止まりました。基本の Mod だけで一度起動すると、たいていまた動くようになります。</string>
     <string name="pd_crash_restore">オートセーブを読み込む</string>
     <string name="pd_crash_no_mods">基本の Mod のみ</string>
+    <string name="pd_crash_mem_title">スマホのメモリが不足しました</string>
+    <string name="pd_crash_mem_meta">空きを作るため、スマホがゲームを終了しました。プレイ前に他のアプリを閉じると改善することがあります。</string>
+    <string name="pd_crash_memp_title">スマホがゲームを終了しました</string>
+    <string name="pd_crash_memp_meta">メモリが不足した可能性が高いです。プレイ前に他のアプリを閉じると改善することがあります。</string>
+    <string name="pd_crash_lim_title">ゲームがメモリを使いすぎました</string>
+    <string name="pd_crash_lim_meta">Android は 1 つのアプリが使えるメモリの量を制限しているため、ゲームを終了しました。</string>
+    <string name="pd_crash_free">Rimverse を制限なしで動かす</string>
+    <string name="pd_crash_free_meta">スマホの Rimverse の設定を開きます。「バッテリー」から「制限なし」を選んでください。</string>
     <string name="pd_crash_not_now">今はしない</string>
     <string name="pd_set_crash_recovery">クラッシュ後に復旧を提案</string>
     <string name="pd_set_seamless">シームレス起動</string>

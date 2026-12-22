@@ -1251,6 +1251,14 @@
     <string name="pd_crash_meta_again">시작하는 중에 두 번 멈췄어요. 핵심 모드만으로 한 번 시작하면 보통 다시 돌아가요.</string>
     <string name="pd_crash_restore">자동 저장 불러오기</string>
     <string name="pd_crash_no_mods">핵심 모드만</string>
+    <string name="pd_crash_mem_title">휴대폰 메모리가 부족했어요</string>
+    <string name="pd_crash_mem_meta">공간을 확보하려고 휴대폰이 게임을 종료했어요. 플레이하기 전에 다른 앱을 닫으면 도움이 될 수 있어요.</string>
+    <string name="pd_crash_memp_title">휴대폰이 게임을 종료했어요</string>
+    <string name="pd_crash_memp_meta">아마 메모리가 부족했을 거예요. 플레이하기 전에 다른 앱을 닫으면 도움이 될 수 있어요.</string>
+    <string name="pd_crash_lim_title">게임이 메모리를 너무 많이 썼어요</string>
+    <string name="pd_crash_lim_meta">Android는 앱 하나가 쓸 수 있는 메모리를 제한해서 게임을 종료했어요.</string>
+    <string name="pd_crash_free">Rimverse를 제한 없이 실행하기</string>
+    <string name="pd_crash_free_meta">휴대폰의 Rimverse 설정을 열어요. \"배터리\"를 누른 다음 \"제한 없음\"을 선택하세요.</string>
     <string name="pd_crash_not_now">나중에</string>
     <string name="pd_set_crash_recovery">멈춘 뒤 복구 제안</string>
     <string name="pd_set_seamless">매끄러운 시작</string>

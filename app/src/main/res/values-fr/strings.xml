@@ -1277,6 +1277,14 @@
     <string name="pd_crash_meta_again">Il s\'est arrêté deux fois au démarrage. Un lancement avec seulement les mods de base suffit en général à le relancer.</string>
     <string name="pd_crash_restore">Charger la sauvegarde auto</string>
     <string name="pd_crash_no_mods">Mods de base seulement</string>
+    <string name="pd_crash_mem_title">Ton téléphone n\'avait plus assez de mémoire vive</string>
+    <string name="pd_crash_mem_meta">Il a fermé le jeu pour faire de la place. Fermer les autres applis avant de jouer peut aider.</string>
+    <string name="pd_crash_memp_title">Ton téléphone a fermé le jeu</string>
+    <string name="pd_crash_memp_meta">Il n\'avait probablement plus assez de mémoire vive. Fermer les autres applis avant de jouer peut aider.</string>
+    <string name="pd_crash_lim_title">Le jeu a utilisé trop de mémoire</string>
+    <string name="pd_crash_lim_meta">Android limite la mémoire qu\'une appli peut utiliser, il a donc fermé le jeu.</string>
+    <string name="pd_crash_free">Laisser Rimverse tourner sans limites</string>
+    <string name="pd_crash_free_meta">Ouvre les paramètres du téléphone pour Rimverse. Choisis « Batterie », puis « Sans restriction ».</string>
     <string name="pd_crash_not_now">Pas maintenant</string>
     <string name="pd_set_crash_recovery">Proposer une récupération après un plantage</string>
     <string name="pd_set_seamless">Démarrage fluide</string>

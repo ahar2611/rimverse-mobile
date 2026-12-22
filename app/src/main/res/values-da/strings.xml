@@ -1277,6 +1277,14 @@
     <string name="pd_crash_meta_again">Det stoppede to gange under start. Én start med kun kernemods får det som regel i gang.</string>
     <string name="pd_crash_restore">Indlæs autogemt spil</string>
     <string name="pd_crash_no_mods">Kun kernemods</string>
+    <string name="pd_crash_mem_title">Din telefon løb tør for hukommelse</string>
+    <string name="pd_crash_mem_meta">Den lukkede spillet for at gøre plads. Det kan hjælpe at lukke andre apps, før du spiller.</string>
+    <string name="pd_crash_memp_title">Din telefon lukkede spillet</string>
+    <string name="pd_crash_memp_meta">Den løb sandsynligvis tør for hukommelse. Det kan hjælpe at lukke andre apps, før du spiller.</string>
+    <string name="pd_crash_lim_title">Spillet brugte for meget hukommelse</string>
+    <string name="pd_crash_lim_meta">Android begrænser, hvor meget én app må bruge, og lukkede derfor spillet.</string>
+    <string name="pd_crash_free">Lad Rimverse køre uden begrænsninger</string>
+    <string name="pd_crash_free_meta">Åbner telefonens indstillinger for Rimverse. Vælg »Batteri« og derefter »Ubegrænset«.</string>
     <string name="pd_crash_not_now">Ikke nu</string>
     <string name="pd_set_crash_recovery">Tilbyd gendannelse efter et nedbrud</string>
     <string name="pd_set_seamless">Problemfri start</string>

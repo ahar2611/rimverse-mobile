@@ -1277,6 +1277,14 @@
     <string name="pd_crash_meta_again">Se pysähtyi kahdesti käynnistyessään. Yksi käynnistys pelkillä perusmodeilla saa sen yleensä toimimaan.</string>
     <string name="pd_crash_restore">Lataa automaattitallennus</string>
     <string name="pd_crash_no_mods">Vain perusmodit</string>
+    <string name="pd_crash_mem_title">Puhelimesi muisti loppui kesken</string>
+    <string name="pd_crash_mem_meta">Se sulki pelin vapauttaakseen tilaa. Muiden sovellusten sulkeminen ennen pelaamista voi auttaa.</string>
+    <string name="pd_crash_memp_title">Puhelimesi sulki pelin</string>
+    <string name="pd_crash_memp_meta">Muisti loppui todennäköisesti kesken. Muiden sovellusten sulkeminen ennen pelaamista voi auttaa.</string>
+    <string name="pd_crash_lim_title">Peli käytti liikaa muistia</string>
+    <string name="pd_crash_lim_meta">Android rajoittaa, kuinka paljon muistia yksi sovellus saa käyttää, joten se sulki pelin.</string>
+    <string name="pd_crash_free">Anna Rimversen toimia ilman rajoituksia</string>
+    <string name="pd_crash_free_meta">Avaa puhelimen asetukset Rimverselle. Valitse ”Akku” ja sitten ”Ei rajoituksia”.</string>
     <string name="pd_crash_not_now">Ei nyt</string>
     <string name="pd_set_crash_recovery">Tarjoa palautusta kaatumisen jälkeen</string>
     <string name="pd_set_seamless">Saumaton käynnistys</string>

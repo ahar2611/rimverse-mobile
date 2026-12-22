@@ -1277,6 +1277,14 @@
     <string name="pd_crash_meta_again">S\'ha aturat dues vegades en arrencar. Normalment un inici només amb els mods bàsics ho fa funcionar.</string>
     <string name="pd_crash_restore">Carrega el desament automàtic</string>
     <string name="pd_crash_no_mods">Només mods bàsics</string>
+    <string name="pd_crash_mem_title">El telèfon s\'ha quedat sense memòria RAM</string>
+    <string name="pd_crash_mem_meta">Ha tancat el joc per fer lloc. Tancar altres aplicacions abans de jugar pot ajudar.</string>
+    <string name="pd_crash_memp_title">El telèfon ha tancat el joc</string>
+    <string name="pd_crash_memp_meta">Probablement s\'ha quedat sense memòria RAM. Tancar altres aplicacions abans de jugar pot ajudar.</string>
+    <string name="pd_crash_lim_title">El joc ha fet servir massa memòria</string>
+    <string name="pd_crash_lim_meta">Android limita quanta memòria pot fer servir una aplicació, i per això ha tancat el joc.</string>
+    <string name="pd_crash_free">Deixa que Rimverse funcioni sense límits</string>
+    <string name="pd_crash_free_meta">Obre la configuració del telèfon per a Rimverse. Tria «Bateria» i després «Sense restriccions».</string>
     <string name="pd_crash_not_now">Ara no</string>
     <string name="pd_set_crash_recovery">Ofereix recuperació després d\'una fallada</string>
     <string name="pd_set_seamless">Inici sense talls</string>

@@ -1329,6 +1329,14 @@
     <string name="pd_crash_meta_again">Hra se při spuštění dvakrát zastavila. Jedno spuštění jen se základními módy ji obvykle rozběhne.</string>
     <string name="pd_crash_restore">Načíst automatické uložení</string>
     <string name="pd_crash_no_mods">Jen základní módy</string>
+    <string name="pd_crash_mem_title">Telefonu došla operační paměť</string>
+    <string name="pd_crash_mem_meta">Zavřel hru, aby uvolnil místo. Může pomoct zavřít před hraním ostatní aplikace.</string>
+    <string name="pd_crash_memp_title">Telefon zavřel hru</string>
+    <string name="pd_crash_memp_meta">Pravděpodobně mu došla operační paměť. Může pomoct zavřít před hraním ostatní aplikace.</string>
+    <string name="pd_crash_lim_title">Hra využila příliš mnoho paměti</string>
+    <string name="pd_crash_lim_meta">Android omezuje, kolik paměti smí jedna aplikace využít, a proto hru zavřel.</string>
+    <string name="pd_crash_free">Nechat Rimverse běžet bez omezení</string>
+    <string name="pd_crash_free_meta">Otevře nastavení telefonu pro Rimverse. Vyber „Baterie“ a pak „Neomezeno“.</string>
     <string name="pd_crash_not_now">Teď ne</string>
     <string name="pd_set_crash_recovery">Nabídnout obnovu po pádu</string>
     <string name="pd_set_seamless">Plynulé spuštění</string>

@@ -307,6 +307,9 @@ public final class DeviceResults {
      */
     static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
+        // L16: whether the phone limited us in the background, to learn if lifting that helps. Taken even
+        // when there is no record to put it in, so a later game never gets it.
+        String background = CrashWatch.takeBackground();
         JsonObject s = readSession(c);
         if (s == null) s = crashOnly(c, gi);
         if (s == null) return NOTHING;
@@ -319,6 +322,10 @@ public final class DeviceResults {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
+            if (background != null) {
+                s.addProperty("background", background);
+                writeSession(c, s);
+            }
             String end = CrashWatch.lastEnd();
             SpeedupTrial.ended(s, minutes, end != null && !end.isEmpty());
             if (end != null) {
@@ -624,7 +631,7 @@ public final class DeviceResults {
         if (session.has("session")) o.add("session", session.get("session"));
         for (String k : new String[] { "crashed", "exitReason" })
             if (session.has(k)) o.add(k, session.get(k));
-        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "memory", "before" })
+        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
         // Loading times have their own switch (off by default), next to the setup steps.
         if (SetupReport.switchedOn())
