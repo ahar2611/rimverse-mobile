@@ -60,6 +60,12 @@
     <string name="pd_get_rimworld">获取 RimWorld</string>
     <string name="pd_menu_classic">经典启动器</string>
     <string name="pd_menu_add_game">添加一份游戏副本</string>
+    <string name="pd_copies_title">游戏副本</string>
+    <string name="pd_copies_meta">每份副本都有自己的殖民地和模组。选择首页要启动的那一份。</string>
+    <string name="pd_copies_now">首页现在启动 %1$s</string>
+    <string name="pd_copy_new_title">新的游戏副本已准备好</string>
+    <string name="pd_copy_new_meta">首页仍会启动你原来的副本。可以现在切换到 %1$s，也可以以后点“开始游戏”旁边的三个点切换。每份副本都有自己的殖民地和模组。</string>
+    <string name="pd_copy_new_yes">切换</string>
     <string name="pd_menu_continue">继续 %1$s</string>
     <string name="pd_menu_continue_last">继续上一个殖民地</string>
     <string name="pd_brand">Rimverse</string>

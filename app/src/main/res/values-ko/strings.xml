@@ -606,6 +606,12 @@
     <string name="pd_get_rimworld">RimWorld 받기</string>
     <string name="pd_menu_classic">클래식 런처</string>
     <string name="pd_menu_add_game">게임 사본 추가</string>
+    <string name="pd_copies_title">게임 사본</string>
+    <string name="pd_copies_meta">사본마다 정착지와 모드가 따로 있어요. 홈에서 시작할 사본을 고르세요.</string>
+    <string name="pd_copies_now">이제 홈에서 %1$s 사본을 시작해요</string>
+    <string name="pd_copy_new_title">새 게임 사본이 준비됐어요</string>
+    <string name="pd_copy_new_meta">홈에서는 아직 원래 쓰던 사본이 시작돼요. 지금 %1$s 사본으로 바꾸거나, 나중에 플레이 옆의 점 세 개에서 바꿀 수 있어요. 사본마다 정착지와 모드가 따로 있어요.</string>
+    <string name="pd_copy_new_yes">바꾸기</string>
     <string name="pd_menu_continue">%1$s 이어하기</string>
     <string name="pd_menu_continue_last">마지막 정착지 이어하기</string>
     <string name="pd_brand">Rimverse</string>

@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">RimWorld holen</string>
     <string name="pd_menu_classic">Klassischer Launcher</string>
     <string name="pd_menu_add_game">Spielkopie hinzufügen</string>
+    <string name="pd_copies_title">Spielkopien</string>
+    <string name="pd_copies_meta">Jede Kopie hat ihre eigenen Kolonien und Mods. Wähle die, die auf der Startseite startet.</string>
+    <string name="pd_copies_now">Die Startseite startet jetzt %1$s</string>
+    <string name="pd_copy_new_title">Deine neue Spielkopie ist bereit</string>
+    <string name="pd_copy_new_meta">Die Startseite startet weiter die Kopie, die du schon hattest. Wechsle jetzt zu %1$s oder später über die drei Punkte neben Spielen. Jede Kopie hat ihre eigenen Kolonien und Mods.</string>
+    <string name="pd_copy_new_yes">Wechseln</string>
     <string name="pd_menu_continue">%1$s weiterspielen</string>
     <string name="pd_menu_continue_last">Letzte Kolonie weiterspielen</string>
     <string name="pd_brand">Rimverse</string>

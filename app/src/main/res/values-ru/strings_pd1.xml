@@ -63,6 +63,12 @@
     <string name="pd_get_rimworld">Установить RimWorld</string>
     <string name="pd_menu_classic">Классический лаунчер</string>
     <string name="pd_menu_add_game">Добавить копию игры</string>
+    <string name="pd_copies_title">Копии игры</string>
+    <string name="pd_copies_meta">У каждой копии свои колонии и моды. Выбери ту, которую запускает Главная.</string>
+    <string name="pd_copies_now">Теперь Главная запускает %1$s</string>
+    <string name="pd_copy_new_title">Новая копия игры готова</string>
+    <string name="pd_copy_new_meta">Главная по-прежнему запускает прежнюю копию. Переключись на %1$s сейчас или позже: три точки рядом с кнопкой «Играть». У каждой копии свои колонии и моды.</string>
+    <string name="pd_copy_new_yes">Переключить</string>
     <string name="pd_menu_continue">Продолжить %1$s</string>
     <string name="pd_menu_continue_last">Продолжить последнюю колонию</string>
     <string name="pd_brand">Rimverse</string>

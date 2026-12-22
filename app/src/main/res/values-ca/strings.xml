@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Aconsegueix RimWorld</string>
     <string name="pd_menu_classic">Llançador clàssic</string>
     <string name="pd_menu_add_game">Afegeix una còpia del joc</string>
+    <string name="pd_copies_title">Còpies del joc</string>
+    <string name="pd_copies_meta">Cada còpia té les seves colònies i els seus mods. Tria la que s\'obre des de l\'Inici.</string>
+    <string name="pd_copies_now">L\'Inici ara obre %1$s</string>
+    <string name="pd_copy_new_title">La nova còpia del joc és a punt</string>
+    <string name="pd_copy_new_meta">L\'Inici encara obre la còpia que ja tenies. Canvia a %1$s ara, o més tard amb els tres punts al costat de Juga. Cada còpia té les seves colònies i els seus mods.</string>
+    <string name="pd_copy_new_yes">Canvia</string>
     <string name="pd_menu_continue">Continua %1$s</string>
     <string name="pd_menu_continue_last">Continua l\'última colònia</string>
     <string name="pd_brand">Rimverse</string>

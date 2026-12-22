@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">RimWorld binnenhalen</string>
     <string name="pd_menu_classic">Klassieke launcher</string>
     <string name="pd_menu_add_game">Een spelkopie toevoegen</string>
+    <string name="pd_copies_title">Spelkopieën</string>
+    <string name="pd_copies_meta">Elke kopie heeft zijn eigen kolonies en mods. Kies welke Start opent.</string>
+    <string name="pd_copies_now">Start opent nu %1$s</string>
+    <string name="pd_copy_new_title">Je nieuwe spelkopie is klaar</string>
+    <string name="pd_copy_new_meta">Start opent nog steeds de kopie die je al had. Wissel nu naar %1$s, of later met de drie puntjes naast Spelen. Elke kopie heeft zijn eigen kolonies en mods.</string>
+    <string name="pd_copy_new_yes">Wisselen</string>
     <string name="pd_menu_continue">%1$s voortzetten</string>
     <string name="pd_menu_continue_last">Laatste kolonie voortzetten</string>
     <string name="pd_brand">Rimverse</string>

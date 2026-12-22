@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Hangi RimWorld</string>
     <string name="pd_menu_classic">Klassikaline käivitaja</string>
     <string name="pd_menu_add_game">Lisa mängu koopia</string>
+    <string name="pd_copies_title">Mängu koopiad</string>
+    <string name="pd_copies_meta">Igal koopial on oma kolooniad ja modid. Vali see, mille avaleht käivitab.</string>
+    <string name="pd_copies_now">Avaleht käivitab nüüd: %1$s</string>
+    <string name="pd_copy_new_title">Sinu uus mängu koopia on valmis</string>
+    <string name="pd_copy_new_meta">Avaleht käivitab ikka seda koopiat, mis sul juba oli. Vaheta kohe (%1$s) või hiljem kolme punkti alt nupu Mängi kõrval. Igal koopial on oma kolooniad ja modid.</string>
+    <string name="pd_copy_new_yes">Vaheta</string>
     <string name="pd_menu_continue">Jätka: %1$s</string>
     <string name="pd_menu_continue_last">Jätka viimast kolooniat</string>
     <string name="pd_brand">Rimverse</string>

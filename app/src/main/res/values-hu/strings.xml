@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">RimWorld beszerzése</string>
     <string name="pd_menu_classic">Klasszikus launcher</string>
     <string name="pd_menu_add_game">Játékmásolat hozzáadása</string>
+    <string name="pd_copies_title">Játékmásolatok</string>
+    <string name="pd_copies_meta">Minden másolatnak saját kolóniái és modjai vannak. Válaszd ki, melyiket indítsa a Kezdőlap.</string>
+    <string name="pd_copies_now">A Kezdőlap most ezt indítja: %1$s</string>
+    <string name="pd_copy_new_title">Kész az új játékmásolat</string>
+    <string name="pd_copy_new_meta">A Kezdőlap továbbra is a korábbi másolatot indítja. Válts most erre: %1$s, vagy később a Játék melletti három ponttal. Minden másolatnak saját kolóniái és modjai vannak.</string>
+    <string name="pd_copy_new_yes">Váltás</string>
     <string name="pd_menu_continue">%1$s folytatása</string>
     <string name="pd_menu_continue_last">Az utolsó kolónia folytatása</string>
     <string name="pd_brand">Rimverse</string>

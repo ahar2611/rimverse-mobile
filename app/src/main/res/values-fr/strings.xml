@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Obtenir RimWorld</string>
     <string name="pd_menu_classic">Lanceur classique</string>
     <string name="pd_menu_add_game">Ajouter une copie du jeu</string>
+    <string name="pd_copies_title">Copies du jeu</string>
+    <string name="pd_copies_meta">Chaque copie a ses propres colonies et mods. Choisis celle que l\'Accueil lance.</string>
+    <string name="pd_copies_now">L\'Accueil lance maintenant %1$s</string>
+    <string name="pd_copy_new_title">Ta nouvelle copie du jeu est prête</string>
+    <string name="pd_copy_new_meta">L\'Accueil lance toujours la copie que tu avais. Passe à %1$s maintenant, ou plus tard avec les trois points à côté de Jouer. Chaque copie a ses propres colonies et mods.</string>
+    <string name="pd_copy_new_yes">Changer</string>
     <string name="pd_menu_continue">Continuer %1$s</string>
     <string name="pd_menu_continue_last">Continuer la dernière colonie</string>
     <string name="pd_brand">Rimverse</string>
