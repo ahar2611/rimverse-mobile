@@ -238,9 +238,10 @@ final class WordPicker {
 
     private static void read(WordMatch m, Resources here, Resources english) {
         each(R.string.class, (name, id) -> m.add(name, here.getString(id), english.getString(id)));
-        // Every form a number can ask for ("1 mod", "3 mods", and two or three more in Slavic languages).
+        // Every form a number can ask for ("1 mod", "3 mods", and two or three more in Slavic languages). Many
+        // first: Japanese has one form for all of them, and its English is then "3 colonists", not "3 colonist".
         each(R.plurals.class, (name, id) -> {
-            for (int n : new int[]{1, 2, 3, 5, 0, 11, 21, 100, 1_000_000})
+            for (int n : new int[]{5, 2, 3, 1, 0, 11, 21, 100, 1_000_000})
                 m.add(name, here.getQuantityText(id, n).toString(), english.getQuantityText(id, n).toString());
         });
         each(R.array.class, (name, id) -> {
@@ -557,8 +558,14 @@ final class WordPicker {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(PdUi.dp(a, 4), 0, PdUi.dp(a, 4), 0);
-        pair(a, box, a.getString(R.string.pd_wd_english), WordMatch.show(line.english), 0);
-        pair(a, box, a.getString(R.string.pd_wd_now), shown, 12);
+        // Beside each other on a phone held wide: with big text there is hardly room above the buttons.
+        LinearLayout two = new LinearLayout(a);
+        two.setOrientation(PdUi.portrait(a) ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        two.addView(pair(a, a.getString(R.string.pd_wd_english), WordMatch.show(line.english)));
+        two.addView(pair(a, a.getString(R.string.pd_wd_now), shown));
+        LinearLayout.LayoutParams second = (LinearLayout.LayoutParams) two.getChildAt(1).getLayoutParams();
+        if (PdUi.portrait(a)) second.topMargin = PdUi.dp(a, 12); else second.setMarginStart(PdUi.dp(a, 16));
+        box.addView(two, new LinearLayout.LayoutParams(-1, -2));
         TextView head = PdUi.text(a, a.getString(R.string.pd_wd_better), 12, 600, PdUi.MUTED);
         head.setPadding(0, PdUi.dp(a, 12), 0, PdUi.dp(a, 6));
         box.addView(head);
@@ -615,13 +622,18 @@ final class WordPicker {
         asking = false;
     }
 
-    private static void pair(Activity a, LinearLayout box, String head, String text, int top) {
+    /** A small head over its text: the whole width upright, half of it wide. */
+    private static LinearLayout pair(Activity a, String head, String text) {
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
         TextView h = PdUi.text(a, head, 12, 600, PdUi.MUTED);
-        h.setPadding(0, PdUi.dp(a, top), 0, PdUi.dp(a, 2));
+        h.setPadding(0, 0, 0, PdUi.dp(a, 2));
         box.addView(h);
         TextView t = PdUi.text(a, text, 15, 500, PdUi.TEXT);
         t.setTextIsSelectable(false);
         box.addView(t);
+        box.setLayoutParams(PdUi.portrait(a) ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1));
+        return box;
     }
 
     /** The server's name for a language: Chinese by its script. */
