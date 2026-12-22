@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Partite più lunghe con una carica</string>
     <string name="pd_perf_auto_head">Scelto per questo telefono</string>
     <string name="pd_perf_send">Invia agli sviluppatori</string>
-    <string name="pd_perf_send_meta">Telefono, frame rate e log del gioco. Tieni premuto per copiare invece</string>
+    <string name="pd_perf_send_meta">Telefono, frame rate e log del gioco vanno sul nostro Discord, i log completi solo agli sviluppatori. Tieni premuto per copiare invece</string>
     <string name="pd_perf_sending">Invio…</string>
     <string name="pd_perf_sent">Inviato. Grazie!</string>
     <string name="pd_perf_queued">Nessuna connessione. Partirà quando torni online</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Vuoi dirci cosa non andava? Una riga o due aiutano molto.</string>
     <string name="pd_rate_bad_tell">Diccelo</string>
     <string name="pd_crash_send">Invia cos\'è successo</string>
-    <string name="pd_crash_send_meta">Il log del gioco e i dettagli del crash vanno agli sviluppatori</string>
+    <string name="pd_crash_send_meta">Il log del gioco e i dettagli del crash vanno sul nostro Discord, i log completi solo agli sviluppatori</string>
     <string name="pd_crash_sent">Crash inviato. Grazie!</string>
     <string name="pd_set_phone_votes">Voti dei telefoni sulle mod</string>
     <string name="pd_set_app_shortcuts">Scorciatoie sull\'icona dell\'app</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Cos\'è successo?</string>
     <string name="pd_rp_steps">Come possiamo riprodurlo? (facoltativo)</string>
     <string name="pd_rp_log">Allega il log</string>
+    <string name="pd_rp_log_meta">Il log del gioco va sul nostro Discord, i log completi solo agli sviluppatori</string>
+    <string name="pd_rpi_logs">Di questa partita e della precedente, e perché le ultime si sono chiuse</string>
     <string name="pd_rp_shot">Allega uno screenshot</string>
     <string name="pd_rp_shot_none">Nessuno</string>
     <string name="pd_rp_shot_added">Aggiunto · tocca per rimuovere</string>

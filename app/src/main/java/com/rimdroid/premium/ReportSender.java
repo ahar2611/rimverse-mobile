@@ -37,8 +37,8 @@ import java.util.zip.GZIPOutputStream;
  * scrubbed) and optionally a screenshot to the Rimverse bot, which posts it in the Discord
  * bug-reports forum. No secrets live here; the bot holds the Discord credentials.
  *
- * Contract: /api/report (multipart: report JSON, log = player.log.gz <= 2 MB, screenshot <= 1.5 MB,
- * whole request < 4 MB). No network or a server error: the report waits in files/report-queue and
+ * Contract: /api/report (multipart: report JSON, log = player.log.gz <= 2 MB, logs = logs.zip, the same
+ * full set "Share instead" hands over, screenshot <= 1.5 MB, whole request < 4.4 MB). No network or a server error: the report waits in files/report-queue and
  * goes later (Home tries again), for up to 24 hours.
  */
 final class ReportSender {
@@ -48,6 +48,9 @@ final class ReportSender {
     private static final String KEY_NEXT_TRY = "pd_report_next_try";
     private static final int LOG_MAX = 2 * 1024 * 1024;
     private static final int DOTNET_TAIL = 96 * 1024;
+    private static final int LOGS_MAX = 3400 * 1024;
+    /** The whole request: the report service takes at most 4.5 MB. */
+    private static final int ALL_MAX = 4300 * 1024;
     private static final int SHOT_MAX = 1536 * 1024;
     private static final long QUEUE_MAX_AGE = 24L * 3600_000;
 
@@ -149,15 +152,10 @@ final class ReportSender {
         if (extra != null) for (Map.Entry<String, com.google.gson.JsonElement> e : extra.entrySet()) report.add(e.getKey(), e.getValue());
         report.add("info", info(c, gi));
         report.add("session", DeviceResults.sessionObject(c, KIND_SEND.equals(kind)));
-        File dir = build(c, gi, report, !KIND_RATING.equals(kind), null);
+        File trace = KIND_CRASH.equals(kind) ? CrashWatch.traceFile(c) : null;
+        File dir = build(c, gi, report, !KIND_RATING.equals(kind), null, trace);
+        if (trace != null) trace.delete();
         if (dir == null) return null;
-        if (KIND_CRASH.equals(kind)) {
-            File trace = CrashWatch.traceFile(c);
-            if (trace.isFile() && trace.length() <= TRACE_MAX) {
-                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable ignored) { }
-            }
-            trace.delete();
-        }
         Outcome o = sendBuilt(dir);
         if (o.kind == Outcome.Kind.QUEUED) ReportJob.schedule(c);
         return o;
@@ -168,10 +166,10 @@ final class ReportSender {
     // ---- Building a report on disk (so a queued one survives the app closing) ----
 
     /**
-     * Writes the report into its own folder under files/report-queue: report.json, log gz and the
-     * screenshot. Returns the folder, or null on failure. Call off the UI thread.
+     * Writes the report into its own folder under files/report-queue: report.json, log gz, the
+     * screenshot, Android's crash trace and the full set of logs in what room is left. Returns the folder, or null on failure. Call off the UI thread.
      */
-    static File build(Context c, GameInstance gi, JsonObject report, boolean withLog, Uri screenshot) {
+    static File build(Context c, GameInstance gi, JsonObject report, boolean withLog, Uri screenshot, File trace) {
         File queue = new File(c.getFilesDir(), "report-queue");
         File dir = null;
         for (long t = System.currentTimeMillis(); dir == null; t++) {
@@ -186,6 +184,7 @@ final class ReportSender {
             // The bot can drop a repeat of the same report (one that went out while the phone gave
             // up waiting for the answer, then went again from the queue).
             report.addProperty("reportId", installId() + "-" + dir.getName());
+            if (withLog) report.add("exits", CrashWatch.exits(c));
             write(new File(dir, "report.json"), new Gson().toJson(report).getBytes(StandardCharsets.UTF_8));
             if (withLog && gi != null) {
                 byte[] log = gzLog(c, gi);
@@ -194,6 +193,17 @@ final class ReportSender {
             if (screenshot != null) {
                 byte[] shot = shrinkShot(c, screenshot);
                 if (shot != null) write(new File(dir, "screenshot.jpg"), shot);
+            }
+            if (trace != null && trace.isFile() && trace.length() <= TRACE_MAX)
+                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable ignored) { }
+            if (withLog && gi != null) {
+                long used = 0;
+                File[] parts = dir.listFiles();
+                if (parts != null) for (File f : parts) used += f.length();
+                byte[] logs = null;   // a report without the full set beats no report
+                try { logs = com.rimdroid.LogExporter.fitted(c, gi, (int) Math.min(LOGS_MAX, ALL_MAX - used)); }
+                catch (Throwable t) { Log.w(TAG, "full logs left out: " + t); }
+                if (logs != null) write(new File(dir, "logs.zip"), logs);
             }
             return dir;
         } catch (Throwable t) {
@@ -255,20 +265,9 @@ final class ReportSender {
         }
     }
 
-    private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+\\.[\\w.]+");
-    private static final Pattern TOKEN = Pattern.compile("(?i)(token|password|secret|auth|key)([\"'=: ]+)[^\\s\"',;]+");
-    private static final Pattern LONG_SECRET = Pattern.compile("\\b(?:eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+|[A-Za-z0-9+/_-]{40,}={0,2})\\b");
-    private static final Pattern STEAM_ID = Pattern.compile("\\b7656119\\d{10}\\b");
-
     /** Takes out the Steam account name, e-mails, Steam ids and anything that looks like a token. */
     static String scrub(Context c, String s) {
-        String account = SteamAccount.accountName(c);
-        if (account != null && account.length() >= 3) s = s.replaceAll("(?i)" + Pattern.quote(account), "<account>");
-        s = EMAIL.matcher(s).replaceAll("<email>");
-        s = STEAM_ID.matcher(s).replaceAll("<steamid>");
-        s = TOKEN.matcher(s).replaceAll("$1$2<removed>");
-        s = LONG_SECRET.matcher(s).replaceAll("<removed>");
-        return s;
+        return com.rimdroid.LogScrub.text(s, SteamAccount.accountName(c));
     }
 
     /** At most 1600 px on the long side, JPEG 85, under 1.5 MB. */
@@ -313,13 +312,14 @@ final class ReportSender {
 
     private static Outcome sendClaimed(File dir) {
         File json = new File(dir, "report.json"), log = new File(dir, "player.log.gz"), shot = new File(dir, "screenshot.jpg");
-        File trace = new File(dir, "trace.gz");
+        File trace = new File(dir, "trace.gz"), logs = new File(dir, "logs.zip");
         try {
-            Result r = post(json, log, shot.isFile() ? shot : null, trace);
-            if (r.code == 413 && shot.isFile()) {   // too big: once more without the picture
-                shot.delete();
-                r = post(json, log, null, trace);
-            }
+            Result r = post(json, log, shot, trace, logs);
+            for (File extra : new File[]{ shot, logs })   // too big: once more without the picture, then the zip
+                if (r.code == 413 && extra.isFile()) {
+                    extra.delete();
+                    r = post(json, log, shot, trace, logs);
+                }
             JsonObject body = r.body != null ? parse(r.body) : null;
             if (r.code == 200) {
                 deleteTree(dir);
@@ -342,7 +342,7 @@ final class ReportSender {
 
     private static final class Result { int code; String body; }
 
-    private static Result post(File json, File log, File shot, File trace) throws java.io.IOException {
+    private static Result post(File json, File log, File shot, File trace, File logs) throws java.io.IOException {
         String boundary = "----rimverse" + UUID.randomUUID().toString().replace("-", "");
         HttpURLConnection h = (HttpURLConnection) new URL(ENDPOINT).openConnection();
         h.setConnectTimeout(15_000);
@@ -355,8 +355,9 @@ final class ReportSender {
         try (OutputStream out = h.getOutputStream()) {
             part(out, boundary, "report", null, "application/json", Files.readAllBytes(json.toPath()));
             if (log.isFile()) part(out, boundary, "log", "player.log.gz", "application/gzip", Files.readAllBytes(log.toPath()));
-            if (shot != null) part(out, boundary, "screenshot", "screenshot.jpg", "image/jpeg", Files.readAllBytes(shot.toPath()));
+            if (shot.isFile()) part(out, boundary, "screenshot", "screenshot.jpg", "image/jpeg", Files.readAllBytes(shot.toPath()));
             if (trace.isFile()) part(out, boundary, "trace", "trace.gz", "application/gzip", Files.readAllBytes(trace.toPath()));
+            if (logs.isFile()) part(out, boundary, "logs", "logs.zip", "application/zip", Files.readAllBytes(logs.toPath()));
             out.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         }
         Result r = new Result();

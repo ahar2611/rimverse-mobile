@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Længst spilletid pr. opladning</string>
     <string name="pd_perf_auto_head">Valgt til denne telefon</string>
     <string name="pd_perf_send">Send til udviklerne</string>
-    <string name="pd_perf_send_meta">Telefon, billedhastighed og spillog. Hold nede for at kopiere i stedet</string>
+    <string name="pd_perf_send_meta">Telefon, billedhastighed og spillog kommer på vores Discord, de fulde logge kun til udviklerne. Hold nede for at kopiere i stedet</string>
     <string name="pd_perf_sending">Sender…</string>
     <string name="pd_perf_sent">Sendt. Tak!</string>
     <string name="pd_perf_queued">Ingen forbindelse. Det sendes, når du er online igen</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Vil du fortælle, hvad der føltes forkert? En linje eller to hjælper meget.</string>
     <string name="pd_rate_bad_tell">Fortæl os det</string>
     <string name="pd_crash_send">Send, hvad der skete</string>
-    <string name="pd_crash_send_meta">Spilloggen og nedbrudsdetaljerne går til udviklerne</string>
+    <string name="pd_crash_send_meta">Spilloggen og nedbrudsdetaljerne kommer på vores Discord, de fulde logge kun til udviklerne</string>
     <string name="pd_crash_sent">Nedbruddet er sendt. Tak!</string>
     <string name="pd_set_phone_votes">Telefonstemmer på mods</string>
     <string name="pd_set_app_shortcuts">Genveje på appikonet</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Hvad skete der?</string>
     <string name="pd_rp_steps">Hvordan kan vi få det til at ske? (valgfrit)</string>
     <string name="pd_rp_log">Vedhæft log</string>
+    <string name="pd_rp_log_meta">Spilloggen kommer på vores Discord, de fulde logge kun til udviklerne</string>
+    <string name="pd_rpi_logs">Fra dette spil og det forrige, og hvorfor de sidste lukkede</string>
     <string name="pd_rp_shot">Vedhæft skærmbillede</string>
     <string name="pd_rp_shot_none">Intet</string>
     <string name="pd_rp_shot_added">Tilføjet · tryk for at fjerne</string>

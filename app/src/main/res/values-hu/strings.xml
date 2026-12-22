@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">A leghosszabb játék egy töltéssel</string>
     <string name="pd_perf_auto_head">Ehhez a telefonhoz választva</string>
     <string name="pd_perf_send">Küldés a fejlesztőknek</string>
-    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló. Tartsd lenyomva, ha inkább másolnád</string>
+    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló a Discordunkra kerül, a teljes naplók csak a fejlesztőkhöz. Tartsd lenyomva, ha inkább másolnád</string>
     <string name="pd_perf_sending">Küldés…</string>
     <string name="pd_perf_sent">Elküldve. Köszönjük!</string>
     <string name="pd_perf_queued">Nincs kapcsolat. Elmegy, amikor újra online leszel</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Elmondod, mi nem stimmelt? Egy-két sor sokat segít.</string>
     <string name="pd_rate_bad_tell">Elmondom</string>
     <string name="pd_crash_send">Küldd el, mi történt</string>
-    <string name="pd_crash_send_meta">A játéknapló és az összeomlás részletei a fejlesztőkhöz kerülnek</string>
+    <string name="pd_crash_send_meta">A játéknapló és az összeomlás részletei a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
     <string name="pd_set_phone_votes">Telefonos szavazatok a modokon</string>
     <string name="pd_set_app_shortcuts">Alkalmazásikon-parancsikonok</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Mi történt?</string>
     <string name="pd_rp_steps">Hogyan idézhető elő? (nem kötelező)</string>
     <string name="pd_rp_log">Napló csatolása</string>
+    <string name="pd_rp_log_meta">A játéknapló a Discordunkra kerül, a teljes naplók csak a fejlesztőkhöz</string>
+    <string name="pd_rpi_logs">Erről és az előző játékról, és hogy miért záródtak be a legutóbbiak</string>
     <string name="pd_rp_shot">Képernyőkép csatolása</string>
     <string name="pd_rp_shot_none">Nincs</string>
     <string name="pd_rp_shot_added">Hozzáadva · koppints az eltávolításhoz</string>

@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Kõige kauem mängu ühe laadimisega</string>
     <string name="pd_perf_auto_head">Valitud sellele telefonile</string>
     <string name="pd_perf_send">Saada arendajatele</string>
-    <string name="pd_perf_send_meta">Telefon, kaadrisagedus ja mängu logi. Kopeerimiseks hoia all</string>
+    <string name="pd_perf_send_meta">Telefon, kaadrisagedus ja mängu logi lähevad meie Discordi, täielikud logid ainult arendajatele. Kopeerimiseks hoia all</string>
     <string name="pd_perf_sending">Saadan…</string>
     <string name="pd_perf_sent">Saadetud. Aitäh!</string>
     <string name="pd_perf_queued">Ühendust pole. Saadetakse, kui oled jälle võrgus</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Kas tahad öelda, mis oli valesti? Rida või paar aitab palju.</string>
     <string name="pd_rate_bad_tell">Räägi meile</string>
     <string name="pd_crash_send">Saada, mis juhtus</string>
-    <string name="pd_crash_send_meta">Mängu logi ja kokkujooksmise üksikasjad lähevad arendajatele</string>
+    <string name="pd_crash_send_meta">Mängu logi ja kokkujooksmise üksikasjad lähevad meie Discordi, täielikud logid ainult arendajatele</string>
     <string name="pd_crash_sent">Kokkujooksmine saadetud. Aitäh!</string>
     <string name="pd_set_phone_votes">Telefonide hääled modidel</string>
     <string name="pd_set_app_shortcuts">Rakenduse ikooni otseteed</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Mis juhtus?</string>
     <string name="pd_rp_steps">Kuidas saame selle juhtuma panna? (valikuline)</string>
     <string name="pd_rp_log">Lisa logi</string>
+    <string name="pd_rp_log_meta">Mängu logi läheb meie Discordi, täielikud logid ainult arendajatele</string>
+    <string name="pd_rpi_logs">Sellest ja eelmisest mängust, ja miks viimased mängud sulgusid</string>
     <string name="pd_rp_shot">Lisa ekraanipilt</string>
     <string name="pd_rp_shot_none">Puudub</string>
     <string name="pd_rp_shot_added">Lisatud · eemaldamiseks puuduta</string>

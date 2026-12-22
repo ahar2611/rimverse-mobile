@@ -976,7 +976,7 @@
     <string name="pd_perf_battery_head">Cel mai mult joc cu o încărcare</string>
     <string name="pd_perf_auto_head">Ales pentru acest telefon</string>
     <string name="pd_perf_send">Trimite dezvoltatorilor</string>
-    <string name="pd_perf_send_meta">Telefon, cadre și jurnalul jocului. Ține apăsat ca să copiezi în schimb</string>
+    <string name="pd_perf_send_meta">Telefonul, cadrele și jurnalul jocului ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori. Ține apăsat ca să copiezi în schimb</string>
     <string name="pd_perf_sending">Se trimite…</string>
     <string name="pd_perf_sent">Trimis. Mulțumim!</string>
     <string name="pd_perf_queued">Fără conexiune. Pleacă când revii online</string>
@@ -1338,7 +1338,7 @@
     <string name="pd_rate_bad_meta">Vrei să ne spui ce n-a fost în regulă? Un rând sau două ajută mult.</string>
     <string name="pd_rate_bad_tell">Spune-ne</string>
     <string name="pd_crash_send">Trimite ce s-a întâmplat</string>
-    <string name="pd_crash_send_meta">Jurnalul jocului și detaliile închiderii ajung la dezvoltatori</string>
+    <string name="pd_crash_send_meta">Jurnalul jocului și detaliile închiderii ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>
     <string name="pd_set_phone_votes">Voturi de pe telefoane pentru moduri</string>
     <string name="pd_set_app_shortcuts">Comenzi rapide pe pictograma aplicației</string>
@@ -1371,6 +1371,8 @@
     <string name="pd_rp_what">Ce s-a întâmplat?</string>
     <string name="pd_rp_steps">Cum putem face să se întâmple? (opțional)</string>
     <string name="pd_rp_log">Atașează jurnalul</string>
+    <string name="pd_rp_log_meta">Jurnalul jocului ajunge pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
+    <string name="pd_rpi_logs">Din jocul acesta și din cel anterior, și de ce s-au închis ultimele</string>
     <string name="pd_rp_shot">Atașează o captură de ecran</string>
     <string name="pd_rp_shot_none">Niciuna</string>
     <string name="pd_rp_shot_added">Adăugată · atinge pentru a elimina</string>

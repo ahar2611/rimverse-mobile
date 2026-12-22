@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Längst speltid per laddning</string>
     <string name="pd_perf_auto_head">Valt för den här telefonen</string>
     <string name="pd_perf_send">Skicka till utvecklarna</string>
-    <string name="pd_perf_send_meta">Telefon, bildfrekvens och spellogg. Håll in för att kopiera i stället</string>
+    <string name="pd_perf_send_meta">Telefon, bildfrekvens och spellogg hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna. Håll in för att kopiera i stället</string>
     <string name="pd_perf_sending">Skickar…</string>
     <string name="pd_perf_sent">Skickat. Tack!</string>
     <string name="pd_perf_queued">Ingen anslutning. Det skickas när du är online igen</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Vill du berätta vad som kändes fel? En rad eller två hjälper mycket.</string>
     <string name="pd_rate_bad_tell">Berätta</string>
     <string name="pd_crash_send">Skicka vad som hände</string>
-    <string name="pd_crash_send_meta">Spelloggen och kraschdetaljerna går till utvecklarna</string>
+    <string name="pd_crash_send_meta">Spelloggen och kraschdetaljerna hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna</string>
     <string name="pd_crash_sent">Kraschen skickad. Tack!</string>
     <string name="pd_set_phone_votes">Telefonröster på moddar</string>
     <string name="pd_set_app_shortcuts">Genvägar på appikonen</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Vad hände?</string>
     <string name="pd_rp_steps">Hur kan vi få det att hända? (valfritt)</string>
     <string name="pd_rp_log">Bifoga logg</string>
+    <string name="pd_rp_log_meta">Spelloggen hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna</string>
+    <string name="pd_rpi_logs">Från det här spelet och det förra, och varför de senaste stängdes</string>
     <string name="pd_rp_shot">Bifoga skärmbild</string>
     <string name="pd_rp_shot_none">Ingen</string>
     <string name="pd_rp_shot_added">Tillagd · tryck för att ta bort</string>

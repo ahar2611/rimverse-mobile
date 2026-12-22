@@ -996,7 +996,7 @@
     <string name="pd_perf_battery_head">Nejdelší hraní na jedno nabití</string>
     <string name="pd_perf_auto_head">Zvoleno pro tento telefon</string>
     <string name="pd_perf_send">Poslat vývojářům</string>
-    <string name="pd_perf_send_meta">Telefon, snímková frekvence a protokol hry. Podrž, pokud chceš místo toho kopírovat</string>
+    <string name="pd_perf_send_meta">Telefon, snímková frekvence a protokol hry jdou na náš Discord, úplné protokoly jen vývojářům. Podrž, pokud chceš místo toho kopírovat</string>
     <string name="pd_perf_sending">Odesílání…</string>
     <string name="pd_perf_sent">Odesláno. Děkujeme!</string>
     <string name="pd_perf_queued">Žádné připojení. Odešle se, až budeš zase online</string>
@@ -1364,7 +1364,7 @@
     <string name="pd_rate_bad_meta">Chceš nám říct, co nesedělo? Řádek nebo dva hodně pomůžou.</string>
     <string name="pd_rate_bad_tell">Napsat nám</string>
     <string name="pd_crash_send">Poslat, co se stalo</string>
-    <string name="pd_crash_send_meta">Protokol hry a podrobnosti o pádu jdou vývojářům</string>
+    <string name="pd_crash_send_meta">Protokol hry a podrobnosti o pádu jdou na náš Discord, úplné protokoly jen vývojářům</string>
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
     <string name="pd_set_phone_votes">Hlasy telefonů u módů</string>
     <string name="pd_set_app_shortcuts">Zkratky ikony aplikace</string>
@@ -1398,6 +1398,8 @@
     <string name="pd_rp_what">Co se stalo?</string>
     <string name="pd_rp_steps">Jak to vyvolat? (nepovinné)</string>
     <string name="pd_rp_log">Přiložit protokol</string>
+    <string name="pd_rp_log_meta">Protokol hry jde na náš Discord, úplné protokoly jen vývojářům</string>
+    <string name="pd_rpi_logs">Z této hry a té předchozí, a proč se poslední hry zavřely</string>
     <string name="pd_rp_shot">Přiložit snímek obrazovky</string>
     <string name="pd_rp_shot_none">Žádný</string>
     <string name="pd_rp_shot_added">Přidáno · klepni pro odebrání</string>
