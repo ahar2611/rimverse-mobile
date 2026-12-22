@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * Extracts RimWorld from GOG.com DRM-free Linux installers — the {@code .sh} files distributed
@@ -90,25 +89,21 @@ public final class GogInstallerExtractor {
             if (isMakeselfInstaller(source)) {
                 installers.add(source);
             } else if (isZip(source)) {
-                // Spool each .sh entry to cache so ZipFile can random-access it.
-                try (ZipInputStream zis = new ZipInputStream(new java.io.BufferedInputStream(
-                        new java.io.FileInputStream(source)))) {
-                    ZipEntry e;
-                    byte[] buf = new byte[1 << 16];
+                // Spool each installer to cache so ZipFile can random-access it. By the zip's index, as
+                // looksLikeGogBundle does: read from the front, some zips end after their first file (Zips).
+                try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(source)) {
                     int i = 0;
-                    while ((e = zis.getNextEntry()) != null) {
-                        if (e.isDirectory() || !baseName(e.getName()).toLowerCase().endsWith(".sh")) {
-                            zis.closeEntry();
-                            continue;
+                    for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements(); ) {
+                        ZipEntry e = en.nextElement();
+                        String base = baseName(e.getName());
+                        if (e.isDirectory() || !base.toLowerCase().endsWith(".sh")) continue;
+                        try (InputStream in = zf.getInputStream(e)) {
+                            if (!isMakeselfHeader(in)) continue;   // a mod's own script
                         }
-                        File tmp = new File(cacheDir, "gog_" + (i++) + "_" + baseName(e.getName()));
-                        try (OutputStream os = new FileOutputStream(tmp)) {
-                            int len;
-                            while ((len = zis.read(buf)) != -1) os.write(buf, 0, len);
-                        }
-                        zis.closeEntry();
+                        File tmp = new File(cacheDir, "gog_" + (i++) + "_" + base);
                         temps.add(tmp);
-                        if (isMakeselfInstaller(tmp)) installers.add(tmp);   // not a mod's own script
+                        Zips.save(zf, e, tmp);
+                        installers.add(tmp);
                     }
                 }
             } else {
@@ -117,7 +112,7 @@ public final class GogInstallerExtractor {
             if (installers.isEmpty())
                 throw new IOException("No .sh installers found in " + source.getName());
 
-            // Base game (the one carrying RimWorldLinux) first, so its root files land before DLC.
+            // Base game first, so its root files land before DLC.
             installers.sort((a, b) -> Boolean.compare(!installerHasBinary(a), !installerHasBinary(b)));
 
             int n = 0;
@@ -191,12 +186,13 @@ public final class GogInstallerExtractor {
         return null;
     }
 
-    /** True if this installer's payload contains the RimWorldLinux binary (i.e. it's the base game). */
+    /** True if this installer carries the base game: RimWorldLinux up to 1.6, the runtimeconfig from 1.7 on. */
     private static boolean installerHasBinary(File installer) {
         try (ZipFile zf = new ZipFile(installer)) {
             Enumeration<ZipArchiveEntry> en = zf.getEntries();
             while (en.hasMoreElements()) {
-                if (baseName(en.nextElement().getName()).equals(C.files.RIMWORLD_BIN)) return true;
+                String base = baseName(en.nextElement().getName());
+                if (base.equals(C.files.RIMWORLD_BIN) || base.equals("RimWorld.runtimeconfig.json")) return true;
             }
         } catch (IOException e) {
             Log.w(TAG, "installerHasBinary(" + installer.getName() + "): " + e);

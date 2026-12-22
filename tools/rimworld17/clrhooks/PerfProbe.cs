@@ -32,10 +32,13 @@ internal static class PerfProbe
 
     static int started;
     static int prejitStarted;
-    static int gameTid;
+    static int gameTid;      // 0 until libglfw knows it: the thread that starts .NET isn't the one the game runs on
 
     [DllImport("glfw")]
     static extern void rd_frame_stats(out ulong frames, out uint maxUs, out uint over50, out uint over100);
+
+    [DllImport("glfw")]
+    static extern int rd_game_tid();
 
     [DllImport("vulkan")]
     static extern long rd_gpu_wait_ns();
@@ -73,7 +76,6 @@ internal static class PerfProbe
     {
         if (Interlocked.Exchange(ref started, 1) != 0) return;
         if (!Switch("RIMVERSE_PROBE", true)) { Log("perf probe off (RIMVERSE_PROBE=0)"); return; }
-        try { gameTid = gettid(); } catch { }   // the thread that goes on into the game's Main
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse perf probe" };
         t.Start();
     }
@@ -124,12 +126,16 @@ internal static class PerfProbe
     // The game thread's totals so far, from the kernel. A phone that does not keep one of them leaves it at 0.
     struct GameThread
     {
+        public int Tid;
         public long CoreNs, QueuedNs, Faults, StorageFaults;
 
         public static GameThread Now()
         {
-            var t = new GameThread();
-            if (gameTid == 0) return t;
+            int tid = 0;
+            try { tid = rd_game_tid(); } catch { }
+            if (tid != gameTid) { gameTid = tid; Log("perf probe: the game's thread is " + tid + " (process " + Environment.ProcessId + ")"); }
+            var t = new GameThread { Tid = tid };
+            if (tid == 0) return t;
             string dir = "/proc/self/task/" + gameTid;
             try
             {
@@ -152,6 +158,8 @@ internal static class PerfProbe
 
         public static string Delta(GameThread a, GameThread b)
         {
+            if (b.Tid == 0) return "game thread not known yet";
+            if (a.Tid != b.Tid) return "game thread new";   // totals of two threads don't compare
             return "game thread " + (b.CoreNs - a.CoreNs) / 1000000 + " ms on a core, " + (b.QueuedNs - a.QueuedNs) / 1000000
                 + " ms waiting for one, " + (b.Faults - a.Faults) + " page faults, " + (b.StorageFaults - a.StorageFaults) + " from storage or swap";
         }
