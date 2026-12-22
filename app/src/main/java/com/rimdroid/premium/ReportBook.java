@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The reports this phone sent (Dec 21, Arsen: "do all"): each one's short code, and what we answered.
+ * The reports this phone sent (Dec 21, Lanney: "do all"): each one's short code, and what we answered.
  * The bot gives a code ("RV-7K3Q9M") with every report; the player can paste it anywhere, and Home asks
  * for answers to the codes kept here (GET /api/replies, at most every 6 hours). Kept 60 days, at most
  * 20, on the phone only: the request carries nothing but the codes.

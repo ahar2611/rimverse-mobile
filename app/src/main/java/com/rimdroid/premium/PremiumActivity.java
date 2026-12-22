@@ -1332,7 +1332,7 @@ public class PremiumActivity extends AppCompatActivity {
     }
 
     /**
-     * Our answer to a report sent from this phone (Dec 21, Arsen: "do all"): asked for at most every 6
+     * Our answer to a report sent from this phone (Dec 21, Lanney: "do all"): asked for at most every 6
      * hours, and only when a report was sent in the last 60 days. Shown once on Home, never over
      * another sheet; it stays in Settings > Your reports.
      */
