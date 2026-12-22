@@ -186,6 +186,8 @@ final class CrashWatch {
 
     /** As {@link #reasonName(int)}, but Android 17's per-app memory limit (REASON_OTHER) gets its own name. */
     static String reasonName(ApplicationExitInfo e) {
+        // A memory kill the phone can't name (SIGKILL on screen); the signal goes along in the report.
+        if (com.rimdroid.ReportSummary.isSilentMemoryKill(e)) return "LOW_MEMORY_LIKELY";
         return com.rimdroid.ReportSummary.isMemoryLimit(e) ? "MEMORY_LIMIT" : reasonName(e.getReason());
     }
 
@@ -203,6 +205,7 @@ final class CrashWatch {
             case 6: return "SIGABRT";
             case 7: return "SIGBUS";
             case 8: return "SIGFPE";
+            case 9: return "SIGKILL";
             case 11: return "SIGSEGV";
             default: return "signal " + s;
         }
@@ -215,7 +218,10 @@ final class CrashWatch {
             case ApplicationExitInfo.REASON_CRASH_NATIVE: what = "native crash"; break;
             case ApplicationExitInfo.REASON_ANR: what = "not responding (ANR)"; break;
             case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: what = "failed to start"; break;
-            case ApplicationExitInfo.REASON_SIGNALED: what = "signal " + e.getStatus(); break;
+            case ApplicationExitInfo.REASON_SIGNALED:
+                what = com.rimdroid.ReportSummary.isSilentMemoryKill(e)
+                        ? "probably out of memory (killed by the phone)" : "signal " + e.getStatus();
+                break;
             case ApplicationExitInfo.REASON_EXIT_SELF: what = "exit code " + e.getStatus(); break;
             case ApplicationExitInfo.REASON_LOW_MEMORY: what = "out of memory"; break;
             default:
@@ -259,7 +265,8 @@ final class CrashWatch {
                 return true;
             case ApplicationExitInfo.REASON_SIGNALED:
                 int s = e.getStatus();   // SIGILL, SIGABRT, SIGBUS, SIGFPE, SIGSEGV
-                return s == 4 || s == 6 || s == 7 || s == 8 || s == 11;
+                return s == 4 || s == 6 || s == 7 || s == 8 || s == 11
+                        || com.rimdroid.ReportSummary.isSilentMemoryKill(e);   // phones that can't report memory kills
             case ApplicationExitInfo.REASON_EXIT_SELF:
                 return e.getStatus() != 0;
             case ApplicationExitInfo.REASON_LOW_MEMORY:
