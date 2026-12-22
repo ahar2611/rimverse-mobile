@@ -99,6 +99,10 @@ final class Sheet {
     Sheet typing() { this.typing = true; return this; }
     private boolean typing;
 
+    /** Told when a phone held wide has the keyboard up (and when it's down again): what can wait hides then. */
+    Sheet whenTight(java.util.function.Consumer<Boolean> r) { this.onTight = r; return this; }
+    private java.util.function.Consumer<Boolean> onTight;
+
     /** The confirm button works only while {@code ok} says so; {@link #check} asks it again. */
     Sheet when(java.util.function.BooleanSupplier ok) { this.ok = ok; return this; }
     private java.util.function.BooleanSupplier ok;
@@ -305,7 +309,7 @@ final class Sheet {
             body.addView(risky, gl);
         }
         if (body.getChildCount() > 0) {
-            ScrollView sv = scroll = new ScrollView(a);
+            ScrollView sv = scroll = typing ? new TypingScroll(a) : new ScrollView(a);
             sv.setVerticalScrollBarEnabled(false);
             PdUi.fadeV(sv);   // the full fade (Lanney: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -345,6 +349,7 @@ final class Sheet {
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
             bl.topMargin = card.getChildCount() > 1 || headed ? dp(14) : 0;
             card.addView(bar, bl);
+            buttons = bar;
         }
 
         // The window is the whole screen, so the card can rise from the bottom edge without being
@@ -432,17 +437,59 @@ final class Sheet {
     }
 
     private ScrollView scroll;
+    private LinearLayout buttons;
+    private int restTop = -1, restBar;
 
-    /** Wide with the keyboard up there is only room for the text field and the buttons: the title waits. */
+    /**
+     * Wide with the keyboard up there is only room for the text field and the buttons (some 160 dp in all):
+     * the title waits, and the gaps and buttons are smaller.
+     */
     private void tight(boolean on, View top, View card) {
         if (on == (top.getVisibility() == View.GONE)) return;
         top.setVisibility(on ? View.GONE : View.VISIBLE);
-        card.setPadding(dp(14), dp(on ? 10 : 18), dp(14), dp(on ? 10 : 14));
+        card.setPadding(dp(14), dp(on ? 8 : 18), dp(14), dp(on ? 8 : 14));
+        if (content != null) {
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) content.getLayoutParams();
+            if (restTop < 0) restTop = l.topMargin;
+            l.topMargin = on ? 0 : restTop;
+            content.setLayoutParams(l);
+        }
+        if (buttons != null) {
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) buttons.getLayoutParams();
+            if (on) restBar = l.topMargin;
+            l.topMargin = on ? dp(8) : restBar;
+            buttons.setLayoutParams(l);
+            for (int i = 0; i < buttons.getChildCount(); i++) {
+                View b = buttons.getChildAt(i);
+                b.getLayoutParams().height = dp(on ? 48 : 52);
+                b.requestLayout();
+            }
+        }
+        if (onTight != null) onTight.accept(on);
         if (scroll == null) return;
         scroll.setFadingEdgeLength(dp(on ? 8 : PdUi.FADE));
         View typed = scroll.findFocus();
-        if (on && typed != null) scroll.postDelayed(() ->
-                typed.requestRectangleOnScreen(new android.graphics.Rect(0, 0, typed.getWidth(), typed.getHeight()), true), 80);
+        if (on && typed != null) scroll.postDelayed(() -> typed.requestRectangleOnScreen(whole(typed), true), 80);
+    }
+
+    private static android.graphics.Rect whole(View v) {
+        return new android.graphics.Rect(v.getScrollX(), v.getScrollY(), v.getScrollX() + v.getWidth(), v.getScrollY() + v.getHeight());
+    }
+
+    /** Typing asks only for the line with the cursor to be in sight: this shows the whole field, as long as it fits. */
+    private static final class TypingScroll extends ScrollView {
+        TypingScroll(Activity a) { super(a); }
+
+        @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
+            View typed = findFocus();
+            if (typed instanceof android.widget.EditText) {
+                android.graphics.Rect field = whole(typed);
+                offsetDescendantRectToMyCoords(typed, field);
+                boolean asks = r.top < field.bottom && r.bottom > field.top;
+                if (asks && field.height() <= getHeight() - 2 * getVerticalFadingEdgeLength()) r.set(field);
+            }
+            return super.computeScrollDeltaToGetChildRectOnScreen(r);
+        }
     }
 
     /** One more (or one fewer) open sheet over our page: blurred and tucked back while any is open. */

@@ -86,6 +86,19 @@ public class WordMatchTest {
         assertEquals("pd_perf_low", key(m, "Colony\nNiedrig"));
     }
 
+    @Test public void wordAndCountOnAChip() {
+        WordMatch m = german();
+        java.util.List<WordMatch.Piece> p = m.pieces("Niedrig  22");
+        assertEquals(1, p.size());
+        assertEquals("pd_perf_low", p.get(0).line.keys.get(0));
+        assertEquals(0, p.get(0).start);
+        assertEquals(7, p.get(0).end);   // the outline goes around the word, not the number
+        assertEquals(p.get(0).line, m.find("NIEDRIG  3"));
+        assertNull(m.find("Niedrig 22"));   // one space: that is a name
+        assertNull(m.find("Mias Kolonie  22"));
+        assertNull(m.find("  22"));
+    }
+
     @Test public void japanese() {
         WordMatch m = new WordMatch(Locale.JAPAN);
         m.add("day", "%1$d日", "%1$d days");

@@ -600,7 +600,15 @@ final class WordPicker {
         String lang = tag(Language.TAGS[Language.indexOf(locale(a))]);
         Sheet sheet = new Sheet(a, a.getString(R.string.pd_wd_title))
                 .icon(R.drawable.ic_pd_s_edit, Sheet.TINT_AMBER)
+                .wide()
                 .typing()
+                .whenTight(on -> {
+                    // Above the keyboard on a phone held wide: the English, the wording now and the field, no more.
+                    head.setVisibility(on ? View.GONE : View.VISIBLE);
+                    only.setVisibility(on ? View.GONE : View.VISIBLE);
+                    two.setPadding(0, 0, 0, on ? PdUi.dp(a, 6) : 0);
+                    field.setMaxLines(on ? 2 : 4);
+                })
                 .content(box)
                 .when(() -> WordMatch.check(field.getText().toString(), line.now) == WordMatch.Check.OK)
                 .confirm(a.getString(R.string.pd_rp_send), false,

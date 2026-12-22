@@ -51,6 +51,8 @@ final class WordMatch {
     private static final Pattern HOLE = Pattern.compile("%(\\d+\\$)?[-#+0,(]*\\d*(\\.\\d+)?[sdf]");
     private static final Pattern HOLE_OR_PERCENT = Pattern.compile(HOLE.pattern() + "|%%");
     private static final Pattern SHOWN_HOLE = Pattern.compile("\\{(\\d{1,2})\\}");
+    /** The number a filter chip has behind its word ("On  22"): two spaces, so a mod called "Tools 2" isn't cut. */
+    private static final Pattern COUNT = Pattern.compile(" {2,}\\p{Nd}+\\s*$");
 
     private final Locale locale;
     private final Map<String, List<Line>> exact = new HashMap<>();
@@ -164,6 +166,14 @@ final class WordMatch {
         if (whole != null) {
             out.add(new Piece(whole, 0, s.length()));
             return out;
+        }
+        Matcher count = COUNT.matcher(s);
+        if (count.find()) {
+            Line word = one(s.substring(0, count.start()));
+            if (word != null) {
+                out.add(new Piece(word, 0, count.start()));
+                return out;
+            }
         }
         int start = 0;
         while (start <= s.length()) {
