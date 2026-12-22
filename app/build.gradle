@@ -121,12 +121,12 @@ android {
 // Microsoft.NETCore.App.Runtime.android-arm64, MIT) from NuGet, pinned by hash. Only with
 // dotnetEngine=true (Gradle property, ORG_GRADLE_PROJECT_dotnetEngine on CI, or local.properties);
 // ordinary builds stay as they were. Native runtime libraries → jniLibs, framework assemblies → assets.
-def dotnetVersion = "10.0.12"
-def dotnetSha256 = "7f67905e5e5324e0c2b03920b62a3b09c036737ba84f9e7cb61f7e058d285ad3"
+def dotnetVersion = "11.0.1"   // TRIAL BRANCH ONLY (Performance H, Dec 22): master stays on 10.0.12
+def dotnetSha256 = "1dff3d2fe49fbcfc298399eaee44dd4e7c19a47bebcdcfd701831f2cc30f5a71"
 def dotnetDir = new File(buildDir, "dotnet")
 // Per ABI: NuGet runtime id, jniLibs folder and package hash. x86_64 only with emulatorAbi=true.
 def dotnetRids = [["android-arm64", "arm64-v8a", dotnetSha256]]
-if (emulatorAbiEnabled) dotnetRids << ["android-x64", "x86_64", "c4ffb42fa22ad1f58879289fc3e1dd530c18bb79e71500d8c357d86d39af6927"]
+if (emulatorAbiEnabled) dotnetRids << ["android-x64", "x86_64", "9cc275d3d659073f4af39b4c5fa5c962acdeba751072913ac9b2b99d187bb201"]
 tasks.register("fetchDotnetRuntime") {
     def stamp = new File(dotnetDir, "extracted-${dotnetVersion}-${dotnetRids.collect { it[0] }.join('+')}")
     outputs.file(stamp)
@@ -164,7 +164,7 @@ tasks.register("fetchDotnetRuntime") {
                     if (e.name.startsWith("runtimes/${ridName}/native/") && name.endsWith(".so")
                             && !name.startsWith("libmscordaccore") && !name.startsWith("libmscordbi"))
                         target = new File(libs, name)
-                    else if (e.name.startsWith("runtimes/${ridName}/lib/net10.0/") && name.endsWith(".dll"))
+                    else if (e.name.startsWith("runtimes/${ridName}/lib/net${dotnetVersion.tokenize('.')[0]}.0/") && name.endsWith(".dll"))
                         target = new File(fw, name)
                     else if (idx == 0 && e.name.startsWith("runtimes/${ridName}/native/") && name.endsWith(".jar"))
                         target = new File(dotnetDir, "libs/" + name)
