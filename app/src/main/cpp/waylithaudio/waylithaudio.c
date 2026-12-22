@@ -5,8 +5,8 @@
 //
 // How the game uses it (read from Waylith.dll / UnityStubs.dll):
 //  - wa_init(48000, 2, 0) once; 0 = success.
-//  - Sounds come from Assets.zip: whole clips are decoded here into 16-bit PCM
-//    (wa_sound_load_memory), music is streamed from a copy of the file (wa_sound_load_memory_stream),
+//  - Sounds come from Assets.zip: whole clips come in through wa_sound_load_memory (Ogg clips stay
+//    packed until they play, see "packed clips"; others are decoded into 16-bit PCM), music is streamed from a copy of the file (wa_sound_load_memory_stream),
 //    PCM can also be handed over directly (wa_sound_load_pcm, copy flag = 1).
 //  - A sound plays through a voice: AudioSource.Play calls wa_voice_play(sound, group, 1, 1) — the
 //    voice starts paused — then sets volume, pitch, loop, 3D, start time, and unpauses it.
@@ -80,8 +80,14 @@ typedef struct Sound {
     int kind;
     uint32_t channels, rate;
     uint64_t frames;
-    int16_t* pcm; int ownsPcm;            // KIND_PCM
-    void* mem; size_t memSize;            // KIND_STREAM_MEMORY (own copy)
+    int16_t* pcm; int ownsPcm;            // KIND_PCM (NULL while a packed clip isn't unpacked)
+    void* mem; size_t memSize;            // KIND_STREAM_MEMORY and packed clips (own copy)
+    // Packed clips (KIND_PCM with mem): see "packed clips" below. Guarded by g_lock.
+    int packed, queued, plays;
+    int16_t* held;                        // handed out by wa_sound_pcm: whole, never moved or dropped
+    uint32_t pcmUsers;                    // voices playing from pcm
+    uint64_t pcmFrames, lastPlay;
+    struct Sound* nextJob;
     char* path;                           // KIND_STREAM_FILE
     wa_read_fn read; wa_seek_fn seek; void* user;   // KIND_USER
     int refs, released;
@@ -105,7 +111,7 @@ typedef struct Voice {
     Sound* sound;
     struct Group* group;                  // where its output goes (NULL: straight to the output)
     ma_audio_buffer_ref buffer;
-    ma_decoder decoder; int hasDecoder;
+    ma_decoder decoder; int hasDecoder, fromPcm;
     UserSource user;
     uint64_t handle;
     float volume;
@@ -122,8 +128,13 @@ static Table g_sounds, g_voices, g_groups;
 static void lock(void) { pthread_mutex_lock(&g_lock); }
 static void unlock(void) { pthread_mutex_unlock(&g_lock); }
 
+static size_t g_unpackedBytes;            // packed clips' PCM held right now (g_lock)
+static size_t pcm_bytes(const Sound* s, uint64_t frames) { return (size_t)frames * s->channels * sizeof(int16_t); }
+
 static void sound_free(Sound* s) {
+    if (s->packed && s->pcm) g_unpackedBytes -= pcm_bytes(s, s->pcmFrames);
     if (s->ownsPcm) free(s->pcm);
+    free(s->held);
     free(s->mem);
     free(s->path);
     free(s);
@@ -133,7 +144,7 @@ static void voice_free(Voice* v) {
     ma_sound_uninit(&v->snd);
     if (v->hasDecoder) ma_decoder_uninit(&v->decoder);
     if (v->sound->kind == KIND_USER) ma_data_source_uninit(&v->user.base);
-    if (v->sound->kind == KIND_PCM) ma_audio_buffer_ref_uninit(&v->buffer);
+    if (v->fromPcm) { ma_audio_buffer_ref_uninit(&v->buffer); v->sound->pcmUsers--; }
     Sound* s = v->sound;
     if (--s->refs == 0 && s->released) sound_free(s);
     tbl_remove(&g_voices, v->handle);
@@ -143,6 +154,8 @@ static void voice_free(Voice* v) {
 static int voice_finished(Voice* v) {
     return !v->looping && ma_sound_at_end(&v->snd);
 }
+
+static void packed_log(void);
 
 // ---- the user-callback data source (CreateStreamSound: video audio) ----
 
@@ -458,6 +471,7 @@ API void wa_update(void) {
         Voice* v = g_voices.items[i];
         if (v && voice_finished(v)) voice_free(v);
     }
+    packed_log();
     unlock();
 }
 
@@ -512,19 +526,33 @@ API int wa_probe_file(const char* path, uint64_t* frames, uint32_t* channels, ui
     return ok;
 }
 
-// A whole clip, decoded to 16-bit PCM at its own rate and channel count.
-API uint64_t wa_sound_load_memory(const void* data, size_t size) {
+// A whole clip, decoded to 16-bit PCM at its own rate and channel count. NULL (and g_error) on failure.
+static int16_t* decode_all(const void* data, size_t size, ma_encoding_format enc, uint64_t* frames, uint32_t* channels, uint32_t* rate) {
     ma_decoder_config c = ma_decoder_config_init(ma_format_s16, 0, 0);
+    c.encodingFormat = enc;
     ma_decoder d;
     ma_result r = ma_decoder_init_memory(data, size, &c, &d);
-    if (r != MA_SUCCESS) { g_error = r; return 0; }
+    if (r != MA_SUCCESS) { g_error = r; return NULL; }
     uint64_t known = 0;
     uint32_t ch = 0, sr = 0;
-    if (!probe_decoder(&d, &known, &ch, &sr)) { ma_decoder_uninit(&d); g_error = MA_INVALID_FILE; return 0; }
+    if (!probe_decoder(&d, &known, &ch, &sr)) { ma_decoder_uninit(&d); g_error = MA_INVALID_FILE; return NULL; }
     uint64_t cap = known ? known : sr, used = 0;
     int16_t* pcm = malloc((size_t)cap * ch * sizeof(int16_t));
     while (pcm) {
         if (used == cap) {
+            if (known && used == known) {   // normally the end: one frame more tells
+                int16_t extra[MA_MAX_CHANNELS];
+                ma_uint64 more = 0;
+                if (ma_decoder_read_pcm_frames(&d, extra, 1, &more) != MA_SUCCESS || more == 0) break;
+                int16_t* grown = realloc(pcm, (size_t)cap * 2 * ch * sizeof(int16_t));
+                if (!grown) { free(pcm); pcm = NULL; break; }
+                pcm = grown;
+                cap *= 2;
+                memcpy(pcm + used * ch, extra, ch * sizeof(int16_t));
+                used++;
+                known = 0;
+                continue;
+            }
             cap *= 2;
             int16_t* grown = realloc(pcm, (size_t)cap * ch * sizeof(int16_t));
             if (!grown) { free(pcm); pcm = NULL; break; }
@@ -536,11 +564,166 @@ API uint64_t wa_sound_load_memory(const void* data, size_t size) {
         if (r != MA_SUCCESS || got == 0) break;
     }
     ma_decoder_uninit(&d);
-    if (!pcm) { g_error = MA_OUT_OF_MEMORY; return 0; }
-    if (used == 0) { free(pcm); g_error = MA_INVALID_FILE; return 0; }
+    if (!pcm) { g_error = MA_OUT_OF_MEMORY; return NULL; }
+    if (used == 0) { free(pcm); g_error = MA_INVALID_FILE; return NULL; }
+    if (used < cap) {
+        int16_t* fit = realloc(pcm, (size_t)used * ch * sizeof(int16_t));
+        if (fit) pcm = fit;
+    }
+    *frames = used; *channels = ch; *rate = sr;
+    return pcm;
+}
+
+// ---- packed clips (2026-12-22) ----
+//
+// The game hands over every sound effect when it loads, and most never play in a session. Unpacked to
+// PCM an Ogg clip is about ten times its file. So it stays packed, and unpacks when it is wanted:
+//  - A voice whose clip isn't unpacked decodes it while it plays, like music, so nothing waits.
+//  - A short clip is unpacked on its first play, a long one on its second, on a thread of its own;
+//    the plays after that use the PCM as before.
+//  - At most PACK_KEEP_BYTES of PCM is kept; the clips not played for longest go first, never one
+//    that is playing.
+//  - wa_sound_pcm (AudioClip.GetData, SetData) unpacks at once and keeps that for good: the caller
+//    holds the pointer, and may have written to it, so the clip plays from it too.
+// The sound is the same either way: the same decoder, only earlier or later. WAV and other formats are
+// unpacked on load as before. RIMVERSE_PACKED_SOUNDS=0 brings the old way back. Tag RimDroid/audio.
+#define PACK_KEEP_BYTES ((size_t)48 << 20)
+#define PACK_CLIP_MAX ((size_t)12 << 20)      // a clip above this is always decoded while it plays
+#define PACK_SHORT ((size_t)1 << 20)          // about 12 s of mono sound
+#define PACK_MIN ((size_t)16 << 10)           // below this packing saves nothing worth a decoder
+
+static pthread_cond_t g_jobWake = PTHREAD_COND_INITIALIZER;
+static Sound *g_jobs, *g_jobsTail;            // clips to unpack; each holds a reference (g_lock)
+static int g_unpackerOn;                      // 0 not started, 1 running, -1 no thread
+static uint64_t g_playCount;
+static struct { unsigned clips, other, held, plays, streamed, unpacked, dropped, odd; size_t packedBytes, fullBytes, otherBytes; } g_ps;
+
+static int packing_on(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("RIMVERSE_PACKED_SOUNDS");
+        on = !(e && e[0] == '0');
+        LOGI("packed sounds %s", on ? "on" : "off (RIMVERSE_PACKED_SOUNDS=0)");
+    }
+    return on;
+}
+
+// Frees unpacked clips, the ones not played for longest first, until `need` more bytes fit. g_lock held.
+static void unpacked_make_room(size_t need) {
+    while (g_unpackedBytes + need > PACK_KEEP_BYTES) {
+        Sound* old = NULL;
+        for (uint32_t i = 0; i < g_sounds.cap; i++) {
+            Sound* s = g_sounds.items[i];
+            if (s && s->packed && s->pcm && s->pcmUsers == 0 && (!old || s->lastPlay < old->lastPlay)) old = s;
+        }
+        if (!old) return;
+        g_unpackedBytes -= pcm_bytes(old, old->pcmFrames);
+        free(old->pcm);
+        old->pcm = NULL; old->ownsPcm = 0; old->pcmFrames = 0;
+        g_ps.dropped++;
+    }
+}
+
+// Hands a clip its PCM. g_lock held. Frees it when another thread was faster.
+static void unpacked_install(Sound* s, int16_t* pcm, uint64_t frames) {
+    if (s->pcm) { free(pcm); return; }
+    unpacked_make_room(pcm_bytes(s, frames));
+    s->pcm = pcm; s->ownsPcm = 1; s->pcmFrames = frames;
+    g_unpackedBytes += pcm_bytes(s, frames);
+    g_ps.unpacked++;
+}
+
+static void* unpacker_main(void* arg) {
+    (void)arg;
+    lock();
+    for (;;) {
+        while (!g_jobs) pthread_cond_wait(&g_jobWake, &g_lock);
+        Sound* s = g_jobs;
+        g_jobs = s->nextJob;
+        if (!g_jobs) g_jobsTail = NULL;
+        s->nextJob = NULL;
+        unlock();
+        uint64_t frames = 0;
+        uint32_t ch = 0, rate = 0;
+        int16_t* pcm = decode_all(s->mem, s->memSize, ma_encoding_format_vorbis, &frames, &ch, &rate);   // mem never changes
+        lock();
+        if (pcm && frames != s->frames) g_ps.odd++;
+        if (pcm && ch == s->channels && !s->released && !s->held) unpacked_install(s, pcm, frames);
+        else free(pcm);
+        s->queued = 0;
+        if (--s->refs == 0 && s->released) sound_free(s);
+    }
+    return NULL;
+}
+
+// Asks for a clip to be unpacked for its next plays. g_lock held.
+static void unpack_later(Sound* s) {
+    size_t full = pcm_bytes(s, s->frames);
+    if (s->pcm || s->held || s->queued || full > PACK_CLIP_MAX || (full > PACK_SHORT && s->plays < 2)) return;
+    if (!g_unpackerOn) {
+        pthread_t t;
+        g_unpackerOn = pthread_create(&t, NULL, unpacker_main, NULL) == 0 ? 1 : -1;
+        if (g_unpackerOn > 0) pthread_detach(t);
+        else LOGW("no thread to unpack sounds, they are decoded while they play");
+    }
+    if (g_unpackerOn < 0) return;
+    s->queued = 1;
+    s->refs++;
+    if (g_jobsTail) g_jobsTail->nextJob = s; else g_jobs = s;
+    g_jobsTail = s;
+    pthread_cond_signal(&g_jobWake);
+}
+
+static void packed_log(void) {   // g_lock held; once a minute, when something changed
+    static uint64_t next, last;
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    if ((uint64_t)t.tv_sec < next) return;
+    next = (uint64_t)t.tv_sec + 60;
+    uint64_t now = (uint64_t)g_ps.clips + g_ps.other + g_ps.plays;
+    if (now == last) return;
+    last = now;
+    LOGI("clips: %u packed, %zu MB instead of %zu MB; %u others %zu MB; unpacked now %zu MB (%u times, %u dropped, %u of another length), %u held; "
+         "%u plays, %u decoded while playing", g_ps.clips, g_ps.packedBytes >> 20, g_ps.fullBytes >> 20, g_ps.other,
+         g_ps.otherBytes >> 20, g_unpackedBytes >> 20, g_ps.unpacked, g_ps.dropped, g_ps.odd, g_ps.held, g_ps.plays, g_ps.streamed);
+}
+
+// The clip kept packed, or NULL when it should be unpacked now (not Ogg, tiny, length unknown).
+static Sound* sound_packed(const void* data, size_t size) {
+    if (!packing_on() || size < 4 || memcmp(data, "OggS", 4) != 0) return NULL;
+    ma_decoder_config c = ma_decoder_config_init(ma_format_s16, 0, 0);
+    c.encodingFormat = ma_encoding_format_vorbis;
+    ma_decoder d;
+    if (ma_decoder_init_memory(data, size, &c, &d) != MA_SUCCESS) return NULL;
+    uint64_t frames = 0;
+    uint32_t ch = 0, sr = 0;
+    int ok = probe_decoder(&d, &frames, &ch, &sr);
+    ma_decoder_uninit(&d);
+    size_t full = (size_t)frames * ch * sizeof(int16_t);
+    if (!ok || full < PACK_MIN || full < size * 2) return NULL;
     Sound* s = calloc(1, sizeof(Sound));
-    if (!s) { free(pcm); return 0; }
-    s->kind = KIND_PCM; s->channels = ch; s->rate = sr; s->frames = used; s->pcm = pcm; s->ownsPcm = 1;
+    void* mem = malloc(size);
+    if (!s || !mem) { free(s); free(mem); return NULL; }
+    memcpy(mem, data, size);
+    s->kind = KIND_PCM; s->packed = 1; s->channels = ch; s->rate = sr; s->frames = frames; s->mem = mem; s->memSize = size;
+    return s;
+}
+
+API uint64_t wa_sound_load_memory(const void* data, size_t size) {
+    Sound* s = sound_packed(data, size);
+    if (!s) {
+        uint64_t used = 0;
+        uint32_t ch = 0, sr = 0;
+        int16_t* pcm = decode_all(data, size, ma_encoding_format_unknown, &used, &ch, &sr);
+        if (!pcm) return 0;
+        s = calloc(1, sizeof(Sound));
+        if (!s) { free(pcm); return 0; }
+        s->kind = KIND_PCM; s->channels = ch; s->rate = sr; s->frames = s->pcmFrames = used; s->pcm = pcm; s->ownsPcm = 1;
+    }
+    lock();
+    if (s->packed) { g_ps.clips++; g_ps.packedBytes += s->memSize; g_ps.fullBytes += pcm_bytes(s, s->frames); }
+    else { g_ps.other++; g_ps.otherBytes += pcm_bytes(s, s->frames); }
+    unlock();
     return add_sound(s);
 }
 
@@ -572,7 +755,7 @@ API uint64_t wa_sound_load_pcm(const void* data, uint64_t frames, uint32_t chann
     if (!data || !frames || !channels || !rate) return 0;
     Sound* s = calloc(1, sizeof(Sound));
     if (!s) return 0;
-    s->kind = KIND_PCM; s->channels = channels; s->rate = rate; s->frames = frames;
+    s->kind = KIND_PCM; s->channels = channels; s->rate = rate; s->frames = s->pcmFrames = frames;
     if (copy) {
         size_t bytes = (size_t)frames * channels * sizeof(int16_t);
         s->pcm = malloc(bytes);
@@ -611,11 +794,32 @@ SOUND_FIELD(wa_sound_channels, uint32_t, s->channels)
 SOUND_FIELD(wa_sound_rate, uint32_t, s->rate)
 SOUND_FIELD(wa_sound_length_frames, uint64_t, s->frames)
 SOUND_FIELD(wa_sound_kind, int, s->kind == KIND_PCM ? 0 : 1)
-SOUND_FIELD(wa_sound_pcm, int16_t*, s->kind == KIND_PCM ? s->pcm : NULL)
+API int16_t* wa_sound_pcm(uint64_t h) {
+    lock();
+    Sound* s = tbl_get(&g_sounds, h);
+    if (s && s->packed && !s->held) {
+        // As long as wa_sound_length_frames says, whatever the clip decodes to.
+        int16_t* whole = calloc((size_t)s->frames * s->channels, sizeof(int16_t));
+        uint64_t frames = s->pcmFrames;
+        uint32_t ch = s->channels, rate = 0;
+        int16_t* pcm = s->pcm ? s->pcm : decode_all(s->mem, s->memSize, ma_encoding_format_vorbis, &frames, &ch, &rate);
+        if (whole && pcm && ch == s->channels) {
+            memcpy(whole, pcm, pcm_bytes(s, frames < s->frames ? frames : s->frames));
+            s->held = whole;
+            whole = NULL;
+            g_ps.held++;
+        }
+        if (pcm != s->pcm) free(pcm);
+        free(whole);
+    }
+    int16_t* p = !s || s->kind != KIND_PCM ? NULL : s->packed ? s->held : s->pcm;
+    unlock();
+    return p;
+}
 // Added in 1.7 build 4981 (EntryPointNotFoundException, and DLC sounds failed to load without it):
 // the bytes a sound keeps in memory. Decoded PCM, or the copied file for an in-memory stream.
-SOUND_FIELD(wa_sound_resident_bytes, uint64_t, s->kind == KIND_PCM ? s->frames * s->channels * sizeof(int16_t)
-            : s->kind == KIND_STREAM_MEMORY ? (uint64_t)s->memSize : 0)
+SOUND_FIELD(wa_sound_resident_bytes, uint64_t, (s->pcm ? pcm_bytes(s, s->pcmFrames) : 0)
+            + (s->held ? pcm_bytes(s, s->frames) : 0) + s->memSize)
 
 // ---- groups ----
 
@@ -672,7 +876,23 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
     ma_decoder_config dc = ma_decoder_config_init(ma_format_f32, 0, 0);
     switch (s->kind) {
         case KIND_PCM:
-            r = ma_audio_buffer_ref_init(ma_format_s16, s->channels, s->pcm, s->frames, &v->buffer);
+            if (s->packed) {
+                s->plays++;
+                s->lastPlay = ++g_playCount;
+                g_ps.plays++;
+                if (!s->pcm && !s->held) {
+                    unpack_later(s);
+                    g_ps.streamed++;
+                    dc.encodingFormat = ma_encoding_format_vorbis;
+                    r = ma_decoder_init_memory(s->mem, s->memSize, &dc, &v->decoder);
+                    v->hasDecoder = r == MA_SUCCESS;
+                    source = &v->decoder;
+                    break;
+                }
+            }
+            r = ma_audio_buffer_ref_init(ma_format_s16, s->channels, s->held ? s->held : s->pcm,
+                                         s->held ? s->frames : s->pcmFrames, &v->buffer);
+            v->fromPcm = r == MA_SUCCESS;
             v->buffer.sampleRate = s->rate;
             source = &v->buffer;
             break;
@@ -705,6 +925,7 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
         return 0;
     }
     s->refs++;
+    if (v->fromPcm) s->pcmUsers++;
     v->group = g;
     v->volume = 1.0f;
     v->handle = tbl_add(&g_voices, v);

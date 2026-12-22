@@ -128,7 +128,7 @@ OVERRIDES = {}
 # Speedups turned off through the list (X10). Names = premium/Tricks.java; the app ignores others.
 # "offFor": soc ids as above, or "off": True for everyone. "why" is for us. For example:
 #   "pacing": {"offFor": ["SM6225"], "why": "Jan 3: 2 phones, more late frames"},
-TRICK_NAMES = ("pacing", "adpf", "bigcores", "pipecache", "heat")
+TRICK_NAMES = ("pacing", "adpf", "bigcores", "pipecache", "heat", "sounds")
 TRICKS_OFF = {}
 
 
