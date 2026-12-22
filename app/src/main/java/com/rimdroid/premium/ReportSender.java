@@ -48,6 +48,7 @@ final class ReportSender {
     private static final String KEY_NEXT_TRY = "pd_report_next_try";
     private static final int LOG_MAX = 2 * 1024 * 1024;
     private static final int DOTNET_TAIL = 96 * 1024;
+    private static final int MEMORY_TAIL = 32 * 1024;     // about ten minutes
     private static final int LOGS_MAX = 3400 * 1024;
     /** The whole request: the report service takes at most 4.5 MB. */
     private static final int ALL_MAX = 4300 * 1024;
@@ -240,6 +241,8 @@ final class ReportSender {
         if (!log.isFile()) log = new File(userDir, "Logs/Player.log");
         File dotnet = new File(gi.getGamePath(), "dotnet.log");
         String runtime = dotnet.isFile() ? "\n\n===== dotnet.log (last part) =====\n" + tail(dotnet, DOTNET_TAIL) : "";
+        File memory = new File(gi.getGamePath(), com.rimdroid.ClrActivity.MEMORY_FILE);   // a game Android killed says nothing itself
+        if (memory.isFile()) runtime += "\n\n===== memory.log (last part) =====\n" + tail(memory, MEMORY_TAIL);
         if (!log.isFile() && runtime.isEmpty()) return null;
         int take = 6 * 1024 * 1024;   // text compresses ~5-10x; trimmed again below if needed
         for (int round = 0; round < 4; round++) {

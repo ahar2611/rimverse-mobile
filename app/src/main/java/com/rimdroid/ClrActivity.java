@@ -743,6 +743,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // (~/.config): the instance folder, as for 1.6 (unity3d/Ludeon Studios/...). Unset, it
             // tried /data/.config.
             android.system.Os.setenv("HOME", gamePath, true);
+            memoryFileStart(new File(gamePath));   // before the libraries that add to it
             android.system.Os.setenv("XDG_CONFIG_HOME", gamePath, true);
             android.system.Os.setenv("XDG_DATA_HOME", gamePath, true);
             android.system.Os.setenv("TMPDIR", getCacheDir().getCanonicalPath(), true);
@@ -1159,14 +1160,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     // Memory (2026-12-21): Android 17 gives each app a memory budget by the phone's RAM (Pixel first, other
     // makers through 2027). Past it the app's memory is pushed to zRAM, which stutters, and then the app is
-    // killed (exit REASON_OTHER, "MemoryLimiter:AnonSwap"; ReportSummary.isMemoryLimit). Once a minute the
+    // killed (exit REASON_OTHER, "MemoryLimiter:AnonSwap"; ReportSummary.isMemoryLimit). Twice a minute the
     // game's resident memory, its peak and how much of it sits in swap are logged ("memory:"), so a report or
     // a test run shows how close a colony gets. Tag RimDroid/Clr.
     private long memoryLogMs;
 
     private void memoryLog() {
         long now = android.os.SystemClock.uptimeMillis();
-        if (memoryLogMs != 0 && now - memoryLogMs < 60_000) return;
+        if (memoryLogMs != 0 && now - memoryLogMs < 30_000) return;
         memoryLogMs = now;
         long rss = -1, peak = -1, swap = -1;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/self/status"))) {
@@ -1179,8 +1180,44 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
         try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi); }
         catch (RuntimeException ignored) {}
-        Log.i(TAG, "memory: rss " + (rss / 1024) + " MB, peak " + (peak / 1024) + " MB, swap " + (swap / 1024)
-                + " MB; phone free " + (mi.availMem >> 20) + " of " + (mi.totalMem >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : ""));
+        String line = "memory: rss " + (rss / 1024) + " MB, peak " + (peak / 1024) + " MB, swap " + (swap / 1024)
+                + " MB; phone free " + (mi.availMem >> 20) + " of " + (mi.totalMem >> 20) + " MB, low under "
+                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "");
+        Log.i(TAG, line);
+        memoryFileLine(line);
+    }
+
+    /**
+     * memory.log in the instance: these lines and the libraries' own (cpp/memfile/rd_memfile.h), for the
+     * bug report. A nubia NX711J kills the game at 4.95 GB and drops apps' lines from logcat, so its report
+     * could not say what the memory was. One file per game, the last game's is memory.prev.log.
+     */
+    public static final String MEMORY_FILE = "memory.log", MEMORY_FILE_PREV = "memory.prev.log";
+    private static final long MEMORY_FILE_MAX = 1 << 20;   // about ten hours; then only the end matters
+    private volatile File memoryFile;
+
+    private void memoryFileStart(File gamePath) {
+        memoryFile = new File(gamePath, MEMORY_FILE);
+        memoryFileTurn();
+        memoryFileLine("start " + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date())
+                + ", " + BuildConfig.VERSION_NAME + ", " + android.os.Build.MODEL);
+    }
+
+    /** Moves the file aside and makes a new, empty one: the libraries only add to a file that is there. */
+    private void memoryFileTurn() {
+        File prev = new File(memoryFile.getParentFile(), MEMORY_FILE_PREV);
+        if (memoryFile.isFile() && !memoryFile.renameTo(prev)) Log.w(TAG, "memory.log: could not keep the last one");
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(memoryFile)) { o.flush(); }
+        catch (java.io.IOException e) { Log.w(TAG, "memory.log: " + e); }
+    }
+
+    private void memoryFileLine(String line) {
+        if (memoryFile == null) return;
+        if (memoryFile.length() > MEMORY_FILE_MAX) memoryFileTurn();
+        String at = new java.text.SimpleDateFormat("HH:mm:ss ", java.util.Locale.US).format(new java.util.Date());
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(memoryFile, true)) {
+            o.write((at + line + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException ignored) {}
     }
 
     private static long kb(String line) {
