@@ -87,6 +87,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
     private static native String nativeScreenTags(long since);
+    /** Speed (-2 not told, -1 no map, 0 paused, 1-4) and saving (-1 not told, 0, 1), as the mod last said. */
+    private static native void nativeGetGameState(int[] out);
 
     private int cutLeft, cutTop, cutRight, cutBottom;
     /** The cutout's own shape on each side (window pixels; empty = none), for rd_clr_get_cutout_rect. */
@@ -481,6 +483,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // Real-device results (D2): a frame-rate record of this session, kept whether or not the player
     // shares it (the launcher decides; nothing leaves the phone from here).
     private final com.rimdroid.premium.DeviceResults.Session session = new com.rimdroid.premium.DeviceResults.Session();
+    // The game's memory over time and what was going on last, on disk for a report (a crash too).
+    private final com.rimdroid.premium.GameTrail trail = new com.rimdroid.premium.GameTrail(System.currentTimeMillis());
     private GameInstance sessionInstance;
     private int sessionTicks;
     private final Runnable sessionTick = new Runnable() {
@@ -492,7 +496,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             screensTick(counted);
+            loadTick(flags);
             perfTick(flags);
+            trailTick();
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
             if (++sessionTicks % 60 == 0) saveSession();
@@ -526,8 +532,32 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             tagNames[k++] = lines[i].substring(sp + 1);
         }
         try { screenTagsSeen = Long.parseLong(lines[0]); } catch (NumberFormatException ignored) { }
-        session.screens(System.nanoTime(), java.util.Arrays.copyOf(tagNs, k), java.util.Arrays.copyOf(tagNames, k),
-                total, stutterStartsBuf, counted);
+        long now = System.nanoTime();
+        tagNs = java.util.Arrays.copyOf(tagNs, k);
+        tagNames = java.util.Arrays.copyOf(tagNames, k);
+        session.screens(now, tagNs, tagNames, total, stutterStartsBuf, counted);
+        trail.screens(now, tagNs, tagNames);
+        for (int i = 0; i < k; i++) loads.screen(tagNs[i], tagNames[i]);
+    }
+
+    // How long the start took, and getting into the first colony, for the game's record.
+    private final com.rimdroid.premium.LoadTimes loads = new com.rimdroid.premium.LoadTimes(System.nanoTime());
+
+    private void loadTick(int flags) {
+        if (!loads.tick((flags & MOD_FLAG_START_DONE) != 0, (flags & MOD_FLAG_IN_GAME) != 0, System.nanoTime())) return;
+        Log.i(TAG, "load times: menu " + loads.menuSec() + " s, colony " + loads.colonySec() + " s");
+        session.loadTimes(loads.menuSec(), loads.colonySec());
+    }
+
+    private final int[] trailColony = { -1, -1 }, trailState = { -2, -1 };
+
+    private void trailTick() {
+        if (clrHostReady) {
+            try { nativeGetColonyInfo(trailColony); nativeGetGameState(trailState); }
+            catch (UnsatisfiedLinkError ignored) {}
+        }
+        trail.state(trailState[0], trailState[1], trailColony[0], trailColony[1]);
+        trail.saveIfDue(getApplicationContext());
     }
 
     private void saveSession() {
@@ -1163,7 +1193,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // killed (exit REASON_OTHER, "MemoryLimiter:AnonSwap"; ReportSummary.isMemoryLimit). Twice a minute the
     // game's resident memory, its peak and how much of it sits in swap are logged ("memory:"), so a report or
     // a test run shows how close a colony gets. Tag RimDroid/Clr.
-    private long memoryLogMs;
+    private long memoryLogMs, trailMemoryMs;
 
     private void memoryLog() {
         long now = android.os.SystemClock.uptimeMillis();
@@ -1180,6 +1210,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
         try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi); }
         catch (RuntimeException ignored) {}
+        if (trailMemoryMs == 0 || now - trailMemoryMs >= 59_000) {   // the trail keeps one point a minute
+            trailMemoryMs = now;
+            trail.memory((int) (rss / 1024), (int) (mi.availMem >> 20));
+        }
         String line = "memory: rss " + (rss / 1024) + " MB, peak " + (peak / 1024) + " MB, swap " + (swap / 1024)
                 + " MB; phone free " + (mi.availMem >> 20) + " of " + (mi.totalMem >> 20) + " MB, low under "
                 + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "");
@@ -1462,6 +1496,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         stopBatteryWatch();
         ui.removeCallbacks(sessionTick);
         session.pause();
+        trail.pause();
+        loads.paused();
         saveSession();
     }
 

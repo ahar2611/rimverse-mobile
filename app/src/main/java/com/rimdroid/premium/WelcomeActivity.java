@@ -108,6 +108,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private boolean landscape;
     private boolean typing;
 
+    private LinearLayout shareSetup;
     private View qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
     private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView, build;
     private EditText user, pass, code;
@@ -168,6 +169,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         primaryIcon = findViewById(R.id.w_primary_icon);
         primaryText = findViewById(R.id.w_primary_text);
         secondary = findViewById(R.id.w_secondary);
+        shareRow();
 
         View content = findViewById(R.id.pd_content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
@@ -256,6 +258,19 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 || phase == PremiumSetup.Phase.INSTALLING);
         if (waiting || FullScreen.seen(this)) FullScreen.hide(this);
         else FullScreen.keepBars(this);
+    }
+
+    /** "Share setup and loading times", off until the player switches it on (also in Settings, Privacy). */
+    private void shareRow() {
+        shareSetup = findViewById(R.id.w_share);
+        com.google.android.material.materialswitch.MaterialSwitch on = PdUi.toggle(this, SetupReport.switchedOn());
+        on.setOnCheckedChangeListener((b, yes) -> {
+            SetupReport.setSwitchedOn(yes);
+            if (yes) SetupReport.enter(this, SetupReport.STEAM, "welcome");
+        });
+        LinearLayout row = PdUi.row(this, getString(R.string.pd_set_share_setup), getString(R.string.pd_set_share_setup_meta), on);
+        row.setOnClickListener(v -> on.toggle());
+        shareSetup.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
     // ---- actions ----
@@ -433,6 +448,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         java.util.List<String> names = s.expansions();
         dlc.setVisibility(working && !names.isEmpty() ? View.VISIBLE : View.GONE);
         if (working) PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
+
+        shareSetup.setVisibility(m == Mode.WELCOME ? View.VISIBLE : View.GONE);
+        if (!signInOnly && !preview && m != Mode.SETUP)
+            SetupReport.enter(this, SetupReport.STEAM, m == Mode.FORM ? "signin" : "welcome");
 
         // Right / bottom: the controls of this step.
         form.setVisibility(m == Mode.FORM ? View.VISIBLE : View.GONE);

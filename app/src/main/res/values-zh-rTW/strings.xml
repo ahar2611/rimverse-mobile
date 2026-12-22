@@ -1285,9 +1285,9 @@
     <string name="pd_set_crash_recovery">崩潰後提供恢復選項</string>
     <string name="pd_set_seamless">無縫啟動</string>
     <string name="pd_set_share_results">分享遊戲執行情況</string>
-    <string name="pd_set_share_results_meta">幀率、晶片和遊戲時長。不含名字。</string>
+    <string name="pd_set_share_results_meta">手機型號、幀率、記憶體用量、崩潰和遊戲時長。不含名字。</string>
     <string name="pd_dr_ask_title">分享遊戲在你手機上的執行情況？</string>
-    <string name="pd_dr_ask_meta">這能幫助我們和其他玩家瞭解哪些手機能流暢執行遊戲。每局遊戲滿 5 分鐘後，會分享這台手機的晶片、記憶體、Android 版本、幀率和遊戲時長。不含名字或帳號。你可以在設定中關閉。</string>
+    <string name="pd_dr_ask_meta">這能幫助我們和其他玩家瞭解哪些手機能流暢執行遊戲。遊戲結束後，會分享這台手機的型號、晶片、記憶體和 Android 版本，以及遊戲的執行情況：幀率、記憶體用量、遊戲時長、崩潰、殖民地規模和模組數量。不含名字或帳號。你可以在設定中關閉。</string>
     <string name="pd_dr_ask_yes">分享</string>
     <string name="pd_slow_title">執行卡頓？試試省電模式</string>
     <string name="pd_slow_meta">你上一局平均 %1$d fps，最低降到 %2$d。省電模式會把遊戲限制在 30 fps，並減弱玻璃效果，在大多數手機上更穩定。你隨時可以在設定的「效能」中更改。</string>
@@ -1297,7 +1297,7 @@
     <string name="pd_bw_title">歡迎參加測試版！</string>
     <string name="pd_bw_meta">你的遊戲資料幫助我們讓 Rimverse 在每台手機上都流暢執行。執行情況分享已開啟。</string>
     <string name="pd_bw_game">執行情況</string>
-    <string name="pd_bw_game_meta">幀率、崩潰、遊戲時長、殖民地、模組</string>
+    <string name="pd_bw_game_meta">幀率、記憶體用量、崩潰、遊戲時長、殖民地、模組</string>
     <string name="pd_bw_phone">你的手機</string>
     <string name="pd_bw_phone_meta">型號、晶片、顯示卡、記憶體、Android</string>
     <string name="pd_bw_never">絕不分享</string>
@@ -1656,4 +1656,17 @@
     <string name="pd_old_game_title">RimWorld %1$s 無法在這裡執行</string>
     <string name="pd_old_game_meta">Rimverse Mobile 執行的是 RimWorld 1.7。請用你的 Steam 帳號下載 1.7，或新增一份 1.7 的遊戲副本。</string>
     <string name="pd_old_game_get">取得 RimWorld 1.7</string>
+    <string name="pd_rb_code">報告代碼 %1$s</string>
+    <string name="pd_rb_code_meta">把這個代碼貼到 Discord 或 Reddit，我們就能找到你的報告。我們的回覆也會顯示在應用程式裡。</string>
+    <string name="pd_rb_copy">複製</string>
+    <string name="pd_rb_copied">已複製</string>
+    <string name="pd_rb_title">你的報告</string>
+    <string name="pd_rb_meta">代碼、狀態和我們的回覆</string>
+    <string name="pd_rb_news">你的報告有新消息</string>
+    <string name="pd_rb_no_answer">還沒有回覆。回覆會顯示在這裡和首頁。</string>
+    <string name="pd_rb_wont_fix">不會修復</string>
+    <string name="pd_rpi_last_game">上次遊戲</string>
+    <string name="pd_rpi_last_game_val">幀率、記憶體和最後開啟的畫面</string>
+    <string name="pd_set_share_setup">分享安裝過程和載入時間</string>
+    <string name="pd_set_share_setup_meta">進行到哪個安裝步驟、用時和錯誤。不含名字。</string>
 </resources>

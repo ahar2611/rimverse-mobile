@@ -386,7 +386,10 @@ final class SettingsPage {
                 v.post(() -> {
                     sending[0] = false;
                     if (o == null) host.say(c.getString(R.string.pd_report_failed), Haptics.ERROR);
-                    else if (o.kind == ReportSender.Outcome.Kind.SENT) host.say(c.getString(R.string.pd_perf_sent), Haptics.SUCCESS);
+                    else if (o.kind == ReportSender.Outcome.Kind.SENT) {
+                        if (o.code == null || host.isFinishing() || host.isDestroyed()) host.say(c.getString(R.string.pd_perf_sent), Haptics.SUCCESS);
+                        else ReportSheets.sent(host, o.code, o.url, host::showPageKeepingScroll);   // "Your reports" appears with the first one
+                    }
                     else if (o.kind == ReportSender.Outcome.Kind.QUEUED) host.say(c.getString(R.string.pd_perf_queued));
                     else host.say(o.message != null ? o.message : c.getString(R.string.pd_report_failed), Haptics.ERROR);
                 });
@@ -480,6 +483,13 @@ final class SettingsPage {
                 c.getString(R.string.pd_set_share_results_meta), share);
         shr.setOnClickListener(v -> share.toggle());
         PdUi.addRow(g, shr);
+        // Setup steps and loading times: off until the player says yes (here or on the Welcome page).
+        MaterialSwitch setup = PdUi.toggle(c, SetupReport.switchedOn());
+        setup.setOnCheckedChangeListener((b, on) -> SetupReport.setSwitchedOn(on));
+        LinearLayout sur = PdUi.row(c, c.getString(R.string.pd_set_share_setup),
+                c.getString(R.string.pd_set_share_setup_meta), setup);
+        sur.setOnClickListener(v -> setup.toggle());
+        PdUi.addRow(g, sur);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy_policy), null, v -> {
             try {
                 host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -558,6 +568,10 @@ final class SettingsPage {
             gameChanged.run();
         });
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
+        // The reports sent from this phone in the last 60 days: their codes, where they stand and our answers.
+        if (!ReportBook.entries(c).isEmpty())
+            PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_rb_title), c.getString(R.string.pd_rb_meta), null,
+                    v -> ReportSheets.list(host)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_licenses),
                 c.getString(R.string.pd_set_licenses_meta), null, v -> showLicenses()));
         addSection(col, R.string.pd_set_about, g);

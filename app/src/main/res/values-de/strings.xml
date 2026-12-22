@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Nach einem Absturz Wiederherstellung anbieten</string>
     <string name="pd_set_seamless">Nahtloser Start</string>
     <string name="pd_set_share_results">Teilen, wie das Spiel läuft</string>
-    <string name="pd_set_share_results_meta">Bildrate, Chip und Spielzeit. Keine Namen.</string>
+    <string name="pd_set_share_results_meta">Handymodell, Bildrate, Speicherverbrauch, Abstürze und Spielzeit. Keine Namen.</string>
     <string name="pd_dr_ask_title">Teilen, wie es auf deinem Handy läuft?</string>
-    <string name="pd_dr_ask_meta">Das hilft uns und anderen Spielern zu wissen, auf welchen Handys das Spiel gut läuft. Nach einem Spiel von 5 Minuten oder länger teilt es Chip, Speicher, Android-Version, Bildrate und Spielzeit dieses Handys. Keine Namen oder Konten. Du kannst es in den Einstellungen ausschalten.</string>
+    <string name="pd_dr_ask_meta">Das hilft uns und anderen Spielern zu wissen, auf welchen Handys das Spiel gut läuft. Nach einem Spiel teilt es Modell, Chip, Speicher und Android-Version dieses Handys und wie das Spiel lief: Bildrate, Speicherverbrauch, Spielzeit, Abstürze, Koloniegröße und Anzahl der Mods. Keine Namen oder Konten. Du kannst es in den Einstellungen ausschalten.</string>
     <string name="pd_dr_ask_yes">Teilen</string>
     <string name="pd_slow_title">Läuft es langsam? Probier den Akku-Modus</string>
     <string name="pd_slow_meta">Dein letztes Spiel lag im Schnitt bei %1$d fps und fiel bis auf %2$d. Der Akku-Modus begrenzt das Spiel auf 30 fps und beruhigt die Glaseffekte, das hält es auf den meisten Handys stabiler. Du kannst es jederzeit in den Einstellungen unter Leistung ändern.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Willkommen in der Beta!</string>
     <string name="pd_bw_meta">Deine Spiele helfen uns, Rimverse auf jedem Handy flüssig zu machen. Das Teilen, wie es läuft, ist an.</string>
     <string name="pd_bw_game">Wie es läuft</string>
-    <string name="pd_bw_game_meta">Bildrate, Abstürze, Spielzeit, Kolonie, Mods</string>
+    <string name="pd_bw_game_meta">Bildrate, Speicherverbrauch, Abstürze, Spielzeit, Kolonie, Mods</string>
     <string name="pd_bw_phone">Dein Handy</string>
     <string name="pd_bw_phone_meta">Modell, Chip, Grafik, Speicher, Android</string>
     <string name="pd_bw_never">Nie geteilt</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">RimWorld %1$s läuft hier nicht</string>
     <string name="pd_old_game_meta">Rimverse Mobile läuft mit RimWorld 1.7. Lade 1.7 mit deinem Steam-Konto herunter oder füge eine Spielkopie von 1.7 hinzu.</string>
     <string name="pd_old_game_get">RimWorld 1.7 holen</string>
+    <string name="pd_rb_code">Berichtscode %1$s</string>
+    <string name="pd_rb_code_meta">Füge diesen Code auf Discord oder Reddit ein, dann finden wir deinen Bericht. Unsere Antwort erscheint auch in der App.</string>
+    <string name="pd_rb_copy">Kopieren</string>
+    <string name="pd_rb_copied">Kopiert</string>
+    <string name="pd_rb_title">Deine Berichte</string>
+    <string name="pd_rb_meta">Codes, Status und unsere Antworten</string>
+    <string name="pd_rb_news">Neues zu deinem Bericht</string>
+    <string name="pd_rb_no_answer">Noch keine Antwort. Sie erscheint hier und auf der Startseite.</string>
+    <string name="pd_rb_wont_fix">Wird nicht behoben</string>
+    <string name="pd_rpi_last_game">Letztes Spiel</string>
+    <string name="pd_rpi_last_game_val">Bildrate, Speicher und die letzten Bildschirme</string>
+    <string name="pd_set_share_setup">Einrichtung und Ladezeiten teilen</string>
+    <string name="pd_set_share_setup_meta">Welcher Einrichtungsschritt, wie lange er dauerte und Fehler. Keine Namen.</string>
 </resources>

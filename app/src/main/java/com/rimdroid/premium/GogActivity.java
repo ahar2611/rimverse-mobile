@@ -148,6 +148,7 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
     // ---- sign in ----
 
     private void showSignIn() {
+        SetupReport.enter(this, SetupReport.GOG, "gog_signin");
         body.removeAllViews();
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -184,6 +185,7 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame() && !codeTaken) {
                     web.setVisibility(View.INVISIBLE);
+                    SetupReport.failed(GogActivity.this, "network");
                     say(getString(R.string.pd_gog_offline), false);
                 }
             }
@@ -213,7 +215,12 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
             String failed = err;
             onUi(() -> {
                 if (failed == null) establishSession();
-                else { web.setVisibility(View.VISIBLE); say(getString(R.string.gog_login_failed, failed), false); }
+                else {
+                    String why = SetupReport.error(failed, false, false);
+                    SetupReport.failed(this, "other".equals(why) ? "signin_refused" : why);
+                    web.setVisibility(View.VISIBLE);
+                    say(getString(R.string.gog_login_failed, failed), false);
+                }
             });
         }, "rd-gog-token").start();
         return true;
@@ -238,6 +245,7 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
     // ---- library ----
 
     private void showLibrary() {
+        SetupReport.enter(this, SetupReport.GOG, "gog_library");
         body.removeAllViews();
         ScrollView sv = PdUi.fadeV(new ScrollView(this));
         LinearLayout col = new LinearLayout(this);
@@ -293,6 +301,8 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
             }
             Throwable err = error;
             onUi(() -> {
+                if (err != null) SetupReport.failed(this, SetupReport.error(err.toString(), false, false));
+                else if (found.isEmpty()) SetupReport.failed(this, "no_game");
                 if (err != null) { say(getString(R.string.gog_probe_failed, String.valueOf(err.getMessage())), false); return; }
                 if (found.isEmpty()) { say(getString(R.string.pd_gog_none), false); render(found); return; }
                 lastScan = found;
@@ -351,6 +361,8 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
                 // into a game that's already installed (the classic add-content screen).
                 r.button.setText(r.dlc ? R.string.pd_gog_add : R.string.pd_gog_install);
             } else {
+                if (phase == GogDownloadQueue.Phase.FAILED && !r.dlc)
+                    SetupReport.failed(this, SetupReport.error(String.valueOf(e.failure), false, false));
                 if (phase == GogDownloadQueue.Phase.FAILED && r.sub != null) r.sub.setText(failure(e.failure));
                 r.button.setText(R.string.pd_gog_get);
             }
@@ -389,6 +401,7 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
             return;
         }
         PdUi.askNotificationsOnce(this);
+        if (!r.dlc) SetupReport.enter(this, SetupReport.GOG, "download");
         GogDownloadQueue.get().enqueue(this, r.file, dest);
         refresh();
     }

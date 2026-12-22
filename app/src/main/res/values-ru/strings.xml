@@ -601,4 +601,17 @@
     <string name="pd_old_game_title">RimWorld %1$s здесь не запустится</string>
     <string name="pd_old_game_meta">Rimverse Mobile работает с RimWorld 1.7. Скачай 1.7 через свой аккаунт Steam или добавь копию игры 1.7.</string>
     <string name="pd_old_game_get">Получить RimWorld 1.7</string>
+    <string name="pd_rb_code">Код отчёта: %1$s</string>
+    <string name="pd_rb_code_meta">Вставь этот код в Discord или Reddit, и мы найдём твой отчёт. Наш ответ появится и в приложении.</string>
+    <string name="pd_rb_copy">Копировать</string>
+    <string name="pd_rb_copied">Скопировано</string>
+    <string name="pd_rb_title">Твои отчёты</string>
+    <string name="pd_rb_meta">Коды, статус и наши ответы</string>
+    <string name="pd_rb_news">Новости по твоему отчёту</string>
+    <string name="pd_rb_no_answer">Ответа пока нет. Он появится здесь и на Главной.</string>
+    <string name="pd_rb_wont_fix">Исправлять не будем</string>
+    <string name="pd_rpi_last_game">Последняя игра</string>
+    <string name="pd_rpi_last_game_val">Частота кадров, память и последние экраны</string>
+    <string name="pd_set_share_setup">Делиться установкой и временем загрузки</string>
+    <string name="pd_set_share_setup_meta">Какой шаг установки, сколько он занял и ошибки. Без имён.</string>
 </resources>
