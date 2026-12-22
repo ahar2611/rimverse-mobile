@@ -1287,9 +1287,9 @@
     <string name="pd_set_crash_recovery">Paku pärast kokkujooksmist taastamist</string>
     <string name="pd_set_seamless">Sujuv käivitus</string>
     <string name="pd_set_share_results">Jaga, kuidas mäng töötab</string>
-    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised ja mänguaeg. Nimesid mitte.</string>
+    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg ja Workshopi modid. Nimesid mitte.</string>
     <string name="pd_dr_ask_title">Kas jagada, kuidas see su telefonis töötab?</string>
-    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja modide arv. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
+    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja see, millised Workshopi modid olid sees. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
     <string name="pd_dr_ask_yes">Jaga</string>
     <string name="pd_slow_title">Töötab aeglaselt? Proovi Aku režiimi</string>
     <string name="pd_slow_meta">Su viimase mängu keskmine oli %1$d fps ja langes kuni %2$d-ni. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
@@ -1299,7 +1299,7 @@
     <string name="pd_bw_title">Tere tulemast beetasse!</string>
     <string name="pd_bw_meta">Su mängud aitavad meil teha Rimverse\'i sujuvaks igas telefonis. Töötamise jagamine on sees.</string>
     <string name="pd_bw_game">Kuidas see töötab</string>
-    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, modid</string>
+    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, Workshopi modid</string>
     <string name="pd_bw_phone">Sinu telefon</string>
     <string name="pd_bw_phone_meta">Mudel, kiip, graafika, mälu, Android</string>
     <string name="pd_bw_never">Ei jagata kunagi</string>
@@ -1308,6 +1308,8 @@
     <string name="pd_bw_yes">Jäta sisse</string>
     <string name="pd_bw_no">Lülita välja</string>
     <string name="pd_bw_off_done">Jagamine on väljas</string>
+    <string name="pd_dm_title">Workshopi modid sinu tulemustes</string>
+    <string name="pd_dm_meta">Sa jagad seda, kuidas mäng töötab. Nüüd saavad tulemused öelda ka, millised Workshopi modid olid sees, et teaksime, mis peaks telefonides paremini töötama. Mujalt pärit mode ei jagata kunagi.</string>
     <string name="pd_rate_title">Kuidas see töötas?</string>
     <string name="pd_rate_meta">Üks puudutus ütleb meile, kuidas mäng selles telefonis tundus.</string>
     <string name="pd_rate_good">🙂  Sujuvalt</string>

@@ -74,9 +74,9 @@
     <string name="pd_set_crash_recovery">崩溃后提供恢复选项</string>
     <string name="pd_set_seamless">无缝启动</string>
     <string name="pd_set_share_results">分享游戏运行情况</string>
-    <string name="pd_set_share_results_meta">手机型号、帧率、内存占用、崩溃和游戏时长。不含名字。</string>
+    <string name="pd_set_share_results_meta">手机型号、帧率、内存占用、崩溃、游戏时长和创意工坊模组。不含名字。</string>
     <string name="pd_dr_ask_title">分享游戏在你手机上的运行情况？</string>
-    <string name="pd_dr_ask_meta">这能帮助我们和其他玩家了解哪些手机能流畅运行游戏。游戏结束后，会分享这台手机的型号、芯片、内存和 Android 版本，以及游戏的运行情况：帧率、内存占用、游戏时长、崩溃、殖民地规模和模组数量。不含名字或账号。你可以在设置中关闭。</string>
+    <string name="pd_dr_ask_meta">这能帮助我们和其他玩家了解哪些手机能流畅运行游戏。游戏结束后，会分享这台手机的型号、芯片、内存和 Android 版本，以及游戏的运行情况：帧率、内存占用、游戏时长、崩溃、殖民地规模以及启用了哪些创意工坊模组。不含名字或账号。你可以在设置中关闭。</string>
     <string name="pd_dr_ask_yes">分享</string>
     <string name="pd_slow_title">运行卡顿？试试省电模式</string>
     <string name="pd_slow_meta">你上一局平均 %1$d fps，最低降到 %2$d。省电模式会把游戏限制在 30 fps，并减弱玻璃效果，在大多数手机上更稳定。你随时可以在设置的“性能”中更改。</string>
@@ -86,7 +86,7 @@
     <string name="pd_bw_title">欢迎参加测试版！</string>
     <string name="pd_bw_meta">你的游戏数据帮助我们让 Rimverse 在每台手机上都流畅运行。运行情况分享已开启。</string>
     <string name="pd_bw_game">运行情况</string>
-    <string name="pd_bw_game_meta">帧率、内存占用、崩溃、游戏时长、殖民地、模组</string>
+    <string name="pd_bw_game_meta">帧率、内存占用、崩溃、游戏时长、殖民地、创意工坊模组</string>
     <string name="pd_bw_phone">你的手机</string>
     <string name="pd_bw_phone_meta">型号、芯片、显卡、内存、Android</string>
     <string name="pd_bw_never">绝不分享</string>
@@ -95,6 +95,8 @@
     <string name="pd_bw_yes">保持开启</string>
     <string name="pd_bw_no">关闭</string>
     <string name="pd_bw_off_done">分享已关闭</string>
+    <string name="pd_dm_title">结果中的创意工坊模组</string>
+    <string name="pd_dm_meta">你正在分享游戏运行情况。现在结果还可以包含启用了哪些创意工坊模组，让我们知道哪些模组需要在手机上运行得更好。来自其他地方的模组绝不会被分享。</string>
     <string name="pd_rate_title">运行得怎么样？</string>
     <string name="pd_rate_meta">点一下，告诉我们游戏在这台手机上的感受。</string>
     <string name="pd_rate_good">🙂  流畅</string>

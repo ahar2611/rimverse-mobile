@@ -1287,9 +1287,9 @@
     <string name="pd_set_crash_recovery">Proponi il ripristino dopo un crash</string>
     <string name="pd_set_seamless">Avvio senza interruzioni</string>
     <string name="pd_set_share_results">Condividi come gira il gioco</string>
-    <string name="pd_set_share_results_meta">Modello del telefono, frame rate, uso della memoria, crash e tempo di gioco. Nessun nome.</string>
+    <string name="pd_set_share_results_meta">Modello del telefono, frame rate, uso della memoria, crash, tempo di gioco e mod del Workshop. Nessun nome.</string>
     <string name="pd_dr_ask_title">Condividere come gira sul tuo telefono?</string>
-    <string name="pd_dr_ask_meta">Aiuta noi e gli altri giocatori a sapere su quali telefoni il gioco gira bene. Dopo una partita condivide modello, chip, memoria e versione di Android di questo telefono, e come è andato il gioco: frame rate, uso della memoria, tempo di gioco, crash, dimensione della colonia e numero di mod. Nessun nome o account. Puoi disattivarlo nelle Impostazioni.</string>
+    <string name="pd_dr_ask_meta">Aiuta noi e gli altri giocatori a sapere su quali telefoni il gioco gira bene. Dopo una partita condivide modello, chip, memoria e versione di Android di questo telefono, e come è andato il gioco: frame rate, uso della memoria, tempo di gioco, crash, dimensione della colonia e quali mod del Workshop erano attive. Nessun nome o account. Puoi disattivarlo nelle Impostazioni.</string>
     <string name="pd_dr_ask_yes">Condividi</string>
     <string name="pd_slow_title">Gira lento? Prova la modalità Batteria</string>
     <string name="pd_slow_meta">La tua ultima partita ha avuto in media %1$d fps ed è scesa a %2$d. La modalità Batteria limita il gioco a 30 fps e attenua gli effetti vetro, rendendolo più stabile sulla maggior parte dei telefoni. Puoi cambiarla quando vuoi nelle Impostazioni, in Prestazioni.</string>
@@ -1299,7 +1299,7 @@
     <string name="pd_bw_title">Ti diamo il benvenuto nella beta!</string>
     <string name="pd_bw_meta">Le tue partite ci aiutano a rendere Rimverse fluido su ogni telefono. La condivisione di come gira è attiva.</string>
     <string name="pd_bw_game">Come gira</string>
-    <string name="pd_bw_game_meta">Frame rate, uso della memoria, crash, tempo di gioco, colonia, mod</string>
+    <string name="pd_bw_game_meta">Frame rate, uso della memoria, crash, tempo di gioco, colonia, mod del Workshop</string>
     <string name="pd_bw_phone">Il tuo telefono</string>
     <string name="pd_bw_phone_meta">Modello, chip, grafica, memoria, Android</string>
     <string name="pd_bw_never">Mai condivisi</string>
@@ -1308,6 +1308,8 @@
     <string name="pd_bw_yes">Lascia attivo</string>
     <string name="pd_bw_no">Disattiva</string>
     <string name="pd_bw_off_done">Condivisione disattivata</string>
+    <string name="pd_dm_title">Le mod del Workshop nei tuoi risultati</string>
+    <string name="pd_dm_meta">Condividi come gira il gioco. Ora i risultati possono dire anche quali mod del Workshop erano attive, così sappiamo quali far girare meglio sui telefoni. Le mod di altra provenienza non vengono mai condivise.</string>
     <string name="pd_rate_title">Com\'è andata?</string>
     <string name="pd_rate_meta">Un tocco ci dice come si è comportato il gioco su questo telefono.</string>
     <string name="pd_rate_good">🙂  Fluido</string>

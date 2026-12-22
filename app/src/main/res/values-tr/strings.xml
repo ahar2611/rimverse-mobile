@@ -1287,9 +1287,9 @@
     <string name="pd_set_crash_recovery">Çökmeden sonra kurtarma öner</string>
     <string name="pd_set_seamless">Kesintisiz başlatma</string>
     <string name="pd_set_share_results">Oyunun nasıl çalıştığını paylaş</string>
-    <string name="pd_set_share_results_meta">Telefon modeli, kare hızı, bellek kullanımı, çökmeler ve oyun süresi. İsim yok.</string>
+    <string name="pd_set_share_results_meta">Telefon modeli, kare hızı, bellek kullanımı, çökmeler, oyun süresi ve Atölye modları. İsim yok.</string>
     <string name="pd_dr_ask_title">Telefonunda nasıl çalıştığı paylaşılsın mı?</string>
-    <string name="pd_dr_ask_meta">Bu, bize ve diğer oyunculara oyunun hangi telefonlarda iyi çalıştığını gösterir. Bir oyundan sonra bu telefonun modelini, yongasını, belleğini ve Android sürümünü, ayrıca oyunun nasıl çalıştığını paylaşır: kare hızı, bellek kullanımı, oyun süresi, çökmeler, koloni büyüklüğü ve mod sayısı. İsim ya da hesap yok. Ayarlar\'dan kapatabilirsin.</string>
+    <string name="pd_dr_ask_meta">Bu, bize ve diğer oyunculara oyunun hangi telefonlarda iyi çalıştığını gösterir. Bir oyundan sonra bu telefonun modelini, yongasını, belleğini ve Android sürümünü, ayrıca oyunun nasıl çalıştığını paylaşır: kare hızı, bellek kullanımı, oyun süresi, çökmeler, koloni büyüklüğü ve hangi Atölye modlarının açık olduğu. İsim ya da hesap yok. Ayarlar\'dan kapatabilirsin.</string>
     <string name="pd_dr_ask_yes">Paylaş</string>
     <string name="pd_slow_title">Yavaş mı çalışıyor? Pil modunu dene</string>
     <string name="pd_slow_meta">Son oyunun ortalama %1$d fps\'ydi ve %2$d\'ye kadar düştü. Pil modu oyunu 30 fps ile sınırlar ve cam efektlerini sakinleştirir; bu, çoğu telefonda daha istikrarlı tutar. Ayarlar\'da Performans altından istediğin zaman değiştirebilirsin.</string>
@@ -1299,7 +1299,7 @@
     <string name="pd_bw_title">Betaya hoş geldin!</string>
     <string name="pd_bw_meta">Oyunların, Rimverse\'ü her telefonda akıcı yapmamıza yardım ediyor. Nasıl çalıştığını paylaşma açık.</string>
     <string name="pd_bw_game">Nasıl çalışıyor</string>
-    <string name="pd_bw_game_meta">Kare hızı, bellek kullanımı, çökmeler, oyun süresi, koloni, modlar</string>
+    <string name="pd_bw_game_meta">Kare hızı, bellek kullanımı, çökmeler, oyun süresi, koloni, Atölye modları</string>
     <string name="pd_bw_phone">Telefonun</string>
     <string name="pd_bw_phone_meta">Model, yonga, grafik, bellek, Android</string>
     <string name="pd_bw_never">Asla paylaşılmaz</string>
@@ -1308,6 +1308,8 @@
     <string name="pd_bw_yes">Açık kalsın</string>
     <string name="pd_bw_no">Kapat</string>
     <string name="pd_bw_off_done">Paylaşma kapalı</string>
+    <string name="pd_dm_title">Sonuçlarında Atölye modları</string>
+    <string name="pd_dm_meta">Oyunun nasıl çalıştığını paylaşıyorsun. Sonuçlar artık hangi Atölye modlarının açık olduğunu da söyleyebilir. Böylece telefonlarda hangilerinin daha iyi çalışması gerektiğini biliriz. Başka yerden gelen modlar asla paylaşılmaz.</string>
     <string name="pd_rate_title">Nasıl çalıştı?</string>
     <string name="pd_rate_meta">Tek dokunuş, oyunun bu telefonda nasıl hissettirdiğini bize söyler.</string>
     <string name="pd_rate_good">🙂  Akıcı</string>
