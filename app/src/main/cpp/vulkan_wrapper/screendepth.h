@@ -10,6 +10,10 @@
 // Passes that draw into textures are never touched, some of those do read their depth later.
 //
 // When the picture could be read, nothing is changed; whether somebody really does is logged, once.
+// That is how the engine makes it (S25 and RimWorld 1.7, 2026-12-22: usage 0x24, sampled), and in 20000
+// frames nobody read it. RIMVERSE_SCREEN_DEPTH=2, for measuring whether the write costs anything: such a
+// picture isn't written out either once nobody has read it for SD_UNREAD frames, and from the first read on
+// it is again. That one frame could look wrong, so this is not a setting for players.
 #ifndef RD_SCREENDEPTH_H
 #define RD_SCREENDEPTH_H
 
@@ -25,6 +29,7 @@
 
 #define SD_PASSES 64
 #define SD_WATCH 16
+#define SD_UNREAD 600
 #define SD_CAN_READ (VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT)
 #define SD_KNOWN (1ull << 32)    // image map: made with a depth usage and still alive
 #define SD_LOADED (1ull << 33)   // image map: a pass that keeps earlier depth has it
@@ -41,14 +46,14 @@ typedef struct {
 
 typedef struct {
     pthread_mutex_t mu;
-    int use;                     // 1: run the twin where it is safe; 0: only say what would be done
+    int use;                     // 1: run the twin where it is safe; 2: also where nobody has read so far; 0: only say what would be done
     int off;                     // a table is full or memory ran out: everything as the engine asked
     SdMap images, views, fbs;    // image -> usage and flags; depth view -> image; framebuffer -> depth image
     SdPass pass[SD_PASSES];
     uint32_t passes;
     uint64_t watch[SD_WATCH];    // views of screen depth that could be read
     volatile uint32_t watched;
-    unsigned saidRead, begun, swapped;
+    unsigned saidRead, begun, swapped, saidUnread;
 } ScreenDepth;
 
 static SdSlot* sd_find(SdMap* m, uint64_t key) {
@@ -201,6 +206,10 @@ static VkRenderPass sd_begin(ScreenDepth* g, VkRenderPass pass, VkFramebuffer fb
                       : !safe ? "another pass goes on with it, stays as the engine asked"
                       : g->use ? "nobody can read it after the frame, not written out any more"
                                : "nobody can read it after the frame, still written out (RIMVERSE_SCREEN_DEPTH=1 stops that)");
+            }
+            if (g->use == 2 && could && !g->saidRead && !(s->val & SD_LOADED) && g->begun > SD_UNREAD) {
+                safe = 1;
+                if (!g->saidUnread++) SDLOG("screen depth: nobody has read it in %d frames, not written out any more until somebody does", SD_UNREAD);
             }
             if (safe && g->use) { use = p->twin; g->swapped++; }
             if (g->begun == 20000 && g->watched)

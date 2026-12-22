@@ -1406,7 +1406,7 @@ static int shrinkable(const VkImageCreateInfo* info) {
 static ScreenDepth g_sd = { .mu = PTHREAD_MUTEX_INITIALIZER };
 static int sd_on(void) {     // -1 until asked; the instance's environment is set before the game's first call
     static int on = -1;
-    if (on < 0) { const char* e = getenv("RIMVERSE_SCREEN_DEPTH"); g_sd.use = e && *e == '1'; on = !(e && *e == '0'); }
+    if (on < 0) { const char* e = getenv("RIMVERSE_SCREEN_DEPTH"); g_sd.use = e && (*e == '1' || *e == '2') ? *e - '0' : 0; on = !(e && *e == '0'); }
     return on;
 }
 

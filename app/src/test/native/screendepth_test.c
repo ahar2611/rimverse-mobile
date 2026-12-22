@@ -116,6 +116,23 @@ int main(void) {
         // A view with the same number for another picture is not the screen's any more.
         if (how == 2) { sd_view(&g, v, (VkImage)0x5550); sd_sampled(&g, v); assert(said == 2); }
     }
+    // Mode 2: such a picture is left out as well after a while without a reader, until the first read.
+    for (int how = 0; how < 2; how++) {
+        fresh(2);
+        VkRenderPass screen = pass(CLEAR, STORE, END, D32S8), on = pass(LOAD, STORE, TEX, D32S8);
+        VkImage m = image(DEPTH | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
+        VkImageView v = view(m);
+        VkFramebuffer f = fb(screen, v);
+        for (int k = 0; k < SD_UNREAD; k++) assert(sd_begin(&g, screen, f, 5, 5) == screen);
+        for (int k = 0; k < 5; k++) assert(of(sd_begin(&g, screen, f, 5, 5))[1].storeOp == NOSTORE);
+        assert(said == 2 && strstr(last, "until somebody does"));
+        if (how == 0) sd_sampled(&g, v);
+        else sd_begin(&g, on, f, 5, 5);   // a pass that goes on with it
+        for (int k = 0; k < 5; k++) assert(sd_begin(&g, screen, f, 5, 5) == screen);
+        fresh(2);   // and what nobody can read goes at once
+        VkRenderPass s2 = pass(CLEAR, STORE, END, D32S8);
+        assert(sd_begin(&g, s2, fb(s2, view(image(DEPTH))), 5, 5) != s2);
+    }
     // Nothing to save: no store, or depth that is loaded.
     fresh(1);
     VkRenderPass a = pass(CLEAR, NOSTORE, END, VK_FORMAT_D32_SFLOAT), b = pass(LOAD, STORE, END, D32S8);
