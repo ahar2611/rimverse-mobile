@@ -483,6 +483,13 @@ final class SettingsPage {
                 c.getString(R.string.pd_set_share_results_meta), share);
         shr.setOnClickListener(v -> share.toggle());
         PdUi.addRow(g, shr);
+        // Setup steps and loading times: off until the player says yes (here or on the Welcome page).
+        MaterialSwitch setup = PdUi.toggle(c, SetupReport.switchedOn());
+        setup.setOnCheckedChangeListener((b, on) -> SetupReport.setSwitchedOn(on));
+        LinearLayout sur = PdUi.row(c, c.getString(R.string.pd_set_share_setup),
+                c.getString(R.string.pd_set_share_setup_meta), setup);
+        sur.setOnClickListener(v -> setup.toggle());
+        PdUi.addRow(g, sur);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy_policy), null, v -> {
             try {
                 host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,

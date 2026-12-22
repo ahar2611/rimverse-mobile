@@ -496,6 +496,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             screensTick(counted);
+            loadTick(flags);
             perfTick(flags);
             trailTick();
             keepScreenTick(flags);
@@ -536,6 +537,40 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         tagNames = java.util.Arrays.copyOf(tagNames, k);
         session.screens(now, tagNs, tagNames, total, stutterStartsBuf, counted);
         trail.screens(now, tagNs, tagNames);
+        for (int i = 0; i < k; i++) {
+            if ("loading".equals(tagNames[i])) loadingSinceNs = tagNs[i];
+            else if ("menu".equals(tagNames[i])) loadingSinceNs = -1;
+        }
+    }
+
+    // How long the start took, and getting into the first colony, for the game's record (seconds; 0 = not
+    // over yet, -1 = never known: the player left the game meanwhile, or an older mod names no screens).
+    private final long createdNs = System.nanoTime();
+    private int menuSec, colonySec;
+    private long loadingSinceNs = -1;
+
+    private void loadTick(int flags) {
+        if (colonySec != 0) return;
+        boolean inGame = (flags & MOD_FLAG_IN_GAME) != 0;
+        long now = System.nanoTime();
+        if (menuSec == 0) {
+            if ((flags & MOD_FLAG_START_DONE) == 0) return;
+            int sec = (int) Math.max(1, Math.round((now - createdNs) / 1e9));
+            if (inGame) { menuSec = -1; colonySec = sec; }   // Continue: straight into the colony
+            else menuSec = sec;
+        } else if (inGame) {
+            colonySec = loadingSinceNs < 0 ? -1 : (int) Math.max(1, Math.round((now - loadingSinceNs) / 1e9));
+        } else {
+            return;
+        }
+        Log.i(TAG, "load times: menu " + menuSec + " s, colony " + colonySec + " s");
+        session.loadTimes(menuSec, colonySec);
+    }
+
+    /** The game was left while it loaded: that time says nothing. */
+    private void loadPaused() {
+        if (menuSec == 0) menuSec = -1;
+        loadingSinceNs = -1;
     }
 
     private final int[] trailColony = { -1, -1 }, trailState = { -2, -1 };
@@ -1446,6 +1481,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.removeCallbacks(sessionTick);
         session.pause();
         trail.pause();
+        loadPaused();
         saveSession();
     }
 

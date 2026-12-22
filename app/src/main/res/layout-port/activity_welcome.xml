@@ -33,6 +33,9 @@
                 android:text="@string/pd_w_title" />
             <TextView android:id="@+id/w_meta" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="14dp" android:text="@string/pd_w_meta" />
+            <!-- "Share setup and loading times", off until switched on; only on the first page (WelcomeActivity.shareRow). -->
+            <LinearLayout android:id="@+id/w_share" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_marginTop="18dp" android:background="@drawable/pd_glass" android:visibility="gone" />
             <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
                 android:layout_marginTop="18dp" android:max="100" android:progressDrawable="@drawable/pd_progress" android:visibility="gone" />
             <!-- The build going in, tested with Rimverse, and what Steam has (GameBuilds). -->
