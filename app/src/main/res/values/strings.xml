@@ -1131,7 +1131,7 @@ In the cloud: %2$s
     <string name="pd_w_password">Password</string>
     <string name="pd_w_sign_in">Sign in</string>
     <string name="pd_w_form_title">Sign in with Steam</string>
-    <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installer (.sh), or several in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
+    <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installer (.sh, or several in one zip). The app copies it in and installs it, so it needs room for the file and the game.</string>
     <string name="pd_w_copy_pick">Pick the file</string>
     <string name="pd_w_back">Back</string>
     <string name="pd_w_approve_title">Approve in the Steam app</string>
