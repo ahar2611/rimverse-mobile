@@ -64,6 +64,7 @@
 
 #define API extern "C" __attribute__((visibility("default")))
 #define TAG "RimDroid/vma"
+#define BLOCK_BYTES (64ull << 20)
 
 API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAllocator* pAllocator) {
     VmaAllocatorCreateInfo info = *pCreateInfo;
@@ -87,6 +88,12 @@ API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAl
         }
     }
     info.pVulkanFunctions = &fns;
+    // VMA takes memory from the driver in blocks, 256 MB each on a phone (its heap is the RAM): an S25 held
+    // 1047 MB of blocks for 887 MB of images and buffers. Smaller blocks leave less of the last ones empty.
+    const VkDeviceSize asked = info.preferredLargeHeapBlockSize;
+    if (asked == 0 || asked > BLOCK_BYTES) info.preferredLargeHeapBlockSize = BLOCK_BYTES;
+    __android_log_print(ANDROID_LOG_INFO, TAG, "allocator: flags 0x%x, blocks of %u MB (the engine asked %u)", info.flags,
+                        (unsigned)(info.preferredLargeHeapBlockSize >> 20), (unsigned)(asked >> 20));
     return vmaCreateAllocator_impl(&info, pAllocator);
 }
 

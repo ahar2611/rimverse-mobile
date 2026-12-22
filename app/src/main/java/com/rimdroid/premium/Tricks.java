@@ -42,6 +42,9 @@ public final class Tricks {
     /** Sound effects kept packed until they play (waylithaudio.c). */
     public static final String SOUNDS = "sounds";
 
+    /** Big descriptor pools that start small and grow (vulkan_wrapper/growpool.h). */
+    public static final String POOLS = "pools";
+
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
     static {
@@ -51,6 +54,7 @@ public final class Tricks {
         ENV.put(PIPE_CACHE, "RIMVERSE_PIPECACHE");
         ENV.put(HEAT, "RIMVERSE_HEAT_FORECAST");
         ENV.put(SOUNDS, "RIMVERSE_PACKED_SOUNDS");
+        ENV.put(POOLS, "RIMVERSE_POOL_GROW");
     }
 
     private Tricks() {}
