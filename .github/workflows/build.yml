@@ -103,6 +103,8 @@ jobs:
           ln -sf "$NDK_HOME"/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/{vulkan,vk_video} "$RUNNER_TEMP/vk/"
           cc -std=gnu11 -g -fsanitize=address,undefined -I"$RUNNER_TEMP/vk" app/src/test/native/growpool_test.c -o "$RUNNER_TEMP/growpool_test"
           "$RUNNER_TEMP/growpool_test"
+          cc -std=gnu11 -g -fsanitize=address,undefined -I"$RUNNER_TEMP/vk" app/src/test/native/screendepth_test.c -o "$RUNNER_TEMP/screendepth_test"
+          "$RUNNER_TEMP/screendepth_test"
 
       # Native engine (experimental): built only when the repository variable NATIVE_ENGINE is "true".
       # Unity's Android player comes straight from Unity's download server; it is unpacked and patched

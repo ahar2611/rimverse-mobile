@@ -1401,6 +1401,15 @@ static int shrinkable(const VkImageCreateInfo* info) {
 
 // Images the driver might back itself (lazily allocated, sparse) or that are simply huge: logged
 // from the create call, before any memory is bound. Big block-compressed textures: see texture shrink.
+#define SDLOG(...) MLOG(__VA_ARGS__)
+#include "screendepth.h"
+static ScreenDepth g_sd = { .mu = PTHREAD_MUTEX_INITIALIZER };
+static int sd_on(void) {     // -1 until asked; the instance's environment is set before the game's first call
+    static int on = -1;
+    if (on < 0) { const char* e = getenv("RIMVERSE_SCREEN_DEPTH"); g_sd.use = e && *e == '1'; on = !(e && *e == '0'); }
+    return on;
+}
+
 static const char* imageRoleName(uint32_t usage) {
     if (usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) return "depth target";
     if (usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) return "color target";
@@ -1466,6 +1475,7 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
         pthread_mutex_unlock(&g_smu);
     }
     if (r != VK_SUCCESS) return r;
+    if (sd_on()) sd_image(&g_sd, *out, info);
     pthread_mutex_lock(&g_mu);
     g_images++;
     uint64_t texels = (uint64_t)info->extent.width * info->extent.height * info->extent.depth * info->arrayLayers;
@@ -1499,6 +1509,7 @@ static void target_remember(VkImage img, uint32_t w, uint32_t h) {
 
 static void VKAPI_CALL destroyimage_wrap(VkDevice d, VkImage img, const VkAllocationCallbacks* a) {
     if (img) {
+        sd_image_gone(&g_sd, img);
         pthread_mutex_lock(&g_tmu);
         for (int i = 0; i < TARGETS; i++) if (g_targets[i].image == img) {
             ring_add("destroy target %ux%u (%llx)", g_targets[i].w, g_targets[i].h, (unsigned long long)img);
@@ -1543,6 +1554,7 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
         pthread_mutex_unlock(&g_smu);
     }
     VkResult r = g_createView(d, sub ? &copy : info, a, out);
+    if (r == VK_SUCCESS && sd_on()) sd_view(&g_sd, *out, info->image);
     if (sub && (r != VK_SUCCESS || bcdiag_first(0x4000000000ULL ^ ((uint64_t)info->format << 8) ^ info->viewType)))
         BCDIAG("BC view format %d as %d, type %d, levels %u+%u, layers %u+%u: result %d", info->format, sub, info->viewType,
                info->subresourceRange.baseMipLevel, info->subresourceRange.levelCount,
@@ -1672,6 +1684,7 @@ static void VKAPI_CALL copyb2i_wrap(VkCommandBuffer cb, VkBuffer src, VkImage ds
 }
 
 static void VKAPI_CALL copyimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageCopy* regions) {
+    sd_copied(&g_sd, src);
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
         int si = shrunk_index(src), di = shrunk_index(dst);
@@ -1697,6 +1710,7 @@ static void VKAPI_CALL copyimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLa
 }
 
 static void VKAPI_CALL blitimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageBlit* regions, VkFilter f) {
+    sd_copied(&g_sd, src);
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
         int si = shrunk_index(src), di = shrunk_index(dst);
@@ -1723,6 +1737,7 @@ static void VKAPI_CALL blitimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLa
 
 static void VKAPI_CALL copyi2b_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkBuffer dst, uint32_t n, const VkBufferImageCopy* regions) {
     bc_note_readback(src);
+    sd_copied(&g_sd, src);
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
         int i = shrunk_index(src);
@@ -1869,6 +1884,7 @@ static void VKAPI_CALL copyb2i2_wrap(VkCommandBuffer cb, const VkCopyBufferToIma
 }
 
 static void VKAPI_CALL copyimage2_wrap(VkCommandBuffer cb, const VkCopyImageInfo2* info) {
+    sd_copied(&g_sd, info->srcImage);
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
@@ -1896,6 +1912,7 @@ static void VKAPI_CALL copyimage2_wrap(VkCommandBuffer cb, const VkCopyImageInfo
 }
 
 static void VKAPI_CALL blitimage2_wrap(VkCommandBuffer cb, const VkBlitImageInfo2* info) {
+    sd_copied(&g_sd, info->srcImage);
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
@@ -1923,6 +1940,7 @@ static void VKAPI_CALL blitimage2_wrap(VkCommandBuffer cb, const VkBlitImageInfo
 }
 
 static void VKAPI_CALL copyi2b2_wrap(VkCommandBuffer cb, const VkCopyImageToBufferInfo2* info) {
+    sd_copied(&g_sd, info->srcImage);
     bc_note_readback(info->srcImage);
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
@@ -2050,6 +2068,7 @@ static VkResult VKAPI_CALL createbuffer_wrap(VkDevice d, const VkBufferCreateInf
 
 static VkResult VKAPI_CALL createfb_wrap(VkDevice d, const VkFramebufferCreateInfo* info, const VkAllocationCallbacks* a, VkFramebuffer* out) {
     VkResult r = g_createFb(d, info, a, out);
+    if (r == VK_SUCCESS && sd_on()) sd_framebuffer(&g_sd, *out, info);
     ring_add("framebuffer %ux%u x%u, %u attachments -> %d", info->width, info->height, info->layers, info->attachmentCount, r);
     {
         char buf[1500]; int m = 0;
@@ -2165,6 +2184,7 @@ static PFN_vkCmdEndRenderPass g_endRp;
 
 static VkResult VKAPI_CALL createrp_wrap(VkDevice d, const VkRenderPassCreateInfo* info, const VkAllocationCallbacks* a, VkRenderPass* out) {
     VkResult r = g_createRp(d, info, a, out);
+    if (r == VK_SUCCESS && sd_on()) sd_pass(&g_sd, d, g_createRp, info, *out);
     char buf[1500]; int m = 0;
     pd_app(buf, &m, "render pass %llx -> %d: %u attachments", (unsigned long long)*out, r, info->attachmentCount);
     for (uint32_t k = 0; k < info->attachmentCount; k++) {
@@ -2184,6 +2204,8 @@ static VkResult VKAPI_CALL createrp_wrap(VkDevice d, const VkRenderPassCreateInf
 
 static VkResult VKAPI_CALL createrp2_wrap(VkDevice d, const VkRenderPassCreateInfo2* info, const VkAllocationCallbacks* a, VkRenderPass* out) {
     VkResult r = g_createRp2(d, info, a, out);
+    for (uint32_t k = 0; k < info->attachmentCount; k++)   // not followed here: leave every depth alone then
+        if (sd_has_depth(info->pAttachments[k].format) || sd_has_stencil(info->pAttachments[k].format)) g_sd.off = 1;
     char buf[1500]; int m = 0;
     pd_app(buf, &m, "render pass2 %llx -> %d: %u attachments", (unsigned long long)*out, r, info->attachmentCount);
     for (uint32_t k = 0; k < info->attachmentCount; k++) {
@@ -2206,7 +2228,16 @@ static void VKAPI_CALL beginrp_wrap(VkCommandBuffer cb, const VkRenderPassBeginI
         PDIAG("cmd %llx: begin render pass %llx framebuffer %llx area %d,%d %ux%u, %u clears", (unsigned long long)cb, (unsigned long long)info->renderPass,
               (unsigned long long)info->framebuffer, info->renderArea.offset.x, info->renderArea.offset.y, info->renderArea.extent.width, info->renderArea.extent.height, info->clearValueCount);
     }
-    g_beginRp(cb, info, c);
+    VkRenderPassBeginInfo own = *info;
+    own.renderPass = sd_begin(&g_sd, info->renderPass, info->framebuffer, info->renderArea.extent.width, info->renderArea.extent.height);
+    g_beginRp(cb, &own, c);
+}
+
+static PFN_vkDestroyRenderPass g_destroyRp;
+static void VKAPI_CALL destroyrp_wrap(VkDevice d, VkRenderPass p, const VkAllocationCallbacks* a) {
+    VkRenderPass twin = sd_pass_gone(&g_sd, p);
+    if (twin) g_destroyRp(d, twin, NULL);
+    g_destroyRp(d, p, a);
 }
 
 static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBeginInfo* info, const VkSubpassBeginInfo* sb) {
@@ -2215,7 +2246,9 @@ static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBegin
         PDIAG("cmd %llx: begin render pass2 %llx framebuffer %llx area %d,%d %ux%u", (unsigned long long)cb, (unsigned long long)info->renderPass,
               (unsigned long long)info->framebuffer, info->renderArea.offset.x, info->renderArea.offset.y, info->renderArea.extent.width, info->renderArea.extent.height);
     }
-    g_beginRp2(cb, info, sb);
+    VkRenderPassBeginInfo own = *info;
+    own.renderPass = sd_begin(&g_sd, info->renderPass, info->framebuffer, info->renderArea.extent.width, info->renderArea.extent.height);
+    g_beginRp2(cb, &own, sb);
 }
 
 static void VKAPI_CALL endrp_wrap(VkCommandBuffer cb) {
@@ -2341,6 +2374,9 @@ static unsigned g_shaderModules;
 static void VKAPI_CALL updatesets_wrap(VkDevice d, uint32_t nw, const VkWriteDescriptorSet* w, uint32_t nc, const VkCopyDescriptorSet* c) {
     for (uint32_t i = 0; i < nw; i++) {
         const VkWriteDescriptorSet* x = &w[i];
+        if (g_sd.watched && x->pImageInfo && (x->descriptorType == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER || x->descriptorType == VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE
+                                              || x->descriptorType == VK_DESCRIPTOR_TYPE_STORAGE_IMAGE || x->descriptorType == VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT))
+            for (uint32_t j = 0; j < x->descriptorCount; j++) sd_sampled(&g_sd, x->pImageInfo[j].imageView);
         if (x->descriptorType == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER && x->pImageInfo) {
             for (uint32_t j = 0; j < x->descriptorCount; j++) {
                 unsigned l = (unsigned)x->pImageInfo[j].imageLayout;
@@ -2987,6 +3023,7 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkCmdSetViewport")) { g_setViewport = (PFN_vkCmdSetViewport)f; return (PFN_vkVoidFunction)setviewport_wrap; }
     if (!strcmp(name, "vkCmdSetScissor")) { g_setScissor = (PFN_vkCmdSetScissor)f; return (PFN_vkVoidFunction)setscissor_wrap; }
     if (!strcmp(name, "vkCreateRenderPass")) { g_createRp = (PFN_vkCreateRenderPass)f; return (PFN_vkVoidFunction)createrp_wrap; }
+    if (!strcmp(name, "vkDestroyRenderPass")) { g_destroyRp = (PFN_vkDestroyRenderPass)f; return (PFN_vkVoidFunction)destroyrp_wrap; }
     if (!strcmp(name, "vkCreateSampler")) { g_createSampler = (PFN_vkCreateSampler)f; return (PFN_vkVoidFunction)createsampler_wrap; }
     if (!strcmp(name, "vkGetPhysicalDeviceProperties")) { g_getProps = (PFN_vkGetPhysicalDeviceProperties)f; return (PFN_vkVoidFunction)getprops_wrap; }
     if (!strcmp(name, "vkCreateRenderPass2") || !strcmp(name, "vkCreateRenderPass2KHR")) { g_createRp2 = (PFN_vkCreateRenderPass2)f; return (PFN_vkVoidFunction)createrp2_wrap; }
