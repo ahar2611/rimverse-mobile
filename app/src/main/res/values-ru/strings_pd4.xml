@@ -36,7 +36,7 @@
     <string name="pd_th_loves">Обожает, когда гладят</string>
     <string name="pd_th_wants">Хочет, чтобы погладили</string>
     <string name="pd_th_berries">%1$d из %2$d ягод</string>
-    <string name="pd_th_left">осталось %1$d</string>
+    <string name="pd_th_left">ещё %1$d</string>
     <string name="pd_th_full">сыт</string>
     <string name="pd_th_opens_discord">Откроется в Discord</string>
     <string name="pd_th_update">Обновить</string>

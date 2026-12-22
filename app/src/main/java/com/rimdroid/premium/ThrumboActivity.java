@@ -289,11 +289,19 @@ public class ThrumboActivity extends AppCompatActivity {
         f.addView(berry, new LinearLayout.LayoutParams(PdUi.dp(c, 22), PdUi.dp(c, 22)));
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-2, -2);
         flp.setMarginStart(PdUi.dp(c, 8));
-        f.addView(PdUi.oneLine(PdUi.text(c, getString(R.string.pd_th_feed), 15, 700, PdUi.ON_PRIMARY)), flp);
-        feedLeft = PdUi.oneLine(PdUi.text(c, "", 12, 600, 0xFF6B655C));
+        TextView feedText = PdUi.oneLine(PdUi.capScale(
+                PdUi.text(c, getString(R.string.pd_th_feed), 15, 700, PdUi.ON_PRIMARY), 15, 1.3f));
+        feedLeft = PdUi.oneLine(PdUi.capScale(PdUi.text(c, "", 12, 600, 0xFF6B655C), 12, 1.3f));
+        // A large system font: the count goes under the word, beside it there's no room.
+        boolean big = PdUi.bigText(c);
+        LinearLayout words = new LinearLayout(c);
+        words.setOrientation(big ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        words.setGravity(big ? Gravity.START : Gravity.CENTER_VERTICAL);
+        words.addView(feedText);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-2, -2);
-        llp.setMarginStart(PdUi.dp(c, 8));
-        f.addView(feedLeft, llp);
+        if (!big) llp.setMarginStart(PdUi.dp(c, 8));
+        words.addView(feedLeft, llp);
+        f.addView(words, flp);
         f.setClickable(true);
         f.setFocusable(true);
         f.setOnClickListener(v -> feed());

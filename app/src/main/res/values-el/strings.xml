@@ -1349,7 +1349,7 @@
     <string name="pd_rp_shot_added">Προστέθηκε · πάτα για αφαίρεση</string>
     <string name="pd_rp_discord">Το όνομά σου στο Discord, για να σου απαντήσουμε (προαιρετικό)</string>
     <string name="pd_rp_info">Τι στέλνεται</string>
-    <string name="pd_rp_share">Κοινοποίηση αντί γι\' αυτό</string>
+    <string name="pd_rp_share">Μόνο κοινοποίηση</string>
     <string name="pd_rp_send">Αποστολή</string>
     <string name="pd_rp_sending">Αποστολή…</string>
     <string name="pd_rp_too_short">Πες μας πρώτα λίγα περισσότερα.</string>
@@ -1578,7 +1578,7 @@
     <string name="pd_th_loves">Λατρεύει τα χάδια</string>
     <string name="pd_th_wants">Θέλει ένα χάδι</string>
     <string name="pd_th_berries">%1$d από %2$d μούρα</string>
-    <string name="pd_th_left">απομένουν %1$d</string>
+    <string name="pd_th_left">ακόμα %1$d</string>
     <string name="pd_th_full">χόρτασε</string>
     <string name="pd_th_opens_discord">Ανοίγει στο Discord</string>
     <string name="pd_th_update">Ενημέρωση</string>

@@ -1403,7 +1403,7 @@
     <string name="pd_rp_shot_added">Pridané · ťukni na odobratie</string>
     <string name="pd_rp_discord">Tvoje meno na Discorde, aby sme mohli odpovedať (nepovinné)</string>
     <string name="pd_rp_info">Čo sa odošle</string>
-    <string name="pd_rp_share">Zdieľať namiesto toho</string>
+    <string name="pd_rp_share">Radšej zdieľať</string>
     <string name="pd_rp_send">Odoslať</string>
     <string name="pd_rp_sending">Odosielanie…</string>
     <string name="pd_rp_too_short">Napíš nám najprv trochu viac.</string>
@@ -1674,7 +1674,7 @@
     <string name="pd_th_loves">Miluje hladkanie</string>
     <string name="pd_th_wants">Chce pohladkať</string>
     <string name="pd_th_berries">Bobule: %1$d z %2$d</string>
-    <string name="pd_th_left">Zostáva: %1$d</string>
+    <string name="pd_th_left">ešte %1$d</string>
     <string name="pd_th_full">sýty</string>
     <string name="pd_th_opens_discord">Otvorí sa v Discorde</string>
     <string name="pd_th_update">Aktualizácia</string>

@@ -191,6 +191,10 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
         hint.setGravity(Gravity.CENTER_VERTICAL);
         hint.setMaxLines(3);
         hint.setPadding(PdUi.dp(this, 6), 0, PdUi.dp(this, 6), 0);
+        // Long languages at a large system font: smaller letters rather than a cut line.
+        int hintMax = Math.round(hint.getTextSize());
+        hint.setAutoSizeTextTypeUniformWithConfiguration(Math.min(PdUi.dp(this, 11), hintMax - 1), hintMax, 1,
+                android.util.TypedValue.COMPLEX_UNIT_PX);
         mid.addView(hint, new FrameLayout.LayoutParams(-1, -1));
         toggle = PdUi.ghostButton(this, "", v -> toggleCurrent());
         PdUi.oneLine(toggle);
