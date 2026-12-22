@@ -162,6 +162,8 @@ public final class LogExporter {
         File logs = new File(userDir, "Logs");
         java.util.List<File> files = new java.util.ArrayList<>(java.util.Arrays.asList(
                 new File(logs, "Player.log"), new File(logs, "Player-prev.log"), new File(gamePath, "dotnet.log"),
+                new File(gamePath, ClrActivity.MEMORY_FILE),        // what the memory was made of, up to the end
+                new File(gamePath, ClrActivity.MEMORY_FILE_PREV),
                 new File(gamePath, "vk_bcdiag.log"),     // libvulkan.so's BC-conversion diagnosis (Mali)
                 new File(gamePath, "vk_pipe.log")));     // libvulkan.so's pipeline/draw diagnosis (Mali icons)
         File[] crashes = new File(userDir, "Crashes").listFiles((d, n) -> n.startsWith("crash-") && n.endsWith(".txt"));

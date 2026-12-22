@@ -431,7 +431,8 @@ public final class DeviceResults {
         prefs().edit().putString(KEY_LAST_GAME, sb.toString()).putString(KEY_LAST_SESSION, s.toString())
                 .putString(KEY_LAST_FPS, (s.has("session") ? s.get("session").getAsLong() : 0) + ","
                         + Math.round(s.get("fpsAvg").getAsDouble()) + "," + low + ","
-                        + (s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0))
+                        + (s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0) + ","
+                        + (s.has("preset") ? s.get("preset").getAsString() : ""))
                 .apply();
     }
 
@@ -482,7 +483,7 @@ public final class DeviceResults {
         }
     }
 
-    private static final String KEY_LAST_FPS = "pd_last_game_fps";   // "session,avg,1% low,minutes"
+    private static final String KEY_LAST_FPS = "pd_last_game_fps";   // "session,avg,1% low,minutes,preset"
     private static final String KEY_SLOW_TIP_AT = "pd_slow_tip_at";
     private static final String KEY_SLOW_TIP_SESSION = "pd_slow_tip_session";
     private static final String KEY_SLOW_TIP_NO = "pd_slow_tip_declined";
@@ -490,7 +491,8 @@ public final class DeviceResults {
 
     /**
      * "Running slow? Try Battery mode" (Dec 19, Arsen): the last colony session of 3+ minutes ran
-     * below 30 fps on average or dipped under 10 (1% low), and the phone isn't on Battery already.
+     * below 30 fps on average or dipped under 10 (1% low), and neither that game nor the phone was on
+     * Battery already (Battery's 30 fps cap averages just under 30, and more Battery won't help).
      * Once per session, at most every 2 days, and never again after two "Not now". Returns
      * {avg, low} of that game, or null when no tip is due. Local only: nothing is sent.
      */
@@ -505,6 +507,7 @@ public final class DeviceResults {
             long session = Long.parseLong(f[0]);
             int avg = Integer.parseInt(f[1]), low = Integer.parseInt(f[2]), min = Integer.parseInt(f[3]);
             if (session == p.getLong(KEY_SLOW_TIP_SESSION, -1) || min < 3) return null;
+            if (f.length > 4 && PerfPreset.BATTERY.equalsIgnoreCase(f[4].trim())) return null;
             // A 1% low of 0 is a whole second without a frame (an autosave, a load), not a slow
             // phone: on the emulator every session had one (check-1219b). Only the average counts then.
             if (avg >= 30 && (low <= 0 || low >= 10)) return null;
