@@ -793,6 +793,26 @@ final class ModsPage {
         addChip(CHIP_ON, R.string.pd_mf_chip_on, on);
         addChip(CHIP_OFF, R.string.pd_mf_chip_off, off);
         if (ups > 0) addChip(CHIP_UPDATES, R.string.pd_mf_chip_updates, ups);
+        chipRow.post(this::fitChips);
+    }
+
+    /**
+     * Long words (Catalan, Greek) pushed Updates past the edge: when the chips don't fit the row,
+     * they get tighter padding and gaps first; only a row that still doesn't fit scrolls (with its fade).
+     */
+    private void fitChips() {
+        int avail = chipBox.getWidth();
+        if (avail <= 0 || chipRow.getChildCount() == 0) return;
+        chipRow.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        if (chipRow.getMeasuredWidth() <= avail) return;
+        for (int i = 0; i < chipRow.getChildCount(); i++) {
+            View v = chipRow.getChildAt(i);
+            v.setPadding(PdUi.dp(c, 10), 0, PdUi.dp(c, 10), 0);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
+            if (i > 0) lp.setMarginStart(PdUi.dp(c, 6));
+            v.setLayoutParams(lp);
+        }
     }
 
     private void addChip(String id, int label, int n) {

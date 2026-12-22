@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Crepuscolo sull\'oceano</string>
     <string name="pd_icon_icefire">Ghiaccio e fuoco</string>
     <string name="pd_icon_toxic">Ricaduta tossica</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s è pronto</string>
+    <string name="pd_upd_meta">%1$s · le tue colonie e impostazioni restano</string>
+    <string name="pd_upd_meta_plain">Le tue colonie e impostazioni restano</string>
+    <string name="pd_upd_later">Più tardi</string>
+    <string name="pd_upd_go">Aggiorna</string>
+    <string name="pd_upd_downloading">Download di %1$d su %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Download in corso</string>
+    <string name="pd_upd_install_ready">Pronto da installare</string>
+    <string name="pd_upd_install_hint">Android ti chiederà di confermare l\'aggiornamento.</string>
+    <string name="pd_upd_failed">Il download dell\'aggiornamento non è finito. Riprova tra un momento.</string>
+    <string name="pd_set_updates">Cerca aggiornamenti</string>
+    <string name="pd_set_updates_meta">All\'apertura dell\'app, al massimo ogni 2 ore</string>
+    <string name="pd_set_beta">Ricevi gli aggiornamenti beta</string>
+    <string name="pd_set_beta_meta">Le novità prima di tutti</string>
+    <string name="pd_link_discord_beta">Chat e notizie della beta</string>
+    <string name="pd_set_app_current">Aggiornato</string>
+    <string name="pd_set_app_new">%1$s pronto</string>
+    <string name="pd_upd_title_beta">La beta di Rimverse %1$s è pronta</string>
+    <string name="pd_start_saves">Recupero dei tuoi salvataggi</string>
+    <string name="pd_start_step_game">Avvio del gioco</string>
+    <string name="pd_start_step_files">Caricamento dei file di gioco</string>
+    <string name="pd_start_step_mods">Caricamento delle mod</string>
+    <string name="pd_start_step_last">Quasi pronto</string>
+    <string name="pd_rp_privacy">Come vengono gestite le segnalazioni: Privacy  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s non può girare qui</string>
+    <string name="pd_old_game_meta">Rimverse Mobile usa RimWorld 1.7. Scarica la 1.7 con il tuo account Steam o aggiungi una copia del gioco 1.7.</string>
+    <string name="pd_old_game_get">Ottieni RimWorld 1.7</string>
 </resources>

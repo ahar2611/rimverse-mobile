@@ -153,12 +153,12 @@ public final class GameLanguage {
             if (game == null || game.equals(synced)) return false;
             String tag = launcherTag(game);
             LocaleList app = appLocales(c), sys = systemLocales(c);
-            String phone = sys.isEmpty() ? "en" : sys.get(0).getLanguage();
+            String phone = sys.isEmpty() ? "en" : launcherLanguage(sys.get(0));
             String key = launcherKey(c);
             boolean changed = false;
             if (tag != null) {
-                String want = Locale.forLanguageTag(tag).getLanguage();
-                String shown = shownLanguage(app.isEmpty() ? phone : app.get(0).getLanguage());
+                String want = launcherLanguage(Locale.forLanguageTag(tag));
+                String shown = shownLanguage(app.isEmpty() ? phone : launcherLanguage(app.get(0)));
                 if (!want.equals(shown)) {
                     LocaleManager lm = c.getSystemService(LocaleManager.class);
                     if (lm != null) {
@@ -180,8 +180,22 @@ public final class GameLanguage {
 
     /** The language the launcher shows for a locale's language: its own, or English. */
     private static String shownLanguage(String lang) {
-        for (String[] l : LAUNCHER) if (Locale.forLanguageTag(l[0]).getLanguage().equals(lang)) return lang;
+        for (String[] l : LAUNCHER) if (launcherLanguage(Locale.forLanguageTag(l[0])).equals(lang)) return lang;
         return "en";
+    }
+
+    /**
+     * A locale as the launcher tells its languages apart: the language, except Chinese, which is
+     * zh-CN or zh-TW by its script or region. Comparing bare languages made Simplified and Traditional
+     * "the same", so switching between them in the game never reached the launcher (Dec 21 check).
+     */
+    static String launcherLanguage(Locale l) {
+        String lang = l.getLanguage();
+        if (!"zh".equals(lang)) return lang;
+        String script = l.getScript(), country = l.getCountry();
+        boolean traditional = !script.isEmpty() ? "Hant".equals(script)
+                : "TW".equals(country) || "HK".equals(country) || "MO".equals(country);
+        return traditional ? "zh-TW" : "zh-CN";
     }
 
     private static String english(List<String> installed) {

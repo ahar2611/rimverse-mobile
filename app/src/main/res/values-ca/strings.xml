@@ -898,8 +898,8 @@
     <string name="pd_mf_select_all">Selecciona-ho tot</string>
     <string name="pd_mf_none_pick">Neteja</string>
     <string name="pd_mf_chip_all">Tots</string>
-    <string name="pd_mf_chip_on">Activats</string>
-    <string name="pd_mf_chip_off">Desactivats</string>
+    <string name="pd_mf_chip_on">Actius</string>
+    <string name="pd_mf_chip_off">Inactius</string>
     <string name="pd_mf_chip_updates">Actualitzacions</string>
     <string name="pd_mf_move">Mou</string>
     <string name="pd_mf_turn_on">Activa</string>
@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Oceà al capvespre</string>
     <string name="pd_icon_icefire">Gel i foc</string>
     <string name="pd_icon_toxic">Pluja tòxica</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s ja és a punt</string>
+    <string name="pd_upd_meta">%1$s · les teves colònies i la configuració es queden</string>
+    <string name="pd_upd_meta_plain">Les teves colònies i la configuració es queden</string>
+    <string name="pd_upd_later">Més tard</string>
+    <string name="pd_upd_go">Actualitza</string>
+    <string name="pd_upd_downloading">Baixant %1$d de %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Baixant</string>
+    <string name="pd_upd_install_ready">A punt per instal·lar</string>
+    <string name="pd_upd_install_hint">Android et demanarà que confirmis l\'actualització.</string>
+    <string name="pd_upd_failed">L\'actualització no s\'ha acabat de baixar. Torna-ho a provar d\'aquí a un moment.</string>
+    <string name="pd_set_updates">Cerca actualitzacions</string>
+    <string name="pd_set_updates_meta">En obrir l\'aplicació, com a molt cada 2 hores</string>
+    <string name="pd_set_beta">Rep les actualitzacions beta</string>
+    <string name="pd_set_beta_meta">Les novetats primer, abans que ningú</string>
+    <string name="pd_link_discord_beta">Xat i notícies de la beta</string>
+    <string name="pd_set_app_current">Al dia</string>
+    <string name="pd_set_app_new">%1$s a punt</string>
+    <string name="pd_upd_title_beta">La beta de Rimverse %1$s ja és a punt</string>
+    <string name="pd_start_saves">Obtenint les teves partides</string>
+    <string name="pd_start_step_game">Iniciant el joc</string>
+    <string name="pd_start_step_files">Carregant els fitxers del joc</string>
+    <string name="pd_start_step_mods">Carregant els mods</string>
+    <string name="pd_start_step_last">Gairebé a punt</string>
+    <string name="pd_rp_privacy">Com es tracten els informes: Privadesa  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s no funciona aquí</string>
+    <string name="pd_old_game_meta">Rimverse Mobile funciona amb RimWorld 1.7. Baixa la 1.7 amb el teu compte de Steam o afegeix una còpia del joc 1.7.</string>
+    <string name="pd_old_game_get">Obtén RimWorld 1.7</string>
 </resources>

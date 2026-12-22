@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Ookean videvikus</string>
     <string name="pd_icon_icefire">Jää ja tuli</string>
     <string name="pd_icon_toxic">Mürgine sade</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s on valmis</string>
+    <string name="pd_upd_meta">%1$s · su kolooniad ja seaded jäävad alles</string>
+    <string name="pd_upd_meta_plain">Su kolooniad ja seaded jäävad alles</string>
+    <string name="pd_upd_later">Hiljem</string>
+    <string name="pd_upd_go">Uuenda</string>
+    <string name="pd_upd_downloading">Laadin alla %1$d / %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Laadin alla</string>
+    <string name="pd_upd_install_ready">Valmis paigaldamiseks</string>
+    <string name="pd_upd_install_hint">Android palub sul uuenduse kinnitada.</string>
+    <string name="pd_upd_failed">Uuenduse allalaadimine jäi pooleli. Proovi hetke pärast uuesti.</string>
+    <string name="pd_set_updates">Otsi uuendusi</string>
+    <string name="pd_set_updates_meta">Rakenduse avamisel, kõige rohkem iga 2 tunni järel</string>
+    <string name="pd_set_beta">Saa beetauuendusi</string>
+    <string name="pd_set_beta_meta">Uued asjad enne kõiki teisi</string>
+    <string name="pd_link_discord_beta">Beeta vestlus ja uudised</string>
+    <string name="pd_set_app_current">Ajakohane</string>
+    <string name="pd_set_app_new">%1$s valmis</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s beeta on valmis</string>
+    <string name="pd_start_saves">Toon su salvestused</string>
+    <string name="pd_start_step_game">Käivitan mängu</string>
+    <string name="pd_start_step_files">Laadin mängufaile</string>
+    <string name="pd_start_step_mods">Laadin mode</string>
+    <string name="pd_start_step_last">Peaaegu valmis</string>
+    <string name="pd_rp_privacy">Kuidas raporteid käsitletakse: Privaatsus  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s siin ei käivitu</string>
+    <string name="pd_old_game_meta">Rimverse Mobile kasutab RimWorldi 1.7. Laadi 1.7 alla oma Steami kontoga või lisa mängu 1.7 koopia.</string>
+    <string name="pd_old_game_get">Hangi RimWorld 1.7</string>
 </resources>

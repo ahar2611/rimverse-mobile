@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Oceaanschemer</string>
     <string name="pd_icon_icefire">IJs en vuur</string>
     <string name="pd_icon_toxic">Giftige neerslag</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s staat klaar</string>
+    <string name="pd_upd_meta">%1$s · je kolonies en instellingen blijven</string>
+    <string name="pd_upd_meta_plain">Je kolonies en instellingen blijven</string>
+    <string name="pd_upd_later">Later</string>
+    <string name="pd_upd_go">Bijwerken</string>
+    <string name="pd_upd_downloading">%1$d van %2$d MB gedownload</string>
+    <string name="pd_upd_downloading_plain">Downloaden</string>
+    <string name="pd_upd_install_ready">Klaar om te installeren</string>
+    <string name="pd_upd_install_hint">Android vraagt je de update te bevestigen.</string>
+    <string name="pd_upd_failed">De update is niet helemaal gedownload. Probeer het zo opnieuw.</string>
+    <string name="pd_set_updates">Zoeken naar updates</string>
+    <string name="pd_set_updates_meta">Bij het openen van de app, hooguit elke 2 uur</string>
+    <string name="pd_set_beta">Bèta-updates ontvangen</string>
+    <string name="pd_set_beta_meta">Nieuwe dingen eerst, voor iedereen</string>
+    <string name="pd_link_discord_beta">Bèta-chat en nieuws</string>
+    <string name="pd_set_app_current">Bijgewerkt</string>
+    <string name="pd_set_app_new">%1$s klaar</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s bèta staat klaar</string>
+    <string name="pd_start_saves">Je opslagen ophalen</string>
+    <string name="pd_start_step_game">Het spel starten</string>
+    <string name="pd_start_step_files">Spelbestanden laden</string>
+    <string name="pd_start_step_mods">Mods laden</string>
+    <string name="pd_start_step_last">Bijna klaar</string>
+    <string name="pd_rp_privacy">Hoe meldingen worden behandeld: Privacy  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s werkt hier niet</string>
+    <string name="pd_old_game_meta">Rimverse Mobile draait RimWorld 1.7. Download 1.7 met je Steam-account of voeg een kopie van het spel in 1.7 toe.</string>
+    <string name="pd_old_game_get">RimWorld 1.7 ophalen</string>
 </resources>

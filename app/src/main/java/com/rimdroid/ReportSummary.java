@@ -183,6 +183,9 @@ public final class ReportSummary {
                     findings.add("The last exit was a Java crash in the launcher: the stack is in logcat.txt / crash log.");
                     break;
                 default:
+                    if (isMemoryLimit(last))
+                        findings.add("Android 17's per-app memory limit closed the game at the last exit (MemoryLimiter):"
+                                + " set texture compression to Low or Ultra low, fewer texture-heavy mods, smaller map.");
                     break;
             }
             // Memory kills of the game a few exits back, not only the last one: a player who kept retrying
@@ -190,8 +193,9 @@ public final class ReportSummary {
             // (Vehicle Framework + 50 mods on 8 GB, 2026-12-03: five kills in half an hour, then a SIGABRT).
             int kills = 0;
             for (ApplicationExitInfo e : exits)
-                if (e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY && isGameExit(e)) kills++;
-            if (kills >= 2 && last.getReason() != ApplicationExitInfo.REASON_LOW_MEMORY)
+                if ((e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY || isMemoryLimit(e)) && isGameExit(e)) kills++;
+            boolean lastWasMemory = last.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY || isMemoryLimit(last);
+            if (kills >= 2 && !lastWasMemory)
                 findings.add("Android closed the game for memory " + kills + " times in the last " + exits.size()
                         + " exits (often while loading mods): close other apps, set texture compression to Ultra low,"
                         + " fewer texture-heavy mods.");
@@ -257,6 +261,17 @@ public final class ReportSummary {
         }
     }
 
+    /**
+     * Android 17's per-app memory limit (Pixel first, other makers through 2027): past its budget an app is
+     * swapped to zRAM (stutters), then killed with REASON_OTHER and a description containing
+     * "MemoryLimiter:AnonSwap" (developer.android.com, "App memory limits"). Not a low-memory kill.
+     */
+    public static boolean isMemoryLimit(ApplicationExitInfo e) {
+        if (e == null || e.getReason() != ApplicationExitInfo.REASON_OTHER) return false;
+        String d = e.getDescription();
+        return d != null && d.contains("MemoryLimiter");
+    }
+
     /** The game's process: the 1.7 (:clr) or native (:unity) one, or the main one when it was big (box64 runs
      *  the game in the launcher's process). A launcher idling in the background is killed for memory all the time. */
     private static boolean isGameExit(ApplicationExitInfo e) {
@@ -279,7 +294,7 @@ public final class ReportSummary {
             case ApplicationExitInfo.REASON_DEPENDENCY_DIED: return "a process it depended on died";
             case ApplicationExitInfo.REASON_PACKAGE_UPDATED: return "the app was updated";
             case ApplicationExitInfo.REASON_PERMISSION_CHANGE: return "a permission was changed";
-            default: return "reason " + e.getReason();
+            default: return isMemoryLimit(e) ? "MEMORY LIMIT kill (Android 17)" : "reason " + e.getReason();
         }
     }
 

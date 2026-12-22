@@ -1595,4 +1595,33 @@
     <string name="pd_icon_ocean">海の夕暮れ</string>
     <string name="pd_icon_icefire">氷と炎</string>
     <string name="pd_icon_toxic">有毒降下物</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s の準備ができました</string>
+    <string name="pd_upd_meta">%1$s · コロニーと設定はそのままです</string>
+    <string name="pd_upd_meta_plain">コロニーと設定はそのままです</string>
+    <string name="pd_upd_later">あとで</string>
+    <string name="pd_upd_go">アップデート</string>
+    <string name="pd_upd_downloading">ダウンロード中 %1$d / %2$d MB</string>
+    <string name="pd_upd_downloading_plain">ダウンロード中</string>
+    <string name="pd_upd_install_ready">インストールの準備完了</string>
+    <string name="pd_upd_install_hint">Android からアップデートの確認を求められます。</string>
+    <string name="pd_upd_failed">アップデートのダウンロードが完了しませんでした。少ししてからもう一度お試しください。</string>
+    <string name="pd_set_updates">アップデートを確認</string>
+    <string name="pd_set_updates_meta">アプリを開いたとき、最大 2 時間ごと</string>
+    <string name="pd_set_beta">ベータ版のアップデートを受け取る</string>
+    <string name="pd_set_beta_meta">新機能を誰よりも先に</string>
+    <string name="pd_link_discord_beta">ベータのチャットとニュース</string>
+    <string name="pd_set_app_current">最新です</string>
+    <string name="pd_set_app_new">%1$s の準備完了</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s ベータの準備ができました</string>
+    <string name="pd_start_saves">セーブを取得中</string>
+    <string name="pd_start_step_game">ゲームを起動中</string>
+    <string name="pd_start_step_files">ゲームファイルを読み込み中</string>
+    <string name="pd_start_step_mods">Mod を読み込み中</string>
+    <string name="pd_start_step_last">もうすぐです</string>
+    <string name="pd_rp_privacy">レポートの扱いについて: プライバシー  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s はここでは動きません</string>
+    <string name="pd_old_game_meta">Rimverse Mobile は RimWorld 1.7 で動きます。Steam アカウントで 1.7 をダウンロードするか、1.7 のゲームのコピーを追加してください。</string>
+    <string name="pd_old_game_get">RimWorld 1.7 を入手</string>
 </resources>

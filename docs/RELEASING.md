@@ -139,3 +139,21 @@ To stop the app offering a bad update while the fix is made, edit that release a
 **Set as a pre-release**. The stable update check reads only the latest full release, so it goes
 back to offering the previous one. Players already on the bad version keep it until the fix lands.
 Never delete it.
+
+## Mod updates between launcher releases (Mobile UI channel)
+
+A new phone-checked mod tag doesn't need a new launcher. Within the hour, the **Mobile UI channel**
+workflow builds that tag into `RimWorldMobileUI.zip` (the same folders the APK bundles, never
+`Source`), keeps it on the `mobile-ui-channel` branch, and names it in `downloads/mobile-ui.json`.
+Launchers whose APK carries a mod tag check that file every 2 hours and use the zip when it's newer
+than their own copy (`MobileUiUpdate`). A downloaded copy that twice ends without the mod's INIT is
+dropped on that phone, which goes back to the APK's copy.
+
+- A mod that needs a newer launcher: put its versionCode (e.g. `405`) in a `LAUNCHER_MIN` file at
+  the mod repository's root before tagging, or give `min_launcher` when running the workflow by
+  hand. Without either it goes to every launcher (the native bridge already lets each side use only
+  what both know).
+- A bad mod tag: run the workflow by hand with the last good `tag`. That pins the channel (the
+  hourly run leaves it) and phones drop the newer download. Or tick `pull`: every phone goes back to
+  the mod inside its launcher. A run with everything empty publishes the newest tag and lifts both.
+- Never edit `downloads/mobile-ui.json` or the `mobile-ui-channel` branch by hand.

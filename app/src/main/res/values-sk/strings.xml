@@ -1739,4 +1739,33 @@
     <string name="pd_icon_ocean">Súmrak nad oceánom</string>
     <string name="pd_icon_icefire">Ľad a oheň</string>
     <string name="pd_icon_toxic">Toxický spad</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s je pripravený</string>
+    <string name="pd_upd_meta">%1$s · tvoje kolónie a nastavenia zostanú</string>
+    <string name="pd_upd_meta_plain">Tvoje kolónie a nastavenia zostanú</string>
+    <string name="pd_upd_later">Neskôr</string>
+    <string name="pd_upd_go">Aktualizovať</string>
+    <string name="pd_upd_downloading">Sťahovanie %1$d z %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Sťahovanie</string>
+    <string name="pd_upd_install_ready">Pripravené na inštaláciu</string>
+    <string name="pd_upd_install_hint">Android ťa požiada o potvrdenie aktualizácie.</string>
+    <string name="pd_upd_failed">Aktualizácia sa nestihla stiahnuť. Skús to o chvíľu znova.</string>
+    <string name="pd_set_updates">Hľadať aktualizácie</string>
+    <string name="pd_set_updates_meta">Pri otvorení aplikácie, najviac každé 2 hodiny</string>
+    <string name="pd_set_beta">Dostávať beta aktualizácie</string>
+    <string name="pd_set_beta_meta">Novinky skôr ako ostatní</string>
+    <string name="pd_link_discord_beta">Beta chat a novinky</string>
+    <string name="pd_set_app_current">Aktuálne</string>
+    <string name="pd_set_app_new">%1$s pripravené</string>
+    <string name="pd_upd_title_beta">Beta Rimverse %1$s je pripravená</string>
+    <string name="pd_start_saves">Načítavame tvoje uložené hry</string>
+    <string name="pd_start_step_game">Spúšťame hru</string>
+    <string name="pd_start_step_files">Načítavame súbory hry</string>
+    <string name="pd_start_step_mods">Načítavame módy</string>
+    <string name="pd_start_step_last">Takmer hotovo</string>
+    <string name="pd_rp_privacy">Ako sa narába s hláseniami: Súkromie  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s tu nepobeží</string>
+    <string name="pd_old_game_meta">Rimverse Mobile beží s RimWorldom 1.7. Stiahni si 1.7 so svojím účtom Steam alebo pridaj kópiu hry 1.7.</string>
+    <string name="pd_old_game_get">Získať RimWorld 1.7</string>
 </resources>

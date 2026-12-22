@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Óceáni alkony</string>
     <string name="pd_icon_icefire">Jég és tűz</string>
     <string name="pd_icon_toxic">Mérgező csapadék</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">A Rimverse %1$s kész</string>
+    <string name="pd_upd_meta">%1$s · a kolóniáid és beállításaid maradnak</string>
+    <string name="pd_upd_meta_plain">A kolóniáid és beállításaid maradnak</string>
+    <string name="pd_upd_later">Később</string>
+    <string name="pd_upd_go">Frissítés</string>
+    <string name="pd_upd_downloading">Letöltés: %1$d / %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Letöltés</string>
+    <string name="pd_upd_install_ready">Telepítésre kész</string>
+    <string name="pd_upd_install_hint">Az Android megkér, hogy erősítsd meg a frissítést.</string>
+    <string name="pd_upd_failed">A frissítés letöltése nem fejeződött be. Próbáld újra egy kicsit később.</string>
+    <string name="pd_set_updates">Frissítések keresése</string>
+    <string name="pd_set_updates_meta">Az app megnyitásakor, legfeljebb 2 óránként</string>
+    <string name="pd_set_beta">Béta frissítések kérése</string>
+    <string name="pd_set_beta_meta">Az újdonságok elsőként, mindenki más előtt</string>
+    <string name="pd_link_discord_beta">Béta csevegés és hírek</string>
+    <string name="pd_set_app_current">Naprakész</string>
+    <string name="pd_set_app_new">%1$s kész</string>
+    <string name="pd_upd_title_beta">A Rimverse %1$s béta kész</string>
+    <string name="pd_start_saves">A mentéseid lekérése</string>
+    <string name="pd_start_step_game">A játék indítása</string>
+    <string name="pd_start_step_files">Játékfájlok betöltése</string>
+    <string name="pd_start_step_mods">Modok betöltése</string>
+    <string name="pd_start_step_last">Mindjárt kész</string>
+    <string name="pd_rp_privacy">Hogyan kezeljük a jelentéseket: Adatvédelem  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">A RimWorld %1$s itt nem fut</string>
+    <string name="pd_old_game_meta">A Rimverse Mobile a RimWorld 1.7-et futtatja. Töltsd le az 1.7-et a Steam-fiókoddal, vagy adj hozzá egy 1.7-es játékpéldányt.</string>
+    <string name="pd_old_game_get">RimWorld 1.7 beszerzése</string>
 </resources>

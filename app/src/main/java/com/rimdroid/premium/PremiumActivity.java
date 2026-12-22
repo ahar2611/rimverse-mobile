@@ -263,6 +263,7 @@ public class PremiumActivity extends AppCompatActivity {
         ModNotes.refreshInBackground(this);
         PhoneClasses.refreshInBackground(this);   // X8: the phone class list from rimverse.app
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
+        MobileUiUpdate.checkInBackground(this);   // Mobile UI mod updates between launcher releases
         ModUpdater.autoInBackground(this);   // Settings > Downloads > Update mods automatically (off by default)
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
@@ -1102,6 +1103,17 @@ public class PremiumActivity extends AppCompatActivity {
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null) { startActivity(new Intent(this, WelcomeActivity.class)); return; }
         File gameDir = new File(gi.getGamePath());
+        String version = com.rimdroid.GameBuilds.installedVersion(gameDir);
+        if (!DotnetEngine.isWaylith(gi) && com.rimdroid.Versions.tooOld(version)) {
+            // A 1.6 (or older) copy went to the classic launcher and crashed after the menu (beta.4 report,
+            // Dec 21). Rimverse runs RimWorld 1.7 only (Arsen, Dec 20): say so instead.
+            new Sheet(this, getString(R.string.pd_old_game_title, version)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
+                    .message(getString(R.string.pd_old_game_meta))
+                    .confirm(getString(R.string.pd_old_game_get), false, () ->
+                            startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)))
+                    .show();
+            return;
+        }
         boolean direct = DotnetEngine.isWaylith(gi) && DotnetEngine.isAvailable(this)
                 && gi.missingCoreFiles().isEmpty();
         if (!direct) {
@@ -1137,6 +1149,7 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             SafeStart.settle(app, gameDir);
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
+            MobileUiUpdate.beforeStart(app);
             BundledMobileUiMod.sync(app, gameDir);
             if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());

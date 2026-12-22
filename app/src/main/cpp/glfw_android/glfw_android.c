@@ -259,6 +259,13 @@ static int32_t g_hintTids[2];
 static int g_hintN;
 static _Atomic long long g_hintTargetNs = 16666667;   // the frame budget: 1 s / the fps the launcher wants
 static long long g_hintTold;
+// Paused (2026-12-21): while the game sits paused at the screen's slowest rate, the session asks for power
+// efficiency (Android 15+, APerformanceHint_setPreferPowerEfficiency), so the scheduler keeps it on
+// efficient cores and low clocks instead of boosting for frames nobody needs fast. Looked up at run time:
+// the app's minSdk is 33. Off with the rest of ADPF (RIMVERSE_ADPF=0).
+static _Atomic int g_hintEfficient;         // what the launcher wants: 1 while paused
+static int g_hintEfficientTold;             // what the session was told (a new session starts at 0)
+typedef int (*PFN_hint_power_eff)(APerformanceHintSession*, bool);
 
 static void hint_threads_priority(void) {
     for (int i = 0; i < g_hintN; i++) {
@@ -281,6 +288,7 @@ static void hint_start(void) {
     APerformanceHintManager* m = APerformanceHint_getManager();
     g_hint = m ? APerformanceHint_createSession(m, g_hintTids, (size_t)g_hintN, g_hintTargetNs) : NULL;
     g_hintTold = g_hintTargetNs;
+    g_hintEfficientTold = 0;
     g_hintState = g_hint ? 1 : -1;
     LOGI("perf: ADPF hint session %s (threads %d%s%d, budget %lld us)", g_hint ? "on" : "not available",
          (int)me, g_hintN > 1 ? " + game " : "", g_hintN > 1 ? gt : 0, g_hintTargetNs / 1000);
@@ -471,8 +479,32 @@ API void rd_frame_work(long long ns) {
         APerformanceHint_updateTargetWorkDuration(g_hint, t);
         g_hintTold = t;
     }
+    int eff = g_hintEfficient;
+    if (eff != g_hintEfficientTold) {
+        static PFN_hint_power_eff setEff;
+        static int looked;
+        if (!looked) {
+            looked = 1;
+            setEff = (PFN_hint_power_eff)dlsym(RTLD_DEFAULT, "APerformanceHint_setPreferPowerEfficiency");
+            if (!setEff) LOGI("perf: power-efficiency hint not available (Android 15+)");
+        }
+        if (setEff) {
+            int r = setEff(g_hint, eff != 0);
+            LOGI("perf: prefer power efficiency %s%s", eff ? "on (paused)" : "off", r == 0 ? "" : " (refused)");
+        }
+        g_hintEfficientTold = eff;
+    }
     if (ns > 0 && ns < 2000000000LL) APerformanceHint_reportActualWorkDuration(g_hint, ns);
 }
+
+// 1 while the game sits paused at the screen's slowest rate (ClrActivity.perfTick), 0 otherwise.
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintEfficient(JNIEnv* env, jclass c, jboolean on) {
+    (void)env; (void)c;
+    g_hintEfficient = on ? 1 : 0;
+}
+
+// The frame budget the launcher wants now (1 s / its fps), for the frame pacing in libvulkan.so.
+API long long rd_frame_target_ns(void) { return g_hintTargetNs; }
 
 // The fps the launcher wants now (0 or less: 60). ClrActivity calls it with every frame-rate change.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintFps(JNIEnv* env, jclass c, jint fps) {

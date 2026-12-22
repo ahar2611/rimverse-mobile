@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Havskumring</string>
     <string name="pd_icon_icefire">Is og ild</string>
     <string name="pd_icon_toxic">Giftig nedfall</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s er klar</string>
+    <string name="pd_upd_meta">%1$s · koloniene og innstillingene dine blir værende</string>
+    <string name="pd_upd_meta_plain">Koloniene og innstillingene dine blir værende</string>
+    <string name="pd_upd_later">Senere</string>
+    <string name="pd_upd_go">Oppdater</string>
+    <string name="pd_upd_downloading">Laster ned %1$d av %2$d MB</string>
+    <string name="pd_upd_downloading_plain">Laster ned</string>
+    <string name="pd_upd_install_ready">Klar til å installeres</string>
+    <string name="pd_upd_install_hint">Android ber deg bekrefte oppdateringen.</string>
+    <string name="pd_upd_failed">Oppdateringen ble ikke ferdig nedlastet. Prøv igjen om litt.</string>
+    <string name="pd_set_updates">Se etter oppdateringer</string>
+    <string name="pd_set_updates_meta">Når du åpner appen, høyst hver 2. time</string>
+    <string name="pd_set_beta">Få betaoppdateringer</string>
+    <string name="pd_set_beta_meta">Nytt først, før alle andre</string>
+    <string name="pd_link_discord_beta">Betachat og nyheter</string>
+    <string name="pd_set_app_current">Oppdatert</string>
+    <string name="pd_set_app_new">%1$s klar</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s beta er klar</string>
+    <string name="pd_start_saves">Henter de lagrede spillene dine</string>
+    <string name="pd_start_step_game">Starter spillet</string>
+    <string name="pd_start_step_files">Laster inn spillfiler</string>
+    <string name="pd_start_step_mods">Laster inn moder</string>
+    <string name="pd_start_step_last">Nesten klar</string>
+    <string name="pd_rp_privacy">Slik håndteres rapporter: Personvern  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s kan ikke kjøre her</string>
+    <string name="pd_old_game_meta">Rimverse Mobile kjører RimWorld 1.7. Last ned 1.7 med Steam-kontoen din, eller legg til en kopi av spillet i versjon 1.7.</string>
+    <string name="pd_old_game_get">Hent RimWorld 1.7</string>
 </resources>

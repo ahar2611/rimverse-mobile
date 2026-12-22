@@ -1739,4 +1739,33 @@
     <string name="pd_icon_ocean">Сутінки над океаном</string>
     <string name="pd_icon_icefire">Лід і полум\'я</string>
     <string name="pd_icon_toxic">Токсичні опади</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s готовий</string>
+    <string name="pd_upd_meta">%1$s · твої колонії й налаштування залишаться</string>
+    <string name="pd_upd_meta_plain">Твої колонії й налаштування залишаться</string>
+    <string name="pd_upd_later">Пізніше</string>
+    <string name="pd_upd_go">Оновити</string>
+    <string name="pd_upd_downloading">Завантаження: %1$d з %2$d МБ</string>
+    <string name="pd_upd_downloading_plain">Завантаження</string>
+    <string name="pd_upd_install_ready">Готово до встановлення</string>
+    <string name="pd_upd_install_hint">Android попросить підтвердити оновлення.</string>
+    <string name="pd_upd_failed">Оновлення не довантажилося. Спробуй ще раз трохи згодом.</string>
+    <string name="pd_set_updates">Перевіряти оновлення</string>
+    <string name="pd_set_updates_meta">Під час відкриття застосунку, не частіше ніж раз на 2 години</string>
+    <string name="pd_set_beta">Отримувати бета-оновлення</string>
+    <string name="pd_set_beta_meta">Нове раніше за всіх</string>
+    <string name="pd_link_discord_beta">Бета-чат і новини</string>
+    <string name="pd_set_app_current">Актуальна версія</string>
+    <string name="pd_set_app_new">%1$s готова</string>
+    <string name="pd_upd_title_beta">Бета Rimverse %1$s готова</string>
+    <string name="pd_start_saves">Отримуємо твої збереження</string>
+    <string name="pd_start_step_game">Запуск гри</string>
+    <string name="pd_start_step_files">Завантаження файлів гри</string>
+    <string name="pd_start_step_mods">Завантаження модів</string>
+    <string name="pd_start_step_last">Майже готово</string>
+    <string name="pd_rp_privacy">Як обробляються звіти: Конфіденційність  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s тут не запуститься</string>
+    <string name="pd_old_game_meta">Rimverse Mobile працює з RimWorld 1.7. Завантаж 1.7 через свій акаунт Steam або додай копію гри 1.7.</string>
+    <string name="pd_old_game_get">Отримати RimWorld 1.7</string>
 </resources>

@@ -1643,4 +1643,33 @@
     <string name="pd_icon_ocean">Meren hämärä</string>
     <string name="pd_icon_icefire">Jää ja tuli</string>
     <string name="pd_icon_toxic">Myrkkylaskeuma</string>
+    <!-- Update card, beta switch, start cover and report privacy line (were English only until Dec 21). -->
+    <string name="pd_upd_title">Rimverse %1$s on valmis</string>
+    <string name="pd_upd_meta">%1$s · siirtokuntasi ja asetuksesi säilyvät</string>
+    <string name="pd_upd_meta_plain">Siirtokuntasi ja asetuksesi säilyvät</string>
+    <string name="pd_upd_later">Myöhemmin</string>
+    <string name="pd_upd_go">Päivitä</string>
+    <string name="pd_upd_downloading">Ladataan %1$d / %2$d Mt</string>
+    <string name="pd_upd_downloading_plain">Ladataan</string>
+    <string name="pd_upd_install_ready">Valmis asennettavaksi</string>
+    <string name="pd_upd_install_hint">Android pyytää sinua vahvistamaan päivityksen.</string>
+    <string name="pd_upd_failed">Päivityksen lataus ei valmistunut. Yritä hetken päästä uudelleen.</string>
+    <string name="pd_set_updates">Tarkista päivitykset</string>
+    <string name="pd_set_updates_meta">Kun avaat sovelluksen, enintään 2 tunnin välein</string>
+    <string name="pd_set_beta">Hae beetapäivitykset</string>
+    <string name="pd_set_beta_meta">Uutuudet ensimmäisenä, ennen muita</string>
+    <string name="pd_link_discord_beta">Beetan chat ja uutiset</string>
+    <string name="pd_set_app_current">Ajan tasalla</string>
+    <string name="pd_set_app_new">%1$s valmiina</string>
+    <string name="pd_upd_title_beta">Rimverse %1$s -beeta on valmis</string>
+    <string name="pd_start_saves">Haetaan tallennuksiasi</string>
+    <string name="pd_start_step_game">Käynnistetään peliä</string>
+    <string name="pd_start_step_files">Ladataan pelitiedostoja</string>
+    <string name="pd_start_step_mods">Ladataan modeja</string>
+    <string name="pd_start_step_last">Melkein valmista</string>
+    <string name="pd_rp_privacy">Näin raportteja käsitellään: Tietosuoja  ›</string>
+    <!-- RimWorld 1.6 or older copy (Dec 21). -->
+    <string name="pd_old_game_title">RimWorld %1$s ei toimi täällä</string>
+    <string name="pd_old_game_meta">Rimverse Mobile käyttää RimWorldin versiota 1.7. Lataa 1.7 Steam-tililläsi tai lisää pelin 1.7-kopio.</string>
+    <string name="pd_old_game_get">Hae RimWorld 1.7</string>
 </resources>

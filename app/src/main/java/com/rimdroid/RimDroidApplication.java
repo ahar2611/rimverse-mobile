@@ -20,6 +20,7 @@ public class RimDroidApplication extends Application {
         installCrashLogger();          // FIRST — so even early-startup crashes get recorded
         installFullBouncyCastle();
         AppStorage.init(this);
+        com.rimdroid.premium.TextFitAudit.install(this);   // test builds only: the language tour's text check
         LauncherPreferences.init(this);
         // Fix up any already-installed 1.6 instances whose UnityPlayer.so is a known-bad build
         // (see RimWorldInstanceSetup / memory unityplayer_4871_swap). Off the UI thread: this

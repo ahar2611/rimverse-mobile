@@ -1,0 +1,207 @@
+# Mobile UI channel: mod updates that reach players without a new launcher (Lanney, Dec 21).
+#
+# Every hour this looks for a new phone-checked mod tag (mod-X.Y.Z) in the private mod repository.
+# A new one is built into RimWorldMobileUI.zip (only the folders the APK bundles too: About,
+# Assemblies, Defs, Languages, Textures, Sounds, Patches, Fonts, LoadFolders.xml; never Source),
+# kept as the only file on this repository's mobile-ui-channel branch (force-pushed, so old zips
+# don't pile up), and downloads/mobile-ui.json on master names it: version, url (by commit, so it
+# never changes under a phone), sha256, size and minLauncher. The launcher (MobileUiUpdate) reads
+# that file every 2 hours and uses the zip when it's newer than the mod inside its own APK.
+#
+# By hand (Actions > Mobile UI channel > Run workflow):
+#  - empty: publish the newest tag now (and lift a pin or pull).
+#  - tag: publish that tag. An older one pins the channel there (rollback): the hourly run leaves
+#    it alone until a run with tag empty. Phones holding a newer download drop it.
+#  - pull: no channel mod at all; every phone goes back to the mod inside its launcher.
+#  - min_launcher: oldest launcher versionCode the mod runs on (e.g. 405 for 0.4.0-beta.5). Empty:
+#    the mod repository's LAUNCHER_MIN file at that tag, else any launcher (the native bridge
+#    already lets each side use only what both know).
+name: Mobile UI channel
+
+on:
+  schedule:
+    - cron: "41 * * * *"   # hourly
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Mod tag to publish, e.g. mod-0.4.7 (empty: the newest)"
+        required: false
+        default: ""
+      pull:
+        description: "Pull the channel's mod: every phone goes back to the mod inside its launcher"
+        type: boolean
+        default: false
+      min_launcher:
+        description: "Oldest launcher versionCode it runs on (empty: the mod's LAUNCHER_MIN file, else any)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-ui-channel
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Pick the mod tag
+        id: pick
+        env:
+          MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
+          MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/rimverse-mobile-ui' }}
+          WANT_TAG: ${{ inputs.tag || '' }}
+          PULL: ${{ inputs.pull && 'true' || 'false' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          [ -n "$MOBILE_UI_TOKEN" ] || { echo "::error::MOBILE_UI_TOKEN is not set"; exit 1; }
+          M=downloads/mobile-ui.json
+          CUR_TAG=$( [ -f "$M" ] && jq -r '.tag // empty' "$M" || true)
+          HOLD=$( [ -f "$M" ] && jq -r '.hold // empty' "$M" || true)
+          if [ "$PULL" = "true" ]; then
+            echo "action=pull" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          URL="https://x-access-token:${MOBILE_UI_TOKEN}@github.com/${MOBILE_UI_REPO}.git"
+          # Asked from outside the checkout: inside it, actions/checkout's login would replace the token.
+          TAGS=$(cd "$RUNNER_TEMP" && git ls-remote --tags --refs "$URL" 'mod-*' | sed 's#.*refs/tags/##' \
+            | grep -E '^mod-[0-9]+\.[0-9]+\.[0-9]+$' | sort -V || true)
+          NEWEST=$(echo "$TAGS" | tail -n 1)
+          [ -n "$NEWEST" ] || { echo "No mod tag yet."; echo "action=none" >> "$GITHUB_OUTPUT"; exit 0; }
+          if [ "$EVENT" = "schedule" ]; then
+            if [ -n "$HOLD" ]; then echo "Channel held ($HOLD): left as is."; echo "action=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+            if [ "$NEWEST" = "$CUR_TAG" ]; then echo "Channel already has $NEWEST."; echo "action=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
+          TAG="${WANT_TAG:-$NEWEST}"
+          echo "$TAGS" | grep -qxF -- "$TAG" || { echo "::error::No mod tag '$TAG' (want mod-X.Y.Z)"; exit 1; }
+          echo "action=publish" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ "$TAG" = "$NEWEST" ]; then echo "hold=" >> "$GITHUB_OUTPUT"; else echo "hold=Pinned to $TAG by hand" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build the zip
+        id: zip
+        if: steps.pick.outputs.action == 'publish'
+        env:
+          MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
+          MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/rimverse-mobile-ui' }}
+          TAG: ${{ steps.pick.outputs.tag }}
+          MIN_INPUT: ${{ inputs.min_launcher || '' }}
+        run: |
+          set -euo pipefail
+          URL="https://x-access-token:${MOBILE_UI_TOKEN}@github.com/${MOBILE_UI_REPO}.git"
+          SRC="$RUNNER_TEMP/mobile-ui"
+          W="$RUNNER_TEMP/stage"
+          rm -rf "$SRC" "$W"
+          git clone -q --depth 1 --branch "$TAG" "$URL" "$SRC"
+          WANT="${TAG#mod-}"
+          HAVE=$(grep -o '<modVersion>[^<]*' "$SRC/About/About.xml" | head -n 1 | sed 's/<modVersion>//' | tr -d '[:space:]')
+          [ "$HAVE" = "$WANT" ] || { echo "::error::Tag $TAG but About.xml says modVersion '$HAVE'"; exit 1; }
+          grep -qi '<packageId>ahar2611.rimworldmobileui</packageId>' "$SRC/About/About.xml"
+          test -f "$SRC/Assemblies/RimWorldMobileUI.dll"
+          DEST="$W/RimWorldMobileUI"
+          mkdir -p "$DEST"
+          for d in About Assemblies Defs Languages Textures Sounds Patches Fonts; do
+            [ -d "$SRC/$d" ] && cp -R "$SRC/$d" "$DEST/"
+          done
+          [ -f "$SRC/LoadFolders.xml" ] && cp "$SRC/LoadFolders.xml" "$DEST/"
+          MIN="$MIN_INPUT"
+          [ -z "$MIN" ] && [ -f "$SRC/LAUNCHER_MIN" ] && MIN=$(tr -d '[:space:]' < "$SRC/LAUNCHER_MIN")
+          MIN="${MIN:-0}"
+          [[ "$MIN" =~ ^[0-9]+$ ]] || { echo "::error::min launcher must be a versionCode (e.g. 405), got '$MIN'"; exit 1; }
+          COMMIT=$(git -C "$SRC" rev-parse --short=12 HEAD)
+          rm -rf "$SRC"
+          # Same bytes for the same files: fixed times and order.
+          (cd "$W" && find RimWorldMobileUI -exec touch -h -d '2000-01-01 00:00:00' {} + \
+            && find RimWorldMobileUI | LC_ALL=C sort | zip -X -q -@ "$RUNNER_TEMP/RimWorldMobileUI.zip")
+          rm -rf "$W"
+          echo "version=$WANT" >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "min=$MIN" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum "$RUNNER_TEMP/RimWorldMobileUI.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c %s "$RUNNER_TEMP/RimWorldMobileUI.zip")" >> "$GITHUB_OUTPUT"
+          unzip -l "$RUNNER_TEMP/RimWorldMobileUI.zip" | tail -n 1
+
+      - name: Put the zip on the channel branch
+        id: branch
+        if: steps.pick.outputs.action == 'publish'
+        env:
+          TAG: ${{ steps.pick.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '%s\n' "# Rimverse Mobile UI channel" "" \
+            "The built Mobile UI mod ($TAG) for the launcher's in-app mod updates; see" \
+            ".github/workflows/mobile-ui-channel.yml on master. Kept up to date by that workflow" \
+            "and force-pushed each time: don't commit here." "" \
+            "The mod is not open source (all rights reserved), the same copy that ships inside the launcher's APK." \
+            > "$RUNNER_TEMP/README.md"
+          ZB=$(git hash-object -w "$RUNNER_TEMP/RimWorldMobileUI.zip")
+          RB=$(git hash-object -w "$RUNNER_TEMP/README.md")
+          TREE=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\tRimWorldMobileUI.zip\n' "$RB" "$ZB" | git mktree)
+          CH=$(git commit-tree "$TREE" -m "Mobile UI $TAG")
+          git push -q -f origin "$CH:refs/heads/mobile-ui-channel"
+          echo "sha=$CH" >> "$GITHUB_OUTPUT"
+
+      - name: Write the channel file
+        id: write
+        if: steps.pick.outputs.action == 'publish' || steps.pick.outputs.action == 'pull'
+        env:
+          ACTION: ${{ steps.pick.outputs.action }}
+          TAG: ${{ steps.pick.outputs.tag }}
+          HOLD: ${{ steps.pick.outputs.hold }}
+          VERSION: ${{ steps.zip.outputs.version }}
+          COMMIT: ${{ steps.zip.outputs.commit }}
+          MIN: ${{ steps.zip.outputs.min }}
+          SHA: ${{ steps.zip.outputs.sha }}
+          SIZE: ${{ steps.zip.outputs.size }}
+          CH: ${{ steps.branch.outputs.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import datetime, json, os
+          e = os.environ
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          if e["ACTION"] == "pull":
+              m = {"version": None, "hold": "Pulled by hand: phones use the mod inside their launcher", "updated": now}
+          else:
+              m = {"version": e["VERSION"], "tag": e["TAG"], "commit": e["COMMIT"],
+                   "url": f"https://raw.githubusercontent.com/{e['GITHUB_REPOSITORY']}/{e['CH']}/RimWorldMobileUI.zip",
+                   "sha256": e["SHA"], "size": int(e["SIZE"]), "minLauncher": int(e["MIN"]), "updated": now}
+              if e.get("HOLD"):
+                  m["hold"] = e["HOLD"]
+          with open("downloads/mobile-ui.json", "w") as f:
+              json.dump(m, f, indent=2)
+              f.write("\n")
+          print(json.dumps(m, indent=2))
+          EOF
+          if git diff --quiet -- downloads/mobile-ui.json && git ls-files --error-unmatch downloads/mobile-ui.json >/dev/null 2>&1; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit
+        if: steps.write.outputs.changed == 'true'
+        env:
+          ACTION: ${{ steps.pick.outputs.action }}
+          TAG: ${{ steps.pick.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/mobile-ui.json
+          if [ "$ACTION" = "pull" ]; then git commit -q -m "Mobile UI channel: pulled"; else git commit -q -m "Mobile UI channel: $TAG"; fi
+          for i in 1 2 3; do
+            git pull -q --rebase origin master && git push -q origin HEAD:master && break
+            sleep $((i * 5))
+          done
+          echo "Mobile UI channel: $(jq -c '{version, minLauncher, hold}' downloads/mobile-ui.json)" >> "$GITHUB_STEP_SUMMARY"
