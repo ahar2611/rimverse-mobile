@@ -183,6 +183,10 @@ public final class ReportSummary {
                     findings.add("The last exit was a Java crash in the launcher: the stack is in logcat.txt / crash log.");
                     break;
                 default:
+                    if (isSilentMemoryKill(last))
+                        findings.add("The phone killed the game while it was on screen at the last exit (signal 9): very"
+                                + " likely memory, this phone doesn't report memory kills by name. Close other apps, set"
+                                + " texture compression to Low or Ultra low, fewer texture-heavy mods.");
                     if (isMemoryLimit(last))
                         findings.add("Android 17's per-app memory limit closed the game at the last exit (MemoryLimiter):"
                                 + " set texture compression to Low or Ultra low, fewer texture-heavy mods, smaller map.");
@@ -193,8 +197,8 @@ public final class ReportSummary {
             // (Vehicle Framework + 50 mods on 8 GB, 2026-12-03: five kills in half an hour, then a SIGABRT).
             int kills = 0;
             for (ApplicationExitInfo e : exits)
-                if ((e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY || isMemoryLimit(e)) && isGameExit(e)) kills++;
-            boolean lastWasMemory = last.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY || isMemoryLimit(last);
+                if (isMemoryKill(e) && isGameExit(e)) kills++;
+            boolean lastWasMemory = isMemoryKill(last);
             if (kills >= 2 && !lastWasMemory)
                 findings.add("Android closed the game for memory " + kills + " times in the last " + exits.size()
                         + " exits (often while loading mods): close other apps, set texture compression to Ultra low,"
@@ -265,11 +269,33 @@ public final class ReportSummary {
      * Android 17's per-app memory limit (Pixel first, other makers through 2027): past its budget an app is
      * swapped to zRAM (stutters), then killed with REASON_OTHER and a description containing
      * "MemoryLimiter:AnonSwap" (developer.android.com, "App memory limits"). Not a low-memory kill.
+     * Android 17's second update (API 37.2) gives it a reason of its own, REASON_MEMORY_LIMITER = 17.
      */
+    public static final int REASON_MEMORY_LIMITER = 17;
+
     public static boolean isMemoryLimit(ApplicationExitInfo e) {
-        if (e == null || e.getReason() != ApplicationExitInfo.REASON_OTHER) return false;
+        if (e == null) return false;
+        if (e.getReason() == REASON_MEMORY_LIMITER) return true;
+        if (e.getReason() != ApplicationExitInfo.REASON_OTHER) return false;
         String d = e.getDescription();
         return d != null && d.contains("MemoryLimiter");
+    }
+
+    /**
+     * A memory kill on a phone that can't name it: where ActivityManager.isLowMemoryKillReportSupported() is
+     * false Android reports REASON_SIGNALED with SIGKILL instead of REASON_LOW_MEMORY. Only while the game was
+     * on screen: a swipe or a force stop has its own reason, and background kills are everyday.
+     */
+    public static boolean isSilentMemoryKill(ApplicationExitInfo e) {
+        return e != null && e.getReason() == ApplicationExitInfo.REASON_SIGNALED
+                && e.getStatus() == android.system.OsConstants.SIGKILL
+                && e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+                && !ActivityManager.isLowMemoryKillReportSupported();
+    }
+
+    /** Any of the ways Android ends an app over memory. */
+    private static boolean isMemoryKill(ApplicationExitInfo e) {
+        return e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY || isMemoryLimit(e) || isSilentMemoryKill(e);
     }
 
     /** The game's process: the 1.7 (:clr) or native (:unity) one, or the main one when it was big (box64 runs
@@ -286,7 +312,8 @@ public final class ReportSummary {
             case ApplicationExitInfo.REASON_ANR: return "ANR (hang)";
             case ApplicationExitInfo.REASON_CRASH: return "Java crash";
             case ApplicationExitInfo.REASON_CRASH_NATIVE: return "native crash" + signal(e.getStatus());
-            case ApplicationExitInfo.REASON_SIGNALED: return "killed by signal" + signal(e.getStatus());
+            case ApplicationExitInfo.REASON_SIGNALED: return "killed by signal" + signal(e.getStatus())
+                    + (isSilentMemoryKill(e) ? ", probably LOW MEMORY" : "");
             case ApplicationExitInfo.REASON_USER_REQUESTED: return "closed by the user (swipe / force stop)";
             case ApplicationExitInfo.REASON_USER_STOPPED: return "stopped by the user";
             case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "killed for excessive resource use";
