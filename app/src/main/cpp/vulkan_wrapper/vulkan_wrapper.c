@@ -236,6 +236,8 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f);
 // folder ($HOME, set by ClrActivity) or RIMDROID_BC_CONVERT=1 (the launcher's switch, set together
 // with the engine patch).
 static int g_bcConv = -1;    // -1: not decided yet
+static uint32_t g_vendor;       // the GPU maker's PCI id, once the device is made
+#define VENDOR_QUALCOMM 0x5143u
 static int g_realBc = -1;    // the GPU's own textureCompressionBC; -1: not asked yet
 static PFN_vkGetPhysicalDeviceFeatures g_getFeatures;
 static PFN_vkGetPhysicalDeviceFeatures2 g_getFeatures2;
@@ -411,6 +413,8 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
         PDIAG("%s", buf);
     }
     g_pcPd = pd;   // the saved pipeline cache's header is checked against this GPU
+    PFN_vkGetPhysicalDeviceProperties gp = (PFN_vkGetPhysicalDeviceProperties)real("vkGetPhysicalDeviceProperties");
+    if (gp) { VkPhysicalDeviceProperties p; gp(pd, &p); g_vendor = p.vendorID; }
     if (g_realBc < 0) {
         PFN_vkGetPhysicalDeviceFeatures gf = g_getFeatures ? g_getFeatures : (PFN_vkGetPhysicalDeviceFeatures)real("vkGetPhysicalDeviceFeatures");
         if (gf) { VkPhysicalDeviceFeatures f; gf(pd, &f); g_realBc = f.textureCompressionBC; }
@@ -603,6 +607,7 @@ static PFN_vkResetDescriptorPool g_resetDescPool;
 static PFN_vkDestroyDescriptorPool g_destroyDescPool;
 static struct { VkDescriptorPool pool; unsigned id, maxSets, live, peak, failed; } g_poolTable[POOLS];
 static unsigned g_poolDivisor = 8;
+#define SPLIT_ADRENO 32u
 
 static int pool_index(VkDescriptorPool p) {   // g_mu held
     for (int i = 0; i < POOLS; i++) if (g_poolTable[i].pool == p) return i;
@@ -640,7 +645,9 @@ static VkResult VKAPI_CALL descpool_wrap(VkDevice d, const VkDescriptorPoolCreat
     // (SAMPLED_IMAGE + SAMPLER): Nice Health Tab's outline shader did. Adreno and desktop drivers hand
     // out such a set anyway; Mali checks the pool's per-type counts, returned OUT_OF_POOL_MEMORY on the
     // very first set, and the game closed as soon as the health tab opened (Mali-G68, 2026-12-06).
-    // A pool that has type 1 but lacks SAMPLER or SAMPLED_IMAGE gets them, as many as its type 1.
+    // A pool that has type 1 but lacks SAMPLER or SAMPLED_IMAGE gets them, as many as its type 1. On Adreno
+    // only SPLIT_ADRENO of each: it hands the sets out without them, and it backs every declared descriptor
+    // with memory, so the same count again twice over is RAM for tables nothing uses.
     if (info->poolSizeCount <= 32) {
         uint32_t combined = 0;
         int hasSampler = 0, hasSampled = 0;
@@ -655,15 +662,18 @@ static VkResult VKAPI_CALL descpool_wrap(VkDevice d, const VkDescriptorPoolCreat
                 for (uint32_t i = 0; i < info->poolSizeCount; i++) sizesCopy[i] = info->pPoolSizes[i];
                 copy.pPoolSizes = sizesCopy;
             }
+            if (g_vendor == VENDOR_QUALCOMM && combined > SPLIT_ADRENO) combined = SPLIT_ADRENO;
             uint32_t n = copy.poolSizeCount;
             if (!hasSampler) sizesCopy[n++] = (VkDescriptorPoolSize){ VK_DESCRIPTOR_TYPE_SAMPLER, combined };
             if (!hasSampled) sizesCopy[n++] = (VkDescriptorPoolSize){ VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, combined };
             copy.poolSizeCount = n;
         }
     }
-    uint64_t before = kgsl_mapped_bytes();
+    // What the pool cost, for the big ones: each reading goes through the whole process map.
+    int measure = copy.maxSets >= 512 && g_pools < 48;
+    uint64_t before = measure ? kgsl_mapped_bytes() : 0;
     VkResult r = g_descPool(d, &copy, a, out);
-    uint64_t after = kgsl_mapped_bytes();
+    uint64_t after = measure ? kgsl_mapped_bytes() : 0;
     pthread_mutex_lock(&g_mu);
     g_pools++;
     if (r == VK_SUCCESS) {
