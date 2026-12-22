@@ -108,14 +108,20 @@ public final class DeviceClass {
             JSONArray ids = chip.optJSONArray("soc");
             if (k < 0 || ids == null) continue;
             for (int j = 0; j < ids.length(); j++) {
-                String id = ids.optString(j, "").trim().toUpperCase(Locale.ROOT);
-                if (id.isEmpty() || id.length() <= bestLen || !soc.startsWith(id)) continue;
-                if (soc.length() > id.length() && soc.charAt(id.length()) == ' ') continue;
+                String id = ids.optString(j, "").trim();
+                if (id.length() <= bestLen || !socMatches(id, soc)) continue;
                 best = k;
                 bestLen = id.length();
             }
         }
         return best;
+    }
+
+    /** Whether a list id names this chip (upper case): exactly, or as its start but not of a longer name. */
+    static boolean socMatches(String id, String soc) {
+        id = id.trim().toUpperCase(Locale.ROOT);
+        if (id.isEmpty() || !soc.startsWith(id)) return false;
+        return soc.length() == id.length() || soc.charAt(id.length()) != ' ';
     }
 
     static int parse(String s) {
@@ -149,6 +155,8 @@ public final class DeviceClass {
         sb.append(" · class ").append(name(get(c))).append(" (").append(source()).append(')');
         String preset = PerfPreset.effective(c);
         sb.append(" · ").append(preset).append(PerfPreset.autoPicked() ? " (auto)" : "");
+        java.util.Set<String> off = Tricks.off(c);
+        if (!off.isEmpty()) sb.append(" · off by list: ").append(String.join(", ", off));
         try {
             int bc = com.rimdroid.game.TextureCache.gpuBc();
             if (bc == 0) sb.append(" · textures converted");
