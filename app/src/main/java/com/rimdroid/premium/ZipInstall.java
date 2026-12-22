@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Adding a mod or an expansion from a ZIP, in the launcher's own look (Arsen, Dec 20: "why are
+ * Adding a mod or an expansion from a ZIP, in the launcher's own look (Lanney, Dec 20: "why are
  * these old ui pages"). The file comes from Android's picker (or the GOG download); a sheet shows
  * while it goes in, then a sheet says what happened in plain words. The work itself is
  * {@link ContentInstaller#installNow}; the old RimDroid page stays only for the classic screens.

@@ -98,7 +98,7 @@ final class ModsPage {
     private LinearLayout folderBox, chipRow, navCol, builtHead;
     private View chipBox;
     private TextView selectButton, cancelButton, rowCancel;
-    /** Ticking without folders: "Select all" sits in the Your mods line, beside Cancel (Arsen, Dec 21). */
+    /** Ticking without folders: "Select all" sits in the Your mods line, beside Cancel (Lanney, Dec 21). */
     private LinearLayout rowAllSlot;
     private android.widget.ImageView moreButton;
     private boolean folderLayout;
@@ -202,7 +202,7 @@ final class ModsPage {
             header.addView(selectButton, header.indexOfChild(moreButton), new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44)));
         } else {
             // Ticking: Cancel takes Select's place, and with no folders "Select all" sits just before
-            // it, so nothing moves and the list doesn't jump (Arsen, Dec 21: "Why isnt cancel in the
+            // it, so nothing moves and the list doesn't jump (Lanney, Dec 21: "Why isnt cancel in the
             // same place as select?").
             rowAllSlot = new LinearLayout(c);
             rowAllSlot.setOrientation(LinearLayout.HORIZONTAL);
@@ -1818,7 +1818,7 @@ final class ModsPage {
             row.setLongClickable(false);
         } else {
             // Hold: with folders, lift the row to drop it on one; let go where it was for the menu
-            // (Update / Undo update / Workshop page / Move / Select / Remove; Arsen, Dec 19: keep it).
+            // (Update / Undo update / Workshop page / Move / Select / Remove; Lanney, Dec 19: keep it).
             row.setOnLongClickListener(v -> {
                 if (entry != null && s.editable && !folders.isEmpty() && startDrag(v, s, m)) return true;
                 Haptics.play(v, Haptics.LONG_PRESS);
@@ -1917,7 +1917,7 @@ final class ModsPage {
         ModNotes.Note note = s.notes == null ? null : s.notes.find(s.workshopIds.get(m.packageId), m.packageId);
         // The launcher's own copies (Mobile UI, the Harmony it needs) would only come back on Play.
         boolean removable = m.canDelete() && s.editable && !BundledMobileUiMod.isBundledCopy(m.folder);
-        // Its own update, and Undo while the earlier version is kept (Arsen, Dec 19).
+        // Its own update, and Undo while the earlier version is kept (Lanney, Dec 19).
         boolean outdated = false;
         for (ModList.Mod o : s.outdated) if (o.folder.equals(m.folder)) outdated = true;
         boolean busy = s.updating && wid > 0 && WorkshopDownload.get().busyWith(wid);
@@ -2499,7 +2499,7 @@ final class ModsPage {
 
     /**
      * The lifted mod: a small pill with its name, floating just above the finger, so the folder
-     * under the finger stays in sight and lit (Arsen, Dec 20: the full-size card covered the
+     * under the finger stays in sight and lit (Lanney, Dec 20: the full-size card covered the
      * folder it was dropped on, leaving only a sliver of its outline). Transparent below the pill.
      */
     private final class LiftShadow extends View.DragShadowBuilder {

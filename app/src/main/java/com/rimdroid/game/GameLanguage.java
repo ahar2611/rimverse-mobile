@@ -19,7 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The game's language (Prefs.xml langFolderName) and the launcher's stay the same (Arsen, Dec 21).
+ * The game's language (Prefs.xml langFolderName) and the launcher's stay the same (Lanney, Dec 21).
  * A launcher change reaches the game at its next start ({@link #syncToGame}); a pick in the game's
  * own language list (the mod saves it at once) reaches the launcher when it comes back to the front
  * ({@link #syncFromGame}). The first game of an install starts in the launcher's or phone's language
@@ -103,7 +103,7 @@ public final class GameLanguage {
     }
 
     /**
-     * Before the game starts (Arsen, Dec 21: the launcher and the game always speak the same language).
+     * Before the game starts (Lanney, Dec 21: the launcher and the game always speak the same language).
      * When the launcher's language changed since they were last in step, the game gets it too: the
      * first of its languages RimWorld ships, English when none. The first game of an install starts
      * in the launcher's (or the phone's) language, as B11 did; a language the player already picked

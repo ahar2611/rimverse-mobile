@@ -79,7 +79,7 @@ final class StorePage {
             PdUi.addRow(group, expansionRow(name, (Integer) e[1], c.getString((Integer) e[2]), installed));
         }
         // An expansion bought elsewhere (GOG) or copied from a PC comes in as a ZIP: the install page.
-        // Always there (Arsen, Dec 19): after a game update an expansion from a ZIP goes in again.
+        // Always there (Lanney, Dec 19): after a game update an expansion from a ZIP goes in again.
         PdUi.addRow(group, zipRow(have < EXPANSIONS.length));
         dl.listen(() -> {
             if (!host.onPage(PremiumActivity.PAGE_STORE) || !root.isAttachedToWindow()) return;
@@ -152,7 +152,7 @@ final class StorePage {
     private File data;
     private String gameVersion;
 
-    /** "Add an expansion from a ZIP", with an archive mark in the same round tile as the expansions' glyphs (Arsen, Dec 18). */
+    /** "Add an expansion from a ZIP", with an archive mark in the same round tile as the expansions' glyphs (Lanney, Dec 18). */
     private View zipRow(boolean missing) {
         LinearLayout row = PdUi.linkRow(c, c.getString(missing ? R.string.pd_s_add_file : R.string.pd_s_update_file), null,
                 v -> host.pickZips(true));
@@ -216,7 +216,7 @@ final class StorePage {
             slp.topMargin = PdUi.dp(c, 6);
             ((LinearLayout) row.getChildAt(0)).addView(state, slp);
         }
-        // Which game version it went in for (Arsen, Dec 19); amber when the game has moved on (1.7 under 1.8).
+        // Which game version it went in for (Lanney, Dec 19); amber when the game has moved on (1.7 under 1.8).
         if (installed && row.getChildAt(0) instanceof LinearLayout) {
             String v = ExpansionVersions.get(data, name);
             if (v != null) {
@@ -254,7 +254,7 @@ final class StorePage {
     }
 
     /**
-     * An installed expansion's on/off switch (Arsen, Dec 18). It writes the game's mod list
+     * An installed expansion's on/off switch (Lanney, Dec 18). It writes the game's mod list
      * (ModsConfig.xml), so it takes effect the next time the game starts; while the game runs it is
      * locked, since the game rewrites that list when it closes.
      */

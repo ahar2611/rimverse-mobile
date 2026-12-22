@@ -1117,7 +1117,7 @@ public class PremiumActivity extends AppCompatActivity {
         String version = com.rimdroid.GameBuilds.installedVersion(gameDir);
         if (!DotnetEngine.isWaylith(gi) && com.rimdroid.Versions.tooOld(version)) {
             // A 1.6 (or older) copy went to the classic launcher and crashed after the menu (beta.4 report,
-            // Dec 21). Rimverse runs RimWorld 1.7 only (Arsen, Dec 20): say so instead.
+            // Dec 21). Rimverse runs RimWorld 1.7 only (Lanney, Dec 20): say so instead.
             new Sheet(this, getString(R.string.pd_old_game_title, version)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
                     .message(getString(R.string.pd_old_game_meta))
                     .confirm(getString(R.string.pd_old_game_get), false, () ->
@@ -1298,7 +1298,7 @@ public class PremiumActivity extends AppCompatActivity {
      * both end the asking; Settings > Privacy changes it later.
      */
     /**
-     * "How did it run?" (Dec 19, Arsen): after a game of 5+ minutes, at most once a day, while the
+     * "How did it run?" (Dec 19, Lanney): after a game of 5+ minutes, at most once a day, while the
      * player shares results. One tap on a face sends it; a sad face also offers the report form.
      * Three closes in a row without a face end the asking.
      */
@@ -1430,7 +1430,7 @@ public class PremiumActivity extends AppCompatActivity {
             sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
             sh.confirm(getString(R.string.pd_crash_restore), false, restore);
         }
-        // Dec 19 (Arsen, "We need data"): what happened goes to us when the sheet closes, whichever
+        // Dec 19 (Lanney, "We need data"): what happened goes to us when the sheet closes, whichever
         // way, unless the player turns this switch off. One tap at most.
         com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, CrashWatch.sends());
         send.setOnCheckedChangeListener((b, on) -> CrashWatch.setSends(on));

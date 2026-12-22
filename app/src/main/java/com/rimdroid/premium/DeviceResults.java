@@ -40,7 +40,7 @@ public final class DeviceResults {
     private static final String KEY_SESSIONS = "pd_device_results_sessions";
     private static final String KEY_LAST_SEEN = "pd_device_results_last_session";
     private static final String KEY_LAST_SENT = "pd_device_results_last_sent";
-    /** Every game sends its summary now (Dec 19, Arsen: "We need data"), with a short gap and a daily cap. */
+    /** Every game sends its summary now (Dec 19, Lanney: "We need data"), with a short gap and a daily cap. */
     private static final long MIN_GAP = 30L * 60_000;
     private static final int MAX_PER_DAY = 8;
     private static final String KEY_SENT_DAY = "pd_device_results_sent_day";   // "day,count"
@@ -56,7 +56,7 @@ public final class DeviceResults {
 
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
-    /** On by default for beta installs (Dec 19, Arsen; the beta welcome says so, with a one-tap off). */
+    /** On by default for beta installs (Dec 19, Lanney; the beta welcome says so, with a one-tap off). */
     static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
@@ -67,7 +67,7 @@ public final class DeviceResults {
     private static final String KEY_BETA_WELCOME = "pd_beta_welcome_shown";
 
     /**
-     * The beta welcome (Dec 19, Arsen): once on a beta install with a game ready, fresh installs and
+     * The beta welcome (Dec 19, Lanney): once on a beta install with a game ready, fresh installs and
      * updates from an earlier beta alike. It says results are shared (on by default for beta) with a
      * one-tap off. Someone who already switched sharing off in Settings keeps it off and isn't asked.
      */
@@ -490,7 +490,7 @@ public final class DeviceResults {
     private static final long SLOW_TIP_GAP = 2L * 24 * 3600_000;
 
     /**
-     * "Running slow? Try Battery mode" (Dec 19, Arsen): the last colony session of 3+ minutes ran
+     * "Running slow? Try Battery mode" (Dec 19, Lanney): the last colony session of 3+ minutes ran
      * below 30 fps on average or dipped under 10 (1% low), and neither that game nor the phone was on
      * Battery already (Battery's 30 fps cap averages just under 30, and more Battery won't help).
      * Once per session, at most every 2 days, and never again after two "Not now". Returns
