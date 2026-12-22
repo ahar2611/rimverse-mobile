@@ -1,5 +1,13 @@
 package com.rimdroid;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Enumeration;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
 /** RimWorld version numbers, with no Android in sight (unit-tested). */
 public final class Versions {
     private Versions() {}
@@ -21,5 +29,38 @@ public final class Versions {
     /** RimWorld before 1.7 ("1.6.4633"): Rimverse doesn't run it (Dec 21). An unreadable version is let through. */
     public static boolean tooOld(String version) {
         return version != null && !version.isEmpty() && Character.isDigit(version.charAt(0)) && compare(version, "1.7") < 0;
+    }
+
+    /** The version in Version.txt's text ("1.7.5028 rev893" gives "1.7.5028"), or null. */
+    public static String parse(String text) {
+        String raw = text == null ? "" : text.trim();
+        int end = 0;
+        while (end < raw.length() && !Character.isWhitespace(raw.charAt(end))) end++;
+        return end == 0 ? null : raw.substring(0, end);
+    }
+
+    /** The version of the game inside a zip, wherever its folder sits in there; null when it can't be told. */
+    public static String inZip(File zip) {
+        try (ZipFile z = new ZipFile(zip)) {
+            String root = null;
+            for (Enumeration<? extends ZipEntry> all = z.entries(); all.hasMoreElements(); ) {
+                String name = all.nextElement().getName();
+                int slash = name.lastIndexOf('/') + 1;
+                String file = name.substring(slash);
+                // The game's own folder: RimWorldLinux up to 1.6, the runtimeconfig from 1.7 on.
+                if ((file.equals("RimWorldLinux") || file.equals("RimWorld.runtimeconfig.json"))
+                        && (root == null || slash < root.length())) root = name.substring(0, slash);
+            }
+            ZipEntry version = root == null ? null : z.getEntry(root + "Version.txt");
+            if (version == null) return null;
+            byte[] head = new byte[64];
+            int n = 0;
+            try (InputStream in = z.getInputStream(version)) {
+                for (int got; n < head.length && (got = in.read(head, n, head.length - n)) > 0; ) n += got;
+            }
+            return parse(new String(head, 0, n, StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException e) {
+            return null;   // not a zip, or a damaged one: the install says what is wrong with it
+        }
     }
 }

@@ -175,6 +175,12 @@ public final class HomeModel {
                 .replace("&apos;", "'").replace("&amp;", "&");
     }
 
+    /** "Day 60" in the app's language (the mod always writes it in English), or null when it isn't known. */
+    String dayText(android.content.Context c) {
+        int n = ThrumboPet.colonyDay(this);
+        return n > 0 ? c.getString(R.string.pd_c_day, n) : null;
+    }
+
     /** The UNNAMED colony in the app's language (UNNAMED itself is only a marker). */
     static String displayName(android.content.Context c, String name) {
         return name == null || UNNAMED.equals(name) ? c.getString(R.string.pd_your_colony) : name;

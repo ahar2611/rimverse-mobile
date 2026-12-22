@@ -33,7 +33,7 @@ the [Releases page](https://github.com/ahar2611/rimverse-mobile/releases).
 - An Android 13 or newer phone with a 64-bit (ARM64) chip
 - 6 GB of RAM or more (8 GB or more plays smoother as the colony grows)
 - About 5 to 10 GB of free space
-- RimWorld on your Steam account (and any expansions you want to play)
+- RimWorld 1.7 on Steam or GOG (and any expansions you want to play)
 
 RimWorld is heavy on the processor, so a big, old colony asks more of the phone than a fresh one.
 The closer your phone is to a current flagship, the better it plays.

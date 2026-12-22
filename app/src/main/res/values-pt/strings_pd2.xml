@@ -81,7 +81,7 @@
     <string name="pd_perf_battery_head">Mais tempo de jogo por carga</string>
     <string name="pd_perf_auto_head">Escolhido para este celular</string>
     <string name="pd_perf_send">Enviar aos devs</string>
-    <string name="pd_perf_send_meta">Celular, FPS e log do jogo vão para o nosso Discord; os logs completos, só para os devs. Segure para copiar</string>
+    <string name="pd_perf_send_meta">Celular, FPS e log do jogo. Só os devs veem. Segure para copiar</string>
     <string name="pd_perf_sending">Enviando…</string>
     <string name="pd_perf_sent">Enviado. Valeu!</string>
     <string name="pd_perf_queued">Sem conexão. Vai ser enviado quando você voltar a ficar online</string>
@@ -169,7 +169,7 @@
     <string name="pd_w_password">Senha</string>
     <string name="pd_w_sign_in">Entrar</string>
     <string name="pd_w_form_title">Entrar com a Steam</string>
-    <string name="pd_w_copy_meta">Escolha um zip do RimWorld para Linux (copiado de um PC, por exemplo) ou os instaladores Linux da GOG num zip. O app copia e instala, então precisa de espaço para o arquivo e para o jogo.</string>
+    <string name="pd_w_copy_meta">Escolha um zip do RimWorld 1.7 para Linux (copiado de um PC, por exemplo) ou os instaladores Linux da GOG num zip. O app copia e instala, então precisa de espaço para o arquivo e para o jogo.</string>
     <string name="pd_w_copy_pick">Escolher o arquivo</string>
     <string name="pd_w_back">Voltar</string>
     <string name="pd_w_approve_title">Aprove no app da Steam</string>

@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Pisin peliaika yhdellä latauksella</string>
     <string name="pd_perf_auto_head">Valittu tälle puhelimelle</string>
     <string name="pd_perf_send">Lähetä kehittäjille</string>
-    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki menevät Discordiimme, täydet lokit vain kehittäjille. Pidä painettuna kopioidaksesi</string>
+    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
     <string name="pd_perf_sending">Lähetetään…</string>
     <string name="pd_perf_sent">Lähetetty. Kiitos!</string>
     <string name="pd_perf_queued">Ei yhteyttä. Se lähtee, kun olet taas verkossa</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Salasana</string>
     <string name="pd_w_sign_in">Kirjaudu</string>
     <string name="pd_w_form_title">Kirjaudu Steamilla</string>
-    <string name="pd_w_copy_meta">Valitse RimWorldin Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelmat zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
+    <string name="pd_w_copy_meta">Valitse RimWorld 1.7:n Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelmat zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
     <string name="pd_w_copy_pick">Valitse tiedosto</string>
     <string name="pd_w_back">Takaisin</string>
     <string name="pd_w_approve_title">Hyväksy Steam-sovelluksessa</string>

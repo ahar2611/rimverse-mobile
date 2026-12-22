@@ -868,7 +868,8 @@ public class PremiumActivity extends AppCompatActivity {
             label.setText(R.string.pd_last_played);
             title.setText(HomeModel.displayName(this, m.colonyName));
             StringBuilder sb = new StringBuilder();
-            if (m.day != null) sb.append(m.day);
+            String day = m.dayText(this);
+            if (day != null) sb.append(day);
             if (m.colonists != null) sep(sb).append(HomeModel.colonistsText(this, m.colonists));
             if (m.biome != null) sep(sb).append(m.biome);
             if (sb.length() == 0) sb.append(HomeModel.ago(m.savedAt, System.currentTimeMillis()));

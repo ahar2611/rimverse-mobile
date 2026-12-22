@@ -996,7 +996,7 @@
     <string name="pd_perf_battery_head">Найдовша гра на одному заряді</string>
     <string name="pd_perf_auto_head">Обрано для цього телефона</string>
     <string name="pd_perf_send">Надіслати розробникам</string>
-    <string name="pd_perf_send_meta">Телефон, частота кадрів і журнал гри потраплять у наш Discord, повні журнали — лише розробникам. Утримуй, щоб натомість скопіювати</string>
+    <string name="pd_perf_send_meta">Телефон, частота кадрів і журнал гри. Їх бачать лише розробники. Утримуй, щоб натомість скопіювати</string>
     <string name="pd_perf_sending">Надсилання…</string>
     <string name="pd_perf_sent">Надіслано. Дякуємо!</string>
     <string name="pd_perf_queued">Немає з\'єднання. Надішлеться, коли знову будеш онлайн</string>
@@ -1090,7 +1090,7 @@
     <string name="pd_w_password">Пароль</string>
     <string name="pd_w_sign_in">Увійти</string>
     <string name="pd_w_form_title">Увійти через Steam</string>
-    <string name="pd_w_copy_meta">Обери zip із RimWorld для Linux (наприклад, скопійований із ПК) або Linux-інсталятори GOG у zip. Застосунок копіює й встановлює його, тож потрібне місце і для файлу, і для гри.</string>
+    <string name="pd_w_copy_meta">Обери zip із RimWorld 1.7 для Linux (наприклад, скопійований із ПК) або Linux-інсталятори GOG у zip. Застосунок копіює й встановлює його, тож потрібне місце і для файлу, і для гри.</string>
     <string name="pd_w_copy_pick">Обрати файл</string>
     <string name="pd_w_back">Назад</string>
     <string name="pd_w_approve_title">Підтверди в застосунку Steam</string>

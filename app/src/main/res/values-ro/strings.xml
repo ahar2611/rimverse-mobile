@@ -976,7 +976,7 @@
     <string name="pd_perf_battery_head">Cel mai mult joc cu o încărcare</string>
     <string name="pd_perf_auto_head">Ales pentru acest telefon</string>
     <string name="pd_perf_send">Trimite dezvoltatorilor</string>
-    <string name="pd_perf_send_meta">Telefonul, cadrele și jurnalul jocului ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori. Ține apăsat ca să copiezi în schimb</string>
+    <string name="pd_perf_send_meta">Telefonul, cadrele și jurnalul jocului. Le văd doar dezvoltatorii. Ține apăsat ca să copiezi în schimb</string>
     <string name="pd_perf_sending">Se trimite…</string>
     <string name="pd_perf_sent">Trimis. Mulțumim!</string>
     <string name="pd_perf_queued">Fără conexiune. Pleacă când revii online</string>
@@ -1067,7 +1067,7 @@
     <string name="pd_w_password">Parolă</string>
     <string name="pd_w_sign_in">Conectează-te</string>
     <string name="pd_w_form_title">Conectare cu Steam</string>
-    <string name="pd_w_copy_meta">Alege un zip cu RimWorld pentru Linux (copiat de pe un PC, de exemplu) sau programele de instalare Linux de la GOG într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
+    <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programele de instalare Linux de la GOG într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
     <string name="pd_w_copy_pick">Alege fișierul</string>
     <string name="pd_w_back">Înapoi</string>
     <string name="pd_w_approve_title">Aprobă în aplicația Steam</string>

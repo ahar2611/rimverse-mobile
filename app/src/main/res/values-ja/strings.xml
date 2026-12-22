@@ -936,7 +936,7 @@
     <string name="pd_perf_battery_head">1 回の充電で最も長く遊べる</string>
     <string name="pd_perf_auto_head">このスマホ向けに選択</string>
     <string name="pd_perf_send">開発者に送信</string>
-    <string name="pd_perf_send_meta">スマホ、フレームレート、ゲームのログは Discord に公開され、完全なログは開発者だけに届きます。長押しでコピー</string>
+    <string name="pd_perf_send_meta">スマホ、フレームレート、ゲームのログ。見られるのは開発者だけです。長押しでコピー</string>
     <string name="pd_perf_sending">送信中…</string>
     <string name="pd_perf_sent">送信しました。ありがとう!</string>
     <string name="pd_perf_queued">接続がありません。オンラインに戻ったら送信します</string>
@@ -1021,7 +1021,7 @@
     <string name="pd_w_password">パスワード</string>
     <string name="pd_w_sign_in">サインイン</string>
     <string name="pd_w_form_title">Steam でサインイン</string>
-    <string name="pd_w_copy_meta">Linux 版 RimWorld の zip (PC からコピーしたものなど) か、GOG の Linux インストーラーを入れた zip を選んでください。アプリがコピーしてインストールするので、ファイルとゲームの分の空き容量が必要です。</string>
+    <string name="pd_w_copy_meta">Linux 版 RimWorld 1.7 の zip (PC からコピーしたものなど) か、GOG の Linux インストーラーを入れた zip を選んでください。アプリがコピーしてインストールするので、ファイルとゲームの分の空き容量が必要です。</string>
     <string name="pd_w_copy_pick">ファイルを選択</string>
     <string name="pd_w_back">戻る</string>
     <string name="pd_w_approve_title">Steam アプリで承認</string>

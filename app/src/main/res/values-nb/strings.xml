@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Lengst spilletid per lading</string>
     <string name="pd_perf_auto_head">Valgt for denne telefonen</string>
     <string name="pd_perf_send">Send til utviklerne</string>
-    <string name="pd_perf_send_meta">Telefon, bildefrekvens og spillogg havner på Discorden vår, de fulle loggene går bare til utviklerne. Hold inne for å kopiere i stedet</string>
+    <string name="pd_perf_send_meta">Telefon, bildefrekvens og spillogg. Bare utviklerne ser dem. Hold inne for å kopiere i stedet</string>
     <string name="pd_perf_sending">Sender…</string>
     <string name="pd_perf_sent">Sendt. Takk!</string>
     <string name="pd_perf_queued">Ingen forbindelse. Det sendes når du er på nett igjen</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Passord</string>
     <string name="pd_w_sign_in">Logg inn</string>
     <string name="pd_w_form_title">Logg inn med Steam</string>
-    <string name="pd_w_copy_meta">Velg en zip med RimWorld for Linux (kopiert fra en PC, for eksempel), eller GOGs Linux-installasjonsprogrammer i en zip. Appen kopierer den inn og installerer den, så den trenger plass til filen og spillet.</string>
+    <string name="pd_w_copy_meta">Velg en zip med RimWorld 1.7 for Linux (kopiert fra en PC, for eksempel), eller GOGs Linux-installasjonsprogrammer i en zip. Appen kopierer den inn og installerer den, så den trenger plass til filen og spillet.</string>
     <string name="pd_w_copy_pick">Velg filen</string>
     <string name="pd_w_back">Tilbake</string>
     <string name="pd_w_approve_title">Godkjenn i Steam-appen</string>

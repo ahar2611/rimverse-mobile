@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Het langst spelen op één lading</string>
     <string name="pd_perf_auto_head">Gekozen voor deze telefoon</string>
     <string name="pd_perf_send">Naar de makers sturen</string>
-    <string name="pd_perf_send_meta">Telefoon, framerate en spellogboek komen op onze Discord, de volledige logboeken gaan alleen naar de makers. Houd ingedrukt om in plaats daarvan te kopiëren</string>
+    <string name="pd_perf_send_meta">Telefoon, framerate en spellogboek. Alleen de makers zien ze. Houd ingedrukt om in plaats daarvan te kopiëren</string>
     <string name="pd_perf_sending">Versturen…</string>
     <string name="pd_perf_sent">Verstuurd. Bedankt!</string>
     <string name="pd_perf_queued">Geen verbinding. Het gaat zodra je weer online bent</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Wachtwoord</string>
     <string name="pd_w_sign_in">Inloggen</string>
     <string name="pd_w_form_title">Inloggen met Steam</string>
-    <string name="pd_w_copy_meta">Kies een zip van RimWorld voor Linux (bijvoorbeeld gekopieerd van een pc), of de Linux-installatieprogramma\'s van GOG in een zip. De app kopieert en installeert hem, dus er is ruimte nodig voor het bestand en het spel.</string>
+    <string name="pd_w_copy_meta">Kies een zip van RimWorld 1.7 voor Linux (bijvoorbeeld gekopieerd van een pc), of de Linux-installatieprogramma\'s van GOG in een zip. De app kopieert en installeert hem, dus er is ruimte nodig voor het bestand en het spel.</string>
     <string name="pd_w_copy_pick">Bestand kiezen</string>
     <string name="pd_w_back">Terug</string>
     <string name="pd_w_approve_title">Goedkeuren in de Steam-app</string>

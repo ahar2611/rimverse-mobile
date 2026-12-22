@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Tek şarjla en uzun oyun</string>
     <string name="pd_perf_auto_head">Bu telefon için seçildi</string>
     <string name="pd_perf_send">Geliştiricilere gönder</string>
-    <string name="pd_perf_send_meta">Telefon, kare hızı ve oyun günlüğü Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider. Bunun yerine kopyalamak için basılı tut</string>
+    <string name="pd_perf_send_meta">Telefon, kare hızı ve oyun günlüğü. Bunları yalnızca geliştiriciler görür. Bunun yerine kopyalamak için basılı tut</string>
     <string name="pd_perf_sending">Gönderiliyor…</string>
     <string name="pd_perf_sent">Gönderildi. Teşekkürler!</string>
     <string name="pd_perf_queued">Bağlantı yok. Tekrar çevrimiçi olduğunda gider</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Şifre</string>
     <string name="pd_w_sign_in">Giriş yap</string>
     <string name="pd_w_form_title">Steam ile giriş yap</string>
-    <string name="pd_w_copy_meta">Linux için bir RimWorld zip\'i seç (örneğin bir PC\'den kopyalanmış) ya da bir zip içinde GOG\'un Linux yükleyicilerini. Uygulama onu kopyalayıp yükler, bu yüzden dosya ve oyun için yer gerekir.</string>
+    <string name="pd_w_copy_meta">Linux için bir RimWorld 1.7 zip\'i seç (örneğin bir PC\'den kopyalanmış) ya da bir zip içinde GOG\'un Linux yükleyicilerini. Uygulama onu kopyalayıp yükler, bu yüzden dosya ve oyun için yer gerekir.</string>
     <string name="pd_w_copy_pick">Dosyayı seç</string>
     <string name="pd_w_back">Geri</string>
     <string name="pd_w_approve_title">Steam uygulamasında onayla</string>
