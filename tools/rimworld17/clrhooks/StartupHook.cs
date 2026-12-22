@@ -315,7 +315,11 @@ internal static class StartupHook
         if (a.IsDynamic) return;
         string name = a.GetName().Name;
         if (!placingBound && (name == "RimWorld" || name == "Assembly-CSharp")) TryBindPlacing(a);
-        if (name == "Assembly-CSharp") { try { PerfProbe.GameAssemblyLoaded(a); } catch { } }
+        if (name == "Assembly-CSharp")
+        {
+            try { PerfProbe.GameAssemblyLoaded(a); } catch { }
+            try { HeapTidy.Start(a); } catch { }
+        }
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
         if (name != "0Harmony" && !name.StartsWith("MonoMod", StringComparison.Ordinal)) return;
