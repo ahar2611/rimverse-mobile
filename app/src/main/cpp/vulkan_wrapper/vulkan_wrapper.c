@@ -20,6 +20,8 @@
 #include <sys/system_properties.h>
 #include <vulkan/vulkan.h>
 
+#include "../memfile/rd_memfile.h"
+
 #define API __attribute__((visibility("default")))
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "RimDroid/vkwrap", __VA_ARGS__)
 // Pipeline diagnosis (2026-10-17), defined further down with the rest of it.
@@ -482,7 +484,7 @@ static uint64_t g_lastLog;
 
 static unsigned mb(VkDeviceSize b) { return (unsigned)((b + (1 << 19)) >> 20); }
 static void cmd_summary(void);
-static void pools_summary(void);
+static void pools_summary(unsigned kgsl);
 static void bc_summary(void);
 static void bc_forget_mapping(VkDeviceMemory m);
 static void bc_note_memory(VkDeviceMemory m, uint32_t type);
@@ -516,13 +518,18 @@ static void mem_summary(void) {   // g_mu held
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     uint64_t now = (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
-    if (now - g_lastLog < 5000) return;
+    // Every 5 s while the game loads, then every 30 s: kgsl_mapped_bytes reads the whole process map, and
+    // the thread that allocates waits for it.
+    static uint64_t first;
+    if (!first) first = now;
+    if (now - g_lastLog < (now - first < 120000 ? 5000u : 30000u)) return;
     g_lastLog = now;
+    unsigned kgsl = mb(kgsl_mapped_bytes());
     MLOG("device memory live %u MB in %u allocations (peak %u MB, largest %u MB); %u pipelines, %u descriptor pools; "
          "kgsl mapped into the process %u MB", mb(g_live), g_count, mb(g_peak), mb(g_largest), g_pipelines, g_pools,
-         mb(kgsl_mapped_bytes()));
+         kgsl);
     cmd_summary();
-    pools_summary();
+    pools_summary(kgsl);
     if (g_shrinkCount) MLOG("textures shrunk: %u, ~%u MB saved, %u readbacks of a dropped level, %u filled from their top level, %u top-level-only uploads not filled",
                            g_shrinkCount, mb(g_shrinkSavedApprox), g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost);
     if (g_nullWrites) MLOG("descriptor writes with a null handle so far: %u", g_nullWrites);
@@ -720,7 +727,7 @@ static void VKAPI_CALL destroydescpool_wrap(VkDevice d, VkDescriptorPool p, cons
     g_destroyDescPool(d, p, a);
 }
 
-static void pools_summary(void) {   // g_mu held
+static void pools_summary(unsigned kgsl) {   // g_mu held
     char line[768];
     int len = 0;
     line[0] = 0;
@@ -730,6 +737,10 @@ static void pools_summary(void) {   // g_mu held
                         g_poolTable[i].maxSets, g_poolTable[i].peak);
     }
     MLOG("descriptor sets in use, big pools:%s", line);
+    static long s_fileAt;
+    if (rd_memfile_due(&s_fileAt))
+        rd_memfile_line("driver: device memory %u MB (peak %u) in %u, kgsl mapped %u MB; %u pipelines, %u pools:%s",
+                        mb(g_live), mb(g_peak), g_count, kgsl, g_pipelines, g_pools, line);
 }
 
 // Second round (same day): the kernel charged the process 4.7 GB of GPU memory while vkAllocateMemory

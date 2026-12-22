@@ -47,6 +47,7 @@
 #define vmaFreeMemory vmaFreeMemory_impl
 #define VMA_IMPLEMENTATION
 #include "vk_mem_alloc.h"
+#include "../memfile/rd_memfile.h"
 #undef vmaCreateAllocator
 #undef vmaCreateImage
 #undef vmaCreateDedicatedImage
@@ -106,7 +107,7 @@ struct Rec {
 std::mutex g_mu;
 std::unordered_map<VmaAllocation, Rec> g_live;
 VmaAllocator g_allocator;
-uint64_t g_lastLogMs;
+uint64_t g_lastLogMs, g_firstLogMs;
 VkDeviceSize g_peak;
 int g_bigLogged;
 
@@ -163,7 +164,9 @@ unsigned mb(VkDeviceSize b) { return (unsigned)((b + (1 << 19)) >> 20); }
 // Caller holds g_mu.
 void summary(bool force) {
     uint64_t now = nowMs();
-    if (!force && now - g_lastLogMs < 5000) return;
+    // Every 5 s while the game loads, then every 30 s: it walks every live allocation, with the lock held.
+    if (!g_firstLogMs) g_firstLogMs = now;
+    if (!force && now - g_lastLogMs < (now - g_firstLogMs < 120000 ? 5000u : 30000u)) return;
     g_lastLogMs = now;
     VkDeviceSize kind[KINDS] = {}, total = 0;
     unsigned kindCount[KINDS] = {};
@@ -201,6 +204,9 @@ void summary(bool force) {
         mb(total), mb(g_peak), mb(blocks), mb(inBlocks), mb(kind[IMAGE]), kindCount[IMAGE],
         mb(kind[IMAGE_MEMORY]), kindCount[IMAGE_MEMORY], mb(kind[BUFFER]), kindCount[BUFFER],
         mb(kind[BUFFER_MEMORY]), kindCount[BUFFER_MEMORY], mb(kind[RAW]), kindCount[RAW]);
+    static long s_fileAt;
+    const bool file = rd_memfile_due(&s_fileAt);
+    std::string line;
     std::vector<std::pair<VkDeviceSize, std::string>> order;
     for (const auto& g : images) order.push_back({ g.second.bytes, g.first });
     std::sort(order.rbegin(), order.rend());
@@ -208,7 +214,12 @@ void summary(bool force) {
         const Group& g = images[order[i].second];
         __android_log_print(ANDROID_LOG_INFO, TAG, "  images %-20s %5u MB  %5u images, %u of them 2048+",
                             order[i].second.c_str(), mb(g.bytes), g.count, g.big);
+        if (file) line += (line.empty() ? "" : ", ") + order[i].second + " " + std::to_string(mb(g.bytes)) + " (" + std::to_string(g.count) + ")";
     }
+    if (file)
+        rd_memfile_line("graphics: live %u MB (peak %u), blocks %u holding %u; images %u: %s; buffers %u, other %u",
+                        mb(total), mb(g_peak), mb(blocks), mb(inBlocks), mb(kind[IMAGE] + kind[IMAGE_MEMORY]), line.c_str(),
+                        mb(kind[BUFFER] + kind[BUFFER_MEMORY]), mb(kind[RAW]));
     for (const auto& g : buffers)
         __android_log_print(ANDROID_LOG_INFO, TAG, "  buffers %-19s %5u MB  %5u buffers", g.first.c_str(), mb(g.second.bytes), g.second.count);
 }

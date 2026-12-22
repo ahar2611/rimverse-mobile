@@ -23,6 +23,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "../memfile/rd_memfile.h"
+
 #define STB_VORBIS_HEADER_ONLY
 #include "miniaudio/stb_vorbis.c"
 #define MINIAUDIO_IMPLEMENTATION
@@ -683,9 +685,13 @@ static void packed_log(void) {   // g_lock held; once a minute, when something c
     uint64_t now = (uint64_t)g_ps.clips + g_ps.other + g_ps.plays;
     if (now == last) return;
     last = now;
-    LOGI("clips: %u packed, %zu MB instead of %zu MB; %u others %zu MB; unpacked now %zu MB (%u times, %u dropped, %u of another length), %u held; "
-         "%u plays, %u decoded while playing", g_ps.clips, g_ps.packedBytes >> 20, g_ps.fullBytes >> 20, g_ps.other,
-         g_ps.otherBytes >> 20, g_unpackedBytes >> 20, g_ps.unpacked, g_ps.dropped, g_ps.odd, g_ps.held, g_ps.plays, g_ps.streamed);
+    char line[320];
+    snprintf(line, sizeof line, "clips: %u packed, %zu MB instead of %zu MB; %u others %zu MB; unpacked now %zu MB (%u times, "
+             "%u dropped, %u of another length), %u held; %u plays, %u decoded while playing", g_ps.clips, g_ps.packedBytes >> 20,
+             g_ps.fullBytes >> 20, g_ps.other, g_ps.otherBytes >> 20, g_unpackedBytes >> 20, g_ps.unpacked, g_ps.dropped, g_ps.odd,
+             g_ps.held, g_ps.plays, g_ps.streamed);
+    LOGI("%s", line);
+    rd_memfile_line("%s", line);
 }
 
 // The clip kept packed, or NULL when it should be unpacked now (not Ogg, tiny, length unknown).
