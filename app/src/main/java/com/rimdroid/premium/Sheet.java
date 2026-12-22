@@ -396,6 +396,11 @@ final class Sheet {
             w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
             enter(card, port);
             d.show();
+            List<SheetDialog> open = openSheets();
+            if (open != null) {
+                open.add(d);
+                blurCovered(open);
+            }
             // A question that can't be undone gets a heads-up.
             if (confirmDanger) Haptics.play(a, Haptics.WARNING);
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
@@ -417,6 +422,33 @@ final class Sheet {
         page.setTag(R.id.pd_sheet_blur_count, open);
         blurPage(open > 0 ? dp(40) : 0);   // the strongest blur, like the game's Strong
         tuckPage(page, open > 0);
+    }
+
+    /** This page's sheets that are on the screen, the lowest first (one that slides away is still in). */
+    @SuppressWarnings("unchecked")
+    private List<SheetDialog> openSheets() {
+        View page = a.findViewById(android.R.id.content);
+        if (page == null) return null;
+        Object l = page.getTag(R.id.pd_sheets_open);
+        if (l == null) page.setTag(R.id.pd_sheets_open, l = new ArrayList<SheetDialog>());
+        return (List<SheetDialog>) l;
+    }
+
+    /**
+     * A sheet under another one is blurred as the page is, so its text never shows through the upper
+     * card; also while it slides away under the next sheet, then sooner. The top one is sharp again.
+     */
+    private void blurCovered(List<SheetDialog> open) {
+        boolean covered = false;
+        for (int i = open.size() - 1; i >= 0; i--) {
+            SheetDialog s = open.get(i);
+            Window w = s.getWindow();
+            if (w != null && covered != s.blurred) {
+                s.blurred = covered;
+                blur(w.getDecorView(), covered ? dp(40) : 0, s.closing ? 80 : covered ? 220 : 160);
+            }
+            if (!s.closing) covered = true;
+        }
     }
 
     /** Our own launcher pages tuck back (not the game's screen), with motion on and not easing off. */
@@ -473,9 +505,15 @@ final class Sheet {
     private final class SheetDialog extends Dialog {
         private TouchHaptics touch;
         View card;
-        boolean port, closing, held;
+        boolean port, closing, held, blurred;
 
         SheetDialog() { super(a); }
+
+        @Override protected void onStop() {
+            super.onStop();
+            List<SheetDialog> open = openSheets();
+            if (open != null && open.remove(this)) blurCovered(open);
+        }
 
         @Override public boolean dispatchTouchEvent(MotionEvent e) {
             Window win = getWindow();
@@ -499,6 +537,8 @@ final class Sheet {
             }
             closing = true;
             letGoOfPage();
+            List<SheetDialog> open = openSheets();
+            if (open != null) blurCovered(open);
             View c = card;
             if (port) {
                 float off = c.getHeight() + dp(24);
@@ -526,23 +566,27 @@ final class Sheet {
 
     /** Eases the blur on our page (the activity's content) to {@code radius} px; 0 takes it off. */
     private void blurPage(int radius) {
-        if (android.os.Build.VERSION.SDK_INT < 31) return;
         View page = a.findViewById(android.R.id.content);
-        if (page == null) return;
-        Object running = page.getTag(R.id.pd_sheet_blur);
-        if (running instanceof android.animation.ValueAnimator) ((android.animation.ValueAnimator) running).cancel();
-        Object now = page.getTag(R.id.pd_sheet_blur_radius);
+        if (page != null) blur(page, radius, radius > 0 ? 220 : 160);
+    }
+
+    /** Eases the blur on a view from where it is now. */
+    private void blur(View v, int radius, int ms) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return;
+        Object running = v.getTag(R.id.pd_sheet_blur);
+        if (running instanceof ValueAnimator) ((ValueAnimator) running).cancel();
+        Object now = v.getTag(R.id.pd_sheet_blur_radius);
         float from = now instanceof Float ? (Float) now : 0f;
-        android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(from, radius);
-        va.setDuration(Motion.ms(a, radius > 0 ? 220 : 160));
+        ValueAnimator va = ValueAnimator.ofFloat(from, radius);
+        va.setDuration(Motion.ms(a, ms));
         va.setInterpolator(new android.view.animation.DecelerateInterpolator());
         va.addUpdateListener(an -> {
             float r = (Float) an.getAnimatedValue();
-            page.setTag(R.id.pd_sheet_blur_radius, r);
-            page.setRenderEffect(r < 0.5f ? null : android.graphics.RenderEffect.createBlurEffect(
+            v.setTag(R.id.pd_sheet_blur_radius, r);
+            v.setRenderEffect(r < 0.5f ? null : android.graphics.RenderEffect.createBlurEffect(
                     r, r, android.graphics.Shader.TileMode.CLAMP));
         });
-        page.setTag(R.id.pd_sheet_blur, va);
+        v.setTag(R.id.pd_sheet_blur, va);
         va.start();
     }
 

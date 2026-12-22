@@ -4,5 +4,6 @@
     <item name="pd_sheet_blur_radius" type="id" />
     <item name="pd_ws_image_url" type="id" />
     <item name="pd_sheet_blur_count" type="id" />
+    <item name="pd_sheets_open" type="id" />
     <item name="pd_glass_scene" type="id" />
 </resources>

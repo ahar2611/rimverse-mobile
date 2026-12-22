@@ -16,7 +16,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * What the last game left behind for a report (Dec 21, Arsen: "do all"): its memory once a minute, and
+ * What the last game left behind for a report (Dec 21, Lanney: "do all"): its memory once a minute, and
  * what was going on last (the last screens, the speed, the colony's size, whether it was saving). The
  * game process writes it to files/device-results/trail.json as it goes, because a crash gives no
  * warning; the launcher reads it when a report or a game result is sent. Nothing leaves the phone from

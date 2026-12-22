@@ -357,7 +357,7 @@ final class ModsPage {
             }
             right.addView(bar, new LinearLayout.LayoutParams(-1, -2));
             // Ticking mods: the actions take the buttons' place.
-            landBar = selectActions(false);
+            landBar = selectActions();
             landBar.setVisibility(View.GONE);
             right.addView(landBar, new LinearLayout.LayoutParams(-1, -2));
             addBar = bar;
@@ -2008,7 +2008,7 @@ final class ModsPage {
             View nav = host.findViewById(R.id.pd_nav);
             android.widget.FrameLayout content = host.findViewById(R.id.pd_content);
             if (on && portBar == null && content != null) {
-                portBar = selectActions(true);
+                portBar = selectActions();
                 android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
                 lp.setMarginStart(PdUi.dp(c, 20));
                 lp.setMarginEnd(PdUi.dp(c, 20));
@@ -2035,12 +2035,12 @@ final class ModsPage {
     }
 
     /** Move, Turn on, Turn off, Delete: an icon over its word, in a glass bar like the tab bar. */
-    private LinearLayout selectActions(boolean asTabBar) {
+    private LinearLayout selectActions() {
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBaselineAligned(false);
         bar.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6));
-        bar.setBackground(asTabBar ? c.getDrawable(R.drawable.pd_glass_rail) : PdUi.card(c));
+        bar.setBackground(PdUi.card(c));
         bar.setClickable(true);   // taps between buttons don't reach the list under it
         barButton(bar, R.drawable.ic_pd_s_folder_move, R.string.pd_mf_move, PdUi.TEXT, () -> moveSheet(new ArrayList<>(picked)));
         barButton(bar, R.drawable.ic_pd_s_on, R.string.pd_mf_turn_on, PdUi.TEXT, () -> { setMany(pickedMods(), true); exitSelect(); });

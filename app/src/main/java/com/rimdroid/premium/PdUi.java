@@ -36,10 +36,7 @@ final class PdUi {
     static final int OK = 0xFF8FD28A;
     static final int INFO = 0xFF7CC4E8;
     static final int WARN = 0xFFE8A07A;
-    static final int GLASS = 0xA6121417;
     static final int GLASS_STROKE = 0x21FFFFFF;
-    /** Sheets and notes: opaque, they sit on top of everything. */
-    static final int SHEET = 0xFF16181C;
     static final int GHOST = 0x14FFFFFF;
     static final int GHOST_STROKE = 0x1AFFFFFF;
     static final int DIVIDER = 0x12FFFFFF;
