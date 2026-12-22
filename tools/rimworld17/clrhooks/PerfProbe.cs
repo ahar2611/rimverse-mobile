@@ -8,6 +8,8 @@
 // It also says what the game's own thread did in that second: time on a core, time ready but without a
 // core, and page faults (memory touched for the first time, or read back from swap or storage). What is
 // left of the second it was asleep: waiting for the GPU, a lock, a collection or the next frame.
+// A frame that began before that second (a save can take 1.4 s) gets the figures of the 2 or 3 seconds it
+// lasted, and the line says so ("over 3 s").
 // Every 30 s a "perf" line sums the window. Lines go to logcat (tag RimDroid/clrhooks), which the
 // launcher keeps in the game's log and in exported reports.
 //
@@ -31,10 +33,13 @@ internal static class PerfProbe
 
     static int started;
     static int prejitStarted;
-    static int gameTid;
+    static int gameTid;      // 0 until libglfw knows it: the thread that starts .NET isn't the one the game runs on
 
     [DllImport("glfw")]
     static extern void rd_frame_stats(out ulong frames, out uint maxUs, out uint over50, out uint over100);
+
+    [DllImport("glfw")]
+    static extern int rd_game_tid();
 
     [DllImport("vulkan")]
     static extern long rd_gpu_wait_ns();
@@ -70,7 +75,6 @@ internal static class PerfProbe
     {
         if (Interlocked.Exchange(ref started, 1) != 0) return;
         if (!Switch("RIMVERSE_PROBE", true)) { Log("perf probe off (RIMVERSE_PROBE=0)"); return; }
-        try { gameTid = gettid(); } catch { }   // the thread that goes on into the game's Main
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse perf probe" };
         t.Start();
     }
@@ -120,12 +124,16 @@ internal static class PerfProbe
     // The game thread's totals so far, from the kernel. A phone that does not keep one of them leaves it at 0.
     struct GameThread
     {
+        public int Tid;
         public long CoreNs, QueuedNs, Faults, StorageFaults;
 
         public static GameThread Now()
         {
-            var t = new GameThread();
-            if (gameTid == 0) return t;
+            int tid = 0;
+            try { tid = rd_game_tid(); } catch { }
+            if (tid != gameTid) { gameTid = tid; Log("perf probe: the game's thread is " + tid + " (process " + Environment.ProcessId + ")"); }
+            var t = new GameThread { Tid = tid };
+            if (tid == 0) return t;
             string dir = "/proc/self/task/" + gameTid;
             try
             {
@@ -148,6 +156,8 @@ internal static class PerfProbe
 
         public static string Delta(GameThread a, GameThread b)
         {
+            if (b.Tid == 0) return "game thread not known yet";
+            if (a.Tid != b.Tid) return "game thread new";   // totals of two threads don't compare
             return "game thread " + (b.CoreNs - a.CoreNs) / 1000000 + " ms on a core, " + (b.QueuedNs - a.QueuedNs) / 1000000
                 + " ms waiting for one, " + (b.Faults - a.Faults) + " page faults, " + (b.StorageFaults - a.StorageFaults) + " from storage or swap";
         }
@@ -181,8 +191,13 @@ internal static class PerfProbe
             + (GCSettings.LatencyMode == GCLatencyMode.Interactive ? " concurrent" : " " + GCSettings.LatencyMode)
             + ", cpus " + Environment.ProcessorCount);
 
-        Counters windowStart = Counters.Now(), second = windowStart;
-        GameThread windowThread = GameThread.Now(), secondThread = windowThread;
+        Counters windowStart = Counters.Now();
+        GameThread windowThread = GameThread.Now();
+        // The figures at the start of each of the last seconds, the newest first.
+        var second = new Counters[4];
+        var secondThread = new GameThread[4];
+        Array.Fill(second, windowStart);
+        Array.Fill(secondThread, windowThread);
         long gpuWaitStart = GpuWaitNs();
         ulong windowFrames = 0, lastFrames = 0;
         uint windowMaxUs = 0, window50 = 0, window100 = 0;
@@ -210,12 +225,17 @@ internal static class PerfProbe
                     if (over50 > 0 && hitchLines < MaxHitchLinesPerWindow)
                     {
                         hitchLines++;
+                        // The longest frame ended in this second. Go back far enough to have all of it.
+                        int back = Math.Min((int)(maxUs / 1000000) + (maxUs > 500000 ? 1 : 0), second.Length - 1);
+                        string over = back > 0 ? "over " + (back + 1) + " s: " : "";
                         Log("hitch: " + drawn + " frames, longest " + (maxUs / 1000) + " ms, " + over50 + " >50 ms, "
-                            + over100 + " >100 ms | " + Counters.Delta(second, now) + " | " + GameThread.Delta(secondThread, nowThread));
+                            + over100 + " >100 ms | " + over + Counters.Delta(second[back], now) + " | " + GameThread.Delta(secondThread[back], nowThread));
                     }
                 }
-                second = now;
-                secondThread = nowThread;
+                Array.Copy(second, 0, second, 1, second.Length - 1);
+                Array.Copy(secondThread, 0, secondThread, 1, secondThread.Length - 1);
+                second[0] = now;
+                secondThread[0] = nowThread;
                 if (++seconds < WindowSeconds) continue;
 
                 long heapMb = -1;
