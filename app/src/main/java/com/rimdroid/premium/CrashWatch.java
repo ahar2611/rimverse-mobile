@@ -273,6 +273,7 @@ final class CrashWatch {
                 // Out of memory on screen feels like a crash; tidied up in the background it doesn't.
                 return e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
             case ApplicationExitInfo.REASON_OTHER:
+            case com.rimdroid.ReportSummary.REASON_MEMORY_LIMITER:
                 // Android 17's per-app memory limit: the same as a memory kill.
                 return com.rimdroid.ReportSummary.isMemoryLimit(e)
                         && e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;

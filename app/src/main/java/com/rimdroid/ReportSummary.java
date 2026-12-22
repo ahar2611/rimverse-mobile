@@ -269,9 +269,14 @@ public final class ReportSummary {
      * Android 17's per-app memory limit (Pixel first, other makers through 2027): past its budget an app is
      * swapped to zRAM (stutters), then killed with REASON_OTHER and a description containing
      * "MemoryLimiter:AnonSwap" (developer.android.com, "App memory limits"). Not a low-memory kill.
+     * Android 17's second update (API 37.2) gives it a reason of its own, REASON_MEMORY_LIMITER = 17.
      */
+    public static final int REASON_MEMORY_LIMITER = 17;
+
     public static boolean isMemoryLimit(ApplicationExitInfo e) {
-        if (e == null || e.getReason() != ApplicationExitInfo.REASON_OTHER) return false;
+        if (e == null) return false;
+        if (e.getReason() == REASON_MEMORY_LIMITER) return true;
+        if (e.getReason() != ApplicationExitInfo.REASON_OTHER) return false;
         String d = e.getDescription();
         return d != null && d.contains("MemoryLimiter");
     }
