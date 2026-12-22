@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Erbjud återställning efter en krasch</string>
     <string name="pd_set_seamless">Sömlös start</string>
     <string name="pd_set_share_results">Dela hur spelet går</string>
-    <string name="pd_set_share_results_meta">Telefonmodell, bildfrekvens, minnesanvändning, krascher och speltid. Inga namn.</string>
+    <string name="pd_set_share_results_meta">Telefonmodell, bildfrekvens, minnesanvändning, krascher, speltid och Workshop-moddar. Inga namn.</string>
     <string name="pd_dr_ask_title">Dela hur det går på din telefon?</string>
-    <string name="pd_dr_ask_meta">Det hjälper oss och andra spelare att veta vilka telefoner som kör spelet bra. Efter ett spel delas den här telefonens modell, krets, minne och Android-version, och hur spelet gick: bildfrekvens, minnesanvändning, speltid, krascher, koloniens storlek och antal moddar. Inga namn eller konton. Du kan stänga av det i Inställningar.</string>
+    <string name="pd_dr_ask_meta">Det hjälper oss och andra spelare att veta vilka telefoner som kör spelet bra. Efter ett spel delas den här telefonens modell, krets, minne och Android-version, och hur spelet gick: bildfrekvens, minnesanvändning, speltid, krascher, koloniens storlek och vilka Workshop-moddar som var på. Inga namn eller konton. Du kan stänga av det i Inställningar.</string>
     <string name="pd_dr_ask_yes">Dela</string>
     <string name="pd_slow_title">Går det trögt? Prova Batteri-läget</string>
     <string name="pd_slow_meta">Ditt senaste spel låg i snitt på %1$d fps och sjönk till %2$d. Batteri-läget begränsar spelet till 30 fps och tonar ner glaseffekterna, vilket gör det stabilare på de flesta telefoner. Du kan ändra det när som helst i Inställningar, under Prestanda.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Välkommen till betan!</string>
     <string name="pd_bw_meta">Dina spel hjälper oss att göra Rimverse smidigt på alla telefoner. Delning av hur det går är på.</string>
     <string name="pd_bw_game">Hur det går</string>
-    <string name="pd_bw_game_meta">Bildfrekvens, minnesanvändning, krascher, speltid, koloni, moddar</string>
+    <string name="pd_bw_game_meta">Bildfrekvens, minnesanvändning, krascher, speltid, koloni, Workshop-moddar</string>
     <string name="pd_bw_phone">Din telefon</string>
     <string name="pd_bw_phone_meta">Modell, krets, grafik, minne, Android</string>
     <string name="pd_bw_never">Delas aldrig</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">Låt det vara på</string>
     <string name="pd_bw_no">Stäng av</string>
     <string name="pd_bw_off_done">Delningen är av</string>
+    <string name="pd_dm_title">Workshop-moddar i dina resultat</string>
+    <string name="pd_dm_meta">Du delar hur spelet går. Resultaten kan nu också visa vilka Workshop-moddar som var på, så att vi vet vilka som behöver gå bättre på telefoner. Moddar från andra ställen delas aldrig.</string>
     <string name="pd_rate_title">Hur gick det?</string>
     <string name="pd_rate_meta">Ett tryck berättar för oss hur spelet kändes på den här telefonen.</string>
     <string name="pd_rate_good">🙂  Smidigt</string>
