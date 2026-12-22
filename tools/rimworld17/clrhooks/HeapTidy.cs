@@ -18,6 +18,13 @@
 //  - Verse.TKeySystem.treatAsList, filled and read while the defs load and emptied only by the next full
 //    load, holds the XML of every def (38 MB with its strings).
 //
+// While playing, a sweep that nobody sees: opening the world map asks for up to 500 MB in two seconds and a
+// save for 100, nearly all of it for a moment only. .NET lets the heap grow over that and cleans up when the
+// next need is even bigger: 490 MB after loading became 1322 MB in five minutes with two world maps and two
+// saves (S25, 2026-12-22), 537 MB of it dead. So a few seconds after such a burst it asks for a full
+// collection in the background, which stops the game for a few milliseconds only, and the next burst reuses
+// the space. Nothing is moved and nothing is handed back at once. RIMVERSE_HEAP_SWEEP=0 turns only this off.
+//
 // Every 30 s a line in $HOME/memory.log says how big the heap is and how much of it is empty.
 // RIMVERSE_HEAP_TIDY=0 (or "heaptidy" in the phone list) turns the tidying off, not the lines. Compared on
 // an S25 (2026-12-22): the same stutters with and without, 554 MB less one minute into a colony.
@@ -34,6 +41,8 @@ internal static class HeapTidy
     const int PollMs = 150;
     const double MinLoadSeconds = 3;
     const double BackgroundSeconds = 5;
+    const long BurstPerSecond = 24L << 20, BurstTotal = 96L << 20;   // play itself allocates about 1 MB a second
+    const double BurstOverSeconds = 3, SweepEverySeconds = 20;
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
 
     [DllImport("clrhost")]
@@ -54,6 +63,12 @@ internal static class HeapTidy
     static bool tidy;
     static long allocatedAtTidy;
 
+    static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
+    static bool sweep;
+    static double burstCheckAt, burstAt, sweptAt = -SweepEverySeconds;
+    static long burst, allocatedSeen, sweepIndex, sweepFrom, sweepBurst;
+    static int fullsAtBurst;
+
     static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
 
     /// <summary>From StartupHook.OnAssemblyLoad when the game's own assembly arrives.</summary>
@@ -62,6 +77,7 @@ internal static class HeapTidy
         if (Interlocked.Exchange(ref started, 1) != 0) return;
         game = gameAssembly;
         tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
+        sweep = tidy && Environment.GetEnvironmentVariable("RIMVERSE_HEAP_SWEEP") != "0";
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
@@ -124,7 +140,7 @@ internal static class HeapTidy
         Log(!tidy ? "tidying off (RIMVERSE_HEAP_TIDY=0)" : bound ? "tidied after long loads and in the background"
             : "tidied in the background only (the game's LongEventHandler was not understood)");
         var clock = Stopwatch.StartNew();
-        double loadingSince = -1, awaySince = -1, nextLine = 30;
+        double awaySince = -1, nextLine = 30;
         bool doneAway = false, background = true;
         int quiet = 0, polls = 0;
         while (true)
@@ -145,6 +161,8 @@ internal static class HeapTidy
                     if (took >= MinLoadSeconds) Tidy("after a load of " + took.ToString("0") + " s" + DropLeftovers());
                 }
 
+                if (sweep && awaySince < 0) Sweep(now, loading);
+
                 if (!background || ++polls % 7 != 0 && awaySince < 0) continue;
                 bool away;
                 try { away = rd_clr_in_background() != 0; } catch { background = false; continue; }
@@ -162,6 +180,40 @@ internal static class HeapTidy
                 return;
             }
         }
+    }
+
+    // Once a second. A load has its own clean-up at its end, so what it allocates does not count.
+    static void Sweep(double now, bool loading)
+    {
+        if (now < burstCheckAt) return;
+        burstCheckAt = now + 1;
+        long allocated = GC.GetTotalAllocatedBytes(false), news = allocated - allocatedSeen;
+        allocatedSeen = allocated;
+        if (loading && now - loadingSince >= MinLoadSeconds) { burst = 0; return; }   // ends with a clean-up of its own
+        if (sweepIndex != 0)
+        {
+            GCMemoryInfo g = GC.GetGCMemoryInfo(GCKind.Background);
+            if (g.Index > sweepIndex)
+            {
+                sweepIndex = 0;
+                double stop = 0;
+                foreach (TimeSpan p in g.PauseDurations) stop += p.TotalMilliseconds;
+                string line = "swept after a burst of " + Mb(sweepBurst) + " MB: " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
+                    + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + (long)stop + " ms";
+                Log(line);
+                File(line);
+            }
+        }
+        if (news >= BurstPerSecond) { burst += news; burstAt = now; fullsAtBurst = GC.CollectionCount(2); return; }
+        if (burst < BurstTotal || loading || now - burstAt < BurstOverSeconds || now - sweptAt < SweepEverySeconds) return;
+        sweepBurst = burst;
+        burst = 0;
+        if (GC.CollectionCount(2) > fullsAtBurst) return;   // .NET has done it by itself since
+        sweptAt = now;
+        GCMemoryInfo last = GC.GetGCMemoryInfo(GCKind.Any);
+        sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
+        sweepFrom = last.HeapSizeBytes - last.FragmentedBytes;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false, false);
     }
 
     static void Tidy(string when)
