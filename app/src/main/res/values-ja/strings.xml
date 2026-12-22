@@ -1011,7 +1011,7 @@
     <plurals name="pd_dev_taps">
         <item quantity="other">あと %d 回タップ</item>
     </plurals>
-    <string name="pd_w_title">あなたのコロニーを、\nどこでも。</string>
+    <string name="pd_w_title">コロニーを、\nどこでも。</string>
     <string name="pd_w_meta">サインインして、ゲーム、拡張版、セーブを持ってきましょう。</string>
     <string name="pd_w_scan_title">Steam でスキャン</string>
     <string name="pd_w_scan_meta">別の端末の Steam アプリから</string>
@@ -1255,9 +1255,9 @@
     <string name="pd_set_crash_recovery">クラッシュ後に復旧を提案</string>
     <string name="pd_set_seamless">シームレス起動</string>
     <string name="pd_set_share_results">ゲームの動作状況を共有</string>
-    <string name="pd_set_share_results_meta">フレームレート、チップ、プレイ時間。名前は含みません。</string>
+    <string name="pd_set_share_results_meta">機種、フレームレート、メモリ使用量、クラッシュ、プレイ時間。名前は含みません。</string>
     <string name="pd_dr_ask_title">このスマホでの動作状況を共有しますか?</string>
-    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。5 分以上のプレイの後、このスマホのチップ、メモリ、Android のバージョン、フレームレート、プレイ時間を共有します。名前やアカウントは含みません。設定でオフにできます。</string>
+    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、Mod の数）を共有します。名前やアカウントは含みません。設定でオフにできます。</string>
     <string name="pd_dr_ask_yes">共有する</string>
     <string name="pd_slow_title">動きが重い?バッテリーモードを試してください</string>
     <string name="pd_slow_meta">前回のプレイは平均 %1$d fps で、%2$d まで落ちました。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
@@ -1267,7 +1267,7 @@
     <string name="pd_bw_title">ベータへようこそ!</string>
     <string name="pd_bw_meta">あなたのプレイが、どのスマホでも Rimverse をなめらかにする助けになります。動作状況の共有はオンです。</string>
     <string name="pd_bw_game">動作状況</string>
-    <string name="pd_bw_game_meta">フレームレート、クラッシュ、プレイ時間、コロニー、Mod</string>
+    <string name="pd_bw_game_meta">フレームレート、メモリ使用量、クラッシュ、プレイ時間、コロニー、Mod</string>
     <string name="pd_bw_phone">あなたのスマホ</string>
     <string name="pd_bw_phone_meta">機種、チップ、グラフィックス、メモリ、Android</string>
     <string name="pd_bw_never">共有しないもの</string>
@@ -1626,4 +1626,17 @@
     <string name="pd_old_game_title">RimWorld %1$s はここでは動きません</string>
     <string name="pd_old_game_meta">Rimverse Mobile は RimWorld 1.7 で動きます。Steam アカウントで 1.7 をダウンロードするか、1.7 のゲームのコピーを追加してください。</string>
     <string name="pd_old_game_get">RimWorld 1.7 を入手</string>
+    <string name="pd_rb_code">レポートコード %1$s</string>
+    <string name="pd_rb_code_meta">このコードを Discord か Reddit に貼り付けると、あなたのレポートを見つけられます。返事はアプリにも表示されます。</string>
+    <string name="pd_rb_copy">コピー</string>
+    <string name="pd_rb_copied">コピーしました</string>
+    <string name="pd_rb_title">送ったレポート</string>
+    <string name="pd_rb_meta">コード、状況、返事</string>
+    <string name="pd_rb_news">レポートの続報</string>
+    <string name="pd_rb_no_answer">まだ返事はありません。ここかホームに表示されます。</string>
+    <string name="pd_rb_wont_fix">修正予定なし</string>
+    <string name="pd_rpi_last_game">前回のゲーム</string>
+    <string name="pd_rpi_last_game_val">フレームレート、メモリ、直前の画面</string>
+    <string name="pd_set_share_setup">セットアップと読み込み時間を共有</string>
+    <string name="pd_set_share_setup_meta">どの手順か、かかった時間、エラー。名前は含みません。</string>
 </resources>

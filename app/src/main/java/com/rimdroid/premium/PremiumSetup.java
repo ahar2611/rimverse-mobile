@@ -122,6 +122,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         if (isRunning()) return;
         app = context.getApplicationContext();
         fromFile = false;
+        source = SetupReport.STEAM;
         // A copy installed beside an existing game must not take over Home's Play.
         previousLast = HomeModel.hasGame()
                 ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
@@ -145,6 +146,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             long free = home.getUsableSpace();
             if ((started == null || started.length == 0) && free > 0 && free < SETUP_ROOM) {
                 active = null;
+                SetupReport.enter(app, source, "download");
                 fail(NO_ROOM + free);
                 return;
             }
@@ -163,6 +165,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     /** Whether the running (or last) setup came from a file the player picked, not from Steam. */
     public boolean fromFile() { return fromFile; }
     private volatile boolean fromFile;
+    /** Where the game comes from, for the setup steps a player may share (SetupReport). */
+    private volatile String source = SetupReport.STEAM;
 
     /**
      * "Use a game copy": a RimWorld archive (zip, or a zip of GOG installers) the player picked.
@@ -175,6 +179,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         previousLast = HomeModel.hasGame()
                 ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
         fromFile = true;
+        source = SetupReport.COPY;
         signInOnly = false;
         error = null;
         sessionRejected = false;
@@ -237,6 +242,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         previousLast = HomeModel.hasGame()
                 ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
         fromFile = true;
+        source = SetupReport.GOG;
         signInOnly = false;
         error = null;
         sessionRejected = false;
@@ -451,7 +457,24 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     private void set(Phase p) {
         if (p == Phase.IDLE || p == Phase.FAILED) slow = false;
         phase = p;
+        shareStep(p);
         notifyView();
+    }
+
+    /** The setup's steps, only when the player shares them (off by default). */
+    private void shareStep(Phase p) {
+        Context c = app;
+        if (c == null || signInOnly) return;
+        switch (p) {
+            case SIGNING_IN: SetupReport.enter(c, source, "signin"); break;
+            case APPROVE: SetupReport.enter(c, source, "approve"); break;
+            case CODE: SetupReport.enter(c, source, "code"); break;
+            case DOWNLOADING: SetupReport.enter(c, source, SetupReport.COPY.equals(source) ? "copy" : "download"); break;
+            case INSTALLING: SetupReport.enter(c, source, "install"); break;
+            case DONE: SetupReport.done(c); break;
+            case FAILED: SetupReport.failed(c, SetupReport.error(error, fromFile, sessionRejected)); break;
+            default:
+        }
     }
 
     private void notifyView() {

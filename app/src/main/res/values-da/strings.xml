@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Tilbyd gendannelse efter et nedbrud</string>
     <string name="pd_set_seamless">Problemfri start</string>
     <string name="pd_set_share_results">Del, hvordan spillet kører</string>
-    <string name="pd_set_share_results_meta">Billedhastighed, chip og spilletid. Ingen navne.</string>
+    <string name="pd_set_share_results_meta">Telefonmodel, billedhastighed, hukommelsesforbrug, nedbrud og spilletid. Ingen navne.</string>
     <string name="pd_dr_ask_title">Del, hvordan det kører på din telefon?</string>
-    <string name="pd_dr_ask_meta">Det hjælper os og andre spillere med at vide, hvilke telefoner der kører spillet godt. Efter et spil på 5 minutter eller mere deles denne telefons chip, hukommelse, Android-version, billedhastighed og spilletid. Ingen navne eller konti. Du kan slå det fra i Indstillinger.</string>
+    <string name="pd_dr_ask_meta">Det hjælper os og andre spillere med at vide, hvilke telefoner der kører spillet godt. Efter et spil deles denne telefons model, chip, hukommelse og Android-version, og hvordan spillet kørte: billedhastighed, hukommelsesforbrug, spilletid, nedbrud, koloniens størrelse og antal mods. Ingen navne eller konti. Du kan slå det fra i Indstillinger.</string>
     <string name="pd_dr_ask_yes">Del</string>
     <string name="pd_slow_title">Kører det langsomt? Prøv Batteri-tilstand</string>
     <string name="pd_slow_meta">Dit seneste spil kørte i gennemsnit %1$d fps og faldt til %2$d. Batteri-tilstand begrænser spillet til 30 fps og dæmper glaseffekterne, hvilket holder det mere stabilt på de fleste telefoner. Du kan ændre det når som helst i Indstillinger under Ydeevne.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Velkommen til betaen!</string>
     <string name="pd_bw_meta">Dine spil hjælper os med at gøre Rimverse glat på alle telefoner. Deling af, hvordan det kører, er slået til.</string>
     <string name="pd_bw_game">Hvordan det kører</string>
-    <string name="pd_bw_game_meta">Billedhastighed, nedbrud, spilletid, koloni, mods</string>
+    <string name="pd_bw_game_meta">Billedhastighed, hukommelsesforbrug, nedbrud, spilletid, koloni, mods</string>
     <string name="pd_bw_phone">Din telefon</string>
     <string name="pd_bw_phone_meta">Model, chip, grafik, hukommelse, Android</string>
     <string name="pd_bw_never">Deles aldrig</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">RimWorld %1$s kan ikke køre her</string>
     <string name="pd_old_game_meta">Rimverse Mobile kører RimWorld 1.7. Hent 1.7 med din Steam-konto, eller tilføj en kopi af spillet i version 1.7.</string>
     <string name="pd_old_game_get">Hent RimWorld 1.7</string>
+    <string name="pd_rb_code">Rapportkode %1$s</string>
+    <string name="pd_rb_code_meta">Indsæt koden på Discord eller Reddit, så finder vi din rapport. Vores svar vises også i appen.</string>
+    <string name="pd_rb_copy">Kopiér</string>
+    <string name="pd_rb_copied">Kopieret</string>
+    <string name="pd_rb_title">Dine rapporter</string>
+    <string name="pd_rb_meta">Koder, status og vores svar</string>
+    <string name="pd_rb_news">Nyt om din rapport</string>
+    <string name="pd_rb_no_answer">Intet svar endnu. Det vises her og på Hjem.</string>
+    <string name="pd_rb_wont_fix">Bliver ikke rettet</string>
+    <string name="pd_rpi_last_game">Seneste spil</string>
+    <string name="pd_rpi_last_game_val">Billedhastighed, hukommelse og de seneste skærme</string>
+    <string name="pd_set_share_setup">Del opsætning og indlæsningstider</string>
+    <string name="pd_set_share_setup_meta">Hvilket trin i opsætningen, hvor lang tid det tog, og fejl. Ingen navne.</string>
 </resources>

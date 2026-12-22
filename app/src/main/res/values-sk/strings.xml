@@ -1333,9 +1333,9 @@
     <string name="pd_set_crash_recovery">Ponúknuť obnovu po páde</string>
     <string name="pd_set_seamless">Plynulé spustenie</string>
     <string name="pd_set_share_results">Zdieľať, ako hra beží</string>
-    <string name="pd_set_share_results_meta">Snímková frekvencia, čip a čas hrania. Žiadne mená.</string>
+    <string name="pd_set_share_results_meta">Model telefónu, snímková frekvencia, využitie pamäte, pády a čas hrania. Žiadne mená.</string>
     <string name="pd_dr_ask_title">Zdieľať, ako hra beží na tvojom telefóne?</string>
-    <string name="pd_dr_ask_meta">Pomáha to nám aj ostatným hráčom vedieť, na ktorých telefónoch hra beží dobre. Po hre dlhšej ako 5 minút sa zdieľa čip tohto telefónu, pamäť, verzia Androidu, snímková frekvencia a čas hrania. Žiadne mená ani účty. Vypnúť to môžeš v Nastaveniach.</string>
+    <string name="pd_dr_ask_meta">Pomáha to nám aj ostatným hráčom vedieť, na ktorých telefónoch hra beží dobre. Po hre sa zdieľa model tohto telefónu, čip, pamäť a verzia Androidu a to, ako hra bežala: snímková frekvencia, využitie pamäte, čas hrania, pády, veľkosť kolónie a počet módov. Žiadne mená ani účty. Vypnúť to môžeš v Nastaveniach.</string>
     <string name="pd_dr_ask_yes">Zdieľať</string>
     <string name="pd_slow_title">Beží to pomaly? Skús režim Batéria</string>
     <string name="pd_slow_meta">Tvoja posledná hra mala priemerne %1$d fps a klesala na %2$d. Režim Batéria obmedzí hru na 30 fps a stlmí sklenené efekty, čo ju na väčšine telefónov udrží stabilnejšiu. Zmeniť to môžeš kedykoľvek v Nastaveniach, v časti Výkon.</string>
@@ -1345,7 +1345,7 @@
     <string name="pd_bw_title">Vitaj v bete!</string>
     <string name="pd_bw_meta">Tvoje hry nám pomáhajú urobiť Rimverse plynulý na každom telefóne. Zdieľanie toho, ako hra beží, je zapnuté.</string>
     <string name="pd_bw_game">Ako hra beží</string>
-    <string name="pd_bw_game_meta">Snímková frekvencia, pády, čas hrania, kolónie, módy</string>
+    <string name="pd_bw_game_meta">Snímková frekvencia, využitie pamäte, pády, čas hrania, kolónia, módy</string>
     <string name="pd_bw_phone">Tvoj telefón</string>
     <string name="pd_bw_phone_meta">Model, čip, grafika, pamäť, Android</string>
     <string name="pd_bw_never">Nikdy sa nezdieľa</string>
@@ -1770,4 +1770,17 @@
     <string name="pd_old_game_title">RimWorld %1$s tu nepobeží</string>
     <string name="pd_old_game_meta">Rimverse Mobile beží s RimWorldom 1.7. Stiahni si 1.7 so svojím účtom Steam alebo pridaj kópiu hry 1.7.</string>
     <string name="pd_old_game_get">Získať RimWorld 1.7</string>
+    <string name="pd_rb_code">Kód hlásenia %1$s</string>
+    <string name="pd_rb_code_meta">Vlož tento kód na Discord alebo Reddit a my tvoje hlásenie nájdeme. Naša odpoveď sa ukáže aj v aplikácii.</string>
+    <string name="pd_rb_copy">Kopírovať</string>
+    <string name="pd_rb_copied">Skopírované</string>
+    <string name="pd_rb_title">Tvoje hlásenia</string>
+    <string name="pd_rb_meta">Kódy, stav a naše odpovede</string>
+    <string name="pd_rb_news">Novinky k tvojmu hláseniu</string>
+    <string name="pd_rb_no_answer">Zatiaľ bez odpovede. Ukáže sa tu a na obrazovke Domov.</string>
+    <string name="pd_rb_wont_fix">Nebude opravené</string>
+    <string name="pd_rpi_last_game">Posledná hra</string>
+    <string name="pd_rpi_last_game_val">Snímková frekvencia, pamäť a posledné obrazovky</string>
+    <string name="pd_set_share_setup">Zdieľať nastavenie a časy načítania</string>
+    <string name="pd_set_share_setup_meta">Ktorý krok nastavenia, ako dlho trval a chyby. Žiadne mená.</string>
 </resources>

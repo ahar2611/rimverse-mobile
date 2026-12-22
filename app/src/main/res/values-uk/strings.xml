@@ -1333,9 +1333,9 @@
     <string name="pd_set_crash_recovery">Пропонувати відновлення після збою</string>
     <string name="pd_set_seamless">Плавний запуск</string>
     <string name="pd_set_share_results">Ділитися тим, як працює гра</string>
-    <string name="pd_set_share_results_meta">Частота кадрів, чип і час гри. Без імен.</string>
+    <string name="pd_set_share_results_meta">Модель телефона, частота кадрів, використання пам\'яті, збої і час гри. Без імен.</string>
     <string name="pd_dr_ask_title">Поділитися тим, як гра працює на твоєму телефоні?</string>
-    <string name="pd_dr_ask_meta">Це допомагає нам та іншим гравцям знати, на яких телефонах гра працює добре. Після гри тривалістю від 5 хвилин надсилаються чип цього телефона, пам\'ять, версія Android, частота кадрів і час гри. Без імен і облікових записів. Вимкнути можна в налаштуваннях.</string>
+    <string name="pd_dr_ask_meta">Це допомагає нам та іншим гравцям знати, на яких телефонах гра працює добре. Після гри надсилаються модель цього телефона, чип, пам\'ять і версія Android, а також те, як працювала гра: частота кадрів, використання пам\'яті, час гри, збої, розмір колонії та кількість модів. Без імен і облікових записів. Вимкнути можна в налаштуваннях.</string>
     <string name="pd_dr_ask_yes">Поділитися</string>
     <string name="pd_slow_title">Гальмує? Спробуй режим «Батарея»</string>
     <string name="pd_slow_meta">Твоя остання гра мала в середньому %1$d fps і падала до %2$d. Режим «Батарея» обмежує гру до 30 fps і пом\'якшує скляні ефекти, що на більшості телефонів робить її стабільнішою. Змінити можна будь-коли в налаштуваннях, у розділі «Продуктивність».</string>
@@ -1345,7 +1345,7 @@
     <string name="pd_bw_title">Ласкаво просимо до бети!</string>
     <string name="pd_bw_meta">Твої ігри допомагають нам зробити Rimverse плавним на кожному телефоні. Надсилання даних про роботу ввімкнено.</string>
     <string name="pd_bw_game">Як працює гра</string>
-    <string name="pd_bw_game_meta">Частота кадрів, збої, час гри, колонія, моди</string>
+    <string name="pd_bw_game_meta">Частота кадрів, використання пам\'яті, збої, час гри, колонія, моди</string>
     <string name="pd_bw_phone">Твій телефон</string>
     <string name="pd_bw_phone_meta">Модель, чип, графіка, пам\'ять, Android</string>
     <string name="pd_bw_never">Ніколи не надсилається</string>
@@ -1770,4 +1770,17 @@
     <string name="pd_old_game_title">RimWorld %1$s тут не запуститься</string>
     <string name="pd_old_game_meta">Rimverse Mobile працює з RimWorld 1.7. Завантаж 1.7 через свій акаунт Steam або додай копію гри 1.7.</string>
     <string name="pd_old_game_get">Отримати RimWorld 1.7</string>
+    <string name="pd_rb_code">Код звіту: %1$s</string>
+    <string name="pd_rb_code_meta">Встав цей код у Discord або Reddit, і ми знайдемо твій звіт. Наша відповідь з\'явиться і в застосунку.</string>
+    <string name="pd_rb_copy">Копіювати</string>
+    <string name="pd_rb_copied">Скопійовано</string>
+    <string name="pd_rb_title">Твої звіти</string>
+    <string name="pd_rb_meta">Коди, стан і наші відповіді</string>
+    <string name="pd_rb_news">Новини щодо твого звіту</string>
+    <string name="pd_rb_no_answer">Відповіді ще немає. Вона з\'явиться тут і на Головній.</string>
+    <string name="pd_rb_wont_fix">Не виправлятимемо</string>
+    <string name="pd_rpi_last_game">Остання гра</string>
+    <string name="pd_rpi_last_game_val">Частота кадрів, пам\'ять і останні екрани</string>
+    <string name="pd_set_share_setup">Ділитися встановленням і часом завантаження</string>
+    <string name="pd_set_share_setup_meta">Який крок встановлення, скільки він тривав і помилки. Без імен.</string>
 </resources>

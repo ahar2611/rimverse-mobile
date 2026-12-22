@@ -605,4 +605,17 @@
     <string name="pd_old_game_title">RimWorld %1$s 无法在这里运行</string>
     <string name="pd_old_game_meta">Rimverse Mobile 运行的是 RimWorld 1.7。请用你的 Steam 账号下载 1.7，或添加一份 1.7 的游戏副本。</string>
     <string name="pd_old_game_get">获取 RimWorld 1.7</string>
+    <string name="pd_rb_code">报告代码 %1$s</string>
+    <string name="pd_rb_code_meta">把这个代码贴到 Discord 或 Reddit，我们就能找到你的报告。我们的回复也会显示在应用里。</string>
+    <string name="pd_rb_copy">复制</string>
+    <string name="pd_rb_copied">已复制</string>
+    <string name="pd_rb_title">你的报告</string>
+    <string name="pd_rb_meta">代码、状态和我们的回复</string>
+    <string name="pd_rb_news">你的报告有新消息</string>
+    <string name="pd_rb_no_answer">还没有回复。回复会显示在这里和首页。</string>
+    <string name="pd_rb_wont_fix">不会修复</string>
+    <string name="pd_rpi_last_game">上次游戏</string>
+    <string name="pd_rpi_last_game_val">帧率、内存和最后打开的界面</string>
+    <string name="pd_set_share_setup">分享安装过程和加载时间</string>
+    <string name="pd_set_share_setup_meta">进行到哪个安装步骤、用时和错误。不含名字。</string>
 </resources>

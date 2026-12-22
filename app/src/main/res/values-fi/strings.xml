@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Tarjoa palautusta kaatumisen jälkeen</string>
     <string name="pd_set_seamless">Saumaton käynnistys</string>
     <string name="pd_set_share_results">Jaa, miten peli toimii</string>
-    <string name="pd_set_share_results_meta">Ruudunpäivitys, piiri ja peliaika. Ei nimiä.</string>
+    <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset ja peliaika. Ei nimiä.</string>
     <string name="pd_dr_ask_title">Jaetaanko, miten peli toimii puhelimessasi?</string>
-    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Vähintään 5 minuutin pelin jälkeen se jakaa tämän puhelimen piirin, muistin, Android-version, ruudunpäivityksen ja peliajan. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
+    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja modien määrä. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
     <string name="pd_dr_ask_yes">Jaa</string>
     <string name="pd_slow_title">Toimiiko hitaasti? Kokeile Akku-tilaa</string>
     <string name="pd_slow_meta">Viime pelisi keskiarvo oli %1$d fps ja alin %2$d. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Tervetuloa betaan!</string>
     <string name="pd_bw_meta">Pelisi auttavat meitä tekemään Rimversesta sulavan joka puhelimella. Toimivuuden jakaminen on päällä.</string>
     <string name="pd_bw_game">Miten peli toimii</string>
-    <string name="pd_bw_game_meta">Ruudunpäivitys, kaatumiset, peliaika, siirtokunta, modit</string>
+    <string name="pd_bw_game_meta">Ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, siirtokunta, modit</string>
     <string name="pd_bw_phone">Puhelimesi</string>
     <string name="pd_bw_phone_meta">Malli, piiri, grafiikka, muisti, Android</string>
     <string name="pd_bw_never">Ei koskaan jaeta</string>
@@ -1674,4 +1674,17 @@
     <string name="pd_old_game_title">RimWorld %1$s ei toimi täällä</string>
     <string name="pd_old_game_meta">Rimverse Mobile käyttää RimWorldin versiota 1.7. Lataa 1.7 Steam-tililläsi tai lisää pelin 1.7-kopio.</string>
     <string name="pd_old_game_get">Hae RimWorld 1.7</string>
+    <string name="pd_rb_code">Raportin koodi %1$s</string>
+    <string name="pd_rb_code_meta">Liitä tämä koodi Discordiin tai Redditiin, niin löydämme raporttisi. Vastauksemme näkyy myös sovelluksessa.</string>
+    <string name="pd_rb_copy">Kopioi</string>
+    <string name="pd_rb_copied">Kopioitu</string>
+    <string name="pd_rb_title">Raporttisi</string>
+    <string name="pd_rb_meta">Koodit, tila ja vastauksemme</string>
+    <string name="pd_rb_news">Uutta raportistasi</string>
+    <string name="pd_rb_no_answer">Ei vastausta vielä. Se näkyy täällä ja Koti-näkymässä.</string>
+    <string name="pd_rb_wont_fix">Ei korjata</string>
+    <string name="pd_rpi_last_game">Viimeisin peli</string>
+    <string name="pd_rpi_last_game_val">Ruudunpäivitys, muisti ja viimeiset näkymät</string>
+    <string name="pd_set_share_setup">Jaa käyttöönotto ja latausajat</string>
+    <string name="pd_set_share_setup_meta">Mikä käyttöönoton vaihe, kauanko se kesti ja virheet. Ei nimiä.</string>
 </resources>

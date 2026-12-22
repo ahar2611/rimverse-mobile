@@ -601,4 +601,17 @@ Na nuvem: %2$s
     <string name="pd_old_game_title">RimWorld %1$s não roda aqui</string>
     <string name="pd_old_game_meta">O Rimverse Mobile roda o RimWorld 1.7. Baixe a 1.7 com sua conta Steam ou adicione uma cópia do jogo 1.7.</string>
     <string name="pd_old_game_get">Obter RimWorld 1.7</string>
+    <string name="pd_rb_code">Código do relatório: %1$s</string>
+    <string name="pd_rb_code_meta">Cole este código no Discord ou no Reddit e a gente encontra seu relatório. Nossa resposta aparece no app também.</string>
+    <string name="pd_rb_copy">Copiar</string>
+    <string name="pd_rb_copied">Copiado</string>
+    <string name="pd_rb_title">Seus relatórios</string>
+    <string name="pd_rb_meta">Códigos, status e nossas respostas</string>
+    <string name="pd_rb_news">Novidades do seu relatório</string>
+    <string name="pd_rb_no_answer">Ainda sem resposta. Ela aparece aqui e no Início.</string>
+    <string name="pd_rb_wont_fix">Não será corrigido</string>
+    <string name="pd_rpi_last_game">Último jogo</string>
+    <string name="pd_rpi_last_game_val">FPS, memória e as últimas telas</string>
+    <string name="pd_set_share_setup">Compartilhar a configuração e os tempos de carregamento</string>
+    <string name="pd_set_share_setup_meta">Qual etapa da configuração, quanto demorou e os erros. Sem nomes.</string>
 </resources>

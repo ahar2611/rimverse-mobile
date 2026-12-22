@@ -126,7 +126,8 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on);
 // 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
-// (No number: rd_clr_set_screen_tag, X9 stutters by screen; the mod finds it by its symbol.)
+// (No number: rd_clr_set_screen_tag, X9 stutters by screen, and rd_clr_set_game_state, what was going on
+// before a crash; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -134,6 +135,9 @@ static int g_mod_bridge_version = 1;
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
 // Colony size for real-device results (D2), set by the mod when a colony loads or grows.
 static int g_colonists = -1, g_map_size = -1;
+// What the game is doing, for "just before a crash" in reports: the speed (0 paused, 1-4 as TimeSpeed,
+// -1 no map) and 1 while a save is being written. -2 / -1 = an older mod that doesn't say.
+static int g_game_speed = -2, g_saving = -1;
 // Performance presets: the frame rate the launcher wants now (-1 = no opinion, 0 = no cap).
 static int g_frame_target = -1;
 // X6: 1 while the Battery preset is on (chosen, or because the battery is low): the mod turns the blur
@@ -299,6 +303,16 @@ __attribute__((visibility("default"))) void rd_clr_set_colony_info(int colonists
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// The game's speed (0 paused, 1-4 as TimeSpeed, -1 with no map) and whether it is saving right now. The
+// mod calls it when either changes, from any thread, and sets saving before the save blocks the game
+// thread. Found by its symbol (a missing one = an older app), so it has no bridge number.
+__attribute__((visibility("default"))) void rd_clr_set_game_state(int speed, int saving) {
+    pthread_mutex_lock(&g_bridge_lock);
+    g_game_speed = speed < 0 ? -1 : speed > 4 ? 4 : speed;
+    g_saving = saving ? 1 : 0;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 // The frame rate the launcher wants right now: the preset's, Battery's while the battery is low (X5),
 // or the screen's slowest while paused on Balanced. -1 = leave the game's own, 0 = no cap. Poll it
 // about once a second and apply it when it changes.
@@ -450,6 +464,15 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetColonyInfo(JNIEnv*
     if (!out || (*env)->GetArrayLength(env, out) < 2) return;
     pthread_mutex_lock(&g_bridge_lock);
     jint v[2] = { g_colonists, g_map_size };
+    pthread_mutex_unlock(&g_bridge_lock);
+    (*env)->SetIntArrayRegion(env, out, 0, 2, v);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetGameState(JNIEnv* env, jclass clazz, jintArray out) {
+    (void)clazz;
+    if (!out || (*env)->GetArrayLength(env, out) < 2) return;
+    pthread_mutex_lock(&g_bridge_lock);
+    jint v[2] = { g_game_speed, g_saving };
     pthread_mutex_unlock(&g_bridge_lock);
     (*env)->SetIntArrayRegion(env, out, 0, 2, v);
 }
