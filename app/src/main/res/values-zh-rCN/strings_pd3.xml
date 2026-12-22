@@ -105,7 +105,7 @@
     <string name="pd_rate_bad_meta">想告诉我们哪里不对劲吗？一两句话就很有帮助。</string>
     <string name="pd_rate_bad_tell">告诉我们</string>
     <string name="pd_crash_send">发送崩溃情况</string>
-    <string name="pd_crash_send_meta">游戏日志和崩溃详情会发送给开发者</string>
+    <string name="pd_crash_send_meta">游戏日志和崩溃详情会发布到我们的 Discord，完整日志只发给开发者</string>
     <string name="pd_crash_sent">已发送。谢谢！</string>
     <string name="pd_set_phone_votes">模组的手机投票</string>
     <string name="pd_set_app_shortcuts">应用图标快捷方式</string>
@@ -136,6 +136,8 @@
     <string name="pd_rp_what">发生了什么？</string>
     <string name="pd_rp_steps">怎样能让它重现？（可选）</string>
     <string name="pd_rp_log">附上日志</string>
+    <string name="pd_rp_log_meta">游戏日志会发布到我们的 Discord，完整日志只发给开发者</string>
+    <string name="pd_rpi_logs">本次和上一次游戏的日志，以及最近几次关闭的原因</string>
     <string name="pd_rp_shot">附上截图</string>
     <string name="pd_rp_shot_none">无</string>
     <string name="pd_rp_shot_added">已添加 · 点击移除</string>

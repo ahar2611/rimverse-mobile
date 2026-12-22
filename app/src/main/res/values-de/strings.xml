@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Am längsten spielen mit einer Ladung</string>
     <string name="pd_perf_auto_head">Für dieses Handy gewählt</string>
     <string name="pd_perf_send">An die Entwickler senden</string>
-    <string name="pd_perf_send_meta">Handy, Bildrate und Spielprotokoll. Halten, um stattdessen zu kopieren</string>
+    <string name="pd_perf_send_meta">Handy, Bildrate und Spielprotokoll kommen auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern. Halten, um stattdessen zu kopieren</string>
     <string name="pd_perf_sending">Wird gesendet…</string>
     <string name="pd_perf_sent">Gesendet. Danke!</string>
     <string name="pd_perf_queued">Keine Verbindung. Es wird gesendet, sobald du wieder online bist</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Magst du uns sagen, was sich falsch angefühlt hat? Ein, zwei Sätze helfen sehr.</string>
     <string name="pd_rate_bad_tell">Erzähl es uns</string>
     <string name="pd_crash_send">Senden, was passiert ist</string>
-    <string name="pd_crash_send_meta">Das Spielprotokoll und die Absturzdetails gehen an die Entwickler</string>
+    <string name="pd_crash_send_meta">Das Spielprotokoll und die Absturzdetails kommen auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern</string>
     <string name="pd_crash_sent">Absturz gesendet. Danke!</string>
     <string name="pd_set_phone_votes">Handy-Bewertungen bei Mods</string>
     <string name="pd_set_app_shortcuts">Verknüpfungen am App-Symbol</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Was ist passiert?</string>
     <string name="pd_rp_steps">Wie können wir es auslösen? (optional)</string>
     <string name="pd_rp_log">Protokoll anhängen</string>
+    <string name="pd_rp_log_meta">Das Spielprotokoll kommt auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern</string>
+    <string name="pd_rpi_logs">Von diesem und dem vorigen Spiel, und warum die letzten beendet wurden</string>
     <string name="pd_rp_shot">Screenshot anhängen</string>
     <string name="pd_rp_shot_none">Keiner</string>
     <string name="pd_rp_shot_added">Hinzugefügt · zum Entfernen tippen</string>

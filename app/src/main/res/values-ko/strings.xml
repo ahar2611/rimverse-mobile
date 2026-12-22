@@ -936,7 +936,7 @@
     <string name="pd_perf_battery_head">한 번 충전으로 가장 오래 플레이</string>
     <string name="pd_perf_auto_head">이 휴대폰에 맞춰 선택됨</string>
     <string name="pd_perf_send">개발자에게 보내기</string>
-    <string name="pd_perf_send_meta">휴대폰, 프레임, 게임 로그. 길게 누르면 대신 복사</string>
+    <string name="pd_perf_send_meta">휴대폰, 프레임, 게임 로그는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요. 길게 누르면 대신 복사</string>
     <string name="pd_perf_sending">보내는 중…</string>
     <string name="pd_perf_sent">보냈어요. 고마워요!</string>
     <string name="pd_perf_queued">연결이 없어요. 다시 온라인이 되면 보내요</string>
@@ -1286,7 +1286,7 @@
     <string name="pd_rate_bad_meta">무엇이 이상했는지 알려 줄래요? 한두 줄이면 큰 도움이 돼요.</string>
     <string name="pd_rate_bad_tell">알려 주기</string>
     <string name="pd_crash_send">무슨 일이 있었는지 보내기</string>
-    <string name="pd_crash_send_meta">게임 로그와 멈춤 상세가 개발자에게 가요</string>
+    <string name="pd_crash_send_meta">게임 로그와 멈춤 상세는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>
     <string name="pd_set_phone_votes">모드에 대한 휴대폰 평가</string>
     <string name="pd_set_app_shortcuts">앱 아이콘 바로가기</string>
@@ -1317,6 +1317,8 @@
     <string name="pd_rp_what">무슨 일이 있었나요?</string>
     <string name="pd_rp_steps">어떻게 하면 생기나요? (선택)</string>
     <string name="pd_rp_log">로그 첨부</string>
+    <string name="pd_rp_log_meta">게임 로그는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
+    <string name="pd_rpi_logs">이번 게임과 이전 게임, 그리고 최근 게임이 종료된 이유</string>
     <string name="pd_rp_shot">스크린샷 첨부</string>
     <string name="pd_rp_shot_none">없음</string>
     <string name="pd_rp_shot_added">추가됨 · 눌러서 제거</string>

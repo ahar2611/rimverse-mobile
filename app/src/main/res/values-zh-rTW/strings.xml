@@ -966,7 +966,7 @@
     <string name="pd_perf_battery_head">一次充電玩得最久</string>
     <string name="pd_perf_auto_head">為這台手機選擇</string>
     <string name="pd_perf_send">傳送給開發者</string>
-    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌。長按改為複製</string>
+    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌會發佈到我們的 Discord，完整日誌只傳給開發者。長按改為複製</string>
     <string name="pd_perf_sending">正在傳送…</string>
     <string name="pd_perf_sent">已傳送，謝謝！</string>
     <string name="pd_perf_queued">沒有網路，聯網後會自動傳送</string>
@@ -1316,7 +1316,7 @@
     <string name="pd_rate_bad_meta">想告訴我們哪裡不對勁嗎？一兩句話就很有幫助。</string>
     <string name="pd_rate_bad_tell">告訴我們</string>
     <string name="pd_crash_send">傳送崩潰情況</string>
-    <string name="pd_crash_send_meta">遊戲日誌和崩潰詳情會傳送給開發者</string>
+    <string name="pd_crash_send_meta">遊戲日誌和崩潰詳情會發佈到我們的 Discord，完整日誌只傳給開發者</string>
     <string name="pd_crash_sent">已傳送。謝謝！</string>
     <string name="pd_set_phone_votes">模組的手機投票</string>
     <string name="pd_set_app_shortcuts">應用圖示快捷方式</string>
@@ -1347,6 +1347,8 @@
     <string name="pd_rp_what">發生了什麼？</string>
     <string name="pd_rp_steps">怎樣能讓它重現？（可選）</string>
     <string name="pd_rp_log">附上日誌</string>
+    <string name="pd_rp_log_meta">遊戲日誌會發佈到我們的 Discord，完整日誌只傳給開發者</string>
+    <string name="pd_rpi_logs">本次和上一次遊戲的日誌，以及最近幾次關閉的原因</string>
     <string name="pd_rp_shot">附上截圖</string>
     <string name="pd_rp_shot_none">無</string>
     <string name="pd_rp_shot_added">已新增 · 點選移除</string>

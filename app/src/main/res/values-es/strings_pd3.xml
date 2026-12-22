@@ -108,7 +108,7 @@
     <string name="pd_rate_bad_meta">¿Nos cuentas qué no se sintió bien? Una o dos líneas ayudan mucho.</string>
     <string name="pd_rate_bad_tell">Contarnos</string>
     <string name="pd_crash_send">Enviar lo que pasó</string>
-    <string name="pd_crash_send_meta">El registro del juego y los detalles del cierre van a los desarrolladores</string>
+    <string name="pd_crash_send_meta">El registro del juego y los detalles del cierre van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
     <string name="pd_crash_sent">Cierre enviado. ¡Gracias!</string>
     <string name="pd_set_phone_votes">Votos de teléfonos en los mods</string>
     <string name="pd_set_app_shortcuts">Accesos directos del icono</string>
@@ -140,6 +140,8 @@
     <string name="pd_rp_what">¿Qué pasó?</string>
     <string name="pd_rp_steps">¿Cómo podemos reproducirlo? (opcional)</string>
     <string name="pd_rp_log">Adjuntar registro</string>
+    <string name="pd_rp_log_meta">El registro del juego va a nuestro Discord; los registros completos, solo a los desarrolladores</string>
+    <string name="pd_rpi_logs">De este juego y el anterior, y por qué se cerraron los últimos</string>
     <string name="pd_rp_shot">Adjuntar captura</string>
     <string name="pd_rp_shot_none">Ninguna</string>
     <string name="pd_rp_shot_added">Añadida · toca para quitarla</string>

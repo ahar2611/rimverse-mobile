@@ -132,11 +132,14 @@ final class CrashWatch {
         if (e == null) return;
         try (java.io.InputStream in = e.getTraceInputStream()) {
             if (in == null) return;
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[16384];
+            int n;
+            while ((n = in.read(b)) > 0 && bo.size() < 4 * 1024 * 1024) bo.write(b, 0, n);
+            // It lands on a public post: names, ids and tokens are masked, the trace still decodes.
+            byte[] clean = com.rimdroid.LogScrub.binary(bo.toByteArray(), SteamAccount.accountName(c));
             try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(new java.io.FileOutputStream(f))) {
-                byte[] b = new byte[16384];
-                long total = 0;
-                int n;
-                while ((n = in.read(b)) > 0 && total < 4L * 1024 * 1024) { gz.write(b, 0, n); total += n; }
+                gz.write(clean);
             }
             if (f.length() > ReportSender.TRACE_MAX) f.delete();
         } catch (Throwable t) {
@@ -169,6 +172,32 @@ final class CrashWatch {
         return o;
     }
 
+    /** Android's record of the game's last closes, newest first, for a report's "exits" list. */
+    static com.google.gson.JsonArray exits(Context c) {
+        com.google.gson.JsonArray all = new com.google.gson.JsonArray();
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.ROOT);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            ActivityManager am = c.getSystemService(ActivityManager.class);
+            for (ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 12)) {
+                String name = e.getProcessName();
+                if (name == null || !name.endsWith(GAME_PROCESS)) continue;   // the launcher's own closes say nothing about the game
+                com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+                o.addProperty("at", f.format(new java.util.Date(e.getTimestamp())));
+                o.addProperty("process", "game");
+                o.addProperty("reason", reasonName(e));
+                String sig = signalOf(e);
+                if (!sig.isEmpty()) o.addProperty("signal", sig);
+                if (e.getRss() > 0) o.addProperty("rssMb", e.getRss() / 1024);
+                o.addProperty("importance", e.getImportance());
+                all.add(o);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "no exit list: " + t);
+        }
+        return all;
+    }
+
     private static final String KEY_END_SUMMARY = "pd_crash_last_summary";
 
     static String reasonName(int r) {
@@ -180,6 +209,11 @@ final class CrashWatch {
             case ApplicationExitInfo.REASON_SIGNALED: return "SIGNALED";
             case ApplicationExitInfo.REASON_EXIT_SELF: return "EXIT_SELF";
             case ApplicationExitInfo.REASON_LOW_MEMORY: return "LOW_MEMORY";
+            case ApplicationExitInfo.REASON_USER_REQUESTED: return "USER_REQUESTED";
+            case ApplicationExitInfo.REASON_USER_STOPPED: return "USER_STOPPED";
+            case ApplicationExitInfo.REASON_FREEZER: return "FREEZER";
+            case ApplicationExitInfo.REASON_PACKAGE_UPDATED: return "PACKAGE_UPDATED";
+            case ApplicationExitInfo.REASON_OTHER: return "OTHER";
             default: return "REASON_" + r;
         }
     }

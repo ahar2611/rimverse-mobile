@@ -936,7 +936,7 @@
     <string name="pd_perf_battery_head">1 回の充電で最も長く遊べる</string>
     <string name="pd_perf_auto_head">このスマホ向けに選択</string>
     <string name="pd_perf_send">開発者に送信</string>
-    <string name="pd_perf_send_meta">スマホ、フレームレート、ゲームのログ。長押しでコピー</string>
+    <string name="pd_perf_send_meta">スマホ、フレームレート、ゲームのログは Discord に公開され、完全なログは開発者だけに届きます。長押しでコピー</string>
     <string name="pd_perf_sending">送信中…</string>
     <string name="pd_perf_sent">送信しました。ありがとう!</string>
     <string name="pd_perf_queued">接続がありません。オンラインに戻ったら送信します</string>
@@ -1286,7 +1286,7 @@
     <string name="pd_rate_bad_meta">何がおかしかったか教えてくれませんか?1、2 行でも大いに役立ちます。</string>
     <string name="pd_rate_bad_tell">伝える</string>
     <string name="pd_crash_send">何が起きたかを送信</string>
-    <string name="pd_crash_send_meta">ゲームのログとクラッシュの詳細を開発者に送ります</string>
+    <string name="pd_crash_send_meta">ゲームのログとクラッシュの詳細は Discord に公開され、完全なログは開発者だけに届きます</string>
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
     <string name="pd_set_phone_votes">Mod のスマホ評価</string>
     <string name="pd_set_app_shortcuts">アプリアイコンのショートカット</string>
@@ -1317,6 +1317,8 @@
     <string name="pd_rp_what">何が起きましたか?</string>
     <string name="pd_rp_steps">どうすると起きますか?(任意)</string>
     <string name="pd_rp_log">ログを添付</string>
+    <string name="pd_rp_log_meta">ゲームのログは Discord に公開され、完全なログは開発者だけに届きます</string>
+    <string name="pd_rpi_logs">今回と前回のゲーム、最近ゲームが終了した理由</string>
     <string name="pd_rp_shot">スクリーンショットを添付</string>
     <string name="pd_rp_shot_none">なし</string>
     <string name="pd_rp_shot_added">追加済み · タップで削除</string>

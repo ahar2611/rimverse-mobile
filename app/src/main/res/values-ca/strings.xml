@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Més temps de joc per càrrega</string>
     <string name="pd_perf_auto_head">Triat per a aquest telèfon</string>
     <string name="pd_perf_send">Envia als desenvolupadors</string>
-    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc. Mantén premut per copiar-ho</string>
+    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc van al nostre Discord; els registres complets, només als desenvolupadors. Mantén premut per copiar-ho</string>
     <string name="pd_perf_sending">Enviant…</string>
     <string name="pd_perf_sent">Enviat. Gràcies!</string>
     <string name="pd_perf_queued">Sense connexió. S\'enviarà quan tornis a estar en línia</string>
@@ -1312,7 +1312,7 @@
     <string name="pd_rate_bad_meta">Ens vols explicar què no ha anat bé? Una o dues frases ajuden molt.</string>
     <string name="pd_rate_bad_tell">Explica-ho</string>
     <string name="pd_crash_send">Envia què ha passat</string>
-    <string name="pd_crash_send_meta">El registre del joc i els detalls de la fallada van als desenvolupadors</string>
+    <string name="pd_crash_send_meta">El registre del joc i els detalls de la fallada van al nostre Discord; els registres complets, només als desenvolupadors</string>
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>
     <string name="pd_set_phone_votes">Vots de telèfons als mods</string>
     <string name="pd_set_app_shortcuts">Dreceres de la icona de l\'aplicació</string>
@@ -1344,6 +1344,8 @@
     <string name="pd_rp_what">Què ha passat?</string>
     <string name="pd_rp_steps">Com ho podem fer passar? (opcional)</string>
     <string name="pd_rp_log">Adjunta el registre</string>
+    <string name="pd_rp_log_meta">El registre del joc va al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_rpi_logs">D\'aquesta partida i l\'anterior, i per què es van tancar les últimes</string>
     <string name="pd_rp_shot">Adjunta una captura de pantalla</string>
     <string name="pd_rp_shot_none">Cap</string>
     <string name="pd_rp_shot_added">Afegida · toca per treure-la</string>

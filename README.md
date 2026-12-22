@@ -57,7 +57,7 @@ Discord.
 
 ## Privacy
 
-No ads, no analytics, no tracking. What the app sends, to whom and when is listed on the
+No ads and no advertising trackers. What the app sends, to whom and when is listed on the
 [privacy page](https://rimverse.app/privacy).
 
 ## Credits

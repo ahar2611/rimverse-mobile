@@ -114,7 +114,7 @@
     <string name="pd_rate_bad_meta">Расскажешь, что было не так? Пара строк очень помогает.</string>
     <string name="pd_rate_bad_tell">Рассказать</string>
     <string name="pd_crash_send">Отправить, что случилось</string>
-    <string name="pd_crash_send_meta">Лог игры и данные о вылете уйдут разработчикам</string>
+    <string name="pd_crash_send_meta">Лог игры и данные о вылете попадут в наш Discord, полные логи — только разработчикам</string>
     <string name="pd_crash_sent">Вылет отправлен. Спасибо!</string>
     <string name="pd_set_phone_votes">Голоса о модах на телефонах</string>
     <string name="pd_set_app_shortcuts">Ярлыки на значке приложения</string>
@@ -148,6 +148,8 @@
     <string name="pd_rp_what">Что случилось?</string>
     <string name="pd_rp_steps">Как это повторить? (необязательно)</string>
     <string name="pd_rp_log">Приложить лог</string>
+    <string name="pd_rp_log_meta">Лог игры попадёт в наш Discord, полные логи — только разработчикам</string>
+    <string name="pd_rpi_logs">Этой игры и предыдущей, и почему закрылись последние</string>
     <string name="pd_rp_shot">Приложить скриншот</string>
     <string name="pd_rp_shot_none">Нет</string>
     <string name="pd_rp_shot_added">Добавлен · нажми, чтобы убрать</string>
