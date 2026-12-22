@@ -1,6 +1,6 @@
 // Turbo ticks (2026-12-21): at 3x and faster, a phone that cannot keep up spends part of every second
 // drawing frames instead of simulating. RimWorld runs as many ticks per frame as fit, so drawing fewer
-// frames gives the simulation the time. Arsen's rule: the fps the player sees never drops below what
+// frames gives the simulation the time. Lanney's rule: the fps the player sees never drops below what
 // their preset promises. So by default this only trims frames above 60 (Smooth on a 90-120 Hz screen);
 // RIMVERSE_TURBO=30 (the opt-in "Faster game at 3x") goes down to 30, RIMVERSE_TURBO=0 turns it off.
 //
