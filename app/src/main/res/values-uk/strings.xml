@@ -1785,4 +1785,15 @@
     <string name="pd_set_share_setup_meta">Який крок встановлення, скільки він тривав і помилки. Без імен.</string>
     <string name="pd_perf_try">Пробувати нові прискорення</string>
     <string name="pd_perf_try_meta">Кожна друга гра йде без них, щоб ми могли порівняти.</string>
+    <string name="pd_wd_title">Запропонувати краще слово</string>
+    <string name="pd_wd_meta">Торкнися будь-якого тексту в застосунку й надішли кращий</string>
+    <string name="pd_wd_pick">Вибрати текст</string>
+    <string name="pd_wd_tap">Торкнися тексту</string>
+    <string name="pd_wd_english">Англійською</string>
+    <string name="pd_wd_now">Зараз</string>
+    <string name="pd_wd_better">Твій варіант</string>
+    <string name="pd_wd_only">Надсилаються лише цей рядок і твій варіант.</string>
+    <string name="pd_wd_keep">Залиш %1$s як є. Це заповнить застосунок.</string>
+    <string name="pd_wd_enough">На сьогодні все. Дякуємо!</string>
+    <string name="pd_wd_refused">Не вдалося надіслати.</string>
 </resources>

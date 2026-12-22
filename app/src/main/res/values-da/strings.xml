@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Hvilket trin i opsætningen, hvor lang tid det tog, og fejl. Ingen navne.</string>
     <string name="pd_perf_try">Prøv nye hastighedsforbedringer</string>
     <string name="pd_perf_try_meta">Hvert andet spil kører uden dem, så vi kan sammenligne.</string>
+    <string name="pd_wd_title">Foreslå et bedre ord</string>
+    <string name="pd_wd_meta">Tryk på en tekst i appen, og send en bedre</string>
+    <string name="pd_wd_pick">Vælg en tekst</string>
+    <string name="pd_wd_tap">Tryk på en tekst</string>
+    <string name="pd_wd_english">Engelsk</string>
+    <string name="pd_wd_now">Nu</string>
+    <string name="pd_wd_better">Din tekst</string>
+    <string name="pd_wd_only">Kun denne linje og din tekst sendes.</string>
+    <string name="pd_wd_keep">Lad %1$s stå. Appen udfylder det.</string>
+    <string name="pd_wd_enough">Det var alt for i dag. Tak!</string>
+    <string name="pd_wd_refused">Den kunne ikke sendes.</string>
 </resources>

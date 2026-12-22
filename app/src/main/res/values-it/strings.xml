@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Quale passaggio della configurazione, quanto è durato e gli errori. Nessun nome.</string>
     <string name="pd_perf_try">Prova nuove accelerazioni</string>
     <string name="pd_perf_try_meta">Una partita su due gira senza, così possiamo confrontare.</string>
+    <string name="pd_wd_title">Suggerisci una parola migliore</string>
+    <string name="pd_wd_meta">Tocca un testo dell\'app e inviane uno migliore</string>
+    <string name="pd_wd_pick">Scegli un testo</string>
+    <string name="pd_wd_tap">Tocca un testo</string>
+    <string name="pd_wd_english">Inglese</string>
+    <string name="pd_wd_now">Ora</string>
+    <string name="pd_wd_better">La tua versione</string>
+    <string name="pd_wd_only">Vengono inviate solo questa riga e la tua versione.</string>
+    <string name="pd_wd_keep">Lascia %1$s così com\'è. Lo compila l\'app.</string>
+    <string name="pd_wd_enough">Per oggi è tutto. Grazie!</string>
+    <string name="pd_wd_refused">Questa non è partita.</string>
 </resources>

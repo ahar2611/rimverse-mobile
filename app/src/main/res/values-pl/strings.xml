@@ -1785,4 +1785,15 @@
     <string name="pd_set_share_setup_meta">Który krok konfiguracji, ile trwał i błędy. Bez nazw.</string>
     <string name="pd_perf_try">Wypróbuj nowe przyspieszenia</string>
     <string name="pd_perf_try_meta">Co druga gra działa bez nich, żebyśmy mogli porównać.</string>
+    <string name="pd_wd_title">Zaproponuj lepsze słowo</string>
+    <string name="pd_wd_meta">Dotknij dowolnego tekstu w aplikacji i wyślij lepszy</string>
+    <string name="pd_wd_pick">Wybierz tekst</string>
+    <string name="pd_wd_tap">Dotknij tekstu</string>
+    <string name="pd_wd_english">Po angielsku</string>
+    <string name="pd_wd_now">Teraz</string>
+    <string name="pd_wd_better">Twoja wersja</string>
+    <string name="pd_wd_only">Wysyłamy tylko tę linijkę i twoją wersję.</string>
+    <string name="pd_wd_keep">Zostaw %1$s bez zmian. Aplikacja to uzupełni.</string>
+    <string name="pd_wd_enough">To wszystko na dziś. Dzięki!</string>
+    <string name="pd_wd_refused">Tego nie udało się wysłać.</string>
 </resources>

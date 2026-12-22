@@ -1671,4 +1671,15 @@
     <string name="pd_set_share_setup_meta">進行到哪個安裝步驟、用時和錯誤。不含名字。</string>
     <string name="pd_perf_try">試用新的加速功能</string>
     <string name="pd_perf_try_meta">每隔一局會關閉它們，方便我們比較。</string>
+    <string name="pd_wd_title">建議更好的說法</string>
+    <string name="pd_wd_meta">點一下應用程式裡的任何文字，傳來更好的說法</string>
+    <string name="pd_wd_pick">選一段文字</string>
+    <string name="pd_wd_tap">點一下文字</string>
+    <string name="pd_wd_english">英文</string>
+    <string name="pd_wd_now">現在</string>
+    <string name="pd_wd_better">你的說法</string>
+    <string name="pd_wd_only">只會傳送這一行和你的說法。</string>
+    <string name="pd_wd_keep">請保留 %1$s，應用程式會自動填入內容。</string>
+    <string name="pd_wd_enough">今天就到這裡，謝謝！</string>
+    <string name="pd_wd_refused">這則沒能傳送。</string>
 </resources>

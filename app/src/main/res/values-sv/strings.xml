@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Vilket steg i installationen, hur lång tid det tog och fel. Inga namn.</string>
     <string name="pd_perf_try">Testa nya snabbare lösningar</string>
     <string name="pd_perf_try_meta">Vartannat spel körs utan dem, så att vi kan jämföra.</string>
+    <string name="pd_wd_title">Föreslå ett bättre ord</string>
+    <string name="pd_wd_meta">Tryck på en text i appen och skicka en bättre</string>
+    <string name="pd_wd_pick">Välj en text</string>
+    <string name="pd_wd_tap">Tryck på en text</string>
+    <string name="pd_wd_english">Engelska</string>
+    <string name="pd_wd_now">Nu</string>
+    <string name="pd_wd_better">Din text</string>
+    <string name="pd_wd_only">Bara den här raden och din text skickas.</string>
+    <string name="pd_wd_keep">Låt %1$s vara som det är. Appen fyller i det.</string>
+    <string name="pd_wd_enough">Det var allt för idag. Tack!</string>
+    <string name="pd_wd_refused">Den gick inte att skicka.</string>
 </resources>

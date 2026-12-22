@@ -1737,4 +1737,15 @@
     <string name="pd_set_share_setup_meta">Ce pas din configurare, cât a durat și erorile. Fără nume.</string>
     <string name="pd_perf_try">Încearcă accelerări noi</string>
     <string name="pd_perf_try_meta">Un joc da, unul nu rulează fără ele, ca să putem compara.</string>
+    <string name="pd_wd_title">Sugerează un cuvânt mai bun</string>
+    <string name="pd_wd_meta">Atinge orice text din aplicație și trimite unul mai bun</string>
+    <string name="pd_wd_pick">Alege un text</string>
+    <string name="pd_wd_tap">Atinge un text</string>
+    <string name="pd_wd_english">Engleză</string>
+    <string name="pd_wd_now">Acum</string>
+    <string name="pd_wd_better">Varianta ta</string>
+    <string name="pd_wd_only">Se trimit doar acest rând și varianta ta.</string>
+    <string name="pd_wd_keep">Lasă %1$s așa cum e. Îl completează aplicația.</string>
+    <string name="pd_wd_enough">Atât pentru azi. Mulțumim!</string>
+    <string name="pd_wd_refused">Nu s-a putut trimite.</string>
 </resources>

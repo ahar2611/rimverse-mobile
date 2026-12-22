@@ -272,6 +272,7 @@ public class PremiumActivity extends AppCompatActivity {
         if (splashUp) afterSplash = show; else show.run();
         ModNotes.refreshInBackground(this);
         SetupReport.flush(this);
+        WordOutbox.flush(this);
         PhoneClasses.refreshInBackground(this);   // X8: the phone class list from rimverse.app
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         MobileUiUpdate.checkInBackground(this);   // Mobile UI mod updates between launcher releases

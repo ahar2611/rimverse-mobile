@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Mikä käyttöönoton vaihe, kauanko se kesti ja virheet. Ei nimiä.</string>
     <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
     <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
+    <string name="pd_wd_title">Ehdota parempaa sanaa</string>
+    <string name="pd_wd_meta">Napauta mitä tahansa sovelluksen tekstiä ja lähetä parempi</string>
+    <string name="pd_wd_pick">Valitse teksti</string>
+    <string name="pd_wd_tap">Napauta tekstiä</string>
+    <string name="pd_wd_english">Englanniksi</string>
+    <string name="pd_wd_now">Nyt</string>
+    <string name="pd_wd_better">Sinun ehdotuksesi</string>
+    <string name="pd_wd_only">Vain tämä rivi ja ehdotuksesi lähetetään.</string>
+    <string name="pd_wd_keep">Jätä %1$s ennalleen. Sovellus täyttää sen.</string>
+    <string name="pd_wd_enough">Siinä kaikki tältä päivältä. Kiitos!</string>
+    <string name="pd_wd_refused">Tätä ei voitu lähettää.</string>
 </resources>

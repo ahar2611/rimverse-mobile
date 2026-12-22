@@ -1785,4 +1785,15 @@
     <string name="pd_set_share_setup_meta">Který krok nastavení, jak dlouho trval a chyby. Žádná jména.</string>
     <string name="pd_perf_try">Zkoušet nová zrychlení</string>
     <string name="pd_perf_try_meta">Každá druhá hra běží bez nich, abychom mohli srovnávat.</string>
+    <string name="pd_wd_title">Navrhni lepší slovo</string>
+    <string name="pd_wd_meta">Klepni na jakýkoli text v aplikaci a pošli lepší</string>
+    <string name="pd_wd_pick">Vyber text</string>
+    <string name="pd_wd_tap">Klepni na text</string>
+    <string name="pd_wd_english">Anglicky</string>
+    <string name="pd_wd_now">Teď</string>
+    <string name="pd_wd_better">Tvoje znění</string>
+    <string name="pd_wd_only">Odešle se jen tenhle řádek a tvoje znění.</string>
+    <string name="pd_wd_keep">%1$s nech, jak je. Doplní to aplikace.</string>
+    <string name="pd_wd_enough">To je pro dnešek všechno. Děkujeme!</string>
+    <string name="pd_wd_refused">Tohle se nepodařilo odeslat.</string>
 </resources>

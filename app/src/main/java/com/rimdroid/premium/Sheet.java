@@ -99,6 +99,19 @@ final class Sheet {
     Sheet typing() { this.typing = true; return this; }
     private boolean typing;
 
+    /** The confirm button works only while {@code ok} says so; {@link #check} asks it again. */
+    Sheet when(java.util.function.BooleanSupplier ok) { this.ok = ok; return this; }
+    private java.util.function.BooleanSupplier ok;
+    private View okButton;
+
+    /** What the confirm button depends on may have changed (a letter typed). */
+    void check() {
+        if (okButton == null || ok == null) return;
+        boolean can = ok.getAsBoolean();
+        okButton.setEnabled(can);
+        okButton.setAlpha(can ? 1f : 0.45f);
+    }
+
     /** Most of the screen, for a welcome with a picture: its content may take 0.8 of the height. */
     Sheet tall() { this.tall = true; return this; }
     private boolean tall;
@@ -292,13 +305,14 @@ final class Sheet {
             body.addView(risky, gl);
         }
         if (body.getChildCount() > 0) {
-            ScrollView sv = new ScrollView(a);
+            ScrollView sv = scroll = new ScrollView(a);
             sv.setVerticalScrollBarEnabled(false);
             PdUi.fadeV(sv);   // the full fade (Lanney: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
             int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));
-            card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2));
+            // Weighted: with little room (the keyboard is up) this part gives way, never the buttons.
+            card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
         }
 
         if (confirm != null || menu) {
@@ -325,6 +339,8 @@ final class Sheet {
                 LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, dp(52), 1f);
                 if (!single) glp.setMarginStart(dp(10));
                 bar.addView(go, glp);
+                okButton = go;
+                check();
             }
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
             bl.topMargin = card.getChildCount() > 1 || headed ? dp(14) : 0;
@@ -362,6 +378,7 @@ final class Sheet {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 int ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
                 v.setPadding(0, 0, 0, ime);
+                if (!port) tight(ime > 0, top, card);
                 return insets;
             });
         }
@@ -411,6 +428,21 @@ final class Sheet {
             d.show();
         }
         TextFitAudit.sheet(d);   // test builds only: the language tour checks open sheets too
+        WordPicker.sheetShown(a, d);
+    }
+
+    private ScrollView scroll;
+
+    /** Wide with the keyboard up there is only room for the text field and the buttons: the title waits. */
+    private void tight(boolean on, View top, View card) {
+        if (on == (top.getVisibility() == View.GONE)) return;
+        top.setVisibility(on ? View.GONE : View.VISIBLE);
+        card.setPadding(dp(14), dp(on ? 10 : 18), dp(14), dp(on ? 10 : 14));
+        if (scroll == null) return;
+        scroll.setFadingEdgeLength(dp(on ? 8 : PdUi.FADE));
+        View typed = scroll.findFocus();
+        if (on && typed != null) scroll.postDelayed(() ->
+                typed.requestRectangleOnScreen(new android.graphics.Rect(0, 0, typed.getWidth(), typed.getHeight()), true), 80);
     }
 
     /** One more (or one fewer) open sheet over our page: blurred and tucked back while any is open. */
@@ -513,6 +545,11 @@ final class Sheet {
             super.onStop();
             List<SheetDialog> open = openSheets();
             if (open != null && open.remove(this)) blurCovered(open);
+            WordPicker.sheetGone(this);
+        }
+
+        @Override public void onBackPressed() {
+            if (!WordPicker.backInSheet()) super.onBackPressed();   // picking a text: Back stops the picking
         }
 
         @Override public boolean dispatchTouchEvent(MotionEvent e) {
@@ -719,7 +756,8 @@ final class Sheet {
             addView(child);
         }
         @Override protected void onMeasure(int w, int h) {
-            super.onMeasure(w, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
+            int room = MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED ? max : Math.min(max, MeasureSpec.getSize(h));
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST));
         }
     }
 }

@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Quin pas de la configuració, quant ha trigat i els errors. Sense noms.</string>
     <string name="pd_perf_try">Prova millores de velocitat noves</string>
     <string name="pd_perf_try_meta">Una partida sí i una no van sense, per poder comparar.</string>
+    <string name="pd_wd_title">Suggereix una paraula millor</string>
+    <string name="pd_wd_meta">Toca qualsevol text de l\'app i envia\'n un de millor</string>
+    <string name="pd_wd_pick">Tria un text</string>
+    <string name="pd_wd_tap">Toca un text</string>
+    <string name="pd_wd_english">Anglès</string>
+    <string name="pd_wd_now">Ara</string>
+    <string name="pd_wd_better">El teu text</string>
+    <string name="pd_wd_only">Només s\'envien aquesta línia i el teu text.</string>
+    <string name="pd_wd_keep">Deixa %1$s tal com està. L\'app ho omple.</string>
+    <string name="pd_wd_enough">Això és tot per avui. Gràcies!</string>
+    <string name="pd_wd_refused">Aquest no s\'ha pogut enviar.</string>
 </resources>

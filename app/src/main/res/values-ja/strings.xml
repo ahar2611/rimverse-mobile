@@ -1641,4 +1641,15 @@
     <string name="pd_set_share_setup_meta">どの手順か、かかった時間、エラー。名前は含みません。</string>
     <string name="pd_perf_try">新しい高速化を試す</string>
     <string name="pd_perf_try_meta">比べられるように、1回おきにオフで動きます。</string>
+    <string name="pd_wd_title">もっといい言葉を提案</string>
+    <string name="pd_wd_meta">アプリの文をタップして、もっといい言い方を送れます</string>
+    <string name="pd_wd_pick">文を選ぶ</string>
+    <string name="pd_wd_tap">文をタップ</string>
+    <string name="pd_wd_english">英語</string>
+    <string name="pd_wd_now">今の文</string>
+    <string name="pd_wd_better">あなたの案</string>
+    <string name="pd_wd_only">送られるのはこの文とあなたの案だけです。</string>
+    <string name="pd_wd_keep">%1$s はそのまま残してください。アプリが中身を入れます。</string>
+    <string name="pd_wd_enough">今日はここまでです。ありがとうございます！</string>
+    <string name="pd_wd_refused">送れませんでした。</string>
 </resources>

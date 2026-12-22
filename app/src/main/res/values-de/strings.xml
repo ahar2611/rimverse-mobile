@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Welcher Einrichtungsschritt, wie lange er dauerte und Fehler. Keine Namen.</string>
     <string name="pd_perf_try">Neue Beschleunigungen testen</string>
     <string name="pd_perf_try_meta">Jedes zweite Spiel läuft ohne sie, damit wir vergleichen können.</string>
+    <string name="pd_wd_title">Besseres Wort vorschlagen</string>
+    <string name="pd_wd_meta">Tippe auf einen Text in der App und schick einen besseren</string>
+    <string name="pd_wd_pick">Text auswählen</string>
+    <string name="pd_wd_tap">Tippe auf einen Text</string>
+    <string name="pd_wd_english">Englisch</string>
+    <string name="pd_wd_now">Jetzt</string>
+    <string name="pd_wd_better">Dein Vorschlag</string>
+    <string name="pd_wd_only">Nur diese Zeile und dein Vorschlag werden gesendet.</string>
+    <string name="pd_wd_keep">Lass %1$s stehen. Die App füllt das aus.</string>
+    <string name="pd_wd_enough">Das war\'s für heute. Danke!</string>
+    <string name="pd_wd_refused">Das konnte nicht gesendet werden.</string>
 </resources>

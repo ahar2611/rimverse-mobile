@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">Ποιο βήμα της ρύθμισης, πόσο κράτησε και σφάλματα. Χωρίς ονόματα.</string>
     <string name="pd_perf_try">Δοκίμασε νέες επιταχύνσεις</string>
     <string name="pd_perf_try_meta">Κάθε δεύτερο παιχνίδι τρέχει χωρίς αυτές, για να συγκρίνουμε.</string>
+    <string name="pd_wd_title">Πρότεινε καλύτερη λέξη</string>
+    <string name="pd_wd_meta">Πάτησε ένα κείμενο στην εφαρμογή και στείλε ένα καλύτερο</string>
+    <string name="pd_wd_pick">Διάλεξε κείμενο</string>
+    <string name="pd_wd_tap">Πάτησε ένα κείμενο</string>
+    <string name="pd_wd_english">Αγγλικά</string>
+    <string name="pd_wd_now">Τώρα</string>
+    <string name="pd_wd_better">Η δική σου διατύπωση</string>
+    <string name="pd_wd_only">Στέλνονται μόνο αυτή η γραμμή και η διατύπωσή σου.</string>
+    <string name="pd_wd_keep">Άφησε το %1$s όπως είναι. Το συμπληρώνει η εφαρμογή.</string>
+    <string name="pd_wd_enough">Αυτά για σήμερα. Ευχαριστούμε!</string>
+    <string name="pd_wd_refused">Αυτό δεν στάλθηκε.</string>
 </resources>

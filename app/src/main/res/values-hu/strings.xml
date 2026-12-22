@@ -1689,4 +1689,15 @@
     <string name="pd_set_share_setup_meta">A beállítás melyik lépése, meddig tartott, és a hibák. Nevek nélkül.</string>
     <string name="pd_perf_try">Új gyorsítások kipróbálása</string>
     <string name="pd_perf_try_meta">Minden második játék nélkülük fut, hogy össze tudjuk hasonlítani.</string>
+    <string name="pd_wd_title">Javasolj jobb szót</string>
+    <string name="pd_wd_meta">Koppints az app bármelyik szövegére, és küldj jobbat</string>
+    <string name="pd_wd_pick">Válassz szöveget</string>
+    <string name="pd_wd_tap">Koppints egy szövegre</string>
+    <string name="pd_wd_english">Angolul</string>
+    <string name="pd_wd_now">Most</string>
+    <string name="pd_wd_better">A te változatod</string>
+    <string name="pd_wd_only">Csak ez a sor és a te változatod megy el.</string>
+    <string name="pd_wd_keep">A(z) %1$s maradjon, ahogy van. Az app tölti ki.</string>
+    <string name="pd_wd_enough">Mára ennyi. Köszönjük!</string>
+    <string name="pd_wd_refused">Ezt nem sikerült elküldeni.</string>
 </resources>
