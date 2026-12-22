@@ -33,20 +33,22 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Test builds only (debuggable): finds text that doesn't fit, for the language tour (Arsen, Dec 21:
+ * Test builds only (debuggable): finds text that doesn't fit, for the language tour (Lanney, Dec 21:
  * "Please do proper checks for all languages"). A broadcast opens a page and, a moment later, walks
  * every shown text of the screen (the whole page, scrolled or not) and of an open sheet, and writes
  * what it finds to files/textfit/&lt;label&gt;.txt in the app's external folder (adb pull-able):
  * <ul>
  * <li>CUT: the text ends in "…"</li>
  * <li>WIDE: a line is wider than its box</li>
+ * <li>GONE: the text is shown but has no room at all (its neighbours take it)</li>
+ * <li>HINT: an empty field's hint runs past the field</li>
  * <li>TALL: the lines are taller than their box (the bottom is cut)</li>
  * <li>CLIP: the box itself runs past a parent that cuts it (or the screen edge)</li>
  * <li>ROW: a sideways-scrolling row whose items don't all show (fine if meant to scroll)</li>
  * <li>ENGLISH: the text is a launcher text this language has no translation for</li>
  * </ul>
  * adb shell am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label et-home [--es page mods]
- * [--es open ThrumboActivity] [--ei scroll 1] ; tools/textfit-tour.sh runs it for every language.
+ * [--es open ThrumboActivity] [--ei scroll 1] ; tools/textfit/tour.py runs it for every language.
  */
 public final class TextFitAudit {
     static final String ACTION = "com.rimverse.TEXTFIT";
@@ -160,12 +162,20 @@ public final class TextFitAudit {
                     found.add("ROW   " + where + " " + name(v) + " items " + px(g.getChildAt(0).getWidth(), px)
                             + "dp in " + px(v.getWidth(), px) + "dp: " + texts(g.getChildAt(0)));
             }
-            if (!(v instanceof TextView) || !v.isShown() || v.getWidth() <= 0 || v.getHeight() <= 0) continue;
+            if (!(v instanceof TextView) || !v.isShown()) continue;
             TextView t = (TextView) v;
             CharSequence text = t.getText();
-            if (text == null || text.length() == 0) continue;
-            String s = text.toString().replace('\n', ' ');
             String id = name(t);
+            if (text == null || text.length() == 0) {
+                hint(t, where, id, px, found);
+                continue;
+            }
+            String s = text.toString().replace('\n', ' ');
+            // Shown, but its neighbours left it no room: nothing to read at all.
+            if (t.getWidth() <= t.getCompoundPaddingLeft() + t.getCompoundPaddingRight() || t.getHeight() <= 0) {
+                found.add("GONE  " + where + " " + id + " \"" + s + "\" " + px(t.getWidth(), px) + "x" + px(t.getHeight(), px) + "dp");
+                continue;
+            }
             Layout l = t.getLayout();
             if (l != null) {
                 int boxW = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight();
@@ -174,7 +184,7 @@ public final class TextFitAudit {
                 for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) cut = true;
                 if (cut) found.add("CUT   " + where + " " + id + " \"" + s + "\"");
                 float widest = 0;
-                for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineWidth(i));
+                for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineMax(i));   // without the space it wrapped at
                 if (!cut && !t.isHorizontallyScrollable() && widest > boxW + px)
                     found.add("WIDE  " + where + " " + id + " \"" + s + "\" " + px((int) widest, px) + "dp in " + px(boxW, px) + "dp");
                 else if (!cut && t.isHorizontallyScrollable() && widest > boxW + px)
@@ -188,6 +198,26 @@ public final class TextFitAudit {
             String key = english.get(s);
             if (key != null) found.add("ENGLISH " + where + " " + id + " \"" + s + "\" (" + key + ")");
         }
+    }
+
+    /** An empty field's hint: cut at the side (one line that runs on) or at the bottom. */
+    private static void hint(TextView t, String where, String id, float px, List<String> found) {
+        CharSequence hint = t.getHint();
+        if (hint == null || hint.length() == 0 || t.getWidth() <= 0) return;
+        int boxW = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight();
+        int boxH = t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom();
+        String s = hint.toString().replace('\n', ' ');
+        if (t.isHorizontallyScrollable()) {
+            float w = t.getPaint().measureText(s);
+            if (w > boxW + px) found.add("HINT  " + where + " " + id + " \"" + s + "\" one line "
+                    + px((int) w, px) + "dp in " + px(boxW, px) + "dp");
+            return;
+        }
+        Layout l = android.text.StaticLayout.Builder.obtain(hint, 0, hint.length(), t.getPaint(), Math.max(1, boxW))
+                .setLineSpacing(t.getLineSpacingExtra(), t.getLineSpacingMultiplier())
+                .setIncludePad(t.getIncludeFontPadding()).build();
+        if (l.getHeight() > boxH + 2 * px) found.add("HINT  " + where + " " + id + " \"" + s + "\" "
+                + l.getLineCount() + " lines, " + px(l.getHeight(), px) + "dp in " + px(boxH, px) + "dp");
     }
 
     /** The first parent that cuts this box off at the side, unless that parent scrolls sideways. */

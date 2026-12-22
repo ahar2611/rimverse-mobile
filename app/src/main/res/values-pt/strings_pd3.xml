@@ -145,7 +145,7 @@
     <string name="pd_rp_shot_added">Adicionada · toque para remover</string>
     <string name="pd_rp_discord">Seu nome no Discord, para a gente responder (opcional)</string>
     <string name="pd_rp_info">O que é enviado</string>
-    <string name="pd_rp_share">Compartilhar de outro jeito</string>
+    <string name="pd_rp_share">Só compartilhar</string>
     <string name="pd_rp_send">Enviar</string>
     <string name="pd_rp_sending">Enviando…</string>
     <string name="pd_rp_too_short">Conte um pouco mais primeiro.</string>

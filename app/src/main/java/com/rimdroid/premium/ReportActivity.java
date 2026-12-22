@@ -146,7 +146,12 @@ public class ReportActivity extends AppCompatActivity {
 
         discord = field(getString(R.string.pd_rp_discord), 1, 40);
         discord.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        col.addView(discord, fieldLp(14, 52));
+        // In long languages the hint takes two lines, so its end ("optional") is never cut off.
+        discord.setHorizontallyScrolling(false);
+        discord.setMaxLines(3);
+        discord.setMinHeight(PdUi.dp(this, 52));
+        discord.setPaddingRelative(PdUi.dp(this, 16), PdUi.dp(this, 8), PdUi.dp(this, 16), PdUi.dp(this, 8));
+        col.addView(discord, fieldLp(14, -2));
 
         col.addView(infoBlock(), fieldLp(14, -2));
         TextView privacy = PdUi.text(this, getString(R.string.pd_rp_privacy), 13, 600, PdUi.MUTED);
@@ -172,10 +177,12 @@ public class ReportActivity extends AppCompatActivity {
             setResult(RESULT_FIRST_USER);   // Home opens its share sheet
             finish();
         });
+        PdUi.fitOneLine(share);
         bar.addView(share, new LinearLayout.LayoutParams(0, h, 1f));
         send = PdUi.primaryButton(this, getString(R.string.pd_rp_send), v -> send());
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, h, 1f);
         slp.setMarginStart(PdUi.dp(this, 10));
+        PdUi.fitOneLine(send);
         bar.addView(send, slp);
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 

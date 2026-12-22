@@ -1674,7 +1674,7 @@
     <string name="pd_th_loves">Обожнює погладжування</string>
     <string name="pd_th_wants">Хоче, щоб погладили</string>
     <string name="pd_th_berries">Ягід: %1$d з %2$d</string>
-    <string name="pd_th_left">Залишилося: %1$d</string>
+    <string name="pd_th_left">ще %1$d</string>
     <string name="pd_th_full">ситий</string>
     <string name="pd_th_opens_discord">Відкривається в Discord</string>
     <string name="pd_th_update">Оновлення</string>
