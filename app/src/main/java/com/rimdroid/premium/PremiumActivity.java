@@ -100,6 +100,7 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream"),
                     this::onExportPicked);
 
+    @SuppressWarnings("deprecation")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -198,6 +199,32 @@ public class PremiumActivity extends AppCompatActivity {
             openClassic(null);
             return true;
         });
+
+        // Built anew because the screen turned: Home shows what it knew at once, and the read in onResume only
+        // brings it up to date. Not on the way back from the game: that colony may be older than the save.
+        Object known = getLastCustomNonConfigurationInstance();
+        if (known instanceof Known && !fromGame && PAGE_HOME.equals(page)) {
+            bind(((Known) known).model, ((Known) known).hero);
+            showPage(page);
+            if (thrumbo != null) thrumbo.still();
+        }
+    }
+
+    /** What Home knows, handed to the screen that takes its place when the phone turns. */
+    private static final class Known {
+        final HomeModel model;
+        final Bitmap hero;
+
+        Known(HomeModel model, Bitmap hero) {
+            this.model = model;
+            this.hero = hero;
+        }
+    }
+
+    @SuppressWarnings("deprecation")   // the plain way for one object; a ViewModel would do the same
+    @Override
+    public Object onRetainCustomNonConfigurationInstance() {
+        return model == null || model.instance == null ? null : new Known(model, heroBitmap);
     }
 
     /** A shared mod list opened while the launcher is up (L13): its Mods page shows it on resume. */
