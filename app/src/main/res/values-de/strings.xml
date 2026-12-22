@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Bildrate, Speicher und die letzten Bildschirme</string>
     <string name="pd_set_share_setup">Einrichtung und Ladezeiten teilen</string>
     <string name="pd_set_share_setup_meta">Welcher Einrichtungsschritt, wie lange er dauerte und Fehler. Keine Namen.</string>
+    <string name="pd_perf_try">Neue Beschleunigungen testen</string>
+    <string name="pd_perf_try_meta">Jedes zweite Spiel läuft ohne sie, damit wir vergleichen können.</string>
 </resources>

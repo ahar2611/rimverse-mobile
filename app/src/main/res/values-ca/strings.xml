@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Fotogrames per segon, memòria i les últimes pantalles</string>
     <string name="pd_set_share_setup">Comparteix la configuració i els temps de càrrega</string>
     <string name="pd_set_share_setup_meta">Quin pas de la configuració, quant ha trigat i els errors. Sense noms.</string>
+    <string name="pd_perf_try">Prova millores de velocitat noves</string>
+    <string name="pd_perf_try_meta">Una partida sí i una no van sense, per poder comparar.</string>
 </resources>

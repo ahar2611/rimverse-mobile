@@ -365,6 +365,14 @@ final class SettingsPage {
         LinearLayout sleepr = PdUi.row(c, c.getString(R.string.pd_perf_sleep), c.getString(R.string.pd_perf_sleep_meta), sleep);
         sleepr.setOnClickListener(v -> sleep.toggle());
         PdUi.addRow(g, sleepr);
+        // X10: a speedup that isn't sure yet, in every other game (beta only, off by default).
+        if (SpeedupTrial.offered(c)) {
+            MaterialSwitch tryNew = PdUi.toggle(c, SpeedupTrial.switchedOn());
+            tryNew.setOnCheckedChangeListener((b, on) -> SpeedupTrial.setSwitchedOn(on));
+            LinearLayout tr = PdUi.row(c, c.getString(R.string.pd_perf_try), c.getString(R.string.pd_perf_try_meta), tryNew);
+            tr.setOnClickListener(v -> tryNew.toggle());
+            PdUi.addRow(g, tr);
+        }
         // A frame-rate counter in the game's corner, for everyone (the full performance bar stays in Developer mode).
         LauncherPreferences lp = LauncherPreferences.requireSingleton();
         MaterialSwitch fpsOn = PdUi.toggle(c, lp.getHudMode() != LauncherPreferences.HUD_OFF);

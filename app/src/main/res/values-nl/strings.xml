@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Framerate, geheugen en de laatste schermen</string>
     <string name="pd_set_share_setup">Installatie en laadtijden delen</string>
     <string name="pd_set_share_setup_meta">Welke stap van de installatie, hoelang die duurde en fouten. Geen namen.</string>
+    <string name="pd_perf_try">Probeer nieuwe versnellingen</string>
+    <string name="pd_perf_try_meta">Om de andere keer speel je zonder, zodat we kunnen vergelijken.</string>
 </resources>

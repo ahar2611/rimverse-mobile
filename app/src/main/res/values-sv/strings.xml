@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Bildfrekvens, minne och de senaste skärmarna</string>
     <string name="pd_set_share_setup">Dela installation och laddningstider</string>
     <string name="pd_set_share_setup_meta">Vilket steg i installationen, hur lång tid det tog och fel. Inga namn.</string>
+    <string name="pd_perf_try">Testa nya snabbare lösningar</string>
+    <string name="pd_perf_try_meta">Vartannat spel körs utan dem, så att vi kan jämföra.</string>
 </resources>

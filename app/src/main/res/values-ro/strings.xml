@@ -1735,4 +1735,6 @@
     <string name="pd_rpi_last_game_val">Cadre, memorie și ultimele ecrane</string>
     <string name="pd_set_share_setup">Trimite configurarea și timpii de încărcare</string>
     <string name="pd_set_share_setup_meta">Ce pas din configurare, cât a durat și erorile. Fără nume.</string>
+    <string name="pd_perf_try">Încearcă accelerări noi</string>
+    <string name="pd_perf_try_meta">Un joc da, unul nu rulează fără ele, ca să putem compara.</string>
 </resources>

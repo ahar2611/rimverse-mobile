@@ -193,6 +193,25 @@ public final class DeviceResults {
 
         public void loadTimes(int menuSec, int colonySec) { this.menuSec = menuSec; this.colonySec = colonySec; }
 
+        // X10: this game's turn of a speedup on trial, and how many frames were shown on time.
+        private volatile SpeedupTrial.Turn turn;
+        private int can;
+        private long paced, onBeat;
+        private final long[] paceLast = new long[2];
+
+        public void trial(SpeedupTrial.Turn turn) { this.turn = turn; }
+
+        /** Each second: whether the phone can time frames (1, -1, 0 not known) and the two counts so far. */
+        public void pacing(long can, long frames, long beats, boolean counted) {
+            if (can != 0) this.can = (int) can;
+            if (counted) {
+                paced += Math.max(0, frames - paceLast[0]);
+                onBeat += Math.max(0, beats - paceLast[1]);
+            }
+            paceLast[0] = frames;
+            paceLast[1] = beats;
+        }
+
         /** Stop counting the gap while the game is away (a pause is not slow frames). */
         public void pause() {
             lastFrames = -1;
@@ -221,6 +240,8 @@ public final class DeviceResults {
                 o.addProperty("presetSource", PerfPreset.source(c));
             } catch (Throwable ignored) { }
             o.addProperty("sessionMin", seconds / 60);
+            SpeedupTrial.Turn tried = turn;
+            if (tried != null) o.add("trial", SpeedupTrial.object(tried, can, paced, onBeat));
             if (menuSec > 0) o.addProperty("menuSec", menuSec);
             if (colonySec > 0) o.addProperty("colonySec", colonySec);
             if (colonists > 0) o.addProperty("colonists", colonists);
@@ -299,6 +320,7 @@ public final class DeviceResults {
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
             String end = CrashWatch.lastEnd();
+            SpeedupTrial.ended(s, minutes, end != null && !end.isEmpty());
             if (end != null) {
                 boolean crashed = !end.isEmpty();
                 s.addProperty("crashed", crashed);
@@ -374,7 +396,7 @@ public final class DeviceResults {
             try {
                 JsonObject s = JsonParser.parseString(last).getAsJsonObject();
                 if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
-                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource" }) if (s.has(k)) o.add(k, s.get(k));
+                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource", "trial" }) if (s.has(k)) o.add(k, s.get(k));
             } catch (Throwable ignored) { }
         }
         if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
@@ -613,7 +635,7 @@ public final class DeviceResults {
         if (soc != null && !soc.isEmpty()) o.addProperty("soc", soc);
         try { o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT)); }
         catch (Throwable ignored) { }
-        for (String k : new String[] { "preset", "presetSource", "stuttersPerMin", "stuttersByScreen" })
+        for (String k : new String[] { "preset", "presetSource", "stuttersPerMin", "stuttersByScreen", "trial" })
             if (session.has(k)) o.add(k, session.get(k));
         return o;
     }

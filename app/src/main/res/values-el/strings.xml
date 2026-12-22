@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Ρυθμός καρέ, μνήμη και οι τελευταίες οθόνες</string>
     <string name="pd_set_share_setup">Κοινοποίηση ρύθμισης και χρόνων φόρτωσης</string>
     <string name="pd_set_share_setup_meta">Ποιο βήμα της ρύθμισης, πόσο κράτησε και σφάλματα. Χωρίς ονόματα.</string>
+    <string name="pd_perf_try">Δοκίμασε νέες επιταχύνσεις</string>
+    <string name="pd_perf_try_meta">Κάθε δεύτερο παιχνίδι τρέχει χωρίς αυτές, για να συγκρίνουμε.</string>
 </resources>

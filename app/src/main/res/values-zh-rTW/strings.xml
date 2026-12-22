@@ -1669,4 +1669,6 @@
     <string name="pd_rpi_last_game_val">幀率、記憶體和最後開啟的畫面</string>
     <string name="pd_set_share_setup">分享安裝過程和載入時間</string>
     <string name="pd_set_share_setup_meta">進行到哪個安裝步驟、用時和錯誤。不含名字。</string>
+    <string name="pd_perf_try">試用新的加速功能</string>
+    <string name="pd_perf_try_meta">每隔一局會關閉它們，方便我們比較。</string>
 </resources>

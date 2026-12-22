@@ -1783,4 +1783,6 @@
     <string name="pd_rpi_last_game_val">Snímková frekvence, paměť a poslední obrazovky</string>
     <string name="pd_set_share_setup">Sdílet nastavení a doby načítání</string>
     <string name="pd_set_share_setup_meta">Který krok nastavení, jak dlouho trval a chyby. Žádná jména.</string>
+    <string name="pd_perf_try">Zkoušet nová zrychlení</string>
+    <string name="pd_perf_try_meta">Každá druhá hra běží bez nich, abychom mohli srovnávat.</string>
 </resources>

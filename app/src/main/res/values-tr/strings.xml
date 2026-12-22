@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Kare hızı, bellek ve son ekranlar</string>
     <string name="pd_set_share_setup">Kurulumu ve yükleme sürelerini paylaş</string>
     <string name="pd_set_share_setup_meta">Hangi kurulum adımı, ne kadar sürdüğü ve hatalar. İsim yok.</string>
+    <string name="pd_perf_try">Yeni hızlandırmaları dene</string>
+    <string name="pd_perf_try_meta">Karşılaştırabilelim diye iki oyundan biri onlarsız çalışır.</string>
 </resources>

@@ -65,6 +65,9 @@ public final class Tricks {
         catch (RuntimeException e) { return Collections.emptySet(); }
     }
 
+    /** The environment variable of a speedup: "0" is off for all of them. */
+    static String variable(String trick) { return ENV.get(trick); }
+
     /** Whether the phone list turns this speedup off here, so it must not be offered or tried. */
     public static boolean isOff(Context c, String trick) { return off(c).contains(trick); }
 
