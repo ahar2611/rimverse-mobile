@@ -123,6 +123,8 @@ final class SaveFiles {
     /** Card art decoded once per picture (path, time and size), so the page opens fast again. */
     private static final android.util.LruCache<String, android.graphics.Bitmap> ART = new android.util.LruCache<>(24);
 
+    static void clearArt() { ART.evictAll(); }
+
     /** A save's picture, decoded at no more than ~480 px wide (a card is 232 dp at most). */
     static android.graphics.Bitmap cardArt(File f) {
         String key = f.getPath() + "|" + f.lastModified() + "|" + f.length();

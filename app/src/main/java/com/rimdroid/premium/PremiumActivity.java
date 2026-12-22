@@ -201,8 +201,76 @@ public class PremiumActivity extends AppCompatActivity {
             pageOnReturn = intent.getStringExtra(AppShortcuts.EXTRA_PAGE);
     }
 
+    // ---- the game has the screen: Home's big pictures go ----
+
+    /** How long after Home left the screen its pictures go: a quick look elsewhere keeps them. */
+    private static final long LET_GO_MS = 5000;
+    /** The world's art and planet are gone from memory; they come back behind the black on return. */
+    private boolean artGone;
+    private boolean started;
+    private final Runnable letGo = this::letGo;
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+        ui.removeCallbacks(letGo);
+        if (artGone) artBack();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        started = false;
+        ui.postDelayed(letGo, LET_GO_MS);
+    }
+
+    /**
+     * With the game open the launcher only waits behind it, so it gives back what it can load again: the
+     * world's art, the turning planet's pictures and the picture caches. The phone needs that memory for
+     * the game. Not when another app is in front: coming back from there stays instant.
+     */
+    private void letGo() {
+        if (started || artGone || isFinishing() || isDestroyed()) return;
+        if (!com.rimdroid.InstanceShortcuts.isGameRunning(this)) return;
+        artGone = true;
+        black();
+        blackout.setAlpha(1f);
+        ((ImageView) findViewById(R.id.pd_hero)).setImageDrawable(null);
+        if (frost != null) frost.setImageDrawable(null);
+        if (planet != null) planet.letGo();
+        heroBitmap = null;   // read again on every return
+        WorkshopImages.clear();
+        SaveFiles.clearArt();
+        com.rimdroid.input.IconPacks.clearPictures();
+        // The pictures' memory is only freed once their small Java halves are collected.
+        new Thread(() -> Runtime.getRuntime().gc(), "rd-let-go").start();
+    }
+
+    /** Back in front: the pictures load off the screen's thread, then the black lifts off a complete Home. */
+    private void artBack() {
+        new Thread(() -> {
+            android.graphics.drawable.Drawable art = null, soft = null;
+            try {
+                art = getDrawable(HomeBackground.art(this));
+                soft = getDrawable(HomeBackground.frosted(this));
+            } catch (Throwable ignored) { }   // loadArt tries again below
+            Object[] keep = {art, soft};      // held until the views have them, so nothing is read twice
+            PlanetMotion.Pictures pics = planet != null ? planet.read() : null;
+            ui.post(() -> {
+                if (!artGone || isFinishing() || isDestroyed()) return;
+                artGone = false;
+                loadArt();
+                if (planet != null) planet.back(pics);
+                if (keep[0] == null) android.util.Log.w("RimDroid/Home", "the art was not read ahead");
+                liftBlack();
+            });
+        }, "rd-art-back").start();
+    }
+
     @Override
     protected void onDestroy() {
+        ui.removeCallbacks(letGo);
         if (updates != null) updates.onDestroy();
         super.onDestroy();
     }
@@ -357,6 +425,7 @@ public class PremiumActivity extends AppCompatActivity {
 
     /** The world's art and its frosted version (the frosted one shows on pages). */
     private void loadArt() {
+        if (artGone) return;   // on its way (artBack)
         ((ImageView) findViewById(R.id.pd_hero)).setImageResource(HomeBackground.art(this));
         if (frost != null) frost.setImageResource(HomeBackground.frosted(this));
     }
@@ -1192,6 +1261,15 @@ public class PremiumActivity extends AppCompatActivity {
 
     /** Fades the whole screen to black over 180 ms, then runs {@code then}. */
     private void dipToBlack(Runnable then) {
+        black();
+        blackout.setAlpha(0f);
+        blackout.animate().alpha(1f).setDuration(Motion.ms(this, 180))
+                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+                .withEndAction(then).start();
+    }
+
+    /** The black over the whole screen, in place; the caller sets how much of it shows. */
+    private void black() {
         android.widget.FrameLayout top = (android.widget.FrameLayout) getWindow().getDecorView();
         if (blackout == null) {
             blackout = new View(this);
@@ -1201,14 +1279,11 @@ public class PremiumActivity extends AppCompatActivity {
         }
         blackout.animate().cancel();
         blackout.setVisibility(View.VISIBLE);
-        blackout.setAlpha(0f);
-        blackout.animate().alpha(1f).setDuration(Motion.ms(this, 180))
-                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
-                .withEndAction(then).start();
     }
 
-    /** Back from the game: the black lifts off Home. */
+    /** Back from the game: the black lifts off Home, once its art is there. */
     private void liftBlack() {
+        if (artGone) return;   // artBack lifts it
         View b = blackout;
         if (b == null || b.getVisibility() != View.VISIBLE) return;
         b.animate().cancel();
