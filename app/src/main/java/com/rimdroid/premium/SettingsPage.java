@@ -279,6 +279,7 @@ final class SettingsPage {
 
         LinearLayout strip = new LinearLayout(c);
         strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setBaselineAligned(false);   // a word that shrank stays centred in its tile
         int in = PdUi.dp(c, 4);
         strip.setPadding(in, in, in, in);
         strip.setBackground(PdUi.rounded(0x0FFFFFFF, 0, c, PdUi.BUTTON_RADIUS));

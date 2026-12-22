@@ -297,7 +297,8 @@ public class ThrumboActivity extends AppCompatActivity {
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(big ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         words.setGravity(big ? Gravity.START : Gravity.CENTER_VERTICAL);
-        words.addView(feedText);
+        // Its own size: added plainly to the stacked pair it takes the count's width and gets cut.
+        words.addView(feedText, new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-2, -2);
         if (!big) llp.setMarginStart(PdUi.dp(c, 8));
         words.addView(feedLeft, llp);

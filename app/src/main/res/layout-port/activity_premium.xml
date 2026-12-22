@@ -72,7 +72,7 @@
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/bottom_nav_home">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_home"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:paddingStart="3dp" android:paddingEnd="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="@string/bottom_nav_home" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
@@ -81,7 +81,7 @@
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/pd_c_title">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_colonies"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:paddingStart="3dp" android:paddingEnd="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="@string/pd_c_title" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
@@ -90,7 +90,7 @@
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/pd_m_title">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_mods"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:paddingStart="3dp" android:paddingEnd="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="@string/pd_m_title" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
@@ -99,7 +99,7 @@
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/pd_s_title">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_store"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:paddingStart="3dp" android:paddingEnd="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="@string/pd_s_title" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
@@ -108,7 +108,7 @@
             android:background="@drawable/pd_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/pd_set_title">
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_pd_settings"
                 android:tint="@color/pd_rail_tint" android:duplicateParentState="true" android:importantForAccessibility="no" />
-            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
+            <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:paddingStart="3dp" android:paddingEnd="3dp" android:gravity="center" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7dp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="0.5sp"
                 android:text="@string/pd_set_title" android:textSize="10sp" android:textFontWeight="600" android:textColor="@color/pd_rail_tint"
                 android:duplicateParentState="true" />
         </LinearLayout>
