@@ -21,7 +21,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * "Share setup and loading times" (Dec 21, Arsen: "do all"), OFF until the player switches it on, on
+ * "Share setup and loading times" (Dec 21, Lanney: "do all"), OFF until the player switches it on, on
  * the Welcome page or in Settings > Privacy. While it is on, getting the first game ready tells us
  * each step as it opens, how long it took and which fixed error word stopped it: no names, paths or
  * messages. Contract: report-api.md, "Setup". The same switch lets the last game's loading times go

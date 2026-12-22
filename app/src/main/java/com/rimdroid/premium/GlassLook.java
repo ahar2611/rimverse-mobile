@@ -34,8 +34,9 @@ import java.util.WeakHashMap;
  * 50 %, with a fine grain fixed to the screen and a hairline edge that catches light at the top.
  *
  * <p>The blur is of the page's background only (the art, its scrim and dim), never of other cards, the way
- * the game blurs the map and not its own UI. It is worked out once per background, not per frame. Where no
- * background is known, the glass is the same 50 % black without the blur.
+ * the game blurs the map and not its own UI. It is worked out once per background, not per frame. Where there
+ * is no blurred background to show, the glass is one solid dark colour ({@link #SOLID}), the game's for "blur
+ * off" (Dec 21: "text under is visible and things look messy"), so nothing under it ever shows through.
  *
  * <p>Each glass shows exactly the part of the background under it (Lanney, Dec 12: "i never want to see
  * this issue anywhere again"): the place is worked out through every transform of the glass and its
@@ -101,6 +102,8 @@ final class GlassLook {
 
     /** Black at 0.50, the game's tint and opacity (Look tuner: rgb 0,0,0, over blur 0.50). */
     static final int TINT = 0x80000000;
+    /** Without a blur: one solid colour, the same as the game's panels with blur off. */
+    static final int SOLID = 0xFF23201B;
     /** The game's grain 0.40, of a noise that is itself 0-14 % white. */
     private static final float GRAIN = 0.40f;
     /** The game's border (0x1C) and the light the top edge catches (14 % at the top, 6 % low down). */
@@ -269,7 +272,7 @@ final class GlassLook {
                     }
                     result = strongBlur(base);
                 } catch (Throwable t) {
-                    // A picture that can't be drawn in software (a hardware bitmap): plain 50 % black.
+                    // A picture that can't be drawn in software (a hardware bitmap): the solid colour.
                     result = null;
                 }
             }
@@ -511,6 +514,7 @@ final class GlassLook {
                 gy = drawnVals[Matrix.MTRANS_Y] + vals[Matrix.MTRANS_Y];
             }
             boolean check = checking(host != null ? host.getContext() : null);
+            boolean solid = false;
             if (!overBlur && placed && s.blurred != null) {
                 // The blur's pixels to the scene's frame, then into the host's frame: the exact part under it.
                 Bitmap b = check && s.pattern != null ? s.pattern : s.blurred;
@@ -522,10 +526,13 @@ final class GlassLook {
                         art.setBlendMode(sameWindow(v, s) ? android.graphics.BlendMode.DIFFERENCE : null);
                     }
                     canvas.drawBitmap(b, m, art);
+                } else {
+                    solid = true;
                 }
                 drawnVersion = s.version;
-            } else if (s != null) {
-                drawnVersion = s.version;
+            } else {
+                solid = !overBlur;
+                if (s != null) drawnVersion = s.version;
             }
             if (check) {
                 report(v, s, r, placed && !overBlur && s.blurred != null);
@@ -533,19 +540,21 @@ final class GlassLook {
                 return;
             }
 
-            fill.setColor(TINT);
+            fill.setColor(solid ? SOLID : TINT);
             canvas.drawRect(box, fill);
 
-            if (noiseShader == null) {
-                noiseShader = new BitmapShader(grain(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-                noise.setShader(noiseShader);
-                noise.setColor(0xFFFFFFFF);
-                noise.setAlpha(Math.round(GRAIN * 255));
-                noise.setFilterBitmap(false);
+            if (!solid) {
+                if (noiseShader == null) {
+                    noiseShader = new BitmapShader(grain(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+                    noise.setShader(noiseShader);
+                    noise.setColor(0xFFFFFFFF);
+                    noise.setAlpha(Math.round(GRAIN * 255));
+                    noise.setFilterBitmap(false);
+                }
+                nm.setTranslate(-gx, -gy);
+                noiseShader.setLocalMatrix(nm);
+                canvas.drawRect(box, noise);
             }
-            nm.setTranslate(-gx, -gy);
-            noiseShader.setLocalMatrix(nm);
-            canvas.drawRect(box, noise);
             canvas.restoreToCount(save);
 
             if (edge) {

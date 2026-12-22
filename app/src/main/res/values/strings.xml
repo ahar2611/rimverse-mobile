@@ -1040,7 +1040,7 @@ In the cloud: %2$s
     <string name="pd_perf_battery_head">Longest play on a charge</string>
     <string name="pd_perf_auto_head">Picked for this phone</string>
     <string name="pd_perf_send">Send to devs</string>
-    <string name="pd_perf_send_meta">Phone, frame rate and game log go on our Discord, full logs only to the devs. Hold to copy instead</string>
+    <string name="pd_perf_send_meta">Phone, frame rate and game log. Only the devs see them. Hold to copy instead</string>
     <string name="pd_perf_sending">Sending…</string>
     <string name="pd_perf_sent">Sent. Thanks!</string>
     <string name="pd_perf_queued">No connection. It goes when you\'re back online</string>
@@ -1131,7 +1131,7 @@ In the cloud: %2$s
     <string name="pd_w_password">Password</string>
     <string name="pd_w_sign_in">Sign in</string>
     <string name="pd_w_form_title">Sign in with Steam</string>
-    <string name="pd_w_copy_meta">Pick a zip of RimWorld for Linux (copied from a PC, for example), or GOG\'s Linux installers in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
+    <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installers in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
     <string name="pd_w_copy_pick">Pick the file</string>
     <string name="pd_w_back">Back</string>
     <string name="pd_w_approve_title">Approve in the Steam app</string>
@@ -1374,9 +1374,9 @@ In the cloud: %2$s
     <string name="pd_set_crash_recovery">Offer recovery after a crash</string>
     <string name="pd_set_seamless">Seamless start</string>
     <string name="pd_set_share_results">Share how the game runs</string>
-    <string name="pd_set_share_results_meta">Phone model, frame rate, memory use, crashes and play time. No names.</string>
+    <string name="pd_set_share_results_meta">Phone model, frame rate, memory use, crashes, play time and Workshop mods. No names.</string>
     <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
-    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size and number of mods. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size and which Workshop mods were on. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
     <!-- "Running slow?" tip after a laggy game (DeviceResults.slowTipDue, Dec 19) -->
     <string name="pd_slow_title">Running slow? Try Battery mode</string>
@@ -1388,7 +1388,7 @@ In the cloud: %2$s
     <string name="pd_bw_title">Welcome to the beta!</string>
     <string name="pd_bw_meta">Your games help us make Rimverse smooth on every phone. Sharing how it runs is on.</string>
     <string name="pd_bw_game">How it runs</string>
-    <string name="pd_bw_game_meta">Frame rate, memory use, crashes, play time, colony, mods</string>
+    <string name="pd_bw_game_meta">Frame rate, memory use, crashes, play time, colony, Workshop mods</string>
     <string name="pd_bw_phone">Your phone</string>
     <string name="pd_bw_phone_meta">Model, chip, graphics, memory, Android</string>
     <string name="pd_bw_never">Never shared</string>
@@ -1397,6 +1397,9 @@ In the cloud: %2$s
     <string name="pd_bw_yes">Keep it on</string>
     <string name="pd_bw_no">Turn off</string>
     <string name="pd_bw_off_done">Sharing is off</string>
+    <!-- D15: once, for people who share since before results named the Workshop mods -->
+    <string name="pd_dm_title">Workshop mods in your results</string>
+    <string name="pd_dm_meta">You share how the game runs. Results can now also say which Workshop mods were on, so we know which ones to make run better on phones. Mods from anywhere else are never shared.</string>
     <string name="pd_rate_title">How did it run?</string>
     <string name="pd_rate_meta">One tap tells us how the game felt on this phone.</string>
     <string name="pd_rate_good">🙂  Smooth</string>
@@ -1767,4 +1770,6 @@ In the cloud: %2$s
     <string name="pd_rpi_last_game_val">Frame rate, memory and the last screens</string>
     <string name="pd_set_share_setup">Share setup and loading times</string>
     <string name="pd_set_share_setup_meta">Which setup step, how long it took and errors. No names.</string>
+    <string name="pd_perf_try">Try new speedups</string>
+    <string name="pd_perf_try_meta">Every other game runs without them, so we can compare.</string>
 </resources>

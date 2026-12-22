@@ -115,10 +115,8 @@ public class NewInstanceFragment extends Fragment {
 
         btnInstall.setEnabled(false);
 
-        // Opened with the file already chosen (see ARG_PRESELECTED_FILE). The picker below is
-        // deliberately ZIP-only because most file explorers will not hand over a bare GOG .sh —
-        // but a path we produced ourselves never goes through the picker, so that restriction does
-        // not apply here, and InstallerService sniffs content rather than the extension anyway.
+        // Opened with the file already chosen (see ARG_PRESELECTED_FILE): no picker. InstallerService
+        // sniffs the content rather than the extension.
         String preselected = getArguments() == null
                 ? null : getArguments().getString(ARG_PRESELECTED_FILE);
         if (preselected != null && !preselected.isEmpty()) {
@@ -140,7 +138,7 @@ public class NewInstanceFragment extends Fragment {
             etInstanceName.setText(freeDefaultName());
         }
 
-        // A RimWorld .zip, or a zip wrapping GOG .sh installers (base + DLC) — GogInstallerExtractor
+        // A RimWorld .zip, a GOG .sh installer, or a zip of those (base + DLC): GogInstallerExtractor
         // sniffs the content and unpacks the .sh files found inside.
         btnPickZip.setOnClickListener(v -> zipPicker.launch(com.rimdroid.C.mime.GAME_ARCHIVE));
 

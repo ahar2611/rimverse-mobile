@@ -105,6 +105,7 @@ API long long rd_gpu_wait_ns(void) { return g_gpuWaitNs; }
 // timings can be read, no times asked for), anything else = off (2026-12-22: off by default until the
 // S25 numbers). Once a minute: "pacing:" with how many frames were shown on the beat. Tag RimDroid/vkwrap.
 extern long long rd_frame_target_ns(void) __attribute__((weak));   // libglfw: 1 s / the fps the launcher wants
+extern void rd_pace_report(int can, int timed, int beat) __attribute__((weak));   // libglfw: the session's record
 static int g_paceMode = -1;                 // -1 not read yet, 0 off, 1 on, 2 measure
 static int g_paceExt;                       // the extension was enabled on the device
 static VkDevice g_paceDev;
@@ -142,6 +143,7 @@ static void pace_feedback(long long periodNs) {
     uint32_t n = 16;
     VkResult r = g_getPast(g_paceDev, g_paceSc, &n, t);
     if (r != VK_SUCCESS && r != VK_INCOMPLETE) return;
+    unsigned timed = g_paceFrames, beat = g_paceOnBeat;
     for (uint32_t i = 0; i < n; i++) {
         long long shown = (long long)t[i].actualPresentTime;
         if (shown <= g_paceLastShownNs) continue;
@@ -154,6 +156,7 @@ static void pace_feedback(long long periodNs) {
         g_paceLastShownNs = shown;
         g_paceGridNs = shown;
     }
+    if (rd_pace_report && g_paceFrames != timed) rd_pace_report(1, (int)(g_paceFrames - timed), (int)(g_paceOnBeat - beat));
 }
 
 // The frame's present, with a time to be shown on when pacing; called for one swapchain only.
@@ -441,7 +444,10 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
                 copy.enabledExtensionCount = info->enabledExtensionCount + 1;
                 copy.ppEnabledExtensionNames = exts;
             }
-        } else LOGI("pacing: this GPU has no VK_GOOGLE_display_timing");
+        } else {
+            LOGI("pacing: this GPU has no VK_GOOGLE_display_timing");
+            if (rd_pace_report) rd_pace_report(-1, 0, 0);
+        }
     }
     VkPhysicalDeviceFeatures features;
     if (g_realBc == 0) {
@@ -464,6 +470,7 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
         g_paceSc = VK_NULL_HANDLE;
         g_refreshNs = 0;
         LOGI("pacing: display timing %s", g_paceExt ? "enabled" : "enabled but its functions are missing");
+        if (!g_paceExt && rd_pace_report) rd_pace_report(-1, 0, 0);
     }
     return r;
 }

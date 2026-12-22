@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">A leghosszabb játék egy töltéssel</string>
     <string name="pd_perf_auto_head">Ehhez a telefonhoz választva</string>
     <string name="pd_perf_send">Küldés a fejlesztőknek</string>
-    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló a Discordunkra kerül, a teljes naplók csak a fejlesztőkhöz. Tartsd lenyomva, ha inkább másolnád</string>
+    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló. Csak a fejlesztők látják. Tartsd lenyomva, ha inkább másolnád</string>
     <string name="pd_perf_sending">Küldés…</string>
     <string name="pd_perf_sent">Elküldve. Köszönjük!</string>
     <string name="pd_perf_queued">Nincs kapcsolat. Elmegy, amikor újra online leszel</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Jelszó</string>
     <string name="pd_w_sign_in">Bejelentkezés</string>
     <string name="pd_w_form_title">Bejelentkezés Steammel</string>
-    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorldöt tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőit egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
+    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőit egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
     <string name="pd_w_copy_pick">Fájl kiválasztása</string>
     <string name="pd_w_back">Vissza</string>
     <string name="pd_w_approve_title">Hagyd jóvá a Steam alkalmazásban</string>
@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Helyreállítás felajánlása összeomlás után</string>
     <string name="pd_set_seamless">Zökkenőmentes indítás</string>
     <string name="pd_set_share_results">Annak megosztása, hogyan fut a játék</string>
-    <string name="pd_set_share_results_meta">Telefonmodell, képkockasebesség, memóriahasználat, összeomlások és játékidő. Nevek nélkül.</string>
+    <string name="pd_set_share_results_meta">Telefonmodell, képkockasebesség, memóriahasználat, összeomlások, játékidő és Workshop-modok. Nevek nélkül.</string>
     <string name="pd_dr_ask_title">Megosztod, hogyan fut a telefonodon?</string>
-    <string name="pd_dr_ask_meta">Segít nekünk és más játékosoknak tudni, mely telefonokon fut jól a játék. Játék után megosztja a telefon modelljét, chipjét, memóriáját és Android-verzióját, valamint azt, hogyan futott a játék: képkockasebesség, memóriahasználat, játékidő, összeomlások, a kolónia mérete és a modok száma. Nevek és fiókok nélkül. A Beállításokban kikapcsolhatod.</string>
+    <string name="pd_dr_ask_meta">Segít nekünk és más játékosoknak tudni, mely telefonokon fut jól a játék. Játék után megosztja a telefon modelljét, chipjét, memóriáját és Android-verzióját, valamint azt, hogyan futott a játék: képkockasebesség, memóriahasználat, játékidő, összeomlások, a kolónia mérete és a bekapcsolt Workshop-modok. Nevek és fiókok nélkül. A Beállításokban kikapcsolhatod.</string>
     <string name="pd_dr_ask_yes">Megosztás</string>
     <string name="pd_slow_title">Lassan fut? Próbáld az Akkumulátor módot</string>
     <string name="pd_slow_meta">Az utolsó játékod átlagosan %1$d fps-sel futott, és %2$d-ig esett. Az Akkumulátor mód 30 fps-re korlátozza a játékot, és visszafogja az üveghatásokat, így a legtöbb telefonon egyenletesebb marad. Bármikor módosíthatod a Beállításokban, a Teljesítmény részben.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Üdv a bétában!</string>
     <string name="pd_bw_meta">A játékaid segítenek nekünk, hogy a Rimverse minden telefonon simán fusson. Annak megosztása, hogyan fut, be van kapcsolva.</string>
     <string name="pd_bw_game">Hogyan fut</string>
-    <string name="pd_bw_game_meta">Képkockasebesség, memóriahasználat, összeomlások, játékidő, kolónia, modok</string>
+    <string name="pd_bw_game_meta">Képkockasebesség, memóriahasználat, összeomlások, játékidő, kolónia, Workshop-modok</string>
     <string name="pd_bw_phone">A telefonod</string>
     <string name="pd_bw_phone_meta">Modell, chip, grafika, memória, Android</string>
     <string name="pd_bw_never">Soha nem osztjuk meg</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">Maradjon bekapcsolva</string>
     <string name="pd_bw_no">Kikapcsolás</string>
     <string name="pd_bw_off_done">A megosztás ki van kapcsolva</string>
+    <string name="pd_dm_title">Workshop-modok az eredményeidben</string>
+    <string name="pd_dm_meta">Megosztod, hogyan fut a játék. Az eredmények most már azt is megmutathatják, mely Workshop-modok voltak bekapcsolva, így tudjuk, melyiknek kell jobban futnia telefonon. A máshonnan származó modokat soha nem osztjuk meg.</string>
     <string name="pd_rate_title">Hogyan futott?</string>
     <string name="pd_rate_meta">Egy koppintással elmondod, milyen volt a játék ezen a telefonon.</string>
     <string name="pd_rate_good">🙂  Simán</string>
@@ -1687,4 +1689,6 @@
     <string name="pd_rpi_last_game_val">Képkockasebesség, memória és az utolsó képernyők</string>
     <string name="pd_set_share_setup">Beállítás és betöltési idők megosztása</string>
     <string name="pd_set_share_setup_meta">A beállítás melyik lépése, meddig tartott, és a hibák. Nevek nélkül.</string>
+    <string name="pd_perf_try">Új gyorsítások kipróbálása</string>
+    <string name="pd_perf_try_meta">Minden második játék nélkülük fut, hogy össze tudjuk hasonlítani.</string>
 </resources>

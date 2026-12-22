@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Περισσότερο παιχνίδι με μία φόρτιση</string>
     <string name="pd_perf_auto_head">Επιλέχθηκε για αυτό το κινητό</string>
     <string name="pd_perf_send">Αποστολή στους δημιουργούς</string>
-    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς. Κράτα πατημένο για αντιγραφή</string>
+    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής. Τα βλέπουν μόνο οι δημιουργοί. Κράτα πατημένο για αντιγραφή</string>
     <string name="pd_perf_sending">Αποστολή…</string>
     <string name="pd_perf_sent">Στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_perf_queued">Χωρίς σύνδεση. Θα σταλεί όταν συνδεθείς ξανά</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Κωδικός</string>
     <string name="pd_w_sign_in">Σύνδεση</string>
     <string name="pd_w_form_title">Σύνδεση με Steam</string>
-    <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld για Linux (αντιγραμμένο από PC, για παράδειγμα) ή τα προγράμματα εγκατάστασης Linux του GOG σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
+    <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld 1.7 για Linux (αντιγραμμένο από PC, για παράδειγμα) ή τα προγράμματα εγκατάστασης Linux του GOG σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
     <string name="pd_w_copy_pick">Επιλογή αρχείου</string>
     <string name="pd_w_back">Πίσω</string>
     <string name="pd_w_approve_title">Έγκρινε στην εφαρμογή Steam</string>
@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Πρόταση ανάκτησης μετά από κρασάρισμα</string>
     <string name="pd_set_seamless">Ομαλή εκκίνηση</string>
     <string name="pd_set_share_results">Κοινοποίηση του πώς τρέχει το παιχνίδι</string>
-    <string name="pd_set_share_results_meta">Μοντέλο κινητού, ρυθμός καρέ, χρήση μνήμης, κρασαρίσματα και χρόνος παιχνιδιού. Χωρίς ονόματα.</string>
+    <string name="pd_set_share_results_meta">Μοντέλο κινητού, ρυθμός καρέ, χρήση μνήμης, κρασαρίσματα, χρόνος παιχνιδιού και mods του Workshop. Χωρίς ονόματα.</string>
     <string name="pd_dr_ask_title">Να κοινοποιείται πώς τρέχει στο κινητό σου;</string>
-    <string name="pd_dr_ask_meta">Βοηθά εμάς και άλλους παίκτες να ξέρουμε σε ποια κινητά τρέχει καλά το παιχνίδι. Μετά από ένα παιχνίδι κοινοποιεί το μοντέλο, το chip, τη μνήμη και την έκδοση Android αυτού του κινητού, και πώς έτρεξε το παιχνίδι: ρυθμός καρέ, χρήση μνήμης, χρόνος παιχνιδιού, κρασαρίσματα, μέγεθος αποικίας και αριθμός mods. Χωρίς ονόματα ή λογαριασμούς. Μπορείς να το απενεργοποιήσεις στις Ρυθμίσεις.</string>
+    <string name="pd_dr_ask_meta">Βοηθά εμάς και άλλους παίκτες να ξέρουμε σε ποια κινητά τρέχει καλά το παιχνίδι. Μετά από ένα παιχνίδι κοινοποιεί το μοντέλο, το chip, τη μνήμη και την έκδοση Android αυτού του κινητού, και πώς έτρεξε το παιχνίδι: ρυθμός καρέ, χρήση μνήμης, χρόνος παιχνιδιού, κρασαρίσματα, μέγεθος αποικίας και ποια mods του Workshop ήταν ενεργά. Χωρίς ονόματα ή λογαριασμούς. Μπορείς να το απενεργοποιήσεις στις Ρυθμίσεις.</string>
     <string name="pd_dr_ask_yes">Κοινοποίηση</string>
     <string name="pd_slow_title">Τρέχει αργά; Δοκίμασε τη λειτουργία Μπαταρία</string>
     <string name="pd_slow_meta">Το τελευταίο σου παιχνίδι είχε μέσο όρο %1$d fps και έπεσε στα %2$d. Η λειτουργία Μπαταρία περιορίζει το παιχνίδι στα 30 fps και ηρεμεί τα εφέ γυαλιού, κάτι που το κρατά πιο σταθερό στα περισσότερα κινητά. Μπορείς να το αλλάξεις όποτε θέλεις στις Ρυθμίσεις, στις Επιδόσεις.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Καλώς ήρθες στη beta!</string>
     <string name="pd_bw_meta">Τα παιχνίδια σου μας βοηθούν να κάνουμε το Rimverse ομαλό σε κάθε κινητό. Η κοινοποίηση του πώς τρέχει είναι ενεργή.</string>
     <string name="pd_bw_game">Πώς τρέχει</string>
-    <string name="pd_bw_game_meta">Ρυθμός καρέ, χρήση μνήμης, κρασαρίσματα, χρόνος παιχνιδιού, αποικία, mods</string>
+    <string name="pd_bw_game_meta">Ρυθμός καρέ, χρήση μνήμης, κρασαρίσματα, χρόνος παιχνιδιού, αποικία, mods του Workshop</string>
     <string name="pd_bw_phone">Το κινητό σου</string>
     <string name="pd_bw_phone_meta">Μοντέλο, chip, γραφικά, μνήμη, Android</string>
     <string name="pd_bw_never">Δεν κοινοποιούνται ποτέ</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">Κράτα το ενεργό</string>
     <string name="pd_bw_no">Απενεργοποίηση</string>
     <string name="pd_bw_off_done">Η κοινοποίηση είναι ανενεργή</string>
+    <string name="pd_dm_title">Τα mods του Workshop στα αποτελέσματά σου</string>
+    <string name="pd_dm_meta">Κοινοποιείς πώς τρέχει το παιχνίδι. Τα αποτελέσματα μπορούν τώρα να λένε και ποια mods του Workshop ήταν ενεργά, ώστε να ξέρουμε ποια πρέπει να τρέχουν καλύτερα στα κινητά. Mods από αλλού δεν κοινοποιούνται ποτέ.</string>
     <string name="pd_rate_title">Πώς έτρεξε;</string>
     <string name="pd_rate_meta">Ένα πάτημα μας λέει πώς ήταν το παιχνίδι σε αυτό το κινητό.</string>
     <string name="pd_rate_good">🙂  Ομαλά</string>
@@ -1687,4 +1689,6 @@
     <string name="pd_rpi_last_game_val">Ρυθμός καρέ, μνήμη και οι τελευταίες οθόνες</string>
     <string name="pd_set_share_setup">Κοινοποίηση ρύθμισης και χρόνων φόρτωσης</string>
     <string name="pd_set_share_setup_meta">Ποιο βήμα της ρύθμισης, πόσο κράτησε και σφάλματα. Χωρίς ονόματα.</string>
+    <string name="pd_perf_try">Δοκίμασε νέες επιταχύνσεις</string>
+    <string name="pd_perf_try_meta">Κάθε δεύτερο παιχνίδι τρέχει χωρίς αυτές, για να συγκρίνουμε.</string>
 </resources>

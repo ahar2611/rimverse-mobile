@@ -996,7 +996,7 @@
     <string name="pd_perf_battery_head">Najdłuższa gra na jednym ładowaniu</string>
     <string name="pd_perf_auto_head">Dobrany do tego telefonu</string>
     <string name="pd_perf_send">Wyślij twórcom</string>
-    <string name="pd_perf_send_meta">Telefon, liczba klatek i log gry trafiają na nasz Discord, pełne logi tylko do twórców. Przytrzymaj, aby zamiast tego skopiować</string>
+    <string name="pd_perf_send_meta">Telefon, liczba klatek i log gry. Widzą je tylko twórcy. Przytrzymaj, aby zamiast tego skopiować</string>
     <string name="pd_perf_sending">Wysyłam…</string>
     <string name="pd_perf_sent">Wysłano. Dzięki!</string>
     <string name="pd_perf_queued">Brak połączenia. Wyśle się, gdy wrócisz do sieci</string>
@@ -1090,7 +1090,7 @@
     <string name="pd_w_password">Hasło</string>
     <string name="pd_w_sign_in">Zaloguj</string>
     <string name="pd_w_form_title">Zaloguj się przez Steam</string>
-    <string name="pd_w_copy_meta">Wybierz zip z RimWorld na Linuksa (np. skopiowany z PC) albo instalatory GOG na Linuksa w zipie. Aplikacja kopiuje go i instaluje, więc potrzebuje miejsca na plik i na grę.</string>
+    <string name="pd_w_copy_meta">Wybierz zip z RimWorld 1.7 na Linuksa (np. skopiowany z PC) albo instalatory GOG na Linuksa w zipie. Aplikacja kopiuje go i instaluje, więc potrzebuje miejsca na plik i na grę.</string>
     <string name="pd_w_copy_pick">Wybierz plik</string>
     <string name="pd_w_back">Wstecz</string>
     <string name="pd_w_approve_title">Zatwierdź w aplikacji Steam</string>
@@ -1333,9 +1333,9 @@
     <string name="pd_set_crash_recovery">Proponuj przywrócenie po awarii</string>
     <string name="pd_set_seamless">Płynny start</string>
     <string name="pd_set_share_results">Udostępniaj, jak działa gra</string>
-    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie i czas gry. Bez nazw.</string>
+    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie, czas gry i mody z Warsztatu. Bez nazw.</string>
     <string name="pd_dr_ask_title">Udostępnić, jak gra działa na twoim telefonie?</string>
-    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i liczbę modów. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
+    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i włączone mody z Warsztatu. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
     <string name="pd_dr_ask_yes">Udostępniaj</string>
     <string name="pd_slow_title">Gra zwalnia? Spróbuj trybu Bateria</string>
     <string name="pd_slow_meta">Twoja ostatnia gra miała średnio %1$d fps i spadała do %2$d. Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
@@ -1345,7 +1345,7 @@
     <string name="pd_bw_title">Witaj w becie!</string>
     <string name="pd_bw_meta">Twoje gry pomagają nam sprawić, by Rimverse działał płynnie na każdym telefonie. Udostępnianie działania jest włączone.</string>
     <string name="pd_bw_game">Jak działa</string>
-    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody</string>
+    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody z Warsztatu</string>
     <string name="pd_bw_phone">Twój telefon</string>
     <string name="pd_bw_phone_meta">Model, chip, grafika, pamięć, Android</string>
     <string name="pd_bw_never">Nigdy nie udostępniamy</string>
@@ -1354,6 +1354,8 @@
     <string name="pd_bw_yes">Zostaw włączone</string>
     <string name="pd_bw_no">Wyłącz</string>
     <string name="pd_bw_off_done">Udostępnianie wyłączone</string>
+    <string name="pd_dm_title">Mody z Warsztatu w twoich wynikach</string>
+    <string name="pd_dm_meta">Udostępniasz, jak działa gra. Wyniki mogą teraz też pokazywać, które mody z Warsztatu były włączone, żebyśmy wiedzieli, które mają lepiej działać na telefonach. Mody z innych miejsc nigdy nie są udostępniane.</string>
     <string name="pd_rate_title">Jak działało?</string>
     <string name="pd_rate_meta">Jedno stuknięcie mówi nam, jak gra sprawowała się na tym telefonie.</string>
     <string name="pd_rate_good">🙂  Płynnie</string>
@@ -1783,4 +1785,6 @@
     <string name="pd_rpi_last_game_val">Liczba klatek, pamięć i ostatnie ekrany</string>
     <string name="pd_set_share_setup">Udostępniaj konfigurację i czasy ładowania</string>
     <string name="pd_set_share_setup_meta">Który krok konfiguracji, ile trwał i błędy. Bez nazw.</string>
+    <string name="pd_perf_try">Wypróbuj nowe przyspieszenia</string>
+    <string name="pd_perf_try_meta">Co druga gra działa bez nich, żebyśmy mogli porównać.</string>
 </resources>

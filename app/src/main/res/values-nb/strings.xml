@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Lengst spilletid per lading</string>
     <string name="pd_perf_auto_head">Valgt for denne telefonen</string>
     <string name="pd_perf_send">Send til utviklerne</string>
-    <string name="pd_perf_send_meta">Telefon, bildefrekvens og spillogg havner på Discorden vår, de fulle loggene går bare til utviklerne. Hold inne for å kopiere i stedet</string>
+    <string name="pd_perf_send_meta">Telefon, bildefrekvens og spillogg. Bare utviklerne ser dem. Hold inne for å kopiere i stedet</string>
     <string name="pd_perf_sending">Sender…</string>
     <string name="pd_perf_sent">Sendt. Takk!</string>
     <string name="pd_perf_queued">Ingen forbindelse. Det sendes når du er på nett igjen</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Passord</string>
     <string name="pd_w_sign_in">Logg inn</string>
     <string name="pd_w_form_title">Logg inn med Steam</string>
-    <string name="pd_w_copy_meta">Velg en zip med RimWorld for Linux (kopiert fra en PC, for eksempel), eller GOGs Linux-installasjonsprogrammer i en zip. Appen kopierer den inn og installerer den, så den trenger plass til filen og spillet.</string>
+    <string name="pd_w_copy_meta">Velg en zip med RimWorld 1.7 for Linux (kopiert fra en PC, for eksempel), eller GOGs Linux-installasjonsprogrammer i en zip. Appen kopierer den inn og installerer den, så den trenger plass til filen og spillet.</string>
     <string name="pd_w_copy_pick">Velg filen</string>
     <string name="pd_w_back">Tilbake</string>
     <string name="pd_w_approve_title">Godkjenn i Steam-appen</string>
@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Tilby gjenoppretting etter et krasj</string>
     <string name="pd_set_seamless">Sømløs start</string>
     <string name="pd_set_share_results">Del hvordan spillet kjører</string>
-    <string name="pd_set_share_results_meta">Telefonmodell, bildefrekvens, minnebruk, krasj og spilletid. Ingen navn.</string>
+    <string name="pd_set_share_results_meta">Telefonmodell, bildefrekvens, minnebruk, krasj, spilletid og Workshop-moder. Ingen navn.</string>
     <string name="pd_dr_ask_title">Dele hvordan det kjører på telefonen din?</string>
-    <string name="pd_dr_ask_meta">Det hjelper oss og andre spillere å vite hvilke telefoner som kjører spillet godt. Etter et spill deles denne telefonens modell, brikke, minne og Android-versjon, og hvordan spillet kjørte: bildefrekvens, minnebruk, spilletid, krasj, størrelsen på kolonien og antall moder. Ingen navn eller kontoer. Du kan slå det av i Innstillinger.</string>
+    <string name="pd_dr_ask_meta">Det hjelper oss og andre spillere å vite hvilke telefoner som kjører spillet godt. Etter et spill deles denne telefonens modell, brikke, minne og Android-versjon, og hvordan spillet kjørte: bildefrekvens, minnebruk, spilletid, krasj, størrelsen på kolonien og hvilke Workshop-moder som var på. Ingen navn eller kontoer. Du kan slå det av i Innstillinger.</string>
     <string name="pd_dr_ask_yes">Del</string>
     <string name="pd_slow_title">Går det tregt? Prøv Batteri-modus</string>
     <string name="pd_slow_meta">Det siste spillet ditt lå i snitt på %1$d fps og falt til %2$d. Batteri-modus begrenser spillet til 30 fps og demper glasseffektene, noe som holder det stabilere på de fleste telefoner. Du kan endre det når som helst i Innstillinger, under Ytelse.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Velkommen til betaen!</string>
     <string name="pd_bw_meta">Spillene dine hjelper oss å gjøre Rimverse jevnt på alle telefoner. Deling av hvordan det kjører er på.</string>
     <string name="pd_bw_game">Hvordan det kjører</string>
-    <string name="pd_bw_game_meta">Bildefrekvens, minnebruk, krasj, spilletid, koloni, moder</string>
+    <string name="pd_bw_game_meta">Bildefrekvens, minnebruk, krasj, spilletid, koloni, Workshop-moder</string>
     <string name="pd_bw_phone">Telefonen din</string>
     <string name="pd_bw_phone_meta">Modell, brikke, grafikk, minne, Android</string>
     <string name="pd_bw_never">Deles aldri</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">La det være på</string>
     <string name="pd_bw_no">Slå av</string>
     <string name="pd_bw_off_done">Deling er av</string>
+    <string name="pd_dm_title">Workshop-moder i resultatene dine</string>
+    <string name="pd_dm_meta">Du deler hvordan spillet kjører. Resultatene kan nå også vise hvilke Workshop-moder som var på, så vi vet hvilke som må kjøre bedre på telefoner. Moder fra andre steder deles aldri.</string>
     <string name="pd_rate_title">Hvordan gikk det?</string>
     <string name="pd_rate_meta">Ett trykk forteller oss hvordan spillet føltes på denne telefonen.</string>
     <string name="pd_rate_good">🙂  Jevnt</string>
@@ -1687,4 +1689,6 @@
     <string name="pd_rpi_last_game_val">Bildefrekvens, minne og de siste skjermene</string>
     <string name="pd_set_share_setup">Del oppsett og lastetider</string>
     <string name="pd_set_share_setup_meta">Hvilket trinn i oppsettet, hvor lang tid det tok, og feil. Ingen navn.</string>
+    <string name="pd_perf_try">Prøv nye fartsforbedringer</string>
+    <string name="pd_perf_try_meta">Annethvert spill kjører uten dem, så vi kan sammenligne.</string>
 </resources>

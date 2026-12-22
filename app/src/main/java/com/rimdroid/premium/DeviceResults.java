@@ -59,7 +59,11 @@ public final class DeviceResults {
     /** On by default for beta installs (Dec 19, Lanney; the beta welcome says so, with a one-tap off). */
     static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
 
-    static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
+    static void setSwitchedOn(boolean on) {
+        prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply();
+        // D15: every place that turns it on says that the Workshop mods are part of it.
+        if (on) PlayedMods.setTold();
+    }
 
     /** Whether the player has answered (Share, No thanks, or the Settings switch). */
     static boolean answered() { return prefs().getBoolean(KEY_ASKED, false); }
@@ -75,7 +79,13 @@ public final class DeviceResults {
         return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
     }
 
-    static void betaWelcomeShown() { prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply(); }
+    static void betaWelcomeShown() {
+        prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply();
+        PlayedMods.setTold();   // it names them, so no second sheet about it
+    }
+
+    /** The last game seen by {@link #afterGame}, to tell a later one from it. */
+    static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
     /** "Not now": the count starts again, so the question comes back after 3 more games. */
     static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
@@ -193,6 +203,25 @@ public final class DeviceResults {
 
         public void loadTimes(int menuSec, int colonySec) { this.menuSec = menuSec; this.colonySec = colonySec; }
 
+        // X10: this game's turn of a speedup on trial, and how many frames were shown on time.
+        private volatile SpeedupTrial.Turn turn;
+        private int can;
+        private long paced, onBeat;
+        private final long[] paceLast = new long[2];
+
+        public void trial(SpeedupTrial.Turn turn) { this.turn = turn; }
+
+        /** Each second: whether the phone can time frames (1, -1, 0 not known) and the two counts so far. */
+        public void pacing(long can, long frames, long beats, boolean counted) {
+            if (can != 0) this.can = (int) can;
+            if (counted) {
+                paced += Math.max(0, frames - paceLast[0]);
+                onBeat += Math.max(0, beats - paceLast[1]);
+            }
+            paceLast[0] = frames;
+            paceLast[1] = beats;
+        }
+
         /** Stop counting the gap while the game is away (a pause is not slow frames). */
         public void pause() {
             lastFrames = -1;
@@ -221,6 +250,8 @@ public final class DeviceResults {
                 o.addProperty("presetSource", PerfPreset.source(c));
             } catch (Throwable ignored) { }
             o.addProperty("sessionMin", seconds / 60);
+            SpeedupTrial.Turn tried = turn;
+            if (tried != null) o.add("trial", SpeedupTrial.object(tried, can, paced, onBeat));
             if (menuSec > 0) o.addProperty("menuSec", menuSec);
             if (colonySec > 0) o.addProperty("colonySec", colonySec);
             if (colonists > 0) o.addProperty("colonists", colonists);
@@ -286,6 +317,8 @@ public final class DeviceResults {
      */
     static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
+        // D15: taken even when there is no record to put it in, so a later game never gets it.
+        JsonArray mods = PlayedMods.take();
         JsonObject s = readSession(c);
         if (s == null) s = crashOnly(c, gi);
         if (s == null) return NOTHING;
@@ -298,7 +331,12 @@ public final class DeviceResults {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
+            if (mods != null) {
+                s.add(PlayedMods.FIELD, mods);
+                writeSession(c, s);
+            }
             String end = CrashWatch.lastEnd();
+            SpeedupTrial.ended(s, minutes, end != null && !end.isEmpty());
             if (end != null) {
                 boolean crashed = !end.isEmpty();
                 s.addProperty("crashed", crashed);
@@ -374,7 +412,7 @@ public final class DeviceResults {
             try {
                 JsonObject s = JsonParser.parseString(last).getAsJsonObject();
                 if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
-                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource" }) if (s.has(k)) o.add(k, s.get(k));
+                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource", "trial" }) if (s.has(k)) o.add(k, s.get(k));
             } catch (Throwable ignored) { }
         }
         if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
@@ -604,6 +642,7 @@ public final class DeviceResults {
             if (session.has(k)) o.add(k, session.get(k));
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
+        PlayedMods.addTo(o, session, PlayedMods.told());
         // Loading times have their own switch (off by default), next to the setup steps.
         if (SetupReport.switchedOn())
             for (String k : new String[] { "menuSec", "colonySec" }) if (session.has(k)) o.add(k, session.get(k));
@@ -613,7 +652,7 @@ public final class DeviceResults {
         if (soc != null && !soc.isEmpty()) o.addProperty("soc", soc);
         try { o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT)); }
         catch (Throwable ignored) { }
-        for (String k : new String[] { "preset", "presetSource", "stuttersPerMin", "stuttersByScreen" })
+        for (String k : new String[] { "preset", "presetSource", "stuttersPerMin", "stuttersByScreen", "trial" })
             if (session.has(k)) o.add(k, session.get(k));
         return o;
     }
