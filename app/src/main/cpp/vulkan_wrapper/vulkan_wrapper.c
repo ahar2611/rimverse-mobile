@@ -91,6 +91,103 @@ static long long mono_ns(void) {
 static _Atomic long long g_gpuWaitNs;
 API long long rd_gpu_wait_ns(void) { return g_gpuWaitNs; }
 
+// ---- even frame pacing (2026-12-22) -----------------------------------------------------------------
+// When the fps the launcher wants is below the screen's rate (30 fps on Battery, 60 on a 120 Hz screen,
+// the slow rate while paused), the game's own limiter sleeps and hands a frame over whenever it wakes,
+// so the screen can show frames for uneven times (one refresh, then three) although the average is
+// right. With VK_GOOGLE_display_timing (most Android phones) each frame here gets a time to be shown on:
+// the next refresh at least one frame budget after the previous frame's, on the screen's own refresh grid
+// (taken from when past frames really were shown), as Google's Swappy library does. The game then sees
+// the same frame time every frame. It costs up to one frame of delay and never raises the fps.
+// RIMVERSE_PACING in the instance's environment: 1 = on, 2 = measure only (frames get an id so the
+// timings can be read, no times asked for), anything else = off (2026-12-22: off by default until the
+// S25 numbers). Once a minute: "pacing:" with how many frames were shown on the beat. Tag RimDroid/vkwrap.
+extern long long rd_frame_target_ns(void) __attribute__((weak));   // libglfw: 1 s / the fps the launcher wants
+static int g_paceMode = -1;                 // -1 not read yet, 0 off, 1 on, 2 measure
+static int g_paceExt;                       // the extension was enabled on the device
+static VkDevice g_paceDev;
+static VkSwapchainKHR g_paceSc;
+static PFN_vkGetRefreshCycleDurationGOOGLE g_getRefresh;
+static PFN_vkGetPastPresentationTimingGOOGLE g_getPast;
+static long long g_refreshNs, g_paceTargetNs, g_paceGridNs, g_paceLastShownNs, g_paceLogNs;
+static uint32_t g_paceId;
+static unsigned g_paceFrames, g_paceOnBeat, g_paceLate, g_paceN;
+
+static int pace_mode(void) {
+    if (g_paceMode < 0) {
+        const char* e = getenv("RIMVERSE_PACING");
+        g_paceMode = e && e[0] == '1' ? 1 : e && e[0] == '2' ? 2 : 0;
+        LOGI("pacing: %s (RIMVERSE_PACING)", g_paceMode == 1 ? "on" : g_paceMode == 2 ? "measure only" : "off");
+    }
+    return g_paceMode;
+}
+
+static int pace_supported(VkPhysicalDevice pd) {
+    PFN_vkEnumerateDeviceExtensionProperties en = (PFN_vkEnumerateDeviceExtensionProperties)real("vkEnumerateDeviceExtensionProperties");
+    uint32_t n = 0;
+    if (!en || en(pd, NULL, &n, NULL) != VK_SUCCESS || !n) return 0;
+    VkExtensionProperties* p = calloc(n, sizeof *p);
+    int ok = 0;
+    if (p && en(pd, NULL, &n, p) == VK_SUCCESS)
+        for (uint32_t i = 0; i < n; i++) if (!strcmp(p[i].extensionName, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME)) ok = 1;
+    free(p);
+    return ok;
+}
+
+// Past frames' real times: keeps the refresh grid's phase and counts frames shown on the beat.
+static void pace_feedback(long long periodNs) {
+    VkPastPresentationTimingGOOGLE t[16];
+    uint32_t n = 16;
+    VkResult r = g_getPast(g_paceDev, g_paceSc, &n, t);
+    if (r != VK_SUCCESS && r != VK_INCOMPLETE) return;
+    for (uint32_t i = 0; i < n; i++) {
+        long long shown = (long long)t[i].actualPresentTime;
+        if (shown <= g_paceLastShownNs) continue;
+        if (g_paceLastShownNs) {
+            long long gap = shown - g_paceLastShownNs;
+            g_paceFrames++;
+            if (gap > periodNs - g_refreshNs / 2 && gap < periodNs + g_refreshNs / 2) g_paceOnBeat++;
+            else if (gap >= periodNs + g_refreshNs / 2) g_paceLate++;
+        }
+        g_paceLastShownNs = shown;
+        g_paceGridNs = shown;
+    }
+}
+
+// The frame's present, with a time to be shown on when pacing; called for one swapchain only.
+static VkResult pace_present(VkQueue q, const VkPresentInfoKHR* info) {
+    long long budget = rd_frame_target_ns ? rd_frame_target_ns() : 0;
+    long long n = budget > 0 ? (budget + g_refreshNs / 2) / g_refreshNs : 1;
+    if (n < 1) n = 1;
+    long long period = n * g_refreshNs;
+    if ((unsigned)n != g_paceN) { g_paceN = (unsigned)n; g_paceTargetNs = 0; }
+    pace_feedback(period);
+    long long now = mono_ns();
+    uint64_t desired = 0;
+    if (g_paceMode == 1 && n >= 2 && g_paceGridNs) {
+        long long target = g_paceTargetNs ? g_paceTargetNs + period : now + g_refreshNs;
+        if (target < now + g_refreshNs / 2) target = now + g_refreshNs / 2;   // late: the next refresh it can make
+        long long k = (target - g_paceGridNs + g_refreshNs - 1) / g_refreshNs;  // onto the screen's grid
+        if (k < 1) k = 1;
+        target = g_paceGridNs + k * g_refreshNs;
+        g_paceTargetNs = target;
+        desired = (uint64_t)(target - g_refreshNs / 2);   // any time in the refresh before it
+    } else g_paceTargetNs = 0;
+    if (now - g_paceLogNs > 60000000000LL) {
+        if (g_paceLogNs && g_paceFrames)
+            LOGI("pacing: %s, %lld fps on %lld Hz (every %lld refresh), %u frames: %u%% on the beat, %u late",
+                 g_paceMode == 1 ? "on" : "measuring", 1000000000LL / period, 1000000000LL / g_refreshNs, n,
+                 g_paceFrames, g_paceOnBeat * 100 / g_paceFrames, g_paceLate);
+        g_paceLogNs = now;
+        g_paceFrames = g_paceOnBeat = g_paceLate = 0;
+    }
+    VkPresentTimeGOOGLE time = { ++g_paceId, desired };
+    VkPresentTimesInfoGOOGLE times = { VK_STRUCTURE_TYPE_PRESENT_TIMES_INFO_GOOGLE, info->pNext, 1, &time };
+    VkPresentInfoKHR copy = *info;
+    copy.pNext = &times;
+    return g_present(q, &copy);
+}
+
 static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info) {
     if (rd_frame_work) {
         long long now = mono_ns();
@@ -98,7 +195,8 @@ static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info)
         g_acquireWaitNs = 0;
     }
     long long p0 = mono_ns();
-    VkResult r = g_present(q, info);
+    VkResult r = g_paceExt && g_refreshNs && info->swapchainCount == 1 && info->pSwapchains[0] == g_paceSc
+            ? pace_present(q, info) : g_present(q, info);
     long long p1 = mono_ns();
     g_gpuWaitNs += p1 - p0;
     if (rd_frame_work) g_lastPresentDoneNs = p1;
@@ -322,18 +420,46 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
             getformatprops_wrap(pd, f, &p);
         }
     }
-    if (g_realBc != 0) return g_createDevice(pd, info, a, out);
     VkDeviceCreateInfo copy = *info;
-    VkPhysicalDeviceFeatures features;
-    if (info->pEnabledFeatures) {
-        features = *info->pEnabledFeatures;
-        features.textureCompressionBC = VK_FALSE;
-        copy.pEnabledFeatures = &features;
+    const char* exts[64];
+    int pace = 0;
+    if (pace_mode() && info->enabledExtensionCount < 63) {
+        int has = 0;
+        for (uint32_t k = 0; k < info->enabledExtensionCount; k++)
+            if (!strcmp(info->ppEnabledExtensionNames[k], VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME)) has = 1;
+        if (has || pace_supported(pd)) {
+            pace = 1;
+            if (!has) {
+                for (uint32_t k = 0; k < info->enabledExtensionCount; k++) exts[k] = info->ppEnabledExtensionNames[k];
+                exts[info->enabledExtensionCount] = VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME;
+                copy.enabledExtensionCount = info->enabledExtensionCount + 1;
+                copy.ppEnabledExtensionNames = exts;
+            }
+        } else LOGI("pacing: this GPU has no VK_GOOGLE_display_timing");
     }
-    for (VkBaseOutStructure* s = (VkBaseOutStructure*)info->pNext; s; s = s->pNext)
-        if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2)
-            ((VkPhysicalDeviceFeatures2*)s)->features.textureCompressionBC = VK_FALSE;
-    return g_createDevice(pd, &copy, a, out);
+    VkPhysicalDeviceFeatures features;
+    if (g_realBc == 0) {
+        if (info->pEnabledFeatures) {
+            features = *info->pEnabledFeatures;
+            features.textureCompressionBC = VK_FALSE;
+            copy.pEnabledFeatures = &features;
+        }
+        for (VkBaseOutStructure* s = (VkBaseOutStructure*)info->pNext; s; s = s->pNext)
+            if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2)
+                ((VkPhysicalDeviceFeatures2*)s)->features.textureCompressionBC = VK_FALSE;
+    }
+    VkResult r = g_createDevice(pd, &copy, a, out);
+    if (r == VK_SUCCESS && pace) {
+        PFN_vkGetDeviceProcAddr gd = g_gdpa ? g_gdpa : (PFN_vkGetDeviceProcAddr)real("vkGetDeviceProcAddr");
+        g_getRefresh = gd ? (PFN_vkGetRefreshCycleDurationGOOGLE)gd(*out, "vkGetRefreshCycleDurationGOOGLE") : NULL;
+        g_getPast = gd ? (PFN_vkGetPastPresentationTimingGOOGLE)gd(*out, "vkGetPastPresentationTimingGOOGLE") : NULL;
+        g_paceExt = g_getRefresh && g_getPast;
+        g_paceDev = *out;
+        g_paceSc = VK_NULL_HANDLE;
+        g_refreshNs = 0;
+        LOGI("pacing: display timing %s", g_paceExt ? "enabled" : "enabled but its functions are missing");
+    }
+    return r;
 }
 
 // ---- memory diagnosis (2026-10-14) ------------------------------------------------------------------
@@ -2618,7 +2744,16 @@ static VkResult VKAPI_CALL swapchain_wrap(VkDevice device, const VkSwapchainCrea
     VkSwapchainCreateInfoKHR copy = *info;
     copy.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
     LOGI("swapchain %ux%u (preTransform forced to identity)", copy.imageExtent.width, copy.imageExtent.height);
-    return g_swapchain(device, &copy, alloc, out);
+    VkResult r = g_swapchain(device, &copy, alloc, out);
+    if (r == VK_SUCCESS && g_paceExt && device == g_paceDev) {
+        VkRefreshCycleDurationGOOGLE rc = {0};
+        g_paceSc = *out;
+        g_refreshNs = g_getRefresh(device, *out, &rc) == VK_SUCCESS ? (long long)rc.refreshDuration : 0;
+        if (g_refreshNs < 2000000 || g_refreshNs > 50000000) g_refreshNs = 0;   // 20-500 Hz, or no pacing
+        g_paceTargetNs = g_paceGridNs = g_paceLastShownNs = 0;
+        LOGI("pacing: swapchain refresh %lld us", g_refreshNs / 1000);
+    }
+    return r;
 }
 
 static PFN_vkVoidFunction VKAPI_CALL gdpa_wrap(VkDevice device, const char* name);

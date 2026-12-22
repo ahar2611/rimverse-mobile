@@ -503,6 +503,9 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintEfficient(JNIEnv* e
     g_hintEfficient = on ? 1 : 0;
 }
 
+// The frame budget the launcher wants now (1 s / its fps), for the frame pacing in libvulkan.so.
+API long long rd_frame_target_ns(void) { return g_hintTargetNs; }
+
 // The fps the launcher wants now (0 or less: 60). ClrActivity calls it with every frame-rate change.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintFps(JNIEnv* env, jclass c, jint fps) {
     (void)env; (void)c;
