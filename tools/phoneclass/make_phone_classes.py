@@ -18,7 +18,11 @@ by LEAN (20 %) more.
 
 Step 3 (weekly): the Discord bot ranks chips from beta runs (discord/data/phone-class-suggestions.json).
 Apply a change by adding it to OVERRIDES below with the reason, bump VERSION, run this script and
-hand the file to the Website thread. The app only reads "soc" and "class".
+hand the file to the Website thread. The app only reads "soc", "class", "ram" and "tricks".
+
+X10 (Dec 21): TRICKS_OFF below turns one of our speedups off, for some chips or for everyone, without
+a new build. Phones look for a new list once a day. It can only turn things off. Same steps: edit,
+bump VERSION, run, hand over.
 
 Usage: python3 make_phone_classes.py [out.json]   (default: app/src/main/assets/phone-classes.json)
 """
@@ -121,6 +125,24 @@ CHIPS = [
 OVERRIDES = {}
 
 
+# Speedups turned off through the list (X10). Names = premium/Tricks.java; the app ignores others.
+# "offFor": soc ids as above, or "off": True for everyone. "why" is for us. For example:
+#   "pacing": {"offFor": ["SM6225"], "why": "Jan 3: 2 phones, more late frames"},
+TRICK_NAMES = ("pacing", "adpf", "bigcores", "pipecache", "heat")
+TRICKS_OFF = {}
+
+
+def tricks():
+    for name, t in TRICKS_OFF.items():
+        if name not in TRICK_NAMES:
+            sys.exit("unknown speedup %r: the app would ignore it (known: %s)" % (name, ", ".join(TRICK_NAMES)))
+        if set(t) - {"off", "offFor", "why"} or not (t.get("off") is True or t.get("offFor")):
+            sys.exit("%s: needs off: True or offFor: [soc ids]" % name)
+        if isinstance(t.get("offFor", []), str):
+            sys.exit("%s: offFor must be a list" % name)
+    return TRICKS_OFF
+
+
 def by_score(cpu, gpu, no_bc):
     lean = LEAN if no_bc else 1.0
     if cpu >= HIGH_CPU * lean and gpu >= HIGH_GPU * lean:
@@ -163,6 +185,7 @@ def build():
             "noBcLean": LEAN,
         },
         "ram": {"lowMaxGb": 6, "highMinGb": 8},
+        "tricks": tricks(),
         "chips": rows,
     }
 

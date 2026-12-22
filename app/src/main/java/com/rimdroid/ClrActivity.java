@@ -769,6 +769,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // below can still override it (DOTNET_GCgen0size=0 brings back .NET's own choice).
             int ramGb = com.rimdroid.premium.DeviceResults.ramGb(this);
             android.system.Os.setenv("DOTNET_GCgen0size", ramGb > 0 && ramGb < 8 ? "0x2000000" : "0x4000000", true);
+            // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
+            com.rimdroid.premium.Tricks.applyOff(this);
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;

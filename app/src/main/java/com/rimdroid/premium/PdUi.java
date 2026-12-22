@@ -331,16 +331,17 @@ final class PdUi {
         row.setPadding(dp(c, 16), dp(c, 8), dp(c, 12), dp(c, 8));
         LinearLayout texts = new LinearLayout(c);
         texts.setOrientation(LinearLayout.VERTICAL);
-        // Two lines before an ellipsis: on a small phone a name like "Performance overlay" or
-        // "RimWorld Mobile UI" wraps instead of losing its end.
+        // Lines enough for the longest languages before an ellipsis: a name like "Performance
+        // overlay" wraps instead of losing its end, and so does a long translated one. A large
+        // system font gets more.
+        boolean large = c.getResources().getConfiguration().fontScale > 1.15f;
         TextView t = text(c, title, 15, 500, TEXT);
-        t.setMaxLines(2);
+        t.setMaxLines(large ? 5 : 3);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t);
         if (subtitle != null) {
             TextView s = text(c, subtitle, 12, 400, MUTED);
-            // A large system font gets the room it needs (two lines would cut most of it off).
-            s.setMaxLines(c.getResources().getConfiguration().fontScale > 1.15f ? 5 : 2);
+            s.setMaxLines(large ? 8 : 4);
             s.setEllipsize(android.text.TextUtils.TruncateAt.END);
             s.setPadding(0, dp(c, 3), 0, 0);
             s.setTag("subtitle");
@@ -382,6 +383,9 @@ final class PdUi {
         end.setGravity(Gravity.CENTER_VERTICAL);
         TextView v = text(c, value == null ? "" : value, 14, 400, MUTED);
         v.setTag("value");
+        // A long value wraps at half the screen, so it can't squeeze the title down to nothing.
+        v.setMaxWidth(dp(c, c.getResources().getConfiguration().screenWidthDp * 0.45f));
+        v.setGravity(Gravity.END);
         end.addView(v);
         TextView chev = text(c, "›", 20, 400, FAINT);
         chev.setTag("chevron");
