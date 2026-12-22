@@ -39,6 +39,7 @@ final class CrashWatch {
     private static final String KEY_OPEN = "pd_crash_open_instance";
     private static final String KEY_OPEN_AT = "pd_crash_open_at";
     private static final String KEY_OPEN_BAD = "pd_crash_open_bad";
+    private static final String KEY_OPEN_QUIET = "pd_crash_open_quiet";   // "Send what happened" was turned off for it
     /** The offer is about the game just played: a day later it isn't made any more. */
     private static final long OPEN_MS = 24 * 60 * 60_000L;
     private static final String KEY_SAFE_ORDER = "pd_crash_safe_order";
@@ -71,11 +72,16 @@ final class CrashWatch {
     /** Play: the game is about to start. */
     static void started(GameInstance gi) {
         prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
-                .remove(KEY_OPEN).apply();
+                .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply();
     }
 
     /** The player closed the crash sheet, whichever way: it doesn't come back. */
-    static void answered() { prefs().edit().remove(KEY_OPEN).apply(); }
+    static void answered() { prefs().edit().remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply(); }
+
+    /** The sheet's send switch, kept until it is closed: a sheet the turning screen brings back stays off. */
+    static boolean sends() { return !prefs().getBoolean(KEY_OPEN_QUIET, false); }
+
+    static void setSends(boolean on) { prefs().edit().putBoolean(KEY_OPEN_QUIET, !on).apply(); }
 
     /**
      * The crash whose sheet still waits for an answer, or null. Back from the game Android can build Home
@@ -123,7 +129,7 @@ final class CrashWatch {
         p.edit().putInt(KEY_QUICK, count).apply();
         if (!switchedOn()) return null;
         p.edit().putString(KEY_OPEN, instance).putLong(KEY_OPEN_AT, System.currentTimeMillis())
-                .putBoolean(KEY_OPEN_BAD, count >= 2).apply();
+                .putBoolean(KEY_OPEN_BAD, count >= 2).remove(KEY_OPEN_QUIET).apply();
         return new Crash(instance, count >= 2);
     }
 

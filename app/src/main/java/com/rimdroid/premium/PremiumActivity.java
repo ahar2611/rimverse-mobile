@@ -1432,7 +1432,8 @@ public class PremiumActivity extends AppCompatActivity {
         }
         // Dec 19 (Arsen, "We need data"): what happened goes to us when the sheet closes, whichever
         // way, unless the player turns this switch off. One tap at most.
-        com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, true);
+        com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, CrashWatch.sends());
+        send.setOnCheckedChangeListener((b, on) -> CrashWatch.setSends(on));
         android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
         row.setOnClickListener(v -> send.toggle());
         sh.content(row);
