@@ -1216,9 +1216,44 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
         String line = "memory: rss " + (rss / 1024) + " MB, peak " + (peak / 1024) + " MB, swap " + (swap / 1024)
                 + " MB; phone free " + (mi.availMem >> 20) + " of " + (mi.totalMem >> 20) + " MB, low under "
-                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "");
+                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState();
         Log.i(TAG, line);
         memoryFileLine(line);
+    }
+
+    // Some makers' memory managers end the largest app when the phone's swap runs low, with RAM still free
+    // (three such kills on a nubia NX711J, Dec 22 2026, are a possible case). So the line also says how much swap
+    // the phone has left and, where Android lets an app read it, how long the last minute stood still for memory.
+    private boolean pressureReadable = true;   // asked once: a phone that says no writes a line to logcat each time
+
+    private String phoneSwap() {
+        long total = -1, free = -1;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/meminfo"))) {
+            for (String line; (line = r.readLine()) != null && (total < 0 || free < 0); ) {
+                if (line.startsWith("SwapTotal:")) total = kb(line);
+                else if (line.startsWith("SwapFree:")) free = kb(line);
+            }
+        } catch (java.io.IOException | RuntimeException ignored) {}
+        String s = total < 0 || free < 0 ? "" : ", swap free " + (free / 1024) + " of " + (total / 1024) + " MB";
+        if (!pressureReadable) return s;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/pressure/memory"))) {
+            for (String line; (line = r.readLine()) != null; ) {   // some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+                String[] p = line.split(" ");
+                if (p.length > 2 && p[2].startsWith("avg60=")) s += ", stalls " + p[0] + " " + p[2].substring(6) + "%";
+            }
+        } catch (java.io.IOException | RuntimeException e) { pressureReadable = false; }
+        return s;
+    }
+
+    /** Whether the launcher's process still runs: Android ends that one long before the game on screen. */
+    private String launcherState() {
+        try {
+            java.util.List<android.app.ActivityManager.RunningAppProcessInfo> own =
+                    ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getRunningAppProcesses();
+            if (own == null) return "";
+            for (android.app.ActivityManager.RunningAppProcessInfo p : own) if (getPackageName().equals(p.processName)) return "; launcher running";
+            return "; launcher gone";
+        } catch (RuntimeException e) { return ""; }
     }
 
     /**
