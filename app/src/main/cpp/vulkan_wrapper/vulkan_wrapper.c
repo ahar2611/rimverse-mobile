@@ -605,9 +605,25 @@ static PFN_vkAllocateDescriptorSets g_allocSets;
 static PFN_vkFreeDescriptorSets g_freeSets;
 static PFN_vkResetDescriptorPool g_resetDescPool;
 static PFN_vkDestroyDescriptorPool g_destroyDescPool;
-static struct { VkDescriptorPool pool; unsigned id, maxSets, live, peak, failed; } g_poolTable[POOLS];
+#include "growpool.h"
+// grow: a big reservation that starts small and gets more when it runs out (growpool.h). maxSets: what it holds now.
+static struct { VkDescriptorPool pool; unsigned id, maxSets, live, peak, failed; GrowPool* grow; } g_poolTable[POOLS];
+static int g_poolGrow = -1;       // RIMVERSE_POOL_GROW=0: the fixed cuts below, as before
+static GpDriver gp_driver(void) { return (GpDriver){ g_descPool, g_destroyDescPool, g_resetDescPool, g_allocSets, g_freeSets }; }
+
+static int pool_grows(const VkDescriptorPoolCreateInfo* info, const VkAllocationCallbacks* a) {
+    if (g_poolGrow < 0) {
+        const char* e = getenv("RIMVERSE_POOL_GROW");
+        g_poolGrow = !(e && !strcmp(e, "0"));
+        MLOG("big descriptor pools %s", g_poolGrow ? "start small and grow" : "are made at a fixed size (RIMVERSE_POOL_GROW=0)");
+    }
+    return g_poolGrow && !a && !info->pNext && info->maxSets >= 256 && (info->maxSets & (info->maxSets - 1)) == 0 &&
+           !(info->flags & ~VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT) &&
+           g_allocSets && g_freeSets && g_resetDescPool && g_destroyDescPool;
+}
 static unsigned g_poolDivisor = 8;
 #define SPLIT_ADRENO 32u
+#define POOL_TAKEN ((VkDescriptorPool)(uintptr_t)~(uintptr_t)0)   // an entry of the table being filled
 
 static int pool_index(VkDescriptorPool p) {   // g_mu held
     for (int i = 0; i < POOLS; i++) if (g_poolTable[i].pool == p) return i;
@@ -629,7 +645,13 @@ static VkResult VKAPI_CALL descpool_wrap(VkDevice d, const VkDescriptorPoolCreat
     // the engine drops the whole batch to its slower CPU encoder (13 times on a fresh 1.7 instance,
     // 2026-10-15). Those stay as declared; they live about a second.
     int reservation = (info->maxSets & (info->maxSets - 1)) == 0;
-    unsigned divisor = g_poolDivisor > 1 && reservation && info->poolSizeCount <= 32
+    pthread_mutex_lock(&g_mu);
+    int slot = info->maxSets >= 16 ? pool_index(VK_NULL_HANDLE) : -1;
+    if (slot >= 0) g_poolTable[slot].pool = POOL_TAKEN;
+    unsigned id = ++g_pools;
+    pthread_mutex_unlock(&g_mu);
+    int grows = slot >= 0 && pool_grows(info, a);
+    unsigned divisor = !grows && g_poolDivisor > 1 && reservation && info->poolSizeCount <= 32
             ? (info->maxSets >= 16384 ? g_poolDivisor : info->maxSets >= 2048 ? 2 : 1) : 1;
     if (divisor > 1) {
         copy.maxSets = info->maxSets / divisor;
@@ -669,33 +691,56 @@ static VkResult VKAPI_CALL descpool_wrap(VkDevice d, const VkDescriptorPoolCreat
             copy.poolSizeCount = n;
         }
     }
-    // What the pool cost, for the big ones: each reading goes through the whole process map.
-    int measure = copy.maxSets >= 512 && g_pools < 48;
+    // What the pool cost, for the big ones: each reading goes through the whole process map. (Every pool was
+    // measured and logged until Dec 21: the engine makes ~2250 pools of one set while it starts.)
+    int measure = copy.maxSets >= 256 && id < 48;
     uint64_t before = measure ? kgsl_mapped_bytes() : 0;
-    VkResult r = g_descPool(d, &copy, a, out);
+    VkResult r = VK_SUCCESS;
+    GrowPool* grow = NULL;
+    if (grows) {
+        GpDriver v = gp_driver();
+        grow = gp_new(&v, d, &copy, &r);
+        if (grow) *out = grow->part[0];
+    }
+    if (!grow) r = g_descPool(d, &copy, a, out);
     uint64_t after = measure ? kgsl_mapped_bytes() : 0;
     pthread_mutex_lock(&g_mu);
-    g_pools++;
-    if (r == VK_SUCCESS) {
-        int i = pool_index(VK_NULL_HANDLE);
-        if (i >= 0) { g_poolTable[i].pool = *out; g_poolTable[i].id = g_pools; g_poolTable[i].maxSets = copy.maxSets; g_poolTable[i].live = g_poolTable[i].peak = g_poolTable[i].failed = 0; }
+    if (slot >= 0) {
+        g_poolTable[slot].pool = r == VK_SUCCESS ? *out : VK_NULL_HANDLE;
+        g_poolTable[slot].id = id;
+        g_poolTable[slot].maxSets = grow ? grow->total : copy.maxSets;
+        g_poolTable[slot].live = g_poolTable[slot].peak = g_poolTable[slot].failed = 0;
+        g_poolTable[slot].grow = r == VK_SUCCESS ? grow : NULL;
     }
+    if (r == VK_SUCCESS && copy.maxSets < 64) { pthread_mutex_unlock(&g_mu); return r; }
     char sizes[512];
     int len = 0;
     sizes[0] = 0;
     for (uint32_t i = 0; i < copy.poolSizeCount && len < (int)sizeof sizes - 32; i++)
         len += snprintf(sizes + len, sizeof sizes - len, " type%d:%u", copy.pPoolSizes[i].type, copy.pPoolSizes[i].descriptorCount);
-    MLOG("descriptor pool #%u: maxSets %u (declared /%u), flags 0x%x,%s -> result %d, GPU memory of the process %u -> %u MB (+%u MB)",
-         g_pools, copy.maxSets, divisor, copy.flags, sizes, r, mb(before), mb(after), mb(after > before ? after - before : 0));
+    MLOG("descriptor pool #%u: maxSets %u (declared /%u%s), flags 0x%x,%s -> result %d, GPU memory of the process %u -> %u MB (+%u MB)",
+         id, copy.maxSets, divisor, grow ? ", starts at 64" : "", copy.flags, sizes, r, mb(before), mb(after), mb(after > before ? after - before : 0));
     pthread_mutex_unlock(&g_mu);
     return r;
 }
 
 static VkResult VKAPI_CALL allocsets_wrap(VkDevice d, const VkDescriptorSetAllocateInfo* info, VkDescriptorSet* out) {
-    VkResult r = g_allocSets(d, info, out);
+    pthread_mutex_lock(&g_mu);
+    int i = pool_index(info->descriptorPool);
+    GrowPool* grow = i >= 0 ? g_poolTable[i].grow : NULL;
+    pthread_mutex_unlock(&g_mu);
+    VkResult r;
+    if (grow) {
+        GpDriver v = gp_driver();
+        r = gp_alloc(grow, &v, d, info, out);
+    } else r = g_allocSets(d, info, out);
     pthread_mutex_lock(&g_mu);
     mem_summary();
-    int i = pool_index(info->descriptorPool);
+    if (grow && g_poolTable[i].maxSets != grow->total) {
+        MLOG("descriptor pool #%u grows: %u -> %u sets in %u parts (declared %u)", g_poolTable[i].id, g_poolTable[i].maxSets,
+             grow->total, grow->parts, grow->declared);
+        g_poolTable[i].maxSets = grow->total;
+    }
     if (i >= 0) {
         if (r == VK_SUCCESS) {
             g_poolTable[i].live += info->descriptorSetCount;
@@ -712,37 +757,51 @@ static VkResult VKAPI_CALL allocsets_wrap(VkDevice d, const VkDescriptorSetAlloc
 static VkResult VKAPI_CALL freesets_wrap(VkDevice d, VkDescriptorPool p, uint32_t n, const VkDescriptorSet* sets) {
     pthread_mutex_lock(&g_mu);
     int i = pool_index(p);
-    if (i >= 0) g_poolTable[i].live = g_poolTable[i].live >= n ? g_poolTable[i].live - n : 0;
+    GrowPool* grow = NULL;
+    if (i >= 0) {
+        g_poolTable[i].live = g_poolTable[i].live >= n ? g_poolTable[i].live - n : 0;
+        grow = g_poolTable[i].grow;
+    }
     pthread_mutex_unlock(&g_mu);
-    return g_freeSets(d, p, n, sets);
+    if (!grow) return g_freeSets(d, p, n, sets);
+    GpDriver v = gp_driver();
+    return gp_free(grow, &v, d, n, sets);
 }
 
 static VkResult VKAPI_CALL resetdescpool_wrap(VkDevice d, VkDescriptorPool p, VkDescriptorPoolResetFlags f) {
     pthread_mutex_lock(&g_mu);
     int i = pool_index(p);
     if (i >= 0) g_poolTable[i].live = 0;
+    GrowPool* grow = i >= 0 ? g_poolTable[i].grow : NULL;
     pthread_mutex_unlock(&g_mu);
-    return g_resetDescPool(d, p, f);
+    if (!grow) return g_resetDescPool(d, p, f);
+    GpDriver v = gp_driver();
+    return gp_reset(grow, &v, d, f);
 }
 
 static void VKAPI_CALL destroydescpool_wrap(VkDevice d, VkDescriptorPool p, const VkAllocationCallbacks* a) {
     pthread_mutex_lock(&g_mu);
-    int i = pool_index(p);
+    int i = p ? pool_index(p) : -1;
+    GrowPool* grow = NULL;
     if (i >= 0) {
-        MLOG("descriptor pool #%u destroyed: peak %u sets of %u, %u failed allocations", g_poolTable[i].id, g_poolTable[i].peak,
+        if (g_poolTable[i].maxSets >= 64) MLOG("descriptor pool #%u destroyed: peak %u sets of %u, %u failed allocations", g_poolTable[i].id, g_poolTable[i].peak,
              g_poolTable[i].maxSets, g_poolTable[i].failed);
         g_poolTable[i].pool = VK_NULL_HANDLE;
+        grow = g_poolTable[i].grow;
+        g_poolTable[i].grow = NULL;
     }
     pthread_mutex_unlock(&g_mu);
-    g_destroyDescPool(d, p, a);
+    if (!grow) { g_destroyDescPool(d, p, a); return; }
+    GpDriver v = gp_driver();
+    gp_destroy(grow, &v, d);
 }
 
 static void pools_summary(unsigned kgsl) {   // g_mu held
-    char line[768];
+    char line[1100];
     int len = 0;
     line[0] = 0;
     for (int i = 0; i < POOLS && len < (int)sizeof line - 48; i++) {
-        if (!g_poolTable[i].pool || g_poolTable[i].maxSets < 1024) continue;
+        if (!g_poolTable[i].pool || (g_poolTable[i].maxSets < 1024 && !g_poolTable[i].grow)) continue;
         len += snprintf(line + len, sizeof line - len, " #%u:%u/%u(peak %u)", g_poolTable[i].id, g_poolTable[i].live,
                         g_poolTable[i].maxSets, g_poolTable[i].peak);
     }
