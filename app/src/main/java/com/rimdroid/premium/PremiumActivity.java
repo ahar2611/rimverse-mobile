@@ -136,6 +136,14 @@ public class PremiumActivity extends AppCompatActivity {
         });
 
         loadArt();
+        // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
+        // The scrim over it stretches too, or its fade would stop in a line at the art's height.
+        fillHeight(findViewById(R.id.pd_hero));
+        fillHeight(frost);
+        fillHeight(findViewById(R.id.pd_scrim));
+        // The colony's name isn't read yet: nothing there until it is (showPage), not the first start's words.
+        findViewById(R.id.pd_info).setVisibility(View.INVISIBLE);
+        if (fromGame) { black(); blackout.setAlpha(1f); }   // built anew on the way back: still behind the black
         whatsNew = new WhatsNewCard(this);
         if (savedInstanceState == null) whatsNew.checkInBackground();
         updates = new UpdatePill(this);
@@ -222,6 +230,8 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         started = false;
+        ui.removeCallbacks(lift);
+        ui.removeCallbacks(liftAnyway);
         ui.postDelayed(letGo, LET_GO_MS);
     }
 
@@ -327,6 +337,10 @@ public class PremiumActivity extends AppCompatActivity {
         if (morph != null) { morph.undo(); morph = null; }
         if (zoomed) zoomOut();
         liftBlack();
+        if (fromGame) {
+            ui.postDelayed(lift, TURN_MS + 20);
+            ui.postDelayed(liftAnyway, 2500);   // never left in the dark
+        }
         if (updates != null) updates.onResume();
         immersive();
         // A mod that fights the touch UI was switched off at the last start: say so once, when Home
@@ -362,6 +376,7 @@ public class PremiumActivity extends AppCompatActivity {
                 // place the player left them (back from Report a problem Settings jumped to the top).
                 if (samePage) showPageKeepingScroll();
                 else showPage(page);
+                liftBlack();
                 pushAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
@@ -903,17 +918,9 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         immersive();
-        ImageView heroView = findViewById(R.id.pd_hero);
-        {
-            // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
-            // Trial art (fan wallpaper): needs permission or our own before release. A page open
-            // behind a refresh (e.g. after a delete) keeps its frosted version.
-            loadArt();
-            // The scrim over it stretches too, or its fade would stop in a line at the art's height.
-            fillHeight(heroView);
-            fillHeight(frost);
-            fillHeight(findViewById(R.id.pd_scrim));
-        }
+        // Trial art (fan wallpaper): needs permission or our own before release. A page open
+        // behind a refresh (e.g. after a delete) keeps its frosted version.
+        loadArt();
         if (planet != null) planet.refresh(PAGE_HOME.equals(page) || artMove != null && artMove.isRunning(), true);
         // A game update is offered per game copy: the pill can only tell once the copy is known.
         if (updates != null) updates.refresh(PAGE_HOME.equals(page));
@@ -1180,7 +1187,7 @@ public class PremiumActivity extends AppCompatActivity {
      */
     void play(String loadSave, boolean noExtraMods) {
         if (launching) return;
-        if (InstanceShortcuts.bringRunningGameToFront(this)) return;
+        if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null) { startActivity(new Intent(this, WelcomeActivity.class)); return; }
         File gameDir = new File(gi.getGamePath());
@@ -1250,6 +1257,7 @@ public class PremiumActivity extends AppCompatActivity {
                 dipToBlack(() -> {
                     if (isFinishing()) return;
                     CrashWatch.started(gi);
+                    fromGame = true;
                     startActivity(game);
                     overridePendingTransition(0, 0);
                 });
@@ -1281,9 +1289,26 @@ public class PremiumActivity extends AppCompatActivity {
         blackout.setVisibility(View.VISIBLE);
     }
 
-    /** Back from the game: the black lifts off Home, once its art is there. */
+    /**
+     * The game was opened from here and Home hasn't shown again since. The game is wide: on the way back a
+     * phone held upright first builds Home wide, then turns and builds it again, so both stay behind the black.
+     */
+    private static boolean fromGame;
+    /** How long a wide Home waits for that turn before it shows. */
+    private static final long TURN_MS = 400;
+    private final Runnable lift = this::liftBlack;
+    private final Runnable liftAnyway = () -> {
+        if (launching) return;
+        fromGame = false;
+        liftBlack();
+    };
+
+    /** Back from the game: the black lifts off Home, once its art and colony are there and the screen has turned. */
     private void liftBlack() {
-        if (artGone) return;   // artBack lifts it
+        if (artGone || launching) return;   // artBack lifts it; and never while the next game opens on it
+        if (fromGame && (model == null
+                || !PdUi.portrait(this) && android.os.SystemClock.uptimeMillis() - resumedAt < TURN_MS)) return;
+        fromGame = false;
         View b = blackout;
         if (b == null || b.getVisibility() != View.VISIBLE) return;
         b.animate().cancel();
