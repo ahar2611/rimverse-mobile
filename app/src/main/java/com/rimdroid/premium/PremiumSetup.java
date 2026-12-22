@@ -219,6 +219,9 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                         if (size > 0) updatePercent((int) (done * 100 / size));
                     }
                 }
+                // A 1.6 copy would install fine and then only say on Play that it can't run here.
+                String version = com.rimdroid.Versions.inZip(copy);
+                if (com.rimdroid.Versions.tooOld(version)) throw new java.io.IOException(OLD_GAME + version);
                 set(Phase.INSTALLING);
                 String name = AppStorage.freeDefaultInstanceName();
                 listenForInstall(name);
@@ -436,6 +439,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     static final long SETUP_ROOM = 1_300_000_000L;
     /** An error that starts with this means the phone ran out of room (free bytes follow). */
     public static final String NO_ROOM = "No room: ";
+    /** An error that starts with this means the picked game is older than RimWorld 1.7 (its version follows). */
+    public static final String OLD_GAME = "Old game: ";
 
     /** The phone filled up (here or in the installer): the room message, not a raw "ENOSPC". */
     static String roomError(String message) {

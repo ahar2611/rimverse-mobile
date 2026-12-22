@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">A leghosszabb játék egy töltéssel</string>
     <string name="pd_perf_auto_head">Ehhez a telefonhoz választva</string>
     <string name="pd_perf_send">Küldés a fejlesztőknek</string>
-    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló a Discordunkra kerül, a teljes naplók csak a fejlesztőkhöz. Tartsd lenyomva, ha inkább másolnád</string>
+    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló. Csak a fejlesztők látják. Tartsd lenyomva, ha inkább másolnád</string>
     <string name="pd_perf_sending">Küldés…</string>
     <string name="pd_perf_sent">Elküldve. Köszönjük!</string>
     <string name="pd_perf_queued">Nincs kapcsolat. Elmegy, amikor újra online leszel</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Jelszó</string>
     <string name="pd_w_sign_in">Bejelentkezés</string>
     <string name="pd_w_form_title">Bejelentkezés Steammel</string>
-    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorldöt tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőit egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
+    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőit egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
     <string name="pd_w_copy_pick">Fájl kiválasztása</string>
     <string name="pd_w_back">Vissza</string>
     <string name="pd_w_approve_title">Hagyd jóvá a Steam alkalmazásban</string>

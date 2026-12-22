@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Περισσότερο παιχνίδι με μία φόρτιση</string>
     <string name="pd_perf_auto_head">Επιλέχθηκε για αυτό το κινητό</string>
     <string name="pd_perf_send">Αποστολή στους δημιουργούς</string>
-    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς. Κράτα πατημένο για αντιγραφή</string>
+    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής. Τα βλέπουν μόνο οι δημιουργοί. Κράτα πατημένο για αντιγραφή</string>
     <string name="pd_perf_sending">Αποστολή…</string>
     <string name="pd_perf_sent">Στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_perf_queued">Χωρίς σύνδεση. Θα σταλεί όταν συνδεθείς ξανά</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Κωδικός</string>
     <string name="pd_w_sign_in">Σύνδεση</string>
     <string name="pd_w_form_title">Σύνδεση με Steam</string>
-    <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld για Linux (αντιγραμμένο από PC, για παράδειγμα) ή τα προγράμματα εγκατάστασης Linux του GOG σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
+    <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld 1.7 για Linux (αντιγραμμένο από PC, για παράδειγμα) ή τα προγράμματα εγκατάστασης Linux του GOG σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
     <string name="pd_w_copy_pick">Επιλογή αρχείου</string>
     <string name="pd_w_back">Πίσω</string>
     <string name="pd_w_approve_title">Έγκρινε στην εφαρμογή Steam</string>

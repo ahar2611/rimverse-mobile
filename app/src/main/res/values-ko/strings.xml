@@ -936,7 +936,7 @@
     <string name="pd_perf_battery_head">한 번 충전으로 가장 오래 플레이</string>
     <string name="pd_perf_auto_head">이 휴대폰에 맞춰 선택됨</string>
     <string name="pd_perf_send">개발자에게 보내기</string>
-    <string name="pd_perf_send_meta">휴대폰, 프레임, 게임 로그는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요. 길게 누르면 대신 복사</string>
+    <string name="pd_perf_send_meta">휴대폰, 프레임, 게임 로그예요. 개발자만 볼 수 있어요. 길게 누르면 대신 복사</string>
     <string name="pd_perf_sending">보내는 중…</string>
     <string name="pd_perf_sent">보냈어요. 고마워요!</string>
     <string name="pd_perf_queued">연결이 없어요. 다시 온라인이 되면 보내요</string>
@@ -1021,7 +1021,7 @@
     <string name="pd_w_password">비밀번호</string>
     <string name="pd_w_sign_in">로그인</string>
     <string name="pd_w_form_title">Steam으로 로그인</string>
-    <string name="pd_w_copy_meta">Linux용 RimWorld zip(예: PC에서 복사한 것)이나 GOG의 Linux 설치 파일을 담은 zip을 고르세요. 앱이 복사해서 설치하니 파일과 게임을 위한 공간이 필요해요.</string>
+    <string name="pd_w_copy_meta">Linux용 RimWorld 1.7 zip(예: PC에서 복사한 것)이나 GOG의 Linux 설치 파일을 담은 zip을 고르세요. 앱이 복사해서 설치하니 파일과 게임을 위한 공간이 필요해요.</string>
     <string name="pd_w_copy_pick">파일 선택</string>
     <string name="pd_w_back">뒤로</string>
     <string name="pd_w_approve_title">Steam 앱에서 승인</string>

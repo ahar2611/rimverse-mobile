@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Més temps de joc per càrrega</string>
     <string name="pd_perf_auto_head">Triat per a aquest telèfon</string>
     <string name="pd_perf_send">Envia als desenvolupadors</string>
-    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc van al nostre Discord; els registres complets, només als desenvolupadors. Mantén premut per copiar-ho</string>
+    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc. Només els veuen els desenvolupadors. Mantén premut per copiar-ho</string>
     <string name="pd_perf_sending">Enviant…</string>
     <string name="pd_perf_sent">Enviat. Gràcies!</string>
     <string name="pd_perf_queued">Sense connexió. S\'enviarà quan tornis a estar en línia</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Contrasenya</string>
     <string name="pd_w_sign_in">Inicia sessió</string>
     <string name="pd_w_form_title">Inicia sessió amb Steam</string>
-    <string name="pd_w_copy_meta">Tria un zip de RimWorld per a Linux (copiat d\'un PC, per exemple) o els instal·ladors de Linux de GOG en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
+    <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o els instal·ladors de Linux de GOG en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
     <string name="pd_w_copy_pick">Tria el fitxer</string>
     <string name="pd_w_back">Enrere</string>
     <string name="pd_w_approve_title">Aprova-ho a l\'aplicació de Steam</string>

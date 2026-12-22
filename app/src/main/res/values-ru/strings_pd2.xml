@@ -93,7 +93,7 @@
     <string name="pd_perf_battery_head">Дольше всего на одном заряде</string>
     <string name="pd_perf_auto_head">Выбрано для этого телефона</string>
     <string name="pd_perf_send">Отправить разработчикам</string>
-    <string name="pd_perf_send_meta">Телефон, частота кадров и лог игры попадут в наш Discord, полные логи — только разработчикам. Удерживай, чтобы скопировать</string>
+    <string name="pd_perf_send_meta">Телефон, частота кадров и лог игры. Их видят только разработчики. Удерживай, чтобы скопировать</string>
     <string name="pd_perf_sending">Отправляем…</string>
     <string name="pd_perf_sent">Отправлено. Спасибо!</string>
     <string name="pd_perf_queued">Нет сети. Отправится, когда появится соединение</string>
@@ -187,7 +187,7 @@
     <string name="pd_w_password">Пароль</string>
     <string name="pd_w_sign_in">Войти</string>
     <string name="pd_w_form_title">Вход через Steam</string>
-    <string name="pd_w_copy_meta">Выбери zip с RimWorld для Linux (например, скопированный с ПК) или установщики GOG для Linux в zip. Приложение скопирует и установит его, поэтому нужно место и для файла, и для игры.</string>
+    <string name="pd_w_copy_meta">Выбери zip с RimWorld 1.7 для Linux (например, скопированный с ПК) или установщики GOG для Linux в zip. Приложение скопирует и установит его, поэтому нужно место и для файла, и для игры.</string>
     <string name="pd_w_copy_pick">Выбрать файл</string>
     <string name="pd_w_back">Назад</string>
     <string name="pd_w_approve_title">Подтверди в приложении Steam</string>

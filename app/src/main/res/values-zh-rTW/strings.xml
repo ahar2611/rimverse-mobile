@@ -966,7 +966,7 @@
     <string name="pd_perf_battery_head">一次充電玩得最久</string>
     <string name="pd_perf_auto_head">為這台手機選擇</string>
     <string name="pd_perf_send">傳送給開發者</string>
-    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌會發佈到我們的 Discord，完整日誌只傳給開發者。長按改為複製</string>
+    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌，只有開發者看得到。長按改為複製</string>
     <string name="pd_perf_sending">正在傳送…</string>
     <string name="pd_perf_sent">已傳送，謝謝！</string>
     <string name="pd_perf_queued">沒有網路，聯網後會自動傳送</string>
@@ -1051,7 +1051,7 @@
     <string name="pd_w_password">密碼</string>
     <string name="pd_w_sign_in">登入</string>
     <string name="pd_w_form_title">用 Steam 登入</string>
-    <string name="pd_w_copy_meta">選擇 Linux 版 RimWorld 的 zip（例如從電腦複製來的），或打包成 zip 的 GOG Linux 安裝包。應用會複製並安裝它，所以需要同時容納檔案和遊戲的空間。</string>
+    <string name="pd_w_copy_meta">選擇 Linux 版 RimWorld 1.7 的 zip（例如從電腦複製來的），或打包成 zip 的 GOG Linux 安裝包。應用會複製並安裝它，所以需要同時容納檔案和遊戲的空間。</string>
     <string name="pd_w_copy_pick">選擇檔案</string>
     <string name="pd_w_back">返回</string>
     <string name="pd_w_approve_title">在 Steam 應用中確認</string>

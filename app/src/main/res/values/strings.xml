@@ -1040,7 +1040,7 @@ In the cloud: %2$s
     <string name="pd_perf_battery_head">Longest play on a charge</string>
     <string name="pd_perf_auto_head">Picked for this phone</string>
     <string name="pd_perf_send">Send to devs</string>
-    <string name="pd_perf_send_meta">Phone, frame rate and game log go on our Discord, full logs only to the devs. Hold to copy instead</string>
+    <string name="pd_perf_send_meta">Phone, frame rate and game log. Only the devs see them. Hold to copy instead</string>
     <string name="pd_perf_sending">Sending…</string>
     <string name="pd_perf_sent">Sent. Thanks!</string>
     <string name="pd_perf_queued">No connection. It goes when you\'re back online</string>
@@ -1131,7 +1131,7 @@ In the cloud: %2$s
     <string name="pd_w_password">Password</string>
     <string name="pd_w_sign_in">Sign in</string>
     <string name="pd_w_form_title">Sign in with Steam</string>
-    <string name="pd_w_copy_meta">Pick a zip of RimWorld for Linux (copied from a PC, for example), or GOG\'s Linux installers in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
+    <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installers in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
     <string name="pd_w_copy_pick">Pick the file</string>
     <string name="pd_w_back">Back</string>
     <string name="pd_w_approve_title">Approve in the Steam app</string>

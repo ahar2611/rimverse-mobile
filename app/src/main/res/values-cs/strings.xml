@@ -996,7 +996,7 @@
     <string name="pd_perf_battery_head">Nejdelší hraní na jedno nabití</string>
     <string name="pd_perf_auto_head">Zvoleno pro tento telefon</string>
     <string name="pd_perf_send">Poslat vývojářům</string>
-    <string name="pd_perf_send_meta">Telefon, snímková frekvence a protokol hry jdou na náš Discord, úplné protokoly jen vývojářům. Podrž, pokud chceš místo toho kopírovat</string>
+    <string name="pd_perf_send_meta">Telefon, snímková frekvence a protokol hry. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
     <string name="pd_perf_sending">Odesílání…</string>
     <string name="pd_perf_sent">Odesláno. Děkujeme!</string>
     <string name="pd_perf_queued">Žádné připojení. Odešle se, až budeš zase online</string>
@@ -1090,7 +1090,7 @@
     <string name="pd_w_password">Heslo</string>
     <string name="pd_w_sign_in">Přihlásit se</string>
     <string name="pd_w_form_title">Přihlásit se přes Steam</string>
-    <string name="pd_w_copy_meta">Vyber zip s RimWorldem pro Linux (třeba zkopírovaný z PC) nebo linuxové instalátory GOG v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
+    <string name="pd_w_copy_meta">Vyber zip s RimWorldem 1.7 pro Linux (třeba zkopírovaný z PC) nebo linuxové instalátory GOG v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
     <string name="pd_w_copy_pick">Vybrat soubor</string>
     <string name="pd_w_back">Zpět</string>
     <string name="pd_w_approve_title">Schval v aplikaci Steam</string>
