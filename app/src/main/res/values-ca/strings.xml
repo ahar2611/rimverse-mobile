@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Contrasenya</string>
     <string name="pd_w_sign_in">Inicia sessió</string>
     <string name="pd_w_form_title">Inicia sessió amb Steam</string>
-    <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o els instal·ladors de Linux de GOG en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
+    <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o l\'instal·lador de Linux de GOG (.sh), o diversos en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
     <string name="pd_w_copy_pick">Tria el fitxer</string>
     <string name="pd_w_back">Enrere</string>
     <string name="pd_w_approve_title">Aprova-ho a l\'aplicació de Steam</string>
@@ -1082,6 +1082,9 @@
     <string name="pd_s_no_room_file">No hi ha prou espai en aquest telèfon per a aquest fitxer i el joc que se n\'extreu: hi ha %1$s lliures. Allibera espai i torna-ho a provar.</string>
     <string name="pd_s_no_room">No hi ha prou espai en aquest telèfon. RimWorld necessita com a mínim 1,3 GB, més amb expansions, i hi ha %1$s lliures. Allibera espai i torna-ho a provar.</string>
     <string name="pd_s_failed_file">%1$s. Torna a triar el fitxer de RimWorld, o un altre.</string>
+    <string name="pd_s_file_no_game">En aquest fitxer no hi ha cap RimWorld per a Linux</string>
+    <string name="pd_s_file_parts">Aquesta còpia del joc no està completa</string>
+    <string name="pd_s_file_damaged">Aquest fitxer està malmès o incomplet</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Inicia sessió amb el correu i la contrasenya de GOG. Un inici de sessió amb Google, Facebook o un altre compte vinculat no es pot completar dins d\'una aplicació: primer crea una contrasenya de GOG (gog.com, Inicia sessió, Restableix la contrasenya).</string>
     <string name="pd_gog_opening">Obrint GOG…</string>

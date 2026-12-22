@@ -1051,7 +1051,7 @@
     <string name="pd_w_password">密碼</string>
     <string name="pd_w_sign_in">登入</string>
     <string name="pd_w_form_title">用 Steam 登入</string>
-    <string name="pd_w_copy_meta">選擇 Linux 版 RimWorld 1.7 的 zip（例如從電腦複製來的），或打包成 zip 的 GOG Linux 安裝包。應用會複製並安裝它，所以需要同時容納檔案和遊戲的空間。</string>
+    <string name="pd_w_copy_meta">選擇 Linux 版 RimWorld 1.7 的 zip（例如從電腦複製來的），或GOG 的 Linux 安裝包（.sh，多個可打包成一個 zip）。應用會複製並安裝它，所以需要同時容納檔案和遊戲的空間。</string>
     <string name="pd_w_copy_pick">選擇檔案</string>
     <string name="pd_w_back">返回</string>
     <string name="pd_w_approve_title">在 Steam 應用中確認</string>
@@ -1089,6 +1089,9 @@
     <string name="pd_s_no_room_file">這台手機放不下這個檔案和從中解壓出的遊戲：目前只剩 %1$s。請清理空間後重試。</string>
     <string name="pd_s_no_room">這台手機空間不足。RimWorld 至少需要 1.3 GB，含擴充包更多，目前只剩 %1$s。請清理空間後重試。</string>
     <string name="pd_s_failed_file">%1$s。請重新選擇 RimWorld 檔案，或換一個。</string>
+    <string name="pd_s_file_no_game">這個檔案裡沒有 Linux 版 RimWorld</string>
+    <string name="pd_s_file_parts">這份遊戲副本不完整</string>
+    <string name="pd_s_file_damaged">這個檔案已損壞或不完整</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">請用 GOG 郵箱和密碼登入。透過 Google、Facebook 或其他關聯帳號登入無法在應用內完成：請先設定 GOG 密碼（gog.com，登入，重置密碼）。</string>
     <string name="pd_gog_opening">正在開啟 GOG…</string>

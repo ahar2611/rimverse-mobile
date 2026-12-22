@@ -1090,7 +1090,7 @@
     <string name="pd_w_password">Heslo</string>
     <string name="pd_w_sign_in">Přihlásit se</string>
     <string name="pd_w_form_title">Přihlásit se přes Steam</string>
-    <string name="pd_w_copy_meta">Vyber zip s RimWorldem 1.7 pro Linux (třeba zkopírovaný z PC) nebo linuxové instalátory GOG v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
+    <string name="pd_w_copy_meta">Vyber zip s RimWorldem 1.7 pro Linux (třeba zkopírovaný z PC) nebo linuxový instalátor GOG (.sh), případně jich několik v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
     <string name="pd_w_copy_pick">Vybrat soubor</string>
     <string name="pd_w_back">Zpět</string>
     <string name="pd_w_approve_title">Schval v aplikaci Steam</string>
@@ -1128,6 +1128,9 @@
     <string name="pd_s_no_room_file">V tomto telefonu není dost místa pro tento soubor a z něj rozbalenou hru: volných je %1$s. Uvolni místo a zkus to znovu.</string>
     <string name="pd_s_no_room">V tomto telefonu není dost místa. RimWorld potřebuje aspoň 1,3 GB, s rozšířeními víc, a volných je %1$s. Uvolni místo a zkus to znovu.</string>
     <string name="pd_s_failed_file">%1$s. Vyber soubor RimWorldu znovu, nebo jiný.</string>
+    <string name="pd_s_file_no_game">V tomto souboru není RimWorld pro Linux</string>
+    <string name="pd_s_file_parts">Tato kopie hry není úplná</string>
+    <string name="pd_s_file_damaged">Tento soubor je poškozený nebo neúplný</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Přihlas se e-mailem a heslem GOG. Přihlášení přes Google, Facebook nebo jiný propojený účet se uvnitř aplikace nedokončí: nejdřív si nastav heslo GOG (gog.com, Přihlásit se, Obnovení hesla).</string>
     <string name="pd_gog_opening">Otevíráme GOG…</string>

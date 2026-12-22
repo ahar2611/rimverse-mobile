@@ -1021,7 +1021,7 @@
     <string name="pd_w_password">パスワード</string>
     <string name="pd_w_sign_in">サインイン</string>
     <string name="pd_w_form_title">Steam でサインイン</string>
-    <string name="pd_w_copy_meta">Linux 版 RimWorld 1.7 の zip (PC からコピーしたものなど) か、GOG の Linux インストーラーを入れた zip を選んでください。アプリがコピーしてインストールするので、ファイルとゲームの分の空き容量が必要です。</string>
+    <string name="pd_w_copy_meta">Linux 版 RimWorld 1.7 の zip (PC からコピーしたものなど) か、GOG の Linux インストーラー (.sh、複数なら zip にまとめたもの) を選んでください。アプリがコピーしてインストールするので、ファイルとゲームの分の空き容量が必要です。</string>
     <string name="pd_w_copy_pick">ファイルを選択</string>
     <string name="pd_w_back">戻る</string>
     <string name="pd_w_approve_title">Steam アプリで承認</string>
@@ -1059,6 +1059,9 @@
     <string name="pd_s_no_room_file">このファイルと、そこから展開するゲームのための空き容量が足りません:空きは %1$s です。空き容量を増やしてから、もう一度お試しください。</string>
     <string name="pd_s_no_room">このスマホの空き容量が足りません。RimWorld には最低 1.3 GB、拡張版があればさらに必要で、空きは %1$s です。空き容量を増やしてから、もう一度お試しください。</string>
     <string name="pd_s_failed_file">%1$s。RimWorld のファイルをもう一度選ぶか、別のファイルを選んでください。</string>
+    <string name="pd_s_file_no_game">このファイルに Linux 版 RimWorld が入っていません</string>
+    <string name="pd_s_file_parts">このゲームのコピーには足りないファイルがあります</string>
+    <string name="pd_s_file_damaged">このファイルは壊れているか、途中で切れています</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">GOG のメールアドレスとパスワードでサインインしてください。Google、Facebook などの連携アカウントでのサインインはアプリ内では完了しません:先に GOG のパスワードを設定してください (gog.com、サインイン、パスワードのリセット)。</string>
     <string name="pd_gog_opening">GOG を開いています…</string>
