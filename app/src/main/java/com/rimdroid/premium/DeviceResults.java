@@ -59,7 +59,11 @@ public final class DeviceResults {
     /** On by default for beta installs (Dec 19, Lanney; the beta welcome says so, with a one-tap off). */
     static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
 
-    static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
+    static void setSwitchedOn(boolean on) {
+        prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply();
+        // D15: every place that turns it on says that the Workshop mods are part of it.
+        if (on) PlayedMods.setTold();
+    }
 
     /** Whether the player has answered (Share, No thanks, or the Settings switch). */
     static boolean answered() { return prefs().getBoolean(KEY_ASKED, false); }
@@ -75,7 +79,13 @@ public final class DeviceResults {
         return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
     }
 
-    static void betaWelcomeShown() { prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply(); }
+    static void betaWelcomeShown() {
+        prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply();
+        PlayedMods.setTold();   // it names them, so no second sheet about it
+    }
+
+    /** The last game seen by {@link #afterGame}, to tell a later one from it. */
+    static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
     /** "Not now": the count starts again, so the question comes back after 3 more games. */
     static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
@@ -310,6 +320,8 @@ public final class DeviceResults {
         // L16: whether the phone limited us in the background, to learn if lifting that helps. Taken even
         // when there is no record to put it in, so a later game never gets it.
         String background = CrashWatch.takeBackground();
+        // D15: taken even when there is no record to put it in, so a later game never gets it.
+        JsonArray mods = PlayedMods.take();
         JsonObject s = readSession(c);
         if (s == null) s = crashOnly(c, gi);
         if (s == null) return NOTHING;
@@ -322,8 +334,9 @@ public final class DeviceResults {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
-            if (background != null) {
-                s.addProperty("background", background);
+            if (background != null || mods != null) {
+                if (background != null) s.addProperty("background", background);
+                if (mods != null) s.add(PlayedMods.FIELD, mods);
                 writeSession(c, s);
             }
             String end = CrashWatch.lastEnd();
@@ -633,6 +646,7 @@ public final class DeviceResults {
             if (session.has(k)) o.add(k, session.get(k));
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
+        PlayedMods.addTo(o, session, PlayedMods.told());
         // Loading times have their own switch (off by default), next to the setup steps.
         if (SetupReport.switchedOn())
             for (String k : new String[] { "menuSec", "colonySec" }) if (session.has(k)) o.add(k, session.get(k));

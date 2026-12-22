@@ -1341,9 +1341,9 @@
     <string name="pd_set_crash_recovery">Nabídnout obnovu po pádu</string>
     <string name="pd_set_seamless">Plynulé spuštění</string>
     <string name="pd_set_share_results">Sdílet, jak hra běží</string>
-    <string name="pd_set_share_results_meta">Model telefonu, snímková frekvence, využití paměti, pády a doba hraní. Žádná jména.</string>
+    <string name="pd_set_share_results_meta">Model telefonu, snímková frekvence, využití paměti, pády, doba hraní a módy z Workshopu. Žádná jména.</string>
     <string name="pd_dr_ask_title">Sdílet, jak hra běží na tvém telefonu?</string>
-    <string name="pd_dr_ask_meta">Pomáhá to nám i ostatním hráčům vědět, na kterých telefonech hra běží dobře. Po hře se sdílí model tohoto telefonu, čip, paměť a verze Androidu a to, jak hra běžela: snímková frekvence, využití paměti, doba hraní, pády, velikost kolonie a počet módů. Žádná jména ani účty. Vypnout to můžeš v Nastavení.</string>
+    <string name="pd_dr_ask_meta">Pomáhá to nám i ostatním hráčům vědět, na kterých telefonech hra běží dobře. Po hře se sdílí model tohoto telefonu, čip, paměť a verze Androidu a to, jak hra běžela: snímková frekvence, využití paměti, doba hraní, pády, velikost kolonie a které módy z Workshopu byly zapnuté. Žádná jména ani účty. Vypnout to můžeš v Nastavení.</string>
     <string name="pd_dr_ask_yes">Sdílet</string>
     <string name="pd_slow_title">Běží to pomalu? Zkus režim Baterie</string>
     <string name="pd_slow_meta">Tvoje poslední hra měla průměrně %1$d fps a klesala na %2$d. Režim Baterie omezí hru na 30 fps a ztlumí skleněné efekty, což ji na většině telefonů udrží stabilnější. Změnit to můžeš kdykoli v Nastavení, v části Výkon.</string>
@@ -1353,7 +1353,7 @@
     <string name="pd_bw_title">Vítej v betě!</string>
     <string name="pd_bw_meta">Tvoje hry nám pomáhají udělat Rimverse plynulý na každém telefonu. Sdílení toho, jak hra běží, je zapnuté.</string>
     <string name="pd_bw_game">Jak hra běží</string>
-    <string name="pd_bw_game_meta">Snímková frekvence, využití paměti, pády, doba hraní, kolonie, módy</string>
+    <string name="pd_bw_game_meta">Snímková frekvence, využití paměti, pády, doba hraní, kolonie, módy z Workshopu</string>
     <string name="pd_bw_phone">Tvůj telefon</string>
     <string name="pd_bw_phone_meta">Model, čip, grafika, paměť, Android</string>
     <string name="pd_bw_never">Nikdy se nesdílí</string>
@@ -1362,6 +1362,8 @@
     <string name="pd_bw_yes">Nechat zapnuté</string>
     <string name="pd_bw_no">Vypnout</string>
     <string name="pd_bw_off_done">Sdílení je vypnuté</string>
+    <string name="pd_dm_title">Módy z Workshopu ve výsledcích</string>
+    <string name="pd_dm_meta">Sdílíš, jak hra běží. Výsledky teď mohou říct i to, které módy z Workshopu byly zapnuté, abychom věděli, které na telefonech vylepšit. Módy odjinud se nikdy nesdílejí.</string>
     <string name="pd_rate_title">Jak to běželo?</string>
     <string name="pd_rate_meta">Jedno klepnutí nám řekne, jak se hra na tomto telefonu hrála.</string>
     <string name="pd_rate_good">🙂  Plynule</string>

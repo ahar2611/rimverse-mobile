@@ -1315,9 +1315,9 @@
     <string name="pd_set_crash_recovery">Oferă recuperare după o închidere neașteptată</string>
     <string name="pd_set_seamless">Pornire fără întreruperi</string>
     <string name="pd_set_share_results">Trimite cum rulează jocul</string>
-    <string name="pd_set_share_results_meta">Modelul telefonului, cadre, memorie folosită, închideri neașteptate și timp de joc. Fără nume.</string>
+    <string name="pd_set_share_results_meta">Modelul telefonului, cadre, memorie folosită, închideri neașteptate, timp de joc și moduri din Workshop. Fără nume.</string>
     <string name="pd_dr_ask_title">Trimiți cum rulează pe telefonul tău?</string>
-    <string name="pd_dr_ask_meta">Ne ajută pe noi și pe alți jucători să știm pe ce telefoane merge bine jocul. După un joc, trimite modelul, cipul, memoria și versiunea Android ale acestui telefon și cum a mers jocul: cadre, memorie folosită, timp de joc, închideri neașteptate, mărimea coloniei și numărul de moduri. Fără nume sau conturi. Poți opri asta din Setări.</string>
+    <string name="pd_dr_ask_meta">Ne ajută pe noi și pe alți jucători să știm pe ce telefoane merge bine jocul. După un joc, trimite modelul, cipul, memoria și versiunea Android ale acestui telefon și cum a mers jocul: cadre, memorie folosită, timp de joc, închideri neașteptate, mărimea coloniei și ce moduri din Workshop erau pornite. Fără nume sau conturi. Poți opri asta din Setări.</string>
     <string name="pd_dr_ask_yes">Trimite</string>
     <string name="pd_slow_title">Merge greu? Încearcă modul Baterie</string>
     <string name="pd_slow_meta">Ultimul tău joc a avut în medie %1$d fps și a coborât la %2$d. Modul Baterie limitează jocul la 30 fps și calmează efectele de sticlă, ceea ce îl face mai stabil pe majoritatea telefoanelor. Îl poți schimba oricând din Setări, la Performanță.</string>
@@ -1327,7 +1327,7 @@
     <string name="pd_bw_title">Bun venit în beta!</string>
     <string name="pd_bw_meta">Jocurile tale ne ajută să facem Rimverse fluid pe orice telefon. Trimiterea datelor despre cum rulează e pornită.</string>
     <string name="pd_bw_game">Cum rulează</string>
-    <string name="pd_bw_game_meta">Cadre, memorie folosită, închideri neașteptate, timp de joc, colonie, moduri</string>
+    <string name="pd_bw_game_meta">Cadre, memorie folosită, închideri neașteptate, timp de joc, colonie, moduri din Workshop</string>
     <string name="pd_bw_phone">Telefonul tău</string>
     <string name="pd_bw_phone_meta">Model, cip, grafică, memorie, Android</string>
     <string name="pd_bw_never">Nu se trimit niciodată</string>
@@ -1336,6 +1336,8 @@
     <string name="pd_bw_yes">Lasă pornit</string>
     <string name="pd_bw_no">Oprește</string>
     <string name="pd_bw_off_done">Trimiterea e oprită</string>
+    <string name="pd_dm_title">Modurile din Workshop în rezultatele tale</string>
+    <string name="pd_dm_meta">Trimiți cum rulează jocul. Acum rezultatele pot spune și ce moduri din Workshop erau pornite, ca să știm care trebuie să meargă mai bine pe telefoane. Modurile din alte locuri nu sunt trimise niciodată.</string>
     <string name="pd_rate_title">Cum a mers?</string>
     <string name="pd_rate_meta">O atingere ne spune cum s-a simțit jocul pe acest telefon.</string>
     <string name="pd_rate_good">🙂  Fluid</string>

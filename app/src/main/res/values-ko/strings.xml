@@ -1263,9 +1263,9 @@
     <string name="pd_set_crash_recovery">멈춘 뒤 복구 제안</string>
     <string name="pd_set_seamless">매끄러운 시작</string>
     <string name="pd_set_share_results">게임 실행 상태 공유</string>
-    <string name="pd_set_share_results_meta">휴대폰 모델, 프레임, 메모리 사용량, 멈춤, 플레이 시간. 이름은 없어요.</string>
+    <string name="pd_set_share_results_meta">휴대폰 모델, 프레임, 메모리 사용량, 멈춤, 플레이 시간, 창작마당 모드. 이름은 없어요.</string>
     <string name="pd_dr_ask_title">이 휴대폰에서 어떻게 돌아가는지 공유할까요?</string>
-    <string name="pd_dr_ask_meta">어떤 휴대폰에서 게임이 잘 돌아가는지 우리와 다른 플레이어가 아는 데 도움이 돼요. 플레이한 뒤 이 휴대폰의 모델, 칩, 메모리, Android 버전과 게임 상태(프레임, 메모리 사용량, 플레이 시간, 멈춤, 정착지 크기, 모드 수)를 공유해요. 이름이나 계정은 없어요. 설정에서 끌 수 있어요.</string>
+    <string name="pd_dr_ask_meta">어떤 휴대폰에서 게임이 잘 돌아가는지 우리와 다른 플레이어가 아는 데 도움이 돼요. 플레이한 뒤 이 휴대폰의 모델, 칩, 메모리, Android 버전과 게임 상태(프레임, 메모리 사용량, 플레이 시간, 멈춤, 정착지 크기, 켜져 있던 창작마당 모드)를 공유해요. 이름이나 계정은 없어요. 설정에서 끌 수 있어요.</string>
     <string name="pd_dr_ask_yes">공유</string>
     <string name="pd_slow_title">느린가요? 배터리 모드를 써 보세요</string>
     <string name="pd_slow_meta">지난 플레이는 평균 %1$d fps였고 %2$d까지 떨어졌어요. 배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
@@ -1275,7 +1275,7 @@
     <string name="pd_bw_title">베타에 오신 걸 환영해요!</string>
     <string name="pd_bw_meta">당신의 플레이가 모든 휴대폰에서 Rimverse를 부드럽게 만드는 데 도움이 돼요. 실행 상태 공유가 켜져 있어요.</string>
     <string name="pd_bw_game">실행 상태</string>
-    <string name="pd_bw_game_meta">프레임, 메모리 사용량, 멈춤, 플레이 시간, 정착지, 모드</string>
+    <string name="pd_bw_game_meta">프레임, 메모리 사용량, 멈춤, 플레이 시간, 정착지, 창작마당 모드</string>
     <string name="pd_bw_phone">내 휴대폰</string>
     <string name="pd_bw_phone_meta">모델, 칩, 그래픽, 메모리, Android</string>
     <string name="pd_bw_never">절대 공유 안 함</string>
@@ -1284,6 +1284,8 @@
     <string name="pd_bw_yes">켜 두기</string>
     <string name="pd_bw_no">끄기</string>
     <string name="pd_bw_off_done">공유가 꺼졌어요</string>
+    <string name="pd_dm_title">결과에 창작마당 모드 추가</string>
+    <string name="pd_dm_meta">게임 실행 상태를 공유하고 있어요. 이제 어떤 창작마당 모드가 켜져 있었는지도 결과에 담을 수 있어요. 휴대폰에서 더 잘 돌아가야 할 모드를 알기 위해서예요. 다른 곳에서 받은 모드는 절대 공유하지 않아요.</string>
     <string name="pd_rate_title">어땠나요?</string>
     <string name="pd_rate_meta">한 번만 눌러서 이 휴대폰에서 게임이 어땠는지 알려 주세요.</string>
     <string name="pd_rate_good">🙂  부드러움</string>

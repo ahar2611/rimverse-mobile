@@ -85,9 +85,9 @@
     <string name="pd_set_crash_recovery">Oferecer recuperação depois de um travamento</string>
     <string name="pd_set_seamless">Início sem cortes</string>
     <string name="pd_set_share_results">Compartilhar como o jogo roda</string>
-    <string name="pd_set_share_results_meta">Modelo do celular, FPS, uso de memória, travamentos e tempo de jogo. Sem nomes.</string>
+    <string name="pd_set_share_results_meta">Modelo do celular, FPS, uso de memória, travamentos, tempo de jogo e mods da Oficina. Sem nomes.</string>
     <string name="pd_dr_ask_title">Compartilhar como o jogo roda no seu celular?</string>
-    <string name="pd_dr_ask_meta">Isso ajuda a gente e outros jogadores a saber quais celulares rodam bem o jogo. Depois de uma partida, compartilha o modelo, o chip, a memória e a versão do Android deste celular, e como o jogo rodou: FPS, uso de memória, tempo de jogo, travamentos, tamanho da colônia e número de mods. Sem nomes nem contas. Dá para desligar nas Configurações.</string>
+    <string name="pd_dr_ask_meta">Isso ajuda a gente e outros jogadores a saber quais celulares rodam bem o jogo. Depois de uma partida, compartilha o modelo, o chip, a memória e a versão do Android deste celular, e como o jogo rodou: FPS, uso de memória, tempo de jogo, travamentos, tamanho da colônia e quais mods da Oficina estavam ligados. Sem nomes nem contas. Dá para desligar nas Configurações.</string>
     <string name="pd_dr_ask_yes">Compartilhar</string>
     <string name="pd_slow_title">Está lento? Tente o modo Bateria</string>
     <string name="pd_slow_meta">Seu último jogo teve média de %1$d FPS e caiu para %2$d. O modo Bateria limita o jogo a 30 FPS e suaviza os efeitos de vidro, o que deixa tudo mais estável na maioria dos celulares. Você pode mudar quando quiser em Configurações, Desempenho.</string>
@@ -97,7 +97,7 @@
     <string name="pd_bw_title">Boas-vindas ao beta!</string>
     <string name="pd_bw_meta">Seus jogos ajudam a gente a deixar o Rimverse fluido em todo celular. Compartilhar como o jogo roda está ligado.</string>
     <string name="pd_bw_game">Como roda</string>
-    <string name="pd_bw_game_meta">FPS, uso de memória, travamentos, tempo de jogo, colônia, mods</string>
+    <string name="pd_bw_game_meta">FPS, uso de memória, travamentos, tempo de jogo, colônia, mods da Oficina</string>
     <string name="pd_bw_phone">Seu celular</string>
     <string name="pd_bw_phone_meta">Modelo, chip, gráficos, memória, Android</string>
     <string name="pd_bw_never">Nunca compartilhado</string>
@@ -106,6 +106,8 @@
     <string name="pd_bw_yes">Deixar ligado</string>
     <string name="pd_bw_no">Desligar</string>
     <string name="pd_bw_off_done">Compartilhamento desligado</string>
+    <string name="pd_dm_title">Mods da Oficina nos seus resultados</string>
+    <string name="pd_dm_meta">Você compartilha como o jogo roda. Agora os resultados também podem dizer quais mods da Oficina estavam ligados, para sabermos quais precisam rodar melhor em celulares. Mods de outros lugares nunca são compartilhados.</string>
     <string name="pd_rate_title">Como rodou?</string>
     <string name="pd_rate_meta">Um toque conta para a gente como o jogo foi neste celular.</string>
     <string name="pd_rate_good">🙂  Fluido</string>

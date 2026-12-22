@@ -1289,9 +1289,9 @@
     <string name="pd_set_crash_recovery">Proposer une récupération après un plantage</string>
     <string name="pd_set_seamless">Démarrage fluide</string>
     <string name="pd_set_share_results">Partager comment le jeu tourne</string>
-    <string name="pd_set_share_results_meta">Modèle du téléphone, images par seconde, mémoire utilisée, plantages et temps de jeu. Aucun nom.</string>
+    <string name="pd_set_share_results_meta">Modèle du téléphone, images par seconde, mémoire utilisée, plantages, temps de jeu et mods du Workshop. Aucun nom.</string>
     <string name="pd_dr_ask_title">Partager comment ça tourne sur ton téléphone ?</string>
-    <string name="pd_dr_ask_meta">Ça nous aide, nous et les autres joueurs, à savoir quels téléphones font bien tourner le jeu. Après une partie, ça partage le modèle de ce téléphone, sa puce, sa mémoire et sa version d\'Android, et comment le jeu a tourné : images par seconde, mémoire utilisée, temps de jeu, plantages, taille de la colonie et nombre de mods. Aucun nom ni compte. Tu peux le désactiver dans les Paramètres.</string>
+    <string name="pd_dr_ask_meta">Ça nous aide, nous et les autres joueurs, à savoir quels téléphones font bien tourner le jeu. Après une partie, ça partage le modèle de ce téléphone, sa puce, sa mémoire et sa version d\'Android, et comment le jeu a tourné : images par seconde, mémoire utilisée, temps de jeu, plantages, taille de la colonie et mods du Workshop activés. Aucun nom ni compte. Tu peux le désactiver dans les Paramètres.</string>
     <string name="pd_dr_ask_yes">Partager</string>
     <string name="pd_slow_title">Ça rame ? Essaie le mode Batterie</string>
     <string name="pd_slow_meta">Ta dernière partie tournait en moyenne à %1$d fps et descendait à %2$d. Le mode Batterie plafonne le jeu à 30 fps et calme les effets de verre, ce qui le rend plus stable sur la plupart des téléphones. Tu peux le changer à tout moment dans Paramètres, sous Performances.</string>
@@ -1301,7 +1301,7 @@
     <string name="pd_bw_title">Bienvenue dans la bêta !</string>
     <string name="pd_bw_meta">Tes parties nous aident à rendre Rimverse fluide sur tous les téléphones. Le partage des performances est activé.</string>
     <string name="pd_bw_game">Comment ça tourne</string>
-    <string name="pd_bw_game_meta">Images par seconde, mémoire utilisée, plantages, temps de jeu, colonie, mods</string>
+    <string name="pd_bw_game_meta">Images par seconde, mémoire utilisée, plantages, temps de jeu, colonie, mods du Workshop</string>
     <string name="pd_bw_phone">Ton téléphone</string>
     <string name="pd_bw_phone_meta">Modèle, puce, graphismes, mémoire, Android</string>
     <string name="pd_bw_never">Jamais partagé</string>
@@ -1310,6 +1310,8 @@
     <string name="pd_bw_yes">Garder activé</string>
     <string name="pd_bw_no">Désactiver</string>
     <string name="pd_bw_off_done">Le partage est désactivé</string>
+    <string name="pd_dm_title">Les mods du Workshop dans tes résultats</string>
+    <string name="pd_dm_meta">Tu partages comment le jeu tourne. Les résultats peuvent maintenant aussi dire quels mods du Workshop étaient activés, pour savoir lesquels doivent mieux tourner sur téléphone. Les mods venus d\'ailleurs ne sont jamais partagés.</string>
     <string name="pd_rate_title">Comment ça a tourné ?</string>
     <string name="pd_rate_meta">Un seul appui nous dit comment le jeu s\'est senti sur ce téléphone.</string>
     <string name="pd_rate_good">🙂  Fluide</string>
