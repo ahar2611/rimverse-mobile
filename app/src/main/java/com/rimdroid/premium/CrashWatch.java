@@ -35,6 +35,12 @@ final class CrashWatch {
     private static final String KEY_INSTANCE = "pd_crash_instance";
     private static final String KEY_QUICK = "pd_crash_quick_count";
     private static final String KEY_LAST_QUICK = "pd_crash_last_quick_at";
+    /** A crash whose sheet the player hasn't closed yet: its instance, when, and "doesn't start". */
+    private static final String KEY_OPEN = "pd_crash_open_instance";
+    private static final String KEY_OPEN_AT = "pd_crash_open_at";
+    private static final String KEY_OPEN_BAD = "pd_crash_open_bad";
+    /** The offer is about the game just played: a day later it isn't made any more. */
+    private static final long OPEN_MS = 24 * 60 * 60_000L;
     private static final String KEY_SAFE_ORDER = "pd_crash_safe_order";
     private static final String KEY_SAFE_INSTANCE = "pd_crash_safe_instance";
 
@@ -64,18 +70,35 @@ final class CrashWatch {
 
     /** Play: the game is about to start. */
     static void started(GameInstance gi) {
-        prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName()).apply();
+        prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
+                .remove(KEY_OPEN).apply();
+    }
+
+    /** The player closed the crash sheet, whichever way: it doesn't come back. */
+    static void answered() { prefs().edit().remove(KEY_OPEN).apply(); }
+
+    /**
+     * The crash whose sheet still waits for an answer, or null. Back from the game Android can build Home
+     * several times in a second, as the screen turns, and a sheet opened on one of them goes with it
+     * (Dec 21, on the emulator: no sheet and no report after a real crash).
+     */
+    static Crash open() {
+        SharedPreferences p = prefs();
+        String instance = p.getString(KEY_OPEN, null);
+        if (instance == null || !switchedOn()) return null;
+        if (System.currentTimeMillis() - p.getLong(KEY_OPEN_AT, 0) > OPEN_MS) { answered(); return null; }
+        return new Crash(instance, p.getBoolean(KEY_OPEN_BAD, false));
     }
 
     /**
-     * Home is back and the game is not running: how did the last one end? Returns a crash once (the
-     * started mark is used up), or null for a clean end, nothing to check, or recovery switched off.
+     * Home is back and the game is not running: how did the last one end? Returns the crash until its
+     * sheet was closed ({@link #answered}), or null for a clean end, nothing to check, or recovery switched off.
      */
     static synchronized Crash check(Context c) {
         SharedPreferences p = prefs();
         long started = p.getLong(KEY_STARTED, 0);
         String instance = p.getString(KEY_INSTANCE, null);
-        if (started == 0 || instance == null) return null;
+        if (started == 0 || instance == null) return open();
         p.edit().remove(KEY_STARTED).remove(KEY_INSTANCE).remove(KEY_END).remove(KEY_END_AT).apply();
 
         ApplicationExitInfo end = lastGameExit(c, started);
@@ -99,6 +122,8 @@ final class CrashWatch {
         int count = quick ? p.getInt(KEY_QUICK, 0) + 1 : 0;
         p.edit().putInt(KEY_QUICK, count).apply();
         if (!switchedOn()) return null;
+        p.edit().putString(KEY_OPEN, instance).putLong(KEY_OPEN_AT, System.currentTimeMillis())
+                .putBoolean(KEY_OPEN_BAD, count >= 2).apply();
         return new Crash(instance, count >= 2);
     }
 

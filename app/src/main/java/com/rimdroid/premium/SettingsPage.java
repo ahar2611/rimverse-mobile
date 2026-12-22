@@ -388,7 +388,7 @@ final class SettingsPage {
                     if (o == null) host.say(c.getString(R.string.pd_report_failed), Haptics.ERROR);
                     else if (o.kind == ReportSender.Outcome.Kind.SENT) {
                         if (o.code == null || host.isFinishing() || host.isDestroyed()) host.say(c.getString(R.string.pd_perf_sent), Haptics.SUCCESS);
-                        else ReportSheets.sent(host, o.code, o.url, null);
+                        else ReportSheets.sent(host, o.code, o.url, host::showPageKeepingScroll);   // "Your reports" appears with the first one
                     }
                     else if (o.kind == ReportSender.Outcome.Kind.QUEUED) host.say(c.getString(R.string.pd_perf_queued));
                     else host.say(o.message != null ? o.message : c.getString(R.string.pd_report_failed), Haptics.ERROR);

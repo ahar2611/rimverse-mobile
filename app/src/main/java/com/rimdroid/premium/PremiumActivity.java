@@ -226,14 +226,22 @@ public class PremiumActivity extends AppCompatActivity {
         return a == null || a.isFinishing() || a.isDestroyed() ? null : a;
     }
 
-    /** Runs {@code show} on the live screen, waiting up to 3 s for one (a crashed game's relaunch). */
+    /** When this screen came to the front, and how long until it is taken to stay. */
+    private long resumedAt;
+    private static final long SETTLE_MS = 700;
+
+    /**
+     * Runs {@code show} on the live screen, waiting up to 5 s for one (a crashed game's relaunch) that has
+     * been up for a moment: coming back from the game the screen turns, and each turn builds it anew.
+     */
     private static void onLiveScreen(java.util.function.Consumer<PremiumActivity> show) {
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         Runnable[] tryIt = new Runnable[1];
-        int[] left = { 20 };
+        int[] left = { 34 };
         tryIt[0] = () -> {
             PremiumActivity a = liveScreen();
-            if (a != null && a.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) show.accept(a);
+            if (a != null && a.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                    && android.os.SystemClock.uptimeMillis() - a.resumedAt >= SETTLE_MS) show.accept(a);
             else if (--left[0] > 0) main.postDelayed(tryIt[0], 150);
         };
         main.post(tryIt[0]);
@@ -243,6 +251,7 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         live = new java.lang.ref.WeakReference<>(this);
+        resumedAt = android.os.SystemClock.uptimeMillis();
         int icon = AppIcon.mipmap(this, AppIcon.current(this));
         android.widget.ImageView brand = findViewById(R.id.pd_brand_icon);
         if (brand != null && icon != 0) brand.setImageResource(icon);
@@ -523,7 +532,7 @@ public class PremiumActivity extends AppCompatActivity {
     // ---- what the pages use ----
 
     /** The open page again, fresh, scrolled where it was. */
-    private void showPageKeepingScroll() {
+    void showPageKeepingScroll() {
         android.widget.ScrollView sv = PAGE_HOME.equals(page) ? null : findScroll(findViewById(R.id.pd_page));
         int y = sv != null ? sv.getScrollY() : 0;
         showPage(page);
@@ -1339,20 +1348,24 @@ public class PremiumActivity extends AppCompatActivity {
     private boolean showReportNews() {
         if (isFinishing() || launching || !PAGE_HOME.equals(page) || InstanceShortcuts.isGameRunning(this)
                 || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return false;
-        View content = findViewById(android.R.id.content);
-        Object open = content == null ? null : content.getTag(R.id.pd_sheet_blur_count);
-        if (open instanceof Integer && (Integer) open > 0) return false;   // another sheet is up: next time
+        if (sheetUp()) return false;   // next time
         ReportBook.Entry e = ReportBook.news(this);
         if (e == null) return false;
         ReportSheets.news(this, e);
         return true;
     }
 
+    /** A sheet is open on this screen. */
+    private boolean sheetUp() {
+        View content = findViewById(android.R.id.content);
+        Object open = content == null ? null : content.getTag(R.id.pd_sheet_blur_count);
+        return open instanceof Integer && (Integer) open > 0;
+    }
+
     private void betaWelcome() {
         if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
         if (model == null || model.instance == null || !model.instance.isInstalled() || InstanceShortcuts.isGameRunning(this)) return;
-        if (!DeviceResults.betaWelcomeDue()) return;
-        DeviceResults.betaWelcomeShown();
+        if (!DeviceResults.betaWelcomeDue() || sheetUp()) return;
         android.content.Context app = getApplicationContext();
         new Sheet(this, null).tall().wide().content(BetaWelcome.view(this))
                 .other(getString(R.string.pd_bw_no), () -> {
@@ -1363,6 +1376,7 @@ public class PremiumActivity extends AppCompatActivity {
                     DeviceResults.setSwitchedOn(true);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
+                .onClose(DeviceResults::betaWelcomeShown)   // asked once it was closed: a screen that turns takes the sheet along
                 .show();
     }
 
@@ -1397,7 +1411,12 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
+    private boolean crashSheet;
+
     private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed) {
+        // Every rebuilt screen looks for a crash: one sheet on this one, and none after it was closed.
+        if (crashSheet || CrashWatch.open() == null) return;
+        crashSheet = true;
         Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again
                         : autosave == null ? R.string.pd_crash_meta_no_save : R.string.pd_crash_meta))
@@ -1422,6 +1441,8 @@ public class PremiumActivity extends AppCompatActivity {
         GameInstance gi = crashed != null ? crashed : instance();
         android.content.Context app = getApplicationContext();
         sh.onClose(() -> {
+            crashSheet = false;
+            CrashWatch.answered();
             if (!send.isChecked() || gi == null) return;
             com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
             extra.add("crash", CrashWatch.crashObject());

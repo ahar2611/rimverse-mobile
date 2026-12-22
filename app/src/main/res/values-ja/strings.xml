@@ -1011,7 +1011,7 @@
     <plurals name="pd_dev_taps">
         <item quantity="other">あと %d 回タップ</item>
     </plurals>
-    <string name="pd_w_title">あなたのコロニーを、\nどこでも。</string>
+    <string name="pd_w_title">コロニーを、\nどこでも。</string>
     <string name="pd_w_meta">サインインして、ゲーム、拡張版、セーブを持ってきましょう。</string>
     <string name="pd_w_scan_title">Steam でスキャン</string>
     <string name="pd_w_scan_meta">別の端末の Steam アプリから</string>

@@ -81,6 +81,9 @@ final class ReportSheets {
     private static View codeRow(Activity a, String code, String meta) {
         TextView copy = PdUi.ghostButton(a, a.getString(R.string.pd_rb_copy), null);
         copy.setMinHeight(PdUi.dp(a, 44));
+        // Room for both words from the start, or "Copied" would wrap the code beside it and the sheet would jump.
+        copy.setMinWidth((int) Math.ceil(Math.max(copy.getPaint().measureText(a.getString(R.string.pd_rb_copy)),
+                copy.getPaint().measureText(a.getString(R.string.pd_rb_copied)))) + copy.getPaddingLeft() + copy.getPaddingRight());
         copy.setOnClickListener(v -> {
             ClipboardManager cm = a.getSystemService(ClipboardManager.class);
             if (cm == null) return;

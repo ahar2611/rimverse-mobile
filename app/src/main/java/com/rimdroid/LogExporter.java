@@ -33,7 +33,8 @@ public final class LogExporter {
     private static final int SIGSEGV_TAIL_BYTES = 256 * 1024;
     private static final int NATIVE_LOG_TAIL_BYTES = 2 * 1024 * 1024;
     private static final int LOG_TAIL_BYTES = 4 * 1024 * 1024;
-    private static final int TRACE_BYTES = 256 * 1024;
+    /** A full tombstone is about 470 KB (90 KB zipped); a cut one can't be read at all. */
+    private static final int TRACE_BYTES = 1024 * 1024;
 
     private LogExporter() {}
 
@@ -210,10 +211,15 @@ public final class LogExporter {
                 if (traces.size() >= 2) continue;   // the two most recent stored traces are plenty
                 try (InputStream in = e.getTraceInputStream()) {
                     if (in == null) continue;
-                    byte[] b = first(in, traceCap);
-                    if (b.length == 0) continue;
-                    // An ANR's is text; a native crash's is a protobuf tombstone.
+                    // An ANR's is text and stays readable when cut; a native crash's is a protobuf
+                    // tombstone, which goes along whole or not at all.
                     boolean anr = e.getReason() == android.app.ApplicationExitInfo.REASON_ANR;
+                    byte[] b = first(in, anr ? traceCap : traceCap + 1);
+                    if (b.length == 0) continue;
+                    if (!anr && b.length > traceCap) {
+                        sb.append("    trace: too big to add\n");
+                        continue;
+                    }
                     String name = "exit_trace_" + (traces.size() + 1) + (anr ? ".txt" : ".pb");
                     traces.add(anr ? LogScrub.text(new String(b, StandardCharsets.UTF_8), account)
                             .getBytes(StandardCharsets.UTF_8) : LogScrub.binary(b, account));

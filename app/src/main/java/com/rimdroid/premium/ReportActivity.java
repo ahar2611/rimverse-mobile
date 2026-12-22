@@ -361,6 +361,7 @@ public class ReportActivity extends AppCompatActivity {
         switch (key) {
             case "appVersion": return getString(R.string.pd_rpi_app);
             case "modVersion": return "Mobile UI";
+            case "gameVersion": return getString(R.string.pd_set_rimworld);
             case "device": return getString(R.string.pd_rpi_phone);
             case "android": return "Android";
             case "chip": return getString(R.string.pd_rpi_chip);

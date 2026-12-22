@@ -181,7 +181,7 @@
     <string name="pd_w_meta">Войди, чтобы перенести игру, дополнения и сохранения.</string>
     <string name="pd_w_scan_title">Сканировать в Steam</string>
     <string name="pd_w_scan_meta">Из приложения Steam на другом устройстве</string>
-    <string name="pd_w_continue">Продолжить через Steam</string>
+    <string name="pd_w_continue">Войти через Steam</string>
     <string name="pd_w_other">Другие способы входа</string>
     <string name="pd_w_account">Имя аккаунта Steam</string>
     <string name="pd_w_password">Пароль</string>
