@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Billedhastighed, hukommelse og de seneste skærme</string>
     <string name="pd_set_share_setup">Del opsætning og indlæsningstider</string>
     <string name="pd_set_share_setup_meta">Hvilket trin i opsætningen, hvor lang tid det tog, og fejl. Ingen navne.</string>
+    <string name="pd_perf_try">Prøv nye hastighedsforbedringer</string>
+    <string name="pd_perf_try_meta">Hvert andet spil kører uden dem, så vi kan sammenligne.</string>
 </resources>

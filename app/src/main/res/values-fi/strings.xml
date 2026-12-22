@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Ruudunpäivitys, muisti ja viimeiset näkymät</string>
     <string name="pd_set_share_setup">Jaa käyttöönotto ja latausajat</string>
     <string name="pd_set_share_setup_meta">Mikä käyttöönoton vaihe, kauanko se kesti ja virheet. Ei nimiä.</string>
+    <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
+    <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
 </resources>

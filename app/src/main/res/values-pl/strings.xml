@@ -1783,4 +1783,6 @@
     <string name="pd_rpi_last_game_val">Liczba klatek, pamięć i ostatnie ekrany</string>
     <string name="pd_set_share_setup">Udostępniaj konfigurację i czasy ładowania</string>
     <string name="pd_set_share_setup_meta">Który krok konfiguracji, ile trwał i błędy. Bez nazw.</string>
+    <string name="pd_perf_try">Wypróbuj nowe przyspieszenia</string>
+    <string name="pd_perf_try_meta">Co druga gra działa bez nich, żebyśmy mogli porównać.</string>
 </resources>

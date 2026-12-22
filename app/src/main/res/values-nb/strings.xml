@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Bildefrekvens, minne og de siste skjermene</string>
     <string name="pd_set_share_setup">Del oppsett og lastetider</string>
     <string name="pd_set_share_setup_meta">Hvilket trinn i oppsettet, hvor lang tid det tok, og feil. Ingen navn.</string>
+    <string name="pd_perf_try">Prøv nye fartsforbedringer</string>
+    <string name="pd_perf_try_meta">Annethvert spill kjører uten dem, så vi kan sammenligne.</string>
 </resources>

@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Frame rate, memoria e le ultime schermate</string>
     <string name="pd_set_share_setup">Condividi configurazione e tempi di caricamento</string>
     <string name="pd_set_share_setup_meta">Quale passaggio della configurazione, quanto è durato e gli errori. Nessun nome.</string>
+    <string name="pd_perf_try">Prova nuove accelerazioni</string>
+    <string name="pd_perf_try_meta">Una partita su due gira senza, così possiamo confrontare.</string>
 </resources>

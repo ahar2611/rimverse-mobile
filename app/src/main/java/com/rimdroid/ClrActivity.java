@@ -459,6 +459,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void perfHintEfficient(boolean on);
     /** X9: start times of the last 64 stutters (out[i % 64] for stutter i); returns the count so far. */
     static native long stutterStarts(long[] out);
+    /** Even frame pacing: out[0] 1 when the phone can time frames, -1 when not; frames timed, and those shown on the beat. */
+    static native void pacing(long[] out);
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
@@ -487,6 +489,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final com.rimdroid.premium.GameTrail trail = new com.rimdroid.premium.GameTrail(System.currentTimeMillis());
     private GameInstance sessionInstance;
     private int sessionTicks;
+    private final long[] paceBuf = new long[3];
     private final Runnable sessionTick = new Runnable() {
         @Override public void run() {
             long frames = -1;
@@ -496,6 +499,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             screensTick(counted);
+            try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
             perfTick(flags);
             trailTick();
@@ -802,6 +806,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             android.system.Os.setenv("DOTNET_GCgen0size", ramGb > 0 && ramGb < 8 ? "0x2000000" : "0x4000000", true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
+            // "Try new speedups" (X10): every other game runs with the one on trial.
+            session.trial(com.rimdroid.premium.SpeedupTrial.begin(this, gi.settings().getEnvVars()));
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;

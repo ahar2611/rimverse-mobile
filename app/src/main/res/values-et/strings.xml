@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Kaadrisagedus, mälu ja viimased ekraanid</string>
     <string name="pd_set_share_setup">Jaga seadistamist ja laadimisaegu</string>
     <string name="pd_set_share_setup_meta">Milline seadistamise samm, kui kaua see kestis ja vead. Nimesid mitte.</string>
+    <string name="pd_perf_try">Proovi uusi kiirendusi</string>
+    <string name="pd_perf_try_meta">Iga teine mäng töötab ilma nendeta, et saaksime võrrelda.</string>
 </resources>

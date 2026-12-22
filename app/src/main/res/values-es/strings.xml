@@ -612,4 +612,6 @@ En la nube: %2$s
     <string name="pd_rpi_last_game_val">FPS, memoria y las últimas pantallas</string>
     <string name="pd_set_share_setup">Compartir la configuración y los tiempos de carga</string>
     <string name="pd_set_share_setup_meta">Qué paso de la configuración, cuánto tardó y los errores. Sin nombres.</string>
+    <string name="pd_perf_try">Probar nuevas mejoras de velocidad</string>
+    <string name="pd_perf_try_meta">Una de cada dos partidas va sin ellas, para poder comparar.</string>
 </resources>

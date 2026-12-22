@@ -1767,4 +1767,6 @@ In the cloud: %2$s
     <string name="pd_rpi_last_game_val">Frame rate, memory and the last screens</string>
     <string name="pd_set_share_setup">Share setup and loading times</string>
     <string name="pd_set_share_setup_meta">Which setup step, how long it took and errors. No names.</string>
+    <string name="pd_perf_try">Try new speedups</string>
+    <string name="pd_perf_try_meta">Every other game runs without them, so we can compare.</string>
 </resources>

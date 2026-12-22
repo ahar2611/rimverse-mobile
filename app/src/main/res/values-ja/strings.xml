@@ -1639,4 +1639,6 @@
     <string name="pd_rpi_last_game_val">フレームレート、メモリ、直前の画面</string>
     <string name="pd_set_share_setup">セットアップと読み込み時間を共有</string>
     <string name="pd_set_share_setup_meta">どの手順か、かかった時間、エラー。名前は含みません。</string>
+    <string name="pd_perf_try">新しい高速化を試す</string>
+    <string name="pd_perf_try_meta">比べられるように、1回おきにオフで動きます。</string>
 </resources>

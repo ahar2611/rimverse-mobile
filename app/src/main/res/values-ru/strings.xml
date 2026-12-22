@@ -614,4 +614,6 @@
     <string name="pd_rpi_last_game_val">Частота кадров, память и последние экраны</string>
     <string name="pd_set_share_setup">Делиться установкой и временем загрузки</string>
     <string name="pd_set_share_setup_meta">Какой шаг установки, сколько он занял и ошибки. Без имён.</string>
+    <string name="pd_perf_try">Пробовать новые ускорения</string>
+    <string name="pd_perf_try_meta">Каждая вторая игра идёт без них, чтобы мы могли сравнить.</string>
 </resources>

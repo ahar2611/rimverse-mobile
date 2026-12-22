@@ -1687,4 +1687,6 @@
     <string name="pd_rpi_last_game_val">Images par seconde, mémoire et derniers écrans</string>
     <string name="pd_set_share_setup">Partager l\'installation et les temps de chargement</string>
     <string name="pd_set_share_setup_meta">Quelle étape de l\'installation, sa durée et les erreurs. Aucun nom.</string>
+    <string name="pd_perf_try">Essayer de nouvelles accélérations</string>
+    <string name="pd_perf_try_meta">Une partie sur deux tourne sans elles, pour pouvoir comparer.</string>
 </resources>

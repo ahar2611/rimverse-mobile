@@ -506,6 +506,22 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintEfficient(JNIEnv* e
 // The frame budget the launcher wants now (1 s / its fps), for the frame pacing in libvulkan.so.
 API long long rd_frame_target_ns(void) { return g_hintTargetNs; }
 
+// Even frame pacing (libvulkan.so): whether this phone can time frames (1 yes, -1 no, 0 not known yet),
+// and of how many frames so far how many were shown on the beat. For the session's record (X10).
+static _Atomic int g_paceCan;
+static _Atomic long long g_paceTimed, g_paceBeat;
+API void rd_pace_report(int can, int timed, int beat) {
+    if (can) g_paceCan = can;
+    g_paceTimed += timed;
+    g_paceBeat += beat;
+}
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_pacing(JNIEnv* env, jclass c, jlongArray out) {
+    (void)c;
+    if (!out || (*env)->GetArrayLength(env, out) < 3) return;
+    jlong v[3] = { g_paceCan, g_paceTimed, g_paceBeat };
+    (*env)->SetLongArrayRegion(env, out, 0, 3, v);
+}
+
 // The fps the launcher wants now (0 or less: 60). ClrActivity calls it with every frame-rate change.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_perfHintFps(JNIEnv* env, jclass c, jint fps) {
     (void)env; (void)c;
