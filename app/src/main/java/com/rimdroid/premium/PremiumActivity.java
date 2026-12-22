@@ -1423,6 +1423,7 @@ public class PremiumActivity extends AppCompatActivity {
         for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
         Sheet sh = new Sheet(this, getString(crash.cause.title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(why)
+                .wide()   // sideways a narrow card with large text was all message, the rows out of sight
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
@@ -1443,8 +1444,12 @@ public class PremiumActivity extends AppCompatActivity {
             // In the content, not one of the sheet's own rows: those close it, and closing it is an answer.
             android.widget.LinearLayout rows = new android.widget.LinearLayout(this);
             rows.setOrientation(android.widget.LinearLayout.VERTICAL);
+            // Closing the card sends what happened, so the switch for it has to be in sight without
+            // scrolling: first where the screen is short.
+            boolean port = PdUi.portrait(this);
+            if (!port) PdUi.addRow(rows, row);
             PdUi.addRow(rows, BackgroundLimit.row(this));
-            PdUi.addRow(rows, row);
+            if (port) PdUi.addRow(rows, row);
             sh.content(rows);
         } else {
             sh.content(row);

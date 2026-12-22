@@ -56,13 +56,13 @@ final class BackgroundLimit {
 
     /**
      * "Let Rimverse run without limits": opens the phone's page for the app. The sheet it sits on stays
-     * open; back from the page with the limit gone, a check takes the arrow's place.
+     * open; back from the page the arrow or a check says how the setting is now.
      */
     static LinearLayout row(Activity a) {
         LinearLayout row = PdUi.linkRow(a, a.getString(R.string.pd_crash_free), a.getString(R.string.pd_crash_free_meta),
                 null, v -> openPage(a));
         ViewTreeObserver.OnWindowFocusChangeListener back = focus -> {
-            if (focus && !limited(a)) check(row);
+            if (focus) show(row, !limited(a));
         };
         row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { v.getViewTreeObserver().addOnWindowFocusChangeListener(back); }
@@ -71,22 +71,26 @@ final class BackgroundLimit {
         return row;
     }
 
-    private static void check(LinearLayout row) {
-        View arrow = row.findViewWithTag("chevron");
-        if (arrow == null) return;   // checked already
-        Context c = row.getContext();
-        ViewGroup end = (ViewGroup) arrow.getParent();
-        end.removeView(arrow);
-        ImageView tick = new ImageView(c);
-        tick.setImageResource(R.drawable.ic_pd_s_check);
-        tick.setColorFilter(PdUi.OK);
-        tick.setContentDescription(c.getString(R.string.pd_done));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PdUi.dp(c, 20), PdUi.dp(c, 20));
-        lp.gravity = Gravity.CENTER_VERTICAL;
-        lp.setMarginEnd(PdUi.dp(c, 4));
-        end.addView(tick, lp);
-        row.setOnClickListener(null);
-        row.setClickable(false);
+    /** The row's end as the setting is now: a check once the limit is gone, the arrow again when it is back. */
+    private static void show(LinearLayout row, boolean free) {
+        View arrow = row.findViewWithTag("chevron"), tick = row.findViewWithTag("tick");
+        if (arrow == null) return;
+        if (tick == null) {
+            if (!free) return;
+            Context c = row.getContext();
+            ImageView t = new ImageView(c);
+            t.setTag("tick");
+            t.setImageResource(R.drawable.ic_pd_s_check);
+            t.setColorFilter(PdUi.OK);
+            t.setContentDescription(c.getString(R.string.pd_done));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PdUi.dp(c, 20), PdUi.dp(c, 20));
+            lp.gravity = Gravity.CENTER_VERTICAL;
+            lp.setMarginEnd(PdUi.dp(c, 4));
+            ((ViewGroup) arrow.getParent()).addView(t, lp);
+            tick = t;
+        }
+        tick.setVisibility(free ? View.VISIBLE : View.GONE);
+        arrow.setVisibility(free ? View.GONE : View.VISIBLE);
     }
 
     /** Settings > Apps > Rimverse, from where Battery is one tap on every phone. */
