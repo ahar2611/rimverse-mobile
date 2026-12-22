@@ -5,6 +5,9 @@
 // collections per generation, GC pause time, bytes allocated and methods JIT-compiled. A second with a
 // gap over 50 ms is logged as a "hitch" line with those counters, so the log shows whether a stutter
 // came with a collection, a burst of JIT work, or neither (game logic, the GPU, the phone's governor).
+// It also says what the game's own thread did in that second: time on a core, time ready but without a
+// core, and page faults (memory touched for the first time, or read back from swap or storage). What is
+// left of the second it was asleep: waiting for the GPU, a lock, a collection or the next frame.
 // Every 30 s a "perf" line sums the window. Lines go to logcat (tag RimDroid/clrhooks), which the
 // launcher keeps in the game's log and in exported reports.
 //
@@ -28,6 +31,7 @@ internal static class PerfProbe
 
     static int started;
     static int prejitStarted;
+    static int gameTid;
 
     [DllImport("glfw")]
     static extern void rd_frame_stats(out ulong frames, out uint maxUs, out uint over50, out uint over100);
@@ -66,6 +70,7 @@ internal static class PerfProbe
     {
         if (Interlocked.Exchange(ref started, 1) != 0) return;
         if (!Switch("RIMVERSE_PROBE", true)) { Log("perf probe off (RIMVERSE_PROBE=0)"); return; }
+        try { gameTid = gettid(); } catch { }   // the thread that goes on into the game's Main
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse perf probe" };
         t.Start();
     }
@@ -112,6 +117,60 @@ internal static class PerfProbe
         static long Ms(TimeSpan t) { return (long)t.TotalMilliseconds; }
     }
 
+    // The game thread's totals so far, from the kernel. A phone that does not keep one of them leaves it at 0.
+    struct GameThread
+    {
+        public long CoreNs, QueuedNs, Faults, StorageFaults;
+
+        public static GameThread Now()
+        {
+            var t = new GameThread();
+            if (gameTid == 0) return t;
+            string dir = "/proc/self/task/" + gameTid;
+            try
+            {
+                string[] sched = System.IO.File.ReadAllText(dir + "/schedstat").Split(' ');
+                t.CoreNs = long.Parse(sched[0]);
+                t.QueuedNs = long.Parse(sched[1]);
+            }
+            catch { }
+            try
+            {
+                // "tid (name) state ppid ...": the name can hold spaces and brackets, so count from its end.
+                string stat = System.IO.File.ReadAllText(dir + "/stat");
+                string[] f = stat.Substring(stat.LastIndexOf(')') + 2).Split(' ');
+                t.Faults = long.Parse(f[7]);
+                t.StorageFaults = long.Parse(f[9]);
+            }
+            catch { }
+            return t;
+        }
+
+        public static string Delta(GameThread a, GameThread b)
+        {
+            return "game thread " + (b.CoreNs - a.CoreNs) / 1000000 + " ms on a core, " + (b.QueuedNs - a.QueuedNs) / 1000000
+                + " ms waiting for one, " + (b.Faults - a.Faults) + " page faults, " + (b.StorageFaults - a.StorageFaults) + " from storage or swap";
+        }
+    }
+
+    // The last full collection when it is a new one: whether the game stood still for all of it, and for how long.
+    static long fullSeen;
+
+    static string FullCollection()
+    {
+        try
+        {
+            GCMemoryInfo back = GC.GetGCMemoryInfo(GCKind.Background), stop = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+            GCMemoryInfo g = back.Index > stop.Index ? back : stop;
+            if (g.Index <= fullSeen) return "";
+            fullSeen = g.Index;
+            double ms = 0;
+            foreach (TimeSpan p in g.PauseDurations) ms += p.TotalMilliseconds;
+            return " | full gc " + (g.Concurrent ? "in the background" : g.Compacted ? "blocking, compacting" : "blocking") + ", stopped the game " + (long)ms + " ms";
+        }
+        catch { return ""; }
+    }
+
     static void Run()
     {
         try { setpriority(0, gettid(), 10); } catch { }
@@ -123,6 +182,7 @@ internal static class PerfProbe
             + ", cpus " + Environment.ProcessorCount);
 
         Counters windowStart = Counters.Now(), second = windowStart;
+        GameThread windowThread = GameThread.Now(), secondThread = windowThread;
         long gpuWaitStart = GpuWaitNs();
         ulong windowFrames = 0, lastFrames = 0;
         uint windowMaxUs = 0, window50 = 0, window100 = 0;
@@ -135,6 +195,9 @@ internal static class PerfProbe
             try
             {
                 Counters now = Counters.Now();
+                GameThread nowThread = GameThread.Now();
+                string full = FullCollection();   // known when it is over, which can be seconds after it began
+                if (full.Length > 0) Log("gc:" + full.Substring(2));
                 if (frames)
                 {
                     rd_frame_stats(out ulong total, out uint maxUs, out uint over50, out uint over100);
@@ -148,10 +211,11 @@ internal static class PerfProbe
                     {
                         hitchLines++;
                         Log("hitch: " + drawn + " frames, longest " + (maxUs / 1000) + " ms, " + over50 + " >50 ms, "
-                            + over100 + " >100 ms | " + Counters.Delta(second, now));
+                            + over100 + " >100 ms | " + Counters.Delta(second, now) + " | " + GameThread.Delta(secondThread, nowThread));
                     }
                 }
                 second = now;
+                secondThread = nowThread;
                 if (++seconds < WindowSeconds) continue;
 
                 long heapMb = -1;
@@ -163,8 +227,9 @@ internal static class PerfProbe
                 Log("perf " + seconds + "s: "
                     + (frames ? windowFrames + " frames (" + (windowFrames / (ulong)seconds) + " fps), longest "
                         + (windowMaxUs / 1000) + " ms, " + window50 + " >50 ms, " + window100 + " >100 ms | " : "")
-                    + Counters.Delta(windowStart, now) + " | heap " + heapMb + " MB" + gpuWait);
+                    + Counters.Delta(windowStart, now) + " | heap " + heapMb + " MB" + gpuWait + " | " + GameThread.Delta(windowThread, nowThread));
                 windowStart = now;
+                windowThread = nowThread;
                 windowFrames = 0; windowMaxUs = 0; window50 = 0; window100 = 0;
                 seconds = 0; hitchLines = 0;
             }
