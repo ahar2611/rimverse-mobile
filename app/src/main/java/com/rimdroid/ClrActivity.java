@@ -588,6 +588,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         tellExtras();
         watchCalls();
         watchRinger();
+        // The side buttons change the media volume here even while nothing plays yet (loading, back from
+        // Home). Android picks by itself only while there is sound, else it may turn the ringtone.
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
         getWindow().getDecorView().getViewTreeObserver()
                 .addOnWindowFocusChangeListener(has -> setCover(1, !has));
