@@ -131,7 +131,8 @@ public class ColonyWidget extends AppWidgetProvider {
     /** "Day 3" on the small one; "Day 3 · 4 colonists" on the wide one; else when it was saved. */
     private static String meta(Context c, HomeModel m, boolean wide) {
         StringBuilder sb = new StringBuilder();
-        if (m.day != null) sb.append(m.day);
+        String day = m.dayText(c);
+        if (day != null) sb.append(day);
         if (wide && m.colonists != null) {
             if (sb.length() > 0) sb.append("  ·  ");
             sb.append(HomeModel.colonistsText(c, m.colonists));

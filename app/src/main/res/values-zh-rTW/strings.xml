@@ -966,7 +966,7 @@
     <string name="pd_perf_battery_head">一次充電玩得最久</string>
     <string name="pd_perf_auto_head">為這台手機選擇</string>
     <string name="pd_perf_send">傳送給開發者</string>
-    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌會發佈到我們的 Discord，完整日誌只傳給開發者。長按改為複製</string>
+    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌，只有開發者看得到。長按改為複製</string>
     <string name="pd_perf_sending">正在傳送…</string>
     <string name="pd_perf_sent">已傳送，謝謝！</string>
     <string name="pd_perf_queued">沒有網路，聯網後會自動傳送</string>
@@ -1051,7 +1051,7 @@
     <string name="pd_w_password">密碼</string>
     <string name="pd_w_sign_in">登入</string>
     <string name="pd_w_form_title">用 Steam 登入</string>
-    <string name="pd_w_copy_meta">選擇 Linux 版 RimWorld 的 zip（例如從電腦複製來的），或打包成 zip 的 GOG Linux 安裝包。應用會複製並安裝它，所以需要同時容納檔案和遊戲的空間。</string>
+    <string name="pd_w_copy_meta">選擇 Linux 版 RimWorld 1.7 的 zip（例如從電腦複製來的），或打包成 zip 的 GOG Linux 安裝包。應用會複製並安裝它，所以需要同時容納檔案和遊戲的空間。</string>
     <string name="pd_w_copy_pick">選擇檔案</string>
     <string name="pd_w_back">返回</string>
     <string name="pd_w_approve_title">在 Steam 應用中確認</string>
@@ -1285,9 +1285,9 @@
     <string name="pd_set_crash_recovery">崩潰後提供恢復選項</string>
     <string name="pd_set_seamless">無縫啟動</string>
     <string name="pd_set_share_results">分享遊戲執行情況</string>
-    <string name="pd_set_share_results_meta">手機型號、幀率、記憶體用量、崩潰和遊戲時長。不含名字。</string>
+    <string name="pd_set_share_results_meta">手機型號、幀率、記憶體用量、崩潰、遊戲時長和工作坊模組。不含名字。</string>
     <string name="pd_dr_ask_title">分享遊戲在你手機上的執行情況？</string>
-    <string name="pd_dr_ask_meta">這能幫助我們和其他玩家瞭解哪些手機能流暢執行遊戲。遊戲結束後，會分享這台手機的型號、晶片、記憶體和 Android 版本，以及遊戲的執行情況：幀率、記憶體用量、遊戲時長、崩潰、殖民地規模和模組數量。不含名字或帳號。你可以在設定中關閉。</string>
+    <string name="pd_dr_ask_meta">這能幫助我們和其他玩家瞭解哪些手機能流暢執行遊戲。遊戲結束後，會分享這台手機的型號、晶片、記憶體和 Android 版本，以及遊戲的執行情況：幀率、記憶體用量、遊戲時長、崩潰、殖民地規模以及啟用了哪些工作坊模組。不含名字或帳號。你可以在設定中關閉。</string>
     <string name="pd_dr_ask_yes">分享</string>
     <string name="pd_slow_title">執行卡頓？試試省電模式</string>
     <string name="pd_slow_meta">你上一局平均 %1$d fps，最低降到 %2$d。省電模式會把遊戲限制在 30 fps，並減弱玻璃效果，在大多數手機上更穩定。你隨時可以在設定的「效能」中更改。</string>
@@ -1297,7 +1297,7 @@
     <string name="pd_bw_title">歡迎參加測試版！</string>
     <string name="pd_bw_meta">你的遊戲資料幫助我們讓 Rimverse 在每台手機上都流暢執行。執行情況分享已開啟。</string>
     <string name="pd_bw_game">執行情況</string>
-    <string name="pd_bw_game_meta">幀率、記憶體用量、崩潰、遊戲時長、殖民地、模組</string>
+    <string name="pd_bw_game_meta">幀率、記憶體用量、崩潰、遊戲時長、殖民地、工作坊模組</string>
     <string name="pd_bw_phone">你的手機</string>
     <string name="pd_bw_phone_meta">型號、晶片、顯示卡、記憶體、Android</string>
     <string name="pd_bw_never">絕不分享</string>
@@ -1306,6 +1306,8 @@
     <string name="pd_bw_yes">保持開啟</string>
     <string name="pd_bw_no">關閉</string>
     <string name="pd_bw_off_done">分享已關閉</string>
+    <string name="pd_dm_title">結果中的工作坊模組</string>
+    <string name="pd_dm_meta">你正在分享遊戲執行情況。現在結果還可以包含啟用了哪些工作坊模組，讓我們知道哪些模組需要在手機上執行得更好。來自其他地方的模組絕不會被分享。</string>
     <string name="pd_rate_title">執行得怎麼樣？</string>
     <string name="pd_rate_meta">點一下，告訴我們遊戲在這台手機上的感受。</string>
     <string name="pd_rate_good">🙂  流暢</string>

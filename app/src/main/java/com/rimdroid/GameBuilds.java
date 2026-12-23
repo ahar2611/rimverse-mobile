@@ -137,11 +137,8 @@ public final class GameBuilds {
         File f = new File(gameDir, "Version.txt");
         if (!f.isFile()) return null;
         try {
-            String raw = new String(java.nio.file.Files.readAllBytes(f.toPath()),
-                    java.nio.charset.StandardCharsets.UTF_8).trim();
-            int sp = raw.indexOf(' ');
-            String v = sp > 0 ? raw.substring(0, sp) : raw;
-            return v.isEmpty() ? null : v;
+            return Versions.parse(new String(java.nio.file.Files.readAllBytes(f.toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception e) {
             return null;
         }

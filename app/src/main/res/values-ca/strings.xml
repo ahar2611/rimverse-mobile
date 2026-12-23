@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Més temps de joc per càrrega</string>
     <string name="pd_perf_auto_head">Triat per a aquest telèfon</string>
     <string name="pd_perf_send">Envia als desenvolupadors</string>
-    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc van al nostre Discord; els registres complets, només als desenvolupadors. Mantén premut per copiar-ho</string>
+    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc. Només els veuen els desenvolupadors. Mantén premut per copiar-ho</string>
     <string name="pd_perf_sending">Enviant…</string>
     <string name="pd_perf_sent">Enviat. Gràcies!</string>
     <string name="pd_perf_queued">Sense connexió. S\'enviarà quan tornis a estar en línia</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Contrasenya</string>
     <string name="pd_w_sign_in">Inicia sessió</string>
     <string name="pd_w_form_title">Inicia sessió amb Steam</string>
-    <string name="pd_w_copy_meta">Tria un zip de RimWorld per a Linux (copiat d\'un PC, per exemple) o els instal·ladors de Linux de GOG en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
+    <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o els instal·ladors de Linux de GOG en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
     <string name="pd_w_copy_pick">Tria el fitxer</string>
     <string name="pd_w_back">Enrere</string>
     <string name="pd_w_approve_title">Aprova-ho a l\'aplicació de Steam</string>
@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Ofereix recuperació després d\'una fallada</string>
     <string name="pd_set_seamless">Inici sense talls</string>
     <string name="pd_set_share_results">Comparteix com funciona el joc</string>
-    <string name="pd_set_share_results_meta">Model del telèfon, fotogrames per segon, ús de memòria, fallades i temps de joc. Sense noms.</string>
+    <string name="pd_set_share_results_meta">Model del telèfon, fotogrames per segon, ús de memòria, fallades, temps de joc i mods del Workshop. Sense noms.</string>
     <string name="pd_dr_ask_title">Vols compartir com funciona al teu telèfon?</string>
-    <string name="pd_dr_ask_meta">Ens ajuda, a nosaltres i a altres jugadors, a saber quins telèfons mouen bé el joc. Després d\'una partida, comparteix el model, el xip, la memòria i la versió d\'Android d\'aquest telèfon, i com ha anat el joc: fotogrames per segon, ús de memòria, temps de joc, fallades, mida de la colònia i nombre de mods. Sense noms ni comptes. Ho pots desactivar a la Configuració.</string>
+    <string name="pd_dr_ask_meta">Ens ajuda, a nosaltres i a altres jugadors, a saber quins telèfons mouen bé el joc. Després d\'una partida, comparteix el model, el xip, la memòria i la versió d\'Android d\'aquest telèfon, i com ha anat el joc: fotogrames per segon, ús de memòria, temps de joc, fallades, mida de la colònia i quins mods del Workshop estaven activats. Sense noms ni comptes. Ho pots desactivar a la Configuració.</string>
     <string name="pd_dr_ask_yes">Comparteix</string>
     <string name="pd_slow_title">Va lent? Prova el mode Bateria</string>
     <string name="pd_slow_meta">La teva última partida va fer una mitjana de %1$d fps i va baixar fins a %2$d. El mode Bateria limita el joc a 30 fps i suavitza els efectes de vidre, cosa que el fa més estable a la majoria de telèfons. Ho pots canviar quan vulguis a Configuració, a Rendiment.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Et donem la benvinguda a la beta!</string>
     <string name="pd_bw_meta">Les teves partides ens ajuden a fer que Rimverse vagi fluid a tots els telèfons. Compartir com funciona està activat.</string>
     <string name="pd_bw_game">Com funciona</string>
-    <string name="pd_bw_game_meta">Fotogrames per segon, ús de memòria, fallades, temps de joc, colònia, mods</string>
+    <string name="pd_bw_game_meta">Fotogrames per segon, ús de memòria, fallades, temps de joc, colònia, mods del Workshop</string>
     <string name="pd_bw_phone">El teu telèfon</string>
     <string name="pd_bw_phone_meta">Model, xip, gràfics, memòria, Android</string>
     <string name="pd_bw_never">Mai no es comparteix</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">Mantén-ho activat</string>
     <string name="pd_bw_no">Desactiva</string>
     <string name="pd_bw_off_done">Compartir està desactivat</string>
+    <string name="pd_dm_title">Mods del Workshop als resultats</string>
+    <string name="pd_dm_meta">Comparteixes com funciona el joc. Ara els resultats també poden dir quins mods del Workshop estaven activats, i així sabem quins hem de fer funcionar millor als telèfons. Els mods d\'altres llocs no es comparteixen mai.</string>
     <string name="pd_rate_title">Com ha anat?</string>
     <string name="pd_rate_meta">Amb un toc ens dius com ha anat el joc en aquest telèfon.</string>
     <string name="pd_rate_good">🙂  Fluid</string>

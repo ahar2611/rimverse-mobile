@@ -267,6 +267,7 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(() -> askPlayedMods(false), 1200);
             ui.postDelayed(this::reportNews, 1500);
         };
         if (splashUp) afterSplash = show; else show.run();
@@ -868,7 +869,8 @@ public class PremiumActivity extends AppCompatActivity {
             label.setText(R.string.pd_last_played);
             title.setText(HomeModel.displayName(this, m.colonyName));
             StringBuilder sb = new StringBuilder();
-            if (m.day != null) sb.append(m.day);
+            String day = m.dayText(this);
+            if (day != null) sb.append(day);
             if (m.colonists != null) sep(sb).append(HomeModel.colonistsText(this, m.colonists));
             if (m.biome != null) sep(sb).append(m.biome);
             if (sb.length() == 0) sb.append(HomeModel.ago(m.savedAt, System.currentTimeMillis()));
@@ -1164,6 +1166,8 @@ public class PremiumActivity extends AppCompatActivity {
             BundledMobileUiMod.sync(app, gameDir);
             if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
+            // On its own: reading a long mod list must not hold the start up.
+            new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
@@ -1285,6 +1289,7 @@ public class PremiumActivity extends AppCompatActivity {
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
+                else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
@@ -1377,6 +1382,31 @@ public class PremiumActivity extends AppCompatActivity {
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
                 .onClose(DeviceResults::betaWelcomeShown)   // asked once it was closed: a screen that turns takes the sheet along
+                .show();
+    }
+
+    /**
+     * D15: for people who share since before results named the Workshop mods. Keep it on adds them; closing
+     * the sheet leaves things as they were, without the mods ({@link PlayedMods#sheetDue}).
+     */
+    private void askPlayedMods(boolean afterGame) {
+        if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        if (model == null || model.instance == null || !model.instance.isInstalled() || launching || InstanceShortcuts.isGameRunning(this)) return;
+        long game = DeviceResults.lastSeen();
+        if (sheetUp() || !PlayedMods.sheetDue(afterGame, game)) return;
+        boolean[] answered = { false };
+        new Sheet(this, getString(R.string.pd_dm_title)).icon(R.drawable.ic_pd_s_puzzle, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_dm_meta))
+                .other(getString(R.string.pd_bw_no), () -> {
+                    answered[0] = true;
+                    DeviceResults.setSwitchedOn(false);
+                    say(getString(R.string.pd_bw_off_done));
+                })
+                .confirm(getString(R.string.pd_bw_yes), false, () -> {
+                    answered[0] = true;
+                    DeviceResults.setSwitchedOn(true);
+                })
+                .onClose(() -> { if (!answered[0]) PlayedMods.sheetClosed(game); })
                 .show();
     }
 

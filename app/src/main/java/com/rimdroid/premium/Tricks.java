@@ -39,11 +39,14 @@ public final class Tricks {
     /** Fewer frames above 60 when the phone says it will be warm soon (ClrActivity.heatWarm). */
     public static final String HEAT = "heat";
 
-    /** Sound effects kept packed until they play (waylithaudio.c). */
+    /** Sounds played from the game's mapped files instead of a copy (waylithaudio.c). */
     public static final String SOUNDS = "sounds";
 
     /** Big descriptor pools that start small and grow (vulkan_wrapper/growpool.h). */
     public static final String POOLS = "pools";
+
+    /** Closing the .NET heap's holes after loads and in the background (clrhooks/HeapTidy.cs). */
+    public static final String HEAP_TIDY = "heaptidy";
 
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
@@ -53,8 +56,9 @@ public final class Tricks {
         ENV.put(BIG_CORES, "RIMVERSE_BIGCORES");
         ENV.put(PIPE_CACHE, "RIMVERSE_PIPECACHE");
         ENV.put(HEAT, "RIMVERSE_HEAT_FORECAST");
-        ENV.put(SOUNDS, "RIMVERSE_PACKED_SOUNDS");
+        ENV.put(SOUNDS, "RIMVERSE_MAPPED_SOUNDS");
         ENV.put(POOLS, "RIMVERSE_POOL_GROW");
+        ENV.put(HEAP_TIDY, "RIMVERSE_HEAP_TIDY");
     }
 
     private Tricks() {}

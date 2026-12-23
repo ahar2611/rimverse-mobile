@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Pisin peliaika yhdellä latauksella</string>
     <string name="pd_perf_auto_head">Valittu tälle puhelimelle</string>
     <string name="pd_perf_send">Lähetä kehittäjille</string>
-    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki menevät Discordiimme, täydet lokit vain kehittäjille. Pidä painettuna kopioidaksesi</string>
+    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
     <string name="pd_perf_sending">Lähetetään…</string>
     <string name="pd_perf_sent">Lähetetty. Kiitos!</string>
     <string name="pd_perf_queued">Ei yhteyttä. Se lähtee, kun olet taas verkossa</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Salasana</string>
     <string name="pd_w_sign_in">Kirjaudu</string>
     <string name="pd_w_form_title">Kirjaudu Steamilla</string>
-    <string name="pd_w_copy_meta">Valitse RimWorldin Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelmat zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
+    <string name="pd_w_copy_meta">Valitse RimWorld 1.7:n Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelmat zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
     <string name="pd_w_copy_pick">Valitse tiedosto</string>
     <string name="pd_w_back">Takaisin</string>
     <string name="pd_w_approve_title">Hyväksy Steam-sovelluksessa</string>
@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Tarjoa palautusta kaatumisen jälkeen</string>
     <string name="pd_set_seamless">Saumaton käynnistys</string>
     <string name="pd_set_share_results">Jaa, miten peli toimii</string>
-    <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset ja peliaika. Ei nimiä.</string>
+    <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset, peliaika ja Workshop-modit. Ei nimiä.</string>
     <string name="pd_dr_ask_title">Jaetaanko, miten peli toimii puhelimessasi?</string>
-    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja modien määrä. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
+    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja päällä olleet Workshop-modit. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
     <string name="pd_dr_ask_yes">Jaa</string>
     <string name="pd_slow_title">Toimiiko hitaasti? Kokeile Akku-tilaa</string>
     <string name="pd_slow_meta">Viime pelisi keskiarvo oli %1$d fps ja alin %2$d. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Tervetuloa betaan!</string>
     <string name="pd_bw_meta">Pelisi auttavat meitä tekemään Rimversesta sulavan joka puhelimella. Toimivuuden jakaminen on päällä.</string>
     <string name="pd_bw_game">Miten peli toimii</string>
-    <string name="pd_bw_game_meta">Ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, siirtokunta, modit</string>
+    <string name="pd_bw_game_meta">Ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, siirtokunta, Workshop-modit</string>
     <string name="pd_bw_phone">Puhelimesi</string>
     <string name="pd_bw_phone_meta">Malli, piiri, grafiikka, muisti, Android</string>
     <string name="pd_bw_never">Ei koskaan jaeta</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">Pidä päällä</string>
     <string name="pd_bw_no">Poista käytöstä</string>
     <string name="pd_bw_off_done">Jakaminen on pois päältä</string>
+    <string name="pd_dm_title">Workshop-modit tuloksissasi</string>
+    <string name="pd_dm_meta">Jaat, miten peli toimii. Nyt tulokset voivat kertoa myös, mitkä Workshop-modit olivat päällä, jotta tiedämme, minkä pitää toimia puhelimissa paremmin. Muualta tulleita modeja ei jaeta koskaan.</string>
     <string name="pd_rate_title">Miten peli toimi?</string>
     <string name="pd_rate_meta">Yksi napautus kertoo meille, miltä peli tuntui tässä puhelimessa.</string>
     <string name="pd_rate_good">🙂  Sulavasti</string>

@@ -956,7 +956,7 @@
     <string name="pd_perf_battery_head">Het langst spelen op één lading</string>
     <string name="pd_perf_auto_head">Gekozen voor deze telefoon</string>
     <string name="pd_perf_send">Naar de makers sturen</string>
-    <string name="pd_perf_send_meta">Telefoon, framerate en spellogboek komen op onze Discord, de volledige logboeken gaan alleen naar de makers. Houd ingedrukt om in plaats daarvan te kopiëren</string>
+    <string name="pd_perf_send_meta">Telefoon, framerate en spellogboek. Alleen de makers zien ze. Houd ingedrukt om in plaats daarvan te kopiëren</string>
     <string name="pd_perf_sending">Versturen…</string>
     <string name="pd_perf_sent">Verstuurd. Bedankt!</string>
     <string name="pd_perf_queued">Geen verbinding. Het gaat zodra je weer online bent</string>
@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Wachtwoord</string>
     <string name="pd_w_sign_in">Inloggen</string>
     <string name="pd_w_form_title">Inloggen met Steam</string>
-    <string name="pd_w_copy_meta">Kies een zip van RimWorld voor Linux (bijvoorbeeld gekopieerd van een pc), of de Linux-installatieprogramma\'s van GOG in een zip. De app kopieert en installeert hem, dus er is ruimte nodig voor het bestand en het spel.</string>
+    <string name="pd_w_copy_meta">Kies een zip van RimWorld 1.7 voor Linux (bijvoorbeeld gekopieerd van een pc), of de Linux-installatieprogramma\'s van GOG in een zip. De app kopieert en installeert hem, dus er is ruimte nodig voor het bestand en het spel.</string>
     <string name="pd_w_copy_pick">Bestand kiezen</string>
     <string name="pd_w_back">Terug</string>
     <string name="pd_w_approve_title">Goedkeuren in de Steam-app</string>
@@ -1281,9 +1281,9 @@
     <string name="pd_set_crash_recovery">Herstel aanbieden na een crash</string>
     <string name="pd_set_seamless">Naadloze start</string>
     <string name="pd_set_share_results">Delen hoe het spel draait</string>
-    <string name="pd_set_share_results_meta">Telefoonmodel, framerate, geheugengebruik, crashes en speeltijd. Geen namen.</string>
+    <string name="pd_set_share_results_meta">Telefoonmodel, framerate, geheugengebruik, crashes, speeltijd en Workshop-mods. Geen namen.</string>
     <string name="pd_dr_ask_title">Delen hoe het op je telefoon draait?</string>
-    <string name="pd_dr_ask_meta">Zo weten wij en andere spelers welke telefoons het spel goed draaien. Na een spel deelt het het model, de chip, het geheugen en de Android-versie van deze telefoon, en hoe het spel draaide: framerate, geheugengebruik, speeltijd, crashes, grootte van de kolonie en aantal mods. Geen namen of accounts. Je kunt het uitzetten in Instellingen.</string>
+    <string name="pd_dr_ask_meta">Zo weten wij en andere spelers welke telefoons het spel goed draaien. Na een spel deelt het het model, de chip, het geheugen en de Android-versie van deze telefoon, en hoe het spel draaide: framerate, geheugengebruik, speeltijd, crashes, grootte van de kolonie en welke Workshop-mods aan stonden. Geen namen of accounts. Je kunt het uitzetten in Instellingen.</string>
     <string name="pd_dr_ask_yes">Delen</string>
     <string name="pd_slow_title">Draait het traag? Probeer de modus Batterij</string>
     <string name="pd_slow_meta">Je laatste spel haalde gemiddeld %1$d fps en zakte tot %2$d. De modus Batterij beperkt het spel tot 30 fps en tempert de glaseffecten, waardoor het op de meeste telefoons stabieler loopt. Je kunt dit altijd wijzigen in Instellingen, onder Prestaties.</string>
@@ -1293,7 +1293,7 @@
     <string name="pd_bw_title">Welkom bij de bèta!</string>
     <string name="pd_bw_meta">Je spellen helpen ons Rimverse soepel te maken op elke telefoon. Delen hoe het draait staat aan.</string>
     <string name="pd_bw_game">Hoe het draait</string>
-    <string name="pd_bw_game_meta">Framerate, geheugengebruik, crashes, speeltijd, kolonie, mods</string>
+    <string name="pd_bw_game_meta">Framerate, geheugengebruik, crashes, speeltijd, kolonie, Workshop-mods</string>
     <string name="pd_bw_phone">Je telefoon</string>
     <string name="pd_bw_phone_meta">Model, chip, graphics, geheugen, Android</string>
     <string name="pd_bw_never">Nooit gedeeld</string>
@@ -1302,6 +1302,8 @@
     <string name="pd_bw_yes">Aan laten</string>
     <string name="pd_bw_no">Uitzetten</string>
     <string name="pd_bw_off_done">Delen staat uit</string>
+    <string name="pd_dm_title">Workshop-mods in je resultaten</string>
+    <string name="pd_dm_meta">Je deelt hoe het spel draait. Resultaten kunnen nu ook laten zien welke Workshop-mods aan stonden, zodat we weten welke beter moeten draaien op telefoons. Mods van ergens anders worden nooit gedeeld.</string>
     <string name="pd_rate_title">Hoe draaide het?</string>
     <string name="pd_rate_meta">Met één tik vertel je ons hoe het spel aanvoelde op deze telefoon.</string>
     <string name="pd_rate_good">🙂  Soepel</string>

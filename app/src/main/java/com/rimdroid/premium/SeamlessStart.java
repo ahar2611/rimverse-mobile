@@ -43,7 +43,8 @@ final class SeamlessStart {
         if (m != null && m.colonyName != null) game.putExtra(ClrActivity.EXTRA_START_TITLE, m.colonyName);
         if (m != null && m.colonyName != null) {
             StringBuilder sb = new StringBuilder();
-            if (m.day != null) sb.append(m.day);
+            String day = m.dayText(c);
+            if (day != null) sb.append(day);
             if (m.colonists != null) sep(sb).append(HomeModel.colonistsText(c, m.colonists));
             if (m.biome != null) sep(sb).append(m.biome);
             if (sb.length() > 0) game.putExtra(StartCover.EXTRA_META, sb.toString());
