@@ -33,7 +33,11 @@ import java.io.FileOutputStream;
  * The world's art (never a colony picture), the colony's name and day, and a glass card with the step
  * ("Starting the game", "Loading game files", "Loading mods", "Almost there") and a thin bar that
  * only ever moves forward. With mod bridge 5+ the mod reports step and percent in its flags; older
- * mods get a bar paced by how long the last start took. It fades out over 300 ms with a light buzz.
+ * mods get a bar paced by how long the last start took. It fades out over 220 ms with a light buzz.
+ *
+ * <p>It must cost the start nothing (Lanney, Dec 23: "optimize seamless start as much as possible"): the game loads on the
+ * same few fast cores that would draw the picture again and again, so it is drawn {@link #FRAME_MS} apart, and it leaves
+ * the moment the game is ready.
  */
 public final class StartCover implements Choreographer.FrameCallback {
     public static final String EXTRA_META = "rimverse.start_meta";
@@ -48,6 +52,9 @@ public final class StartCover implements Choreographer.FrameCallback {
 
     private static final int FLAG_INIT = 1, FLAG_START_COVER = 1 << 8, FLAG_START_DONE = 1 << 10;
     private static final long TIMEOUT_MS = 180_000;
+    /** The bar creeps a few pixels a second: 20 pictures a second show that as well as 120. */
+    private static final long FRAME_MS = 50;
+    private static final long FADE_MS = 220;
     private static final long GATE_MAX_MS = 90_000;
     /** No word from the mod this long: it isn't loaded (RimWorld can switch mods off after a crash). */
     private static final long NO_MOD_MIN_MS = 25_000;
@@ -211,7 +218,9 @@ public final class StartCover implements Choreographer.FrameCallback {
         float k = leaving ? 14f : 3f;
         shown += (Math.max(target, shown) - shown) * (1f - (float) Math.exp(-k * dt));
         line.set(shown);
-        Choreographer.getInstance().postFrameCallback(this);
+        // Every frame while it leaves (the bar runs full), otherwise only as often as the bar needs.
+        if (leaving) Choreographer.getInstance().postFrameCallback(this);
+        else Choreographer.getInstance().postFrameCallbackDelayed(this, FRAME_MS);
     }
 
     /** Two frames drawn wide (the turn is done), or 1.5 s at most: the black fades off the cover. */
@@ -263,7 +272,10 @@ public final class StartCover implements Choreographer.FrameCallback {
             if (!full) fullSinceMs = 0;
             else if (fullSinceMs == 0) fullSinceMs = now;
             long usual = Math.max(0, lastDoneMs - lastInitMs);
-            if (!done && ((full && now - fullSinceMs > 2500) || now - modUpMs > Math.max(45_000, usual * 3))) done = fallback = true;
+            // A mod that says it is still loading files or mods is believed: with 60 mods that takes minutes on
+            // a slow phone, also the first time (Dec 23). It has its own way out when nothing loads any more.
+            long limit = bridge >= 5 && step < 3 ? TIMEOUT_MS : Math.max(45_000, usual * 3);
+            if (!done && ((full && now - fullSinceMs > 2500) || now - modUpMs > limit)) done = fallback = true;
         } else if (modUp && !settled) {
             // The mod's version isn't known yet; its early START_COVER only means "leave" for old mods.
             done = false;
@@ -329,16 +341,16 @@ public final class StartCover implements Choreographer.FrameCallback {
         leaving = true;
         target = 1f;
         if (normal && modUpMs > 0) writeTimes(modUpMs - shownMs, now - shownMs);
-        // The bar fills, then the picture gives way to the menu.
-        cover.postDelayed(() -> {
-            if (!quick) Haptics.play(a, Haptics.SOFT);
-            cover.animate().alpha(0f).setDuration(quick ? 120 : 300)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                    .withEndAction(() -> {
-                        removed = true;
-                        if (cover.getParent() instanceof ViewGroup) ((ViewGroup) cover.getParent()).removeView(cover);
-                    }).start();
-        }, quick ? 0 : 160);
+        // The game is ready: the bar fills while the picture already gives way to the menu.
+        if (!quick) Haptics.play(a, Haptics.SOFT);
+        cover.animate().alpha(0f).setDuration(quick ? 120 : FADE_MS).withLayer()
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .withEndAction(() -> {
+                    removed = true;
+                    if (cover.getParent() instanceof ViewGroup) ((ViewGroup) cover.getParent()).removeView(cover);
+                    android.util.Log.i("RimDroid/StartCover", "gone " + (SystemClock.uptimeMillis() - shownMs)
+                            + " ms after it came up" + (normal ? "" : " (the game never said it was ready)"));
+                }).start();
     }
 
     // ---- the last start's timings (older mods only) ----
