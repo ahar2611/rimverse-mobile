@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Complets</string>
     <string name="pd_set_haptics">Vibració</string>
     <string name="pd_set_haptics_sub">Tocs suaus a l\'aplicació i al joc</string>
+    <string name="pd_set_small_pics">Imatges més petites</string>
+    <string name="pd_set_small_pics_meta">Gasta menys memòria; les plantes es veuen una mica borroses. A partir del pròxim inici</string>
     <string name="pd_set_account">Compte</string>
     <string name="pd_set_steam">Compte de Steam</string>
     <string name="pd_set_signed_in">Sessió iniciada</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Inicia sessió amb Steam</string>
     <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o l\'instal·lador de Linux de GOG (.sh), o diversos en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
     <string name="pd_w_copy_pick">Tria el fitxer</string>
+    <string name="pd_lm_title">Aquest telèfon té %1$d GB de memòria RAM</string>
+    <string name="pd_lm_msg">RimWorld necessita uns %1$d GB per anar bé. Amb menys, pot anar lent o tancar-se sol. Si ho proves igualment, comença amb imatges més petites, que gasten menys memòria.</string>
+    <string name="pd_lm_try">Prova-ho igualment</string>
     <string name="pd_w_back">Enrere</string>
     <string name="pd_w_approve_title">Aprova-ho a l\'aplicació de Steam</string>
     <string name="pd_w_approve_meta">Al teu telèfon t\'espera una sol·licitud d\'inici de sessió.</string>

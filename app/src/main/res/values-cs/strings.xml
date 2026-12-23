@@ -1049,6 +1049,8 @@
     <string name="pd_set_hud_full">Plný</string>
     <string name="pd_set_haptics">Haptika</string>
     <string name="pd_set_haptics_sub">Jemné ťuknutí v aplikaci i ve hře</string>
+    <string name="pd_set_small_pics">Menší obrázky</string>
+    <string name="pd_set_small_pics_meta">Bere méně paměti; rostliny jsou trochu rozmazané. Od příštího spuštění</string>
     <string name="pd_set_account">Účet</string>
     <string name="pd_set_steam">Účet Steam</string>
     <string name="pd_set_signed_in">Přihlášeno</string>
@@ -1098,6 +1100,9 @@
     <string name="pd_w_form_title">Přihlásit se přes Steam</string>
     <string name="pd_w_copy_meta">Vyber zip s RimWorldem 1.7 pro Linux (třeba zkopírovaný z PC) nebo linuxový instalátor GOG (.sh), případně jich několik v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
     <string name="pd_w_copy_pick">Vybrat soubor</string>
+    <string name="pd_lm_title">Tento telefon má %1$d GB operační paměti (RAM)</string>
+    <string name="pd_lm_msg">RimWorld potřebuje asi %1$d GB, aby běžel dobře. S menší pamětí může být pomalý nebo se sám zavřít. Když to přesto zkusíš, spustí se s menšími obrázky, které berou méně paměti.</string>
+    <string name="pd_lm_try">Přesto zkusit</string>
     <string name="pd_w_back">Zpět</string>
     <string name="pd_w_approve_title">Schval v aplikaci Steam</string>
     <string name="pd_w_approve_meta">Na tvém telefonu čeká žádost o přihlášení.</string>
