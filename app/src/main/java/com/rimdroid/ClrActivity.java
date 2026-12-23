@@ -1608,7 +1608,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * With "Drag the map with a finger to pan" a slide holds the middle button on the map and the left one
      * over a window, whose sliders take no other. Which of the two it is only the game knows, and only once
      * it has seen the pointer arrive: this long after the finger landed (two frames at 30 fps). A slow slide
-     * is past that already, a fast one waits for the rest of it.
+     * is past that already, a fast one waits for the rest of it. It covers PAN_PRESS_DELAY_MS too: the
+     * pointer has been at the landing spot all along.
      */
     static final long WINDOW_ANSWER_MS = 65;
 
@@ -1630,28 +1631,28 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private int placeMode, previewCell = -1;
         private boolean hovering, hasPreview;
         private float previewX, previewY;
-        // Whether the drag's button and the two-finger middle button really went down (they wait
-        // PAN_PRESS_DELAY_MS), and where the dragging finger is now.
-        private boolean buttonDown, twoDown, tapUpPending;
+        // Whether the two-finger middle button really went down (it waits PAN_PRESS_DELAY_MS), and where
+        // the dragging finger is now.
+        private boolean twoDown, tapUpPending;
         private float lastX, lastY, pendingTapX, pendingTapY;
         private final Runnable pendingTapUp = () -> {
             if (!tapUpPending) return;
             tapUpPending = false;
             inMouse(0, 0, pendingTapX, pendingTapY);
         };
-        private final Runnable delayedPress = () -> {
-            if (pressed && !buttonDown) { inMouse(dragButton, 1, gx(lastX), gy(lastY)); buttonDown = true; }
-        };
-        // A slide waiting for the game to say whether a window lies under it (WINDOW_ANSWER_MS).
-        private boolean deciding;
+        // A slide waiting for the game to say whether a window lies under it (WINDOW_ANSWER_MS), and
+        // whether its finger is up again already: a quick flick gets its press and its release after that.
+        private boolean deciding, flicked, flickOnWindow;
         private long downMs;
+        private final Runnable flickUp = () -> endFlick();
         private final Runnable decide = () -> {
             if (!this.deciding) return;
             this.deciding = false;
             float x = this.lastX, y = this.lastY;
-            press((placingMode() & 3) == 3 ? 0 : 2);
+            press((placingMode() & 3) == 3 || this.flicked && this.flickOnWindow ? 0 : 2);
             this.lastX = x; this.lastY = y;
             pointerTo(x, y);
+            if (this.flicked) ui.postDelayed(this.flickUp, 40);   // held as long as a tap
         };
         private final Runnable delayedTwoPress = () -> {
             if (twoPanning && !twoDown) { inMouse(2, 1, gx(focusX), gy(focusY)); twoDown = true; }
@@ -1710,14 +1711,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             pressed = true;
             dragButton = button;
             lastX = downX; lastY = downY;
-            buttonDown = false;
             pointerTo(downX, downY);
-            if (button == 2) {
-                ui.postDelayed(delayedPress, PAN_PRESS_DELAY_MS);   // pan: see PAN_PRESS_DELAY_MS
-            } else {
-                inMouse(button, 1, gx(downX), gy(downY));
-                buttonDown = true;
-            }
+            inMouse(button, 1, gx(downX), gy(downY));
         }
 
         /** The drag of a finger that may pan: its button once the game knows what lies under it. */
@@ -1732,10 +1727,16 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private void release(float x, float y) {
             ui.removeCallbacks(decide);
             deciding = false;
-            ui.removeCallbacks(delayedPress);
-            if (pressed && buttonDown) inMouse(dragButton, 0, gx(x), gy(y));
+            if (pressed) inMouse(dragButton, 0, gx(x), gy(y));
             pressed = false;
-            buttonDown = false;
+        }
+
+        /** Ends a flick whose finger is up already: now, or before the next touch begins. */
+        private void endFlick() {
+            if (!flicked) return;
+            flicked = false;
+            ui.removeCallbacks(flickUp);
+            release(lastX, lastY);
         }
 
         private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
@@ -1809,6 +1810,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
                     flushPendingTapUp();
+                    endFlick();
                     if (input != null) input.controls.setCursorVisible(false);
                     perfTouch();
                     gesture = false; pressed = false; rightClicked = false; radialHolding = false; longHeld = false;
@@ -1966,7 +1968,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         } else if (pending) {
                             tapClick(downX, downY);           // hold 40ms so Waylith/ImGui widgets register click
                         }
-                        release(x, y);
+                        if (deciding && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                            flicked = true;                   // decide presses it and lets it go
+                            // Asked here too: with the finger up the mod takes the pointer off the screen.
+                            flickOnWindow = (placingMode() & 3) == 3;
+                            lastX = x; lastY = y;
+                        } else {
+                            release(x, y);
+                        }
                     }
                     endTwoPan();
                     pending = false; pressed = false; gesture = false; rightClicked = false;
