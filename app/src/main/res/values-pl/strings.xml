@@ -1333,9 +1333,9 @@
     <string name="pd_set_crash_recovery">Proponuj przywrócenie po awarii</string>
     <string name="pd_set_seamless">Płynny start</string>
     <string name="pd_set_share_results">Udostępniaj, jak działa gra</string>
-    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie i czas gry. Bez nazw.</string>
+    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie, czas gry i mody z Warsztatu. Bez nazw.</string>
     <string name="pd_dr_ask_title">Udostępnić, jak gra działa na twoim telefonie?</string>
-    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i liczbę modów. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
+    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i włączone mody z Warsztatu. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
     <string name="pd_dr_ask_yes">Udostępniaj</string>
     <string name="pd_slow_title">Gra zwalnia? Spróbuj trybu Bateria</string>
     <string name="pd_slow_meta">Twoja ostatnia gra miała średnio %1$d fps i spadała do %2$d. Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
@@ -1345,7 +1345,7 @@
     <string name="pd_bw_title">Witaj w becie!</string>
     <string name="pd_bw_meta">Twoje gry pomagają nam sprawić, by Rimverse działał płynnie na każdym telefonie. Udostępnianie działania jest włączone.</string>
     <string name="pd_bw_game">Jak działa</string>
-    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody</string>
+    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody z Warsztatu</string>
     <string name="pd_bw_phone">Twój telefon</string>
     <string name="pd_bw_phone_meta">Model, chip, grafika, pamięć, Android</string>
     <string name="pd_bw_never">Nigdy nie udostępniamy</string>
@@ -1354,6 +1354,8 @@
     <string name="pd_bw_yes">Zostaw włączone</string>
     <string name="pd_bw_no">Wyłącz</string>
     <string name="pd_bw_off_done">Udostępnianie wyłączone</string>
+    <string name="pd_dm_title">Mody z Warsztatu w twoich wynikach</string>
+    <string name="pd_dm_meta">Udostępniasz, jak działa gra. Wyniki mogą teraz też pokazywać, które mody z Warsztatu były włączone, żebyśmy wiedzieli, które mają lepiej działać na telefonach. Mody z innych miejsc nigdy nie są udostępniane.</string>
     <string name="pd_rate_title">Jak działało?</string>
     <string name="pd_rate_meta">Jedno stuknięcie mówi nam, jak gra sprawowała się na tym telefonie.</string>
     <string name="pd_rate_good">🙂  Płynnie</string>
