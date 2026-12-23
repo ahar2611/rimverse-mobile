@@ -61,8 +61,10 @@ public final class StartCover implements Choreographer.FrameCallback {
     private static final long GATE_MAX_MS = 90_000;
     /** No word from the mod this long: it isn't loaded (RimWorld can switch mods off after a crash). */
     private static final long NO_MOD_MIN_MS = 25_000;
-    /** From then on a tap on the cover lets the game through. */
+    /** A start that stands still this long is let through by a tap ({@link #tapLeaves}). */
     private static final long TAP_AWAY_MS = 8_000;
+    /** At the last step the menu is a second or two away. Longer than this without a word, and no colony to open: it is there. */
+    private static final long MENU_MAX_MS = 20_000;
     private static final int CREAM = 0xFFF3EFE6;
 
     private final Activity a;
@@ -85,6 +87,9 @@ public final class StartCover implements Choreographer.FrameCallback {
     private float bitsAt;           // where the bar stood then
     private int stepShown = -1;
     private boolean gateShown;
+    private boolean tapLeaves;
+    private long lastStepSinceMs;
+    private final boolean opensColony;   // the start goes on into a save: "almost there" can take a minute then
     private final boolean still;    // the phone's animations are off
 
     private StartCover(Activity a, FrameLayout root, Source src) {
@@ -184,11 +189,11 @@ public final class StartCover implements Choreographer.FrameCallback {
         root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
         shownMs = SystemClock.uptimeMillis();
         still = Motion.ms(a, 100) == 0;
-        // The cover takes every touch, but must never hold the player out of a running game: after a few
-        // seconds a tap lets the game through.
+        opensColony = in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE) != null;
+        // The cover takes every touch (ClrActivity holds back the keys), but must never hold the player out of
+        // a running game: when the start stands still, a tap lets the game through.
         cover.setOnClickListener(v -> {
-            long now = SystemClock.uptimeMillis();
-            if (!leaving && now - shownMs > TAP_AWAY_MS) leave(false, false, now);
+            if (!leaving && tapLeaves) leave(false, false, SystemClock.uptimeMillis());
         });
         shown = target = Math.max(0f, Math.min(0.08f, in.getFloatExtra(EXTRA_PROGRESS, 0f)));
         line.set(shown);
@@ -199,6 +204,23 @@ public final class StartCover implements Choreographer.FrameCallback {
     /** Puts the cover up over the game screen, for a start from Play; null when it isn't one. */
     public static StartCover show(Activity a, FrameLayout root, Source src) {
         return new StartCover(a, root, src);
+    }
+
+    /** The picture still hides the game (or is fading): what the player taps or presses isn't meant for the game. */
+    public boolean up() { return !removed; }
+
+    /**
+     * Whether a tap may take the picture away. While the game loads it may not: up to beta 4 one tap after 8 seconds did,
+     * the taps that followed waited until the game could take them, and landed on its main menu. The Mods page then stood
+     * open at the title, with mods switched off (a player on Discord, Dec 23).
+     *
+     * @param modUp      the mod has checked in
+     * @param reports    it says how far the start is (bridge 5 and up)
+     * @param lastStepMs how long it has been at the last step, 0 before that
+     */
+    static boolean tapLeaves(boolean modUp, boolean reports, long shownMs, long lastStepMs) {
+        if (!modUp) return shownMs > NO_MOD_MIN_MS;
+        return reports ? lastStepMs > TAP_AWAY_MS : shownMs > TAP_AWAY_MS;
     }
 
     private TextView text(Typeface face, String s, float sp, int weight, int color) {
@@ -292,7 +314,8 @@ public final class StartCover implements Choreographer.FrameCallback {
             // A mod that says it is still loading files or mods is believed: with 60 mods that takes minutes on
             // a slow phone, also the first time (Dec 23). It has its own way out when nothing loads any more.
             long limit = bridge >= 5 && step < 3 ? TIMEOUT_MS : Math.max(45_000, usual * 3);
-            if (!done && ((full && now - fullSinceMs > 2500) || now - modUpMs > limit)) done = fallback = true;
+            boolean late = !opensColony && lastStepSinceMs != 0 && now - lastStepSinceMs > MENU_MAX_MS;
+            if (!done && ((full && now - fullSinceMs > 2500) || late || now - modUpMs > limit)) done = fallback = true;
         } else if (modUp && !settled) {
             // The mod's version isn't known yet; its early START_COVER only means "leave" for old mods.
             done = false;
@@ -307,6 +330,8 @@ public final class StartCover implements Choreographer.FrameCallback {
         if (waitingForSaves) { step = 3; t = Math.max(t, 0.97f); }
         setGate(waitingForSaves);
         setStep(step);
+        if (step >= 3 && lastStepSinceMs == 0) lastStepSinceMs = now;
+        tapLeaves = tapLeaves(modUp, bridge >= 5 || !settled, now - shownMs, lastStepSinceMs == 0 ? 0 : now - lastStepSinceMs);
         target = Math.max(target, Math.min(done ? 1f : 0.99f, t));
 
         // The mod never checked in: it isn't running, so nothing will ever say "done". The game's own
