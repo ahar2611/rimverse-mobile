@@ -1997,6 +1997,14 @@ static void ring_dump(const char* why) {
     pthread_mutex_unlock(&g_rmu);
 }
 
+// One thread records, so a plain add will do: a locked one costs more than the rest of the wrapper. A
+// lost count wouldn't matter either.
+static inline void count_draw(void) {
+    __atomic_store_n(&g_draws, __atomic_load_n(&g_draws, __ATOMIC_RELAXED) + 1, __ATOMIC_RELAXED);
+}
+/* Draw calls handed to the driver since the start; the mod puts the number per frame in its frame times. */
+API unsigned rd_draw_calls(void) { return __atomic_load_n(&g_draws, __ATOMIC_RELAXED); }
+
 static VkResult VKAPI_CALL submit_wrap(VkQueue q, uint32_t n, const VkSubmitInfo* infos, VkFence fence) {
     __atomic_add_fetch(&g_submits, 1, __ATOMIC_RELAXED);
     for (uint32_t i = 0; i < n; i++) bc_run(infos[i].pCommandBuffers, infos[i].commandBufferCount);
@@ -2067,7 +2075,7 @@ static void VKAPI_CALL dispatch_wrap(VkCommandBuffer cb, uint32_t x, uint32_t y,
 }
 
 static void VKAPI_CALL draw_wrap(VkCommandBuffer cb, uint32_t vc, uint32_t ic, uint32_t fv, uint32_t fi) {
-    __atomic_add_fetch(&g_draws, 1, __ATOMIC_RELAXED);
+    count_draw();
     if (vc > (16u << 20) || ic > 200000) ring_add("draw %u vertices x %u instances", vc, ic);
     g_draw(cb, vc, ic, fv, fi);
 }
@@ -2085,9 +2093,22 @@ static FILE* g_pdiagFile;
 static pthread_mutex_t g_pdiagMu = PTHREAD_MUTEX_INITIALIZER;
 static VkPipeline g_tracePipes[8];
 static VkPipelineLayout g_uiMatLayouts[16];   // 3 sets + 16-byte push: the ImGui material pipelines'
-// The draw-command trace and the per-frame lines were for the icon hunt; off for releases (set the
-// budgets again to bring them back). Layouts, pipelines, samplers and shader hashes stay logged.
-static int g_tracing, g_traceBudget = 0, g_viewportLogs = 0, g_beginLogs = 0, g_uboLogs = 0;
+// The draw-command trace and the per-frame lines were for the icon hunt. RIMVERSE_VK_TRACE=N brings
+// them back for N draws. Without it the engine gets the driver's own functions for everything it calls
+// per draw (pipeline, sets, buffers, push constants), so a frame of thousands of draws doesn't pass
+// through here for nothing. Layouts, pipelines, samplers and shader hashes stay logged.
+static int g_tracing, g_traceBudget, g_viewportLogs, g_beginLogs, g_uboLogs;
+
+static int trace_wanted(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("RIMVERSE_VK_TRACE");
+        int n = e ? atoi(e) : 0;
+        if (n > 0) { g_traceBudget = n; g_viewportLogs = g_beginLogs = g_uboLogs = 20; }
+        on = n > 0;
+    }
+    return on;
+}
 static unsigned g_imgLayoutSeen[16];          // image layouts seen in sampler descriptor writes
 
 __attribute__((format(printf, 1, 2)))
@@ -2313,20 +2334,20 @@ static void VKAPI_CALL setscissor_wrap(VkCommandBuffer cb, uint32_t first, uint3
 }
 
 static void VKAPI_CALL drawindexed_wrap(VkCommandBuffer cb, uint32_t ic, uint32_t inst, uint32_t fi, int32_t vo, uint32_t fin) {
-    __atomic_add_fetch(&g_draws, 1, __ATOMIC_RELAXED);
+    count_draw();
     if (g_tracing && g_traceBudget > 0) { g_traceBudget--; PDIAG("cmd %llx: drawIndexed %u x %u first %u vtxoff %d firstInst %u", (unsigned long long)cb, ic, inst, fi, vo, fin); }
     if (ic > (16u << 20) || inst > 200000) ring_add("drawIndexed %u indices x %u instances", ic, inst);
     g_drawIndexed(cb, ic, inst, fi, vo, fin);
 }
 
 static void VKAPI_CALL drawindexedindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
-    __atomic_add_fetch(&g_draws, 1, __ATOMIC_RELAXED);
+    count_draw();
     if (count > 100000) ring_add("drawIndexedIndirect %u draws", count);
     g_drawIndexedIndirect(cb, b, off, count, stride);
 }
 
 static void VKAPI_CALL drawindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
-    __atomic_add_fetch(&g_draws, 1, __ATOMIC_RELAXED);
+    count_draw();
     if (count > 100000) ring_add("drawIndirect %u draws", count);
     g_drawIndirect(cb, b, off, count, stride);
 }
@@ -2980,19 +3001,19 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkCreateShaderModule")) { g_shaderModule = (PFN_vkCreateShaderModule)f; return (PFN_vkVoidFunction)shadermodule_wrap; }
     if (!strcmp(name, "vkCreateDescriptorSetLayout")) { g_createDsl = (PFN_vkCreateDescriptorSetLayout)f; return (PFN_vkVoidFunction)dsl_wrap; }
     if (!strcmp(name, "vkCreatePipelineLayout")) { g_createPl = (PFN_vkCreatePipelineLayout)f; return (PFN_vkVoidFunction)pl_wrap; }
-    if (!strcmp(name, "vkCmdBindPipeline")) { g_bindPipeline = (PFN_vkCmdBindPipeline)f; return (PFN_vkVoidFunction)bindpipeline_wrap; }
-    if (!strcmp(name, "vkCmdPushConstants")) { g_pushConstants = (PFN_vkCmdPushConstants)f; return (PFN_vkVoidFunction)pushconstants_wrap; }
-    if (!strcmp(name, "vkCmdBindDescriptorSets")) { g_bindSets = (PFN_vkCmdBindDescriptorSets)f; return (PFN_vkVoidFunction)bindsets_wrap; }
-    if (!strcmp(name, "vkCmdBindVertexBuffers")) { g_bindVbs = (PFN_vkCmdBindVertexBuffers)f; return (PFN_vkVoidFunction)bindvbs_wrap; }
-    if (!strcmp(name, "vkCmdSetViewport")) { g_setViewport = (PFN_vkCmdSetViewport)f; return (PFN_vkVoidFunction)setviewport_wrap; }
-    if (!strcmp(name, "vkCmdSetScissor")) { g_setScissor = (PFN_vkCmdSetScissor)f; return (PFN_vkVoidFunction)setscissor_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdBindPipeline")) { g_bindPipeline = (PFN_vkCmdBindPipeline)f; return (PFN_vkVoidFunction)bindpipeline_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdPushConstants")) { g_pushConstants = (PFN_vkCmdPushConstants)f; return (PFN_vkVoidFunction)pushconstants_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdBindDescriptorSets")) { g_bindSets = (PFN_vkCmdBindDescriptorSets)f; return (PFN_vkVoidFunction)bindsets_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdBindVertexBuffers")) { g_bindVbs = (PFN_vkCmdBindVertexBuffers)f; return (PFN_vkVoidFunction)bindvbs_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdSetViewport")) { g_setViewport = (PFN_vkCmdSetViewport)f; return (PFN_vkVoidFunction)setviewport_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdSetScissor")) { g_setScissor = (PFN_vkCmdSetScissor)f; return (PFN_vkVoidFunction)setscissor_wrap; }
     if (!strcmp(name, "vkCreateRenderPass")) { g_createRp = (PFN_vkCreateRenderPass)f; return (PFN_vkVoidFunction)createrp_wrap; }
     if (!strcmp(name, "vkCreateSampler")) { g_createSampler = (PFN_vkCreateSampler)f; return (PFN_vkVoidFunction)createsampler_wrap; }
     if (!strcmp(name, "vkGetPhysicalDeviceProperties")) { g_getProps = (PFN_vkGetPhysicalDeviceProperties)f; return (PFN_vkVoidFunction)getprops_wrap; }
     if (!strcmp(name, "vkCreateRenderPass2") || !strcmp(name, "vkCreateRenderPass2KHR")) { g_createRp2 = (PFN_vkCreateRenderPass2)f; return (PFN_vkVoidFunction)createrp2_wrap; }
-    if (!strcmp(name, "vkCmdBeginRenderPass")) { g_beginRp = (PFN_vkCmdBeginRenderPass)f; return (PFN_vkVoidFunction)beginrp_wrap; }
-    if (!strcmp(name, "vkCmdBeginRenderPass2") || !strcmp(name, "vkCmdBeginRenderPass2KHR")) { g_beginRp2 = (PFN_vkCmdBeginRenderPass2)f; return (PFN_vkVoidFunction)beginrp2_wrap; }
-    if (!strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdBeginRenderPass")) { g_beginRp = (PFN_vkCmdBeginRenderPass)f; return (PFN_vkVoidFunction)beginrp_wrap; }
+    if (trace_wanted() && (!strcmp(name, "vkCmdBeginRenderPass2") || !strcmp(name, "vkCmdBeginRenderPass2KHR"))) { g_beginRp2 = (PFN_vkCmdBeginRenderPass2)f; return (PFN_vkVoidFunction)beginrp2_wrap; }
+    if (trace_wanted() && !strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
     if (!strcmp(name, "vkQueueSubmit2") || !strcmp(name, "vkQueueSubmit2KHR")) { g_submit2 = (PFN_vkQueueSubmit2)f; return (PFN_vkVoidFunction)submit2_wrap; }
     if (!strcmp(name, "vkWaitForFences")) { g_waitFences = (PFN_vkWaitForFences)f; return (PFN_vkVoidFunction)waitfences_wrap; }
     if (!strcmp(name, "vkDeviceWaitIdle")) { g_waitIdle = (PFN_vkDeviceWaitIdle)f; return (PFN_vkVoidFunction)waitidle_wrap; }
