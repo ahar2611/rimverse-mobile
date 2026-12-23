@@ -91,6 +91,12 @@ final class ThrumboIcon extends View {
         return t;
     }
 
+    /** In place at once, without fading in: the screen was only built anew. */
+    void still() {
+        animate().cancel();
+        setAlpha(1f);
+    }
+
     /** Shown on Home only (and when switched on in Settings); the update pill moves over beside it. */
     void refresh(boolean home, HomeModel m) {
         onHome = home;

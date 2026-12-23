@@ -467,6 +467,9 @@ public final class IconPacks {
     // Decoded button icons by file name; a layout has a few dozen at most.
     private static final LruCache<String, Bitmap> CACHE = new LruCache<>(64);
 
+    /** Forgets the decoded icons; they are read again when shown. */
+    public static void clearPictures() { CACHE.evictAll(); }
+
     /**
      * A button icon by its file name, or null when it is missing. A built-in pack's icon
      * ("pack_&lt;id&gt;_&lt;icon&gt;.png") is read straight from the APK's assets, so it always shows the

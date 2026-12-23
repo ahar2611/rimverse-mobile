@@ -100,6 +100,7 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream"),
                     this::onExportPicked);
 
+    @SuppressWarnings("deprecation")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -136,6 +137,14 @@ public class PremiumActivity extends AppCompatActivity {
         });
 
         loadArt();
+        // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
+        // The scrim over it stretches too, or its fade would stop in a line at the art's height.
+        fillHeight(findViewById(R.id.pd_hero));
+        fillHeight(frost);
+        fillHeight(findViewById(R.id.pd_scrim));
+        // The colony's name isn't read yet: nothing there until it is (showPage), not the first start's words.
+        findViewById(R.id.pd_info).setVisibility(View.INVISIBLE);
+        if (fromGame) { black(); blackout.setAlpha(1f); }   // built anew on the way back: still behind the black
         whatsNew = new WhatsNewCard(this);
         if (savedInstanceState == null) whatsNew.checkInBackground();
         updates = new UpdatePill(this);
@@ -190,6 +199,32 @@ public class PremiumActivity extends AppCompatActivity {
             openClassic(null);
             return true;
         });
+
+        // Built anew because the screen turned: Home shows what it knew at once, and the read in onResume only
+        // brings it up to date. Not on the way back from the game: that colony may be older than the save.
+        Object known = getLastCustomNonConfigurationInstance();
+        if (known instanceof Known && !fromGame && PAGE_HOME.equals(page)) {
+            bind(((Known) known).model, ((Known) known).hero);
+            showPage(page);
+            if (thrumbo != null) thrumbo.still();
+        }
+    }
+
+    /** What Home knows, handed to the screen that takes its place when the phone turns. */
+    private static final class Known {
+        final HomeModel model;
+        final Bitmap hero;
+
+        Known(HomeModel model, Bitmap hero) {
+            this.model = model;
+            this.hero = hero;
+        }
+    }
+
+    @SuppressWarnings("deprecation")   // the plain way for one object; a ViewModel would do the same
+    @Override
+    public Object onRetainCustomNonConfigurationInstance() {
+        return model == null || model.instance == null ? null : new Known(model, heroBitmap);
     }
 
     /** A shared mod list opened while the launcher is up (L13): its Mods page shows it on resume. */
@@ -201,8 +236,78 @@ public class PremiumActivity extends AppCompatActivity {
             pageOnReturn = intent.getStringExtra(AppShortcuts.EXTRA_PAGE);
     }
 
+    // ---- the game has the screen: Home's big pictures go ----
+
+    /** How long after Home left the screen its pictures go: a quick look elsewhere keeps them. */
+    private static final long LET_GO_MS = 5000;
+    /** The world's art and planet are gone from memory; they come back behind the black on return. */
+    private boolean artGone;
+    private boolean started;
+    private final Runnable letGo = this::letGo;
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        started = true;
+        ui.removeCallbacks(letGo);
+        if (artGone) artBack();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        started = false;
+        ui.removeCallbacks(lift);
+        ui.removeCallbacks(liftAnyway);
+        ui.postDelayed(letGo, LET_GO_MS);
+    }
+
+    /**
+     * With the game open the launcher only waits behind it, so it gives back what it can load again: the
+     * world's art, the turning planet's pictures and the picture caches. The phone needs that memory for
+     * the game. Not when another app is in front: coming back from there stays instant.
+     */
+    private void letGo() {
+        if (started || artGone || isFinishing() || isDestroyed()) return;
+        if (!com.rimdroid.InstanceShortcuts.isGameRunning(this)) return;
+        artGone = true;
+        black();
+        blackout.setAlpha(1f);
+        ((ImageView) findViewById(R.id.pd_hero)).setImageDrawable(null);
+        if (frost != null) frost.setImageDrawable(null);
+        if (planet != null) planet.letGo();
+        heroBitmap = null;   // read again on every return
+        WorkshopImages.clear();
+        SaveFiles.clearArt();
+        com.rimdroid.input.IconPacks.clearPictures();
+        // The pictures' memory is only freed once their small Java halves are collected.
+        new Thread(() -> Runtime.getRuntime().gc(), "rd-let-go").start();
+    }
+
+    /** Back in front: the pictures load off the screen's thread, then the black lifts off a complete Home. */
+    private void artBack() {
+        new Thread(() -> {
+            android.graphics.drawable.Drawable art = null, soft = null;
+            try {
+                art = getDrawable(HomeBackground.art(this));
+                soft = getDrawable(HomeBackground.frosted(this));
+            } catch (Throwable ignored) { }   // loadArt tries again below
+            Object[] keep = {art, soft};      // held until the views have them, so nothing is read twice
+            PlanetMotion.Pictures pics = planet != null ? planet.read() : null;
+            ui.post(() -> {
+                if (!artGone || isFinishing() || isDestroyed()) return;
+                artGone = false;
+                loadArt();
+                if (planet != null) planet.back(pics);
+                if (keep[0] == null) android.util.Log.w("RimDroid/Home", "the art was not read ahead");
+                liftBlack();
+            });
+        }, "rd-art-back").start();
+    }
+
     @Override
     protected void onDestroy() {
+        ui.removeCallbacks(letGo);
         if (updates != null) updates.onDestroy();
         super.onDestroy();
     }
@@ -259,6 +364,10 @@ public class PremiumActivity extends AppCompatActivity {
         if (morph != null) { morph.undo(); morph = null; }
         if (zoomed) zoomOut();
         liftBlack();
+        if (fromGame) {
+            ui.postDelayed(lift, TURN_MS + 20);
+            ui.postDelayed(liftAnyway, 2500);   // never left in the dark
+        }
         if (updates != null) updates.onResume();
         immersive();
         // A mod that fights the touch UI was switched off at the last start: say so once, when Home
@@ -296,6 +405,7 @@ public class PremiumActivity extends AppCompatActivity {
                 // place the player left them (back from Report a problem Settings jumped to the top).
                 if (samePage) showPageKeepingScroll();
                 else showPage(page);
+                liftBlack();
                 pushAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
@@ -359,6 +469,7 @@ public class PremiumActivity extends AppCompatActivity {
 
     /** The world's art and its frosted version (the frosted one shows on pages). */
     private void loadArt() {
+        if (artGone) return;   // on its way (artBack)
         ((ImageView) findViewById(R.id.pd_hero)).setImageResource(HomeBackground.art(this));
         if (frost != null) frost.setImageResource(HomeBackground.frosted(this));
     }
@@ -836,17 +947,9 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         immersive();
-        ImageView heroView = findViewById(R.id.pd_hero);
-        {
-            // The glow alone fills the whole screen: cut at the art's height it would end in a hard edge.
-            // Trial art (fan wallpaper): needs permission or our own before release. A page open
-            // behind a refresh (e.g. after a delete) keeps its frosted version.
-            loadArt();
-            // The scrim over it stretches too, or its fade would stop in a line at the art's height.
-            fillHeight(heroView);
-            fillHeight(frost);
-            fillHeight(findViewById(R.id.pd_scrim));
-        }
+        // Trial art (fan wallpaper): needs permission or our own before release. A page open
+        // behind a refresh (e.g. after a delete) keeps its frosted version.
+        loadArt();
         if (planet != null) planet.refresh(PAGE_HOME.equals(page) || artMove != null && artMove.isRunning(), true);
         // A game update is offered per game copy: the pill can only tell once the copy is known.
         if (updates != null) updates.refresh(PAGE_HOME.equals(page));
@@ -1160,7 +1263,7 @@ public class PremiumActivity extends AppCompatActivity {
      */
     void play(String loadSave, boolean noExtraMods) {
         if (launching) return;
-        if (InstanceShortcuts.bringRunningGameToFront(this)) return;
+        if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null) { startActivity(new Intent(this, WelcomeActivity.class)); return; }
         File gameDir = new File(gi.getGamePath());
@@ -1232,6 +1335,7 @@ public class PremiumActivity extends AppCompatActivity {
                 dipToBlack(() -> {
                     if (isFinishing()) return;
                     CrashWatch.started(app, gi);
+                    fromGame = true;
                     startActivity(game);
                     overridePendingTransition(0, 0);
                 });
@@ -1243,6 +1347,15 @@ public class PremiumActivity extends AppCompatActivity {
 
     /** Fades the whole screen to black over 180 ms, then runs {@code then}. */
     private void dipToBlack(Runnable then) {
+        black();
+        blackout.setAlpha(0f);
+        blackout.animate().alpha(1f).setDuration(Motion.ms(this, 180))
+                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+                .withEndAction(then).start();
+    }
+
+    /** The black over the whole screen, in place; the caller sets how much of it shows. */
+    private void black() {
         android.widget.FrameLayout top = (android.widget.FrameLayout) getWindow().getDecorView();
         if (blackout == null) {
             blackout = new View(this);
@@ -1252,14 +1365,28 @@ public class PremiumActivity extends AppCompatActivity {
         }
         blackout.animate().cancel();
         blackout.setVisibility(View.VISIBLE);
-        blackout.setAlpha(0f);
-        blackout.animate().alpha(1f).setDuration(Motion.ms(this, 180))
-                .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
-                .withEndAction(then).start();
     }
 
-    /** Back from the game: the black lifts off Home. */
+    /**
+     * The game was opened from here and Home hasn't shown again since. The game is wide: on the way back a
+     * phone held upright first builds Home wide, then turns and builds it again, so both stay behind the black.
+     */
+    private static boolean fromGame;
+    /** How long a wide Home waits for that turn before it shows. */
+    private static final long TURN_MS = 400;
+    private final Runnable lift = this::liftBlack;
+    private final Runnable liftAnyway = () -> {
+        if (launching) return;
+        fromGame = false;
+        liftBlack();
+    };
+
+    /** Back from the game: the black lifts off Home, once its art and colony are there and the screen has turned. */
     private void liftBlack() {
+        if (artGone || launching) return;   // artBack lifts it; and never while the next game opens on it
+        if (fromGame && (model == null
+                || !PdUi.portrait(this) && android.os.SystemClock.uptimeMillis() - resumedAt < TURN_MS)) return;
+        fromGame = false;
         View b = blackout;
         if (b == null || b.getVisibility() != View.VISIBLE) return;
         b.animate().cancel();

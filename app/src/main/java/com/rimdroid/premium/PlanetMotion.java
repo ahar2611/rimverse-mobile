@@ -155,6 +155,52 @@ final class PlanetMotion extends View {
         return getVisibility() == VISIBLE ? (int) (t / 0.4f) : -1;
     }
 
+    /** A world's planet, read from the app: about 16 MB. */
+    static final class Pictures {
+        String theme;
+        Bitmap tex, clouds, over, ring;
+    }
+
+    /** The picked world's pictures; null when the planet doesn't move here. Safe off the screen's thread. */
+    Pictures read() {
+        if (getVisibility() != VISIBLE) return null;
+        try {
+            return read(HomeBackground.current(getContext()));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private Pictures read(String theme) {
+        Pictures p = new Pictures();
+        p.theme = theme;
+        p.tex = BitmapFactory.decodeResource(getResources(), res("pd_pm_tex_" + theme, "drawable"));
+        p.clouds = BitmapFactory.decodeResource(getResources(), R.drawable.pd_pm_clouds);
+        p.over = BitmapFactory.decodeResource(getResources(), res("pd_pm_over_" + theme, "drawable"));
+        p.ring = BitmapFactory.decodeResource(getResources(), res("pd_pm_ring_" + theme, "drawable"));
+        return p;
+    }
+
+    private Pictures ready;   // read ahead by back(), used by the next load()
+    private boolean gone;
+
+    /** The game is in front: the pictures go. */
+    void letGo() {
+        gone = true;
+        loaded = null;
+        ready = null;
+        tex = clouds = over = ring = null;
+        shader = null;
+        paint.setShader(null);
+    }
+
+    /** Home is back, with what {@link #read()} gave (null: the next frame reads them). */
+    void back(Pictures p) {
+        gone = false;
+        ready = p;
+        invalidate();
+    }
+
     private boolean load() {
         Context c = getContext();
         boolean port = PdUi.portrait(c);
@@ -165,10 +211,12 @@ final class PlanetMotion extends View {
         tex = clouds = over = ring = null;
         stars.clear();
         try {
-            tex = BitmapFactory.decodeResource(getResources(), res("pd_pm_tex_" + theme, "drawable"));
-            clouds = BitmapFactory.decodeResource(getResources(), R.drawable.pd_pm_clouds);
-            over = BitmapFactory.decodeResource(getResources(), res("pd_pm_over_" + theme, "drawable"));
-            ring = BitmapFactory.decodeResource(getResources(), res("pd_pm_ring_" + theme, "drawable"));
+            Pictures p = ready != null && theme.equals(ready.theme) ? ready : read(theme);
+            ready = null;
+            tex = p.tex;
+            clouds = p.clouds;
+            over = p.over;
+            ring = p.ring;
             readStars(res("pd_pm_stars_" + key, "raw"));
         } catch (Throwable e) {
             tex = null;
@@ -267,7 +315,7 @@ final class PlanetMotion extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        if (Build.VERSION.SDK_INT < 33 || !home || !load()) return;
+        if (Build.VERSION.SDK_INT < 33 || !home || gone || !load()) return;
         // The art as the picture shows it: the same crop and scale, so the planet lands on its own.
         if (hero.getDrawable() == null) return;
         m.set(hero.getImageMatrix());
