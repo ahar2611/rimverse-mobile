@@ -1,0 +1,203 @@
+// HeapTidy: closes the holes that loading leaves in the .NET heap (2026-12-22).
+//
+// Loading a colony fills the large-object heap with big arrays and drops most of them again. .NET never
+// closes the holes on its own: a full collection frees the arrays but moves nothing there. On an S25 a
+// freshly loaded vanilla colony had 982 MB of heap for 596 MB of live objects, 331 MB of it holes between
+// large objects, and 1210 MB taken from the phone.
+//
+// So this does one full collection that also moves the large objects together and hands the free memory
+// back, only at moments when nobody sees the game stand still:
+//  - when a long load ends (start, world and map generation, opening a save), before the first frames;
+//  - when the game has been in the background for a few seconds, which also makes Android less likely to
+//    end it there. Coming back from there costs nothing extra.
+// Never while playing. Autosaves are long events too, but shorter than MinLoadSeconds.
+//
+// After a load it first lets go of two things nobody uses any more:
+//  - .NET's shared pool of byte buffers keeps what texture decoding borrowed (51 MB in 11 buffers). Buffers
+//    of 1 MB and more go; a later borrower simply gets a new one.
+//  - Verse.TKeySystem.treatAsList, filled and read while the defs load and emptied only by the next full
+//    load, holds the XML of every def (38 MB with its strings).
+//
+// Every 30 s a line in $HOME/memory.log says how big the heap is and how much of it is empty.
+// RIMVERSE_HEAP_TIDY=0 (or "heaptidy" in the phone list) turns the tidying off, not the lines. Compared on
+// an S25 (2026-12-22): the same stutters with and without, 554 MB less one minute into a colony.
+using System;
+using System.Collections;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+internal static class HeapTidy
+{
+    const int PollMs = 150;
+    const double MinLoadSeconds = 3;
+    const double BackgroundSeconds = 5;
+    const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
+
+    [DllImport("clrhost")]
+    static extern int rd_clr_in_background();
+
+    [DllImport("clrhost")]
+    static extern void rd_clr_memory_line(string text);
+
+    [DllImport("c")]
+    static extern int gettid();
+
+    [DllImport("c")]
+    static extern int setpriority(int which, int who, int prio);
+
+    static int started;
+    static Assembly game;
+    static FieldInfo currentEvent, eventQueue, whenFinished;
+    static bool tidy;
+    static long allocatedAtTidy;
+
+    static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
+
+    /// <summary>From StartupHook.OnAssemblyLoad when the game's own assembly arrives.</summary>
+    public static void Start(Assembly gameAssembly)
+    {
+        if (Interlocked.Exchange(ref started, 1) != 0) return;
+        game = gameAssembly;
+        tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
+        var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
+        t.Start();
+    }
+
+    // The game's queue of loads: something runs now, waits, or still has its closing steps to do.
+    static bool Loading()
+    {
+        return currentEvent.GetValue(null) != null
+            || (eventQueue?.GetValue(null) as ICollection)?.Count > 0
+            || (whenFinished?.GetValue(null) as ICollection)?.Count > 0;
+    }
+
+    // After a load, before the collection. Only what the comment at the top names, each on its own.
+    static string DropLeftovers()
+    {
+        string dropped = "";
+        try
+        {
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.NonPublic;
+            object pool = System.Buffers.ArrayPool<byte>.Shared;
+            var buckets = pool.GetType().GetField("_buckets", inst)?.GetValue(pool) as Array;   // bucket i: buffers of 16 << i
+            int n = 0;
+            for (int i = 16; buckets != null && i < buckets.Length; i++)
+            {
+                if (buckets.GetValue(i) == null) continue;
+                buckets.SetValue(null, i);   // the pool reads each entry once per call and makes a new one when it is null
+                n++;
+            }
+            if (n > 0) dropped = ", " + n + " sizes of idle buffers dropped";
+        }
+        catch (Exception e) { Log("buffer pool left alone: " + e.GetType().Name); }
+        try
+        {
+            object nodes = game.GetType("Verse.TKeySystem")?.GetField("treatAsList", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(null);
+            int count = nodes == null ? 0 : (int)nodes.GetType().GetProperty("Count").GetValue(nodes);
+            if (count > 0)
+            {
+                nodes.GetType().GetMethod("Clear", Type.EmptyTypes).Invoke(nodes, null);
+                dropped += ", " + count + " def nodes dropped";
+            }
+        }
+        catch (Exception e) { Log("def XML left alone: " + e.GetType().Name); }
+        return dropped;
+    }
+
+    static bool Bind()
+    {
+        const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        Type handler = game.GetType("Verse.LongEventHandler");
+        currentEvent = handler?.GetField("currentEvent", any);
+        eventQueue = handler?.GetField("eventQueue", any);
+        whenFinished = handler?.GetField("toExecuteWhenFinished", any);
+        return currentEvent != null;
+    }
+
+    static void Run()
+    {
+        bool bound = false;
+        try { bound = Bind(); } catch { }
+        Log(!tidy ? "tidying off (RIMVERSE_HEAP_TIDY=0)" : bound ? "tidied after long loads and in the background"
+            : "tidied in the background only (the game's LongEventHandler was not understood)");
+        var clock = Stopwatch.StartNew();
+        double loadingSince = -1, awaySince = -1, nextLine = 30;
+        bool doneAway = false, background = true;
+        int quiet = 0, polls = 0;
+        while (true)
+        {
+            Thread.Sleep(awaySince >= 0 ? 1000 : PollMs);
+            try
+            {
+                double now = clock.Elapsed.TotalSeconds;
+                if (now >= nextLine) { nextLine = now + 30; Line(); }
+                if (!tidy) { Thread.Sleep(1000); continue; }
+
+                bool loading = bound && Loading();
+                if (loading) { if (loadingSince < 0) loadingSince = now; quiet = 0; }
+                else if (loadingSince >= 0 && ++quiet >= 2)
+                {
+                    double took = now - loadingSince;
+                    loadingSince = -1;
+                    if (took >= MinLoadSeconds) Tidy("after a load of " + took.ToString("0") + " s" + DropLeftovers());
+                }
+
+                if (!background || ++polls % 7 != 0 && awaySince < 0) continue;
+                bool away;
+                try { away = rd_clr_in_background() != 0; } catch { background = false; continue; }
+                if (!away) { awaySince = -1; doneAway = false; }
+                else if (awaySince < 0) awaySince = now;
+                else if (!doneAway && !loading && now - awaySince >= BackgroundSeconds)
+                {
+                    doneAway = true;
+                    if (GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt) Tidy("in the background");
+                }
+            }
+            catch (Exception e)
+            {
+                Log("stopped: " + e.GetType().Name + ": " + e.Message);
+                return;
+            }
+        }
+    }
+
+    static void Tidy(string when)
+    {
+        GCMemoryInfo a = GC.GetGCMemoryInfo(GCKind.Any);
+        TimeSpan pause = GC.GetTotalPauseDuration();
+        // A blocking collection runs on the thread that asks for it: not as a background thread, then.
+        int tid = 0;
+        try { tid = gettid(); setpriority(0, tid, -8); } catch { }
+        try
+        {
+            GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+        }
+        finally { try { if (tid != 0) setpriority(0, tid, 0); } catch { } }
+        allocatedAtTidy = GC.GetTotalAllocatedBytes(false);
+        GCMemoryInfo b = GC.GetGCMemoryInfo(GCKind.Any);
+        string line = "tidied " + when + ": " + Mb(a.HeapSizeBytes) + " -> " + Mb(b.HeapSizeBytes) + " MB, taken from the phone "
+            + Mb(a.TotalCommittedBytes) + " -> " + Mb(b.TotalCommittedBytes) + " MB, held the game "
+            + (long)(GC.GetTotalPauseDuration() - pause).TotalMilliseconds + " ms";
+        Log(line);
+        File(line);
+    }
+
+    // As of the last collection; "empty" is what holes and dead objects not yet reused take.
+    static void Line()
+    {
+        GCMemoryInfo g = GC.GetGCMemoryInfo(GCKind.Any);
+        ReadOnlySpan<GCGenerationInfo> gen = g.GenerationInfo;
+        if (g.Index == 0 || gen.Length < 5) return;
+        File(Mb(g.HeapSizeBytes) + " MB (gen2 " + Mb(gen[2].SizeAfterBytes) + ", large " + Mb(gen[3].SizeAfterBytes) + "), empty "
+            + Mb(g.FragmentedBytes) + " (gen2 " + Mb(gen[2].FragmentationAfterBytes) + ", large " + Mb(gen[3].FragmentationAfterBytes)
+            + "), taken " + Mb(g.TotalCommittedBytes) + ", gc " + GC.CollectionCount(0) + "/" + GC.CollectionCount(1) + "/" + GC.CollectionCount(2));
+    }
+
+    static void File(string s) { try { rd_clr_memory_line(".NET heap " + s); } catch { } }
+
+    static long Mb(long bytes) { return bytes >> 20; }
+}

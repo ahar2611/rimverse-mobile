@@ -63,6 +63,8 @@ internal static class PerfProbe
         try { AndroidLog(4, Tag, text); } catch { }
     }
 
+    internal static void LogLine(string text) { Log(text); }
+
     static bool Switch(string name, bool fallback)
     {
         string v = Environment.GetEnvironmentVariable(name);
