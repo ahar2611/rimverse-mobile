@@ -433,6 +433,12 @@ final class SettingsPage {
         hr.setOnClickListener(v -> haptics.toggle());
         PdUi.addRow(g, hr);
 
+        // The game's pictures at their smallest: for phones with little memory (LowMemory turns it on), or many mods.
+        MaterialSwitch small = PdUi.toggle(c, is.getTexTier() == InstanceSettings.TEX_ULTRA);
+        small.setOnCheckedChangeListener((b, on) -> is.setTexTier(on ? InstanceSettings.TEX_ULTRA : InstanceSettings.TEX_LOW));
+        LinearLayout sr = PdUi.row(c, c.getString(R.string.pd_set_small_pics), c.getString(R.string.pd_set_small_pics_meta), small);
+        sr.setOnClickListener(v -> small.toggle());
+        PdUi.addRow(g, sr);
 
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_st_title), null,
                 v -> host.showPage(PremiumActivity.PAGE_STORAGE)));

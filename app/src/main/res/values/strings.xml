@@ -1090,6 +1090,8 @@ In the cloud: %2$s
     <string name="pd_set_hud_full">Full</string>
     <string name="pd_set_haptics">Haptics</string>
     <string name="pd_set_haptics_sub">Gentle taps in the app and the game</string>
+    <string name="pd_set_small_pics">Smaller pictures</string>
+    <string name="pd_set_small_pics_meta">Uses less memory; plants look a bit blurry. From the next start</string>
     <string name="pd_set_account">Account</string>
     <string name="pd_set_steam">Steam account</string>
     <string name="pd_set_signed_in">Signed in</string>
@@ -1140,6 +1142,10 @@ In the cloud: %2$s
     <string name="pd_w_form_title">Sign in with Steam</string>
     <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installer (.sh, or several in one zip). The app copies it in and installs it, so it needs room for the file and the game.</string>
     <string name="pd_w_copy_pick">Pick the file</string>
+    <!-- A phone with too little memory hears it before the download (LowMemory). -->
+    <string name="pd_lm_title">This phone has %1$d GB of memory (RAM)</string>
+    <string name="pd_lm_msg">RimWorld needs about %1$d GB to run well. With less, it can be slow or close by itself. If you try anyway, it starts with smaller pictures, which use less memory.</string>
+    <string name="pd_lm_try">Try anyway</string>
     <string name="pd_w_back">Back</string>
     <string name="pd_w_approve_title">Approve in the Steam app</string>
     <string name="pd_w_approve_meta">A sign-in request is waiting on your phone.</string>
