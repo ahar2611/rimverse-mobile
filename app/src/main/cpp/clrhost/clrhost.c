@@ -638,6 +638,35 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv
 
 // Returns the managed exit code, or a negative number when the runtime could not start.
 
+// .NET 11 no longer finds System.Private.CoreLib.dll through TRUSTED_PLATFORM_ASSEMBLIES: it looks beside
+// libcoreclr.so (the APK's library folder, where no .dll can be) or in the folder the host names when asked
+// for SYSTEM_CORELIB_DIRECTORY. Asking goes through this struct, whose address travels as a property
+// (dotnet/runtime src/native/corehost/host_runtime_contract.h, MIT). .NET 10 never asks for it.
+struct host_contract {
+    size_t size;
+    void* context;
+    size_t (*get_runtime_property)(const char* key, char* value, size_t size, void* context);
+};
+static char g_corelib_dir[1024];
+
+static size_t host_property(const char* key, char* value, size_t size, void* context) {
+    (void)context;
+    if (strcmp(key, "SYSTEM_CORELIB_DIRECTORY") != 0 || !g_corelib_dir[0]) return (size_t)-1;
+    size_t len = strlen(g_corelib_dir) + 1;
+    if (len <= size) memcpy(value, g_corelib_dir, len);
+    return len;
+}
+
+/** The folder of System.Private.CoreLib.dll in the list of framework files, with its last slash. */
+static void find_corelib(const char* tpa) {
+    const char* name = strstr(tpa, "/System.Private.CoreLib.dll");
+    if (!name) return;
+    const char* from = name;
+    while (from > tpa && from[-1] != ':') from--;
+    size_t len = (size_t)(name - from) + 1;
+    if (len < sizeof(g_corelib_dir)) { memcpy(g_corelib_dir, from, len); g_corelib_dir[len] = 0; }
+}
+
 JNIEXPORT jint JNICALL
 Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr, jstring jAssembly,
                                      jstring jLogFile, jobjectArray jKeys, jobjectArray jValues, jobjectArray jArgs) {
@@ -677,10 +706,25 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     }
     if (set_writer) set_writer(error_writer);
 
+    int nProps = nKeys < nValues ? nKeys : nValues;
+    const char** propKeys = calloc((size_t)nProps + 1, sizeof(char*));
+    const char** propValues = calloc((size_t)nProps + 1, sizeof(char*));
+    for (int i = 0; i < nProps; i++) {
+        propKeys[i] = keys[i];
+        propValues[i] = values[i];
+        if (strcmp(keys[i], "TRUSTED_PLATFORM_ASSEMBLIES") == 0) find_corelib(values[i]);
+    }
+    static struct host_contract contract = { sizeof(struct host_contract), NULL, host_property };
+    char contractAddress[32];
+    snprintf(contractAddress, sizeof(contractAddress), "%p", (void*)&contract);
+    propKeys[nProps] = "HOST_RUNTIME_CONTRACT";
+    propValues[nProps++] = contractAddress;
+
     void* host = NULL;
     unsigned int domain = 0;
-    int hr = init(assembly, "RimWorld", nKeys < nValues ? nKeys : nValues,
-                  (const char**)keys, (const char**)values, &host, &domain);
+    int hr = init(assembly, "RimWorld", nProps, propKeys, propValues, &host, &domain);
+    free(propKeys);
+    free(propValues);
     {
         char msg[256];
         snprintf(msg, sizeof(msg), "coreclr_initialize -> 0x%08x", (unsigned)hr);
