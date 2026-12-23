@@ -78,6 +78,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native int nativeGetModBridgeVersion();
     private static native void nativeSetBattery(int percent, int charging, int thermal);
     private static native void nativeSetFrameTarget(int fps);
+    private static native void nativeSetBackground(boolean on);
     private static native void nativeSetLowPowerGlass(int on);
     private static native void nativeSetEaseOff(int value);
     private static native void nativeSetExtras(int mask);
@@ -292,8 +293,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     private boolean resumed;
 
-    @Override protected void onStart() { super.onStart(); if (waylithCreated) nativeLifecycle(0); }
-    @Override protected void onStop() { if (waylithCreated) nativeLifecycle(3); super.onStop(); }
+    @Override protected void onStart() { super.onStart(); inBackground(false); if (waylithCreated) nativeLifecycle(0); }
+    @Override protected void onStop() { if (waylithCreated) nativeLifecycle(3); inBackground(true); super.onStop(); }
+
+    /** Out of sight, the .NET heap is tidied (clrhooks/HeapTidy.cs). */
+    private static void inBackground(boolean on) {
+        try { nativeSetBackground(on); } catch (UnsatisfiedLinkError ignored) {}   // the libraries aren't loaded yet
+    }
     @Override public void onWindowFocusChanged(boolean focus) {
         // S7 first: the engine's own focus handling below may hold the main thread for a while.
         setCover(1, !focus);
@@ -582,6 +588,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         tellExtras();
         watchCalls();
         watchRinger();
+        // The side buttons change the media volume here even while nothing plays yet (loading, back from
+        // Home). Android picks by itself only while there is sound, else it may turn the ringtone.
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
         getWindow().getDecorView().getViewTreeObserver()
                 .addOnWindowFocusChangeListener(has -> setCover(1, !has));

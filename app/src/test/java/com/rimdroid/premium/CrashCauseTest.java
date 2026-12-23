@@ -1,0 +1,52 @@
+package com.rimdroid.premium;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+
+import com.rimdroid.R;
+import com.rimdroid.premium.CrashWatch.Cause;
+import com.rimdroid.premium.CrashWatch.Crash;
+
+import org.junit.Test;
+
+/** L16: which words the crash sheet uses, and how the phone's battery setting is named in a result. */
+public class CrashCauseTest {
+
+    @Test public void onlyMemoryKillsGetACause() {
+        assertEquals(Cause.MEMORY, Cause.of("LOW_MEMORY"));
+        assertEquals(Cause.MEMORY_LIKELY, Cause.of("LOW_MEMORY_LIKELY"));
+        assertEquals(Cause.MEMORY_LIMIT, Cause.of("MEMORY_LIMIT"));
+        for (String other : new String[] { "CRASH", "CRASH_NATIVE", "ANR", "SIGNALED", "EXIT_SELF", "OTHER", "INITIALIZATION_FAILURE", null })
+            assertEquals(Cause.OTHER, Cause.of(other));
+    }
+
+    @Test public void aRebuiltHomeGetsTheSameCause() {
+        for (Cause c : Cause.values()) assertEquals(c, Cause.named(c.name()));
+        assertEquals(Cause.OTHER, Cause.named(null));   // a crash kept by an older version
+        assertEquals(Cause.OTHER, Cause.named("SOMETHING_NEWER"));
+    }
+
+    @Test public void aNormalCrashReadsAsBefore() {
+        assertEquals(R.string.pd_crash_title, Cause.OTHER.title);
+        assertArrayEquals(new int[] { R.string.pd_crash_meta }, new Crash("g", false, Cause.OTHER).lines(true));
+        assertArrayEquals(new int[] { R.string.pd_crash_meta_no_save }, new Crash("g", false, Cause.OTHER).lines(false));
+        assertArrayEquals(new int[] { R.string.pd_crash_meta_again }, new Crash("g", true, Cause.OTHER).lines(true));
+        assertArrayEquals(new int[] { R.string.pd_crash_meta_again }, new Crash("g", true, Cause.OTHER).lines(false));
+    }
+
+    @Test public void aMemoryKillSaysSoFirst() {
+        for (Cause c : new Cause[] { Cause.MEMORY, Cause.MEMORY_LIKELY, Cause.MEMORY_LIMIT }) {
+            assertArrayEquals(new int[] { c.meta, R.string.pd_crash_meta }, new Crash("g", false, c).lines(true));
+            // No save to go back to: nothing about finding a mod that caused it.
+            assertArrayEquals(new int[] { c.meta }, new Crash("g", false, c).lines(false));
+            assertArrayEquals(new int[] { c.meta, R.string.pd_crash_meta_again }, new Crash("g", true, c).lines(true));
+        }
+    }
+
+    @Test public void theBatterySettingHasThreeNames() {
+        assertEquals("free", BackgroundLimit.state(false, true));
+        assertEquals("limited", BackgroundLimit.state(false, false));
+        assertEquals("restricted", BackgroundLimit.state(true, false));
+        assertEquals("restricted", BackgroundLimit.state(true, true));   // the stricter one counts
+    }
+}
