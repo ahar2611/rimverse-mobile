@@ -125,14 +125,14 @@ static int pace_mode(void) {
     return g_paceMode;
 }
 
-static int pace_supported(VkPhysicalDevice pd) {
+static int has_extension(VkPhysicalDevice pd, const char* name) {
     PFN_vkEnumerateDeviceExtensionProperties en = (PFN_vkEnumerateDeviceExtensionProperties)real("vkEnumerateDeviceExtensionProperties");
     uint32_t n = 0;
     if (!en || en(pd, NULL, &n, NULL) != VK_SUCCESS || !n) return 0;
     VkExtensionProperties* p = calloc(n, sizeof *p);
     int ok = 0;
     if (p && en(pd, NULL, &n, p) == VK_SUCCESS)
-        for (uint32_t i = 0; i < n; i++) if (!strcmp(p[i].extensionName, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME)) ok = 1;
+        for (uint32_t i = 0; i < n; i++) if (!strcmp(p[i].extensionName, name)) ok = 1;
     free(p);
     return ok;
 }
@@ -235,6 +235,10 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f);
 // engine's GPU encoder writes BC blocks the CPU never sees; on these GPUs DotnetPatcher turns it off
 // (the engine then encodes on the CPU), so the blocks come from memory the CPU has mapped. BC1's
 // one-bit alpha has no counterpart in ETC2 RGB8 and is lost; BC6H and signed BC4/BC5 are not handled.
+// Where the GPU reads ASTC too (the tester phones without BC all do), BC7 becomes ASTC 4x4
+// instead: the two store a block the same way, so most blocks are rewritten without being decoded, over
+// ten times as fast as into ETC2 and closer to the original (bcfast.cpp). That matters because it is
+// done again for every texture on every start. RIMVERSE_BC_ASTC=0 goes back to ETC2.
 // On when the GPU has no textureCompressionBC, or on any GPU for a test: the file rd_no_bc in the game
 // folder ($HOME, set by ClrActivity) or RIMDROID_BC_CONVERT=1 (the launcher's switch, set together
 // with the engine patch).
@@ -242,6 +246,8 @@ static int g_bcConv = -1;    // -1: not decided yet
 static uint32_t g_vendor;       // the GPU maker's PCI id, once the device is made
 #define VENDOR_QUALCOMM 0x5143u
 static int g_realBc = -1;    // the GPU's own textureCompressionBC; -1: not asked yet
+static int g_realAstc = -1;  // its textureCompressionASTC_LDR; -1: not asked yet
+static int g_astcDecode8;    // the device was made with VK_EXT_astc_decode_mode
 static PFN_vkGetPhysicalDeviceFeatures g_getFeatures;
 static PFN_vkGetPhysicalDeviceFeatures2 g_getFeatures2;
 static PFN_vkGetPhysicalDeviceFormatProperties g_getFormatProps;
@@ -264,6 +270,13 @@ static int bc_convert(void) {
     return g_bcConv;
 }
 
+// BC7 becomes ASTC 4x4, not ETC2. Settled before the device is made, so for every image alike.
+static int bc_astc(void) {
+    static int off = -1;
+    if (off < 0) { const char* e = getenv("RIMVERSE_BC_ASTC"); off = e && e[0] == '0'; }
+    return !off && g_realAstc > 0;
+}
+
 static int is_bc(VkFormat f) { return f >= VK_FORMAT_BC1_RGB_UNORM_BLOCK && f <= VK_FORMAT_BC7_SRGB_BLOCK; }
 
 // The format a BC texture is created in when converting; UNDEFINED where there is no encoder here.
@@ -271,9 +284,11 @@ static VkFormat bc_substitute(VkFormat f) {
     switch (f) {
         case VK_FORMAT_BC1_RGB_UNORM_BLOCK: case VK_FORMAT_BC1_RGBA_UNORM_BLOCK: return VK_FORMAT_ETC2_R8G8B8_UNORM_BLOCK;
         case VK_FORMAT_BC1_RGB_SRGB_BLOCK: case VK_FORMAT_BC1_RGBA_SRGB_BLOCK: return VK_FORMAT_ETC2_R8G8B8_SRGB_BLOCK;
-        case VK_FORMAT_BC2_UNORM_BLOCK: case VK_FORMAT_BC3_UNORM_BLOCK: case VK_FORMAT_BC7_UNORM_BLOCK:
+        case VK_FORMAT_BC7_UNORM_BLOCK: return bc_astc() ? VK_FORMAT_ASTC_4x4_UNORM_BLOCK : VK_FORMAT_ETC2_R8G8B8A8_UNORM_BLOCK;
+        case VK_FORMAT_BC7_SRGB_BLOCK: return bc_astc() ? VK_FORMAT_ASTC_4x4_SRGB_BLOCK : VK_FORMAT_ETC2_R8G8B8A8_SRGB_BLOCK;
+        case VK_FORMAT_BC2_UNORM_BLOCK: case VK_FORMAT_BC3_UNORM_BLOCK:
             return VK_FORMAT_ETC2_R8G8B8A8_UNORM_BLOCK;
-        case VK_FORMAT_BC2_SRGB_BLOCK: case VK_FORMAT_BC3_SRGB_BLOCK: case VK_FORMAT_BC7_SRGB_BLOCK:
+        case VK_FORMAT_BC2_SRGB_BLOCK: case VK_FORMAT_BC3_SRGB_BLOCK:
             return VK_FORMAT_ETC2_R8G8B8A8_SRGB_BLOCK;
         case VK_FORMAT_BC4_UNORM_BLOCK: return VK_FORMAT_EAC_R11_UNORM_BLOCK;
         case VK_FORMAT_BC5_UNORM_BLOCK: return VK_FORMAT_EAC_R11G11_UNORM_BLOCK;
@@ -361,12 +376,14 @@ static void VKAPI_CALL getfeatures_wrap(VkPhysicalDevice pd, VkPhysicalDeviceFea
               f->textureCompressionETC2, f->textureCompressionASTC_LDR, f->samplerAnisotropy, f->vertexPipelineStoresAndAtomics, f->fragmentStoresAndAtomics);
     }
     if (g_realBc < 0) g_realBc = f->textureCompressionBC;
+    if (g_realAstc < 0) g_realAstc = f->textureCompressionASTC_LDR;
     if (bc_convert()) f->textureCompressionBC = VK_TRUE;
 }
 
 static void VKAPI_CALL getfeatures2_wrap(VkPhysicalDevice pd, VkPhysicalDeviceFeatures2* f) {
     g_getFeatures2(pd, f);
     if (g_realBc < 0) g_realBc = f->features.textureCompressionBC;
+    if (g_realAstc < 0) g_realAstc = f->features.textureCompressionASTC_LDR;
     if (bc_convert()) f->features.textureCompressionBC = VK_TRUE;
 }
 
@@ -418,9 +435,9 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
     g_pcPd = pd;   // the saved pipeline cache's header is checked against this GPU
     PFN_vkGetPhysicalDeviceProperties gp = (PFN_vkGetPhysicalDeviceProperties)real("vkGetPhysicalDeviceProperties");
     if (gp) { VkPhysicalDeviceProperties p; gp(pd, &p); g_vendor = p.vendorID; }
-    if (g_realBc < 0) {
+    if (g_realBc < 0 || g_realAstc < 0) {
         PFN_vkGetPhysicalDeviceFeatures gf = g_getFeatures ? g_getFeatures : (PFN_vkGetPhysicalDeviceFeatures)real("vkGetPhysicalDeviceFeatures");
-        if (gf) { VkPhysicalDeviceFeatures f; gf(pd, &f); g_realBc = f.textureCompressionBC; }
+        if (gf) { VkPhysicalDeviceFeatures f; gf(pd, &f); g_realBc = f.textureCompressionBC; g_realAstc = f.textureCompressionASTC_LDR; }
     }
     if (bc_convert() && g_getFormatProps) {   // the driver's answers for every converted format, asked or not
         for (VkFormat f = VK_FORMAT_BC1_RGB_UNORM_BLOCK; f <= VK_FORMAT_BC7_SRGB_BLOCK; f++) {
@@ -436,7 +453,7 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
         int has = 0;
         for (uint32_t k = 0; k < info->enabledExtensionCount; k++)
             if (!strcmp(info->ppEnabledExtensionNames[k], VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME)) has = 1;
-        if (has || pace_supported(pd)) {
+        if (has || has_extension(pd, VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME)) {
             pace = 1;
             if (!has) {
                 for (uint32_t k = 0; k < info->enabledExtensionCount; k++) exts[k] = info->ppEnabledExtensionNames[k];
@@ -449,17 +466,43 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
             if (rd_pace_report) rd_pace_report(-1, 0, 0);
         }
     }
+    // An ASTC texture is unpacked to 16-bit floats unless its view asks for 8 bits, which is all a BC7 picture has:
+    // half the room in the GPU's texture cache.
+    const int astc = bc_convert() && bc_astc();
+    if (astc && copy.enabledExtensionCount < 63 && has_extension(pd, VK_EXT_ASTC_DECODE_MODE_EXTENSION_NAME)) {
+        int has = 0;
+        for (uint32_t k = 0; k < copy.enabledExtensionCount; k++) {
+            if (!strcmp(copy.ppEnabledExtensionNames[k], VK_EXT_ASTC_DECODE_MODE_EXTENSION_NAME)) has = 1;
+            exts[k] = copy.ppEnabledExtensionNames[k];
+        }
+        if (!has) exts[copy.enabledExtensionCount++] = VK_EXT_ASTC_DECODE_MODE_EXTENSION_NAME;
+        copy.ppEnabledExtensionNames = exts;
+        g_astcDecode8 = 1;
+    }
     VkPhysicalDeviceFeatures features;
-    if (g_realBc == 0) {
+    if (g_realBc == 0 || astc) {
+        int given = 0;
         if (info->pEnabledFeatures) {
             features = *info->pEnabledFeatures;
-            features.textureCompressionBC = VK_FALSE;
+            if (g_realBc == 0) features.textureCompressionBC = VK_FALSE;
+            if (astc) features.textureCompressionASTC_LDR = VK_TRUE;
+            copy.pEnabledFeatures = &features;
+            given = 1;
+        }
+        for (VkBaseOutStructure* s = (VkBaseOutStructure*)info->pNext; s; s = s->pNext) {
+            if (s->sType != VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2) continue;
+            VkPhysicalDeviceFeatures* f = &((VkPhysicalDeviceFeatures2*)s)->features;
+            if (g_realBc == 0) f->textureCompressionBC = VK_FALSE;
+            if (astc) f->textureCompressionASTC_LDR = VK_TRUE;
+            given = 1;
+        }
+        if (astc && !given) {   // the engine asked for no features at all
+            memset(&features, 0, sizeof features);
+            features.textureCompressionASTC_LDR = VK_TRUE;
             copy.pEnabledFeatures = &features;
         }
-        for (VkBaseOutStructure* s = (VkBaseOutStructure*)info->pNext; s; s = s->pNext)
-            if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2)
-                ((VkPhysicalDeviceFeatures2*)s)->features.textureCompressionBC = VK_FALSE;
     }
+    if (bc_convert()) BCDIAG("BC7 becomes %s%s", astc ? "ASTC 4x4" : "ETC2", g_astcDecode8 ? ", read as 8 bits" : "");
     VkResult r = g_createDevice(pd, &copy, a, out);
     if (r == VK_SUCCESS && pace) {
         PFN_vkGetDeviceProcAddr gd = g_gdpa ? g_gdpa : (PFN_vkGetDeviceProcAddr)real("vkGetDeviceProcAddr");
@@ -1087,7 +1130,7 @@ static void bc_note_readback(VkImage src) {
     pthread_mutex_lock(&g_cvmu);
     VkFormat fmt = bc_image_format(src);
     if (fmt && ++g_convReadbacks <= 10)
-        MLOG("BC conversion: READBACK of a converted texture (format %d): the engine gets ETC2/EAC blocks where it expects BC", fmt);
+        MLOG("BC conversion: READBACK of a converted texture (format %d): the engine gets another format's blocks where it expects BC", fmt);
     pthread_mutex_unlock(&g_cvmu);
 }
 
@@ -1123,7 +1166,7 @@ static void bc_run(const VkCommandBuffer* cbs, uint32_t n) {
     if (count) {
         struct timespec t0, t1;
         clock_gettime(CLOCK_MONOTONIC, &t0);
-        uint64_t blocks = rd_bc_transcode(todo, count);
+        uint64_t blocks = rd_bc_transcode(todo, count, bc_astc());
         clock_gettime(CLOCK_MONOTONIC, &t1);
         pthread_mutex_lock(&g_cvmu);
         g_convRegions += count;
@@ -1147,12 +1190,19 @@ static void bc_forget(VkCommandBuffer cb) {
 
 static void bc_summary(void) {
     if (!g_convImageCount) return;
+    char line[400];
     pthread_mutex_lock(&g_cvmu);
-    MLOG("BC conversion: %u textures created as ETC2/EAC, %u regions / %llu MB re-encoded in %llu ms (%u relayed through a "
-         "GPU buffer); %u from unmapped buffers (left BC), %u readbacks, %u without an encoder", g_convImageCount, g_convRegions,
+    snprintf(line, sizeof line, "BC conversion: %u textures created as %s, %u regions / %llu MB re-encoded in %llu ms (%u relayed through a "
+         "GPU buffer); %u from unmapped buffers (left BC), %u readbacks, %u without an encoder", g_convImageCount,
+         bc_astc() ? "ASTC/EAC" : "ETC2/EAC", g_convRegions,
          (unsigned long long)(g_convBlocks * 16 >> 20), (unsigned long long)(g_convNanos / 1000000), g_convRelayed, g_convUnmapped,
          g_convReadbacks, g_convNoEncoder);
+    static unsigned told, lines;
+    const int more = g_convRegions >= told + told / 4 + 1 && lines < 60;
+    if (more) { told = g_convRegions; lines++; }
     pthread_mutex_unlock(&g_cvmu);
+    MLOG("%s", line);
+    if (more) BCDIAG("%s", line);   // into the file bug reports carry: some phones drop every app line from logcat
 }
 
 static PFN_vkBindBufferMemory g_bindBuf;
@@ -1525,6 +1575,8 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
     VkImageViewCreateInfo copy = *info;
     VkFormat sub = is_bc(info->format) && bc_convert() ? bc_substitute(info->format) : VK_FORMAT_UNDEFINED;
     if (sub) copy.format = sub;
+    const VkImageViewASTCDecodeModeEXT decode8 = { VK_STRUCTURE_TYPE_IMAGE_VIEW_ASTC_DECODE_MODE_EXT, info->pNext, VK_FORMAT_R8G8B8A8_UNORM };
+    if (g_astcDecode8 && (sub == VK_FORMAT_ASTC_4x4_UNORM_BLOCK || sub == VK_FORMAT_ASTC_4x4_SRGB_BLOCK)) copy.pNext = &decode8;
     if (g_shrunkUsed) {
         pthread_mutex_lock(&g_smu);
         int i = shrunk_index(info->image);
