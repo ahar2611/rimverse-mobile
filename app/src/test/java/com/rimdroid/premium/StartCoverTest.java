@@ -1,6 +1,7 @@
 package com.rimdroid.premium;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -32,5 +33,17 @@ public class StartCoverTest {
 
     @Test public void aBarPastTheEndStaysWhereItIs() {
         assertEquals(0.99f, StartCover.creep(0.99f, 30_000, 60_000), 0f);
+    }
+
+    @Test public void aTapCannotUncoverAGameThatIsStillLoading() {
+        assertFalse(StartCover.tapLeaves(true, true, 120_000, 0));      // loading files or mods, for two minutes
+        assertFalse(StartCover.tapLeaves(true, true, 120_000, 1_400));  // the menu is being built
+        assertFalse(StartCover.tapLeaves(false, true, 20_000, 0));      // the mod isn't up yet
+    }
+
+    @Test public void aTapUncoversAStartThatStandsStill() {
+        assertTrue(StartCover.tapLeaves(true, true, 60_000, 9_000));
+        assertTrue(StartCover.tapLeaves(false, false, 26_000, 0));
+        assertTrue(StartCover.tapLeaves(true, false, 9_000, 0));        // an old mod that says nothing
     }
 }

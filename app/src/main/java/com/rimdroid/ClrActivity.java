@@ -251,6 +251,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private void handleBackPress() {
+        if (startCoverUp()) return;
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastBackHandledMs < 80) return;
         lastBackHandledMs = now;
@@ -950,6 +951,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
         }
+        if (startCoverUp()) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
         // A controller's buttons and D-pad go to the gamepad first: the keyboard path would take its
         // D-pad for arrow keys. Everything else is the keyboard's first, as on 1.6.
         if (gamepad != null && e.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)
@@ -1422,6 +1424,16 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static int modBridgeVersion() {
         if (!clrHostReady) return 1;
         try { return nativeGetModBridgeVersion(); } catch (UnsatisfiedLinkError e) { return 1; }
+    }
+
+    /**
+     * The start's picture hides the game: a key, a stick or a mouse wheel now would do something nobody sees
+     * (touches: the picture takes them itself).
+     */
+    private boolean startCoverUp() { return startCover != null && startCover.up(); }
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        return startCoverUp() || super.dispatchGenericMotionEvent(e);
     }
 
     private void addStartCover(android.widget.FrameLayout root) {
