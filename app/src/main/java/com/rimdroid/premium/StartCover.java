@@ -54,6 +54,8 @@ public final class StartCover implements Choreographer.FrameCallback {
     private static final long TIMEOUT_MS = 180_000;
     /** The bar creeps a few pixels a second: 20 pictures a second show that as well as 120. */
     private static final long FRAME_MS = 50;
+    /** For tests, in the environment field: milliseconds between two pictures of the bar; 0 = the bar stands still until the end. */
+    private static final String ENV_PICTURE_MS = "RIMVERSE_COVER_MS";
     private static final long FADE_MS = 220;
     /** Nothing new from the mod for this long: the bar goes on by itself, up to {@link #CREEP_END}. */
     private static final long SILENT_MS = 1_000;
@@ -79,7 +81,8 @@ public final class StartCover implements Choreographer.FrameCallback {
     private final Line line = new Line();
     private final long shownMs;
     private final long lastInitMs, lastDoneMs;   // the last start's timings, for older mods
-    private long modUpMs, lastFrameNs, gateCheckedMs;
+    private long modUpMs, lastFrameNs, gateCheckedMs, lineDrawnMs;
+    private long pictureMs = -1;    // -1: not read yet, the environment is set after the cover comes up
     private boolean gatePending, leaving, removed;
     private float shown, target;
     private int bitsSeen = -1;      // the mod's step and percent, and since when they stand still
@@ -247,11 +250,31 @@ public final class StartCover implements Choreographer.FrameCallback {
         // The bar eases toward where the start is, never backwards.
         float k = leaving ? 14f : 3f;
         shown += (Math.max(target, shown) - shown) * (1f - (float) Math.exp(-k * dt));
-        line.set(shown);
-        if (!still) line.light(now - shownMs);
+        if (pictureMs < 0 && now - shownMs > 1_500) pictureMs = pictureMs(System.getenv(ENV_PICTURE_MS));
+        if (leaving || pictureMs < 0 || drawsLine(pictureMs, now - lineDrawnMs)) {
+            lineDrawnMs = now;
+            line.set(shown);
+            if (!still) line.light(now - shownMs);
+        }
         // Every frame while it leaves (the bar runs full), otherwise only as often as the bar needs.
         if (leaving) Choreographer.getInstance().postFrameCallback(this);
         else Choreographer.getInstance().postFrameCallbackDelayed(this, FRAME_MS);
+    }
+
+    /** What {@link #ENV_PICTURE_MS} asks for; anything unreadable is the normal pace. */
+    static long pictureMs(String env) {
+        if (env == null) return FRAME_MS;
+        try {
+            long v = Long.parseLong(env.trim());
+            return v < 0 ? FRAME_MS : v;
+        } catch (NumberFormatException e) {
+            return FRAME_MS;
+        }
+    }
+
+    /** Whether the bar is due for its next picture. A few milliseconds early counts, or every second frame would be missed. */
+    static boolean drawsLine(long pictureMs, long sinceMs) {
+        return pictureMs > 0 && sinceMs >= pictureMs - 10;
     }
 
     /** Two frames drawn wide (the turn is done), or 1.5 s at most: the black fades off the cover. */

@@ -46,4 +46,15 @@ public class StartCoverTest {
         assertTrue(StartCover.tapLeaves(false, false, 26_000, 0));
         assertTrue(StartCover.tapLeaves(true, false, 9_000, 0));        // an old mod that says nothing
     }
+
+    @Test public void theTestSwitchChangesOnlyHowOftenTheBarIsDrawn() {
+        assertEquals(50, StartCover.pictureMs(null));
+        assertEquals(50, StartCover.pictureMs("fast"));
+        assertEquals(50, StartCover.pictureMs("-1"));
+        assertEquals(200, StartCover.pictureMs(" 200 "));
+        assertTrue(StartCover.drawsLine(50, 50));
+        assertFalse(StartCover.drawsLine(200, 150));
+        assertTrue(StartCover.drawsLine(200, 200));
+        assertFalse(StartCover.drawsLine(StartCover.pictureMs("0"), 600_000));   // stands still until the end
+    }
 }
