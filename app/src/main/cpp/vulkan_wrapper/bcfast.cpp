@@ -18,6 +18,10 @@
 #include <atomic>
 #include <cstring>
 
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
+
 #define BCDEC_IMPLEMENTATION
 #define BCDEC_STATIC
 #include "../texcache/etcpak/bcdec.h"
@@ -41,6 +45,11 @@ int packedBits(int base, int bitsEach, int count) {
     return bitsEach * count + (base == 3 ? (8 * count + 4) / 5 : base == 5 ? (7 * count + 2) / 3 : 0);
 }
 
+int rangeFor(int count, int room) {   // the finest range that fits, which is the one the decoder assumes
+    for (int r = kRangeCount - 1; r > 0; r--) if (packedBits(kRanges[r].base, kRanges[r].bits, count) <= room) return r;
+    return 0;
+}
+
 struct Tables {
     uint8_t trits[243], quints[125];
     uint8_t value[kRangeCount][256];     // what the decoder makes of a stored number
@@ -50,6 +59,11 @@ struct Tables {
     uint8_t w16to12[16], w16to8[16];
     uint16_t seedOf[64];                 // the ASTC partition closest to each of BC7's 64 two-way splits
     uint16_t maskOf[64];                 // its texels in the second group
+    uint16_t snap[kRangeCount][256];     // both of these: the value, and the stored number above it
+    uint8_t missAt[17][64];              // the square of the distance to it
+    uint8_t rangeOf[2][2][2][6];         // the end colours' range by groups, alpha, planes and way to store the weights
+    bool same[64];                       // the two splits are the same, and where they are not:
+    int8_t inBc[64][16], inAstc[64][16]; // -1 for the texels in the second group (ASTC's groups are named so that they match BC7's)
     bool flipped[64];                    // ASTC's first group is BC7's second
 
     Tables() {
@@ -84,6 +98,7 @@ struct Tables {
                     if (e < d) { d = e; best = v; }
                 }
                 nearest[r][x] = (uint8_t)best;
+                snap[r][x] = (uint16_t)(best << 8 | value[r][best]);
             }
         }
         static const uint8_t plain[4][16] = {{0, 32, 63}, {0, 21, 43, 64}, {0, 9, 18, 27, 37, 46, 55, 64},
@@ -101,6 +116,10 @@ struct Tables {
             w16to12[i] = levelAt[12][w4[i]];
             w16to8[i] = (uint8_t)((w4[i] * 7 + 32) / 64);
         }
+        for (int n : used) for (int x = 0; x < 64; x++) { const int e = weights[n][levelAt[n][x]] - x; missAt[n][x] = (uint8_t)std::min(e * e, 255); }
+        static const int kBits[2][6] = {{26, 32, 42, 48, 58, 64}, {52, 64, 84, 96, 116, 128}};
+        for (int g = 0; g < 2; g++) for (int a = 0; a < 2; a++) for (int p = 0; p < 2; p++) for (int i = 0; i < 6; i++)
+            rangeOf[g][a][p][i] = (uint8_t)rangeFor((g + 1) * (a ? 8 : 6), 128 - (g ? 29 : 17) - kBits[p][i] - (p ? 2 : 0));
         splits();
     }
 
@@ -169,38 +188,44 @@ struct Tables {
                 if (d < off[part]) { off[part] = d; seedOf[part] = (uint16_t)seed; maskOf[part] = m; flipped[part] = flip; }
             }
         }
+        for (int part = 0; part < 64; part++) {
+            same[part] = off[part] == 0;
+            for (int i = 0; i < 16; i++) {
+                inBc[part][i] = (int8_t)-(bc[part] >> i & 1);
+                inAstc[part][i] = (int8_t)-((maskOf[part] >> i & 1) ^ (flipped[part] ? 1 : 0));
+            }
+        }
     }
 };
 
 const Tables& tables() { static const Tables t; return t; }
 
-int rangeFor(int count, int room) {   // the finest range that fits, which is the one the decoder assumes
-    for (int r = kRangeCount - 1; r > 0; r--) if (packedBits(kRanges[r].base, kRanges[r].bits, count) <= room) return r;
-    return 0;
-}
-
-inline void put(u128& b, int& at, uint32_t v, int n) { b |= (u128)v << at; at += n; }
-
-void pack(const Tables& t, u128& b, int at, const uint8_t* v, int count, int n, int base) {
-    if (!base) { for (int i = 0; i < count; i++) put(b, at, v[i], n); return; }
+// The numbers as ASTC packs them, from bit 0 up. Whatever follows them in the array, up to a multiple of five, has to be 0.
+inline u128 pack(const Tables& t, const uint8_t* v, int count, int n, int base) {
+    u128 b = 0;
+    int at = 0;
+    if (!base) {
+        for (int i = 0; i < count; i += 4, at += 4 * n) b |= (u128)(uint32_t)(v[i] | v[i + 1] << n | v[i + 2] << (2 * n) | (uint32_t)v[i + 3] << (3 * n)) << at;
+        return b;
+    }
     const uint32_t mask = (1u << n) - 1;
     if (base == 3) {
-        static const uint8_t len[5] = {2, 2, 1, 2, 1}, from[5] = {0, 2, 4, 5, 7};
-        for (int i = 0; i < count; i += 5) {
-            int k = count - i < 5 ? count - i : 5, code = 0;
-            for (int j = k - 1; j >= 0; j--) code = code * 3 + (v[i + j] >> n);
-            uint32_t T = t.trits[code];
-            for (int j = 0; j < k; j++) { put(b, at, v[i + j] & mask, n); put(b, at, (T >> from[j]) & ((1u << len[j]) - 1), len[j]); }
+        for (int i = 0; i < count; i += 5, at += 5 * n + 8) {
+            const uint32_t a = v[i], c = v[i + 1], d = v[i + 2], e = v[i + 3], f = v[i + 4];
+            const uint64_t T = t.trits[(a >> n) + 3 * (c >> n) + 9 * (d >> n) + 27 * (e >> n) + 81 * (f >> n)];
+            b |= (u128)((a & mask) | (T & 3) << n | (uint64_t)(c & mask) << (n + 2) | (T >> 2 & 3) << (2 * n + 2) | (uint64_t)(d & mask) << (2 * n + 4) |
+                        (T >> 4 & 1) << (3 * n + 4) | (uint64_t)(e & mask) << (3 * n + 5) | (T >> 5 & 3) << (4 * n + 5) |
+                        (uint64_t)(f & mask) << (4 * n + 7) | (T >> 7) << (5 * n + 7)) << at;
         }
     } else {
-        static const uint8_t len[3] = {3, 2, 2}, from[3] = {0, 3, 5};
-        for (int i = 0; i < count; i += 3) {
-            int k = count - i < 3 ? count - i : 3, code = 0;
-            for (int j = k - 1; j >= 0; j--) code = code * 5 + (v[i + j] >> n);
-            uint32_t Q = t.quints[code];
-            for (int j = 0; j < k; j++) { put(b, at, v[i + j] & mask, n); put(b, at, (Q >> from[j]) & ((1u << len[j]) - 1), len[j]); }
+        for (int i = 0; i < count; i += 3, at += 3 * n + 7) {
+            const uint32_t a = v[i], c = v[i + 1], d = v[i + 2];
+            const uint64_t Q = t.quints[(a >> n) + 5 * (c >> n) + 25 * (d >> n)];
+            b |= (u128)((a & mask) | (Q & 7) << n | (uint64_t)(c & mask) << (n + 3) | (Q >> 3 & 3) << (2 * n + 3) | (uint64_t)(d & mask) << (2 * n + 5) |
+                        (Q >> 5) << (3 * n + 5)) << at;
         }
     }
+    return b;
 }
 
 inline uint64_t reversed(uint64_t v) {
@@ -223,7 +248,7 @@ enum { W3 = 0x051, W4 = 0x042, W6 = 0x043, W8 = 0x053, W12 = 0x251, W16 = 0x242,
 inline void oneGroup(const Tables& t, uint8_t* out, int mode, int weightBits, uint64_t weights, uint8_t e[2][4], bool rgba, int ccs) {
     const int channels = rgba ? 4 : 3, count = channels * 2, extra = ccs >= 0 ? 2 : 0;
     const int r = rangeFor(count, 128 - 17 - weightBits - extra);
-    uint8_t v[8];
+    uint8_t v[12] = {};
     int sum[2] = {0, 0};
     for (int c = 0; c < channels; c++)
         for (int k = 0; k < 2; k++) {
@@ -236,7 +261,7 @@ inline void oneGroup(const Tables& t, uint8_t* out, int mode, int weightBits, ui
         if (weightBits < 64) weights &= (1ull << weightBits) - 1;
     }
     u128 b = (u128)(uint32_t)(mode | (ccs >= 0 ? TWO_PLANES : 0)) | (u128)(rgba ? 12u : 8u) << 13;
-    pack(t, b, 17, v, count, kRanges[r].bits, kRanges[r].base);
+    b |= pack(t, v, count, kRanges[r].bits, kRanges[r].base) << 17;
     if (ccs >= 0) b |= (u128)(uint32_t)ccs << (128 - weightBits - 2);
     b |= fromTop(weights);
     memcpy(out, &b, 16);
@@ -249,188 +274,383 @@ void solid(uint8_t* out, const uint8_t c[4]) {
 }
 
 // ---- the kinds that have to be fitted ----
+//
+// All sixteen texels at a time: the compiler turns these vectors into NEON.
+
+#pragma GCC diagnostic ignored "-Wpsabi"   // about passing them to code built otherwise: all of it is in this file
+
+typedef uint8_t U8 __attribute__((vector_size(16)));
+typedef int8_t I8 __attribute__((vector_size(16)));
+typedef int16_t I16 __attribute__((vector_size(32)));
+typedef int32_t I32 __attribute__((vector_size(64)));
+typedef float F32 __attribute__((vector_size(64)));
+typedef int32_t I4 __attribute__((vector_size(16)));
+typedef float F4 __attribute__((vector_size(16)));
+
+struct Texels { I16 c[4]; };   // red, green, blue, alpha of the sixteen
+
+#define RD_INLINE inline __attribute__((always_inline))
+
+template <class V, class T> RD_INLINE V load(const T* p) { V v; memcpy(&v, p, sizeof v); return v; }
+RD_INLINE I16 every(int16_t v) { return (I16){} + v; }
+RD_INLINE I32 times(const I16& a, const I16& b) { return __builtin_convertvector(a, I32) * __builtin_convertvector(b, I32); }
+RD_INLINE int sum(const I32& v) {
+    I4 q[4];
+    memcpy(q, &v, sizeof q);
+    q[0] += q[1] + q[2] + q[3];
+    return q[0][0] + q[0][1] + q[0][2] + q[0][3];
+}
+RD_INLINE int sum16(const I16& v) { return sum(__builtin_convertvector(v, I32)); }
+RD_INLINE I16 pick(const I16& mask, const I16& yes, const I16& no) { return (yes & mask) | (no & ~mask); }
+
+RD_INLINE U8 lookup16(const uint8_t* table, const U8& at) {
+#if defined(__aarch64__)
+    return (U8)vqtbl1q_u8(vld1q_u8(table), (uint8x16_t)at);
+#else
+    U8 v;
+    for (int i = 0; i < 16; i++) v[i] = table[at[i]];
+    return v;
+#endif
+}
+RD_INLINE U8 lookup64(const uint8_t* table, const U8& at) {
+#if defined(__aarch64__)
+    return (U8)vqtbl4q_u8(vld1q_u8_x4(table), (uint8x16_t)at);
+#else
+    U8 v;
+    for (int i = 0; i < 16; i++) v[i] = table[at[i]];
+    return v;
+#endif
+}
+
+// Where the texels are along the line between two colours, 0 to 63 (63 and 64 have the same nearest weight in every range).
+RD_INLINE U8 places(const I32& along, const F32& scale) {
+    I32 at = __builtin_convertvector(__builtin_convertvector(along, F32) * scale + 0.5f, I32);
+    at &= at > 0;
+    const I32 high = at > 63;
+    return __builtin_convertvector((at & ~high) | (63 & high), U8);
+}
+
+struct Shape { int levels, mode, bits, base; };   // how the weights are stored
+enum { S3, S4, S6, S8, S12, S16 };
+const Shape kShapes[] = {{3, W3, 0, 3}, {4, W4, 2, 0}, {6, W6, 1, 3}, {8, W8, 3, 0}, {12, W12, 2, 3}, {16, W16, 4, 0}};
 
 struct Fit {
-    int groups = 1, seed = 0, mask = 0, mode = W16, weightBase = 0, weightBits = 4, levels = 16, ccs = -1;
+    U8 w[2];               // stored weights
+    int groups = 1, part = 0, shape = S16, ccs = -1;
     bool rgba = false;
-    uint8_t v[16];         // stored end colours, group by group
-    uint8_t w[2][16];      // stored weights
+    uint8_t v[2][2][4];    // stored end colours, by group
     int range = 0;
     int error = INT32_MAX;
 };
 
 // Stores the end colours as closely as there is room for, then gives every texel its best weight.
-void tryFit(const Tables& t, Fit f, const uint8_t px[16][4], const uint8_t e[2][2][4], Fit& best) {
-    const int channels = f.rgba ? 4 : 3, planes = f.ccs >= 0 ? 2 : 1, count = f.groups * channels * 2;
-    const int wbits = packedBits(f.weightBase, f.weightBits, 16 * planes);
-    f.range = rangeFor(count, 128 - (f.groups == 2 ? 29 : 17) - wbits - (f.ccs >= 0 ? 2 : 0));
-    const uint8_t* level = t.levelAt[f.levels];
-    const uint8_t* wv = t.weights[f.levels];
-    int total = 0;
+void tryFit(const Tables& t, Fit& f, const Texels& px, const I16& second, const uint8_t e[2][2][4], Fit& best) {
+    const int planes = f.ccs >= 0 ? 2 : 1, levels = kShapes[f.shape].levels;
+    f.range = t.rangeOf[f.groups - 1][f.rgba][planes - 1][f.shape];
+    const uint16_t* snap = t.snap[f.range];
+    I16 from[4], step[4];
+    float to64[2][2];   // by group and plane
     for (int g = 0; g < f.groups; g++) {
-        uint8_t* v = f.v + g * channels * 2;
-        int d[2][4], sum[2] = {0, 0};
-        for (int c = 0; c < channels; c++) for (int k = 0; k < 2; k++) {
-            v[c * 2 + k] = t.nearest[f.range][e[g][k][c]];
-            d[k][c] = t.value[f.range][v[c * 2 + k]];
-            if (c < 3) sum[k] += d[k][c];
+        int16_t d[2][4];
+        for (int k = 0; k < 2; k++) {
+            const uint32_t r = snap[e[g][k][0]], gr = snap[e[g][k][1]], bl = snap[e[g][k][2]], al = snap[e[g][k][3]];
+            d[k][0] = (int16_t)(r & 255); d[k][1] = (int16_t)(gr & 255); d[k][2] = (int16_t)(bl & 255); d[k][3] = (int16_t)(al & 255);
+            const uint32_t v = r >> 8 | (gr & 0xFF00) | (bl & 0xFF00) << 8 | (al & 0xFF00) << 16;
+            memcpy(f.v[g][k], &v, 4);
         }
-        if (sum[1] < sum[0]) for (int c = 0; c < channels; c++) {
-            uint8_t x = v[c * 2]; v[c * 2] = v[c * 2 + 1]; v[c * 2 + 1] = x;
-            int y = d[0][c]; d[0][c] = d[1][c]; d[1][c] = y;
+        // The decoder reads the brighter colour first as another encoding, so the darker one goes first.
+        const int first = d[1][0] + d[1][1] + d[1][2] < d[0][0] + d[0][1] + d[0][2];
+        if (first) { uint32_t x, y; memcpy(&x, f.v[g][0], 4); memcpy(&y, f.v[g][1], 4); memcpy(f.v[g][0], &y, 4); memcpy(f.v[g][1], &x, 4); }
+        int len = 0, own = 0;
+        for (int c = 0; c < 4; c++) {
+            const int s = d[1 ^ first][c] - d[first][c];
+            len += s * s;
+            if (c == f.ccs) own = s * s;
+            const I16 a = every(d[first][c]), b = every((int16_t)s);
+            from[c] = g ? pick(second, a, from[c]) : a;
+            step[c] = g ? pick(second, b, step[c]) : b;
         }
-        if (!f.rgba) d[0][3] = d[1][3] = 255;
-        for (int p = 0; p < planes; p++) {
-            int step[4], len = 0;
-            for (int c = 0; c < 4; c++) { step[c] = planes == 2 && (c == f.ccs) != (p == 1) ? 0 : d[1][c] - d[0][c]; len += step[c] * step[c]; }
-            const float to64 = len ? 64.0f / (float)len : 0.0f;
-            for (int i = 0; i < 16; i++) {
-                if (f.groups == 2 && ((f.mask >> i) & 1) != g) continue;
-                int along = 0;
-                for (int c = 0; c < 4; c++) along += (px[i][c] - d[0][c]) * step[c];
-                int at = (int)((float)along * to64 + 0.5f);
-                const uint8_t k = level[at < 0 ? 0 : at > 64 ? 64 : at];
-                f.w[p][i] = k;
-                for (int c = 0; c < 4; c++) {
-                    if (planes == 2 && (c == f.ccs) != (p == 1)) continue;
-                    const int x = d[0][c] + ((step[c] * wv[k] + 32) >> 6) - px[i][c];
-                    total += c == 3 ? 3 * x * x : x * x;   // alpha shows in all three colours
-                }
-            }
-        }
-        if (total >= best.error) return;
+        len -= own;
+        to64[g][0] = len ? 64.0f / (float)len : 0.0f;
+        to64[g][1] = own ? 64.0f / (float)own : 0.0f;
     }
-    f.error = total;
-    best = f;
+    I32 off = {};
+    for (int p = 0; p < planes; p++) {
+        I32 along = {};
+        for (int c = 0; c < 4; c++) if (planes == 1 || (c == f.ccs) == (p == 1)) along += times(px.c[c] - from[c], step[c]);
+        F32 scale = (F32){} + to64[0][p];
+        if (f.groups == 2) {
+            const I32 m = __builtin_convertvector(second, I32);
+            scale = (F32)(((I32)((F32){} + to64[1][p]) & m) | ((I32)scale & ~m));
+        }
+        f.w[p] = lookup64(t.levelAt[levels], places(along, scale));
+        const I16 w = __builtin_convertvector(lookup16(t.weights[levels], f.w[p]), I16);
+        for (int c = 0; c < 4; c++) if (planes == 1 || (c == f.ccs) == (p == 1)) {
+            const I16 x = from[c] + ((step[c] * w + 32) >> 6) - px.c[c];
+            const I32 xx = times(x, x);
+            off += c == 3 ? xx * 3 : xx;   // alpha shows in all three colours
+        }
+    }
+    f.error = sum(off);
+    if (f.error < best.error) best = f;
 }
 
 // The end colours that suit the chosen weights best (least squares), tried in their place.
-void refine(const Tables& t, const uint8_t px[16][4], Fit& best) {
-    const uint8_t* wv = t.weights[best.levels];
+void refine(const Tables& t, const Texels& px, const I16& second, Fit& best) {
     uint8_t e[2][2][4];
     memset(e, 255, sizeof e);
-    for (int g = 0; g < best.groups; g++) for (int c = 0; c < (best.rgba ? 4 : 3); c++) {
-        const uint8_t* w = best.w[best.ccs == c ? 1 : 0];
-        float aa = 0, ab = 0, bb = 0, ax = 0, bx = 0;
-        for (int i = 0; i < 16; i++) {
-            if (best.groups == 2 && ((best.mask >> i) & 1) != g) continue;
-            const float b = (float)wv[w[i]] * (1.0f / 64.0f), a = 1.0f - b, x = px[i][c];
-            aa += a * a; ab += a * b; bb += b * b; ax += a * x; bx += b * x;
+    const int planes = best.ccs >= 0 ? 2 : 1;
+    for (int g = 0; g < best.groups; g++) {
+        I16 a[2], b[2];
+        int aa[2], ab[2], bb[2];
+        for (int p = 0; p < planes; p++) {
+            b[p] = __builtin_convertvector(lookup16(t.weights[kShapes[best.shape].levels], best.w[p]), I16);
+            a[p] = 64 - b[p];
+            if (best.groups == 2) { const I16 m = g ? second : ~second; a[p] &= m; b[p] &= m; }
+            aa[p] = sum(times(a[p], a[p])); ab[p] = sum(times(a[p], b[p])); bb[p] = sum(times(b[p], b[p]));
         }
-        const float det = aa * bb - ab * ab;
-        float x0, x1;
-        if (det > 1e-3f) { x0 = (ax * bb - bx * ab) / det; x1 = (bx * aa - ax * ab) / det; }
-        else x0 = x1 = (ax + bx) / (aa + 2 * ab + bb);
-        x0 += 0.5f; x1 += 0.5f;
-        e[g][0][c] = (uint8_t)(x0 < 0 ? 0 : x0 > 255 ? 255 : x0);
-        e[g][1][c] = (uint8_t)(x1 < 0 ? 0 : x1 > 255 ? 255 : x1);
+        for (int c = 0; c < (best.rgba ? 4 : 3); c++) {
+            const int p = best.ccs == c ? 1 : 0;
+            const float A = (float)aa[p], M = (float)ab[p], B = (float)bb[p];
+            const float ax = (float)sum(times(a[p], px.c[c])) * 64.0f, bx = (float)sum(times(b[p], px.c[c])) * 64.0f;
+            const float det = A * B - M * M;
+            float x0, x1;
+            if (det > 16777.0f) { x0 = (ax * B - bx * M) / det; x1 = (bx * A - ax * M) / det; }
+            else x0 = x1 = (ax + bx) / (A + 2 * M + B);
+            x0 += 0.5f; x1 += 0.5f;
+            e[g][0][c] = (uint8_t)(x0 < 0 ? 0 : x0 > 255 ? 255 : x0);
+            e[g][1][c] = (uint8_t)(x1 < 0 ? 0 : x1 > 255 ? 255 : x1);
+        }
     }
-    tryFit(t, best, px, e, best);
+    Fit f = best;
+    tryFit(t, f, px, second, e, best);
 }
 
 void write(const Tables& t, const Fit& f, uint8_t* out) {
     const int channels = f.rgba ? 4 : 3, planes = f.ccs >= 0 ? 2 : 1;
-    u128 b = (u128)(uint32_t)(f.mode | (planes == 2 ? TWO_PLANES : 0)) | (u128)(uint32_t)(f.groups - 1) << 11;
-    int at;
-    if (f.groups == 2) { b |= (u128)(uint32_t)f.seed << 13 | (u128)(f.rgba ? 12u : 8u) << 25; at = 29; }
-    else { b |= (u128)(f.rgba ? 12u : 8u) << 13; at = 17; }
-    pack(t, b, at, f.v, f.groups * channels * 2, kRanges[f.range].bits, kRanges[f.range].base);
-    uint8_t w[32];
-    for (int i = 0; i < 16; i++) for (int p = 0; p < planes; p++) w[i * planes + p] = f.w[p][i];
-    u128 s = 0;
-    pack(t, s, 0, w, 16 * planes, f.weightBits, f.weightBase);
-    const int wbits = packedBits(f.weightBase, f.weightBits, 16 * planes);
-    if (f.ccs >= 0) b |= (u128)(uint32_t)f.ccs << (128 - wbits - 2);
-    b |= (u128)reversed((uint64_t)s) << 64 | (u128)reversed((uint64_t)(s >> 64));
+    const Shape& shape = kShapes[f.shape];
+    u128 b = (u128)(uint32_t)(shape.mode | (planes == 2 ? TWO_PLANES : 0) | (f.groups - 1) << 11);
+    uint8_t v[20] = {}, *to = v;
+    for (int g = 0; g < f.groups; g++) {
+        const uint8_t (*from)[4] = f.v[f.groups == 2 && t.flipped[f.part] ? 1 - g : g];
+        for (int c = 0; c < channels; c++) { *to++ = from[0][c]; *to++ = from[1][c]; }
+    }
+    int at = 17;
+    if (f.groups == 2) { b |= (u128)((uint64_t)t.seedOf[f.part] << 13 | (uint64_t)(f.rgba ? 12u : 8u) << 25); at = 29; }
+    else b |= (u128)((f.rgba ? 12u : 8u) << 13);
+    b |= pack(t, v, f.groups * channels * 2, kRanges[f.range].bits, kRanges[f.range].base) << at;
+    uint8_t w[36] = {};
+    if (planes == 1) memcpy(w, &f.w[0], 16);
+    else for (int i = 0; i < 16; i++) { w[i * 2] = f.w[0][i]; w[i * 2 + 1] = f.w[1][i]; }
+    if (f.ccs >= 0) b |= (u128)(uint32_t)f.ccs << (128 - packedBits(shape.base, shape.bits, 32) - 2);
+    b |= fromTop((uint64_t)pack(t, w, 16 * planes, shape.bits, shape.base));   // no way to store them takes more than 64 bits
     memcpy(out, &b, 16);
 }
 
-// The line through a set of texels that is closest to them, as two end colours.
-void line(const uint8_t px[16][4], uint32_t mask, uint8_t e[2][4]) {
-    float mean[4] = {0, 0, 0, 0}, n = 0;
-    for (int i = 0; i < 16; i++) if (mask >> i & 1) { for (int c = 0; c < 4; c++) mean[c] += px[i][c]; n++; }
-    for (float& m : mean) m /= n;
-    float cov[4][4] = {};
-    for (int i = 0; i < 16; i++) if (mask >> i & 1)
-        for (int a = 0; a < 4; a++) for (int b = a; b < 4; b++) cov[a][b] += (px[i][a] - mean[a]) * (px[i][b] - mean[b]);
-    for (int a = 0; a < 4; a++) for (int b = 0; b < a; b++) cov[a][b] = cov[b][a];
+// The line through a set of texels (those with -1 in the mask) that is closest to them, as two end colours. One channel can
+// be left out, and the last one where all is opaque. Returns the squares of the distances to that line, summed up: whatever
+// the weights, no fit along it can do better than that.
+float line(const Texels& px, const I16& mask, int channels, int without, uint8_t e[2][4]) {
+    I16 q[4];
+    int s[4] = {0, 0, 0, 0};
+    float cov[4][4] = {};   // times n * n, which makes no difference here
+    const I32 one = __builtin_convertvector(mask, I32);
+    const int n = -sum(one);
+    for (int a = 0; a < channels; a++) {
+        q[a] = a == without ? (I16){} : px.c[a] & mask;
+        s[a] = sum16(q[a]);
+        for (int b = 0; b <= a; b++) cov[a][b] = cov[b][a] = (float)(n * sum(times(q[a], q[b])) - s[a] * s[b]);
+    }
     int big = 0;
     for (int c = 1; c < 4; c++) if (cov[c][c] > cov[big][big]) big = c;
-    float dir[4];
-    for (int c = 0; c < 4; c++) dir[c] = cov[big][c];
+    F4 row[4], dir;
+    memcpy(row, cov, sizeof row);
+    dir = row[big];
+    const float spread = cov[0][0] + cov[1][1] + cov[2][2] + cov[3][3];
     for (int k = 0; k < 4; k++) {
-        float next[4], top = 1e-6f;
-        for (int a = 0; a < 4; a++) {
-            next[a] = 0;
-            for (int b = 0; b < 4; b++) next[a] += cov[a][b] * dir[b];
-            float m = next[a] < 0 ? -next[a] : next[a];
-            if (m > top) top = m;
-        }
-        for (int a = 0; a < 4; a++) dir[a] = next[a] / top;
+        const F4 next = row[0] * dir[0] + row[1] * dir[1] + row[2] * dir[2] + row[3] * dir[3];
+        float top = 1e-6f;
+        for (int c = 0; c < 4; c++) { const float m = next[c] < 0 ? -next[c] : next[c]; if (m > top) top = m; }
+        dir = next * (1.0f / top);
     }
-    float len = 0, lo = 1e9f, hi = -1e9f;
-    for (float x : dir) len += x * x;
-    for (int i = 0; i < 16; i++) if (mask >> i & 1) {
-        float s = 0;
-        for (int c = 0; c < 4; c++) s += (px[i][c] - mean[c]) * dir[c];
-        if (len > 1e-6f) s /= len; else s = 0;
-        if (s < lo) lo = s;
-        if (s > hi) hi = s;
+    float mean[4], len = 0, lo = 0, hi = 0;
+    for (int c = 0; c < 4; c++) { mean[c] = c < channels ? (float)s[c] / (float)n : 255.0f; len += dir[c] * dir[c]; }
+    if (len > 1e-6f) {
+        F32 at = {};
+        for (int c = 0; c < channels; c++) at += (__builtin_convertvector(q[c], F32) - mean[c]) * dir[c];
+        at = (F32)((I32)(at * (1.0f / len)) & one);   // the others at the middle, where they change nothing
+        F4 p[4];
+        memcpy(p, &at, sizeof p);
+        F4 low = p[0], high = p[0];
+        for (int i = 1; i < 4; i++) {
+            const I4 l = p[i] < low, h = p[i] > high;
+            low = (F4)(((I4)p[i] & l) | ((I4)low & ~l));
+            high = (F4)(((I4)p[i] & h) | ((I4)high & ~h));
+        }
+        for (int i = 0; i < 4; i++) { lo = std::min(lo, low[i]); hi = std::max(hi, high[i]); }
     }
     for (int c = 0; c < 4; c++) for (int k = 0; k < 2; k++) {
-        float x = mean[c] + dir[c] * (k ? hi : lo) + 0.5f;
+        const float x = mean[c] + dir[c] * (k ? hi : lo) + 0.5f;
         e[k][c] = (uint8_t)(x < 0 ? 0 : x > 255 ? 255 : x);
+    }
+    const F4 next = row[0] * dir[0] + row[1] * dir[1] + row[2] * dir[2] + row[3] * dir[3], sq = next * next;
+    const float along = len > 1e-6f ? __builtin_sqrtf((sq[0] + sq[1] + sq[2] + sq[3]) / len) : 0;
+    return (spread - along) / (float)n;
+}
+
+// Tries the ways to store the weights that promise the least: how far the texels are from the nearest weight is known before,
+// what the end colours lose by being rounded is a guess.
+void tryShapes(const Tables& t, Fit f, const Texels& px, const I16& second, const uint8_t e[2][2][4], const uint8_t* shapes, int count, Fit& best) {
+    float hope[6];
+    if (count > 1) {
+        const int planes = f.ccs >= 0 ? 2 : 1;
+        for (int i = 0; i < count; i++) {
+            const float r = (float)(kRanges[t.rangeOf[f.groups - 1][f.rgba][planes - 1][shapes[i]]].levels - 1);
+            hope[i] = 16.0f * (f.rgba ? 6 : 3) * (2.0f / 3 / 12 * 255 * 255) / (r * r);
+        }
+        for (int g = 0; g < f.groups; g++) for (int p = 0; p < planes; p++) {
+            I32 along = {};
+            int len = 0, seen = 0;
+            for (int c = 0; c < (f.rgba ? 4 : 3); c++) if (planes == 1 || (c == f.ccs) == (p == 1)) {
+                const int d = e[g][1][c] - e[g][0][c];
+                along += times(px.c[c] - (int16_t)e[g][0][c], every((int16_t)d));
+                len += d * d;
+                seen += c == 3 ? d * d * 3 : d * d;
+            }
+            if (!len) continue;
+            const U8 at = places(along, (F32){} + 64.0f / (float)len);
+            for (int i = 0; i < count; i++) {
+                I16 off = __builtin_convertvector(lookup64(t.missAt[kShapes[shapes[i]].levels], at), I16);
+                if (f.groups == 2) off &= g ? second : ~second;
+                hope[i] += (float)sum16(off) * (float)seen * (1.0f / 4096);
+            }
+        }
+    }
+    for (int k = 0; k < count && k < 2; k++) {
+        int m = 0;
+        for (int i = 1; i < count; i++) if (hope[i] < hope[m]) m = i;
+        if (count > 1) hope[m] = 1e30f;
+        f.shape = shapes[m];
+        tryFit(t, f, px, second, e, best);
     }
 }
 
-void shape(Fit& f, int levels) {
-    f.levels = levels;
-    switch (levels) {
-        case 3: f.mode = W3; f.weightBits = 0; f.weightBase = 3; break;
-        case 4: f.mode = W4; f.weightBits = 2; f.weightBase = 0; break;
-        case 6: f.mode = W6; f.weightBits = 1; f.weightBase = 3; break;
-        case 8: f.mode = W8; f.weightBits = 3; f.weightBase = 0; break;
-        case 12: f.mode = W12; f.weightBits = 2; f.weightBase = 3; break;
-        default: f.mode = W16; f.weightBits = 4; f.weightBase = 0; break;
+// ---- BC7's modes 1, 3, 4 and 7, decoded into vectors ----
+
+// The first texel of each group has its weight stored without the top bit, which is 0. This one is the second group's.
+const uint8_t kAnchor[64] = {
+    15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 2, 8, 2, 2, 8, 8, 15, 2, 8, 2, 2, 8, 8, 2, 2,
+    15, 15, 6, 8, 2, 8, 15, 15, 2, 8, 2, 2, 2, 15, 15, 6, 6, 2, 6, 8, 15, 15, 2, 2, 15, 15, 15, 15, 15, 2, 2, 15};
+
+RD_INLINE uint64_t opened(uint64_t v, int at) {   // a 0 put in at this bit
+    const uint64_t low = (1ull << at) - 1;
+    return (v & low) | (v & ~low) << 1;
+}
+RD_INLINE uint64_t bytes2(uint64_t x) {   // eight weights of two bits, a byte each
+    x = (x | x << 24) & 0x000000FF000000FFull;
+    x = (x | x << 12) & 0x000F000F000F000Full;
+    return (x | x << 6) & 0x0303030303030303ull;
+}
+RD_INLINE uint64_t bytes3(uint64_t x) {
+    x = (x | x << 20) & 0x00000FFF00000FFFull;
+    x = (x | x << 10) & 0x003F003F003F003Full;
+    return (x | x << 5) & 0x0707070707070707ull;
+}
+RD_INLINE I16 weightsOf(const Tables& t, uint64_t raw, int n) {
+    const uint64_t two[2] = {n == 2 ? bytes2(raw & 0xFFFF) : bytes3(raw & 0xFFFFFF), n == 2 ? bytes2(raw >> 16 & 0xFFFF) : bytes3(raw >> 24 & 0xFFFFFF)};
+    return __builtin_convertvector(lookup16(t.weights[1 << n], load<U8>(two)), I16);
+}
+RD_INLINE I16 between(const I16& from, const I16& to, const I16& w) { return from + (((to - from) * w + 32) >> 6); }
+
+void decodeTwo(const Tables& t, const u128& b, int mode, int part, Texels& px, uint8_t e[2][2][4]) {
+    const int n = mode == 1 ? 6 : mode == 3 ? 7 : 5, channels = mode == 7 ? 4 : 3;
+    int at = mode == 1 ? 8 : mode == 3 ? 10 : 14;
+    memset(e, 255, 16);
+    for (int c = 0; c < channels; c++) for (int k = 0; k < 4; k++, at += n) e[k >> 1][k & 1][c] = (uint8_t)bits(b, at, n);
+    for (int k = 0; k < 4; k++) {
+        const int p = mode == 1 ? (int)bits(b, at + (k >> 1), 1) : (int)bits(b, at + k, 1);
+        for (int c = 0; c < channels; c++) {
+            const int v = e[k >> 1][k & 1][c] << 1 | p;
+            e[k >> 1][k & 1][c] = (uint8_t)(mode == 1 ? v << 1 | v >> 6 : mode == 3 ? v : v << 2 | v >> 4);
+        }
     }
+    const int w = mode == 1 ? 3 : 2;
+    const uint64_t raw = opened(opened((uint64_t)(b >> (mode == 1 ? 82 : 98)), w - 1), kAnchor[part] * w + w - 1);
+    const I16 ws = weightsOf(t, raw, w), second = __builtin_convertvector(load<I8>(t.inBc[part]), I16);
+    for (int c = 0; c < 4; c++) {
+        if (c == channels) { px.c[c] = every(255); break; }
+        px.c[c] = between(pick(second, every(e[1][0][c]), every(e[0][0][c])), pick(second, every(e[1][1][c]), every(e[0][1][c])), ws);
+    }
+}
+
+void decodeFour(const Tables& t, const u128& b, Texels& px) {
+    const int rot = (int)bits(b, 5, 2);
+    const uint64_t two = opened((uint64_t)(b >> 50) & 0x7FFFFFFF, 1), three = opened((uint64_t)(b >> 81), 2);
+    const bool swapped = bits(b, 7, 1);
+    const I16 w2 = weightsOf(t, two, 2), w3 = weightsOf(t, three, 3), &wc = swapped ? w3 : w2, &wa = swapped ? w2 : w3;
+    for (int c = 0; c < 4; c++) {
+        const int n = c == 3 ? 6 : 5, at = 8 + c * 10, x = (int)bits(b, at, n), y = (int)bits(b, at + n, n);
+        px.c[c] = between(every((int16_t)(x << (8 - n) | x >> (2 * n - 8))), every((int16_t)(y << (8 - n) | y >> (2 * n - 8))), c == 3 ? wa : wc);
+    }
+    if (rot) std::swap(px.c[3], px.c[rot - 1]);
+}
+
+RD_INLINE void extent(const I16& v, int& lo, int& hi) {
+    lo = 255; hi = 0;
+    for (int i = 0; i < 16; i++) { const int x = v[i]; if (x < lo) lo = x; if (x > hi) hi = x; }
 }
 
 void fitted(const Tables& t, uint8_t* block, const u128& b, int mode) {
-    uint8_t px[16][4];
-    bcdec_bc7(block, px, 16);
-    bool opaque = true, same = true;
-    for (int i = 0; i < 16; i++) { opaque &= px[i][3] >= 254; same &= !memcmp(px[i], px[0], 4); }
-    if (same) { solid(block, px[0]); return; }
+    Texels px;
+    uint8_t own[2][2][4];
+    const bool two = mode == 1 || mode == 3 || mode == 7;
+    const int part = two ? (int)bits(b, mode + 1, 6) : 0;
+    if (two) decodeTwo(t, b, mode, part, px, own);
+    else if (mode == 4) decodeFour(t, b, px);
+    else {
+        uint8_t raw[16][4];
+        bcdec_bc7(block, raw, 16);
+        for (int i = 0; i < 16; i++) for (int c = 0; c < 4; c++) px.c[c][i] = raw[i][c];
+    }
+    int lo[4], hi[4];
+    for (int c = 0; c < 4; c++) extent(px.c[c], lo[c], hi[c]);
+    const bool opaque = lo[3] >= 254;
+    if (lo[0] == hi[0] && lo[1] == hi[1] && lo[2] == hi[2] && lo[3] == hi[3]) {
+        const uint8_t c[4] = {(uint8_t)lo[0], (uint8_t)lo[1], (uint8_t)lo[2], (uint8_t)lo[3]};
+        solid(block, c);
+        return;
+    }
+    const I16 all = ~(I16){}, second = __builtin_convertvector(load<I8>(t.inAstc[part]), I16);
+    const int channels = opaque ? 3 : 4;
     Fit best, f;
     f.rgba = !opaque;
     uint8_t e[2][2][4];
-    line(px, 0xFFFF, e[0]);
-    shape(f, 16); tryFit(t, f, px, e, best);
-    if (!opaque) { shape(f, 12); tryFit(t, f, px, e, best); shape(f, 8); tryFit(t, f, px, e, best); }
-    if (mode == 1 || mode == 3 || mode == 7) {
-        const int part = (int)bits(b, mode + 1, 6), m = t.maskOf[part];
-        f.groups = 2; f.seed = t.seedOf[part]; f.mask = m;
-        line(px, (uint32_t)~m & 0xFFFF, e[0]);
-        line(px, (uint32_t)m, e[1]);
-        shape(f, 3); tryFit(t, f, px, e, best);
-        shape(f, 4); tryFit(t, f, px, e, best);
-        shape(f, 6); tryFit(t, f, px, e, best);
-        shape(f, 8); tryFit(t, f, px, e, best);
+    if (two) {
+        f.groups = 2; f.part = part;
+        if (t.same[part]) {   // then BC7's own end colours are the lines already
+            memcpy(e, own, sizeof e);
+            if (opaque) for (int k = 0; k < 4; k++) e[k >> 1][k & 1][3] = 255;
+        }
+        else { line(px, ~second, channels, -1, e[0]); line(px, second, channels, -1, e[1]); }
+        static const uint8_t few[] = {S4, S6, S3, S8};
+        tryShapes(t, f, px, second, e, few, 4, best);
+        f.groups = 1;
+    }
+    if (line(px, all, channels, -1, e[0]) < (float)best.error) {
+        static const uint8_t many[] = {S16, S12, S8};
+        tryShapes(t, f, px, second, e, many, opaque ? 1 : 3, best);
     }
     const int rot = mode == 4 ? (int)bits(b, 5, 2) : 0;
     if (!opaque || rot) {   // one channel with weights of its own: alpha, or the one mode 4 chose
         const int c = rot ? rot - 1 : 3;
-        uint8_t q[16][4];
-        memcpy(q, px, sizeof q);
-        int lo = 255, hi = 0;
-        for (int i = 0; i < 16; i++) { int x = px[i][c]; if (x < lo) lo = x; if (x > hi) hi = x; q[i][c] = 0; }
-        line(q, 0xFFFF, e[0]);
-        e[0][0][c] = (uint8_t)lo; e[0][1][c] = (uint8_t)hi;
-        f.groups = 1; f.ccs = c;
-        shape(f, 4); tryFit(t, f, px, e, best);
-        shape(f, 3); tryFit(t, f, px, e, best);
+        if (line(px, all, channels, c, e[0]) < (float)best.error) {
+            e[0][0][c] = (uint8_t)lo[c]; e[0][1][c] = (uint8_t)hi[c];
+            f.ccs = c;
+            static const uint8_t both[] = {S4, S3};
+            tryShapes(t, f, px, second, e, both, 2, best);
+        }
     }
-    refine(t, px, best);
+    refine(t, px, second, best);
     write(t, best, block);
 }
 
@@ -449,7 +669,7 @@ inline void mode6(const Tables& t, uint8_t* block, const u128& b) {
     int span = 0;
     for (int c = 0; c < 4; c++) { int d = e[1][c] - e[0][c]; span += d * d; }
     if (span >= 7100) { oneGroup(t, block, W16, 64, w, e, true, -1); return; }
-    uint8_t v[16];
+    uint8_t v[20] = {};
     const bool few = span < 1190;
     const uint8_t* to = few ? t.w16to8 : t.w16to12;
     for (int i = 0; i < 16; i++) v[i] = to[(w >> (i * 4)) & 15];
@@ -467,9 +687,7 @@ inline void mode6(const Tables& t, uint8_t* block, const u128& b) {
         for (int c = 0; c < 4; c++) { uint8_t x = e[0][c]; e[0][c] = e[1][c]; e[1][c] = x; }
         for (int i = 0; i < 16; i++) v[i] = to[15 - ((w >> (i * 4)) & 15)];
     }
-    u128 s = 0;
-    pack(t, s, 0, v, 16, 2, 3);
-    oneGroup(t, block, W12, 58, (uint64_t)s, e, true, -1);
+    oneGroup(t, block, W12, 58, (uint64_t)pack(t, v, 16, 2, 3), e, true, -1);
 }
 
 // ---- mode 5: colour and alpha with two bits of weight each ----
