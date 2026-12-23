@@ -175,6 +175,7 @@ public final class MobileUiUpdate {
 
     /** At most every 2 hours, off the main thread. */
     static void checkInBackground(Context context) {
+        if (TestApp.ON) return;   // it runs what was put in
         Context app = context.getApplicationContext();
         String apkStamp = BundledMobileUiMod.bundledVersion(app);
         if (tagVersion(apkStamp) == null) return;   // no mod, or a test build that follows a branch

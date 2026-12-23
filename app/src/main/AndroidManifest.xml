@@ -50,7 +50,7 @@
         android:hasFragileUserData="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app_name"
+        android:label="${appLabel}"
         android:theme="@style/AppTheme">
 
         <!-- Game Mode (Android 12+): tells platform/vendor game services we support the
@@ -136,7 +136,7 @@
         <activity
             android:name=".premium.PremiumActivity"
             android:exported="true"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:screenOrientation="fullUser"
             android:theme="@style/Theme.RimDroid.Premium" />
 
@@ -147,7 +147,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="true"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_midnight"
             android:roundIcon="@mipmap/ic_launcher_midnight">
             <intent-filter>
@@ -160,7 +160,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_graphite"
             android:roundIcon="@mipmap/ic_launcher_graphite">
             <intent-filter>
@@ -173,7 +173,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_amber"
             android:roundIcon="@mipmap/ic_launcher_amber">
             <intent-filter>
@@ -186,7 +186,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_ember"
             android:roundIcon="@mipmap/ic_launcher_ember">
             <intent-filter>
@@ -199,7 +199,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_forest"
             android:roundIcon="@mipmap/ic_launcher_forest">
             <intent-filter>
@@ -212,7 +212,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_violet"
             android:roundIcon="@mipmap/ic_launcher_violet">
             <intent-filter>
@@ -225,7 +225,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_colony"
             android:roundIcon="@mipmap/ic_launcher_colony">
             <intent-filter>
@@ -238,7 +238,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_aurora"
             android:roundIcon="@mipmap/ic_launcher_aurora">
             <intent-filter>
@@ -251,7 +251,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_sunset"
             android:roundIcon="@mipmap/ic_launcher_sunset">
             <intent-filter>
@@ -264,7 +264,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_ocean"
             android:roundIcon="@mipmap/ic_launcher_ocean">
             <intent-filter>
@@ -277,7 +277,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_icefire"
             android:roundIcon="@mipmap/ic_launcher_icefire">
             <intent-filter>
@@ -290,7 +290,7 @@
             android:targetActivity=".premium.PremiumActivity"
             android:exported="true"
             android:enabled="false"
-            android:label="@string/app_short_name"
+            android:label="${appShortLabel}"
             android:icon="@mipmap/ic_launcher_toxic"
             android:roundIcon="@mipmap/ic_launcher_toxic">
             <intent-filter>

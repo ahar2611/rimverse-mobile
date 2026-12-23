@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rimverse Test only (-PtestApp=true), on top of the main manifest for both build types: GameActivity can be
+     started from adb as in src/debug, the real app keeps the shared mod-list links, and nothing goes into the
+     phone's backup. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:allowBackup="false"
+        tools:replace="android:allowBackup">
+        <activity
+            android:name=".GameActivity"
+            android:exported="true"
+            tools:node="merge" />
+        <activity
+            android:name=".premium.ModListLinkActivity"
+            tools:node="remove" />
+    </application>
+</manifest>

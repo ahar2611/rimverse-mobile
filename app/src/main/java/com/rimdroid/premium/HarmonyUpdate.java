@@ -82,6 +82,7 @@ final class HarmonyUpdate {
 
     /** At most every 6 hours, off the main thread. {@code have}: the version the APK carries. */
     static void checkInBackground(Context context, String have) {
+        if (TestApp.ON) return;   // it runs what was put in
         Context app = context.getApplicationContext();
         SharedPreferences p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();

@@ -182,7 +182,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             typing = ime.bottom > 0;
             updateInfoVisibility();
             if (qrCard != null && typing) qrCard.setVisibility(View.GONE);
-            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME && !memoryAsks() ? View.VISIBLE : View.GONE);
+            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME && !memoryAsks() && !TestApp.ON ? View.VISIBLE : View.GONE);
             return insets;
         });
 
@@ -328,12 +328,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             boolean file = s.fromFile();
             s.reset();
             if (file) { pickGameFile(); return; }   // a file that didn't work: pick it (or another) again
+            if (TestApp.noSteam(this)) { show(Mode.WELCOME); return; }
             if (signInOnly) { show(Mode.FORM); return; }
             SteamAccount account = SteamAccount.load(this);
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
             else show(Mode.FORM);
             return;
         }
+        if (TestApp.noSteam(this)) return;
         if (mode == Mode.WELCOME) {
             boolean told = memoryAsks();
             withMemory(() -> {
@@ -543,7 +545,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
 
         // Scanning the code starts the download by itself: a phone with too little memory is asked first.
-        boolean scan = m == Mode.WELCOME && !memoryAsks();
+        boolean scan = m == Mode.WELCOME && !memoryAsks() && !TestApp.ON;
         if (qrCard != null) qrCard.setVisibility(scan && !typing ? View.VISIBLE : View.GONE);
         updateInfoVisibility();
         if (scan && landscape) startQr(); else stopQr();
@@ -580,7 +582,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     // ---- QR sign-in (landscape welcome) ----
 
     private void startQr() {
-        if (qr != null) return;
+        if (qr != null || TestApp.ON) return;
         qrImage.setImageDrawable(null);
         qrWait.setVisibility(View.VISIBLE);
         qr = new SteamQrSignIn(new SteamQrSignIn.Listener() {

@@ -61,7 +61,7 @@ public final class DeviceResults {
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
     /** On by default for beta installs (Dec 19, Lanney; the beta welcome says so, with a one-tap off). */
-    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
+    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta() && !TestApp.ON); }
 
     static void setSwitchedOn(boolean on) {
         prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply();
@@ -70,7 +70,7 @@ public final class DeviceResults {
     }
 
     /** Whether the player has answered (Share, No thanks, or the Settings switch). */
-    static boolean answered() { return prefs().getBoolean(KEY_ASKED, false); }
+    static boolean answered() { return TestApp.ON || prefs().getBoolean(KEY_ASKED, false); }
 
     private static final String KEY_BETA_WELCOME = "pd_beta_welcome_shown";
 
@@ -80,7 +80,7 @@ public final class DeviceResults {
      * one-tap off. Someone who already switched sharing off in Settings keeps it off and isn't asked.
      */
     static boolean betaWelcomeDue() {
-        return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
+        return AppUpdate.beta() && !TestApp.ON && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
     }
 
     static void betaWelcomeShown() {
