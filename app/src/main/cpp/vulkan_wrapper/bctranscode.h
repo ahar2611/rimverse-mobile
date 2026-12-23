@@ -1,4 +1,4 @@
-// BC -> ETC2/EAC block re-encoding for GPUs without BC (see vulkan_wrapper.c, "BC on GPUs without it").
+// BC -> ASTC, ETC2 and EAC block re-encoding for GPUs without BC (see vulkan_wrapper.c, "BC on GPUs without it").
 #ifndef RIMDROID_BCTRANSCODE_H
 #define RIMDROID_BCTRANSCODE_H
 #include <stdint.h>
@@ -16,8 +16,9 @@ typedef struct {
 } RdBcRegion;
 
 // Re-encodes every region, spread over the CPU's cores when there is enough work. Returns the number of
-// blocks done; regions in a format without an encoder here are left as they are.
-uint64_t rd_bc_transcode(const RdBcRegion* regions, uint32_t count);
+// blocks done; regions in a format without an encoder here are left as they are. astc: BC7 images were
+// created as ASTC 4x4 (bc_substitute), not as ETC2.
+uint64_t rd_bc_transcode(const RdBcRegion* regions, uint32_t count, int astc);
 
 #ifdef __cplusplus
 }
