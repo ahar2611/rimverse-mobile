@@ -6,6 +6,10 @@
 // channels from the red and green bytes of those words.
 #include "bctranscode.h"
 
+#include <errno.h>
+#include <pthread.h>
+#include <time.h>
+
 #include <algorithm>
 #include <atomic>
 #include <cstring>
@@ -68,25 +72,22 @@ void block(Kind kind, int bc, uint8_t* blk) {
     else CompressEtc2Rgb(px, (uint64_t*)blk, 1, 4, true);
 }
 
-// A row of blocks: the unit of work the threads share.
+// Blocks that follow each other in memory, at most a piece of them: rows of a picture, cut where they are longer.
 struct Row { uint8_t* data; uint32_t blocks, blockBytes; Kind kind; int bc; };
+const uint32_t PIECE = 4096;
 
-// Upload memory is often not cached for the CPU, where every read waits for the memory itself: whole pieces of a row are
-// read at once and written back at once.
+// Upload memory is often not cached for the CPU, where every read waits for the memory itself: a whole piece is read at
+// once and written back at once.
 void convert(const Row& w) {
-    alignas(64) uint8_t piece[4096];
-    const uint32_t per = (uint32_t)sizeof piece / w.blockBytes;
-    for (uint32_t from = 0; from < w.blocks; from += per) {
-        const uint32_t n = std::min(per, w.blocks - from), bytes = n * w.blockBytes;
-        uint8_t* data = w.data + (size_t)from * w.blockBytes;
-        memcpy(piece, data, bytes);
-        switch (w.kind) {
-            case ASTC_FAST: for (uint32_t b = 0; b < bytes; b += 16) rd_bc7_to_astc(piece + b); break;
-            case R11_FAST: case RG11_FAST: for (uint32_t b = 0; b < bytes; b += 8) rd_bc4_to_eac(piece + b); break;
-            default: for (uint32_t b = 0; b < bytes; b += w.blockBytes) block(w.kind, w.bc, piece + b); break;
-        }
-        memcpy(data, piece, bytes);
+    alignas(64) uint8_t piece[PIECE];
+    const uint32_t bytes = w.blocks * w.blockBytes;
+    memcpy(piece, w.data, bytes);
+    switch (w.kind) {
+        case ASTC_FAST: for (uint32_t b = 0; b < bytes; b += 16) rd_bc7_to_astc(piece + b); break;
+        case R11_FAST: case RG11_FAST: for (uint32_t b = 0; b < bytes; b += 8) rd_bc4_to_eac(piece + b); break;
+        default: for (uint32_t b = 0; b < bytes; b += w.blockBytes) block(w.kind, w.bc, piece + b); break;
     }
+    memcpy(w.data, piece, bytes);
 }
 
 void rows(const RdBcRegion* regions, uint32_t count, bool astc, std::vector<Row>& out) {
@@ -98,8 +99,88 @@ void rows(const RdBcRegion* regions, uint32_t count, bool astc, std::vector<Row>
         uint32_t bytes = (kind == RGB8 || kind == R11 || kind == R11_FAST) ? 8 : 16;
         for (uint32_t s = 0; s < r.slices; s++)
             for (uint32_t y = 0; y < r.bh; y++)
-                out.push_back({ r.data + (size_t)s * r.slicePitch + (size_t)y * r.rowPitch, r.bw, bytes, kind, bc });
+                for (uint32_t x = 0; x < r.bw; x += PIECE / bytes)
+                    out.push_back({ r.data + (size_t)s * r.slicePitch + (size_t)y * r.rowPitch + (size_t)x * bytes,
+                                    std::min(PIECE / bytes, r.bw - x), bytes, kind, bc });
     }
+}
+
+// ---- helper threads ----
+// The engine sends most textures to the GPU a few at a time, 36 KB on average: too little to start threads for, and far too
+// often to do alone (two seconds of a start on an S25). So the helpers stay, asleep, and join in for a fraction of a
+// millisecond. After a few seconds without work they end.
+
+struct Job {
+    const Row* rows;
+    std::vector<uint32_t> cuts;   // where each share of rows begins, and the end
+    std::atomic<uint32_t> next{0};
+    void run() {
+        const uint32_t shares = (uint32_t)cuts.size() - 1;
+        for (uint32_t i; (i = next.fetch_add(1, std::memory_order_relaxed)) < shares;)
+            for (uint32_t r = cuts[i]; r < cuts[i + 1]; r++) convert(rows[r]);
+    }
+};
+
+const unsigned SHARE = 128;       // blocks: 10 to 30 microseconds, so a slow core that takes the last one holds nobody up long
+const unsigned PER_HELPER = 512;  // blocks: less isn't worth waking one more
+const int IDLE_SECONDS = 5;
+
+pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t g_work = PTHREAD_COND_INITIALIZER, g_left = PTHREAD_COND_INITIALIZER;
+Job* g_job;                       // open for helpers; the caller closes it when nothing is left to take
+unsigned g_seats, g_inside, g_alive;
+
+void* helper(void*) {
+    pthread_mutex_lock(&g_mu);
+    for (;;) {
+        if (g_job && g_seats) {
+            Job* job = g_job;
+            g_seats--; g_inside++;
+            pthread_mutex_unlock(&g_mu);
+            job->run();
+            pthread_mutex_lock(&g_mu);
+            if (--g_inside == 0) pthread_cond_broadcast(&g_left);
+            continue;
+        }
+        timespec until;
+        clock_gettime(CLOCK_REALTIME, &until);
+        until.tv_sec += IDLE_SECONDS;
+        if (pthread_cond_timedwait(&g_work, &g_mu, &until) == ETIMEDOUT && !(g_job && g_seats)) break;
+    }
+    g_alive--;
+    pthread_mutex_unlock(&g_mu);
+    return nullptr;
+}
+
+// The job done by this thread and up to `helpers` more.
+void share(Job& job, unsigned helpers) {
+    pthread_mutex_lock(&g_mu);
+    if (g_job || g_inside) helpers = 0;   // another thread's upload has the helpers just now
+    if (helpers) {
+        while (g_alive < helpers) {
+            pthread_attr_t small;
+            pthread_attr_init(&small);
+            pthread_attr_setdetachstate(&small, PTHREAD_CREATE_DETACHED);
+            pthread_attr_setstacksize(&small, 256 * 1024);
+            pthread_t id;
+            const int failed = pthread_create(&id, &small, helper, nullptr);
+            pthread_attr_destroy(&small);
+            if (failed) break;
+            pthread_setname_np(id, "rd-pictures");
+            g_alive++;
+        }
+        g_job = &job;
+        g_seats = helpers;
+        if (helpers >= g_alive) pthread_cond_broadcast(&g_work);
+        else for (unsigned i = 0; i < helpers; i++) pthread_cond_signal(&g_work);
+    }
+    pthread_mutex_unlock(&g_mu);
+    job.run();
+    if (!helpers) return;
+    pthread_mutex_lock(&g_mu);
+    g_job = nullptr;                       // who wakes up only now has nothing to do any more
+    while (g_inside) pthread_cond_wait(&g_left, &g_mu);
+    pthread_mutex_unlock(&g_mu);
 }
 
 }  // namespace
@@ -107,20 +188,18 @@ void rows(const RdBcRegion* regions, uint32_t count, bool astc, std::vector<Row>
 extern "C" uint64_t rd_bc_transcode(const RdBcRegion* regions, uint32_t count, int astc) {
     std::vector<Row> work;
     rows(regions, count, astc != 0, work);
-    uint64_t total = 0, effort = 0;
-    for (const Row& w : work) { total += w.blocks; effort += (uint64_t)w.blocks * (w.kind >= ASTC_FAST ? 1 : 8); }
-    if (total == 0) return 0;
-    auto run = [&work](std::atomic<size_t>* next) {
-        for (size_t i; (i = next->fetch_add(1)) < work.size();) {
-            convert(work[i]);
-        }
-    };
-    std::atomic<size_t> next{0};
-    // Small uploads (a few icons) on the calling thread; a texture's worth spread over the cores.
-    unsigned threads = effort < 32768 ? 1 : std::max(1u, std::min(8u, std::thread::hardware_concurrency()));
-    std::vector<std::thread> pool;
-    for (unsigned t = 1; t < threads; t++) pool.emplace_back(run, &next);
-    run(&next);
-    for (std::thread& t : pool) t.join();
+    if (work.empty()) return 0;
+    Job job;
+    job.rows = work.data();
+    uint64_t total = 0;
+    uint32_t inShare = SHARE;
+    for (uint32_t i = 0; i < work.size(); i++) {
+        if (inShare >= SHARE) { job.cuts.push_back(i); inShare = 0; }
+        inShare += work[i].blocks;
+        total += work[i].blocks;
+    }
+    job.cuts.push_back((uint32_t)work.size());
+    static const unsigned cores = std::max(1u, std::min(8u, std::thread::hardware_concurrency()));
+    share(job, (unsigned)std::min<uint64_t>(cores - 1, total / PER_HELPER));
     return total;
 }
