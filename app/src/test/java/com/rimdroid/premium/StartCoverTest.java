@@ -1,0 +1,36 @@
+package com.rimdroid.premium;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/** The bar while the game is too busy to say how far it is. */
+public class StartCoverTest {
+    @Test public void staysUntilTheModHasBeenSilentForAWhile() {
+        assertEquals(0.4f, StartCover.creep(0.4f, 0, 60_000), 0f);
+        assertEquals(0.4f, StartCover.creep(0.4f, -5, 60_000), 0f);
+    }
+
+    @Test public void alwaysMovesForwardAndNeverArrives() {
+        float before = 0.35f;
+        for (long ms = 1_000; ms <= 49_000; ms += 1_000) {
+            float now = StartCover.creep(0.35f, ms, 60_000);
+            // A bar of 300 dp: every second moves it by at least a dp or so.
+            assertTrue("at " + ms, now - before > 0.003f);
+            assertTrue(now < StartCover.CREEP_END);
+            before = now;
+        }
+        assertTrue(StartCover.creep(0.35f, 600_000, 60_000) <= StartCover.CREEP_END);
+    }
+
+    @Test public void aStartThatTakesLongerThanTheLastStillMoves() {
+        float a = StartCover.creep(0.6f, 20_000, -30_000), b = StartCover.creep(0.6f, 21_000, -30_000);
+        assertTrue(b > a);
+        assertTrue(a > 0.6f);
+    }
+
+    @Test public void aBarPastTheEndStaysWhereItIs() {
+        assertEquals(0.99f, StartCover.creep(0.99f, 30_000, 60_000), 0f);
+    }
+}

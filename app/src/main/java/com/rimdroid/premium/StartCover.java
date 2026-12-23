@@ -55,6 +55,9 @@ public final class StartCover implements Choreographer.FrameCallback {
     /** The bar creeps a few pixels a second: 20 pictures a second show that as well as 120. */
     private static final long FRAME_MS = 50;
     private static final long FADE_MS = 220;
+    /** Nothing new from the mod for this long: the bar goes on by itself, up to {@link #CREEP_END}. */
+    private static final long SILENT_MS = 1_000;
+    static final float CREEP_END = 0.97f, CREEP_MIN_MS = 30_000f;
     private static final long GATE_MAX_MS = 90_000;
     /** No word from the mod this long: it isn't loaded (RimWorld can switch mods off after a crash). */
     private static final long NO_MOD_MIN_MS = 25_000;
@@ -77,8 +80,12 @@ public final class StartCover implements Choreographer.FrameCallback {
     private long modUpMs, lastFrameNs, gateCheckedMs;
     private boolean gatePending, leaving, removed;
     private float shown, target;
+    private int bitsSeen = -1;      // the mod's step and percent, and since when they stand still
+    private long bitsSinceMs;
+    private float bitsAt;           // where the bar stood then
     private int stepShown = -1;
     private boolean gateShown;
+    private final boolean still;    // the phone's animations are off
 
     private StartCover(Activity a, FrameLayout root, Source src) {
         this.a = a;
@@ -176,6 +183,7 @@ public final class StartCover implements Choreographer.FrameCallback {
 
         root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
         shownMs = SystemClock.uptimeMillis();
+        still = Motion.ms(a, 100) == 0;
         // The cover takes every touch, but must never hold the player out of a running game: after a few
         // seconds a tap lets the game through.
         cover.setOnClickListener(v -> {
@@ -218,6 +226,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         float k = leaving ? 14f : 3f;
         shown += (Math.max(target, shown) - shown) * (1f - (float) Math.exp(-k * dt));
         line.set(shown);
+        if (!still) line.light(now - shownMs);
         // Every frame while it leaves (the bar runs full), otherwise only as often as the bar needs.
         if (leaving) Choreographer.getInstance().postFrameCallback(this);
         else Choreographer.getInstance().postFrameCallbackDelayed(this, FRAME_MS);
@@ -254,6 +263,14 @@ public final class StartCover implements Choreographer.FrameCallback {
         if (settled && bridge >= 5) {
             step = (flags >>> 24) & 3;
             t = ((flags >>> 16) & 0x7F) / 100f;
+            int bits = flags >>> 16;
+            if (bits != bitsSeen) {
+                bitsSeen = bits;
+                bitsSinceMs = now;
+                bitsAt = Math.max(t, target);
+            } else if (now - bitsSinceMs > SILENT_MS) {
+                t = creep(bitsAt, now - bitsSinceMs - SILENT_MS, shownMs + lastDoneMs - bitsSinceMs);
+            }
         } else if (!modUp) {
             step = 0;
             t = 0.08f * ease((now - shownMs) / (float) Math.max(1500, lastInitMs));
@@ -298,6 +315,20 @@ public final class StartCover implements Choreographer.FrameCallback {
         if (noMod) android.util.Log.w("RimDroid/StartCover", "the mod has not checked in: letting the game through");
         boolean timedOut = noMod || now - shownMs > TIMEOUT_MS;
         if ((done && !gatePending) || timedOut) leave(quick, done && !timedOut && !fallback, now);
+    }
+
+    /**
+     * The bar while the mod can't say how far it is: the game's main thread does one long piece of work (44 to 49
+     * seconds on a realme 10 with 67 mods, Dec 24), and a line that stood still for that long looked frozen.
+     * It goes on more and more slowly from {@code from} and never reaches the end by itself.
+     *
+     * @param silentMs how long nothing came
+     * @param leftMs   what the last start needed from there, may be negative
+     */
+    static float creep(float from, long silentMs, long leftMs) {
+        if (from >= CREEP_END || silentMs <= 0) return from;
+        float pace = Math.max(CREEP_MIN_MS, Math.min(90_000f, leftMs));
+        return CREEP_END - (CREEP_END - from) * (float) Math.exp(-1.6f * silentMs / pace);
     }
 
     private static float ease(float x) {
@@ -376,15 +407,19 @@ public final class StartCover implements Choreographer.FrameCallback {
         } catch (Throwable ignored) {}
     }
 
-    /** The thin bar: a faint track and a cream fill with round ends. */
-    private static final class Line extends Drawable {
+    /** The thin bar: a faint track and a cream fill with round ends, and a soft light that runs along it as long as it loads. */
+    static final class Line extends Drawable {
         private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private static final int LIGHT_MS = 1_800;
         private final RectF r = new RectF();
-        private float f;
+        private final Paint light = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Matrix move = new android.graphics.Matrix();
+        private android.graphics.LinearGradient sweep;
+        private float f, at = -1f;
 
         Line() {
             track.setColor(0x29F3EFE6);
-            fill.setColor(CREAM);
+            fill.setColor(0xCCF3EFE6);   // room for the light to show
         }
 
         void set(float v) {
@@ -393,6 +428,13 @@ public final class StartCover implements Choreographer.FrameCallback {
             invalidateSelf();
         }
 
+        void light(long ms) {
+            at = ms % LIGHT_MS / (float) LIGHT_MS;
+            invalidateSelf();
+        }
+
+        @Override protected void onBoundsChange(android.graphics.Rect b) { sweep = null; }
+
         @Override public void draw(Canvas c) {
             android.graphics.Rect b = getBounds();
             float rad = b.height() / 2f;
@@ -400,6 +442,26 @@ public final class StartCover implements Choreographer.FrameCallback {
             c.drawRoundRect(r, rad, rad, track);
             r.right = b.left + Math.max(b.height(), b.width() * Math.min(1f, f));
             c.drawRoundRect(r, rad, rad, fill);
+            if (at < 0 || b.width() == 0) return;
+            float w = b.width() * 0.28f;
+            if (sweep == null) {
+                sweep = new android.graphics.LinearGradient(0, 0, w, 0, new int[]{0x00FFFFFF, 0xFFFFFFFF, 0x00FFFFFF}, null,
+                        android.graphics.Shader.TileMode.CLAMP);
+                light.setShader(sweep);
+            }
+            float x = b.left - w + at * (b.width() + w);
+            move.setTranslate(x, 0);
+            sweep.setLocalMatrix(move);
+            // Bright on the full part, faint on the empty one.
+            float edge = r.right;
+            lit(c, b, Math.max(b.left, x), Math.min(edge, x + w), 0xFF);
+            lit(c, b, Math.max(edge, x), Math.min(b.right, x + w), 0x3C);
+        }
+
+        private void lit(Canvas c, android.graphics.Rect b, float from, float to, int alpha) {
+            if (to <= from) return;
+            light.setAlpha(alpha);
+            c.drawRect(from, b.top, to, b.bottom, light);
         }
 
         @Override public void setAlpha(int alpha) {}
