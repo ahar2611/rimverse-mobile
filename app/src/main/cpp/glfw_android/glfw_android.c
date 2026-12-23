@@ -225,7 +225,15 @@ static _Atomic unsigned long long g_stutters;   // gaps over 100 ms since start,
 // made it, not the one that came after.
 #define STUTTER_RING 64
 static unsigned long long g_stutterStartNs[STUTTER_RING];
+// Which thread the stutter probe measures: the game's own, or until that is known the one that presents.
+// The thread that starts .NET is neither: the engine runs the game on another one (S25, 2026-12-22).
+static _Atomic int g_presentTid;
+API int rd_game_tid(void) {
+    int t = g_gameTid;
+    return t ? t : g_presentTid;
+}
 API void rd_frame_tick(void) {
+    if (!g_presentTid) g_presentTid = gettid();
     g_frames++;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);

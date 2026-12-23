@@ -267,6 +267,8 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(this::offerNewCopy, 1100);
+            ui.postDelayed(() -> askPlayedMods(false), 1200);
             ui.postDelayed(this::reportNews, 1500);
         };
         if (splashUp) afterSplash = show; else show.run();
@@ -1025,10 +1027,57 @@ public class PremiumActivity extends AppCompatActivity {
                     ? getString(R.string.pd_menu_continue_last) : getString(R.string.pd_menu_continue, model.colonyName), this::playLatest);
         // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
         if (SettingsPage.devMode()) sheet.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassic(null));
+        if (model != null && model.copies.size() > 1)
+            sheet.item(R.drawable.ic_pd_s_archive, getString(R.string.pd_copies_title), this::showCopies);
         // Another copy of the game comes the same way as the first: our own Steam setup screen.
         sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () ->
                 startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)));
         sheet.show();
+    }
+
+    /** The game copies on this phone: a tap makes one the copy Home plays. */
+    private void showCopies() {
+        if (model == null || model.instance == null) return;
+        Sheet sheet = new Sheet(this, getString(R.string.pd_copies_title)).message(getString(R.string.pd_copies_meta));
+        for (GameInstance gi : model.copies) {
+            boolean now = gi.getName().equals(model.instance.getName());
+            sheet.option(GameCopies.label(gi), now, () -> { if (!now) switchCopy(gi); });
+        }
+        sheet.show();
+    }
+
+    private void switchCopy(GameInstance gi) {
+        LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            HomeModel m = HomeModel.load();
+            Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
+            ColonyWidget.updateAll(app, m);
+            ui.post(() -> {
+                AppShortcuts.publish(app, m);
+                if (isFinishing()) return;
+                bind(m, hero);
+                say(getString(R.string.pd_copies_now, GameCopies.label(gi)), Haptics.SUCCESS);
+            });
+        }, "rd-home").start();
+    }
+
+    /** A second game copy was added: Home kept the one it had, so it says so once and offers the new one. */
+    private void offerNewCopy() {
+        String name = GameCopies.waiting();
+        if (name == null || model == null || model.instance == null || isFinishing() || launching || !PAGE_HOME.equals(page)
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                || InstanceShortcuts.isGameRunning(this) || sheetUp()) return;   // next time
+        GameInstance added = null;
+        for (GameInstance gi : model.copies) if (gi.getName().equals(name)) added = gi;
+        if (added == null || added.getName().equals(model.instance.getName())) { GameCopies.offered(); return; }
+        GameInstance copy = added;
+        new Sheet(this, getString(R.string.pd_copy_new_title)).icon(R.drawable.ic_pd_s_archive, Sheet.TINT_OK)
+                .message(getString(R.string.pd_copy_new_meta, GameCopies.label(copy)))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .confirm(getString(R.string.pd_copy_new_yes), false, () -> switchCopy(copy))
+                .onClose(GameCopies::offered)
+                .show();
     }
 
     private Glass note;
@@ -1165,6 +1214,8 @@ public class PremiumActivity extends AppCompatActivity {
             BundledMobileUiMod.sync(app, gameDir);
             if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
+            // On its own: reading a long mod list must not hold the start up.
+            new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
@@ -1180,7 +1231,7 @@ public class PremiumActivity extends AppCompatActivity {
                 // happens unseen, and the game's cover comes up out of the black (StartCover).
                 dipToBlack(() -> {
                     if (isFinishing()) return;
-                    CrashWatch.started(gi);
+                    CrashWatch.started(app, gi);
                     startActivity(game);
                     overridePendingTransition(0, 0);
                 });
@@ -1286,6 +1337,7 @@ public class PremiumActivity extends AppCompatActivity {
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
+                else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
@@ -1381,6 +1433,31 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * D15: for people who share since before results named the Workshop mods. Keep it on adds them; closing
+     * the sheet leaves things as they were, without the mods ({@link PlayedMods#sheetDue}).
+     */
+    private void askPlayedMods(boolean afterGame) {
+        if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+        if (model == null || model.instance == null || !model.instance.isInstalled() || launching || InstanceShortcuts.isGameRunning(this)) return;
+        long game = DeviceResults.lastSeen();
+        if (sheetUp() || !PlayedMods.sheetDue(afterGame, game)) return;
+        boolean[] answered = { false };
+        new Sheet(this, getString(R.string.pd_dm_title)).icon(R.drawable.ic_pd_s_puzzle, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_dm_meta))
+                .other(getString(R.string.pd_bw_no), () -> {
+                    answered[0] = true;
+                    DeviceResults.setSwitchedOn(false);
+                    say(getString(R.string.pd_bw_off_done));
+                })
+                .confirm(getString(R.string.pd_bw_yes), false, () -> {
+                    answered[0] = true;
+                    DeviceResults.setSwitchedOn(true);
+                })
+                .onClose(() -> { if (!answered[0]) PlayedMods.sheetClosed(game); })
+                .show();
+    }
+
     /** The last game ran slow (DeviceResults.slowTipDue): one tap puts the game on Battery (30 fps, steadier). */
     private void slowTip(int avg, int low) {
         new Sheet(this, getString(R.string.pd_slow_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
@@ -1418,9 +1495,12 @@ public class PremiumActivity extends AppCompatActivity {
         // Every rebuilt screen looks for a crash: one sheet on this one, and none after it was closed.
         if (crashSheet || CrashWatch.open() == null) return;
         crashSheet = true;
-        Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
-                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again
-                        : autosave == null ? R.string.pd_crash_meta_no_save : R.string.pd_crash_meta))
+        // L16: a game the phone closed for memory says so, or players blame a mod for it.
+        StringBuilder why = new StringBuilder();
+        for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
+        Sheet sh = new Sheet(this, getString(crash.cause.title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+                .message(why)
+                .wide()   // sideways a narrow card with large text was all message, the rows out of sight
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
@@ -1437,7 +1517,20 @@ public class PremiumActivity extends AppCompatActivity {
         send.setOnCheckedChangeListener((b, on) -> CrashWatch.setSends(on));
         android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
         row.setOnClickListener(v -> send.toggle());
-        sh.content(row);
+        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) {
+            // In the content, not one of the sheet's own rows: those close it, and closing it is an answer.
+            android.widget.LinearLayout rows = new android.widget.LinearLayout(this);
+            rows.setOrientation(android.widget.LinearLayout.VERTICAL);
+            // Closing the card sends what happened, so the switch for it has to be in sight without
+            // scrolling: first where the screen is short.
+            boolean port = PdUi.portrait(this);
+            if (!port) PdUi.addRow(rows, row);
+            PdUi.addRow(rows, BackgroundLimit.row(this));
+            if (port) PdUi.addRow(rows, row);
+            sh.content(rows);
+        } else {
+            sh.content(row);
+        }
         // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
         // loaded its own model yet, and then nothing would be sent (launcher-1219c).
         GameInstance gi = crashed != null ? crashed : instance();

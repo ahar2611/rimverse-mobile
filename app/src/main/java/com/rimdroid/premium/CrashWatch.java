@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import com.rimdroid.LauncherPreferences;
+import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.ModList;
 
@@ -40,6 +41,12 @@ final class CrashWatch {
     private static final String KEY_OPEN_AT = "pd_crash_open_at";
     private static final String KEY_OPEN_BAD = "pd_crash_open_bad";
     private static final String KEY_OPEN_QUIET = "pd_crash_open_quiet";   // "Send what happened" was turned off for it
+    private static final String KEY_OPEN_CAUSE = "pd_crash_open_cause";   // a Cause's name
+    /** How the phone limited us in the background when Play was tapped ({@link BackgroundLimit}): of the
+     *  running game, the one just ended, and the last one that crashed (for its report). */
+    private static final String KEY_BACKGROUND = "pd_crash_background";
+    private static final String KEY_END_BACKGROUND = "pd_crash_last_background";
+    private static final String KEY_CRASH_BACKGROUND = "pd_crash_report_background";
     /** The offer is about the game just played: a day later it isn't made any more. */
     private static final long OPEN_MS = 24 * 60 * 60_000L;
     private static final String KEY_SAFE_ORDER = "pd_crash_safe_order";
@@ -52,12 +59,54 @@ final class CrashWatch {
     /** The mods kept in a run without extra mods, besides the game and its expansions. */
     private static final String[] KEEP = { "brrainz.harmony", BundledMobileUiMod.PACKAGE_ID };
 
+    /**
+     * L16: why the game was closed, as far as the sheet says it. Memory comes in three kinds: Android
+     * says so, a phone that can't name it (then it is only likely), and Android 17's limit for one app.
+     */
+    enum Cause {
+        OTHER(R.string.pd_crash_title, 0),
+        MEMORY(R.string.pd_crash_mem_title, R.string.pd_crash_mem_meta),
+        MEMORY_LIKELY(R.string.pd_crash_memp_title, R.string.pd_crash_memp_meta),
+        MEMORY_LIMIT(R.string.pd_crash_lim_title, R.string.pd_crash_lim_meta);
+
+        final int title, meta;
+        Cause(int title, int meta) { this.title = title; this.meta = meta; }
+
+        /** From {@link CrashWatch#reasonName}. */
+        static Cause of(String reason) {
+            if ("LOW_MEMORY".equals(reason)) return MEMORY;
+            if ("LOW_MEMORY_LIKELY".equals(reason)) return MEMORY_LIKELY;
+            if ("MEMORY_LIMIT".equals(reason)) return MEMORY_LIMIT;
+            return OTHER;
+        }
+
+        /** From its own name, as kept in the preferences. */
+        static Cause named(String name) {
+            for (Cause c : values()) if (c.name().equals(name)) return c;
+            return OTHER;
+        }
+    }
+
     /** What the last game's end looked like. */
     static final class Crash {
         final String instance;
         /** Two quick crashes in a row: lead with the run without extra mods. */
         final boolean startsBadly;
-        Crash(String instance, boolean startsBadly) { this.instance = instance; this.startsBadly = startsBadly; }
+        final Cause cause;
+        Crash(String instance, boolean startsBadly, Cause cause) {
+            this.instance = instance;
+            this.startsBadly = startsBadly;
+            this.cause = cause;
+        }
+
+        /** The sheet's sentences, a line each: why it closed, when we know, then the way back in. */
+        int[] lines(boolean autosave) {
+            int next = startsBadly ? R.string.pd_crash_meta_again
+                    : autosave ? R.string.pd_crash_meta
+                    // After a memory kill there is nothing to find out about a mod.
+                    : cause == Cause.OTHER ? R.string.pd_crash_meta_no_save : 0;
+            return cause.meta == 0 ? new int[] { next } : next == 0 ? new int[] { cause.meta } : new int[] { cause.meta, next };
+        }
     }
 
     private CrashWatch() {}
@@ -70,10 +119,21 @@ final class CrashWatch {
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); }
 
     /** Play: the game is about to start. */
-    static void started(GameInstance gi) {
+    static void started(Context c, GameInstance gi) {
         prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
+                .putString(KEY_BACKGROUND, BackgroundLimit.state(c))
                 .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply();
     }
+
+    /** How the phone limited us in the game just ended, once ({@link BackgroundLimit}); null when unknown. */
+    static String takeBackground() {
+        String b = prefs().getString(KEY_END_BACKGROUND, null);
+        prefs().edit().remove(KEY_END_BACKGROUND).apply();
+        return b;
+    }
+
+    /** The same for the last crash, for its report. */
+    static String crashBackground() { return prefs().getString(KEY_CRASH_BACKGROUND, null); }
 
     /** The player closed the crash sheet, whichever way: it doesn't come back. */
     static void answered() { prefs().edit().remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply(); }
@@ -93,7 +153,7 @@ final class CrashWatch {
         String instance = p.getString(KEY_OPEN, null);
         if (instance == null || !switchedOn()) return null;
         if (System.currentTimeMillis() - p.getLong(KEY_OPEN_AT, 0) > OPEN_MS) { answered(); return null; }
-        return new Crash(instance, p.getBoolean(KEY_OPEN_BAD, false));
+        return new Crash(instance, p.getBoolean(KEY_OPEN_BAD, false), Cause.named(p.getString(KEY_OPEN_CAUSE, null)));
     }
 
     /**
@@ -105,17 +165,22 @@ final class CrashWatch {
         long started = p.getLong(KEY_STARTED, 0);
         String instance = p.getString(KEY_INSTANCE, null);
         if (started == 0 || instance == null) return open();
-        p.edit().remove(KEY_STARTED).remove(KEY_INSTANCE).remove(KEY_END).remove(KEY_END_AT).apply();
+        String background = p.getString(KEY_BACKGROUND, null);
+        p.edit().remove(KEY_STARTED).remove(KEY_INSTANCE).remove(KEY_END).remove(KEY_END_AT)
+                .remove(KEY_BACKGROUND).putString(KEY_END_BACKGROUND, background).apply();
 
         ApplicationExitInfo end = lastGameExit(c, started);
         if (end == null) return null;   // no record: say nothing rather than guess
-        boolean crashed = isCrash(end);
+        String reason = reasonName(end);
+        String pretend = pretend(c);
+        if (pretend != null) reason = pretend;
+        boolean crashed = pretend != null || isCrash(end);
         // For the session summary and a crash report: how this game ended, in a few words.
         p.edit().putString(KEY_END, crashed ? describe(end) : "")
                 .putLong(KEY_END_AT, end.getTimestamp() - started).apply();
         keepTrace(c, crashed ? end : null);
         keepTrail(c, crashed, started);
-        if (crashed) p.edit().putString(KEY_END_REASON, reasonName(end)).putString(KEY_END_SUMMARY, describe(end))
+        if (crashed) p.edit().putString(KEY_CRASH_BACKGROUND, background).putString(KEY_END_REASON, reason).putString(KEY_END_SUMMARY, describe(end))
                 .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
@@ -128,9 +193,29 @@ final class CrashWatch {
         int count = quick ? p.getInt(KEY_QUICK, 0) + 1 : 0;
         p.edit().putInt(KEY_QUICK, count).apply();
         if (!switchedOn()) return null;
+        Cause cause = Cause.of(reason);
         p.edit().putString(KEY_OPEN, instance).putLong(KEY_OPEN_AT, System.currentTimeMillis())
-                .putBoolean(KEY_OPEN_BAD, count >= 2).remove(KEY_OPEN_QUIET).apply();
-        return new Crash(instance, count >= 2);
+                .putBoolean(KEY_OPEN_BAD, count >= 2).putString(KEY_OPEN_CAUSE, cause.name())
+                .remove(KEY_OPEN_QUIET).apply();
+        return new Crash(instance, count >= 2, cause);
+    }
+
+    /**
+     * Test builds only: files/pretend-crash names the reason ("LOW_MEMORY_LIKELY") the next end of the game
+     * counts as, once. An emulator never runs out of memory, and it may name its memory kills.
+     */
+    private static String pretend(Context c) {
+        if ((c.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return null;
+        File f = new File(c.getFilesDir(), "pretend-crash");
+        if (!f.isFile()) return null;
+        try {
+            String s = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8).trim();
+            return s.isEmpty() ? null : s;
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            f.delete();
+        }
     }
 
     private static final String KEY_END = "pd_crash_last_end";
