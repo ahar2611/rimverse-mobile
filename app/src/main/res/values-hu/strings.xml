@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Jelszó</string>
     <string name="pd_w_sign_in">Bejelentkezés</string>
     <string name="pd_w_form_title">Bejelentkezés Steammel</string>
-    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőit egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
+    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőjét (.sh), akár többet is egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
     <string name="pd_w_copy_pick">Fájl kiválasztása</string>
     <string name="pd_w_back">Vissza</string>
     <string name="pd_w_approve_title">Hagyd jóvá a Steam alkalmazásban</string>
@@ -1082,6 +1082,9 @@
     <string name="pd_s_no_room_file">Nincs elég hely ezen a telefonon ehhez a fájlhoz és a belőle kicsomagolt játékhoz: %1$s szabad. Szabadíts fel helyet, aztán próbáld újra.</string>
     <string name="pd_s_no_room">Nincs elég hely ezen a telefonon. A RimWorldnek legalább 1,3 GB kell, kiegészítőkkel több, és %1$s szabad. Szabadíts fel helyet, aztán próbáld újra.</string>
     <string name="pd_s_failed_file">%1$s. Válaszd ki újra a RimWorld-fájlt, vagy egy másikat.</string>
+    <string name="pd_s_file_no_game">Ebben a fájlban nincs linuxos RimWorld</string>
+    <string name="pd_s_file_parts">Ez a játékmásolat nem teljes</string>
+    <string name="pd_s_file_damaged">Ez a fájl sérült vagy hiányos</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Jelentkezz be a GOG-os e-mail-címeddel és jelszavaddal. A Google-, Facebook- vagy más összekapcsolt fiókon keresztüli bejelentkezés nem fejeződhet be alkalmazáson belül: előbb állíts be GOG-jelszót (gog.com, Bejelentkezés, Jelszó visszaállítása).</string>
     <string name="pd_gog_opening">A GOG megnyitása…</string>

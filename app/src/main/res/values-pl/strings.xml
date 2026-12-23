@@ -1090,7 +1090,7 @@
     <string name="pd_w_password">Hasło</string>
     <string name="pd_w_sign_in">Zaloguj</string>
     <string name="pd_w_form_title">Zaloguj się przez Steam</string>
-    <string name="pd_w_copy_meta">Wybierz zip z RimWorld 1.7 na Linuksa (np. skopiowany z PC) albo instalatory GOG na Linuksa w zipie. Aplikacja kopiuje go i instaluje, więc potrzebuje miejsca na plik i na grę.</string>
+    <string name="pd_w_copy_meta">Wybierz zip z RimWorld 1.7 na Linuksa (np. skopiowany z PC) albo instalator GOG na Linuksa (.sh), także kilka w jednym zipie. Aplikacja kopiuje go i instaluje, więc potrzebuje miejsca na plik i na grę.</string>
     <string name="pd_w_copy_pick">Wybierz plik</string>
     <string name="pd_w_back">Wstecz</string>
     <string name="pd_w_approve_title">Zatwierdź w aplikacji Steam</string>
@@ -1128,6 +1128,9 @@
     <string name="pd_s_no_room_file">Za mało miejsca w tym telefonie na ten plik i rozpakowaną z niego grę: wolne jest %1$s. Zwolnij miejsce i spróbuj ponownie.</string>
     <string name="pd_s_no_room">Za mało miejsca w tym telefonie. RimWorld potrzebuje co najmniej 1,3 GB, więcej z dodatkami, a wolne jest %1$s. Zwolnij miejsce i spróbuj ponownie.</string>
     <string name="pd_s_failed_file">%1$s. Wybierz ponownie plik RimWorld albo inny.</string>
+    <string name="pd_s_file_no_game">W tym pliku nie ma RimWorld na Linuksa</string>
+    <string name="pd_s_file_parts">Ta kopia gry jest niekompletna</string>
+    <string name="pd_s_file_damaged">Ten plik jest uszkodzony lub niekompletny</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Zaloguj się e-mailem i hasłem GOG. Logowanie przez Google, Facebooka lub inne połączone konto nie może się zakończyć w aplikacji: najpierw ustaw hasło GOG (gog.com, Zaloguj się, Resetowanie hasła).</string>
     <string name="pd_gog_opening">Otwieram GOG…</string>

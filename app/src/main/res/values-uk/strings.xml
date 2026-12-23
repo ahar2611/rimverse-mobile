@@ -1090,7 +1090,7 @@
     <string name="pd_w_password">Пароль</string>
     <string name="pd_w_sign_in">Увійти</string>
     <string name="pd_w_form_title">Увійти через Steam</string>
-    <string name="pd_w_copy_meta">Обери zip із RimWorld 1.7 для Linux (наприклад, скопійований із ПК) або Linux-інсталятори GOG у zip. Застосунок копіює й встановлює його, тож потрібне місце і для файлу, і для гри.</string>
+    <string name="pd_w_copy_meta">Обери zip із RimWorld 1.7 для Linux (наприклад, скопійований із ПК) або Linux-інсталятор GOG (.sh), можна кілька в одному zip. Застосунок копіює й встановлює його, тож потрібне місце і для файлу, і для гри.</string>
     <string name="pd_w_copy_pick">Обрати файл</string>
     <string name="pd_w_back">Назад</string>
     <string name="pd_w_approve_title">Підтверди в застосунку Steam</string>
@@ -1128,6 +1128,9 @@
     <string name="pd_s_no_room_file">На цьому телефоні замало місця для цього файлу й розпакованої з нього гри: вільно %1$s. Звільни місце й спробуй ще раз.</string>
     <string name="pd_s_no_room">На цьому телефоні замало місця. RimWorld потрібно щонайменше 1,3 ГБ, більше з доповненнями, а вільно %1$s. Звільни місце й спробуй ще раз.</string>
     <string name="pd_s_failed_file">%1$s. Обери файл RimWorld ще раз або інший.</string>
+    <string name="pd_s_file_no_game">У цьому файлі немає RimWorld для Linux</string>
+    <string name="pd_s_file_parts">Ця копія гри неповна</string>
+    <string name="pd_s_file_damaged">Цей файл пошкоджений або неповний</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Увійди за допомогою e-mail і пароля GOG. Вхід через Google, Facebook чи інший пов\'язаний обліковий запис не завершується всередині застосунку: спершу задай пароль GOG (gog.com, Увійти, Скидання пароля).</string>
     <string name="pd_gog_opening">Відкриваємо GOG…</string>

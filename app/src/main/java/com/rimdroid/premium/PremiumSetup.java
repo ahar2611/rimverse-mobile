@@ -422,7 +422,9 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                         if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
                                 app.getString(com.rimdroid.R.string.pd_dl_game_ready), app.getString(com.rimdroid.R.string.pd_dl_tap_to_play));
                     } else {
-                        fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
+                        String why = i.getStringExtra(InstallerService.EXTRA_MESSAGE);
+                        if (fromFile && GameFileError.of(why) == GameFileError.PARTS_MISSING) dropCopy(name, why);
+                        else fail(why);
                     }
                 }
             };
@@ -432,6 +434,29 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(installReceiver, f, Context.RECEIVER_NOT_EXPORTED);
             else app.registerReceiver(installReceiver, f);
         });
+    }
+
+    /**
+     * The installer leaves a copy with parts of the game missing where it is, as the one Home plays,
+     * so the player can add the files. Nothing in these screens can do that: Home would offer a Play
+     * that can't work, also after a good copy was added. So it goes again, with the room it took, and
+     * Home keeps the copy it had. The file it came from stays.
+     */
+    private void dropCopy(String name, String why) {
+        com.rimdroid.LauncherPreferences.requireSingleton().setLastInstanceName(previousLast != null ? previousLast : "");
+        new Thread(() -> {
+            // Walked without following links: only what is inside the copy itself.
+            try (java.util.stream.Stream<java.nio.file.Path> all =
+                         java.nio.file.Files.walk(AppStorage.requireSingleton().getInstanceDir(name).toPath())) {
+                all.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+            } catch (java.io.IOException | RuntimeException e) {
+                Log.w(TAG, "an incomplete copy stayed", e);
+            }
+            main.post(() -> {
+                com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
+                fail(why);
+            });
+        }, "rd-premium-drop").start();
     }
 
     /** Room a first download needs at the least: the game (about 1 GB) and some to spare.

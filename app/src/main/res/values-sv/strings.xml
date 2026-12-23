@@ -1044,7 +1044,7 @@
     <string name="pd_w_password">Lösenord</string>
     <string name="pd_w_sign_in">Logga in</string>
     <string name="pd_w_form_title">Logga in med Steam</string>
-    <string name="pd_w_copy_meta">Välj en zip med RimWorld 1.7 för Linux (kopierad från en PC, till exempel), eller GOG:s Linux-installationsprogram i en zip. Appen kopierar in och installerar den, så den behöver utrymme för filen och spelet.</string>
+    <string name="pd_w_copy_meta">Välj en zip med RimWorld 1.7 för Linux (kopierad från en PC, till exempel), eller GOG:s Linux-installationsprogram (.sh), eller flera i en zip. Appen kopierar in och installerar den, så den behöver utrymme för filen och spelet.</string>
     <string name="pd_w_copy_pick">Välj filen</string>
     <string name="pd_w_back">Tillbaka</string>
     <string name="pd_w_approve_title">Godkänn i Steam-appen</string>
@@ -1082,6 +1082,9 @@
     <string name="pd_s_no_room_file">Inte tillräckligt med utrymme på telefonen för den här filen och spelet som packas upp från den: %1$s är ledigt. Frigör utrymme och försök sedan igen.</string>
     <string name="pd_s_no_room">Inte tillräckligt med utrymme på telefonen. RimWorld behöver minst 1,3 GB, mer med expansioner, och %1$s är ledigt. Frigör utrymme och försök sedan igen.</string>
     <string name="pd_s_failed_file">%1$s. Välj RimWorld-filen igen, eller en annan.</string>
+    <string name="pd_s_file_no_game">Det finns inget RimWorld för Linux i den här filen</string>
+    <string name="pd_s_file_parts">Den här kopian av spelet är inte komplett</string>
+    <string name="pd_s_file_damaged">Filen är skadad eller inte komplett</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Logga in med din e-postadress och ditt lösenord för GOG. En inloggning via Google, Facebook eller ett annat länkat konto kan inte slutföras inuti en app: skapa först ett GOG-lösenord (gog.com, Logga in, Återställ lösenord).</string>
     <string name="pd_gog_opening">Öppnar GOG…</string>

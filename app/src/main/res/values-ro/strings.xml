@@ -1067,7 +1067,7 @@
     <string name="pd_w_password">Parolă</string>
     <string name="pd_w_sign_in">Conectează-te</string>
     <string name="pd_w_form_title">Conectare cu Steam</string>
-    <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programele de instalare Linux de la GOG într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
+    <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programul de instalare Linux de la GOG (.sh), ori mai multe într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
     <string name="pd_w_copy_pick">Alege fișierul</string>
     <string name="pd_w_back">Înapoi</string>
     <string name="pd_w_approve_title">Aprobă în aplicația Steam</string>
@@ -1105,6 +1105,9 @@
     <string name="pd_s_no_room_file">Nu e destul spațiu pe telefon pentru acest fișier și jocul despachetat din el: liber e %1$s. Eliberează spațiu, apoi încearcă din nou.</string>
     <string name="pd_s_no_room">Nu e destul spațiu pe telefon. RimWorld are nevoie de cel puțin 1,3 GB, mai mult cu extensiile, iar liber e %1$s. Eliberează spațiu, apoi încearcă din nou.</string>
     <string name="pd_s_failed_file">%1$s. Alege din nou fișierul RimWorld sau altul.</string>
+    <string name="pd_s_file_no_game">În acest fișier nu este RimWorld pentru Linux</string>
+    <string name="pd_s_file_parts">Această copie a jocului nu este completă</string>
+    <string name="pd_s_file_damaged">Acest fișier este deteriorat sau incomplet</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Conectează-te cu e-mailul și parola GOG. O conectare prin Google, Facebook sau alt cont asociat nu se poate finaliza într-o aplicație: setează întâi o parolă GOG (gog.com, Conectare, Resetare parolă).</string>
     <string name="pd_gog_opening">Se deschide GOG…</string>
