@@ -1280,6 +1280,14 @@
     <string name="pd_crash_meta_again">See peatus käivitamisel kaks korda. Üks käivitus ainult põhimodidega paneb selle tavaliselt tööle.</string>
     <string name="pd_crash_restore">Laadi automaatsalvestus</string>
     <string name="pd_crash_no_mods">Ainult põhimodid</string>
+    <string name="pd_crash_mem_title">Su telefonil sai mälu otsa</string>
+    <string name="pd_crash_mem_meta">See sulges mängu, et ruumi teha. Abi võib olla teiste rakenduste sulgemisest enne mängimist.</string>
+    <string name="pd_crash_memp_title">Su telefon sulges mängu</string>
+    <string name="pd_crash_memp_meta">Tõenäoliselt sai mälu otsa. Abi võib olla teiste rakenduste sulgemisest enne mängimist.</string>
+    <string name="pd_crash_lim_title">Mäng kasutas liiga palju mälu</string>
+    <string name="pd_crash_lim_meta">Android piirab, kui palju mälu üks rakendus kasutada tohib, ja sulges seetõttu mängu.</string>
+    <string name="pd_crash_free">Lase Rimverse\'il piiranguteta töötada</string>
+    <string name="pd_crash_free_meta">Avab telefoni seaded Rimverse\'i jaoks. Vali „Aku“ ja siis „Piiranguteta“.</string>
     <string name="pd_crash_not_now">Mitte praegu</string>
     <string name="pd_set_crash_recovery">Paku pärast kokkujooksmist taastamist</string>
     <string name="pd_set_seamless">Sujuv käivitus</string>

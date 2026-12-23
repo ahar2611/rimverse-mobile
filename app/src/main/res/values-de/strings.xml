@@ -1280,6 +1280,14 @@
     <string name="pd_crash_meta_again">Es ist beim Start zweimal stehen geblieben. Ein Start nur mit den Kern-Mods bringt es meist wieder ans Laufen.</string>
     <string name="pd_crash_restore">Autosave laden</string>
     <string name="pd_crash_no_mods">Nur Kern-Mods</string>
+    <string name="pd_crash_mem_title">Deinem Handy ging der Arbeitsspeicher aus</string>
+    <string name="pd_crash_mem_meta">Es hat das Spiel geschlossen, um Platz zu schaffen. Es kann helfen, vor dem Spielen andere Apps zu schließen.</string>
+    <string name="pd_crash_memp_title">Dein Handy hat das Spiel geschlossen</string>
+    <string name="pd_crash_memp_meta">Wahrscheinlich ging ihm der Arbeitsspeicher aus. Es kann helfen, vor dem Spielen andere Apps zu schließen.</string>
+    <string name="pd_crash_lim_title">Das Spiel brauchte zu viel Arbeitsspeicher</string>
+    <string name="pd_crash_lim_meta">Android begrenzt, wie viel eine App nutzen darf, und hat das Spiel deshalb geschlossen.</string>
+    <string name="pd_crash_free">Rimverse ohne Einschränkungen laufen lassen</string>
+    <string name="pd_crash_free_meta">Öffnet die Handy-Einstellungen für Rimverse. Wähle „Akku“ und dann „Uneingeschränkt“.</string>
     <string name="pd_crash_not_now">Nicht jetzt</string>
     <string name="pd_set_crash_recovery">Nach einem Absturz Wiederherstellung anbieten</string>
     <string name="pd_set_seamless">Nahtloser Start</string>

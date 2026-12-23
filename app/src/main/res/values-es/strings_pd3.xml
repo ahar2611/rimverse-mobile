@@ -73,6 +73,14 @@
     <string name="pd_crash_meta_again">Se detuvo dos veces al iniciar. Un inicio solo con los mods básicos suele arreglarlo.</string>
     <string name="pd_crash_restore">Cargar autoguardado</string>
     <string name="pd_crash_no_mods">Solo mods básicos</string>
+    <string name="pd_crash_mem_title">Tu teléfono se quedó sin memoria RAM</string>
+    <string name="pd_crash_mem_meta">Cerró el juego para hacer espacio. Cerrar otras aplicaciones antes de jugar puede ayudar.</string>
+    <string name="pd_crash_memp_title">Tu teléfono cerró el juego</string>
+    <string name="pd_crash_memp_meta">Probablemente se quedó sin memoria RAM. Cerrar otras aplicaciones antes de jugar puede ayudar.</string>
+    <string name="pd_crash_lim_title">El juego usó demasiada memoria</string>
+    <string name="pd_crash_lim_meta">Android limita cuánta memoria puede usar una aplicación, así que cerró el juego.</string>
+    <string name="pd_crash_free">Dejar que Rimverse funcione sin límites</string>
+    <string name="pd_crash_free_meta">Abre los ajustes del teléfono para Rimverse. Elige «Batería» y luego «Sin restricciones».</string>
     <string name="pd_crash_not_now">Ahora no</string>
     <string name="pd_set_crash_recovery">Ofrecer recuperación tras un cierre</string>
     <string name="pd_set_seamless">Inicio sin cortes</string>

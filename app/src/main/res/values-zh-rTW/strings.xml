@@ -1284,6 +1284,14 @@
     <string name="pd_crash_meta_again">啟動時已經停止了兩次。只用核心模組啟動一次通常就能恢復。</string>
     <string name="pd_crash_restore">載入自動存檔</string>
     <string name="pd_crash_no_mods">僅核心模組</string>
+    <string name="pd_crash_mem_title">手機記憶體不足</string>
+    <string name="pd_crash_mem_meta">手機為了騰出空間關閉了遊戲。玩之前先關閉其他應用可能會有幫助。</string>
+    <string name="pd_crash_memp_title">手機關閉了遊戲</string>
+    <string name="pd_crash_memp_meta">很可能是記憶體不足。玩之前先關閉其他應用可能會有幫助。</string>
+    <string name="pd_crash_lim_title">遊戲占用了過多記憶體</string>
+    <string name="pd_crash_lim_meta">Android 會限制單一應用可用的記憶體，因此關閉了遊戲。</string>
+    <string name="pd_crash_free">讓 Rimverse 不受限制地執行</string>
+    <string name="pd_crash_free_meta">開啟手機的 Rimverse 設定頁面。選擇「電池」，再選擇「無限制」。</string>
     <string name="pd_crash_not_now">以後再說</string>
     <string name="pd_set_crash_recovery">崩潰後提供恢復選項</string>
     <string name="pd_set_seamless">無縫啟動</string>

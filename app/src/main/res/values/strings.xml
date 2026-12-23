@@ -1374,6 +1374,15 @@ In the cloud: %2$s
     <string name="pd_crash_meta_again">It stopped twice while starting. One start with only the core mods usually gets it going.</string>
     <string name="pd_crash_restore">Load autosave</string>
     <string name="pd_crash_no_mods">Core mods only</string>
+    <!-- L16: the phone closed the game for memory; "probably" where the phone can't say it (CrashWatch.Cause) -->
+    <string name="pd_crash_mem_title">Your phone ran out of memory</string>
+    <string name="pd_crash_mem_meta">It closed the game to make room. Closing other apps before you play can help.</string>
+    <string name="pd_crash_memp_title">Your phone closed the game</string>
+    <string name="pd_crash_memp_meta">It probably ran out of memory. Closing other apps before you play can help.</string>
+    <string name="pd_crash_lim_title">The game used too much memory</string>
+    <string name="pd_crash_lim_meta">Android limits how much one app may use, so it closed the game.</string>
+    <string name="pd_crash_free">Let Rimverse run without limits</string>
+    <string name="pd_crash_free_meta">Opens the phone\'s settings for Rimverse. Pick Battery, then Unrestricted.</string>
     <string name="pd_crash_not_now">Not now</string>
     <string name="pd_set_crash_recovery">Offer recovery after a crash</string>
     <string name="pd_set_seamless">Seamless start</string>

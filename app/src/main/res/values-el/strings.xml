@@ -1280,6 +1280,14 @@
     <string name="pd_crash_meta_again">Σταμάτησε δύο φορές στην εκκίνηση. Μία εκκίνηση μόνο με τα βασικά mods συνήθως το ξεκολλάει.</string>
     <string name="pd_crash_restore">Φόρτωση αυτόματης αποθήκευσης</string>
     <string name="pd_crash_no_mods">Μόνο βασικά mods</string>
+    <string name="pd_crash_mem_title">Το κινητό σου ξέμεινε από μνήμη RAM</string>
+    <string name="pd_crash_mem_meta">Έκλεισε το παιχνίδι για να κάνει χώρο. Ίσως βοηθήσει να κλείνεις άλλες εφαρμογές πριν παίξεις.</string>
+    <string name="pd_crash_memp_title">Το κινητό σου έκλεισε το παιχνίδι</string>
+    <string name="pd_crash_memp_meta">Πιθανότατα ξέμεινε από μνήμη RAM. Ίσως βοηθήσει να κλείνεις άλλες εφαρμογές πριν παίξεις.</string>
+    <string name="pd_crash_lim_title">Το παιχνίδι χρησιμοποίησε υπερβολικά πολλή μνήμη</string>
+    <string name="pd_crash_lim_meta">Το Android περιορίζει πόση μνήμη μπορεί να χρησιμοποιεί μία εφαρμογή, γι\' αυτό έκλεισε το παιχνίδι.</string>
+    <string name="pd_crash_free">Άσε το Rimverse να τρέχει χωρίς όρια</string>
+    <string name="pd_crash_free_meta">Ανοίγει τις ρυθμίσεις του κινητού για το Rimverse. Διάλεξε «Μπαταρία» και μετά «Απεριόριστη».</string>
     <string name="pd_crash_not_now">Όχι τώρα</string>
     <string name="pd_set_crash_recovery">Πρόταση ανάκτησης μετά από κρασάρισμα</string>
     <string name="pd_set_seamless">Ομαλή εκκίνηση</string>

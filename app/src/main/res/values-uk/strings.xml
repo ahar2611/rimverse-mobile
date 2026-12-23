@@ -1332,6 +1332,14 @@
     <string name="pd_crash_meta_again">Гра двічі зупинилася під час запуску. Один запуск лише з основними модами зазвичай допомагає.</string>
     <string name="pd_crash_restore">Завантажити автозбереження</string>
     <string name="pd_crash_no_mods">Лише основні моди</string>
+    <string name="pd_crash_mem_title">Телефону не вистачило оперативної пам\'яті</string>
+    <string name="pd_crash_mem_meta">Він закрив гру, щоб звільнити місце. Може допомогти, якщо закрити інші застосунки перед грою.</string>
+    <string name="pd_crash_memp_title">Телефон закрив гру</string>
+    <string name="pd_crash_memp_meta">Ймовірно, йому не вистачило оперативної пам\'яті. Може допомогти, якщо закрити інші застосунки перед грою.</string>
+    <string name="pd_crash_lim_title">Гра зайняла забагато пам\'яті</string>
+    <string name="pd_crash_lim_meta">Android обмежує пам\'ять для одного застосунку, тому гру було закрито.</string>
+    <string name="pd_crash_free">Дозволити Rimverse працювати без обмежень</string>
+    <string name="pd_crash_free_meta">Відкриє налаштування телефона для Rimverse. Вибери «Батарея», а потім «Без обмежень».</string>
     <string name="pd_crash_not_now">Не зараз</string>
     <string name="pd_set_crash_recovery">Пропонувати відновлення після збою</string>
     <string name="pd_set_seamless">Плавний запуск</string>

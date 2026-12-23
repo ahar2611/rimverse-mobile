@@ -1280,6 +1280,14 @@
     <string name="pd_crash_meta_again">Açılırken iki kez durdu. Yalnızca temel modlarla bir başlatma genellikle onu yürütür.</string>
     <string name="pd_crash_restore">Otomatik kaydı yükle</string>
     <string name="pd_crash_no_mods">Yalnızca temel modlar</string>
+    <string name="pd_crash_mem_title">Telefonunun belleği yetmedi</string>
+    <string name="pd_crash_mem_meta">Yer açmak için oyunu kapattı. Oynamadan önce diğer uygulamaları kapatmak yardımcı olabilir.</string>
+    <string name="pd_crash_memp_title">Telefonun oyunu kapattı</string>
+    <string name="pd_crash_memp_meta">Muhtemelen belleği yetmedi. Oynamadan önce diğer uygulamaları kapatmak yardımcı olabilir.</string>
+    <string name="pd_crash_lim_title">Oyun çok fazla bellek kullandı</string>
+    <string name="pd_crash_lim_meta">Android bir uygulamanın kullanabileceği belleği sınırlar, bu yüzden oyunu kapattı.</string>
+    <string name="pd_crash_free">Rimverse sınırsız çalışsın</string>
+    <string name="pd_crash_free_meta">Telefonun Rimverse ayarlarını açar. Önce «Pil», sonra «Kısıtlanmamış» seçeneğini seç.</string>
     <string name="pd_crash_not_now">Şimdi değil</string>
     <string name="pd_set_crash_recovery">Çökmeden sonra kurtarma öner</string>
     <string name="pd_set_seamless">Kesintisiz başlatma</string>

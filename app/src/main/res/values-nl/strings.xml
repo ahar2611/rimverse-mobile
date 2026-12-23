@@ -1280,6 +1280,14 @@
     <string name="pd_crash_meta_again">Het spel stopte twee keer tijdens het starten. Eén start met alleen de kernmods helpt meestal.</string>
     <string name="pd_crash_restore">Autosave laden</string>
     <string name="pd_crash_no_mods">Alleen kernmods</string>
+    <string name="pd_crash_mem_title">Je telefoon had te weinig werkgeheugen</string>
+    <string name="pd_crash_mem_meta">Hij sloot het spel om ruimte te maken. Het kan helpen om andere apps te sluiten voordat je speelt.</string>
+    <string name="pd_crash_memp_title">Je telefoon heeft het spel gesloten</string>
+    <string name="pd_crash_memp_meta">Waarschijnlijk was het werkgeheugen vol. Het kan helpen om andere apps te sluiten voordat je speelt.</string>
+    <string name="pd_crash_lim_title">Het spel gebruikte te veel geheugen</string>
+    <string name="pd_crash_lim_meta">Android beperkt hoeveel geheugen één app mag gebruiken en sloot daarom het spel.</string>
+    <string name="pd_crash_free">Rimverse zonder beperkingen laten draaien</string>
+    <string name="pd_crash_free_meta">Opent de telefooninstellingen voor Rimverse. Kies „Batterij” en daarna „Onbeperkt”.</string>
     <string name="pd_crash_not_now">Niet nu</string>
     <string name="pd_set_crash_recovery">Herstel aanbieden na een crash</string>
     <string name="pd_set_seamless">Naadloze start</string>

@@ -317,6 +317,9 @@ public final class DeviceResults {
      */
     static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
+        // L16: whether the phone limited us in the background, to learn if lifting that helps. Taken even
+        // when there is no record to put it in, so a later game never gets it.
+        String background = CrashWatch.takeBackground();
         // D15: taken even when there is no record to put it in, so a later game never gets it.
         JsonArray mods = PlayedMods.take();
         JsonObject s = readSession(c);
@@ -331,8 +334,9 @@ public final class DeviceResults {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
-            if (mods != null) {
-                s.add(PlayedMods.FIELD, mods);
+            if (background != null || mods != null) {
+                if (background != null) s.addProperty("background", background);
+                if (mods != null) s.add(PlayedMods.FIELD, mods);
                 writeSession(c, s);
             }
             String end = CrashWatch.lastEnd();
@@ -648,7 +652,7 @@ public final class DeviceResults {
         if (session.has("session")) o.add("session", session.get("session"));
         for (String k : new String[] { "crashed", "exitReason" })
             if (session.has(k)) o.add(k, session.get(k));
-        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "memory", "before" })
+        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
         PlayedMods.addTo(o, session, PlayedMods.told());
         // Loading times have their own switch (off by default), next to the setup steps.

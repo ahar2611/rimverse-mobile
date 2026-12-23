@@ -1183,7 +1183,7 @@ public class PremiumActivity extends AppCompatActivity {
                 // happens unseen, and the game's cover comes up out of the black (StartCover).
                 dipToBlack(() -> {
                     if (isFinishing()) return;
-                    CrashWatch.started(gi);
+                    CrashWatch.started(app, gi);
                     startActivity(game);
                     overridePendingTransition(0, 0);
                 });
@@ -1447,9 +1447,12 @@ public class PremiumActivity extends AppCompatActivity {
         // Every rebuilt screen looks for a crash: one sheet on this one, and none after it was closed.
         if (crashSheet || CrashWatch.open() == null) return;
         crashSheet = true;
-        Sheet sh = new Sheet(this, getString(R.string.pd_crash_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
-                .message(getString(crash.startsBadly ? R.string.pd_crash_meta_again
-                        : autosave == null ? R.string.pd_crash_meta_no_save : R.string.pd_crash_meta))
+        // L16: a game the phone closed for memory says so, or players blame a mod for it.
+        StringBuilder why = new StringBuilder();
+        for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
+        Sheet sh = new Sheet(this, getString(crash.cause.title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+                .message(why)
+                .wide()   // sideways a narrow card with large text was all message, the rows out of sight
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
@@ -1466,7 +1469,20 @@ public class PremiumActivity extends AppCompatActivity {
         send.setOnCheckedChangeListener((b, on) -> CrashWatch.setSends(on));
         android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
         row.setOnClickListener(v -> send.toggle());
-        sh.content(row);
+        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) {
+            // In the content, not one of the sheet's own rows: those close it, and closing it is an answer.
+            android.widget.LinearLayout rows = new android.widget.LinearLayout(this);
+            rows.setOrientation(android.widget.LinearLayout.VERTICAL);
+            // Closing the card sends what happened, so the switch for it has to be in sight without
+            // scrolling: first where the screen is short.
+            boolean port = PdUi.portrait(this);
+            if (!port) PdUi.addRow(rows, row);
+            PdUi.addRow(rows, BackgroundLimit.row(this));
+            if (port) PdUi.addRow(rows, row);
+            sh.content(rows);
+        } else {
+            sh.content(row);
+        }
         // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
         // loaded its own model yet, and then nothing would be sent (launcher-1219c).
         GameInstance gi = crashed != null ? crashed : instance();
