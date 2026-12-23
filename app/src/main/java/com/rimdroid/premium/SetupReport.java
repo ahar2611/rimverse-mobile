@@ -11,10 +11,6 @@ import com.google.gson.JsonParser;
 import com.rimdroid.BuildConfig;
 import com.rimdroid.LauncherPreferences;
 
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -170,7 +166,7 @@ final class SetupReport {
                 try {
                     JsonObject o = first.getAsJsonObject();
                     if (System.currentTimeMillis() - o.get("setup").getAsLong() < KEEP) {
-                        int code = post(body(c, o));
+                        int code = JsonPost.send(ENDPOINT, body(c, o));
                         if (code >= 500) return;   // the next step, or the next start, tries again
                         Log.i(TAG, o.get("step").getAsString() + " " + o.get("state").getAsString() + ": " + code);
                     }
@@ -197,23 +193,5 @@ final class SetupReport {
         if (ram > 0) o.addProperty("ramGb", ram);
         o.addProperty("android", android.os.Build.VERSION.RELEASE);
         return o;
-    }
-
-    private static int post(JsonObject body) throws java.io.IOException {
-        byte[] data = body.toString().getBytes(StandardCharsets.UTF_8);
-        HttpURLConnection h = (HttpURLConnection) new URL(ENDPOINT).openConnection();
-        try {
-            h.setConnectTimeout(10_000);
-            h.setReadTimeout(15_000);
-            h.setDoOutput(true);
-            h.setRequestMethod("POST");
-            h.setRequestProperty("Content-Type", "application/json");
-            h.setRequestProperty("User-Agent", "RimverseMobile/" + BuildConfig.VERSION_NAME);
-            h.setFixedLengthStreamingMode(data.length);
-            try (OutputStream out = h.getOutputStream()) { out.write(data); }
-            return h.getResponseCode();
-        } finally {
-            h.disconnect();
-        }
     }
 }

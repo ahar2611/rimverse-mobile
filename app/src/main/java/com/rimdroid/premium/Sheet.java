@@ -99,6 +99,23 @@ final class Sheet {
     Sheet typing() { this.typing = true; return this; }
     private boolean typing;
 
+    /** Told when a phone held wide has the keyboard up (and when it's down again): what can wait hides then. */
+    Sheet whenTight(java.util.function.Consumer<Boolean> r) { this.onTight = r; return this; }
+    private java.util.function.Consumer<Boolean> onTight;
+
+    /** The confirm button works only while {@code ok} says so; {@link #check} asks it again. */
+    Sheet when(java.util.function.BooleanSupplier ok) { this.ok = ok; return this; }
+    private java.util.function.BooleanSupplier ok;
+    private View okButton;
+
+    /** What the confirm button depends on may have changed (a letter typed). */
+    void check() {
+        if (okButton == null || ok == null) return;
+        boolean can = ok.getAsBoolean();
+        okButton.setEnabled(can);
+        okButton.setAlpha(can ? 1f : 0.45f);
+    }
+
     /** Most of the screen, for a welcome with a picture: its content may take 0.8 of the height. */
     Sheet tall() { this.tall = true; return this; }
     private boolean tall;
@@ -292,13 +309,14 @@ final class Sheet {
             body.addView(risky, gl);
         }
         if (body.getChildCount() > 0) {
-            ScrollView sv = new ScrollView(a);
+            ScrollView sv = scroll = typing ? new TypingScroll(a) : new ScrollView(a);
             sv.setVerticalScrollBarEnabled(false);
             PdUi.fadeV(sv);   // the full fade (Lanney: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
             int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));
-            card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2));
+            // Weighted: with little room (the keyboard is up) this part gives way, never the buttons.
+            card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
         }
 
         if (confirm != null || menu) {
@@ -325,15 +343,27 @@ final class Sheet {
                 LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, dp(52), 1f);
                 if (!single) glp.setMarginStart(dp(10));
                 bar.addView(go, glp);
+                okButton = go;
+                check();
             }
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
             bl.topMargin = card.getChildCount() > 1 || headed ? dp(14) : 0;
             card.addView(bar, bl);
+            buttons = bar;
         }
 
         // The window is the whole screen, so the card can rise from the bottom edge without being
         // cut off; its margins keep it off the edges.
-        FrameLayout root = new FrameLayout(a);
+        FrameLayout root = !typing || port ? new FrameLayout(a) : new FrameLayout(a) {
+            // Asked of the room that is left, not of the keyboard: where the window itself gets smaller,
+            // Android reports no keyboard, and the title stayed (seen in the emulator check).
+            @Override protected void onMeasure(int w, int h) {
+                if (MeasureSpec.getMode(h) != MeasureSpec.UNSPECIFIED)
+                    tight(MeasureSpec.getSize(h) - getPaddingTop() - getPaddingBottom()
+                            < 0.75f * a.getResources().getDisplayMetrics().heightPixels, top, card);
+                super.onMeasure(w, h);
+            }
+        };
         root.setClipChildren(false);
         int screen = a.getResources().getDisplayMetrics().widthPixels;
         int width = port ? Math.min(screen - dp(24), dp(600))
@@ -356,7 +386,7 @@ final class Sheet {
         d.setCanceledOnTouchOutside(true);
         Window w = d.getWindow();
         if (w != null && typing) {
-            // The keyboard's height comes in as an inset: the card's room shrinks by it, so it sits above the keys.
+            // Where the keyboard's height comes in as an inset, the card's room shrinks by it: it sits above the keys.
             w.setDecorFitsSystemWindows(false);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
             root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -411,6 +441,63 @@ final class Sheet {
             d.show();
         }
         TextFitAudit.sheet(d);   // test builds only: the language tour checks open sheets too
+        WordPicker.sheetShown(a, d);
+    }
+
+    private ScrollView scroll;
+    private LinearLayout buttons;
+    private int restTop = -1, restBar;
+
+    /**
+     * Wide with the keyboard up there is only room for the text field and the buttons (some 160 dp in all):
+     * the title waits, and the gaps and buttons are smaller.
+     */
+    private void tight(boolean on, View top, View card) {
+        if (on == (top.getVisibility() == View.GONE)) return;
+        top.setVisibility(on ? View.GONE : View.VISIBLE);
+        card.setPadding(dp(14), dp(on ? 8 : 18), dp(14), dp(on ? 8 : 14));
+        if (content != null) {
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) content.getLayoutParams();
+            if (restTop < 0) restTop = l.topMargin;
+            l.topMargin = on ? 0 : restTop;
+            content.setLayoutParams(l);
+        }
+        if (buttons != null) {
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) buttons.getLayoutParams();
+            if (on) restBar = l.topMargin;
+            l.topMargin = on ? dp(8) : restBar;
+            buttons.setLayoutParams(l);
+            for (int i = 0; i < buttons.getChildCount(); i++) {
+                View b = buttons.getChildAt(i);
+                b.getLayoutParams().height = dp(on ? 48 : 52);
+                b.requestLayout();
+            }
+        }
+        if (onTight != null) onTight.accept(on);
+        if (scroll == null) return;
+        scroll.setFadingEdgeLength(dp(on ? 8 : PdUi.FADE));
+        View typed = scroll.findFocus();
+        if (on && typed != null) scroll.postDelayed(() -> typed.requestRectangleOnScreen(whole(typed), true), 80);
+    }
+
+    private static android.graphics.Rect whole(View v) {
+        return new android.graphics.Rect(v.getScrollX(), v.getScrollY(), v.getScrollX() + v.getWidth(), v.getScrollY() + v.getHeight());
+    }
+
+    /** Typing asks only for the line with the cursor to be in sight: this shows the whole field, as long as it fits. */
+    private static final class TypingScroll extends ScrollView {
+        TypingScroll(Activity a) { super(a); }
+
+        @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
+            View typed = findFocus();
+            if (typed instanceof android.widget.EditText) {
+                android.graphics.Rect field = whole(typed);
+                offsetDescendantRectToMyCoords(typed, field);
+                boolean asks = r.top < field.bottom && r.bottom > field.top;
+                if (asks && field.height() <= getHeight() - 2 * getVerticalFadingEdgeLength()) r.set(field);
+            }
+            return super.computeScrollDeltaToGetChildRectOnScreen(r);
+        }
     }
 
     /** One more (or one fewer) open sheet over our page: blurred and tucked back while any is open. */
@@ -513,6 +600,11 @@ final class Sheet {
             super.onStop();
             List<SheetDialog> open = openSheets();
             if (open != null && open.remove(this)) blurCovered(open);
+            WordPicker.sheetGone(this);
+        }
+
+        @Override public void onBackPressed() {
+            if (!WordPicker.backInSheet()) super.onBackPressed();   // picking a text: Back stops the picking
         }
 
         @Override public boolean dispatchTouchEvent(MotionEvent e) {
@@ -719,7 +811,8 @@ final class Sheet {
             addView(child);
         }
         @Override protected void onMeasure(int w, int h) {
-            super.onMeasure(w, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST));
+            int room = MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED ? max : Math.min(max, MeasureSpec.getSize(h));
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST));
         }
     }
 }

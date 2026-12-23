@@ -616,4 +616,15 @@
     <string name="pd_set_share_setup_meta">Какой шаг установки, сколько он занял и ошибки. Без имён.</string>
     <string name="pd_perf_try">Пробовать новые ускорения</string>
     <string name="pd_perf_try_meta">Каждая вторая игра идёт без них, чтобы мы могли сравнить.</string>
+    <string name="pd_wd_title">Предложить слово получше</string>
+    <string name="pd_wd_meta">Нажми на любой текст в приложении и пришли вариант получше</string>
+    <string name="pd_wd_pick">Выбрать текст</string>
+    <string name="pd_wd_tap">Нажми на текст</string>
+    <string name="pd_wd_english">По-английски</string>
+    <string name="pd_wd_now">Сейчас</string>
+    <string name="pd_wd_better">Твой вариант</string>
+    <string name="pd_wd_only">Отправятся только эта строка и твой вариант.</string>
+    <string name="pd_wd_keep">Оставь %1$s как есть. Это заполнит приложение.</string>
+    <string name="pd_wd_enough">На сегодня всё. Спасибо!</string>
+    <string name="pd_wd_refused">Не удалось отправить.</string>
 </resources>

@@ -1804,4 +1804,15 @@
     <string name="pd_set_share_setup_meta">Ktorý krok nastavenia, ako dlho trval a chyby. Žiadne mená.</string>
     <string name="pd_perf_try">Skúšať nové zrýchlenia</string>
     <string name="pd_perf_try_meta">Každá druhá hra beží bez nich, aby sme mohli porovnávať.</string>
+    <string name="pd_wd_title">Navrhni lepšie slovo</string>
+    <string name="pd_wd_meta">Ťukni na ľubovoľný text v aplikácii a pošli lepší</string>
+    <string name="pd_wd_pick">Vyber text</string>
+    <string name="pd_wd_tap">Ťukni na text</string>
+    <string name="pd_wd_english">Po anglicky</string>
+    <string name="pd_wd_now">Teraz</string>
+    <string name="pd_wd_better">Tvoje znenie</string>
+    <string name="pd_wd_only">Odošle sa len tento riadok a tvoje znenie.</string>
+    <string name="pd_wd_keep">%1$s nechaj tak, ako je. Doplní to aplikácia.</string>
+    <string name="pd_wd_enough">To je na dnes všetko. Ďakujeme!</string>
+    <string name="pd_wd_refused">Toto sa nepodarilo odoslať.</string>
 </resources>

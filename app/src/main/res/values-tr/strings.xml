@@ -1708,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Hangi kurulum adımı, ne kadar sürdüğü ve hatalar. İsim yok.</string>
     <string name="pd_perf_try">Yeni hızlandırmaları dene</string>
     <string name="pd_perf_try_meta">Karşılaştırabilelim diye iki oyundan biri onlarsız çalışır.</string>
+    <string name="pd_wd_title">Daha iyi bir kelime öner</string>
+    <string name="pd_wd_meta">Uygulamadaki bir metne dokun ve daha iyisini gönder</string>
+    <string name="pd_wd_pick">Metin seç</string>
+    <string name="pd_wd_tap">Bir metne dokun</string>
+    <string name="pd_wd_english">İngilizce</string>
+    <string name="pd_wd_now">Şimdi</string>
+    <string name="pd_wd_better">Senin önerin</string>
+    <string name="pd_wd_only">Yalnızca bu satır ve önerin gönderilir.</string>
+    <string name="pd_wd_keep">%1$s olduğu gibi kalsın. Onu uygulama doldurur.</string>
+    <string name="pd_wd_enough">Bugünlük bu kadar. Teşekkürler!</string>
+    <string name="pd_wd_refused">Bu gönderilemedi.</string>
 </resources>

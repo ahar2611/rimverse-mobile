@@ -614,4 +614,15 @@ En la nube: %2$s
     <string name="pd_set_share_setup_meta">Qué paso de la configuración, cuánto tardó y los errores. Sin nombres.</string>
     <string name="pd_perf_try">Probar nuevas mejoras de velocidad</string>
     <string name="pd_perf_try_meta">Una de cada dos partidas va sin ellas, para poder comparar.</string>
+    <string name="pd_wd_title">Sugerir una palabra mejor</string>
+    <string name="pd_wd_meta">Toca cualquier texto de la app y envía uno mejor</string>
+    <string name="pd_wd_pick">Elegir un texto</string>
+    <string name="pd_wd_tap">Toca un texto</string>
+    <string name="pd_wd_english">Inglés</string>
+    <string name="pd_wd_now">Ahora</string>
+    <string name="pd_wd_better">Tu versión</string>
+    <string name="pd_wd_only">Solo se envían esta línea y tu versión.</string>
+    <string name="pd_wd_keep">Deja %1$s como está. La app lo rellena.</string>
+    <string name="pd_wd_enough">Eso es todo por hoy. ¡Gracias!</string>
+    <string name="pd_wd_refused">Esa no se pudo enviar.</string>
 </resources>

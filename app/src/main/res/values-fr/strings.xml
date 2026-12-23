@@ -1708,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Quelle étape de l\'installation, sa durée et les erreurs. Aucun nom.</string>
     <string name="pd_perf_try">Essayer de nouvelles accélérations</string>
     <string name="pd_perf_try_meta">Une partie sur deux tourne sans elles, pour pouvoir comparer.</string>
+    <string name="pd_wd_title">Proposer un meilleur mot</string>
+    <string name="pd_wd_meta">Touche un texte de l\'appli et envoie une meilleure version</string>
+    <string name="pd_wd_pick">Choisir un texte</string>
+    <string name="pd_wd_tap">Touche un texte</string>
+    <string name="pd_wd_english">Anglais</string>
+    <string name="pd_wd_now">Actuel</string>
+    <string name="pd_wd_better">Ta version</string>
+    <string name="pd_wd_only">Seules cette ligne et ta version sont envoyées.</string>
+    <string name="pd_wd_keep">Garde %1$s tel quel. L\'appli le remplit.</string>
+    <string name="pd_wd_enough">C\'est tout pour aujourd\'hui. Merci !</string>
+    <string name="pd_wd_refused">L\'envoi n\'a pas marché.</string>
 </resources>

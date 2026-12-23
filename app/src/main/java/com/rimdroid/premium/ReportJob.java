@@ -31,8 +31,10 @@ public class ReportJob extends JobService {
         new Thread(() -> {
             ReportSender.flushQueue(getApplicationContext(), true);
             DeviceResults.flush(getApplicationContext());
+            WordOutbox.flushNow();
             File[] left = new File(getFilesDir(), "report-queue").listFiles(File::isDirectory);
-            jobFinished(params, (left != null && left.length > 0) || DeviceResults.waiting(getApplicationContext()));
+            jobFinished(params, (left != null && left.length > 0) || DeviceResults.waiting(getApplicationContext())
+                    || WordOutbox.waiting());
         }, "rd-report-job").start();
         return true;
     }

@@ -104,6 +104,8 @@ final class GlassLook {
     static final int TINT = 0x80000000;
     /** Without a blur: one solid colour, the same as the game's panels with blur off. */
     static final int SOLID = 0xFF23201B;
+    /** Something small that opens over such a panel, a shade lighter so it stands out (the game's too). */
+    static final int SOLID_POPUP = 0xFF2F2C27;
     /** The game's grain 0.40, of a noise that is itself 0-14 % white. */
     private static final float GRAIN = 0.40f;
     /** The game's border (0x1C) and the light the top edge catches (14 % at the top, 6 % low down). */

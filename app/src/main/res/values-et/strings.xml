@@ -1708,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Milline seadistamise samm, kui kaua see kestis ja vead. Nimesid mitte.</string>
     <string name="pd_perf_try">Proovi uusi kiirendusi</string>
     <string name="pd_perf_try_meta">Iga teine mäng töötab ilma nendeta, et saaksime võrrelda.</string>
+    <string name="pd_wd_title">Paku parem sõna</string>
+    <string name="pd_wd_meta">Puuduta rakenduses mõnda teksti ja saada parem</string>
+    <string name="pd_wd_pick">Vali tekst</string>
+    <string name="pd_wd_tap">Puuduta teksti</string>
+    <string name="pd_wd_english">Inglise keeles</string>
+    <string name="pd_wd_now">Praegu</string>
+    <string name="pd_wd_better">Sinu sõnastus</string>
+    <string name="pd_wd_only">Saadetakse ainult see rida ja sinu sõnastus.</string>
+    <string name="pd_wd_keep">Jäta %1$s nii, nagu on. Rakendus täidab selle.</string>
+    <string name="pd_wd_enough">Tänaseks kõik. Aitäh!</string>
+    <string name="pd_wd_refused">Seda ei õnnestunud saata.</string>
 </resources>
