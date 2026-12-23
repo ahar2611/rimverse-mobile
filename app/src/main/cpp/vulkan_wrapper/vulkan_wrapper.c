@@ -93,6 +93,23 @@ static long long mono_ns(void) {
 static _Atomic long long g_gpuWaitNs;
 API long long rd_gpu_wait_ns(void) { return g_gpuWaitNs; }
 
+// How long the thread that records and presents has been on a core, in ns, counted from present to
+// present. Zoomed far out this thread, not the game's, takes longest on a phone; the mod's frame times
+// only see the game's thread.
+static _Atomic long long g_drawCpuNs;
+API long long rd_draw_cpu_ns(void) { return g_drawCpuNs; }
+static void count_draw_cpu(void) {
+    static pid_t thread;
+    static long long last;
+    struct timespec ts;
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts)) return;
+    long long cpu = (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+    pid_t self = gettid();
+    if (self == thread) g_drawCpuNs += cpu - last;
+    thread = self;
+    last = cpu;
+}
+
 // ---- even frame pacing (2026-12-22) -----------------------------------------------------------------
 // When the fps the launcher wants is below the screen's rate (30 fps on Battery, 60 on a 120 Hz screen,
 // the slow rate while paused), the game's own limiter sleeps and hands a frame over whenever it wakes,
@@ -205,6 +222,7 @@ static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info)
     long long p1 = mono_ns();
     g_gpuWaitNs += p1 - p0;
     if (rd_frame_work) g_lastPresentDoneNs = p1;
+    count_draw_cpu();
     if (rd_frame_tick) rd_frame_tick();
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
     if (info->pResults) for (uint32_t i = 0; i < info->swapchainCount; i++)
