@@ -325,7 +325,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     /** Once a second in front: whether a colony is up, and whether the picture still moves. */
     private void frontTick(int flags, long frames) {
         front.focus(hasWindowFocus());   // in case a callback was missed
-        front.tick(System.nanoTime(), (flags & MOD_FLAG_INIT) != 0, (flags & MOD_FLAG_IN_GAME) != 0, loads.loading(), frames);
+        front.tick(System.nanoTime(), (flags & MOD_FLAG_INIT) != 0, (flags & MOD_FLAG_START_DONE) != 0,
+                (flags & MOD_FLAG_IN_GAME) != 0, frames);
         tellFocus();
         trail.front(front.json(), front.news());
     }
@@ -581,6 +582,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         session.screens(now, tagNs, tagNames, total, stutterStartsBuf, counted);
         trail.screens(now, tagNs, tagNames);
         for (int i = 0; i < k; i++) loads.screen(tagNs[i], tagNames[i]);
+        if (k > 0) front.screen(tagNames[k - 1]);
     }
 
     // How long the start took, and getting into the first colony, for the game's record.

@@ -15,17 +15,23 @@ import java.util.List;
  *
  * <p>Two rules: until a colony is up there is nothing to pause, so the game keeps going whatever has the
  * focus; and a touch that reaches the game means the player is looking at it. In a colony the focus
- * counts as before (the shade comes down, the game waits). Used from the main thread only.
+ * counts as before (the shade comes down, the game waits). "In a colony" is true already while the last
+ * part of it loads (Dec 23: stopped there under the shade), so the picture must have moved for a few
+ * seconds without the loading screen first. Used from the main thread only.
  */
 public final class FrontWatch {
     /** The mod says when a colony is up. A game without it follows the focus again after this long. */
     static final long NO_MOD_NS = 600_000_000_000L;
     /** Stills shorter than this are the game's own loading steps. */
     static final int STILL_SEC = 8;
+    /** Seconds of moving picture in a colony before it counts as up; the longer one when the mod names no screens. */
+    static final int UP_SEC = 5, UP_UNNAMED_SEC = 30;
     static final int KEPT = 6;
 
     private final long createdNs;
     private boolean windowFocus, touched, resumed, surface, colony;
+    private boolean named, loading;   // whether the mod names its screens, and the loading screen is the last one
+    private int upSec;
     private int focusLost;
     private long lastFrames = -1;
     private int still;   // seconds without a new frame, in front
@@ -40,6 +46,12 @@ public final class FrontWatch {
 
     /** The game has a surface to draw on, or no longer. */
     public void surface(boolean on) { surface = on; }
+
+    /** The mod named the screen that came up. */
+    public void screen(String tag) {
+        named = true;
+        loading = "loading".equals(tag);
+    }
 
     public void focus(boolean has) {
         if (has == windowFocus) return;
@@ -67,13 +79,18 @@ public final class FrontWatch {
      * Once a second while the game is in front.
      *
      * @param mod     the mod runs, so {@code inColony} can be believed
-     * @param loading the game's loading screen is up ("in a colony" is true already while it finishes)
+     * @param started the start is over, the game's menu is there
      * @param frames  frames shown so far, -1 = not known
      */
-    public void tick(long now, boolean mod, boolean inColony, boolean loading, long frames) {
-        colony = mod ? inColony && !loading : now - createdNs > NO_MOD_NS;
+    public void tick(long now, boolean mod, boolean started, boolean inColony, long frames) {
+        boolean moved = frames < 0 || lastFrames < 0 || frames != lastFrames;
+        if (!mod) colony = now - createdNs > NO_MOD_NS;
+        else if (!inColony) { colony = false; upSec = 0; }
+        else if (!colony) {   // once up it stays up: a save shows the loading screen too
+            if (loading) upSec = 0;
+            else if (moved && ++upSec >= (named ? UP_SEC : UP_UNNAMED_SEC)) colony = true;
+        }
         if (frames < 0) return;
-        boolean moved = lastFrames < 0 || frames != lastFrames;
         lastFrames = frames;
         if (moved) { end("went on"); return; }
         if (++still < STILL_SEC) return;
@@ -83,7 +100,7 @@ public final class FrontWatch {
             open.addProperty("focus", windowFocus);
             open.addProperty("told", draws());
             open.addProperty("surface", surface);
-            open.addProperty("place", colony ? "colony" : loading ? "loading" : mod ? "menu" : "start");
+            open.addProperty("place", colony ? "colony" : !mod || !started ? "start" : loading || inColony ? "loading" : "menu");
             news = true;
             stills.add(open);
             if (stills.size() > KEPT) stills.remove(0);

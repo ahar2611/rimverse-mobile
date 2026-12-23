@@ -21,30 +21,69 @@ public class FrontWatchTest {
         return w;
     }
 
+    /** In a colony that has been up for a while; frames go on from there. */
+    private static FrontWatch inColony() {
+        FrontWatch w = inFront();
+        w.screen("map");
+        for (int i = 0; i <= FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
+        return w;
+    }
+
     @Test public void theStartGoesOnWithoutTheFocus() {
         FrontWatch w = inFront();
         assertTrue(w.draws());
         w.focus(false);
         assertTrue("nothing to pause before a colony", w.draws());
         w.tick(5 * S, true, false, false, 10);
+        assertTrue("the start", w.draws());
+        w.tick(6 * S, true, true, false, 11);
         assertTrue("the menu", w.draws());
-        w.tick(6 * S, true, true, true, 11);
-        assertTrue("a colony that still loads", w.draws());
+    }
+
+    @Test public void aColonyThatStillLoadsGoesOn() {
+        FrontWatch w = inFront();
+        w.focus(false);
+        w.screen("loading");
+        for (int i = 0; i < 60; i++) w.tick(i * S, true, true, true, i);
+        assertTrue("the loading screen is up", w.draws());
+        w.screen("map");
+        w.tick(60 * S, true, true, true, 60);
+        w.screen("loading");   // the next step of the same load
+        for (int i = 61; i < 70; i++) w.tick(i * S, true, true, true, i);
+        assertTrue(w.draws());
+        w.screen("map");
+        for (int i = 70; i < 90; i++) w.tick(i * S, true, true, true, 69);
+        assertTrue("no new picture yet", w.draws());
+        for (int i = 90; i < 90 + FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
+        assertFalse("it is up now, and the shade is down", w.draws());
+    }
+
+    @Test public void anOlderModNamesNoScreens() {
+        FrontWatch w = inFront();
+        w.focus(false);
+        for (int i = 0; i < FrontWatch.UP_UNNAMED_SEC - 1; i++) w.tick(i * S, true, true, true, i);
+        assertTrue(w.draws());
+        w.tick(40 * S, true, true, true, 40);
+        assertFalse(w.draws());
     }
 
     @Test public void aColonyWaitsUnderTheShade() {
-        FrontWatch w = inFront();
-        w.tick(5 * S, true, true, false, 10);
+        FrontWatch w = inColony();
         assertTrue(w.draws());
         w.focus(false);
         assertFalse(w.draws());
+        w.screen("loading");   // it saves: still the same colony
+        w.tick(20 * S, true, true, true, 20);
+        assertFalse(w.draws());
         w.focus(true);
         assertTrue(w.draws());
+        w.focus(false);
+        w.tick(21 * S, true, true, false, 21);
+        assertTrue("back in the menu", w.draws());
     }
 
     @Test public void aTouchBringsTheColonyBack() {
-        FrontWatch w = inFront();
-        w.tick(5 * S, true, true, false, 10);
+        FrontWatch w = inColony();
         assertFalse("it has the focus", w.touch());
         w.focus(false);
         assertTrue(w.touch());
@@ -83,10 +122,11 @@ public class FrontWatchTest {
     @Test public void aPictureThatStandsStillIsWrittenDown() {
         FrontWatch w = inFront();
         w.news();
-        for (int i = 0; i <= 7; i++) w.tick((10 + i) * S, true, false, true, 100);
+        w.screen("loading");
+        for (int i = 0; i <= 7; i++) w.tick((10 + i) * S, true, true, false, 100);
         assertNull("short stops are loading", w.json());
         assertFalse(w.news());
-        for (int i = 8; i <= 30; i++) w.tick((10 + i) * S, true, false, true, 100);
+        for (int i = 8; i <= 30; i++) w.tick((10 + i) * S, true, true, false, 100);
         assertTrue(w.news());
         JsonObject s = w.json().getAsJsonArray("stills").get(0).getAsJsonObject();
         assertEquals(30, s.get("sec").getAsInt());
@@ -107,9 +147,9 @@ public class FrontWatchTest {
         long now = 0, frames = 0;
         for (int k = 0; k < 9; k++) {
             frames++;
-            for (int i = 0; i <= 10 + k; i++) w.tick(++now * S, true, false, false, frames);
+            for (int i = 0; i <= 10 + k; i++) w.tick(++now * S, true, true, false, frames);
         }
-        w.tick(++now * S, true, false, false, ++frames);
+        w.tick(++now * S, true, true, false, ++frames);
         JsonArray a = w.json().getAsJsonArray("stills");
         assertEquals(FrontWatch.KEPT, a.size());
         JsonObject last = a.get(a.size() - 1).getAsJsonObject();
