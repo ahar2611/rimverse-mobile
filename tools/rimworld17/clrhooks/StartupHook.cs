@@ -425,6 +425,8 @@ internal static class StartupHook
     //   0 = no placement/drag designator active
     //   1 = single-tile Designator_Place (DraggableDimensions == 0): slide hovers ghost, tap places
     //   2 = draggable Designator (DraggableDimensions > 0): slide holds Left Mouse Button to drag line/box
+    //   3 = nothing placed, and a window lies under the pointer: a slide there is the window's (its
+    //       sliders and drags take the left button only), also with "Drag the map with a finger to pan" on
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     delegate int PollPlacingFn();
 
@@ -446,6 +448,10 @@ internal static class StartupHook
     static Type dropdownType;
     static object cachedDm;
     static Func<object> getSelectedDesignator;
+    static Func<object> getWindowStack;
+    static MethodInfo mouseOverWindowGetter;
+    static object cachedStack;
+    static Func<bool> mouseOverWindow;
     static object cachedDes;
     static int cachedMode;
     static Func<float> getCurUICellSize;
@@ -503,8 +509,12 @@ internal static class StartupHook
                 intVecZField = iv3Type?.GetField("z", BindingFlags.Public | BindingFlags.Instance);
             }
             catch { }
+            // Between frames no window is being drawn, so "obscured" means: a window under the pointer.
+            MethodInfo stackGet = find.GetProperty("WindowStack", BindingFlags.Public | BindingFlags.Static)?.GetGetMethod();
+            mouseOverWindowGetter = stackGet?.ReturnType.GetProperty("MouseObscuredNow", BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod();
+            if (mouseOverWindowGetter != null) getWindowStack = (Func<object>)Delegate.CreateDelegate(typeof(Func<object>), stackGet);
             placingBound = true;
-            Log(4, "designator placement query bound (" + name + ", drawStyle=" + (styleGet != null) + ")");
+            Log(4, "designator placement query bound (" + name + ", drawStyle=" + (styleGet != null) + ", windows=" + (getWindowStack != null) + ")");
         }
         catch (Exception e)
         {
@@ -595,6 +605,32 @@ internal static class StartupHook
     }
 
     static int PollPlacing()
+    {
+        int mode = PlacingMode();
+        return mode == 0 && PointerOverWindow() ? 3 : mode;
+    }
+
+    static bool PointerOverWindow()
+    {
+        if (getWindowStack == null) return false;
+        try
+        {
+            object stack = getWindowStack();
+            if (stack == null) return false;
+            if (!object.ReferenceEquals(stack, cachedStack))
+            {
+                cachedStack = stack;
+                mouseOverWindow = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), stack, mouseOverWindowGetter);
+            }
+            return mouseOverWindow();
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    static int PlacingMode()
     {
         if (!placingBound) return 0;
         try

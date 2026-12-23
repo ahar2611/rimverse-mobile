@@ -469,7 +469,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void pacing(long[] out);
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
-     * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
+     * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones, 3 nothing,
+     * with a window under the pointer); for mode 1
      * also bits 2-9 the map cell size in game pixels and bits 10-20 / 21-31 the cell under the pointer.
      */
     static native int placingMode();
@@ -1871,7 +1872,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     }
                     if (pending && Math.hypot(x - downX, y - downY) > dp(placeMode == 2 ? 6 : 12)) {
                         ui.removeCallbacks(longPress);
-                        press(placeMode == 2 ? 0 : (dragPan ? 2 : 0));
+                        // Panning is the map's: over a window the slide keeps the left button, the only
+                        // one its sliders take. Asked now, since the pointer only got here with this touch.
+                        press(dragPan && placeMode != 2 && (placingMode() & 3) != 3 ? 2 : 0);
                     }
                     if (pressed) { lastX = x; lastY = y; pointerTo(x, y); }
                     break;
