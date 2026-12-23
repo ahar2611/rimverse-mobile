@@ -284,7 +284,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         waylithCreated = true;
         nativeLifecycle(0);
         if (resumed) nativeLifecycle(1);
-        nativeFocus(hasWindowFocus());
+        front.focus(hasWindowFocus());
+        tellFocus();
         nativeInsets(0, 0, 0, 0);
         if (surface != null && surface.getHolder().getSurface().isValid() && bufferW > 0)
             nativeSurfaceChanged(surface.getHolder().getSurface(), bufferW, bufferH);
@@ -304,7 +305,39 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // S7 first: the engine's own focus handling below may hold the main thread for a while.
         setCover(1, !focus);
         super.onWindowFocusChanged(focus);
-        if (waylithCreated) nativeFocus(focus);
+        front.focus(focus);
+        tellFocus();
+    }
+
+    // The engine stops drawing and loading without the focus; FrontWatch says when that is right.
+    private final com.rimdroid.premium.FrontWatch front = new com.rimdroid.premium.FrontWatch(System.nanoTime());
+    private int focusTold = -1;   // what the engine knows: -1 nothing yet, 0, 1
+
+    private void tellFocus() {
+        if (!waylithCreated) return;
+        int now = front.draws() ? 1 : 0;
+        if (now == focusTold) return;
+        focusTold = now;
+        nativeFocus(now == 1);
+        Log.i(TAG, "engine focus " + now + (hasWindowFocus() == (now == 1) ? "" : " (the window's is " + (1 - now) + ")"));
+    }
+
+    /** Once a second in front: whether a colony is up, and whether the picture still moves. */
+    private void frontTick(int flags, long frames) {
+        front.focus(hasWindowFocus());   // in case a callback was missed
+        front.tick(System.nanoTime(), (flags & MOD_FLAG_INIT) != 0, (flags & MOD_FLAG_START_DONE) != 0,
+                (flags & MOD_FLAG_IN_GAME) != 0, frames);
+        tellFocus();
+        trail.front(front.json(), front.news());
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        // A touch that gets here means the game is what the player looks at, whatever holds the focus.
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && front.touch()) {
+            setCover(1, false);
+            tellFocus();
+        }
+        return super.dispatchTouchEvent(e);
     }
 
     // S7 (bridge 10): what covers the game, for the mod's "Pause when the shade comes down".
@@ -508,6 +541,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
             perfTick(flags);
+            frontTick(flags, frames);
             trailTick();
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
@@ -548,6 +582,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         session.screens(now, tagNs, tagNames, total, stutterStartsBuf, counted);
         trail.screens(now, tagNs, tagNames);
         for (int i = 0; i < k; i++) loads.screen(tagNs[i], tagNames[i]);
+        if (k > 0) front.screen(tagNames[k - 1]);
     }
 
     // How long the start took, and getting into the first colony, for the game's record.
@@ -588,6 +623,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         tellExtras();
         watchCalls();
         watchRinger();
+        // The side buttons change the media volume here even while nothing plays yet (loading, back from
+        // Home). Android picks by itself only while there is sound, else it may turn the ringtone.
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         // A second source for S7's focus bit, in case the engine's window takes the activity's callback.
         getWindow().getDecorView().getViewTreeObserver()
                 .addOnWindowFocusChangeListener(has -> setCover(1, !has));
@@ -656,9 +694,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
                 if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
+                front.surface(true);
+                tellFocus();
             }
             @Override public void surfaceDestroyed(android.view.SurfaceHolder h) {
                 glfwSurface(null, 0, 0);
+                front.surface(false);
+                tellFocus();
                 if (waylithCreated) nativeSurfaceDestroyed();
             }
         });
@@ -1191,11 +1233,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
     }
 
-    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager, Android 11+; 1.0 =
-    // the phone starts throttling hard) read every 10 s. While it says the phone will be warm in 10 s,
-    // frames above 60 are dropped (Smooth on a 90-120 Hz screen only), so the phone cools before it
-    // reaches MODERATE, where "Ease off when hot" would go all the way to Battery and the system would
-    // cut the clocks. Never below 60 (Lanney: the fps a preset promises never drops further than that).
+    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager; 1.0 = the phone starts
+    // throttling hard) read every 10 s. When the phone is about to reach MODERATE, where "Ease off when hot"
+    // would go all the way to Battery and the system would cut the clocks, frames above 60 are dropped
+    // (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
+    // Never below 60 (Lanney: the fps a preset promises never drops further than that).
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
     private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;
@@ -1305,34 +1347,39 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         String[] p = line.trim().split("\\s+");
         return p.length >= 2 ? Long.parseLong(p[1]) : -1;
     }
-    private static final float HEAT_WARM_ON = 0.8f, HEAT_WARM_OFF = 0.65f;
-    private static final long HEAT_READ_MS = 10_000, HEAT_COOL_MS = 60_000;
-    private long heatReadMs, heatCoolSinceMs = -1;
-    private boolean heatWarm;
-    private Boolean heatForecastOn;
+    private static final long HEAT_READ_MS = 10_000;
+    private long heatReadMs;
+    private boolean heatWarm, heatOffTold, heatLineTold;
+    private final com.rimdroid.premium.HeatForecast heat = new com.rimdroid.premium.HeatForecast();
 
     private boolean heatWarm() {
-        if (heatForecastOn == null) {
-            String env = System.getenv("RIMVERSE_HEAT_FORECAST");
-            heatForecastOn = !"0".equals(env);
-            if (!heatForecastOn) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
-        }
-        if (!heatForecastOn || !com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = false;
+        if (!com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = heat.reset();
         long now = android.os.SystemClock.uptimeMillis();
         if (now - heatReadMs < HEAT_READ_MS) return heatWarm;
         heatReadMs = now;
+        // Asked every time: this runs before the instance's environment field is applied, too.
+        if ("0".equals(android.system.Os.getenv("RIMVERSE_HEAT_FORECAST"))) {
+            if (!heatOffTold) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
+            heatOffTold = true;
+            return heatWarm = heat.reset();
+        }
         android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
-        float h = Float.NaN;
+        float h = Float.NaN, moderate = Float.NaN;
         try { if (pm != null) h = pm.getThermalHeadroom(10); } catch (Throwable ignored) {}
         if (Float.isNaN(h)) return heatWarm;   // not supported here, or asked too soon
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            try {
+                Float m = pm.getThermalHeadroomThresholds().get(android.os.PowerManager.THERMAL_STATUS_MODERATE);
+                if (m != null) moderate = m;
+            } catch (Throwable ignored) {}     // the phone's maker left it out
+        }
         boolean was = heatWarm;
-        if (h >= HEAT_WARM_ON) { heatWarm = true; heatCoolSinceMs = -1; }
-        else if (heatWarm && h < HEAT_WARM_OFF) {
-            if (heatCoolSinceMs < 0) heatCoolSinceMs = now;
-            else if (now - heatCoolSinceMs >= HEAT_COOL_MS) { heatWarm = false; heatCoolSinceMs = -1; }
-        } else heatCoolSinceMs = -1;
-        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "warm soon" : "cool again")
-                + " (headroom in 10 s " + String.format(java.util.Locale.ROOT, "%.2f", h) + ")"
+        heatWarm = heat.update(h, moderate, now);
+        String says = String.format(java.util.Locale.ROOT, " (headroom in 10 s %.2f, line %.2f%s)", h,
+                com.rimdroid.premium.HeatForecast.line(moderate), Float.isNaN(moderate) ? ", guessed" : "");
+        if (!heatLineTold) Log.i(TAG, "heat forecast: watching" + says);
+        heatLineTold = true;
+        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "hot soon" : "cool again") + says
                 + (heatWarm ? ", frames above " + HEAT_WARM_FPS + " dropped" : ""));
         return heatWarm;
     }
@@ -1503,6 +1550,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         super.onResume();
         resumed = true;
         if (waylithCreated) nativeLifecycle(1);
+        front.resumed(true);
+        tellFocus();
         if (fpsText != null) { fpsLastTimeMs = 0; ui.removeCallbacks(fpsTextTick); ui.postDelayed(fpsTextTick, 1000); }
         if (perfHandler != null) { perfHandler.removeCallbacks(perfTick); perfHandler.post(perfTick); }
         if (gamepad != null) gamepad.start();
@@ -1526,12 +1575,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
             // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
             // out its time and only happen on return. Let it run for the save, then unfocus again.
-            boolean unfocused = !hasWindowFocus();
+            boolean unfocused = focusTold != 1;
             if (unfocused) nativeFocus(true);
             try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
             if (unfocused) nativeFocus(false);
         }
         if (waylithCreated) nativeLifecycle(2);
+        front.resumed(false);
+        tellFocus();
         super.onPause();
         if (gamepad != null) gamepad.stop();
         android.view.Choreographer.getInstance().removeFrameCallback(cursorWarp);
@@ -1544,6 +1595,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.removeCallbacks(sessionTick);
         session.pause();
         trail.pause();
+        trail.front(front.json(), front.news());
+        trailTick();
         loads.paused();
         saveSession();
     }

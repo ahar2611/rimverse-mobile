@@ -434,7 +434,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             } else if (err != null && err.startsWith(PremiumSetup.OLD_GAME)) {
                 title.setText(getString(R.string.pd_old_game_title, err.substring(PremiumSetup.OLD_GAME.length())));
                 meta.setText(R.string.pd_old_game_meta);
-            } else if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, why));
+            } else if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, fileReason(why)));
             else meta.setText(R.string.pd_s_failed_meta);
         } else {
             title.setText(R.string.pd_w_title);
@@ -506,6 +506,16 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (m == Mode.FORM && TextUtils.isEmpty(user.getText())) {
             String last = SteamAccount.accountName(this);
             if (last != null) user.setText(last);
+        }
+    }
+
+    /** Why the picked file didn't install, in the player's language where the reason is a known one. */
+    private String fileReason(String why) {
+        switch (GameFileError.of(why)) {
+            case NO_GAME: return getString(R.string.pd_s_file_no_game);
+            case PARTS_MISSING: return getString(R.string.pd_s_file_parts);
+            case DAMAGED: return getString(R.string.pd_s_file_damaged);
+            default: return GameFileError.open(why);
         }
     }
 

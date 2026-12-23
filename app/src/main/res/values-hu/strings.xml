@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">RimWorld beszerzése</string>
     <string name="pd_menu_classic">Klasszikus launcher</string>
     <string name="pd_menu_add_game">Játékmásolat hozzáadása</string>
+    <string name="pd_copies_title">Játékmásolatok</string>
+    <string name="pd_copies_meta">Minden másolatnak saját kolóniái és modjai vannak. Válaszd ki, melyiket indítsa a Kezdőlap.</string>
+    <string name="pd_copies_now">A Kezdőlap most ezt indítja: %1$s</string>
+    <string name="pd_copy_new_title">Kész az új játékmásolat</string>
+    <string name="pd_copy_new_meta">A Kezdőlap továbbra is a korábbi másolatot indítja. Válts most erre: %1$s, vagy később a Játék melletti három ponttal. Minden másolatnak saját kolóniái és modjai vannak.</string>
+    <string name="pd_copy_new_yes">Váltás</string>
     <string name="pd_menu_continue">%1$s folytatása</string>
     <string name="pd_menu_continue_last">Az utolsó kolónia folytatása</string>
     <string name="pd_brand">Rimverse</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Jelszó</string>
     <string name="pd_w_sign_in">Bejelentkezés</string>
     <string name="pd_w_form_title">Bejelentkezés Steammel</string>
-    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőit egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
+    <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőjét (.sh), akár többet is egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
     <string name="pd_w_copy_pick">Fájl kiválasztása</string>
     <string name="pd_w_back">Vissza</string>
     <string name="pd_w_approve_title">Hagyd jóvá a Steam alkalmazásban</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">Nincs elég hely ezen a telefonon ehhez a fájlhoz és a belőle kicsomagolt játékhoz: %1$s szabad. Szabadíts fel helyet, aztán próbáld újra.</string>
     <string name="pd_s_no_room">Nincs elég hely ezen a telefonon. A RimWorldnek legalább 1,3 GB kell, kiegészítőkkel több, és %1$s szabad. Szabadíts fel helyet, aztán próbáld újra.</string>
     <string name="pd_s_failed_file">%1$s. Válaszd ki újra a RimWorld-fájlt, vagy egy másikat.</string>
+    <string name="pd_s_file_no_game">Ebben a fájlban nincs linuxos RimWorld</string>
+    <string name="pd_s_file_parts">Ez a játékmásolat nem teljes</string>
+    <string name="pd_s_file_damaged">Ez a fájl sérült vagy hiányos</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Jelentkezz be a GOG-os e-mail-címeddel és jelszavaddal. A Google-, Facebook- vagy más összekapcsolt fiókon keresztüli bejelentkezés nem fejeződhet be alkalmazáson belül: előbb állíts be GOG-jelszót (gog.com, Bejelentkezés, Jelszó visszaállítása).</string>
     <string name="pd_gog_opening">A GOG megnyitása…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">Indításkor kétszer is leállt. Egy indítás csak az alapmodokkal általában beindítja.</string>
     <string name="pd_crash_restore">Automatikus mentés betöltése</string>
     <string name="pd_crash_no_mods">Csak alapmodok</string>
+    <string name="pd_crash_mem_title">Elfogyott a telefonod memóriája</string>
+    <string name="pd_crash_mem_meta">Bezárta a játékot, hogy helyet csináljon. Segíthet, ha játék előtt bezárod a többi alkalmazást.</string>
+    <string name="pd_crash_memp_title">A telefonod bezárta a játékot</string>
+    <string name="pd_crash_memp_meta">Valószínűleg elfogyott a memóriája. Segíthet, ha játék előtt bezárod a többi alkalmazást.</string>
+    <string name="pd_crash_lim_title">A játék túl sok memóriát használt</string>
+    <string name="pd_crash_lim_meta">Az Android korlátozza, mennyi memóriát használhat egy alkalmazás, ezért bezárta a játékot.</string>
+    <string name="pd_crash_free">Fusson a Rimverse korlátozás nélkül</string>
+    <string name="pd_crash_free_meta">Megnyitja a telefon beállításait a Rimverse-hez. Válaszd az „Akkumulátor”, majd a „Korlátlan” lehetőséget.</string>
     <string name="pd_crash_not_now">Most nem</string>
     <string name="pd_set_crash_recovery">Helyreállítás felajánlása összeomlás után</string>
     <string name="pd_set_seamless">Zökkenőmentes indítás</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">A beállítás melyik lépése, meddig tartott, és a hibák. Nevek nélkül.</string>
     <string name="pd_perf_try">Új gyorsítások kipróbálása</string>
     <string name="pd_perf_try_meta">Minden második játék nélkülük fut, hogy össze tudjuk hasonlítani.</string>
+    <string name="pd_wd_title">Javasolj jobb szót</string>
+    <string name="pd_wd_meta">Koppints az app bármelyik szövegére, és küldj jobbat</string>
+    <string name="pd_wd_pick">Válassz szöveget</string>
+    <string name="pd_wd_tap">Koppints egy szövegre</string>
+    <string name="pd_wd_english">Angolul</string>
+    <string name="pd_wd_now">Most</string>
+    <string name="pd_wd_better">A te változatod</string>
+    <string name="pd_wd_only">Csak ez a sor és a te változatod megy el.</string>
+    <string name="pd_wd_keep">A(z) %1$s maradjon, ahogy van. Az app tölti ki.</string>
+    <string name="pd_wd_enough">Mára ennyi. Köszönjük!</string>
+    <string name="pd_wd_refused">Ezt nem sikerült elküldeni.</string>
 </resources>

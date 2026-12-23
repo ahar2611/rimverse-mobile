@@ -202,6 +202,10 @@ final class SettingsPage {
         lang[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_lang), Language.label(c, Language.current(c)),
                 v -> showLanguagePicker());
         PdUi.addRow(pg, lang[0]);
+        // Any text of the launcher can be better in a translation (L15): the player picks it and writes it.
+        if (WordPicker.possible(c))
+            PdUi.addRow(pg, PdUi.linkRow(c, c.getString(R.string.pd_wd_title), c.getString(R.string.pd_wd_meta), null,
+                    v -> WordPicker.start(host)));
         // The Thrumbo in Home's corner (its page opens from there).
         MaterialSwitch pet = PdUi.toggle(c, ThrumboPet.switchedOn());
         pet.setOnCheckedChangeListener((b, on) -> ThrumboPet.setSwitchedOn(on));

@@ -608,6 +608,12 @@
     <string name="pd_get_rimworld">Obține RimWorld</string>
     <string name="pd_menu_classic">Lansator clasic</string>
     <string name="pd_menu_add_game">Adaugă o copie a jocului</string>
+    <string name="pd_copies_title">Copii ale jocului</string>
+    <string name="pd_copies_meta">Fiecare copie are propriile colonii și moduri. Alege-o pe cea pornită din Acasă.</string>
+    <string name="pd_copies_now">Acasă pornește acum %1$s</string>
+    <string name="pd_copy_new_title">Noua copie a jocului este gata</string>
+    <string name="pd_copy_new_meta">Acasă pornește în continuare copia pe care o aveai. Treci la %1$s acum sau mai târziu, din cele trei puncte de lângă Joacă. Fiecare copie are propriile colonii și moduri.</string>
+    <string name="pd_copy_new_yes">Schimbă</string>
     <string name="pd_menu_continue">Continuă %1$s</string>
     <string name="pd_menu_continue_last">Continuă ultima colonie</string>
     <string name="pd_brand">Rimverse</string>
@@ -1067,7 +1073,7 @@
     <string name="pd_w_password">Parolă</string>
     <string name="pd_w_sign_in">Conectează-te</string>
     <string name="pd_w_form_title">Conectare cu Steam</string>
-    <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programele de instalare Linux de la GOG într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
+    <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programul de instalare Linux de la GOG (.sh), ori mai multe într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
     <string name="pd_w_copy_pick">Alege fișierul</string>
     <string name="pd_w_back">Înapoi</string>
     <string name="pd_w_approve_title">Aprobă în aplicația Steam</string>
@@ -1105,6 +1111,9 @@
     <string name="pd_s_no_room_file">Nu e destul spațiu pe telefon pentru acest fișier și jocul despachetat din el: liber e %1$s. Eliberează spațiu, apoi încearcă din nou.</string>
     <string name="pd_s_no_room">Nu e destul spațiu pe telefon. RimWorld are nevoie de cel puțin 1,3 GB, mai mult cu extensiile, iar liber e %1$s. Eliberează spațiu, apoi încearcă din nou.</string>
     <string name="pd_s_failed_file">%1$s. Alege din nou fișierul RimWorld sau altul.</string>
+    <string name="pd_s_file_no_game">În acest fișier nu este RimWorld pentru Linux</string>
+    <string name="pd_s_file_parts">Această copie a jocului nu este completă</string>
+    <string name="pd_s_file_damaged">Acest fișier este deteriorat sau incomplet</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Conectează-te cu e-mailul și parola GOG. O conectare prin Google, Facebook sau alt cont asociat nu se poate finaliza într-o aplicație: setează întâi o parolă GOG (gog.com, Conectare, Resetare parolă).</string>
     <string name="pd_gog_opening">Se deschide GOG…</string>
@@ -1303,6 +1312,14 @@
     <string name="pd_crash_meta_again">S-a oprit de două ori la pornire. O pornire doar cu modurile de bază de obicei îl repune pe picioare.</string>
     <string name="pd_crash_restore">Încarcă salvarea automată</string>
     <string name="pd_crash_no_mods">Doar modurile de bază</string>
+    <string name="pd_crash_mem_title">Telefonul a rămas fără memorie RAM</string>
+    <string name="pd_crash_mem_meta">A închis jocul ca să facă loc. Poate ajuta să închizi alte aplicații înainte să joci.</string>
+    <string name="pd_crash_memp_title">Telefonul a închis jocul</string>
+    <string name="pd_crash_memp_meta">Probabil a rămas fără memorie RAM. Poate ajuta să închizi alte aplicații înainte să joci.</string>
+    <string name="pd_crash_lim_title">Jocul a folosit prea multă memorie</string>
+    <string name="pd_crash_lim_meta">Android limitează câtă memorie poate folosi o aplicație, așa că a închis jocul.</string>
+    <string name="pd_crash_free">Lasă Rimverse să ruleze fără limite</string>
+    <string name="pd_crash_free_meta">Deschide setările telefonului pentru Rimverse. Alege „Baterie”, apoi „Fără restricții”.</string>
     <string name="pd_crash_not_now">Nu acum</string>
     <string name="pd_set_crash_recovery">Oferă recuperare după o închidere neașteptată</string>
     <string name="pd_set_seamless">Pornire fără întreruperi</string>
@@ -1739,4 +1756,15 @@
     <string name="pd_set_share_setup_meta">Ce pas din configurare, cât a durat și erorile. Fără nume.</string>
     <string name="pd_perf_try">Încearcă accelerări noi</string>
     <string name="pd_perf_try_meta">Un joc da, unul nu rulează fără ele, ca să putem compara.</string>
+    <string name="pd_wd_title">Sugerează un cuvânt mai bun</string>
+    <string name="pd_wd_meta">Atinge orice text din aplicație și trimite unul mai bun</string>
+    <string name="pd_wd_pick">Alege un text</string>
+    <string name="pd_wd_tap">Atinge un text</string>
+    <string name="pd_wd_english">Engleză</string>
+    <string name="pd_wd_now">Acum</string>
+    <string name="pd_wd_better">Varianta ta</string>
+    <string name="pd_wd_only">Se trimit doar acest rând și varianta ta.</string>
+    <string name="pd_wd_keep">Lasă %1$s așa cum e. Îl completează aplicația.</string>
+    <string name="pd_wd_enough">Atât pentru azi. Mulțumim!</string>
+    <string name="pd_wd_refused">Nu s-a putut trimite.</string>
 </resources>

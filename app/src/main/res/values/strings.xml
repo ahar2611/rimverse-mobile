@@ -677,6 +677,13 @@ In the cloud: %2$s
     <string name="pd_get_rimworld">Get RimWorld</string>
     <string name="pd_menu_classic">Classic launcher</string>
     <string name="pd_menu_add_game">Add a game copy</string>
+    <!-- More than one copy of the game: switching between them. %1$s = "RimWorld 2 · 1.7.5028". -->
+    <string name="pd_copies_title">Game copies</string>
+    <string name="pd_copies_meta">Each copy has its own colonies and mods. Pick the one Home plays.</string>
+    <string name="pd_copies_now">Home now plays %1$s</string>
+    <string name="pd_copy_new_title">Your new game copy is ready</string>
+    <string name="pd_copy_new_meta">Home still plays the copy you had. Switch to %1$s now, or later with the three dots beside Play. Each copy has its own colonies and mods.</string>
+    <string name="pd_copy_new_yes">Switch</string>
     <string name="pd_menu_continue">Continue %1$s</string>
     <string name="pd_menu_continue_last">Continue last colony</string>
 
@@ -1131,7 +1138,7 @@ In the cloud: %2$s
     <string name="pd_w_password">Password</string>
     <string name="pd_w_sign_in">Sign in</string>
     <string name="pd_w_form_title">Sign in with Steam</string>
-    <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installers in a zip. The app copies it in and installs it, so it needs room for the file and the game.</string>
+    <string name="pd_w_copy_meta">Pick a zip of RimWorld 1.7 for Linux (copied from a PC, for example), or GOG\'s Linux installer (.sh, or several in one zip). The app copies it in and installs it, so it needs room for the file and the game.</string>
     <string name="pd_w_copy_pick">Pick the file</string>
     <string name="pd_w_back">Back</string>
     <string name="pd_w_approve_title">Approve in the Steam app</string>
@@ -1169,6 +1176,10 @@ In the cloud: %2$s
     <string name="pd_s_no_room_file">Not enough room on this phone for this file and the game unpacked from it: %1$s is free. Free up space, then try again.</string>
     <string name="pd_s_no_room">Not enough room on this phone. RimWorld needs at least 1.3 GB, more with expansions, and %1$s is free. Free up space, then try again.</string>
     <string name="pd_s_failed_file">%1$s. Pick the RimWorld file again, or another one.</string>
+    <!-- What was wrong with the picked file: goes in front of ". Pick the RimWorld file again, or another one." -->
+    <string name="pd_s_file_no_game">There\'s no RimWorld for Linux in this file</string>
+    <string name="pd_s_file_parts">This copy of the game isn\'t complete</string>
+    <string name="pd_s_file_damaged">This file is damaged or was cut off</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Sign in with your GOG e-mail and password. A sign-in through Google, Facebook or another linked account can\'t finish inside an app: set a GOG password first (gog.com, Sign in, Password reset).</string>
     <string name="pd_gog_opening">Opening GOG…</string>
@@ -1370,6 +1381,15 @@ In the cloud: %2$s
     <string name="pd_crash_meta_again">It stopped twice while starting. One start with only the core mods usually gets it going.</string>
     <string name="pd_crash_restore">Load autosave</string>
     <string name="pd_crash_no_mods">Core mods only</string>
+    <!-- L16: the phone closed the game for memory; "probably" where the phone can't say it (CrashWatch.Cause) -->
+    <string name="pd_crash_mem_title">Your phone ran out of memory</string>
+    <string name="pd_crash_mem_meta">It closed the game to make room. Closing other apps before you play can help.</string>
+    <string name="pd_crash_memp_title">Your phone closed the game</string>
+    <string name="pd_crash_memp_meta">It probably ran out of memory. Closing other apps before you play can help.</string>
+    <string name="pd_crash_lim_title">The game used too much memory</string>
+    <string name="pd_crash_lim_meta">Android limits how much one app may use, so it closed the game.</string>
+    <string name="pd_crash_free">Let Rimverse run without limits</string>
+    <string name="pd_crash_free_meta">Opens the phone\'s settings for Rimverse. Pick Battery, then Unrestricted.</string>
     <string name="pd_crash_not_now">Not now</string>
     <string name="pd_set_crash_recovery">Offer recovery after a crash</string>
     <string name="pd_set_seamless">Seamless start</string>
@@ -1772,4 +1792,15 @@ In the cloud: %2$s
     <string name="pd_set_share_setup_meta">Which setup step, how long it took and errors. No names.</string>
     <string name="pd_perf_try">Try new speedups</string>
     <string name="pd_perf_try_meta">Every other game runs without them, so we can compare.</string>
+    <string name="pd_wd_title">Suggest a better word</string>
+    <string name="pd_wd_meta">Tap any text in the app and send a better one</string>
+    <string name="pd_wd_pick">Pick a text</string>
+    <string name="pd_wd_tap">Tap a text</string>
+    <string name="pd_wd_english">English</string>
+    <string name="pd_wd_now">Now</string>
+    <string name="pd_wd_better">Your wording</string>
+    <string name="pd_wd_only">Only this line and your wording are sent.</string>
+    <string name="pd_wd_keep">Keep %1$s as it is. The app fills it in.</string>
+    <string name="pd_wd_enough">That\'s all for today. Thank you!</string>
+    <string name="pd_wd_refused">That one didn\'t go through.</string>
 </resources>

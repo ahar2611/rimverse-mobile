@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">RimWorld holen</string>
     <string name="pd_menu_classic">Klassischer Launcher</string>
     <string name="pd_menu_add_game">Spielkopie hinzufügen</string>
+    <string name="pd_copies_title">Spielkopien</string>
+    <string name="pd_copies_meta">Jede Kopie hat ihre eigenen Kolonien und Mods. Wähle die, die auf der Startseite startet.</string>
+    <string name="pd_copies_now">Die Startseite startet jetzt %1$s</string>
+    <string name="pd_copy_new_title">Deine neue Spielkopie ist bereit</string>
+    <string name="pd_copy_new_meta">Die Startseite startet weiter die Kopie, die du schon hattest. Wechsle jetzt zu %1$s oder später über die drei Punkte neben Spielen. Jede Kopie hat ihre eigenen Kolonien und Mods.</string>
+    <string name="pd_copy_new_yes">Wechseln</string>
     <string name="pd_menu_continue">%1$s weiterspielen</string>
     <string name="pd_menu_continue_last">Letzte Kolonie weiterspielen</string>
     <string name="pd_brand">Rimverse</string>
@@ -980,7 +986,7 @@
     <string name="pd_bh_report_what">Problem mit RimWorld-Build %1$s</string>
     <string name="pd_perf_low">Zurückschalten bei wenig Akku oder Hitze</string>
     <string name="pd_perf_sleep">Bildschirm in der Pause schlafen lassen</string>
-    <string name="pd_perf_sleep_meta">Eine pausierte Kolonie wird nach der üblichen Bildschirm-Zeitsperre deines Handys gedimmt und ausgeschaltet</string>
+    <string name="pd_perf_sleep_meta">Bei pausierter Kolonie wird der Bildschirm nach der üblichen Zeit deines Handys dunkel und geht aus</string>
     <string name="pd_perf_low_meta">Spielt im Akku-Modus, wenn der Akku unter 15% liegt oder das Handy heiß wird</string>
     <string name="pd_perf_low_toast">Akku schwach, schalte zurück</string>
     <string name="pd_perf_hot_toast">Handy ist warm, schalte zurück</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Passwort</string>
     <string name="pd_w_sign_in">Anmelden</string>
     <string name="pd_w_form_title">Mit Steam anmelden</string>
-    <string name="pd_w_copy_meta">Wähle eine Zip von RimWorld 1.7 für Linux (z. B. von einem PC kopiert) oder die Linux-Installer von GOG in einer Zip. Die App kopiert und installiert sie, braucht also Platz für die Datei und das Spiel.</string>
+    <string name="pd_w_copy_meta">Wähle eine Zip von RimWorld 1.7 für Linux (z. B. von einem PC kopiert) oder den Linux-Installer von GOG (.sh), auch mehrere in einer Zip. Die App kopiert und installiert alles, braucht also Platz für die Datei und das Spiel.</string>
     <string name="pd_w_copy_pick">Datei wählen</string>
     <string name="pd_w_back">Zurück</string>
     <string name="pd_w_approve_title">In der Steam-App bestätigen</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">Nicht genug Platz auf diesem Handy für diese Datei und das daraus entpackte Spiel: %1$s sind frei. Schaffe Platz und versuch es dann noch mal.</string>
     <string name="pd_s_no_room">Nicht genug Platz auf diesem Handy. RimWorld braucht mindestens 1,3 GB, mehr mit Erweiterungen, und frei sind %1$s. Schaffe Platz und versuch es dann noch mal.</string>
     <string name="pd_s_failed_file">%1$s. Wähle die RimWorld-Datei noch einmal oder eine andere.</string>
+    <string name="pd_s_file_no_game">In dieser Datei ist kein RimWorld für Linux</string>
+    <string name="pd_s_file_parts">Diese Spielkopie ist nicht vollständig</string>
+    <string name="pd_s_file_damaged">Diese Datei ist beschädigt oder unvollständig</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Melde dich mit deiner GOG-E-Mail und deinem Passwort an. Eine Anmeldung über Google, Facebook oder ein anderes verknüpftes Konto kann in einer App nicht abgeschlossen werden: Lege zuerst ein GOG-Passwort fest (gog.com, Anmelden, Passwort zurücksetzen).</string>
     <string name="pd_gog_opening">GOG wird geöffnet…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">Es ist beim Start zweimal stehen geblieben. Ein Start nur mit den Kern-Mods bringt es meist wieder ans Laufen.</string>
     <string name="pd_crash_restore">Autosave laden</string>
     <string name="pd_crash_no_mods">Nur Kern-Mods</string>
+    <string name="pd_crash_mem_title">Deinem Handy ging der Arbeitsspeicher aus</string>
+    <string name="pd_crash_mem_meta">Es hat das Spiel geschlossen, um Platz zu schaffen. Es kann helfen, vor dem Spielen andere Apps zu schließen.</string>
+    <string name="pd_crash_memp_title">Dein Handy hat das Spiel geschlossen</string>
+    <string name="pd_crash_memp_meta">Wahrscheinlich ging ihm der Arbeitsspeicher aus. Es kann helfen, vor dem Spielen andere Apps zu schließen.</string>
+    <string name="pd_crash_lim_title">Das Spiel brauchte zu viel Arbeitsspeicher</string>
+    <string name="pd_crash_lim_meta">Android begrenzt, wie viel eine App nutzen darf, und hat das Spiel deshalb geschlossen.</string>
+    <string name="pd_crash_free">Rimverse ohne Einschränkungen laufen lassen</string>
+    <string name="pd_crash_free_meta">Öffnet die Handy-Einstellungen für Rimverse. Wähle „Akku“ und dann „Uneingeschränkt“.</string>
     <string name="pd_crash_not_now">Nicht jetzt</string>
     <string name="pd_set_crash_recovery">Nach einem Absturz Wiederherstellung anbieten</string>
     <string name="pd_set_seamless">Nahtloser Start</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Welcher Einrichtungsschritt, wie lange er dauerte und Fehler. Keine Namen.</string>
     <string name="pd_perf_try">Neue Beschleunigungen testen</string>
     <string name="pd_perf_try_meta">Jedes zweite Spiel läuft ohne sie, damit wir vergleichen können.</string>
+    <string name="pd_wd_title">Besseres Wort vorschlagen</string>
+    <string name="pd_wd_meta">Tippe auf einen Text in der App und schick einen besseren</string>
+    <string name="pd_wd_pick">Text auswählen</string>
+    <string name="pd_wd_tap">Tippe auf einen Text</string>
+    <string name="pd_wd_english">Englisch</string>
+    <string name="pd_wd_now">Jetzt</string>
+    <string name="pd_wd_better">Dein Vorschlag</string>
+    <string name="pd_wd_only">Nur diese Zeile und dein Vorschlag werden gesendet.</string>
+    <string name="pd_wd_keep">Lass %1$s stehen. Die App füllt das aus.</string>
+    <string name="pd_wd_enough">Das war\'s für heute. Danke!</string>
+    <string name="pd_wd_refused">Das konnte nicht gesendet werden.</string>
 </resources>

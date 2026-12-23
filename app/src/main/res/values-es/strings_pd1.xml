@@ -61,6 +61,12 @@
     <string name="pd_get_rimworld">Conseguir RimWorld</string>
     <string name="pd_menu_classic">Launcher clásico</string>
     <string name="pd_menu_add_game">Añadir una copia del juego</string>
+    <string name="pd_copies_title">Copias del juego</string>
+    <string name="pd_copies_meta">Cada copia tiene sus propias colonias y mods. Elige la que se abre desde Inicio.</string>
+    <string name="pd_copies_now">Inicio ahora abre %1$s</string>
+    <string name="pd_copy_new_title">Tu nueva copia del juego está lista</string>
+    <string name="pd_copy_new_meta">Inicio sigue abriendo la copia que tenías. Cambia a %1$s ahora, o más tarde con los tres puntos junto a Jugar. Cada copia tiene sus propias colonias y mods.</string>
+    <string name="pd_copy_new_yes">Cambiar</string>
     <string name="pd_menu_continue">Continuar %1$s</string>
     <string name="pd_menu_continue_last">Continuar la última colonia</string>
     <string name="pd_brand">Rimverse</string>

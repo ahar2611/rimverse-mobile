@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Aconsegueix RimWorld</string>
     <string name="pd_menu_classic">Llançador clàssic</string>
     <string name="pd_menu_add_game">Afegeix una còpia del joc</string>
+    <string name="pd_copies_title">Còpies del joc</string>
+    <string name="pd_copies_meta">Cada còpia té les seves colònies i els seus mods. Tria la que s\'obre des de l\'Inici.</string>
+    <string name="pd_copies_now">L\'Inici ara obre %1$s</string>
+    <string name="pd_copy_new_title">La nova còpia del joc és a punt</string>
+    <string name="pd_copy_new_meta">L\'Inici encara obre la còpia que ja tenies. Canvia a %1$s ara, o més tard amb els tres punts al costat de Juga. Cada còpia té les seves colònies i els seus mods.</string>
+    <string name="pd_copy_new_yes">Canvia</string>
     <string name="pd_menu_continue">Continua %1$s</string>
     <string name="pd_menu_continue_last">Continua l\'última colònia</string>
     <string name="pd_brand">Rimverse</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Contrasenya</string>
     <string name="pd_w_sign_in">Inicia sessió</string>
     <string name="pd_w_form_title">Inicia sessió amb Steam</string>
-    <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o els instal·ladors de Linux de GOG en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
+    <string name="pd_w_copy_meta">Tria un zip de RimWorld 1.7 per a Linux (copiat d\'un PC, per exemple) o l\'instal·lador de Linux de GOG (.sh), o diversos en un zip. L\'aplicació el copia i l\'instal·la, així que cal espai per al fitxer i per al joc.</string>
     <string name="pd_w_copy_pick">Tria el fitxer</string>
     <string name="pd_w_back">Enrere</string>
     <string name="pd_w_approve_title">Aprova-ho a l\'aplicació de Steam</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">No hi ha prou espai en aquest telèfon per a aquest fitxer i el joc que se n\'extreu: hi ha %1$s lliures. Allibera espai i torna-ho a provar.</string>
     <string name="pd_s_no_room">No hi ha prou espai en aquest telèfon. RimWorld necessita com a mínim 1,3 GB, més amb expansions, i hi ha %1$s lliures. Allibera espai i torna-ho a provar.</string>
     <string name="pd_s_failed_file">%1$s. Torna a triar el fitxer de RimWorld, o un altre.</string>
+    <string name="pd_s_file_no_game">En aquest fitxer no hi ha cap RimWorld per a Linux</string>
+    <string name="pd_s_file_parts">Aquesta còpia del joc no està completa</string>
+    <string name="pd_s_file_damaged">Aquest fitxer està malmès o incomplet</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Inicia sessió amb el correu i la contrasenya de GOG. Un inici de sessió amb Google, Facebook o un altre compte vinculat no es pot completar dins d\'una aplicació: primer crea una contrasenya de GOG (gog.com, Inicia sessió, Restableix la contrasenya).</string>
     <string name="pd_gog_opening">Obrint GOG…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">S\'ha aturat dues vegades en arrencar. Normalment un inici només amb els mods bàsics ho fa funcionar.</string>
     <string name="pd_crash_restore">Carrega el desament automàtic</string>
     <string name="pd_crash_no_mods">Només mods bàsics</string>
+    <string name="pd_crash_mem_title">El telèfon s\'ha quedat sense memòria RAM</string>
+    <string name="pd_crash_mem_meta">Ha tancat el joc per fer lloc. Tancar altres aplicacions abans de jugar pot ajudar.</string>
+    <string name="pd_crash_memp_title">El telèfon ha tancat el joc</string>
+    <string name="pd_crash_memp_meta">Probablement s\'ha quedat sense memòria RAM. Tancar altres aplicacions abans de jugar pot ajudar.</string>
+    <string name="pd_crash_lim_title">El joc ha fet servir massa memòria</string>
+    <string name="pd_crash_lim_meta">Android limita quanta memòria pot fer servir una aplicació, i per això ha tancat el joc.</string>
+    <string name="pd_crash_free">Deixa que Rimverse funcioni sense límits</string>
+    <string name="pd_crash_free_meta">Obre la configuració del telèfon per a Rimverse. Tria «Bateria» i després «Sense restriccions».</string>
     <string name="pd_crash_not_now">Ara no</string>
     <string name="pd_set_crash_recovery">Ofereix recuperació després d\'una fallada</string>
     <string name="pd_set_seamless">Inici sense talls</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Quin pas de la configuració, quant ha trigat i els errors. Sense noms.</string>
     <string name="pd_perf_try">Prova millores de velocitat noves</string>
     <string name="pd_perf_try_meta">Una partida sí i una no van sense, per poder comparar.</string>
+    <string name="pd_wd_title">Suggereix una paraula millor</string>
+    <string name="pd_wd_meta">Toca qualsevol text de l\'app i envia\'n un de millor</string>
+    <string name="pd_wd_pick">Tria un text</string>
+    <string name="pd_wd_tap">Toca un text</string>
+    <string name="pd_wd_english">Anglès</string>
+    <string name="pd_wd_now">Ara</string>
+    <string name="pd_wd_better">El teu text</string>
+    <string name="pd_wd_only">Només s\'envien aquesta línia i el teu text.</string>
+    <string name="pd_wd_keep">Deixa %1$s tal com està. L\'app ho omple.</string>
+    <string name="pd_wd_enough">Això és tot per avui. Gràcies!</string>
+    <string name="pd_wd_refused">Aquest no s\'ha pogut enviar.</string>
 </resources>

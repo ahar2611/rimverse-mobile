@@ -609,6 +609,12 @@
     <string name="pd_get_rimworld">Pořídit RimWorld</string>
     <string name="pd_menu_classic">Klasický launcher</string>
     <string name="pd_menu_add_game">Přidat kopii hry</string>
+    <string name="pd_copies_title">Kopie hry</string>
+    <string name="pd_copies_meta">Každá kopie má vlastní kolonie a módy. Vyber tu, kterou spustí obrazovka Domů.</string>
+    <string name="pd_copies_now">Domů teď spouští %1$s</string>
+    <string name="pd_copy_new_title">Nová kopie hry je připravená</string>
+    <string name="pd_copy_new_meta">Domů pořád spouští předchozí kopii. Přepni na %1$s teď, nebo později třemi tečkami vedle Hrát. Každá kopie má vlastní kolonie a módy.</string>
+    <string name="pd_copy_new_yes">Přepnout</string>
     <string name="pd_menu_continue">Pokračovat v %1$s</string>
     <string name="pd_menu_continue_last">Pokračovat v poslední kolonii</string>
     <string name="pd_brand">Rimverse</string>
@@ -1090,7 +1096,7 @@
     <string name="pd_w_password">Heslo</string>
     <string name="pd_w_sign_in">Přihlásit se</string>
     <string name="pd_w_form_title">Přihlásit se přes Steam</string>
-    <string name="pd_w_copy_meta">Vyber zip s RimWorldem 1.7 pro Linux (třeba zkopírovaný z PC) nebo linuxové instalátory GOG v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
+    <string name="pd_w_copy_meta">Vyber zip s RimWorldem 1.7 pro Linux (třeba zkopírovaný z PC) nebo linuxový instalátor GOG (.sh), případně jich několik v zipu. Aplikace ho zkopíruje a nainstaluje, takže potřebuje místo pro soubor i pro hru.</string>
     <string name="pd_w_copy_pick">Vybrat soubor</string>
     <string name="pd_w_back">Zpět</string>
     <string name="pd_w_approve_title">Schval v aplikaci Steam</string>
@@ -1128,6 +1134,9 @@
     <string name="pd_s_no_room_file">V tomto telefonu není dost místa pro tento soubor a z něj rozbalenou hru: volných je %1$s. Uvolni místo a zkus to znovu.</string>
     <string name="pd_s_no_room">V tomto telefonu není dost místa. RimWorld potřebuje aspoň 1,3 GB, s rozšířeními víc, a volných je %1$s. Uvolni místo a zkus to znovu.</string>
     <string name="pd_s_failed_file">%1$s. Vyber soubor RimWorldu znovu, nebo jiný.</string>
+    <string name="pd_s_file_no_game">V tomto souboru není RimWorld pro Linux</string>
+    <string name="pd_s_file_parts">Tato kopie hry není úplná</string>
+    <string name="pd_s_file_damaged">Tento soubor je poškozený nebo neúplný</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Přihlas se e-mailem a heslem GOG. Přihlášení přes Google, Facebook nebo jiný propojený účet se uvnitř aplikace nedokončí: nejdřív si nastav heslo GOG (gog.com, Přihlásit se, Obnovení hesla).</string>
     <string name="pd_gog_opening">Otevíráme GOG…</string>
@@ -1329,6 +1338,14 @@
     <string name="pd_crash_meta_again">Hra se při spuštění dvakrát zastavila. Jedno spuštění jen se základními módy ji obvykle rozběhne.</string>
     <string name="pd_crash_restore">Načíst automatické uložení</string>
     <string name="pd_crash_no_mods">Jen základní módy</string>
+    <string name="pd_crash_mem_title">Telefonu došla operační paměť</string>
+    <string name="pd_crash_mem_meta">Zavřel hru, aby uvolnil místo. Může pomoct zavřít před hraním ostatní aplikace.</string>
+    <string name="pd_crash_memp_title">Telefon zavřel hru</string>
+    <string name="pd_crash_memp_meta">Pravděpodobně mu došla operační paměť. Může pomoct zavřít před hraním ostatní aplikace.</string>
+    <string name="pd_crash_lim_title">Hra využila příliš mnoho paměti</string>
+    <string name="pd_crash_lim_meta">Android omezuje, kolik paměti smí jedna aplikace využít, a proto hru zavřel.</string>
+    <string name="pd_crash_free">Nechat Rimverse běžet bez omezení</string>
+    <string name="pd_crash_free_meta">Otevře nastavení telefonu pro Rimverse. Vyber „Baterie“ a pak „Neomezeno“.</string>
     <string name="pd_crash_not_now">Teď ne</string>
     <string name="pd_set_crash_recovery">Nabídnout obnovu po pádu</string>
     <string name="pd_set_seamless">Plynulé spuštění</string>
@@ -1787,4 +1804,15 @@
     <string name="pd_set_share_setup_meta">Který krok nastavení, jak dlouho trval a chyby. Žádná jména.</string>
     <string name="pd_perf_try">Zkoušet nová zrychlení</string>
     <string name="pd_perf_try_meta">Každá druhá hra běží bez nich, abychom mohli srovnávat.</string>
+    <string name="pd_wd_title">Navrhni lepší slovo</string>
+    <string name="pd_wd_meta">Klepni na jakýkoli text v aplikaci a pošli lepší</string>
+    <string name="pd_wd_pick">Vyber text</string>
+    <string name="pd_wd_tap">Klepni na text</string>
+    <string name="pd_wd_english">Anglicky</string>
+    <string name="pd_wd_now">Teď</string>
+    <string name="pd_wd_better">Tvoje znění</string>
+    <string name="pd_wd_only">Odešle se jen tenhle řádek a tvoje znění.</string>
+    <string name="pd_wd_keep">%1$s nech, jak je. Doplní to aplikace.</string>
+    <string name="pd_wd_enough">To je pro dnešek všechno. Děkujeme!</string>
+    <string name="pd_wd_refused">Tohle se nepodařilo odeslat.</string>
 </resources>

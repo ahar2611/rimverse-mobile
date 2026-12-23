@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Skaff RimWorld</string>
     <string name="pd_menu_classic">Klassisk oppstarter</string>
     <string name="pd_menu_add_game">Legg til en spillkopi</string>
+    <string name="pd_copies_title">Spillkopier</string>
+    <string name="pd_copies_meta">Hver kopi har sine egne kolonier og moder. Velg den Hjem starter.</string>
+    <string name="pd_copies_now">Hjem starter nå %1$s</string>
+    <string name="pd_copy_new_title">Den nye spillkopien er klar</string>
+    <string name="pd_copy_new_meta">Hjem starter fortsatt kopien du hadde. Bytt til %1$s nå, eller senere med de tre prikkene ved siden av Spill. Hver kopi har sine egne kolonier og moder.</string>
+    <string name="pd_copy_new_yes">Bytt</string>
     <string name="pd_menu_continue">Fortsett %1$s</string>
     <string name="pd_menu_continue_last">Fortsett siste koloni</string>
     <string name="pd_brand">Rimverse</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Passord</string>
     <string name="pd_w_sign_in">Logg inn</string>
     <string name="pd_w_form_title">Logg inn med Steam</string>
-    <string name="pd_w_copy_meta">Velg en zip med RimWorld 1.7 for Linux (kopiert fra en PC, for eksempel), eller GOGs Linux-installasjonsprogrammer i en zip. Appen kopierer den inn og installerer den, så den trenger plass til filen og spillet.</string>
+    <string name="pd_w_copy_meta">Velg en zip med RimWorld 1.7 for Linux (kopiert fra en PC, for eksempel), eller GOGs Linux-installasjonsprogram (.sh), eller flere i en zip. Appen kopierer den inn og installerer den, så den trenger plass til filen og spillet.</string>
     <string name="pd_w_copy_pick">Velg filen</string>
     <string name="pd_w_back">Tilbake</string>
     <string name="pd_w_approve_title">Godkjenn i Steam-appen</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">Ikke nok plass på denne telefonen til denne filen og spillet som pakkes ut fra den: %1$s er ledig. Frigjør plass og prøv igjen.</string>
     <string name="pd_s_no_room">Ikke nok plass på denne telefonen. RimWorld trenger minst 1,3 GB, mer med utvidelser, og %1$s er ledig. Frigjør plass og prøv igjen.</string>
     <string name="pd_s_failed_file">%1$s. Velg RimWorld-filen igjen, eller en annen.</string>
+    <string name="pd_s_file_no_game">Det er ikke noe RimWorld for Linux i denne filen</string>
+    <string name="pd_s_file_parts">Denne kopien av spillet er ikke komplett</string>
+    <string name="pd_s_file_damaged">Filen er skadet eller ikke komplett</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Logg inn med e-postadressen og passordet ditt for GOG. En innlogging via Google, Facebook eller en annen tilknyttet konto kan ikke fullføres inne i en app: lag først et GOG-passord (gog.com, Logg inn, Tilbakestill passord).</string>
     <string name="pd_gog_opening">Åpner GOG…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">Det stoppet to ganger under oppstart. Én start med bare kjernemodene får det som regel i gang.</string>
     <string name="pd_crash_restore">Last automatisk lagring</string>
     <string name="pd_crash_no_mods">Bare kjernemoder</string>
+    <string name="pd_crash_mem_title">Telefonen din gikk tom for minne</string>
+    <string name="pd_crash_mem_meta">Den lukket spillet for å frigjøre plass. Det kan hjelpe å lukke andre apper før du spiller.</string>
+    <string name="pd_crash_memp_title">Telefonen din lukket spillet</string>
+    <string name="pd_crash_memp_meta">Den gikk sannsynligvis tom for minne. Det kan hjelpe å lukke andre apper før du spiller.</string>
+    <string name="pd_crash_lim_title">Spillet brukte for mye minne</string>
+    <string name="pd_crash_lim_meta">Android begrenser hvor mye minne én app kan bruke, og lukket derfor spillet.</string>
+    <string name="pd_crash_free">La Rimverse kjøre uten begrensninger</string>
+    <string name="pd_crash_free_meta">Åpner telefonens innstillinger for Rimverse. Velg «Batteri» og deretter «Ubegrenset».</string>
     <string name="pd_crash_not_now">Ikke nå</string>
     <string name="pd_set_crash_recovery">Tilby gjenoppretting etter et krasj</string>
     <string name="pd_set_seamless">Sømløs start</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Hvilket trinn i oppsettet, hvor lang tid det tok, og feil. Ingen navn.</string>
     <string name="pd_perf_try">Prøv nye fartsforbedringer</string>
     <string name="pd_perf_try_meta">Annethvert spill kjører uten dem, så vi kan sammenligne.</string>
+    <string name="pd_wd_title">Foreslå et bedre ord</string>
+    <string name="pd_wd_meta">Trykk på en tekst i appen og send en bedre</string>
+    <string name="pd_wd_pick">Velg en tekst</string>
+    <string name="pd_wd_tap">Trykk på en tekst</string>
+    <string name="pd_wd_english">Engelsk</string>
+    <string name="pd_wd_now">Nå</string>
+    <string name="pd_wd_better">Din tekst</string>
+    <string name="pd_wd_only">Bare denne linjen og teksten din sendes.</string>
+    <string name="pd_wd_keep">La %1$s stå. Appen fyller det ut.</string>
+    <string name="pd_wd_enough">Det var alt for i dag. Takk!</string>
+    <string name="pd_wd_refused">Den kunne ikke sendes.</string>
 </resources>

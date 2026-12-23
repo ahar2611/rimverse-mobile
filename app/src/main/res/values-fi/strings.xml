@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Hanki RimWorld</string>
     <string name="pd_menu_classic">Perinteinen käynnistin</string>
     <string name="pd_menu_add_game">Lisää pelikopio</string>
+    <string name="pd_copies_title">Pelikopiot</string>
+    <string name="pd_copies_meta">Jokaisella kopiolla on omat siirtokunnat ja modit. Valitse se, jonka Koti käynnistää.</string>
+    <string name="pd_copies_now">Koti käynnistää nyt: %1$s</string>
+    <string name="pd_copy_new_title">Uusi pelikopio on valmis</string>
+    <string name="pd_copy_new_meta">Koti käynnistää yhä aiemman kopiosi. Vaihda nyt (%1$s) tai myöhemmin kolmesta pisteestä Pelaa-painikkeen vieressä. Jokaisella kopiolla on omat siirtokunnat ja modit.</string>
+    <string name="pd_copy_new_yes">Vaihda</string>
     <string name="pd_menu_continue">Jatka: %1$s</string>
     <string name="pd_menu_continue_last">Jatka viimeisintä siirtokuntaa</string>
     <string name="pd_brand">Rimverse</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Salasana</string>
     <string name="pd_w_sign_in">Kirjaudu</string>
     <string name="pd_w_form_title">Kirjaudu Steamilla</string>
-    <string name="pd_w_copy_meta">Valitse RimWorld 1.7:n Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelmat zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
+    <string name="pd_w_copy_meta">Valitse RimWorld 1.7:n Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelma (.sh), tai useampi zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
     <string name="pd_w_copy_pick">Valitse tiedosto</string>
     <string name="pd_w_back">Takaisin</string>
     <string name="pd_w_approve_title">Hyväksy Steam-sovelluksessa</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">Puhelimessa ei ole tarpeeksi tilaa tälle tiedostolle ja siitä puretulle pelille: vapaana on %1$s. Vapauta tilaa ja yritä uudelleen.</string>
     <string name="pd_s_no_room">Puhelimessa ei ole tarpeeksi tilaa. RimWorld tarvitsee vähintään 1,3 Gt, enemmän laajennusten kanssa, ja vapaana on %1$s. Vapauta tilaa ja yritä uudelleen.</string>
     <string name="pd_s_failed_file">%1$s. Valitse RimWorld-tiedosto uudelleen tai jokin toinen.</string>
+    <string name="pd_s_file_no_game">Tässä tiedostossa ei ole RimWorldin Linux-versiota</string>
+    <string name="pd_s_file_parts">Tästä pelikopiosta puuttuu osia</string>
+    <string name="pd_s_file_damaged">Tämä tiedosto on vioittunut tai vajaa</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Kirjaudu GOG-sähköpostillasi ja -salasanallasi. Kirjautuminen Googlen, Facebookin tai muun linkitetyn tilin kautta ei onnistu sovelluksen sisällä: aseta ensin GOG-salasana (gog.com, Kirjaudu, Salasanan palautus).</string>
     <string name="pd_gog_opening">Avataan GOG…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">Se pysähtyi kahdesti käynnistyessään. Yksi käynnistys pelkillä perusmodeilla saa sen yleensä toimimaan.</string>
     <string name="pd_crash_restore">Lataa automaattitallennus</string>
     <string name="pd_crash_no_mods">Vain perusmodit</string>
+    <string name="pd_crash_mem_title">Puhelimesi muisti loppui kesken</string>
+    <string name="pd_crash_mem_meta">Se sulki pelin vapauttaakseen tilaa. Muiden sovellusten sulkeminen ennen pelaamista voi auttaa.</string>
+    <string name="pd_crash_memp_title">Puhelimesi sulki pelin</string>
+    <string name="pd_crash_memp_meta">Muisti loppui todennäköisesti kesken. Muiden sovellusten sulkeminen ennen pelaamista voi auttaa.</string>
+    <string name="pd_crash_lim_title">Peli käytti liikaa muistia</string>
+    <string name="pd_crash_lim_meta">Android rajoittaa, kuinka paljon muistia yksi sovellus saa käyttää, joten se sulki pelin.</string>
+    <string name="pd_crash_free">Anna Rimversen toimia ilman rajoituksia</string>
+    <string name="pd_crash_free_meta">Avaa puhelimen asetukset Rimverselle. Valitse ”Akku” ja sitten ”Ei rajoituksia”.</string>
     <string name="pd_crash_not_now">Ei nyt</string>
     <string name="pd_set_crash_recovery">Tarjoa palautusta kaatumisen jälkeen</string>
     <string name="pd_set_seamless">Saumaton käynnistys</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Mikä käyttöönoton vaihe, kauanko se kesti ja virheet. Ei nimiä.</string>
     <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
     <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
+    <string name="pd_wd_title">Ehdota parempaa sanaa</string>
+    <string name="pd_wd_meta">Napauta mitä tahansa sovelluksen tekstiä ja lähetä parempi</string>
+    <string name="pd_wd_pick">Valitse teksti</string>
+    <string name="pd_wd_tap">Napauta tekstiä</string>
+    <string name="pd_wd_english">Englanniksi</string>
+    <string name="pd_wd_now">Nyt</string>
+    <string name="pd_wd_better">Sinun ehdotuksesi</string>
+    <string name="pd_wd_only">Vain tämä rivi ja ehdotuksesi lähetetään.</string>
+    <string name="pd_wd_keep">Jätä %1$s ennalleen. Sovellus täyttää sen.</string>
+    <string name="pd_wd_enough">Siinä kaikki tältä päivältä. Kiitos!</string>
+    <string name="pd_wd_refused">Tätä ei voitu lähettää.</string>
 </resources>

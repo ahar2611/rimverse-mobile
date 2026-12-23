@@ -338,6 +338,7 @@ internal static class StartupHook
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidLaxDynamicMethods.Install(a, Log);
             RimDroidLaxCallvirt.Install(a, Log);
+            RimDroidLaxStack.Install(a, Log);
             RimDroidSkipRuntimeIL.Install(a, Log);
             RimDroidSkipLooseHarmony.Install(a, Log);
             RimDroidQuietFieldInjection.Install(a, Log);

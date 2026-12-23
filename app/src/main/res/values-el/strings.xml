@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Απόκτησε το RimWorld</string>
     <string name="pd_menu_classic">Κλασικός launcher</string>
     <string name="pd_menu_add_game">Προσθήκη αντιγράφου παιχνιδιού</string>
+    <string name="pd_copies_title">Αντίγραφα παιχνιδιού</string>
+    <string name="pd_copies_meta">Κάθε αντίγραφο έχει τις δικές του αποικίες και mods. Διάλεξε ποιο ξεκινά από την Αρχική.</string>
+    <string name="pd_copies_now">Η Αρχική ξεκινά τώρα το %1$s</string>
+    <string name="pd_copy_new_title">Το νέο αντίγραφο του παιχνιδιού είναι έτοιμο</string>
+    <string name="pd_copy_new_meta">Η Αρχική ξεκινά ακόμα το αντίγραφο που είχες. Άλλαξε σε %1$s τώρα ή αργότερα από τις τρεις τελείες δίπλα στο «Παίξε». Κάθε αντίγραφο έχει τις δικές του αποικίες και mods.</string>
+    <string name="pd_copy_new_yes">Αλλαγή</string>
     <string name="pd_menu_continue">Συνέχεια: %1$s</string>
     <string name="pd_menu_continue_last">Συνέχεια τελευταίας αποικίας</string>
     <string name="pd_brand">Rimverse</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Κωδικός</string>
     <string name="pd_w_sign_in">Σύνδεση</string>
     <string name="pd_w_form_title">Σύνδεση με Steam</string>
-    <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld 1.7 για Linux (αντιγραμμένο από PC, για παράδειγμα) ή τα προγράμματα εγκατάστασης Linux του GOG σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
+    <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld 1.7 για Linux (αντιγραμμένο από PC, για παράδειγμα) ή το πρόγραμμα εγκατάστασης Linux του GOG (.sh), ή πολλά μαζί σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
     <string name="pd_w_copy_pick">Επιλογή αρχείου</string>
     <string name="pd_w_back">Πίσω</string>
     <string name="pd_w_approve_title">Έγκρινε στην εφαρμογή Steam</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">Δεν υπάρχει αρκετός χώρος στο κινητό για αυτό το αρχείο και το παιχνίδι που αποσυμπιέζεται από αυτό: είναι ελεύθερα %1$s. Ελευθέρωσε χώρο και δοκίμασε ξανά.</string>
     <string name="pd_s_no_room">Δεν υπάρχει αρκετός χώρος στο κινητό. Το RimWorld χρειάζεται τουλάχιστον 1,3 GB, περισσότερα με επεκτάσεις, και είναι ελεύθερα %1$s. Ελευθέρωσε χώρο και δοκίμασε ξανά.</string>
     <string name="pd_s_failed_file">%1$s. Διάλεξε ξανά το αρχείο του RimWorld ή κάποιο άλλο.</string>
+    <string name="pd_s_file_no_game">Αυτό το αρχείο δεν περιέχει RimWorld για Linux</string>
+    <string name="pd_s_file_parts">Αυτό το αντίγραφο του παιχνιδιού δεν είναι πλήρες</string>
+    <string name="pd_s_file_damaged">Αυτό το αρχείο είναι κατεστραμμένο ή ελλιπές</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Συνδέσου με το e-mail και τον κωδικό σου στο GOG. Η σύνδεση μέσω Google, Facebook ή άλλου συνδεδεμένου λογαριασμού δεν ολοκληρώνεται μέσα σε εφαρμογή: όρισε πρώτα κωδικό GOG (gog.com, Σύνδεση, Επαναφορά κωδικού).</string>
     <string name="pd_gog_opening">Άνοιγμα του GOG…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">Σταμάτησε δύο φορές στην εκκίνηση. Μία εκκίνηση μόνο με τα βασικά mods συνήθως το ξεκολλάει.</string>
     <string name="pd_crash_restore">Φόρτωση αυτόματης αποθήκευσης</string>
     <string name="pd_crash_no_mods">Μόνο βασικά mods</string>
+    <string name="pd_crash_mem_title">Το κινητό σου ξέμεινε από μνήμη RAM</string>
+    <string name="pd_crash_mem_meta">Έκλεισε το παιχνίδι για να κάνει χώρο. Ίσως βοηθήσει να κλείνεις άλλες εφαρμογές πριν παίξεις.</string>
+    <string name="pd_crash_memp_title">Το κινητό σου έκλεισε το παιχνίδι</string>
+    <string name="pd_crash_memp_meta">Πιθανότατα ξέμεινε από μνήμη RAM. Ίσως βοηθήσει να κλείνεις άλλες εφαρμογές πριν παίξεις.</string>
+    <string name="pd_crash_lim_title">Το παιχνίδι χρησιμοποίησε υπερβολικά πολλή μνήμη</string>
+    <string name="pd_crash_lim_meta">Το Android περιορίζει πόση μνήμη μπορεί να χρησιμοποιεί μία εφαρμογή, γι\' αυτό έκλεισε το παιχνίδι.</string>
+    <string name="pd_crash_free">Άσε το Rimverse να τρέχει χωρίς όρια</string>
+    <string name="pd_crash_free_meta">Ανοίγει τις ρυθμίσεις του κινητού για το Rimverse. Διάλεξε «Μπαταρία» και μετά «Απεριόριστη».</string>
     <string name="pd_crash_not_now">Όχι τώρα</string>
     <string name="pd_set_crash_recovery">Πρόταση ανάκτησης μετά από κρασάρισμα</string>
     <string name="pd_set_seamless">Ομαλή εκκίνηση</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Ποιο βήμα της ρύθμισης, πόσο κράτησε και σφάλματα. Χωρίς ονόματα.</string>
     <string name="pd_perf_try">Δοκίμασε νέες επιταχύνσεις</string>
     <string name="pd_perf_try_meta">Κάθε δεύτερο παιχνίδι τρέχει χωρίς αυτές, για να συγκρίνουμε.</string>
+    <string name="pd_wd_title">Πρότεινε καλύτερη λέξη</string>
+    <string name="pd_wd_meta">Πάτησε ένα κείμενο στην εφαρμογή και στείλε ένα καλύτερο</string>
+    <string name="pd_wd_pick">Διάλεξε κείμενο</string>
+    <string name="pd_wd_tap">Πάτησε ένα κείμενο</string>
+    <string name="pd_wd_english">Αγγλικά</string>
+    <string name="pd_wd_now">Τώρα</string>
+    <string name="pd_wd_better">Η δική σου διατύπωση</string>
+    <string name="pd_wd_only">Στέλνονται μόνο αυτή η γραμμή και η διατύπωσή σου.</string>
+    <string name="pd_wd_keep">Άφησε το %1$s όπως είναι. Το συμπληρώνει η εφαρμογή.</string>
+    <string name="pd_wd_enough">Αυτά για σήμερα. Ευχαριστούμε!</string>
+    <string name="pd_wd_refused">Αυτό δεν στάλθηκε.</string>
 </resources>

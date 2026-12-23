@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Procurati RimWorld</string>
     <string name="pd_menu_classic">Launcher classico</string>
     <string name="pd_menu_add_game">Aggiungi una copia del gioco</string>
+    <string name="pd_copies_title">Copie del gioco</string>
+    <string name="pd_copies_meta">Ogni copia ha le sue colonie e le sue mod. Scegli quella che la Home avvia.</string>
+    <string name="pd_copies_now">Ora la Home avvia %1$s</string>
+    <string name="pd_copy_new_title">La nuova copia del gioco è pronta</string>
+    <string name="pd_copy_new_meta">La Home avvia ancora la copia che avevi. Passa a %1$s ora, o più tardi con i tre puntini accanto a Gioca. Ogni copia ha le sue colonie e le sue mod.</string>
+    <string name="pd_copy_new_yes">Cambia</string>
     <string name="pd_menu_continue">Continua %1$s</string>
     <string name="pd_menu_continue_last">Continua l\'ultima colonia</string>
     <string name="pd_brand">Rimverse</string>
@@ -1044,7 +1050,7 @@
     <string name="pd_w_password">Password</string>
     <string name="pd_w_sign_in">Accedi</string>
     <string name="pd_w_form_title">Accedi con Steam</string>
-    <string name="pd_w_copy_meta">Scegli uno zip di RimWorld 1.7 per Linux (copiato da un PC, per esempio), oppure gli installer Linux di GOG in uno zip. L\'app lo copia e lo installa, quindi serve spazio per il file e per il gioco.</string>
+    <string name="pd_w_copy_meta">Scegli uno zip di RimWorld 1.7 per Linux (copiato da un PC, per esempio), oppure l\'installer Linux di GOG (.sh), o più di uno in uno zip. L\'app lo copia e lo installa, quindi serve spazio per il file e per il gioco.</string>
     <string name="pd_w_copy_pick">Scegli il file</string>
     <string name="pd_w_back">Indietro</string>
     <string name="pd_w_approve_title">Approva nell\'app Steam</string>
@@ -1082,6 +1088,9 @@
     <string name="pd_s_no_room_file">Spazio insufficiente su questo telefono per questo file e per il gioco estratto: sono liberi %1$s. Libera spazio, poi riprova.</string>
     <string name="pd_s_no_room">Spazio insufficiente su questo telefono. RimWorld richiede almeno 1,3 GB, di più con le espansioni, e sono liberi %1$s. Libera spazio, poi riprova.</string>
     <string name="pd_s_failed_file">%1$s. Scegli di nuovo il file di RimWorld, o un altro.</string>
+    <string name="pd_s_file_no_game">In questo file non c\'è RimWorld per Linux</string>
+    <string name="pd_s_file_parts">Questa copia del gioco non è completa</string>
+    <string name="pd_s_file_damaged">Questo file è danneggiato o incompleto</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Accedi con email e password di GOG. Un accesso tramite Google, Facebook o un altro account collegato non può completarsi dentro un\'app: imposta prima una password GOG (gog.com, Accedi, Reimposta password).</string>
     <string name="pd_gog_opening">Apertura di GOG…</string>
@@ -1277,6 +1286,14 @@
     <string name="pd_crash_meta_again">Si è fermato due volte all\'avvio. Un avvio solo con le mod di base di solito lo sblocca.</string>
     <string name="pd_crash_restore">Carica il salvataggio automatico</string>
     <string name="pd_crash_no_mods">Solo mod di base</string>
+    <string name="pd_crash_mem_title">Il telefono ha esaurito la memoria RAM</string>
+    <string name="pd_crash_mem_meta">Ha chiuso il gioco per fare spazio. Chiudere le altre app prima di giocare può aiutare.</string>
+    <string name="pd_crash_memp_title">Il telefono ha chiuso il gioco</string>
+    <string name="pd_crash_memp_meta">Probabilmente ha esaurito la memoria RAM. Chiudere le altre app prima di giocare può aiutare.</string>
+    <string name="pd_crash_lim_title">Il gioco ha usato troppa memoria</string>
+    <string name="pd_crash_lim_meta">Android limita la memoria che una singola app può usare, quindi ha chiuso il gioco.</string>
+    <string name="pd_crash_free">Lascia che Rimverse funzioni senza limiti</string>
+    <string name="pd_crash_free_meta">Apre le impostazioni del telefono per Rimverse. Scegli «Batteria», poi «Senza limitazioni».</string>
     <string name="pd_crash_not_now">Non ora</string>
     <string name="pd_set_crash_recovery">Proponi il ripristino dopo un crash</string>
     <string name="pd_set_seamless">Avvio senza interruzioni</string>
@@ -1691,4 +1708,15 @@
     <string name="pd_set_share_setup_meta">Quale passaggio della configurazione, quanto è durato e gli errori. Nessun nome.</string>
     <string name="pd_perf_try">Prova nuove accelerazioni</string>
     <string name="pd_perf_try_meta">Una partita su due gira senza, così possiamo confrontare.</string>
+    <string name="pd_wd_title">Suggerisci una parola migliore</string>
+    <string name="pd_wd_meta">Tocca un testo dell\'app e inviane uno migliore</string>
+    <string name="pd_wd_pick">Scegli un testo</string>
+    <string name="pd_wd_tap">Tocca un testo</string>
+    <string name="pd_wd_english">Inglese</string>
+    <string name="pd_wd_now">Ora</string>
+    <string name="pd_wd_better">La tua versione</string>
+    <string name="pd_wd_only">Vengono inviate solo questa riga e la tua versione.</string>
+    <string name="pd_wd_keep">Lascia %1$s così com\'è. Lo compila l\'app.</string>
+    <string name="pd_wd_enough">Per oggi è tutto. Grazie!</string>
+    <string name="pd_wd_refused">Questa non è partita.</string>
 </resources>

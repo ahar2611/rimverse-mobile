@@ -28,6 +28,9 @@ final class WorkshopImages {
     private static final ExecutorService POOL = Executors.newFixedThreadPool(4);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
+    /** Forgets every picture; the next look at the Workshop fetches them again. */
+    static void clear() { CACHE.evictAll(); }
+
     /** Shows {@code url} in {@code v}, about {@code widthPx} wide; null clears it. */
     static void load(ImageView v, String url, int widthPx) {
         v.setTag(com.rimdroid.R.id.pd_ws_image_url, url);
