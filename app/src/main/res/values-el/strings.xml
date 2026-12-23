@@ -1335,6 +1335,15 @@
     <string name="pd_rate_bad_title">Λυπούμαστε που δεν ήταν καλό</string>
     <string name="pd_rate_bad_meta">Θέλεις να μας πεις τι δεν πήγε καλά; Μια δυο γραμμές βοηθούν πολύ.</string>
     <string name="pd_rate_bad_tell">Πες μας</string>
+    <string name="pd_stop_title">Γιατί σταμάτησες;</string>
+    <string name="pd_stop_meta">Ήταν ένα σύντομο παιχνίδι. Ένα πάτημα μας λέει τι να διορθώσουμε. Ρωτάμε μόνο μία φορά.</string>
+    <string name="pd_stop_slow">Πολύ αργό</string>
+    <string name="pd_stop_small">Πολύ μικρά γράμματα</string>
+    <string name="pd_stop_lost">Δεν έβρισκα κάτι</string>
+    <string name="pd_stop_look">Απλώς κοιτούσα</string>
+    <string name="pd_stop_slow_meta">Η λειτουργία Μπαταρία περιορίζει το παιχνίδι στα 30 fps και ηρεμεί τα εφέ γυαλιού, κάτι που το κρατά πιο σταθερό στα περισσότερα κινητά. Μπορείς να το αλλάξεις όποτε θέλεις στις Ρυθμίσεις, στις Επιδόσεις.</string>
+    <string name="pd_stop_small_meta">Μπορείς να τα κάνεις όλα μεγαλύτερα στις ρυθμίσεις Mobile UI: Εμφάνιση > Μέγεθος UI.</string>
+    <string name="pd_stop_lost_meta">Τι έψαχνες; Μια δυο γραμμές βοηθούν πολύ.</string>
     <string name="pd_crash_send">Στείλε τι συνέβη</string>
     <string name="pd_crash_send_meta">Το αρχείο καταγραφής και τα στοιχεία του κρασαρίσματος πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
     <string name="pd_crash_sent">Το κρασάρισμα στάλθηκε. Ευχαριστούμε!</string>

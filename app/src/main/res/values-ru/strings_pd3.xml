@@ -123,6 +123,15 @@
     <string name="pd_rate_bad_title">Жаль, что не очень</string>
     <string name="pd_rate_bad_meta">Расскажешь, что было не так? Пара строк очень помогает.</string>
     <string name="pd_rate_bad_tell">Рассказать</string>
+    <string name="pd_stop_title">Почему игра закончилась так быстро?</string>
+    <string name="pd_stop_meta">Игра была короткой. Одно нажатие подскажет нам, что исправить. Спросим только один раз.</string>
+    <string name="pd_stop_slow">Слишком медленно</string>
+    <string name="pd_stop_small">Слишком мелко, не прочитать</string>
+    <string name="pd_stop_lost">Что-то не нашлось</string>
+    <string name="pd_stop_look">Просто смотрю</string>
+    <string name="pd_stop_slow_meta">Режим «Батарея» ограничивает игру 30 к/с и смягчает эффекты стекла, так на большинстве телефонов стабильнее. Изменить можно в любой момент в Настройках, в разделе Производительность.</string>
+    <string name="pd_stop_small_meta">Всё можно сделать крупнее в настройках Mobile UI: Вид > Размер интерфейса.</string>
+    <string name="pd_stop_lost_meta">Что не получилось найти? Пара строк очень помогает.</string>
     <string name="pd_crash_send">Отправить, что случилось</string>
     <string name="pd_crash_send_meta">Лог игры и данные о вылете попадут в наш Discord, полные логи — только разработчикам</string>
     <string name="pd_crash_sent">Вылет отправлен. Спасибо!</string>

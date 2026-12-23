@@ -114,6 +114,15 @@
     <string name="pd_rate_bad_title">抱歉体验不太好</string>
     <string name="pd_rate_bad_meta">想告诉我们哪里不对劲吗？一两句话就很有帮助。</string>
     <string name="pd_rate_bad_tell">告诉我们</string>
+    <string name="pd_stop_title">为什么停下来了？</string>
+    <string name="pd_stop_meta">这局很短。点一下，告诉我们该改进什么。只问这一次。</string>
+    <string name="pd_stop_slow">太慢了</string>
+    <string name="pd_stop_small">字太小，看不清</string>
+    <string name="pd_stop_lost">有东西找不到</string>
+    <string name="pd_stop_look">只是看看</string>
+    <string name="pd_stop_slow_meta">省电模式会把游戏限制在 30 fps，并减弱玻璃效果，在大多数手机上更稳定。你随时可以在设置的“性能”中更改。</string>
+    <string name="pd_stop_small_meta">可以在 Mobile UI 设置中把所有内容调大：外观 > 界面大小。</string>
+    <string name="pd_stop_lost_meta">你在找什么？一两句话就很有帮助。</string>
     <string name="pd_crash_send">发送崩溃情况</string>
     <string name="pd_crash_send_meta">游戏日志和崩溃详情会发布到我们的 Discord，完整日志只发给开发者</string>
     <string name="pd_crash_sent">已发送。谢谢！</string>
