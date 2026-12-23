@@ -57,4 +57,31 @@ public class StartCoverTest {
         assertTrue(StartCover.drawsLine(200, 200));
         assertFalse(StartCover.drawsLine(StartCover.pictureMs("0"), 600_000));   // stands still until the end
     }
+
+    @Test public void theBarHasRoomBeforeTheModAnswers() {
+        float from = 0.07f;
+        assertEquals(from, StartCover.opening(from, 0f), 1e-4f);
+        float before = from;
+        for (float x = 0.1f; x <= 1f; x += 0.1f) {
+            float now = StartCover.opening(from, x);
+            assertTrue("at " + x, now > before);
+            before = now;
+        }
+        // It stops where the mod takes over, also when the start takes longer than last time.
+        assertEquals(StartCover.ANSWER, StartCover.opening(from, 5f), 1e-4f);
+        assertEquals(StartCover.ANSWER, StartCover.spread(0.08f), 1e-4f);
+        assertEquals(1f, StartCover.spread(1f), 1e-4f);
+        assertTrue(StartCover.spread(0.62f) > StartCover.spread(0.61f));
+    }
+
+    @Test public void theBarNeverJumpsAfterAPause() {
+        // The mods' step ends early: from 69 % to 90 %, and the picture before that was half a second ago.
+        float shown = 0.69f, dt = 0.1f;
+        float now = StartCover.move(shown, 0.9f, dt, false);
+        assertTrue(now - shown <= StartCover.MAX_SPEED * dt + 1e-5f);
+        assertTrue(now > shown);
+        assertEquals(0.69f, StartCover.move(0.69f, 0.5f, dt, false), 0f);   // never back
+        // On its way out it may hurry.
+        assertTrue(StartCover.move(shown, 1f, dt, true) - shown > 0.2f);
+    }
 }

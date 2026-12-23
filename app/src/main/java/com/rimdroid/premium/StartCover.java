@@ -60,6 +60,10 @@ public final class StartCover implements Choreographer.FrameCallback {
     /** Nothing new from the mod for this long: the bar goes on by itself, up to {@link #CREEP_END}. */
     private static final long SILENT_MS = 1_000;
     static final float CREEP_END = 0.97f, CREEP_MIN_MS = 30_000f;
+    /** Where the bar stands when the mod first answers. The mod itself counts from 8 % ({@link #spread}). */
+    static final float ANSWER = 0.16f;
+    /** The most the bar moves in a second before the picture leaves: a step that ends early must not make it jump. */
+    static final float MAX_SPEED = 0.30f;
     private static final long GATE_MAX_MS = 90_000;
     /** No word from the mod this long: it isn't loaded (RimWorld can switch mods off after a crash). */
     private static final long NO_MOD_MIN_MS = 25_000;
@@ -85,6 +89,8 @@ public final class StartCover implements Choreographer.FrameCallback {
     private long pictureMs = -1;    // -1: not read yet, the environment is set after the cover comes up
     private boolean gatePending, leaving, removed;
     private float shown, target;
+    private final float startAt;    // where the bar stood when the picture came up
+    private final Pauses pauses;
     private int bitsSeen = -1;      // the mod's step and percent, and since when they stand still
     private long bitsSinceMs;
     private float bitsAt;           // where the bar stood then
@@ -198,9 +204,10 @@ public final class StartCover implements Choreographer.FrameCallback {
         cover.setOnClickListener(v -> {
             if (!leaving && tapLeaves) leave(false, false, SystemClock.uptimeMillis());
         });
-        shown = target = Math.max(0f, Math.min(0.08f, in.getFloatExtra(EXTRA_PROGRESS, 0f)));
+        shown = target = startAt = Math.max(0f, Math.min(0.08f, in.getFloatExtra(EXTRA_PROGRESS, 0f)));
         line.set(shown);
         setStep(0);
+        pauses = new Pauses(a);
         Choreographer.getInstance().postFrameCallback(this);
     }
 
@@ -241,15 +248,15 @@ public final class StartCover implements Choreographer.FrameCallback {
 
     @Override public void doFrame(long frameTimeNanos) {
         if (removed) return;
-        if (a.isFinishing() || a.isDestroyed()) { removed = true; return; }
+        if (a.isFinishing() || a.isDestroyed()) { removed = true; pauses.text(); return; }
         float dt = lastFrameNs == 0 ? 0.016f : Math.min(0.1f, (frameTimeNanos - lastFrameNs) / 1e9f);
         lastFrameNs = frameTimeNanos;
         long now = SystemClock.uptimeMillis();
+        if (!leaving) pauses.picture(now, frameTimeNanos / 1_000_000L, now - shownMs);
         liftVeil(now);
         if (!leaving) tick(now);
         // The bar eases toward where the start is, never backwards.
-        float k = leaving ? 14f : 3f;
-        shown += (Math.max(target, shown) - shown) * (1f - (float) Math.exp(-k * dt));
+        shown = move(shown, target, dt, leaving);
         if (pictureMs < 0 && now - shownMs > 1_500) pictureMs = pictureMs(System.getenv(ENV_PICTURE_MS));
         if (leaving || pictureMs < 0 || drawsLine(pictureMs, now - lineDrawnMs)) {
             lineDrawnMs = now;
@@ -259,6 +266,25 @@ public final class StartCover implements Choreographer.FrameCallback {
         // Every frame while it leaves (the bar runs full), otherwise only as often as the bar needs.
         if (leaving) Choreographer.getInstance().postFrameCallback(this);
         else Choreographer.getInstance().postFrameCallbackDelayed(this, FRAME_MS);
+    }
+
+    /** Where the bar goes from {@code shown} in {@code dt} seconds: toward the target, never back, and never in a jump unless it leaves. */
+    static float move(float shown, float target, float dt, boolean leaving) {
+        float way = Math.max(0f, target - shown) * (1f - (float) Math.exp(-(leaving ? 14f : 3f) * dt));
+        return shown + (leaving ? way : Math.min(way, MAX_SPEED * dt));
+    }
+
+    /**
+     * The mod's 8 to 100 % on the part of the bar after {@link #ANSWER}. Before the mod answers, .NET and the game start (3.5 of 28
+     * seconds on a Galaxy S25): the bar had nowhere to go for so long and stood still at 7 %.
+     */
+    static float spread(float t) {
+        return t <= 0.08f ? t / 0.08f * ANSWER : ANSWER + (t - 0.08f) / 0.92f * (1f - ANSWER);
+    }
+
+    /** The bar until the mod answers, {@code x} = how much of the usual time for that has gone by. */
+    static float opening(float startAt, float x) {
+        return startAt + Math.max(0f, ANSWER - startAt) * ease(x / 1.2f);
     }
 
     /** What {@link #ENV_PICTURE_MS} asks for; anything unreadable is the normal pace. */
@@ -307,7 +333,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         float t;
         if (settled && bridge >= 5) {
             step = (flags >>> 24) & 3;
-            t = ((flags >>> 16) & 0x7F) / 100f;
+            t = spread(((flags >>> 16) & 0x7F) / 100f);
             int bits = flags >>> 16;
             if (bits != bitsSeen) {
                 bitsSeen = bits;
@@ -318,11 +344,11 @@ public final class StartCover implements Choreographer.FrameCallback {
             }
         } else if (!modUp) {
             step = 0;
-            t = 0.08f * ease((now - shownMs) / (float) Math.max(1500, lastInitMs));
+            t = opening(startAt, (now - shownMs) / (float) Math.max(1500, lastInitMs));
         } else {
             float g = (now - modUpMs) / (float) Math.max(2000, lastDoneMs - lastInitMs);
             step = g < 0.55f ? 1 : g < 0.85f ? 2 : 3;
-            t = 0.08f + 0.89f * ease(g);
+            t = ANSWER + (0.97f - ANSWER) * ease(g);
         }
 
         boolean done, quick = false, fallback = false;
@@ -428,7 +454,7 @@ public final class StartCover implements Choreographer.FrameCallback {
                     removed = true;
                     if (cover.getParent() instanceof ViewGroup) ((ViewGroup) cover.getParent()).removeView(cover);
                     android.util.Log.i("RimDroid/StartCover", "gone " + (SystemClock.uptimeMillis() - shownMs)
-                            + " ms after it came up" + (normal ? "" : " (the game never said it was ready)"));
+                            + " ms after it came up" + (normal ? "" : " (the game never said it was ready)") + pauses.text());
                 }).start();
     }
 
@@ -453,6 +479,64 @@ public final class StartCover implements Choreographer.FrameCallback {
         try (FileOutputStream out = new FileOutputStream(timesFile())) {
             out.write((init + "," + done).getBytes());
         } catch (Throwable ignored) {}
+    }
+
+    /**
+     * The longest time the bar stood still between two pictures, for the log. A build for tests also says what the slowest frame
+     * waited for: our main thread, the drawing, or the graphics chip, which the game keeps busy at the same time.
+     */
+    private static final class Pauses implements android.view.Window.OnFrameMetricsAvailableListener {
+        private long lastMs, longestMs, longestAtMs, lateMs;
+        private volatile String slowest = "";
+        private long slowestNs;
+        private final Activity a;
+        private android.os.HandlerThread thread;
+
+        Pauses(Activity a) {
+            this.a = a;
+            if ((a.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+            try {
+                thread = new android.os.HandlerThread("start-cover-frames");
+                thread.start();
+                a.getWindow().addOnFrameMetricsAvailableListener(this, new android.os.Handler(thread.getLooper()));
+            } catch (Throwable t) {
+                android.util.Log.w("RimDroid/StartCover", "no frame times: " + t);
+            }
+        }
+
+        /** A picture is due now; {@code vsyncMs} is when the screen asked for it. */
+        void picture(long now, long vsyncMs, long sinceUpMs) {
+            if (lastMs != 0 && now - lastMs > longestMs) {
+                longestMs = now - lastMs;
+                longestAtMs = sinceUpMs;
+                lateMs = now - vsyncMs;
+            }
+            lastMs = now;
+        }
+
+        @Override public void onFrameMetricsAvailable(android.view.Window w, android.view.FrameMetrics m, int dropped) {
+            long all = m.getMetric(android.view.FrameMetrics.TOTAL_DURATION);
+            if (all <= slowestNs) return;
+            slowestNs = all;
+            slowest = "; slowest frame " + ms(all) + " (main thread late " + ms(m.getMetric(android.view.FrameMetrics.UNKNOWN_DELAY_DURATION))
+                    + ", layout and draw " + ms(m.getMetric(android.view.FrameMetrics.LAYOUT_MEASURE_DURATION) + m.getMetric(android.view.FrameMetrics.DRAW_DURATION))
+                    + ", sync " + ms(m.getMetric(android.view.FrameMetrics.SYNC_DURATION))
+                    + ", commands " + ms(m.getMetric(android.view.FrameMetrics.COMMAND_ISSUE_DURATION))
+                    + ", swap " + ms(m.getMetric(android.view.FrameMetrics.SWAP_BUFFERS_DURATION))
+                    + ", GPU " + ms(m.getMetric(android.view.FrameMetrics.GPU_DURATION)) + ") at uptime " + SystemClock.uptimeMillis();
+        }
+
+        private static String ms(long ns) { return ns / 1_000_000L + " ms"; }
+
+        /** Ends the watching. */
+        String text() {
+            if (thread != null) {
+                try { a.getWindow().removeOnFrameMetricsAvailableListener(this); } catch (Throwable ignored) {}
+                thread.quitSafely();
+                thread = null;
+            }
+            return ", longest pause of the bar " + longestMs + " ms, " + longestAtMs + " ms after it came up (" + lateMs + " ms late)" + slowest;
+        }
     }
 
     /** The thin bar: a faint track and a cream fill with round ends, and a soft light that runs along it as long as it loads. */
