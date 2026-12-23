@@ -354,7 +354,16 @@ final class Sheet {
 
         // The window is the whole screen, so the card can rise from the bottom edge without being
         // cut off; its margins keep it off the edges.
-        FrameLayout root = new FrameLayout(a);
+        FrameLayout root = !typing || port ? new FrameLayout(a) : new FrameLayout(a) {
+            // Asked of the room that is left, not of the keyboard: where the window itself gets smaller,
+            // Android reports no keyboard, and the title stayed (seen in the emulator check).
+            @Override protected void onMeasure(int w, int h) {
+                if (MeasureSpec.getMode(h) != MeasureSpec.UNSPECIFIED)
+                    tight(MeasureSpec.getSize(h) - getPaddingTop() - getPaddingBottom()
+                            < 0.75f * a.getResources().getDisplayMetrics().heightPixels, top, card);
+                super.onMeasure(w, h);
+            }
+        };
         root.setClipChildren(false);
         int screen = a.getResources().getDisplayMetrics().widthPixels;
         int width = port ? Math.min(screen - dp(24), dp(600))
@@ -377,13 +386,12 @@ final class Sheet {
         d.setCanceledOnTouchOutside(true);
         Window w = d.getWindow();
         if (w != null && typing) {
-            // The keyboard's height comes in as an inset: the card's room shrinks by it, so it sits above the keys.
+            // Where the keyboard's height comes in as an inset, the card's room shrinks by it: it sits above the keys.
             w.setDecorFitsSystemWindows(false);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 int ime = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
                 v.setPadding(0, 0, 0, ime);
-                if (!port) tight(ime > 0, top, card);
                 return insets;
             });
         }
