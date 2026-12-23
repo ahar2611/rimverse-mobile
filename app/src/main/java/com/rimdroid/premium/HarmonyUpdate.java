@@ -76,6 +76,14 @@ final class HarmonyUpdate {
         return 0;
     }
 
+    /** The stamp in our Harmony folder: this and the version. */
+    static final String STAMP_START = "harmony@";
+
+    /** Whether the Harmony with this stamp is newer than {@code best}, the newest there is to put in (null: none). */
+    static boolean newerStamp(String stamp, String best) {
+        return stamp != null && stamp.startsWith(STAMP_START) && compare(stamp.substring(STAMP_START.length()), best) > 0;
+    }
+
     private static long num(String s) {
         try { return s.isEmpty() ? 0 : Long.parseLong(s); } catch (NumberFormatException e) { return 0; }
     }

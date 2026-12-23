@@ -183,13 +183,19 @@ public final class BundledMobileUiMod {
                     String v = modVersion(new File(ours, "About/About.xml"));
                     if (v != null && HarmonyUpdate.compare(v, bestVersion) > 0) { bestVersion = v; bestFolder = ours; }
                 }
+                String mine = stamped ? readText(new File(ours, STAMP)) : null;
+                if (HarmonyUpdate.newerStamp(mine, bestVersion)) {
+                    // Ours is newer than anything there is to put in (a game folder that came from another phone or
+                    // from the real app): never back to an older one.
+                    bestVersion = mine.substring(HarmonyUpdate.STAMP_START.length());
+                }
                 if (bestVersion == null) {
                     // This APK has no Harmony and we downloaded none: leave whatever is there.
                     return false;
                 }
-                String stamp = "harmony@" + bestVersion;
+                String stamp = HarmonyUpdate.STAMP_START + bestVersion;
                 boolean had = ours.exists();
-                if (!(stamped && stamp.equals(readText(new File(ours, STAMP))))) {
+                if (!stamp.equals(mine)) {
                     // Built next to Mods (never inside it, where the game would load a half copy),
                     // then moved in whole, with the stamp already in it.
                     File tmp = new File(instanceDir, ".rd_bundle_new");
