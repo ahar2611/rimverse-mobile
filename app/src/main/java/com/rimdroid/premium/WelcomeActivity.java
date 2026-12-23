@@ -181,7 +181,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             typing = ime.bottom > 0;
             updateInfoVisibility();
             if (qrCard != null && typing) qrCard.setVisibility(View.GONE);
-            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME ? View.VISIBLE : View.GONE);
+            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME && !TestApp.ON ? View.VISIBLE : View.GONE);
             return insets;
         });
 
@@ -289,12 +289,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             boolean file = s.fromFile();
             s.reset();
             if (file) { pickGameFile(); return; }   // a file that didn't work: pick it (or another) again
+            if (TestApp.noSteam(this)) { show(Mode.WELCOME); return; }
             if (signInOnly) { show(Mode.FORM); return; }
             SteamAccount account = SteamAccount.load(this);
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
             else show(Mode.FORM);
             return;
         }
+        if (TestApp.noSteam(this)) return;
         if (mode == Mode.WELCOME) {
             SteamAccount account = addCopy ? SteamAccount.load(this) : null;
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); return; }
@@ -500,7 +502,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             secondary.setText(s.fromFile() ? R.string.pd_w_back : R.string.pd_w_other);
         }
 
-        if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME && !typing ? View.VISIBLE : View.GONE);
+        if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME && !typing && !TestApp.ON ? View.VISIBLE : View.GONE);
         updateInfoVisibility();
         if (m == Mode.WELCOME && landscape) startQr(); else stopQr();
         if (m == Mode.FORM && TextUtils.isEmpty(user.getText())) {
@@ -536,7 +538,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     // ---- QR sign-in (landscape welcome) ----
 
     private void startQr() {
-        if (qr != null) return;
+        if (qr != null || TestApp.ON) return;
         qrImage.setImageDrawable(null);
         qrWait.setVisibility(View.VISIBLE);
         qr = new SteamQrSignIn(new SteamQrSignIn.Listener() {

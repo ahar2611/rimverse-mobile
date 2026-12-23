@@ -55,6 +55,7 @@ public final class PhoneClasses {
 
     /** Fetches rimverse.app's list when the kept one is a day old (or missing). Quiet on failure. */
     public static void refreshInBackground(Context context) {
+        if (TestApp.ON) return;   // the site counts these requests
         Context app = context.getApplicationContext();
         File f = cacheFile(app);
         if (refreshing || (f.isFile() && System.currentTimeMillis() - f.lastModified() < REFRESH_MS)) return;
