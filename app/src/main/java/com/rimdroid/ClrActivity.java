@@ -251,6 +251,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private void handleBackPress() {
+        if (startCoverUp()) return;
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastBackHandledMs < 80) return;
         lastBackHandledMs = now;
@@ -778,7 +779,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         setContentView(root);
         root.requestApplyInsets();
         addOverlay(root);
-        addStartCover(root);
         // A physical mouse: Android's own pointer hidden, the drawn cursor is the only one
         // (TouchInput.mouseTo moves it); it doubled up with the drawn one (Mali tester, 2026-10-16).
         android.view.PointerIcon noPointer =
@@ -804,7 +804,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
-        new Thread(() -> run(gi), "rd-clr").start();
+        new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
+        addStartCover(root);
         tail();
     }
 
@@ -990,6 +991,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
         }
+        if (startCoverUp()) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
         // A controller's buttons and D-pad go to the gamepad first: the keyboard path would take its
         // D-pad for arrow keys. Everything else is the keyboard's first, as on 1.6.
         if (gamepad != null && e.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)
@@ -1461,7 +1463,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     /**
      * One calm picture from the tap on Play until the main menu has drawn (StartCover): the art,
-     * the colony's name, the step and a bar that only moves forward, then a 300 ms fade.
+     * the colony's name, the step and a bar that only moves forward, then a short fade.
      */
     /** The mod's bridge version (1 when it hasn't said, or the host isn't up). */
     private static int modBridgeVersion() {
@@ -1469,8 +1471,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         try { return nativeGetModBridgeVersion(); } catch (UnsatisfiedLinkError e) { return 1; }
     }
 
+    /**
+     * The start's picture hides the game: a key, a stick or a mouse wheel now would do something nobody sees
+     * (touches: the picture takes them itself).
+     */
+    private boolean startCoverUp() { return startCover != null && startCover.up(); }
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        return startCoverUp() || super.dispatchGenericMotionEvent(e);
+    }
+
     private void addStartCover(android.widget.FrameLayout root) {
-        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || started || startCover != null) return;
+        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || startCover != null) return;
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
             @Override public int bridge() { return modBridgeVersion(); }
