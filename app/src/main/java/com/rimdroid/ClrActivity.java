@@ -1640,19 +1640,35 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             tapUpPending = false;
             inMouse(0, 0, pendingTapX, pendingTapY);
         };
-        // A slide waiting for the game to say whether a window lies under it (WINDOW_ANSWER_MS), and
-        // whether its finger is up again already: a quick flick gets its press and its release after that.
-        private boolean deciding, flicked, flickOnWindow;
-        private long downMs;
-        private final Runnable flickUp = () -> endFlick();
+        // A slide of a finger that may pan: held back until the game has said whether a window lies under it
+        // (WINDOW_ANSWER_MS), then pressed where the finger landed. A window's list measures from the frame
+        // it sees the press in, so there the pointer stays for another 40 ms before it goes to the finger.
+        // A flick whose finger is up by then is played back in four steps.
+        private boolean heldBack, flicked, flickOnWindow;
+        private int flickStep;
+        private long downMs, followedMs;
+        private final Runnable follow = () -> {
+            if (!this.heldBack) return;
+            if (!this.flicked) {
+                this.heldBack = false;
+                this.followedMs = android.os.SystemClock.uptimeMillis();
+                pointerTo(this.lastX, this.lastY);
+            } else if (this.flickStep < 4) {
+                float part = ++this.flickStep / 4f;
+                pointerTo(this.downX + (this.lastX - this.downX) * part, this.downY + (this.lastY - this.downY) * part);
+                ui.postDelayed(this.follow, 16);
+            } else {
+                endFlick();
+            }
+        };
         private final Runnable decide = () -> {
-            if (!this.deciding) return;
-            this.deciding = false;
+            if (!this.heldBack) return;
+            int button = (placingMode() & 3) == 3 || this.flicked && this.flickOnWindow ? 0 : 2;
             float x = this.lastX, y = this.lastY;
-            press((placingMode() & 3) == 3 || this.flicked && this.flickOnWindow ? 0 : 2);
+            press(button);
             this.lastX = x; this.lastY = y;
-            pointerTo(x, y);
-            if (this.flicked) ui.postDelayed(this.flickUp, 40);   // held as long as a tap
+            this.flickStep = 0;
+            if (button == 0) ui.postDelayed(this.follow, 40); else this.follow.run();
         };
         private final Runnable delayedTwoPress = () -> {
             if (twoPanning && !twoDown) { inMouse(2, 1, gx(focusX), gy(focusY)); twoDown = true; }
@@ -1718,7 +1734,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         /** The drag of a finger that may pan: its button once the game knows what lies under it. */
         private void pressOnceKnown() {
             pending = false;
-            deciding = true;
+            heldBack = true;
             long wait = downMs + WINDOW_ANSWER_MS - android.os.SystemClock.uptimeMillis();
             if (wait <= 0) decide.run(); else ui.postDelayed(decide, wait);
         }
@@ -1726,7 +1742,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         /** Lets go of the drag's button, if it went down at all. */
         private void release(float x, float y) {
             ui.removeCallbacks(decide);
-            deciding = false;
+            ui.removeCallbacks(follow);
+            heldBack = false;
             if (pressed) inMouse(dragButton, 0, gx(x), gy(y));
             pressed = false;
         }
@@ -1735,7 +1752,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private void endFlick() {
             if (!flicked) return;
             flicked = false;
-            ui.removeCallbacks(flickUp);
             release(lastX, lastY);
         }
 
@@ -1906,7 +1922,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         lastX = x; lastY = y;
                         if (dragPan && placeMode != 2) pressOnceKnown(); else press(0);
                     }
-                    if (deciding) { lastX = x; lastY = y; break; }   // the pointer stays where the finger landed
+                    if (heldBack) { lastX = x; lastY = y; break; }   // the pointer stays where the finger landed
                     if (pressed) { lastX = x; lastY = y; pointerTo(x, y); }
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_UP:
@@ -1968,8 +1984,17 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         } else if (pending) {
                             tapClick(downX, downY);           // hold 40ms so Waylith/ImGui widgets register click
                         }
-                        if (deciding && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
-                            flicked = true;                   // decide presses it and lets it go
+                        boolean unseen = pressed && !heldBack
+                                && android.os.SystemClock.uptimeMillis() - followedMs < 40;
+                        if ((heldBack || unseen) && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                            flicked = true;                   // decide and follow finish it
+                            if (unseen) {
+                                // The pointer has only just gone to the finger: the game gets a frame to see it.
+                                heldBack = true;
+                                flickStep = 4;
+                                pointerTo(x, y);
+                                ui.postDelayed(follow, 40);
+                            }
                             // Asked here too: with the finger up the mod takes the pointer off the screen.
                             flickOnWindow = (placingMode() & 3) == 3;
                             lastX = x; lastY = y;
@@ -1978,7 +2003,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         }
                     }
                     endTwoPan();
-                    pending = false; pressed = false; gesture = false; rightClicked = false;
+                    pending = false; pressed &= flicked; gesture = false; rightClicked = false;
                     placeMode = 0; hovering = false;
                     break;
             }
