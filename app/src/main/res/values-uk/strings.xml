@@ -609,6 +609,12 @@
     <string name="pd_get_rimworld">Отримати RimWorld</string>
     <string name="pd_menu_classic">Класичний лаунчер</string>
     <string name="pd_menu_add_game">Додати копію гри</string>
+    <string name="pd_copies_title">Копії гри</string>
+    <string name="pd_copies_meta">Кожна копія має власні колонії й моди. Обери ту, яку запускає Головна.</string>
+    <string name="pd_copies_now">Тепер Головна запускає %1$s</string>
+    <string name="pd_copy_new_title">Нова копія гри готова</string>
+    <string name="pd_copy_new_meta">Головна й далі запускає попередню копію. Перемкнись на %1$s зараз або пізніше: три крапки поруч із кнопкою «Грати». Кожна копія має власні колонії й моди.</string>
+    <string name="pd_copy_new_yes">Перемкнути</string>
     <string name="pd_menu_continue">Продовжити %1$s</string>
     <string name="pd_menu_continue_last">Продовжити останню колонію</string>
     <string name="pd_brand">Rimverse</string>

@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">RimWorld\'ü edin</string>
     <string name="pd_menu_classic">Klasik başlatıcı</string>
     <string name="pd_menu_add_game">Oyun kopyası ekle</string>
+    <string name="pd_copies_title">Oyun kopyaları</string>
+    <string name="pd_copies_meta">Her kopyanın kendi kolonileri ve modları var. Ana sayfanın başlatacağını seç.</string>
+    <string name="pd_copies_now">Ana sayfa artık %1$s kopyasını başlatıyor</string>
+    <string name="pd_copy_new_title">Yeni oyun kopyan hazır</string>
+    <string name="pd_copy_new_meta">Ana sayfa hâlâ önceki kopyanı başlatıyor. Şimdi %1$s kopyasına geç ya da sonra Oyna\'nın yanındaki üç noktadan değiştir. Her kopyanın kendi kolonileri ve modları var.</string>
+    <string name="pd_copy_new_yes">Geç</string>
     <string name="pd_menu_continue">%1$s ile devam et</string>
     <string name="pd_menu_continue_last">Son koloniye devam et</string>
     <string name="pd_brand">Rimverse</string>

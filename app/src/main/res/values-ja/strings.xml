@@ -606,6 +606,12 @@
     <string name="pd_get_rimworld">RimWorld を入手</string>
     <string name="pd_menu_classic">クラシックランチャー</string>
     <string name="pd_menu_add_game">ゲームのコピーを追加</string>
+    <string name="pd_copies_title">ゲームのコピー</string>
+    <string name="pd_copies_meta">コロニーと Mod はコピーごとに別々です。ホームから始めるものを選んでください。</string>
+    <string name="pd_copies_now">ホームから始まるのは %1$s になりました</string>
+    <string name="pd_copy_new_title">新しいゲームのコピーの準備ができました</string>
+    <string name="pd_copy_new_meta">ホームからは、今までのコピーが始まります。今すぐ %1$s に切り替えるか、あとで「プレイ」の横の三点メニューから切り替えられます。コロニーと Mod はコピーごとに別々です。</string>
+    <string name="pd_copy_new_yes">切り替える</string>
     <string name="pd_menu_continue">%1$s を続ける</string>
     <string name="pd_menu_continue_last">前回のコロニーを続ける</string>
     <string name="pd_brand">Rimverse</string>

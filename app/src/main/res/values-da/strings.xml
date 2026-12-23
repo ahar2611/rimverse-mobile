@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Skaf RimWorld</string>
     <string name="pd_menu_classic">Klassisk launcher</string>
     <string name="pd_menu_add_game">Tilføj en spilkopi</string>
+    <string name="pd_copies_title">Spilkopier</string>
+    <string name="pd_copies_meta">Hver kopi har sine egne kolonier og mods. Vælg den, Hjem starter.</string>
+    <string name="pd_copies_now">Hjem starter nu %1$s</string>
+    <string name="pd_copy_new_title">Din nye spilkopi er klar</string>
+    <string name="pd_copy_new_meta">Hjem starter stadig den kopi, du havde. Skift til %1$s nu, eller senere med de tre prikker ved siden af Spil. Hver kopi har sine egne kolonier og mods.</string>
+    <string name="pd_copy_new_yes">Skift</string>
     <string name="pd_menu_continue">Fortsæt %1$s</string>
     <string name="pd_menu_continue_last">Fortsæt seneste koloni</string>
     <string name="pd_brand">Rimverse</string>

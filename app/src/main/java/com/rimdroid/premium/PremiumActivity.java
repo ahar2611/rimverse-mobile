@@ -267,6 +267,7 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(this::offerNewCopy, 1100);
             ui.postDelayed(() -> askPlayedMods(false), 1200);
             ui.postDelayed(this::reportNews, 1500);
         };
@@ -1026,10 +1027,57 @@ public class PremiumActivity extends AppCompatActivity {
                     ? getString(R.string.pd_menu_continue_last) : getString(R.string.pd_menu_continue, model.colonyName), this::playLatest);
         // The classic launcher is a developer tool now; everyone else gets the rebuilt screens.
         if (SettingsPage.devMode()) sheet.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassic(null));
+        if (model != null && model.copies.size() > 1)
+            sheet.item(R.drawable.ic_pd_s_archive, getString(R.string.pd_copies_title), this::showCopies);
         // Another copy of the game comes the same way as the first: our own Steam setup screen.
         sheet.item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_add_game), () ->
                 startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)));
         sheet.show();
+    }
+
+    /** The game copies on this phone: a tap makes one the copy Home plays. */
+    private void showCopies() {
+        if (model == null || model.instance == null) return;
+        Sheet sheet = new Sheet(this, getString(R.string.pd_copies_title)).message(getString(R.string.pd_copies_meta));
+        for (GameInstance gi : model.copies) {
+            boolean now = gi.getName().equals(model.instance.getName());
+            sheet.option(GameCopies.label(gi), now, () -> { if (!now) switchCopy(gi); });
+        }
+        sheet.show();
+    }
+
+    private void switchCopy(GameInstance gi) {
+        LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            HomeModel m = HomeModel.load();
+            Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
+            ColonyWidget.updateAll(app, m);
+            ui.post(() -> {
+                AppShortcuts.publish(app, m);
+                if (isFinishing()) return;
+                bind(m, hero);
+                say(getString(R.string.pd_copies_now, GameCopies.label(gi)), Haptics.SUCCESS);
+            });
+        }, "rd-home").start();
+    }
+
+    /** A second game copy was added: Home kept the one it had, so it says so once and offers the new one. */
+    private void offerNewCopy() {
+        String name = GameCopies.waiting();
+        if (name == null || model == null || model.instance == null || isFinishing() || launching || !PAGE_HOME.equals(page)
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                || InstanceShortcuts.isGameRunning(this) || sheetUp()) return;   // next time
+        GameInstance added = null;
+        for (GameInstance gi : model.copies) if (gi.getName().equals(name)) added = gi;
+        if (added == null || added.getName().equals(model.instance.getName())) { GameCopies.offered(); return; }
+        GameInstance copy = added;
+        new Sheet(this, getString(R.string.pd_copy_new_title)).icon(R.drawable.ic_pd_s_archive, Sheet.TINT_OK)
+                .message(getString(R.string.pd_copy_new_meta, GameCopies.label(copy)))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .confirm(getString(R.string.pd_copy_new_yes), false, () -> switchCopy(copy))
+                .onClose(GameCopies::offered)
+                .show();
     }
 
     private Glass note;

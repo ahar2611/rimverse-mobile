@@ -608,6 +608,12 @@
     <string name="pd_get_rimworld">Obține RimWorld</string>
     <string name="pd_menu_classic">Lansator clasic</string>
     <string name="pd_menu_add_game">Adaugă o copie a jocului</string>
+    <string name="pd_copies_title">Copii ale jocului</string>
+    <string name="pd_copies_meta">Fiecare copie are propriile colonii și moduri. Alege-o pe cea pornită din Acasă.</string>
+    <string name="pd_copies_now">Acasă pornește acum %1$s</string>
+    <string name="pd_copy_new_title">Noua copie a jocului este gata</string>
+    <string name="pd_copy_new_meta">Acasă pornește în continuare copia pe care o aveai. Treci la %1$s acum sau mai târziu, din cele trei puncte de lângă Joacă. Fiecare copie are propriile colonii și moduri.</string>
+    <string name="pd_copy_new_yes">Schimbă</string>
     <string name="pd_menu_continue">Continuă %1$s</string>
     <string name="pd_menu_continue_last">Continuă ultima colonie</string>
     <string name="pd_brand">Rimverse</string>

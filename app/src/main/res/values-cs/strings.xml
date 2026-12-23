@@ -609,6 +609,12 @@
     <string name="pd_get_rimworld">Pořídit RimWorld</string>
     <string name="pd_menu_classic">Klasický launcher</string>
     <string name="pd_menu_add_game">Přidat kopii hry</string>
+    <string name="pd_copies_title">Kopie hry</string>
+    <string name="pd_copies_meta">Každá kopie má vlastní kolonie a módy. Vyber tu, kterou spustí obrazovka Domů.</string>
+    <string name="pd_copies_now">Domů teď spouští %1$s</string>
+    <string name="pd_copy_new_title">Nová kopie hry je připravená</string>
+    <string name="pd_copy_new_meta">Domů pořád spouští předchozí kopii. Přepni na %1$s teď, nebo později třemi tečkami vedle Hrát. Každá kopie má vlastní kolonie a módy.</string>
+    <string name="pd_copy_new_yes">Přepnout</string>
     <string name="pd_menu_continue">Pokračovat v %1$s</string>
     <string name="pd_menu_continue_last">Pokračovat v poslední kolonii</string>
     <string name="pd_brand">Rimverse</string>

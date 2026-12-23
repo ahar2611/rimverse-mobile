@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Skaffa RimWorld</string>
     <string name="pd_menu_classic">Klassisk startare</string>
     <string name="pd_menu_add_game">Lägg till en spelkopia</string>
+    <string name="pd_copies_title">Spelkopior</string>
+    <string name="pd_copies_meta">Varje kopia har sina egna kolonier och moddar. Välj den som Hem startar.</string>
+    <string name="pd_copies_now">Hem startar nu %1$s</string>
+    <string name="pd_copy_new_title">Din nya spelkopia är klar</string>
+    <string name="pd_copy_new_meta">Hem startar fortfarande kopian du hade. Byt till %1$s nu, eller senare med de tre prickarna bredvid Spela. Varje kopia har sina egna kolonier och moddar.</string>
+    <string name="pd_copy_new_yes">Byt</string>
     <string name="pd_menu_continue">Fortsätt %1$s</string>
     <string name="pd_menu_continue_last">Fortsätt senaste kolonin</string>
     <string name="pd_brand">Rimverse</string>

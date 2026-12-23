@@ -26,6 +26,8 @@ public final class HomeModel {
 
     /** The instance Home plays: the last one played, else the first complete one; null if none. */
     public GameInstance instance;
+    /** The game copies Home can switch between, this one included (one entry: nothing to switch). */
+    final List<GameInstance> copies = new ArrayList<>();
     /** The colony's name from the newest save ("Your colony" if unnamed), or null with no saves yet. */
     public String colonyName;
     /** When that save was written, in ms; 0 when there is none. */
@@ -60,10 +62,11 @@ public final class HomeModel {
         GameInstance pick = pickInstance();
         m.instance = pick;
         if (pick == null) return m;
+        m.copies.addAll(GameCopies.playable(new ArrayList<>(GameInstanceManager.requireSingleton().getInstances()), pick));
         return fill(m, pick);
     }
 
-    /** The game copy Home plays (the last one played, else the first with a game), or null. */
+    /** The game copy Home plays (GameCopies.pick: the last one played, else one that runs), or null. */
     static GameInstance homeInstance() {
         return pickInstance();
     }
@@ -72,16 +75,10 @@ public final class HomeModel {
         GameInstanceManager mgr = GameInstanceManager.requireSingleton();
         mgr.reload();
         String last = LauncherPreferences.requireSingleton().getLastInstanceName();
-        GameInstance pick = null;
-        for (GameInstance gi : mgr.getInstances()) {
-            if (gi.getName().equals(last) && gi.isInstalled()) { pick = gi; break; }
-        }
-        if (pick == null) {
-            for (GameInstance gi : mgr.getInstances()) {
-                if (gi.isInstalled()) { pick = gi; break; }
-            }
-        }
-        return pick;
+        List<GameInstance> installed = new ArrayList<>(mgr.getInstances());   // reload() keeps installed ones only
+        GameInstance played = null;
+        for (GameInstance gi : installed) if (gi.getName().equals(last)) played = gi;
+        return GameCopies.pick(installed, played, GameCopies::runs);
     }
 
     private static HomeModel fill(HomeModel m, GameInstance pick) {

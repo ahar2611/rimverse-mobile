@@ -607,6 +607,12 @@
     <string name="pd_get_rimworld">Απόκτησε το RimWorld</string>
     <string name="pd_menu_classic">Κλασικός launcher</string>
     <string name="pd_menu_add_game">Προσθήκη αντιγράφου παιχνιδιού</string>
+    <string name="pd_copies_title">Αντίγραφα παιχνιδιού</string>
+    <string name="pd_copies_meta">Κάθε αντίγραφο έχει τις δικές του αποικίες και mods. Διάλεξε ποιο ξεκινά από την Αρχική.</string>
+    <string name="pd_copies_now">Η Αρχική ξεκινά τώρα το %1$s</string>
+    <string name="pd_copy_new_title">Το νέο αντίγραφο του παιχνιδιού είναι έτοιμο</string>
+    <string name="pd_copy_new_meta">Η Αρχική ξεκινά ακόμα το αντίγραφο που είχες. Άλλαξε σε %1$s τώρα ή αργότερα από τις τρεις τελείες δίπλα στο «Παίξε». Κάθε αντίγραφο έχει τις δικές του αποικίες και mods.</string>
+    <string name="pd_copy_new_yes">Αλλαγή</string>
     <string name="pd_menu_continue">Συνέχεια: %1$s</string>
     <string name="pd_menu_continue_last">Συνέχεια τελευταίας αποικίας</string>
     <string name="pd_brand">Rimverse</string>

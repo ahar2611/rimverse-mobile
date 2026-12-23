@@ -677,6 +677,13 @@ In the cloud: %2$s
     <string name="pd_get_rimworld">Get RimWorld</string>
     <string name="pd_menu_classic">Classic launcher</string>
     <string name="pd_menu_add_game">Add a game copy</string>
+    <!-- More than one copy of the game: switching between them. %1$s = "RimWorld 2 · 1.7.5028". -->
+    <string name="pd_copies_title">Game copies</string>
+    <string name="pd_copies_meta">Each copy has its own colonies and mods. Pick the one Home plays.</string>
+    <string name="pd_copies_now">Home now plays %1$s</string>
+    <string name="pd_copy_new_title">Your new game copy is ready</string>
+    <string name="pd_copy_new_meta">Home still plays the copy you had. Switch to %1$s now, or later with the three dots beside Play. Each copy has its own colonies and mods.</string>
+    <string name="pd_copy_new_yes">Switch</string>
     <string name="pd_menu_continue">Continue %1$s</string>
     <string name="pd_menu_continue_last">Continue last colony</string>
 

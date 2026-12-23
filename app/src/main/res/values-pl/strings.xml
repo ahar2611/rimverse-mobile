@@ -609,6 +609,12 @@
     <string name="pd_get_rimworld">Zdobądź RimWorld</string>
     <string name="pd_menu_classic">Klasyczny launcher</string>
     <string name="pd_menu_add_game">Dodaj kopię gry</string>
+    <string name="pd_copies_title">Kopie gry</string>
+    <string name="pd_copies_meta">Każda kopia ma własne kolonie i mody. Wybierz tę, którą uruchamia ekran Start.</string>
+    <string name="pd_copies_now">Ekran Start uruchamia teraz %1$s</string>
+    <string name="pd_copy_new_title">Nowa kopia gry jest gotowa</string>
+    <string name="pd_copy_new_meta">Ekran Start nadal uruchamia poprzednią kopię. Przełącz na %1$s teraz albo później trzema kropkami obok przycisku Graj. Każda kopia ma własne kolonie i mody.</string>
+    <string name="pd_copy_new_yes">Przełącz</string>
     <string name="pd_menu_continue">Kontynuuj %1$s</string>
     <string name="pd_menu_continue_last">Kontynuuj ostatnią kolonię</string>
     <string name="pd_brand">Rimverse</string>

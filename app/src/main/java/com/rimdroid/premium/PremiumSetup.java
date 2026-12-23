@@ -418,6 +418,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                         com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
                         com.rimdroid.LauncherPreferences.requireSingleton()
                                 .setLastInstanceName(previousLast != null ? previousLast : name);
+                        if (previousLast != null) GameCopies.added(name);   // Home offers to switch
                         set(Phase.DONE);
                         if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
                                 app.getString(com.rimdroid.R.string.pd_dl_game_ready), app.getString(com.rimdroid.R.string.pd_dl_tap_to_play));
