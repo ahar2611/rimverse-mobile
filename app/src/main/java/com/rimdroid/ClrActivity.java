@@ -284,7 +284,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         waylithCreated = true;
         nativeLifecycle(0);
         if (resumed) nativeLifecycle(1);
-        nativeFocus(hasWindowFocus());
+        front.focus(hasWindowFocus());
+        tellFocus();
         nativeInsets(0, 0, 0, 0);
         if (surface != null && surface.getHolder().getSurface().isValid() && bufferW > 0)
             nativeSurfaceChanged(surface.getHolder().getSurface(), bufferW, bufferH);
@@ -304,7 +305,39 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // S7 first: the engine's own focus handling below may hold the main thread for a while.
         setCover(1, !focus);
         super.onWindowFocusChanged(focus);
-        if (waylithCreated) nativeFocus(focus);
+        front.focus(focus);
+        tellFocus();
+    }
+
+    // The engine stops drawing and loading without the focus; FrontWatch says when that is right.
+    private final com.rimdroid.premium.FrontWatch front = new com.rimdroid.premium.FrontWatch(System.nanoTime());
+    private int focusTold = -1;   // what the engine knows: -1 nothing yet, 0, 1
+
+    private void tellFocus() {
+        if (!waylithCreated) return;
+        int now = front.draws() ? 1 : 0;
+        if (now == focusTold) return;
+        focusTold = now;
+        nativeFocus(now == 1);
+        Log.i(TAG, "engine focus " + now + (hasWindowFocus() == (now == 1) ? "" : " (the window's is " + (1 - now) + ")"));
+    }
+
+    /** Once a second in front: whether a colony is up, and whether the picture still moves. */
+    private void frontTick(int flags, long frames) {
+        front.focus(hasWindowFocus());   // in case a callback was missed
+        front.tick(System.nanoTime(), (flags & MOD_FLAG_INIT) != 0, (flags & MOD_FLAG_START_DONE) != 0,
+                (flags & MOD_FLAG_IN_GAME) != 0, frames);
+        tellFocus();
+        trail.front(front.json(), front.news());
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        // A touch that gets here means the game is what the player looks at, whatever holds the focus.
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && front.touch()) {
+            setCover(1, false);
+            tellFocus();
+        }
+        return super.dispatchTouchEvent(e);
     }
 
     // S7 (bridge 10): what covers the game, for the mod's "Pause when the shade comes down".
@@ -508,6 +541,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
             perfTick(flags);
+            frontTick(flags, frames);
             trailTick();
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
@@ -548,6 +582,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         session.screens(now, tagNs, tagNames, total, stutterStartsBuf, counted);
         trail.screens(now, tagNs, tagNames);
         for (int i = 0; i < k; i++) loads.screen(tagNs[i], tagNames[i]);
+        if (k > 0) front.screen(tagNames[k - 1]);
     }
 
     // How long the start took, and getting into the first colony, for the game's record.
@@ -659,9 +694,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
                 if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
+                front.surface(true);
+                tellFocus();
             }
             @Override public void surfaceDestroyed(android.view.SurfaceHolder h) {
                 glfwSurface(null, 0, 0);
+                front.surface(false);
+                tellFocus();
                 if (waylithCreated) nativeSurfaceDestroyed();
             }
         });
@@ -1506,6 +1545,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         super.onResume();
         resumed = true;
         if (waylithCreated) nativeLifecycle(1);
+        front.resumed(true);
+        tellFocus();
         if (fpsText != null) { fpsLastTimeMs = 0; ui.removeCallbacks(fpsTextTick); ui.postDelayed(fpsTextTick, 1000); }
         if (perfHandler != null) { perfHandler.removeCallbacks(perfTick); perfHandler.post(perfTick); }
         if (gamepad != null) gamepad.start();
@@ -1529,12 +1570,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
             // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
             // out its time and only happen on return. Let it run for the save, then unfocus again.
-            boolean unfocused = !hasWindowFocus();
+            boolean unfocused = focusTold != 1;
             if (unfocused) nativeFocus(true);
             try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
             if (unfocused) nativeFocus(false);
         }
         if (waylithCreated) nativeLifecycle(2);
+        front.resumed(false);
+        tellFocus();
         super.onPause();
         if (gamepad != null) gamepad.stop();
         android.view.Choreographer.getInstance().removeFrameCallback(cursorWarp);
@@ -1547,6 +1590,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.removeCallbacks(sessionTick);
         session.pause();
         trail.pause();
+        trail.front(front.json(), front.news());
+        trailTick();
         loads.paused();
         saveSession();
     }
