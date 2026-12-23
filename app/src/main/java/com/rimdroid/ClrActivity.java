@@ -1604,6 +1604,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * button a few frames later.
      */
     static final long PAN_PRESS_DELAY_MS = 50;
+    /**
+     * With "Drag the map with a finger to pan" a slide holds the middle button on the map and the left one
+     * over a window, whose sliders take no other. Which of the two it is only the game knows, and only once
+     * it has seen the pointer arrive: this long after the finger landed (two frames at 30 fps). A slow slide
+     * is past that already, a fast one waits for the rest of it.
+     */
+    static final long WINDOW_ANSWER_MS = 65;
 
     private final class TouchInput extends android.view.ScaleGestureDetector.SimpleOnScaleGestureListener {
         private static final long LONG_PRESS_MS = 350;   // as on the other engines
@@ -1634,6 +1641,17 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         };
         private final Runnable delayedPress = () -> {
             if (pressed && !buttonDown) { inMouse(dragButton, 1, gx(lastX), gy(lastY)); buttonDown = true; }
+        };
+        // A slide waiting for the game to say whether a window lies under it (WINDOW_ANSWER_MS).
+        private boolean deciding;
+        private long downMs;
+        private final Runnable decide = () -> {
+            if (!this.deciding) return;
+            this.deciding = false;
+            float x = this.lastX, y = this.lastY;
+            press((placingMode() & 3) == 3 ? 0 : 2);
+            this.lastX = x; this.lastY = y;
+            pointerTo(x, y);
         };
         private final Runnable delayedTwoPress = () -> {
             if (twoPanning && !twoDown) { inMouse(2, 1, gx(focusX), gy(focusY)); twoDown = true; }
@@ -1702,8 +1720,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             }
         }
 
+        /** The drag of a finger that may pan: its button once the game knows what lies under it. */
+        private void pressOnceKnown() {
+            pending = false;
+            deciding = true;
+            long wait = downMs + WINDOW_ANSWER_MS - android.os.SystemClock.uptimeMillis();
+            if (wait <= 0) decide.run(); else ui.postDelayed(decide, wait);
+        }
+
         /** Lets go of the drag's button, if it went down at all. */
         private void release(float x, float y) {
+            ui.removeCallbacks(decide);
+            deciding = false;
             ui.removeCallbacks(delayedPress);
             if (pressed && buttonDown) inMouse(dragButton, 0, gx(x), gy(y));
             pressed = false;
@@ -1789,6 +1817,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     placeMode = placingMode() & 3;
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
                     downX = x; downY = y;                     // the clicks carry the finger's position
+                    downMs = android.os.SystemClock.uptimeMillis();
                     // Always move the game's pointer immediately on finger down so hover state updates
                     // before ACTION_UP (Waylith/ImGui widgets ignore clicks if hover + down + up share 1 frame).
                     if (placeMode != 1 || !isEdgeTap(x, y)) pointerTo(x, y);
@@ -1872,10 +1901,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     }
                     if (pending && Math.hypot(x - downX, y - downY) > dp(placeMode == 2 ? 6 : 12)) {
                         ui.removeCallbacks(longPress);
-                        // Panning is the map's: over a window the slide keeps the left button, the only
-                        // one its sliders take. Asked now, since the pointer only got here with this touch.
-                        press(dragPan && placeMode != 2 && (placingMode() & 3) != 3 ? 2 : 0);
+                        lastX = x; lastY = y;
+                        if (dragPan && placeMode != 2) pressOnceKnown(); else press(0);
                     }
+                    if (deciding) { lastX = x; lastY = y; break; }   // the pointer stays where the finger landed
                     if (pressed) { lastX = x; lastY = y; pointerTo(x, y); }
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_UP:

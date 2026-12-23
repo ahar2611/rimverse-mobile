@@ -449,7 +449,7 @@ internal static class StartupHook
     static object cachedDm;
     static Func<object> getSelectedDesignator;
     static Func<object> getWindowStack;
-    static MethodInfo mouseOverWindowGetter;
+    static MethodInfo windowAt, pointerPos;
     static object cachedStack;
     static Func<bool> mouseOverWindow;
     static object cachedDes;
@@ -509,10 +509,12 @@ internal static class StartupHook
                 intVecZField = iv3Type?.GetField("z", BindingFlags.Public | BindingFlags.Instance);
             }
             catch { }
-            // Between frames no window is being drawn, so "obscured" means: a window under the pointer.
+            // Not WindowStack.MouseObscuredNow: between frames that still has the last frame's pointer.
             MethodInfo stackGet = find.GetProperty("WindowStack", BindingFlags.Public | BindingFlags.Static)?.GetGetMethod();
-            mouseOverWindowGetter = stackGet?.ReturnType.GetProperty("MouseObscuredNow", BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod();
-            if (mouseOverWindowGetter != null) getWindowStack = (Func<object>)Delegate.CreateDelegate(typeof(Func<object>), stackGet);
+            pointerPos = a.GetType("Verse.UI", false)?.GetProperty("MousePositionOnUIInverted", BindingFlags.Public | BindingFlags.Static)?.GetGetMethod();
+            if (stackGet != null && pointerPos != null)
+                windowAt = stackGet.ReturnType.GetMethod("GetWindowAt", BindingFlags.Public | BindingFlags.Instance, null, new[] { pointerPos.ReturnType }, null);
+            if (windowAt != null) getWindowStack = (Func<object>)Delegate.CreateDelegate(typeof(Func<object>), stackGet);
             placingBound = true;
             Log(4, "designator placement query bound (" + name + ", drawStyle=" + (styleGet != null) + ", windows=" + (getWindowStack != null) + ")");
         }
@@ -620,14 +622,25 @@ internal static class StartupHook
             if (!object.ReferenceEquals(stack, cachedStack))
             {
                 cachedStack = stack;
-                mouseOverWindow = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), stack, mouseOverWindowGetter);
+                mouseOverWindow = (Func<bool>)typeof(StartupHook).GetMethod(nameof(OverWindow), BindingFlags.NonPublic | BindingFlags.Static)
+                    .MakeGenericMethod(pointerPos.ReturnType).Invoke(null, new[] { stack });
             }
             return mouseOverWindow();
         }
-        catch
+        catch (Exception e)
         {
+            getWindowStack = null;   // not again every frame: a slide with panning on pans everywhere, as before
+            Log(5, "window under the pointer: " + (e.InnerException ?? e).Message);
             return false;
         }
+    }
+
+    // Typed delegates over the game's own Vector2, so asking every frame allocates nothing.
+    static Func<bool> OverWindow<TPoint>(object stack)
+    {
+        Func<TPoint, object> at = (Func<TPoint, object>)Delegate.CreateDelegate(typeof(Func<TPoint, object>), stack, windowAt);
+        Func<TPoint> pointer = (Func<TPoint>)Delegate.CreateDelegate(typeof(Func<TPoint>), pointerPos);
+        return () => at(pointer()) != null;
     }
 
     static int PlacingMode()
