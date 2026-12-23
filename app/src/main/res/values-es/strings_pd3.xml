@@ -117,6 +117,15 @@
     <string name="pd_rate_bad_title">Lamentamos que no fuera bien</string>
     <string name="pd_rate_bad_meta">¿Nos cuentas qué no se sintió bien? Una o dos líneas ayudan mucho.</string>
     <string name="pd_rate_bad_tell">Contarnos</string>
+    <string name="pd_stop_title">¿Por qué paraste?</string>
+    <string name="pd_stop_meta">Fue una partida corta. Un toque nos dice qué arreglar. Solo preguntamos una vez.</string>
+    <string name="pd_stop_slow">Demasiado lento</string>
+    <string name="pd_stop_small">Demasiado pequeño para leer</string>
+    <string name="pd_stop_lost">No encontré algo</string>
+    <string name="pd_stop_look">Solo miraba</string>
+    <string name="pd_stop_slow_meta">El modo Batería limita el juego a 30 FPS y suaviza los efectos de cristal, lo que lo hace más estable en la mayoría de teléfonos. Puedes cambiarlo cuando quieras en Ajustes, en Rendimiento.</string>
+    <string name="pd_stop_small_meta">Puedes hacerlo todo más grande en los ajustes de Mobile UI: Aspecto > Tamaño de la interfaz.</string>
+    <string name="pd_stop_lost_meta">¿Qué buscabas? Una o dos líneas ayudan mucho.</string>
     <string name="pd_crash_send">Enviar lo que pasó</string>
     <string name="pd_crash_send_meta">El registro del juego y los detalles del cierre van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
     <string name="pd_crash_sent">Cierre enviado. ¡Gracias!</string>

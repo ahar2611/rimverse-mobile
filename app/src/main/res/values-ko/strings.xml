@@ -1304,6 +1304,15 @@
     <string name="pd_rate_bad_title">별로였다니 미안해요</string>
     <string name="pd_rate_bad_meta">무엇이 이상했는지 알려 줄래요? 한두 줄이면 큰 도움이 돼요.</string>
     <string name="pd_rate_bad_tell">알려 주기</string>
+    <string name="pd_stop_title">왜 그만뒀나요?</string>
+    <string name="pd_stop_meta">짧은 플레이였네요. 한 번만 누르면 무엇을 고칠지 알 수 있어요. 한 번만 물어봐요.</string>
+    <string name="pd_stop_slow">너무 느려요</string>
+    <string name="pd_stop_small">글자가 너무 작아요</string>
+    <string name="pd_stop_lost">뭔가를 못 찾았어요</string>
+    <string name="pd_stop_look">그냥 둘러봤어요</string>
+    <string name="pd_stop_slow_meta">배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
+    <string name="pd_stop_small_meta">Mobile UI 설정에서 모두 더 크게 할 수 있어요: 외관 > UI 크기.</string>
+    <string name="pd_stop_lost_meta">무엇을 찾고 있었나요? 한두 줄이면 큰 도움이 돼요.</string>
     <string name="pd_crash_send">무슨 일이 있었는지 보내기</string>
     <string name="pd_crash_send_meta">게임 로그와 멈춤 상세는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>

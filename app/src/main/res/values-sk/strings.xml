@@ -1382,6 +1382,15 @@
     <string name="pd_rate_bad_title">Mrzí nás, že to nebolo ono</string>
     <string name="pd_rate_bad_meta">Chceš nám povedať, čo nesedelo? Riadok alebo dva veľmi pomôžu.</string>
     <string name="pd_rate_bad_tell">Napísať nám</string>
+    <string name="pd_stop_title">Prečo koniec?</string>
+    <string name="pd_stop_meta">Bola to krátka hra. Jedno ťuknutie nám povie, čo opraviť. Pýtame sa len raz.</string>
+    <string name="pd_stop_slow">Príliš pomalé</string>
+    <string name="pd_stop_small">Príliš malé na čítanie</string>
+    <string name="pd_stop_lost">Niečo sa nedalo nájsť</string>
+    <string name="pd_stop_look">Len sa obzerám</string>
+    <string name="pd_stop_slow_meta">Režim Batéria obmedzí hru na 30 fps a stlmí sklenené efekty, čo ju na väčšine telefónov udrží stabilnejšiu. Zmeniť to môžeš kedykoľvek v Nastaveniach, v časti Výkon.</string>
+    <string name="pd_stop_small_meta">Všetko môžeš zväčšiť v nastaveniach Mobile UI: Vzhľad > Veľkosť UI.</string>
+    <string name="pd_stop_lost_meta">Čo sa nedalo nájsť? Riadok alebo dva veľmi pomôžu.</string>
     <string name="pd_crash_send">Poslať, čo sa stalo</string>
     <string name="pd_crash_send_meta">Protokol hry a podrobnosti o páde idú na náš Discord, úplné protokoly len vývojárom</string>
     <string name="pd_crash_sent">Pád odoslaný. Vďaka!</string>

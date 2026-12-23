@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">Kahju, et see polnud eriti hea</string>
     <string name="pd_rate_bad_meta">Kas tahad öelda, mis oli valesti? Rida või paar aitab palju.</string>
     <string name="pd_rate_bad_tell">Räägi meile</string>
+    <string name="pd_stop_title">Miks sa lõpetasid?</string>
+    <string name="pd_stop_meta">See oli lühike mäng. Üks puudutus ütleb meile, mida parandada. Küsime ainult korra.</string>
+    <string name="pd_stop_slow">Liiga aeglane</string>
+    <string name="pd_stop_small">Liiga väike, et lugeda</string>
+    <string name="pd_stop_lost">Ei leidnud midagi üles</string>
+    <string name="pd_stop_look">Lihtsalt vaatasin</string>
+    <string name="pd_stop_slow_meta">Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
+    <string name="pd_stop_small_meta">Saad kõik suuremaks teha Mobile UI seadetes: Välimus > Liidese suurus.</string>
+    <string name="pd_stop_lost_meta">Mida sa otsisid? Rida või paar aitab palju.</string>
     <string name="pd_crash_send">Saada, mis juhtus</string>
     <string name="pd_crash_send_meta">Mängu logi ja kokkujooksmise üksikasjad lähevad meie Discordi, täielikud logid ainult arendajatele</string>
     <string name="pd_crash_sent">Kokkujooksmine saadetud. Aitäh!</string>

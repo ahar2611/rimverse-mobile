@@ -1429,6 +1429,16 @@ In the cloud: %2$s
     <string name="pd_rate_bad_title">Sorry it wasn\'t great</string>
     <string name="pd_rate_bad_meta">Want to tell us what felt off? A line or two helps a lot.</string>
     <string name="pd_rate_bad_tell">Tell us</string>
+    <!-- D17: asked once, after a very short first game. The words in "small" are the Mobile UI mod's own setting names. -->
+    <string name="pd_stop_title">What made you stop?</string>
+    <string name="pd_stop_meta">That was a short game. One tap tells us what to fix. We only ask once.</string>
+    <string name="pd_stop_slow">Too slow</string>
+    <string name="pd_stop_small">Too small to read</string>
+    <string name="pd_stop_lost">Couldn\'t find something</string>
+    <string name="pd_stop_look">Just looking</string>
+    <string name="pd_stop_slow_meta">Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
+    <string name="pd_stop_small_meta">You can make everything bigger in the Mobile UI settings: Look > UI size.</string>
+    <string name="pd_stop_lost_meta">What were you looking for? A line or two helps a lot.</string>
     <string name="pd_crash_send">Send what happened</string>
     <string name="pd_crash_send_meta">The game log and crash details go on our Discord, full logs only to the devs</string>
     <string name="pd_crash_sent">Crash sent. Thanks!</string>

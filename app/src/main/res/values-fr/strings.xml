@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">Désolé que ce n\'était pas top</string>
     <string name="pd_rate_bad_meta">Tu veux nous dire ce qui clochait ? Une ligne ou deux aident beaucoup.</string>
     <string name="pd_rate_bad_tell">Nous le dire</string>
+    <string name="pd_stop_title">Pourquoi as-tu arrêté ?</string>
+    <string name="pd_stop_meta">C\'était une partie courte. Un seul appui nous dit quoi améliorer. On ne demande qu\'une fois.</string>
+    <string name="pd_stop_slow">Trop lent</string>
+    <string name="pd_stop_small">Trop petit pour lire</string>
+    <string name="pd_stop_lost">Quelque chose d\'introuvable</string>
+    <string name="pd_stop_look">Je regardais juste</string>
+    <string name="pd_stop_slow_meta">Le mode Batterie plafonne le jeu à 30 fps et calme les effets de verre, ce qui le rend plus stable sur la plupart des téléphones. Tu peux le changer à tout moment dans Paramètres, sous Performances.</string>
+    <string name="pd_stop_small_meta">Tu peux tout agrandir dans les réglages Mobile UI : Apparence > Taille de l\'interface.</string>
+    <string name="pd_stop_lost_meta">Que cherchais-tu ? Une ligne ou deux aident beaucoup.</string>
     <string name="pd_crash_send">Envoyer ce qui s\'est passé</string>
     <string name="pd_crash_send_meta">Le journal du jeu et les détails du plantage vont sur notre Discord, les journaux complets seulement aux devs</string>
     <string name="pd_crash_sent">Plantage envoyé. Merci !</string>

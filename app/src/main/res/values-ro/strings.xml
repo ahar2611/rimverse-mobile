@@ -1356,6 +1356,15 @@
     <string name="pd_rate_bad_title">Ne pare rău că n-a mers bine</string>
     <string name="pd_rate_bad_meta">Vrei să ne spui ce n-a fost în regulă? Un rând sau două ajută mult.</string>
     <string name="pd_rate_bad_tell">Spune-ne</string>
+    <string name="pd_stop_title">De ce te-ai oprit?</string>
+    <string name="pd_stop_meta">A fost un joc scurt. O atingere ne spune ce să reparăm. Întrebăm o singură dată.</string>
+    <string name="pd_stop_slow">Prea lent</string>
+    <string name="pd_stop_small">Prea mic de citit</string>
+    <string name="pd_stop_lost">N-am găsit ceva</string>
+    <string name="pd_stop_look">Doar mă uitam</string>
+    <string name="pd_stop_slow_meta">Modul Baterie limitează jocul la 30 fps și calmează efectele de sticlă, ceea ce îl face mai stabil pe majoritatea telefoanelor. Îl poți schimba oricând din Setări, la Performanță.</string>
+    <string name="pd_stop_small_meta">Poți mări totul în setările Mobile UI: Aspect > Mărimea UI.</string>
+    <string name="pd_stop_lost_meta">Ce căutai? Un rând sau două ajută mult.</string>
     <string name="pd_crash_send">Trimite ce s-a întâmplat</string>
     <string name="pd_crash_send_meta">Jurnalul jocului și detaliile închiderii ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>

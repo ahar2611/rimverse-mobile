@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">Ci dispiace che non sia andata bene</string>
     <string name="pd_rate_bad_meta">Vuoi dirci cosa non andava? Una riga o due aiutano molto.</string>
     <string name="pd_rate_bad_tell">Diccelo</string>
+    <string name="pd_stop_title">Perché hai smesso?</string>
+    <string name="pd_stop_meta">È stata una partita breve. Un tocco ci dice cosa sistemare. Lo chiediamo una volta sola.</string>
+    <string name="pd_stop_slow">Troppo lento</string>
+    <string name="pd_stop_small">Troppo piccolo da leggere</string>
+    <string name="pd_stop_lost">Non trovavo qualcosa</string>
+    <string name="pd_stop_look">Davo solo un\'occhiata</string>
+    <string name="pd_stop_slow_meta">La modalità Batteria limita il gioco a 30 fps e attenua gli effetti vetro, rendendolo più stabile sulla maggior parte dei telefoni. Puoi cambiarla quando vuoi nelle Impostazioni, in Prestazioni.</string>
+    <string name="pd_stop_small_meta">Puoi ingrandire tutto nelle impostazioni di Mobile UI: Aspetto > Dimensione interfaccia.</string>
+    <string name="pd_stop_lost_meta">Cosa cercavi? Una riga o due aiutano molto.</string>
     <string name="pd_crash_send">Invia cos\'è successo</string>
     <string name="pd_crash_send_meta">Il log del gioco e i dettagli del crash vanno sul nostro Discord, i log completi solo agli sviluppatori</string>
     <string name="pd_crash_sent">Crash inviato. Grazie!</string>

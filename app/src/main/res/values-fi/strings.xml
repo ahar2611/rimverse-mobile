@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">Harmi, ettei se toiminut hyvin</string>
     <string name="pd_rate_bad_meta">Haluatko kertoa, mikä tuntui oudolta? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_rate_bad_tell">Kerro meille</string>
+    <string name="pd_stop_title">Miksi lopetit?</string>
+    <string name="pd_stop_meta">Se oli lyhyt peli. Yksi napautus kertoo meille, mitä korjata. Kysymme vain kerran.</string>
+    <string name="pd_stop_slow">Liian hidas</string>
+    <string name="pd_stop_small">Liian pientä luettavaksi</string>
+    <string name="pd_stop_lost">En löytänyt jotain</string>
+    <string name="pd_stop_look">Katselin vain</string>
+    <string name="pd_stop_slow_meta">Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
+    <string name="pd_stop_small_meta">Voit suurentaa kaikkea Mobile UI -asetuksista: Ulkoasu > UI:n koko.</string>
+    <string name="pd_stop_lost_meta">Mitä etsit? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_crash_send">Lähetä, mitä tapahtui</string>
     <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät Discordiimme, täydet lokit vain kehittäjille</string>
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>

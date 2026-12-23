@@ -1304,6 +1304,15 @@
     <string name="pd_rate_bad_title">快適でなくてごめんなさい</string>
     <string name="pd_rate_bad_meta">何がおかしかったか教えてくれませんか?1、2 行でも大いに役立ちます。</string>
     <string name="pd_rate_bad_tell">伝える</string>
+    <string name="pd_stop_title">やめた理由は何ですか？</string>
+    <string name="pd_stop_meta">短いプレイでしたね。ワンタップで、直すべき点を教えてください。お聞きするのは一度だけです。</string>
+    <string name="pd_stop_slow">遅すぎる</string>
+    <string name="pd_stop_small">小さくて読めない</string>
+    <string name="pd_stop_lost">探しものが見つからない</string>
+    <string name="pd_stop_look">ちょっと見ただけ</string>
+    <string name="pd_stop_slow_meta">バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
+    <string name="pd_stop_small_meta">Mobile UI の設定で全体を大きくできます: 外観 > UIサイズ。</string>
+    <string name="pd_stop_lost_meta">何を探していましたか？1、2 行でも大いに役立ちます。</string>
     <string name="pd_crash_send">何が起きたかを送信</string>
     <string name="pd_crash_send_meta">ゲームのログとクラッシュの詳細は Discord に公開され、完全なログは開発者だけに届きます</string>
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>

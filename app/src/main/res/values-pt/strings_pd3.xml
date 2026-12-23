@@ -117,6 +117,15 @@
     <string name="pd_rate_bad_title">Que pena que não foi bem</string>
     <string name="pd_rate_bad_meta">Quer contar o que pareceu errado? Uma ou duas linhas ajudam muito.</string>
     <string name="pd_rate_bad_tell">Contar</string>
+    <string name="pd_stop_title">Por que você parou?</string>
+    <string name="pd_stop_meta">Foi uma partida curta. Um toque diz o que a gente deve arrumar. Só perguntamos uma vez.</string>
+    <string name="pd_stop_slow">Lento demais</string>
+    <string name="pd_stop_small">Pequeno demais para ler</string>
+    <string name="pd_stop_lost">Não encontrei algo</string>
+    <string name="pd_stop_look">Só estava olhando</string>
+    <string name="pd_stop_slow_meta">O modo Bateria limita o jogo a 30 FPS e suaviza os efeitos de vidro, o que deixa tudo mais estável na maioria dos celulares. Você pode mudar quando quiser em Configurações, Desempenho.</string>
+    <string name="pd_stop_small_meta">Dá para aumentar tudo nas configurações da Mobile UI: Aparência > Tamanho da interface.</string>
+    <string name="pd_stop_lost_meta">O que você procurava? Uma ou duas linhas ajudam muito.</string>
     <string name="pd_crash_send">Enviar o que aconteceu</string>
     <string name="pd_crash_send_meta">O log do jogo e os detalhes do travamento vão para o nosso Discord; os logs completos, só para os devs</string>
     <string name="pd_crash_sent">Travamento enviado. Valeu!</string>

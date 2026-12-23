@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">İyi olmadığı için üzgünüz</string>
     <string name="pd_rate_bad_meta">Neyin kötü hissettirdiğini bize anlatır mısın? Bir iki satır çok yardımcı olur.</string>
     <string name="pd_rate_bad_tell">Anlat</string>
+    <string name="pd_stop_title">Neden bıraktın?</string>
+    <string name="pd_stop_meta">Kısa bir oyundu. Tek dokunuş bize neyi düzelteceğimizi söyler. Yalnızca bir kez soruyoruz.</string>
+    <string name="pd_stop_slow">Çok yavaş</string>
+    <string name="pd_stop_small">Okunamayacak kadar küçük</string>
+    <string name="pd_stop_lost">Bir şeyi bulamadım</string>
+    <string name="pd_stop_look">Sadece bakıyordum</string>
+    <string name="pd_stop_slow_meta">Pil modu oyunu 30 fps ile sınırlar ve cam efektlerini sakinleştirir; bu, çoğu telefonda daha istikrarlı tutar. Ayarlar\'da Performans altından istediğin zaman değiştirebilirsin.</string>
+    <string name="pd_stop_small_meta">Her şeyi Mobile UI ayarlarından büyütebilirsin: Görünüm > Arayüz boyutu.</string>
+    <string name="pd_stop_lost_meta">Ne arıyordun? Bir iki satır çok yardımcı olur.</string>
     <string name="pd_crash_send">Ne olduğunu gönder</string>
     <string name="pd_crash_send_meta">Oyun günlüğü ve çökme ayrıntıları Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider</string>
     <string name="pd_crash_sent">Çökme gönderildi. Teşekkürler!</string>

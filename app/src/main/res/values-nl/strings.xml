@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">Jammer dat het niet zo goed ging</string>
     <string name="pd_rate_bad_meta">Wil je vertellen wat er niet goed voelde? Een regel of twee helpt al veel.</string>
     <string name="pd_rate_bad_tell">Vertel het ons</string>
+    <string name="pd_stop_title">Waarom ben je gestopt?</string>
+    <string name="pd_stop_meta">Dat was een kort spel. Met één tik weten we wat we moeten verbeteren. We vragen het maar één keer.</string>
+    <string name="pd_stop_slow">Te traag</string>
+    <string name="pd_stop_small">Te klein om te lezen</string>
+    <string name="pd_stop_lost">Kon iets niet vinden</string>
+    <string name="pd_stop_look">Even gekeken</string>
+    <string name="pd_stop_slow_meta">De modus Batterij beperkt het spel tot 30 fps en tempert de glaseffecten, waardoor het op de meeste telefoons stabieler loopt. Je kunt dit altijd wijzigen in Instellingen, onder Prestaties.</string>
+    <string name="pd_stop_small_meta">Je kunt alles groter maken in de Mobile UI-instellingen: Uiterlijk > UI-grootte.</string>
+    <string name="pd_stop_lost_meta">Wat zocht je? Een regel of twee helpt al veel.</string>
     <string name="pd_crash_send">Versturen wat er gebeurde</string>
     <string name="pd_crash_send_meta">Het spellogboek en de crashdetails komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>

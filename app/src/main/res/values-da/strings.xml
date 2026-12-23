@@ -1330,6 +1330,15 @@
     <string name="pd_rate_bad_title">Ærgerligt, at det ikke var så godt</string>
     <string name="pd_rate_bad_meta">Vil du fortælle, hvad der føltes forkert? En linje eller to hjælper meget.</string>
     <string name="pd_rate_bad_tell">Fortæl os det</string>
+    <string name="pd_stop_title">Hvorfor stoppede du?</string>
+    <string name="pd_stop_meta">Det var et kort spil. Ét tryk fortæller os, hvad vi skal rette. Vi spørger kun én gang.</string>
+    <string name="pd_stop_slow">For langsomt</string>
+    <string name="pd_stop_small">For småt at læse</string>
+    <string name="pd_stop_lost">Kunne ikke finde noget</string>
+    <string name="pd_stop_look">Kiggede bare</string>
+    <string name="pd_stop_slow_meta">Batteri-tilstand begrænser spillet til 30 fps og dæmper glaseffekterne, hvilket holder det mere stabilt på de fleste telefoner. Du kan ændre det når som helst i Indstillinger under Ydeevne.</string>
+    <string name="pd_stop_small_meta">Du kan gøre alting større i Mobile UI-indstillingerne: Udseende > UI-størrelse.</string>
+    <string name="pd_stop_lost_meta">Hvad ledte du efter? En linje eller to hjælper meget.</string>
     <string name="pd_crash_send">Send, hvad der skete</string>
     <string name="pd_crash_send_meta">Spilloggen og nedbrudsdetaljerne kommer på vores Discord, de fulde logge kun til udviklerne</string>
     <string name="pd_crash_sent">Nedbruddet er sendt. Tak!</string>
