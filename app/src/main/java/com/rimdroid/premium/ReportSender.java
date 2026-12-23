@@ -156,7 +156,10 @@ final class ReportSender {
         else if (KIND_SEND.equals(kind)) report.addProperty("area", "performance");
         if (extra != null) for (Map.Entry<String, com.google.gson.JsonElement> e : extra.entrySet()) report.add(e.getKey(), e.getValue());
         report.add("info", info(c, gi));
-        report.add("session", DeviceResults.sessionObject(c, KIND_SEND.equals(kind)));
+        JsonObject session = DeviceResults.sessionObject(c, KIND_SEND.equals(kind));
+        if (KIND_CRASH.equals(kind) && CrashWatch.crashBackground() != null)
+            session.addProperty("background", CrashWatch.crashBackground());
+        report.add("session", session);
         File trace = KIND_CRASH.equals(kind) ? CrashWatch.traceFile(c) : null;
         File dir = build(c, gi, report, !KIND_RATING.equals(kind), null, trace);
         if (trace != null) trace.delete();

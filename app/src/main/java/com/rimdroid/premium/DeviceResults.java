@@ -59,7 +59,11 @@ public final class DeviceResults {
     /** On by default for beta installs (Dec 19, Lanney; the beta welcome says so, with a one-tap off). */
     static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
 
-    static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply(); }
+    static void setSwitchedOn(boolean on) {
+        prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply();
+        // D15: every place that turns it on says that the Workshop mods are part of it.
+        if (on) PlayedMods.setTold();
+    }
 
     /** Whether the player has answered (Share, No thanks, or the Settings switch). */
     static boolean answered() { return prefs().getBoolean(KEY_ASKED, false); }
@@ -75,7 +79,13 @@ public final class DeviceResults {
         return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
     }
 
-    static void betaWelcomeShown() { prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply(); }
+    static void betaWelcomeShown() {
+        prefs().edit().putBoolean(KEY_BETA_WELCOME, true).apply();
+        PlayedMods.setTold();   // it names them, so no second sheet about it
+    }
+
+    /** The last game seen by {@link #afterGame}, to tell a later one from it. */
+    static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
     /** "Not now": the count starts again, so the question comes back after 3 more games. */
     static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
@@ -307,11 +317,21 @@ public final class DeviceResults {
      */
     static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
+        // L16: whether the phone limited us in the background, to learn if lifting that helps. Taken even
+        // when there is no record to put it in, so a later game never gets it.
+        String background = CrashWatch.takeBackground();
+        // D15: taken even when there is no record to put it in, so a later game never gets it.
+        JsonArray mods = PlayedMods.take();
         JsonObject s = readSession(c);
-        if (s == null) s = crashOnly(c, gi);
-        if (s == null) return NOTHING;
         SharedPreferences p = prefs();
-        long id = s.has("session") ? s.get("session").getAsLong() : 0;
+        // No record, or one of an earlier game that hasn't gone yet (no network, not shared): the game
+        // that just ended wrote none. If it crashed, that is the newer thing to tell.
+        if (s == null || idOf(s) == p.getLong(KEY_LAST_SEEN, 0)) {
+            JsonObject crash = crashOnly(c, gi);
+            if (crash != null) s = crash;
+        }
+        if (s == null) return NOTHING;
+        long id = idOf(s);
         int minutes = s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0;
         keepLastGame(s);
         boolean fresh = id != 0 && id != p.getLong(KEY_LAST_SEEN, 0);
@@ -319,6 +339,11 @@ public final class DeviceResults {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
+            if (background != null || mods != null) {
+                if (background != null) s.addProperty("background", background);
+                if (mods != null) s.add(PlayedMods.FIELD, mods);
+                writeSession(c, s);
+            }
             String end = CrashWatch.lastEnd();
             SpeedupTrial.ended(s, minutes, end != null && !end.isEmpty());
             if (end != null) {
@@ -342,6 +367,8 @@ public final class DeviceResults {
         }
         return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER ? ASK_SHARE : NOTHING;
     }
+
+    private static long idOf(JsonObject session) { return session.has("session") ? session.get("session").getAsLong() : 0; }
 
     /**
      * A game that crashed before 30 s in a colony (in the menus, while loading) leaves no session
@@ -513,7 +540,7 @@ public final class DeviceResults {
 
     /**
      * "Running slow? Try Battery mode" (Dec 19, Lanney): the last colony session of 3+ minutes ran
-     * below 30 fps on average or dipped under 10 (1% low), and neither that game nor the phone was on
+     * slow ({@link #ranSlow}), and neither that game nor the phone was on
      * Battery already (Battery's 30 fps cap averages just under 30, and more Battery won't help).
      * Once per session, at most every 2 days, and never again after two "Not now". Returns
      * {avg, low} of that game, or null when no tip is due. Local only: nothing is sent.
@@ -530,13 +557,21 @@ public final class DeviceResults {
             int avg = Integer.parseInt(f[1]), low = Integer.parseInt(f[2]), min = Integer.parseInt(f[3]);
             if (session == p.getLong(KEY_SLOW_TIP_SESSION, -1) || min < 3) return null;
             if (f.length > 4 && PerfPreset.BATTERY.equalsIgnoreCase(f[4].trim())) return null;
-            // A 1% low of 0 is a whole second without a frame (an autosave, a load), not a slow
-            // phone: on the emulator every session had one (check-1219b). Only the average counts then.
-            if (avg >= 30 && (low <= 0 || low >= 10)) return null;
+            if (!ranSlow(avg, low)) return null;
             return new int[] { avg, low };
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /**
+     * Whether a game with this average and 1% low calls for Battery mode. A low near 0 is about a second
+     * without a frame (an autosave, a load), which a fast phone has too: an S25 averaged 117 fps with a
+     * low of 1 after one long save. So from 45 fps on only the average counts, and a low of 0 never does.
+     */
+    static boolean ranSlow(int avg, int low) {
+        if (avg < 30) return true;
+        return avg < 45 && low > 0 && low < 10;
     }
 
     /** The tip was shown for the last game; {@code declined} counts a "Not now". */
@@ -624,8 +659,9 @@ public final class DeviceResults {
         if (session.has("session")) o.add("session", session.get("session"));
         for (String k : new String[] { "crashed", "exitReason" })
             if (session.has(k)) o.add(k, session.get(k));
-        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "memory", "before" })
+        for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
+        PlayedMods.addTo(o, session, PlayedMods.told());
         // Loading times have their own switch (off by default), next to the setup steps.
         if (SetupReport.switchedOn())
             for (String k : new String[] { "menuSec", "colonySec" }) if (session.has(k)) o.add(k, session.get(k));
