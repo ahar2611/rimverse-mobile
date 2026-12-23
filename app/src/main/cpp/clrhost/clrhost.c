@@ -9,12 +9,15 @@
 #include <dlfcn.h>
 #include <errno.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+
+#include "../memfile/rd_memfile.h"
 
 #define TAG "RimDroid/clr"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -303,6 +306,17 @@ __attribute__((visibility("default"))) void rd_clr_set_colony_info(int colonists
     g_map_size = map_size;
     pthread_mutex_unlock(&g_bridge_lock);
 }
+
+// 1 while the app is out of sight (between the activity's onStop and onStart). HeapTidy.cs asks.
+static atomic_int g_in_background;
+__attribute__((visibility("default"))) int rd_clr_in_background(void) { return atomic_load(&g_in_background); }
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetBackground(JNIEnv* env, jclass clazz, jboolean on) {
+    (void)env; (void)clazz;
+    atomic_store(&g_in_background, on ? 1 : 0);
+}
+
+// A line for $HOME/memory.log from managed code (rd_memfile.h).
+__attribute__((visibility("default"))) void rd_clr_memory_line(const char* text) { if (text) rd_memfile_line("%s", text); }
 
 // The game's speed (0 paused, 1-4 as TimeSpeed, -1 with no map) and whether it is saving right now. The
 // mod calls it when either changes, from any thread, and sets saving before the save blocks the game
