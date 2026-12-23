@@ -529,7 +529,7 @@ public final class DeviceResults {
 
     /**
      * "Running slow? Try Battery mode" (Dec 19, Lanney): the last colony session of 3+ minutes ran
-     * below 30 fps on average or dipped under 10 (1% low), and neither that game nor the phone was on
+     * slow ({@link #ranSlow}), and neither that game nor the phone was on
      * Battery already (Battery's 30 fps cap averages just under 30, and more Battery won't help).
      * Once per session, at most every 2 days, and never again after two "Not now". Returns
      * {avg, low} of that game, or null when no tip is due. Local only: nothing is sent.
@@ -546,13 +546,21 @@ public final class DeviceResults {
             int avg = Integer.parseInt(f[1]), low = Integer.parseInt(f[2]), min = Integer.parseInt(f[3]);
             if (session == p.getLong(KEY_SLOW_TIP_SESSION, -1) || min < 3) return null;
             if (f.length > 4 && PerfPreset.BATTERY.equalsIgnoreCase(f[4].trim())) return null;
-            // A 1% low of 0 is a whole second without a frame (an autosave, a load), not a slow
-            // phone: on the emulator every session had one (check-1219b). Only the average counts then.
-            if (avg >= 30 && (low <= 0 || low >= 10)) return null;
+            if (!ranSlow(avg, low)) return null;
             return new int[] { avg, low };
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /**
+     * Whether a game with this average and 1% low calls for Battery mode. A low near 0 is about a second
+     * without a frame (an autosave, a load), which a fast phone has too: an S25 averaged 117 fps with a
+     * low of 1 after one long save. So from 45 fps on only the average counts, and a low of 0 never does.
+     */
+    static boolean ranSlow(int avg, int low) {
+        if (avg < 30) return true;
+        return avg < 45 && low > 0 && low < 10;
     }
 
     /** The tip was shown for the last game; {@code declined} counts a "Not now". */
