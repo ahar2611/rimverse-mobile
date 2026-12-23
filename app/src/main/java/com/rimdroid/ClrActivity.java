@@ -1238,11 +1238,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
     }
 
-    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager, Android 11+; 1.0 =
-    // the phone starts throttling hard) read every 10 s. While it says the phone will be warm in 10 s,
-    // frames above 60 are dropped (Smooth on a 90-120 Hz screen only), so the phone cools before it
-    // reaches MODERATE, where "Ease off when hot" would go all the way to Battery and the system would
-    // cut the clocks. Never below 60 (Lanney: the fps a preset promises never drops further than that).
+    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager; 1.0 = the phone starts
+    // throttling hard) read every 10 s. When the phone is about to reach MODERATE, where "Ease off when hot"
+    // would go all the way to Battery and the system would cut the clocks, frames above 60 are dropped
+    // (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
+    // Never below 60 (Lanney: the fps a preset promises never drops further than that).
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
     private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;
@@ -1352,34 +1352,39 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         String[] p = line.trim().split("\\s+");
         return p.length >= 2 ? Long.parseLong(p[1]) : -1;
     }
-    private static final float HEAT_WARM_ON = 0.8f, HEAT_WARM_OFF = 0.65f;
-    private static final long HEAT_READ_MS = 10_000, HEAT_COOL_MS = 60_000;
-    private long heatReadMs, heatCoolSinceMs = -1;
-    private boolean heatWarm;
-    private Boolean heatForecastOn;
+    private static final long HEAT_READ_MS = 10_000;
+    private long heatReadMs;
+    private boolean heatWarm, heatOffTold, heatLineTold;
+    private final com.rimdroid.premium.HeatForecast heat = new com.rimdroid.premium.HeatForecast();
 
     private boolean heatWarm() {
-        if (heatForecastOn == null) {
-            String env = System.getenv("RIMVERSE_HEAT_FORECAST");
-            heatForecastOn = !"0".equals(env);
-            if (!heatForecastOn) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
-        }
-        if (!heatForecastOn || !com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = false;
+        if (!com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = heat.reset();
         long now = android.os.SystemClock.uptimeMillis();
         if (now - heatReadMs < HEAT_READ_MS) return heatWarm;
         heatReadMs = now;
+        // Asked every time: this runs before the instance's environment field is applied, too.
+        if ("0".equals(android.system.Os.getenv("RIMVERSE_HEAT_FORECAST"))) {
+            if (!heatOffTold) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
+            heatOffTold = true;
+            return heatWarm = heat.reset();
+        }
         android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
-        float h = Float.NaN;
+        float h = Float.NaN, moderate = Float.NaN;
         try { if (pm != null) h = pm.getThermalHeadroom(10); } catch (Throwable ignored) {}
         if (Float.isNaN(h)) return heatWarm;   // not supported here, or asked too soon
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            try {
+                Float m = pm.getThermalHeadroomThresholds().get(android.os.PowerManager.THERMAL_STATUS_MODERATE);
+                if (m != null) moderate = m;
+            } catch (Throwable ignored) {}     // the phone's maker left it out
+        }
         boolean was = heatWarm;
-        if (h >= HEAT_WARM_ON) { heatWarm = true; heatCoolSinceMs = -1; }
-        else if (heatWarm && h < HEAT_WARM_OFF) {
-            if (heatCoolSinceMs < 0) heatCoolSinceMs = now;
-            else if (now - heatCoolSinceMs >= HEAT_COOL_MS) { heatWarm = false; heatCoolSinceMs = -1; }
-        } else heatCoolSinceMs = -1;
-        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "warm soon" : "cool again")
-                + " (headroom in 10 s " + String.format(java.util.Locale.ROOT, "%.2f", h) + ")"
+        heatWarm = heat.update(h, moderate, now);
+        String says = String.format(java.util.Locale.ROOT, " (headroom in 10 s %.2f, line %.2f%s)", h,
+                com.rimdroid.premium.HeatForecast.line(moderate), Float.isNaN(moderate) ? ", guessed" : "");
+        if (!heatLineTold) Log.i(TAG, "heat forecast: watching" + says);
+        heatLineTold = true;
+        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "hot soon" : "cool again") + says
                 + (heatWarm ? ", frames above " + HEAT_WARM_FPS + " dropped" : ""));
         return heatWarm;
     }
