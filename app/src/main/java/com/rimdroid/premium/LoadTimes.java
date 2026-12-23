@@ -22,6 +22,9 @@ public final class LoadTimes {
 
     public int colonySec() { return colony; }
 
+    /** The game's loading screen is up, as far as the mod said. */
+    public boolean loading() { return since >= 0 && gone < 0; }
+
     /** The mod named the screen that came up at {@code ns}. */
     public void screen(long ns, String tag) {
         if (LOADING.equals(tag)) {

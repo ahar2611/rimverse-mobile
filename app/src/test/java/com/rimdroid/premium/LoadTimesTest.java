@@ -77,4 +77,13 @@ public class LoadTimesTest {
         assertEquals(20, old.menuSec());
         assertEquals(-1, old.colonySec());
     }
+
+    @Test public void knowsWhenTheLoadingScreenIsUp() {
+        LoadTimes l = new LoadTimes(0);
+        assertFalse(l.loading());
+        l.screen(5_000_000_000L, "loading");
+        assertTrue(l.loading());
+        l.screen(9_000_000_000L, "map");
+        assertFalse(l.loading());
+    }
 }
