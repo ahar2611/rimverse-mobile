@@ -986,7 +986,7 @@
     <string name="pd_bh_report_what">Problem mit RimWorld-Build %1$s</string>
     <string name="pd_perf_low">Zurückschalten bei wenig Akku oder Hitze</string>
     <string name="pd_perf_sleep">Bildschirm in der Pause schlafen lassen</string>
-    <string name="pd_perf_sleep_meta">Eine pausierte Kolonie wird nach der üblichen Bildschirm-Zeitsperre deines Handys gedimmt und ausgeschaltet</string>
+    <string name="pd_perf_sleep_meta">Bei pausierter Kolonie wird der Bildschirm nach der üblichen Zeit deines Handys dunkel und geht aus</string>
     <string name="pd_perf_low_meta">Spielt im Akku-Modus, wenn der Akku unter 15% liegt oder das Handy heiß wird</string>
     <string name="pd_perf_low_toast">Akku schwach, schalte zurück</string>
     <string name="pd_perf_hot_toast">Handy ist warm, schalte zurück</string>

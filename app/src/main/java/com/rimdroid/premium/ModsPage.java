@@ -106,7 +106,7 @@ final class ModsPage {
     private View addBar;
     /** Portrait: the Browse / Paste link row (the Undo pill sits above it). */
     private View portAdd;
-    private LinearLayout landBar, portBar;
+    private ActionGrid landBar, portBar;
     private float downX, downY;
     /** Load-order writes for many mods at once, one after another (a quick Undo lands after the change). */
     private static final java.util.concurrent.ExecutorService WRITES = java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -1170,21 +1170,11 @@ final class ModsPage {
     /** One slim line in the offer card: what it is, and one button that opens the rest. */
     private TextView slimRow(CharSequence title, CharSequence button, boolean primary, Runnable action) {
         offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 10), PdUi.dp(c, 10), PdUi.dp(c, 10));
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setBaselineAligned(false);
         TextView t = PdUi.capScale(PdUi.text(c, title, 15, 700, PdUi.TEXT), 15, 1.3f);
-        t.setMaxLines(2);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView b = primary ? PdUi.primaryButton(c, button, v -> action.run()) : PdUi.ghostButton(c, button, v -> action.run());
         PdUi.capScale(b, 15, 1.3f);
         b.setPadding(PdUi.dp(c, 20), 0, PdUi.dp(c, 20), 0);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 44));
-        bl.setMarginStart(PdUi.dp(c, 12));
-        row.addView(b, bl);
-        offerCard.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        offerCard.addView(new OfferRow(c, t, b, PdUi.dp(c, 44), PdUi.dp(c, 12)), new LinearLayout.LayoutParams(-1, -2));
         offerCard.setOnClickListener(v -> action.run());
         offerCard.setVisibility(View.VISIBLE);
         return t;
@@ -2034,11 +2024,9 @@ final class ModsPage {
         }
     }
 
-    /** Move, Turn on, Turn off, Delete: an icon over its word, in a glass bar like the tab bar. */
-    private LinearLayout selectActions() {
-        LinearLayout bar = new LinearLayout(c);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBaselineAligned(false);
+    /** Move, Turn on, Turn off, Delete: an icon over its word, in a glass bar like the tab bar (two rows for long words). */
+    private ActionGrid selectActions() {
+        ActionGrid bar = new ActionGrid(c);
         bar.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6), PdUi.dp(c, 6));
         bar.setBackground(PdUi.card(c));
         bar.setClickable(true);   // taps between buttons don't reach the list under it
@@ -2049,12 +2037,12 @@ final class ModsPage {
         return bar;
     }
 
-    private void barButton(LinearLayout bar, int icon, int label, int ink, Runnable action) {
+    private void barButton(ActionGrid bar, int icon, int label, int ink, Runnable action) {
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER);
         b.setMinimumHeight(PdUi.dp(c, 56));
-        b.setPadding(0, PdUi.dp(c, 6), 0, PdUi.dp(c, 6));
+        b.setPadding(PdUi.dp(c, 2), PdUi.dp(c, 6), PdUi.dp(c, 2), PdUi.dp(c, 6));
         android.widget.ImageView iv = new android.widget.ImageView(c);
         iv.setImageResource(icon);
         iv.setColorFilter(ink);
@@ -2073,10 +2061,10 @@ final class ModsPage {
             if (picked.isEmpty()) { host.say(c.getString(R.string.pd_mf_pick_some), Haptics.WARNING); return; }
             action.run();
         });
-        bar.addView(b, new LinearLayout.LayoutParams(0, -2, 1f));
+        bar.addView(b);
     }
 
-    private void barEnabled(LinearLayout bar) {
+    private void barEnabled(ActionGrid bar) {
         for (int i = 0; i < bar.getChildCount(); i++) bar.getChildAt(i).setAlpha(picked.isEmpty() ? 0.4f : 1f);
     }
 
