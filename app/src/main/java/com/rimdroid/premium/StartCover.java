@@ -63,6 +63,8 @@ public final class StartCover implements Choreographer.FrameCallback {
     private static final long NO_MOD_MIN_MS = 25_000;
     /** A start that stands still this long is let through by a tap ({@link #tapLeaves}). */
     private static final long TAP_AWAY_MS = 8_000;
+    /** At the last step the menu is a second or two away. Longer than this without a word, and no colony to open: it is there. */
+    private static final long MENU_MAX_MS = 20_000;
     private static final int CREAM = 0xFFF3EFE6;
 
     private final Activity a;
@@ -87,6 +89,7 @@ public final class StartCover implements Choreographer.FrameCallback {
     private boolean gateShown;
     private boolean tapLeaves;
     private long lastStepSinceMs;
+    private final boolean opensColony;   // the start goes on into a save: "almost there" can take a minute then
     private final boolean still;    // the phone's animations are off
 
     private StartCover(Activity a, FrameLayout root, Source src) {
@@ -186,6 +189,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
         shownMs = SystemClock.uptimeMillis();
         still = Motion.ms(a, 100) == 0;
+        opensColony = in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE) != null;
         // The cover takes every touch (ClrActivity holds back the keys), but must never hold the player out of
         // a running game: when the start stands still, a tap lets the game through.
         cover.setOnClickListener(v -> {
@@ -310,7 +314,8 @@ public final class StartCover implements Choreographer.FrameCallback {
             // A mod that says it is still loading files or mods is believed: with 60 mods that takes minutes on
             // a slow phone, also the first time (Dec 23). It has its own way out when nothing loads any more.
             long limit = bridge >= 5 && step < 3 ? TIMEOUT_MS : Math.max(45_000, usual * 3);
-            if (!done && ((full && now - fullSinceMs > 2500) || now - modUpMs > limit)) done = fallback = true;
+            boolean late = !opensColony && lastStepSinceMs != 0 && now - lastStepSinceMs > MENU_MAX_MS;
+            if (!done && ((full && now - fullSinceMs > 2500) || late || now - modUpMs > limit)) done = fallback = true;
         } else if (modUp && !settled) {
             // The mod's version isn't known yet; its early START_COVER only means "leave" for old mods.
             done = false;
