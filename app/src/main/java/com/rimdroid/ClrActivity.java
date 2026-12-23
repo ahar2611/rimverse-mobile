@@ -777,7 +777,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         setContentView(root);
         root.requestApplyInsets();
         addOverlay(root);
-        addStartCover(root);
         // A physical mouse: Android's own pointer hidden, the drawn cursor is the only one
         // (TouchInput.mouseTo moves it); it doubled up with the drawn one (Mali tester, 2026-10-16).
         android.view.PointerIcon noPointer =
@@ -803,7 +802,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
-        new Thread(() -> run(gi), "rd-clr").start();
+        new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
+        addStartCover(root);
         tail();
     }
 
@@ -1457,7 +1457,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     /**
      * One calm picture from the tap on Play until the main menu has drawn (StartCover): the art,
-     * the colony's name, the step and a bar that only moves forward, then a 300 ms fade.
+     * the colony's name, the step and a bar that only moves forward, then a short fade.
      */
     /** The mod's bridge version (1 when it hasn't said, or the host isn't up). */
     private static int modBridgeVersion() {
@@ -1466,7 +1466,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private void addStartCover(android.widget.FrameLayout root) {
-        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || started || startCover != null) return;
+        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || startCover != null) return;
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
             @Override public int bridge() { return modBridgeVersion(); }

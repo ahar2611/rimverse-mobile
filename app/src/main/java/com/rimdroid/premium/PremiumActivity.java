@@ -1327,8 +1327,8 @@ public class PremiumActivity extends AppCompatActivity {
             HomeModel shown = model;
             SeamlessStart.prepare(app, game, shown);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
-            // The pill gets a moment to settle before the game takes over.
-            long wait = Math.max(0, 560 - (android.os.SystemClock.uptimeMillis() - tapped));
+            // The pill takes its place (260 ms), then the game takes over.
+            long wait = Math.max(0, 300 - (android.os.SystemClock.uptimeMillis() - tapped));
             ui.postDelayed(() -> {
                 if (isFinishing()) return;
                 // Home dips smoothly to black, then the game opens on black: the turn to landscape
