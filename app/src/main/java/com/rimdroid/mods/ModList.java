@@ -279,6 +279,67 @@ public final class ModList {
         }
     }
 
+    /** The mod list as it was at the last good start, next to the game's own files. */
+    static File goodCopy(File instanceDir) { return new File(instanceDir, ".rd_modsconfig_good.xml"); }
+
+    /**
+     * The game writes ModsConfig.xml in place, so a phone that ends it in that moment leaves half a file. The game then
+     * starts with every mod off, and our own steps before a start can't read it either (Lanney, Dec 23: players find mods
+     * switched off by themselves). Keeps a copy of every list that can be read, and puts it back when the file can't be.
+     * A file that isn't there is left alone: a new game copy, or somebody who deleted it to start over.
+     * Call before a start, never while the game runs. Returns true when the list was put back. Never throws.
+     */
+    public static boolean rescueConfig(File instanceDir) {
+        try {
+            Rescue r = rescue(instanceDir);
+            if (r == Rescue.NOT_NEEDED) return false;
+            Log.w(TAG, "ModsConfig.xml of " + instanceDir.getName() + " was broken: "
+                    + (r == Rescue.PUT_BACK ? "the last good mod list is back" : "a new one made, there was no copy to put back"));
+            return r == Rescue.PUT_BACK;
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot check ModsConfig.xml: " + e);
+            return false;
+        }
+    }
+
+    enum Rescue { NOT_NEEDED, PUT_BACK, NEW_LIST }
+
+    static Rescue rescue(File instanceDir) throws Exception {
+        File config = configFile(instanceDir), good = goodCopy(instanceDir);
+        if (!config.isFile()) return Rescue.NOT_NEEDED;
+        if (readable(config)) {
+            byte[] now = Files.readAllBytes(config.toPath());
+            if (!good.isFile() || !java.util.Arrays.equals(now, Files.readAllBytes(good.toPath()))) put(now, good);
+            return Rescue.NOT_NEEDED;
+        }
+        // Kept aside for a look, one at most.
+        Files.copy(config.toPath(), new File(config.getPath() + ".broken").toPath(), StandardCopyOption.REPLACE_EXISTING);
+        if (readable(good)) {
+            put(Files.readAllBytes(good.toPath()), config);
+            return Rescue.PUT_BACK;
+        }
+        // Nothing to put back: as on a first start, so the steps after this one can work with it.
+        write(newConfig(instanceDir), config);
+        return Rescue.NEW_LIST;
+    }
+
+    /** Names at least one mod that is on; the game always has its own there. */
+    private static boolean readable(File config) {
+        if (!config.isFile() || config.length() == 0) return false;
+        try {
+            Element active = activeElement(factory().newDocumentBuilder().parse(config));
+            return active != null && !children(active, "li").isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void put(byte[] data, File output) throws java.io.IOException {
+        File tmp = new File(output.getPath() + ".rdtmp");
+        Files.write(tmp.toPath(), data);
+        Files.move(tmp.toPath(), output.toPath(), StandardCopyOption.REPLACE_EXISTING);
+    }
+
     /** Version.txt's first line ("1.7.4979 rev109"), "unknown" when unreadable. */
     private static String versionLine(File instanceDir) {
         try {
