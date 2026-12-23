@@ -35,6 +35,7 @@ public final class GameTrail {
     private final List<Object[]> screens = new ArrayList<>();    // { tag, long[] { ns on it } }, oldest first
     private long lastNs = -1, writtenNs = Long.MIN_VALUE;
     private int speed = -2, saving = -1, colonists = -1, mapSize = -1;
+    private JsonObject front;
     private boolean changed = true;
 
     /** @param start when this game started (ms), so a report can tell its trail from an older game's. */
@@ -82,6 +83,12 @@ public final class GameTrail {
         this.saving = saving;
         this.colonists = colonists;
         this.mapSize = mapSize;
+    }
+
+    /** {@link FrontWatch#json}: when the picture stood still while the game was in front; {@code news} = write it soon. */
+    public synchronized void front(JsonObject front, boolean news) {
+        this.front = front;
+        changed |= news;
     }
 
     /** The player left the game: the time away isn't time on a screen. */
@@ -144,6 +151,7 @@ public final class GameTrail {
         if (saving >= 0) b.addProperty("saving", saving == 1);
         if (colonists > 0) b.addProperty("colonists", colonists);
         if (mapSize > 0) b.addProperty("mapSize", mapSize);
+        if (front != null) b.add("front", front);
         if (b.size() > 0) o.add("before", b);
         return o;
     }
