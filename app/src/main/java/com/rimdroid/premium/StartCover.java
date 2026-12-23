@@ -491,6 +491,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         private long slowestNs;
         private final Activity a;
         private android.os.HandlerThread thread;
+        private MainThreadWatch watch;
 
         Pauses(Activity a) {
             this.a = a;
@@ -499,6 +500,7 @@ public final class StartCover implements Choreographer.FrameCallback {
                 thread = new android.os.HandlerThread("start-cover-frames");
                 thread.start();
                 a.getWindow().addOnFrameMetricsAvailableListener(this, new android.os.Handler(thread.getLooper()));
+                watch = new MainThreadWatch(new android.os.Handler(thread.getLooper()));
             } catch (Throwable t) {
                 android.util.Log.w("RimDroid/StartCover", "no frame times: " + t);
             }
@@ -512,6 +514,7 @@ public final class StartCover implements Choreographer.FrameCallback {
                 lateMs = now - vsyncMs;
             }
             lastMs = now;
+            if (watch != null) watch.alive(now);
         }
 
         @Override public void onFrameMetricsAvailable(android.view.Window w, android.view.FrameMetrics m, int dropped) {
@@ -532,6 +535,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         String text() {
             if (thread != null) {
                 try { a.getWindow().removeOnFrameMetricsAvailableListener(this); } catch (Throwable ignored) {}
+                if (watch != null) watch.stop();
                 thread.quitSafely();
                 thread = null;
             }
