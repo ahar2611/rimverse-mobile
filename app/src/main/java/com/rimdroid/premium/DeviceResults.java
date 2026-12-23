@@ -323,10 +323,15 @@ public final class DeviceResults {
         // D15: taken even when there is no record to put it in, so a later game never gets it.
         JsonArray mods = PlayedMods.take();
         JsonObject s = readSession(c);
-        if (s == null) s = crashOnly(c, gi);
-        if (s == null) return NOTHING;
         SharedPreferences p = prefs();
-        long id = s.has("session") ? s.get("session").getAsLong() : 0;
+        // No record, or one of an earlier game that hasn't gone yet (no network, not shared): the game
+        // that just ended wrote none. If it crashed, that is the newer thing to tell.
+        if (s == null || idOf(s) == p.getLong(KEY_LAST_SEEN, 0)) {
+            JsonObject crash = crashOnly(c, gi);
+            if (crash != null) s = crash;
+        }
+        if (s == null) return NOTHING;
+        long id = idOf(s);
         int minutes = s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0;
         keepLastGame(s);
         boolean fresh = id != 0 && id != p.getLong(KEY_LAST_SEEN, 0);
@@ -362,6 +367,8 @@ public final class DeviceResults {
         }
         return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER ? ASK_SHARE : NOTHING;
     }
+
+    private static long idOf(JsonObject session) { return session.has("session") ? session.get("session").getAsLong() : 0; }
 
     /**
      * A game that crashed before 30 s in a colony (in the menus, while loading) leaves no session
