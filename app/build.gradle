@@ -124,6 +124,7 @@ android {
                 jniLibs.srcDirs += "$buildDir/dotnet/jniLibs"
             }
         }
+        if (testApp) main.java.srcDirs += "src/testapp/java"
         // On top of both build types, which would otherwise lose to nothing or to src/debug's manifest.
         if (testApp) [debug, release].each {
             it.res.srcDirs += "src/testapp/res"
