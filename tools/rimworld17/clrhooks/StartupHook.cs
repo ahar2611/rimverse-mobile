@@ -22,6 +22,8 @@
 //  - Steamworks.NET's "steam_api" / "steam_api64" go to our 1.7 Steam stub (RouteSteam).
 //  - MonoMod inside Harmony P/Invokes glibc's "libc" (and "libdl.so.2"); Android's libc is bionic.
 //    Those go to librdglibc.so, which translates the few calls whose ABI differs.
+//  - The engine's graphics benchmark, which slow phones repeat at every start, is left out; see
+//    SkipGpuBenchmark.cs.
 //  - Not a WaylithClr switch: PerfProbe.cs logs frame hitches with the GC and JIT work around them.
 using System;
 using System.Collections.Generic;
@@ -86,6 +88,7 @@ internal static class StartupHook
             Say(6, "AndroidHost: " + (init == null ? "no Initialize(IntPtr, Func<int>)" : "no entry point") + "; the game will not get a window");
             return;
         }
+        RimDroidSkipGpuBenchmark.Install(Say);
         string[] all = Environment.GetCommandLineArgs();
         string[] args = all.Length > 1 ? all[1..] : Array.Empty<string>();
         try
