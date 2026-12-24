@@ -198,7 +198,10 @@ jobs:
 
       # Master's are only kept as "what it looks like now" when everything was looked at.
       - id: whole
-        run: grep -L '"broke": null' new/result-*.json | grep -q . && echo "name=launcher-screens-partial" >> "$GITHUB_OUTPUT" || echo "name=launcher-screens-${{ needs.plan.outputs.name }}" >> "$GITHUB_OUTPUT"
+        run: |
+          NAME="launcher-screens-${{ needs.plan.outputs.name }}"
+          for f in new/result-*.json; do grep -q '"broke": null' "$f" || NAME=launcher-screens-partial; done
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
