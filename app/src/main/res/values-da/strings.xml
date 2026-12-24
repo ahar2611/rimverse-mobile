@@ -1303,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Tilbyd gendannelse efter et nedbrud</string>
     <string name="pd_set_seamless">Problemfri start</string>
     <string name="pd_set_share_results">Del, hvordan spillet kører</string>
-    <string name="pd_set_share_results_meta">Telefonmodel, billedhastighed, hukommelsesforbrug, nedbrud, spilletid og Workshop-mods. Ingen navne.</string>
+    <string name="pd_set_share_results_meta">Telefonmodel, billedhastighed, hukommelsesforbrug, nedbrud, spilletid, Workshop-mods, indlæsningstider og trin i opsætningen. Ingen navne.</string>
     <string name="pd_dr_ask_title">Del, hvordan det kører på din telefon?</string>
-    <string name="pd_dr_ask_meta">Det hjælper os og andre spillere med at vide, hvilke telefoner der kører spillet godt. Efter et spil deles denne telefons model, chip, hukommelse og Android-version, og hvordan spillet kørte: billedhastighed, hukommelsesforbrug, spilletid, nedbrud, koloniens størrelse, og hvilke Workshop-mods der var slået til. Ingen navne eller konti. Du kan slå det fra i Indstillinger.</string>
+    <string name="pd_dr_ask_meta">Det hjælper os og andre spillere med at vide, hvilke telefoner der kører spillet godt. Efter et spil deles denne telefons model, chip, hukommelse og Android-version, og hvordan spillet kørte: billedhastighed, hukommelsesforbrug, spilletid, nedbrud, koloniens størrelse, og hvilke Workshop-mods der var slået til. Der deles også indlæsningstider og trinnene, når et spil sættes op, med hvor lang tid hvert tog, og fejl. Ingen navne eller konti. Du kan slå det fra i Indstillinger.</string>
     <string name="pd_dr_ask_yes">Del</string>
     <string name="pd_slow_title">Kører det langsomt? Prøv Batteri-tilstand</string>
     <string name="pd_slow_meta">Dit seneste spil kørte i gennemsnit %1$d fps og faldt til %2$d. Batteri-tilstand begrænser spillet til 30 fps og dæmper glaseffekterne, hvilket holder det mere stabilt på de fleste telefoner. Du kan ændre det når som helst i Indstillinger under Ydeevne.</string>
@@ -1315,7 +1315,7 @@
     <string name="pd_bw_title">Velkommen til betaen!</string>
     <string name="pd_bw_meta">Dine spil hjælper os med at gøre Rimverse glat på alle telefoner. Deling af, hvordan det kører, er slået til.</string>
     <string name="pd_bw_game">Hvordan det kører</string>
-    <string name="pd_bw_game_meta">Billedhastighed, hukommelsesforbrug, nedbrud, spilletid, koloni, Workshop-mods</string>
+    <string name="pd_bw_game_meta">Billedhastighed, hukommelsesforbrug, nedbrud, spilletid, koloni, Workshop-mods, indlæsningstider, trin i opsætningen</string>
     <string name="pd_bw_phone">Din telefon</string>
     <string name="pd_bw_phone_meta">Model, chip, grafik, hukommelse, Android</string>
     <string name="pd_bw_never">Deles aldrig</string>
@@ -1324,8 +1324,8 @@
     <string name="pd_bw_yes">Lad det være slået til</string>
     <string name="pd_bw_no">Slå fra</string>
     <string name="pd_bw_off_done">Deling er slået fra</string>
-    <string name="pd_dm_title">Workshop-mods i dine resultater</string>
-    <string name="pd_dm_meta">Du deler, hvordan spillet kører. Resultaterne kan nu også vise, hvilke Workshop-mods der var slået til, så vi ved, hvilke der skal køre bedre på telefoner. Mods andre steder fra deles aldrig.</string>
+    <string name="pd_dm_title">Nyt i det, du deler</string>
+    <string name="pd_dm_meta">Du deler, hvordan spillet kører. Resultaterne kan nu også vise, hvilke Workshop-mods der var slået til, så vi ved, hvilke der skal køre bedre på telefoner. Mods andre steder fra deles aldrig. Også nyt: indlæsningstider og trinnene, når et spil sættes op, med hvor lang tid hvert tog, og fejl.</string>
     <string name="pd_rate_title">Hvordan kørte det?</string>
     <string name="pd_rate_meta">Ét tryk fortæller os, hvordan spillet føltes på denne telefon.</string>
     <string name="pd_rate_good">🙂  Glat</string>
@@ -1718,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Bliver ikke rettet</string>
     <string name="pd_rpi_last_game">Seneste spil</string>
     <string name="pd_rpi_last_game_val">Billedhastighed, hukommelse og de seneste skærme</string>
-    <string name="pd_set_share_setup">Del opsætning og indlæsningstider</string>
-    <string name="pd_set_share_setup_meta">Hvilket trin i opsætningen, hvor lang tid det tog, og fejl. Ingen navne.</string>
     <string name="pd_perf_try">Prøv nye hastighedsforbedringer</string>
     <string name="pd_perf_try_meta">Hvert andet spil kører uden dem, så vi kan sammenligne.</string>
     <string name="pd_wd_title">Foreslå et bedre ord</string>

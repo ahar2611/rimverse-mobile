@@ -65,8 +65,8 @@ public final class DeviceResults {
 
     static void setSwitchedOn(boolean on) {
         prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply();
-        // D15: every place that turns it on says that the Workshop mods are part of it.
-        if (on) PlayedMods.setTold();
+        // Every place that turns it on says that Workshop mods, loading times and setup steps are part of it.
+        if (on) PlayedMods.setTold(); else SetupReport.drop();
     }
 
     /** Whether the player has answered (Share, No thanks, or the Settings switch). */
@@ -703,8 +703,8 @@ public final class DeviceResults {
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
         PlayedMods.addTo(o, session, PlayedMods.told());
-        // Loading times have their own switch (off by default), next to the setup steps.
-        if (SetupReport.switchedOn())
+        // Loading times came later too, together with the setup steps ({@link SetupReport}).
+        if (PlayedMods.told())
             for (String k : new String[] { "menuSec", "colonySec" }) if (session.has(k)) o.add(k, session.get(k));
         // X8 phone classes: the raw chip id, the class it got and the preset and hitches it ran with,
         // for the weekly ranking that tunes phone-classes.json (contract: discord/data-api.md).
