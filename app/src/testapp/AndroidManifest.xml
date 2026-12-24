@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rimverse Test only (-PtestApp=true), on top of the main manifest for both build types: GameActivity can be
-     started from adb as in src/debug, the real app keeps the shared mod-list links, and nothing goes into the
-     phone's backup. -->
+     started from adb as in src/debug, a device lab can start a run by itself (TestLoopActivity), the real app
+     keeps the shared mod-list links, and nothing goes into the phone's backup. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application
@@ -11,6 +11,16 @@
             android:name=".GameActivity"
             android:exported="true"
             tools:node="merge" />
+        <activity
+            android:name=".premium.TestLoopActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.intent.action.TEST_LOOP" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/javascript" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".premium.ModListLinkActivity"
             tools:node="remove" />
