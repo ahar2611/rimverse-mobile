@@ -320,6 +320,36 @@ static VkFormat bc_query_format(VkFormat f) {
     return bc_substitute(f);   // UNDEFINED: the driver reports no support, as it should
 }
 
+// ---- a chip without the engine's depth format (2026-12-24) ----------------------------------------------
+// The engine makes every depth picture as D32_SFLOAT_S8_UINT and doesn't ask whether the chip has it. Vulkan
+// only promises that a chip has this one or D24_UNORM_S8_UINT. PowerVR Rogue chips have the second only: on a
+// tablet with a GE8300 the driver read a null pointer in vkCreateRenderPass, before the first picture. There
+// images, views and passes in the missing format are made in the other one; 24 bits of depth are plenty for
+// RimWorld's flat maps. RIMVERSE_DEPTH24=1 does it on any chip, for a test.
+static int g_depth24 = -1;
+
+static VkFormat depth_format(VkPhysicalDevice pd, VkFormat f) {
+    if (f != VK_FORMAT_D32_SFLOAT_S8_UINT) return f;
+    if (g_depth24 < 0 && pd) {
+        const char* e = getenv("RIMVERSE_DEPTH24");
+        PFN_vkGetPhysicalDeviceFormatProperties ask = g_getFormatProps ? g_getFormatProps
+            : (PFN_vkGetPhysicalDeviceFormatProperties)real("vkGetPhysicalDeviceFormatProperties");
+        if (!ask) return f;
+        VkFormatProperties d32, d24;
+        ask(pd, VK_FORMAT_D32_SFLOAT_S8_UINT, &d32);
+        ask(pd, VK_FORMAT_D24_UNORM_S8_UINT, &d24);
+        int has32 = (d32.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0;
+        int has24 = (d24.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0;
+        g_depth24 = has24 && (!has32 || (e && e[0] == '1'));
+        __android_log_print(ANDROID_LOG_WARN, "RimDroid/vkmem", "depth with stencil: the chip has%s%s%s, used: %s", has32 ? " D32" : "",
+                            has24 ? " D24" : "", has32 || has24 ? "" : " neither", g_depth24 ? "D24" : "D32, as the engine asks");
+    }
+    return g_depth24 > 0 ? VK_FORMAT_D24_UNORM_S8_UINT : f;
+}
+
+// The format to ask the driver about, or to make something in, for the one the engine names.
+static VkFormat query_format(VkPhysicalDevice pd, VkFormat f) { return bc_query_format(depth_format(pd, f)); }
+
 // ---- BC conversion diagnosis (2026-10-17) -----------------------------------------------------------
 // On a Mali tester's phone the Architect icons of beds, braziers, drapes, cribs... stayed empty, while
 // the same conversion on an S25 forced into it (rd_no_bc) draws them: every texture re-encoded, no
@@ -406,14 +436,14 @@ static void VKAPI_CALL getfeatures2_wrap(VkPhysicalDevice pd, VkPhysicalDeviceFe
 }
 
 static void VKAPI_CALL getformatprops_wrap(VkPhysicalDevice pd, VkFormat format, VkFormatProperties* p) {
-    VkFormat q = bc_query_format(format);
+    VkFormat q = query_format(pd, format);
     if (q == VK_FORMAT_UNDEFINED) { memset(p, 0, sizeof *p); return; }
     g_getFormatProps(pd, q, p);
     bcdiag_features(format, q, p);
 }
 
 static void VKAPI_CALL getformatprops2_wrap(VkPhysicalDevice pd, VkFormat format, VkFormatProperties2* p) {
-    VkFormat q = bc_query_format(format);
+    VkFormat q = query_format(pd, format);
     g_getFormatProps2(pd, q == VK_FORMAT_UNDEFINED ? format : q, p);
     if (q == VK_FORMAT_UNDEFINED) memset(&p->formatProperties, 0, sizeof p->formatProperties);
     else bcdiag_features(format, q, &p->formatProperties);
@@ -421,7 +451,7 @@ static void VKAPI_CALL getformatprops2_wrap(VkPhysicalDevice pd, VkFormat format
 
 static VkResult VKAPI_CALL getimageformatprops_wrap(VkPhysicalDevice pd, VkFormat format, VkImageType type, VkImageTiling tiling,
                                                     VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties* p) {
-    VkFormat q = bc_query_format(format);
+    VkFormat q = query_format(pd, format);
     if (q == VK_FORMAT_UNDEFINED) return VK_ERROR_FORMAT_NOT_SUPPORTED;
     VkResult r = g_getImageFormatProps(pd, q, type, tiling, usage, flags, p);
     bcdiag_imageprops(format, type, tiling, usage, flags, r, p);
@@ -429,7 +459,7 @@ static VkResult VKAPI_CALL getimageformatprops_wrap(VkPhysicalDevice pd, VkForma
 }
 
 static VkResult VKAPI_CALL getimageformatprops2_wrap(VkPhysicalDevice pd, const VkPhysicalDeviceImageFormatInfo2* info, VkImageFormatProperties2* p) {
-    VkFormat q = bc_query_format(info->format);
+    VkFormat q = query_format(pd, info->format);
     if (q == VK_FORMAT_UNDEFINED) return VK_ERROR_FORMAT_NOT_SUPPORTED;
     if (q == info->format) return g_getImageFormatProps2(pd, info, p);
     VkPhysicalDeviceImageFormatInfo2 copy = *info;
@@ -457,6 +487,7 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
         PFN_vkGetPhysicalDeviceFeatures gf = g_getFeatures ? g_getFeatures : (PFN_vkGetPhysicalDeviceFeatures)real("vkGetPhysicalDeviceFeatures");
         if (gf) { VkPhysicalDeviceFeatures f; gf(pd, &f); g_realBc = f.textureCompressionBC; g_realAstc = f.textureCompressionASTC_LDR; }
     }
+    depth_format(pd, VK_FORMAT_D32_SFLOAT_S8_UINT);   // settled before the first image
     if (bc_convert() && g_getFormatProps) {   // the driver's answers for every converted format, asked or not
         for (VkFormat f = VK_FORMAT_BC1_RGB_UNORM_BLOCK; f <= VK_FORMAT_BC7_SRGB_BLOCK; f++) {
             if (!bc_substitute(f)) continue;
@@ -1494,6 +1525,7 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
             }
         }
     }
+    copy.format = depth_format(VK_NULL_HANDLE, copy.format);
     int shrink = shrinkable(info);
     if (shrink) {
         pthread_mutex_lock(&g_smu);
@@ -1506,7 +1538,7 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
         copy.extent.height = info->extent.height > 1 ? info->extent.height / 2 : 1;
         copy.mipLevels = info->mipLevels - 1;
     }
-    VkResult r = g_createImage(d, shrink || sub ? &copy : info, a, out);
+    VkResult r = g_createImage(d, &copy, a, out);
     if (sub && r == VK_SUCCESS) bc_track_image(*out, info->format);
     if (sub) {
         uint64_t key = 0x3000000000ULL ^ ((uint64_t)info->format << 40) ^ ((uint64_t)info->imageType << 36)
@@ -1592,7 +1624,7 @@ static void VKAPI_CALL destroyimage_wrap(VkDevice d, VkImage img, const VkAlloca
 static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateInfo* info, const VkAllocationCallbacks* a, VkImageView* out) {
     VkImageViewCreateInfo copy = *info;
     VkFormat sub = is_bc(info->format) && bc_convert() ? bc_substitute(info->format) : VK_FORMAT_UNDEFINED;
-    if (sub) copy.format = sub;
+    copy.format = sub ? sub : depth_format(VK_NULL_HANDLE, info->format);
     const VkImageViewASTCDecodeModeEXT decode8 = { VK_STRUCTURE_TYPE_IMAGE_VIEW_ASTC_DECODE_MODE_EXT, info->pNext, VK_FORMAT_R8G8B8A8_UNORM };
     if (g_astcDecode8 && (sub == VK_FORMAT_ASTC_4x4_UNORM_BLOCK || sub == VK_FORMAT_ASTC_4x4_SRGB_BLOCK)) copy.pNext = &decode8;
     if (g_shrunkUsed) {
@@ -1612,7 +1644,7 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
         }
         pthread_mutex_unlock(&g_smu);
     }
-    VkResult r = g_createView(d, sub ? &copy : info, a, out);
+    VkResult r = g_createView(d, &copy, a, out);
     if (sub && (r != VK_SUCCESS || bcdiag_first(0x4000000000ULL ^ ((uint64_t)info->format << 8) ^ info->viewType)))
         BCDIAG("BC view format %d as %d, type %d, levels %u+%u, layers %u+%u: result %d", info->format, sub, info->viewType,
                info->subresourceRange.baseMipLevel, info->subresourceRange.levelCount,
@@ -2255,7 +2287,16 @@ static PFN_vkCmdBeginRenderPass2 g_beginRp2;
 static PFN_vkCmdEndRenderPass g_endRp;
 
 static VkResult VKAPI_CALL createrp_wrap(VkDevice d, const VkRenderPassCreateInfo* info, const VkAllocationCallbacks* a, VkRenderPass* out) {
-    VkResult r = g_createRp(d, info, a, out);
+    VkRenderPassCreateInfo copy = *info;
+    VkAttachmentDescription all[16];
+    if (g_depth24 > 0 && info->attachmentCount <= 16) {
+        for (uint32_t k = 0; k < info->attachmentCount; k++) {
+            all[k] = info->pAttachments[k];
+            all[k].format = depth_format(VK_NULL_HANDLE, all[k].format);
+        }
+        copy.pAttachments = all;
+    }
+    VkResult r = g_createRp(d, &copy, a, out);
     char buf[1500]; int m = 0;
     pd_app(buf, &m, "render pass %llx -> %d: %u attachments", (unsigned long long)*out, r, info->attachmentCount);
     for (uint32_t k = 0; k < info->attachmentCount; k++) {
@@ -2274,7 +2315,16 @@ static VkResult VKAPI_CALL createrp_wrap(VkDevice d, const VkRenderPassCreateInf
 }
 
 static VkResult VKAPI_CALL createrp2_wrap(VkDevice d, const VkRenderPassCreateInfo2* info, const VkAllocationCallbacks* a, VkRenderPass* out) {
-    VkResult r = g_createRp2(d, info, a, out);
+    VkRenderPassCreateInfo2 copy = *info;
+    VkAttachmentDescription2 all[16];
+    if (g_depth24 > 0 && info->attachmentCount <= 16) {
+        for (uint32_t k = 0; k < info->attachmentCount; k++) {
+            all[k] = info->pAttachments[k];
+            all[k].format = depth_format(VK_NULL_HANDLE, all[k].format);
+        }
+        copy.pAttachments = all;
+    }
+    VkResult r = g_createRp2(d, &copy, a, out);
     char buf[1500]; int m = 0;
     pd_app(buf, &m, "render pass2 %llx -> %d: %u attachments", (unsigned long long)*out, r, info->attachmentCount);
     for (uint32_t k = 0; k < info->attachmentCount; k++) {
