@@ -1,0 +1,176 @@
+diff --git a/src/coreclr/inc/corinfo.h b/src/coreclr/inc/corinfo.h
+index b0d0108..14511c3 100644
+--- a/src/coreclr/inc/corinfo.h
++++ b/src/coreclr/inc/corinfo.h
+@@ -1598,7 +1598,7 @@ struct CORINFO_THREAD_STATIC_BLOCKS_INFO
+     void* tlsGetAddrFtnPtr;                     // linux/x64 specific - address of __tls_get_addr() function
+     void* tlsIndexObject;                       // linux/x64 specific - address of tls_index object
+     void* threadVarsSection;                    // osx x64/arm64 specific - address of __thread_vars section of `t_ThreadStatics`
+-    uint32_t offsetOfThreadLocalStoragePointer; // windows specific
++    uint32_t offsetOfThreadLocalStoragePointer; // windows, and android arm64 (offset of the app slot from the thread pointer)
+     uint32_t offsetOfMaxThreadStaticBlocks;
+     uint32_t offsetOfThreadStaticBlocks;
+     uint32_t offsetOfBaseOfThreadLocalData;
+diff --git a/src/coreclr/jit/helperexpansion.cpp b/src/coreclr/jit/helperexpansion.cpp
+index 8bb9f8f..3cdf4af 100644
+--- a/src/coreclr/jit/helperexpansion.cpp
++++ b/src/coreclr/jit/helperexpansion.cpp
+@@ -902,6 +902,7 @@ bool Compiler::fgExpandThreadLocalAccessForCall(BasicBlock** pBlock, Statement*
+     GenTree* maxThreadStaticBlocksValue = nullptr;
+     GenTree* threadStaticBlocksValue    = nullptr;
+     GenTree* tlsValueDef                = nullptr;
++    GenTree* threadPointerDef           = nullptr;
+ 
+     if (TargetOS::IsWindows)
+     {
+@@ -1003,6 +1004,24 @@ bool Compiler::fgExpandThreadLocalAccessForCall(BasicBlock** pBlock, Statement*
+         //      mov targetReg, $tp
+         //      ld rd, targetReg(cns)
+         tlsValue = gtNewIconHandleNode(0, GTF_ICON_TLS_HDL);
++#if defined(TARGET_ARM64)
++        if (threadStaticBlocksInfo.offsetOfThreadLocalStoragePointer != 0)
++        {
++            // On android/arm64 the thread pointer leads to a slot that holds the address of `t_ThreadStatics`:
++            //
++            //      mrs xt, tpidr_el0
++            //      ldr xt, [xt, #offsetOfThreadLocalStoragePointer]
++            //
++            unsigned threadPointerLclNum         = lvaGrabTemp(true DEBUGARG("Thread pointer"));
++            lvaTable[threadPointerLclNum].lvType = TYP_I_IMPL;
++            threadPointerDef                     = gtNewStoreLclVarNode(threadPointerLclNum, tlsValue);
++
++            GenTree* slotAddr =
++                gtNewOperNode(GT_ADD, TYP_I_IMPL, gtNewLclVarNode(threadPointerLclNum),
++                              gtNewIconNode(threadStaticBlocksInfo.offsetOfThreadLocalStoragePointer, TYP_I_IMPL));
++            tlsValue = gtNewIndir(TYP_I_IMPL, slotAddr, GTF_IND_NONFAULTING | GTF_IND_INVARIANT);
++        }
++#endif // TARGET_ARM64
+ #else
+         assert(!"Unsupported scenario of optimizing TLS access on Linux Arm32/x86");
+ #endif
+@@ -1046,6 +1065,10 @@ bool Compiler::fgExpandThreadLocalAccessForCall(BasicBlock** pBlock, Statement*
+ 
+         BasicBlock* tlsBaseComputeBB = fgNewBBFromTreeAfter(BBJ_ALWAYS, prevBb, tlsValueDef, debugInfo, true);
+         fgInsertStmtAfter(tlsBaseComputeBB, tlsBaseComputeBB->firstStmt(), fgNewStmtFromTree(tlsStaticBaseStoreLcl));
++        if (threadPointerDef != nullptr)
++        {
++            fgInsertStmtAtBeg(tlsBaseComputeBB, fgNewStmtFromTree(threadPointerDef, debugInfo));
++        }
+ 
+         //
+         // Update preds in all new blocks
+@@ -1144,6 +1167,10 @@ bool Compiler::fgExpandThreadLocalAccessForCall(BasicBlock** pBlock, Statement*
+ 
+         fgInsertStmtAfter(maxThreadStaticBlocksCondBB, maxThreadStaticBlocksCondBB->firstStmt(),
+                           fgNewStmtFromTree(maxThreadStaticBlocksCond));
++        if (threadPointerDef != nullptr)
++        {
++            fgInsertStmtAtBeg(maxThreadStaticBlocksCondBB, fgNewStmtFromTree(threadPointerDef, debugInfo));
++        }
+ 
+         // Similarly, set threadStaticBlockNulLCondBB to jump to fastPathBb once the latter exists.
+         BasicBlock* threadStaticBlockNullCondBB =
+diff --git a/src/coreclr/vm/threadstatics.cpp b/src/coreclr/vm/threadstatics.cpp
+index de54c2c..45c7dce 100644
+--- a/src/coreclr/vm/threadstatics.cpp
++++ b/src/coreclr/vm/threadstatics.cpp
+@@ -341,10 +341,61 @@ void InitializeThreadStaticData()
+     g_TLSCrst.Init(CrstThreadLocalStorageLock, CRST_UNSAFE_COOPGC);
+ }
+ 
++#if defined(TARGET_ANDROID) && defined(TARGET_ARM64)
++// A library loaded with dlopen has no fixed offset from the thread pointer on Android, so jitted code
++// can't reach t_ThreadStatics the way it does on Linux. From API level 29 on, bionic keeps slot 2 of
++// the thread control block (TLS_SLOT_APP) free for the app. The address of the thread's t_ThreadStatics
++// is kept there, and jitted code reads it with "mrs xt, tpidr_el0; ldr xt, [xt, #16]".
++#define ANDROID_TLS_SLOT_APP 2
++
++enum AndroidAppSlotState : LONG
++{
++    AndroidAppSlot_Free = 0,    // no jitted code reads the slot yet
++    AndroidAppSlot_Used = 1,    // jitted code reads the slot
++    AndroidAppSlot_Taken = 2,   // something else in the process uses the slot: leave it alone
++};
++
++static Volatile<LONG> s_androidAppSlotState = AndroidAppSlot_Free;
++
++static FORCEINLINE void** GetAndroidAppSlot()
++{
++    LIMITED_METHOD_CONTRACT;
++    void** threadPointer;
++    __asm__ ("mrs %0, tpidr_el0" : "=r" (threadPointer));
++    return &threadPointer[ANDROID_TLS_SLOT_APP];
++}
++
++static void SetAndroidAppSlot()
++{
++    LIMITED_METHOD_CONTRACT;
++
++    if (s_androidAppSlotState == AndroidAppSlot_Taken)
++    {
++        return;
++    }
++
++    void** slot = GetAndroidAppSlot();
++    if ((*slot != nullptr) && (*slot != (void*)&t_ThreadStatics))
++    {
++        if (InterlockedCompareExchange((LONG*)&s_androidAppSlotState, AndroidAppSlot_Taken, AndroidAppSlot_Free) == AndroidAppSlot_Used)
++        {
++            EEPOLICY_HANDLE_FATAL_ERROR_WITH_MESSAGE(COR_E_EXECUTIONENGINE, W("The thread's app slot (TLS_SLOT_APP) is used by another library."));
++        }
++        return;
++    }
++
++    *slot = (void*)&t_ThreadStatics;
++}
++#endif // TARGET_ANDROID && TARGET_ARM64
++
+ void InitializeCurrentThreadsStaticData(Thread* pThread)
+ {
+     LIMITED_METHOD_CONTRACT;
+ 
++#if defined(TARGET_ANDROID) && defined(TARGET_ARM64)
++    SetAndroidAppSlot();
++#endif
++
+     t_ThreadStatics.pThread = pThread;
+     t_ThreadStatics.pThread->m_ThreadLocalDataPtr = &t_ThreadStatics;
+     t_ThreadStatics.pThread->m_TlsSpinLock.Init(LOCK_TLSDATA, FALSE);
+@@ -1063,6 +1114,10 @@ bool CanJITOptimizeTLSAccess()
+     // Optimization is disabled for linux musl arm64
+ #elif defined(TARGET_FREEBSD) && defined(TARGET_ARM64)
+     // Optimization is disabled for FreeBSD/arm64
++#elif defined(TARGET_ANDROID) && defined(TARGET_ARM64)
++    // Jitted code reads the address of t_ThreadStatics from the thread's app slot, unless something else uses it.
++    optimizeThreadStaticAccess =
++        InterlockedCompareExchange((LONG*)&s_androidAppSlotState, AndroidAppSlot_Used, AndroidAppSlot_Free) != AndroidAppSlot_Taken;
+ #elif defined(TARGET_ANDROID)
+     // Optimation is disabled for Android until emulated TLS is supported.
+ #elif !defined(TARGET_APPLE) && defined(TARGET_UNIX) && defined(TARGET_ARM64)
+@@ -1213,11 +1268,15 @@ extern "C" size_t GetThreadStaticsVariableOffset();
+ void GetThreadLocalStaticBlocksInfo(CORINFO_THREAD_STATIC_BLOCKS_INFO* pInfo)
+ {
+ 
+-#if !defined(TARGET_ANDROID)
++#if !defined(TARGET_ANDROID) || defined(TARGET_ARM64)
+     STANDARD_VM_CONTRACT;
+     size_t threadStaticBaseOffset = 0;
+ 
+-#if defined(TARGET_WINDOWS)
++#if defined(TARGET_ANDROID)
++    // The JIT loads the address of t_ThreadStatics from this offset of the thread pointer.
++    pInfo->offsetOfThreadLocalStoragePointer = ANDROID_TLS_SLOT_APP * sizeof(void*);
++
++#elif defined(TARGET_WINDOWS)
+     pInfo->tlsIndex.addr = (void*)static_cast<uintptr_t>(_tls_index);
+     pInfo->tlsIndex.accessType = IAT_VALUE;
+ 
+@@ -1249,7 +1308,7 @@ void GetThreadLocalStaticBlocksInfo(CORINFO_THREAD_STATIC_BLOCKS_INFO* pInfo)
+     pInfo->offsetOfMaxThreadStaticBlocks = (uint32_t)(threadStaticBaseOffset + offsetof(ThreadLocalData, cNonCollectibleTlsData));
+     pInfo->offsetOfThreadStaticBlocks = (uint32_t)(threadStaticBaseOffset + offsetof(ThreadLocalData, pNonCollectibleTlsArrayData));
+     pInfo->offsetOfBaseOfThreadLocalData = (uint32_t)threadStaticBaseOffset;
+-#endif // !TARGET_ANDROID
++#endif // !TARGET_ANDROID || TARGET_ARM64
+ }
+ #endif // !DACCESS_COMPILE
+ 
