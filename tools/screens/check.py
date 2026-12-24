@@ -16,6 +16,8 @@ import argparse, io, json, os, re, subprocess, sys, tempfile, time
 
 from PIL import Image, ImageChops, ImageStat
 
+from actions import Actions
+
 PKG = "com.rimverse.mobile"
 PREFS = "shared_prefs/com.rimdroid.PREFS.xml"
 ACTION = "com.rimverse.TEXTFIT"
@@ -41,6 +43,7 @@ class Check:
         self.a = a
         self.problems, self.shots, self.covered = [], [], []
         self.wide = False
+        self.presses = []
         self.began = time.time()
         self.until = self.began + a.minutes * 60
         for d in ("shots", "text"):
@@ -107,10 +110,18 @@ class Check:
         self.say("installed")
         self.sh("logcat -G 8M; logcat -b all -c", check=False)
 
+    def new_phone(self):
+        """Takes out everything the app has kept, so a walk doesn't depend on the one before it."""
+        self.stop()
+        self.app("find . -mindepth 1 -maxdepth 1 ! -name lib ! -name code_cache -exec rm -rf {} +", check=False)
+        if self.app("ls files shared_prefs 2>/dev/null", check=False).strip():
+            raise RuntimeError("the app's own files could not be taken out")
+
     def stand_in(self):
         with tempfile.TemporaryDirectory() as tmp:
             tar = os.path.join(tmp, "standin.tar")
-            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "standin.py"), tar], check=True)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "standin.py"), tar,
+                            self.sh("date +%s")], check=True)
             self.adb("push", tar, "/data/local/tmp/standin.tar")
         self.sh("chmod 644 /data/local/tmp/standin.tar")
         self.app("tar xf /data/local/tmp/standin.tar")
@@ -245,15 +256,12 @@ class Check:
         raise RuntimeError("the emulator does not go " + ("online" if on else "offline"))
 
     def right_side(self, label):
-        """The second column of a wide page, which scrolls by itself: pulled up by hand, without a fling."""
-        w, h = max(map(int, self.a.size.split("x"))), min(map(int, self.a.size.split("x")))
+        """The second column of a wide page, which scrolls by itself."""
         last = None
-        for n in range(8):
-            x, a, b = w * 3 // 4, h * 85 // 100, h * 45 // 100
-            self.sh("input motionevent DOWN %d %d; input motionevent MOVE %d %d; input motionevent MOVE %d %d; sleep 0.3; "
-                    "input motionevent MOVE %d %d; input motionevent UP %d %d" % (x, a, x, (a + b) // 2, x, b, x, b, x, b))
-            time.sleep(1.5)
-            last = self.shot("%s-right-%d" % (label, n + 1), last)
+        for n in range(1, 9):
+            self.sh("am broadcast -a %s -p %s --ei scroll %d --ez side true" % (ACTION, PKG, n))
+            time.sleep(1.8)
+            last = self.shot("%s-right-%d" % (label, n), last)
             if not last:
                 break
 
@@ -305,18 +313,18 @@ class Check:
 
     def run(self):
         self.prepare()
-        passes = [p.split(":") for p in self.a.passes.split(",")]
-        ways = sorted({p[1] for p in passes if p[0] == "en"})
-        for way in ways:   # a new phone: nothing installed yet
-            tag = "%s-en-%s" % (self.a.name, way)
-            self.look(tag, "en", way, "1.0")
-            self.one_screen(tag, "first-start", expect="WelcomeActivity", wait=8)
-        self.stop()
-        self.stand_in()
+        passes = [p.split(":") for p in self.a.passes.split(",") if p != "actions"]
         for lang, way, font in passes:
             tag = "%s-%s-%s%s" % (self.a.name, lang, way, "" if float(font) == 1 else "-bigtext")
             self.say("== " + tag)
             self.look(tag, lang, way, font)
+            self.new_phone()
+            if lang == "en":
+                self.one_screen(tag, "first-start", expect="WelcomeActivity", wait=8)
+            else:
+                self.start(wait=8)
+            self.stop()
+            self.stand_in()
             self.prefs(pd_beta_welcome_shown=None)
             self.one_screen(tag, "beta-welcome", wait=8)
             self.prefs(pd_beta_welcome_shown=True)   # the next one-time sheet comes by itself
@@ -327,10 +335,19 @@ class Check:
             self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="MEMORY")
             self.one_screen(tag, "crash-card", wait=8)
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
+        if "actions" in self.a.passes.split(","):   # last: it leaves the app changed
+            tag = "%s-en-up" % self.a.name
+            self.look(tag, "en", "up", "1.0")
+            self.new_phone()
+            self.start(wait=8)
+            self.stop()
+            self.stand_in()
+            self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
+            Actions(self, tag).run()
 
     def write(self, broke=None):
         with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:
-            json.dump({"name": self.a.part, "broke": broke, "covered": self.covered, "problems": self.problems, "shots": self.shots}, f, indent=1)
+            json.dump({"name": self.a.part, "broke": broke, "covered": self.covered, "presses": self.presses, "problems": self.problems, "shots": self.shots}, f, indent=1)
 
 
 def logcat():
@@ -349,7 +366,7 @@ def main():
     ap.add_argument("--minutes", type=int, default=20, help="stop after this long, keeping what is done")
     ap.add_argument("--size", required=True)
     ap.add_argument("--density", type=int, required=True)
-    ap.add_argument("--passes", required=True, help="language:up|wide:text size, comma separated")
+    ap.add_argument("--passes", required=True, help="language:up|wide:text size, comma separated; actions presses buttons")
     ap.add_argument("--motion", action="store_true", help="leave animations on")
     ap.add_argument("--add-copy", default="add_copy", help="WelcomeActivity.EXTRA_ADD_COPY")
     c = Check(ap.parse_args())

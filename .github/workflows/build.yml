@@ -162,6 +162,36 @@ jobs:
       - name: Enable the RimWorld 1.7 (.NET) engine
         run: echo "ORG_GRADLE_PROJECT_dotnetEngine=true" >> "$GITHUB_ENV"
 
+      # .NET's native half (libcoreclr.so, libclrjit.so), built from Microsoft's source with the patches in
+      # tools/dotnet-runtime (its README says why). Takes about half an hour, so it's kept between runs and
+      # only built again when that folder's build files change. app/build.gradle picks it up from dotnet-runtime/.
+      - name: Cache our .NET build
+        id: dotnet_runtime
+        uses: actions/cache@v4
+        with:
+          path: dotnet-runtime
+          key: dotnet-runtime-v1-${{ inputs.emulator && 'arm64-x64' || 'arm64' }}-${{ hashFiles('tools/dotnet-runtime/build.sh', 'tools/dotnet-runtime/version.env', 'tools/dotnet-runtime/patches/**', 'tools/dotnet-runtime/check/**') }}
+
+      - name: Build .NET's native libraries
+        if: steps.dotnet_runtime.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build llvm-20
+          sdkmanager "ndk;27.2.12479018" > /dev/null
+          export ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          WORK="$RUNNER_TEMP/dotnet-runtime-work" CLEAN=1 tools/dotnet-runtime/build.sh dotnet-runtime arm64 ${{ inputs.emulator && 'x64' || '' }}
+          rm -rf "$RUNNER_TEMP/dotnet-runtime-work"
+
+      # For test builds: the libraries with their names for recordings, and the check program.
+      - name: Upload our .NET build
+        if: inputs.debuggable
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-runtime
+          path: dotnet-runtime
+          retention-days: 14
+
       # Mobile UI mod, bundled into the APK so the launcher installs and updates it on its own
       # (app/src/main/java/com/rimdroid/premium/BundledMobileUiMod.java). It lives in a private
       # repository: MOBILE_UI_TOKEN is a read-only token for it, MOBILE_UI_REF picks the branch
