@@ -1049,6 +1049,8 @@
     <string name="pd_set_hud_full">Plný</string>
     <string name="pd_set_haptics">Haptika</string>
     <string name="pd_set_haptics_sub">Jemné ťuknutie v aplikácii aj v hre</string>
+    <string name="pd_set_small_pics">Menšie obrázky</string>
+    <string name="pd_set_small_pics_meta">Berú menej pamäte; rastliny sú trochu rozmazané. Od ďalšieho spustenia</string>
     <string name="pd_set_account">Účet</string>
     <string name="pd_set_steam">Účet Steam</string>
     <string name="pd_set_signed_in">Prihlásené</string>
@@ -1098,6 +1100,9 @@
     <string name="pd_w_form_title">Prihlásiť sa cez Steam</string>
     <string name="pd_w_copy_meta">Vyber zip s RimWorldom 1.7 pre Linux (napríklad skopírovaný z PC) alebo linuxový inštalátor GOG (.sh), prípadne viaceré v zipe. Aplikácia ho skopíruje a nainštaluje, takže potrebuje miesto pre súbor aj pre hru.</string>
     <string name="pd_w_copy_pick">Vybrať súbor</string>
+    <string name="pd_lm_title">Tento telefón má %1$d GB operačnej pamäte (RAM)</string>
+    <string name="pd_lm_msg">RimWorld potrebuje asi %1$d GB, aby bežal dobre. S menšou pamäťou môže byť pomalý alebo sa sám zatvoriť. Ak to aj tak skúsiš, spustí sa s menšími obrázkami, ktoré berú menej pamäte.</string>
+    <string name="pd_lm_try">Aj tak skúsiť</string>
     <string name="pd_w_back">Späť</string>
     <string name="pd_w_approve_title">Schváľ v aplikácii Steam</string>
     <string name="pd_w_approve_meta">Na tvojom telefóne čaká žiadosť o prihlásenie.</string>
@@ -1350,9 +1355,9 @@
     <string name="pd_set_crash_recovery">Ponúknuť obnovu po páde</string>
     <string name="pd_set_seamless">Plynulé spustenie</string>
     <string name="pd_set_share_results">Zdieľať, ako hra beží</string>
-    <string name="pd_set_share_results_meta">Model telefónu, snímková frekvencia, využitie pamäte, pády, čas hrania a módy z Workshopu. Žiadne mená.</string>
+    <string name="pd_set_share_results_meta">Model telefónu, snímková frekvencia, využitie pamäte, pády, čas hrania, módy z Workshopu, časy načítania a kroky nastavenia. Žiadne mená.</string>
     <string name="pd_dr_ask_title">Zdieľať, ako hra beží na tvojom telefóne?</string>
-    <string name="pd_dr_ask_meta">Pomáha to nám aj ostatným hráčom vedieť, na ktorých telefónoch hra beží dobre. Po hre sa zdieľa model tohto telefónu, čip, pamäť a verzia Androidu a to, ako hra bežala: snímková frekvencia, využitie pamäte, čas hrania, pády, veľkosť kolónie a ktoré módy z Workshopu boli zapnuté. Žiadne mená ani účty. Vypnúť to môžeš v Nastaveniach.</string>
+    <string name="pd_dr_ask_meta">Pomáha to nám aj ostatným hráčom vedieť, na ktorých telefónoch hra beží dobre. Po hre sa zdieľa model tohto telefónu, čip, pamäť a verzia Androidu a to, ako hra bežala: snímková frekvencia, využitie pamäte, čas hrania, pády, veľkosť kolónie a ktoré módy z Workshopu boli zapnuté. Zdieľajú sa aj časy načítania a kroky nastavenia hry: ako dlho každý trval a chyby. Žiadne mená ani účty. Vypnúť to môžeš v Nastaveniach.</string>
     <string name="pd_dr_ask_yes">Zdieľať</string>
     <string name="pd_slow_title">Beží to pomaly? Skús režim Batéria</string>
     <string name="pd_slow_meta">Tvoja posledná hra mala priemerne %1$d fps a klesala na %2$d. Režim Batéria obmedzí hru na 30 fps a stlmí sklenené efekty, čo ju na väčšine telefónov udrží stabilnejšiu. Zmeniť to môžeš kedykoľvek v Nastaveniach, v časti Výkon.</string>
@@ -1362,7 +1367,7 @@
     <string name="pd_bw_title">Vitaj v bete!</string>
     <string name="pd_bw_meta">Tvoje hry nám pomáhajú urobiť Rimverse plynulý na každom telefóne. Zdieľanie toho, ako hra beží, je zapnuté.</string>
     <string name="pd_bw_game">Ako hra beží</string>
-    <string name="pd_bw_game_meta">Snímková frekvencia, využitie pamäte, pády, čas hrania, kolónia, módy z Workshopu</string>
+    <string name="pd_bw_game_meta">Snímková frekvencia, využitie pamäte, pády, čas hrania, kolónia, módy z Workshopu, časy načítania, kroky nastavenia</string>
     <string name="pd_bw_phone">Tvoj telefón</string>
     <string name="pd_bw_phone_meta">Model, čip, grafika, pamäť, Android</string>
     <string name="pd_bw_never">Nikdy sa nezdieľa</string>
@@ -1371,8 +1376,8 @@
     <string name="pd_bw_yes">Nechať zapnuté</string>
     <string name="pd_bw_no">Vypnúť</string>
     <string name="pd_bw_off_done">Zdieľanie je vypnuté</string>
-    <string name="pd_dm_title">Módy z Workshopu vo výsledkoch</string>
-    <string name="pd_dm_meta">Zdieľaš, ako hra beží. Výsledky teraz môžu povedať aj to, ktoré módy z Workshopu boli zapnuté, aby sme vedeli, ktoré na telefónoch vylepšiť. Módy odinakiaľ sa nikdy nezdieľajú.</string>
+    <string name="pd_dm_title">Čo nové zdieľaš</string>
+    <string name="pd_dm_meta">Zdieľaš, ako hra beží. Výsledky teraz môžu povedať aj to, ktoré módy z Workshopu boli zapnuté, aby sme vedeli, ktoré na telefónoch vylepšiť. Módy odinakiaľ sa nikdy nezdieľajú. Nové sú aj časy načítania a kroky nastavenia hry: ako dlho každý trval a chyby.</string>
     <string name="pd_rate_title">Ako to bežalo?</string>
     <string name="pd_rate_meta">Jedno ťuknutie nám povie, ako sa hra na tomto telefóne hrala.</string>
     <string name="pd_rate_good">🙂  Plynulo</string>
@@ -1382,6 +1387,15 @@
     <string name="pd_rate_bad_title">Mrzí nás, že to nebolo ono</string>
     <string name="pd_rate_bad_meta">Chceš nám povedať, čo nesedelo? Riadok alebo dva veľmi pomôžu.</string>
     <string name="pd_rate_bad_tell">Napísať nám</string>
+    <string name="pd_stop_title">Prečo koniec?</string>
+    <string name="pd_stop_meta">Bola to krátka hra. Jedno ťuknutie nám povie, čo opraviť. Pýtame sa len raz.</string>
+    <string name="pd_stop_slow">Príliš pomalé</string>
+    <string name="pd_stop_small">Príliš malé na čítanie</string>
+    <string name="pd_stop_lost">Niečo sa nedalo nájsť</string>
+    <string name="pd_stop_look">Len sa obzerám</string>
+    <string name="pd_stop_slow_meta">Režim Batéria obmedzí hru na 30 fps a stlmí sklenené efekty, čo ju na väčšine telefónov udrží stabilnejšiu. Zmeniť to môžeš kedykoľvek v Nastaveniach, v časti Výkon.</string>
+    <string name="pd_stop_small_meta">Všetko môžeš zväčšiť v nastaveniach Mobile UI: Vzhľad > Veľkosť UI.</string>
+    <string name="pd_stop_lost_meta">Čo sa nedalo nájsť? Riadok alebo dva veľmi pomôžu.</string>
     <string name="pd_crash_send">Poslať, čo sa stalo</string>
     <string name="pd_crash_send_meta">Protokol hry a podrobnosti o páde idú na náš Discord, úplné protokoly len vývojárom</string>
     <string name="pd_crash_sent">Pád odoslaný. Vďaka!</string>
@@ -1800,8 +1814,6 @@
     <string name="pd_rb_wont_fix">Nebude opravené</string>
     <string name="pd_rpi_last_game">Posledná hra</string>
     <string name="pd_rpi_last_game_val">Snímková frekvencia, pamäť a posledné obrazovky</string>
-    <string name="pd_set_share_setup">Zdieľať nastavenie a časy načítania</string>
-    <string name="pd_set_share_setup_meta">Ktorý krok nastavenia, ako dlho trval a chyby. Žiadne mená.</string>
     <string name="pd_perf_try">Skúšať nové zrýchlenia</string>
     <string name="pd_perf_try_meta">Každá druhá hra beží bez nich, aby sme mohli porovnávať.</string>
     <string name="pd_wd_title">Navrhni lepšie slovo</string>

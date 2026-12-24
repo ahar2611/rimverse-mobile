@@ -103,6 +103,8 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     public interface Listener {
         void onProgress(String message);
         default void onPercent(int percent) {}
+        /** What will be downloaded, before the first item: collections unfolded, id to title (null: not known). */
+        default void onItems(Map<Long, String> items) {}
         /** One Workshop item packed into its zip, before onDone. */
         default void onModZip(long workshopId, File zip) {}
         void onDone(String message);
@@ -261,7 +263,13 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                 done("Cannot create downloads folder: " + downloadsDir + " (grant All-files access?)");
                 return;
             }
-            workshopIds = expandCollections(workshopIds);
+            Map<Long, String> names = new HashMap<>();
+            workshopIds = expandCollections(workshopIds, names);
+            if (listener != null) {
+                Map<Long, String> items = new java.util.LinkedHashMap<>();
+                for (Long id : workshopIds) items.put(id, names.get(id));
+                listener.onItems(items);
+            }
             // Two passes: an item that fails (a CDN node answering 503 for one chunk, a dropped
             // connection) is tried once more after the others, so one bad moment does not cost a
             // whole collection. Finished zips are kept either way.
@@ -321,8 +329,9 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
      * Collections among the IDs become their mods, in the collection's order (Steam's public
      * GetCollectionDetails: no login, no key). A mod ID comes back unchanged; a mod listed twice,
      * once. A collection that cannot be read stays as it is and fails like any other item.
+     * {@code names} gets the titles of a collection's mods.
      */
-    private List<Long> expandCollections(List<Long> ids) {
+    private List<Long> expandCollections(List<Long> ids, Map<Long, String> names) {
         List<Long> out = new java.util.ArrayList<>();
         for (Long id : ids) {
             List<Long> children;
@@ -341,6 +350,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             progress("Collection '" + title + "' (" + id + "): " + children.size() + " mods");
             // The mods by number and name, as the log shows them when typed in by hand.
             Map<Long, String> titles = resolveTitles(children);
+            names.putAll(titles);
             int n = 0;
             for (Long child : children) {
                 n++;

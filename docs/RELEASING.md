@@ -7,6 +7,7 @@ once, and everything else reads it.
 ## Before you start
 
 - Everything for this version is merged into `master`, and the master build is green.
+- **Launcher screens** on that `master` commit is green and says it checked (docs/launcher-screens.md).
 - The Rimverse Mobile interface (the mod) has a phone-checked tag, `mod-X.Y.Z`, whose
   `About.xml` says the same `modVersion`. Only a phone-checked mod tag ships to players: the release
   build takes the newest `mod-*` tag, never the mod's `main`.
@@ -20,6 +21,10 @@ and its Discord post goes to #beta-builds. A beta build always takes beta update
 show the switch, so testers get the next beta and then the full release, which counts as newer
 than all its betas. On a full release the switch shows again, off, for players who want to keep
 testing; players who leave it off never see betas.
+
+**Small and often (Lanney, Dec 23; after beta 5).** A beta goes out every few days with whatever is
+ready. A change that isn't checked in time moves to the next beta; the beta doesn't wait for it.
+Lanney still picks when each one goes out.
 
 The only pre-release word is `beta`. The app orders pre-release words alphabetically, so a
 `-test` or `-rc` tag would rank against the betas; **Draft a release** refuses any other word.

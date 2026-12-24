@@ -983,6 +983,8 @@
     <string name="pd_set_hud_full">전체</string>
     <string name="pd_set_haptics">햅틱</string>
     <string name="pd_set_haptics_sub">앱과 게임에서 가벼운 진동</string>
+    <string name="pd_set_small_pics">작은 그림</string>
+    <string name="pd_set_small_pics_meta">메모리를 덜 쓰지만 식물이 조금 흐릿해요. 다음 시작부터 적용돼요</string>
     <string name="pd_set_account">계정</string>
     <string name="pd_set_steam">Steam 계정</string>
     <string name="pd_set_signed_in">로그인됨</string>
@@ -1029,6 +1031,9 @@
     <string name="pd_w_form_title">Steam으로 로그인</string>
     <string name="pd_w_copy_meta">Linux용 RimWorld 1.7 zip(예: PC에서 복사한 것)이나 GOG의 Linux 설치 파일(.sh, 여러 개면 zip으로 묶은 것)을 고르세요. 앱이 복사해서 설치하니 파일과 게임을 위한 공간이 필요해요.</string>
     <string name="pd_w_copy_pick">파일 선택</string>
+    <string name="pd_lm_title">이 휴대폰의 메모리(RAM)는 %1$d GB예요</string>
+    <string name="pd_lm_msg">RimWorld가 잘 돌아가려면 약 %1$d GB가 필요해요. 그보다 적으면 느리거나 저절로 꺼질 수 있어요. 그래도 해 보면 메모리를 덜 쓰는 작은 그림으로 시작해요.</string>
+    <string name="pd_lm_try">그래도 해 보기</string>
     <string name="pd_w_back">뒤로</string>
     <string name="pd_w_approve_title">Steam 앱에서 승인</string>
     <string name="pd_w_approve_meta">휴대폰에서 로그인 요청이 기다리고 있어요.</string>
@@ -1272,9 +1277,9 @@
     <string name="pd_set_crash_recovery">멈춘 뒤 복구 제안</string>
     <string name="pd_set_seamless">매끄러운 시작</string>
     <string name="pd_set_share_results">게임 실행 상태 공유</string>
-    <string name="pd_set_share_results_meta">휴대폰 모델, 프레임, 메모리 사용량, 멈춤, 플레이 시간, 창작마당 모드. 이름은 없어요.</string>
+    <string name="pd_set_share_results_meta">휴대폰 모델, 프레임, 메모리 사용량, 멈춤, 플레이 시간, 창작마당 모드, 로딩 시간, 설정 단계. 이름은 없어요.</string>
     <string name="pd_dr_ask_title">이 휴대폰에서 어떻게 돌아가는지 공유할까요?</string>
-    <string name="pd_dr_ask_meta">어떤 휴대폰에서 게임이 잘 돌아가는지 우리와 다른 플레이어가 아는 데 도움이 돼요. 플레이한 뒤 이 휴대폰의 모델, 칩, 메모리, Android 버전과 게임 상태(프레임, 메모리 사용량, 플레이 시간, 멈춤, 정착지 크기, 켜져 있던 창작마당 모드)를 공유해요. 이름이나 계정은 없어요. 설정에서 끌 수 있어요.</string>
+    <string name="pd_dr_ask_meta">어떤 휴대폰에서 게임이 잘 돌아가는지 우리와 다른 플레이어가 아는 데 도움이 돼요. 플레이한 뒤 이 휴대폰의 모델, 칩, 메모리, Android 버전과 게임 상태(프레임, 메모리 사용량, 플레이 시간, 멈춤, 정착지 크기, 켜져 있던 창작마당 모드)를 공유해요. 로딩 시간과 게임을 설정할 때의 각 단계(걸린 시간, 오류)도 공유해요. 이름이나 계정은 없어요. 설정에서 끌 수 있어요.</string>
     <string name="pd_dr_ask_yes">공유</string>
     <string name="pd_slow_title">느린가요? 배터리 모드를 써 보세요</string>
     <string name="pd_slow_meta">지난 플레이는 평균 %1$d fps였고 %2$d까지 떨어졌어요. 배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
@@ -1284,7 +1289,7 @@
     <string name="pd_bw_title">베타에 오신 걸 환영해요!</string>
     <string name="pd_bw_meta">당신의 플레이가 모든 휴대폰에서 Rimverse를 부드럽게 만드는 데 도움이 돼요. 실행 상태 공유가 켜져 있어요.</string>
     <string name="pd_bw_game">실행 상태</string>
-    <string name="pd_bw_game_meta">프레임, 메모리 사용량, 멈춤, 플레이 시간, 정착지, 창작마당 모드</string>
+    <string name="pd_bw_game_meta">프레임, 메모리 사용량, 멈춤, 플레이 시간, 정착지, 창작마당 모드, 로딩 시간, 설정 단계</string>
     <string name="pd_bw_phone">내 휴대폰</string>
     <string name="pd_bw_phone_meta">모델, 칩, 그래픽, 메모리, Android</string>
     <string name="pd_bw_never">절대 공유 안 함</string>
@@ -1293,8 +1298,8 @@
     <string name="pd_bw_yes">켜 두기</string>
     <string name="pd_bw_no">끄기</string>
     <string name="pd_bw_off_done">공유가 꺼졌어요</string>
-    <string name="pd_dm_title">결과에 창작마당 모드 추가</string>
-    <string name="pd_dm_meta">게임 실행 상태를 공유하고 있어요. 이제 어떤 창작마당 모드가 켜져 있었는지도 결과에 담을 수 있어요. 휴대폰에서 더 잘 돌아가야 할 모드를 알기 위해서예요. 다른 곳에서 받은 모드는 절대 공유하지 않아요.</string>
+    <string name="pd_dm_title">공유하는 내용이 늘었어요</string>
+    <string name="pd_dm_meta">게임 실행 상태를 공유하고 있어요. 이제 어떤 창작마당 모드가 켜져 있었는지도 결과에 담을 수 있어요. 휴대폰에서 더 잘 돌아가야 할 모드를 알기 위해서예요. 다른 곳에서 받은 모드는 절대 공유하지 않아요. 로딩 시간과 게임을 설정할 때의 각 단계(걸린 시간, 오류)도 새로 들어가요.</string>
     <string name="pd_rate_title">어땠나요?</string>
     <string name="pd_rate_meta">한 번만 눌러서 이 휴대폰에서 게임이 어땠는지 알려 주세요.</string>
     <string name="pd_rate_good">🙂  부드러움</string>
@@ -1304,6 +1309,15 @@
     <string name="pd_rate_bad_title">별로였다니 미안해요</string>
     <string name="pd_rate_bad_meta">무엇이 이상했는지 알려 줄래요? 한두 줄이면 큰 도움이 돼요.</string>
     <string name="pd_rate_bad_tell">알려 주기</string>
+    <string name="pd_stop_title">왜 그만뒀나요?</string>
+    <string name="pd_stop_meta">짧은 플레이였네요. 한 번만 누르면 무엇을 고칠지 알 수 있어요. 한 번만 물어봐요.</string>
+    <string name="pd_stop_slow">너무 느려요</string>
+    <string name="pd_stop_small">글자가 너무 작아요</string>
+    <string name="pd_stop_lost">뭔가를 못 찾았어요</string>
+    <string name="pd_stop_look">그냥 둘러봤어요</string>
+    <string name="pd_stop_slow_meta">배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
+    <string name="pd_stop_small_meta">Mobile UI 설정에서 모두 더 크게 할 수 있어요: 외관 > UI 크기.</string>
+    <string name="pd_stop_lost_meta">무엇을 찾고 있었나요? 한두 줄이면 큰 도움이 돼요.</string>
     <string name="pd_crash_send">무슨 일이 있었는지 보내기</string>
     <string name="pd_crash_send_meta">게임 로그와 멈춤 상세는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>
@@ -1656,8 +1670,6 @@
     <string name="pd_rb_wont_fix">수정하지 않음</string>
     <string name="pd_rpi_last_game">지난 게임</string>
     <string name="pd_rpi_last_game_val">프레임, 메모리, 마지막 화면들</string>
-    <string name="pd_set_share_setup">설정 과정과 로딩 시간 공유</string>
-    <string name="pd_set_share_setup_meta">어느 설정 단계인지, 걸린 시간, 오류. 이름은 없어요.</string>
     <string name="pd_perf_try">새 속도 개선 써 보기</string>
     <string name="pd_perf_try_meta">비교할 수 있게 한 게임 걸러 한 번은 끄고 실행해요.</string>
     <string name="pd_wd_title">더 좋은 표현 제안</string>

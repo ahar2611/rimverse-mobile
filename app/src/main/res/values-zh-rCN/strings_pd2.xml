@@ -116,6 +116,8 @@
     <string name="pd_set_hud_full">完整</string>
     <string name="pd_set_haptics">触感反馈</string>
     <string name="pd_set_haptics_sub">应用和游戏中的轻柔振动</string>
+    <string name="pd_set_small_pics">较小的图片</string>
+    <string name="pd_set_small_pics_meta">占用内存更少，植物会略显模糊。下次启动时生效</string>
     <string name="pd_set_account">账号</string>
     <string name="pd_set_steam">Steam 账号</string>
     <string name="pd_set_signed_in">已登录</string>
@@ -162,6 +164,9 @@
     <string name="pd_w_form_title">用 Steam 登录</string>
     <string name="pd_w_copy_meta">选择 Linux 版 RimWorld 1.7 的 zip（例如从电脑复制来的），或GOG 的 Linux 安装包（.sh，多个可打包成一个 zip）。应用会复制并安装它，所以需要同时容纳文件和游戏的空间。</string>
     <string name="pd_w_copy_pick">选择文件</string>
+    <string name="pd_lm_title">这部手机有 %1$d GB 内存</string>
+    <string name="pd_lm_msg">RimWorld 需要约 %1$d GB 内存才能流畅运行。内存不足时，游戏可能很慢或自动关闭。如果仍要尝试，游戏会以较小的图片启动，占用的内存更少。</string>
+    <string name="pd_lm_try">仍要尝试</string>
     <string name="pd_w_back">返回</string>
     <string name="pd_w_approve_title">在 Steam 应用中确认</string>
     <string name="pd_w_approve_meta">你的手机上有一个登录请求在等待。</string>

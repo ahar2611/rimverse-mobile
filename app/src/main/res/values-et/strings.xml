@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Täielik</string>
     <string name="pd_set_haptics">Vibratsioon</string>
     <string name="pd_set_haptics_sub">Õrnad puudutused rakenduses ja mängus</string>
+    <string name="pd_set_small_pics">Väiksemad pildid</string>
+    <string name="pd_set_small_pics_meta">Võtab vähem mälu; taimed on veidi udused. Alates järgmisest käivitusest</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Steami konto</string>
     <string name="pd_set_signed_in">Sisse logitud</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Logi sisse Steamiga</string>
     <string name="pd_w_copy_meta">Vali RimWorld 1.7 Linuxi versiooni zip (näiteks arvutist kopeeritud) või GOG-i Linuxi paigaldaja (.sh), ka mitu ühes zipis. Rakendus kopeerib ja paigaldab selle, nii et vaja on ruumi nii failile kui mängule.</string>
     <string name="pd_w_copy_pick">Vali fail</string>
+    <string name="pd_lm_title">Sellel telefonil on %1$d GB mälu (RAM)</string>
+    <string name="pd_lm_msg">RimWorld vajab hästi töötamiseks umbes %1$d GB. Vähemaga võib see olla aeglane või ise sulguda. Kui proovid ikkagi, alustab see väiksemate piltidega, mis võtavad vähem mälu.</string>
+    <string name="pd_lm_try">Proovi ikkagi</string>
     <string name="pd_w_back">Tagasi</string>
     <string name="pd_w_approve_title">Kinnita Steami rakenduses</string>
     <string name="pd_w_approve_meta">Sisselogimistaotlus ootab su telefonis.</string>
@@ -1298,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Paku pärast kokkujooksmist taastamist</string>
     <string name="pd_set_seamless">Sujuv käivitus</string>
     <string name="pd_set_share_results">Jaga, kuidas mäng töötab</string>
-    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg ja Workshopi modid. Nimesid mitte.</string>
+    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, Workshopi modid, laadimisajad ja seadistamise sammud. Nimesid mitte.</string>
     <string name="pd_dr_ask_title">Kas jagada, kuidas see su telefonis töötab?</string>
-    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja see, millised Workshopi modid olid sees. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
+    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja see, millised Workshopi modid olid sees. Jagatakse ka laadimisaegu ja mängu seadistamise samme: kui kaua igaüks kestis ja vead. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
     <string name="pd_dr_ask_yes">Jaga</string>
     <string name="pd_slow_title">Töötab aeglaselt? Proovi Aku režiimi</string>
     <string name="pd_slow_meta">Su viimase mängu keskmine oli %1$d fps ja langes kuni %2$d-ni. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
@@ -1310,7 +1315,7 @@
     <string name="pd_bw_title">Tere tulemast beetasse!</string>
     <string name="pd_bw_meta">Su mängud aitavad meil teha Rimverse\'i sujuvaks igas telefonis. Töötamise jagamine on sees.</string>
     <string name="pd_bw_game">Kuidas see töötab</string>
-    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, Workshopi modid</string>
+    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, Workshopi modid, laadimisajad, seadistamise sammud</string>
     <string name="pd_bw_phone">Sinu telefon</string>
     <string name="pd_bw_phone_meta">Mudel, kiip, graafika, mälu, Android</string>
     <string name="pd_bw_never">Ei jagata kunagi</string>
@@ -1319,8 +1324,8 @@
     <string name="pd_bw_yes">Jäta sisse</string>
     <string name="pd_bw_no">Lülita välja</string>
     <string name="pd_bw_off_done">Jagamine on väljas</string>
-    <string name="pd_dm_title">Workshopi modid sinu tulemustes</string>
-    <string name="pd_dm_meta">Sa jagad seda, kuidas mäng töötab. Nüüd saavad tulemused öelda ka, millised Workshopi modid olid sees, et teaksime, mis peaks telefonides paremini töötama. Mujalt pärit mode ei jagata kunagi.</string>
+    <string name="pd_dm_title">Uut selles, mida jagad</string>
+    <string name="pd_dm_meta">Sa jagad seda, kuidas mäng töötab. Nüüd saavad tulemused öelda ka, millised Workshopi modid olid sees, et teaksime, mis peaks telefonides paremini töötama. Mujalt pärit mode ei jagata kunagi. Uued on ka laadimisajad ja mängu seadistamise sammud: kui kaua igaüks kestis ja vead.</string>
     <string name="pd_rate_title">Kuidas see töötas?</string>
     <string name="pd_rate_meta">Üks puudutus ütleb meile, kuidas mäng selles telefonis tundus.</string>
     <string name="pd_rate_good">🙂  Sujuvalt</string>
@@ -1330,6 +1335,15 @@
     <string name="pd_rate_bad_title">Kahju, et see polnud eriti hea</string>
     <string name="pd_rate_bad_meta">Kas tahad öelda, mis oli valesti? Rida või paar aitab palju.</string>
     <string name="pd_rate_bad_tell">Räägi meile</string>
+    <string name="pd_stop_title">Miks sa lõpetasid?</string>
+    <string name="pd_stop_meta">See oli lühike mäng. Üks puudutus ütleb meile, mida parandada. Küsime ainult korra.</string>
+    <string name="pd_stop_slow">Liiga aeglane</string>
+    <string name="pd_stop_small">Liiga väike, et lugeda</string>
+    <string name="pd_stop_lost">Ei leidnud midagi üles</string>
+    <string name="pd_stop_look">Lihtsalt vaatasin</string>
+    <string name="pd_stop_slow_meta">Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
+    <string name="pd_stop_small_meta">Saad kõik suuremaks teha Mobile UI seadetes: Välimus > Liidese suurus.</string>
+    <string name="pd_stop_lost_meta">Mida sa otsisid? Rida või paar aitab palju.</string>
     <string name="pd_crash_send">Saada, mis juhtus</string>
     <string name="pd_crash_send_meta">Mängu logi ja kokkujooksmise üksikasjad lähevad meie Discordi, täielikud logid ainult arendajatele</string>
     <string name="pd_crash_sent">Kokkujooksmine saadetud. Aitäh!</string>
@@ -1704,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Seda ei parandata</string>
     <string name="pd_rpi_last_game">Viimane mäng</string>
     <string name="pd_rpi_last_game_val">Kaadrisagedus, mälu ja viimased ekraanid</string>
-    <string name="pd_set_share_setup">Jaga seadistamist ja laadimisaegu</string>
-    <string name="pd_set_share_setup_meta">Milline seadistamise samm, kui kaua see kestis ja vead. Nimesid mitte.</string>
     <string name="pd_perf_try">Proovi uusi kiirendusi</string>
     <string name="pd_perf_try_meta">Iga teine mäng töötab ilma nendeta, et saaksime võrrelda.</string>
     <string name="pd_wd_title">Paku parem sõna</string>

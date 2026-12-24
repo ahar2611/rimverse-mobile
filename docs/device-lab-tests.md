@@ -1,0 +1,50 @@
+# Checks on a lab's phones (Firebase Test Lab)
+
+For phones we don't have, above all weaker ones and ones with a Mali graphics chip. Nobody can tap there,
+so a run has to play by itself. Real phones: 5 runs a day without billing, at most 45 minutes each (one
+phone = one run). Test Lab closes on September 30, 2027.
+
+## Does the launcher open?
+
+A Robo test needs nothing in the app: it taps around by itself and keeps a video, screenshots and the log.
+
+    gcloud firebase test android run --type robo --app Rimverse-Mobile-<version>.apk \
+      --device model=<id>,version=<api>,orientation=portrait --timeout 3m --no-auto-google-login
+
+`gcloud firebase test android models list --filter="form=PHYSICAL"` names the phones.
+
+## Does the game run, and how well?
+
+Only in Rimverse Test (`-PtestApp=true`): `TestLoopActivity` answers Test Lab's game loop start. It unpacks
+`/data/local/tmp/rimverse-game.zip` into the app, opens the newest save in it, plays 180 seconds (1x, 3x,
+3x zoomed out; `TestRun`) and closes the game. Then it starts the game once more with the same save, for 60
+seconds: the first start after an install writes files that later ones only read, so the second is what players
+mostly see. The result file holds both, each with its whole Player.log. One line a second goes to the log (tag `RimverseTest`) and into
+the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
+
+    gcloud firebase test android run --type game-loop --app Rimverse-Test-<version>.apk \
+      --other-files /data/local/tmp/rimverse-game.zip=rimverse-game.zip \
+      --directories-to-pull /sdcard/Android/data/com.rimverse.mobile.test/files \
+      --device model=<id>,version=<api>,orientation=landscape --timeout 25m
+
+`lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
+the launcher's process while the game ran, which phones with 4 GB do.
+
+After the first upload the file can be named by its `gs://` path in the results bucket instead of being sent
+again. `model=MediumPhone.arm,version=34` is a virtual phone (10 free runs a day): good for trying the check
+itself, but it draws without a graphics chip (0.5 frames a second), so its speed says nothing.
+
+The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
+last one (it lands on 3x whatever the size of the buttons, but needs a few frames a second). The game's keys 1
+to 3 do nothing there. Look at the video to see that 3x is lit before trusting the 3x numbers.
+
+The zip holds what "Game files" in [emulator-game-tests.md](emulator-game-tests.md) lists, with
+`unity3d/Ludeon Studios/RimWorld by Ludeon Studios/` (Config and one save in Saves) at its top level. The game
+is not ours to pass on: the zip stays private and is deleted after the runs.
+
+The same start on a phone or emulator at hand:
+
+    adb push rimverse-game.zip /data/local/tmp/
+    adb shell am start -a com.google.intent.action.TEST_LOOP -t application/javascript \
+      -n com.rimverse.mobile.test/com.rimdroid.premium.TestLoopActivity
+    adb logcat -s RimverseTest

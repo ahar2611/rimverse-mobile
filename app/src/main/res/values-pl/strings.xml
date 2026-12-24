@@ -1049,6 +1049,8 @@
     <string name="pd_set_hud_full">Pełna</string>
     <string name="pd_set_haptics">Wibracje</string>
     <string name="pd_set_haptics_sub">Delikatne stuknięcia w aplikacji i w grze</string>
+    <string name="pd_set_small_pics">Mniejsze obrazki</string>
+    <string name="pd_set_small_pics_meta">Zajmują mniej pamięci; rośliny są trochę rozmyte. Od następnego uruchomienia</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Konto Steam</string>
     <string name="pd_set_signed_in">Zalogowano</string>
@@ -1098,6 +1100,9 @@
     <string name="pd_w_form_title">Zaloguj się przez Steam</string>
     <string name="pd_w_copy_meta">Wybierz zip z RimWorld 1.7 na Linuksa (np. skopiowany z PC) albo instalator GOG na Linuksa (.sh), także kilka w jednym zipie. Aplikacja kopiuje go i instaluje, więc potrzebuje miejsca na plik i na grę.</string>
     <string name="pd_w_copy_pick">Wybierz plik</string>
+    <string name="pd_lm_title">Ten telefon ma %1$d GB pamięci RAM</string>
+    <string name="pd_lm_msg">RimWorld potrzebuje około %1$d GB, żeby działać dobrze. Przy mniejszej ilości może być wolny albo sam się zamykać. Jeśli mimo to spróbujesz, uruchomi się z mniejszymi obrazkami, które zajmują mniej pamięci.</string>
+    <string name="pd_lm_try">Spróbuj mimo to</string>
     <string name="pd_w_back">Wstecz</string>
     <string name="pd_w_approve_title">Zatwierdź w aplikacji Steam</string>
     <string name="pd_w_approve_meta">Na twoim telefonie czeka prośba o zalogowanie.</string>
@@ -1350,9 +1355,9 @@
     <string name="pd_set_crash_recovery">Proponuj przywrócenie po awarii</string>
     <string name="pd_set_seamless">Płynny start</string>
     <string name="pd_set_share_results">Udostępniaj, jak działa gra</string>
-    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie, czas gry i mody z Warsztatu. Bez nazw.</string>
+    <string name="pd_set_share_results_meta">Model telefonu, liczba klatek, zużycie pamięci, awarie, czas gry, mody z Warsztatu, czasy ładowania i kroki konfiguracji. Bez nazw.</string>
     <string name="pd_dr_ask_title">Udostępnić, jak gra działa na twoim telefonie?</string>
-    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i włączone mody z Warsztatu. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
+    <string name="pd_dr_ask_meta">To pomaga nam i innym graczom wiedzieć, na których telefonach gra działa dobrze. Po grze udostępnia model tego telefonu, chip, pamięć i wersję Androida oraz to, jak działała gra: liczbę klatek, zużycie pamięci, czas gry, awarie, wielkość kolonii i włączone mody z Warsztatu. Udostępnia też czasy ładowania i kroki konfiguracji gry: ile trwał każdy z nich i błędy. Bez nazw i kont. Możesz to wyłączyć w Ustawieniach.</string>
     <string name="pd_dr_ask_yes">Udostępniaj</string>
     <string name="pd_slow_title">Gra zwalnia? Spróbuj trybu Bateria</string>
     <string name="pd_slow_meta">Twoja ostatnia gra miała średnio %1$d fps i spadała do %2$d. Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
@@ -1362,7 +1367,7 @@
     <string name="pd_bw_title">Witaj w becie!</string>
     <string name="pd_bw_meta">Twoje gry pomagają nam sprawić, by Rimverse działał płynnie na każdym telefonie. Udostępnianie działania jest włączone.</string>
     <string name="pd_bw_game">Jak działa</string>
-    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody z Warsztatu</string>
+    <string name="pd_bw_game_meta">Liczba klatek, zużycie pamięci, awarie, czas gry, kolonia, mody z Warsztatu, czasy ładowania, kroki konfiguracji</string>
     <string name="pd_bw_phone">Twój telefon</string>
     <string name="pd_bw_phone_meta">Model, chip, grafika, pamięć, Android</string>
     <string name="pd_bw_never">Nigdy nie udostępniamy</string>
@@ -1371,8 +1376,8 @@
     <string name="pd_bw_yes">Zostaw włączone</string>
     <string name="pd_bw_no">Wyłącz</string>
     <string name="pd_bw_off_done">Udostępnianie wyłączone</string>
-    <string name="pd_dm_title">Mody z Warsztatu w twoich wynikach</string>
-    <string name="pd_dm_meta">Udostępniasz, jak działa gra. Wyniki mogą teraz też pokazywać, które mody z Warsztatu były włączone, żebyśmy wiedzieli, które mają lepiej działać na telefonach. Mody z innych miejsc nigdy nie są udostępniane.</string>
+    <string name="pd_dm_title">Nowości w tym, co udostępniasz</string>
+    <string name="pd_dm_meta">Udostępniasz, jak działa gra. Wyniki mogą teraz też pokazywać, które mody z Warsztatu były włączone, żebyśmy wiedzieli, które mają lepiej działać na telefonach. Mody z innych miejsc nigdy nie są udostępniane. Nowe są też czasy ładowania i kroki konfiguracji gry: ile trwał każdy z nich i błędy.</string>
     <string name="pd_rate_title">Jak działało?</string>
     <string name="pd_rate_meta">Jedno stuknięcie mówi nam, jak gra sprawowała się na tym telefonie.</string>
     <string name="pd_rate_good">🙂  Płynnie</string>
@@ -1382,6 +1387,15 @@
     <string name="pd_rate_bad_title">Przykro nam, że było słabo</string>
     <string name="pd_rate_bad_meta">Powiesz nam, co było nie tak? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_rate_bad_tell">Powiedz nam</string>
+    <string name="pd_stop_title">Dlaczego koniec?</string>
+    <string name="pd_stop_meta">To była krótka gra. Jedno stuknięcie powie nam, co poprawić. Pytamy tylko raz.</string>
+    <string name="pd_stop_slow">Za wolno</string>
+    <string name="pd_stop_small">Za małe, żeby czytać</string>
+    <string name="pd_stop_lost">Czegoś nie udało się znaleźć</string>
+    <string name="pd_stop_look">Tylko się rozglądam</string>
+    <string name="pd_stop_slow_meta">Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
+    <string name="pd_stop_small_meta">Wszystko można powiększyć w ustawieniach Mobile UI: Wygląd > Rozmiar interfejsu.</string>
+    <string name="pd_stop_lost_meta">Czego brakowało? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_crash_send">Wyślij, co się stało</string>
     <string name="pd_crash_send_meta">Log gry i szczegóły awarii trafiają na nasz Discord, pełne logi tylko do twórców</string>
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>
@@ -1800,8 +1814,6 @@
     <string name="pd_rb_wont_fix">Nie będzie naprawione</string>
     <string name="pd_rpi_last_game">Ostatnia gra</string>
     <string name="pd_rpi_last_game_val">Liczba klatek, pamięć i ostatnie ekrany</string>
-    <string name="pd_set_share_setup">Udostępniaj konfigurację i czasy ładowania</string>
-    <string name="pd_set_share_setup_meta">Który krok konfiguracji, ile trwał i błędy. Bez nazw.</string>
     <string name="pd_perf_try">Wypróbuj nowe przyspieszenia</string>
     <string name="pd_perf_try_meta">Co druga gra działa bez nich, żebyśmy mogli porównać.</string>
     <string name="pd_wd_title">Zaproponuj lepsze słowo</string>
