@@ -1715,13 +1715,15 @@ public class PremiumActivity extends AppCompatActivity {
         Sheet sh = new Sheet(this, getString(crash.title())).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(why)
                 .wide()   // sideways a narrow card with large text was all message, the rows out of sight
-                .cancelLabel(getString(crash.step.last() ? R.string.pd_x_close : R.string.pd_crash_not_now));
+                .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
         boolean usual = crash.step == FailedStarts.Step.USUAL;
         if (crash.step.light()) {
             sh.confirm(getString(R.string.pd_light_start), false, () -> play(null, CrashWatch.Run.LIGHT));
             if (crash.step == FailedStarts.Step.LIGHT_AGAIN) offerSearch(sh, crashed);
+        } else if (crash.step.last()) {
+            sh.ok(getString(R.string.pd_x_close), null);
         } else if (usual && autosave == null) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
             // Fewer mods always help against a memory kill, so the search would blame the wrong one.
