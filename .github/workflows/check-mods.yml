@@ -17,8 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: before, run: "51521070481", steps: "add:3625633526" }
-          - { part: after, run: "51522411236", steps: "add:3625633526,mods" }
+          - { part: skip, run: "51522829001", steps: "add:3625633526,add:3625633526,old:Palisade,rm:Log,add:3625633526,mods" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
