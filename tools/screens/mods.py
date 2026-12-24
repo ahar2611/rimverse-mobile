@@ -51,7 +51,8 @@ class Mods(Check):
         for _ in range(8):
             if self.tap("Add the whole collection") or self.tap("Add to my mods"):
                 break
-            time.sleep(3)
+            self.tap("Try again")
+            time.sleep(4)
         else:
             self.shot(tag + "-noadd")
             self.problem(tag, "no button to add it")
@@ -97,7 +98,14 @@ class Mods(Check):
         self.look("m", "en", "up", "1.0")
         self.stand_in()
         self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
+        self.sh("settings put global captive_portal_mode 0", check=False)   # the network counts as fine whatever Google says
         self.start(wait=8)
+        for _ in range(10):
+            said = self.sh("ping -c 1 -W 3 steamcommunity.com 2>&1 | head -2", check=False)
+            if "bytes" in said.lower() and "unknown" not in said.lower():
+                break
+            self.sh("cmd wifi set-wifi-enabled disabled; sleep 2; cmd wifi set-wifi-enabled enabled; sleep 6", check=False)
+        self.fact("network: %s | %s" % (said.replace("\n", " ")[:160], self.sh("dumpsys connectivity | grep -i 'active default network'", check=False)))
         for i, step in enumerate(self.a.steps.split(",")):
             what, _, arg = step.partition(":")
             tag = "%s-%d-%s" % (self.a.part, i + 1, what)
