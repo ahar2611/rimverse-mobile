@@ -309,15 +309,7 @@ class Check:
 
     def run(self):
         self.prepare()
-        if self.a.passes == "actions":
-            self.stand_in()
-            tag = "%s-en-up" % self.a.name
-            self.look(tag, "en", "up", "1.0")
-            self.start(wait=8)
-            self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
-            Actions(self, tag).run()
-            return
-        passes = [p.split(":") for p in self.a.passes.split(",")]
+        passes = [p.split(":") for p in self.a.passes.split(",") if p != "actions"]
         ways = sorted({p[1] for p in passes if p[0] == "en"})
         for way in ways:   # a new phone: nothing installed yet
             tag = "%s-en-%s" % (self.a.name, way)
@@ -339,6 +331,12 @@ class Check:
             self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="MEMORY")
             self.one_screen(tag, "crash-card", wait=8)
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
+        if "actions" in self.a.passes.split(","):   # last: it leaves the app changed
+            tag = "%s-en-up" % self.a.name
+            self.look(tag, "en", "up", "1.0")
+            self.start(wait=8)
+            self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
+            Actions(self, tag).run()
 
     def write(self, broke=None):
         with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:
@@ -361,7 +359,7 @@ def main():
     ap.add_argument("--minutes", type=int, default=20, help="stop after this long, keeping what is done")
     ap.add_argument("--size", required=True)
     ap.add_argument("--density", type=int, required=True)
-    ap.add_argument("--passes", required=True, help="language:up|wide:text size, comma separated; or: actions")
+    ap.add_argument("--passes", required=True, help="language:up|wide:text size, comma separated; actions presses buttons")
     ap.add_argument("--motion", action="store_true", help="leave animations on")
     ap.add_argument("--add-copy", default="add_copy", help="WelcomeActivity.EXTRA_ADD_COPY")
     c = Check(ap.parse_args())

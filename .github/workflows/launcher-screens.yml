@@ -65,9 +65,25 @@ jobs:
           [[ "$RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$REPO/actions/runs/$RUN" > run.json
           SHA=$(jq -r .head_sha run.json); EVENT=$(jq -r .event run.json); BRANCH=$(jq -r .head_branch run.json)
-          # Pull requests: everything the branch changes. Master: what the push's last commit changed.
+          say() { gh api "repos/$REPO/statuses/$SHA" -f state=success -f context="Launcher screens" -f description="$1" > /dev/null; }
+          # GitHub gives us 20 machines for everything: only the newest build of a branch is looked at.
+          if [ "$BY_HAND" != true ]; then
+            NEWER=$(gh api -X GET "repos/$REPO/actions/workflows/build.yml/runs" -f branch="$BRANCH" -f event="$EVENT" -F per_page=20 \
+              | jq --argjson me "$(jq .run_number run.json)" '[.workflow_runs[] | select(.run_number > $me and (.status != "completed" or .conclusion == "success"))] | length')
+            if [ "$NEWER" -gt 0 ]; then
+              say "A newer build is checked instead"
+              echo "go=false" | tee -a "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          # Pull requests: everything the branch changes. Master: everything since the last commit that was checked.
           if [ "$EVENT" = push ] && [ "$BRANCH" = master ]; then
-            NAME=master; RANGE="$SHA^...$SHA"
+            NAME=master; BASE="$SHA~20"
+            for c in $(gh api "repos/$REPO/commits?sha=$SHA&per_page=20" --jq '.[1:][].sha'); do
+              SAID=$(gh api "repos/$REPO/commits/$c/statuses" --jq '[.[] | select(.context == "Launcher screens")][0].description // ""')
+              case "$SAID" in ""|"A newer build"*|NOT*) ;; *) BASE=$c; break ;; esac
+            done
+            RANGE="$BASE...$SHA"
           else
             NAME=$(echo "$BRANCH" | tr -c 'A-Za-z0-9._\n' '-'); RANGE="master...$SHA"
           fi
@@ -75,28 +91,26 @@ jobs:
           GO=true
           if [ "$BY_HAND" != true ] && ! grep -qE '^app/(src/main/(java|res|assets|cpp|AndroidManifest)|build\.gradle)|^\.github/workflows/launcher-screens|^tools/(screens|textfit)/' files.txt; then
             GO=false
-            gh api "repos/$REPO/statuses/$SHA" -f state=success -f context="Launcher screens" \
-              -f description="Nothing in the launcher changed: not needed" > /dev/null
+            say "Nothing in the launcher changed: not needed"
           fi
           # Always English, German and Japanese; also the languages this change touches.
           ALL=en,de,fr,ru,es,pt-BR,zh-CN,ja,ko,pl,it,tr,uk,cs,zh-TW,sk,hu,nl,sv,nb,da,fi,el,ro,ca,et
           if [ "$LANGS" = all ]; then EXTRA=$ALL
           elif [ -n "$LANGS" ]; then EXTRA=$LANGS
           else EXTRA=$(sed -nE 's#^app/src/main/res/values-([a-z]{2})(-r([A-Z]{2}))?/.*#\1-\3#p' files.txt | sed 's/-$//' | sort -u | head -n 26 | paste -sd,); fi
-          # One emulator per walk, all at the same time.
+          # Two walks per emulator, the emulators at the same time.
           jq -cn --arg extra "$EXTRA" --arg all "$ALL" '
             ($all | split(",")) as $known
             | {name:"big", api:35, size:"1080x2340", density:420} as $big
             | {name:"small", api:35, size:"720x1520", density:320} as $small
-            | [ $big + {passes:"en:up:1.0"}, $big + {passes:"en:wide:1.0"}, $big + {passes:"de:up:1.3"},
-                $big + {passes:"de:wide:1.3"}, $big + {passes:"ja:up:1.3"},
-                $small + {passes:"en:up:1.0"}, $small + {passes:"de:up:1.3"}, $big + {passes:"actions"} ] as $always
+            | [ $big + {passes:"en:up:1.0,en:wide:1.0"}, $big + {passes:"de:up:1.3,de:wide:1.3"},
+                $big + {passes:"ja:up:1.3,actions"}, $small + {passes:"en:up:1.0,de:up:1.3"} ] as $always
             | [$extra | split(",")[] | select(. as $l | $known | index($l)) | select(. != "en") | . + ":up:1.0"] as $more
             | $always + [range(0; $more | length; 4) as $i | $big + {passes: ($more[$i:$i+4] | join(","))}]
             | to_entries | map(.value + {part: "\(.key + 1)-\(.value.name)", minutes: (15 + 8 * (.value.passes | split(",") | length))})' > devices.json
           if [ -n "$ONLY" ]; then
             NAME=partial
-            jq -c --arg only "$ONLY" 'map(select(.passes == $only))' devices.json > some.json && mv some.json devices.json
+            jq -c --arg only "$ONLY" '[map(select(.passes | split(",") | index($only)))[0] + {passes: $only}]' devices.json > some.json && mv some.json devices.json
           fi
           { echo "go=$GO"; echo "run=$RUN"; echo "sha=$SHA"; echo "name=$NAME"; echo "devices=$(cat devices.json)"; } | tee -a "$GITHUB_OUTPUT"
 
