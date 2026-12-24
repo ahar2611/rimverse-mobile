@@ -1378,6 +1378,7 @@
     <string name="pd_find_found">Nalezeno</string>
     <string name="pd_find_found_meta">%1$s rozbíjí hru. Bez něj ostatní módy fungují.</string>
     <string name="pd_find_found_two">%1$s rozbíjí hru společně s jiným módem. Bez něj ostatní módy fungují.</string>
+    <string name="pd_find_found_more">Tyto módy rozbíjejí hru: %1$s. Bez nich ostatní módy fungují.</string>
     <string name="pd_find_found_with">Vypne se s ním: %1$s.</string>
     <string name="pd_find_off">Vypnuto: %1$s. Znovu to můžeš zapnout na stránce Módy.</string>
     <string name="pd_find_nothere">Funguje se všemi tvými módy</string>

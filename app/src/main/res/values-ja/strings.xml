@@ -1300,6 +1300,7 @@
     <string name="pd_find_found">見つかりました</string>
     <string name="pd_find_found_meta">%1$s がゲームを壊しています。これを外すと、ほかの Mod は動きます。</string>
     <string name="pd_find_found_two">%1$s は、別の Mod と一緒だとゲームを壊します。これを外すと、ほかの Mod は動きます。</string>
+    <string name="pd_find_found_more">これらの Mod がゲームを壊しています：%1$s。外すと、ほかの Mod は動きます。</string>
     <string name="pd_find_found_with">一緒にオフになる Mod：%1$s。</string>
     <string name="pd_find_off">オフにしました：%1$s。Mod のページでまたオンにできます。</string>
     <string name="pd_find_nothere">すべての Mod で動きます</string>

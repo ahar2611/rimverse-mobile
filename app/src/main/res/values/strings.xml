@@ -1424,6 +1424,7 @@ In the cloud: %2$s
     <string name="pd_find_found">Found it</string>
     <string name="pd_find_found_meta">%1$s breaks the game. Without it, your other mods work.</string>
     <string name="pd_find_found_two">%1$s breaks the game together with another mod. Without it, your other mods work.</string>
+    <string name="pd_find_found_more">These mods break the game: %1$s. Without them, your other mods work.</string>
     <string name="pd_find_found_with">Goes off with it: %1$s.</string>
     <string name="pd_find_off">Switched off: %1$s. You can switch it on again on the Mods page.</string>
     <string name="pd_find_nothere">It works with all your mods</string>

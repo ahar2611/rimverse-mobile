@@ -108,6 +108,7 @@
     <string name="pd_find_found">Encontrado</string>
     <string name="pd_find_found_meta">%1$s quebra o jogo. Sem ele, os seus outros mods funcionam.</string>
     <string name="pd_find_found_two">%1$s quebra o jogo junto com outro mod. Sem ele, os seus outros mods funcionam.</string>
+    <string name="pd_find_found_more">Estes mods quebram o jogo: %1$s. Sem eles, os seus outros mods funcionam.</string>
     <string name="pd_find_found_with">Desliga junto: %1$s.</string>
     <string name="pd_find_off">Desligado: %1$s. Você pode ligar de novo na página Mods.</string>
     <string name="pd_find_nothere">Funciona com todos os seus mods</string>

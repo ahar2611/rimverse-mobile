@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Gefunden</string>
     <string name="pd_find_found_meta">%1$s macht das Spiel kaputt. Ohne diese Mod funktionieren deine anderen Mods.</string>
     <string name="pd_find_found_two">%1$s macht das Spiel zusammen mit einer anderen Mod kaputt. Ohne diese Mod funktionieren deine anderen Mods.</string>
+    <string name="pd_find_found_more">Diese Mods machen das Spiel kaputt: %1$s. Ohne sie funktionieren deine anderen Mods.</string>
     <string name="pd_find_found_with">Geht mit aus: %1$s.</string>
     <string name="pd_find_off">Ausgeschaltet: %1$s. Auf der Seite Mods kannst du das wieder einschalten.</string>
     <string name="pd_find_nothere">Es funktioniert mit allen deinen Mods</string>

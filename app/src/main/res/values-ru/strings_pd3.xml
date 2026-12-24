@@ -114,6 +114,7 @@
     <string name="pd_find_found">Нашли</string>
     <string name="pd_find_found_meta">%1$s ломает игру. Без него остальные моды работают.</string>
     <string name="pd_find_found_two">%1$s ломает игру вместе с другим модом. Без него остальные моды работают.</string>
+    <string name="pd_find_found_more">Эти моды ломают игру: %1$s. Без них остальные моды работают.</string>
     <string name="pd_find_found_with">Вместе с ним выключится: %1$s.</string>
     <string name="pd_find_off">Выключено: %1$s. Включить снова можно на странице «Моды».</string>
     <string name="pd_find_nothere">Со всеми твоими модами работает</string>

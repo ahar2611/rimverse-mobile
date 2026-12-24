@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Leitud</string>
     <string name="pd_find_found_meta">%1$s lõhub mängu. Ilma selleta sinu teised modid töötavad.</string>
     <string name="pd_find_found_two">%1$s lõhub mängu koos ühe teise modiga. Ilma selleta sinu teised modid töötavad.</string>
+    <string name="pd_find_found_more">Need modid lõhuvad mängu: %1$s. Ilma nendeta sinu teised modid töötavad.</string>
     <string name="pd_find_found_with">Koos sellega lülitub välja: %1$s.</string>
     <string name="pd_find_off">Välja lülitatud: %1$s. Saad selle modide lehel uuesti sisse lülitada.</string>
     <string name="pd_find_nothere">See töötab kõigi sinu modidega</string>

@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Löytyi</string>
     <string name="pd_find_found_meta">%1$s rikkoo pelin. Ilman sitä muut modisi toimivat.</string>
     <string name="pd_find_found_two">%1$s rikkoo pelin yhdessä toisen modin kanssa. Ilman sitä muut modisi toimivat.</string>
+    <string name="pd_find_found_more">Nämä modit rikkovat pelin: %1$s. Ilman niitä muut modisi toimivat.</string>
     <string name="pd_find_found_with">Sen mukana pois päältä: %1$s.</string>
     <string name="pd_find_off">Pois päältä: %1$s. Voit laittaa sen takaisin päälle Modit-sivulla.</string>
     <string name="pd_find_nothere">Se toimii kaikilla modeillasi</string>

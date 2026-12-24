@@ -271,12 +271,15 @@ final class FindMod {
                         .other(a.getString(R.string.pd_x_close), this::end)
                         .confirm(a.getString(R.string.pd_set_report), false, () -> { end(); a.openReportForm(null); }).show();
             } else {
-                StringBuilder m = new StringBuilder(a.getString(s.together ? R.string.pd_find_found_two : R.string.pd_find_found_meta, names(s.one)));
+                List<String> bad = new ArrayList<>(s.before);
+                bad.addAll(s.one);
+                StringBuilder m = new StringBuilder(a.getString(!s.before.isEmpty() ? R.string.pd_find_found_more
+                        : s.together ? R.string.pd_find_found_two : R.string.pd_find_found_meta, names(bad)));
                 List<String> more = new ArrayList<>(s.off());
-                more.removeAll(s.one);
+                more.removeAll(bad);
                 if (!more.isEmpty()) m.append("\n\n").append(a.getString(R.string.pd_find_found_with, names(more)));
                 Sheet sh = sheet(R.string.pd_find_found, m);
-                for (String id : s.one) {
+                for (String id : bad) {
                     long ws = ModListLink.workshopId(mods.get(id));
                     if (ws > 0) sh.item(R.drawable.ic_pd_s_open, a.getString(R.string.pd_mf_open_desc, name(id)),
                             () -> a.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + ws));

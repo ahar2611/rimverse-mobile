@@ -65,7 +65,9 @@ final class ModSearch {
     List<String> one = new ArrayList<>();
     /** {@link #one} breaks it only together with another mod. */
     boolean together;
-    /** Found before {@link #one}, with what needs them: off for good. */
+    /** Broke it too and were found before {@link #one}. */
+    List<String> before = new ArrayList<>();
+    /** {@link #before} and what needs them: off for good. */
     private Set<String> out = new LinkedHashSet<>();
     private List<String> suspects = new ArrayList<>();
     /** What is on in the next game. */
@@ -195,6 +197,7 @@ final class ModSearch {
         if (step == Step.ASK_TOGETHER) {
             nextTogether();
         } else if (step == Step.ASK_SECOND) {
+            before.addAll(one);
             out.addAll(gone(one));
             one.clear();
             together = false;
@@ -315,6 +318,7 @@ final class ModSearch {
         o.addProperty("games", games);
         o.add("one", array(one));
         o.addProperty("together", together);
+        o.add("before", array(before));
         o.add("out", array(out));
         o.add("suspects", array(suspects));
         o.add("on", array(on));
@@ -342,6 +346,7 @@ final class ModSearch {
             s.games = o.get("games").getAsInt();
             s.one = strings(o.get("one"));
             s.together = o.get("together").getAsBoolean();
+            s.before = strings(o.get("before"));
             s.out = new LinkedHashSet<>(strings(o.get("out")));
             s.suspects = strings(o.get("suspects"));
             s.on = new LinkedHashSet<>(strings(o.get("on")));

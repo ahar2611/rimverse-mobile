@@ -1330,6 +1330,7 @@
     <string name="pd_find_found">找到了</string>
     <string name="pd_find_found_meta">%1$s 會讓遊戲出錯。去掉它後，你的其他模組都正常。</string>
     <string name="pd_find_found_two">%1$s 與另一個模組一起會讓遊戲出錯。去掉它後，你的其他模組都正常。</string>
+    <string name="pd_find_found_more">這些模組會讓遊戲出錯：%1$s。去掉它們後，你的其他模組都正常。</string>
     <string name="pd_find_found_with">會一起關閉：%1$s。</string>
     <string name="pd_find_off">已關閉：%1$s。你可以在模組頁面重新開啟。</string>
     <string name="pd_find_nothere">使用全部模組也正常</string>

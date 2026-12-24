@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Trobat</string>
     <string name="pd_find_found_meta">%1$s fa fallar el joc. Sense ell, els altres mods funcionen.</string>
     <string name="pd_find_found_two">%1$s fa fallar el joc juntament amb un altre mod. Sense ell, els altres mods funcionen.</string>
+    <string name="pd_find_found_more">Aquests mods fan fallar el joc: %1$s. Sense ells, els altres mods funcionen.</string>
     <string name="pd_find_found_with">Es desactiva amb ell: %1$s.</string>
     <string name="pd_find_off">Desactivat: %1$s. El pots tornar a activar a la pàgina Mods.</string>
     <string name="pd_find_nothere">Funciona amb tots els teus mods</string>

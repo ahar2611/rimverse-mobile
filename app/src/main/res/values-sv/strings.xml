@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Hittad</string>
     <string name="pd_find_found_meta">%1$s förstör spelet. Utan den fungerar dina andra moddar.</string>
     <string name="pd_find_found_two">%1$s förstör spelet ihop med en annan modd. Utan den fungerar dina andra moddar.</string>
+    <string name="pd_find_found_more">De här moddarna förstör spelet: %1$s. Utan dem fungerar dina andra moddar.</string>
     <string name="pd_find_found_with">Stängs av med den: %1$s.</string>
     <string name="pd_find_off">Avstängd: %1$s. Du kan slå på den igen på sidan Moddar.</string>
     <string name="pd_find_nothere">Det fungerar med alla dina moddar</string>

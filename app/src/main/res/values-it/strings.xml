@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Trovato</string>
     <string name="pd_find_found_meta">%1$s rompe il gioco. Senza, gli altri tuoi mod funzionano.</string>
     <string name="pd_find_found_two">%1$s rompe il gioco insieme a un altro mod. Senza, gli altri tuoi mod funzionano.</string>
+    <string name="pd_find_found_more">Questi mod rompono il gioco: %1$s. Senza, gli altri tuoi mod funzionano.</string>
     <string name="pd_find_found_with">Si disattiva insieme: %1$s.</string>
     <string name="pd_find_off">Disattivato: %1$s. Puoi riattivarlo nella pagina Mod.</string>
     <string name="pd_find_nothere">Funziona con tutti i tuoi mod</string>

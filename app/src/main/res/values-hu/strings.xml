@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Megvan</string>
     <string name="pd_find_found_meta">A(z) %1$s elrontja a játékot. Nélküle a többi modod működik.</string>
     <string name="pd_find_found_two">A(z) %1$s egy másik moddal együtt elrontja a játékot. Nélküle a többi modod működik.</string>
+    <string name="pd_find_found_more">Ezek a modok elrontják a játékot: %1$s. Nélkülük a többi modod működik.</string>
     <string name="pd_find_found_with">Vele együtt kikapcsol: %1$s.</string>
     <string name="pd_find_off">Kikapcsolva: %1$s. A Modok oldalon újra bekapcsolhatod.</string>
     <string name="pd_find_nothere">Minden mododdal működik</string>

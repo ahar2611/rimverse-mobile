@@ -1378,6 +1378,7 @@
     <string name="pd_find_found">Znaleziono</string>
     <string name="pd_find_found_meta">%1$s psuje grę. Bez niego pozostałe mody działają.</string>
     <string name="pd_find_found_two">%1$s psuje grę razem z innym modem. Bez niego pozostałe mody działają.</string>
+    <string name="pd_find_found_more">Te mody psują grę: %1$s. Bez nich pozostałe mody działają.</string>
     <string name="pd_find_found_with">Wyłączy się razem z nim: %1$s.</string>
     <string name="pd_find_off">Wyłączono: %1$s. Możesz to włączyć z powrotem na stronie Mody.</string>
     <string name="pd_find_nothere">Działa ze wszystkimi twoimi modami</string>

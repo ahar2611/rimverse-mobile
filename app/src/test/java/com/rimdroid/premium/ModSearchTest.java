@@ -125,6 +125,9 @@ public class ModSearchTest {
             ModSearch s = play(ModSearch.start(mods, needs, null, false), mods, bad(a, b));
             assertEquals(ModSearch.Step.FOUND, s.step);
             assertEquals(new HashSet<>(Arrays.asList(a, b)), s.off());
+            List<String> named = new ArrayList<>(s.before);
+            named.addAll(s.one);
+            assertEquals("both are named", s.off(), new HashSet<>(named));
         }
     }
 

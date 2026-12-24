@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Gevonden</string>
     <string name="pd_find_found_meta">%1$s maakt het spel kapot. Zonder die mod werken je andere mods.</string>
     <string name="pd_find_found_two">%1$s maakt het spel samen met een andere mod kapot. Zonder die mod werken je andere mods.</string>
+    <string name="pd_find_found_more">Deze mods maken het spel kapot: %1$s. Zonder die mods werken je andere mods.</string>
     <string name="pd_find_found_with">Gaat mee uit: %1$s.</string>
     <string name="pd_find_off">Uitgezet: %1$s. Je kunt dat weer aanzetten op de pagina Mods.</string>
     <string name="pd_find_nothere">Het werkt met al je mods</string>

@@ -1300,6 +1300,7 @@
     <string name="pd_find_found">찾았습니다</string>
     <string name="pd_find_found_meta">%1$s 모드가 게임을 고장 냅니다. 이 모드가 없으면 나머지 모드는 잘 됩니다.</string>
     <string name="pd_find_found_two">%1$s 모드가 다른 모드와 함께 게임을 고장 냅니다. 이 모드가 없으면 나머지 모드는 잘 됩니다.</string>
+    <string name="pd_find_found_more">이 모드들이 게임을 고장 냅니다: %1$s. 이 모드들이 없으면 나머지 모드는 잘 됩니다.</string>
     <string name="pd_find_found_with">함께 꺼지는 모드: %1$s.</string>
     <string name="pd_find_off">껐습니다: %1$s. 모드 페이지에서 다시 켤 수 있습니다.</string>
     <string name="pd_find_nothere">모든 모드로 잘 됩니다</string>

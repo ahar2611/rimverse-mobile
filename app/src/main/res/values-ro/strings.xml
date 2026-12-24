@@ -1352,6 +1352,7 @@
     <string name="pd_find_found">Găsit</string>
     <string name="pd_find_found_meta">%1$s strică jocul. Fără el, celelalte moduri merg.</string>
     <string name="pd_find_found_two">%1$s strică jocul împreună cu alt mod. Fără el, celelalte moduri merg.</string>
+    <string name="pd_find_found_more">Aceste moduri strică jocul: %1$s. Fără ele, celelalte moduri merg.</string>
     <string name="pd_find_found_with">Se oprește odată cu el: %1$s.</string>
     <string name="pd_find_off">Oprit: %1$s. Îl poți porni din nou în pagina Moduri.</string>
     <string name="pd_find_nothere">Merge cu toate modurile tale</string>

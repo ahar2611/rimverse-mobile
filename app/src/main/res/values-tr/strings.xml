@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Bulundu</string>
     <string name="pd_find_found_meta">%1$s oyunu bozuyor. Onsuz diğer modların çalışıyor.</string>
     <string name="pd_find_found_two">%1$s başka bir modla birlikte oyunu bozuyor. Onsuz diğer modların çalışıyor.</string>
+    <string name="pd_find_found_more">Bu modlar oyunu bozuyor: %1$s. Onlarsız diğer modların çalışıyor.</string>
     <string name="pd_find_found_with">Onunla birlikte kapanır: %1$s.</string>
     <string name="pd_find_off">Kapatıldı: %1$s. Modlar sayfasında yeniden açabilirsin.</string>
     <string name="pd_find_nothere">Bütün modlarınla çalışıyor</string>

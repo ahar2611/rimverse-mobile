@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Funnet</string>
     <string name="pd_find_found_meta">%1$s ødelegger spillet. Uten den virker de andre modene dine.</string>
     <string name="pd_find_found_two">%1$s ødelegger spillet sammen med en annen mod. Uten den virker de andre modene dine.</string>
+    <string name="pd_find_found_more">Disse modene ødelegger spillet: %1$s. Uten dem virker de andre modene dine.</string>
     <string name="pd_find_found_with">Slås av sammen med den: %1$s.</string>
     <string name="pd_find_off">Slått av: %1$s. Du kan slå den på igjen på siden Moder.</string>
     <string name="pd_find_nothere">Det virker med alle modene dine</string>

@@ -1378,6 +1378,7 @@
     <string name="pd_find_found">Знайдено</string>
     <string name="pd_find_found_meta">%1$s ламає гру. Без нього решта модів працює.</string>
     <string name="pd_find_found_two">%1$s ламає гру разом з іншим модом. Без нього решта модів працює.</string>
+    <string name="pd_find_found_more">Ці моди ламають гру: %1$s. Без них решта модів працює.</string>
     <string name="pd_find_found_with">Разом із ним вимкнеться: %1$s.</string>
     <string name="pd_find_off">Вимкнено: %1$s. Увімкнути знову можна на сторінці «Моди».</string>
     <string name="pd_find_nothere">З усіма твоїми модами працює</string>

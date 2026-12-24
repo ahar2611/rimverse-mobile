@@ -1326,6 +1326,7 @@
     <string name="pd_find_found">Fundet</string>
     <string name="pd_find_found_meta">%1$s ødelægger spillet. Uden det virker dine andre mods.</string>
     <string name="pd_find_found_two">%1$s ødelægger spillet sammen med et andet mod. Uden det virker dine andre mods.</string>
+    <string name="pd_find_found_more">Disse mods ødelægger spillet: %1$s. Uden dem virker dine andre mods.</string>
     <string name="pd_find_found_with">Slås fra sammen med det: %1$s.</string>
     <string name="pd_find_off">Slået fra: %1$s. Du kan slå det til igen på siden Mods.</string>
     <string name="pd_find_nothere">Det virker med alle dine mods</string>

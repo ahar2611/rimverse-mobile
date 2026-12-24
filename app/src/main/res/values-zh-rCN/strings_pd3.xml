@@ -105,6 +105,7 @@
     <string name="pd_find_found">找到了</string>
     <string name="pd_find_found_meta">%1$s 会让游戏出错。去掉它后，你的其他模组都正常。</string>
     <string name="pd_find_found_two">%1$s 与另一个模组一起会让游戏出错。去掉它后，你的其他模组都正常。</string>
+    <string name="pd_find_found_more">这些模组会让游戏出错：%1$s。去掉它们后，你的其他模组都正常。</string>
     <string name="pd_find_found_with">会一起关闭：%1$s。</string>
     <string name="pd_find_off">已关闭：%1$s。你可以在模组页面重新开启。</string>
     <string name="pd_find_nothere">使用全部模组也正常</string>
