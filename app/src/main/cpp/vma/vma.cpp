@@ -213,7 +213,10 @@ std::mutex g_mu;
 std::unordered_map<VmaAllocation, Rec> g_live;
 VmaAllocator g_allocator;
 uint64_t g_lastLogMs, g_firstLogMs;
-VkDeviceSize g_peak;
+VkDeviceSize g_peak;                      // the most that was live at once, counted at every change
+VkDeviceSize g_liveBytes, g_uploadBytes;  // now
+VkDeviceSize g_topLive, g_topUploads;     // the most since the last report
+VkDeviceSize g_peakUploads;
 int g_bigLogged;
 
 uint64_t nowMs() {
@@ -295,7 +298,6 @@ void summary(bool force) {
             g.bytes += r.bytes; g.count++;
         }
     }
-    if (total > g_peak) g_peak = total;
     VkDeviceSize blocks = 0, inBlocks = 0;
     if (g_allocator) {
         VmaTotalStatistics st;
@@ -327,6 +329,29 @@ void summary(bool force) {
                         mb(kind[BUFFER] + kind[BUFFER_MEMORY]), mb(kind[RAW]));
     for (const auto& g : buffers)
         __android_log_print(ANDROID_LOG_INFO, TAG, "  buffers %-19s %5u MB  %5u buffers", g.first.c_str(), mb(g.second.bytes), g.second.count);
+    // Between two of these reports a lot comes and goes while the game loads, so the highest value is counted, not sampled.
+    __android_log_print(ANDROID_LOG_INFO, TAG, "  most since the last report: live %u MB, uploads %u MB | since the start: uploads %u MB",
+                        mb(g_topLive), mb(g_topUploads), mb(g_peakUploads));
+    g_topLive = g_liveBytes;
+    g_topUploads = g_uploadBytes;
+}
+
+bool isUpload(const Rec& r) { return r.kind == BUFFER && !strcmp(bufferRole(r.usage), "staging (upload)"); }
+
+// Caller holds g_mu.
+void count(const Rec& r, bool made) {
+    if (!made) {
+        g_liveBytes -= r.bytes;
+        if (isUpload(r)) g_uploadBytes -= r.bytes;
+        return;
+    }
+    g_liveBytes += r.bytes;
+    g_topLive = std::max(g_topLive, g_liveBytes);
+    g_peak = std::max(g_peak, g_liveBytes);
+    if (!isUpload(r)) return;
+    g_uploadBytes += r.bytes;
+    g_topUploads = std::max(g_topUploads, g_uploadBytes);
+    g_peakUploads = std::max(g_peakUploads, g_uploadBytes);
 }
 
 void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCreateInfo* image, uint32_t bufferUsage) {
@@ -348,7 +373,10 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
     }
     std::lock_guard<std::mutex> lock(g_mu);
     g_allocator = allocator;
+    auto old = g_live.find(a);
+    if (old != g_live.end()) count(old->second, false);
     g_live[a] = r;
+    count(r, true);
     if (image && (r.width >= 4096 || r.height >= 4096) && g_bigLogged < 60) {
         g_bigLogged++;
         const char* n = formatName(r.format);
@@ -361,7 +389,11 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
 void untrack(VmaAllocation a) {
     if (!a) return;
     std::lock_guard<std::mutex> lock(g_mu);
-    g_live.erase(a);
+    auto it = g_live.find(a);
+    if (it != g_live.end()) {
+        count(it->second, false);
+        g_live.erase(it);
+    }
     summary(false);
 }
 
