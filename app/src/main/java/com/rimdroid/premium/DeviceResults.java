@@ -49,6 +49,10 @@ public final class DeviceResults {
     /** "How did it run?" at most once in this long, and never after 3 closes in a row without a face. */
     private static final long RATING_GAP = 20L * 3600_000;
     private static final int MIN_MINUTES = 5;
+    /** D17: "What made you stop?" was shown (once per phone, ever), and whether a 5+ minute game was ever counted. */
+    private static final String KEY_STOP_ASKED = "pd_why_left_asked";
+    private static final String KEY_HAD_LONG = "pd_device_results_had_long";
+    private static final int STOP_MINUTES = 3;
     /** Games of 5+ minutes before each ask (Lanney, Dec 13: every 3 games). */
     private static final int ASK_AFTER = 3;
 
@@ -57,16 +61,16 @@ public final class DeviceResults {
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
     /** On by default for beta installs (Dec 19, Lanney; the beta welcome says so, with a one-tap off). */
-    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta()); }
+    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, AppUpdate.beta() && !TestApp.ON); }
 
     static void setSwitchedOn(boolean on) {
         prefs().edit().putBoolean(KEY_ON, on).putBoolean(KEY_ASKED, true).apply();
-        // D15: every place that turns it on says that the Workshop mods are part of it.
-        if (on) PlayedMods.setTold();
+        // Every place that turns it on says that Workshop mods, loading times and setup steps are part of it.
+        if (on) PlayedMods.setTold(); else SetupReport.drop();
     }
 
     /** Whether the player has answered (Share, No thanks, or the Settings switch). */
-    static boolean answered() { return prefs().getBoolean(KEY_ASKED, false); }
+    static boolean answered() { return TestApp.ON || prefs().getBoolean(KEY_ASKED, false); }
 
     private static final String KEY_BETA_WELCOME = "pd_beta_welcome_shown";
 
@@ -76,7 +80,7 @@ public final class DeviceResults {
      * one-tap off. Someone who already switched sharing off in Settings keeps it off and isn't asked.
      */
     static boolean betaWelcomeDue() {
-        return AppUpdate.beta() && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
+        return AppUpdate.beta() && !TestApp.ON && !prefs().getBoolean(KEY_BETA_WELCOME, false) && prefs().getBoolean(KEY_ON, true);
     }
 
     static void betaWelcomeShown() {
@@ -84,11 +88,21 @@ public final class DeviceResults {
         PlayedMods.setTold();   // it names them, so no second sheet about it
     }
 
+    /**
+     * Whether a result may leave the phone. Sharing starts on in a beta, so nothing goes before the beta
+     * welcome, which says so and has the one-tap off, was seen and closed. Until then the result waits:
+     * an old one, from before an update, went out while the welcome was still on the screen (Dec 23).
+     * The questions after a game, whose answers go to us, wait with it.
+     */
+    static boolean mayGo(boolean switchedOn, boolean welcomeDue) { return switchedOn && !welcomeDue; }
+
+    private static boolean mayGo() { return mayGo(switchedOn(), betaWelcomeDue()); }
+
     /** The last game seen by {@link #afterGame}, to tell a later one from it. */
     static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
     /** "Not now": the count starts again, so the question comes back after 3 more games. */
-    static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
+    static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).putBoolean(KEY_HAD_LONG, true).apply(); }
 
     private static File sessionFile(Context c) { return new File(new File(c.getFilesDir(), "device-results"), "session.json"); }
 
@@ -307,13 +321,14 @@ public final class DeviceResults {
     // ---- Launcher side ----
 
     /** What Home shows after a game ({@link #afterGame}). */
-    static final int NOTHING = 0, ASK_SHARE = 1, ASK_RATING = 2;
+    static final int NOTHING = 0, ASK_SHARE = 1, ASK_RATING = 2, ASK_WHY_LEFT = 3;
 
     /**
      * After a game: counts the session, notes whether it ended in a crash (call
      * {@link CrashWatch#check} first), and sends it when the player shares results. Returns
      * ASK_SHARE when the one-time question should be shown now, ASK_RATING when "How did it run?"
-     * should be (answered or not: {@link #rated}). Call off the UI thread.
+     * should be (answered or not: {@link #rated}), ASK_WHY_LEFT after a very short first game
+     * ({@link #whyLeftDue}). Call off the UI thread.
      */
     static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
@@ -336,6 +351,7 @@ public final class DeviceResults {
         keepLastGame(s);
         boolean fresh = id != 0 && id != p.getLong(KEY_LAST_SEEN, 0);
         if (fresh) {
+            whyLeft = false;   // an earlier game's question is over
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
@@ -359,14 +375,39 @@ public final class DeviceResults {
         if (switchedOn()) {
             boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
             flush(c);
-            if (fresh && !crashed && minutes >= MIN_MINUTES && ratingDue()) {
+            if (fresh && !crashed && minutes >= MIN_MINUTES && mayGo() && ratingDue()) {
                 p.edit().putLong(KEY_RATING_AT, System.currentTimeMillis()).apply();
                 return ASK_RATING;
+            }
+            boolean hadLong = p.getInt(KEY_SESSIONS, 0) > 0 || p.getLong(KEY_RATING_AT, 0) > 0 || p.getBoolean(KEY_HAD_LONG, false);
+            if (whyLeftDue(fresh, crashed, minutes, hadLong, p.getBoolean(KEY_STOP_ASKED, false))) {
+                whyLeft = true;
+                return ASK_WHY_LEFT;
             }
             return NOTHING;
         }
         return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER ? ASK_SHARE : NOTHING;
     }
+
+    /**
+     * D17: the ones who leave early were never asked anything ("How did it run?" needs 5 minutes): 7 of the
+     * first 13 phones on beta.4. So after a game of under 3 minutes in a colony that didn't crash, on a phone
+     * that never had one of 5+ minutes, Home asks once why.
+     */
+    static boolean whyLeftDue(boolean fresh, boolean crashed, int minutes, boolean hadLongGame, boolean asked) {
+        return fresh && !crashed && minutes < STOP_MINUTES && !hadLongGame && !asked;
+    }
+
+    /** The question is due, or open on a screen that a turn of the phone is just rebuilding. */
+    private static volatile boolean whyLeft;
+
+    /** Its answer goes to us, so it too waits until the beta welcome was closed ({@link #mayGo}). */
+    static boolean whyLeft() { return whyLeft && mayGo(); }
+
+    /** On the screen now: never again on this phone, answered or not. */
+    static void whyLeftShown() { prefs().edit().putBoolean(KEY_STOP_ASKED, true).apply(); }
+
+    static void whyLeftClosed() { whyLeft = false; }
 
     private static long idOf(JsonObject session) { return session.has("session") ? session.get("session").getAsLong() : 0; }
 
@@ -589,7 +630,7 @@ public final class DeviceResults {
 
     /** Sends the waiting result if there is one and it may go. Call off the UI thread. */
     static synchronized void flush(Context c) {
-        if (!switchedOn() || InstanceShortcuts.isGameRunning(c)) return;
+        if (!mayGo() || InstanceShortcuts.isGameRunning(c)) return;
         File f = sessionFile(c);
         JsonObject s = readSession(c);
         if (s == null) return;
@@ -633,7 +674,7 @@ public final class DeviceResults {
     }
 
     /** True when a result is waiting to go (the job keeps retrying while this holds). */
-    static boolean waiting(Context c) { return switchedOn() && sessionFile(c).isFile(); }
+    static boolean waiting(Context c) { return mayGo() && sessionFile(c).isFile(); }
 
     /** What would be sent, phone details included: shown by "What gets shared". */
     static JsonObject payload(Context c, JsonObject session) {
@@ -662,8 +703,8 @@ public final class DeviceResults {
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
         PlayedMods.addTo(o, session, PlayedMods.told());
-        // Loading times have their own switch (off by default), next to the setup steps.
-        if (SetupReport.switchedOn())
+        // Loading times came later too, together with the setup steps ({@link SetupReport}).
+        if (PlayedMods.told())
             for (String k : new String[] { "menuSec", "colonySec" }) if (session.has(k)) o.add(k, session.get(k));
         // X8 phone classes: the raw chip id, the class it got and the preset and hitches it ran with,
         // for the weekly ranking that tunes phone-classes.json (contract: discord/data-api.md).
@@ -743,12 +784,20 @@ public final class DeviceResults {
             android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
             android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
             am.getMemoryInfo(mi);
-            double gb = mi.totalMem / 1e9;
-            for (int s : new int[] { 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32 }) if (gb <= s) return s;
-            return (int) Math.ceil(gb);
+            return soldGb(mi.totalMem);
         } catch (Throwable t) {
             return -1;
         }
+    }
+
+    /**
+     * The size as sold for the memory Android has. Counted in 1024s, like the chips: Android always has less than the
+     * chips hold, but in thousands a 4 GB phone can come out as 4.1 and would pass for a 6 GB one.
+     */
+    static int soldGb(long total) {
+        double gb = total / (double) (1L << 30);
+        for (int s : new int[] { 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32 }) if (gb <= s) return s;
+        return (int) Math.ceil(gb);
     }
 
     private static String cap(String s) {

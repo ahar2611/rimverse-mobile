@@ -76,12 +76,21 @@ final class HarmonyUpdate {
         return 0;
     }
 
+    /** The stamp in our Harmony folder: this and the version. */
+    static final String STAMP_START = "harmony@";
+
+    /** Whether the Harmony with this stamp is newer than {@code best}, the newest there is to put in (null: none). */
+    static boolean newerStamp(String stamp, String best) {
+        return stamp != null && stamp.startsWith(STAMP_START) && compare(stamp.substring(STAMP_START.length()), best) > 0;
+    }
+
     private static long num(String s) {
         try { return s.isEmpty() ? 0 : Long.parseLong(s); } catch (NumberFormatException e) { return 0; }
     }
 
     /** At most every 6 hours, off the main thread. {@code have}: the version the APK carries. */
     static void checkInBackground(Context context, String have) {
+        if (TestApp.ON) return;   // it runs what was put in
         Context app = context.getApplicationContext();
         SharedPreferences p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();

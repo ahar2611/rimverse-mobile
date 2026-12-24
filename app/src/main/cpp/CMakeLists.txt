@@ -190,6 +190,7 @@ endif()
 add_library(vulkan_wrapper SHARED
     vulkan_wrapper/vulkan_wrapper.c
     vulkan_wrapper/bctranscode.cpp
+    vulkan_wrapper/bcfast.cpp
     texcache/etcpak/ProcessRGB.cpp
     texcache/etcpak/Tables.cpp
     texcache/etcpak/Dither.cpp

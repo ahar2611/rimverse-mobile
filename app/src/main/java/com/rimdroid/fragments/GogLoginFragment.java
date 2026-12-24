@@ -180,6 +180,7 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                GogAuth.fitSignIn(view, url);
                 if (establishingSession && url != null && url.contains("gog.com")) finishSignIn();
             }
         });

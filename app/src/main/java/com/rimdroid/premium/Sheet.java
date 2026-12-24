@@ -118,6 +118,18 @@ final class Sheet {
 
     /** Most of the screen, for a welcome with a picture: its content may take 0.8 of the height. */
     Sheet tall() { this.tall = true; return this; }
+
+    /** How wide a sheet is on an upright phone. */
+    static int portraitWidth(android.content.Context c) {
+        return Math.min(c.getResources().getDisplayMetrics().widthPixels - PdUi.dp(c, 24), PdUi.dp(c, 600));
+    }
+
+    /** How high what scrolls in a sheet may get. */
+    static int room(android.content.Context c, boolean tall) {
+        boolean port = PdUi.portrait(c);
+        return Math.round(c.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.7f : port ? 0.55f : 0.6f));
+    }
+
     private boolean tall;
 
     void dismiss() { if (shown != null) shown.dismiss(); }
@@ -188,7 +200,7 @@ final class Sheet {
 
         // A long message (a license, a list of mods) scrolls with the rows; a short one sits
         // under the title.
-        boolean longMessage = message != null && (message.length() > 220 || lines(message) > 4);
+        boolean longMessage = message != null && (length(message) > 220 || lines(message) > 4);
         int icon = headIcon != 0 ? headIcon : confirmDanger ? R.drawable.ic_pd_s_alert : 0;
         int tint = headIcon != 0 ? (headTint == TINT_AMBER ? PdUi.AMBER : headTint) : TINT_WARN;
         if (title != null || (message != null && !longMessage)) {
@@ -314,11 +326,14 @@ final class Sheet {
             PdUi.fadeV(sv);   // the full fade (Lanney: rows fade out under the header, never cut)
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.addView(body);
-            int max = Math.round(a.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));
+            int max = room(a, tall);
             // Weighted: with little room (the keyboard is up) this part gives way, never the buttons.
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
         }
 
+        int screen = a.getResources().getDisplayMetrics().widthPixels;
+        int width = port ? portraitWidth(a)
+                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
         if (confirm != null || menu) {
             LinearLayout bar = new LinearLayout(a);
             bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -341,8 +356,19 @@ final class Sheet {
                     if (onConfirm != null) onConfirm.run();
                 });
                 LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, dp(52), 1f);
-                if (!single) glp.setMarginStart(dp(10));
-                bar.addView(go, glp);
+                int half = (width - card.getPaddingLeft() - card.getPaddingRight() - dp(10)) / 2;
+                TextView cancel = (TextView) bar.getChildAt(0);
+                if (cancel != null && !typing && (cut(cancel, half) || cut(go, half))) {
+                    // A label too long for half the width: one button above the other, the yes on top.
+                    bar.setOrientation(LinearLayout.VERTICAL);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, dp(52));
+                    clp.topMargin = dp(10);
+                    cancel.setLayoutParams(clp);
+                    bar.addView(go, 0, new LinearLayout.LayoutParams(-1, dp(52)));
+                } else {
+                    if (cancel != null) glp.setMarginStart(dp(10));
+                    bar.addView(go, glp);
+                }
                 okButton = go;
                 check();
             }
@@ -365,9 +391,6 @@ final class Sheet {
             }
         };
         root.setClipChildren(false);
-        int screen = a.getResources().getDisplayMetrics().widthPixels;
-        int width = port ? Math.min(screen - dp(24), dp(600))
-                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(width, -2,
                 port ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER);
         if (port) cl.bottomMargin = dp(12);
@@ -688,6 +711,13 @@ final class Sheet {
         return n;
     }
 
+    /** How long a text reads on the screen: Chinese, Japanese and Korean letters are about two others wide. */
+    static int length(CharSequence s) {
+        int n = 0;
+        for (int i = 0; i < s.length(); i++) n += s.charAt(i) >= 0x2E80 ? 2 : 1;
+        return n;
+    }
+
     private static int withAlpha(int color, float alpha) {
         return (Math.round(alpha * 255) << 24) | (color & 0x00FFFFFF);
     }
@@ -733,6 +763,13 @@ final class Sheet {
         b.setClickable(true);
         b.setFocusable(true);
         return b;
+    }
+
+    /** Whether a button this wide would cut its label even at the smallest size it shrinks to. */
+    private static boolean cut(TextView b, int width) {
+        android.text.TextPaint small = new android.text.TextPaint(b.getPaint());
+        small.setTextSize(b.getAutoSizeMinTextSize());
+        return small.measureText(b.getText().toString()) > width - b.getPaddingLeft() - b.getPaddingRight();
     }
 
     /** Portrait: rises from below on Smooth; landscape: grows in from a touch smaller, fading in. */

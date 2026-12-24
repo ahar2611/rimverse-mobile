@@ -338,6 +338,7 @@ internal static class StartupHook
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidLaxDynamicMethods.Install(a, Log);
             RimDroidLaxCallvirt.Install(a, Log);
+            RimDroidLaxStack.Install(a, Log);
             RimDroidSkipRuntimeIL.Install(a, Log);
             RimDroidSkipLooseHarmony.Install(a, Log);
             RimDroidQuietFieldInjection.Install(a, Log);
@@ -424,6 +425,8 @@ internal static class StartupHook
     //   0 = no placement/drag designator active
     //   1 = single-tile Designator_Place (DraggableDimensions == 0): slide hovers ghost, tap places
     //   2 = draggable Designator (DraggableDimensions > 0): slide holds Left Mouse Button to drag line/box
+    //   3 = nothing placed, and a window lies under the pointer: a slide there is the window's (its
+    //       sliders and drags take the left button only), also with "Drag the map with a finger to pan" on
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     delegate int PollPlacingFn();
 
@@ -445,6 +448,10 @@ internal static class StartupHook
     static Type dropdownType;
     static object cachedDm;
     static Func<object> getSelectedDesignator;
+    static Func<object> getWindowStack;
+    static MethodInfo windowAt, pointerPos;
+    static object cachedStack;
+    static Func<bool> mouseOverWindow;
     static object cachedDes;
     static int cachedMode;
     static Func<float> getCurUICellSize;
@@ -502,8 +509,14 @@ internal static class StartupHook
                 intVecZField = iv3Type?.GetField("z", BindingFlags.Public | BindingFlags.Instance);
             }
             catch { }
+            // Not WindowStack.MouseObscuredNow: between frames that still has the last frame's pointer.
+            MethodInfo stackGet = find.GetProperty("WindowStack", BindingFlags.Public | BindingFlags.Static)?.GetGetMethod();
+            pointerPos = a.GetType("Verse.UI", false)?.GetProperty("MousePositionOnUIInverted", BindingFlags.Public | BindingFlags.Static)?.GetGetMethod();
+            if (stackGet != null && pointerPos != null)
+                windowAt = stackGet.ReturnType.GetMethod("GetWindowAt", BindingFlags.Public | BindingFlags.Instance, null, new[] { pointerPos.ReturnType }, null);
+            if (windowAt != null) getWindowStack = (Func<object>)Delegate.CreateDelegate(typeof(Func<object>), stackGet);
             placingBound = true;
-            Log(4, "designator placement query bound (" + name + ", drawStyle=" + (styleGet != null) + ")");
+            Log(4, "designator placement query bound (" + name + ", drawStyle=" + (styleGet != null) + ", windows=" + (getWindowStack != null) + ")");
         }
         catch (Exception e)
         {
@@ -594,6 +607,43 @@ internal static class StartupHook
     }
 
     static int PollPlacing()
+    {
+        int mode = PlacingMode();
+        return mode == 0 && PointerOverWindow() ? 3 : mode;
+    }
+
+    static bool PointerOverWindow()
+    {
+        if (getWindowStack == null) return false;
+        try
+        {
+            object stack = getWindowStack();
+            if (stack == null) return false;
+            if (!object.ReferenceEquals(stack, cachedStack))
+            {
+                cachedStack = stack;
+                mouseOverWindow = (Func<bool>)typeof(StartupHook).GetMethod(nameof(OverWindow), BindingFlags.NonPublic | BindingFlags.Static)
+                    .MakeGenericMethod(pointerPos.ReturnType).Invoke(null, new[] { stack });
+            }
+            return mouseOverWindow();
+        }
+        catch (Exception e)
+        {
+            getWindowStack = null;   // not again every frame: a slide with panning on pans everywhere, as before
+            Log(5, "window under the pointer: " + (e.InnerException ?? e).Message);
+            return false;
+        }
+    }
+
+    // Typed delegates over the game's own Vector2, so asking every frame allocates nothing.
+    static Func<bool> OverWindow<TPoint>(object stack)
+    {
+        Func<TPoint, object> at = (Func<TPoint, object>)Delegate.CreateDelegate(typeof(Func<TPoint, object>), stack, windowAt);
+        Func<TPoint> pointer = (Func<TPoint>)Delegate.CreateDelegate(typeof(Func<TPoint>), pointerPos);
+        return () => at(pointer()) != null;
+    }
+
+    static int PlacingMode()
     {
         if (!placingBound) return 0;
         try

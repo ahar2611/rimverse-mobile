@@ -199,10 +199,12 @@ public class InstanceSettings {
      * low-memory killer on an 8 GB phone with a big mod list (TECNO, 86 mods, 2026-10-11), and it
      * costs nothing visible. An instance played before the default changed keeps what it had (No),
      * stored the first time it is asked, so it never changes behind the player's back.
+     * Ultra low where the phone has too little memory and its player tries anyway (LowMemory).
      */
     public int getTexTier() {
         if (p.contains(pfx + "tex_tier")) return p.getInt(pfx + "tex_tier", TEX_LOW);
-        int tier = hasBeenPlayed() ? TEX_NONE : TEX_LOW;
+        int tier = hasBeenPlayed() ? TEX_NONE
+                : com.rimdroid.premium.LowMemory.tries() ? TEX_ULTRA : TEX_LOW;
         setTexTier(tier);
         return tier;
     }

@@ -1327,8 +1327,8 @@ public class PremiumActivity extends AppCompatActivity {
             HomeModel shown = model;
             SeamlessStart.prepare(app, game, shown);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
-            // The pill gets a moment to settle before the game takes over.
-            long wait = Math.max(0, 560 - (android.os.SystemClock.uptimeMillis() - tapped));
+            // The pill takes its place (260 ms), then the game takes over.
+            long wait = Math.max(0, 300 - (android.os.SystemClock.uptimeMillis() - tapped));
             ui.postDelayed(() -> {
                 if (isFinishing()) return;
                 // Home dips smoothly to black, then the game opens on black: the turn to landscape
@@ -1460,11 +1460,13 @@ public class PremiumActivity extends AppCompatActivity {
             // How the game ended first: the session summary says whether it crashed.
             CrashWatch.Crash crash = CrashWatch.check(app);
             int next = DeviceResults.afterGame(app, gi);
+            if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
+                else if (next == DeviceResults.ASK_WHY_LEFT) onLiveScreen(a -> a.askWhyLeft(gi));
                 else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
@@ -1512,6 +1514,60 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
+    private boolean whyLeftSheet;
+
+    /**
+     * D17: "What made you stop?", once ever, after a very short first game (DeviceResults.whyLeftDue). One tap
+     * sends the answer on its own (the game's result has gone by then) and offers what helps with it.
+     */
+    private void askWhyLeft(GameInstance played) {
+        if (whyLeftSheet || !DeviceResults.whyLeft() || !PAGE_HOME.equals(page) || launching || sheetUp()
+                || InstanceShortcuts.isGameRunning(this)) return;   // still due when Home comes back
+        whyLeftSheet = true;
+        GameInstance gi = played != null ? played : instance();
+        android.content.Context app = getApplicationContext();
+        java.util.function.Consumer<String> send = why -> {
+            com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
+            extra.addProperty("stopped", why);
+            new Thread(() -> ReportSender.quick(app, gi, ReportSender.KIND_RATING, extra), "rd-why-left").start();
+        };
+        new Sheet(this, getString(R.string.pd_stop_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_stop_meta))
+                .item(getString(R.string.pd_stop_slow), () -> {
+                    send.accept("slow");
+                    if (PerfPreset.BATTERY.equals(PerfPreset.effective(this))) { say(getString(R.string.pd_rate_thanks), Haptics.SUCCESS); return; }
+                    new Sheet(this, getString(R.string.pd_slow_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                            .message(getString(R.string.pd_stop_slow_meta))
+                            .cancelLabel(getString(R.string.pd_crash_not_now))
+                            .confirm(getString(R.string.pd_slow_yes), false, () -> {
+                                PerfPreset.set(PerfPreset.BATTERY);
+                                say(getString(R.string.pd_slow_done), Haptics.SUCCESS);
+                            })
+                            .show();
+                })
+                .item(getString(R.string.pd_stop_small), () -> {
+                    send.accept("small");
+                    new Sheet(this, getString(R.string.pd_rate_thanks)).icon(R.drawable.ic_pd_s_info, Sheet.TINT_INFO)
+                            .message(getString(R.string.pd_stop_small_meta))
+                            .ok(getString(android.R.string.ok), null).show();
+                })
+                .item(getString(R.string.pd_stop_lost), () -> {
+                    send.accept("lost");
+                    new Sheet(this, getString(R.string.pd_rate_thanks)).icon(R.drawable.ic_pd_s_info, Sheet.TINT_INFO)
+                            .message(getString(R.string.pd_stop_lost_meta))
+                            .cancelLabel(getString(R.string.pd_crash_not_now))
+                            .confirm(getString(R.string.pd_rate_bad_tell), false, () -> openReportForm("ui"))
+                            .show();
+                })
+                .item(getString(R.string.pd_stop_look), () -> {
+                    send.accept("look");
+                    say(getString(R.string.pd_rate_thanks), Haptics.SUCCESS);
+                })
+                .onClose(() -> { whyLeftSheet = false; DeviceResults.whyLeftClosed(); })
+                .show();
+        DeviceResults.whyLeftShown();
+    }
+
     /**
      * Our answer to a report sent from this phone (Dec 21, Lanney: "do all"): asked for at most every 6
      * hours, and only when a report was sent in the last 60 days. Shown once on Home, never over
@@ -1553,17 +1609,19 @@ public class PremiumActivity extends AppCompatActivity {
                     DeviceResults.setSwitchedOn(false);
                     say(getString(R.string.pd_bw_off_done));
                 })
-                .confirm(getString(R.string.pd_bw_yes), false, () -> {
-                    DeviceResults.setSwitchedOn(true);
+                .confirm(getString(R.string.pd_bw_yes), false, () -> DeviceResults.setSwitchedOn(true))
+                .onClose(() -> {   // asked once it was closed: a screen that turns takes the sheet along
+                    DeviceResults.betaWelcomeShown();
+                    // What waited for this goes now, if sharing stayed on: a result, the steps of the setup.
+                    SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
-                .onClose(DeviceResults::betaWelcomeShown)   // asked once it was closed: a screen that turns takes the sheet along
                 .show();
     }
 
     /**
-     * D15: for people who share since before results named the Workshop mods. Keep it on adds them; closing
-     * the sheet leaves things as they were, without the mods ({@link PlayedMods#sheetDue}).
+     * D15: for people who share since before results named the Workshop mods, loading times and setup steps.
+     * Keep it on adds them; closing the sheet leaves things as they were ({@link PlayedMods#sheetDue}).
      */
     private void askPlayedMods(boolean afterGame) {
         if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
@@ -1581,6 +1639,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .confirm(getString(R.string.pd_bw_yes), false, () -> {
                     answered[0] = true;
                     DeviceResults.setSwitchedOn(true);
+                    SetupReport.flush(this);
                 })
                 .onClose(() -> { if (!answered[0]) PlayedMods.sheetClosed(game); })
                 .show();
@@ -1612,6 +1671,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .cancelLabel(getString(R.string.pd_crash_not_now))
                 .confirm(getString(R.string.pd_dr_ask_yes), false, () -> {
                     DeviceResults.setSwitchedOn(true);
+                    SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
                 .show();
@@ -1645,23 +1705,31 @@ public class PremiumActivity extends AppCompatActivity {
         send.setOnCheckedChangeListener((b, on) -> CrashWatch.setSends(on));
         android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
         row.setOnClickListener(v -> send.toggle());
-        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) {
-            // In the content, not one of the sheet's own rows: those close it, and closing it is an answer.
+        // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
+        // loaded its own model yet, and then nothing would be sent (launcher-1219c).
+        GameInstance gi = crashed != null ? crashed : instance();
+        // What helps after a memory kill, as switches and links in the card itself: the sheet's own rows
+        // close it, and closing it is an answer.
+        java.util.List<android.view.View> help = new java.util.ArrayList<>();
+        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
+        if (crash.cause != CrashWatch.Cause.OTHER && gi != null) {
+            com.rimdroid.InstanceSettings is = gi.settings();
+            if (CrashWatch.offersPictures(is.getTexTier() == com.rimdroid.InstanceSettings.TEX_ULTRA))
+                help.add(SettingsPage.smallPictures(this, is));
+        }
+        if (help.isEmpty()) {
+            sh.content(row);
+        } else {
             android.widget.LinearLayout rows = new android.widget.LinearLayout(this);
             rows.setOrientation(android.widget.LinearLayout.VERTICAL);
             // Closing the card sends what happened, so the switch for it has to be in sight without
             // scrolling: first where the screen is short.
             boolean port = PdUi.portrait(this);
             if (!port) PdUi.addRow(rows, row);
-            PdUi.addRow(rows, BackgroundLimit.row(this));
+            for (android.view.View h : help) PdUi.addRow(rows, h);
             if (port) PdUi.addRow(rows, row);
             sh.content(rows);
-        } else {
-            sh.content(row);
         }
-        // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
-        // loaded its own model yet, and then nothing would be sent (launcher-1219c).
-        GameInstance gi = crashed != null ? crashed : instance();
         android.content.Context app = getApplicationContext();
         sh.onClose(() -> {
             crashSheet = false;

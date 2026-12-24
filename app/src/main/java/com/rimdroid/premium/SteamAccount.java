@@ -42,6 +42,7 @@ public final class SteamAccount {
 
     /** The stored account, or null when signed out (or the stored token cannot be read). */
     public static synchronized SteamAccount load(Context context) {
+        if (TestApp.ON) return null;
         SharedPreferences p = prefs(context);
         String name = p.getString(K_NAME, null);
         String token = p.getString(K_TOKEN, null);
@@ -60,7 +61,7 @@ public final class SteamAccount {
     }
 
     public static boolean isSignedIn(Context context) {
-        return prefs(context).contains(K_TOKEN);
+        return !TestApp.ON && prefs(context).contains(K_TOKEN);
     }
 
     /** The account name alone, without decrypting anything (for display). */
@@ -69,7 +70,7 @@ public final class SteamAccount {
     }
 
     public static synchronized boolean save(Context context, String accountName, String refreshToken) {
-        if (accountName == null || refreshToken == null || refreshToken.isEmpty()) return false;
+        if (TestApp.ON || accountName == null || refreshToken == null || refreshToken.isEmpty()) return false;
         try {
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.ENCRYPT_MODE, key());

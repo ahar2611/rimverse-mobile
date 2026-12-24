@@ -23,7 +23,12 @@ Dispatch `build.yml` with `emulator: true`. The debug APK then carries both
 - box64 and `librimdroidlinker` are left out; linkernsbypass skips its ARM64
   linker walk.
 
-Locally: `./gradlew assembleDebug -PemulatorAbi=true`.
+Add `test_app: true` for Rimverse Test: the same app as `com.rimverse.mobile.test` with an orange TEST
+icon, so it installs next to the real one and its data can be cleared or removed freely. It never signs in
+to Steam, sends nothing by itself and updates nothing by itself; `adb shell run-as` works in both APKs. The
+artifacts are then called `Rimverse-Test-...`.
+
+Locally: `./gradlew assembleDebug -PemulatorAbi=true` (and `-PtestApp=true`).
 
 The debug APK is signed with `tools/signing/ci-debug.keystore`, so it installs over
 other CI debug builds (not over the release-key build).

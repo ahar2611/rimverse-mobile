@@ -5,7 +5,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.Process;
 import android.view.Choreographer;
 import android.view.WindowManager;
 
@@ -107,7 +109,21 @@ public abstract class WaylithActivity extends Activity {
     /** The game goes fullscreen or back; RimDroid keeps the system bars hidden anyway. */
     public void setBarsHidden(boolean hidden) {}
 
-    private boolean framesOn;
+    // The tick has a thread of its own. nativeFrame only puts an event into the engine's queue, but it is a
+    // call into .NET, and nobody gets in there while a full collection holds the game: 0.5 s at the end of a
+    // start on a Galaxy S25. On the main thread that stopped the start picture's bar, and every tap with it.
+    // One thread for the whole process, made at the first tick asked for; without ticks it sleeps.
+    private static Handler frames;
+    private static synchronized Handler frames() {
+        if (frames == null) {
+            HandlerThread t = new HandlerThread("engine-frames", Process.THREAD_PRIORITY_DISPLAY);
+            t.start();
+            frames = new Handler(t.getLooper());
+        }
+        return frames;
+    }
+
+    private boolean framesOn;   // only on that thread
     private final Choreographer.FrameCallback frameCallback = new Choreographer.FrameCallback() {
         @Override public void doFrame(long frameTimeNanos) {
             if (!framesOn) return;
@@ -118,7 +134,7 @@ public abstract class WaylithActivity extends Activity {
 
     /** The engine wants a tick each display frame (vsync), or no longer. */
     public void setFrameCallbacks(boolean on) {
-        uiHandler.post(() -> {
+        frames().post(() -> {
             if (on == framesOn) return;
             framesOn = on;
             if (on) Choreographer.getInstance().postFrameCallback(frameCallback);

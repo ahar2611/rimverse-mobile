@@ -77,6 +77,9 @@ public final class BundledMobileUiMod {
         try {
             if (context == null || instanceDir == null || !instanceDir.isDirectory()) return;
             if (!new File(instanceDir, "RimWorld.runtimeconfig.json").isFile()) return;
+            // First of all, and whatever stops this step further down: nothing may leave the player's mods off.
+            com.rimdroid.mods.ModList.rescueConfig(instanceDir);
+            noResetOnCrash(instanceDir);
             boolean harmonyNew = syncHarmony(context, instanceDir);
             // The APK's own copy, or a newer one MobileUiUpdate downloaded from the channel.
             String[] pick = MobileUiUpdate.pick(context, bundledVersion(context));
@@ -125,7 +128,6 @@ public final class BundledMobileUiMod {
             // Always on for players (Lanney's rule): switched back on before every start, unless
             // Developer mode is on, where it may be switched off for testing.
             if ((firstInstall && !ownCopy) || harmonyNew || !devMode()) activate(instanceDir);
-            if (!devMode()) noResetOnCrash(instanceDir);
             // Only mods that fight the touch UI (Controller Support): covered ones just get a badge.
             if (!devMode()) {
                 java.util.List<String> off = ModNotes.switchOffConflicts(context, instanceDir);
@@ -183,13 +185,19 @@ public final class BundledMobileUiMod {
                     String v = modVersion(new File(ours, "About/About.xml"));
                     if (v != null && HarmonyUpdate.compare(v, bestVersion) > 0) { bestVersion = v; bestFolder = ours; }
                 }
+                String mine = stamped ? readText(new File(ours, STAMP)) : null;
+                if (HarmonyUpdate.newerStamp(mine, bestVersion)) {
+                    // Ours is newer than anything there is to put in (a game folder that came from another phone or
+                    // from the real app): never back to an older one.
+                    bestVersion = mine.substring(HarmonyUpdate.STAMP_START.length());
+                }
                 if (bestVersion == null) {
                     // This APK has no Harmony and we downloaded none: leave whatever is there.
                     return false;
                 }
-                String stamp = "harmony@" + bestVersion;
+                String stamp = HarmonyUpdate.STAMP_START + bestVersion;
                 boolean had = ours.exists();
-                if (!(stamped && stamp.equals(readText(new File(ours, STAMP))))) {
+                if (!stamp.equals(mine)) {
                     // Built next to Mods (never inside it, where the game would load a half copy),
                     // then moved in whole, with the stamp already in it.
                     File tmp = new File(instanceDir, ".rd_bundle_new");
@@ -317,7 +325,8 @@ public final class BundledMobileUiMod {
      * inside the game and after the launcher has switched ours on, so the game starts without the
      * Mobile UI (and the start cover waits for a mod that never comes). On the phone the launcher
      * keeps the mod list and Safe start covers a broken mod, so the game's reset only does harm:
-     * switched off before every start, outside Developer mode.
+     * switched off before every start. Also in Developer mode since Dec 23: players who turned it on
+     * for one of its switches found their mods off.
      */
     private static void noResetOnCrash(File instanceDir) {
         File prefs = new File(instanceDir, "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/Prefs.xml");
