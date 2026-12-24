@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: stuck-today, run: "51641058059", steps: "stuck" }
-          - { part: stuck-new, run: "51647226800", steps: "stuck" }
+          - { part: find1, run: "51687105941", steps: "find" }
+          - { part: find2, run: "51687105941", steps: "find" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
