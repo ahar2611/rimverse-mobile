@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Walks the launcher's screens on an Android emulator, with the made-up game folder (standin.py).
+
+    python3 tools/screens/check.py --apk app-debug.apk --out out --name big --size 1080x2340 --density 420 \
+        --passes en:up:1.0,en:wide:1.0,de:up:1.3
+
+Made for GitHub's servers (.github/workflows/launcher-screens.yml): it changes the emulator's settings
+and never puts them back, so only point it at an emulator nobody needs. Needs a debuggable build and an
+emulator that allows "adb root" (a google_apis image).
+
+Writes <out>/shots/<name>-<pass>-<page>[-n].jpg, <out>/text/<label>.txt (TextFitAudit's findings) and
+<out>/result-<name>.json: {"problems": [...], "shots": [...]}. A problem is a crash, a screen that
+doesn't open or an empty picture. Always exits 0 unless the check itself broke.
+"""
+import argparse, io, json, os, re, subprocess, sys, tempfile, time
+
+from PIL import Image, ImageStat
+
+PKG = "com.rimverse.mobile"
+PREFS = "shared_prefs/com.rimdroid.PREFS.xml"
+ACTION = "com.rimverse.TEXTFIT"
+HOME = "com.rimdroid.premium.PremiumActivity"
+# Never reached from here: the bot takes reports and results, the site counts phones that open the app.
+MUST_NOT_RESOLVE = ["rimverse.app", "rimverse-bot.vercel.app"]
+# page, how it opens, the screen that must then be in front, screenfuls to photograph
+PAGES = [
+    ("home", ["--es", "page", "home"], "PremiumActivity", 1),
+    ("colonies", ["--es", "page", "colonies"], "PremiumActivity", 1),
+    ("mods", ["--es", "page", "mods"], "PremiumActivity", 2),
+    ("store", ["--es", "page", "store"], "PremiumActivity", 2),
+    ("settings", ["--es", "page", "settings"], "PremiumActivity", 7),
+    ("storage", ["--es", "page", "storage"], "PremiumActivity", 1),
+    ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
+    ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
+    ("workshop", ["--es", "open", "WorkshopActivity"], "WorkshopActivity", 1),
+]
+
+
+class Check:
+    def __init__(self, a):
+        self.a = a
+        self.problems, self.shots = [], []
+        for d in ("shots", "text"):
+            os.makedirs(os.path.join(a.out, d), exist_ok=True)
+
+    # ---- adb ----
+
+    def adb(self, *args, check=True, timeout=120, binary=False, stdin=None):
+        r = subprocess.run(["adb", *args], capture_output=True, timeout=timeout, input=stdin or b"")
+        if check and r.returncode:
+            raise RuntimeError("adb %s: %s" % (" ".join(args)[:200], (r.stderr or r.stdout).decode("utf-8", "replace")[-400:]))
+        return r.stdout if binary else r.stdout.decode("utf-8", "replace").strip()
+
+    def sh(self, cmd, **kw):
+        return self.adb("shell", cmd, **kw)
+
+    def app(self, cmd, **kw):
+        """A command as the app itself, in its data folder."""
+        return self.sh("run-as %s sh -c '%s'" % (PKG, cmd), **kw)
+
+    # ---- the emulator ----
+
+    def prepare(self):
+        self.adb("wait-for-device", timeout=600)
+        for _ in range(150):
+            if self.sh("getprop sys.boot_completed", check=False) == "1":
+                break
+            time.sleep(2)
+        else:
+            raise RuntimeError("the emulator did not start")
+        self.adb("root", check=False)
+        time.sleep(3)
+        self.adb("wait-for-device", timeout=60)
+        for c in ("settings put global private_dns_mode off",
+                  "settings put secure immersive_mode_confirmations confirmed",
+                  "settings put system accelerometer_rotation 0",
+                  "settings put system screen_off_timeout 86400000",
+                  "settings put global hide_error_dialogs 1",
+                  "wm size " + self.a.size, "wm density " + str(self.a.density),
+                  "input keyevent KEYCODE_WAKEUP", "wm dismiss-keyguard"):
+            self.sh(c, check=False)
+        # Motion off: pictures of the same screen are the same picture, so they can be compared.
+        for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+            self.sh("settings put global %s %s" % (k, "1" if self.a.motion else "0"))
+        for host in MUST_NOT_RESOLVE:
+            said = self.sh("ping -c 1 -W 2 %s 2>&1" % host, check=False)
+            if "unknown host" not in said.lower():
+                raise RuntimeError("%s can be reached from here (%s): stopping before the app is installed" % (host, said[:120]))
+        self.adb("install", "-r", "-g", self.a.apk, timeout=600)
+        self.sh("logcat -G 8M; logcat -b all -c", check=False)
+
+    def stand_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tar = os.path.join(tmp, "standin.tar")
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "standin.py"), tar], check=True)
+            self.adb("push", tar, "/data/local/tmp/standin.tar")
+        self.sh("chmod 644 /data/local/tmp/standin.tar")
+        self.app("tar xf /data/local/tmp/standin.tar")
+
+    def prefs(self, **values):
+        """Sets the app's own settings while it is stopped; None takes one out."""
+        self.stop()
+        xml = self.app("cat " + PREFS, check=False)
+        if "<map" not in xml or "<map />" in xml:
+            xml = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n"
+        for k, v in values.items():
+            xml = re.sub(r"\s*<(\w+) name=\"%s\"(?:[^>]*/>|[^>]*>.*?</\1>)" % re.escape(k), "", xml, flags=re.S)
+            if v is None:
+                continue
+            if isinstance(v, bool):
+                line = '<boolean name="%s" value="%s" />' % (k, str(v).lower())
+            elif isinstance(v, int):
+                line = '<long name="%s" value="%d" />' % (k, v)
+            else:
+                line = '<string name="%s">%s</string>' % (k, v)
+            xml = xml.replace("</map>", "    " + line + "\n</map>")
+        self.app("mkdir -p shared_prefs; cat > " + PREFS, stdin=xml.encode("utf-8"))
+
+    # ---- the app ----
+
+    def stop(self):
+        self.sh("am force-stop " + PKG)
+
+    def front(self):
+        m = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*? (\S+)/(\S+?)[ }]",
+                      self.sh("dumpsys activity activities", check=False))
+        return "%s/%s" % m.groups() if m else ""
+
+    def start(self, activity=HOME, extras="", wait=6):
+        self.sh("am start -W -n %s/%s %s" % (PKG, activity, extras), timeout=180, check=False)
+        time.sleep(wait)
+
+    def shot(self, label):
+        png = self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)
+        im = Image.open(io.BytesIO(png)).convert("RGB")
+        im.save(os.path.join(self.a.out, "shots", label + ".jpg"), quality=88)
+        self.shots.append(label)
+        if max(ImageStat.Stat(im).stddev) < 3:
+            self.problem(label, "an empty picture")
+
+    def problem(self, where, what):
+        line = "%s: %s" % (where, what)
+        if line not in self.problems:
+            self.problems.append(line)
+            print("PROBLEM", line, flush=True)
+
+    def crashes(self, where):
+        """New lines in Android's crash log and new "not responding" ones, once each."""
+        said = self.sh("logcat -b crash -d -v brief; logcat -b events -d -v brief -s am_anr", check=False)
+        self.sh("logcat -b crash -c; logcat -b events -c", check=False)
+        if PKG not in said:
+            return
+        with open(os.path.join(self.a.out, "crash-%s.txt" % where), "w", encoding="utf-8") as f:
+            f.write(said)
+        what = "the app stopped responding" if "am_anr" in said else "the app crashed"
+        cause = re.findall(r"(?:Caused by: |AndroidRuntime.*?: )((?:[a-z]+\.)+[A-Z]\w*(?:Exception|Error)[^\n]*)", said)
+        self.problem(where, what + (": " + cause[-1].strip()[:160] if cause else ""))
+
+    def audit(self, label, extras, expect, page):
+        """Opens a page and waits for TextFitAudit's report on it; true when the right screen came."""
+        remote = "/sdcard/Android/data/%s/files/textfit/%s.txt" % (PKG, label)
+        got = ""
+        for attempt in range(2):
+            self.sh("rm -f " + remote, check=False)
+            self.sh("am broadcast -a %s -p %s --es label %s %s" % (ACTION, PKG, label, " ".join(extras)))
+            for _ in range(20):
+                time.sleep(1)
+                got = self.sh("cat %s 2>/dev/null" % remote, check=False)
+                if got:
+                    break
+            if expect in got.split("\n")[0]:
+                with open(os.path.join(self.a.out, "text", label + ".txt"), "w", encoding="utf-8") as f:
+                    f.write(got + "\n")
+                return True
+            if attempt == 0:   # something is in the way: once more from the launcher's own Home
+                self.start()
+        self.crashes(label)
+        self.problem(label, "%s did not open (%s in front)" % (page, self.front() or "nothing"))
+        return False
+
+    def look(self, tag, lang, way, font):
+        self.stop()
+        self.sh("settings put system font_scale %s" % font)
+        self.sh("settings put system user_rotation %d" % (1 if way == "wide" else 0))
+        self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, lang))
+        time.sleep(1)
+
+    # ---- the walk ----
+
+    def one_screen(self, tag, page, activity=HOME, extras="", expect="PremiumActivity", wait=6):
+        """A screen or sheet that comes up by itself when the app opens."""
+        label = "%s-%s" % (tag, page)
+        self.start(activity, extras, wait)
+        if self.audit(label, [], expect, page):
+            self.shot(label)
+        self.crashes(label)
+
+    def walk(self, tag):
+        self.start()
+        for page, extras, expect, screens in PAGES:
+            label = "%s-%s" % (tag, page)
+            if self.audit(label, extras, expect, page):
+                time.sleep(3 if page in ("store", "workshop") else 0.5)
+                for n in range(screens):
+                    if n:
+                        self.sh("am broadcast -a %s -p %s --ei scroll %d" % (ACTION, PKG, n))
+                        time.sleep(1.8)
+                    self.shot(label + ("-%d" % (n + 1) if n else ""))
+                if "open" in extras:
+                    self.sh("input keyevent KEYCODE_BACK")
+                    time.sleep(1.5)
+            self.crashes(label)
+
+    def run(self):
+        self.prepare()
+        passes = [p.split(":") for p in self.a.passes.split(",")]
+        ways = sorted({(p[1]) for p in passes})
+        for way in ways:   # a new phone: nothing installed yet
+            tag = "%s-en-%s" % (self.a.name, way)
+            self.look(tag, "en", way, "1.0")
+            self.one_screen(tag, "first-start", expect="WelcomeActivity", wait=8)
+        self.stop()
+        self.stand_in()
+        for lang, way, font in passes:
+            tag = "%s-%s-%s%s" % (self.a.name, lang, way, "" if float(font) == 1 else "-bigtext")
+            print("== " + tag, flush=True)
+            self.look(tag, lang, way, font)
+            self.prefs(pd_beta_welcome_shown=None)
+            self.one_screen(tag, "beta-welcome", wait=8)
+            self.prefs(pd_beta_welcome_shown=True)
+            self.walk(tag)
+            self.one_screen(tag, "add-copy", "com.rimdroid.premium.WelcomeActivity", "--ez %s true" % self.a.add_copy, "WelcomeActivity")
+            self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(time.time() * 1000), pd_crash_open_cause="MEMORY")
+            self.one_screen(tag, "crash-card", wait=8)
+            self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
+
+    def write(self, broke=None):
+        with open(os.path.join(self.a.out, "result-%s.json" % self.a.name), "w", encoding="utf-8") as f:
+            json.dump({"name": self.a.name, "broke": broke, "problems": self.problems, "shots": self.shots}, f, indent=1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apk", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--size", required=True)
+    ap.add_argument("--density", type=int, required=True)
+    ap.add_argument("--passes", required=True, help="language:up|wide:text size, comma separated")
+    ap.add_argument("--motion", action="store_true", help="leave animations on")
+    ap.add_argument("--add-copy", default="add_copy", help="WelcomeActivity.EXTRA_ADD_COPY")
+    c = Check(ap.parse_args())
+    try:
+        c.run()
+        c.write()
+    except Exception as e:   # the check broke, which says nothing about the launcher
+        c.write(broke="%s: %s" % (type(e).__name__, str(e)[:300]))
+        raise
+    finally:
+        with open(os.path.join(c.a.out, "logcat-%s.txt" % c.a.name), "wb") as f:
+            f.write(subprocess.run(["adb", "logcat", "-d", "-t", "6000"], capture_output=True).stdout)
+
+
+if __name__ == "__main__":
+    main()
