@@ -62,7 +62,7 @@ jobs:
           for which in microsoft before after; do for how in plain refused; do
             pre=; [ $how = refused ] && pre=./refuse
             echo "=== $which, $how"
-            adb shell "cp $D/$which/*.so $D/fw/; cd $D; rm -f report.txt; HOME=$D TMPDIR=$D DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_EnableWriteXorExecute=0 LD_LIBRARY_PATH=$D/fw timeout 120 $pre ./corerun -c $D/fw $D/check.dll $D/report.txt '$which, $how' > said.txt 2>&1; echo exit \$?; tail -n 12 said.txt; tail -n 12 report.txt 2>&1" < /dev/null
+            adb shell "cp $D/$which/*.so $D/fw/; cd $D; rm -f report.txt; HOME=$D TMPDIR=$D DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_EnableWriteXorExecute=0 LD_LIBRARY_PATH=$D/fw timeout 120 $pre ./corerun -c $D/fw $D/check.dll $D/report.txt '$which, $how' > said.txt 2>&1; echo exit \$?; tail -n 12 said.txt | cut -c1-300; tail -n 12 report.txt 2>&1; true" < /dev/null
           done; done 2>&1 | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
