@@ -72,7 +72,7 @@ class Mods(Check):
                 n += 1
                 if n < 5:
                     self.shot("%s-%d" % (tag, n))
-            if not bar and "DONE:" in self.log() and [t for t in texts if t.startswith(DONE)]:
+            if not bar and "DONE:" in self.log() and not [t for t in texts if t.startswith("Adding")]:
                 break
             time.sleep(0.5)
         else:
@@ -91,6 +91,7 @@ class Mods(Check):
                     self.fact("%s: %6.1fs %s" % (tag, t - t0, re.sub(r"/data/\S*/", "", what)[:140]))
         for line in self.installed():
             self.fact("%s: has %s" % (tag, line))
+        self.fact("%s: left over: %s" % (tag, self.app("cd %s && ls -A | grep ^.rd; ls -A ../../../cache/workshop_zips ../../../cache/anon_mod_work 2>/dev/null" % GAME, check=False).replace("\n", " ")))
         self.crashes(tag)
 
     def run(self):
@@ -118,6 +119,25 @@ class Mods(Check):
             elif what == "rm":
                 self.stop()
                 self.app("cd %s/Mods && rm -r *%s*" % (GAME, arg))
+            elif what == "ask":      # only the question, nothing is downloaded
+                self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item %s" % arg, wait=8)
+                for _ in range(8):
+                    if self.tap("Add the whole collection"):
+                        break
+                    self.tap("Try again")
+                    time.sleep(4)
+                time.sleep(3)
+                self.shot(tag)
+                self.stop()
+            elif what == "offline":  # the Workshop without a connection, at this text size
+                self.sh("settings put system font_scale %s; cmd connectivity airplane-mode enable" % arg, check=False)
+                time.sleep(5)
+                self.stop()
+                self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld", wait=12)
+                self.shot(tag)
+                self.fact("%s: %s" % (tag, [n for n in self.nodes() if n[0]]))
+                self.sh("settings put system font_scale 1.0; cmd connectivity airplane-mode disable", check=False)
+                self.stop()
             elif what == "mods":
                 self.start(wait=5)
                 self.audit(tag, ["--es", "page", "mods"], "PremiumActivity", "mods")

@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: before, run: "51521070481", steps: "add:3625633526" }
-          - { part: after, run: "51522411236", steps: "add:3625633526,mods" }
-          - { part: skip, run: "51522829001", steps: "add:3625633526,add:3625633526,old:Palisade,rm:Log,add:3625633526,mods" }
+          - { part: text, run: "51525759142", steps: "ask:3625633526,offline:1.0,offline:2.0" }
+          - { part: skip, run: "51522829001", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods,add:3729828012" }
+          - { part: three, run: "51525957078", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods,add:3729828012" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
