@@ -638,6 +638,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // spinning the old picture round.
         wlp.rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE;
         getWindow().setAttributes(wlp);
+        // Android 13 and 14 still keep the content out of the camera's strip by themselves (a black bar on
+        // that side and a squeezed picture: Galaxy A15, moto g04). From 15 on this is the default.
+        getWindow().setDecorFitsSystemWindows(false);
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             backInvokedCallback = this::handleBackPress;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
