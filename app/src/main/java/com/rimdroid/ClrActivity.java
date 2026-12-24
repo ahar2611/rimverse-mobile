@@ -566,7 +566,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             float y = speed == 1 ? 0.491f : speed == 2 ? 0.567f : 0.642f;
             finger(y, y, 0);
         }
-        @Override public void slideToFastest() { finger(0.5f, 0.9f, 10); }
+        // Ends below 3x but above the Menu button, which would open under the finger.
+        @Override public void slideToFastest() { finger(0.5f, 0.72f, 10); }
 
         /** One finger on the right rail, from one height (part of the screen's) to another in so many steps. */
         private void finger(float from, float to, int steps) {
