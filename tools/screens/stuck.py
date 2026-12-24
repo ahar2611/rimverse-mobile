@@ -6,12 +6,19 @@ exec(compile(open(os.path.join(HERE, "light.py"), encoding="utf-8").read().split
 
 
 class Stuck(Light):
+    def snap(self, name):
+        """The screen as it is: the game's own screen is sideways."""
+        d = os.path.join(self.a.out, "shots")
+        os.makedirs(d, exist_ok=True)
+        self.sh("screencap -p /sdcard/s.png")
+        self.adb("pull", "/sdcard/s.png", os.path.join(d, name + ".png"))
+
     def play(self, tag):
         self.sh("logcat -c", check=False)
         self.fact("== %s: Play %s" % (tag, "tapped" if self.tap("Play") else "NOT FOUND"))
-        for s in (6, 20):
+        for s in (6, 24):
             time.sleep(s)
-            self.shot("%s-after-%ds" % (tag, s))
+            self.snap("%s-after-%ds" % (tag, s))
             self.fact("%s: in front %s | the app's processes: %s" % (tag, self.front(), " ".join(self.sh("ps -A -o PID,NAME | grep %s" % PKG, check=False).split())))
         self.fact("%s: %s" % (tag, [l[-230:] for l in self.sh("logcat -d -v brief", check=False).split("\n")
                                    if re.search(r"coreclr_|clrhost|could not start|Fatal signal|Abort message|CrashWatch", l)][:14]))
