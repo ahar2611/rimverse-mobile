@@ -30,6 +30,10 @@
 // collection in the background, which stops the game for a few milliseconds only, and the next burst reuses
 // the space. Nothing is moved and nothing is handed back at once. RIMVERSE_HEAP_SWEEP=0 turns only this off.
 //
+// The same sweep while loading, when the phone itself runs short (under a sixth of its memory free): pictures
+// that are already on the graphics chip only let go of their bytes once .NET has looked twice, 320 MB of them
+// at the end of a start (Galaxy A15, 2026-12-24), and Android closed the game on a moto g04 with 4 GB while its last pictures loaded.
+//
 // Every 30 s a line in $HOME/memory.log says how big the heap is and how much of it is empty.
 // RIMVERSE_HEAP_TIDY=0 (or "heaptidy" in the phone list) turns the tidying off, not the lines. Compared on
 // an S25 (2026-12-22): the same stutters with and without, 554 MB less one minute into a colony.
@@ -48,6 +52,8 @@ internal static class HeapTidy
     const double BackgroundSeconds = 5;
     const long BurstPerSecond = 24L << 20, BurstTotal = 96L << 20;   // play itself allocates about 1 MB a second
     const double BurstOverSeconds = 3, SweepEverySeconds = 20;
+    const double ShortEverySeconds = 6; // while loading on a phone that runs short
+    const long ShortNews = 48L << 20;   // and at least this much asked for since
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
     const long JustDone = 256L << 20;   // and .NET's own is recent as long as no more than this was asked for since (S25: 104 MB, soon gone)
@@ -76,6 +82,8 @@ internal static class HeapTidy
     static double burstCheckAt, burstAt, sweptAt = -SweepEverySeconds;
     static long burst, allocatedSeen, sweepIndex, sweepFrom, sweepBurst;
     static int fullsAtBurst;
+    static long allocatedAtShort;
+    static bool sweepShort;
 
     static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
 
@@ -222,7 +230,17 @@ internal static class HeapTidy
         burstCheckAt = now + 1;
         long allocated = GC.GetTotalAllocatedBytes(false), news = allocated - allocatedSeen;
         allocatedSeen = allocated;
-        if (loading && now - loadingSince >= MinLoadSeconds) { burst = 0; return; }   // ends with a clean-up of its own
+        bool longLoad = loading && now - loadingSince >= MinLoadSeconds;
+        if (longLoad && sweepIndex == 0)   // ends with a clean-up of its own, so only when the phone can't wait for it
+        {
+            burst = 0;
+            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !PhoneShort(out long free)) return;
+            allocatedAtShort = allocated;
+            StartSweep(now, 0);
+            sweepShort = true;
+            Log("the phone has only " + free + " MB free while loading: sweeping");
+            return;
+        }
         if (sweepIndex != 0)
         {
             GCMemoryInfo g = GC.GetGCMemoryInfo(GCKind.Background);
@@ -231,11 +249,12 @@ internal static class HeapTidy
                 sweepIndex = 0;
                 double stop = 0;
                 foreach (TimeSpan p in g.PauseDurations) stop += p.TotalMilliseconds;
-                string line = "swept after a " + (sweepBurst == 0 ? "load" : "burst of " + Mb(sweepBurst) + " MB") + ": " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
+                string line = "swept after a " + (sweepShort ? "look at the phone's memory" : sweepBurst == 0 ? "load" : "burst of " + Mb(sweepBurst) + " MB") + ": " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
                     + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + (long)stop + " ms";
                 Log(line);
                 File(line);
             }
+            if (longLoad) { burst = 0; return; }
         }
         if (news >= BurstPerSecond) { burst += news; burstAt = now; fullsAtBurst = GC.CollectionCount(2); return; }
         if (burst < BurstTotal || loading || now - burstAt < BurstOverSeconds || now - sweptAt < SweepEverySeconds) return;
@@ -248,12 +267,33 @@ internal static class HeapTidy
     /// <summary>Asks for a full collection in the background. Sweep writes down what it did.</summary>
     static void StartSweep(double now, long after)
     {
+        sweepShort = false;
         sweepBurst = after;
         sweptAt = now;
         GCMemoryInfo last = GC.GetGCMemoryInfo(GCKind.Any);
         sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
         sweepFrom = last.HeapSizeBytes - last.FragmentedBytes;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false, false);
+    }
+
+    // Under a sixth of the phone's memory is free, as Android counts it.
+    static bool PhoneShort(out long freeMb)
+    {
+        long total = 0, free = -1;
+        foreach (string l in System.IO.File.ReadLines("/proc/meminfo"))
+        {
+            if (l.StartsWith("MemTotal:", StringComparison.Ordinal)) total = Kb(l);
+            else if (l.StartsWith("MemAvailable:", StringComparison.Ordinal)) { free = Kb(l); break; }
+        }
+        freeMb = free >> 10;
+        return free >= 0 && free * 6 < total;
+    }
+
+    static long Kb(string line)
+    {
+        long n = 0;
+        foreach (char c in line) if (c >= '0' && c <= '9') n = n * 10 + (c - '0');
+        return n;
     }
 
     static void Tidy(string when)
