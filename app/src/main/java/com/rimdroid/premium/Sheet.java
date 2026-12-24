@@ -331,6 +331,9 @@ final class Sheet {
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
         }
 
+        int screen = a.getResources().getDisplayMetrics().widthPixels;
+        int width = port ? portraitWidth(a)
+                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
         if (confirm != null || menu) {
             LinearLayout bar = new LinearLayout(a);
             bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -353,8 +356,19 @@ final class Sheet {
                     if (onConfirm != null) onConfirm.run();
                 });
                 LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, dp(52), 1f);
-                if (!single) glp.setMarginStart(dp(10));
-                bar.addView(go, glp);
+                int half = (width - card.getPaddingLeft() - card.getPaddingRight() - dp(10)) / 2;
+                TextView cancel = (TextView) bar.getChildAt(0);
+                if (cancel != null && !typing && (cut(cancel, half) || cut(go, half))) {
+                    // A label too long for half the width: one button above the other, the yes on top.
+                    bar.setOrientation(LinearLayout.VERTICAL);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, dp(52));
+                    clp.topMargin = dp(10);
+                    cancel.setLayoutParams(clp);
+                    bar.addView(go, 0, new LinearLayout.LayoutParams(-1, dp(52)));
+                } else {
+                    if (cancel != null) glp.setMarginStart(dp(10));
+                    bar.addView(go, glp);
+                }
                 okButton = go;
                 check();
             }
@@ -377,9 +391,6 @@ final class Sheet {
             }
         };
         root.setClipChildren(false);
-        int screen = a.getResources().getDisplayMetrics().widthPixels;
-        int width = port ? portraitWidth(a)
-                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(width, -2,
                 port ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER);
         if (port) cl.bottomMargin = dp(12);
@@ -752,6 +763,13 @@ final class Sheet {
         b.setClickable(true);
         b.setFocusable(true);
         return b;
+    }
+
+    /** Whether a button this wide would cut its label even at the smallest size it shrinks to. */
+    private static boolean cut(TextView b, int width) {
+        android.text.TextPaint small = new android.text.TextPaint(b.getPaint());
+        small.setTextSize(b.getAutoSizeMinTextSize());
+        return small.measureText(b.getText().toString()) > width - b.getPaddingLeft() - b.getPaddingRight();
     }
 
     /** Portrait: rises from below on Smooth; landscape: grows in from a touch smaller, fading in. */
