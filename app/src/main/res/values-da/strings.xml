@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Tilføj begge</string>
     <string name="pd_wb_add_all_n">Tilføj alle %1$d</string>
     <string name="pd_wb_add_collection_q">Tilføj denne samling?</string>
-    <string name="pd_wb_collection_meta">%1$d mods downloades efter hinanden.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. Det, du allerede har opdateret, springes over.</string>
     <string name="pd_wb_added_one">%1$s er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_many">%1$d mods er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_off">Tilføjet. Slå det til under Mods.</string>

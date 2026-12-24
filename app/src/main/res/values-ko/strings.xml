@@ -1212,7 +1212,7 @@
     <string name="pd_wb_add_both">둘 다 추가</string>
     <string name="pd_wb_add_all_n">%1$d개 모두 추가</string>
     <string name="pd_wb_add_collection_q">이 컬렉션을 추가할까요?</string>
-    <string name="pd_wb_collection_meta">모드 %1$d개를 하나씩 차례로 다운로드해요.</string>
+    <string name="pd_wb_collection_meta">모드 %1$d개. 이미 최신인 모드는 건너뛰어요.</string>
     <string name="pd_wb_added_one">%1$s을(를) 추가했어요. 다음 플레이 때 준비돼요.</string>
     <string name="pd_wb_added_many">모드 %1$d개를 추가했어요. 다음 플레이 때 준비돼요.</string>
     <string name="pd_wb_added_off">추가했어요. 모드에서 켜세요.</string>

@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Lisää molemmat</string>
     <string name="pd_wb_add_all_n">Lisää kaikki %1$d</string>
     <string name="pd_wb_add_collection_q">Lisätäänkö tämä kokoelma?</string>
-    <string name="pd_wb_collection_meta">%1$d modia ladataan yksi kerrallaan.</string>
+    <string name="pd_wb_collection_meta">Modeja: %1$d. Ne, jotka sinulla jo on ajan tasalla, ohitetaan.</string>
     <string name="pd_wb_added_one">%1$s lisätty. Valmiina seuraavalla pelikerralla.</string>
     <string name="pd_wb_added_many">%1$d modia lisätty. Valmiina seuraavalla pelikerralla.</string>
     <string name="pd_wb_added_off">Lisätty. Kytke se päälle Modit-kohdassa.</string>

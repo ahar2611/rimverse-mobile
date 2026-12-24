@@ -1258,7 +1258,7 @@
     <string name="pd_wb_add_both">Adaugă-le pe amândouă</string>
     <string name="pd_wb_add_all_n">Adaugă toate cele %1$d</string>
     <string name="pd_wb_add_collection_q">Adaugi această colecție?</string>
-    <string name="pd_wb_collection_meta">%1$d moduri se descarcă unul după altul.</string>
+    <string name="pd_wb_collection_meta">Moduri: %1$d. Ce ai deja la zi se omite.</string>
     <string name="pd_wb_added_one">%1$s a fost adăugat. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_many">Au fost adăugate %1$d moduri. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_off">Adăugat. Pornește-l din Moduri.</string>

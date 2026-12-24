@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Lisa mõlemad</string>
     <string name="pd_wb_add_all_n">Lisa kõik (%1$d)</string>
     <string name="pd_wb_add_collection_q">Kas lisada see kollektsioon?</string>
-    <string name="pd_wb_collection_meta">%1$d modi laaditakse alla üksteise järel.</string>
+    <string name="pd_wb_collection_meta">Modisid: %1$d. Mis sul juba ajakohasena olemas on, jäetakse vahele.</string>
     <string name="pd_wb_added_one">%1$s lisatud. Valmis järgmiseks mängimiseks.</string>
     <string name="pd_wb_added_many">%1$d modi lisatud. Valmis järgmiseks mängimiseks.</string>
     <string name="pd_wb_added_off">Lisatud. Lülita see menüüs Modid sisse.</string>

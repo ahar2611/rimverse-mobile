@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Aggiungi entrambe</string>
     <string name="pd_wb_add_all_n">Aggiungi tutte e %1$d</string>
     <string name="pd_wb_add_collection_q">Aggiungere questa collezione?</string>
-    <string name="pd_wb_collection_meta">%1$d mod si scaricano una dopo l\'altra.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Quelle che hai già aggiornate vengono saltate.</string>
     <string name="pd_wb_added_one">%1$s aggiunta. Pronta alla prossima partita.</string>
     <string name="pd_wb_added_many">%1$d mod aggiunte. Pronte alla prossima partita.</string>
     <string name="pd_wb_added_off">Aggiunta. Attivala in Mod.</string>

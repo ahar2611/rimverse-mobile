@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Lägg till båda</string>
     <string name="pd_wb_add_all_n">Lägg till alla %1$d</string>
     <string name="pd_wb_add_collection_q">Lägga till den här samlingen?</string>
-    <string name="pd_wb_collection_meta">%1$d moddar laddas ner en efter en.</string>
+    <string name="pd_wb_collection_meta">%1$d moddar. Det du redan har uppdaterat hoppas över.</string>
     <string name="pd_wb_added_one">%1$s tillagd. Redo nästa gång du spelar.</string>
     <string name="pd_wb_added_many">%1$d moddar tillagda. Redo nästa gång du spelar.</string>
     <string name="pd_wb_added_off">Tillagd. Slå på den under Moddar.</string>

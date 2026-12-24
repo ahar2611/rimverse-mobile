@@ -1212,7 +1212,7 @@
     <string name="pd_wb_add_both">両方追加</string>
     <string name="pd_wb_add_all_n">%1$d 個すべて追加</string>
     <string name="pd_wb_add_collection_q">このコレクションを追加しますか?</string>
-    <string name="pd_wb_collection_meta">%1$d 個の Mod を順番にダウンロードします。</string>
+    <string name="pd_wb_collection_meta">Mod %1$d 個。最新のものがすでにある Mod は飛ばします。</string>
     <string name="pd_wb_added_one">%1$s を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_many">%1$d 個の Mod を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_off">追加しました。Mod 画面でオンにしてください。</string>

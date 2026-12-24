@@ -17,7 +17,7 @@
     <string name="pd_wb_add_both">两个都添加</string>
     <string name="pd_wb_add_all_n">全部添加（%1$d 个）</string>
     <string name="pd_wb_add_collection_q">添加这个合集？</string>
-    <string name="pd_wb_collection_meta">%1$d 个模组会依次下载。</string>
+    <string name="pd_wb_collection_meta">%1$d 个模组。已有且最新的会跳过。</string>
     <string name="pd_wb_added_one">已添加 %1$s。下次游戏时即可使用。</string>
     <string name="pd_wb_added_many">已添加 %1$d 个模组。下次游戏时即可使用。</string>
     <string name="pd_wb_added_off">已添加。请在模组页面中启用。</string>

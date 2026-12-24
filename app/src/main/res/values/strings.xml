@@ -1329,7 +1329,7 @@ In the cloud: %2$s
     <string name="pd_wb_add_both">Add both</string>
     <string name="pd_wb_add_all_n">Add all %1$d</string>
     <string name="pd_wb_add_collection_q">Add this collection?</string>
-    <string name="pd_wb_collection_meta">%1$d mods download one after another.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. What you already have, up to date, is skipped.</string>
     <string name="pd_wb_added_one">Added %1$s. Ready next time you play.</string>
     <string name="pd_wb_added_many">Added %1$d mods. Ready next time you play.</string>
     <string name="pd_wb_added_off">Added. Switch it on in Mods.</string>

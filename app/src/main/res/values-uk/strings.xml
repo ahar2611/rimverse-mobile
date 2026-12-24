@@ -1281,7 +1281,7 @@
     <string name="pd_wb_add_both">Додати обидва</string>
     <string name="pd_wb_add_all_n">Додати всі (%1$d)</string>
     <string name="pd_wb_add_collection_q">Додати цю колекцію?</string>
-    <string name="pd_wb_collection_meta">Модів: %1$d, завантажуються один за одним.</string>
+    <string name="pd_wb_collection_meta">Модів: %1$d. Те, що вже є й оновлене, пропускається.</string>
     <string name="pd_wb_added_one">Додано %1$s. Готово до наступної гри.</string>
     <string name="pd_wb_added_many">Додано модів: %1$d. Готово до наступної гри.</string>
     <string name="pd_wb_added_off">Додано. Увімкни його в «Модах».</string>

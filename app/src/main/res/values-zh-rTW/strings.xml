@@ -1242,7 +1242,7 @@
     <string name="pd_wb_add_both">兩個都新增</string>
     <string name="pd_wb_add_all_n">全部新增（%1$d 個）</string>
     <string name="pd_wb_add_collection_q">新增這個收藏集？</string>
-    <string name="pd_wb_collection_meta">%1$d 個模組會依次下載。</string>
+    <string name="pd_wb_collection_meta">%1$d 個模組。已有且最新的會略過。</string>
     <string name="pd_wb_added_one">已新增 %1$s。下次遊戲時即可使用。</string>
     <string name="pd_wb_added_many">已新增 %1$d 個模組。下次遊戲時即可使用。</string>
     <string name="pd_wb_added_off">已新增。請在模組頁面中啟用。</string>

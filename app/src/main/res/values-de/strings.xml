@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Beide hinzufügen</string>
     <string name="pd_wb_add_all_n">Alle %1$d hinzufügen</string>
     <string name="pd_wb_add_collection_q">Diese Kollektion hinzufügen?</string>
-    <string name="pd_wb_collection_meta">%1$d Mods werden nacheinander heruntergeladen.</string>
+    <string name="pd_wb_collection_meta">%1$d Mods. Was du schon aktuell hast, wird übersprungen.</string>
     <string name="pd_wb_added_one">%1$s hinzugefügt. Beim nächsten Spielen bereit.</string>
     <string name="pd_wb_added_many">%1$d Mods hinzugefügt. Beim nächsten Spielen bereit.</string>
     <string name="pd_wb_added_off">Hinzugefügt. Schalte ihn unter Mods ein.</string>

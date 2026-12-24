@@ -104,7 +104,6 @@ public final class ModImporter {
                 if (destName.isEmpty()) destName = sanitize(fallbackName);
                 if (destName.isEmpty()) destName = "mod";
 
-                File finalDir = new File(modsDir, destName);
                 // Built next to Mods (never inside it, where the game would load a half copy) and
                 // swapped in only once whole. The old copy goes only after the new one is in place:
                 // a failed update (no room, a bad zip) used to leave the mod deleted while
@@ -148,36 +147,10 @@ public final class ModImporter {
                     r.errors.add(destName + ": " + (ex.getMessage() != null ? ex.getMessage() : "I/O error"));
                     continue;
                 }
-                // The same mod under another folder name: it goes into that folder instead.
-                List<File> copies = oneCopy ? sameMod(modsDir, ownPackageId(destDir)) : new ArrayList<>();
-                if (!copies.isEmpty() && !copies.contains(finalDir)) finalDir = copies.get(0);
-                File old = new File(stage, destName + ".old");
-                deleteRecursive(old);
-                boolean replacing = finalDir.exists();
-                if (finalDir.exists() && !finalDir.renameTo(old)) {
-                    deleteRecursive(destDir);
-                    r.errors.add("Cannot replace " + destName);
-                    continue;
-                }
-                if (!destDir.renameTo(finalDir)) {
-                    // Put the old copy back rather than leave the mod missing.
-                    if (old.exists() && !old.renameTo(finalDir)) Log.w("RimDroid/ModImporter", "old copy of " + destName + " kept in " + old);
-                    deleteRecursive(destDir);
-                    r.errors.add("Cannot move " + destName + " into Mods");
-                    continue;
-                }
-                deleteRecursive(old);
-                for (File extra : copies) {
-                    if (extra.equals(finalDir)) continue;
-                    deleteRecursive(extra);
-                    r.copiesRemoved++;
-                    Log.i("RimDroid/ModImporter", "older copy of " + finalDir.getName() + " removed: " + extra.getName());
-                }
+                swapIn(stage, destDir, destName, modsDir, oneCopy, r);
                 String[] left = stage.list();
                 if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
                     stage.delete();
-                r.imported.add(finalDir.getName());
-                if (replacing) r.updated.add(finalDir.getName());
             }
 
             // 3. Each inner zip: copied out next to the outer one, installed, deleted.
@@ -203,6 +176,84 @@ public final class ModImporter {
             if (zf != null) try { zf.close(); } catch (IOException ignored) {}
         }
         return r;
+    }
+
+    /**
+     * A mod that already lies there as a folder, whole (the launcher's own download): it is moved into
+     * {@code modsDir}, not copied, so it has to be on the same storage. Otherwise like a zip: the
+     * installed copy goes only once the new one is in its place.
+     *
+     * @param fallbackName the name in Mods when {@code folder} itself is the mod
+     * @param version      which Workshop version it is, for the mods screen's update check
+     */
+    public static Result importFolder(File folder, File modsDir, String fallbackName, String version) {
+        Result r = new Result();
+        List<File> roots = new ArrayList<>();
+        findRoots(folder, roots);
+        if (roots.isEmpty()) {
+            r.errors.add("No RimWorld mod found (missing About/About.xml).");
+            return r;
+        }
+        File stage = new File(modsDir.getParentFile(), ".rd_import");
+        if ((!modsDir.isDirectory() && !modsDir.mkdirs()) || (!stage.isDirectory() && !stage.mkdirs())) {
+            r.errors.add("Cannot create Mods folder: " + modsDir);
+            return r;
+        }
+        for (File root : roots) {
+            String name = sanitize(root.equals(folder) ? fallbackName : root.getName());
+            if (name.isEmpty()) name = "mod";
+            com.rimdroid.mods.ModUpdates.writeMarker(root, version);
+            swapIn(stage, root, name, modsDir, false, r);
+        }
+        String[] left = stage.list();
+        if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
+            stage.delete();
+        return r;
+    }
+
+    /** The mods in {@code dir}: itself or, when it is none, the nearest folders below that are. */
+    private static void findRoots(File dir, List<File> out) {
+        File about = child(child(dir, "About"), "About.xml");
+        if (about != null && about.isFile()) {
+            out.add(dir);
+            return;
+        }
+        File[] kids = dir.listFiles(File::isDirectory);
+        if (kids == null) return;
+        java.util.Arrays.sort(kids);
+        for (File k : kids) findRoots(k, out);
+    }
+
+    /** The whole new copy {@code destDir} into Mods as {@code destName}; the old one goes after that. */
+    private static void swapIn(File stage, File destDir, String destName, File modsDir, boolean oneCopy, Result r) {
+        File finalDir = new File(modsDir, destName);
+        // The same mod under another folder name: it goes into that folder instead.
+        List<File> copies = oneCopy ? sameMod(modsDir, ownPackageId(destDir)) : new ArrayList<>();
+        if (!copies.isEmpty() && !copies.contains(finalDir)) finalDir = copies.get(0);
+        File old = new File(stage, destName + ".old");
+        deleteRecursive(old);
+        boolean replacing = finalDir.exists();
+        if (finalDir.exists() && !finalDir.renameTo(old)) {
+            deleteRecursive(destDir);
+            r.errors.add("Cannot replace " + destName);
+            return;
+        }
+        if (!destDir.renameTo(finalDir)) {
+            // Put the old copy back rather than leave the mod missing.
+            if (old.exists() && !old.renameTo(finalDir)) Log.w("RimDroid/ModImporter", "old copy of " + destName + " kept in " + old);
+            deleteRecursive(destDir);
+            r.errors.add("Cannot move " + destName + " into Mods");
+            return;
+        }
+        deleteRecursive(old);
+        for (File extra : copies) {
+            if (extra.equals(finalDir)) continue;
+            deleteRecursive(extra);
+            r.copiesRemoved++;
+            Log.i("RimDroid/ModImporter", "older copy of " + finalDir.getName() + " removed: " + extra.getName());
+        }
+        r.imported.add(finalDir.getName());
+        if (replacing) r.updated.add(finalDir.getName());
     }
 
     /** The folders under {@code modsDir} whose own packageId is {@code packageId}; empty for "". */

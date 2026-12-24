@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">İkisini de ekle</string>
     <string name="pd_wb_add_all_n">%1$d modun hepsini ekle</string>
     <string name="pd_wb_add_collection_q">Bu koleksiyon eklensin mi?</string>
-    <string name="pd_wb_collection_meta">%1$d mod art arda inecek.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Zaten güncel olanlar atlanır.</string>
     <string name="pd_wb_added_one">%1$s eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_many">%1$d mod eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_off">Eklendi. Modlar\'dan aç.</string>
