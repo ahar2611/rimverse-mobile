@@ -1711,7 +1711,8 @@ public class PremiumActivity extends AppCompatActivity {
         if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
         if (crash.cause != CrashWatch.Cause.OTHER && gi != null) {
             com.rimdroid.InstanceSettings is = gi.settings();
-            if (is.getTexTier() != com.rimdroid.InstanceSettings.TEX_ULTRA) help.add(SettingsPage.smallPictures(this, is));
+            if (CrashWatch.offersPictures(is.getTexTier() == com.rimdroid.InstanceSettings.TEX_ULTRA))
+                help.add(SettingsPage.smallPictures(this, is));
         }
         if (help.isEmpty()) {
             sh.content(row);
