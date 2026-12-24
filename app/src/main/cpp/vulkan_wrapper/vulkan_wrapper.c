@@ -583,7 +583,7 @@ static ShrunkImage g_shrunk[SHRUNK], g_shrunkSpare[SHRUNK];
 static int g_shrunkUsed;          // set once anything was shrunk: the fast path for everything else
 static unsigned g_shrunkLive, g_shrunkReserved, g_shrunkTombs;
 static int g_shrinkOn = -1;       // -1: not read yet
-static unsigned g_shrinkMin = 2048, g_shrinkCount, g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost;
+static unsigned g_shrinkMin = 2048, g_shrinkCount, g_shrinkReadbacks, g_shrinkBlits, g_shrinkRescued, g_shrinkTopOnlyLost;
 static VkDeviceSize g_shrinkSavedApprox;
 
 static void mem_summary(void) {   // g_mu held
@@ -602,8 +602,8 @@ static void mem_summary(void) {   // g_mu held
          kgsl);
     cmd_summary();
     pools_summary(kgsl);
-    if (g_shrinkCount) MLOG("textures shrunk: %u, ~%u MB saved, %u readbacks of a dropped level, %u filled from their top level, %u top-level-only uploads not filled",
-                           g_shrinkCount, mb(g_shrinkSavedApprox), g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost);
+    if (g_shrinkCount) MLOG("textures shrunk: %u, ~%u MB saved, %u readbacks of a dropped level, %u copies out of one, %u filled from their top level, %u top-level-only uploads not filled",
+                           g_shrinkCount, mb(g_shrinkSavedApprox), g_shrinkReadbacks, g_shrinkBlits, g_shrinkRescued, g_shrinkTopOnlyLost);
     if (g_nullWrites) MLOG("descriptor writes with a null handle so far: %u", g_nullWrites);
     bc_summary();
 }
@@ -1456,6 +1456,13 @@ static int shift_range(const ShrunkImage* e, VkImageSubresourceRange* r) {
     return 1;
 }
 
+// Level 0 alone is made ready to be copied from, or given back after it: the level that is read in its place goes along
+// (see blit_from_next). Everything else about level 0 alone is left out with it.
+static int goes_along(const VkImageSubresourceRange* r, VkImageLayout was, VkImageLayout is) {
+    return r->baseMipLevel == 0 && r->levelCount == 1 && was != VK_IMAGE_LAYOUT_UNDEFINED
+        && (was == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL) != (is == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+}
+
 static int shrinkable(const VkImageCreateInfo* info) {
     return g_shrinkOn && info->imageType == VK_IMAGE_TYPE_2D && info->tiling == VK_IMAGE_TILING_OPTIMAL
         && info->mipLevels >= 2 && info->arrayLayers == 1 && info->samples == VK_SAMPLE_COUNT_1_BIT
@@ -1766,6 +1773,21 @@ static void VKAPI_CALL copyimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLa
     g_copyImage(cb, src, sl, dst, dl, n, regions);
 }
 
+// A blit out of the dropped level 0 into another picture (Graphics.Blit of a whole texture, which mods use to get
+// at its pixels) reads the level that took its place, half as big on each side. It used to be left out, and the copy
+// stayed empty. Level 0 of a picture's own levels has nothing left to give; those come from the fill at the upload.
+static void half_of(int32_t* a, int32_t* b) {
+    int some = *a != *b;
+    *a /= 2; *b /= 2;
+    if (some && *a == *b) { if (*a > 0) --*a; else ++*b; }      // one texel stays one texel, inside the picture
+}
+static void blit_from_next(VkOffset3D* o) {
+    half_of(&o[0].x, &o[1].x);
+    half_of(&o[0].y, &o[1].y);
+    if (__atomic_add_fetch(&g_shrinkBlits, 1, __ATOMIC_RELAXED) <= 5)
+        MLOG("a copy out of the dropped level 0 of a shrunk texture, %dx%d texels: read from the next level", abs(o[1].x - o[0].x) * 2, abs(o[1].y - o[0].y) * 2);
+}
+
 static void VKAPI_CALL blitimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageBlit* regions, VkFilter f) {
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
@@ -1777,9 +1799,11 @@ static void VKAPI_CALL blitimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLa
             if (!kept) return;   /* out of memory: the copy is lost, never passed unshifted */
             uint32_t k = 0;
             for (uint32_t j = 0; j < n; j++) {
-                if ((si >= 0 && regions[j].srcSubresource.mipLevel == 0) || (di >= 0 && regions[j].dstSubresource.mipLevel == 0)) continue;
+                const int next = si >= 0 && src != dst && regions[j].srcSubresource.mipLevel == 0;
+                if ((si >= 0 && !next && regions[j].srcSubresource.mipLevel == 0) || (di >= 0 && regions[j].dstSubresource.mipLevel == 0)) continue;
                 kept[k] = regions[j];
-                if (si >= 0) kept[k].srcSubresource.mipLevel--;
+                if (next) blit_from_next(kept[k].srcOffsets);
+                else if (si >= 0) kept[k].srcSubresource.mipLevel--;
                 if (di >= 0) kept[k].dstSubresource.mipLevel--;
                 k++;
             }
@@ -1833,7 +1857,8 @@ static void VKAPI_CALL barrier_wrap(VkCommandBuffer cb, VkPipelineStageFlags src
             kept[k] = img[j];
             if (i >= 0) {
                 touched = 1;
-                if (!shift_range(&g_shrunk[i], &kept[k].subresourceRange)) continue;
+                if (!goes_along(&kept[k].subresourceRange, kept[k].oldLayout, kept[k].newLayout)
+                    && !shift_range(&g_shrunk[i], &kept[k].subresourceRange)) continue;
             }
             k++;
         }
@@ -1862,7 +1887,8 @@ static void VKAPI_CALL barrier2_wrap(VkCommandBuffer cb, const VkDependencyInfo*
             kept[k] = info->pImageMemoryBarriers[j];
             if (i >= 0) {
                 touched = 1;
-                if (!shift_range(&g_shrunk[i], &kept[k].subresourceRange)) continue;
+                if (!goes_along(&kept[k].subresourceRange, kept[k].oldLayout, kept[k].newLayout)
+                    && !shift_range(&g_shrunk[i], &kept[k].subresourceRange)) continue;
             }
             k++;
         }
@@ -1978,9 +2004,11 @@ static void VKAPI_CALL blitimage2_wrap(VkCommandBuffer cb, const VkBlitImageInfo
             uint32_t k = 0;
             for (uint32_t j = 0; j < n; j++) {
                 const VkImageBlit2* r = &info->pRegions[j];
-                if ((si >= 0 && r->srcSubresource.mipLevel == 0) || (di >= 0 && r->dstSubresource.mipLevel == 0)) continue;
+                const int next = si >= 0 && info->srcImage != info->dstImage && r->srcSubresource.mipLevel == 0;
+                if ((si >= 0 && !next && r->srcSubresource.mipLevel == 0) || (di >= 0 && r->dstSubresource.mipLevel == 0)) continue;
                 kept[k] = *r;
-                if (si >= 0) kept[k].srcSubresource.mipLevel--;
+                if (next) blit_from_next(kept[k].srcOffsets);
+                else if (si >= 0) kept[k].srcSubresource.mipLevel--;
                 if (di >= 0) kept[k].dstSubresource.mipLevel--;
                 k++;
             }
