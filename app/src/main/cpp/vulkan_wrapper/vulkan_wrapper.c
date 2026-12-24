@@ -1017,6 +1017,146 @@ static void hmap_del(HMap* m, uint64_t key) {
     m->tombs++;
 }
 
+// ---- depth that nobody reads (2026-12-24) -------------------------------------------------------------
+// Every render pass of the engine clears its depth picture, uses it, and then writes it out to memory. A
+// phone's graphics chip draws in small tiles on the chip itself, so that writing is all the picture's memory is
+// for, and the depth next to each picture for the screen (3 or 4 of them, 12 MB each on a Galaxy S25) is never
+// looked at again: the next frame clears it. The passes come in three kinds: "clear both", "keep the colour,
+// clear the depth" and "keep both"; only the last one reads depth back, and the engine makes a framebuffer of
+// each kind for the pictures it may go on drawing in, none of the last kind for the screen's. So a depth picture
+// that can be used for nothing but drawing, and that no pass which keeps it was ever made for, gets a pass that
+// is the same but drops its depth at the end (same formats, so pipelines and framebuffers fit both).
+// libvma.so then gives such pictures memory that is only taken when something is written (see vma.cpp).
+// RIMVERSE_DEPTH_STORE=0 is the old way; the log says either way how many passes read their depth back.
+enum { DEPTH_ONLY_DRAWN = 1, DEPTH_KEPT = 2, DEPTH_READ_SEEN = 4 };
+static pthread_mutex_t g_depthMu = PTHREAD_MUTEX_INITIALIZER;
+static HMap g_depthImages;   // depth image -> DEPTH_* flags, width << 32 | height
+static HMap g_depthViews;    // view -> its depth image
+static HMap g_depthFbs;      // framebuffer -> its depth image
+static HMap g_depthPasses;   // render pass -> the same one without writing depth out (or 0), 1 = it reads depth back
+static unsigned g_depthPassCount, g_depthDropped, g_depthReadBack, g_depthLogAt = 1000;
+static PFN_vkCreateRenderPass g_createRp;
+static PFN_vkDestroyRenderPass g_destroyRp;
+static PFN_vkDestroyFramebuffer g_destroyFb;
+static PFN_vkDestroyImageView g_destroyView;
+
+static int depth_drop_wanted(void) {
+    static int on = -1;
+    if (on < 0) { const char* e = getenv("RIMVERSE_DEPTH_STORE"); on = !(e && e[0] == '0'); }
+    return on;
+}
+
+static void depth_image_made(VkImage img, const VkImageCreateInfo* i) {
+    if (!(i->usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)) return;
+    const VkImageUsageFlags drawing = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+    pthread_mutex_lock(&g_depthMu);
+    hmap_put(&g_depthImages, (uint64_t)img, (i->usage & ~drawing) ? 0 : DEPTH_ONLY_DRAWN, ((uint64_t)i->extent.width << 32) | i->extent.height);
+    pthread_mutex_unlock(&g_depthMu);
+}
+
+static void depth_view_made(VkImageView view, VkImage img) {
+    if (!g_depthImages.live) return;
+    pthread_mutex_lock(&g_depthMu);
+    if (hmap_find(&g_depthImages, (uint64_t)img)) hmap_put(&g_depthViews, (uint64_t)view, (uint64_t)img, 0);
+    pthread_mutex_unlock(&g_depthMu);
+}
+
+static void depth_pass_made(VkDevice d, const VkRenderPassCreateInfo* info, const VkAllocationCallbacks* a, VkRenderPass pass) {
+    if (info->subpassCount != 1 || !info->pSubpasses[0].pDepthStencilAttachment || info->attachmentCount > 16) return;
+    uint32_t k = info->pSubpasses[0].pDepthStencilAttachment->attachment;
+    if (k >= info->attachmentCount) return;
+    const VkAttachmentDescription* at = &info->pAttachments[k];
+    int reads = at->initialLayout != VK_IMAGE_LAYOUT_UNDEFINED
+                && (at->loadOp == VK_ATTACHMENT_LOAD_OP_LOAD || at->stencilLoadOp == VK_ATTACHMENT_LOAD_OP_LOAD);
+    VkRenderPass twin = VK_NULL_HANDLE;
+    if (depth_drop_wanted() && (at->storeOp == VK_ATTACHMENT_STORE_OP_STORE || at->stencilStoreOp == VK_ATTACHMENT_STORE_OP_STORE)) {
+        VkAttachmentDescription all[16];
+        memcpy(all, info->pAttachments, info->attachmentCount * sizeof *all);
+        all[k].storeOp = all[k].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        VkRenderPassCreateInfo copy = *info;
+        copy.pAttachments = all;
+        if (g_createRp(d, &copy, a, &twin) != VK_SUCCESS) twin = VK_NULL_HANDLE;
+    }
+    pthread_mutex_lock(&g_depthMu);
+    hmap_put(&g_depthPasses, (uint64_t)pass, (uint64_t)twin, (uint64_t)reads);
+    pthread_mutex_unlock(&g_depthMu);
+}
+
+static void depth_fb_made(VkFramebuffer fb, const VkFramebufferCreateInfo* info) {
+    if (!info->pAttachments) return;
+    pthread_mutex_lock(&g_depthMu);
+    MapSlot* pass = hmap_find(&g_depthPasses, (uint64_t)info->renderPass);
+    for (uint32_t k = 0; pass && k < info->attachmentCount; k++) {
+        MapSlot* view = hmap_find(&g_depthViews, (uint64_t)info->pAttachments[k]);
+        if (!view) continue;
+        MapSlot* img = hmap_find(&g_depthImages, view->a);
+        if (img && pass->b) img->a |= DEPTH_KEPT;
+        hmap_put(&g_depthFbs, (uint64_t)fb, view->a, 0);
+        break;
+    }
+    pthread_mutex_unlock(&g_depthMu);
+}
+
+// The pass to begin instead of the asked one: the same, or the one that drops its depth at the end.
+static VkRenderPass depth_pass_for(const VkRenderPassBeginInfo* info) {
+    VkRenderPass use = info->renderPass;
+    unsigned passes = 0, dropped = 0, back = 0;
+    uint64_t readSize = 0;
+    pthread_mutex_lock(&g_depthMu);
+    MapSlot* pass = hmap_find(&g_depthPasses, (uint64_t)info->renderPass);
+    MapSlot* fb = pass ? hmap_find(&g_depthFbs, (uint64_t)info->framebuffer) : NULL;
+    MapSlot* img = fb ? hmap_find(&g_depthImages, fb->a) : NULL;
+    if (img) {
+        g_depthPassCount++;
+        if (pass->b) {
+            g_depthReadBack++;
+            if (!(img->a & DEPTH_READ_SEEN)) { img->a |= DEPTH_READ_SEEN; readSize = img->b; }
+        }
+        if (pass->a && (img->a & (DEPTH_ONLY_DRAWN | DEPTH_KEPT)) == DEPTH_ONLY_DRAWN) { use = (VkRenderPass)pass->a; g_depthDropped++; }
+        if (g_depthPassCount >= g_depthLogAt) {
+            g_depthLogAt *= 4;
+            passes = g_depthPassCount; dropped = g_depthDropped; back = g_depthReadBack;
+        }
+    }
+    pthread_mutex_unlock(&g_depthMu);
+    if (readSize) MLOG("depth: a pass goes on with the depth of a %ux%u picture", (unsigned)(readSize >> 32), (unsigned)readSize);
+    if (passes) MLOG("depth: %u passes, %u of them without writing it out, %u read it back", passes, dropped, back);
+    return use;
+}
+
+static void VKAPI_CALL destroyrp_wrap(VkDevice d, VkRenderPass pass, const VkAllocationCallbacks* a) {
+    VkRenderPass twin = VK_NULL_HANDLE;
+    pthread_mutex_lock(&g_depthMu);
+    MapSlot* hit = hmap_find(&g_depthPasses, (uint64_t)pass);
+    if (hit) { twin = (VkRenderPass)hit->a; hmap_del(&g_depthPasses, (uint64_t)pass); }
+    pthread_mutex_unlock(&g_depthMu);
+    if (twin) g_destroyRp(d, twin, a);
+    g_destroyRp(d, pass, a);
+}
+
+static void VKAPI_CALL destroyfb_wrap(VkDevice d, VkFramebuffer fb, const VkAllocationCallbacks* a) {
+    pthread_mutex_lock(&g_depthMu);
+    hmap_del(&g_depthFbs, (uint64_t)fb);
+    pthread_mutex_unlock(&g_depthMu);
+    g_destroyFb(d, fb, a);
+}
+
+static void VKAPI_CALL destroyview_wrap(VkDevice d, VkImageView view, const VkAllocationCallbacks* a) {
+    if (g_depthViews.live) {
+        pthread_mutex_lock(&g_depthMu);
+        hmap_del(&g_depthViews, (uint64_t)view);
+        pthread_mutex_unlock(&g_depthMu);
+    }
+    g_destroyView(d, view, a);
+}
+
+static void depth_image_gone(VkImage img) {
+    if (!g_depthImages.live) return;
+    pthread_mutex_lock(&g_depthMu);
+    hmap_del(&g_depthImages, (uint64_t)img);
+    pthread_mutex_unlock(&g_depthMu);
+}
+
 typedef struct { VkCommandBuffer cb; RdBcRegion r; } BcJob;
 static pthread_mutex_t g_cvmu = PTHREAD_MUTEX_INITIALIZER;
 static HMap g_convImages;   // image -> its BC format
@@ -1534,6 +1674,7 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
         pthread_mutex_unlock(&g_smu);
     }
     if (r != VK_SUCCESS) return r;
+    depth_image_made(*out, info);
     pthread_mutex_lock(&g_mu);
     g_images++;
     uint64_t texels = (uint64_t)info->extent.width * info->extent.height * info->extent.depth * info->arrayLayers;
@@ -1575,6 +1716,7 @@ static void VKAPI_CALL destroyimage_wrap(VkDevice d, VkImage img, const VkAlloca
         }
         pthread_mutex_unlock(&g_tmu);
     }
+    if (img) depth_image_gone(img);
     if (g_shrunkUsed) {
         pthread_mutex_lock(&g_smu);
         int i = shrunk_index(img);
@@ -1613,6 +1755,7 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
         pthread_mutex_unlock(&g_smu);
     }
     VkResult r = g_createView(d, sub ? &copy : info, a, out);
+    if (r == VK_SUCCESS) depth_view_made(*out, info->image);
     if (sub && (r != VK_SUCCESS || bcdiag_first(0x4000000000ULL ^ ((uint64_t)info->format << 8) ^ info->viewType)))
         BCDIAG("BC view format %d as %d, type %d, levels %u+%u, layers %u+%u: result %d", info->format, sub, info->viewType,
                info->subresourceRange.baseMipLevel, info->subresourceRange.levelCount,
@@ -2128,6 +2271,7 @@ static VkResult VKAPI_CALL createbuffer_wrap(VkDevice d, const VkBufferCreateInf
 
 static VkResult VKAPI_CALL createfb_wrap(VkDevice d, const VkFramebufferCreateInfo* info, const VkAllocationCallbacks* a, VkFramebuffer* out) {
     VkResult r = g_createFb(d, info, a, out);
+    if (r == VK_SUCCESS) depth_fb_made(*out, info);
     ring_add("framebuffer %ux%u x%u, %u attachments -> %d", info->width, info->height, info->layers, info->attachmentCount, r);
     {
         char buf[1500]; int m = 0;
@@ -2224,7 +2368,6 @@ static void pdiag_dump_spv(uint32_t hash, const void* code, size_t size) {
 
 static PFN_vkCreateDescriptorSetLayout g_createDsl;
 static PFN_vkCreatePipelineLayout g_createPl;
-static PFN_vkCreateRenderPass g_createRp;
 static PFN_vkCreateSampler g_createSampler;
 static PFN_vkGetPhysicalDeviceProperties g_getProps;
 static int g_propsLogged;
@@ -2256,11 +2399,12 @@ static PFN_vkCmdEndRenderPass g_endRp;
 
 static VkResult VKAPI_CALL createrp_wrap(VkDevice d, const VkRenderPassCreateInfo* info, const VkAllocationCallbacks* a, VkRenderPass* out) {
     VkResult r = g_createRp(d, info, a, out);
+    if (r == VK_SUCCESS) depth_pass_made(d, info, a, *out);
     char buf[1500]; int m = 0;
     pd_app(buf, &m, "render pass %llx -> %d: %u attachments", (unsigned long long)*out, r, info->attachmentCount);
     for (uint32_t k = 0; k < info->attachmentCount; k++) {
         const VkAttachmentDescription* at = &info->pAttachments[k];
-        pd_app(buf, &m, " [%u: fmt %d samples %d load %d store %d layout %d->%d]", k, (int)at->format, (int)at->samples, (int)at->loadOp, (int)at->storeOp, (int)at->initialLayout, (int)at->finalLayout);
+        pd_app(buf, &m, " [%u: fmt %d samples %d load %d store %d stencil %d/%d layout %d->%d]", k, (int)at->format, (int)at->samples, (int)at->loadOp, (int)at->storeOp, (int)at->stencilLoadOp, (int)at->stencilStoreOp, (int)at->initialLayout, (int)at->finalLayout);
     }
     for (uint32_t sp = 0; sp < info->subpassCount; sp++) {
         const VkSubpassDescription* su = &info->pSubpasses[sp];
@@ -2297,7 +2441,9 @@ static void VKAPI_CALL beginrp_wrap(VkCommandBuffer cb, const VkRenderPassBeginI
         PDIAG("cmd %llx: begin render pass %llx framebuffer %llx area %d,%d %ux%u, %u clears", (unsigned long long)cb, (unsigned long long)info->renderPass,
               (unsigned long long)info->framebuffer, info->renderArea.offset.x, info->renderArea.offset.y, info->renderArea.extent.width, info->renderArea.extent.height, info->clearValueCount);
     }
-    g_beginRp(cb, info, c);
+    VkRenderPassBeginInfo copy = *info;
+    copy.renderPass = depth_pass_for(info);
+    g_beginRp(cb, &copy, c);
 }
 
 static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBeginInfo* info, const VkSubpassBeginInfo* sb) {
@@ -2306,7 +2452,9 @@ static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBegin
         PDIAG("cmd %llx: begin render pass2 %llx framebuffer %llx area %d,%d %ux%u", (unsigned long long)cb, (unsigned long long)info->renderPass,
               (unsigned long long)info->framebuffer, info->renderArea.offset.x, info->renderArea.offset.y, info->renderArea.extent.width, info->renderArea.extent.height);
     }
-    g_beginRp2(cb, info, sb);
+    VkRenderPassBeginInfo copy = *info;
+    copy.renderPass = depth_pass_for(info);
+    g_beginRp2(cb, &copy, sb);
 }
 
 static void VKAPI_CALL endrp_wrap(VkCommandBuffer cb) {
@@ -3081,8 +3229,8 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkCreateSampler")) { g_createSampler = (PFN_vkCreateSampler)f; return (PFN_vkVoidFunction)createsampler_wrap; }
     if (!strcmp(name, "vkGetPhysicalDeviceProperties")) { g_getProps = (PFN_vkGetPhysicalDeviceProperties)f; return (PFN_vkVoidFunction)getprops_wrap; }
     if (!strcmp(name, "vkCreateRenderPass2") || !strcmp(name, "vkCreateRenderPass2KHR")) { g_createRp2 = (PFN_vkCreateRenderPass2)f; return (PFN_vkVoidFunction)createrp2_wrap; }
-    if (trace_wanted() && !strcmp(name, "vkCmdBeginRenderPass")) { g_beginRp = (PFN_vkCmdBeginRenderPass)f; return (PFN_vkVoidFunction)beginrp_wrap; }
-    if (trace_wanted() && (!strcmp(name, "vkCmdBeginRenderPass2") || !strcmp(name, "vkCmdBeginRenderPass2KHR"))) { g_beginRp2 = (PFN_vkCmdBeginRenderPass2)f; return (PFN_vkVoidFunction)beginrp2_wrap; }
+    if (!strcmp(name, "vkCmdBeginRenderPass")) { g_beginRp = (PFN_vkCmdBeginRenderPass)f; return (PFN_vkVoidFunction)beginrp_wrap; }
+    if (!strcmp(name, "vkCmdBeginRenderPass2") || !strcmp(name, "vkCmdBeginRenderPass2KHR")) { g_beginRp2 = (PFN_vkCmdBeginRenderPass2)f; return (PFN_vkVoidFunction)beginrp2_wrap; }
     if (trace_wanted() && !strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
     if (!strcmp(name, "vkQueueSubmit2") || !strcmp(name, "vkQueueSubmit2KHR")) { g_submit2 = (PFN_vkQueueSubmit2)f; return (PFN_vkVoidFunction)submit2_wrap; }
     if (!strcmp(name, "vkWaitForFences")) { g_waitFences = (PFN_vkWaitForFences)f; return (PFN_vkVoidFunction)waitfences_wrap; }
@@ -3096,6 +3244,9 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkUnmapMemory")) { g_unmap = (PFN_vkUnmapMemory)f; return (PFN_vkVoidFunction)unmap_wrap; }
     if (!strcmp(name, "vkBeginCommandBuffer")) { g_beginCb = (PFN_vkBeginCommandBuffer)f; return (PFN_vkVoidFunction)begincb_wrap; }
     if (!strcmp(name, "vkResetCommandBuffer")) { g_resetCb = (PFN_vkResetCommandBuffer)f; return (PFN_vkVoidFunction)resetcb_wrap; }
+    if (!strcmp(name, "vkDestroyRenderPass")) { g_destroyRp = (PFN_vkDestroyRenderPass)f; return (PFN_vkVoidFunction)destroyrp_wrap; }
+    if (!strcmp(name, "vkDestroyFramebuffer")) { g_destroyFb = (PFN_vkDestroyFramebuffer)f; return (PFN_vkVoidFunction)destroyfb_wrap; }
+    if (!strcmp(name, "vkDestroyImageView")) { g_destroyView = (PFN_vkDestroyImageView)f; return (PFN_vkVoidFunction)destroyview_wrap; }
     if (!strcmp(name, "vkCreateFramebuffer")) { g_createFb = (PFN_vkCreateFramebuffer)f; return (PFN_vkVoidFunction)createfb_wrap; }
     if (!strcmp(name, "vkCmdDispatch")) { g_dispatch = (PFN_vkCmdDispatch)f; return (PFN_vkVoidFunction)dispatch_wrap; }
     if (!strcmp(name, "vkCmdDraw")) { g_draw = (PFN_vkCmdDraw)f; return (PFN_vkVoidFunction)draw_wrap; }
