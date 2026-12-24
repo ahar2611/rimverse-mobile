@@ -66,4 +66,17 @@ public class SetupReportTest {
         assertEquals("other", SetupReport.error(null, false, false));
         assertEquals("other", SetupReport.error("crash: java.lang.NullPointerException", false, false));
     }
+
+    /** One switch for everything that is shared: the steps wait for the text that names them, and go with it. */
+    @Test public void waitsUntilThePlayerWasTold() {
+        assertEquals(SetupReport.WAIT, SetupReport.fate(true, true, false));    // a beta, before its welcome
+        assertEquals(SetupReport.WAIT, SetupReport.fate(true, true, true));     // the welcome is still open
+        assertEquals(SetupReport.WAIT, SetupReport.fate(true, false, false));   // said yes to an older text
+        assertEquals(SetupReport.GO, SetupReport.fate(true, false, true));
+    }
+
+    @Test public void switchedOffDropsWhatWaited() {
+        for (boolean due : new boolean[] { true, false }) for (boolean told : new boolean[] { true, false })
+            assertEquals(SetupReport.DROP, SetupReport.fate(false, due, told));
+    }
 }
