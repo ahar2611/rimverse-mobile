@@ -38,6 +38,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_SEAMLESS = "rimverse.seamless";
     /** The launcher is still getting saves from Steam Cloud (SavesGate). */
     public static final String EXTRA_SAVES_GATE = "rimverse.saves_gate";
+    /** One start with only the core mods and the smallest pictures (CrashWatch, L19). */
+    public static final String EXTRA_LIGHT = "rimverse.light_start";
     private static final String TAG = "RimDroid/clr";
     private static boolean started;   // one runtime per process
 
@@ -475,8 +477,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private File logFile;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    static native int runClr(String coreclrPath, String assemblyPath, String logFile,
-                             String[] keys, String[] values, String[] args);
+    /** Runs the game until its process ends; it never comes back (a start that fails ends as a crash, too). */
+    static native void runClr(String coreclrPath, String assemblyPath, String logFile,
+                              String[] keys, String[] values, String[] args);
 
     // libglfw.so (glfw_android.c)
     static native void glfwSurface(android.view.Surface surface, int width, int height);
@@ -540,6 +543,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { frames = frameCount(); stutters = stutterCount(); } catch (UnsatisfiedLinkError ignored) {}
             int flags = safeModFlags();
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
+            if ((flags & MOD_FLAG_START_DONE) != 0) com.rimdroid.premium.StartMark.set(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             screensTick(counted);
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
@@ -671,6 +675,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = this;
+        com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
         try {
             System.loadLibrary("clrhost");
             clrHostReady = true;
@@ -893,10 +898,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             File[] pipes = getCacheDir().listFiles((d, n) -> n.startsWith("clr-debug-pipe-"));
             if (pipes != null) for (File p : pipes) //noinspection ResultOfMethodCallIgnored
                 p.delete();
-            // .NET's write-xor-execute maps JIT code twice (memfd + two mappings). Some older vendor
-            // kernels refuse that and coreclr_initialize fails with 0x8007054F (report 1958, Xiaomi,
-            // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
-            // faster without it.
+            // .NET's write-xor-execute maps JIT code twice (memfd + two mappings). It is a hardening
+            // feature the game gains nothing from, startup is a bit faster without it, and a kernel may
+            // refuse it. (coreclr_initialize -> 0x8007054F on Xiaomi phones, report 1958, came back with
+            // it off: very likely the CPU affinity, tools/dotnet-runtime/patches/0003.)
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
             // The phone class (HIGH, MID, LOW) for the mod: thinner glass corner slices on slower phones
             // (In-Game UI, MobileDisplay.DeviceClass). Before the runtime starts: .NET copies the
@@ -923,7 +928,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
-            session.trial(com.rimdroid.premium.SpeedupTrial.begin(this, gi.settings().getEnvVars()));
+            // A light start (L19) is no usual game, so it is no turn.
+            if (!getIntent().getBooleanExtra(EXTRA_LIGHT, false))
+                session.trial(com.rimdroid.premium.SpeedupTrial.begin(this, gi.settings().getEnvVars()));
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
@@ -1002,13 +1009,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String safe = com.rimdroid.game.SafeStart.gameArgument(new File(gamePath));   // a safe start's own data folder
             Log.i(TAG, "runtime starts " + (android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis())
                     + " ms after the game's process");
-            int code = runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values,
+            runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values,
                     safe != null ? new String[] { safe } : new String[0]);
-            Log.i(TAG, "runClr returned " + code);
-            append("\n=== finished: " + code + " ===\n");
         } catch (Throwable t) {
-            Log.e(TAG, "start failed", t);
-            append("\n=== could not start: " + t + " ===\n");
+            // Not a black screen: the process ends as a crash, and the launcher shows its crash card.
+            throw new IllegalStateException("The game could not start", t);
         }
     }
 
@@ -1046,8 +1051,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { nativeSetCutoutRect(side, x, y, w, h); } catch (UnsatisfiedLinkError ignored) { return; }
         }
     }
-
-    private void append(String s) { ui.post(() -> text.append(s)); }
 
     // Back button / edge swipe: routed to the mobile mod's 4-step close/deselect/pause chain when active,
     // or Escape as on a PC otherwise.

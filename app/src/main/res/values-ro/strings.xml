@@ -1314,7 +1314,15 @@
     <string name="pd_crash_title">Rimverse s-a închis neașteptat</string>
     <string name="pd_crash_meta">Continuă de la ultima salvare a coloniei sau pornește o dată doar cu modurile de bază.</string>
     <string name="pd_crash_meta_no_save">Pornește o dată doar cu modurile de bază ca să verifici dacă a cauzat-o un mod.</string>
-    <string name="pd_crash_meta_again">S-a oprit de două ori la pornire. O pornire doar cu modurile de bază de obicei îl repune pe picioare.</string>
+    <string name="pd_light_start">Pornire ușoară</string>
+    <string name="pd_light_meta">S-a oprit de două ori înainte să fie gata. O pornire ușoară folosește doar modurile de bază și imagini mai mici, doar de data asta. Apoi revine lista ta de moduri.</string>
+    <string name="pd_light_mods_meta">Pornirea ușoară merge, dar cu modurile tale s-a oprit iar de două ori. Lista de moduri e prea mult pentru acest telefon sau unul dintre moduri strică jocul.</string>
+    <string name="pd_cant_title">Acest telefon nu poate rula încă jocul</string>
+    <string name="pd_cant_meta">S-a oprit și doar cu modurile de bază și imagini mai mici. Lucrăm în continuare la asta și poți încerca din nou oricând.</string>
+    <string name="pd_notnow_title">Jocul nu pornește acum</string>
+    <string name="pd_notnow_meta">S-a oprit și doar cu modurile de bază și imagini mai mici. A mai pornit pe acest telefon, deci nu telefonul e cauza.</string>
+    <string name="pd_light_ok_title">Pornirea ușoară a mers</string>
+    <string name="pd_light_ok_meta">Modurile tale sunt din nou activate pentru jocul următor. Imaginile mai mici rămân, pentru că economisesc memorie. Poți schimba asta aici sau în Setări.</string>
     <string name="pd_crash_restore">Încarcă salvarea automată</string>
     <string name="pd_crash_no_mods">Doar modurile de bază</string>
     <string name="pd_crash_mem_title">Telefonul a rămas fără memorie RAM</string>

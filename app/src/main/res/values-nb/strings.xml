@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse ble uventet lukket</string>
     <string name="pd_crash_meta">Fortsett der kolonien din sist ble lagret, eller start én gang med bare kjernemodene.</string>
     <string name="pd_crash_meta_no_save">Start én gang med bare kjernemodene for å se om en mod var årsaken.</string>
-    <string name="pd_crash_meta_again">Det stoppet to ganger under oppstart. Én start med bare kjernemodene får det som regel i gang.</string>
+    <string name="pd_light_start">Start det lett</string>
+    <string name="pd_light_meta">Det stoppet to ganger før det var klart. En lett start bruker bare kjernemoder og mindre bilder, bare denne ene gangen. Din egen modliste kommer tilbake etterpå.</string>
+    <string name="pd_light_mods_meta">En lett start fungerer, men med dine egne moder stoppet det to ganger igjen. Modlisten er for mye for denne telefonen, eller en av modene ødelegger spillet.</string>
+    <string name="pd_cant_title">Denne telefonen klarer ikke spillet ennå</string>
+    <string name="pd_cant_meta">Det stoppet også med bare kjernemoder og mindre bilder. Vi jobber videre med det, og du kan prøve igjen når som helst.</string>
+    <string name="pd_notnow_title">Spillet starter ikke akkurat nå</string>
+    <string name="pd_notnow_meta">Det stoppet også med bare kjernemoder og mindre bilder. Det har startet på denne telefonen før, så telefonen er ikke grunnen.</string>
+    <string name="pd_light_ok_title">Den lette starten fungerte</string>
+    <string name="pd_light_ok_meta">Dine egne moder er på igjen til neste spill. De mindre bildene blir, fordi de sparer minne. Du kan endre det her eller i Innstillinger.</string>
     <string name="pd_crash_restore">Last automatisk lagring</string>
     <string name="pd_crash_no_mods">Bare kjernemoder</string>
     <string name="pd_crash_mem_title">Telefonen din gikk tom for minne</string>

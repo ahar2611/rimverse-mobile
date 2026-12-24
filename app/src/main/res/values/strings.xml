@@ -1386,7 +1386,15 @@ In the cloud: %2$s
     <string name="pd_crash_title">Rimverse closed unexpectedly</string>
     <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
     <string name="pd_crash_meta_no_save">Start once with only the core mods to check whether a mod caused it.</string>
-    <string name="pd_crash_meta_again">It stopped twice while starting. One start with only the core mods usually gets it going.</string>
+    <string name="pd_light_start">Start it light</string>
+    <string name="pd_light_meta">It stopped twice before it was ready. A light start uses only the core mods and smaller pictures, just this once. Your own mod list comes back afterwards.</string>
+    <string name="pd_light_mods_meta">A light start works, but with your own mods it stopped twice again. The mod list is too much for this phone, or one of the mods breaks the game.</string>
+    <string name="pd_cant_title">This phone can\'t run the game yet</string>
+    <string name="pd_cant_meta">It also stopped with only the core mods and smaller pictures. We keep working on it, and you can try again any time.</string>
+    <string name="pd_notnow_title">The game doesn\'t start right now</string>
+    <string name="pd_notnow_meta">It also stopped with only the core mods and smaller pictures. It has started on this phone before, so the phone isn\'t the reason.</string>
+    <string name="pd_light_ok_title">The light start worked</string>
+    <string name="pd_light_ok_meta">Your own mods are on again for the next game. The smaller pictures stay on, because they save memory. You can change that here or in Settings.</string>
     <string name="pd_crash_restore">Load autosave</string>
     <string name="pd_crash_no_mods">Core mods only</string>
     <!-- L16: the phone closed the game for memory; "probably" where the phone can't say it (CrashWatch.Cause) -->
