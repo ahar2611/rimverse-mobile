@@ -6,9 +6,12 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewOutlineProvider;
+import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.rimdroid.R;
@@ -27,14 +30,14 @@ final class BetaWelcome {
         words.setOrientation(LinearLayout.VERTICAL);
         words.setPadding(PdUi.dp(c, 6), 0, PdUi.dp(c, 6), 0);
 
-        TextView title = PdUi.text(c, c.getString(R.string.pd_bw_title), port ? 30 : 24, 800, PdUi.TEXT);
+        TextView title = PdUi.text(c, c.getString(R.string.pd_bw_title), port ? 30 : 22, 800, PdUi.TEXT);
         title.setLetterSpacing(-0.02f);
         title.setAccessibilityHeading(true);
         words.addView(title);
 
-        TextView lead = PdUi.text(c, c.getString(R.string.pd_bw_meta), port ? 16 : 14.5f, 400, 0xD9F4F1EA);
-        lead.setLineSpacing(PdUi.dp(c, 4), 1f);
-        lead.setPadding(0, PdUi.dp(c, 8), 0, PdUi.dp(c, port ? 18 : 12));
+        TextView lead = PdUi.text(c, c.getString(R.string.pd_bw_meta), port ? 16 : 14, 400, 0xD9F4F1EA);
+        lead.setLineSpacing(PdUi.dp(c, port ? 4 : 2), 1f);
+        lead.setPadding(0, PdUi.dp(c, port ? 8 : 4), 0, PdUi.dp(c, port ? 18 : 10));
         words.addView(lead);
 
         row(words, R.drawable.ic_pd_s_gauge, PdUi.INFO, R.string.pd_bw_game, R.string.pd_bw_game_meta);
@@ -45,9 +48,9 @@ final class BetaWelcome {
         later.setPadding(0, PdUi.dp(c, 4), 0, PdUi.dp(c, 4));
         words.addView(later);
 
-        LinearLayout all = new LinearLayout(c);
-        all.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         if (port) {
+            LinearLayout all = new LinearLayout(c);
+            all.setOrientation(LinearLayout.VERTICAL);
             // The words come first: the picture takes what they leave, so the last line isn't cut in any language.
             int width = Sheet.portraitWidth(c) - PdUi.dp(c, 28);
             words.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
@@ -58,13 +61,49 @@ final class BetaWelcome {
             al.bottomMargin = gap;
             all.addView(art(c, Math.min(PdUi.dp(c, 190), high - PdUi.dp(c, 60))), al);
             all.addView(words, new LinearLayout.LayoutParams(-1, -2));
-        } else {
-            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(PdUi.dp(c, 190), -1);
-            al.setMarginEnd(PdUi.dp(c, 16));
-            all.addView(art(c, PdUi.dp(c, 156)), al);
-            all.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
+            return all;
         }
-        return all;
+        return new SideBySide(c, art(c, PdUi.dp(c, 150)), words);
+    }
+
+    /**
+     * The phone on its side: the picture is as high as what is in view and stays there while the words
+     * scroll (large text), so the Thrumbo is never cut in half.
+     */
+    private static final class SideBySide extends LinearLayout {
+        private final View art;
+        private final ViewTreeObserver.OnScrollChangedListener follow = this::follow;
+
+        SideBySide(Context c, View art, View words) {
+            super(c);
+            this.art = art;
+            LayoutParams al = new LayoutParams(PdUi.dp(c, 168), -1);
+            al.setMarginEnd(PdUi.dp(c, 14));
+            addView(art, al);
+            addView(words, new LayoutParams(0, -2, 1f));
+        }
+
+        @Override protected void onMeasure(int w, int h) {
+            super.onMeasure(w, h);
+            int seen = Math.min(getMeasuredHeight(), Sheet.room(getContext(), true));
+            art.measure(MeasureSpec.makeMeasureSpec(art.getMeasuredWidth(), MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(seen, MeasureSpec.EXACTLY));
+        }
+
+        private void follow() {
+            for (ViewParent p = getParent(); p != null; p = p.getParent())
+                if (p instanceof ScrollView) { art.setTranslationY(((ScrollView) p).getScrollY()); return; }
+        }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            getViewTreeObserver().addOnScrollChangedListener(follow);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            getViewTreeObserver().removeOnScrollChangedListener(follow);
+            super.onDetachedFromWindow();
+        }
     }
 
     /** Portrait: what the words leave of the sheet, up to a good third of the screen, never less than the Thrumbo needs. */
@@ -74,6 +113,7 @@ final class BetaWelcome {
 
     private static void row(LinearLayout to, int icon, int tint, int title, int meta) {
         Context c = to.getContext();
+        boolean port = PdUi.portrait(c);
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -81,10 +121,10 @@ final class BetaWelcome {
         chip.setBackground(PdUi.rounded((tint & 0x00FFFFFF) | 0x24000000, 0, c, 12));
         chip.setImageResource(icon);
         chip.setColorFilter(tint);
-        int in = PdUi.dp(c, 10);
+        int in = PdUi.dp(c, port ? 10 : 8);
         chip.setPadding(in, in, in, in);
         chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(PdUi.dp(c, 40), PdUi.dp(c, 40));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(PdUi.dp(c, port ? 40 : 34), PdUi.dp(c, port ? 40 : 34));
         cl.setMarginEnd(PdUi.dp(c, 14));
         row.addView(chip, cl);
         LinearLayout words = new LinearLayout(c);
@@ -93,7 +133,7 @@ final class BetaWelcome {
         words.addView(PdUi.text(c, c.getString(meta), 13, 400, PdUi.MUTED));
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
-        rl.bottomMargin = PdUi.dp(c, 14);
+        rl.bottomMargin = PdUi.dp(c, port ? 14 : 8);
         to.addView(row, rl);
     }
 

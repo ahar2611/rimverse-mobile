@@ -127,7 +127,7 @@ final class Sheet {
     /** How high what scrolls in a sheet may get. */
     static int room(android.content.Context c, boolean tall) {
         boolean port = PdUi.portrait(c);
-        return Math.round(c.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.66f : port ? 0.55f : 0.6f));
+        return Math.round(c.getResources().getDisplayMetrics().heightPixels * (tall ? port ? 0.8f : 0.7f : port ? 0.55f : 0.6f));
     }
 
     private boolean tall;
