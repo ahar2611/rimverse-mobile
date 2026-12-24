@@ -114,11 +114,14 @@ class Mods(Check):
     def saves(self, tag):
         self.play(tag + " first start, the save has Lamps and the game Lamps and Furniture")
         self.play(tag + " again, nothing changed")
-        self.app("f=$(find files -name ModsConfig.xml | head -1); sed -i /check.furniture/d $f", check=False)
+        self.app('f=$(find files -name ModsConfig.xml | head -1); sed -i /check.furniture/d "$f"; grep -c check. "$f"', check=False)
+        self.fact("%s: mods on now: %s" % (tag, self.app('find files -name ModsConfig.xml -exec grep -h check. {} +', check=False)))
         self.play(tag + " Furniture off, the same save")
         self.app('for f in $(find files -name New\\ Tidewater.rws | tr " " "?" | head -1); do echo "<!-- played on -->" >> "$f"; done', check=False)
-        self.app("f=$(find files -name ModsConfig.xml | head -1); sed -i /check.lamps/d $f", check=False)
+        self.app('f=$(find files -name ModsConfig.xml | head -1); sed -i /check.lamps/d "$f"; grep -c check. "$f"', check=False)
+        self.fact("%s: mods on now: %s" % (tag, self.app('find files -name ModsConfig.xml -exec grep -h check. {} +', check=False)))
         self.play(tag + " played on, then Lamps off")
+        self.play(tag + " and once more, nothing changed")
         self.start(wait=6)
         if self.tap("Not now"):
             time.sleep(3)
