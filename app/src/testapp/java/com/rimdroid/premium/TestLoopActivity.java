@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -32,22 +33,32 @@ import java.util.zip.ZipInputStream;
 /**
  * Rimverse Test's own start for a device lab (docs/device-lab-tests.md): Google's test phones open the app
  * with TEST_LOOP and nobody taps anything. It unpacks the game that was put on the phone next to it, opens
- * the newest save in it, lets it play ({@link TestRun}) and hands back what the game wrote down. Players'
- * builds don't have this class.
+ * the newest save in it, lets it play ({@link TestRun}), starts it a second time, because the first start
+ * after an install is the slowest one, and hands back what the game wrote down. Players' builds don't have
+ * this class.
  */
 public final class TestLoopActivity extends Activity {
     private static final String TAG = "RimverseTest";
     private static final File GAME_ZIP = new File("/data/local/tmp/rimverse-game.zip");
-    private static final int PLAY_SECONDS = 180;
+    /** How long each start plays in the colony. */
+    private static final int[] PLAY_SECONDS = { 180, 60 };
     /** The game gives up after this long without the colony, unpacking not counted. */
     private static final int LIMIT_SECONDS = 720;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView text;
-    private boolean resumed, handedBack;
+    private boolean resumed, handedBack, busy;
+    /** The game came up over this page. Until then "no game process" only means that it is still starting. */
+    private volatile boolean covered;
+    private volatile long openedAt;
+    private static final long NEVER_CAME_MS = 60_000;
 
-    /** There while the game runs: Android may drop this process for the game's sake and start it again after. */
+    /** There while the game runs, with the start's number and the save's name in it: Android may drop this
+     *  process for the game's sake and start it again after. */
     private File started() { return new File(getFilesDir(), "test-run/started"); }
+
+    /** What the first start wrote down, kept because the second one writes over the game's own files. */
+    private File firstStart() { return new File(getFilesDir(), "test-run/first-start.txt"); }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -56,9 +67,12 @@ public final class TestLoopActivity extends Activity {
         text.setTextSize(18);
         text.setPadding(60, 120, 60, 60);
         setContentView(text);
-        if (state != null && started().isFile()) return;   // the game is over: onResume hands back
+        covered = state != null && started().isFile();
+        if (covered) return;   // the game is over: onResume hands back
         //noinspection ResultOfMethodCallIgnored
         started().delete();
+        //noinspection ResultOfMethodCallIgnored
+        firstStart().delete();
         //noinspection ResultOfMethodCallIgnored
         TestRun.file(this).delete();
         say("Rimverse Test " + BuildConfig.VERSION_NAME + "\n" + DeviceClass.summary(this));
@@ -81,19 +95,68 @@ public final class TestLoopActivity extends Activity {
             String save = newestSave(new File(gi.getUserDataDir(), "Saves"));
             if (save == null) throw new IOException("no save in the game's folder");
             if (LowMemory.low(DeviceResults.ramGb(this))) LowMemory.tryAnyway();   // as a player's "Try anyway" does
-            say("Opening " + save);
-            Intent i = DotnetEngine.launchIntent(this, gi)
-                    .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
-                    .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS)
-                    .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS);
-            File mark = started();
-            Files.createDirectories(mark.getParentFile().toPath());
-            Files.write(mark.toPath(), new byte[0]);
-            ui.post(() -> startActivity(i));
+            open(gi, save, 1);
         } catch (Throwable t) {
             Log.e(TAG, "could not start", t);
             ui.post(() -> handBack("could not start: " + t));
         }
+    }
+
+    private void open(GameInstance gi, String save, int start) throws IOException {
+        say("Start " + start + ": opening " + save);
+        Intent i = DotnetEngine.launchIntent(this, gi)
+                .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
+                .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS[start - 1])
+                .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS);
+        covered = false;
+        openedAt = SystemClock.elapsedRealtime();
+        Files.deleteIfExists(TestRun.file(this).toPath());   // an earlier start's numbers must not pass for this one's
+        File mark = started();
+        Files.createDirectories(mark.getParentFile().toPath());
+        Files.write(mark.toPath(), (start + "\n" + save).getBytes(StandardCharsets.UTF_8));
+        ui.post(() -> startActivity(i));
+    }
+
+    /** The game closed: once more after a first start that reached the colony, else the results. */
+    private void gameOver() {
+        if (busy || handedBack) return;
+        busy = true;
+        new Thread(() -> {
+            String problem = null;
+            try {
+                String[] mark = new String(Files.readAllBytes(started().toPath()), StandardCharsets.UTF_8).split("\n", 2);
+                if (mark[0].equals("1") && reachedColony()) {
+                    String first = written();
+                    Files.write(firstStart().toPath(), first.getBytes(StandardCharsets.UTF_8));
+                    toLog(1, first);
+                    // The same save again, not one the first start may have saved by itself.
+                    open(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME), mark[1], 2);
+                    ui.post(() -> busy = false);
+                    return;
+                }
+            } catch (Throwable t) {
+                Log.e(TAG, "no second start", t);
+                problem = "no second start: " + t;
+            }
+            String p = problem;
+            ui.post(() -> handBack(p));
+        }, "rd-test-next").start();
+    }
+
+    /** Why the last start isn't a whole one: the game went away before {@link TestRun} was done with it. */
+    private String unfinished() {
+        try {
+            String all = new String(Files.readAllBytes(TestRun.file(this).toPath()), StandardCharsets.UTF_8);
+            return all.contains("\n# done") ? null : "the game went away before the run was over";
+        } catch (IOException e) {
+            return "the game wrote nothing down";
+        }
+    }
+
+    private boolean reachedColony() throws IOException {
+        if (!TestRun.file(this).isFile()) return false;
+        for (String l : Files.readAllLines(TestRun.file(this).toPath())) if (l.contains(",1x,")) return true;
+        return false;
     }
 
     @Override protected void onResume() {
@@ -105,6 +168,7 @@ public final class TestLoopActivity extends Activity {
 
     @Override protected void onPause() {
         resumed = false;
+        if (started().isFile()) covered = true;
         ui.removeCallbacks(look);
         super.onPause();
     }
@@ -113,41 +177,68 @@ public final class TestLoopActivity extends Activity {
     private final Runnable look = new Runnable() {
         @Override public void run() {
             if (!resumed || handedBack) return;
-            if (started().isFile() && !InstanceShortcuts.isGameRunning(TestLoopActivity.this)) handBack(null);
-            else ui.postDelayed(this, 2000);
+            if (!busy && started().isFile() && !InstanceShortcuts.isGameRunning(TestLoopActivity.this)
+                    && (covered || SystemClock.elapsedRealtime() - openedAt > NEVER_CAME_MS)) gameOver();
+            ui.postDelayed(this, 2000);
         }
     };
 
-    private void handBack(String problem) {
+    private void handBack(String why) {
         if (handedBack) return;
         handedBack = true;
         new Thread(() -> {
-            File game = new File(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME).getGamePath());
+            String problem = why;
             StringBuilder s = new StringBuilder("Rimverse Test " + BuildConfig.VERSION_NAME + "\n"
                     + DeviceClass.summary(this) + "\n");
-            if (problem != null) s.append("PROBLEM: ").append(problem).append('\n');
-            add(s, "every second", TestRun.file(this), 200_000);
-            add(s, "session", new File(getFilesDir(), "device-results/session.json"), 20_000);
-            add(s, "memory and screens", GameTrail.file(this), 40_000);
-            add(s, "dotnet.log", new File(game, "dotnet.log"), 60_000);
-            add(s, "Player.log", new File(game,
-                    "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Player.log"), 60_000);
+            if (problem == null) problem = unfinished();
+            if (problem != null) {
+                s.append("PROBLEM: ").append(problem).append('\n');
+                Log.w(TAG, "PROBLEM: " + problem);
+            }
+            boolean second = firstStart().isFile();
+            if (second) add(s, "FIRST START", firstStart(), 4_000_000);
+            String last = written();
+            s.append("\n== ").append(second ? "SECOND START" : "FIRST START").append(" ==\n").append(last);
+            toLog(second ? 2 : 1, last);
+            // A copy of our own for the lab to pull: it no longer lets us write its file once Android dropped
+            // this process while the game ran.
+            File dir = getExternalFilesDir(null);
+            if (dir != null) try {
+                Files.write(new File(dir, "lab-result.txt").toPath(), s.toString().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                Log.w(TAG, "own result file not written: " + e);
+            }
             Uri to = getIntent().getData();
             if (to != null) try (OutputStream o = getContentResolver().openOutputStream(to)) {
                 if (o != null) o.write(s.toString().getBytes(StandardCharsets.UTF_8));
             } catch (Exception e) {
                 Log.w(TAG, "result file not written: " + e);
             }
-            // The short part in the phone's log too, which a lab always keeps (the seconds are there already).
-            String all = s.toString();
-            int from = all.indexOf("== session"), end = all.indexOf("== dotnet.log");
-            if (problem != null) Log.w(TAG, "PROBLEM: " + problem);
-            for (String l : all.substring(from, end).split("\n"))
-                for (int i = 0; i < l.length(); i += 3000) Log.i(TAG, "| " + l.substring(i, Math.min(l.length(), i + 3000)));
             //noinspection ResultOfMethodCallIgnored
             started().delete();
             ui.postDelayed(this::finish, 1000);
         }, "rd-test-result").start();
+    }
+
+    /** All that one start wrote down. */
+    private String written() {
+        File game = new File(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME).getGamePath());
+        StringBuilder s = new StringBuilder();
+        add(s, "every second", TestRun.file(this), 200_000);
+        add(s, "session", new File(getFilesDir(), "device-results/session.json"), 20_000);
+        add(s, "memory and screens", GameTrail.file(this), 40_000);
+        add(s, "dotnet.log", new File(game, "dotnet.log"), 1_000_000);
+        add(s, "Player.log", new File(game,
+                "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"), 1_000_000);
+        return s.toString();
+    }
+
+    /** The short part in the phone's log too, which a lab always keeps (the seconds are there already). */
+    private static void toLog(int start, String all) {
+        Log.i(TAG, "| start " + start);
+        int from = all.indexOf("== session"), end = all.indexOf("== dotnet.log", from);
+        for (String l : all.substring(from, end).split("\n"))
+            for (int i = 0; i < l.length(); i += 3000) Log.i(TAG, "| " + l.substring(i, Math.min(l.length(), i + 3000)));
     }
 
     /** The last {@code max} bytes of a file, under a heading. */
