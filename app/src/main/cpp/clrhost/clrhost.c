@@ -92,6 +92,15 @@ static char** to_cstrings(JNIEnv* env, jobjectArray arr, int* count) {
 
 static void exit_now(void) { _exit(0); }
 
+// The game could not start at all. Going back to the app left the player with a black screen and nobody with
+// a report, so the process ends as a crash: the launcher then shows its crash card, and the message stands in
+// the crash record as well as in dotnet.log.
+__attribute__((noreturn)) static void could_not_start(const char* msg) {
+    log_line(ANDROID_LOG_ERROR, msg);
+    usleep(200 * 1000);   // what .NET printed last may still be on its way through the pipe
+    __android_log_assert(NULL, TAG, "%s", msg);
+}
+
 // RimWorld 1.7.5013+ opens its window through Waylith's own Android backend, which must be set up
 // with a JNIEnv that sees the app's classes (AndroidHost.Initialize looks up
 // com.ludeon.waylith.WaylithActivity). RimDroidClrHooks does that from the game's startup hook, which
@@ -650,9 +659,9 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
-// Returns the managed exit code, or a negative number when the runtime could not start.
+// Runs the game and never returns: the process ends with it, or as a crash if the runtime could not start.
 
-JNIEXPORT jint JNICALL
+JNIEXPORT void JNICALL
 Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr, jstring jAssembly,
                                      jstring jLogFile, jobjectArray jKeys, jobjectArray jValues, jobjectArray jArgs) {
     g_env = env;
@@ -673,22 +682,17 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     char** keys = to_cstrings(env, jKeys, &nKeys);
     char** values = to_cstrings(env, jValues, &nValues);
     char** args = to_cstrings(env, jArgs, &nArgs);
-    jint result = -1;
 
     void* lib = dlopen(coreclrPath, RTLD_NOW | RTLD_LOCAL);
     if (!lib) {
         char msg[1024];
         snprintf(msg, sizeof(msg), "dlopen %s failed: %s", coreclrPath, dlerror());
-        log_line(ANDROID_LOG_ERROR, msg);
-        goto out;
+        could_not_start(msg);
     }
     coreclr_initialize_fn init = (coreclr_initialize_fn)dlsym(lib, "coreclr_initialize");
     coreclr_execute_assembly_fn exec = (coreclr_execute_assembly_fn)dlsym(lib, "coreclr_execute_assembly");
     coreclr_set_error_writer_fn set_writer = (coreclr_set_error_writer_fn)dlsym(lib, "coreclr_set_error_writer");
-    if (!init || !exec) {
-        log_line(ANDROID_LOG_ERROR, "coreclr_initialize / coreclr_execute_assembly not exported");
-        goto out;
-    }
+    if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
 
     void* host = NULL;
@@ -698,9 +702,9 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     {
         char msg[256];
         snprintf(msg, sizeof(msg), "coreclr_initialize -> 0x%08x", (unsigned)hr);
-        log_line(hr < 0 ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, msg);
+        if (hr < 0) could_not_start(msg);
+        log_line(ANDROID_LOG_INFO, msg);
     }
-    if (hr < 0) { result = -2; goto out; }
 
     // From here on the game owns the process, and when it ends, the process ends at once (_exit).
     // A normal exit() runs every library's exit-time cleanup on the game's thread while Android's
@@ -715,14 +719,8 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     {
         char msg[256];
         snprintf(msg, sizeof(msg), "coreclr_execute_assembly -> 0x%08x, exit code %u", (unsigned)hr, exitCode);
-        log_line(hr < 0 ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, msg);
+        if (hr < 0) could_not_start(msg);
+        log_line(ANDROID_LOG_INFO, msg);
     }
-    result = hr < 0 ? -3 : (jint)exitCode;
-    if (hr >= 0) _exit((int)exitCode);   // the game's Main returned: done, the same quick way
-
-out:
-    (*env)->ReleaseStringUTFChars(env, jCoreclr, coreclrPath);
-    (*env)->ReleaseStringUTFChars(env, jAssembly, assembly);
-    (*env)->ReleaseStringUTFChars(env, jLogFile, logFile);
-    return result;
+    _exit((int)exitCode);   // the game's Main returned: done, the same quick way
 }

@@ -475,8 +475,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private File logFile;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    static native int runClr(String coreclrPath, String assemblyPath, String logFile,
-                             String[] keys, String[] values, String[] args);
+    /** Runs the game until its process ends; it never comes back (a start that fails ends as a crash, too). */
+    static native void runClr(String coreclrPath, String assemblyPath, String logFile,
+                              String[] keys, String[] values, String[] args);
 
     // libglfw.so (glfw_android.c)
     static native void glfwSurface(android.view.Surface surface, int width, int height);
@@ -1002,13 +1003,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String safe = com.rimdroid.game.SafeStart.gameArgument(new File(gamePath));   // a safe start's own data folder
             Log.i(TAG, "runtime starts " + (android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis())
                     + " ms after the game's process");
-            int code = runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values,
+            runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values,
                     safe != null ? new String[] { safe } : new String[0]);
-            Log.i(TAG, "runClr returned " + code);
-            append("\n=== finished: " + code + " ===\n");
         } catch (Throwable t) {
-            Log.e(TAG, "start failed", t);
-            append("\n=== could not start: " + t + " ===\n");
+            // Not a black screen: the process ends as a crash, and the launcher shows its crash card.
+            throw new IllegalStateException("The game could not start", t);
         }
     }
 
@@ -1046,8 +1045,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { nativeSetCutoutRect(side, x, y, w, h); } catch (UnsatisfiedLinkError ignored) { return; }
         }
     }
-
-    private void append(String s) { ui.post(() -> text.append(s)); }
 
     // Back button / edge swipe: routed to the mobile mod's 4-step close/deselect/pause chain when active,
     // or Escape as on a PC otherwise.
