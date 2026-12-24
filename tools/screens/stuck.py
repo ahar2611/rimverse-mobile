@@ -18,6 +18,8 @@ class Stuck(Light):
         self.back()
         self.card(tag)
         self.fact("%s: failed starts %s" % (tag, (self.pref("pd_failed_starts") or "").replace("&quot;", "")))
+        self.tap("Not now")
+        time.sleep(3)
         self.stop()
 
     def run(self):

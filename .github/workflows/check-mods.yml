@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { part: light, run: "51649331481", steps: "light" }
           - { part: stuck-today, run: "51641058059", steps: "stuck" }
           - { part: stuck-new, run: "51647226800", steps: "stuck" }
     name: ${{ matrix.part }}
