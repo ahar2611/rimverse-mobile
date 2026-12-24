@@ -1460,11 +1460,13 @@ public class PremiumActivity extends AppCompatActivity {
             // How the game ended first: the session summary says whether it crashed.
             CrashWatch.Crash crash = CrashWatch.check(app);
             int next = DeviceResults.afterGame(app, gi);
+            if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
+                else if (next == DeviceResults.ASK_WHY_LEFT) onLiveScreen(a -> a.askWhyLeft(gi));
                 else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
@@ -1510,6 +1512,60 @@ public class PremiumActivity extends AppCompatActivity {
                 .item(getString(R.string.pd_rate_bad), () -> rate.accept("bad"))
                 .onClose(() -> { if (!answered[0]) DeviceResults.rated(false); })
                 .show();
+    }
+
+    private boolean whyLeftSheet;
+
+    /**
+     * D17: "What made you stop?", once ever, after a very short first game (DeviceResults.whyLeftDue). One tap
+     * sends the answer on its own (the game's result has gone by then) and offers what helps with it.
+     */
+    private void askWhyLeft(GameInstance played) {
+        if (whyLeftSheet || !DeviceResults.whyLeft() || !PAGE_HOME.equals(page) || launching || sheetUp()
+                || InstanceShortcuts.isGameRunning(this)) return;   // still due when Home comes back
+        whyLeftSheet = true;
+        GameInstance gi = played != null ? played : instance();
+        android.content.Context app = getApplicationContext();
+        java.util.function.Consumer<String> send = why -> {
+            com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
+            extra.addProperty("stopped", why);
+            new Thread(() -> ReportSender.quick(app, gi, ReportSender.KIND_RATING, extra), "rd-why-left").start();
+        };
+        new Sheet(this, getString(R.string.pd_stop_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_stop_meta))
+                .item(getString(R.string.pd_stop_slow), () -> {
+                    send.accept("slow");
+                    if (PerfPreset.BATTERY.equals(PerfPreset.effective(this))) { say(getString(R.string.pd_rate_thanks), Haptics.SUCCESS); return; }
+                    new Sheet(this, getString(R.string.pd_slow_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                            .message(getString(R.string.pd_stop_slow_meta))
+                            .cancelLabel(getString(R.string.pd_crash_not_now))
+                            .confirm(getString(R.string.pd_slow_yes), false, () -> {
+                                PerfPreset.set(PerfPreset.BATTERY);
+                                say(getString(R.string.pd_slow_done), Haptics.SUCCESS);
+                            })
+                            .show();
+                })
+                .item(getString(R.string.pd_stop_small), () -> {
+                    send.accept("small");
+                    new Sheet(this, getString(R.string.pd_rate_thanks)).icon(R.drawable.ic_pd_s_info, Sheet.TINT_INFO)
+                            .message(getString(R.string.pd_stop_small_meta))
+                            .ok(getString(android.R.string.ok), null).show();
+                })
+                .item(getString(R.string.pd_stop_lost), () -> {
+                    send.accept("lost");
+                    new Sheet(this, getString(R.string.pd_rate_thanks)).icon(R.drawable.ic_pd_s_info, Sheet.TINT_INFO)
+                            .message(getString(R.string.pd_stop_lost_meta))
+                            .cancelLabel(getString(R.string.pd_crash_not_now))
+                            .confirm(getString(R.string.pd_rate_bad_tell), false, () -> openReportForm("ui"))
+                            .show();
+                })
+                .item(getString(R.string.pd_stop_look), () -> {
+                    send.accept("look");
+                    say(getString(R.string.pd_rate_thanks), Haptics.SUCCESS);
+                })
+                .onClose(() -> { whyLeftSheet = false; DeviceResults.whyLeftClosed(); })
+                .show();
+        DeviceResults.whyLeftShown();
     }
 
     /**

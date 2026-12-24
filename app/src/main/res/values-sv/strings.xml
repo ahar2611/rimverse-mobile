@@ -1335,6 +1335,15 @@
     <string name="pd_rate_bad_title">Tråkigt att det inte var så bra</string>
     <string name="pd_rate_bad_meta">Vill du berätta vad som kändes fel? En rad eller två hjälper mycket.</string>
     <string name="pd_rate_bad_tell">Berätta</string>
+    <string name="pd_stop_title">Varför slutade du?</string>
+    <string name="pd_stop_meta">Det var ett kort spel. Ett tryck berättar vad vi ska fixa. Vi frågar bara en gång.</string>
+    <string name="pd_stop_slow">För långsamt</string>
+    <string name="pd_stop_small">För litet för att läsa</string>
+    <string name="pd_stop_lost">Hittade inte något</string>
+    <string name="pd_stop_look">Tittade bara</string>
+    <string name="pd_stop_slow_meta">Batteri-läget begränsar spelet till 30 fps och tonar ner glaseffekterna, vilket gör det stabilare på de flesta telefoner. Du kan ändra det när som helst i Inställningar, under Prestanda.</string>
+    <string name="pd_stop_small_meta">Du kan göra allt större i Mobile UI-inställningarna: Utseende > UI-storlek.</string>
+    <string name="pd_stop_lost_meta">Vad letade du efter? En rad eller två hjälper mycket.</string>
     <string name="pd_crash_send">Skicka vad som hände</string>
     <string name="pd_crash_send_meta">Spelloggen och kraschdetaljerna hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna</string>
     <string name="pd_crash_sent">Kraschen skickad. Tack!</string>

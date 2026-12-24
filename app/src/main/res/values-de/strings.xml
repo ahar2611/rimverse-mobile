@@ -1335,6 +1335,15 @@
     <string name="pd_rate_bad_title">Schade, dass es nicht gut lief</string>
     <string name="pd_rate_bad_meta">Magst du uns sagen, was sich falsch angefühlt hat? Ein, zwei Sätze helfen sehr.</string>
     <string name="pd_rate_bad_tell">Erzähl es uns</string>
+    <string name="pd_stop_title">Warum hast du aufgehört?</string>
+    <string name="pd_stop_meta">Das war ein kurzes Spiel. Ein Tippen sagt uns, was wir verbessern sollen. Wir fragen nur einmal.</string>
+    <string name="pd_stop_slow">Zu langsam</string>
+    <string name="pd_stop_small">Zu klein zum Lesen</string>
+    <string name="pd_stop_lost">Etwas nicht gefunden</string>
+    <string name="pd_stop_look">Nur mal geschaut</string>
+    <string name="pd_stop_slow_meta">Der Akku-Modus begrenzt das Spiel auf 30 fps und beruhigt die Glaseffekte, das hält es auf den meisten Handys stabiler. Du kannst es jederzeit in den Einstellungen unter Leistung ändern.</string>
+    <string name="pd_stop_small_meta">Du kannst alles größer machen, in den Mobile-UI-Einstellungen: Aussehen > UI-Größe.</string>
+    <string name="pd_stop_lost_meta">Was hast du gesucht? Ein, zwei Sätze helfen sehr.</string>
     <string name="pd_crash_send">Senden, was passiert ist</string>
     <string name="pd_crash_send_meta">Das Spielprotokoll und die Absturzdetails kommen auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern</string>
     <string name="pd_crash_sent">Absturz gesendet. Danke!</string>

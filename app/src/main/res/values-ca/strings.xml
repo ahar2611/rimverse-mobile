@@ -1335,6 +1335,15 @@
     <string name="pd_rate_bad_title">Sentim que no anés gaire bé</string>
     <string name="pd_rate_bad_meta">Ens vols explicar què no ha anat bé? Una o dues frases ajuden molt.</string>
     <string name="pd_rate_bad_tell">Explica-ho</string>
+    <string name="pd_stop_title">Per què has parat?</string>
+    <string name="pd_stop_meta">Ha estat una partida curta. Un toc ens diu què hem d\'arreglar. Només ho preguntem una vegada.</string>
+    <string name="pd_stop_slow">Massa lent</string>
+    <string name="pd_stop_small">Massa petit per llegir-ho</string>
+    <string name="pd_stop_lost">No trobava alguna cosa</string>
+    <string name="pd_stop_look">Només mirava</string>
+    <string name="pd_stop_slow_meta">El mode Bateria limita el joc a 30 fps i suavitza els efectes de vidre, cosa que el fa més estable a la majoria de telèfons. Ho pots canviar quan vulguis a Configuració, a Rendiment.</string>
+    <string name="pd_stop_small_meta">Pots fer-ho tot més gran a la configuració de Mobile UI: Aspecte > Mida de la interfície.</string>
+    <string name="pd_stop_lost_meta">Què buscaves? Una o dues frases ajuden molt.</string>
     <string name="pd_crash_send">Envia què ha passat</string>
     <string name="pd_crash_send_meta">El registre del joc i els detalls de la fallada van al nostre Discord; els registres complets, només als desenvolupadors</string>
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>

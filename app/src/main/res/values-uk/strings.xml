@@ -1387,6 +1387,15 @@
     <string name="pd_rate_bad_title">Шкода, що було не дуже</string>
     <string name="pd_rate_bad_meta">Розкажеш, що було не так? Рядок-другий дуже допоможе.</string>
     <string name="pd_rate_bad_tell">Розповісти</string>
+    <string name="pd_stop_title">Чому гра закінчилася так швидко?</string>
+    <string name="pd_stop_meta">Гра була коротка. Один дотик підкаже нам, що виправити. Запитуємо лише раз.</string>
+    <string name="pd_stop_slow">Надто повільно</string>
+    <string name="pd_stop_small">Надто дрібно, не прочитати</string>
+    <string name="pd_stop_lost">Щось не знайшлося</string>
+    <string name="pd_stop_look">Просто дивлюся</string>
+    <string name="pd_stop_slow_meta">Режим «Батарея» обмежує гру до 30 fps і пом\'якшує скляні ефекти, що на більшості телефонів робить її стабільнішою. Змінити можна будь-коли в налаштуваннях, у розділі «Продуктивність».</string>
+    <string name="pd_stop_small_meta">Усе можна зробити більшим у налаштуваннях Mobile UI: Вигляд > Розмір інтерфейсу.</string>
+    <string name="pd_stop_lost_meta">Що не вдалося знайти? Рядок-другий дуже допоможе.</string>
     <string name="pd_crash_send">Надіслати, що сталося</string>
     <string name="pd_crash_send_meta">Журнал гри й подробиці збою потраплять у наш Discord, повні журнали — лише розробникам</string>
     <string name="pd_crash_sent">Збій надіслано. Дякуємо!</string>

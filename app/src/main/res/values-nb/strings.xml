@@ -1335,6 +1335,15 @@
     <string name="pd_rate_bad_title">Synd at det ikke var så bra</string>
     <string name="pd_rate_bad_meta">Vil du fortelle hva som føltes feil? En linje eller to hjelper mye.</string>
     <string name="pd_rate_bad_tell">Fortell oss</string>
+    <string name="pd_stop_title">Hvorfor stoppet du?</string>
+    <string name="pd_stop_meta">Det var et kort spill. Ett trykk forteller oss hva vi bør fikse. Vi spør bare én gang.</string>
+    <string name="pd_stop_slow">For tregt</string>
+    <string name="pd_stop_small">For smått å lese</string>
+    <string name="pd_stop_lost">Fant ikke noe</string>
+    <string name="pd_stop_look">Bare kikket</string>
+    <string name="pd_stop_slow_meta">Batteri-modus begrenser spillet til 30 fps og demper glasseffektene, noe som holder det stabilere på de fleste telefoner. Du kan endre det når som helst i Innstillinger, under Ytelse.</string>
+    <string name="pd_stop_small_meta">Du kan gjøre alt større i Mobile UI-innstillingene: Utseende > UI-størrelse.</string>
+    <string name="pd_stop_lost_meta">Hva lette du etter? En linje eller to hjelper mye.</string>
     <string name="pd_crash_send">Send hva som skjedde</string>
     <string name="pd_crash_send_meta">Spilloggen og krasjdetaljene havner på Discorden vår, de fulle loggene går bare til utviklerne</string>
     <string name="pd_crash_sent">Krasjet er sendt. Takk!</string>
