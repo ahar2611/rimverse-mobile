@@ -854,6 +854,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // below can still override it (DOTNET_GCgen0size=0 brings back .NET's own choice).
             int ramGb = com.rimdroid.premium.DeviceResults.ramGb(this);
             android.system.Os.setenv("DOTNET_GCgen0size", ramGb > 0 && ramGb < 8 ? "0x2000000" : "0x4000000", true);
+            // The fast version of busy code at once (check-1223r, S25 Ultra, Dec 23): .NET first compiles
+            // a method quickly and badly, and makes the good version only after 100 ms in which no new
+            // method was called. A game start calls 1,000 to 3,000 new ones every second, so all of it
+            // ran in the bad version. Without the wait the good versions are made beside the loading, on
+            // a core that has nothing to do: start to menu 10.7 s instead of 14.6 s. 100 calls instead of
+            // 30 before that, so .NET still knows how the code is used. Both numbers are read as hex;
+            // DOTNET_TC_CallCountingDelayMs=64 in the environment field brings the wait back.
+            android.system.Os.setenv("DOTNET_TC_CallCountingDelayMs", "0", true);
+            android.system.Os.setenv("DOTNET_TC_CallCountThreshold", "64", true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
