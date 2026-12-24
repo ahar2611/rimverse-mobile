@@ -12,6 +12,11 @@
 //    end it there. Coming back from there costs nothing extra.
 // Never while playing. Autosaves are long events too, but shorter than MinLoadSeconds.
 //
+// Not when there is nothing to close: the start ends with a full collection of the game's own, 0.5 s on an
+// S25, and a second one right after it held everything for another 0.25 s and gave nothing back (787 -> 802
+// MB, 2026-12-23). So when .NET has just done one and little of the heap is empty, what is dropped below goes
+// with a collection in the background instead.
+//
 // After a load it first lets go of two things nobody uses any more:
 //  - .NET's shared pool of byte buffers keeps what texture decoding borrowed (51 MB in 11 buffers). Buffers
 //    of 1 MB and more go; a later borrower simply gets a new one.
@@ -44,6 +49,7 @@ internal static class HeapTidy
     const long BurstPerSecond = 24L << 20, BurstTotal = 96L << 20;   // play itself allocates about 1 MB a second
     const double BurstOverSeconds = 3, SweepEverySeconds = 20;
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
+    const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
 
     [DllImport("clrhost")]
     static extern int rd_clr_in_background();
@@ -64,6 +70,7 @@ internal static class HeapTidy
     static long allocatedAtTidy;
 
     static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
+    static long fullIndex, allocatedAtFull;   // the last collection that held the game, as Run saw it
     static bool sweep;
     static double burstCheckAt, burstAt, sweptAt = -SweepEverySeconds;
     static long burst, allocatedSeen, sweepIndex, sweepFrom, sweepBurst;
@@ -153,12 +160,17 @@ internal static class HeapTidy
                 if (!tidy) { Thread.Sleep(1000); continue; }
 
                 bool loading = bound && Loading();
-                if (loading) { if (loadingSince < 0) loadingSince = now; quiet = 0; }
-                else if (loadingSince >= 0 && ++quiet >= 2)
+                if (loading)
+                {
+                    if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; }
+                    quiet = 0;
+                }
+                if (loadingSince >= 0) SeeFull();
+                if (!loading && loadingSince >= 0 && ++quiet >= 2)
                 {
                     double took = now - loadingSince;
                     loadingSince = -1;
-                    if (took >= MinLoadSeconds) Tidy("after a load of " + took.ToString("0") + " s" + DropLeftovers());
+                    if (took >= MinLoadSeconds) AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
                 }
 
                 if (sweep && awaySince < 0) Sweep(now, loading);
@@ -182,6 +194,26 @@ internal static class HeapTidy
         }
     }
 
+    // While something loads: has .NET done a full collection that held the game, and what was allocated by then?
+    static void SeeFull()
+    {
+        long index = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index;
+        if (index == fullIndex) return;
+        fullIndex = index;
+        allocatedAtFull = GC.GetTotalAllocatedBytes(false);
+    }
+
+    static void AfterLoad(double now, string when)
+    {
+        GCMemoryInfo g = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+        long allocated = GC.GetTotalAllocatedBytes(false);
+        long empty = g.FragmentedBytes + Math.Max(0, g.TotalCommittedBytes - g.HeapSizeBytes);
+        if (allocatedAtFull < 0 || allocated - allocatedAtFull >= WorthIt || empty >= FewHoles) { Tidy(when); return; }
+        allocatedAtTidy = allocated;
+        Log("not tidied " + when + ": .NET has just done it, " + Mb(g.HeapSizeBytes) + " MB with " + Mb(empty) + " MB empty");
+        StartSweep(now, 0);
+    }
+
     // Once a second. A load has its own clean-up at its end, so what it allocates does not count.
     static void Sweep(double now, bool loading)
     {
@@ -198,7 +230,7 @@ internal static class HeapTidy
                 sweepIndex = 0;
                 double stop = 0;
                 foreach (TimeSpan p in g.PauseDurations) stop += p.TotalMilliseconds;
-                string line = "swept after a burst of " + Mb(sweepBurst) + " MB: " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
+                string line = "swept after a " + (sweepBurst == 0 ? "load" : "burst of " + Mb(sweepBurst) + " MB") + ": " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
                     + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + (long)stop + " ms";
                 Log(line);
                 File(line);
@@ -206,9 +238,16 @@ internal static class HeapTidy
         }
         if (news >= BurstPerSecond) { burst += news; burstAt = now; fullsAtBurst = GC.CollectionCount(2); return; }
         if (burst < BurstTotal || loading || now - burstAt < BurstOverSeconds || now - sweptAt < SweepEverySeconds) return;
-        sweepBurst = burst;
+        long was = burst;
         burst = 0;
         if (GC.CollectionCount(2) > fullsAtBurst) return;   // .NET has done it by itself since
+        StartSweep(now, was);
+    }
+
+    /// <summary>Asks for a full collection in the background. Sweep writes down what it did.</summary>
+    static void StartSweep(double now, long after)
+    {
+        sweepBurst = after;
         sweptAt = now;
         GCMemoryInfo last = GC.GetGCMemoryInfo(GCKind.Any);
         sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
