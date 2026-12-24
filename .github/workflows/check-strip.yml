@@ -1,7 +1,7 @@
-name: Check mod downloads (temporary)
+name: Check the game screen's edges (temporary)
 on:
   push:
-    branches: [ claude/check-mods ]
+    branches: [ claude/check-strip ]
 permissions:
   contents: read
   actions: read
@@ -17,9 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: before, run: "51521070481", steps: "add:3625633526" }
-          - { part: after, run: "51522411236", steps: "add:3625633526,mods" }
-          - { part: skip, run: "51522829001", steps: "add:3625633526,add:3625633526,old:Palisade,rm:Log,add:3625633526,mods" }
+          - { part: before, run: "51522411236", steps: "x" }
+          - { part: after, run: "51524006482", steps: "x" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -63,7 +62,7 @@ jobs:
         timeout-minutes: 26
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 1440 python3 -u tools/screens/mods.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          timeout -k 10 1440 python3 -u tools/screens/strip.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
