@@ -41,6 +41,7 @@ Index of this file:
 
 #include <stdio.h>      // vsnprintf, sscanf, printf
 #include <stdint.h>     // intptr_t
+#include <mutex>        // RIMVERSE: ImSharedFontFile
 
 // Visual Studio warnings
 #ifdef _MSC_VER
@@ -3003,6 +3004,50 @@ bool ImFontAtlas::Build()
 }
 #endif // #ifndef IMGUI_DISABLE_OBSOLETE_FUNCTIONS
 
+// RIMVERSE: one copy of a font file, however many fonts are made from it. The game keeps its font files itself
+// (FontDataOwnedByAtlas = false), so ImGui copied the whole file for every font and every fallback behind it. The
+// game has a font per size and style, each with the phone's fallbacks: in Japanese that was Samsung's 19 MB
+// font again and again. Files of the same size are compared byte by byte, which is quicker than copying them.
+struct ImSharedFontFile { void* Data; int Size; int Users; };
+static ImSharedFontFile             GSharedFontFiles[64];   // Plain memory: nothing to tear down while the app closes.
+static std::mutex                   GSharedFontFilesLock;
+
+static void* ImSharedFontFileUse(const void* data, int size)
+{
+    std::lock_guard<std::mutex> lock(GSharedFontFilesLock);
+    ImSharedFontFile* unused = NULL;
+    for (ImSharedFontFile& f : GSharedFontFiles)
+    {
+        if (f.Users == 0)
+        {
+            if (unused == NULL)
+                unused = &f;
+        }
+        else if (f.Size == size && memcmp(f.Data, data, (size_t)size) == 0)
+        {
+            f.Users++;
+            return f.Data;
+        }
+    }
+    void* copy = ImMemdup(data, (size_t)size);
+    if (unused != NULL)
+        *unused = { copy, size, 1 };
+    return copy;
+}
+
+static void ImSharedFontFileDone(void* data)
+{
+    std::lock_guard<std::mutex> lock(GSharedFontFilesLock);
+    for (ImSharedFontFile& f : GSharedFontFiles)
+        if (f.Users > 0 && f.Data == data)
+        {
+            if (--f.Users > 0)
+                return;
+            break;
+        }
+    IM_FREE(data); // The last user, or data that was given to the atlas to keep.
+}
+
 ImFont* ImFontAtlas::AddFont(const ImFontConfig* font_cfg_in)
 {
     // Sanity Checks
@@ -3045,7 +3090,7 @@ ImFont* ImFontAtlas::AddFont(const ImFontConfig* font_cfg_in)
     if (font_cfg->FontDataOwnedByAtlas == false)
     {
         font_cfg->FontDataOwnedByAtlas = true;
-        font_cfg->FontData = ImMemdup(font_cfg->FontData, (size_t)font_cfg->FontDataSize);
+        font_cfg->FontData = ImSharedFontFileUse(font_cfg->FontData, font_cfg->FontDataSize); // RIMVERSE: was ImMemdup()
     }
 
     // Sanity check
@@ -3627,8 +3672,8 @@ void ImFontAtlasFontSourceAddToFont(ImFontAtlas* atlas, ImFont* font, ImFontConf
 void ImFontAtlasFontDestroySourceData(ImFontAtlas* atlas, ImFontConfig* src)
 {
     IM_UNUSED(atlas);
-    if (src->FontDataOwnedByAtlas)
-        IM_FREE(src->FontData);
+    if (src->FontDataOwnedByAtlas && src->FontData)
+        ImSharedFontFileDone(src->FontData); // RIMVERSE: was IM_FREE()
     src->FontData = NULL;
     if (src->GlyphExcludeRanges)
         IM_FREE((void*)src->GlyphExcludeRanges);
