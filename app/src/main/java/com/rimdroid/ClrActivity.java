@@ -893,10 +893,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             File[] pipes = getCacheDir().listFiles((d, n) -> n.startsWith("clr-debug-pipe-"));
             if (pipes != null) for (File p : pipes) //noinspection ResultOfMethodCallIgnored
                 p.delete();
-            // .NET's write-xor-execute maps JIT code twice (memfd + two mappings). Some older vendor
-            // kernels refuse that and coreclr_initialize fails with 0x8007054F (report 1958, Xiaomi,
-            // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
-            // faster without it.
+            // .NET's write-xor-execute maps JIT code twice (memfd + two mappings). It is a hardening
+            // feature the game gains nothing from, startup is a bit faster without it, and a kernel may
+            // refuse it. (coreclr_initialize -> 0x8007054F on Xiaomi phones, report 1958, came back with
+            // it off: very likely the CPU affinity, tools/dotnet-runtime/patches/0003.)
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
             // The phone class (HIGH, MID, LOW) for the mod: thinner glass corner slices on slower phones
             // (In-Game UI, MobileDisplay.DeviceClass). Before the runtime starts: .NET copies the

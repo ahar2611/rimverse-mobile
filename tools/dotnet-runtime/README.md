@@ -20,8 +20,9 @@ The app needs Android 13, so it can use the fast way:
   it the same way); the runtime keeps the address of the thread's data there. If another library in the
   process already uses the slot, the runtime leaves it alone and works as before.
 - `patches/0003`: every new thread first sets the CPUs it may run on. The kernels of some phones refuse that
-  (seen on Xiaomi phones), and .NET then didn't start at all: `coreclr_initialize -> 0x8007054f` and a black screen.
-  Now the thread goes on without. Microsoft fixed the same for .NET 11
+  (several makers' versions of 5.10, says the report below), and .NET then didn't start at all:
+  `coreclr_initialize -> 0x8007054f` and a black screen, very likely what two reports from Xiaomi phones show. Now the
+  thread goes on without. Microsoft fixed the same for .NET 11
   ([dotnet/runtime#125361](https://github.com/dotnet/runtime/pull/125361)), not for .NET 10.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
