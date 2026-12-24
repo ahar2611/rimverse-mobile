@@ -49,6 +49,10 @@ public final class DeviceResults {
     /** "How did it run?" at most once in this long, and never after 3 closes in a row without a face. */
     private static final long RATING_GAP = 20L * 3600_000;
     private static final int MIN_MINUTES = 5;
+    /** D17: "What made you stop?" was shown (once per phone, ever), and whether a 5+ minute game was ever counted. */
+    private static final String KEY_STOP_ASKED = "pd_why_left_asked";
+    private static final String KEY_HAD_LONG = "pd_device_results_had_long";
+    private static final int STOP_MINUTES = 3;
     /** Games of 5+ minutes before each ask (Lanney, Dec 13: every 3 games). */
     private static final int ASK_AFTER = 3;
 
@@ -97,7 +101,7 @@ public final class DeviceResults {
     static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
     /** "Not now": the count starts again, so the question comes back after 3 more games. */
-    static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).apply(); }
+    static void askLater() { prefs().edit().putInt(KEY_SESSIONS, 0).putBoolean(KEY_HAD_LONG, true).apply(); }
 
     private static File sessionFile(Context c) { return new File(new File(c.getFilesDir(), "device-results"), "session.json"); }
 
@@ -316,13 +320,14 @@ public final class DeviceResults {
     // ---- Launcher side ----
 
     /** What Home shows after a game ({@link #afterGame}). */
-    static final int NOTHING = 0, ASK_SHARE = 1, ASK_RATING = 2;
+    static final int NOTHING = 0, ASK_SHARE = 1, ASK_RATING = 2, ASK_WHY_LEFT = 3;
 
     /**
      * After a game: counts the session, notes whether it ended in a crash (call
      * {@link CrashWatch#check} first), and sends it when the player shares results. Returns
      * ASK_SHARE when the one-time question should be shown now, ASK_RATING when "How did it run?"
-     * should be (answered or not: {@link #rated}). Call off the UI thread.
+     * should be (answered or not: {@link #rated}), ASK_WHY_LEFT after a very short first game
+     * ({@link #whyLeftDue}). Call off the UI thread.
      */
     static synchronized int afterGame(Context c, GameInstance gi) {
         if (InstanceShortcuts.isGameRunning(c)) return NOTHING;
@@ -345,6 +350,7 @@ public final class DeviceResults {
         keepLastGame(s);
         boolean fresh = id != 0 && id != p.getLong(KEY_LAST_SEEN, 0);
         if (fresh) {
+            whyLeft = false;   // an earlier game's question is over
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
@@ -372,10 +378,34 @@ public final class DeviceResults {
                 p.edit().putLong(KEY_RATING_AT, System.currentTimeMillis()).apply();
                 return ASK_RATING;
             }
+            boolean hadLong = p.getInt(KEY_SESSIONS, 0) > 0 || p.getLong(KEY_RATING_AT, 0) > 0 || p.getBoolean(KEY_HAD_LONG, false);
+            if (whyLeftDue(fresh, crashed, minutes, hadLong, p.getBoolean(KEY_STOP_ASKED, false))) {
+                whyLeft = true;
+                return ASK_WHY_LEFT;
+            }
             return NOTHING;
         }
         return !p.getBoolean(KEY_ASKED, false) && p.getInt(KEY_SESSIONS, 0) >= ASK_AFTER ? ASK_SHARE : NOTHING;
     }
+
+    /**
+     * D17: the ones who leave early were never asked anything ("How did it run?" needs 5 minutes): 7 of the
+     * first 13 phones on beta.4. So after a game of under 3 minutes in a colony that didn't crash, on a phone
+     * that never had one of 5+ minutes, Home asks once why.
+     */
+    static boolean whyLeftDue(boolean fresh, boolean crashed, int minutes, boolean hadLongGame, boolean asked) {
+        return fresh && !crashed && minutes < STOP_MINUTES && !hadLongGame && !asked;
+    }
+
+    /** The question is due, or open on a screen that a turn of the phone is just rebuilding. */
+    private static volatile boolean whyLeft;
+
+    static boolean whyLeft() { return whyLeft && switchedOn(); }
+
+    /** On the screen now: never again on this phone, answered or not. */
+    static void whyLeftShown() { prefs().edit().putBoolean(KEY_STOP_ASKED, true).apply(); }
+
+    static void whyLeftClosed() { whyLeft = false; }
 
     private static long idOf(JsonObject session) { return session.has("session") ? session.get("session").getAsLong() : 0; }
 

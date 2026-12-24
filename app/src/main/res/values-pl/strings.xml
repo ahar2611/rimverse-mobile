@@ -1387,6 +1387,15 @@
     <string name="pd_rate_bad_title">Przykro nam, że było słabo</string>
     <string name="pd_rate_bad_meta">Powiesz nam, co było nie tak? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_rate_bad_tell">Powiedz nam</string>
+    <string name="pd_stop_title">Dlaczego koniec?</string>
+    <string name="pd_stop_meta">To była krótka gra. Jedno stuknięcie powie nam, co poprawić. Pytamy tylko raz.</string>
+    <string name="pd_stop_slow">Za wolno</string>
+    <string name="pd_stop_small">Za małe, żeby czytać</string>
+    <string name="pd_stop_lost">Czegoś nie udało się znaleźć</string>
+    <string name="pd_stop_look">Tylko się rozglądam</string>
+    <string name="pd_stop_slow_meta">Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
+    <string name="pd_stop_small_meta">Wszystko można powiększyć w ustawieniach Mobile UI: Wygląd > Rozmiar interfejsu.</string>
+    <string name="pd_stop_lost_meta">Czego brakowało? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_crash_send">Wyślij, co się stało</string>
     <string name="pd_crash_send_meta">Log gry i szczegóły awarii trafiają na nasz Discord, pełne logi tylko do twórców</string>
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>

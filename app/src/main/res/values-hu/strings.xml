@@ -1335,6 +1335,15 @@
     <string name="pd_rate_bad_title">Sajnáljuk, hogy nem volt az igazi</string>
     <string name="pd_rate_bad_meta">Elmondod, mi nem stimmelt? Egy-két sor sokat segít.</string>
     <string name="pd_rate_bad_tell">Elmondom</string>
+    <string name="pd_stop_title">Miért hagytad abba?</string>
+    <string name="pd_stop_meta">Ez rövid játék volt. Egy koppintás megmondja, mit javítsunk. Csak egyszer kérdezzük meg.</string>
+    <string name="pd_stop_slow">Túl lassú</string>
+    <string name="pd_stop_small">Túl kicsi az olvasáshoz</string>
+    <string name="pd_stop_lost">Nem találtam valamit</string>
+    <string name="pd_stop_look">Csak nézelődtem</string>
+    <string name="pd_stop_slow_meta">Az Akkumulátor mód 30 fps-re korlátozza a játékot, és visszafogja az üveghatásokat, így a legtöbb telefonon egyenletesebb marad. Bármikor módosíthatod a Beállításokban, a Teljesítmény részben.</string>
+    <string name="pd_stop_small_meta">Mindent nagyobbra vehetsz a Mobile UI beállításaiban: Megjelenés > UI-méret.</string>
+    <string name="pd_stop_lost_meta">Mit kerestél? Egy-két sor sokat segít.</string>
     <string name="pd_crash_send">Küldd el, mi történt</string>
     <string name="pd_crash_send_meta">A játéknapló és az összeomlás részletei a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
