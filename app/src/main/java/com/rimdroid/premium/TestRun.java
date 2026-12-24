@@ -38,7 +38,7 @@ public final class TestRun {
     private final PowerManager power;
     private final int seconds, limit;
     private final long began = System.nanoTime();
-    private int colonyAt = -1, lastPress = -10, scrolls;
+    private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
     private TestRun(Context c, int seconds, int limit) {
@@ -75,7 +75,10 @@ public final class TestRun {
             part = Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
-            if (speed >= 0 && speed != want && sec - lastPress >= 3) {
+            // A Mobile UI that never tells its speed (below 0) gets the key at each part's start and every 10 s.
+            boolean press = speed < 0 ? part != pressedPart || sec - lastPress >= 10 : speed != want && sec - lastPress >= 3;
+            if (press) {
+                pressedPart = part;
                 lastPress = sec;
                 hands.key('0' + want, (char) ('0' + want));
             }

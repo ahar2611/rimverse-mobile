@@ -24,6 +24,10 @@ the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
       --other-files /data/local/tmp/rimverse-game.zip=rimverse-game.zip \
       --device model=<id>,version=<api>,orientation=landscape --timeout 25m
 
+After the first upload the file can be named by its `gs://` path in the results bucket instead of being sent
+again. `model=MediumPhone.arm,version=34` is a virtual phone (10 free runs a day): good for trying the check
+itself, but it draws without a graphics chip (0.5 frames a second), so its speed says nothing.
+
 The zip holds what "Game files" in [emulator-game-tests.md](emulator-game-tests.md) lists, with
 `unity3d/Ludeon Studios/RimWorld by Ludeon Studios/` (Config and one save in Saves) at its top level. The game
 is not ours to pass on: the zip stays private and is deleted after the runs.

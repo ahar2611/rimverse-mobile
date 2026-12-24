@@ -80,6 +80,7 @@ public final class TestLoopActivity extends Activity {
             BundledMobileUiMod.sync(getApplicationContext(), game);
             String save = newestSave(new File(gi.getUserDataDir(), "Saves"));
             if (save == null) throw new IOException("no save in the game's folder");
+            if (LowMemory.low(DeviceResults.ramGb(this))) LowMemory.tryAnyway();   // as a player's "Try anyway" does
             say("Opening " + save);
             Intent i = DotnetEngine.launchIntent(this, gi)
                     .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
