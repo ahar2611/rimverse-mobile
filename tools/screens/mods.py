@@ -46,6 +46,7 @@ class Mods(Check):
         return self.sh("logcat -d -v epoch -s RimDroid/AnonMod:V RimDroid/Workshop:V RimDroid/ModImporter:V RimDroid/ModUpdates:V", check=False)
 
     def add(self, wid, tag):
+        self.stop()
         self.sh("logcat -c", check=False)
         self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item %s" % wid, wait=8)
         for _ in range(8):
@@ -186,6 +187,7 @@ class Mods(Check):
             elif what == "saves":
                 self.saves(tag)
             elif what == "mods":
+                self.stop()
                 self.start(wait=5)
                 self.audit(tag, ["--es", "page", "mods"], "PremiumActivity", "mods")
                 self.shot(tag)
