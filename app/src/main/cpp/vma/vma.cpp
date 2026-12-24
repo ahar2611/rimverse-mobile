@@ -46,6 +46,7 @@
 #define vmaAllocateMemoryForBuffer vmaAllocateMemoryForBuffer_impl
 #define vmaAllocateMemory vmaAllocateMemory_impl
 #define vmaAllocateDedicatedMemory vmaAllocateDedicatedMemory_impl
+#define vmaAllocateMemoryPages vmaAllocateMemoryPages_impl
 #define vmaDestroyImage vmaDestroyImage_impl
 #define vmaDestroyBuffer vmaDestroyBuffer_impl
 #define vmaFreeMemory vmaFreeMemory_impl
@@ -65,12 +66,27 @@
 #undef vmaAllocateMemoryForBuffer
 #undef vmaAllocateMemory
 #undef vmaAllocateDedicatedMemory
+#undef vmaAllocateMemoryPages
 #undef vmaDestroyImage
 #undef vmaDestroyBuffer
 #undef vmaFreeMemory
 
 #define API extern "C" __attribute__((visibility("default")))
 #define TAG "RimDroid/vma"
+
+// ---- what the game asks for ---------------------------------------------------------------------------
+//
+// The game's VmaAllocationCreateInfo (48 bytes, builds 5028 and 5041) ends before minAlignment, which VMA 3.4.0
+// added. Read from the game's struct, that was whatever the stack held behind it. With a pointer there, hardly any
+// block had a fitting place and nearly every picture took a new one: up to 12 GB taken for 0.4 GB in use, in about
+// every second start on emulators. With all bits set, a buffer was put on top of others in use, and the game
+// crashed (both seen on a computer, 2026-12-24). So only what the game's struct has is read.
+struct Asked : VmaAllocationCreateInfo {
+    explicit Asked(const VmaAllocationCreateInfo* game) : VmaAllocationCreateInfo() {
+        static_assert(offsetof(VmaAllocationCreateInfo, minAlignment) == 48, "the game's struct has 48 bytes");
+        memcpy((void*)this, game, offsetof(VmaAllocationCreateInfo, minAlignment));
+    }
+};
 
 // ---- less memory taken and not used -------------------------------------------------------------------
 //
@@ -402,7 +418,8 @@ void untrack(VmaAllocation a) {
 API VkResult vmaCreateImage(VmaAllocator allocator, const VkImageCreateInfo* pImageCreateInfo,
                             const VmaAllocationCreateInfo* pAllocationCreateInfo, VkImage* pImage,
                             VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateImage_impl(allocator, pImageCreateInfo, pAllocationCreateInfo, pImage, pAllocation, pAllocationInfo);
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateImage_impl(allocator, pImageCreateInfo, &asked, pImage, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE, pImageCreateInfo, 0);
     return r;
 }
@@ -410,7 +427,8 @@ API VkResult vmaCreateImage(VmaAllocator allocator, const VkImageCreateInfo* pIm
 API VkResult vmaCreateDedicatedImage(VmaAllocator allocator, const VkImageCreateInfo* pImageCreateInfo,
                                      const VmaAllocationCreateInfo* pAllocationCreateInfo, void* pMemoryAllocateNext,
                                      VkImage* pImage, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateDedicatedImage_impl(allocator, pImageCreateInfo, pAllocationCreateInfo, pMemoryAllocateNext,
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateDedicatedImage_impl(allocator, pImageCreateInfo, &asked, pMemoryAllocateNext,
                                               pImage, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE, pImageCreateInfo, 0);
     return r;
@@ -418,7 +436,8 @@ API VkResult vmaCreateDedicatedImage(VmaAllocator allocator, const VkImageCreate
 
 API VkResult vmaAllocateMemoryForImage(VmaAllocator allocator, VkImage image, const VmaAllocationCreateInfo* pCreateInfo,
                                        VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateMemoryForImage_impl(allocator, image, pCreateInfo, pAllocation, pAllocationInfo);
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateMemoryForImage_impl(allocator, image, &asked, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE_MEMORY, nullptr, 0);
     return r;
 }
@@ -426,13 +445,14 @@ API VkResult vmaAllocateMemoryForImage(VmaAllocator allocator, VkImage image, co
 API VkResult vmaCreateBuffer(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                              const VmaAllocationCreateInfo* pAllocationCreateInfo, VkBuffer* pBuffer,
                              VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
+    const Asked asked(pAllocationCreateInfo);
     VkResult r = VK_ERROR_UNKNOWN;
-    if (VmaPool pool = uploadPool(allocator, pBufferCreateInfo, pAllocationCreateInfo)) {
-        VmaAllocationCreateInfo own = *pAllocationCreateInfo;
+    if (VmaPool pool = uploadPool(allocator, pBufferCreateInfo, &asked)) {
+        VmaAllocationCreateInfo own = asked;
         own.pool = pool;
         r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, &own, pBuffer, pAllocation, pAllocationInfo);
     }
-    if (r != VK_SUCCESS) r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, pBuffer, pAllocation, pAllocationInfo);
+    if (r != VK_SUCCESS) r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, &asked, pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
 }
@@ -440,7 +460,8 @@ API VkResult vmaCreateBuffer(VmaAllocator allocator, const VkBufferCreateInfo* p
 API VkResult vmaCreateBufferWithAlignment(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                                           const VmaAllocationCreateInfo* pAllocationCreateInfo, VkDeviceSize minAlignment,
                                           VkBuffer* pBuffer, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, minAlignment,
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, &asked, minAlignment,
                                                    pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
@@ -449,7 +470,8 @@ API VkResult vmaCreateBufferWithAlignment(VmaAllocator allocator, const VkBuffer
 API VkResult vmaCreateDedicatedBuffer(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                                       const VmaAllocationCreateInfo* pAllocationCreateInfo, void* pMemoryAllocateNext,
                                       VkBuffer* pBuffer, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateDedicatedBuffer_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, pMemoryAllocateNext,
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateDedicatedBuffer_impl(allocator, pBufferCreateInfo, &asked, pMemoryAllocateNext,
                                                pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
@@ -457,7 +479,8 @@ API VkResult vmaCreateDedicatedBuffer(VmaAllocator allocator, const VkBufferCrea
 
 API VkResult vmaAllocateMemoryForBuffer(VmaAllocator allocator, VkBuffer buffer, const VmaAllocationCreateInfo* pCreateInfo,
                                         VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateMemoryForBuffer_impl(allocator, buffer, pCreateInfo, pAllocation, pAllocationInfo);
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateMemoryForBuffer_impl(allocator, buffer, &asked, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER_MEMORY, nullptr, 0);
     return r;
 }
@@ -465,15 +488,24 @@ API VkResult vmaAllocateMemoryForBuffer(VmaAllocator allocator, VkBuffer buffer,
 API VkResult vmaAllocateMemory(VmaAllocator allocator, const VkMemoryRequirements* pVkMemoryRequirements,
                                const VmaAllocationCreateInfo* pCreateInfo, VmaAllocation* pAllocation,
                                VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateMemory_impl(allocator, pVkMemoryRequirements, pCreateInfo, pAllocation, pAllocationInfo);
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateMemory_impl(allocator, pVkMemoryRequirements, &asked, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, RAW, nullptr, 0);
     return r;
+}
+
+API VkResult vmaAllocateMemoryPages(VmaAllocator allocator, const VkMemoryRequirements* pVkMemoryRequirements,
+                                    const VmaAllocationCreateInfo* pCreateInfo, size_t allocationCount,
+                                    VmaAllocation* pAllocations, VmaAllocationInfo* pAllocationInfo) {
+    const Asked asked(pCreateInfo);
+    return vmaAllocateMemoryPages_impl(allocator, pVkMemoryRequirements, &asked, allocationCount, pAllocations, pAllocationInfo);
 }
 
 API VkResult vmaAllocateDedicatedMemory(VmaAllocator allocator, const VkMemoryRequirements* pVkMemoryRequirements,
                                         const VmaAllocationCreateInfo* pCreateInfo, void* pMemoryAllocateNext,
                                         VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateDedicatedMemory_impl(allocator, pVkMemoryRequirements, pCreateInfo, pMemoryAllocateNext,
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateDedicatedMemory_impl(allocator, pVkMemoryRequirements, &asked, pMemoryAllocateNext,
                                                  pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, RAW, nullptr, 0);
     return r;
