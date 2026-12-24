@@ -548,9 +548,59 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
             if (++sessionTicks % 60 == 0) saveSession();
+            if (testRun != null && testRun.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0, trailState[0], testHands)) {
+                endTestRun();
+                return;
+            }
             ui.postDelayed(this, 1000);
         }
     };
+
+    // Rimverse Test only: a game that plays by itself for a few minutes (TestRun), then closes. Else null.
+    private com.rimdroid.premium.TestRun testRun;
+    private final com.rimdroid.premium.TestRun.Hands testHands = new com.rimdroid.premium.TestRun.Hands() {
+        // The rail is 9% of the height in from the right edge, its speeds (pause to 3x) around the middle.
+        @Override public void tapSpeed(int speed) {
+            float y = speed == 1 ? 0.491f : speed == 2 ? 0.567f : 0.642f;
+            finger(y, y, 0);
+        }
+        @Override public void slideToFastest() { finger(0.5f, 0.9f, 10); }
+
+        /** One finger on the right rail, from one height (part of the screen's) to another in so many steps. */
+        private void finger(float from, float to, int steps) {
+            android.view.View v = getWindow().getDecorView();
+            float h = v.getHeight(), x = v.getWidth() - cutRight - 0.094f * h;
+            long down = android.os.SystemClock.uptimeMillis();
+            touch(android.view.MotionEvent.ACTION_DOWN, down, x, from * h);
+            for (int i = 1; i <= steps; i++) {
+                float y = (from + (to - from) * i / steps) * h;
+                ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_MOVE, down, x, y), 200 + 40L * i);
+            }
+            ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, to * h), steps == 0 ? 80 : 500 + 40L * steps);
+        }
+        private void touch(int action, long down, float x, float y) {
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
+            e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            dispatchTouchEvent(e);
+            e.recycle();
+        }
+        @Override public void scroll(float dy) {
+            inTouch(2, bufferW / 2f, bufferH / 2f);
+            inScroll(0, dy);
+        }
+    };
+
+    private void endTestRun() {
+        int[] info = { -1, -1 };
+        try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {}
+        new Thread(() -> {
+            session.save(getApplicationContext(), sessionInstance, info[0], info[1]);
+            ui.post(() -> {
+                finish();
+                ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1500);
+            });
+        }, "rd-test-end").start();
+    }
 
     // X9 stutters by screen: the screen tags the mod sent (clrhost) and the stutters' start times (libglfw)
     // read since the last tick; the session record splits this second's stutters and time between them.
@@ -800,6 +850,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         GameInstance gi = name != null ? new GameInstance(name) : null;
         if (gi == null) { finish(); return; }
         sessionInstance = gi;
+        testRun = com.rimdroid.premium.TestRun.of(this, getIntent());
         logFile = new File(gi.getGamePath(), "dotnet.log");
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
