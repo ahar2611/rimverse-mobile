@@ -548,9 +548,38 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
             if (++sessionTicks % 60 == 0) saveSession();
+            if (testRun != null && testRun.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0, trailState[0], testHands)) {
+                endTestRun();
+                return;
+            }
             ui.postDelayed(this, 1000);
         }
     };
+
+    // Rimverse Test only: a game that plays by itself for a few minutes (TestRun), then closes. Else null.
+    private com.rimdroid.premium.TestRun testRun;
+    private final com.rimdroid.premium.TestRun.Hands testHands = new com.rimdroid.premium.TestRun.Hands() {
+        @Override public void key(int glfwKey, char typed) {
+            inKey(glfwKey, 1, typed);
+            ui.postDelayed(() -> inKey(glfwKey, 0, typed), 80);
+        }
+        @Override public void scroll(float dy) {
+            inTouch(2, bufferW / 2f, bufferH / 2f);
+            inScroll(0, dy);
+        }
+    };
+
+    private void endTestRun() {
+        int[] info = { -1, -1 };
+        try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {}
+        new Thread(() -> {
+            session.save(getApplicationContext(), sessionInstance, info[0], info[1]);
+            ui.post(() -> {
+                finish();
+                ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1500);
+            });
+        }, "rd-test-end").start();
+    }
 
     // X9 stutters by screen: the screen tags the mod sent (clrhost) and the stutters' start times (libglfw)
     // read since the last tick; the session record splits this second's stutters and time between them.
@@ -800,6 +829,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         GameInstance gi = name != null ? new GameInstance(name) : null;
         if (gi == null) { finish(); return; }
         sessionInstance = gi;
+        testRun = com.rimdroid.premium.TestRun.of(this, getIntent());
         logFile = new File(gi.getGamePath(), "dotnet.log");
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
