@@ -41,6 +41,7 @@ Index of this file:
 
 #include <stdio.h>      // vsnprintf, sscanf, printf
 #include <stdint.h>     // intptr_t
+#include <stdlib.h>     // RIMVERSE: getenv
 #include <mutex>        // RIMVERSE: ImSharedFontFile
 
 // Visual Studio warnings
@@ -3008,12 +3009,16 @@ bool ImFontAtlas::Build()
 // (FontDataOwnedByAtlas = false), so ImGui copied the whole file for every font and every fallback behind it. The
 // game has a font per size and style, each with the phone's fallbacks: in Japanese that was Samsung's 19 MB
 // font again and again. Files of the same size are compared byte by byte, which is quicker than copying them.
+// RIMVERSE_FONT_COPIES=1 is the old way, to compare.
 struct ImSharedFontFile { void* Data; int Size; int Users; };
 static ImSharedFontFile             GSharedFontFiles[64];   // Plain memory: nothing to tear down while the app closes.
 static std::mutex                   GSharedFontFilesLock;
 
 static void* ImSharedFontFileUse(const void* data, int size)
 {
+    static const bool off = getenv("RIMVERSE_FONT_COPIES") != NULL;
+    if (off)
+        return ImMemdup(data, (size_t)size);
     std::lock_guard<std::mutex> lock(GSharedFontFilesLock);
     ImSharedFontFile* unused = NULL;
     for (ImSharedFontFile& f : GSharedFontFiles)
