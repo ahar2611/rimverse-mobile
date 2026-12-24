@@ -622,6 +622,7 @@
     <string name="pd_c_synced">synchronizováno %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopie ze Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kopie z tohoto telefonu)</string>
+    <string name="pd_c_kept_mods">%1$s (před změnou modů)</string>
     <string name="pd_cloud_pulling">Stahujeme tvoje nejnovější uložené hry ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Přihlas se znovu do Steamu, aby se uložené hry dál synchronizovaly</string>
     <plurals name="pd_cloud_pushed">

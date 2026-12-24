@@ -619,6 +619,7 @@
     <string name="pd_c_synced">%1$s に同期</string>
     <string name="pd_c_kept_cloud">%1$s (Steam クラウドのコピー)</string>
     <string name="pd_c_kept_phone">%1$s (このスマホのコピー)</string>
+    <string name="pd_c_kept_mods">%1$s (Mod 変更前)</string>
     <string name="pd_cloud_pulling">Steam クラウドから最新のセーブを取得中…</string>
     <string name="pd_cloud_rejected">セーブの同期を続けるには、Steam にもう一度サインインしてください</string>
     <plurals name="pd_cloud_pushed">

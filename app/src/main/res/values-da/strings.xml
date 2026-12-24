@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synkroniseret %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopi fra Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopi)</string>
+    <string name="pd_c_kept_mods">%1$s (før mods blev ændret)</string>
     <string name="pd_cloud_pulling">Henter dine nyeste gemte spil fra Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log ind på Steam igen for at holde dine gemte spil synkroniseret</string>
     <plurals name="pd_cloud_pushed">

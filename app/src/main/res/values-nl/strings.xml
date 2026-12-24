@@ -620,6 +620,7 @@
     <string name="pd_c_synced">gesynchroniseerd %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopie uit Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kopie van deze telefoon)</string>
+    <string name="pd_c_kept_mods">%1$s (voor de mods veranderden)</string>
     <string name="pd_cloud_pulling">Je nieuwste opslagen ophalen uit Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log opnieuw in bij Steam om je opslagen gesynchroniseerd te houden</string>
     <plurals name="pd_cloud_pushed">

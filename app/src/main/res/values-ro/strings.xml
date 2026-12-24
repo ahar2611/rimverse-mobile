@@ -621,6 +621,7 @@
     <string name="pd_c_synced">sincronizat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (copia din Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (copia de pe acest telefon)</string>
+    <string name="pd_c_kept_mods">%1$s (înainte de schimbarea modurilor)</string>
     <string name="pd_cloud_pulling">Se aduc cele mai noi salvări din Steam Cloud…</string>
     <string name="pd_cloud_rejected">Conectează-te din nou la Steam ca salvările să rămână sincronizate</string>
     <plurals name="pd_cloud_pushed">

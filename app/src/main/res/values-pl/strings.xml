@@ -622,6 +622,7 @@
     <string name="pd_c_synced">zsynchronizowano %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopia ze Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kopia z tego telefonu)</string>
+    <string name="pd_c_kept_mods">%1$s (przed zmianą modów)</string>
     <string name="pd_cloud_pulling">Pobieram twoje najnowsze zapisy ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Zaloguj się ponownie do Steam, aby zapisy były zsynchronizowane</string>
     <plurals name="pd_cloud_pushed">

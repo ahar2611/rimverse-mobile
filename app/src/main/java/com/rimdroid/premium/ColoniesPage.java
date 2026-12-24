@@ -386,8 +386,8 @@ final class ColoniesPage {
                     int dot = n.indexOf(" · ");
                     String name = dot > 0 ? n.substring(0, dot) : n.replace(".rws", "");
                     String from = SaveFiles.keptFrom(b);
-                    if (from != null) name = c.getString(SaveFiles.FROM_CLOUD.equals(from)
-                            ? R.string.pd_c_kept_cloud : R.string.pd_c_kept_phone, name);
+                    if (from != null) name = c.getString(SaveFiles.FROM_CLOUD.equals(from) ? R.string.pd_c_kept_cloud
+                            : SaveFiles.FROM_MODS.equals(from) ? R.string.pd_c_kept_mods : R.string.pd_c_kept_phone, name);
                     sheet.item(R.drawable.ic_pd_s_save, name + "  ·  " + df.format(new Date(b.lastModified())), () -> new Thread(() -> {
                         File back = SaveFiles.restore(gi, b);
                         host.runOnUiThread(() -> {

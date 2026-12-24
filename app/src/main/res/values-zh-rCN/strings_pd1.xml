@@ -73,6 +73,7 @@
     <string name="pd_c_synced">%1$s 已同步</string>
     <string name="pd_c_kept_cloud">%1$s（Steam 云副本）</string>
     <string name="pd_c_kept_phone">%1$s（本机副本）</string>
+    <string name="pd_c_kept_mods">%1$s（更改模组前）</string>
     <string name="pd_cloud_pulling">正在从 Steam 云获取最新存档…</string>
     <string name="pd_cloud_rejected">请重新登录 Steam，以保持存档同步</string>
     <plurals name="pd_cloud_pushed">
