@@ -7,6 +7,7 @@ once, and everything else reads it.
 ## Before you start
 
 - Everything for this version is merged into `master`, and the master build is green.
+- **Launcher screens** on that `master` commit is green and says it checked (docs/launcher-screens.md).
 - The Rimverse Mobile interface (the mod) has a phone-checked tag, `mod-X.Y.Z`, whose
   `About.xml` says the same `modVersion`. Only a phone-checked mod tag ships to players: the release
   build takes the newest `mod-*` tag, never the mod's `main`.
