@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""One-off check of Workshop downloads: real public mods into the made-up game folder.
+
+--steps, comma separated:  add:<workshop id>   opens it in the Workshop and adds it
+                           old:<folder part>   makes that mod look like an earlier version
+                           rm:<folder part>    takes that mod out of the game folder
+                           mods                pictures of the Mods page
+"""
+import argparse, os, re, subprocess, sys, time, html
+import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check import Check, PKG
+
+GAME = "files/instances/RimWorld"
+DONE = ("Added", "added", "Couldn't get", "Stopped", "Nothing", "nothing", "up to date")
+
+
+class Mods(Check):
+    facts = []
+
+    def fact(self, what):
+        self.facts.append(what)
+        self.say(what)
+
+    def nodes(self):
+        self.sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml", check=False, timeout=60)
+        said = self.sh("cat /sdcard/u.xml", check=False)
+        try:
+            return [(n.get("text") or "", n.get("bounds")) for n in ET.fromstring(said).iter("node")]
+        except ET.ParseError:
+            return []
+
+    def tap(self, text, last=False):
+        hits = [b for t, b in self.nodes() if t == text]
+        if not hits:
+            return False
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", hits[-1 if last else 0]))
+        self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+        return True
+
+    def installed(self):
+        out = self.app("cd %s/Mods && for d in *; do echo \"$d|$(du -sk \"$d\" | cut -f1)|$(grep -h -e ^id -e ^manifest \"$d/.rimdroid_workshop\" 2>/dev/null | sort | tr \"\\n\" \" \")\"; done" % GAME, check=False)
+        return out.split("\n")
+
+    def log(self):
+        return self.sh("logcat -d -v epoch -s RimDroid/AnonMod:V RimDroid/Workshop:V RimDroid/ModImporter:V RimDroid/ModUpdates:V", check=False)
+
+    def add(self, wid, tag):
+        self.sh("logcat -c", check=False)
+        self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item %s" % wid, wait=8)
+        for _ in range(8):
+            if self.tap("Add the whole collection") or self.tap("Add to my mods"):
+                break
+            time.sleep(3)
+        else:
+            self.shot(tag + "-noadd")
+            self.problem(tag, "no button to add it")
+            return
+        time.sleep(3)
+        self.shot(tag + "-ask")
+        self.tap("Add the whole collection", last=True)
+        began = time.time()
+        time.sleep(4)
+        self.shot(tag + "-1")
+        n, seen = 1, []
+        while time.time() - began < 420:
+            texts = [t for t, _ in self.nodes() if t]
+            bar = [t for t in texts if t.startswith("Downloading ") or t.startswith("Adding to")]
+            if bar and (not seen or seen[-1] != bar[0]):
+                seen.append(bar[0])
+                n += 1
+                if n < 5:
+                    self.shot("%s-%d" % (tag, n))
+            if not bar and "DONE:" in self.log() and [t for t in texts if t.startswith(DONE)]:
+                break
+            time.sleep(0.5)
+        else:
+            self.problem(tag, "not finished after 7 minutes")
+        self.shot(tag + "-end")
+        self.fact("%s: bar said %s" % (tag, seen))
+        self.fact("%s: the end said %s" % (tag, [t for t, _ in self.nodes() if t.startswith(DONE)]))
+        log = self.log()
+        with open(os.path.join(self.a.out, tag + ".log"), "w", encoding="utf-8") as f:
+            f.write(log)
+        times = [(float(m[1]), m[2]) for m in re.finditer(r"^\s*(\d+\.\d+).*?RimDroid/AnonMod\s*: (.*)$", log, re.M)]
+        if times:
+            t0 = times[0][0]
+            for t, what in times:
+                if re.search("=== |✓|✗|DONE|up to date|MB\\)|Collection|Connected", what):
+                    self.fact("%s: %6.1fs %s" % (tag, t - t0, re.sub(r"/data/\S*/", "", what)[:140]))
+        for line in self.installed():
+            self.fact("%s: has %s" % (tag, line))
+        self.crashes(tag)
+
+    def run(self):
+        self.prepare()
+        self.look("m", "en", "up", "1.0")
+        self.stand_in()
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
+        self.start(wait=8)
+        for i, step in enumerate(self.a.steps.split(",")):
+            what, _, arg = step.partition(":")
+            tag = "%s-%d-%s" % (self.a.part, i + 1, what)
+            self.fact("== " + step)
+            if what == "add":
+                self.add(arg, tag)
+            elif what == "old":
+                self.stop()
+                self.app("cd %s/Mods && for d in *%s*; do sed -i s/^manifest=.*/manifest=1/ \"$d/.rimdroid_workshop\"; echo old > \"$d/old.txt\"; done" % (GAME, arg))
+            elif what == "rm":
+                self.stop()
+                self.app("cd %s/Mods && rm -r *%s*" % (GAME, arg))
+            elif what == "mods":
+                self.start(wait=5)
+                self.audit(tag, ["--es", "page", "mods"], "PremiumActivity", "mods")
+                self.shot(tag)
+
+
+ap = argparse.ArgumentParser()
+for k in ("apk", "out", "part", "steps"):
+    ap.add_argument("--" + k, required=True)
+a = ap.parse_args()
+a.name, a.motion, a.minutes, a.size, a.density = "m", False, 22, "1080x2340", 420
+c = Mods(a)
+broke = None
+try:
+    c.run()
+except Exception as e:
+    broke = "%s: %s" % (type(e).__name__, str(e)[:300])
+    print("BROKE", broke, flush=True)
+c.write(broke)
+with open(os.path.join(a.out, "facts-%s.txt" % a.part), "w", encoding="utf-8") as f:
+    f.write("\n".join(c.facts + ["PROBLEM " + p for p in c.problems] + (["BROKE " + broke] if broke else [])) + "\n")
