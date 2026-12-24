@@ -1699,6 +1699,8 @@
     <string name="pd_upd_failed">Oppdateringen ble ikke ferdig nedlastet. Prøv igjen om litt.</string>
     <string name="pd_set_updates">Se etter oppdateringer</string>
     <string name="pd_set_updates_meta">Når du åpner appen, høyst hver 2. time</string>
+    <string name="pd_set_our_phone">Testtelefon</string>
+    <string name="pd_set_our_phone_meta">Det den sender, telles atskilt fra spillerne</string>
     <string name="pd_set_beta">Få betaoppdateringer</string>
     <string name="pd_set_beta_meta">Nytt først, før alle andre</string>
     <string name="pd_link_discord_beta">Betachat og nyheter</string>

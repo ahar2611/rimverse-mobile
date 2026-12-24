@@ -585,6 +585,8 @@ Na nuvem: %2$s
     <string name="pd_upd_failed">A atualização não terminou de baixar. Tente de novo daqui a pouco.</string>
     <string name="pd_set_updates">Procurar atualizações</string>
     <string name="pd_set_updates_meta">Ao abrir o app, no máximo a cada 2 horas</string>
+    <string name="pd_set_our_phone">Telefone de teste</string>
+    <string name="pd_set_our_phone_meta">O que ele envia é contado à parte dos jogadores</string>
     <string name="pd_set_beta">Receber atualizações beta</string>
     <string name="pd_set_beta_meta">Novidades primeiro, antes de todo mundo</string>
     <string name="pd_link_discord_beta">Chat e notícias da beta</string>

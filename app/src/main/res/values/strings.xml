@@ -657,6 +657,8 @@ In the cloud: %2$s
     <string name="pd_upd_failed">The update didn\'t finish downloading. Try again in a moment.</string>
     <string name="pd_set_updates">Check for updates</string>
     <string name="pd_set_updates_meta">When you open the app, at most every 2 hours</string>
+    <string name="pd_set_our_phone">Test phone</string>
+    <string name="pd_set_our_phone_meta">What it sends is counted apart from the players</string>
     <string name="pd_set_beta">Get beta updates</string>
     <string name="pd_set_beta_meta">New things first, before everyone else</string>
     <string name="pd_link_discord_beta">Beta chat and news</string>

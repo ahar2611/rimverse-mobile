@@ -1699,6 +1699,8 @@
     <string name="pd_upd_failed">Il download dell\'aggiornamento non è finito. Riprova tra un momento.</string>
     <string name="pd_set_updates">Cerca aggiornamenti</string>
     <string name="pd_set_updates_meta">All\'apertura dell\'app, al massimo ogni 2 ore</string>
+    <string name="pd_set_our_phone">Telefono di prova</string>
+    <string name="pd_set_our_phone_meta">Quello che invia è contato a parte dai giocatori</string>
     <string name="pd_set_beta">Ricevi gli aggiornamenti beta</string>
     <string name="pd_set_beta_meta">Le novità prima di tutti</string>
     <string name="pd_link_discord_beta">Chat e notizie della beta</string>

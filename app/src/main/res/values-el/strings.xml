@@ -1699,6 +1699,8 @@
     <string name="pd_upd_failed">Η λήψη της ενημέρωσης δεν ολοκληρώθηκε. Δοκίμασε ξανά σε λίγο.</string>
     <string name="pd_set_updates">Έλεγχος για ενημερώσεις</string>
     <string name="pd_set_updates_meta">Όταν ανοίγεις την εφαρμογή, το πολύ κάθε 2 ώρες</string>
+    <string name="pd_set_our_phone">Τηλέφωνο δοκιμών</string>
+    <string name="pd_set_our_phone_meta">Ό,τι στέλνει μετριέται χωριστά από τους παίκτες</string>
     <string name="pd_set_beta">Λήψη ενημερώσεων beta</string>
     <string name="pd_set_beta_meta">Τα νέα πρώτα, πριν από όλους</string>
     <string name="pd_link_discord_beta">Συζήτηση και νέα της beta</string>

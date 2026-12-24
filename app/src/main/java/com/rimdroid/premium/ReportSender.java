@@ -153,7 +153,7 @@ final class ReportSender {
      */
     static Outcome quick(Context c, GameInstance gi, String kind, JsonObject extra) {
         JsonObject report = new JsonObject();
-        report.addProperty("installId", installId());
+        OurPhone.sign(c, report);
         report.addProperty("kind", kind);
         if (KIND_CRASH.equals(kind)) report.addProperty("area", "crash");
         else if (KIND_SEND.equals(kind)) report.addProperty("area", "performance");

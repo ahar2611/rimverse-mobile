@@ -1699,6 +1699,8 @@
     <string name="pd_upd_failed">Päivityksen lataus ei valmistunut. Yritä hetken päästä uudelleen.</string>
     <string name="pd_set_updates">Tarkista päivitykset</string>
     <string name="pd_set_updates_meta">Kun avaat sovelluksen, enintään 2 tunnin välein</string>
+    <string name="pd_set_our_phone">Testipuhelin</string>
+    <string name="pd_set_our_phone_meta">Sen lähettämät tiedot lasketaan erillään pelaajista</string>
     <string name="pd_set_beta">Hae beetapäivitykset</string>
     <string name="pd_set_beta_meta">Uutuudet ensimmäisenä, ennen muita</string>
     <string name="pd_link_discord_beta">Beetan chat ja uutiset</string>

@@ -1699,6 +1699,8 @@
     <string name="pd_upd_failed">Uuenduse allalaadimine jäi pooleli. Proovi hetke pärast uuesti.</string>
     <string name="pd_set_updates">Otsi uuendusi</string>
     <string name="pd_set_updates_meta">Rakenduse avamisel, kõige rohkem iga 2 tunni järel</string>
+    <string name="pd_set_our_phone">Testtelefon</string>
+    <string name="pd_set_our_phone_meta">Selle saadetut loetakse mängijatest eraldi</string>
     <string name="pd_set_beta">Saa beetauuendusi</string>
     <string name="pd_set_beta_meta">Uued asjad enne kõiki teisi</string>
     <string name="pd_link_discord_beta">Beeta vestlus ja uudised</string>

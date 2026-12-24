@@ -1699,6 +1699,8 @@
     <string name="pd_upd_failed">De update is niet helemaal gedownload. Probeer het zo opnieuw.</string>
     <string name="pd_set_updates">Zoeken naar updates</string>
     <string name="pd_set_updates_meta">Bij het openen van de app, hooguit elke 2 uur</string>
+    <string name="pd_set_our_phone">Testtelefoon</string>
+    <string name="pd_set_our_phone_meta">Wat hij verstuurt, telt apart van de spelers</string>
     <string name="pd_set_beta">Bèta-updates ontvangen</string>
     <string name="pd_set_beta_meta">Nieuwe dingen eerst, voor iedereen</string>
     <string name="pd_link_discord_beta">Bèta-chat en nieuws</string>

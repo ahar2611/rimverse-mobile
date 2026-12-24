@@ -589,6 +589,8 @@
     <string name="pd_upd_failed">更新没有下载完。请稍后再试。</string>
     <string name="pd_set_updates">检查更新</string>
     <string name="pd_set_updates_meta">打开应用时，最多每 2 小时一次</string>
+    <string name="pd_set_our_phone">测试手机</string>
+    <string name="pd_set_our_phone_meta">它发送的内容与玩家分开统计</string>
     <string name="pd_set_beta">获取测试版更新</string>
     <string name="pd_set_beta_meta">抢先体验新内容</string>
     <string name="pd_link_discord_beta">测试版聊天和新闻</string>
