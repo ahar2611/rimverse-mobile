@@ -21,6 +21,8 @@
     <string name="pd_wb_added_one">%1$s adicionado. Pronto na próxima vez que você jogar.</string>
     <string name="pd_wb_added_many">%1$d mods adicionados. Prontos na próxima vez que você jogar.</string>
     <string name="pd_wb_added_off">Adicionado. Ligue em Mods.</string>
+    <string name="pd_wb_current_n">Já atualizados: %1$d</string>
+    <string name="pd_wb_current_all">Você já tem tudo, e está atualizado.</string>
     <string name="pd_wb_queued">Adicionando %1$s…</string>
     <string name="pd_wb_steam_page">Página da Oficina da própria Steam</string>
     <string name="pd_wb_mod_gone">Este mod não está mais na Oficina.</string>

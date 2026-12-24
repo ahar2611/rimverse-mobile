@@ -1285,6 +1285,8 @@
     <string name="pd_wb_added_one">Přidáno %1$s. Připraveno na příští hraní.</string>
     <string name="pd_wb_added_many">Přidáno módů: %1$d. Připraveno na příští hraní.</string>
     <string name="pd_wb_added_off">Přidáno. Zapni ho v Módech.</string>
+    <string name="pd_wb_current_n">Už aktuální: %1$d</string>
+    <string name="pd_wb_current_all">Všechno už máš a je to aktuální.</string>
     <string name="pd_wb_queued">Přidávání %1$s…</string>
     <string name="pd_wb_steam_page">Vlastní stránka Workshopu na Steamu</string>
     <string name="pd_wb_mod_gone">Tento mód už ve Workshopu není.</string>

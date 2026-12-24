@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">Προστέθηκε το %1$s. Έτοιμο για το επόμενο παιχνίδι.</string>
     <string name="pd_wb_added_many">Προστέθηκαν %1$d mods. Έτοιμα για το επόμενο παιχνίδι.</string>
     <string name="pd_wb_added_off">Προστέθηκε. Ενεργοποίησέ το στα Mods.</string>
+    <string name="pd_wb_current_n">Ήδη ενημερωμένα: %1$d</string>
+    <string name="pd_wb_current_all">Τα έχεις ήδη όλα, και είναι ενημερωμένα.</string>
     <string name="pd_wb_queued">Προσθήκη του %1$s…</string>
     <string name="pd_wb_steam_page">Η σελίδα Workshop του ίδιου του Steam</string>
     <string name="pd_wb_mod_gone">Αυτό το mod δεν υπάρχει πια στο Workshop.</string>

@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_many">%1$d mod eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_off">Eklendi. Modlar\'dan aç.</string>
+    <string name="pd_wb_current_n">Zaten güncel: %1$d</string>
+    <string name="pd_wb_current_all">Hepsi zaten sende var ve güncel.</string>
     <string name="pd_wb_queued">%1$s ekleniyor…</string>
     <string name="pd_wb_steam_page">Steam\'in kendi Atölye sayfası</string>
     <string name="pd_wb_mod_gone">Bu mod artık Atölye\'de yok.</string>

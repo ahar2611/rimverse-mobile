@@ -1262,6 +1262,8 @@
     <string name="pd_wb_added_one">%1$s a fost adăugat. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_many">Au fost adăugate %1$d moduri. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_off">Adăugat. Pornește-l din Moduri.</string>
+    <string name="pd_wb_current_n">Deja la zi: %1$d</string>
+    <string name="pd_wb_current_all">Ai deja totul, și este la zi.</string>
     <string name="pd_wb_queued">Se adaugă %1$s…</string>
     <string name="pd_wb_steam_page">Pagina Workshop proprie a Steam</string>
     <string name="pd_wb_mod_gone">Acest mod nu mai e în Workshop.</string>

@@ -21,6 +21,8 @@
     <string name="pd_wb_added_one">%1$s добавлен. Будет готов при следующей игре.</string>
     <string name="pd_wb_added_many">Добавлено модов: %1$d. Будут готовы при следующей игре.</string>
     <string name="pd_wb_added_off">Добавлен. Включи его в Модах.</string>
+    <string name="pd_wb_current_n">Уже актуальны: %1$d</string>
+    <string name="pd_wb_current_all">У тебя уже всё есть, и всё актуально.</string>
     <string name="pd_wb_queued">Добавляем %1$s…</string>
     <string name="pd_wb_steam_page">Страница Мастерской в самом Steam</string>
     <string name="pd_wb_mod_gone">Этого мода больше нет в Мастерской.</string>

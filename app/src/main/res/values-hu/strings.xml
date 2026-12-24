@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_many">%1$d mod hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_off">Hozzáadva. Kapcsold be a Modok között.</string>
+    <string name="pd_wb_current_n">Már naprakész: %1$d</string>
+    <string name="pd_wb_current_all">Már minden megvan belőle, és naprakész.</string>
     <string name="pd_wb_queued">%1$s hozzáadása…</string>
     <string name="pd_wb_steam_page">A Steam saját Workshop-oldala</string>
     <string name="pd_wb_mod_gone">Ez a mod már nincs a Workshopban.</string>

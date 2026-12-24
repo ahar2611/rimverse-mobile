@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s lisätty. Valmiina seuraavalla pelikerralla.</string>
     <string name="pd_wb_added_many">%1$d modia lisätty. Valmiina seuraavalla pelikerralla.</string>
     <string name="pd_wb_added_off">Lisätty. Kytke se päälle Modit-kohdassa.</string>
+    <string name="pd_wb_current_n">Jo ajan tasalla: %1$d</string>
+    <string name="pd_wb_current_all">Sinulla on jo kaikki, ja ne ovat ajan tasalla.</string>
     <string name="pd_wb_queued">Lisätään %1$s…</string>
     <string name="pd_wb_steam_page">Steamin oma Workshop-sivu</string>
     <string name="pd_wb_mod_gone">Tätä modia ei ole enää Workshopissa.</string>

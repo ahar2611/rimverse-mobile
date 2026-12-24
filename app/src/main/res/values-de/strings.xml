@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s hinzugefügt. Beim nächsten Spielen bereit.</string>
     <string name="pd_wb_added_many">%1$d Mods hinzugefügt. Beim nächsten Spielen bereit.</string>
     <string name="pd_wb_added_off">Hinzugefügt. Schalte ihn unter Mods ein.</string>
+    <string name="pd_wb_current_n">Schon aktuell: %1$d</string>
+    <string name="pd_wb_current_all">Du hast schon alles davon, und es ist aktuell.</string>
     <string name="pd_wb_queued">%1$s wird hinzugefügt…</string>
     <string name="pd_wb_steam_page">Die eigene Workshop-Seite von Steam</string>
     <string name="pd_wb_mod_gone">Dieser Mod ist nicht mehr im Workshop.</string>

@@ -105,6 +105,8 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         default void onPercent(int percent) {}
         /** What will be downloaded, before the first item: collections unfolded, id to title (null: not known). */
         default void onItems(Map<Long, String> items) {}
+        /** Whether this mod of a collection is already installed in this version: then it isn't downloaded. */
+        default boolean alreadyHave(long workshopId, long manifest, String title) { return false; }
         /** One Workshop item packed into its zip, before onDone. */
         default void onModZip(long workshopId, File zip) {}
         void onDone(String message);
@@ -349,21 +351,28 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             try { title = resolvePublishedFile(id).title; } catch (Exception e) { title = "(collection)"; }
             progress("Collection '" + title + "' (" + id + "): " + children.size() + " mods");
             // The mods by number and name, as the log shows them when typed in by hand.
-            Map<Long, String> titles = resolveTitles(children);
+            Map<Long, Long> versions = new HashMap<>();
+            Map<Long, String> titles = resolveTitles(children, versions);
             names.putAll(titles);
             int n = 0;
             for (Long child : children) {
                 n++;
                 String name = titles.get(child);
-                progress("  " + n + ". " + child + (name != null ? " — " + name : ""));
-                if (!out.contains(child)) out.add(child);
+                // One that was asked for by itself is always downloaded: that is how a broken copy is replaced.
+                boolean have = !ids.contains(child) && versions.containsKey(child) && listener != null
+                        && listener.alreadyHave(child, versions.get(child), name);
+                progress("  " + n + ". " + child + (name != null ? " — " + name : "") + (have ? " (up to date)" : ""));
+                if (!have && !out.contains(child)) out.add(child);
             }
         }
         return out;
     }
 
-    /** Titles for many items in one request (GetPublishedFileDetails takes a list); missing on failure. */
-    private static Map<Long, String> resolveTitles(List<Long> ids) {
+    /**
+     * Titles for many items in one request (GetPublishedFileDetails takes a list); missing on failure.
+     * {@code versions} gets each one's content manifest, where Steam names it.
+     */
+    private static Map<Long, String> resolveTitles(List<Long> ids, Map<Long, Long> versions) {
         Map<Long, String> titles = new HashMap<>();
         if (ids.isEmpty()) return titles;
         try {
@@ -395,7 +404,10 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                     JSONObject d = arr.getJSONObject(i);
                     if (d.optInt("result", 0) != 1) continue;
                     try {
-                        titles.put(Long.parseLong(d.optString("publishedfileid", "")), d.optString("title", ""));
+                        long id = Long.parseLong(d.optString("publishedfileid", ""));
+                        titles.put(id, d.optString("title", ""));
+                        long manifest = Long.parseUnsignedLong(d.optString("hcontent_file", "0"));
+                        if (manifest != 0) versions.put(id, manifest);
                     } catch (NumberFormatException ignored) {}
                 }
             } finally {
