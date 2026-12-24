@@ -47,25 +47,29 @@ final class BetaWelcome {
 
         LinearLayout all = new LinearLayout(c);
         all.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        View art = art(c);
         if (port) {
-            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-1, artHeight(c));
-            al.bottomMargin = PdUi.dp(c, 20);
-            all.addView(art, al);
+            // The words come first: the picture takes what they leave, so the last line isn't cut in any language.
+            int width = Sheet.portraitWidth(c) - PdUi.dp(c, 28);
+            words.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            int gap = PdUi.dp(c, 20);
+            int high = artHeight(Sheet.room(c, true) - gap - words.getMeasuredHeight(), PdUi.dp(c, 150), PdUi.dp(c, 300));
+            LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-1, high);
+            al.bottomMargin = gap;
+            all.addView(art(c, Math.min(PdUi.dp(c, 190), high - PdUi.dp(c, 60))), al);
             all.addView(words, new LinearLayout.LayoutParams(-1, -2));
         } else {
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(PdUi.dp(c, 190), -1);
             al.setMarginEnd(PdUi.dp(c, 16));
-            all.addView(art, al);
+            all.addView(art(c, PdUi.dp(c, 156)), al);
             all.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
         }
         return all;
     }
 
-    /** Portrait: a good third of the screen, less on a short one so the buttons stay in view. */
-    private static int artHeight(Context c) {
-        int h = c.getResources().getDisplayMetrics().heightPixels;
-        return Math.max(PdUi.dp(c, 150), Math.min(PdUi.dp(c, 300), h - PdUi.dp(c, 580)));
+    /** Portrait: what the words leave of the sheet, up to a good third of the screen, never less than the Thrumbo needs. */
+    static int artHeight(int left, int least, int most) {
+        return Math.max(least, Math.min(most, left));
     }
 
     private static void row(LinearLayout to, int icon, int tint, int title, int meta) {
@@ -94,8 +98,7 @@ final class BetaWelcome {
     }
 
     /** The Thrumbo standing on the top of its planet, against a night sky. */
-    private static View art(Context c) {
-        boolean port = PdUi.portrait(c);
+    private static View art(Context c, int petHeight) {
         FrameLayout f = new FrameLayout(c);
         f.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] { 0xFF15132B, 0xFF2A2350, 0xFF3C3A63 }));
@@ -131,7 +134,7 @@ final class BetaWelcome {
         f.addView(planet, pl);
         ImageView pet = new ImageView(c);
         pet.setImageResource(R.drawable.pd_thrumbo_stand);
-        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, PdUi.dp(c, port ? Math.min(190, artHeight(c) / c.getResources().getDisplayMetrics().density - 60) : 156), Gravity.BOTTOM);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, petHeight, Gravity.BOTTOM);
         tl.bottomMargin = PdUi.dp(c, 36);
         pet.setScaleType(ImageView.ScaleType.FIT_CENTER);
         f.addView(pet, tl);
