@@ -197,7 +197,7 @@ public final class TestLoopActivity extends Activity {
         add(s, "memory and screens", GameTrail.file(this), 40_000);
         add(s, "dotnet.log", new File(game, "dotnet.log"), 1_000_000);
         add(s, "Player.log", new File(game,
-                "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Player.log"), 1_000_000);
+                "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"), 1_000_000);
         return s.toString();
     }
 
