@@ -80,12 +80,17 @@ jobs:
           if [ "$LANGS" = all ]; then EXTRA=$ALL
           elif [ -n "$LANGS" ]; then EXTRA=$LANGS
           else EXTRA=$(sed -nE 's#^app/src/main/res/values-([a-z]{2})(-r([A-Z]{2}))?/.*#\1-\3#p' files.txt | sed 's/-$//' | sort -u | head -n 26 | paste -sd,); fi
+          # One emulator per walk, all at the same time.
           jq -cn --arg extra "$EXTRA" --arg all "$ALL" '
             ($all | split(",")) as $known
-            | ["en:up:1.0","en:wide:1.0","de:up:1.3","de:wide:1.3","ja:up:1.3"] as $big
+            | {name:"big", api:35, size:"1080x2340", density:420} as $big
+            | {name:"small", api:33, size:"720x1520", density:320} as $small
+            | [ $big + {passes:"en:up:1.0"}, $big + {passes:"en:wide:1.0"}, $big + {passes:"de:up:1.3"},
+                $big + {passes:"de:wide:1.3"}, $big + {passes:"ja:up:1.3"},
+                $small + {passes:"en:up:1.0"}, $small + {passes:"de:up:1.3"} ] as $always
             | [$extra | split(",")[] | select(. as $l | $known | index($l)) | select(. != "en") | . + ":up:1.0"] as $more
-            | [ {name:"big", api:35, size:"1080x2340", density:420, passes: (($big + [$more[] | select(IN($big[]) | not)]) | join(","))},
-                {name:"small", api:33, size:"720x1520", density:320, passes: "en:up:1.0,de:up:1.3,en:wide:1.0"} ]' > devices.json
+            | $always + [range(0; $more | length; 4) as $i | $big + {passes: ($more[$i:$i+4] | join(","))}]
+            | to_entries | map(.value + {part: "\(.key + 1)-\(.value.name)", minutes: (15 + 8 * (.value.passes | split(",") | length))})' > devices.json
           { echo "go=$GO"; echo "run=$RUN"; echo "sha=$SHA"; echo "name=$NAME"; echo "devices=$(cat devices.json)"; } | tee -a "$GITHUB_OUTPUT"
 
   screens:
@@ -97,7 +102,7 @@ jobs:
       fail-fast: false
       matrix:
         device: ${{ fromJSON(needs.plan.outputs.devices) }}
-    name: ${{ matrix.device.name }} phone, Android API ${{ matrix.device.api }}
+    name: ${{ matrix.device.name }} phone, ${{ matrix.device.passes }}
     steps:
       - uses: actions/checkout@v4
 
@@ -136,7 +141,7 @@ jobs:
           sudo dnsmasq "${ARGS[@]}"
 
       - name: Walk through the screens
-        timeout-minutes: 75
+        timeout-minutes: 60
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
@@ -144,7 +149,7 @@ jobs:
             -dns-server 127.0.0.1 > emulator.log 2>&1 &
           python3 tools/screens/check.py --apk "$RUNNER_TEMP/launcher.apk" --out out \
             --name ${{ matrix.device.name }} --size ${{ matrix.device.size }} --density ${{ matrix.device.density }} \
-            --passes "${{ matrix.device.passes }}"
+            --passes "${{ matrix.device.passes }}" --part ${{ matrix.device.part }} --minutes ${{ matrix.device.minutes }}
 
       - name: What broke
         if: failure()
@@ -155,7 +160,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: part-${{ matrix.device.name }}
+          name: part-${{ matrix.device.part }}
           path: out
           retention-days: 3
 
@@ -184,7 +189,7 @@ jobs:
           pip install --quiet --break-system-packages pillow
           mkdir -p new
           # A phone that left no result at all (no emulator, no APK) is said, never passed over.
-          for d in $(echo "$DEVICES" | jq -r '.[].name'); do
+          for d in $(echo "$DEVICES" | jq -r '.[].part'); do
             [ -s "new/result-$d.json" ] || echo "{\"name\":\"$d\",\"broke\":\"no result\",\"problems\":[],\"shots\":[]}" > "new/result-$d.json"
           done
           # Master's last pictures, to compare with.

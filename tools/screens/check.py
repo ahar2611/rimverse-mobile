@@ -9,7 +9,7 @@ and never puts them back, so only point it at an emulator nobody needs. Needs a 
 emulator that allows "adb root" (a google_apis image).
 
 Writes <out>/shots/<name>-<pass>-<page>[-n].jpg, <out>/text/<label>.txt (TextFitAudit's findings) and
-<out>/result-<name>.json: {"problems": [...], "shots": [...]}. A problem is a crash, a screen that
+<out>/result-<part>.json: {"problems": [...], "shots": [...]}. A problem is a crash, a screen that
 doesn't open or an empty picture. Always exits 0 unless the check itself broke.
 """
 import argparse, io, json, os, re, subprocess, sys, tempfile, time
@@ -40,12 +40,19 @@ class Check:
     def __init__(self, a):
         self.a = a
         self.problems, self.shots = [], []
+        self.began = time.time()
+        self.until = self.began + a.minutes * 60
         for d in ("shots", "text"):
             os.makedirs(os.path.join(a.out, d), exist_ok=True)
+
+    def say(self, *what):
+        print("%5.0fs" % (time.time() - self.began), *what, flush=True)
 
     # ---- adb ----
 
     def adb(self, *args, check=True, timeout=120, binary=False, stdin=None):
+        if time.time() > self.until:
+            raise RuntimeError("out of time (%d minutes)" % self.a.minutes)
         r = subprocess.run(["adb", *args], capture_output=True, timeout=timeout, input=stdin or b"")
         if check and r.returncode:
             raise RuntimeError("adb %s: %s" % (" ".join(args)[:200], (r.stderr or r.stdout).decode("utf-8", "replace")[-400:]))
@@ -68,6 +75,7 @@ class Check:
             time.sleep(2)
         else:
             raise RuntimeError("the emulator did not start")
+        self.say("started")
         self.adb("root", check=False)
         time.sleep(3)
         self.adb("wait-for-device", timeout=60)
@@ -86,7 +94,9 @@ class Check:
             said = self.sh("ping -c 1 -W 2 %s 2>&1" % host, check=False)
             if "unknown host" not in said.lower():
                 raise RuntimeError("%s can be reached from here (%s): stopping before the app is installed" % (host, said[:120]))
+        self.say("installing")
         self.adb("install", "-r", "-g", self.a.apk, timeout=600)
+        self.say("installed")
         self.sh("logcat -G 8M; logcat -b all -c", check=False)
 
     def stand_in(self):
@@ -135,6 +145,7 @@ class Check:
         im = Image.open(io.BytesIO(png)).convert("RGB")
         im.save(os.path.join(self.a.out, "shots", label + ".jpg"), quality=88)
         self.shots.append(label)
+        self.say(label)
         if max(ImageStat.Stat(im).stddev) < 3:
             self.problem(label, "an empty picture")
 
@@ -142,7 +153,7 @@ class Check:
         line = "%s: %s" % (where, what)
         if line not in self.problems:
             self.problems.append(line)
-            print("PROBLEM", line, flush=True)
+            self.say("PROBLEM", line)
 
     def crashes(self, where):
         """New lines in Android's crash log and new "not responding" ones, once each."""
@@ -214,7 +225,7 @@ class Check:
     def run(self):
         self.prepare()
         passes = [p.split(":") for p in self.a.passes.split(",")]
-        ways = sorted({(p[1]) for p in passes})
+        ways = sorted({p[1] for p in passes if p[0] == "en"})
         for way in ways:   # a new phone: nothing installed yet
             tag = "%s-en-%s" % (self.a.name, way)
             self.look(tag, "en", way, "1.0")
@@ -223,7 +234,7 @@ class Check:
         self.stand_in()
         for lang, way, font in passes:
             tag = "%s-%s-%s%s" % (self.a.name, lang, way, "" if float(font) == 1 else "-bigtext")
-            print("== " + tag, flush=True)
+            self.say("== " + tag)
             self.look(tag, lang, way, font)
             self.prefs(pd_beta_welcome_shown=None)
             self.one_screen(tag, "beta-welcome", wait=8)
@@ -235,8 +246,8 @@ class Check:
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
 
     def write(self, broke=None):
-        with open(os.path.join(self.a.out, "result-%s.json" % self.a.name), "w", encoding="utf-8") as f:
-            json.dump({"name": self.a.name, "broke": broke, "problems": self.problems, "shots": self.shots}, f, indent=1)
+        with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:
+            json.dump({"name": self.a.part, "broke": broke, "problems": self.problems, "shots": self.shots}, f, indent=1)
 
 
 def main():
@@ -244,6 +255,8 @@ def main():
     ap.add_argument("--apk", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
+    ap.add_argument("--part", required=True, help="names this run's result file")
+    ap.add_argument("--minutes", type=int, default=20, help="stop after this long, keeping what is done")
     ap.add_argument("--size", required=True)
     ap.add_argument("--density", type=int, required=True)
     ap.add_argument("--passes", required=True, help="language:up|wide:text size, comma separated")
@@ -257,7 +270,7 @@ def main():
         c.write(broke="%s: %s" % (type(e).__name__, str(e)[:300]))
         raise
     finally:
-        with open(os.path.join(c.a.out, "logcat-%s.txt" % c.a.name), "wb") as f:
+        with open(os.path.join(c.a.out, "logcat-%s.txt" % c.a.part), "wb") as f:
             f.write(subprocess.run(["adb", "logcat", "-d", "-t", "6000"], capture_output=True).stdout)
 
 
