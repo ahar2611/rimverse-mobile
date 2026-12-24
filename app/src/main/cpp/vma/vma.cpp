@@ -91,6 +91,7 @@ bool smallBlocks() {
 }
 
 const VkDeviceSize BLOCK = 16ull << 20, UPLOAD_MAX = 8ull << 20;
+PFN_vkGetDeviceMemoryCommitment g_commitment;   // how much of an on-demand piece of memory the driver has taken
 
 struct UploadPool { VmaAllocator allocator; VmaAllocationCreateInfo wanted; VmaPool pool; };
 std::mutex g_poolMu;
@@ -192,8 +193,88 @@ API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAl
     }
     info.pVulkanFunctions = &fns;
     if (smallBlocks() && (!info.preferredLargeHeapBlockSize || info.preferredLargeHeapBlockSize > BLOCK)) info.preferredLargeHeapBlockSize = BLOCK;
+    g_commitment = info.device && fns.vkGetDeviceProcAddr ? (PFN_vkGetDeviceMemoryCommitment)fns.vkGetDeviceProcAddr(info.device, "vkGetDeviceMemoryCommitment") : nullptr;
     return vmaCreateAllocator_impl(&info, pAllocator);
 }
+
+// ---- depth pictures: memory only when something is written to it ---------------------------------------
+//
+// A phone's graphics chip keeps depth in its own small tiles while it draws, so a depth picture that is cleared
+// at the start of a pass and dropped at its end needs no memory at all. vulkan_wrapper.c makes the passes drop
+// it where nothing reads it. Such pictures get "lazily allocated" memory here: the driver takes it only when a
+// pass does write its depth out, so one that is read back after all still works, it just costs what it did
+// before. Only for pictures that can be used for nothing but drawing into, on chips that have such memory;
+// all others go the usual way. Ten depth pictures were 112 MB on a Galaxy S25, 71 MB on a moto g04 (2026-12-24).
+// RIMVERSE_DEPTH_MEMORY=0 is the old way.
+
+namespace {
+
+struct OnDemand { VkDevice device; VkDeviceMemory memory; VkDeviceSize bytes; };
+std::mutex g_demandMu;
+std::unordered_map<VmaAllocation, OnDemand> g_onDemand;
+int g_depthLogged;
+
+bool isDepth(VkFormat f) { return f >= VK_FORMAT_D16_UNORM && f <= VK_FORMAT_D32_SFLOAT_S8_UINT; }
+
+// The picture in memory of that kind, or false: then the usual way.
+bool depthOnDemand(VmaAllocator allocator, const VkImageCreateInfo* image, const VmaAllocationCreateInfo* wanted,
+                   VkImage* out, VmaAllocation* allocation, VmaAllocationInfo* allocationInfo) {
+    static const bool on = [] { const char* e = getenv("RIMVERSE_DEPTH_MEMORY"); return !(e && e[0] == '0'); }();
+    if (!image || !wanted || !allocation || !isDepth(image->format)) return false;
+    const VkImageUsageFlags drawing = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+    VkResult r = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (on && (image->usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) && !(image->usage & ~drawing)
+        && !(wanted->flags & (VMA_ALLOCATION_CREATE_MAPPED_BIT | VMA_ALLOCATION_CREATE_CAN_ALIAS_BIT))) {
+        VkImageCreateInfo i = *image;
+        i.usage |= VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+        VmaAllocationCreateInfo a = {};
+        a.usage = VMA_MEMORY_USAGE_GPU_LAZILY_ALLOCATED;
+        a.flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;   // what is taken is told per piece of memory
+        a.pUserData = wanted->pUserData;
+        a.priority = wanted->priority;
+        r = vmaCreateImage_impl(allocator, &i, &a, out, allocation, allocationInfo);
+        if (r == VK_SUCCESS) {
+            VmaAllocationInfo got;
+            vmaGetAllocationInfo(allocator, *allocation, &got);
+            VmaAllocatorInfo of;
+            vmaGetAllocatorInfo(allocator, &of);
+            std::lock_guard<std::mutex> lock(g_demandMu);
+            g_onDemand[*allocation] = { of.device, got.deviceMemory, got.size };
+        }
+    }
+    if (g_depthLogged < 16) {
+        g_depthLogged++;
+        __android_log_print(ANDROID_LOG_INFO, TAG, "depth picture %ux%u, format %d, %u samples, usage 0x%x: %s", image->extent.width, image->extent.height, (int)image->format,
+                            (unsigned)image->samples, (unsigned)image->usage, r == VK_SUCCESS ? "memory only when written to" : !on ? "as asked (switched off)"
+                            : r == VK_ERROR_FEATURE_NOT_PRESENT ? "as asked" : "as asked (the driver refused)");
+    }
+    return r == VK_SUCCESS;
+}
+
+bool isOnDemand(VmaAllocation a) {
+    std::lock_guard<std::mutex> lock(g_demandMu);
+    return g_onDemand.count(a) != 0;
+}
+
+void forgetOnDemand(VmaAllocation a) {
+    std::lock_guard<std::mutex> lock(g_demandMu);
+    g_onDemand.erase(a);
+}
+
+// How many there are, their size, and how much memory the driver has taken for them.
+unsigned onDemandNow(VkDeviceSize* size, VkDeviceSize* taken) {
+    std::lock_guard<std::mutex> lock(g_demandMu);
+    *size = *taken = 0;
+    for (const auto& e : g_onDemand) {
+        VkDeviceSize now = e.second.bytes;   // all of it, if the driver can't say
+        if (g_commitment) g_commitment(e.second.device, e.second.memory, &now);
+        *size += e.second.bytes;
+        *taken += now;
+    }
+    return (unsigned)g_onDemand.size();
+}
+
+}  // namespace
 
 // ---- accounting -------------------------------------------------------------------------------------
 
@@ -305,12 +386,18 @@ void summary(bool force) {
         blocks = st.total.statistics.blockBytes;
         inBlocks = st.total.statistics.allocationBytes;
     }
+    VkDeviceSize demandSize, demandTaken;
+    const unsigned demand = onDemandNow(&demandSize, &demandTaken);
+    blocks -= std::min(blocks, demandSize - std::min(demandSize, demandTaken));
+    inBlocks -= std::min(inBlocks, demandSize - std::min(demandSize, demandTaken));
     __android_log_print(ANDROID_LOG_INFO, TAG,
         "live %u MB (peak %u MB); VMA blocks %u MB holding %u MB | images %u MB (%u), memory for images %u MB (%u), "
         "buffers %u MB (%u), memory for buffers %u MB (%u), raw %u MB (%u)",
         mb(total), mb(g_peak), mb(blocks), mb(inBlocks), mb(kind[IMAGE]), kindCount[IMAGE],
         mb(kind[IMAGE_MEMORY]), kindCount[IMAGE_MEMORY], mb(kind[BUFFER]), kindCount[BUFFER],
         mb(kind[BUFFER_MEMORY]), kindCount[BUFFER_MEMORY], mb(kind[RAW]), kindCount[RAW]);
+    if (demand)
+        __android_log_print(ANDROID_LOG_INFO, TAG, "  depth on demand: %u pictures of %u MB, %u MB of it taken (not in live)", demand, mb(demandSize), mb(demandTaken));
     static long s_fileAt;
     const bool file = rd_memfile_due(&s_fileAt);
     std::string line;
@@ -360,7 +447,7 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
     vmaGetAllocationInfo(allocator, a, &info);
     Rec r = {};
     r.kind = kind;
-    r.bytes = info.size;
+    r.bytes = isOnDemand(a) ? 0 : info.size;   // on demand: counted by what is taken, see summary()
     if (image) {
         r.format = image->format;
         r.width = image->extent.width;
@@ -388,6 +475,7 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
 
 void untrack(VmaAllocation a) {
     if (!a) return;
+    forgetOnDemand(a);
     std::lock_guard<std::mutex> lock(g_mu);
     auto it = g_live.find(a);
     if (it != g_live.end()) {
@@ -402,7 +490,8 @@ void untrack(VmaAllocation a) {
 API VkResult vmaCreateImage(VmaAllocator allocator, const VkImageCreateInfo* pImageCreateInfo,
                             const VmaAllocationCreateInfo* pAllocationCreateInfo, VkImage* pImage,
                             VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateImage_impl(allocator, pImageCreateInfo, pAllocationCreateInfo, pImage, pAllocation, pAllocationInfo);
+    VkResult r = depthOnDemand(allocator, pImageCreateInfo, pAllocationCreateInfo, pImage, pAllocation, pAllocationInfo) ? VK_SUCCESS
+               : vmaCreateImage_impl(allocator, pImageCreateInfo, pAllocationCreateInfo, pImage, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE, pImageCreateInfo, 0);
     return r;
 }
