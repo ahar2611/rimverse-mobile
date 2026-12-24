@@ -21,8 +21,6 @@ on:
         description: "Languages, comma separated, or: all"
         type: string
         default: ""
-  push:   # TEMP: until this file is on master
-    branches: [ claude/project-thread-s1cx4z ]
 
 permissions:
   contents: read
@@ -59,8 +57,6 @@ jobs:
           BY_HAND: ${{ github.event_name != 'workflow_run' }}
         run: |
           set -euo pipefail
-          # TEMP: until this file is on master
-          [ -n "$RUN" ] || RUN=$(gh api "repos/$REPO/actions/workflows/build.yml/runs?branch=master&event=push&status=success&per_page=1" --jq '.workflow_runs[0].id')
           [[ "$RUN" =~ ^[0-9]+$ ]]
           gh api "repos/$REPO/actions/runs/$RUN" > run.json
           SHA=$(jq -r .head_sha run.json); EVENT=$(jq -r .event run.json); BRANCH=$(jq -r .head_branch run.json)

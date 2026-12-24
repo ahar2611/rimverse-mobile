@@ -26,7 +26,7 @@ an email for every red run. Changes that don't touch the launcher aren't walked 
   Workshop, Add a game copy, the card after a crash. Upright and wide.
 - English, German and Japanese, the last two with 1.3x text, and every language whose texts changed.
 
-Not looked at: the game itself, touch feel, speed, animations (they are off, so that pictures can be
+Not looked at: the lower part of sheets, the game itself, touch feel, speed, animations (they are off, so that pictures can be
 compared), and anything behind a Steam or GOG sign-in.
 
 ## Rules
@@ -36,7 +36,6 @@ compared), and anything behind a Steam or GOG sign-in.
 - The emulator can reach Steam's servers for news and the Workshop and nothing else. So a check never counts as
   a phone that opened the app and never sends a report. The check stops if it can reach our bot or site.
 - Forks' pull requests are not run.
-
 - Screens that offer Steam's sign-in are photographed offline, so no sign-in code is ever in a picture.
 
 ## By hand
