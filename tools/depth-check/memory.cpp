@@ -13,6 +13,7 @@ static PFN_vkGetDeviceProcAddr real_gdpa;
 static VkInstance g_inst;
 static uint32_t g_lazy = ~0u;                  // its number
 static std::set<VkImage> g_transient;
+static VkImageUsageFlags g_usage;              // what the last picture was made for, without "transient"
 static std::set<VkDeviceMemory> g_lazyMem;
 
 static void addType(VkPhysicalDeviceMemoryProperties* p) {
@@ -30,6 +31,7 @@ template <class F> static F of(VkDevice d, const char* n) { return (F)real_gdpa(
 static VkResult VKAPI_CALL createImage(VkDevice d, const VkImageCreateInfo* i, const VkAllocationCallbacks* a, VkImage* o) {
     if (i->usage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT)
         NEED(!(i->usage & ~(VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)));
+    g_usage = i->usage & ~VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
     VkResult r = of<PFN_vkCreateImage>(d, "vkCreateImage")(d, i, a, o);
     if (r == VK_SUCCESS && (i->usage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT)) g_transient.insert(*o);
     return r;
@@ -104,6 +106,7 @@ int main(int, char** argv) {
 
     const char* off = getenv("RIMVERSE_DEPTH_MEMORY");
     const bool expect = !getenv("NO_SUCH_MEMORY") && !off;
+    const bool asAsked = getenv("RIMVERSE_DEPTH_STORE") || !access((std::string(getenv("HOME")) + "/rd_depth_read").c_str(), F_OK);
     // A pool like the engine's: it must not end up with our pictures.
     VmaPoolCreateInfo pi = {};
     pi.blockSize = 64ull << 20;
@@ -120,7 +123,7 @@ int main(int, char** argv) {
             vmaDestroyImage(a, pics[k].i, pics[k].m);
             pics.erase(pics.begin() + k);
         } else {
-            int kind = rand() % 3;   // depth that is only drawn into, depth that shaders read, colour
+            int kind = rand() % 4;   // depth only drawn into, the screen's (shaders could read it), colour, depth shaders do read
             VkImageCreateInfo im = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
             im.imageType = VK_IMAGE_TYPE_2D;
             im.format = kind == 2 ? VK_FORMAT_R8G8B8A8_UNORM : VK_FORMAT_D32_SFLOAT_S8_UINT;
@@ -128,7 +131,7 @@ int main(int, char** argv) {
             im.arrayLayers = im.mipLevels = 1;
             im.samples = VK_SAMPLE_COUNT_1_BIT;
             im.usage = kind == 2 ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT
-                     : VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | (kind == 1 ? VK_IMAGE_USAGE_SAMPLED_BIT : 0);
+                     : VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | (kind ? VK_IMAGE_USAGE_SAMPLED_BIT : 0) | (kind == 3 ? VK_IMAGE_USAGE_TRANSFER_SRC_BIT : 0);
             VmaAllocationCreateInfo c = {};
             c.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
             c.requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
@@ -137,7 +140,8 @@ int main(int, char** argv) {
             VmaAllocationInfo info;
             OK(vmaCreateImage(a, &im, &c, &p.i, &p.m, &info));
             p.lazy = g_lazy != ~0u && info.memoryType == g_lazy;
-            NEED(p.lazy == (expect && kind == 0));
+            NEED(p.lazy == (expect && (kind == 0 || (kind == 1 && !asAsked))));
+            NEED(g_usage == (kind == 0 || (kind == 1 && !asAsked) ? (VkImageUsageFlags)VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT : im.usage));
             NEED((g_transient.count(p.i) != 0) == p.lazy);
             NEED(info.deviceMemory && info.size);
             if (p.lazy) lazies++;
@@ -154,5 +158,5 @@ int main(int, char** argv) {
     NEED(g_onDemand.empty() && g_lazyMem.empty() && g_transient.empty() && !g_liveBytes);
     vmaDestroyPool(a, pool);
     vmaDestroyAllocator(a);
-    printf("memory: %s\n", expect ? "depth that is only drawn into is on demand, the rest as before" : off ? "switched off, all as before" : "no such memory, all as before");
+    printf("memory: %s\n", asAsked && expect ? "depth asked for as only drawn into is on demand, the screen's as before" : expect ? "depth that is only drawn into is on demand, the rest as before" : off ? "switched off, all as before" : "no such memory, all as before");
 }

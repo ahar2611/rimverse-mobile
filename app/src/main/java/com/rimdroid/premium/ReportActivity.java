@@ -256,7 +256,7 @@ public class ReportActivity extends AppCompatActivity {
         button.setAlpha(0.45f);
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            KnownIssues.PlusOne r = KnownIssues.plusOne(is.id, ReportSender.info(app, gi));
+            KnownIssues.PlusOne r = KnownIssues.plusOne(app, is.id, ReportSender.info(app, gi));
             ui.post(() -> {
                 if (isFinishing()) return;
                 button.setEnabled(true);
@@ -398,7 +398,7 @@ public class ReportActivity extends AppCompatActivity {
         send.setText(R.string.pd_rp_sending);
         error.setVisibility(View.GONE);
         JsonObject report = new JsonObject();
-        report.addProperty("installId", ReportSender.installId());
+        OurPhone.sign(this, report);
         report.addProperty("what", w);
         String st = steps.getText().toString().trim();
         if (!st.isEmpty()) report.addProperty("steps", st);

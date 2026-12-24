@@ -1787,6 +1787,8 @@
     <string name="pd_upd_failed">Aktualizace se nestihla stáhnout. Zkus to za chvíli znovu.</string>
     <string name="pd_set_updates">Hledat aktualizace</string>
     <string name="pd_set_updates_meta">Při otevření aplikace, nejvýše každé 2 hodiny</string>
+    <string name="pd_set_our_phone">Testovací telefon</string>
+    <string name="pd_set_our_phone_meta">Co odesílá, se počítá odděleně od hráčů</string>
     <string name="pd_set_beta">Dostávat beta aktualizace</string>
     <string name="pd_set_beta_meta">Novinky dřív než ostatní</string>
     <string name="pd_link_discord_beta">Beta chat a novinky</string>

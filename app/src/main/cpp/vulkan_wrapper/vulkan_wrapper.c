@@ -1026,7 +1026,9 @@ static void hmap_del(HMap* m, uint64_t key) {
 // each kind for the pictures it may go on drawing in, none of the last kind for the screen's. So a depth picture
 // that can be used for nothing but drawing, and that no pass which keeps it was ever made for, gets a pass that
 // is the same but drops its depth at the end (same formats, so pipelines and framebuffers fit both).
-// libvma.so then gives such pictures memory that is only taken when something is written (see vma.cpp).
+// libvma.so then gives such pictures memory that is only taken when something is written, and makes the
+// screen's for drawing only although the engine asks for more (see vma.cpp). Should a shader be given one after
+// all, its depth is written out from then on, and the file rd_depth_read makes libvma.so leave them alone.
 // RIMVERSE_DEPTH_STORE=0 is the old way; the log says either way how many passes read their depth back.
 enum { DEPTH_ONLY_DRAWN = 1, DEPTH_KEPT = 2, DEPTH_READ_SEEN = 4 };
 static pthread_mutex_t g_depthMu = PTHREAD_MUTEX_INITIALIZER;
@@ -1035,6 +1037,7 @@ static HMap g_depthViews;    // view -> its depth image
 static HMap g_depthFbs;      // framebuffer -> its depth image
 static HMap g_depthPasses;   // render pass -> the same one without writing depth out (or 0), 1 = it reads depth back
 static unsigned g_depthPassCount, g_depthDropped, g_depthReadBack, g_depthLogAt = 1000;
+static uint8_t g_depthViewBits[512];   // which views may be of a depth picture, asked before every look with the lock
 static PFN_vkCreateRenderPass g_createRp;
 static PFN_vkDestroyRenderPass g_destroyRp;
 static PFN_vkDestroyFramebuffer g_destroyFb;
@@ -1054,11 +1057,36 @@ static void depth_image_made(VkImage img, const VkImageCreateInfo* i) {
     pthread_mutex_unlock(&g_depthMu);
 }
 
+static unsigned depth_view_bit(VkImageView view) { return (unsigned)(((uint64_t)view * 0x9E3779B97F4A7C15ull) >> 52); }
+
 static void depth_view_made(VkImageView view, VkImage img) {
     if (!g_depthImages.live) return;
     pthread_mutex_lock(&g_depthMu);
-    if (hmap_find(&g_depthImages, (uint64_t)img)) hmap_put(&g_depthViews, (uint64_t)view, (uint64_t)img, 0);
+    if (hmap_find(&g_depthImages, (uint64_t)img)) {
+        hmap_put(&g_depthViews, (uint64_t)view, (uint64_t)img, 0);
+        unsigned bit = depth_view_bit(view);
+        __atomic_or_fetch(&g_depthViewBits[bit >> 3], (uint8_t)(1u << (bit & 7)), __ATOMIC_RELAXED);
+    }
     pthread_mutex_unlock(&g_depthMu);
+}
+
+// A shader is given this view: if it is one of a picture whose depth is dropped, it must be written from now on.
+static void depth_view_read(VkImageView view) {
+    unsigned bit = depth_view_bit(view);
+    if (!(__atomic_load_n(&g_depthViewBits[bit >> 3], __ATOMIC_RELAXED) >> (bit & 7) & 1)) return;
+    uint64_t size = 0;
+    pthread_mutex_lock(&g_depthMu);
+    MapSlot* of = hmap_find(&g_depthViews, (uint64_t)view);
+    MapSlot* img = of ? hmap_find(&g_depthImages, of->a) : NULL;
+    if (img && (img->a & (DEPTH_ONLY_DRAWN | DEPTH_KEPT)) == DEPTH_ONLY_DRAWN) { img->a |= DEPTH_KEPT; size = img->b; }
+    pthread_mutex_unlock(&g_depthMu);
+    if (!size) return;
+    MLOG("depth: a shader reads the depth of a %ux%u picture; it is written out from now on", (unsigned)(size >> 32), (unsigned)size);
+    const char* home = getenv("HOME");
+    char path[512];
+    snprintf(path, sizeof path, "%s/rd_depth_read", home ? home : ".");
+    FILE* f = fopen(path, "w");
+    if (f) fclose(f);
 }
 
 static void depth_pass_made(VkDevice d, const VkRenderPassCreateInfo* info, const VkAllocationCallbacks* a, VkRenderPass pass) {
@@ -2580,6 +2608,8 @@ static unsigned g_shaderModules;
 static void VKAPI_CALL updatesets_wrap(VkDevice d, uint32_t nw, const VkWriteDescriptorSet* w, uint32_t nc, const VkCopyDescriptorSet* c) {
     for (uint32_t i = 0; i < nw; i++) {
         const VkWriteDescriptorSet* x = &w[i];
+        if (x->pImageInfo && (x->descriptorType == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER || x->descriptorType == VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE))
+            for (uint32_t j = 0; j < x->descriptorCount; j++) depth_view_read(x->pImageInfo[j].imageView);
         if (x->descriptorType == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER && x->pImageInfo) {
             for (uint32_t j = 0; j < x->descriptorCount; j++) {
                 unsigned l = (unsigned)x->pImageInfo[j].imageLayout;

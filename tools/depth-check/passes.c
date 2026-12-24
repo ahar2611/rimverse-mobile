@@ -3,7 +3,8 @@
 // holds. 200,000 random steps the way the engine works (pictures for the screen with the one pass that clears,
 // others with all three kinds of passes, some that shaders read too; made and destroyed, handles used again).
 // Wrong is: a pass or a shader reads depth the engine had kept and we had dropped, a pass begun with a handle
-// that is gone, a pass of ours left over at the end. See check.sh.
+// that is gone, a pass of ours left over at the end. Now and then a shader is given one of the screen's after all:
+// its depth has to be kept from then on, and the file for the next start has to be there. See check.sh.
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdio.h>
@@ -89,15 +90,17 @@ static PFN_vkVoidFunction VKAPI_CALL f_proc(void* owner, const char* n) {
 static void* fake_symbol(const char* name) { return (void*)f_proc(NULL, name); }
 
 #define SETS 40
-typedef struct { int live, kinds, sampled; VkImage img, col; VkImageView v, cv; VkFramebuffer fb[3]; } Set;
+typedef struct { int live, kinds, sampled, shown; VkImage img, col; VkImageView v, cv; VkFramebuffer fb[3]; } Set;
 
 int main(void) {
+    if (chdir(getenv("HOME"))) return 1;
+    unlink("rd_depth_read");
     for (int i = N - 1; i > 0; i--) freeList[freeCount++] = i;
     VkInstance inst = (VkInstance)(uintptr_t)8;
     VkDevice dev = (VkDevice)(uintptr_t)16;
 #define GET(n) PFN_vk##n n = (PFN_vk##n)vkGetInstanceProcAddr(inst, "vk" #n)
     GET(CreateImage); GET(CreateImageView); GET(CreateRenderPass); GET(CreateFramebuffer); GET(CmdBeginRenderPass);
-    GET(DestroyImage); GET(DestroyImageView); GET(DestroyRenderPass); GET(DestroyFramebuffer);
+    GET(UpdateDescriptorSets); GET(DestroyImage); GET(DestroyImageView); GET(DestroyRenderPass); GET(DestroyFramebuffer);
     VkRenderPass pass[4];   // clear both, keep both, keep the colour, and the one that drops its depth itself
     for (int k = 0; k < 4; k++) {
         VkAttachmentDescription at[2] = {
@@ -110,9 +113,10 @@ int main(void) {
         CreateRenderPass(dev, &i, NULL, &pass[k]);
     }
     static Set s[SETS];
-    unsigned screenBegun = 0, screenDropped = 0, otherDropped = 0;
+    unsigned shown = 0, screenBegun = 0, screenDropped = 0, otherDropped = 0;
     srand(5);
     for (int step = 0; step < 200000; step++) {
+        if (step == 100000 && !access("rd_depth_read", F_OK)) { printf("WRONG: the file is there before a shader read any\n"); bad++; }
         Set* x = &s[rand() % SETS];
         if (!x->live) {
             x->kinds = rand() % 2 ? 3 : 1;      // the screen's pictures have the clearing pass only
@@ -130,21 +134,27 @@ int main(void) {
                 VkFramebufferCreateInfo f = { VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO, .renderPass = pass[k], .attachmentCount = 2, .pAttachments = both, .width = 1612, .height = 720, .layers = 1 };
                 CreateFramebuffer(dev, &f, NULL, &x->fb[k]);
             }
-            x->live = 1;
+            x->live = 1; x->shown = 0;
         } else if (rand() % 50 == 0) {
             for (int k = 0; k < x->kinds; k++) DestroyFramebuffer(dev, x->fb[k], NULL);
             DestroyImageView(dev, x->v, NULL); DestroyImageView(dev, x->cv, NULL);
             DestroyImage(dev, x->img, NULL); DestroyImage(dev, x->col, NULL);
             x->live = 0;
+        } else if (step > 100000 && rand() % 200 == 0) {
+            VkDescriptorImageInfo of[2] = { { VK_NULL_HANDLE, x->cv, 5 }, { VK_NULL_HANDLE, x->v, 4 } };
+            VkWriteDescriptorSet w = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .descriptorCount = 2, .descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = of };
+            UpdateDescriptorSets(dev, 1, &w, 0, NULL);
+            x->shown = 1;
+            shown++;
         } else {
             int k = rand() % x->kinds;
             unsigned was = dropped;
             VkRenderPassBeginInfo b = { VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO, .renderPass = pass[k], .framebuffer = x->fb[k], .renderArea = { { 0, 0 }, { 1612, 720 } } };
             askedPass = (int)(uint64_t)pass[k];
             CmdBeginRenderPass((VkCommandBuffer)(uintptr_t)24, &b, VK_SUBPASS_CONTENTS_INLINE);
-            if (x->kinds == 1 && !x->sampled) { screenBegun++; screenDropped += dropped - was; } else otherDropped += dropped - was;
+            if (x->kinds == 1 && !x->sampled && !x->shown) { screenBegun++; screenDropped += dropped - was; } else otherDropped += dropped - was;
             Thing* img = &T[(uint64_t)x->img];
-            if (x->sampled && img->engineValid && !img->valid) { printf("WRONG: a shader reads depth that was dropped\n"); bad++; }
+            if ((x->sampled || x->shown) && img->engineValid && !img->valid) { printf("WRONG: a shader reads depth that was dropped\n"); bad++; }
         }
         if (bad > 20) break;
     }
@@ -152,6 +162,7 @@ int main(void) {
     for (int i = 0; i < N; i++) if (T[i].kind == PASS) { printf("WRONG: a pass is left over\n"); bad++; }
     int off = getenv("RIMVERSE_DEPTH_STORE") != NULL;
     printf("%u passes begun, %u read depth back; the screen's: %u, %u of them without writing depth out; others without: %u\n", begun, readBack, screenBegun, screenDropped, otherDropped);
+    if (!shown || access("rd_depth_read", F_OK)) { printf("WRONG: the file for the next start\n"); bad++; }
     if (otherDropped || screenDropped != (off ? 0 : screenBegun) || !readBack) { printf("WRONG: not the passes that should drop it\n"); bad++; }
     return bad ? 1 : 0;
 }

@@ -9,6 +9,7 @@ flags="-O1 -g -w -fsanitize=address,undefined -I$t/inc -I../gpu-blocks"
 gcc $flags passes.c -o "$t/passes" -ldl -lpthread -lm
 g++ -std=c++17 $flags memory.cpp -o "$t/memory" -ldl -lpthread
 export HOME="$t" ASAN_OPTIONS=detect_leaks=0
+"$t/memory" "$2"; NO_SUCH_MEMORY=1 "$t/memory" "$2"; RIMVERSE_DEPTH_MEMORY=0 "$t/memory" "$2"; RIMVERSE_DEPTH_STORE=0 "$t/memory" "$2"
 "$t/passes"; RIMVERSE_DEPTH_STORE=0 "$t/passes"
-"$t/memory" "$2"; NO_SUCH_MEMORY=1 "$t/memory" "$2"; RIMVERSE_DEPTH_MEMORY=0 "$t/memory" "$2"
+"$t/memory" "$2"   # the start after a shader was given one of the screen's
 echo good

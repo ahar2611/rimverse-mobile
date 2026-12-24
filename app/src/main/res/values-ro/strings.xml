@@ -1739,6 +1739,8 @@
     <string name="pd_upd_failed">Actualizarea nu s-a descărcat complet. Încearcă din nou peste puțin timp.</string>
     <string name="pd_set_updates">Caută actualizări</string>
     <string name="pd_set_updates_meta">La deschiderea aplicației, cel mult o dată la 2 ore</string>
+    <string name="pd_set_our_phone">Telefon de test</string>
+    <string name="pd_set_our_phone_meta">Ce trimite se numără separat de jucători</string>
     <string name="pd_set_beta">Primește actualizări beta</string>
     <string name="pd_set_beta_meta">Noutățile primele, înaintea tuturor</string>
     <string name="pd_link_discord_beta">Chat și noutăți beta</string>

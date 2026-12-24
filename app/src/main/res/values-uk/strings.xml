@@ -1787,6 +1787,8 @@
     <string name="pd_upd_failed">Оновлення не довантажилося. Спробуй ще раз трохи згодом.</string>
     <string name="pd_set_updates">Перевіряти оновлення</string>
     <string name="pd_set_updates_meta">Під час відкриття застосунку, не частіше ніж раз на 2 години</string>
+    <string name="pd_set_our_phone">Тестовий телефон</string>
+    <string name="pd_set_our_phone_meta">Те, що він надсилає, рахується окремо від гравців</string>
     <string name="pd_set_beta">Отримувати бета-оновлення</string>
     <string name="pd_set_beta_meta">Нове раніше за всіх</string>
     <string name="pd_link_discord_beta">Бета-чат і новини</string>
