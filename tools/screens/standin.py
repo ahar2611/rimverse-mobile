@@ -4,7 +4,7 @@
 Every file is written here: a few empty files with the names the launcher looks for, our own
 About.xml texts, two tiny saves and drawn pictures. Nothing of the game is in it, and it can't start.
 
-    python3 tools/screens/standin.py standin.tar
+    python3 tools/screens/standin.py standin.tar [the emulator's time in seconds]
 
 The tar holds files/instances/RimWorld/... , to unpack in the app's data folder (adb run-as).
 """
@@ -67,7 +67,7 @@ def picture(ground, seed):
 
 
 def main():
-    now = int(time.time())
+    now = int(sys.argv[2]) if len(sys.argv) > 2 else int(time.time())
     core = [("ludeon.rimworld", "Core"), ("brrainz.harmony", "Harmony")]
     files = {
         "RimWorld.dll": b"", "RimWorld.runtimeconfig.json": b"{}", "Assembly-CSharp.dll": b"", "Assets.zip": b"",

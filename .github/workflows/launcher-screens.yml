@@ -21,6 +21,10 @@ on:
         description: "Languages, comma separated, or: all"
         type: string
         default: ""
+      only:
+        description: "One walk only (as in a job's name, like: actions). Sets no status"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -54,6 +58,7 @@ jobs:
         env:
           RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
           LANGS: ${{ inputs.langs }}
+          ONLY: ${{ inputs.only }}
           BY_HAND: ${{ github.event_name != 'workflow_run' }}
         run: |
           set -euo pipefail
@@ -85,10 +90,14 @@ jobs:
             | {name:"small", api:35, size:"720x1520", density:320} as $small
             | [ $big + {passes:"en:up:1.0"}, $big + {passes:"en:wide:1.0"}, $big + {passes:"de:up:1.3"},
                 $big + {passes:"de:wide:1.3"}, $big + {passes:"ja:up:1.3"},
-                $small + {passes:"en:up:1.0"}, $small + {passes:"de:up:1.3"} ] as $always
+                $small + {passes:"en:up:1.0"}, $small + {passes:"de:up:1.3"}, $big + {passes:"actions"} ] as $always
             | [$extra | split(",")[] | select(. as $l | $known | index($l)) | select(. != "en") | . + ":up:1.0"] as $more
             | $always + [range(0; $more | length; 4) as $i | $big + {passes: ($more[$i:$i+4] | join(","))}]
             | to_entries | map(.value + {part: "\(.key + 1)-\(.value.name)", minutes: (15 + 8 * (.value.passes | split(",") | length))})' > devices.json
+          if [ -n "$ONLY" ]; then
+            NAME=partial
+            jq -c --arg only "$ONLY" 'map(select(.passes == $only))' devices.json > some.json && mv some.json devices.json
+          fi
           { echo "go=$GO"; echo "run=$RUN"; echo "sha=$SHA"; echo "name=$NAME"; echo "devices=$(cat devices.json)"; } | tee -a "$GITHUB_OUTPUT"
 
   screens:
@@ -199,7 +208,7 @@ jobs:
           if [ -n "$ID" ] && gh api "repos/$REPO/actions/artifacts/$ID/zip" > master.zip; then mkdir -p master && unzip -q master.zip -d master; fi
           python3 tools/screens/report.py new master --out new || printf 'success\nNOT CHECKED, the report itself broke\n' > new/status.txt
           [ -f new/report.md ] && cat new/report.md >> "$GITHUB_STEP_SUMMARY"
-          gh api "repos/$REPO/statuses/$SHA" -f state="$(sed -n 1p new/status.txt)" -f context="Launcher screens" \
+          [ "$NAME" = partial ] || gh api "repos/$REPO/statuses/$SHA" -f state="$(sed -n 1p new/status.txt)" -f context="Launcher screens" \
             -f description="$(sed -n 2p new/status.txt)" \
             -f target_url="https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID" > /dev/null
 

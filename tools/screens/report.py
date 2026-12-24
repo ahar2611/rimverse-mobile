@@ -19,12 +19,13 @@ LIVE = ("-store", "-workshop")   # news and mods straight from Steam: different 
 
 
 def load(folder):
-    out = {"problems": [], "broke": [], "shots": [], "text": {}}
+    out = {"problems": [], "broke": [], "shots": [], "text": {}, "presses": []}
     for f in sorted(glob.glob(os.path.join(folder, "result-*.json"))):
         with open(f, encoding="utf-8") as h:
             r = json.load(h)
         out["problems"] += r["problems"]
         out["shots"] += r["shots"]
+        out["presses"] += r.get("presses", [])
         if r.get("covered"):
             out["broke"].append("a sheet hides %s: close it in check.py first" % ", ".join(r["covered"]))
         if r["broke"]:
@@ -139,6 +140,8 @@ def main():
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]
     md += ["", "### Problems", ""] + (["- " + p for p in problems] or ["None: every screen opened, nothing crashed."])
     md += ["", "### Text that doesn't fit" + (" and did on master" if old else " (nothing to compare with yet)"), ""] + (["- `%s`" % t.replace("`", "'") for t in text] or ["Nothing new."])
+    if new["presses"]:
+        md += ["", "### Buttons pressed", ""] + ["- %s: %s" % (n, w or "ok") for n, w in new["presses"]]
     if old:
         md += ["", "### Look different from master", ""] + (["- %s (%.1f%%)" % (l, d) for d, l, _, _ in changed] or ["None."])
         gone = sorted(set(old["shots"]) - set(new["shots"]))
@@ -154,6 +157,9 @@ def main():
         said.append("NOT FULLY CHECKED, the check itself broke")
     if not problems and not broke:
         said.append("%s, all open, no crash" % plural(len(new["shots"]), "picture", "pictures"))
+    wrong = sum(1 for _, w in new["presses"] if w)
+    if wrong:
+        said.append("%d of %d button checks failed" % (wrong, len(new["presses"])))
     if old:
         said.append(plural(len(text), "new text", "new texts") + " cut off")
         said.append("%d look different" % len(changed))
