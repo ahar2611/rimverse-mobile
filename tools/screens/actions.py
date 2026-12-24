@@ -186,12 +186,10 @@ class Actions:
             time.sleep(2)
             self.tap(name)
             self.tap("Add", whole=False)
-            time.sleep(5)
-        c.sh("input keyevent KEYCODE_HOME")
-        time.sleep(3)
-        self.shot("widgets")
-        self.want(len([n for n in self.nodes() if n.get("text") == "New Tidewater"]) == 2, "not both widgets show the colony")
-        self.need("Day 61", whole=False)
+            time.sleep(5)   # the home screen stays on the page where it put the widget
+            self.shot("widget-" + ("wide" if "wide" in name else "small"))
+            self.need("New Tidewater")
+            self.need("Day 61", whole=False)
 
     def crash_card(self):
         c = self.c
