@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: button, run: "51529091599", steps: "add:3729828012,mods" }
+          - { part: light, run: "51641058059", steps: "light" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -61,7 +61,7 @@ jobs:
         timeout-minutes: 26
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 1440 python3 -u tools/screens/mods.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          timeout -k 10 1440 python3 -u tools/screens/${{ matrix.steps }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
