@@ -1262,7 +1262,10 @@ public class PremiumActivity extends AppCompatActivity {
      * Starts the game. {@code loadSave}: a save the Mobile UI mod opens at once (null = main menu);
      * {@code noExtraMods}: one run with only the game, its expansions, Harmony and Mobile UI.
      */
-    void play(String loadSave, boolean noExtraMods) {
+    void play(String loadSave, boolean noExtraMods) { play(loadSave, noExtraMods, false); }
+
+    /** {@code light}: that run without extra mods, with the smallest pictures as well (L19, {@link FailedStarts}). */
+    private void play(String loadSave, boolean noExtraMods, boolean light) {
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
         GameInstance gi = model == null ? null : model.instance;
@@ -1314,15 +1317,18 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             SafeStart.settle(app, gameDir);
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
+            CrashWatch.lightOver(app, gi);
             MobileUiUpdate.beforeStart(app);
             BundledMobileUiMod.sync(app, gameDir);
             if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
+            CrashWatch.starting(gi, light);
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
             new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
+            if (light) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
             HomeModel shown = model;
             SeamlessStart.prepare(app, game, shown);
@@ -1456,12 +1462,19 @@ public class PremiumActivity extends AppCompatActivity {
         GameInstance gi = model == null ? null : model.instance;
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            if (gi != null) CrashWatch.restoreMods(gi);
+            if (gi != null) {
+                CrashWatch.restoreMods(gi);
+                CrashWatch.lightOver(app, gi);
+            }
             // How the game ended first: the session summary says whether it crashed.
-            CrashWatch.Crash crash = CrashWatch.check(app);
+            CrashWatch.Crash crash = CrashWatch.check(app, gi);
             int next = DeviceResults.afterGame(app, gi);
             if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
+                if (gi != null && CrashWatch.takeLightTell()) {
+                    onLiveScreen(a -> a.lightWorked(gi));
+                    return;
+                }
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
@@ -1686,16 +1699,20 @@ public class PremiumActivity extends AppCompatActivity {
         // L16: a game the phone closed for memory says so, or players blame a mod for it.
         StringBuilder why = new StringBuilder();
         for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
-        Sheet sh = new Sheet(this, getString(crash.cause.title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+        Sheet sh = new Sheet(this, getString(crash.title())).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(why)
                 .wide()   // sideways a narrow card with large text was all message, the rows out of sight
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
-        if (crash.startsBadly || autosave == null) {
-            if (autosave != null) sh.item(R.drawable.ic_pd_s_restore, getString(R.string.pd_crash_restore), restore);
+        boolean usual = crash.step == FailedStarts.Step.USUAL;
+        if (crash.step.light()) {
+            sh.confirm(getString(R.string.pd_light_start), false, () -> play(null, true, true));
+        } else if (crash.step.last()) {
+            sh.ok(getString(R.string.pd_x_close), null);
+        } else if (usual && autosave == null) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
-        } else {
+        } else if (usual) {
             sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
             sh.confirm(getString(R.string.pd_crash_restore), false, restore);
         }
@@ -1711,8 +1728,8 @@ public class PremiumActivity extends AppCompatActivity {
         // What helps after a memory kill, as switches and links in the card itself: the sheet's own rows
         // close it, and closing it is an answer.
         java.util.List<android.view.View> help = new java.util.ArrayList<>();
-        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
-        if (crash.cause != CrashWatch.Cause.OTHER && gi != null) {
+        if (usual && crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
+        if (usual && crash.cause != CrashWatch.Cause.OTHER && gi != null) {
             com.rimdroid.InstanceSettings is = gi.settings();
             if (CrashWatch.offersPictures(is.getTexTier() == com.rimdroid.InstanceSettings.TEX_ULTRA))
                 help.add(SettingsPage.smallPictures(this, is));
@@ -1750,6 +1767,16 @@ public class PremiumActivity extends AppCompatActivity {
             }, "rd-crash-send").start();
         });
         sh.show();
+    }
+
+    /** After a light start that worked (L19): the mods are back, the small pictures stay, with their switch. */
+    private void lightWorked(GameInstance gi) {
+        new Sheet(this, getString(R.string.pd_light_ok_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_light_ok_meta))
+                .wide()
+                .cancelLabel(getString(R.string.pd_wn_ok))
+                .content(SettingsPage.smallPictures(this, gi.settings()))
+                .show();
     }
 
     /** The instance whose saves go up to Steam Cloud once its game has closed. */

@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Το Rimverse έκλεισε απρόσμενα</string>
     <string name="pd_crash_meta">Συνέχισε από την τελευταία αποθήκευση της αποικίας σου ή ξεκίνα μία φορά μόνο με τα βασικά mods.</string>
     <string name="pd_crash_meta_no_save">Ξεκίνα μία φορά μόνο με τα βασικά mods για να δεις αν το προκάλεσε κάποιο mod.</string>
-    <string name="pd_crash_meta_again">Σταμάτησε δύο φορές στην εκκίνηση. Μία εκκίνηση μόνο με τα βασικά mods συνήθως το ξεκολλάει.</string>
+    <string name="pd_light_start">Ελαφριά εκκίνηση</string>
+    <string name="pd_light_meta">Σταμάτησε δύο φορές πριν να είναι έτοιμο. Η ελαφριά εκκίνηση έχει μόνο τα βασικά mods και μικρότερες εικόνες, μόνο αυτή τη φορά. Μετά επιστρέφει η δική σου λίστα mods.</string>
+    <string name="pd_light_mods_meta">Η ελαφριά εκκίνηση δουλεύει, αλλά με τα δικά σου mods σταμάτησε πάλι δύο φορές. Η λίστα mods είναι πολύ μεγάλη για αυτό το τηλέφωνο, ή κάποιο mod χαλάει το παιχνίδι.</string>
+    <string name="pd_cant_title">Αυτό το τηλέφωνο δεν μπορεί ακόμη να τρέξει το παιχνίδι</string>
+    <string name="pd_cant_meta">Σταμάτησε και με μόνο τα βασικά mods και μικρότερες εικόνες. Συνεχίζουμε να το δουλεύουμε, και μπορείς να ξαναδοκιμάσεις όποτε θέλεις.</string>
+    <string name="pd_notnow_title">Το παιχνίδι δεν ξεκινά αυτή τη στιγμή</string>
+    <string name="pd_notnow_meta">Σταμάτησε και με μόνο τα βασικά mods και μικρότερες εικόνες. Έχει ξεκινήσει παλιότερα σε αυτό το τηλέφωνο, οπότε δεν φταίει το τηλέφωνο.</string>
+    <string name="pd_light_ok_title">Η ελαφριά εκκίνηση δούλεψε</string>
+    <string name="pd_light_ok_meta">Τα δικά σου mods είναι πάλι ενεργά για το επόμενο παιχνίδι. Οι μικρότερες εικόνες μένουν, γιατί εξοικονομούν μνήμη. Μπορείς να το αλλάξεις εδώ ή στις Ρυθμίσεις.</string>
     <string name="pd_crash_restore">Φόρτωση αυτόματης αποθήκευσης</string>
     <string name="pd_crash_no_mods">Μόνο βασικά mods</string>
     <string name="pd_crash_mem_title">Το κινητό σου ξέμεινε από μνήμη RAM</string>

@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse is onverwacht gesloten</string>
     <string name="pd_crash_meta">Ga verder vanaf de laatste opslag van je kolonie, of start één keer met alleen de kernmods.</string>
     <string name="pd_crash_meta_no_save">Start één keer met alleen de kernmods om te zien of een mod de oorzaak was.</string>
-    <string name="pd_crash_meta_again">Het spel stopte twee keer tijdens het starten. Eén start met alleen de kernmods helpt meestal.</string>
+    <string name="pd_light_start">Licht starten</string>
+    <string name="pd_light_meta">Het stopte twee keer voordat het klaar was. Een lichte start gebruikt alleen de kernmods en kleinere afbeeldingen, alleen deze ene keer. Daarna komt je eigen modlijst terug.</string>
+    <string name="pd_light_mods_meta">Een lichte start werkt, maar met je eigen mods stopte het weer twee keer. De modlijst is te veel voor deze telefoon, of een van de mods maakt het spel kapot.</string>
+    <string name="pd_cant_title">Deze telefoon kan het spel nog niet aan</string>
+    <string name="pd_cant_meta">Het stopte ook met alleen de kernmods en kleinere afbeeldingen. We werken eraan verder, en je kunt het altijd opnieuw proberen.</string>
+    <string name="pd_notnow_title">Het spel start nu niet</string>
+    <string name="pd_notnow_meta">Het stopte ook met alleen de kernmods en kleinere afbeeldingen. Het is eerder op deze telefoon gestart, dus het ligt niet aan de telefoon.</string>
+    <string name="pd_light_ok_title">De lichte start werkte</string>
+    <string name="pd_light_ok_meta">Je eigen mods staan weer aan voor het volgende spel. De kleinere afbeeldingen blijven aan, omdat ze geheugen besparen. Je kunt dat hier of in Instellingen wijzigen.</string>
     <string name="pd_crash_restore">Autosave laden</string>
     <string name="pd_crash_no_mods">Alleen kernmods</string>
     <string name="pd_crash_mem_title">Je telefoon had te weinig werkgeheugen</string>

@@ -78,7 +78,10 @@ final class ReportSender {
     }
 
     /** The info block, as shown in "What gets sent" and sent with the report. */
-    static JsonObject info(Context c, GameInstance gi) {
+    static JsonObject info(Context c, GameInstance gi) { return info(c, gi, null); }
+
+    /** {@code ran}: the mods the game ran with, when the list on disk is another one by now; null = the one on disk. */
+    private static JsonObject info(Context c, GameInstance gi, java.util.List<String> ran) {
         JsonObject o = new JsonObject();
         // The exact version (Discord titles a beta report with it, e.g. "[0.4.0-beta.2] ..."), and
         // the beta channel for a pre-release build or with "Get beta updates" on (Beta tag).
@@ -111,7 +114,7 @@ final class ReportSender {
                 File dir = new File(gi.getGamePath());
                 Map<String, ModList.Mod> mods = ModList.byId(ModList.installed(dir));
                 JsonArray a = new JsonArray();
-                for (String id : ModList.loadedOrder(ModList.activeOrder(dir), mods)) {
+                for (String id : ModList.loadedOrder(ran != null ? ran : ModList.activeOrder(dir), mods)) {
                     ModList.Mod m = mods.get(id);
                     if (m != null && m.official) continue;
                     a.add(m != null && m.name != null ? m.name : id);
@@ -155,7 +158,8 @@ final class ReportSender {
         if (KIND_CRASH.equals(kind)) report.addProperty("area", "crash");
         else if (KIND_SEND.equals(kind)) report.addProperty("area", "performance");
         if (extra != null) for (Map.Entry<String, com.google.gson.JsonElement> e : extra.entrySet()) report.add(e.getKey(), e.getValue());
-        report.add("info", info(c, gi));
+        // A run without extra mods is over by now, and the player's own list is back on disk.
+        report.add("info", info(c, gi, KIND_CRASH.equals(kind) ? CrashWatch.crashMods() : null));
         JsonObject session = DeviceResults.sessionObject(c, KIND_SEND.equals(kind));
         if (KIND_CRASH.equals(kind) && CrashWatch.crashBackground() != null)
             session.addProperty("background", CrashWatch.crashBackground());

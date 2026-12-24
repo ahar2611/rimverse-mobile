@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse si è chiuso inaspettatamente</string>
     <string name="pd_crash_meta">Riprendi dall\'ultimo salvataggio della colonia, oppure avvia una volta solo con le mod di base.</string>
     <string name="pd_crash_meta_no_save">Avvia una volta solo con le mod di base per controllare se la causa è una mod.</string>
-    <string name="pd_crash_meta_again">Si è fermato due volte all\'avvio. Un avvio solo con le mod di base di solito lo sblocca.</string>
+    <string name="pd_light_start">Avvio leggero</string>
+    <string name="pd_light_meta">Si è fermato due volte prima di essere pronto. Un avvio leggero usa solo i mod di base e immagini più piccole, solo per questa volta. Dopo torna la tua lista di mod.</string>
+    <string name="pd_light_mods_meta">L\'avvio leggero funziona, ma con i tuoi mod si è fermato di nuovo due volte. La lista di mod è troppo per questo telefono, oppure uno dei mod rompe il gioco.</string>
+    <string name="pd_cant_title">Questo telefono non riesce ancora a far girare il gioco</string>
+    <string name="pd_cant_meta">Si è fermato anche con solo i mod di base e immagini più piccole. Continuiamo a lavorarci, e puoi riprovare quando vuoi.</string>
+    <string name="pd_notnow_title">In questo momento il gioco non si avvia</string>
+    <string name="pd_notnow_meta">Si è fermato anche con solo i mod di base e immagini più piccole. Su questo telefono si era già avviato, quindi il telefono non è la causa.</string>
+    <string name="pd_light_ok_title">L\'avvio leggero ha funzionato</string>
+    <string name="pd_light_ok_meta">I tuoi mod sono di nuovo attivi per la prossima partita. Le immagini più piccole restano, perché risparmiano memoria. Puoi cambiarlo qui o nelle Impostazioni.</string>
     <string name="pd_crash_restore">Carica il salvataggio automatico</string>
     <string name="pd_crash_no_mods">Solo mod di base</string>
     <string name="pd_crash_mem_title">Il telefono ha esaurito la memoria RAM</string>

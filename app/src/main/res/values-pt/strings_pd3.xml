@@ -70,7 +70,15 @@
     <string name="pd_crash_title">O Rimverse fechou inesperadamente</string>
     <string name="pd_crash_meta">Continue de onde a colônia foi salva por último, ou inicie uma vez só com os mods principais.</string>
     <string name="pd_crash_meta_no_save">Inicie uma vez só com os mods principais para ver se algum mod causou isso.</string>
-    <string name="pd_crash_meta_again">Parou duas vezes ao iniciar. Uma inicialização só com os mods principais costuma resolver.</string>
+    <string name="pd_light_start">Início leve</string>
+    <string name="pd_light_meta">Ele parou duas vezes antes de ficar pronto. Um início leve usa só os mods principais e imagens menores, só desta vez. Depois a sua lista de mods volta.</string>
+    <string name="pd_light_mods_meta">O início leve funciona, mas com os seus mods ele parou duas vezes de novo. A lista de mods é demais para este telefone, ou um dos mods quebra o jogo.</string>
+    <string name="pd_cant_title">Este telefone ainda não aguenta o jogo</string>
+    <string name="pd_cant_meta">Ele também parou só com os mods principais e imagens menores. Continuamos trabalhando nisso, e você pode tentar de novo quando quiser.</string>
+    <string name="pd_notnow_title">O jogo não está iniciando agora</string>
+    <string name="pd_notnow_meta">Ele também parou só com os mods principais e imagens menores. Ele já iniciou neste telefone antes, então o telefone não é o motivo.</string>
+    <string name="pd_light_ok_title">O início leve funcionou</string>
+    <string name="pd_light_ok_meta">Os seus mods estão ativados de novo para o próximo jogo. As imagens menores continuam, porque economizam memória. Você pode mudar isso aqui ou nas Configurações.</string>
     <string name="pd_crash_restore">Carregar salvamento automático</string>
     <string name="pd_crash_no_mods">Só mods principais</string>
     <string name="pd_crash_mem_title">Seu celular ficou sem memória RAM</string>
