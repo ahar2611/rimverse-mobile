@@ -88,6 +88,16 @@ public final class DeviceResults {
         PlayedMods.setTold();   // it names them, so no second sheet about it
     }
 
+    /**
+     * Whether a result may leave the phone. Sharing starts on in a beta, so nothing goes before the beta
+     * welcome, which says so and has the one-tap off, was seen and closed. Until then the result waits:
+     * an old one, from before an update, went out while the welcome was still on the screen (Dec 23).
+     * The questions after a game, whose answers go to us, wait with it.
+     */
+    static boolean mayGo(boolean switchedOn, boolean welcomeDue) { return switchedOn && !welcomeDue; }
+
+    private static boolean mayGo() { return mayGo(switchedOn(), betaWelcomeDue()); }
+
     /** The last game seen by {@link #afterGame}, to tell a later one from it. */
     static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
@@ -365,7 +375,7 @@ public final class DeviceResults {
         if (switchedOn()) {
             boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
             flush(c);
-            if (fresh && !crashed && minutes >= MIN_MINUTES && ratingDue()) {
+            if (fresh && !crashed && minutes >= MIN_MINUTES && mayGo() && ratingDue()) {
                 p.edit().putLong(KEY_RATING_AT, System.currentTimeMillis()).apply();
                 return ASK_RATING;
             }
@@ -391,7 +401,8 @@ public final class DeviceResults {
     /** The question is due, or open on a screen that a turn of the phone is just rebuilding. */
     private static volatile boolean whyLeft;
 
-    static boolean whyLeft() { return whyLeft && switchedOn(); }
+    /** Its answer goes to us, so it too waits until the beta welcome was closed ({@link #mayGo}). */
+    static boolean whyLeft() { return whyLeft && mayGo(); }
 
     /** On the screen now: never again on this phone, answered or not. */
     static void whyLeftShown() { prefs().edit().putBoolean(KEY_STOP_ASKED, true).apply(); }
@@ -619,7 +630,7 @@ public final class DeviceResults {
 
     /** Sends the waiting result if there is one and it may go. Call off the UI thread. */
     static synchronized void flush(Context c) {
-        if (!switchedOn() || InstanceShortcuts.isGameRunning(c)) return;
+        if (!mayGo() || InstanceShortcuts.isGameRunning(c)) return;
         File f = sessionFile(c);
         JsonObject s = readSession(c);
         if (s == null) return;
@@ -663,7 +674,7 @@ public final class DeviceResults {
     }
 
     /** True when a result is waiting to go (the job keeps retrying while this holds). */
-    static boolean waiting(Context c) { return switchedOn() && sessionFile(c).isFile(); }
+    static boolean waiting(Context c) { return mayGo() && sessionFile(c).isFile(); }
 
     /** What would be sent, phone details included: shown by "What gets shared". */
     static JsonObject payload(Context c, JsonObject session) {
