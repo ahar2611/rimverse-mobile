@@ -606,8 +606,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         empty.addView(emptyMeta);
         // Shown only when Steam couldn't be reached: one tap starts the search again.
         emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> reload());
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2);
-        rlp.topMargin = dp(16);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(dp(180), dp(48));   // as in WorkshopActivity
+        rlp.topMargin = dp(18);
         empty.addView(emptyRetry, rlp);
         emptyRetry.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
