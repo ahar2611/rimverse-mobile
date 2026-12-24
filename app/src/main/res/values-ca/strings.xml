@@ -1691,6 +1691,8 @@
     <string name="pd_upd_failed">L\'actualització no s\'ha acabat de baixar. Torna-ho a provar d\'aquí a un moment.</string>
     <string name="pd_set_updates">Cerca actualitzacions</string>
     <string name="pd_set_updates_meta">En obrir l\'aplicació, com a molt cada 2 hores</string>
+    <string name="pd_set_our_phone">Telèfon de proves</string>
+    <string name="pd_set_our_phone_meta">El que envia es compta a part dels jugadors</string>
     <string name="pd_set_beta">Rep les actualitzacions beta</string>
     <string name="pd_set_beta_meta">Les novetats primer, abans que ningú</string>
     <string name="pd_link_discord_beta">Xat i notícies de la beta</string>

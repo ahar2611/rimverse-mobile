@@ -1691,6 +1691,8 @@
     <string name="pd_upd_failed">La mise à jour n\'a pas fini de se télécharger. Réessaie dans un instant.</string>
     <string name="pd_set_updates">Rechercher des mises à jour</string>
     <string name="pd_set_updates_meta">À l\'ouverture de l\'appli, au plus toutes les 2 heures</string>
+    <string name="pd_set_our_phone">Téléphone de test</string>
+    <string name="pd_set_our_phone_meta">Ce qu\'il envoie est compté à part des joueurs</string>
     <string name="pd_set_beta">Recevoir les mises à jour bêta</string>
     <string name="pd_set_beta_meta">Les nouveautés en premier, avant tout le monde</string>
     <string name="pd_link_discord_beta">Chat et actus de la bêta</string>

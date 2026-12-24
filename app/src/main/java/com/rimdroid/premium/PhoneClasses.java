@@ -99,7 +99,7 @@ public final class PhoneClasses {
                 try {
                     h.setConnectTimeout(10_000);
                     h.setReadTimeout(15_000);
-                    h.setRequestProperty("User-Agent", "RimverseMobile/" + BuildConfig.VERSION_NAME);
+                    h.setRequestProperty("User-Agent", OurPhone.agent(app));
                     int code = h.getResponseCode();
                     if (code != 200) {
                         // Not on the site (yet): try again tomorrow, not on every open.

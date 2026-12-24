@@ -1643,6 +1643,8 @@
     <string name="pd_upd_failed">アップデートのダウンロードが完了しませんでした。少ししてからもう一度お試しください。</string>
     <string name="pd_set_updates">アップデートを確認</string>
     <string name="pd_set_updates_meta">アプリを開いたとき、最大 2 時間ごと</string>
+    <string name="pd_set_our_phone">テスト用スマホ</string>
+    <string name="pd_set_our_phone_meta">送信内容はプレイヤーとは別に集計されます</string>
     <string name="pd_set_beta">ベータ版のアップデートを受け取る</string>
     <string name="pd_set_beta_meta">新機能を誰よりも先に</string>
     <string name="pd_link_discord_beta">ベータのチャットとニュース</string>

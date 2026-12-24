@@ -1691,6 +1691,8 @@
     <string name="pd_upd_failed">Güncellemenin indirilmesi bitmedi. Birazdan tekrar dene.</string>
     <string name="pd_set_updates">Güncellemeleri denetle</string>
     <string name="pd_set_updates_meta">Uygulamayı açtığında, en fazla 2 saatte bir</string>
+    <string name="pd_set_our_phone">Test telefonu</string>
+    <string name="pd_set_our_phone_meta">Gönderdikleri oyunculardan ayrı sayılır</string>
     <string name="pd_set_beta">Beta güncellemelerini al</string>
     <string name="pd_set_beta_meta">Yenilikler herkesten önce</string>
     <string name="pd_link_discord_beta">Beta sohbeti ve haberler</string>
