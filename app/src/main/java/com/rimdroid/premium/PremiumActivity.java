@@ -1553,11 +1553,12 @@ public class PremiumActivity extends AppCompatActivity {
                     DeviceResults.setSwitchedOn(false);
                     say(getString(R.string.pd_bw_off_done));
                 })
-                .confirm(getString(R.string.pd_bw_yes), false, () -> {
-                    DeviceResults.setSwitchedOn(true);
+                .confirm(getString(R.string.pd_bw_yes), false, () -> DeviceResults.setSwitchedOn(true))
+                .onClose(() -> {   // asked once it was closed: a screen that turns takes the sheet along
+                    DeviceResults.betaWelcomeShown();
+                    // A result that waited for this goes now, if sharing stayed on.
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
-                .onClose(DeviceResults::betaWelcomeShown)   // asked once it was closed: a screen that turns takes the sheet along
                 .show();
     }
 

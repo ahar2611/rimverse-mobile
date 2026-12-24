@@ -84,6 +84,15 @@ public final class DeviceResults {
         PlayedMods.setTold();   // it names them, so no second sheet about it
     }
 
+    /**
+     * Whether a result may leave the phone. Sharing starts on in a beta, so nothing goes before the beta
+     * welcome, which says so and has the one-tap off, was seen and closed. Until then the result waits:
+     * an old one, from before an update, went out while the welcome was still on the screen (Dec 23).
+     */
+    static boolean mayGo(boolean switchedOn, boolean welcomeDue) { return switchedOn && !welcomeDue; }
+
+    private static boolean mayGo() { return mayGo(switchedOn(), betaWelcomeDue()); }
+
     /** The last game seen by {@link #afterGame}, to tell a later one from it. */
     static long lastSeen() { return prefs().getLong(KEY_LAST_SEEN, 0); }
 
@@ -589,7 +598,7 @@ public final class DeviceResults {
 
     /** Sends the waiting result if there is one and it may go. Call off the UI thread. */
     static synchronized void flush(Context c) {
-        if (!switchedOn() || InstanceShortcuts.isGameRunning(c)) return;
+        if (!mayGo() || InstanceShortcuts.isGameRunning(c)) return;
         File f = sessionFile(c);
         JsonObject s = readSession(c);
         if (s == null) return;
@@ -633,7 +642,7 @@ public final class DeviceResults {
     }
 
     /** True when a result is waiting to go (the job keeps retrying while this holds). */
-    static boolean waiting(Context c) { return switchedOn() && sessionFile(c).isFile(); }
+    static boolean waiting(Context c) { return mayGo() && sessionFile(c).isFile(); }
 
     /** What would be sent, phone details included: shown by "What gets shared". */
     static JsonObject payload(Context c, JsonObject session) {
