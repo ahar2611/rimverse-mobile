@@ -18,6 +18,10 @@ with the report; the pictures are the run's artifact `launcher-screens-...` (30 
 The status comes some minutes after the build. The run itself always ends green, because GitHub sends
 an email for every red run. Changes that don't touch the launcher aren't walked through.
 
+GitHub gives us 20 machines at once for everything, so the walks share four emulators, and only the newest build
+of a branch is looked at. An older one says "A newer build is checked instead". On master the newest build
+covers every change since the last commit that was checked.
+
 ## What is looked at
 
 - A big phone and a small one, both with Android 15. The Android 13 emulator on these servers can't
@@ -25,6 +29,9 @@ an email for every red run. Changes that don't touch the launcher aren't walked 
 - First start, beta welcome, Home, Colonies, Mods, Store, Settings, Storage, Thrumbo, Report,
   Workshop, Add a game copy, the card after a crash. Upright and wide.
 - English, German and Japanese, the last two with 1.3x text, and every language whose texts changed.
+- One more walk presses buttons (`tools/screens/actions.py`): presets, clearing storage, What's new, icon
+  shortcuts, a shared mod list, a save's mods, the website link, the card after a crash, the widget, and pages at
+  the largest text. A button check that fails is said and stays green.
 
 Not looked at: the lower part of sheets, the game itself, touch feel, speed, animations (they are off, so that pictures can be
 compared), and anything behind a Steam or GOG sign-in.
@@ -41,4 +48,5 @@ compared), and anything behind a Steam or GOG sign-in.
 ## By hand
 
 Actions > Launcher screens > Run workflow, with the number of a build run. `langs: all` walks through
-all 26 languages (each four languages get their own emulator).
+all 26 languages (each four languages get their own emulator). `only: actions` presses the buttons and nothing else, `only: en:up:1.0`
+is one walk; these set no status.
