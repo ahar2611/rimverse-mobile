@@ -87,6 +87,7 @@ typedef struct Sound {
     int16_t* pcm; int ownsPcm;            // KIND_PCM
     const void* mem; size_t memSize;      // KIND_STREAM_MEMORY
     void* ownMem;                         // the same when it is our own copy, else NULL
+    int vorbis;                           // known to be Ogg Vorbis: no other format is tried
     char* path;                           // KIND_STREAM_FILE
     wa_read_fn read; wa_seek_fn seek; void* user;   // KIND_USER
     int refs, released;
@@ -110,7 +111,7 @@ typedef struct Voice {
     Sound* sound;
     struct Group* group;                  // where its output goes (NULL: straight to the output)
     ma_audio_buffer_ref buffer;
-    ma_decoder decoder; int hasDecoder;
+    ma_decoder* decoder;                  // KIND_STREAM_*, on its own so that it can outlive the voice
     UserSource user;
     uint64_t handle;
     float volume;
@@ -127,6 +128,63 @@ static Table g_sounds, g_voices, g_groups;
 static void lock(void) { pthread_mutex_lock(&g_lock); }
 static void unlock(void) { pthread_mutex_unlock(&g_lock); }
 
+// Starting a Vorbis decoder unpacks the sound's code tables: about 0.3 ms on a computer, more on a phone, on the
+// game's own thread and again for every shot and footstep. So a short sound's decoder is kept when its voice ends,
+// and the next voice of the same sound plays with it from the start. At most SPARES (about 200 KB each), the one
+// that waited longest goes first. RIMVERSE_SPARE_DECODERS=0: a new one every time. All with g_lock held.
+#define SPARES 24
+#define SPARE_SECONDS 20
+static struct { Sound* sound; ma_decoder* decoder; uint64_t age; } g_spares[SPARES];
+static uint64_t g_spareAge, g_played, g_reused;
+
+static void decoder_free(ma_decoder* d) {
+    ma_decoder_uninit(d);
+    free(d);
+}
+
+static int spares_on(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("RIMVERSE_SPARE_DECODERS");
+        on = !(e && e[0] == '0');
+        if (!on) LOGI("a new decoder for every sound played (RIMVERSE_SPARE_DECODERS=0)");
+    }
+    return on;
+}
+
+static ma_decoder* spare_take(const Sound* s) {
+    if (!s->vorbis) return NULL;
+    int best = -1;
+    for (int i = 0; i < SPARES; i++)
+        if (g_spares[i].sound == s && (best < 0 || g_spares[i].age > g_spares[best].age)) best = i;
+    if (best < 0) return NULL;
+    ma_decoder* d = g_spares[best].decoder;
+    memset(&g_spares[best], 0, sizeof g_spares[best]);
+    ma_data_source_set_looping(d, MA_FALSE);   // the last voice may have looped
+    if (ma_decoder_seek_to_pcm_frame(d, 0) == MA_SUCCESS) return d;
+    decoder_free(d);
+    return NULL;
+}
+
+// Nothing plays from it any more. Keeps it or frees it.
+static void spare_give(Sound* s, ma_decoder* d) {
+    if (s->released || !s->vorbis || s->frames > (uint64_t)s->rate * SPARE_SECONDS || !spares_on()) { decoder_free(d); return; }
+    int at = 0;
+    for (int i = 0; i < SPARES && g_spares[at].decoder; i++)
+        if (!g_spares[i].decoder || g_spares[i].age < g_spares[at].age) at = i;
+    if (g_spares[at].decoder) decoder_free(g_spares[at].decoder);
+    g_spares[at].sound = s; g_spares[at].decoder = d; g_spares[at].age = ++g_spareAge;
+}
+
+// Of one sound, or all of them. A decoder reads from the sound's memory: always before that goes.
+static void spares_drop(const Sound* s) {
+    for (int i = 0; i < SPARES; i++) {
+        if (!g_spares[i].decoder || (s && g_spares[i].sound != s)) continue;
+        decoder_free(g_spares[i].decoder);
+        memset(&g_spares[i], 0, sizeof g_spares[i]);
+    }
+}
+
 static void sound_free(Sound* s) {
     if (s->ownsPcm) free(s->pcm);
     free(s->ownMem);
@@ -136,7 +194,7 @@ static void sound_free(Sound* s) {
 
 static void voice_free(Voice* v) {
     ma_sound_uninit(&v->snd);
-    if (v->hasDecoder) ma_decoder_uninit(&v->decoder);
+    if (v->decoder) spare_give(v->sound, v->decoder);
     if (v->sound->kind == KIND_USER) ma_data_source_uninit(&v->user.base);
     if (v->sound->kind == KIND_PCM) ma_audio_buffer_ref_uninit(&v->buffer);
     Sound* s = v->sound;
@@ -409,6 +467,7 @@ API void wa_shutdown(void) {
     if (!g_ready) { unlock(); return; }
     keeper_stop();
     for (uint32_t i = 0; i < g_voices.cap; i++) if (g_voices.items[i]) voice_free(g_voices.items[i]);
+    spares_drop(NULL);
     for (uint32_t i = 0; i < g_groups.cap; i++) if (g_groups.items[i]) {
         Group* g = g_groups.items[i];
         ma_sound_group_uninit(&g->group);
@@ -502,7 +561,69 @@ static int probe_decoder(ma_decoder* d, uint64_t* frames, uint32_t* channels, ui
     return ch > 0 && sr > 0;
 }
 
+static uint32_t u32le(const uint8_t* p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+
+// One Ogg page at p: its size, or 0 when it isn't one that lies inside the data.
+static size_t ogg_page(const uint8_t* p, size_t left) {
+    if (left < 27 || memcmp(p, "OggS", 4) != 0 || p[4] != 0) return 0;
+    size_t n = 27 + (size_t)p[26];
+    if (n > left) return 0;
+    for (int i = 0; i < p[26]; i++) n += p[27 + i];
+    return n <= left ? n : 0;
+}
+
+// Length, channels and rate of an ordinary Ogg Vorbis file, read from its first and last page. Opening a
+// decoder for that builds all its tables, about 2 ms a clip on a Galaxy S25, and the game loads over a
+// thousand clips while it starts. The checks and the answer are stb_vorbis's; whatever isn't plain (no
+// last page right at the end, several streams, unknown length) answers 0 and goes the old way.
+static int probe_vorbis(const void* data, size_t size, uint64_t* frames, uint32_t* channels, uint32_t* rate) {
+    const uint8_t* d = (const uint8_t*)data;
+    if (!d || size < 58) return 0;
+    size_t first = ogg_page(d, size);
+    if (first != 58 || d[5] != 2 || d[26] != 1) return 0;          // the stream's first page, one packet of 30
+    const uint8_t* h = d + 28;
+    if (h[0] != 1 || memcmp(h + 1, "vorbis", 6) != 0 || u32le(h + 7) != 0) return 0;
+    uint32_t ch = h[11], sr = u32le(h + 12);
+    int log0 = h[28] & 15, log1 = h[28] >> 4;
+    if (!ch || ch > STB_VORBIS_MAX_CHANNELS || !sr || log0 < 6 || log1 > 13 || log0 > log1 || !(h[29] & 1)) return 0;
+    const uint8_t* second = d + first;
+    size_t n = ogg_page(second, size - first);
+    if (!n || second[26] < 1 || n < 27u + second[26] + 7u || memcmp(second + 14, d + 14, 4) != 0
+        || memcmp(second + 27 + second[26], "\3vorbis", 7) != 0) return 0;
+    // A page is under 64 KB, so the last one begins in the last 64 KB, and it ends where the file ends.
+    size_t stop = size - first > 65536 ? size - 65536 : first;
+    for (size_t at = size - 27; at >= stop; at--) {
+        const uint8_t* p = d + at;
+        if (p[0] != 'O' || ogg_page(p, size - at) != size - at) continue;
+        if (memcmp(p + 14, d + 14, 4) != 0 || u32le(p + 10) != 0 || u32le(p + 6) >= 0xfffffffeu) return 0;
+        *frames = u32le(p + 6);
+        *channels = ch;
+        *rate = sr;
+        return *frames > 0;
+    }
+    return 0;
+}
+
+// RIMVERSE_QUICK_SOUNDS=0: a decoder for every clip, as before.
+static int quick_on(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("RIMVERSE_QUICK_SOUNDS");
+        on = !(e && e[0] == '0');
+        if (!on) LOGI("a decoder is opened to learn a clip's length (RIMVERSE_QUICK_SOUNDS=0)");
+    }
+    return on;
+}
+
 API int wa_probe_memory(const void* data, size_t size, uint64_t* frames, uint32_t* channels, uint32_t* rate) {
+    uint64_t f;
+    uint32_t ch, sr;
+    if (quick_on() && probe_vorbis(data, size, &f, &ch, &sr)) {
+        if (frames) *frames = f;
+        if (channels) *channels = ch;
+        if (rate) *rate = sr;
+        return 1;
+    }
     ma_decoder_config c = ma_decoder_config_init(ma_format_f32, 0, 0);
     ma_decoder d;
     if (ma_decoder_init_memory(data, size, &c, &d) != MA_SUCCESS) return 0;
@@ -595,13 +716,14 @@ API uint64_t wa_sound_load_memory_stream(const void* data, size_t size, int copy
     if (!copy && !mapped_on()) copy = 1;
     uint64_t frames = 0;
     uint32_t ch = 0, sr = 0;
-    if (!wa_probe_memory(data, size, &frames, &ch, &sr)) { g_error = MA_INVALID_FILE; return 0; }
+    int vorbis = quick_on() && probe_vorbis(data, size, &frames, &ch, &sr);
+    if (!vorbis && !wa_probe_memory(data, size, &frames, &ch, &sr)) { g_error = MA_INVALID_FILE; return 0; }
     Sound* s = calloc(1, sizeof(Sound));
     void* own = copy ? malloc(size) : NULL;
     if (!s || (copy && !own)) { free(s); free(own); return 0; }
     if (own) memcpy(own, data, size);
     s->kind = KIND_STREAM_MEMORY; s->channels = ch; s->rate = sr; s->frames = frames;
-    s->mem = own ? own : data; s->ownMem = own; s->memSize = size;
+    s->mem = own ? own : data; s->ownMem = own; s->memSize = size; s->vorbis = vorbis;
     return add_sound(s);
 }
 
@@ -647,6 +769,7 @@ API void wa_sound_release(uint64_t h) {
     if (s) {
         tbl_remove(&g_sounds, h);
         s->released = 1;
+        spares_drop(s);
         if (s->refs == 0) sound_free(s);
         else if (s->kind == KIND_STREAM_MEMORY && !s->ownMem) {
             // The game may unmap the file now: nothing plays from it any more. The last voice frees the sound.
@@ -731,15 +854,21 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
             source = &v->buffer;
             break;
         case KIND_STREAM_MEMORY:
-            r = ma_decoder_init_memory(s->mem, s->memSize, &dc, &v->decoder);
-            v->hasDecoder = r == MA_SUCCESS;
-            source = &v->decoder;
+        case KIND_STREAM_FILE: {
+            ma_decoder* d = spare_take(s);
+            g_played++;
+            if (d) { g_reused++; r = MA_SUCCESS; }
+            else if ((d = malloc(sizeof(ma_decoder)))) {
+                if (s->vorbis) dc.encodingFormat = ma_encoding_format_vorbis;
+                r = s->kind == KIND_STREAM_FILE ? ma_decoder_init_file(s->path, &dc, d) : ma_decoder_init_memory(s->mem, s->memSize, &dc, d);
+                if (r != MA_SUCCESS) { free(d); d = NULL; }
+            }
+            if (g_played == 100 || g_played == 1000 || g_played == 10000)
+                LOGI("%llu sounds played, %llu of them without starting a decoder", (unsigned long long)g_played, (unsigned long long)g_reused);
+            v->decoder = d;
+            source = d;
             break;
-        case KIND_STREAM_FILE:
-            r = ma_decoder_init_file(s->path, &dc, &v->decoder);
-            v->hasDecoder = r == MA_SUCCESS;
-            source = &v->decoder;
-            break;
+        }
         case KIND_USER: {
             ma_data_source_config c = ma_data_source_config_init();
             c.vtable = &g_userVtable;
@@ -752,7 +881,7 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
     if (r == MA_SUCCESS)
         r = ma_sound_init_from_data_source(&g_engine, source, MA_SOUND_FLAG_NO_SPATIALIZATION, g ? &g->group : NULL, &v->snd);
     if (r != MA_SUCCESS) {
-        if (v->hasDecoder) ma_decoder_uninit(&v->decoder);
+        if (v->decoder) decoder_free(v->decoder);
         g_error = r;
         unlock();
         free(v);
