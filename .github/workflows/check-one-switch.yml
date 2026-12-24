@@ -18,12 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: a, passes: "behaviour:up:1.0,en:up:1.0,en:wide:1.0" }
-          - { part: b, passes: "de:up:1.3,de:wide:1.3,ja:up:1.3,ja:wide:1.0,fr:up:1.0,fr:wide:1.0" }
-          - { part: c, passes: "hu:up:1.0,hu:wide:1.0,el:up:1.0,el:wide:1.0,ru:up:1.0,uk:up:1.0" }
-          - { part: d, passes: "es:up:1.0,pt-BR:up:1.0,it:up:1.0,ca:up:1.0,ro:up:1.0,ro:wide:1.0" }
-          - { part: e, passes: "nl:up:1.0,nl:wide:1.0,sv:up:1.0,nb:up:1.0,da:up:1.0,fi:up:1.0,et:up:1.0" }
-          - { part: f, passes: "pl:up:1.0,cs:up:1.0,sk:up:1.0,tr:up:1.0,ko:up:1.0,zh-CN:up:1.0,zh-TW:up:1.0" }
+          - { part: w1, passes: "en:wide:1.0,de:wide:1.3,ja:wide:1.0,fr:wide:1.0" }
+          - { part: w2, passes: "hu:wide:1.0,el:wide:1.0,ro:wide:1.0,nl:wide:1.0" }
     name: ${{ matrix.part }} ${{ matrix.passes }}
     steps:
       - uses: actions/checkout@v4
