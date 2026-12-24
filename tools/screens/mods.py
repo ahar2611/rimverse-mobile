@@ -101,6 +101,8 @@ class Mods(Check):
     def play(self, tag):
         self.sh("logcat -c", check=False)
         self.start(wait=6)
+        if self.tap("Not now"):      # the made-up game dies at once, and the launcher asks about it
+            time.sleep(3)
         tapped = self.tap("Play")
         time.sleep(7)
         self.fact("%s: Play %s, in front %s" % (tag, "tapped" if tapped else "NOT FOUND", self.front()))
@@ -117,7 +119,11 @@ class Mods(Check):
         self.app('for f in $(find files -name New\\ Tidewater.rws | tr " " "?" | head -1); do echo "<!-- played on -->" >> "$f"; done', check=False)
         self.app("f=$(find files -name ModsConfig.xml | head -1); sed -i /check.lamps/d $f", check=False)
         self.play(tag + " played on, then Lamps off")
-        self.start("com.rimdroid.premium.PremiumActivity", "--es page colonies", wait=7)
+        self.start(wait=6)
+        if self.tap("Not now"):
+            time.sleep(3)
+        self.tap("Colonies")
+        time.sleep(3)
         self.shot(tag + "-colonies")
         self.fact("%s: Backups %s" % (tag, self.tap("Backups")))
         time.sleep(3)
