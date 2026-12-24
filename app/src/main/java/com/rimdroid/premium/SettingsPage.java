@@ -501,20 +501,13 @@ final class SettingsPage {
     /** What the app shares: the results switch and the privacy policy (Lanney, Dec 16). */
     private void addPrivacy(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
-        // Real-device results (D2): off until the player says yes.
+        // One switch for everything the app shares: game results (D2), loading times and setup steps.
         MaterialSwitch share = PdUi.toggle(c, DeviceResults.switchedOn());
         share.setOnCheckedChangeListener((b, on) -> DeviceResults.setSwitchedOn(on));
         LinearLayout shr = PdUi.row(c, c.getString(R.string.pd_set_share_results),
                 c.getString(R.string.pd_set_share_results_meta), share);
         shr.setOnClickListener(v -> share.toggle());
         PdUi.addRow(g, shr);
-        // Setup steps and loading times: off until the player says yes (here or on the Welcome page).
-        MaterialSwitch setup = PdUi.toggle(c, SetupReport.switchedOn());
-        setup.setOnCheckedChangeListener((b, on) -> SetupReport.setSwitchedOn(on));
-        LinearLayout sur = PdUi.row(c, c.getString(R.string.pd_set_share_setup),
-                c.getString(R.string.pd_set_share_setup_meta), setup);
-        sur.setOnClickListener(v -> setup.toggle());
-        PdUi.addRow(g, sur);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_privacy_policy), null, v -> {
             try {
                 host.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,

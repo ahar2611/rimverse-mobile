@@ -17,16 +17,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * "Share setup and loading times" (Dec 21, Lanney: "do all"), OFF until the player switches it on, on
- * the Welcome page or in Settings > Privacy. While it is on, getting the first game ready tells us
- * each step as it opens, how long it took and which fixed error word stopped it: no names, paths or
- * messages. Contract: report-api.md, "Setup". The same switch lets the last game's loading times go
- * with its result (DeviceResults). Steps wait on the phone while it is offline.
+ * The steps of getting the first game ready (Dec 21, Lanney: "do all"): each one as it opens, how long
+ * it took and which fixed error word stopped it: no names, paths or messages. Contract: report-api.md,
+ * "Setup". It has no switch of its own (Dec 23, Lanney: "One switch, only in settings, and the welcome
+ * to beta turns it on automatically"): "Share how the game runs" covers it ({@link DeviceResults}).
+ * The steps wait on the phone until the player has closed a text that names them ({@link #fate}), and
+ * while the phone is offline. Switched off, what waited goes away unsent.
  */
 final class SetupReport {
     private static final String TAG = "RimDroid/SetupReport";
     private static final String ENDPOINT = "https://rimverse-bot.vercel.app/api/setup";
-    private static final String KEY_ON = "pd_share_setup", KEY_WAITING = "pd_share_setup_waiting", KEY_ID = "pd_share_setup_id";
+    private static final String KEY_WAITING = "pd_share_setup_waiting", KEY_ID = "pd_share_setup_id";
     static final String STEAM = "steam", GOG = "gog", COPY = "copy";
     private static final long DAY = 24 * 3600_000L, KEEP = 3 * DAY;
 
@@ -103,17 +104,26 @@ final class SetupReport {
 
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
-    static boolean switchedOn() { return prefs().getBoolean(KEY_ON, false); }
+    static final int DROP = 0, WAIT = 1, GO = 2;
 
-    static synchronized void setSwitchedOn(boolean on) {
-        SharedPreferences.Editor e = prefs().edit().putBoolean(KEY_ON, on);
-        if (!on) { e.remove(KEY_WAITING).remove(KEY_ID); run = null; }   // off: nothing that waited goes either
-        e.apply();
+    /** What happens to the steps kept on the phone. {@code told}: a text that names them was closed. */
+    static int fate(boolean switchedOn, boolean welcomeDue, boolean told) {
+        return !switchedOn ? DROP : told && DeviceResults.mayGo(true, welcomeDue) ? GO : WAIT;
+    }
+
+    private static int fate() {
+        return fate(DeviceResults.switchedOn(), DeviceResults.betaWelcomeDue(), PlayedMods.told());
+    }
+
+    /** Sharing was switched off: nothing that waited goes either. */
+    static synchronized void drop() {
+        prefs().edit().remove(KEY_WAITING).remove(KEY_ID).apply();
+        run = null;
     }
 
     /** A step of the first setup opened. Not for a second copy, or expansions added to a game. */
     static synchronized void enter(Context c, String source, String step) {
-        if (!switchedOn()) return;
+        if (!DeviceResults.switchedOn()) return;
         long now = System.currentTimeMillis();
         if (run == null) {
             if (HomeModel.hasGame()) return;
@@ -126,7 +136,7 @@ final class SetupReport {
     }
 
     static synchronized void failed(Context c, String error) {
-        if (run != null && switchedOn()) add(c, run.failed(System.currentTimeMillis(), error));
+        if (run != null && DeviceResults.switchedOn()) add(c, run.failed(System.currentTimeMillis(), error));
     }
 
     static synchronized void done(Context c) {
@@ -134,7 +144,7 @@ final class SetupReport {
         JsonObject e = run.done(System.currentTimeMillis());
         run = null;
         prefs().edit().remove(KEY_ID).apply();
-        if (switchedOn()) add(c, e);
+        if (DeviceResults.switchedOn()) add(c, e);
     }
 
     private static void add(Context c, JsonObject event) {
@@ -159,8 +169,10 @@ final class SetupReport {
             while (true) {
                 JsonElement first;
                 synchronized (SetupReport.class) {
+                    int fate = fate();
+                    if (fate == WAIT) return;
                     JsonArray w = waiting();
-                    if (!switchedOn() || w.size() == 0) { prefs().edit().remove(KEY_WAITING).apply(); return; }
+                    if (fate == DROP || w.size() == 0) { prefs().edit().remove(KEY_WAITING).apply(); return; }
                     first = w.get(0);
                 }
                 try {
