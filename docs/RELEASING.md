@@ -21,6 +21,10 @@ show the switch, so testers get the next beta and then the full release, which c
 than all its betas. On a full release the switch shows again, off, for players who want to keep
 testing; players who leave it off never see betas.
 
+**Small and often (Lanney, Dec 23; after beta 5).** A beta goes out every few days with whatever is
+ready. A change that isn't checked in time moves to the next beta; the beta doesn't wait for it.
+Lanney still picks when each one goes out.
+
 The only pre-release word is `beta`. The app orders pre-release words alphabetically, so a
 `-test` or `-rc` tag would rank against the betas; **Draft a release** refuses any other word.
 
