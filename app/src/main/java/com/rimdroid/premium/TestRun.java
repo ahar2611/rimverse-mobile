@@ -108,6 +108,7 @@ public final class TestRun {
         lastStutters = stutters;
         lastNs = now;
         boolean over = (colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds) || sec >= limit;
+        if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");
         return over;
     }

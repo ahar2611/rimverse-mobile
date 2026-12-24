@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -47,6 +48,10 @@ public final class TestLoopActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView text;
     private boolean resumed, handedBack, busy;
+    /** The game came up over this page. Until then "no game process" only means that it is still starting. */
+    private volatile boolean covered;
+    private volatile long openedAt;
+    private static final long NEVER_CAME_MS = 60_000;
 
     /** There while the game runs, with the start's number and the save's name in it: Android may drop this
      *  process for the game's sake and start it again after. */
@@ -62,7 +67,8 @@ public final class TestLoopActivity extends Activity {
         text.setTextSize(18);
         text.setPadding(60, 120, 60, 60);
         setContentView(text);
-        if (state != null && started().isFile()) return;   // the game is over: onResume hands back
+        covered = state != null && started().isFile();
+        if (covered) return;   // the game is over: onResume hands back
         //noinspection ResultOfMethodCallIgnored
         started().delete();
         //noinspection ResultOfMethodCallIgnored
@@ -102,6 +108,9 @@ public final class TestLoopActivity extends Activity {
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
                 .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS[start - 1])
                 .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS);
+        covered = false;
+        openedAt = SystemClock.elapsedRealtime();
+        Files.deleteIfExists(TestRun.file(this).toPath());   // an earlier start's numbers must not pass for this one's
         File mark = started();
         Files.createDirectories(mark.getParentFile().toPath());
         Files.write(mark.toPath(), (start + "\n" + save).getBytes(StandardCharsets.UTF_8));
@@ -122,7 +131,7 @@ public final class TestLoopActivity extends Activity {
                     toLog(1, first);
                     // The same save again, not one the first start may have saved by itself.
                     open(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME), mark[1], 2);
-                    ui.postDelayed(() -> busy = false, 10_000);   // until the game is surely there
+                    ui.post(() -> busy = false);
                     return;
                 }
             } catch (Throwable t) {
@@ -134,7 +143,18 @@ public final class TestLoopActivity extends Activity {
         }, "rd-test-next").start();
     }
 
+    /** Why the last start isn't a whole one: the game went away before {@link TestRun} was done with it. */
+    private String unfinished() {
+        try {
+            String all = new String(Files.readAllBytes(TestRun.file(this).toPath()), StandardCharsets.UTF_8);
+            return all.contains("\n# done") ? null : "the game went away before the run was over";
+        } catch (IOException e) {
+            return "the game wrote nothing down";
+        }
+    }
+
     private boolean reachedColony() throws IOException {
+        if (!TestRun.file(this).isFile()) return false;
         for (String l : Files.readAllLines(TestRun.file(this).toPath())) if (l.contains(",1x,")) return true;
         return false;
     }
@@ -148,6 +168,7 @@ public final class TestLoopActivity extends Activity {
 
     @Override protected void onPause() {
         resumed = false;
+        if (started().isFile()) covered = true;
         ui.removeCallbacks(look);
         super.onPause();
     }
@@ -156,17 +177,20 @@ public final class TestLoopActivity extends Activity {
     private final Runnable look = new Runnable() {
         @Override public void run() {
             if (!resumed || handedBack) return;
-            if (!busy && started().isFile() && !InstanceShortcuts.isGameRunning(TestLoopActivity.this)) gameOver();
+            if (!busy && started().isFile() && !InstanceShortcuts.isGameRunning(TestLoopActivity.this)
+                    && (covered || SystemClock.elapsedRealtime() - openedAt > NEVER_CAME_MS)) gameOver();
             ui.postDelayed(this, 2000);
         }
     };
 
-    private void handBack(String problem) {
+    private void handBack(String why) {
         if (handedBack) return;
         handedBack = true;
         new Thread(() -> {
+            String problem = why;
             StringBuilder s = new StringBuilder("Rimverse Test " + BuildConfig.VERSION_NAME + "\n"
                     + DeviceClass.summary(this) + "\n");
+            if (problem == null) problem = unfinished();
             if (problem != null) {
                 s.append("PROBLEM: ").append(problem).append('\n');
                 Log.w(TAG, "PROBLEM: " + problem);
