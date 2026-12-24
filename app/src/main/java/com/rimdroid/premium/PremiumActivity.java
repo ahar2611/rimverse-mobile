@@ -1702,23 +1702,31 @@ public class PremiumActivity extends AppCompatActivity {
         send.setOnCheckedChangeListener((b, on) -> CrashWatch.setSends(on));
         android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
         row.setOnClickListener(v -> send.toggle());
-        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) {
-            // In the content, not one of the sheet's own rows: those close it, and closing it is an answer.
+        // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
+        // loaded its own model yet, and then nothing would be sent (launcher-1219c).
+        GameInstance gi = crashed != null ? crashed : instance();
+        // What helps after a memory kill, as switches and links in the card itself: the sheet's own rows
+        // close it, and closing it is an answer.
+        java.util.List<android.view.View> help = new java.util.ArrayList<>();
+        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
+        if (crash.cause != CrashWatch.Cause.OTHER && gi != null) {
+            com.rimdroid.InstanceSettings is = gi.settings();
+            if (CrashWatch.offersPictures(is.getTexTier() == com.rimdroid.InstanceSettings.TEX_ULTRA))
+                help.add(SettingsPage.smallPictures(this, is));
+        }
+        if (help.isEmpty()) {
+            sh.content(row);
+        } else {
             android.widget.LinearLayout rows = new android.widget.LinearLayout(this);
             rows.setOrientation(android.widget.LinearLayout.VERTICAL);
             // Closing the card sends what happened, so the switch for it has to be in sight without
             // scrolling: first where the screen is short.
             boolean port = PdUi.portrait(this);
             if (!port) PdUi.addRow(rows, row);
-            PdUi.addRow(rows, BackgroundLimit.row(this));
+            for (android.view.View h : help) PdUi.addRow(rows, h);
             if (port) PdUi.addRow(rows, row);
             sh.content(rows);
-        } else {
-            sh.content(row);
         }
-        // The instance that crashed, as afterGameCheck found it: a relaunched screen may not have
-        // loaded its own model yet, and then nothing would be sent (launcher-1219c).
-        GameInstance gi = crashed != null ? crashed : instance();
         android.content.Context app = getApplicationContext();
         sh.onClose(() -> {
             crashSheet = false;
