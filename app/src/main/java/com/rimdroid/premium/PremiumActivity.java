@@ -1323,7 +1323,8 @@ public class PremiumActivity extends AppCompatActivity {
             SafeStart.settle(app, gameDir);
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
             CrashWatch.lightOver(app, gi);
-            MobileUiUpdate.beforeStart(app);
+            // A test game that a mod breaks says nothing about a new Mobile UI.
+            if (!search) MobileUiUpdate.beforeStart(app);
             BundledMobileUiMod.sync(app, gameDir);
             if (search) FindMod.starting(gi);
             else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);

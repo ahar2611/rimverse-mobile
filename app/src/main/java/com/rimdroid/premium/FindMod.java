@@ -57,16 +57,21 @@ final class FindMod {
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
     /** A search has begun in this game copy and isn't over. */
-    static boolean begun(GameInstance gi) {
+    private static boolean begun(GameInstance gi) {
         return prefs().contains(KEY_SEARCH) && prefs().getString(KEY_OF, "").startsWith(gi.getName() + "\n");
     }
 
-    /** There are at least two mods to choose between, and a Mobile UI that can open a test colony. */
+    /** It waits for the player. */
+    static boolean waiting(GameInstance gi) { return begun(gi) && possible(gi); }
+
+    /**
+     * There are at least two mods to choose between, and a Mobile UI that can open a test colony. Asked again
+     * for a search that has begun: the Mobile UI can go back to an older version, and the list can get shorter.
+     */
     static boolean possible(GameInstance gi) {
-        if (begun(gi)) return true;
         File dir = new File(gi.getGamePath());
         List<String> order = CrashWatch.order(dir);
-        return order.contains(BundledMobileUiMod.PACKAGE_ID) && CrashWatch.extras(order).size() > 1
+        return order.contains(BundledMobileUiMod.PACKAGE_ID) && (CrashWatch.extras(order).size() > 1 || begun(gi))
                 && HarmonyUpdate.compare(BundledMobileUiMod.installedVersion(dir), NEEDS_MOBILE_UI) >= 0;
     }
 
@@ -115,7 +120,7 @@ final class FindMod {
 
     /** The sheet for where the search is now, or what it is when none has begun. */
     static void open(PremiumActivity a, GameInstance gi) {
-        if (gi == null) return;
+        if (gi == null || !possible(gi)) return;
         new Thread(() -> {
             File dir = new File(gi.getGamePath());
             Map<String, ModList.Mod> mods = ModList.byId(ModList.installed(dir));

@@ -472,7 +472,7 @@ final class ModsPage {
                     WorkshopLookup.known(app, s.notes == null ? null : s.notes.workshopByPackage));
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
         s.updating = WorkshopDownload.get().updating();
-        s.searching = s.editable && FindMod.begun(gi);
+        s.searching = s.editable && FindMod.waiting(gi);
         if (s.editable) {
             long now = System.currentTimeMillis();
             ModUpdateUndo.expire(s.dir, now);
