@@ -1,6 +1,7 @@
 // Runs our libvma (app/src/main/cpp/vma) on a computer, with a software Vulkan driver, the way the game loads:
-// pictures that stay, each with an upload buffer that is gone a moment later. Prints how much memory is taken
-// from the driver and how much of it is used. See check.sh.
+// a pool of the engine's with 64 MB blocks for everything up to 32 MB, pictures in it that stay, each with an
+// upload buffer for every level that is gone a moment later, then some big pictures. Prints how much memory is
+// taken from the driver and how much of it is used. See check.sh.
 #include <stdlib.h>
 #include "../../app/src/main/cpp/vma/vma.cpp"
 
@@ -45,6 +46,23 @@ int main(int argc, char** argv) {
     VmaAllocator a;
     OK(vmaCreateAllocator(&ai, &a));
 
+    VmaPoolCreateInfo pi = {};
+    pi.blockSize = 64ull << 20;
+    pi.priority = 1;
+    VkBufferCreateInfo any = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+    any.size = 4096;
+    any.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+    // As in GpuTextureService.RentStagingBuffer on a chip whose memory the processor can write to.
+    VmaAllocationCreateInfo up = {};
+    up.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+    up.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
+    up.requiredFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    up.preferredFlags = up.requiredFlags | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    up.priority = 1;
+    OK(vmaFindMemoryTypeIndexForBufferInfo(a, &any, &up, &pi.memoryTypeIndex));
+    VmaPool pool;
+    OK(vmaCreatePool(a, &pi, &pool));
+
     auto taken = [&](const char* when) {
         VmaTotalStatistics st;
         vmaCalculateStatistics(a, &st);
@@ -56,36 +74,44 @@ int main(int argc, char** argv) {
     std::vector<std::pair<VkImage, VmaAllocation>> pics;
     srand(7);
     auto upload = [&](VkDeviceSize size) {
-        VkBufferCreateInfo b = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+        VkBufferCreateInfo b = any;
         b.size = size;
-        b.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-        VmaAllocationCreateInfo c = {};
-        c.usage = VMA_MEMORY_USAGE_AUTO;
-        c.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+        VmaAllocationCreateInfo c = up;
+        c.pool = size <= (32u << 20) ? pool : nullptr;
         Up u;
         VmaAllocationInfo info;
         OK(vmaCreateBuffer(a, &b, &c, &u.b, &u.m, &info));
-        NEED(info.pMappedData && info.size >= size);
-        memset(info.pMappedData, 0x5a, size);   // the engine writes it at once
+        NEED(info.size >= size && info.memoryType == pi.memoryTypeIndex);
+        void* p;
+        OK(vmaMapMemory(a, u.m, &p));
+        memset(p, 0x5a, size);   // the engine writes it at once
+        vmaUnmapMemory(a, u.m);
         ups.push_back(u);
     };
-    unsigned most = 0;
-    for (int i = 0; i < 4000; i++) {
-        uint32_t w = 64u << (rand() % 4), h = 64u << (rand() % 4);
+    auto picture = [&](uint32_t w, uint32_t h) {
         VkImageCreateInfo im = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
         im.imageType = VK_IMAGE_TYPE_2D;
         im.format = VK_FORMAT_R8G8B8A8_UNORM;
         im.extent = { w, h, 1 };
-        im.mipLevels = im.arrayLayers = 1;
+        im.arrayLayers = 1;
         im.samples = VK_SAMPLE_COUNT_1_BIT;
         im.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        while (im.mipLevels < 4 && (w >> im.mipLevels) && (h >> im.mipLevels)) im.mipLevels++;
         VmaAllocationCreateInfo c = {};
-        c.usage = VMA_MEMORY_USAGE_AUTO;
+        c.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+        c.requiredFlags = c.preferredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+        c.priority = 1;
+        c.pool = (VkDeviceSize)w * h * 4 < (24u << 20) ? pool : nullptr;
         VkImage p;
         VmaAllocation m;
         OK(vmaCreateImage(a, &im, &c, &p, &m, nullptr));
         pics.push_back({ p, m });
-        upload((VkDeviceSize)w * h * 4);
+        for (uint32_t l = 0; l < im.mipLevels; l++) upload((VkDeviceSize)(w >> l) * (h >> l) * 4);
+    };
+    unsigned most = 0;
+    for (int i = 0; i < 4000; i++) {
+        picture(64u << (rand() % 4), 64u << (rand() % 4));
+        if (i % 900 == 0) picture(2048, 2048);
         if (i % 700 == 699) {   // a frame ends: the uploads are done
             most = std::max(most, taken("  loading"));
             for (Up& u : ups) vmaDestroyBuffer(a, u.b, u.m);
@@ -98,6 +124,7 @@ int main(int argc, char** argv) {
     unsigned empty = taken("loaded");
     for (auto& p : pics) vmaDestroyImage(a, p.first, p.second);
     taken("all gone");
+    vmaDestroyPool(a, pool);
     vmaDestroyAllocator(a);
     printf("EMPTY %u\n", empty);
 }
