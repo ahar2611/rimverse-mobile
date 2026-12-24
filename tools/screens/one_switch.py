@@ -168,7 +168,7 @@ ap = argparse.ArgumentParser()
 for k in ("apk", "out", "part", "passes"):
     ap.add_argument("--" + k, required=True)
 a = ap.parse_args()
-a.name, a.size, a.density, a.motion, a.minutes = "p", "1080x2340", 420, False, 22
+a.name, a.size, a.density, a.motion, a.minutes = "p", "1080x2340", 420, False, 14
 c = One(a)
 broke = None
 try:

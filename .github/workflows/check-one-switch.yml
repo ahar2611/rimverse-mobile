@@ -9,6 +9,7 @@ env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
   RUN: "51515310657"
+  ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
   look:
     runs-on: ubuntu-latest
@@ -40,6 +41,7 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           IMAGE="system-images;android-34;google_apis;x86_64"
+          mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | sdkmanager --licenses > /dev/null
           sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null
           echo no | avdmanager create avd -n check -k "$IMAGE" -d pixel_6 --force
@@ -50,19 +52,19 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
           sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --log-queries --log-facility=/tmp/dns.log --server=/gstatic.com/127.0.0.53
       - name: Start it
-        timeout-minutes: 6
+        timeout-minutes: 4
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb start-server
           nohup setsid "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 \
             -dns-server 127.0.0.1 > emulator.log 2>&1 < /dev/null &
-          timeout 330 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 10; tail -n 5 emulator.log; timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Look
-        timeout-minutes: 26
+        timeout-minutes: 16
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 1500 python3 -u tools/screens/one_switch.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --passes "${{ matrix.passes }}" < /dev/null
+          timeout -k 10 900 python3 -u tools/screens/one_switch.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --passes "${{ matrix.passes }}" < /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:
