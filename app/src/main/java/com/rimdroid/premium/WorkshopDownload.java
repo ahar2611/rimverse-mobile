@@ -158,12 +158,19 @@ final class WorkshopDownload {
                         if (m != null && m.find()) {
                             long id = Long.parseLong(m.group(1));
                             index++;
-                            if (index > total) total = index;   // a collection unfolded into its mods
+                            if (index > total) total = index;   // one tried again after a failure
                             percent = 0;
-                            String t = titles.get(id);
-                            current = t != null ? t : null;
+                            synchronized (WorkshopDownload.this) { current = titles.get(id); }
                             changed();
                         }
+                    }
+                    @Override public void onItems(Map<Long, String> items) {
+                        synchronized (WorkshopDownload.this) {
+                            WorkshopPlan.unfold(titles, items);
+                            inFlight.addAll(titles.keySet());
+                            total = titles.size() + pending.size();
+                        }
+                        changed();
                     }
                     @Override public void onPercent(int p) {
                         percent = p;
