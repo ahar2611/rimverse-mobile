@@ -983,6 +983,8 @@
     <string name="pd_set_hud_full">전체</string>
     <string name="pd_set_haptics">햅틱</string>
     <string name="pd_set_haptics_sub">앱과 게임에서 가벼운 진동</string>
+    <string name="pd_set_small_pics">작은 그림</string>
+    <string name="pd_set_small_pics_meta">메모리를 덜 쓰지만 식물이 조금 흐릿해요. 다음 시작부터 적용돼요</string>
     <string name="pd_set_account">계정</string>
     <string name="pd_set_steam">Steam 계정</string>
     <string name="pd_set_signed_in">로그인됨</string>
@@ -1029,6 +1031,9 @@
     <string name="pd_w_form_title">Steam으로 로그인</string>
     <string name="pd_w_copy_meta">Linux용 RimWorld 1.7 zip(예: PC에서 복사한 것)이나 GOG의 Linux 설치 파일(.sh, 여러 개면 zip으로 묶은 것)을 고르세요. 앱이 복사해서 설치하니 파일과 게임을 위한 공간이 필요해요.</string>
     <string name="pd_w_copy_pick">파일 선택</string>
+    <string name="pd_lm_title">이 휴대폰의 메모리(RAM)는 %1$d GB예요</string>
+    <string name="pd_lm_msg">RimWorld가 잘 돌아가려면 약 %1$d GB가 필요해요. 그보다 적으면 느리거나 저절로 꺼질 수 있어요. 그래도 해 보면 메모리를 덜 쓰는 작은 그림으로 시작해요.</string>
+    <string name="pd_lm_try">그래도 해 보기</string>
     <string name="pd_w_back">뒤로</string>
     <string name="pd_w_approve_title">Steam 앱에서 승인</string>
     <string name="pd_w_approve_meta">휴대폰에서 로그인 요청이 기다리고 있어요.</string>

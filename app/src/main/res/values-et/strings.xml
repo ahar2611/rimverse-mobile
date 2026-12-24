@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Täielik</string>
     <string name="pd_set_haptics">Vibratsioon</string>
     <string name="pd_set_haptics_sub">Õrnad puudutused rakenduses ja mängus</string>
+    <string name="pd_set_small_pics">Väiksemad pildid</string>
+    <string name="pd_set_small_pics_meta">Võtab vähem mälu; taimed on veidi udused. Alates järgmisest käivitusest</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Steami konto</string>
     <string name="pd_set_signed_in">Sisse logitud</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Logi sisse Steamiga</string>
     <string name="pd_w_copy_meta">Vali RimWorld 1.7 Linuxi versiooni zip (näiteks arvutist kopeeritud) või GOG-i Linuxi paigaldaja (.sh), ka mitu ühes zipis. Rakendus kopeerib ja paigaldab selle, nii et vaja on ruumi nii failile kui mängule.</string>
     <string name="pd_w_copy_pick">Vali fail</string>
+    <string name="pd_lm_title">Sellel telefonil on %1$d GB mälu (RAM)</string>
+    <string name="pd_lm_msg">RimWorld vajab hästi töötamiseks umbes %1$d GB. Vähemaga võib see olla aeglane või ise sulguda. Kui proovid ikkagi, alustab see väiksemate piltidega, mis võtavad vähem mälu.</string>
+    <string name="pd_lm_try">Proovi ikkagi</string>
     <string name="pd_w_back">Tagasi</string>
     <string name="pd_w_approve_title">Kinnita Steami rakenduses</string>
     <string name="pd_w_approve_meta">Sisselogimistaotlus ootab su telefonis.</string>

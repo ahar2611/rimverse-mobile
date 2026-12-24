@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Πλήρες</string>
     <string name="pd_set_haptics">Απτική απόκριση</string>
     <string name="pd_set_haptics_sub">Απαλές δονήσεις στην εφαρμογή και στο παιχνίδι</string>
+    <string name="pd_set_small_pics">Μικρότερες εικόνες</string>
+    <string name="pd_set_small_pics_meta">Λιγότερη μνήμη· τα φυτά φαίνονται λίγο θολά. Από την επόμενη εκκίνηση</string>
     <string name="pd_set_account">Λογαριασμός</string>
     <string name="pd_set_steam">Λογαριασμός Steam</string>
     <string name="pd_set_signed_in">Συνδεδεμένος λογαριασμός</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Σύνδεση με Steam</string>
     <string name="pd_w_copy_meta">Διάλεξε ένα zip του RimWorld 1.7 για Linux (αντιγραμμένο από PC, για παράδειγμα) ή το πρόγραμμα εγκατάστασης Linux του GOG (.sh), ή πολλά μαζί σε zip. Η εφαρμογή το αντιγράφει και το εγκαθιστά, οπότε χρειάζεται χώρο για το αρχείο και για το παιχνίδι.</string>
     <string name="pd_w_copy_pick">Επιλογή αρχείου</string>
+    <string name="pd_lm_title">Αυτό το κινητό έχει %1$d GB μνήμη RAM</string>
+    <string name="pd_lm_msg">Το RimWorld χρειάζεται περίπου %1$d GB για να τρέχει καλά. Με λιγότερα μπορεί να είναι αργό ή να κλείνει μόνο του. Αν δοκιμάσεις παρ\' όλα αυτά, ξεκινά με μικρότερες εικόνες, που θέλουν λιγότερη μνήμη.</string>
+    <string name="pd_lm_try">Δοκιμή έτσι κι αλλιώς</string>
     <string name="pd_w_back">Πίσω</string>
     <string name="pd_w_approve_title">Έγκρινε στην εφαρμογή Steam</string>
     <string name="pd_w_approve_meta">Ένα αίτημα σύνδεσης περιμένει στο κινητό σου.</string>

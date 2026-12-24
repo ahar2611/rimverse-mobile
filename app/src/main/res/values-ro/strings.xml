@@ -1027,6 +1027,8 @@
     <string name="pd_set_hud_full">Complet</string>
     <string name="pd_set_haptics">Vibrații</string>
     <string name="pd_set_haptics_sub">Atingeri ușoare în aplicație și în joc</string>
+    <string name="pd_set_small_pics">Imagini mai mici</string>
+    <string name="pd_set_small_pics_meta">Consumă mai puțină memorie; plantele sunt puțin neclare. De la următoarea pornire</string>
     <string name="pd_set_account">Cont</string>
     <string name="pd_set_steam">Cont Steam</string>
     <string name="pd_set_signed_in">Conectat</string>
@@ -1075,6 +1077,9 @@
     <string name="pd_w_form_title">Conectare cu Steam</string>
     <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programul de instalare Linux de la GOG (.sh), ori mai multe într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
     <string name="pd_w_copy_pick">Alege fișierul</string>
+    <string name="pd_lm_title">Acest telefon are %1$d GB de memorie RAM</string>
+    <string name="pd_lm_msg">RimWorld are nevoie de circa %1$d GB ca să meargă bine. Cu mai puțin, poate fi lent sau se poate închide singur. Dacă încerci totuși, pornește cu imagini mai mici, care consumă mai puțină memorie.</string>
+    <string name="pd_lm_try">Încearcă totuși</string>
     <string name="pd_w_back">Înapoi</string>
     <string name="pd_w_approve_title">Aprobă în aplicația Steam</string>
     <string name="pd_w_approve_meta">O cerere de conectare te așteaptă pe telefon.</string>

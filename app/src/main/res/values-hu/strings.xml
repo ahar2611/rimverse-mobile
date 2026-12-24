@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Teljes</string>
     <string name="pd_set_haptics">Haptika</string>
     <string name="pd_set_haptics_sub">Finom rezgések az alkalmazásban és a játékban</string>
+    <string name="pd_set_small_pics">Kisebb képek</string>
+    <string name="pd_set_small_pics_meta">Kevesebb memóriát használ; a növények kissé homályosak. A következő indítástól</string>
     <string name="pd_set_account">Fiók</string>
     <string name="pd_set_steam">Steam-fiók</string>
     <string name="pd_set_signed_in">Bejelentkezve</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Bejelentkezés Steammel</string>
     <string name="pd_w_copy_meta">Válassz egy linuxos RimWorld 1.7-et tartalmazó zipet (például PC-ről másolva), vagy a GOG linuxos telepítőjét (.sh), akár többet is egy zipben. Az alkalmazás bemásolja és telepíti, így hely kell a fájlnak és a játéknak is.</string>
     <string name="pd_w_copy_pick">Fájl kiválasztása</string>
+    <string name="pd_lm_title">Ebben a telefonban %1$d GB memória (RAM) van</string>
+    <string name="pd_lm_msg">A RimWorldnek körülbelül %1$d GB kell, hogy jól fusson. Kevesebbel lassú lehet, vagy magától bezárulhat. Ha mégis kipróbálod, kisebb képekkel indul, amelyek kevesebb memóriát használnak.</string>
+    <string name="pd_lm_try">Kipróbálom mégis</string>
     <string name="pd_w_back">Vissza</string>
     <string name="pd_w_approve_title">Hagyd jóvá a Steam alkalmazásban</string>
     <string name="pd_w_approve_meta">Egy bejelentkezési kérés vár a telefonodon.</string>

@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Allt</string>
     <string name="pd_set_haptics">Haptik</string>
     <string name="pd_set_haptics_sub">Lätta vibrationer i appen och spelet</string>
+    <string name="pd_set_small_pics">Mindre bilder</string>
+    <string name="pd_set_small_pics_meta">Tar mindre minne; växter blir lite suddiga. Från nästa start</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Steam-konto</string>
     <string name="pd_set_signed_in">Inloggad</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Logga in med Steam</string>
     <string name="pd_w_copy_meta">Välj en zip med RimWorld 1.7 för Linux (kopierad från en PC, till exempel), eller GOG:s Linux-installationsprogram (.sh), eller flera i en zip. Appen kopierar in och installerar den, så den behöver utrymme för filen och spelet.</string>
     <string name="pd_w_copy_pick">Välj filen</string>
+    <string name="pd_lm_title">Den här telefonen har %1$d GB minne (RAM)</string>
+    <string name="pd_lm_msg">RimWorld behöver ungefär %1$d GB för att fungera bra. Med mindre kan det vara långsamt eller stängas av sig självt. Om du provar ändå startar det med mindre bilder, som tar mindre minne.</string>
+    <string name="pd_lm_try">Prova ändå</string>
     <string name="pd_w_back">Tillbaka</string>
     <string name="pd_w_approve_title">Godkänn i Steam-appen</string>
     <string name="pd_w_approve_meta">En inloggningsbegäran väntar på din telefon.</string>
