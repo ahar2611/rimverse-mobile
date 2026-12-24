@@ -109,6 +109,21 @@ jobs:
           sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
           echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
 
+      # The C and C++ code (Box64 above all) takes 80 s and hardly ever changes. The debug build takes what it
+      # already compiled from here; ccache compares source, headers, compiler and flags, so a change is always
+      # compiled. The release APK never uses it: everything in it is compiled in its own run.
+      - name: Install ccache
+        run: |
+          sudo apt-get install -y --no-install-recommends ccache > /dev/null || { sudo apt-get update > /dev/null && sudo apt-get install -y --no-install-recommends ccache > /dev/null; }
+          ccache --version | head -1
+
+      - name: Cache compiled C and C++
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: native-v1-ndk27.0.12077973-${{ inputs.emulator && 'x86' || 'arm' }}-${{ hashFiles('app/src/main/cpp/**', 'app/build.gradle') }}
+          restore-keys: native-v1-ndk27.0.12077973-${{ inputs.emulator && 'x86' || 'arm' }}-
+
       - name: Test growing descriptor pools
         run: |
           mkdir -p "$RUNNER_TEMP/vk"
@@ -251,6 +266,13 @@ jobs:
         run: ./gradlew assembleDebug ${{ inputs.emulator && '-PemulatorAbi=true' || '' }} ${{ inputs.test_app && '-PtestApp=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CCACHE_COMPILERCHECK: content
+          CCACHE_MAXSIZE: 500M
+
+      - name: How much came from the cache
+        run: ccache --show-stats
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
