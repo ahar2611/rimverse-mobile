@@ -256,16 +256,12 @@ class Check:
         raise RuntimeError("the emulator does not go " + ("online" if on else "offline"))
 
     def right_side(self, label):
-        """The second column of a wide page, which scrolls by itself: pulled up by hand. The touch ends with
-        CANCEL, because after UP the page sometimes rolls on."""
-        w, h = max(map(int, self.a.size.split("x"))), min(map(int, self.a.size.split("x")))
+        """The second column of a wide page, which scrolls by itself."""
         last = None
-        for n in range(8):
-            x, a, b = w * 3 // 4, h * 85 // 100, h * 45 // 100
-            self.sh("input motionevent DOWN %d %d; input motionevent MOVE %d %d; input motionevent MOVE %d %d; sleep 0.3; "
-                    "input motionevent MOVE %d %d; input motionevent CANCEL %d %d" % (x, a, x, (a + b) // 2, x, b, x, b, x, b))
-            time.sleep(1.5)
-            last = self.shot("%s-right-%d" % (label, n + 1), last)
+        for n in range(1, 9):
+            self.sh("am broadcast -a %s -p %s --ei scroll %d --ez side true" % (ACTION, PKG, n))
+            time.sleep(1.8)
+            last = self.shot("%s-right-%d" % (label, n), last)
             if not last:
                 break
 
