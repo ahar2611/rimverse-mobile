@@ -121,15 +121,20 @@ android {
 // Microsoft.NETCore.App.Runtime.android-arm64, MIT) from NuGet, pinned by hash. Only with
 // dotnetEngine=true (Gradle property, ORG_GRADLE_PROJECT_dotnetEngine on CI, or local.properties);
 // ordinary builds stay as they were. Native runtime libraries → jniLibs, framework assemblies → assets.
-def dotnetVersion = "10.0.12"
-def dotnetSha256 = "7f67905e5e5324e0c2b03920b62a3b09c036737ba84f9e7cb61f7e058d285ad3"
+// libcoreclr.so and libclrjit.so are swapped for our own build of the same version when there is one in
+// dotnet-runtime/ (tools/dotnet-runtime: same source, faster per-thread data; CI builds it). Without it the
+// app gets Microsoft's, which works the same and is slower.
+def dotnetVersion = "10.0.16"
+def dotnetSha256 = "fe9995d0f9ee2a3b8a82d92154bca63099955edd710110a30595daa774fb297a"
 def dotnetDir = new File(buildDir, "dotnet")
+def dotnetOwnDir = rootProject.file("dotnet-runtime")
 // Per ABI: NuGet runtime id, jniLibs folder and package hash. x86_64 only with emulatorAbi=true.
 def dotnetRids = [["android-arm64", "arm64-v8a", dotnetSha256]]
-if (emulatorAbiEnabled) dotnetRids << ["android-x64", "x86_64", "c4ffb42fa22ad1f58879289fc3e1dd530c18bb79e71500d8c357d86d39af6927"]
+if (emulatorAbiEnabled) dotnetRids << ["android-x64", "x86_64", "2c235313de2083d138dd58702f3d02dbc7403625e283d843c13b0252227e83c2"]
 tasks.register("fetchDotnetRuntime") {
     def stamp = new File(dotnetDir, "extracted-${dotnetVersion}-${dotnetRids.collect { it[0] }.join('+')}")
     outputs.file(stamp)
+    inputs.files(fileTree(dotnetOwnDir) { include "version.txt", "*/libcoreclr.so", "*/libclrjit.so" })
     onlyIf { dotnetEngineEnabled }
     doLast {
         project.delete(new File(dotnetDir, "assets/dotnet"))
@@ -172,6 +177,14 @@ tasks.register("fetchDotnetRuntime") {
                 }
             } finally {
                 zip.close()
+            }
+            def ownVersion = new File(dotnetOwnDir, "version.txt")
+            def own = ["libcoreclr.so", "libclrjit.so"].collect { new File(dotnetOwnDir, "${abi}/${it}") }
+            if (own.every { it.isFile() } && ownVersion.isFile() && ownVersion.text.trim() == dotnetVersion) {
+                own.each { f -> f.withInputStream { i -> new File(libs, f.name).withOutputStream { o -> o << i } } }
+                logger.lifecycle(".NET ${dotnetVersion} ${abi}: our own libcoreclr.so and libclrjit.so")
+            } else {
+                logger.lifecycle(".NET ${dotnetVersion} ${abi}: Microsoft's libcoreclr.so and libclrjit.so (no build of ours in dotnet-runtime/)")
             }
         }
         stamp.text = dotnetVersion

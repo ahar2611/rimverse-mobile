@@ -1,0 +1,39 @@
+# .NET's native libraries, built for the app
+
+RimWorld 1.7 runs on Microsoft's .NET runtime for Android. Two of its native libraries, `libcoreclr.so` (the
+runtime) and `libclrjit.so` (its compiler), are built here from Microsoft's official source with two small
+patches. Everything else, all of the framework, is the unchanged NuGet package (`fetchDotnetRuntime` in
+`app/build.gradle`).
+
+## Why
+
+Microsoft builds these two libraries for Android 5. Before Android 10 there was no fast way for a library to
+keep a value per thread, so every such read goes through `pthread_getspecific`. The runtime reads its
+per-thread data all the time: for every object it creates, every lock, every call into native code, every
+counter while code is still being tuned, and every `[ThreadStatic]` field of the game.
+
+The app needs Android 13, so it can use the fast way:
+
+- `patches/0001`: built for Android 10 and up, per-thread data uses the system's own ELF thread-local storage.
+- `patches/0002`: compiled C# on ARM64 reads `[ThreadStatic]` fields itself instead of calling the runtime.
+  Android keeps one slot next to the thread pointer free for apps since Android 10 (`TLS_SLOT_APP`; Go uses
+  it the same way); the runtime keeps the address of the thread's data there. If another library in the
+  process already uses the slot, the runtime leaves it alone and works as before.
+- Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
+  uses the Linux ARM64 profile for it.
+
+## Building
+
+`build.sh <out folder> arm64 [x64]`; its first lines say what it needs. CI runs it when something in this folder
+changes and keeps the result otherwise (`build.yml`), in `dotnet-runtime/` at the top of the repository. Local builds
+without that folder use Microsoft's two libraries.
+
+New .NET version: change `dotnetVersion` and the hashes in `app/build.gradle`, and `version.env` here (the commit is
+in the package's `.nuspec`). If a patch no longer fits, the build stops.
+
+## Checking
+
+`check/run-on-phone.sh` compares both builds on a phone without the game: per-thread values in many threads, and times
+of the runtime's small jobs.
+
+The runtime is MIT licensed, © .NET Foundation and contributors; so are the patches.
