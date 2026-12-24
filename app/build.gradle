@@ -12,6 +12,10 @@ def dotnetEngineEnabled = (project.findProperty("dotnetEngine") ?: {
 // x86_64 emulator builds (see ndk.abiFilters, fetchDotnetRuntime and CMake's x86_64 branch).
 def emulatorAbiEnabled = (findProperty("emulatorAbi") ?: "false").toString() == "true"
 
+// testApp=true (Gradle property; CI input "test_app") builds "Rimverse Test": the same app under its own id,
+// name and icon, so test runs never touch the real one next to it (src/testapp, premium/TestApp.java).
+def testApp = (findProperty("testApp") ?: "false").toString() == "true"
+
 android {
     namespace 'com.rimdroid'
     compileSdk 36
@@ -30,6 +34,11 @@ android {
         // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 33 has
         // native multidex, but the build still needs this flag to split the dex.
         multiDexEnabled true
+
+        if (testApp) applicationIdSuffix ".test"
+        buildConfigField "boolean", "TEST_APP", testApp.toString()
+        manifestPlaceholders = testApp ? [appLabel: "Rimverse Test", appShortLabel: "Rimverse Test"]
+                : [appLabel: "@string/app_name", appShortLabel: "@string/app_short_name"]
 
         externalNativeBuild {
             cmake {
@@ -79,7 +88,8 @@ android {
             // debug build without wiping app data. Real distribution re-signs anyway.
             signingConfig signingConfigs.debug
             // A test build that keeps the release key but allows adb run-as (workflow input "debuggable").
-            debuggable project.findProperty('rimdroidDebuggable') == 'true'
+            // Rimverse Test is never for players, so it always does.
+            debuggable testApp || project.findProperty('rimdroidDebuggable') == 'true'
         }
         debug {
             jniDebuggable true
@@ -97,7 +107,7 @@ android {
             // Release: Rimverse-Mobile-0.4.0.apk, the name players download. Debug keeps "debug" in
             // its name, so the app's update check never picks it over the release file.
             def kind = variant.buildType.name == "release" ? "" : "-${variant.buildType.name}"
-            outputFileName = "Rimverse-Mobile-${variant.versionName}${kind}.apk"
+            outputFileName = "${testApp ? 'Rimverse-Test' : 'Rimverse-Mobile'}-${variant.versionName}${kind}.apk"
         }
     }
 
@@ -113,6 +123,11 @@ android {
                 assets.srcDirs += "src/dotnet/assets"   // RimDroidClrHooks.dll (tools/rimworld17/build_clrhooks.sh)
                 jniLibs.srcDirs += "$buildDir/dotnet/jniLibs"
             }
+        }
+        // On top of both build types, which would otherwise lose to nothing or to src/debug's manifest.
+        if (testApp) [debug, release].each {
+            it.res.srcDirs += "src/testapp/res"
+            it.manifest.srcFile "src/testapp/AndroidManifest.xml"
         }
     }
 }

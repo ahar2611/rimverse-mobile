@@ -138,8 +138,8 @@ final class CrashWatch {
     /** The player closed the crash sheet, whichever way: it doesn't come back. */
     static void answered() { prefs().edit().remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply(); }
 
-    /** The sheet's send switch, kept until it is closed: a sheet the turning screen brings back stays off. */
-    static boolean sends() { return !prefs().getBoolean(KEY_OPEN_QUIET, false); }
+    /** The sheet's send switch, kept until it is closed: a sheet the turning screen brings back stays off. Off at first in the test app. */
+    static boolean sends() { return !prefs().getBoolean(KEY_OPEN_QUIET, TestApp.ON); }
 
     static void setSends(boolean on) { prefs().edit().putBoolean(KEY_OPEN_QUIET, !on).apply(); }
 

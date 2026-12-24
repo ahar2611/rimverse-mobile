@@ -83,6 +83,7 @@ public final class PhoneClasses {
      * answer to give. Quiet on failure: the next open tries again.
      */
     public static void refreshInBackground(Context context) {
+        if (TestApp.ON) return;   // the site counts these requests
         Context app = context.getApplicationContext();
         File f = cacheFile(app);
         boolean due = !f.isFile() || System.currentTimeMillis() - f.lastModified() >= REFRESH_MS;
