@@ -1303,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Nach einem Absturz Wiederherstellung anbieten</string>
     <string name="pd_set_seamless">Nahtloser Start</string>
     <string name="pd_set_share_results">Teilen, wie das Spiel läuft</string>
-    <string name="pd_set_share_results_meta">Handymodell, Bildrate, Speicherverbrauch, Abstürze, Spielzeit und Workshop-Mods. Keine Namen.</string>
+    <string name="pd_set_share_results_meta">Handymodell, Bildrate, Speicherverbrauch, Abstürze, Spielzeit, Workshop-Mods, Ladezeiten und Einrichtungsschritte. Keine Namen.</string>
     <string name="pd_dr_ask_title">Teilen, wie es auf deinem Handy läuft?</string>
-    <string name="pd_dr_ask_meta">Das hilft uns und anderen Spielern zu wissen, auf welchen Handys das Spiel gut läuft. Nach einem Spiel teilt es Modell, Chip, Speicher und Android-Version dieses Handys und wie das Spiel lief: Bildrate, Speicherverbrauch, Spielzeit, Abstürze, Koloniegröße und welche Workshop-Mods an waren. Keine Namen oder Konten. Du kannst es in den Einstellungen ausschalten.</string>
+    <string name="pd_dr_ask_meta">Das hilft uns und anderen Spielern zu wissen, auf welchen Handys das Spiel gut läuft. Nach einem Spiel teilt es Modell, Chip, Speicher und Android-Version dieses Handys und wie das Spiel lief: Bildrate, Speicherverbrauch, Spielzeit, Abstürze, Koloniegröße und welche Workshop-Mods an waren. Dazu kommen Ladezeiten und die Schritte beim Einrichten eines Spiels: wie lange jeder dauerte und Fehler. Keine Namen oder Konten. Du kannst es in den Einstellungen ausschalten.</string>
     <string name="pd_dr_ask_yes">Teilen</string>
     <string name="pd_slow_title">Läuft es langsam? Probier den Akku-Modus</string>
     <string name="pd_slow_meta">Dein letztes Spiel lag im Schnitt bei %1$d fps und fiel bis auf %2$d. Der Akku-Modus begrenzt das Spiel auf 30 fps und beruhigt die Glaseffekte, das hält es auf den meisten Handys stabiler. Du kannst es jederzeit in den Einstellungen unter Leistung ändern.</string>
@@ -1315,7 +1315,7 @@
     <string name="pd_bw_title">Willkommen in der Beta!</string>
     <string name="pd_bw_meta">Deine Spiele helfen uns, Rimverse auf jedem Handy flüssig zu machen. Das Teilen, wie es läuft, ist an.</string>
     <string name="pd_bw_game">Wie es läuft</string>
-    <string name="pd_bw_game_meta">Bildrate, Speicherverbrauch, Abstürze, Spielzeit, Kolonie, Workshop-Mods</string>
+    <string name="pd_bw_game_meta">Bildrate, Speicherverbrauch, Abstürze, Spielzeit, Kolonie, Workshop-Mods, Ladezeiten, Einrichtungsschritte</string>
     <string name="pd_bw_phone">Dein Handy</string>
     <string name="pd_bw_phone_meta">Modell, Chip, Grafik, Speicher, Android</string>
     <string name="pd_bw_never">Nie geteilt</string>
@@ -1324,8 +1324,8 @@
     <string name="pd_bw_yes">An lassen</string>
     <string name="pd_bw_no">Ausschalten</string>
     <string name="pd_bw_off_done">Teilen ist aus</string>
-    <string name="pd_dm_title">Workshop-Mods in deinen Ergebnissen</string>
-    <string name="pd_dm_meta">Du teilst, wie das Spiel läuft. Die Ergebnisse können jetzt auch sagen, welche Workshop-Mods an waren. So wissen wir, welche auf Handys besser laufen sollen. Mods von anderswo werden nie geteilt.</string>
+    <string name="pd_dm_title">Neu in dem, was du teilst</string>
+    <string name="pd_dm_meta">Du teilst, wie das Spiel läuft. Die Ergebnisse können jetzt auch sagen, welche Workshop-Mods an waren. So wissen wir, welche auf Handys besser laufen sollen. Mods von anderswo werden nie geteilt. Auch neu: Ladezeiten und die Schritte beim Einrichten eines Spiels: wie lange jeder dauerte und Fehler.</string>
     <string name="pd_rate_title">Wie lief es?</string>
     <string name="pd_rate_meta">Ein Tippen sagt uns, wie sich das Spiel auf diesem Handy angefühlt hat.</string>
     <string name="pd_rate_good">🙂  Flüssig</string>
@@ -1718,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Wird nicht behoben</string>
     <string name="pd_rpi_last_game">Letztes Spiel</string>
     <string name="pd_rpi_last_game_val">Bildrate, Speicher und die letzten Bildschirme</string>
-    <string name="pd_set_share_setup">Einrichtung und Ladezeiten teilen</string>
-    <string name="pd_set_share_setup_meta">Welcher Einrichtungsschritt, wie lange er dauerte und Fehler. Keine Namen.</string>
     <string name="pd_perf_try">Neue Beschleunigungen testen</string>
     <string name="pd_perf_try_meta">Jedes zweite Spiel läuft ohne sie, damit wir vergleichen können.</string>
     <string name="pd_wd_title">Besseres Wort vorschlagen</string>
