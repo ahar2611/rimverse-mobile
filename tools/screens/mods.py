@@ -94,6 +94,36 @@ class Mods(Check):
         self.fact("%s: left over: %s" % (tag, self.app("cd %s && ls -A | grep ^.rd; ls -A ../../../cache/workshop_zips ../../../cache/anon_mod_work 2>/dev/null" % GAME, check=False).replace("\n", " ")))
         self.crashes(tag)
 
+    def rws(self):
+        return self.app('find files -name "*.rws" -exec ls -l {} + ; find files -name copy.part', check=False)
+
+    def play(self, tag):
+        self.sh("logcat -c", check=False)
+        self.start(wait=6)
+        tapped = self.tap("Play")
+        time.sleep(7)
+        self.fact("%s: Play %s, in front %s" % (tag, "tapped" if tapped else "NOT FOUND", self.front()))
+        self.fact("%s: log %s" % (tag, self.sh("logcat -d -v brief -s RimDroid/SaveBeforeMods:V", check=False).split("\n")[1:]))
+        self.stop()
+        for line in sorted(self.rws().split("\n")):
+            self.fact("%s: %s" % (tag, line.strip()[-120:]))
+
+    def saves(self, tag):
+        self.play(tag + " first start, the save has Lamps and the game Lamps and Furniture")
+        self.play(tag + " again, nothing changed")
+        self.app("f=$(find files -name ModsConfig.xml | head -1); sed -i /check.furniture/d $f", check=False)
+        self.play(tag + " Furniture off, the same save")
+        self.app('for f in $(find files -name New\\ Tidewater.rws | tr " " "?" | head -1); do echo "<!-- played on -->" >> "$f"; done', check=False)
+        self.app("f=$(find files -name ModsConfig.xml | head -1); sed -i /check.lamps/d $f", check=False)
+        self.play(tag + " played on, then Lamps off")
+        self.start("com.rimdroid.premium.PremiumActivity", "--es page colonies", wait=7)
+        self.shot(tag + "-colonies")
+        self.fact("%s: Backups %s" % (tag, self.tap("Backups")))
+        time.sleep(3)
+        self.shot(tag + "-backups")
+        self.fact("%s: list %s" % (tag, [t for t, _ in self.nodes() if t]))
+        self.crashes(tag)
+
     def run(self):
         self.prepare()
         self.look("m", "en", "up", "1.0")
@@ -138,6 +168,8 @@ class Mods(Check):
                 self.fact("%s: %s" % (tag, [n for n in self.nodes() if n[0]]))
                 self.sh("settings put system font_scale 1.0; cmd connectivity airplane-mode disable", check=False)
                 self.stop()
+            elif what == "saves":
+                self.saves(tag)
             elif what == "mods":
                 self.start(wait=5)
                 self.audit(tag, ["--es", "page", "mods"], "PremiumActivity", "mods")
