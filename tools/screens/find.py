@@ -110,7 +110,8 @@ class Find(Light):
             self.end_as("CRASH_NATIVE 20" if bad else "FINE")
             self.sh("logcat -c", check=False)
             self.tap("Play")
-            time.sleep(12)
+            time.sleep(10)
+            self.back()
             ran, disk = (self.pref("pd_run_mods") or "").split("\n"), self.mods()
             want = [m for m in OWN if m in s["on"] or m == UI or m.startswith(("ludeon", "brrainz"))]
             self.fact("%s game %d, %s: %d mods, %s; the game had the right ones %s; own list back %s" % (
@@ -180,7 +181,8 @@ class Find(Light):
         self.tap("Go on"); time.sleep(3)
         self.fact("== a memory kill is no answer")
         self.end_as("LOW_MEMORY 20")
-        self.tap("Play"); time.sleep(12)
+        self.tap("Play"); time.sleep(10)
+        self.back()
         self.show("3-memory")
         self.fact("games answered: %s" % self.search()["games"])
         self.tap("Stop the search"); time.sleep(3)

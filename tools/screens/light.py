@@ -71,7 +71,13 @@ class Light(Check):
         self.fact("%s: the game's mods %s, light %s" % (tag, (self.pref("pd_run_mods") or "").split("\n"), self.pref("pd_run_light")))
         self.fact("%s: %s" % (tag, [l[-170:] for l in self.sh("logcat -d -v brief -s RimDroid/CrashWatch:V", check=False).split("\n") if "ended" in l]))
         self.state(tag)
+        self.back()
+        self.state(tag + ", launcher open")
         self.card(tag)
+
+    def back(self):
+        """The launcher closes itself at Play: after a crash the phone's own screen is there, and the player taps the icon."""
+        self.start(wait=5)
 
     def card(self, tag):
         self.shot(tag)
