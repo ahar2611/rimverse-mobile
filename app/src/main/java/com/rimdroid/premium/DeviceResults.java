@@ -773,12 +773,20 @@ public final class DeviceResults {
             android.app.ActivityManager am = c.getSystemService(android.app.ActivityManager.class);
             android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
             am.getMemoryInfo(mi);
-            double gb = mi.totalMem / 1e9;
-            for (int s : new int[] { 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32 }) if (gb <= s) return s;
-            return (int) Math.ceil(gb);
+            return soldGb(mi.totalMem);
         } catch (Throwable t) {
             return -1;
         }
+    }
+
+    /**
+     * The size as sold for the memory Android has. Counted in 1024s, like the chips: Android always has less than the
+     * chips hold, but in thousands a 4 GB phone can come out as 4.1 and would pass for a 6 GB one.
+     */
+    static int soldGb(long total) {
+        double gb = total / (double) (1L << 30);
+        for (int s : new int[] { 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32 }) if (gb <= s) return s;
+        return (int) Math.ceil(gb);
     }
 
     private static String cap(String s) {
