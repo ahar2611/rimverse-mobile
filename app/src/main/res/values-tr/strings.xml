@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Tam</string>
     <string name="pd_set_haptics">Dokunsal geri bildirim</string>
     <string name="pd_set_haptics_sub">Uygulamada ve oyunda hafif titreşimler</string>
+    <string name="pd_set_small_pics">Daha küçük resimler</string>
+    <string name="pd_set_small_pics_meta">Daha az bellek kullanır; bitkiler biraz bulanık görünür. Sonraki açılıştan itibaren</string>
     <string name="pd_set_account">Hesap</string>
     <string name="pd_set_steam">Steam hesabı</string>
     <string name="pd_set_signed_in">Giriş yapıldı</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Steam ile giriş yap</string>
     <string name="pd_w_copy_meta">Linux için bir RimWorld 1.7 zip\'i seç (örneğin bir PC\'den kopyalanmış) ya da GOG\'un Linux yükleyicisini (.sh), birden fazlaysa bir zip içinde. Uygulama onu kopyalayıp yükler, bu yüzden dosya ve oyun için yer gerekir.</string>
     <string name="pd_w_copy_pick">Dosyayı seç</string>
+    <string name="pd_lm_title">Bu telefonda %1$d GB bellek (RAM) var</string>
+    <string name="pd_lm_msg">RimWorld\'ün iyi çalışması için yaklaşık %1$d GB gerekir. Daha azıyla yavaş olabilir ya da kendiliğinden kapanabilir. Yine de denersen, daha az bellek kullanan küçük resimlerle başlar.</string>
+    <string name="pd_lm_try">Yine de dene</string>
     <string name="pd_w_back">Geri</string>
     <string name="pd_w_approve_title">Steam uygulamasında onayla</string>
     <string name="pd_w_approve_meta">Telefonunda bir giriş isteği bekliyor.</string>
@@ -1298,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Çökmeden sonra kurtarma öner</string>
     <string name="pd_set_seamless">Kesintisiz başlatma</string>
     <string name="pd_set_share_results">Oyunun nasıl çalıştığını paylaş</string>
-    <string name="pd_set_share_results_meta">Telefon modeli, kare hızı, bellek kullanımı, çökmeler, oyun süresi ve Atölye modları. İsim yok.</string>
+    <string name="pd_set_share_results_meta">Telefon modeli, kare hızı, bellek kullanımı, çökmeler, oyun süresi, Atölye modları, yükleme süreleri ve kurulum adımları. İsim yok.</string>
     <string name="pd_dr_ask_title">Telefonunda nasıl çalıştığı paylaşılsın mı?</string>
-    <string name="pd_dr_ask_meta">Bu, bize ve diğer oyunculara oyunun hangi telefonlarda iyi çalıştığını gösterir. Bir oyundan sonra bu telefonun modelini, yongasını, belleğini ve Android sürümünü, ayrıca oyunun nasıl çalıştığını paylaşır: kare hızı, bellek kullanımı, oyun süresi, çökmeler, koloni büyüklüğü ve hangi Atölye modlarının açık olduğu. İsim ya da hesap yok. Ayarlar\'dan kapatabilirsin.</string>
+    <string name="pd_dr_ask_meta">Bu, bize ve diğer oyunculara oyunun hangi telefonlarda iyi çalıştığını gösterir. Bir oyundan sonra bu telefonun modelini, yongasını, belleğini ve Android sürümünü, ayrıca oyunun nasıl çalıştığını paylaşır: kare hızı, bellek kullanımı, oyun süresi, çökmeler, koloni büyüklüğü ve hangi Atölye modlarının açık olduğu. Yükleme sürelerini ve bir oyunu kurmanın adımlarını da paylaşır: her birinin ne kadar sürdüğü ve hatalar. İsim ya da hesap yok. Ayarlar\'dan kapatabilirsin.</string>
     <string name="pd_dr_ask_yes">Paylaş</string>
     <string name="pd_slow_title">Yavaş mı çalışıyor? Pil modunu dene</string>
     <string name="pd_slow_meta">Son oyunun ortalama %1$d fps\'ydi ve %2$d\'ye kadar düştü. Pil modu oyunu 30 fps ile sınırlar ve cam efektlerini sakinleştirir; bu, çoğu telefonda daha istikrarlı tutar. Ayarlar\'da Performans altından istediğin zaman değiştirebilirsin.</string>
@@ -1310,7 +1315,7 @@
     <string name="pd_bw_title">Betaya hoş geldin!</string>
     <string name="pd_bw_meta">Oyunların, Rimverse\'ü her telefonda akıcı yapmamıza yardım ediyor. Nasıl çalıştığını paylaşma açık.</string>
     <string name="pd_bw_game">Nasıl çalışıyor</string>
-    <string name="pd_bw_game_meta">Kare hızı, bellek kullanımı, çökmeler, oyun süresi, koloni, Atölye modları</string>
+    <string name="pd_bw_game_meta">Kare hızı, bellek kullanımı, çökmeler, oyun süresi, koloni, Atölye modları, yükleme süreleri, kurulum adımları</string>
     <string name="pd_bw_phone">Telefonun</string>
     <string name="pd_bw_phone_meta">Model, yonga, grafik, bellek, Android</string>
     <string name="pd_bw_never">Asla paylaşılmaz</string>
@@ -1319,8 +1324,8 @@
     <string name="pd_bw_yes">Açık kalsın</string>
     <string name="pd_bw_no">Kapat</string>
     <string name="pd_bw_off_done">Paylaşma kapalı</string>
-    <string name="pd_dm_title">Sonuçlarında Atölye modları</string>
-    <string name="pd_dm_meta">Oyunun nasıl çalıştığını paylaşıyorsun. Sonuçlar artık hangi Atölye modlarının açık olduğunu da söyleyebilir. Böylece telefonlarda hangilerinin daha iyi çalışması gerektiğini biliriz. Başka yerden gelen modlar asla paylaşılmaz.</string>
+    <string name="pd_dm_title">Paylaştıklarında yenilik var</string>
+    <string name="pd_dm_meta">Oyunun nasıl çalıştığını paylaşıyorsun. Sonuçlar artık hangi Atölye modlarının açık olduğunu da söyleyebilir. Böylece telefonlarda hangilerinin daha iyi çalışması gerektiğini biliriz. Başka yerden gelen modlar asla paylaşılmaz. Yükleme süreleri ve bir oyunu kurmanın adımları da yeni: her birinin ne kadar sürdüğü ve hatalar.</string>
     <string name="pd_rate_title">Nasıl çalıştı?</string>
     <string name="pd_rate_meta">Tek dokunuş, oyunun bu telefonda nasıl hissettirdiğini bize söyler.</string>
     <string name="pd_rate_good">🙂  Akıcı</string>
@@ -1330,6 +1335,15 @@
     <string name="pd_rate_bad_title">İyi olmadığı için üzgünüz</string>
     <string name="pd_rate_bad_meta">Neyin kötü hissettirdiğini bize anlatır mısın? Bir iki satır çok yardımcı olur.</string>
     <string name="pd_rate_bad_tell">Anlat</string>
+    <string name="pd_stop_title">Neden bıraktın?</string>
+    <string name="pd_stop_meta">Kısa bir oyundu. Tek dokunuş bize neyi düzelteceğimizi söyler. Yalnızca bir kez soruyoruz.</string>
+    <string name="pd_stop_slow">Çok yavaş</string>
+    <string name="pd_stop_small">Okunamayacak kadar küçük</string>
+    <string name="pd_stop_lost">Bir şeyi bulamadım</string>
+    <string name="pd_stop_look">Sadece bakıyordum</string>
+    <string name="pd_stop_slow_meta">Pil modu oyunu 30 fps ile sınırlar ve cam efektlerini sakinleştirir; bu, çoğu telefonda daha istikrarlı tutar. Ayarlar\'da Performans altından istediğin zaman değiştirebilirsin.</string>
+    <string name="pd_stop_small_meta">Her şeyi Mobile UI ayarlarından büyütebilirsin: Görünüm > Arayüz boyutu.</string>
+    <string name="pd_stop_lost_meta">Ne arıyordun? Bir iki satır çok yardımcı olur.</string>
     <string name="pd_crash_send">Ne olduğunu gönder</string>
     <string name="pd_crash_send_meta">Oyun günlüğü ve çökme ayrıntıları Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider</string>
     <string name="pd_crash_sent">Çökme gönderildi. Teşekkürler!</string>
@@ -1704,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Düzeltilmeyecek</string>
     <string name="pd_rpi_last_game">Son oyun</string>
     <string name="pd_rpi_last_game_val">Kare hızı, bellek ve son ekranlar</string>
-    <string name="pd_set_share_setup">Kurulumu ve yükleme sürelerini paylaş</string>
-    <string name="pd_set_share_setup_meta">Hangi kurulum adımı, ne kadar sürdüğü ve hatalar. İsim yok.</string>
     <string name="pd_perf_try">Yeni hızlandırmaları dene</string>
     <string name="pd_perf_try_meta">Karşılaştırabilelim diye iki oyundan biri onlarsız çalışır.</string>
     <string name="pd_wd_title">Daha iyi bir kelime öner</string>

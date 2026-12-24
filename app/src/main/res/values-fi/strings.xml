@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Kaikki</string>
     <string name="pd_set_haptics">Haptiikka</string>
     <string name="pd_set_haptics_sub">Kevyet tärähdykset sovelluksessa ja pelissä</string>
+    <string name="pd_set_small_pics">Pienemmät kuvat</string>
+    <string name="pd_set_small_pics_meta">Vie vähemmän muistia; kasvit näyttävät hieman epätarkoilta. Seuraavasta käynnistyksestä alkaen</string>
     <string name="pd_set_account">Tili</string>
     <string name="pd_set_steam">Steam-tili</string>
     <string name="pd_set_signed_in">Kirjautunut</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Kirjaudu Steamilla</string>
     <string name="pd_w_copy_meta">Valitse RimWorld 1.7:n Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelma (.sh), tai useampi zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
     <string name="pd_w_copy_pick">Valitse tiedosto</string>
+    <string name="pd_lm_title">Tässä puhelimessa on %1$d Gt muistia (RAM)</string>
+    <string name="pd_lm_msg">RimWorld tarvitsee noin %1$d Gt toimiakseen hyvin. Vähemmällä se voi olla hidas tai sulkeutua itsestään. Jos kokeilet silti, se käynnistyy pienemmillä kuvilla, jotka vievät vähemmän muistia.</string>
+    <string name="pd_lm_try">Kokeile silti</string>
     <string name="pd_w_back">Takaisin</string>
     <string name="pd_w_approve_title">Hyväksy Steam-sovelluksessa</string>
     <string name="pd_w_approve_meta">Kirjautumispyyntö odottaa puhelimessasi.</string>
@@ -1298,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Tarjoa palautusta kaatumisen jälkeen</string>
     <string name="pd_set_seamless">Saumaton käynnistys</string>
     <string name="pd_set_share_results">Jaa, miten peli toimii</string>
-    <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset, peliaika ja Workshop-modit. Ei nimiä.</string>
+    <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, Workshop-modit, latausajat ja käyttöönoton vaiheet. Ei nimiä.</string>
     <string name="pd_dr_ask_title">Jaetaanko, miten peli toimii puhelimessasi?</string>
-    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja päällä olleet Workshop-modit. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
+    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja päällä olleet Workshop-modit. Se jakaa myös latausajat ja pelin käyttöönoton vaiheet: kauanko kukin kesti ja virheet. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
     <string name="pd_dr_ask_yes">Jaa</string>
     <string name="pd_slow_title">Toimiiko hitaasti? Kokeile Akku-tilaa</string>
     <string name="pd_slow_meta">Viime pelisi keskiarvo oli %1$d fps ja alin %2$d. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
@@ -1310,7 +1315,7 @@
     <string name="pd_bw_title">Tervetuloa betaan!</string>
     <string name="pd_bw_meta">Pelisi auttavat meitä tekemään Rimversesta sulavan joka puhelimella. Toimivuuden jakaminen on päällä.</string>
     <string name="pd_bw_game">Miten peli toimii</string>
-    <string name="pd_bw_game_meta">Ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, siirtokunta, Workshop-modit</string>
+    <string name="pd_bw_game_meta">Ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, siirtokunta, Workshop-modit, latausajat, käyttöönoton vaiheet</string>
     <string name="pd_bw_phone">Puhelimesi</string>
     <string name="pd_bw_phone_meta">Malli, piiri, grafiikka, muisti, Android</string>
     <string name="pd_bw_never">Ei koskaan jaeta</string>
@@ -1319,8 +1324,8 @@
     <string name="pd_bw_yes">Pidä päällä</string>
     <string name="pd_bw_no">Poista käytöstä</string>
     <string name="pd_bw_off_done">Jakaminen on pois päältä</string>
-    <string name="pd_dm_title">Workshop-modit tuloksissasi</string>
-    <string name="pd_dm_meta">Jaat, miten peli toimii. Nyt tulokset voivat kertoa myös, mitkä Workshop-modit olivat päällä, jotta tiedämme, minkä pitää toimia puhelimissa paremmin. Muualta tulleita modeja ei jaeta koskaan.</string>
+    <string name="pd_dm_title">Uutta siinä, mitä jaat</string>
+    <string name="pd_dm_meta">Jaat, miten peli toimii. Nyt tulokset voivat kertoa myös, mitkä Workshop-modit olivat päällä, jotta tiedämme, minkä pitää toimia puhelimissa paremmin. Muualta tulleita modeja ei jaeta koskaan. Uutta ovat myös latausajat ja pelin käyttöönoton vaiheet: kauanko kukin kesti ja virheet.</string>
     <string name="pd_rate_title">Miten peli toimi?</string>
     <string name="pd_rate_meta">Yksi napautus kertoo meille, miltä peli tuntui tässä puhelimessa.</string>
     <string name="pd_rate_good">🙂  Sulavasti</string>
@@ -1330,6 +1335,15 @@
     <string name="pd_rate_bad_title">Harmi, ettei se toiminut hyvin</string>
     <string name="pd_rate_bad_meta">Haluatko kertoa, mikä tuntui oudolta? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_rate_bad_tell">Kerro meille</string>
+    <string name="pd_stop_title">Miksi lopetit?</string>
+    <string name="pd_stop_meta">Se oli lyhyt peli. Yksi napautus kertoo meille, mitä korjata. Kysymme vain kerran.</string>
+    <string name="pd_stop_slow">Liian hidas</string>
+    <string name="pd_stop_small">Liian pientä luettavaksi</string>
+    <string name="pd_stop_lost">En löytänyt jotain</string>
+    <string name="pd_stop_look">Katselin vain</string>
+    <string name="pd_stop_slow_meta">Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
+    <string name="pd_stop_small_meta">Voit suurentaa kaikkea Mobile UI -asetuksista: Ulkoasu > UI:n koko.</string>
+    <string name="pd_stop_lost_meta">Mitä etsit? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_crash_send">Lähetä, mitä tapahtui</string>
     <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät Discordiimme, täydet lokit vain kehittäjille</string>
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
@@ -1704,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Ei korjata</string>
     <string name="pd_rpi_last_game">Viimeisin peli</string>
     <string name="pd_rpi_last_game_val">Ruudunpäivitys, muisti ja viimeiset näkymät</string>
-    <string name="pd_set_share_setup">Jaa käyttöönotto ja latausajat</string>
-    <string name="pd_set_share_setup_meta">Mikä käyttöönoton vaihe, kauanko se kesti ja virheet. Ei nimiä.</string>
     <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
     <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
     <string name="pd_wd_title">Ehdota parempaa sanaa</string>

@@ -150,11 +150,14 @@ public final class DotnetEngine {
             tpa.append((ours != null && ours.isFile() ? ours.getCanonicalFile() : f).getAbsolutePath());
         }
         int gameCount = 0;
-        retargetX64Assemblies(game);
-        DotnetPatcher.patchPlatformChecks(game);
-        DotnetPatcher.gpuTextureEncoder(game, !bcConversion(gi));
-        DotnetPatcher.laxGameAssembly(game);
-        patchMods(game);
+        long from = android.os.SystemClock.uptimeMillis();
+        long apk = apkStamp(context);
+        CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
+                apk == 0 ? null : "1 " + apk + " bc" + bcConversion(gi), CheckedFiles.DISK);
+        patchGame(game, checked, !bcConversion(gi));
+        patchMods(game, checked);
+        checked.save();
+        Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms");
         File[] gameFiles = game.listFiles();
         // Precompiled copies (PrecompiledGame, a test switch): each used only while it matches the
         // file it was compiled from, which the patchers above have just brought up to date.
@@ -186,6 +189,29 @@ public final class DotnetEngine {
         // the system's ICU.
         props.add(new String[] { "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization", "true" });
         return props;
+    }
+
+    /** The game's own assemblies, all of them or none: the steps read each other's files and the .rdorig originals. */
+    static void patchGame(File game, CheckedFiles checked, boolean gpuEncoder) {
+        List<File> files = gameAssemblies(game);
+        boolean known = !files.isEmpty();
+        for (File f : files) known &= checked.known(f);
+        if (known) return;
+        retargetX64Assemblies(game);
+        DotnetPatcher.patchPlatformChecks(game);
+        DotnetPatcher.gpuTextureEncoder(game, gpuEncoder);
+        DotnetPatcher.laxGameAssembly(game);
+        for (File f : gameAssemblies(game)) checked.done(f);   // listed again: an original may have been set aside
+    }
+
+    private static List<File> gameAssemblies(File game) {
+        List<File> out = new ArrayList<>();
+        File[] files = game.listFiles();
+        if (files != null) for (File f : files) {
+            String n = f.getName();
+            if (n.endsWith(".dll") || n.endsWith(".dll.rdorig")) out.add(f);
+        }
+        return out;
     }
 
     /**
@@ -254,7 +280,8 @@ public final class DotnetEngine {
     }
 
     /**
-     * Mods on RimWorld 1.7, before every launch (idempotent; a re-downloaded mod is handled again):
+     * Mods on RimWorld 1.7, before every launch (idempotent; only files that are new or changed since their last check, so a
+     * re-downloaded mod is handled again):
      * <ul>
      * <li>x64-marked IL-only assemblies (CameraPlus and others) are retargeted like the game's own:
      *   stock .NET refuses them on ARM64 ("assembly architecture is not compatible"); the game's
@@ -268,27 +295,67 @@ public final class DotnetEngine {
      *   game's runtime allows (DotnetPatcher.laxMetadata; Harmony and MonoMod are left alone).</li>
      * </ul>
      */
-    static void patchMods(File game) {
+    static void patchMods(File game, CheckedFiles checked) {
         File mods = new File(game, "Mods");
         if (!mods.isDirectory()) return;
+        List<File> all = new ArrayList<>(), work = new ArrayList<>();
+        assemblies(mods, all);
+        for (File f : all) {
+            // A sealed DLL (Lunar) also counts as changed when only its seal did.
+            File seal = seal(f);
+            boolean known = checked.known(f);
+            if (seal.isFile()) known &= checked.known(seal);
+            if (!known) work.add(f);
+        }
+        // Each file by itself, so several at once: the first start with many mods reads them all.
+        int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 1));
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(Math.min(threads, Math.max(1, work.size())));
+        for (File f : work) pool.execute(() -> {
+            try {
+                String n = f.getName();
+                retargetX64(f, false);
+                boolean read = n.equals("0Harmony.dll") || n.startsWith("MonoMod") ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
+                resealLunar(f, mods);
+                if (!read) return;   // couldn't be read or written: try again next time
+                checked.done(f);
+                if (seal(f).isFile()) checked.done(seal(f));
+            } catch (Throwable t) {   // one bad file must not end the app
+                Log.w(TAG, "cannot check " + f, t);
+            }
+        });
+        pool.shutdown();
+        try {
+            while (!pool.awaitTermination(1, java.util.concurrent.TimeUnit.MINUTES)) Log.i(TAG, "still checking the mods' assemblies");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        Log.i(TAG, "mods: " + all.size() + " assemblies, " + work.size() + " new or changed");
+    }
+
+    /** Folders of a mod with nothing but pictures, sounds and texts: most of its files. */
+    private static final Set<String> NO_CODE = new HashSet<>(java.util.Arrays.asList("textures", "sounds", "languages", ".git"));
+    /** Never folders, so not asked: one question to the disk less for each of thousands of files. */
+    private static final Set<String> PLAIN_FILES = new HashSet<>(java.util.Arrays.asList("xml", "png", "dds", "jpg", "txt", "cs", "pdb", "ogg", "wav", "md"));
+
+    /** Every DLL under a folder. */
+    static void assemblies(File dir, List<File> out) {
         java.util.ArrayDeque<File> dirs = new java.util.ArrayDeque<>();
-        dirs.add(mods);
-        int seen = 0;
+        dirs.add(dir);
         while (!dirs.isEmpty()) {
             File[] list = dirs.poll().listFiles();
             if (list == null) continue;
             for (File f : list) {
-                if (f.isDirectory()) { dirs.add(f); continue; }
-                String n = f.getName();
-                if (!n.toLowerCase(Locale.ROOT).endsWith(".dll")) continue;
-                seen++;
-                retargetX64(f, false);
-                if (n.equals("0Harmony.dll") || n.startsWith("MonoMod")) hideAndroidFromMonoMod(f);
-                else DotnetPatcher.laxModAssembly(f);
-                resealLunar(f, mods);
+                String n = f.getName().toLowerCase(Locale.ROOT);
+                if (NO_CODE.contains(n) || PLAIN_FILES.contains(n.substring(n.lastIndexOf('.') + 1)) && n.indexOf('.') > 0) continue;
+                if (f.isDirectory()) dirs.add(f);
+                else if (n.endsWith(".dll")) out.add(f);
             }
         }
-        Log.i(TAG, "mods: " + seen + " assemblies checked");
+    }
+
+    private static File seal(File dll) {
+        String n = dll.getName();
+        return new File(dll.getParentFile(), n.substring(0, n.length() - 4) + ".lfc");
     }
 
     /**
@@ -300,8 +367,7 @@ public final class DotnetEngine {
      */
     private static void resealLunar(File dll, File mods) {
         try {
-            String n = dll.getName();
-            File lfc = new File(dll.getParentFile(), n.substring(0, n.length() - 4) + ".lfc");
+            File lfc = seal(dll);
             if (!lfc.isFile() || lfc.length() != 16) return;
             File root = dll.getParentFile();   // the mod's own folder: the one right under Mods
             while (root != null && root.getParentFile() != null && !root.getParentFile().equals(mods))
@@ -333,7 +399,8 @@ public final class DotnetEngine {
     private static final byte[] BUILD_PROP = "/system/build.prop".getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
     private static final byte[] NO_PATH = "/system/build.none".getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
 
-    private static void hideAndroidFromMonoMod(File f) {
+    /** False if the file couldn't be read or written. */
+    private static boolean hideAndroidFromMonoMod(File f) {
         try {
             byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
             int n = 0;
@@ -344,11 +411,13 @@ public final class DotnetEngine {
                 n++;
                 i += BUILD_PROP.length - 1;
             }
-            if (n == 0) return;
+            if (n == 0) return true;
             java.nio.file.Files.write(f.toPath(), b);
             Log.i(TAG, "MonoMod in " + f.getPath() + " now sees Linux (" + n + ")");
+            return true;
         } catch (IOException e) {
             Log.w(TAG, "cannot patch " + f.getName() + ": " + e);
+            return false;
         }
     }
 

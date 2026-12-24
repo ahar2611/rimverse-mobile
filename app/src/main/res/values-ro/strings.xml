@@ -1027,6 +1027,8 @@
     <string name="pd_set_hud_full">Complet</string>
     <string name="pd_set_haptics">Vibrații</string>
     <string name="pd_set_haptics_sub">Atingeri ușoare în aplicație și în joc</string>
+    <string name="pd_set_small_pics">Imagini mai mici</string>
+    <string name="pd_set_small_pics_meta">Consumă mai puțină memorie; plantele sunt puțin neclare. De la următoarea pornire</string>
     <string name="pd_set_account">Cont</string>
     <string name="pd_set_steam">Cont Steam</string>
     <string name="pd_set_signed_in">Conectat</string>
@@ -1075,6 +1077,9 @@
     <string name="pd_w_form_title">Conectare cu Steam</string>
     <string name="pd_w_copy_meta">Alege un zip cu RimWorld 1.7 pentru Linux (copiat de pe un PC, de exemplu) sau programul de instalare Linux de la GOG (.sh), ori mai multe într-un zip. Aplicația îl copiază și îl instalează, așa că are nevoie de spațiu pentru fișier și pentru joc.</string>
     <string name="pd_w_copy_pick">Alege fișierul</string>
+    <string name="pd_lm_title">Acest telefon are %1$d GB de memorie RAM</string>
+    <string name="pd_lm_msg">RimWorld are nevoie de circa %1$d GB ca să meargă bine. Cu mai puțin, poate fi lent sau se poate închide singur. Dacă încerci totuși, pornește cu imagini mai mici, care consumă mai puțină memorie.</string>
+    <string name="pd_lm_try">Încearcă totuși</string>
     <string name="pd_w_back">Înapoi</string>
     <string name="pd_w_approve_title">Aprobă în aplicația Steam</string>
     <string name="pd_w_approve_meta">O cerere de conectare te așteaptă pe telefon.</string>
@@ -1324,9 +1329,9 @@
     <string name="pd_set_crash_recovery">Oferă recuperare după o închidere neașteptată</string>
     <string name="pd_set_seamless">Pornire fără întreruperi</string>
     <string name="pd_set_share_results">Trimite cum rulează jocul</string>
-    <string name="pd_set_share_results_meta">Modelul telefonului, cadre, memorie folosită, închideri neașteptate, timp de joc și moduri din Workshop. Fără nume.</string>
+    <string name="pd_set_share_results_meta">Modelul telefonului, cadre, memorie folosită, închideri neașteptate, timp de joc, moduri din Workshop, timpi de încărcare și pași din configurare. Fără nume.</string>
     <string name="pd_dr_ask_title">Trimiți cum rulează pe telefonul tău?</string>
-    <string name="pd_dr_ask_meta">Ne ajută pe noi și pe alți jucători să știm pe ce telefoane merge bine jocul. După un joc, trimite modelul, cipul, memoria și versiunea Android ale acestui telefon și cum a mers jocul: cadre, memorie folosită, timp de joc, închideri neașteptate, mărimea coloniei și ce moduri din Workshop erau pornite. Fără nume sau conturi. Poți opri asta din Setări.</string>
+    <string name="pd_dr_ask_meta">Ne ajută pe noi și pe alți jucători să știm pe ce telefoane merge bine jocul. După un joc, trimite modelul, cipul, memoria și versiunea Android ale acestui telefon și cum a mers jocul: cadre, memorie folosită, timp de joc, închideri neașteptate, mărimea coloniei și ce moduri din Workshop erau pornite. Trimite și timpii de încărcare și pașii din configurarea unui joc, cu cât a durat fiecare și erorile. Fără nume sau conturi. Poți opri asta din Setări.</string>
     <string name="pd_dr_ask_yes">Trimite</string>
     <string name="pd_slow_title">Merge greu? Încearcă modul Baterie</string>
     <string name="pd_slow_meta">Ultimul tău joc a avut în medie %1$d fps și a coborât la %2$d. Modul Baterie limitează jocul la 30 fps și calmează efectele de sticlă, ceea ce îl face mai stabil pe majoritatea telefoanelor. Îl poți schimba oricând din Setări, la Performanță.</string>
@@ -1336,7 +1341,7 @@
     <string name="pd_bw_title">Bun venit în beta!</string>
     <string name="pd_bw_meta">Jocurile tale ne ajută să facem Rimverse fluid pe orice telefon. Trimiterea datelor despre cum rulează e pornită.</string>
     <string name="pd_bw_game">Cum rulează</string>
-    <string name="pd_bw_game_meta">Cadre, memorie folosită, închideri neașteptate, timp de joc, colonie, moduri din Workshop</string>
+    <string name="pd_bw_game_meta">Cadre, memorie folosită, închideri neașteptate, timp de joc, colonie, moduri din Workshop, timpi de încărcare, pași din configurare</string>
     <string name="pd_bw_phone">Telefonul tău</string>
     <string name="pd_bw_phone_meta">Model, cip, grafică, memorie, Android</string>
     <string name="pd_bw_never">Nu se trimit niciodată</string>
@@ -1345,8 +1350,8 @@
     <string name="pd_bw_yes">Lasă pornit</string>
     <string name="pd_bw_no">Oprește</string>
     <string name="pd_bw_off_done">Trimiterea e oprită</string>
-    <string name="pd_dm_title">Modurile din Workshop în rezultatele tale</string>
-    <string name="pd_dm_meta">Trimiți cum rulează jocul. Acum rezultatele pot spune și ce moduri din Workshop erau pornite, ca să știm care trebuie să meargă mai bine pe telefoane. Modurile din alte locuri nu sunt trimise niciodată.</string>
+    <string name="pd_dm_title">Noutăți în ce trimiți</string>
+    <string name="pd_dm_meta">Trimiți cum rulează jocul. Acum rezultatele pot spune și ce moduri din Workshop erau pornite, ca să știm care trebuie să meargă mai bine pe telefoane. Modurile din alte locuri nu sunt trimise niciodată. Tot nou: timpii de încărcare și pașii din configurarea unui joc, cu cât a durat fiecare și erorile.</string>
     <string name="pd_rate_title">Cum a mers?</string>
     <string name="pd_rate_meta">O atingere ne spune cum s-a simțit jocul pe acest telefon.</string>
     <string name="pd_rate_good">🙂  Fluid</string>
@@ -1356,6 +1361,15 @@
     <string name="pd_rate_bad_title">Ne pare rău că n-a mers bine</string>
     <string name="pd_rate_bad_meta">Vrei să ne spui ce n-a fost în regulă? Un rând sau două ajută mult.</string>
     <string name="pd_rate_bad_tell">Spune-ne</string>
+    <string name="pd_stop_title">De ce te-ai oprit?</string>
+    <string name="pd_stop_meta">A fost un joc scurt. O atingere ne spune ce să reparăm. Întrebăm o singură dată.</string>
+    <string name="pd_stop_slow">Prea lent</string>
+    <string name="pd_stop_small">Prea mic de citit</string>
+    <string name="pd_stop_lost">N-am găsit ceva</string>
+    <string name="pd_stop_look">Doar mă uitam</string>
+    <string name="pd_stop_slow_meta">Modul Baterie limitează jocul la 30 fps și calmează efectele de sticlă, ceea ce îl face mai stabil pe majoritatea telefoanelor. Îl poți schimba oricând din Setări, la Performanță.</string>
+    <string name="pd_stop_small_meta">Poți mări totul în setările Mobile UI: Aspect > Mărimea UI.</string>
+    <string name="pd_stop_lost_meta">Ce căutai? Un rând sau două ajută mult.</string>
     <string name="pd_crash_send">Trimite ce s-a întâmplat</string>
     <string name="pd_crash_send_meta">Jurnalul jocului și detaliile închiderii ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>
@@ -1752,8 +1766,6 @@
     <string name="pd_rb_wont_fix">Nu va fi rezolvat</string>
     <string name="pd_rpi_last_game">Ultimul joc</string>
     <string name="pd_rpi_last_game_val">Cadre, memorie și ultimele ecrane</string>
-    <string name="pd_set_share_setup">Trimite configurarea și timpii de încărcare</string>
-    <string name="pd_set_share_setup_meta">Ce pas din configurare, cât a durat și erorile. Fără nume.</string>
     <string name="pd_perf_try">Încearcă accelerări noi</string>
     <string name="pd_perf_try_meta">Un joc da, unul nu rulează fără ele, ca să putem compara.</string>
     <string name="pd_wd_title">Sugerează un cuvânt mai bun</string>

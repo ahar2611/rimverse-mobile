@@ -124,6 +124,8 @@
     <string name="pd_set_hud_full">Completo</string>
     <string name="pd_set_haptics">Vibración</string>
     <string name="pd_set_haptics_sub">Toques suaves en la app y el juego</string>
+    <string name="pd_set_small_pics">Imágenes más pequeñas</string>
+    <string name="pd_set_small_pics_meta">Gasta menos memoria; las plantas se ven algo borrosas. Desde el próximo inicio</string>
     <string name="pd_set_account">Cuenta</string>
     <string name="pd_set_steam">Cuenta de Steam</string>
     <string name="pd_set_signed_in">Sesión iniciada</string>
@@ -171,6 +173,9 @@
     <string name="pd_w_form_title">Iniciar sesión con Steam</string>
     <string name="pd_w_copy_meta">Elige un zip de RimWorld 1.7 para Linux (copiado de una PC, por ejemplo) o el instalador de GOG para Linux (.sh), o varios en un zip. La app lo copia y lo instala, así que necesita espacio para el archivo y para el juego.</string>
     <string name="pd_w_copy_pick">Elegir el archivo</string>
+    <string name="pd_lm_title">Este teléfono tiene %1$d GB de memoria RAM</string>
+    <string name="pd_lm_msg">RimWorld necesita unos %1$d GB para ir bien. Con menos, puede ir lento o cerrarse solo. Si lo pruebas de todos modos, empieza con imágenes más pequeñas, que gastan menos memoria.</string>
+    <string name="pd_lm_try">Probar de todos modos</string>
     <string name="pd_w_back">Atrás</string>
     <string name="pd_w_approve_title">Aprueba en la app de Steam</string>
     <string name="pd_w_approve_meta">Hay una solicitud de inicio de sesión esperando en tu teléfono.</string>

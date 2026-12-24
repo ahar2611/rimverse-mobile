@@ -41,6 +41,7 @@ final class CrashWatch {
     private static final String KEY_OPEN_AT = "pd_crash_open_at";
     private static final String KEY_OPEN_BAD = "pd_crash_open_bad";
     private static final String KEY_OPEN_QUIET = "pd_crash_open_quiet";   // "Send what happened" was turned off for it
+    private static final String KEY_OPEN_PICTURES = "pd_crash_open_pictures";   // it has the "Smaller pictures" switch
     private static final String KEY_OPEN_CAUSE = "pd_crash_open_cause";   // a Cause's name
     /** How the phone limited us in the background when Play was tapped ({@link BackgroundLimit}): of the
      *  running game, the one just ended, and the last one that crashed (for its report). */
@@ -122,7 +123,7 @@ final class CrashWatch {
     static void started(Context c, GameInstance gi) {
         prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
                 .putString(KEY_BACKGROUND, BackgroundLimit.state(c))
-                .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply();
+                .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).remove(KEY_OPEN_PICTURES).apply();
     }
 
     /** How the phone limited us in the game just ended, once ({@link BackgroundLimit}); null when unknown. */
@@ -136,12 +137,21 @@ final class CrashWatch {
     static String crashBackground() { return prefs().getString(KEY_CRASH_BACKGROUND, null); }
 
     /** The player closed the crash sheet, whichever way: it doesn't come back. */
-    static void answered() { prefs().edit().remove(KEY_OPEN).remove(KEY_OPEN_QUIET).apply(); }
+    static void answered() { prefs().edit().remove(KEY_OPEN).remove(KEY_OPEN_QUIET).remove(KEY_OPEN_PICTURES).apply(); }
 
-    /** The sheet's send switch, kept until it is closed: a sheet the turning screen brings back stays off. */
-    static boolean sends() { return !prefs().getBoolean(KEY_OPEN_QUIET, false); }
+    /** The sheet's send switch, kept until it is closed: a sheet the turning screen brings back stays off. Off at first in the test app. */
+    static boolean sends() { return !prefs().getBoolean(KEY_OPEN_QUIET, TestApp.ON); }
 
     static void setSends(boolean on) { prefs().edit().putBoolean(KEY_OPEN_QUIET, !on).apply(); }
+
+    /**
+     * Whether the sheet has the "Smaller pictures" switch: only when they aren't small yet, but once it had
+     * it, it keeps it. Otherwise it was gone after switching it on and turning the phone.
+     */
+    static boolean offersPictures(boolean smallNow) {
+        if (!smallNow) prefs().edit().putBoolean(KEY_OPEN_PICTURES, true).apply();
+        return !smallNow || prefs().getBoolean(KEY_OPEN_PICTURES, false);
+    }
 
     /**
      * The crash whose sheet still waits for an answer, or null. Back from the game Android can build Home
