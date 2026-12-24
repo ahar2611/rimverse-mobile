@@ -71,6 +71,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native int nativeGetModFlags();
     private static native void nativePushAction(int action);
     private static native void nativeSetTouchHold(int holding, float x, float y);
+    private static native void nativeSetFingerWay(int moved, float x, float y);
     private static native void nativeSetSafeInsets(int left, int top, int right, int bottom);
     /** The camera hole on one side (0 left, 1 top, 2 right, 3 bottom), in buffer pixels from the top left; w 0 = none. */
     private static native void nativeSetCutoutRect(int side, int x, int y, int w, int h);
@@ -1792,6 +1793,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private int answersBefore;
         private long sawBy;
         private boolean liftUntold;
+        // This touch has left the spot it landed on. The press waits there with the pointer, so the mod can't see
+        // from them which way the finger goes, and a swipe up or down over a slider moved the slider instead of
+        // the list (S25, 2026-12-24): it is told where the finger is.
+        private boolean onItsWay;
         private final Runnable follow = () -> {
             if (!this.heldBack) return;
             if (!gameSaw()) { ui.postDelayed(this.follow, 8); return; }
@@ -1909,6 +1914,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { nativeSetTouchHold(0, gx(lastX), gy(lastY)); } catch (UnsatisfiedLinkError ignored) {}
         }
 
+        /** The finger is on its way, and here now: told before the press goes out. */
+        private void fingerAt(float x, float y) {
+            onItsWay = true;
+            try { nativeSetFingerWay(1, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+        }
+
         /** The drag of a finger that may pan: its button once the game knows what lies under it. */
         private void pressOnceKnown() {
             pending = false;
@@ -1945,6 +1956,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Asked here too: with the finger up the mod takes the pointer off the screen.
             flickOnWindow = (placingMode() & 3) == 3;
             lastX = x; lastY = y;
+            fingerAt(x, y);
             return true;
         }
 
@@ -2036,6 +2048,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     placeMode = placingMode() & 3;
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
                     downX = x; downY = y;                     // the clicks carry the finger's position
+                    onItsWay = false;
+                    try { nativeSetFingerWay(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
                     downMs = android.os.SystemClock.uptimeMillis();
                     // Always move the game's pointer immediately on finger down so hover state updates
                     // before ACTION_UP (Waylith/ImGui widgets ignore clicks if hover + down + up share 1 frame).
@@ -2099,11 +2113,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         break;
                     }
                     if (rightClicked) break;
+                    if (onItsWay) fingerAt(x, y);
                     if (longHeld) {
                         // Dragging after the buzz: the left button from where the finger landed, so the
                         // game draws its selection box.
                         lastX = x; lastY = y;
-                        if (!pressed && placeMode != 1 && Math.hypot(x - downX, y - downY) > dp(8)) pressThenFollow(0);
+                        if (!pressed && placeMode != 1 && Math.hypot(x - downX, y - downY) > dp(8)) {
+                            fingerAt(x, y);
+                            pressThenFollow(0);
+                        }
                         if (pressed && !heldBack) pointerTo(x, y);
                         break;
                     }
@@ -2123,6 +2141,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     if (pending && Math.hypot(x - downX, y - downY) > dp(placeMode == 2 ? 6 : 12)) {
                         ui.removeCallbacks(longPress);
                         lastX = x; lastY = y;
+                        fingerAt(x, y);
                         if (placeMode == 2) press(0); else if (dragPan) pressOnceKnown(); else pressThenFollow(0);
                     }
                     if (heldBack) { lastX = x; lastY = y; break; }   // the pointer stays where the finger landed

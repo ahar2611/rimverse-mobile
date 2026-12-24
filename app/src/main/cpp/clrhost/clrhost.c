@@ -112,6 +112,9 @@ static int g_action_q[ACTION_Q_CAP];
 static int g_action_head = 0, g_action_tail = 0;
 static int g_touch_holding = 0;
 static float g_touch_x = 0.0f, g_touch_y = 0.0f;
+// The same touch once it has left the spot it landed on (1), and where the finger is by then.
+static int g_finger_moved = 0;
+static float g_finger_x = 0.0f, g_finger_y = 0.0f;
 static int g_safe_left = 0, g_safe_top = 0, g_safe_right = 0, g_safe_bottom = 0;
 // The display cutout's own rect per side (0 left, 1 top, 2 right, 3 bottom): x, y, w, h in buffer
 // pixels from the top left; w or h 0 = no cutout on that side.
@@ -129,8 +132,8 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on);
 // 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
-// (No number: rd_clr_set_screen_tag, X9 stutters by screen, and rd_clr_set_game_state, what was going on
-// before a crash; the mod finds them by their symbols.)
+// (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
+// before a crash, and rd_clr_get_finger_way, which way a drag goes; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -553,6 +556,18 @@ __attribute__((visibility("default"))) void rd_clr_get_touch_hold(int* holding, 
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// Which way the finger goes: a drag's press arrives where the finger landed and the pointer waits there with it
+// (ClrActivity.TouchInput). 1 once the finger has left that spot, for a tap 0; x and y are where it is, or was
+// when it lifted, in buffer pixels from the top left. Both stay until the next finger lands.
+__attribute__((visibility("default"))) int rd_clr_get_finger_way(float* x, float* y) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int moved = g_finger_moved;
+    if (x) *x = g_finger_x;
+    if (y) *y = g_finger_y;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return moved;
+}
+
 __attribute__((visibility("default"))) void rd_clr_get_safe_insets(int* left, int* top, int* right, int* bottom) {
     pthread_mutex_lock(&g_bridge_lock);
     if (left) *left = g_safe_left;
@@ -605,6 +620,16 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetTouchHold(JNIEnv* 
     g_touch_holding = holding;   /* 1 finger down, 2 long press fired (the mod reads both) */
     g_touch_x = x;
     g_touch_y = y;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetFingerWay(JNIEnv* env, jclass clazz,
+                                                                      jint moved, jfloat x, jfloat y) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_finger_moved = moved;
+    g_finger_x = x;
+    g_finger_y = y;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
