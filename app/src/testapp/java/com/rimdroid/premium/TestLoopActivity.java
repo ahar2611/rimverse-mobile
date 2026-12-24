@@ -176,6 +176,14 @@ public final class TestLoopActivity extends Activity {
             String last = written();
             s.append("\n== ").append(second ? "SECOND START" : "FIRST START").append(" ==\n").append(last);
             toLog(second ? 2 : 1, last);
+            // A copy of our own for the lab to pull: it no longer lets us write its file once Android dropped
+            // this process while the game ran.
+            File dir = getExternalFilesDir(null);
+            if (dir != null) try {
+                Files.write(new File(dir, "lab-result.txt").toPath(), s.toString().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                Log.w(TAG, "own result file not written: " + e);
+            }
             Uri to = getIntent().getData();
             if (to != null) try (OutputStream o = getContentResolver().openOutputStream(to)) {
                 if (o != null) o.write(s.toString().getBytes(StandardCharsets.UTF_8));

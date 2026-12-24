@@ -24,7 +24,11 @@ the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
 
     gcloud firebase test android run --type game-loop --app Rimverse-Test-<version>.apk \
       --other-files /data/local/tmp/rimverse-game.zip=rimverse-game.zip \
+      --directories-to-pull /sdcard/Android/data/com.rimverse.mobile.test/files \
       --device model=<id>,version=<api>,orientation=landscape --timeout 25m
+
+`lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
+the launcher's process while the game ran, which phones with 4 GB do.
 
 After the first upload the file can be named by its `gs://` path in the results bucket instead of being sent
 again. `model=MediumPhone.arm,version=34` is a virtual phone (10 free runs a day): good for trying the check
