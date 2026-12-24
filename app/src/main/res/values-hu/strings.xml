@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">A Rimverse váratlanul bezárult</string>
     <string name="pd_crash_meta">Folytasd ott, ahol a kolóniád utoljára mentett, vagy indítsd el egyszer csak az alapmodokkal.</string>
     <string name="pd_crash_meta_no_save">Indítsd el egyszer csak az alapmodokkal, hogy kiderüljön, egy mod okozta-e.</string>
-    <string name="pd_crash_meta_again">Indításkor kétszer is leállt. Egy indítás csak az alapmodokkal általában beindítja.</string>
+    <string name="pd_light_start">Könnyű indítás</string>
+    <string name="pd_light_meta">Kétszer leállt, mielőtt elkészült volna. A könnyű indítás csak az alapmodokat és kisebb képeket használ, csak most az egyszer. Utána visszajön a saját modlistád.</string>
+    <string name="pd_light_mods_meta">A könnyű indítás működik, de a saját modjaiddal megint kétszer leállt. A modlista túl sok ennek a telefonnak, vagy az egyik mod elrontja a játékot.</string>
+    <string name="pd_cant_title">Ez a telefon még nem bírja a játékot</string>
+    <string name="pd_cant_meta">Csak az alapmodokkal és kisebb képekkel is leállt. Tovább dolgozunk rajta, és bármikor újra megpróbálhatod.</string>
+    <string name="pd_notnow_title">A játék most nem indul el</string>
+    <string name="pd_notnow_meta">Csak az alapmodokkal és kisebb képekkel is leállt. Ezen a telefonon korábban már elindult, tehát nem a telefon az oka.</string>
+    <string name="pd_light_ok_title">A könnyű indítás sikerült</string>
+    <string name="pd_light_ok_meta">A saját modjaid a következő játékhoz megint be vannak kapcsolva. A kisebb képek maradnak, mert memóriát takarítanak meg. Ezt itt vagy a Beállításokban módosíthatod.</string>
     <string name="pd_crash_restore">Automatikus mentés betöltése</string>
     <string name="pd_crash_no_mods">Csak alapmodok</string>
     <string name="pd_crash_mem_title">Elfogyott a telefonod memóriája</string>

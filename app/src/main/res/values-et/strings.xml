@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse sulgus ootamatult</string>
     <string name="pd_crash_meta">Jätka sealt, kus su koloonia viimati salvestati, või käivita üks kord ainult põhimodidega.</string>
     <string name="pd_crash_meta_no_save">Käivita üks kord ainult põhimodidega, et kontrollida, kas selle põhjustas mõni mod.</string>
-    <string name="pd_crash_meta_again">See peatus käivitamisel kaks korda. Üks käivitus ainult põhimodidega paneb selle tavaliselt tööle.</string>
+    <string name="pd_light_start">Käivita kergelt</string>
+    <string name="pd_light_meta">See peatus kaks korda, enne kui valmis sai. Kerge käivitus kasutab ainult põhimode ja väiksemaid pilte, ainult seekord. Sinu enda modide loend tuleb pärast tagasi.</string>
+    <string name="pd_light_mods_meta">Kerge käivitus töötab, aga sinu enda modidega peatus mäng jälle kaks korda. Modide loend on selle telefoni jaoks liiga suur või lõhub üks modidest mängu.</string>
+    <string name="pd_cant_title">See telefon ei jaksa mängu veel käitada</string>
+    <string name="pd_cant_meta">See peatus ka ainult põhimodide ja väiksemate piltidega. Töötame selle kallal edasi ja võid alati uuesti proovida.</string>
+    <string name="pd_notnow_title">Mäng praegu ei käivitu</string>
+    <string name="pd_notnow_meta">See peatus ka ainult põhimodide ja väiksemate piltidega. Selles telefonis on see varem käivitunud, nii et asi pole telefonis.</string>
+    <string name="pd_light_ok_title">Kerge käivitus õnnestus</string>
+    <string name="pd_light_ok_meta">Sinu enda modid on järgmiseks mänguks jälle sees. Väiksemad pildid jäävad, sest need säästavad mälu. Saad seda muuta siin või seadetes.</string>
     <string name="pd_crash_restore">Laadi automaatsalvestus</string>
     <string name="pd_crash_no_mods">Ainult põhimodid</string>
     <string name="pd_crash_mem_title">Su telefonil sai mälu otsa</string>

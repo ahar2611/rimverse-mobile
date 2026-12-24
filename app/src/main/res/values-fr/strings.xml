@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse s\'est fermé de façon inattendue</string>
     <string name="pd_crash_meta">Reprends là où ta colonie a été sauvegardée en dernier, ou lance une fois avec seulement les mods de base.</string>
     <string name="pd_crash_meta_no_save">Lance une fois avec seulement les mods de base pour voir si un mod en est la cause.</string>
-    <string name="pd_crash_meta_again">Il s\'est arrêté deux fois au démarrage. Un lancement avec seulement les mods de base suffit en général à le relancer.</string>
+    <string name="pd_light_start">Démarrage léger</string>
+    <string name="pd_light_meta">Il s\'est arrêté deux fois avant d\'être prêt. Un démarrage léger n\'utilise que les mods de base et des images plus petites, juste pour cette fois. Ta propre liste de mods revient ensuite.</string>
+    <string name="pd_light_mods_meta">Le démarrage léger fonctionne, mais avec tes mods il s\'est encore arrêté deux fois. La liste de mods est trop lourde pour ce téléphone, ou l\'un des mods casse le jeu.</string>
+    <string name="pd_cant_title">Ce téléphone ne peut pas encore faire tourner le jeu</string>
+    <string name="pd_cant_meta">Il s\'est aussi arrêté avec seulement les mods de base et des images plus petites. On continue d\'y travailler, et tu peux réessayer quand tu veux.</string>
+    <string name="pd_notnow_title">Le jeu ne démarre pas pour le moment</string>
+    <string name="pd_notnow_meta">Il s\'est aussi arrêté avec seulement les mods de base et des images plus petites. Il a déjà démarré sur ce téléphone, donc le téléphone n\'est pas en cause.</string>
+    <string name="pd_light_ok_title">Le démarrage léger a fonctionné</string>
+    <string name="pd_light_ok_meta">Tes mods sont de nouveau activés pour la prochaine partie. Les images plus petites restent, car elles économisent de la mémoire. Tu peux changer ça ici ou dans les Paramètres.</string>
     <string name="pd_crash_restore">Charger la sauvegarde auto</string>
     <string name="pd_crash_no_mods">Mods de base seulement</string>
     <string name="pd_crash_mem_title">Ton téléphone n\'avait plus assez de mémoire vive</string>

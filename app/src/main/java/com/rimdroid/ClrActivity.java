@@ -38,6 +38,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_SEAMLESS = "rimverse.seamless";
     /** The launcher is still getting saves from Steam Cloud (SavesGate). */
     public static final String EXTRA_SAVES_GATE = "rimverse.saves_gate";
+    /** One start with only the core mods and the smallest pictures (CrashWatch, L19). */
+    public static final String EXTRA_LIGHT = "rimverse.light_start";
     private static final String TAG = "RimDroid/clr";
     private static boolean started;   // one runtime per process
 
@@ -541,6 +543,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { frames = frameCount(); stutters = stutterCount(); } catch (UnsatisfiedLinkError ignored) {}
             int flags = safeModFlags();
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
+            if ((flags & MOD_FLAG_START_DONE) != 0) com.rimdroid.premium.StartMark.set(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
             screensTick(counted);
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
@@ -672,6 +675,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = this;
+        com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
         try {
             System.loadLibrary("clrhost");
             clrHostReady = true;
@@ -924,7 +928,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
-            session.trial(com.rimdroid.premium.SpeedupTrial.begin(this, gi.settings().getEnvVars()));
+            // A light start (L19) is no usual game, so it is no turn.
+            if (!getIntent().getBooleanExtra(EXTRA_LIGHT, false))
+                session.trial(com.rimdroid.premium.SpeedupTrial.begin(this, gi.settings().getEnvVars()));
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
