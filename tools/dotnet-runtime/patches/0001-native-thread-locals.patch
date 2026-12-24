@@ -1,0 +1,27 @@
+diff --git a/eng/native/build-commons.sh b/eng/native/build-commons.sh
+index a3bdc2a..bf33c55 100755
+--- a/eng/native/build-commons.sh
++++ b/eng/native/build-commons.sh
+@@ -94,7 +94,7 @@ build_native()
+ 
+     if [[ "$targetOS" == android || "$targetOS" == linux-bionic ]]; then
+         # Keep in sync with $(AndroidApiLevelMin) in Directory.Build.props in the repository rooot
+-        local ANDROID_API_LEVEL=21
++        local ANDROID_API_LEVEL=29
+         if [[ -z "$ANDROID_NDK_ROOT" ]]; then
+             echo "Error: You need to set the ANDROID_NDK_ROOT environment variable pointing to the Android NDK root."
+             exit 1
+diff --git a/src/coreclr/vm/CMakeLists.txt b/src/coreclr/vm/CMakeLists.txt
+index 6047979..d49fc6f 100644
+--- a/src/coreclr/vm/CMakeLists.txt
++++ b/src/coreclr/vm/CMakeLists.txt
+@@ -16,9 +16,6 @@ include_directories(${CLR_SRC_NATIVE_DIR}/libs/Common)
+ add_definitions(-DUNICODE)
+ add_definitions(-D_UNICODE)
+ 
+-if(CLR_CMAKE_TARGET_ANDROID)
+-    add_definitions(-DFEATURE_EMULATED_TLS)
+-endif(CLR_CMAKE_TARGET_ANDROID)
+ 
+ if(FEATURE_AUTO_TRACE)
+     add_definitions(-DFEATURE_AUTO_TRACE)
