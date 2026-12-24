@@ -79,9 +79,37 @@ public class ModSearchTest {
         assertFalse(s.list().contains("m7"));
         assertFalse("it needs m7", s.list().contains("m9"));
         s.answer(false);
+        assertEquals("nobody saw it break in a test colony yet", ModSearch.Step.FULL, s.step);
+        assertEquals(mods, s.list());
+        assertEquals(1, s.left());
+        s = ModSearch.read(s.write());
+        s.answer(true);
         assertEquals(ModSearch.Step.FOUND, s.step);
-        assertEquals(1, s.games);
+        assertEquals(2, s.games);
         assertEquals(Collections.singletonList("m9"), s.offWith());
+
+        s = ModSearch.start(mods, needs, "m7", true);
+        s.answer(false);
+        assertEquals("it stops before the menu, that was seen", ModSearch.Step.FOUND, s.step);
+        assertEquals(1, s.games);
+    }
+
+    /** The log names a mod, but the problem isn't in the test colony: that mod must not be blamed. */
+    @Test public void theLogNamesAModThatIsFine() {
+        List<String> mods = mods(40);
+        assertEquals(ModSearch.Step.NOT_HERE, play(ModSearch.start(mods, needs, "m7", false), mods, on -> false).step);
+    }
+
+    /** Without the second one the first was on alone, and that worked: nothing left to try. */
+    @Test public void noGameTwice() {
+        List<String> mods = mods(2);
+        ModSearch s = play(ModSearch.start(mods, needs, null, false), mods, bad("m1"));
+        assertEquals(Collections.singletonList("m1"), s.one);
+        assertEquals(2, s.games);
+    }
+
+    @Test public void noModAtAll() {
+        assertEquals(ModSearch.Step.NOT_MODS, play(ModSearch.start(mods(0), needs, null, true), mods(0), on -> true).step);
     }
 
     @Test public void theLogWasWrong() {
@@ -164,6 +192,19 @@ public class ModSearchTest {
             left.removeAll(s.off());
             assertFalse(breaks.test(left));
             for (String m : left) if (needs.containsKey(m)) assertTrue(left.containsAll(needs.get(m)));
+        }
+    }
+
+    /** Some problems come and go, so the answers can contradict each other: it still ends, and never falls over. */
+    @Test public void answersThatMakeNoSense() {
+        Random r = new Random(8);
+        for (int i = 0; i < 5000; i++) {
+            int n = 1 + r.nextInt(12);
+            List<String> mods = mods(n);
+            needs.clear();
+            for (int k = 0; k < n; k++) if (r.nextInt(3) == 0) needs("m" + r.nextInt(n), "m" + r.nextInt(n));
+            int often = 1 + r.nextInt(9);
+            play(ModSearch.start(mods, needs, r.nextInt(4) == 0 ? "m0" : null, r.nextBoolean()), mods, on -> r.nextInt(10) < often);
         }
     }
 

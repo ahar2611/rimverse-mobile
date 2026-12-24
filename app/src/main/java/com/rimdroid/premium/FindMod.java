@@ -10,6 +10,7 @@ import com.rimdroid.LauncherPreferences;
 import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.Haptics;
+import com.rimdroid.InstanceShortcuts;
 import com.rimdroid.mods.ModList;
 
 import java.io.BufferedReader;
@@ -121,7 +122,10 @@ final class FindMod {
     /** The sheet for where the search is now, or what it is when none has begun. */
     static void open(PremiumActivity a, GameInstance gi) {
         if (gi == null || !possible(gi)) return;
+        // Its list may be a test game's, and a search among those mods would replace the real one.
+        if (InstanceShortcuts.isGameRunning(a)) { a.say(a.getString(R.string.update_game_running), Haptics.WARNING); return; }
         new Thread(() -> {
+            CrashWatch.restoreMods(gi);
             File dir = new File(gi.getGamePath());
             Map<String, ModList.Mod> mods = ModList.byId(ModList.installed(dir));
             List<String> own = CrashWatch.extras(CrashWatch.order(dir));

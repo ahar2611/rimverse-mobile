@@ -31,6 +31,8 @@ final class ModSearch {
         HALF,
         /** The next game: everything but the one left. */
         PROOF,
+        /** The next game: only the one left, because without it something still breaks. */
+        ALONE,
         /** The next game: what worked before, and some of the rest. */
         TOGETHER,
         /** The next game: none of them. Every game broke so far, so it may not be the mods. */
@@ -101,12 +103,12 @@ final class ModSearch {
             own.put(m, n);
         }
         ModSearch s = new ModSearch(new ArrayList<>(mods), own);
+        s.seen = known;
         if (guess != null && mods.contains(guess)) {
             s.one.add(guess);
             s.game(Step.LOG, s.without(s.one));
-        } else if (known) {
+        } else if (known && !mods.isEmpty()) {
             s.suspects.addAll(mods);
-            s.seen = true;
             s.next();
         } else {
             s.game(Step.FULL, new LinkedHashSet<>(mods));
@@ -122,9 +124,10 @@ final class ModSearch {
     /** About this many games to go, the next one included. */
     int left() {
         switch (step) {
-            case LOG: case FULL: return about(mods.size(), false);
+            case FULL: if (!one.isEmpty()) return 1;   // else as LOG
+            case LOG: return about(mods.size(), false);
             case HALF: return Math.max(1, halvings(suspects.size())) + 1;
-            case PROOF: case NONE: return 1;
+            case PROOF: case ALONE: case NONE: return 1;
             case TOGETHER: return Math.max(1, halvings(high - low)) + 1;
             case ASK_TOGETHER: return halvings(rest.size()) + 1;
             case ASK_SECOND: return halvings(without(one).size()) + 1;
@@ -158,7 +161,11 @@ final class ModSearch {
         if (broken && on.isEmpty()) { step = Step.NOT_MODS; return; }
         switch (step) {
             case LOG:
-                if (!broken) { step = Step.FOUND; return; }
+                if (!broken) {
+                    // Nobody saw it break in a test colony so far: without that, any mod would look guilty.
+                    if (seen) step = Step.FOUND; else game(Step.FULL, new LinkedHashSet<>(mods));
+                    return;
+                }
                 one.clear();
                 suspects = ordered(on);   // it breaks without that one, so all of these are left
                 seen = true;
@@ -166,6 +173,7 @@ final class ModSearch {
                 break;
             case FULL:
                 if (!broken) { step = Step.NOT_HERE; return; }
+                if (!one.isEmpty()) { step = Step.FOUND; return; }   // it worked without that one (LOG)
                 suspects = ordered(on);
                 seen = true;
                 next();
@@ -178,9 +186,13 @@ final class ModSearch {
                 break;
             case PROOF:
                 if (!broken) step = Step.FOUND;
-                else if (!seen) apart();
+                else if (!seen) game(Step.ALONE, with(one));
                 else if (worked.isEmpty()) game(Step.NONE, new LinkedHashSet<>());
                 else step = Step.ASK_SECOND;
+                break;
+            case ALONE:
+                if (broken) step = Step.ASK_SECOND;
+                else apart();
                 break;
             case NONE:
                 step = Step.ASK_SECOND;   // it worked, so it is the mods
@@ -203,6 +215,13 @@ final class ModSearch {
             together = false;
             seen = true;
             suspects = ordered(without(one));
+            // What was on in a game that worked is no first guess.
+            List<String> first = new ArrayList<>(suspects);
+            for (Set<String> w : worked) first.removeAll(w);
+            if (!first.isEmpty()) {
+                seen = first.size() == suspects.size();
+                suspects = first;
+            }
             next();
         }
     }
@@ -218,6 +237,7 @@ final class ModSearch {
         if (half != null) { game(Step.HALF, with(half)); return; }
         one = new ArrayList<>(suspects);
         game(Step.PROOF, without(one));
+        if (worked.contains(on)) step = Step.FOUND;   // that very game was played already
     }
 
     /** About half of the suspects, each with what it needs of them; null when they can't be split. */
@@ -235,11 +255,12 @@ final class ModSearch {
     }
 
     /**
-     * The last one left isn't it: it still breaks without it, and nobody saw it break alone. So it takes two
-     * that were never on in the same half. Between a game that worked and this one, which didn't, there is a
+     * The last one left isn't it: alone it works, and without it it still breaks. So it takes two that were
+     * never on in the same half. Between a game that worked and the one without it, which didn't, there is a
      * mod that makes the difference.
      */
     private void apart() {
+        Set<String> on = without(one);
         base = new LinkedHashSet<>();
         for (Set<String> w : worked) {
             Set<String> both = new LinkedHashSet<>(w);
@@ -248,6 +269,13 @@ final class ModSearch {
         }
         rest = new ArrayList<>();
         for (String m : ordered(on)) addNeedsFirst(m);
+        if (rest.isEmpty()) {
+            // The same mods worked before, so the problem comes and goes. That it broke is what counts.
+            suspects = ordered(on);
+            seen = true;
+            next();
+            return;
+        }
         low = 0;
         high = rest.size();
         one.clear();
