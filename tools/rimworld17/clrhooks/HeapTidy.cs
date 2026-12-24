@@ -50,6 +50,7 @@ internal static class HeapTidy
     const double BurstOverSeconds = 3, SweepEverySeconds = 20;
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
+    const long JustDone = 256L << 20;   // and .NET's own is recent as long as no more than this was asked for since (S25: 104 MB, soon gone)
 
     [DllImport("clrhost")]
     static extern int rd_clr_in_background();
@@ -208,7 +209,7 @@ internal static class HeapTidy
         GCMemoryInfo g = GC.GetGCMemoryInfo(GCKind.FullBlocking);
         long allocated = GC.GetTotalAllocatedBytes(false);
         long empty = g.FragmentedBytes + Math.Max(0, g.TotalCommittedBytes - g.HeapSizeBytes);
-        if (allocatedAtFull < 0 || allocated - allocatedAtFull >= WorthIt || empty >= FewHoles) { Tidy(when); return; }
+        if (allocatedAtFull < 0 || allocated - allocatedAtFull >= JustDone || empty >= FewHoles) { Tidy(when); return; }
         allocatedAtTidy = allocated;
         Log("not tidied " + when + ": .NET has just done it, " + Mb(g.HeapSizeBytes) + " MB with " + Mb(empty) + " MB empty");
         StartSweep(now, 0);
