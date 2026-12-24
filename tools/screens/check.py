@@ -236,6 +236,27 @@ class Check:
         if (im.width > im.height) != self.wide:
             raise RuntimeError("the screen does not turn " + way)
 
+    def online(self, on):
+        self.sh("cmd connectivity airplane-mode " + ("disable" if on else "enable"))
+        for _ in range(20):
+            time.sleep(1)
+            if ("default network: none" in self.sh("dumpsys connectivity | grep -i 'active default network'", check=False).lower()) != on:
+                return
+        raise RuntimeError("the emulator does not go " + ("online" if on else "offline"))
+
+    def right_side(self, label):
+        """The second column of a wide page, which scrolls by itself: pulled up by hand, without a fling."""
+        w, h = max(map(int, self.a.size.split("x"))), min(map(int, self.a.size.split("x")))
+        last = None
+        for n in range(8):
+            x, a, b = w * 3 // 4, h * 85 // 100, h * 45 // 100
+            self.sh("input motionevent DOWN %d %d; input motionevent MOVE %d %d; input motionevent MOVE %d %d; sleep 0.3; "
+                    "input motionevent MOVE %d %d; input motionevent UP %d %d" % (x, a, x, (a + b) // 2, x, b, x, b, x, b))
+            time.sleep(1.5)
+            last = self.shot("%s-right-%d" % (label, n + 1), last)
+            if not last:
+                break
+
     def look(self, tag, lang, way, font):
         self.stop()
         self.sh("settings put system font_scale %s" % font)
@@ -248,10 +269,17 @@ class Check:
     def one_screen(self, tag, page, activity=HOME, extras="", expect="PremiumActivity", wait=6):
         """A screen or sheet that comes up by itself when the app opens."""
         label = "%s-%s" % (tag, page)
+        # Offline where Steam's sign-in is offered: its code must not end up in a public picture.
+        offline = expect == "WelcomeActivity"
+        if offline:
+            self.online(False)
         self.start(activity, extras, wait)
         if self.audit(label, [], expect, page):
             self.shot(label)
         self.crashes(label)
+        if offline:
+            self.stop()
+            self.online(True)
 
     def walk(self, tag):
         self.start()
@@ -268,6 +296,8 @@ class Check:
                     last = self.shot(label + ("-%d" % (n + 1) if n else ""), last)
                     if not last:   # the end of the page
                         break
+                if self.wide and page == "settings":
+                    self.right_side(label)
                 if "open" in extras:
                     self.sh("input keyevent KEYCODE_BACK")
                     time.sleep(1.5)

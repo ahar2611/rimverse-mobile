@@ -37,6 +37,8 @@ compared), and anything behind a Steam or GOG sign-in.
   a phone that opened the app and never sends a report. The check stops if it can reach our bot or site.
 - Forks' pull requests are not run.
 
+- Screens that offer Steam's sign-in are photographed offline, so no sign-in code is ever in a picture.
+
 ## By hand
 
 Actions > Launcher screens > Run workflow, with the number of a build run. `langs: all` walks through
