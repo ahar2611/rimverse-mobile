@@ -1,0 +1,72 @@
+name: Check a refused start (temporary)
+on:
+  push:
+    branches: [ claude/check-start ]
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  ANDROID_AVD_HOME: /home/runner/.android/avd
+  BEFORE: "51644007112"
+  AFTER: "51646121200"
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Emulator
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          IMAGE="system-images;android-34;google_apis;x86_64"
+          mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) | sdkmanager --licenses > /dev/null
+          sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null
+          echo no | avdmanager create avd -n check -k "$IMAGE" -d pixel_6 --force
+      - name: Libraries
+        run: |
+          set -euo pipefail
+          mkdir -p w/fw w/microsoft w/before w/after dl; cd dl
+          for i in $(seq 230); do [ "$(gh api "repos/$REPO/actions/runs/$AFTER" --jq .status)" = completed ] && break; sleep 10; done
+          for w in before:$BEFORE after:$AFTER; do
+            id=$(gh api "repos/$REPO/actions/runs/${w#*:}/artifacts" --jq '[.artifacts[] | select(.name == "dotnet-runtime")][0].id')
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > ${w%:*}.zip; mkdir ${w%:*}; unzip -q ${w%:*}.zip -d ${w%:*} -x '*.dbg'
+            cp ${w%:*}/x86_64/*.so ../w/${w%:*}/
+          done
+          cp after/tools/x86_64/corerun after/tools/check/check.dll ../w/
+          V=$(tr -d '[:space:]' < after/version.txt)
+          curl -sfLo pack.zip "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.android-x64/$V/microsoft.netcore.app.runtime.android-x64.$V.nupkg"
+          mkdir pack; unzip -q pack.zip -d pack; P=pack/runtimes/android-x64
+          cp $P/lib/net10.0/*.dll $P/native/libSystem.Native.so ../w/fw/
+          cp $P/native/libcoreclr.so $P/native/libclrjit.so ../w/microsoft/
+          "$(ls -d "$ANDROID_HOME"/ndk/* | tail -1)/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android34-clang" -O2 -o ../w/refuse ../tools/check-start/refuse.c
+          cd ..; find w -maxdepth 2 -name '*.so' | xargs sha256sum
+      - name: Start it
+        timeout-minutes: 5
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          nohup setsid "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 > emulator.log 2>&1 < /dev/null &
+          sleep 10; tail -n 5 emulator.log; timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Run it
+        timeout-minutes: 14
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          D=/data/local/tmp/rv; adb push w $D > /dev/null; adb shell chmod 755 $D/corerun $D/refuse
+          for which in microsoft before after; do for how in plain refused; do
+            pre=; [ $how = refused ] && pre=./refuse
+            echo "=== $which, $how"
+            adb shell "cp $D/$which/*.so $D/fw/; cd $D; rm -f report.txt; HOME=$D TMPDIR=$D DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_EnableWriteXorExecute=0 LD_LIBRARY_PATH=$D/fw timeout 120 $pre ./corerun -c $D/fw $D/check.dll $D/report.txt '$which, $how' > said.txt 2>&1; echo exit \$?; tail -n 12 said.txt; tail -n 12 report.txt 2>&1" < /dev/null
+          done; done 2>&1 | tee out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refused-start
+          path: out.txt
+          retention-days: 3
