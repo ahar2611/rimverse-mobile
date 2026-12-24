@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: saves, run: "51526155428", steps: "saves" }
+          - { part: large, run: "51525759142", steps: "list:1.0,list:1.5,list:2.0,colonies:1.5,colonies:2.0" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

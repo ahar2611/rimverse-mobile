@@ -6,7 +6,7 @@
                            rm:<folder part>    takes that mod out of the game folder
                            mods                pictures of the Mods page
 """
-import argparse, os, re, subprocess, sys, time, html
+import argparse, base64, os, re, subprocess, sys, time, html, zlib
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check import Check, PKG
@@ -167,6 +167,21 @@ class Mods(Check):
                 self.shot(tag)
                 self.fact("%s: %s" % (tag, [n for n in self.nodes() if n[0]]))
                 self.sh("settings put system font_scale 1.0; cmd connectivity airplane-mode disable", check=False)
+                self.stop()
+            elif what in ("list", "colonies"):   # a shared mod list, or Colonies, at this text size
+                self.stop()
+                self.sh("settings put system font_scale %s" % arg)
+                if what == "list":
+                    z = zlib.compressobj(9, zlib.DEFLATED, -15)
+                    code = base64.urlsafe_b64encode(z.compress(b"1874644848\n735106432\n818773962\n~Lamps\n~A mod with a rather long name\n") + z.flush()).decode().rstrip("=")
+                    self.sh('am start -W -a android.intent.action.VIEW -n %s/com.rimdroid.premium.ModListLinkActivity -d "https://rimverse.app/m#1.%s"' % (PKG, code), timeout=120, check=False)
+                    time.sleep(12)
+                else:
+                    self.start(wait=5)
+                    self.audit(tag, ["--es", "page", "colonies"], "PremiumActivity", "colonies")
+                self.shot(tag)
+                self.fact("%s: %s" % (tag, [n for n in self.nodes() if n[0]]))
+                self.sh("settings put system font_scale 1.0", check=False)
                 self.stop()
             elif what == "saves":
                 self.saves(tag)
