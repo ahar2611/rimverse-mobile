@@ -31,6 +31,8 @@ permissions:
 
 env:
   GH_TOKEN: ${{ github.token }}
+  # Said outright: on GitHub's servers avdmanager and the emulator otherwise look in different folders.
+  ANDROID_AVD_HOME: /home/runner/.android/avd
   REPO: ${{ github.repository }}
 
 jobs:
@@ -125,6 +127,7 @@ jobs:
           set -euo pipefail
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           IMAGE="system-images;android-${{ matrix.device.api }};google_apis;x86_64"
+          mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | sdkmanager --licenses > /dev/null
           sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null
           echo no | avdmanager create avd -n check -k "$IMAGE" -d pixel_6 --force
@@ -141,12 +144,15 @@ jobs:
           sudo dnsmasq "${ARGS[@]}"
 
       - name: Walk through the screens
-        timeout-minutes: 60
+        timeout-minutes: 45
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 \
             -dns-server 127.0.0.1 > emulator.log 2>&1 &
+          EMU=$!
+          sleep 15
+          kill -0 $EMU || { echo "the emulator did not stay up"; cat emulator.log; exit 1; }
           python3 tools/screens/check.py --apk "$RUNNER_TEMP/launcher.apk" --out out \
             --name ${{ matrix.device.name }} --size ${{ matrix.device.size }} --density ${{ matrix.device.density }} \
             --passes "${{ matrix.device.passes }}" --part ${{ matrix.device.part }} --minutes ${{ matrix.device.minutes }}

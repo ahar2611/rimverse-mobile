@@ -68,7 +68,7 @@ class Check:
     # ---- the emulator ----
 
     def prepare(self):
-        self.adb("wait-for-device", timeout=600)
+        self.adb("wait-for-device", timeout=240)
         for _ in range(150):
             if self.sh("getprop sys.boot_completed", check=False) == "1":
                 break
@@ -250,6 +250,13 @@ class Check:
             json.dump({"name": self.a.part, "broke": broke, "problems": self.problems, "shots": self.shots}, f, indent=1)
 
 
+def logcat():
+    try:   # without a device adb would wait for one for good
+        return subprocess.run(["adb", "logcat", "-d", "-t", "6000"], capture_output=True, timeout=60).stdout
+    except subprocess.TimeoutExpired:
+        return b"no emulator to read from\n"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apk", required=True)
@@ -271,7 +278,7 @@ def main():
         raise
     finally:
         with open(os.path.join(c.a.out, "logcat-%s.txt" % c.a.part), "wb") as f:
-            f.write(subprocess.run(["adb", "logcat", "-d", "-t", "6000"], capture_output=True).stdout)
+            f.write(logcat())
 
 
 if __name__ == "__main__":
