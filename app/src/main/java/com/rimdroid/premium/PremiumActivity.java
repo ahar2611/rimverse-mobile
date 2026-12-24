@@ -1612,15 +1612,16 @@ public class PremiumActivity extends AppCompatActivity {
                 .confirm(getString(R.string.pd_bw_yes), false, () -> DeviceResults.setSwitchedOn(true))
                 .onClose(() -> {   // asked once it was closed: a screen that turns takes the sheet along
                     DeviceResults.betaWelcomeShown();
-                    // A result that waited for this goes now, if sharing stayed on.
+                    // What waited for this goes now, if sharing stayed on: a result, the steps of the setup.
+                    SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
                 .show();
     }
 
     /**
-     * D15: for people who share since before results named the Workshop mods. Keep it on adds them; closing
-     * the sheet leaves things as they were, without the mods ({@link PlayedMods#sheetDue}).
+     * D15: for people who share since before results named the Workshop mods, loading times and setup steps.
+     * Keep it on adds them; closing the sheet leaves things as they were ({@link PlayedMods#sheetDue}).
      */
     private void askPlayedMods(boolean afterGame) {
         if (isFinishing() || !PAGE_HOME.equals(page) || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
@@ -1638,6 +1639,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .confirm(getString(R.string.pd_bw_yes), false, () -> {
                     answered[0] = true;
                     DeviceResults.setSwitchedOn(true);
+                    SetupReport.flush(this);
                 })
                 .onClose(() -> { if (!answered[0]) PlayedMods.sheetClosed(game); })
                 .show();
@@ -1669,6 +1671,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .cancelLabel(getString(R.string.pd_crash_not_now))
                 .confirm(getString(R.string.pd_dr_ask_yes), false, () -> {
                     DeviceResults.setSwitchedOn(true);
+                    SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
                 })
                 .show();

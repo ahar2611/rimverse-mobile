@@ -23,6 +23,7 @@ import java.util.Map;
  *
  * People who shared before this existed said yes to a shorter list. Until they have seen the new one
  * ({@link #told}) their results go without it: one small sheet asks, and once more after a later game.
+ * Loading times and the steps of a setup ({@link SetupReport}) are new on that list as well.
  */
 final class PlayedMods {
     private static final String TAG = "RimDroid/PlayedMods";
@@ -92,7 +93,7 @@ final class PlayedMods {
 
     // ---- The player's yes ----
 
-    /** The player has seen a text that names the Workshop mods, and sharing is on. */
+    /** The player has seen a text that names the Workshop mods, loading times and setup steps. */
     static boolean told() { return prefs().getBoolean(KEY_TOLD, false); }
 
     static void setTold() { prefs().edit().putBoolean(KEY_TOLD, true).apply(); }

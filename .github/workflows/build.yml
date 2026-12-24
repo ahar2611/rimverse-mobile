@@ -27,6 +27,10 @@ on:
         description: "Release build for players: bundles the newest phone-checked mod tag (mod-*), not main"
         type: boolean
         default: false
+      debug_only:
+        description: "Only the -debug APK (all an emulator needs): done about two minutes sooner"
+        type: boolean
+        default: false
       test_app:
         description: "Rimverse Test instead: own id, name and icon, installs next to the real app; never for players"
         type: boolean
@@ -47,7 +51,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 1   # nothing here reads the history
 
       - name: Read app version
         id: app_version
@@ -104,6 +108,21 @@ jobs:
           echo "Installing NDK..."
           sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
           echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
+
+      # The C and C++ code (Box64 above all) takes 80 s and hardly ever changes. The debug build takes what it
+      # already compiled from here; ccache compares source, headers, compiler and flags, so a change is always
+      # compiled. The release APK never uses it: everything in it is compiled in its own run.
+      - name: Install ccache
+        run: |
+          sudo apt-get install -y --no-install-recommends ccache > /dev/null || { sudo apt-get update > /dev/null && sudo apt-get install -y --no-install-recommends ccache > /dev/null; }
+          ccache --version | head -1
+
+      - name: Cache compiled C and C++
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: native-v1-ndk27.0.12077973-${{ inputs.emulator && 'x86' || 'arm' }}-${{ hashFiles('app/src/main/cpp/**', 'app/build.gradle') }}
+          restore-keys: native-v1-ndk27.0.12077973-${{ inputs.emulator && 'x86' || 'arm' }}-
 
       - name: Test growing descriptor pools
         run: |
@@ -179,7 +198,10 @@ jobs:
           fi
           SRC="$RUNNER_TEMP/mobile-ui"
           DEST=app/src/main/assets/builtinmods/RimWorldMobileUI
-          git clone --depth 1 --branch "$MOBILE_UI_REF" "$URL" "$SRC"
+          PARTS="About Assemblies Defs Languages Textures Sounds Patches Fonts"
+          # Only what goes into the APK: the repository also holds hundreds of check pictures.
+          git clone --depth 1 --filter=blob:none --sparse --branch "$MOBILE_UI_REF" "$URL" "$SRC"
+          git -C "$SRC" sparse-checkout set $PARTS
           test -f "$SRC/About/About.xml"
           if [ "$RELEASE_BUILD" = "true" ]; then
             WANT="${MOBILE_UI_REF#mod-}"
@@ -193,7 +215,7 @@ jobs:
           test -f "$SRC/Assemblies/RimWorldMobileUI.dll"
           rm -rf "$DEST"
           mkdir -p "$DEST"
-          for d in About Assemblies Defs Languages Textures Sounds Patches Fonts; do
+          for d in $PARTS; do
             [ -d "$SRC/$d" ] && cp -R "$SRC/$d" "$DEST/"
           done
           [ -f "$SRC/LoadFolders.xml" ] && cp "$SRC/LoadFolders.xml" "$DEST/"
@@ -233,13 +255,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Clean
-        run: ./gradlew clean
-
-      # Fast JVM checks of the mod-list logic, including the guard that keeps every screen reading
-      # "what is on" from one source (ModStateGuardTest). A failure stops the build before the APKs.
-      - name: Mod list checks
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.rimdroid.mods.*' --tests 'com.rimdroid.ModImporterTest' --tests 'com.rimdroid.premium.MissingModsTest' --tests 'com.rimdroid.premium.ShelfTest' --tests 'com.rimdroid.premium.WorkshopLookupTest' --tests 'com.rimdroid.premium.ModListLinkTest'
+      # Every JVM test, among them the guard that keeps every screen reading "what is on" from one
+      # source (ModStateGuardTest). A failure stops the build before the APKs.
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
@@ -247,6 +266,13 @@ jobs:
         run: ./gradlew assembleDebug ${{ inputs.emulator && '-PemulatorAbi=true' || '' }} ${{ inputs.test_app && '-PtestApp=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CCACHE_COMPILERCHECK: content
+          CCACHE_MAXSIZE: 500M
+
+      - name: How much came from the cache
+        run: ccache --show-stats
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -258,7 +284,10 @@ jobs:
       # Builds of a push to master are for our own phone tests, which need adb run-as: their release APK
       # is debuggable (and signed with the release key like any other). Players never get one:
       # publish-release.yml takes only hand-started runs and refuses a debuggable APK.
+      # Not for pull requests: they get no signing key and nobody installs that APK, but it takes 40 % of the
+      # time a finished change waits to be merged. The push to master that follows builds it.
       - name: Build Release APK
+        if: github.event_name != 'pull_request' && !inputs.debug_only
         run: ./gradlew assembleRelease ${{ (github.event_name == 'push' || inputs.debuggable) && '-PrimdroidDebuggable=true' || '' }} ${{ inputs.emulator && '-PemulatorAbi=true' || '' }} ${{ inputs.test_app && '-PtestApp=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
@@ -267,7 +296,7 @@ jobs:
       # tools/signing/rimdroid.lineage is upstream's, for its own key). Without the secrets the APK
       # keeps the public CI debug key, which must never be released. Pull requests get no secrets.
       - name: Sign Release APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !inputs.debug_only
         env:
           SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -289,6 +318,7 @@ jobs:
           "$BT/apksigner" verify --print-certs --min-sdk-version 33 "$APK"
 
       - name: Upload Release APK
+        if: github.event_name != 'pull_request' && !inputs.debug_only
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APP_FILE }}-${{ steps.app_version.outputs.name }}

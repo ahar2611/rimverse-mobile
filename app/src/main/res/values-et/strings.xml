@@ -1303,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Paku pärast kokkujooksmist taastamist</string>
     <string name="pd_set_seamless">Sujuv käivitus</string>
     <string name="pd_set_share_results">Jaga, kuidas mäng töötab</string>
-    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg ja Workshopi modid. Nimesid mitte.</string>
+    <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, Workshopi modid, laadimisajad ja seadistamise sammud. Nimesid mitte.</string>
     <string name="pd_dr_ask_title">Kas jagada, kuidas see su telefonis töötab?</string>
-    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja see, millised Workshopi modid olid sees. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
+    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja see, millised Workshopi modid olid sees. Jagatakse ka laadimisaegu ja mängu seadistamise samme: kui kaua igaüks kestis ja vead. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
     <string name="pd_dr_ask_yes">Jaga</string>
     <string name="pd_slow_title">Töötab aeglaselt? Proovi Aku režiimi</string>
     <string name="pd_slow_meta">Su viimase mängu keskmine oli %1$d fps ja langes kuni %2$d-ni. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
@@ -1315,7 +1315,7 @@
     <string name="pd_bw_title">Tere tulemast beetasse!</string>
     <string name="pd_bw_meta">Su mängud aitavad meil teha Rimverse\'i sujuvaks igas telefonis. Töötamise jagamine on sees.</string>
     <string name="pd_bw_game">Kuidas see töötab</string>
-    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, Workshopi modid</string>
+    <string name="pd_bw_game_meta">Kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, koloonia, Workshopi modid, laadimisajad, seadistamise sammud</string>
     <string name="pd_bw_phone">Sinu telefon</string>
     <string name="pd_bw_phone_meta">Mudel, kiip, graafika, mälu, Android</string>
     <string name="pd_bw_never">Ei jagata kunagi</string>
@@ -1324,8 +1324,8 @@
     <string name="pd_bw_yes">Jäta sisse</string>
     <string name="pd_bw_no">Lülita välja</string>
     <string name="pd_bw_off_done">Jagamine on väljas</string>
-    <string name="pd_dm_title">Workshopi modid sinu tulemustes</string>
-    <string name="pd_dm_meta">Sa jagad seda, kuidas mäng töötab. Nüüd saavad tulemused öelda ka, millised Workshopi modid olid sees, et teaksime, mis peaks telefonides paremini töötama. Mujalt pärit mode ei jagata kunagi.</string>
+    <string name="pd_dm_title">Uut selles, mida jagad</string>
+    <string name="pd_dm_meta">Sa jagad seda, kuidas mäng töötab. Nüüd saavad tulemused öelda ka, millised Workshopi modid olid sees, et teaksime, mis peaks telefonides paremini töötama. Mujalt pärit mode ei jagata kunagi. Uued on ka laadimisajad ja mängu seadistamise sammud: kui kaua igaüks kestis ja vead.</string>
     <string name="pd_rate_title">Kuidas see töötas?</string>
     <string name="pd_rate_meta">Üks puudutus ütleb meile, kuidas mäng selles telefonis tundus.</string>
     <string name="pd_rate_good">🙂  Sujuvalt</string>
@@ -1718,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Seda ei parandata</string>
     <string name="pd_rpi_last_game">Viimane mäng</string>
     <string name="pd_rpi_last_game_val">Kaadrisagedus, mälu ja viimased ekraanid</string>
-    <string name="pd_set_share_setup">Jaga seadistamist ja laadimisaegu</string>
-    <string name="pd_set_share_setup_meta">Milline seadistamise samm, kui kaua see kestis ja vead. Nimesid mitte.</string>
     <string name="pd_perf_try">Proovi uusi kiirendusi</string>
     <string name="pd_perf_try_meta">Iga teine mäng töötab ilma nendeta, et saaksime võrrelda.</string>
     <string name="pd_wd_title">Paku parem sõna</string>

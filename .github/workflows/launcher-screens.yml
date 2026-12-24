@@ -1,0 +1,240 @@
+name: Launcher screens
+
+# After every green build of a pull request or of master: opens the launcher's screens on Android
+# emulators and photographs them (docs/launcher-screens.md). It uses the build's own debug APK and
+# the tools from master, needs no secret, and has a made-up game folder instead of RimWorld.
+#
+# A run never ends red (Lanney gets an email for each red run). What it found is said in the commit
+# status "Launcher screens" instead, which sends no email: red only for a crash or a screen that
+# doesn't open.
+on:
+  workflow_run:
+    workflows: [ "Build Rimverse Mobile APK" ]
+    types: [ completed ]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run to check (the number in its address)"
+        type: string
+        required: true
+      langs:
+        description: "Languages, comma separated, or: all"
+        type: string
+        default: ""
+      only:
+        description: "One walk only (as in a job's name, like: actions). Sets no status"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+  statuses: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  # Said outright: on GitHub's servers avdmanager and the emulator otherwise look in different folders.
+  ANDROID_AVD_HOME: /home/runner/.android/avd
+  REPO: ${{ github.repository }}
+
+jobs:
+  plan:
+    # Our own branches only: a fork's build is not run here.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'pull_request'))
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+      run: ${{ steps.plan.outputs.run }}
+      sha: ${{ steps.plan.outputs.sha }}
+      name: ${{ steps.plan.outputs.name }}
+      devices: ${{ steps.plan.outputs.devices }}
+    steps:
+      - id: plan
+        env:
+          RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+          LANGS: ${{ inputs.langs }}
+          ONLY: ${{ inputs.only }}
+          BY_HAND: ${{ github.event_name != 'workflow_run' }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN" > run.json
+          SHA=$(jq -r .head_sha run.json); EVENT=$(jq -r .event run.json); BRANCH=$(jq -r .head_branch run.json)
+          say() { gh api "repos/$REPO/statuses/$SHA" -f state=success -f context="Launcher screens" -f description="$1" > /dev/null; }
+          # GitHub gives us 20 machines for everything: only the newest build of a branch is looked at.
+          if [ "$BY_HAND" != true ]; then
+            NEWER=$(gh api -X GET "repos/$REPO/actions/workflows/build.yml/runs" -f branch="$BRANCH" -f event="$EVENT" -F per_page=20 \
+              | jq --argjson me "$(jq .run_number run.json)" '[.workflow_runs[] | select(.run_number > $me and (.status != "completed" or .conclusion == "success"))] | length')
+            if [ "$NEWER" -gt 0 ]; then
+              say "A newer build is checked instead"
+              echo "go=false" | tee -a "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          # Pull requests: everything the branch changes. Master: everything since the last commit that was checked.
+          if [ "$EVENT" = push ] && [ "$BRANCH" = master ]; then
+            NAME=master; BASE="$SHA~20"
+            for c in $(gh api "repos/$REPO/commits?sha=$SHA&per_page=20" --jq '.[1:][].sha'); do
+              SAID=$(gh api "repos/$REPO/commits/$c/statuses" --jq '[.[] | select(.context == "Launcher screens")][0].description // ""')
+              case "$SAID" in ""|"A newer build"*|NOT*) ;; *) BASE=$c; break ;; esac
+            done
+            RANGE="$BASE...$SHA"
+          else
+            NAME=$(echo "$BRANCH" | tr -c 'A-Za-z0-9._\n' '-'); RANGE="master...$SHA"
+          fi
+          gh api "repos/$REPO/compare/$RANGE" --jq '.files[].filename' > files.txt || echo app/src/main/res/unknown > files.txt
+          GO=true
+          if [ "$BY_HAND" != true ] && ! grep -qE '^app/(src/main/(java|res|assets|cpp|AndroidManifest)|build\.gradle)|^\.github/workflows/launcher-screens|^tools/(screens|textfit)/' files.txt; then
+            GO=false
+            say "Nothing in the launcher changed: not needed"
+          fi
+          # Always English, German and Japanese; also the languages this change touches.
+          ALL=en,de,fr,ru,es,pt-BR,zh-CN,ja,ko,pl,it,tr,uk,cs,zh-TW,sk,hu,nl,sv,nb,da,fi,el,ro,ca,et
+          if [ "$LANGS" = all ]; then EXTRA=$ALL
+          elif [ -n "$LANGS" ]; then EXTRA=$LANGS
+          else EXTRA=$(sed -nE 's#^app/src/main/res/values-([a-z]{2})(-r([A-Z]{2}))?/.*#\1-\3#p' files.txt | sed 's/-$//' | sort -u | head -n 26 | paste -sd,); fi
+          # Two walks per emulator, the emulators at the same time.
+          jq -cn --arg extra "$EXTRA" --arg all "$ALL" '
+            ($all | split(",")) as $known
+            | {name:"big", api:35, size:"1080x2340", density:420} as $big
+            | {name:"small", api:35, size:"720x1520", density:320} as $small
+            | [ $big + {passes:"en:up:1.0,en:wide:1.0"}, $big + {passes:"de:up:1.3,de:wide:1.3"},
+                $big + {passes:"ja:up:1.3,actions"}, $small + {passes:"en:up:1.0,de:up:1.3"} ] as $always
+            | [$extra | split(",")[] | select(. as $l | $known | index($l)) | select(. != "en") | . + ":up:1.0"] as $more
+            | $always + [range(0; $more | length; 4) as $i | $big + {passes: ($more[$i:$i+4] | join(","))}]
+            | to_entries | map(.value + {part: "\(.key + 1)-\(.value.name)", minutes: (15 + 8 * (.value.passes | split(",") | length))})' > devices.json
+          if [ -n "$ONLY" ]; then
+            NAME=partial
+            jq -c --arg only "$ONLY" '[map(select(.passes | split(",") | index($only)))[0] + {passes: $only}]' devices.json > some.json && mv some.json devices.json
+          fi
+          { echo "go=$GO"; echo "run=$RUN"; echo "sha=$SHA"; echo "name=$NAME"; echo "devices=$(cat devices.json)"; } | tee -a "$GITHUB_OUTPUT"
+
+  screens:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(needs.plan.outputs.devices) }}
+    name: ${{ matrix.device.name }} phone, ${{ matrix.device.passes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the build's debug APK
+        run: |
+          set -euo pipefail
+          ID=$(gh api "repos/$REPO/actions/runs/${{ needs.plan.outputs.run }}/artifacts" --jq '[.artifacts[] | select(.name | test("^Rimverse-Mobile-.*-debug$"))][0].id')
+          gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/apk.zip"
+          mkdir -p "$RUNNER_TEMP/apk" && unzip -q "$RUNNER_TEMP/apk.zip" -d "$RUNNER_TEMP/apk"
+          mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/launcher.apk"
+
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install the emulator
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          IMAGE="system-images;android-${{ matrix.device.api }};google_apis;x86_64"
+          mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) | sdkmanager --licenses > /dev/null
+          sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null
+          echo no | avdmanager create avd -n check -k "$IMAGE" -d pixel_6 --force
+          pip install --quiet --break-system-packages pillow
+
+      # The emulator finds Steam (news, Workshop) and nothing else: not our bot, not rimverse.app, not
+      # GitHub. So a check never counts as a phone that opened the app and never sends a report or a result.
+      - name: Only Steam can be reached
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
+          ARGS=(--no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --log-queries --log-facility=/tmp/dns.log)
+          for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamserver.net gstatic.com; do ARGS+=("--server=/$h/127.0.0.53"); done
+          sudo dnsmasq "${ARGS[@]}"
+
+      - name: Walk through the screens
+        timeout-minutes: 45
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 \
+            -dns-server 127.0.0.1 > emulator.log 2>&1 &
+          EMU=$!
+          sleep 15
+          kill -0 $EMU || { echo "the emulator did not stay up"; cat emulator.log; exit 1; }
+          python3 tools/screens/check.py --apk "$RUNNER_TEMP/launcher.apk" --out out \
+            --name ${{ matrix.device.name }} --size ${{ matrix.device.size }} --density ${{ matrix.device.density }} \
+            --passes "${{ matrix.device.passes }}" --part ${{ matrix.device.part }} --minutes ${{ matrix.device.minutes }}
+
+      - name: What broke
+        if: failure()
+        run: |
+          tail -n 40 emulator.log || true
+          sudo tail -n 40 /tmp/dns.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part-${{ matrix.device.part }}
+          path: out
+          retention-days: 3
+
+  report:
+    needs: [ plan, screens ]
+    if: always() && needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: part-*
+          path: new
+          merge-multiple: true
+
+      - name: Put it together
+        env:
+          NAME: ${{ needs.plan.outputs.name }}
+          SHA: ${{ needs.plan.outputs.sha }}
+          DEVICES: ${{ needs.plan.outputs.devices }}
+        run: |
+          set -uo pipefail
+          pip install --quiet --break-system-packages pillow
+          mkdir -p new
+          # A phone that left no result at all (no emulator, no APK) is said, never passed over.
+          for d in $(echo "$DEVICES" | jq -r '.[].part'); do
+            [ -s "new/result-$d.json" ] || echo "{\"name\":\"$d\",\"broke\":\"no result\",\"problems\":[],\"shots\":[]}" > "new/result-$d.json"
+          done
+          # Master's last pictures, to compare with.
+          ID=$(gh api "repos/$REPO/actions/artifacts?name=launcher-screens-master&per_page=5" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
+          if [ -n "$ID" ] && gh api "repos/$REPO/actions/artifacts/$ID/zip" > master.zip; then mkdir -p master && unzip -q master.zip -d master; fi
+          python3 tools/screens/report.py new master --out new || printf 'success\nNOT CHECKED, the report itself broke\n' > new/status.txt
+          [ -f new/report.md ] && cat new/report.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$NAME" = partial ] || gh api "repos/$REPO/statuses/$SHA" -f state="$(sed -n 1p new/status.txt)" -f context="Launcher screens" \
+            -f description="$(sed -n 2p new/status.txt)" \
+            -f target_url="https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+      # Master's are only kept as "what it looks like now" when everything was looked at.
+      - id: whole
+        run: |
+          NAME="launcher-screens-${{ needs.plan.outputs.name }}"
+          for f in new/result-*.json; do grep -q '"broke": null' "$f" || NAME=launcher-screens-partial; done
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.whole.outputs.name }}
+          path: new
+          retention-days: 30

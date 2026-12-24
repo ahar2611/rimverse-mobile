@@ -230,14 +230,23 @@ final class ColoniesPage {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setGravity(port ? Gravity.CENTER_VERTICAL : Gravity.TOP);
         texts.setPadding(PdUi.dp(c, 14), PdUi.dp(c, 12), PdUi.dp(c, 14), PdUi.dp(c, 14));
-        texts.addView(wrapIf(big, PdUi.oneLine(PdUi.text(c, s.colony, 16, 700, PdUi.TEXT))));
+        // Upright a card may grow: a long name takes a second line there instead of losing its end.
+        texts.addView(wrapIf(big || port, PdUi.oneLine(PdUi.text(c, s.colony, 16, 700, PdUi.TEXT))));
         // Day, colonists and storyteller (what each is known of); when none, how long ago.
         StringBuilder meta = new StringBuilder();
         if (s.day > 0) meta.append(c.getString(R.string.pd_c_day, s.day));
         if (s.colonists >= 0) sep(meta).append(c.getResources().getQuantityString(R.plurals.pd_c_colonists, s.colonists, s.colonists));
+        String first = meta.toString();
         if (s.storyteller != null) sep(meta).append(s.storyteller);
         if (s.colonists < 0 && s.storyteller == null) sep(meta).append(HomeModel.ago(s.savedAt, now));
-        TextView m = wrapIf(big, PdUi.oneLine(PdUi.text(c, meta, 12.5f, 400, PdUi.MUTED)));
+        TextView m = wrapIf(big || port, PdUi.oneLine(PdUi.text(c, meta, 12.5f, 400, PdUi.MUTED)));
+        // Too long for one line: the storyteller gets the second one, without a dot left at a line's end.
+        // At the largest system fonts the first part alone takes two: then there are three.
+        if (port && s.storyteller != null && !first.isEmpty()
+                && m.getPaint().measureText(meta.toString()) > textRoom(c)) {
+            m.setText(first + "\n" + s.storyteller);
+            m.setMaxLines(3);
+        }
         m.setPadding(0, PdUi.dp(c, 5), 0, 0);
         texts.addView(m);
         boolean same = s.namedAfterColony();
@@ -257,7 +266,12 @@ final class ColoniesPage {
         return card;
     }
 
-    /** A large system font: two lines before the ellipsis, so "Day 606 · 5 colonists" stays readable. */
+    /** Upright: what the page's margins, the picture and the paddings leave for a card's words. */
+    private static int textRoom(Context c) {
+        return PdUi.dp(c, c.getResources().getConfiguration().screenWidthDp - 2 * 20 - 104 - 2 * 14);
+    }
+
+    /** Two lines before the ellipsis: a long name, or a large system font ("Day 606 · 5 colonists" stays readable). */
     private static TextView wrapIf(boolean big, TextView t) {
         if (big) {
             t.setSingleLine(false);
