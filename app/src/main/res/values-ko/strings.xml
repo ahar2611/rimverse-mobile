@@ -1262,7 +1262,15 @@
     <string name="pd_crash_title">Rimverse가 예기치 않게 종료됐어요</string>
     <string name="pd_crash_meta">정착지가 마지막으로 저장된 곳부터 이어하거나, 핵심 모드만으로 한 번 시작하세요.</string>
     <string name="pd_crash_meta_no_save">모드가 원인인지 확인하려면 핵심 모드만으로 한 번 시작하세요.</string>
-    <string name="pd_crash_meta_again">시작하는 중에 두 번 멈췄어요. 핵심 모드만으로 한 번 시작하면 보통 다시 돌아가요.</string>
+    <string name="pd_light_start">가볍게 시작</string>
+    <string name="pd_light_meta">준비되기 전에 두 번 멈췄습니다. 가벼운 시작은 이번 한 번만 핵심 모드와 작은 그림만 사용합니다. 그다음에는 내 모드 목록이 돌아옵니다.</string>
+    <string name="pd_light_mods_meta">가벼운 시작은 되지만, 내 모드로는 다시 두 번 멈췄습니다. 모드 목록이 이 휴대폰에 너무 무겁거나, 모드 하나가 게임을 망가뜨리고 있습니다.</string>
+    <string name="pd_cant_title">이 휴대폰에서는 아직 게임을 실행할 수 없습니다</string>
+    <string name="pd_cant_meta">핵심 모드와 작은 그림만으로도 멈췄습니다. 계속 개선하고 있으며, 언제든 다시 시도할 수 있습니다.</string>
+    <string name="pd_notnow_title">지금은 게임이 시작되지 않습니다</string>
+    <string name="pd_notnow_meta">핵심 모드와 작은 그림만으로도 멈췄습니다. 이 휴대폰에서 전에 시작된 적이 있으니 휴대폰이 원인은 아닙니다.</string>
+    <string name="pd_light_ok_title">가벼운 시작이 됐습니다</string>
+    <string name="pd_light_ok_meta">다음 게임에서는 내 모드가 다시 켜집니다. 작은 그림은 메모리를 아껴 주므로 그대로 둡니다. 여기나 설정에서 바꿀 수 있습니다.</string>
     <string name="pd_crash_restore">자동 저장 불러오기</string>
     <string name="pd_crash_no_mods">핵심 모드만</string>
     <string name="pd_crash_mem_title">휴대폰 메모리가 부족했어요</string>

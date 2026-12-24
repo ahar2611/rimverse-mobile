@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse lukkede uventet</string>
     <string name="pd_crash_meta">Fortsæt, hvor din koloni sidst blev gemt, eller start én gang med kun kernemods.</string>
     <string name="pd_crash_meta_no_save">Start én gang med kun kernemods for at se, om et mod var årsagen.</string>
-    <string name="pd_crash_meta_again">Det stoppede to gange under start. Én start med kun kernemods får det som regel i gang.</string>
+    <string name="pd_light_start">Start det let</string>
+    <string name="pd_light_meta">Det stoppede to gange, før det var klar. En let start bruger kun kernemods og mindre billeder, kun denne ene gang. Din egen modliste kommer tilbage bagefter.</string>
+    <string name="pd_light_mods_meta">En let start virker, men med dine egne mods stoppede det to gange igen. Modlisten er for meget for denne telefon, eller en af modsene ødelægger spillet.</string>
+    <string name="pd_cant_title">Denne telefon kan ikke køre spillet endnu</string>
+    <string name="pd_cant_meta">Det stoppede også med kun kernemods og mindre billeder. Vi arbejder videre på det, og du kan altid prøve igen.</string>
+    <string name="pd_notnow_title">Spillet starter ikke lige nu</string>
+    <string name="pd_notnow_meta">Det stoppede også med kun kernemods og mindre billeder. Det er startet på denne telefon før, så telefonen er ikke årsagen.</string>
+    <string name="pd_light_ok_title">Den lette start virkede</string>
+    <string name="pd_light_ok_meta">Dine egne mods er slået til igen til næste spil. De mindre billeder bliver, fordi de sparer hukommelse. Du kan ændre det her eller i Indstillinger.</string>
     <string name="pd_crash_restore">Indlæs autogemt spil</string>
     <string name="pd_crash_no_mods">Kun kernemods</string>
     <string name="pd_crash_mem_title">Din telefon løb tør for hukommelse</string>

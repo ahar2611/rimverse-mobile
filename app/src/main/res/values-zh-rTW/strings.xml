@@ -1292,7 +1292,15 @@
     <string name="pd_crash_title">Rimverse 意外關閉了</string>
     <string name="pd_crash_meta">從殖民地上次儲存的地方繼續，或只用核心模組啟動一次。</string>
     <string name="pd_crash_meta_no_save">只用核心模組啟動一次，看看是否是某個模組導致的。</string>
-    <string name="pd_crash_meta_again">啟動時已經停止了兩次。只用核心模組啟動一次通常就能恢復。</string>
+    <string name="pd_light_start">輕量啟動</string>
+    <string name="pd_light_meta">遊戲還沒準備好就停了兩次。輕量啟動只使用核心模組和較小的圖片，僅此一次。之後會恢復你自己的模組清單。</string>
+    <string name="pd_light_mods_meta">輕量啟動可以執行，但用你自己的模組又停了兩次。模組清單對這支手機來說太重，或者其中一個模組讓遊戲出錯。</string>
+    <string name="pd_cant_title">這支手機目前還無法執行遊戲</string>
+    <string name="pd_cant_meta">只用核心模組和較小的圖片也停了。我們會繼續改進，你可以隨時再試。</string>
+    <string name="pd_notnow_title">遊戲現在無法啟動</string>
+    <string name="pd_notnow_meta">只用核心模組和較小的圖片也停了。遊戲以前在這支手機上啟動過，所以原因不在手機。</string>
+    <string name="pd_light_ok_title">輕量啟動成功了</string>
+    <string name="pd_light_ok_meta">下次遊戲時，你自己的模組會重新啟用。較小的圖片會保留，因為能節省記憶體。你可以在這裡或設定中更改。</string>
     <string name="pd_crash_restore">載入自動存檔</string>
     <string name="pd_crash_no_mods">僅核心模組</string>
     <string name="pd_crash_mem_title">手機記憶體不足</string>

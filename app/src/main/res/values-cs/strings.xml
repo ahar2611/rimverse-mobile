@@ -1340,7 +1340,15 @@
     <string name="pd_crash_title">Rimverse se nečekaně zavřel</string>
     <string name="pd_crash_meta">Pokračuj od posledního uložení kolonie, nebo jednou spusť jen se základními módy.</string>
     <string name="pd_crash_meta_no_save">Spusť jednou jen se základními módy a ověř, jestli to nezpůsobil mód.</string>
-    <string name="pd_crash_meta_again">Hra se při spuštění dvakrát zastavila. Jedno spuštění jen se základními módy ji obvykle rozběhne.</string>
+    <string name="pd_light_start">Spustit odlehčeně</string>
+    <string name="pd_light_meta">Dvakrát se zastavila, než byla připravená. Odlehčené spuštění použije jen základní módy a menší obrázky, jen pro tentokrát. Tvůj seznam módů se pak vrátí.</string>
+    <string name="pd_light_mods_meta">Odlehčené spuštění funguje, ale s tvými módy se hra zase dvakrát zastavila. Seznam módů je na tento telefon příliš velký, nebo některý mód hru rozbíjí.</string>
+    <string name="pd_cant_title">Tento telefon hru zatím nezvládne</string>
+    <string name="pd_cant_meta">Zastavila se i jen se základními módy a menšími obrázky. Pracujeme na tom dál a můžeš to kdykoli zkusit znovu.</string>
+    <string name="pd_notnow_title">Hra se teď nespustí</string>
+    <string name="pd_notnow_meta">Zastavila se i jen se základními módy a menšími obrázky. Na tomto telefonu se už dřív spustila, takže telefonem to není.</string>
+    <string name="pd_light_ok_title">Odlehčené spuštění fungovalo</string>
+    <string name="pd_light_ok_meta">Tvoje módy jsou pro další hru zase zapnuté. Menší obrázky zůstávají, protože šetří paměť. Změnit to můžeš tady nebo v Nastavení.</string>
     <string name="pd_crash_restore">Načíst automatické uložení</string>
     <string name="pd_crash_no_mods">Jen základní módy</string>
     <string name="pd_crash_mem_title">Telefonu došla operační paměť</string>

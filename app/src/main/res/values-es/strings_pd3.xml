@@ -70,7 +70,15 @@
     <string name="pd_crash_title">Rimverse se cerró de forma inesperada</string>
     <string name="pd_crash_meta">Sigue desde el último guardado de tu colonia o inicia una vez solo con los mods básicos.</string>
     <string name="pd_crash_meta_no_save">Inicia una vez solo con los mods básicos para ver si un mod lo causó.</string>
-    <string name="pd_crash_meta_again">Se detuvo dos veces al iniciar. Un inicio solo con los mods básicos suele arreglarlo.</string>
+    <string name="pd_light_start">Inicio ligero</string>
+    <string name="pd_light_meta">Se detuvo dos veces antes de estar listo. Un inicio ligero usa solo los mods básicos e imágenes más pequeñas, solo por esta vez. Después vuelve tu propia lista de mods.</string>
+    <string name="pd_light_mods_meta">El inicio ligero funciona, pero con tus mods se detuvo otra vez dos veces. La lista de mods es demasiado para este teléfono, o uno de los mods rompe el juego.</string>
+    <string name="pd_cant_title">Este teléfono aún no puede con el juego</string>
+    <string name="pd_cant_meta">También se detuvo con solo los mods básicos e imágenes más pequeñas. Seguimos trabajando en ello, y puedes volver a intentarlo cuando quieras.</string>
+    <string name="pd_notnow_title">El juego no arranca ahora mismo</string>
+    <string name="pd_notnow_meta">También se detuvo con solo los mods básicos e imágenes más pequeñas. Ya había arrancado antes en este teléfono, así que el teléfono no es la causa.</string>
+    <string name="pd_light_ok_title">El inicio ligero funcionó</string>
+    <string name="pd_light_ok_meta">Tus mods vuelven a estar activados para la próxima partida. Las imágenes más pequeñas se quedan, porque ahorran memoria. Puedes cambiarlo aquí o en Ajustes.</string>
     <string name="pd_crash_restore">Cargar autoguardado</string>
     <string name="pd_crash_no_mods">Solo mods básicos</string>
     <string name="pd_crash_mem_title">Tu teléfono se quedó sin memoria RAM</string>

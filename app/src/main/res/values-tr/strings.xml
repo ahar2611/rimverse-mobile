@@ -1288,7 +1288,15 @@
     <string name="pd_crash_title">Rimverse beklenmedik şekilde kapandı</string>
     <string name="pd_crash_meta">Koloninin son kaydettiği yerden devam et ya da bir kez yalnızca temel modlarla başlat.</string>
     <string name="pd_crash_meta_no_save">Bir modun neden olup olmadığını görmek için bir kez yalnızca temel modlarla başlat.</string>
-    <string name="pd_crash_meta_again">Açılırken iki kez durdu. Yalnızca temel modlarla bir başlatma genellikle onu yürütür.</string>
+    <string name="pd_light_start">Hafif başlat</string>
+    <string name="pd_light_meta">Hazır olmadan iki kez durdu. Hafif başlatma, yalnızca bu seferlik, sadece temel modları ve daha küçük resimleri kullanır. Kendi mod listen sonra geri gelir.</string>
+    <string name="pd_light_mods_meta">Hafif başlatma çalışıyor, ama kendi modlarınla yine iki kez durdu. Mod listesi bu telefon için fazla, ya da modlardan biri oyunu bozuyor.</string>
+    <string name="pd_cant_title">Bu telefon oyunu henüz çalıştıramıyor</string>
+    <string name="pd_cant_meta">Yalnızca temel modlar ve daha küçük resimlerle de durdu. Üzerinde çalışmaya devam ediyoruz, istediğin zaman yeniden deneyebilirsin.</string>
+    <string name="pd_notnow_title">Oyun şu anda başlamıyor</string>
+    <string name="pd_notnow_meta">Yalnızca temel modlar ve daha küçük resimlerle de durdu. Bu telefonda daha önce başlamıştı, yani sebep telefon değil.</string>
+    <string name="pd_light_ok_title">Hafif başlatma işe yaradı</string>
+    <string name="pd_light_ok_meta">Kendi modların bir sonraki oyun için yeniden açık. Daha küçük resimler bellek tasarrufu sağladığı için açık kalıyor. Bunu buradan veya Ayarlar\'dan değiştirebilirsin.</string>
     <string name="pd_crash_restore">Otomatik kaydı yükle</string>
     <string name="pd_crash_no_mods">Yalnızca temel modlar</string>
     <string name="pd_crash_mem_title">Telefonunun belleği yetmedi</string>
