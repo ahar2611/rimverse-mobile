@@ -90,6 +90,8 @@ class One(Check):
             time.sleep(1.2)
             now = [t for t, _ in self.nodes()]
             if s["pd_set_share_results"] in now and s["pd_set_share_results_meta"] in now:
+                self.sh("am broadcast -a %s -p %s --ei scroll %d" % (ACTION, PKG, n + 1))
+                time.sleep(1.5)
                 return self.shot(label)
         self.problem(label, "the switch wasn't found")
 
