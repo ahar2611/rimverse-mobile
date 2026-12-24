@@ -190,7 +190,9 @@ static long long placing_now_ms(void) {
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
-static void placing_store(int v) { g_placing = v; g_placing_ms = placing_now_ms(); }
+// How many answers the game has given: ClrActivity counts them to know that one is newer than its touch.
+static _Atomic int g_placing_n;
+static void placing_store(int v) { g_placing = v; g_placing_ms = placing_now_ms(); g_placing_n++; }
 API void rd_set_placing_query(PFN_rd_is_placing cb) { g_is_placing_cb = cb; }
 // RimWorld 1.7.5013+ never calls glfwPollEvents (no GLFW): RimDroidClrHooks calls this on the game's
 // thread instead, through the engine's own event queue.
@@ -210,6 +212,12 @@ JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_placingMode(JNIEnv* env, jc
     }
     told = 0;
     return (jint)v;
+}
+
+/* The answers so far, -1 when nobody answers (no hook). */
+JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_placingAnswers(JNIEnv* env, jclass c) {
+    (void)env; (void)c;
+    return g_is_placing_cb ? (jint)(g_placing_n & 0x7fffffff) : -1;
 }
 
 // Presented frames, for the FPS overlay: counted by the libvulkan.so wrapper at each vkQueuePresentKHR.
