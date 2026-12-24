@@ -396,6 +396,8 @@ final class ModsPage {
         java.util.Map<String, Long> versionTimes = new java.util.HashMap<>();
         /** An update batch is downloading. */
         boolean updating;
+        /** "Find the mod" (L17) has begun and waits for the player. */
+        boolean searching;
     }
 
     void refresh() {
@@ -470,6 +472,7 @@ final class ModsPage {
                     WorkshopLookup.known(app, s.notes == null ? null : s.notes.workshopByPackage));
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
         s.updating = WorkshopDownload.get().updating();
+        s.searching = s.editable && FindMod.begun(gi);
         if (s.editable) {
             long now = System.currentTimeMillis();
             ModUpdateUndo.expire(s.dir, now);
@@ -1056,6 +1059,19 @@ final class ModsPage {
         offerCard.setClickable(false);
         offerCard.setPadding(PdUi.dp(c, 18), PdUi.dp(c, 16), PdUi.dp(c, 18), PdUi.dp(c, 18));
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
+        if (s.searching) {
+            Runnable on = () -> FindMod.open(host, host.instance());
+            if (slimOffer) { slimRow(c.getString(R.string.pd_find_waiting), c.getString(R.string.pd_find_go), true, on); return; }
+            offerCard.addView(PdUi.text(c, c.getString(R.string.pd_find_title), 16, 700, PdUi.TEXT));
+            TextView meta = PdUi.text(c, c.getString(R.string.pd_find_waiting), 13, 400, PdUi.MUTED);
+            meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
+            offerCard.addView(meta);
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, h);
+            sl.topMargin = PdUi.dp(c, 14);
+            offerCard.addView(PdUi.fitOneLine(PdUi.primaryButton(c, c.getString(R.string.pd_find_go), v -> on.run())), sl);
+            offerCard.setVisibility(View.VISIBLE);
+            return;
+        }
         List<String> last = s.editable && ModSwitch.canUndo(c) ? ModSwitch.lastNames(c) : java.util.Collections.emptyList();
         if (!last.isEmpty()) {
             int n = last.size();
@@ -2628,8 +2644,11 @@ final class ModsPage {
 
     /** The "…" menu: share the mods that are on, or open a list someone shared (a link that lost its app link). */
     private void listMenu() {
-        new Sheet(host, c.getString(R.string.pd_ml_menu_title))
-                .item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
+        GameInstance gi = host.instance();
+        Sheet sh = new Sheet(host, c.getString(R.string.pd_ml_menu_title));
+        if (gi != null && FindMod.possible(gi))
+            sh.item(R.drawable.ic_pd_search, c.getString(R.string.pd_find_title), () -> FindMod.open(host, gi));
+        sh.item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
                 // A mod or an expansion the player has as a ZIP (from GOG, a PC, a friend): the install page.
                 .item(R.drawable.ic_pd_s_archive, c.getString(R.string.pd_m_add_file), this::addFromFile)
                 .item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_ml_paste), () -> {

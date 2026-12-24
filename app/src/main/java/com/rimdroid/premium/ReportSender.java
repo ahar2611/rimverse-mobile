@@ -246,15 +246,20 @@ final class ReportSender {
         try (FileOutputStream out = new FileOutputStream(f)) { out.write(b); }
     }
 
+    /** The game's newest log, whether or not it is there. */
+    static File playerLog(GameInstance gi) {
+        File userDir = new File(gi.getGamePath(), "unity3d/Ludeon Studios/RimWorld by Ludeon Studios");
+        File log = new File(userDir, "Player.log");
+        return log.isFile() ? log : new File(userDir, "Logs/Player.log");
+    }
+
     /**
      * The game's newest Player.log, last part only, then the end of the runtime's dotnet.log (why
      * .NET aborted: "Aborting process." leaves only native frames in Android's tombstone, Dec 20),
      * scrubbed and gzipped to at most 2 MB.
      */
     private static byte[] gzLog(Context c, GameInstance gi) throws java.io.IOException {
-        File userDir = new File(gi.getGamePath(), "unity3d/Ludeon Studios/RimWorld by Ludeon Studios");
-        File log = new File(userDir, "Player.log");
-        if (!log.isFile()) log = new File(userDir, "Logs/Player.log");
+        File log = playerLog(gi);
         File dotnet = new File(gi.getGamePath(), "dotnet.log");
         String runtime = dotnet.isFile() ? "\n\n===== dotnet.log (last part) =====\n" + tail(dotnet, DOTNET_TAIL) : "";
         File memory = new File(gi.getGamePath(), com.rimdroid.ClrActivity.MEMORY_FILE);   // a game Android killed says nothing itself
