@@ -307,7 +307,8 @@ public class ThrumboActivity extends AppCompatActivity {
         f.setFocusable(true);
         f.setOnClickListener(v -> feed());
         feed = f;
-        actions.addView(f, new LinearLayout.LayoutParams(0, PdUi.dp(c, 56), 1.25f));
+        // A large system font: each button starts from what its words need, or a long one ("Streicheln") gets cut.
+        actions.addView(f, new LinearLayout.LayoutParams(big ? -2 : 0, PdUi.dp(c, 56), big ? 1f : 1.25f));
         LinearLayout pt = new LinearLayout(c);
         pt.setOrientation(LinearLayout.HORIZONTAL);
         pt.setGravity(Gravity.CENTER);
@@ -317,11 +318,11 @@ public class ThrumboActivity extends AppCompatActivity {
         pt.addView(heart, new LinearLayout.LayoutParams(PdUi.dp(c, 16), PdUi.dp(c, 16)));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.setMarginStart(PdUi.dp(c, 8));
-        pt.addView(PdUi.oneLine(PdUi.text(c, getString(R.string.pd_th_pat), 15, 700, PdUi.TEXT)), tlp);
+        pt.addView(PdUi.oneLine(PdUi.capScale(PdUi.text(c, getString(R.string.pd_th_pat), 15, 700, PdUi.TEXT), 15, 1.3f)), tlp);
         pt.setClickable(true);
         pt.setFocusable(true);
         pt.setOnClickListener(v -> pat());
-        LinearLayout.LayoutParams plp2 = new LinearLayout.LayoutParams(0, PdUi.dp(c, 56), 1f);
+        LinearLayout.LayoutParams plp2 = new LinearLayout.LayoutParams(big ? -2 : 0, PdUi.dp(c, 56), 1f);
         plp2.setMarginStart(PdUi.dp(c, 10));
         actions.addView(pt, plp2);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-1, -2);
@@ -667,7 +668,12 @@ public class ThrumboActivity extends AppCompatActivity {
         float x = mouthX - PdUi.dp(this, 22);
         float y = pet.img.top + pet.img.height() * 0.08f - bubble.getHeight();
         x = Math.max(PdUi.dp(this, 74), Math.min(x, pet.getWidth() - bubble.getWidth() - PdUi.dp(this, 12)));
-        y = Math.max(PdUi.dp(this, 64), y);
+        int top = PdUi.dp(this, 64);
+        if (y < top) {
+            // No room above the head (a long sentence, the phone on its side): beside it, so the face stays free.
+            y = top;
+            x = Math.min(pet.img.left + pet.img.width() * 0.66f, pet.getWidth() - bubble.getWidth() - PdUi.dp(this, 12));
+        }
         bubble.setX(x);
         bubble.setY(y);
         bubble.setPivotX(PdUi.dp(this, 22));
