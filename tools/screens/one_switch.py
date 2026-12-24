@@ -149,6 +149,7 @@ class One(Check):
             passes = passes[1:]
             self.sh("pm clear " + PKG)
         for lang, way, font in passes:
+            if way == "wide": continue
             tag = "%s-%s%s" % (lang, way, "" if float(font) == 1 else "-big")
             self.look(tag, lang, way, font)
             self.clean()
@@ -160,6 +161,12 @@ class One(Check):
             self.look(tag, lang, way, font)
             self.clean()
             self.screen(tag, "2-beta-welcome", s["pd_bw_game_meta"])
+            if way == "wide":
+                w, h = [int(x) for x in self.a.size.split("x")]
+                self.sh("input swipe %d %d %d %d 300" % (h * 6 // 10, w * 6 // 10, h * 6 // 10, w * 2 // 10))
+                time.sleep(2)
+                self.shot(tag + "-2b-scrolled")
+                continue
             self.clean(pd_beta_welcome_shown=True, pd_share_device_results=True)
             self.screen(tag, "3-sheet", s["pd_dm_title"])
             self.clean(pd_beta_welcome_shown=True, pd_share_device_results=True, pd_played_mods_told=True)
@@ -169,8 +176,10 @@ class One(Check):
 ap = argparse.ArgumentParser()
 for k in ("apk", "out", "part", "passes"):
     ap.add_argument("--" + k, required=True)
+ap.add_argument("--size", default="1080x2340")
+ap.add_argument("--density", type=int, default=420)
 a = ap.parse_args()
-a.name, a.size, a.density, a.motion, a.minutes = "p", "1080x2340", 420, False, 14
+a.name, a.motion, a.minutes = "p", False, 14
 c = One(a)
 broke = None
 try:

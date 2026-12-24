@@ -8,7 +8,7 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
-  RUN: "51518764839"
+  RUN: "51521070481"
   ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
   look:
@@ -18,10 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: w1, passes: "en:wide:1.0,de:wide:1.3,ja:wide:1.0,fr:wide:1.0" }
-          - { part: w2, passes: "hu:wide:1.0,el:wide:1.0,ro:wide:1.0,nl:wide:1.0" }
-          - { part: u1, passes: "ja:up:1.0,ca:up:1.0,it:up:1.0,ko:up:1.0,zh-CN:up:1.0,zh-TW:up:1.0" }
-          - { part: u2, passes: "en:up:1.0,ja:up:1.3,de:up:1.3,hu:up:1.0,fr:up:1.0,uk:up:1.0" }
+          - { part: x1, size: 1080x2340, density: 420, passes: "en:wide:1.0,de:wide:1.3,de:wide:1.0,uk:wide:1.0" }
+          - { part: x2, size: 1080x2340, density: 420, passes: "ja:wide:1.0,fr:wide:1.0,hu:wide:1.0,ko:wide:1.0" }
+          - { part: x3, size: 1080x2340, density: 420, passes: "el:wide:1.0,ro:wide:1.0,nl:wide:1.0,ca:wide:1.0" }
+          - { part: x4, size: 720x1520, density: 320, passes: "en:wide:1.0,de:wide:1.0,hu:wide:1.0,en:up:1.0" }
     name: ${{ matrix.part }} ${{ matrix.passes }}
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,7 @@ jobs:
         timeout-minutes: 16
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 900 python3 -u tools/screens/one_switch.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --passes "${{ matrix.passes }}" < /dev/null
+          timeout -k 10 900 python3 -u tools/screens/one_switch.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --size ${{ matrix.size }} --density ${{ matrix.density }} --passes "${{ matrix.passes }}" < /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:
