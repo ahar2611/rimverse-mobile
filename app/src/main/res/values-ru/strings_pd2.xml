@@ -140,6 +140,8 @@
     <string name="pd_set_hud_full">Полный</string>
     <string name="pd_set_haptics">Вибрация</string>
     <string name="pd_set_haptics_sub">Мягкие отклики в приложении и в игре</string>
+    <string name="pd_set_small_pics">Картинки поменьше</string>
+    <string name="pd_set_small_pics_meta">Занимают меньше памяти; растения немного размыты. Со следующего запуска</string>
     <string name="pd_set_account">Аккаунт</string>
     <string name="pd_set_steam">Аккаунт Steam</string>
     <string name="pd_set_signed_in">Вход выполнен</string>
@@ -189,6 +191,9 @@
     <string name="pd_w_form_title">Вход через Steam</string>
     <string name="pd_w_copy_meta">Выбери zip с RimWorld 1.7 для Linux (например, скопированный с ПК) или установщик GOG для Linux (.sh), можно несколько в одном zip. Приложение скопирует и установит его, поэтому нужно место и для файла, и для игры.</string>
     <string name="pd_w_copy_pick">Выбрать файл</string>
+    <string name="pd_lm_title">На этом телефоне %1$d ГБ оперативной памяти</string>
+    <string name="pd_lm_msg">Для нормальной работы RimWorld нужно около %1$d ГБ. Если памяти меньше, игра может тормозить или сама закрываться. Если всё же попробовать, она запустится с картинками поменьше: они занимают меньше памяти.</string>
+    <string name="pd_lm_try">Всё равно попробовать</string>
     <string name="pd_w_back">Назад</string>
     <string name="pd_w_approve_title">Подтверди в приложении Steam</string>
     <string name="pd_w_approve_meta">На телефоне ждёт запрос на вход.</string>

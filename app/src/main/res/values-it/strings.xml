@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Completo</string>
     <string name="pd_set_haptics">Feedback aptico</string>
     <string name="pd_set_haptics_sub">Leggere vibrazioni nell\'app e nel gioco</string>
+    <string name="pd_set_small_pics">Immagini più piccole</string>
+    <string name="pd_set_small_pics_meta">Usa meno memoria; le piante sono un po\' sfocate. Dal prossimo avvio</string>
     <string name="pd_set_account">Account</string>
     <string name="pd_set_steam">Account Steam</string>
     <string name="pd_set_signed_in">Accesso effettuato</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Accedi con Steam</string>
     <string name="pd_w_copy_meta">Scegli uno zip di RimWorld 1.7 per Linux (copiato da un PC, per esempio), oppure l\'installer Linux di GOG (.sh), o più di uno in uno zip. L\'app lo copia e lo installa, quindi serve spazio per il file e per il gioco.</string>
     <string name="pd_w_copy_pick">Scegli il file</string>
+    <string name="pd_lm_title">Questo telefono ha %1$d GB di memoria RAM</string>
+    <string name="pd_lm_msg">RimWorld ha bisogno di circa %1$d GB per girare bene. Con meno può essere lento o chiudersi da solo. Se provi comunque, parte con immagini più piccole, che usano meno memoria.</string>
+    <string name="pd_lm_try">Prova comunque</string>
     <string name="pd_w_back">Indietro</string>
     <string name="pd_w_approve_title">Approva nell\'app Steam</string>
     <string name="pd_w_approve_meta">Una richiesta di accesso ti aspetta sul telefono.</string>
@@ -1298,9 +1303,9 @@
     <string name="pd_set_crash_recovery">Proponi il ripristino dopo un crash</string>
     <string name="pd_set_seamless">Avvio senza interruzioni</string>
     <string name="pd_set_share_results">Condividi come gira il gioco</string>
-    <string name="pd_set_share_results_meta">Modello del telefono, frame rate, uso della memoria, crash, tempo di gioco e mod del Workshop. Nessun nome.</string>
+    <string name="pd_set_share_results_meta">Modello del telefono, frame rate, uso della memoria, crash, tempo di gioco, mod del Workshop, tempi di caricamento e passaggi della configurazione. Nessun nome.</string>
     <string name="pd_dr_ask_title">Condividere come gira sul tuo telefono?</string>
-    <string name="pd_dr_ask_meta">Aiuta noi e gli altri giocatori a sapere su quali telefoni il gioco gira bene. Dopo una partita condivide modello, chip, memoria e versione di Android di questo telefono, e come è andato il gioco: frame rate, uso della memoria, tempo di gioco, crash, dimensione della colonia e quali mod del Workshop erano attive. Nessun nome o account. Puoi disattivarlo nelle Impostazioni.</string>
+    <string name="pd_dr_ask_meta">Aiuta noi e gli altri giocatori a sapere su quali telefoni il gioco gira bene. Dopo una partita condivide modello, chip, memoria e versione di Android di questo telefono, e come è andato il gioco: frame rate, uso della memoria, tempo di gioco, crash, dimensione della colonia e quali mod del Workshop erano attive. Condivide anche i tempi di caricamento e i passaggi della configurazione di un gioco, con la durata di ognuno e gli errori. Nessun nome o account. Puoi disattivarlo nelle Impostazioni.</string>
     <string name="pd_dr_ask_yes">Condividi</string>
     <string name="pd_slow_title">Gira lento? Prova la modalità Batteria</string>
     <string name="pd_slow_meta">La tua ultima partita ha avuto in media %1$d fps ed è scesa a %2$d. La modalità Batteria limita il gioco a 30 fps e attenua gli effetti vetro, rendendolo più stabile sulla maggior parte dei telefoni. Puoi cambiarla quando vuoi nelle Impostazioni, in Prestazioni.</string>
@@ -1310,7 +1315,7 @@
     <string name="pd_bw_title">Ti diamo il benvenuto nella beta!</string>
     <string name="pd_bw_meta">Le tue partite ci aiutano a rendere Rimverse fluido su ogni telefono. La condivisione di come gira è attiva.</string>
     <string name="pd_bw_game">Come gira</string>
-    <string name="pd_bw_game_meta">Frame rate, uso della memoria, crash, tempo di gioco, colonia, mod del Workshop</string>
+    <string name="pd_bw_game_meta">Frame rate, uso della memoria, crash, tempo di gioco, colonia, mod del Workshop, tempi di caricamento, passaggi della configurazione</string>
     <string name="pd_bw_phone">Il tuo telefono</string>
     <string name="pd_bw_phone_meta">Modello, chip, grafica, memoria, Android</string>
     <string name="pd_bw_never">Mai condivisi</string>
@@ -1319,8 +1324,8 @@
     <string name="pd_bw_yes">Lascia attivo</string>
     <string name="pd_bw_no">Disattiva</string>
     <string name="pd_bw_off_done">Condivisione disattivata</string>
-    <string name="pd_dm_title">Le mod del Workshop nei tuoi risultati</string>
-    <string name="pd_dm_meta">Condividi come gira il gioco. Ora i risultati possono dire anche quali mod del Workshop erano attive, così sappiamo quali far girare meglio sui telefoni. Le mod di altra provenienza non vengono mai condivise.</string>
+    <string name="pd_dm_title">Novità in ciò che condividi</string>
+    <string name="pd_dm_meta">Condividi come gira il gioco. Ora i risultati possono dire anche quali mod del Workshop erano attive, così sappiamo quali far girare meglio sui telefoni. Le mod di altra provenienza non vengono mai condivise. Altra novità: i tempi di caricamento e i passaggi della configurazione di un gioco, con la durata di ognuno e gli errori.</string>
     <string name="pd_rate_title">Com\'è andata?</string>
     <string name="pd_rate_meta">Un tocco ci dice come si è comportato il gioco su questo telefono.</string>
     <string name="pd_rate_good">🙂  Fluido</string>
@@ -1330,6 +1335,15 @@
     <string name="pd_rate_bad_title">Ci dispiace che non sia andata bene</string>
     <string name="pd_rate_bad_meta">Vuoi dirci cosa non andava? Una riga o due aiutano molto.</string>
     <string name="pd_rate_bad_tell">Diccelo</string>
+    <string name="pd_stop_title">Perché hai smesso?</string>
+    <string name="pd_stop_meta">È stata una partita breve. Un tocco ci dice cosa sistemare. Lo chiediamo una volta sola.</string>
+    <string name="pd_stop_slow">Troppo lento</string>
+    <string name="pd_stop_small">Troppo piccolo da leggere</string>
+    <string name="pd_stop_lost">Non trovavo qualcosa</string>
+    <string name="pd_stop_look">Davo solo un\'occhiata</string>
+    <string name="pd_stop_slow_meta">La modalità Batteria limita il gioco a 30 fps e attenua gli effetti vetro, rendendolo più stabile sulla maggior parte dei telefoni. Puoi cambiarla quando vuoi nelle Impostazioni, in Prestazioni.</string>
+    <string name="pd_stop_small_meta">Puoi ingrandire tutto nelle impostazioni di Mobile UI: Aspetto > Dimensione interfaccia.</string>
+    <string name="pd_stop_lost_meta">Cosa cercavi? Una riga o due aiutano molto.</string>
     <string name="pd_crash_send">Invia cos\'è successo</string>
     <string name="pd_crash_send_meta">Il log del gioco e i dettagli del crash vanno sul nostro Discord, i log completi solo agli sviluppatori</string>
     <string name="pd_crash_sent">Crash inviato. Grazie!</string>
@@ -1704,8 +1718,6 @@
     <string name="pd_rb_wont_fix">Non verrà risolto</string>
     <string name="pd_rpi_last_game">Ultima partita</string>
     <string name="pd_rpi_last_game_val">Frame rate, memoria e le ultime schermate</string>
-    <string name="pd_set_share_setup">Condividi configurazione e tempi di caricamento</string>
-    <string name="pd_set_share_setup_meta">Quale passaggio della configurazione, quanto è durato e gli errori. Nessun nome.</string>
     <string name="pd_perf_try">Prova nuove accelerazioni</string>
     <string name="pd_perf_try_meta">Una partita su due gira senza, così possiamo confrontare.</string>
     <string name="pd_wd_title">Suggerisci una parola migliore</string>

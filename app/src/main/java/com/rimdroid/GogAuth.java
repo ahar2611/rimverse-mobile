@@ -76,6 +76,21 @@ public final class GogAuth {
     }
 
     /**
+     * GOG's sign-in form is 390 points wide whatever the screen, and the page can't be scrolled sideways: on
+     * phones, whose card is 330 to 380 wide, its right edge was cut off (seen on a Galaxy A05s). This makes the
+     * page just small enough for its widest form, again when the phone is turned. GOG's own pages only.
+     */
+    public static void fitSignIn(android.webkit.WebView web, String url) {
+        String host = url == null ? null : android.net.Uri.parse(url).getHost();
+        if (host == null || !host.equals("gog.com") && !host.endsWith(".gog.com")) return;
+        web.evaluateJavascript("(function(){if(window.rvFit)return;"
+                + "window.rvFit=function(){var need=0,f=document.forms,i;"
+                + "for(i=0;i<f.length;i++)need=Math.max(need,f[i].offsetWidth);"
+                + "document.documentElement.style.zoom=need>innerWidth?innerWidth/need:'';};"
+                + "rvFit();addEventListener('resize',rvFit);})()", null);
+    }
+
+    /**
      * The authorisation code, if this URL is the post-login redirect. The WebView hands us every
      * navigation; this returns null for all of them except the one that carries {@code ?code=}.
      */

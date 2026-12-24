@@ -14,6 +14,7 @@
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <vulkan/vulkan.h>
@@ -33,6 +34,9 @@
 #define VMA_ASSERT(expr)
 #define VMA_CALL_PRE __attribute__((visibility("default")))
 #define vmaCreateAllocator vmaCreateAllocator_impl
+#define vmaDestroyAllocator vmaDestroyAllocator_impl
+#define vmaCreatePool vmaCreatePool_impl
+#define vmaDestroyPool vmaDestroyPool_impl
 #define vmaCreateImage vmaCreateImage_impl
 #define vmaCreateDedicatedImage vmaCreateDedicatedImage_impl
 #define vmaAllocateMemoryForImage vmaAllocateMemoryForImage_impl
@@ -49,6 +53,9 @@
 #include "vk_mem_alloc.h"
 #include "../memfile/rd_memfile.h"
 #undef vmaCreateAllocator
+#undef vmaDestroyAllocator
+#undef vmaCreatePool
+#undef vmaDestroyPool
 #undef vmaCreateImage
 #undef vmaCreateDedicatedImage
 #undef vmaAllocateMemoryForImage
@@ -64,6 +71,103 @@
 
 #define API extern "C" __attribute__((visibility("default")))
 #define TAG "RimDroid/vma"
+
+// ---- less memory taken and not used -------------------------------------------------------------------
+//
+// Memory is taken from the driver in blocks, and a block goes back only once nothing is left in it. The engine
+// keeps a pool of 64 MB blocks for everything up to 32 MB (the rest is in VMA's own blocks of 256 MB), and puts
+// pictures, which stay, side by side with the upload buffers they come from, one for each level of a picture
+// and gone a moment later. After a load 180 to 310 MB stayed taken and empty for good: 1050 MB for 841 on a
+// Galaxy A15, 1204 for 968 on a moto g04 with 4 GB, where Android closed the game while loading (Test Lab,
+// 2026-12-23/24). Hence blocks of 16 MB, with memory of its own for whatever is over half of that, and upload
+// buffers in blocks of their own, which are empty and given back when the load is over.
+// RIMVERSE_GPU_BLOCKS=0 is the old way.
+
+namespace {
+
+bool smallBlocks() {
+    static const bool on = [] { const char* e = getenv("RIMVERSE_GPU_BLOCKS"); return !(e && e[0] == '0'); }();
+    return on;
+}
+
+const VkDeviceSize BLOCK = 16ull << 20, UPLOAD_MAX = 8ull << 20;
+
+struct UploadPool { VmaAllocator allocator; VmaAllocationCreateInfo wanted; VmaPool pool; };
+std::mutex g_poolMu;
+std::vector<UploadPool> g_pools;          // one, or a few: one for each way the engine asks for such a buffer
+std::map<VmaPool, uint32_t> g_poolType;   // the engine's own pools and their kind of memory
+
+// The pool for this buffer, or null for the usual way.
+VmaPool uploadPool(VmaAllocator allocator, const VkBufferCreateInfo* b, const VmaAllocationCreateInfo* a) {
+    if (!smallBlocks() || !b || !a || b->usage != VK_BUFFER_USAGE_TRANSFER_SRC_BIT || b->pNext || b->flags
+        || b->sharingMode != VK_SHARING_MODE_EXCLUSIVE || b->size > UPLOAD_MAX
+        || (a->flags & (VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT | VMA_ALLOCATION_CREATE_CAN_ALIAS_BIT))) return nullptr;
+    std::lock_guard<std::mutex> lock(g_poolMu);
+    for (const UploadPool& p : g_pools)
+        if (p.allocator == allocator && p.wanted.pool == a->pool && p.wanted.flags == a->flags && p.wanted.usage == a->usage
+            && p.wanted.requiredFlags == a->requiredFlags && p.wanted.preferredFlags == a->preferredFlags
+            && p.wanted.memoryTypeBits == a->memoryTypeBits) return p.pool;
+    if (g_pools.size() >= 8) return nullptr;
+    VmaPoolCreateInfo info = {};
+    info.blockSize = BLOCK;
+    info.priority = 0.5f;
+    VmaPool pool = nullptr;
+    // The same kind of memory as without us: the engine's pool's, or what VMA would have picked for this buffer.
+    auto theirs = g_poolType.find(a->pool);
+    bool known = theirs != g_poolType.end();
+    if (known) info.memoryTypeIndex = theirs->second;
+    else known = !a->pool && vmaFindMemoryTypeIndexForBufferInfo(allocator, b, a, &info.memoryTypeIndex) == VK_SUCCESS;
+    if (!known || vmaCreatePool_impl(allocator, &info, &pool) != VK_SUCCESS) pool = nullptr;
+    g_pools.push_back({ allocator, *a, pool });   // also a null one, so that it isn't tried again for every buffer
+    __android_log_print(ANDROID_LOG_INFO, TAG, "upload buffers %s, memory type %u", pool ? "in blocks of their own" : "stay with the rest", info.memoryTypeIndex);
+    return pool;
+}
+
+}  // namespace
+
+// The engine's pools: blocks of the size we want instead of its 64 MB. A pool without a fixed size may also
+// give something big memory of its own, which a fixed one never does.
+API VkResult vmaCreatePool(VmaAllocator allocator, const VmaPoolCreateInfo* pCreateInfo, VmaPool* pPool) {
+    VmaPoolCreateInfo info = *pCreateInfo;
+    bool ours = smallBlocks() && info.blockSize > BLOCK && !(info.flags & VMA_POOL_CREATE_LINEAR_ALGORITHM_BIT) && !info.pMemoryAllocateNext;
+    if (ours) {
+        info.maxBlockCount *= info.blockSize / BLOCK;   // 0 = any number
+        info.blockSize = 0;
+    }
+    VkResult r = vmaCreatePool_impl(allocator, &info, pPool);
+    if (r == VK_SUCCESS) {
+        std::lock_guard<std::mutex> lock(g_poolMu);
+        g_poolType[*pPool] = info.memoryTypeIndex;
+    }
+    __android_log_print(ANDROID_LOG_INFO, TAG, "a pool of memory type %u: blocks of %u MB asked for, %s (flags %u, at least %u, at most %u blocks)", info.memoryTypeIndex,
+                        (unsigned)(pCreateInfo->blockSize >> 20), ours ? "smaller ones given" : "as asked", (unsigned)info.flags, (unsigned)info.minBlockCount, (unsigned)info.maxBlockCount);
+    return r;
+}
+
+API void vmaDestroyPool(VmaAllocator allocator, VmaPool pool) {
+    {
+        std::lock_guard<std::mutex> lock(g_poolMu);
+        g_poolType.erase(pool);
+        for (size_t i = g_pools.size(); pool && i-- > 0;)
+            if (g_pools[i].allocator == allocator && g_pools[i].wanted.pool == pool) {   // the upload buffers that belonged in it
+                if (g_pools[i].pool) vmaDestroyPool_impl(allocator, g_pools[i].pool);
+                g_pools.erase(g_pools.begin() + i);
+            }
+    }
+    vmaDestroyPool_impl(allocator, pool);
+}
+
+API void vmaDestroyAllocator(VmaAllocator allocator) {
+    {
+        std::lock_guard<std::mutex> lock(g_poolMu);
+        for (size_t i = g_pools.size(); i-- > 0;)
+            if (g_pools[i].allocator == allocator) {
+                if (g_pools[i].pool) vmaDestroyPool_impl(allocator, g_pools[i].pool);
+                g_pools.erase(g_pools.begin() + i);
+            }
+    }
+    vmaDestroyAllocator_impl(allocator);
+}
 
 API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAllocator* pAllocator) {
     VmaAllocatorCreateInfo info = *pCreateInfo;
@@ -87,6 +191,7 @@ API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAl
         }
     }
     info.pVulkanFunctions = &fns;
+    if (smallBlocks() && (!info.preferredLargeHeapBlockSize || info.preferredLargeHeapBlockSize > BLOCK)) info.preferredLargeHeapBlockSize = BLOCK;
     return vmaCreateAllocator_impl(&info, pAllocator);
 }
 
@@ -289,7 +394,13 @@ API VkResult vmaAllocateMemoryForImage(VmaAllocator allocator, VkImage image, co
 API VkResult vmaCreateBuffer(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                              const VmaAllocationCreateInfo* pAllocationCreateInfo, VkBuffer* pBuffer,
                              VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, pBuffer, pAllocation, pAllocationInfo);
+    VkResult r = VK_ERROR_UNKNOWN;
+    if (VmaPool pool = uploadPool(allocator, pBufferCreateInfo, pAllocationCreateInfo)) {
+        VmaAllocationCreateInfo own = *pAllocationCreateInfo;
+        own.pool = pool;
+        r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, &own, pBuffer, pAllocation, pAllocationInfo);
+    }
+    if (r != VK_SUCCESS) r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
 }

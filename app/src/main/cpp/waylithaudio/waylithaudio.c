@@ -87,6 +87,7 @@ typedef struct Sound {
     int16_t* pcm; int ownsPcm;            // KIND_PCM
     const void* mem; size_t memSize;      // KIND_STREAM_MEMORY
     void* ownMem;                         // the same when it is our own copy, else NULL
+    int vorbis;                           // known to be Ogg Vorbis: no other format is tried
     char* path;                           // KIND_STREAM_FILE
     wa_read_fn read; wa_seek_fn seek; void* user;   // KIND_USER
     int refs, released;
@@ -502,7 +503,69 @@ static int probe_decoder(ma_decoder* d, uint64_t* frames, uint32_t* channels, ui
     return ch > 0 && sr > 0;
 }
 
+static uint32_t u32le(const uint8_t* p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+
+// One Ogg page at p: its size, or 0 when it isn't one that lies inside the data.
+static size_t ogg_page(const uint8_t* p, size_t left) {
+    if (left < 27 || memcmp(p, "OggS", 4) != 0 || p[4] != 0) return 0;
+    size_t n = 27 + (size_t)p[26];
+    if (n > left) return 0;
+    for (int i = 0; i < p[26]; i++) n += p[27 + i];
+    return n <= left ? n : 0;
+}
+
+// Length, channels and rate of an ordinary Ogg Vorbis file, read from its first and last page. Opening a
+// decoder for that builds all its tables, about 2 ms a clip on a Galaxy S25, and the game loads over a
+// thousand clips while it starts. The checks and the answer are stb_vorbis's; whatever isn't plain (no
+// last page right at the end, several streams, unknown length) answers 0 and goes the old way.
+static int probe_vorbis(const void* data, size_t size, uint64_t* frames, uint32_t* channels, uint32_t* rate) {
+    const uint8_t* d = (const uint8_t*)data;
+    if (!d || size < 58) return 0;
+    size_t first = ogg_page(d, size);
+    if (first != 58 || d[5] != 2 || d[26] != 1) return 0;          // the stream's first page, one packet of 30
+    const uint8_t* h = d + 28;
+    if (h[0] != 1 || memcmp(h + 1, "vorbis", 6) != 0 || u32le(h + 7) != 0) return 0;
+    uint32_t ch = h[11], sr = u32le(h + 12);
+    int log0 = h[28] & 15, log1 = h[28] >> 4;
+    if (!ch || ch > STB_VORBIS_MAX_CHANNELS || !sr || log0 < 6 || log1 > 13 || log0 > log1 || !(h[29] & 1)) return 0;
+    const uint8_t* second = d + first;
+    size_t n = ogg_page(second, size - first);
+    if (!n || second[26] < 1 || n < 27u + second[26] + 7u || memcmp(second + 14, d + 14, 4) != 0
+        || memcmp(second + 27 + second[26], "\3vorbis", 7) != 0) return 0;
+    // A page is under 64 KB, so the last one begins in the last 64 KB, and it ends where the file ends.
+    size_t stop = size - first > 65536 ? size - 65536 : first;
+    for (size_t at = size - 27; at >= stop; at--) {
+        const uint8_t* p = d + at;
+        if (p[0] != 'O' || ogg_page(p, size - at) != size - at) continue;
+        if (memcmp(p + 14, d + 14, 4) != 0 || u32le(p + 10) != 0 || u32le(p + 6) >= 0xfffffffeu) return 0;
+        *frames = u32le(p + 6);
+        *channels = ch;
+        *rate = sr;
+        return *frames > 0;
+    }
+    return 0;
+}
+
+// RIMVERSE_QUICK_SOUNDS=0: a decoder for every clip, as before.
+static int quick_on(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("RIMVERSE_QUICK_SOUNDS");
+        on = !(e && e[0] == '0');
+        if (!on) LOGI("a decoder is opened to learn a clip's length (RIMVERSE_QUICK_SOUNDS=0)");
+    }
+    return on;
+}
+
 API int wa_probe_memory(const void* data, size_t size, uint64_t* frames, uint32_t* channels, uint32_t* rate) {
+    uint64_t f;
+    uint32_t ch, sr;
+    if (quick_on() && probe_vorbis(data, size, &f, &ch, &sr)) {
+        if (frames) *frames = f;
+        if (channels) *channels = ch;
+        if (rate) *rate = sr;
+        return 1;
+    }
     ma_decoder_config c = ma_decoder_config_init(ma_format_f32, 0, 0);
     ma_decoder d;
     if (ma_decoder_init_memory(data, size, &c, &d) != MA_SUCCESS) return 0;
@@ -595,13 +658,14 @@ API uint64_t wa_sound_load_memory_stream(const void* data, size_t size, int copy
     if (!copy && !mapped_on()) copy = 1;
     uint64_t frames = 0;
     uint32_t ch = 0, sr = 0;
-    if (!wa_probe_memory(data, size, &frames, &ch, &sr)) { g_error = MA_INVALID_FILE; return 0; }
+    int vorbis = quick_on() && probe_vorbis(data, size, &frames, &ch, &sr);
+    if (!vorbis && !wa_probe_memory(data, size, &frames, &ch, &sr)) { g_error = MA_INVALID_FILE; return 0; }
     Sound* s = calloc(1, sizeof(Sound));
     void* own = copy ? malloc(size) : NULL;
     if (!s || (copy && !own)) { free(s); free(own); return 0; }
     if (own) memcpy(own, data, size);
     s->kind = KIND_STREAM_MEMORY; s->channels = ch; s->rate = sr; s->frames = frames;
-    s->mem = own ? own : data; s->ownMem = own; s->memSize = size;
+    s->mem = own ? own : data; s->ownMem = own; s->memSize = size; s->vorbis = vorbis;
     return add_sound(s);
 }
 
@@ -731,6 +795,7 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
             source = &v->buffer;
             break;
         case KIND_STREAM_MEMORY:
+            if (s->vorbis) dc.encodingFormat = ma_encoding_format_vorbis;
             r = ma_decoder_init_memory(s->mem, s->memSize, &dc, &v->decoder);
             v->hasDecoder = r == MA_SUCCESS;
             source = &v->decoder;

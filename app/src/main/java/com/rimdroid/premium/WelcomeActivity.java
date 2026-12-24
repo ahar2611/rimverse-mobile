@@ -13,7 +13,6 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -108,7 +107,6 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private boolean landscape;
     private boolean typing;
 
-    private LinearLayout shareSetup;
     private View qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
     private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView, build;
     private EditText user, pass, code;
@@ -138,6 +136,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (signInOnly) mode = Mode.FORM;
         // Turning the phone rebuilds the screen: the sign-in panel stays open (it went back to Welcome).
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_FORM)) mode = Mode.FORM;
+        memoryTold = savedInstanceState != null && savedInstanceState.getBoolean(STATE_MEMORY_TOLD);
         immersive();
 
         qrCard = findViewById(R.id.w_qr_card);
@@ -169,7 +168,6 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         primaryIcon = findViewById(R.id.w_primary_icon);
         primaryText = findViewById(R.id.w_primary_text);
         secondary = findViewById(R.id.w_secondary);
-        shareRow();
 
         View content = findViewById(R.id.pd_content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
@@ -181,7 +179,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             typing = ime.bottom > 0;
             updateInfoVisibility();
             if (qrCard != null && typing) qrCard.setVisibility(View.GONE);
-            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME ? View.VISIBLE : View.GONE);
+            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME && !memoryAsks() && !TestApp.ON ? View.VISIBLE : View.GONE);
             return insets;
         });
 
@@ -223,19 +221,57 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             if (!preview && !signInOnly && !addCopy && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
             // Signed in already: straight to setup (not in the preview, which is for looking around,
             // nor for a second copy, which waits for the tap).
-            SteamAccount account = preview || signInOnly || addCopy ? null : SteamAccount.load(this);
-            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
+            if (!memoryAsks()) startSignedIn();
         }
         s.attach(this);
-        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
+        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
+            show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
+            // Signed in already: the setup would have started by itself, so the question comes by itself too.
+            if (signedIn() != null && memoryAsks() && !memoryTold) withMemory(this::startSignedIn);
+        }
+    }
+
+    private SteamAccount signedIn() { return preview || signInOnly || addCopy ? null : SteamAccount.load(this); }
+
+    private void startSignedIn() {
+        SteamAccount account = signedIn();
+        if (account != null) { PdUi.askNotificationsOnce(this); getGame(PremiumSetup.get(), account); }
+    }
+
+    // ---- too little memory (L18) ----
+
+    /** The sheet was shown on this screen and closed: it comes back with the next way in, not by itself. */
+    private boolean memoryTold;
+    private boolean memorySheet;
+
+    private boolean memoryAsks() { return !signInOnly && LowMemory.asks(this); }
+
+    /** Every way to a game goes through here: on a phone with too little memory it says so first. */
+    private void withMemory(Runnable go) {
+        if (!memoryAsks()) { go.run(); return; }
+        if (memorySheet) return;
+        memorySheet = true;
+        new Sheet(this, getString(R.string.pd_lm_title, DeviceResults.ramGb(this)))
+                .icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
+                .message(getString(R.string.pd_lm_msg, LowMemory.ENOUGH_GB))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .onClose(() -> { memorySheet = false; memoryTold = true; })
+                .confirm(getString(R.string.pd_lm_try), false, () -> {
+                    LowMemory.tryAnyway();
+                    show(mode);   // the QR code comes in now
+                    go.run();
+                })
+                .show();
     }
 
     private static final String STATE_FORM = "rv_w_form";
+    private static final String STATE_MEMORY_TOLD = "rv_w_memory_told";
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean(STATE_FORM, mode == Mode.FORM);
+        out.putBoolean(STATE_MEMORY_TOLD, memoryTold && !memorySheet);
     }
 
     @Override
@@ -261,19 +297,6 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         else FullScreen.keepBars(this);
     }
 
-    /** "Share setup and loading times", off until the player switches it on (also in Settings, Privacy). */
-    private void shareRow() {
-        shareSetup = findViewById(R.id.w_share);
-        com.google.android.material.materialswitch.MaterialSwitch on = PdUi.toggle(this, SetupReport.switchedOn());
-        on.setOnCheckedChangeListener((b, yes) -> {
-            SetupReport.setSwitchedOn(yes);
-            if (yes) SetupReport.enter(this, SetupReport.STEAM, "welcome");
-        });
-        LinearLayout row = PdUi.row(this, getString(R.string.pd_set_share_setup), getString(R.string.pd_set_share_setup_meta), on);
-        row.setOnClickListener(v -> on.toggle());
-        shareSetup.addView(row, new LinearLayout.LayoutParams(-1, -2));
-    }
-
     // ---- actions ----
 
     private void onPrimary() {
@@ -289,16 +312,21 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             boolean file = s.fromFile();
             s.reset();
             if (file) { pickGameFile(); return; }   // a file that didn't work: pick it (or another) again
+            if (TestApp.noSteam(this)) { show(Mode.WELCOME); return; }
             if (signInOnly) { show(Mode.FORM); return; }
             SteamAccount account = SteamAccount.load(this);
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
             else show(Mode.FORM);
             return;
         }
+        if (TestApp.noSteam(this)) return;
         if (mode == Mode.WELCOME) {
-            SteamAccount account = addCopy ? SteamAccount.load(this) : null;
-            if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); return; }
-            show(Mode.FORM);
+            boolean told = memoryAsks();
+            withMemory(() -> {
+                SteamAccount account = addCopy ? SteamAccount.load(this) : told ? signedIn() : null;
+                if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
+                else show(Mode.FORM);
+            });
             return;
         }
         if (mode == Mode.FORM) {
@@ -332,8 +360,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
         if (fileFailed(s)) { s.reset(); show(Mode.WELCOME); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
-                .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> startActivity(new Intent(this, GogActivity.class)))
-                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), this::explainGameFile);
+                .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> withMemory(() -> startActivity(new Intent(this, GogActivity.class))))
+                .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), () -> withMemory(this::explainGameFile));
         // The classic launcher is a developer tool (as on Home).
         if (SettingsPage.devMode()) other.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null));
         other.show();
@@ -458,7 +486,6 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         dlc.setVisibility(working && !names.isEmpty() ? View.VISIBLE : View.GONE);
         if (working) PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
 
-        shareSetup.setVisibility(m == Mode.WELCOME ? View.VISIBLE : View.GONE);
         if (!signInOnly && !preview && m != Mode.SETUP)
             SetupReport.enter(this, SetupReport.STEAM, m == Mode.FORM ? "signin" : "welcome");
 
@@ -500,9 +527,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             secondary.setText(s.fromFile() ? R.string.pd_w_back : R.string.pd_w_other);
         }
 
-        if (qrCard != null) qrCard.setVisibility(m == Mode.WELCOME && !typing ? View.VISIBLE : View.GONE);
+        // Scanning the code starts the download by itself: a phone with too little memory is asked first.
+        boolean scan = m == Mode.WELCOME && !memoryAsks() && !TestApp.ON;
+        if (qrCard != null) qrCard.setVisibility(scan && !typing ? View.VISIBLE : View.GONE);
         updateInfoVisibility();
-        if (m == Mode.WELCOME && landscape) startQr(); else stopQr();
+        if (scan && landscape) startQr(); else stopQr();
         if (m == Mode.FORM && TextUtils.isEmpty(user.getText())) {
             String last = SteamAccount.accountName(this);
             if (last != null) user.setText(last);
@@ -536,7 +565,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     // ---- QR sign-in (landscape welcome) ----
 
     private void startQr() {
-        if (qr != null) return;
+        if (qr != null || TestApp.ON) return;
         qrImage.setImageDrawable(null);
         qrWait.setVisibility(View.VISIBLE);
         qr = new SteamQrSignIn(new SteamQrSignIn.Listener() {

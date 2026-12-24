@@ -983,6 +983,8 @@
     <string name="pd_set_hud_full">詳細</string>
     <string name="pd_set_haptics">触覚フィードバック</string>
     <string name="pd_set_haptics_sub">アプリとゲームで軽い振動</string>
+    <string name="pd_set_small_pics">小さめの画像</string>
+    <string name="pd_set_small_pics_meta">メモリの使用が減りますが、植物が少しぼやけます。次の起動から有効です</string>
     <string name="pd_set_account">アカウント</string>
     <string name="pd_set_steam">Steam アカウント</string>
     <string name="pd_set_signed_in">サインイン済み</string>
@@ -1029,6 +1031,9 @@
     <string name="pd_w_form_title">Steam でサインイン</string>
     <string name="pd_w_copy_meta">Linux 版 RimWorld 1.7 の zip (PC からコピーしたものなど) か、GOG の Linux インストーラー (.sh、複数なら zip にまとめたもの) を選んでください。アプリがコピーしてインストールするので、ファイルとゲームの分の空き容量が必要です。</string>
     <string name="pd_w_copy_pick">ファイルを選択</string>
+    <string name="pd_lm_title">このスマホのメモリ (RAM) は %1$d GB です</string>
+    <string name="pd_lm_msg">RimWorld を快適に動かすには約 %1$d GB が必要です。少ないと動作が遅くなったり、勝手に終了したりすることがあります。それでも試す場合は、メモリの使用が少ない小さめの画像で始まります。</string>
+    <string name="pd_lm_try">それでも試す</string>
     <string name="pd_w_back">戻る</string>
     <string name="pd_w_approve_title">Steam アプリで承認</string>
     <string name="pd_w_approve_meta">スマホでサインインのリクエストが待っています。</string>
@@ -1272,9 +1277,9 @@
     <string name="pd_set_crash_recovery">クラッシュ後に復旧を提案</string>
     <string name="pd_set_seamless">シームレス起動</string>
     <string name="pd_set_share_results">ゲームの動作状況を共有</string>
-    <string name="pd_set_share_results_meta">機種、フレームレート、メモリ使用量、クラッシュ、プレイ時間、Workshop の Mod。名前は含みません。</string>
+    <string name="pd_set_share_results_meta">機種、フレームレート、メモリ使用量、クラッシュ、プレイ時間、Workshop の Mod、読み込み時間、セットアップの手順。名前は含みません。</string>
     <string name="pd_dr_ask_title">このスマホでの動作状況を共有しますか?</string>
-    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、オンだった Workshop の Mod）を共有します。名前やアカウントは含みません。設定でオフにできます。</string>
+    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、オンだった Workshop の Mod）を共有します。読み込み時間と、ゲームのセットアップの各手順にかかった時間やエラーも共有します。名前やアカウントは含みません。設定でオフにできます。</string>
     <string name="pd_dr_ask_yes">共有する</string>
     <string name="pd_slow_title">動きが重い?バッテリーモードを試してください</string>
     <string name="pd_slow_meta">前回のプレイは平均 %1$d fps で、%2$d まで落ちました。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
@@ -1284,7 +1289,7 @@
     <string name="pd_bw_title">ベータへようこそ!</string>
     <string name="pd_bw_meta">あなたのプレイが、どのスマホでも Rimverse をなめらかにする助けになります。動作状況の共有はオンです。</string>
     <string name="pd_bw_game">動作状況</string>
-    <string name="pd_bw_game_meta">フレームレート、メモリ使用量、クラッシュ、プレイ時間、コロニー、Workshop の Mod</string>
+    <string name="pd_bw_game_meta">フレームレート、メモリ使用量、クラッシュ、プレイ時間、コロニー、Workshop の Mod、読み込み時間、セットアップの手順</string>
     <string name="pd_bw_phone">あなたのスマホ</string>
     <string name="pd_bw_phone_meta">機種、チップ、グラフィックス、メモリ、Android</string>
     <string name="pd_bw_never">共有しないもの</string>
@@ -1293,8 +1298,8 @@
     <string name="pd_bw_yes">オンのままにする</string>
     <string name="pd_bw_no">オフにする</string>
     <string name="pd_bw_off_done">共有はオフです</string>
-    <string name="pd_dm_title">結果に Workshop の Mod を追加</string>
-    <string name="pd_dm_meta">ゲームの動作状況を共有しています。これからは、どの Workshop の Mod がオンだったかも結果に含められます。スマホでもっと快適に動かすべき Mod を知るためです。Workshop 以外の Mod は決して共有しません。</string>
+    <string name="pd_dm_title">共有する内容に追加があります</string>
+    <string name="pd_dm_meta">ゲームの動作状況を共有しています。これからは、どの Workshop の Mod がオンだったかも結果に含められます。スマホでもっと快適に動かすべき Mod を知るためです。Workshop 以外の Mod は決して共有しません。読み込み時間と、ゲームのセットアップの各手順にかかった時間やエラーも新しく加わります。</string>
     <string name="pd_rate_title">動きはどうでしたか?</string>
     <string name="pd_rate_meta">ワンタップで、このスマホでのゲームの手応えを教えてください。</string>
     <string name="pd_rate_good">🙂  快適</string>
@@ -1304,6 +1309,15 @@
     <string name="pd_rate_bad_title">快適でなくてごめんなさい</string>
     <string name="pd_rate_bad_meta">何がおかしかったか教えてくれませんか?1、2 行でも大いに役立ちます。</string>
     <string name="pd_rate_bad_tell">伝える</string>
+    <string name="pd_stop_title">やめた理由は何ですか？</string>
+    <string name="pd_stop_meta">短いプレイでしたね。ワンタップで、直すべき点を教えてください。お聞きするのは一度だけです。</string>
+    <string name="pd_stop_slow">遅すぎる</string>
+    <string name="pd_stop_small">小さくて読めない</string>
+    <string name="pd_stop_lost">探しものが見つからない</string>
+    <string name="pd_stop_look">ちょっと見ただけ</string>
+    <string name="pd_stop_slow_meta">バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
+    <string name="pd_stop_small_meta">Mobile UI の設定で全体を大きくできます: 外観 > UIサイズ。</string>
+    <string name="pd_stop_lost_meta">何を探していましたか？1、2 行でも大いに役立ちます。</string>
     <string name="pd_crash_send">何が起きたかを送信</string>
     <string name="pd_crash_send_meta">ゲームのログとクラッシュの詳細は Discord に公開され、完全なログは開発者だけに届きます</string>
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
@@ -1656,8 +1670,6 @@
     <string name="pd_rb_wont_fix">修正予定なし</string>
     <string name="pd_rpi_last_game">前回のゲーム</string>
     <string name="pd_rpi_last_game_val">フレームレート、メモリ、直前の画面</string>
-    <string name="pd_set_share_setup">セットアップと読み込み時間を共有</string>
-    <string name="pd_set_share_setup_meta">どの手順か、かかった時間、エラー。名前は含みません。</string>
     <string name="pd_perf_try">新しい高速化を試す</string>
     <string name="pd_perf_try_meta">比べられるように、1回おきにオフで動きます。</string>
     <string name="pd_wd_title">もっといい言葉を提案</string>
