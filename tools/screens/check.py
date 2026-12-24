@@ -39,7 +39,8 @@ PAGES = [
 class Check:
     def __init__(self, a):
         self.a = a
-        self.problems, self.shots = [], []
+        self.problems, self.shots, self.covered = [], [], []
+        self.wide = False
         self.began = time.time()
         self.until = self.began + a.minutes * 60
         for d in ("shots", "text"):
@@ -87,6 +88,13 @@ class Check:
                   "wm size " + self.a.size, "wm density " + str(self.a.density),
                   "input keyevent KEYCODE_WAKEUP", "wm dismiss-keyguard"):
             self.sh(c, check=False)
+        # The same time of day in every run: Thrumbo sleeps at night, and the clock is in the pictures.
+        self.sh("settings put global auto_time 0; setprop persist.sys.timezone UTC", check=False)
+        now = int(self.sh("date +%s"))
+        self.sh("cmd alarm set-time %d000" % (now - now % 86400 + 12 * 3600), check=False)
+        self.sh("settings put global sysui_demo_allowed 1", check=False)
+        for c in ("enter", "clock -e hhmm 1200", "notifications -e visible false", "battery -e level 100 -e plugged false"):
+            self.sh("am broadcast -a com.android.systemui.demo -e command " + c, check=False)
         # Motion off: pictures of the same screen are the same picture, so they can be compared.
         for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
             self.sh("settings put global %s %s" % (k, "1" if self.a.motion else "0"))
@@ -143,6 +151,8 @@ class Check:
     def shot(self, label):
         png = self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)
         im = Image.open(io.BytesIO(png)).convert("RGB")
+        if (im.width > im.height) != self.wide:
+            raise RuntimeError("%s should be %s but is %dx%d" % (label, "wide" if self.wide else "upright", *im.size))
         im.save(os.path.join(self.a.out, "shots", label + ".jpg"), quality=88)
         self.shots.append(label)
         self.say(label)
@@ -189,10 +199,44 @@ class Check:
         self.problem(label, "%s did not open (%s in front)" % (page, self.front() or "nothing"))
         return False
 
+    def sheets(self):
+        """How many sheets and dialogs of the app lie over its screen."""
+        n = 0
+        for block in re.split(r"\n  Window #\d+ ", self.sh("dumpsys window windows", check=False)):
+            if re.match(r"Window\{\S+ \S+ %s/" % re.escape(PKG), block) and "isOnScreen=true" in block and "isVisible=true" in block:
+                n += 1
+        return max(0, n - 1)
+
+    def uncover(self, label):
+        """A sheet nobody expected hides the page: it gets its own picture, then Back closes it."""
+        if not self.sheets():
+            return
+        self.shot(label + "-sheet")
+        self.sh("input keyevent KEYCODE_BACK")
+        time.sleep(1.5)
+        if self.sheets():
+            self.covered.append(label)
+            self.say("COVERED", label)
+
+    def turn(self, way):
+        """Turns the screen and makes sure it did, on Android's own Settings."""
+        self.wide = way == "wide"
+        w, h = self.a.size.split("x")
+        for size, turn in ((w + "x" + h, 1 if self.wide else 0), (h + "x" + w if self.wide else w + "x" + h, 0)):
+            self.sh("wm size %s; wm user-rotation lock %d" % (size, turn))
+            self.sh("am start -W -a android.settings.SETTINGS", timeout=60, check=False)
+            time.sleep(2)
+            im = Image.open(io.BytesIO(self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)))
+            self.sh("input keyevent KEYCODE_HOME")
+            if (im.width > im.height) == self.wide:
+                return
+            self.say("not %s with size %s, rotation %d" % (way, size, turn))
+        raise RuntimeError("the screen does not turn " + way)
+
     def look(self, tag, lang, way, font):
         self.stop()
         self.sh("settings put system font_scale %s" % font)
-        self.sh("settings put system user_rotation %d" % (1 if way == "wide" else 0))
+        self.turn(way)
         self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, lang))
         time.sleep(1)
 
@@ -211,7 +255,8 @@ class Check:
         for page, extras, expect, screens in PAGES:
             label = "%s-%s" % (tag, page)
             if self.audit(label, extras, expect, page):
-                time.sleep(3 if page in ("store", "workshop") else 0.5)
+                time.sleep(8 if page == "workshop" else 3 if page == "store" else 0.5)
+                self.uncover(label)
                 for n in range(screens):
                     if n:
                         self.sh("am broadcast -a %s -p %s --ei scroll %d" % (ACTION, PKG, n))
@@ -238,16 +283,18 @@ class Check:
             self.look(tag, lang, way, font)
             self.prefs(pd_beta_welcome_shown=None)
             self.one_screen(tag, "beta-welcome", wait=8)
-            self.prefs(pd_beta_welcome_shown=True)
+            self.prefs(pd_beta_welcome_shown=True)   # the next one-time sheet comes by itself
+            self.one_screen(tag, "results-sheet", wait=8)
+            self.prefs(pd_played_mods_told=True)
             self.walk(tag)
             self.one_screen(tag, "add-copy", "com.rimdroid.premium.WelcomeActivity", "--ez %s true" % self.a.add_copy, "WelcomeActivity")
-            self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(time.time() * 1000), pd_crash_open_cause="MEMORY")
+            self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="MEMORY")
             self.one_screen(tag, "crash-card", wait=8)
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
 
     def write(self, broke=None):
         with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:
-            json.dump({"name": self.a.part, "broke": broke, "problems": self.problems, "shots": self.shots}, f, indent=1)
+            json.dump({"name": self.a.part, "broke": broke, "covered": self.covered, "problems": self.problems, "shots": self.shots}, f, indent=1)
 
 
 def logcat():

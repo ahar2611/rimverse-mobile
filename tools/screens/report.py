@@ -25,12 +25,17 @@ def load(folder):
             r = json.load(h)
         out["problems"] += r["problems"]
         out["shots"] += r["shots"]
+        if r.get("covered"):
+            out["broke"].append("a sheet hides %s: close it in check.py first" % ", ".join(r["covered"]))
         if r["broke"]:
             out["broke"].append("%s: %s" % (r["name"], r["broke"]))
     for f in sorted(glob.glob(os.path.join(folder, "text", "*.txt"))):
         with open(f, encoding="utf-8") as h:
             out["text"][os.path.basename(f)[:-4]] = [l for l in h.read().splitlines()[1:] if l.strip()]
     return out
+
+
+NAMES = ("app_name", "workshop_menu")   # the same in every language
 
 
 def live(label):
@@ -102,7 +107,7 @@ def main():
     for label, lines in new["text"].items():
         known = {key(l) for l in old["text"].get(label, [])} if old else set()
         for l in lines:
-            if not live(label) and not l.startswith("ROW") and key(l) not in known:
+            if not live(label) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
                 text.append("%s: %s" % (label, l))
     if old:
         for label in new["shots"]:

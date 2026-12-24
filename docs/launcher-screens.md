@@ -20,7 +20,8 @@ an email for every red run. Changes that don't touch the launcher aren't walked 
 
 ## What is looked at
 
-- A big phone with Android 15 and a small one with Android 13 (the oldest we support).
+- A big phone and a small one, both with Android 15. The Android 13 emulator on these servers can't
+  run the launcher (it has no translation for phone apps), so Android 13 still needs the PC.
 - First start, beta welcome, Home, Colonies, Mods, Store, Settings, Storage, Thrumbo, Report,
   Workshop, Add a game copy, the card after a crash. Upright and wide.
 - English, German and Japanese, the last two with 1.3x text, and every language whose texts changed.

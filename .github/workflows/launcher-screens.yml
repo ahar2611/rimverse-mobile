@@ -86,7 +86,7 @@ jobs:
           jq -cn --arg extra "$EXTRA" --arg all "$ALL" '
             ($all | split(",")) as $known
             | {name:"big", api:35, size:"1080x2340", density:420} as $big
-            | {name:"small", api:33, size:"720x1520", density:320} as $small
+            | {name:"small", api:35, size:"720x1520", density:320} as $small
             | [ $big + {passes:"en:up:1.0"}, $big + {passes:"en:wide:1.0"}, $big + {passes:"de:up:1.3"},
                 $big + {passes:"de:wide:1.3"}, $big + {passes:"ja:up:1.3"},
                 $small + {passes:"en:up:1.0"}, $small + {passes:"de:up:1.3"} ] as $always
