@@ -1,7 +1,7 @@
 # .NET's native libraries, built for the app
 
 RimWorld 1.7 runs on Microsoft's .NET runtime for Android. Two of its native libraries, `libcoreclr.so` (the
-runtime) and `libclrjit.so` (its compiler), are built here from Microsoft's official source with two small
+runtime) and `libclrjit.so` (its compiler), are built here from Microsoft's official source with three small
 patches. Everything else, all of the framework, is the unchanged NuGet package (`fetchDotnetRuntime` in
 `app/build.gradle`).
 
@@ -19,6 +19,10 @@ The app needs Android 13, so it can use the fast way:
   Android keeps one slot next to the thread pointer free for apps since Android 10 (`TLS_SLOT_APP`; Go uses
   it the same way); the runtime keeps the address of the thread's data there. If another library in the
   process already uses the slot, the runtime leaves it alone and works as before.
+- `patches/0003`: every new thread first sets the CPUs it may run on. The kernels of some phones refuse that
+  (seen on Xiaomi phones), and .NET then didn't start at all: `coreclr_initialize -> 0x8007054f` and a black screen.
+  Now the thread goes on without. Microsoft fixed the same for .NET 11
+  ([dotnet/runtime#125361](https://github.com/dotnet/runtime/pull/125361)), not for .NET 10.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
