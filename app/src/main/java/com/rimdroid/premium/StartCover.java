@@ -444,6 +444,7 @@ public final class StartCover implements Choreographer.FrameCallback {
 
     private void leave(boolean quick, boolean normal, long now) {
         leaving = true;
+        if (pauses.watch != null) pauses.watch.stop();   // the bar's pauses are not counted while the picture fades
         target = 1f;
         if (normal && modUpMs > 0) writeTimes(modUpMs - shownMs, now - shownMs);
         // The game is ready: the bar fills while the picture already gives way to the menu.
