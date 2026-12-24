@@ -56,6 +56,7 @@ class Actions:
         self.c.shot("%s-do-%s" % (self.tag, what))
 
     def page(self, name):
+        self.c.stop()   # nothing left open from the step before
         self.c.start()
         self.c.sh("am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label go --es page " + name)
         time.sleep(3)
@@ -167,30 +168,30 @@ class Actions:
     def widget(self):
         c = self.c
         c.stop()
-        c.sh("input keyevent KEYCODE_HOME")
-        time.sleep(3)
         w, h = map(int, c.a.size.split("x"))
-        c.sh("input swipe %d %d %d %d 1200" % (w // 2, h // 2, w // 2, h // 2))
-        time.sleep(2)
-        self.tap("Widgets")
-        time.sleep(3)
-        for _ in range(12):
-            if self.find("Rimverse", whole=False):
-                break
-            c.sh("input swipe %d %d %d %d 400" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
-            time.sleep(1.5)
-        self.press(self.need("Rimverse", whole=False))
-        self.shot("widget-picker")
-        c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
-        time.sleep(2)
-        self.shot("widget-picker-open")
-        self.tap("Colony, wide", whole=False)
-        self.tap("Add", whole=False)
-        time.sleep(5)
+        for name in ("Colony, wide", "Colony"):
+            c.sh("input keyevent KEYCODE_HOME")
+            time.sleep(3)
+            c.sh("input swipe %d %d %d %d 1200" % (w // 2, h * 6 // 10, w // 2, h * 6 // 10))
+            time.sleep(2)
+            self.tap("Widgets")
+            time.sleep(3)
+            for _ in range(12):
+                if self.find("Rimverse", whole=False):
+                    break
+                c.sh("input swipe %d %d %d %d 400" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
+                time.sleep(1.5)
+            self.press(self.need("Rimverse", whole=False))
+            c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
+            time.sleep(2)
+            self.tap(name)
+            self.tap("Add", whole=False)
+            time.sleep(5)
         c.sh("input keyevent KEYCODE_HOME")
         time.sleep(3)
-        self.shot("widget")
-        self.need("New Tidewater", whole=False)
+        self.shot("widgets")
+        self.want(len([n for n in self.nodes() if n.get("text") == "New Tidewater"]) == 2, "not both widgets show the colony")
+        self.need("Day 61", whole=False)
 
     def crash_card(self):
         c = self.c

@@ -89,6 +89,7 @@ def main():
     files[info + "New Tidewater.properties"] = "colonists=5\n"
     files[info + "Autosave-1.jpg"] = picture((206, 214, 222), 7)
     files[info + "Autosave-1.properties"] = "colonists=11\n"
+    files[USER + "RimDroid/last-session.properties"] = "colony=New Tidewater\nday=Day 61\ncolonists=5\n"
     files[USER + "Config/ModsConfig.xml"] = (
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ModsConfigData>\n<version>1.7.5041 rev1</version>\n<activeMods>\n"
         + "".join("<li>%s</li>\n" % m for m in ("brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty",
