@@ -110,6 +110,13 @@ class Check:
         self.say("installed")
         self.sh("logcat -G 8M; logcat -b all -c", check=False)
 
+    def new_phone(self):
+        """Takes out everything the app has kept, so a walk doesn't depend on the one before it."""
+        self.stop()
+        self.app("find . -mindepth 1 -maxdepth 1 ! -name lib ! -name code_cache -exec rm -rf {} +", check=False)
+        if self.app("ls files shared_prefs 2>/dev/null", check=False).strip():
+            raise RuntimeError("the app's own files could not be taken out")
+
     def stand_in(self):
         with tempfile.TemporaryDirectory() as tmp:
             tar = os.path.join(tmp, "standin.tar")
@@ -249,13 +256,14 @@ class Check:
         raise RuntimeError("the emulator does not go " + ("online" if on else "offline"))
 
     def right_side(self, label):
-        """The second column of a wide page, which scrolls by itself: pulled up by hand, without a fling."""
+        """The second column of a wide page, which scrolls by itself: pulled up by hand. The touch ends with
+        CANCEL, because after UP the page sometimes rolls on."""
         w, h = max(map(int, self.a.size.split("x"))), min(map(int, self.a.size.split("x")))
         last = None
         for n in range(8):
             x, a, b = w * 3 // 4, h * 85 // 100, h * 45 // 100
             self.sh("input motionevent DOWN %d %d; input motionevent MOVE %d %d; input motionevent MOVE %d %d; sleep 0.3; "
-                    "input motionevent MOVE %d %d; input motionevent UP %d %d" % (x, a, x, (a + b) // 2, x, b, x, b, x, b))
+                    "input motionevent MOVE %d %d; input motionevent CANCEL %d %d" % (x, a, x, (a + b) // 2, x, b, x, b, x, b))
             time.sleep(1.5)
             last = self.shot("%s-right-%d" % (label, n + 1), last)
             if not last:
@@ -310,17 +318,17 @@ class Check:
     def run(self):
         self.prepare()
         passes = [p.split(":") for p in self.a.passes.split(",") if p != "actions"]
-        ways = sorted({p[1] for p in passes if p[0] == "en"})
-        for way in ways:   # a new phone: nothing installed yet
-            tag = "%s-en-%s" % (self.a.name, way)
-            self.look(tag, "en", way, "1.0")
-            self.one_screen(tag, "first-start", expect="WelcomeActivity", wait=8)
-        self.stop()
-        self.stand_in()
         for lang, way, font in passes:
             tag = "%s-%s-%s%s" % (self.a.name, lang, way, "" if float(font) == 1 else "-bigtext")
             self.say("== " + tag)
             self.look(tag, lang, way, font)
+            self.new_phone()
+            if lang == "en":
+                self.one_screen(tag, "first-start", expect="WelcomeActivity", wait=8)
+            else:
+                self.start(wait=8)
+            self.stop()
+            self.stand_in()
             self.prefs(pd_beta_welcome_shown=None)
             self.one_screen(tag, "beta-welcome", wait=8)
             self.prefs(pd_beta_welcome_shown=True)   # the next one-time sheet comes by itself
@@ -334,7 +342,10 @@ class Check:
         if "actions" in self.a.passes.split(","):   # last: it leaves the app changed
             tag = "%s-en-up" % self.a.name
             self.look(tag, "en", "up", "1.0")
+            self.new_phone()
             self.start(wait=8)
+            self.stop()
+            self.stand_in()
             self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
             Actions(self, tag).run()
 
