@@ -112,6 +112,7 @@ static class Program
     {
         long start = Stopwatch.GetTimestamp();
         report = new StreamWriter(args[0], append: true) { AutoFlush = true };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => { lock (report) report.WriteLine("  STOPPED: " + e.ExceptionObject); };
         report.WriteLine($"{args[1]}\t.NET {Environment.Version}\tprocess start to Main {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:F0} ms");
         TimeOnce("compile 6000 methods (Linq.Expressions)", () => Compile("System.Linq.Expressions"));
         TimeOnce("compile 6000 methods (DataContractSerialization)", () => Compile("System.Private.DataContractSerialization"));
