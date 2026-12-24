@@ -251,6 +251,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private void handleBackPress() {
+        if (startCoverUp()) return;
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastBackHandledMs < 80) return;
         lastBackHandledMs = now;
@@ -284,7 +285,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         waylithCreated = true;
         nativeLifecycle(0);
         if (resumed) nativeLifecycle(1);
-        nativeFocus(hasWindowFocus());
+        front.focus(hasWindowFocus());
+        tellFocus();
         nativeInsets(0, 0, 0, 0);
         if (surface != null && surface.getHolder().getSurface().isValid() && bufferW > 0)
             nativeSurfaceChanged(surface.getHolder().getSurface(), bufferW, bufferH);
@@ -304,7 +306,39 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // S7 first: the engine's own focus handling below may hold the main thread for a while.
         setCover(1, !focus);
         super.onWindowFocusChanged(focus);
-        if (waylithCreated) nativeFocus(focus);
+        front.focus(focus);
+        tellFocus();
+    }
+
+    // The engine stops drawing and loading without the focus; FrontWatch says when that is right.
+    private final com.rimdroid.premium.FrontWatch front = new com.rimdroid.premium.FrontWatch(System.nanoTime());
+    private int focusTold = -1;   // what the engine knows: -1 nothing yet, 0, 1
+
+    private void tellFocus() {
+        if (!waylithCreated) return;
+        int now = front.draws() ? 1 : 0;
+        if (now == focusTold) return;
+        focusTold = now;
+        nativeFocus(now == 1);
+        Log.i(TAG, "engine focus " + now + (hasWindowFocus() == (now == 1) ? "" : " (the window's is " + (1 - now) + ")"));
+    }
+
+    /** Once a second in front: whether a colony is up, and whether the picture still moves. */
+    private void frontTick(int flags, long frames) {
+        front.focus(hasWindowFocus());   // in case a callback was missed
+        front.tick(System.nanoTime(), (flags & MOD_FLAG_INIT) != 0, (flags & MOD_FLAG_START_DONE) != 0,
+                (flags & MOD_FLAG_IN_GAME) != 0, frames);
+        tellFocus();
+        trail.front(front.json(), front.news());
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        // A touch that gets here means the game is what the player looks at, whatever holds the focus.
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && front.touch()) {
+            setCover(1, false);
+            tellFocus();
+        }
+        return super.dispatchTouchEvent(e);
     }
 
     // S7 (bridge 10): what covers the game, for the mod's "Pause when the shade comes down".
@@ -469,7 +503,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void pacing(long[] out);
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
-     * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones); for mode 1
+     * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones, 3 nothing,
+     * with a window under the pointer); for mode 1
      * also bits 2-9 the map cell size in game pixels and bits 10-20 / 21-31 the cell under the pointer.
      */
     static native int placingMode();
@@ -508,6 +543,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
             perfTick(flags);
+            frontTick(flags, frames);
             trailTick();
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
@@ -548,6 +584,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         session.screens(now, tagNs, tagNames, total, stutterStartsBuf, counted);
         trail.screens(now, tagNs, tagNames);
         for (int i = 0; i < k; i++) loads.screen(tagNs[i], tagNames[i]);
+        if (k > 0) front.screen(tagNames[k - 1]);
     }
 
     // How long the start took, and getting into the first colony, for the game's record.
@@ -659,9 +696,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
                 if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
+                front.surface(true);
+                tellFocus();
             }
             @Override public void surfaceDestroyed(android.view.SurfaceHolder h) {
                 glfwSurface(null, 0, 0);
+                front.surface(false);
+                tellFocus();
                 if (waylithCreated) nativeSurfaceDestroyed();
             }
         });
@@ -738,7 +779,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         setContentView(root);
         root.requestApplyInsets();
         addOverlay(root);
-        addStartCover(root);
         // A physical mouse: Android's own pointer hidden, the drawn cursor is the only one
         // (TouchInput.mouseTo moves it); it doubled up with the drawn one (Mali tester, 2026-10-16).
         android.view.PointerIcon noPointer =
@@ -764,7 +804,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
-        new Thread(() -> run(gi), "rd-clr").start();
+        new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
+        addStartCover(root);
         tail();
     }
 
@@ -950,6 +991,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
         }
+        if (startCoverUp()) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
         // A controller's buttons and D-pad go to the gamepad first: the keyboard path would take its
         // D-pad for arrow keys. Everything else is the keyboard's first, as on 1.6.
         if (gamepad != null && e.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)
@@ -1194,11 +1236,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
     }
 
-    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager, Android 11+; 1.0 =
-    // the phone starts throttling hard) read every 10 s. While it says the phone will be warm in 10 s,
-    // frames above 60 are dropped (Smooth on a 90-120 Hz screen only), so the phone cools before it
-    // reaches MODERATE, where "Ease off when hot" would go all the way to Battery and the system would
-    // cut the clocks. Never below 60 (Lanney: the fps a preset promises never drops further than that).
+    // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager; 1.0 = the phone starts
+    // throttling hard) read every 10 s. When the phone is about to reach MODERATE, where "Ease off when hot"
+    // would go all the way to Battery and the system would cut the clocks, frames above 60 are dropped
+    // (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
+    // Never below 60 (Lanney: the fps a preset promises never drops further than that).
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
     private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;
@@ -1308,34 +1350,39 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         String[] p = line.trim().split("\\s+");
         return p.length >= 2 ? Long.parseLong(p[1]) : -1;
     }
-    private static final float HEAT_WARM_ON = 0.8f, HEAT_WARM_OFF = 0.65f;
-    private static final long HEAT_READ_MS = 10_000, HEAT_COOL_MS = 60_000;
-    private long heatReadMs, heatCoolSinceMs = -1;
-    private boolean heatWarm;
-    private Boolean heatForecastOn;
+    private static final long HEAT_READ_MS = 10_000;
+    private long heatReadMs;
+    private boolean heatWarm, heatOffTold, heatLineTold;
+    private final com.rimdroid.premium.HeatForecast heat = new com.rimdroid.premium.HeatForecast();
 
     private boolean heatWarm() {
-        if (heatForecastOn == null) {
-            String env = System.getenv("RIMVERSE_HEAT_FORECAST");
-            heatForecastOn = !"0".equals(env);
-            if (!heatForecastOn) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
-        }
-        if (!heatForecastOn || !com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = false;
+        if (!com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = heat.reset();
         long now = android.os.SystemClock.uptimeMillis();
         if (now - heatReadMs < HEAT_READ_MS) return heatWarm;
         heatReadMs = now;
+        // Asked every time: this runs before the instance's environment field is applied, too.
+        if ("0".equals(android.system.Os.getenv("RIMVERSE_HEAT_FORECAST"))) {
+            if (!heatOffTold) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
+            heatOffTold = true;
+            return heatWarm = heat.reset();
+        }
         android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
-        float h = Float.NaN;
+        float h = Float.NaN, moderate = Float.NaN;
         try { if (pm != null) h = pm.getThermalHeadroom(10); } catch (Throwable ignored) {}
         if (Float.isNaN(h)) return heatWarm;   // not supported here, or asked too soon
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            try {
+                Float m = pm.getThermalHeadroomThresholds().get(android.os.PowerManager.THERMAL_STATUS_MODERATE);
+                if (m != null) moderate = m;
+            } catch (Throwable ignored) {}     // the phone's maker left it out
+        }
         boolean was = heatWarm;
-        if (h >= HEAT_WARM_ON) { heatWarm = true; heatCoolSinceMs = -1; }
-        else if (heatWarm && h < HEAT_WARM_OFF) {
-            if (heatCoolSinceMs < 0) heatCoolSinceMs = now;
-            else if (now - heatCoolSinceMs >= HEAT_COOL_MS) { heatWarm = false; heatCoolSinceMs = -1; }
-        } else heatCoolSinceMs = -1;
-        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "warm soon" : "cool again")
-                + " (headroom in 10 s " + String.format(java.util.Locale.ROOT, "%.2f", h) + ")"
+        heatWarm = heat.update(h, moderate, now);
+        String says = String.format(java.util.Locale.ROOT, " (headroom in 10 s %.2f, line %.2f%s)", h,
+                com.rimdroid.premium.HeatForecast.line(moderate), Float.isNaN(moderate) ? ", guessed" : "");
+        if (!heatLineTold) Log.i(TAG, "heat forecast: watching" + says);
+        heatLineTold = true;
+        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "hot soon" : "cool again") + says
                 + (heatWarm ? ", frames above " + HEAT_WARM_FPS + " dropped" : ""));
         return heatWarm;
     }
@@ -1416,7 +1463,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     /**
      * One calm picture from the tap on Play until the main menu has drawn (StartCover): the art,
-     * the colony's name, the step and a bar that only moves forward, then a 300 ms fade.
+     * the colony's name, the step and a bar that only moves forward, then a short fade.
      */
     /** The mod's bridge version (1 when it hasn't said, or the host isn't up). */
     private static int modBridgeVersion() {
@@ -1424,8 +1471,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         try { return nativeGetModBridgeVersion(); } catch (UnsatisfiedLinkError e) { return 1; }
     }
 
+    /**
+     * The start's picture hides the game: a key, a stick or a mouse wheel now would do something nobody sees
+     * (touches: the picture takes them itself).
+     */
+    private boolean startCoverUp() { return startCover != null && startCover.up(); }
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        return startCoverUp() || super.dispatchGenericMotionEvent(e);
+    }
+
     private void addStartCover(android.widget.FrameLayout root) {
-        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || started || startCover != null) return;
+        if (!getIntent().getBooleanExtra(EXTRA_SEAMLESS, false) || startCover != null) return;
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
             @Override public int bridge() { return modBridgeVersion(); }
@@ -1506,6 +1563,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         super.onResume();
         resumed = true;
         if (waylithCreated) nativeLifecycle(1);
+        front.resumed(true);
+        tellFocus();
         if (fpsText != null) { fpsLastTimeMs = 0; ui.removeCallbacks(fpsTextTick); ui.postDelayed(fpsTextTick, 1000); }
         if (perfHandler != null) { perfHandler.removeCallbacks(perfTick); perfHandler.post(perfTick); }
         if (gamepad != null) gamepad.start();
@@ -1529,12 +1588,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
             // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
             // out its time and only happen on return. Let it run for the save, then unfocus again.
-            boolean unfocused = !hasWindowFocus();
+            boolean unfocused = focusTold != 1;
             if (unfocused) nativeFocus(true);
             try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
             if (unfocused) nativeFocus(false);
         }
         if (waylithCreated) nativeLifecycle(2);
+        front.resumed(false);
+        tellFocus();
         super.onPause();
         if (gamepad != null) gamepad.stop();
         android.view.Choreographer.getInstance().removeFrameCallback(cursorWarp);
@@ -1547,6 +1608,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.removeCallbacks(sessionTick);
         session.pause();
         trail.pause();
+        trail.front(front.json(), front.news());
+        trailTick();
         loads.paused();
         saveSession();
     }
@@ -1603,6 +1666,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * button a few frames later.
      */
     static final long PAN_PRESS_DELAY_MS = 50;
+    /**
+     * With "Drag the map with a finger to pan" a slide holds the middle button on the map and the left one
+     * over a window, whose sliders take no other. Which of the two it is only the game knows, and only once
+     * it has seen the pointer arrive: this long after the finger landed (two frames at 30 fps). A slow slide
+     * is past that already, a fast one waits for the rest of it. It covers PAN_PRESS_DELAY_MS too: the
+     * pointer has been at the landing spot all along.
+     */
+    static final long WINDOW_ANSWER_MS = 65;
 
     private final class TouchInput extends android.view.ScaleGestureDetector.SimpleOnScaleGestureListener {
         private static final long LONG_PRESS_MS = 350;   // as on the other engines
@@ -1622,17 +1693,44 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private int placeMode, previewCell = -1;
         private boolean hovering, hasPreview;
         private float previewX, previewY;
-        // Whether the drag's button and the two-finger middle button really went down (they wait
-        // PAN_PRESS_DELAY_MS), and where the dragging finger is now.
-        private boolean buttonDown, twoDown, tapUpPending;
+        // Whether the two-finger middle button really went down (it waits PAN_PRESS_DELAY_MS), and where
+        // the dragging finger is now.
+        private boolean twoDown, tapUpPending;
         private float lastX, lastY, pendingTapX, pendingTapY;
         private final Runnable pendingTapUp = () -> {
             if (!tapUpPending) return;
             tapUpPending = false;
             inMouse(0, 0, pendingTapX, pendingTapY);
         };
-        private final Runnable delayedPress = () -> {
-            if (pressed && !buttonDown) { inMouse(dragButton, 1, gx(lastX), gy(lastY)); buttonDown = true; }
+        // A slide of a finger that may pan: held back until the game has said whether a window lies under it
+        // (WINDOW_ANSWER_MS), then pressed where the finger landed. A window's list measures from the frame
+        // it sees the press in, so there the pointer stays for another 40 ms before it goes to the finger.
+        // A flick whose finger is up by then is played back in four steps.
+        private boolean heldBack, flicked, flickOnWindow;
+        private int flickStep;
+        private long downMs, followedMs;
+        private final Runnable follow = () -> {
+            if (!this.heldBack) return;
+            if (!this.flicked) {
+                this.heldBack = false;
+                this.followedMs = android.os.SystemClock.uptimeMillis();
+                pointerTo(this.lastX, this.lastY);
+            } else if (this.flickStep < 4) {
+                float part = ++this.flickStep / 4f;
+                pointerTo(this.downX + (this.lastX - this.downX) * part, this.downY + (this.lastY - this.downY) * part);
+                ui.postDelayed(this.follow, 16);
+            } else {
+                endFlick();
+            }
+        };
+        private final Runnable decide = () -> {
+            if (!this.heldBack) return;
+            int button = (placingMode() & 3) == 3 || this.flicked && this.flickOnWindow ? 0 : 2;
+            float x = this.lastX, y = this.lastY;
+            press(button);
+            this.lastX = x; this.lastY = y;
+            this.flickStep = 0;
+            if (button == 0) ui.postDelayed(this.follow, 40); else this.follow.run();
         };
         private final Runnable delayedTwoPress = () -> {
             if (twoPanning && !twoDown) { inMouse(2, 1, gx(focusX), gy(focusY)); twoDown = true; }
@@ -1691,22 +1789,32 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             pressed = true;
             dragButton = button;
             lastX = downX; lastY = downY;
-            buttonDown = false;
             pointerTo(downX, downY);
-            if (button == 2) {
-                ui.postDelayed(delayedPress, PAN_PRESS_DELAY_MS);   // pan: see PAN_PRESS_DELAY_MS
-            } else {
-                inMouse(button, 1, gx(downX), gy(downY));
-                buttonDown = true;
-            }
+            inMouse(button, 1, gx(downX), gy(downY));
+        }
+
+        /** The drag of a finger that may pan: its button once the game knows what lies under it. */
+        private void pressOnceKnown() {
+            pending = false;
+            heldBack = true;
+            long wait = downMs + WINDOW_ANSWER_MS - android.os.SystemClock.uptimeMillis();
+            if (wait <= 0) decide.run(); else ui.postDelayed(decide, wait);
         }
 
         /** Lets go of the drag's button, if it went down at all. */
         private void release(float x, float y) {
-            ui.removeCallbacks(delayedPress);
-            if (pressed && buttonDown) inMouse(dragButton, 0, gx(x), gy(y));
+            ui.removeCallbacks(decide);
+            ui.removeCallbacks(follow);
+            heldBack = false;
+            if (pressed) inMouse(dragButton, 0, gx(x), gy(y));
             pressed = false;
-            buttonDown = false;
+        }
+
+        /** Ends a flick whose finger is up already: now, or before the next touch begins. */
+        private void endFlick() {
+            if (!flicked) return;
+            flicked = false;
+            release(lastX, lastY);
         }
 
         private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
@@ -1780,6 +1888,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
                     flushPendingTapUp();
+                    endFlick();
                     if (input != null) input.controls.setCursorVisible(false);
                     perfTouch();
                     gesture = false; pressed = false; rightClicked = false; radialHolding = false; longHeld = false;
@@ -1788,6 +1897,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     placeMode = placingMode() & 3;
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
                     downX = x; downY = y;                     // the clicks carry the finger's position
+                    downMs = android.os.SystemClock.uptimeMillis();
                     // Always move the game's pointer immediately on finger down so hover state updates
                     // before ACTION_UP (Waylith/ImGui widgets ignore clicks if hover + down + up share 1 frame).
                     if (placeMode != 1 || !isEdgeTap(x, y)) pointerTo(x, y);
@@ -1871,8 +1981,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     }
                     if (pending && Math.hypot(x - downX, y - downY) > dp(placeMode == 2 ? 6 : 12)) {
                         ui.removeCallbacks(longPress);
-                        press(placeMode == 2 ? 0 : (dragPan ? 2 : 0));
+                        lastX = x; lastY = y;
+                        if (dragPan && placeMode != 2) pressOnceKnown(); else press(0);
                     }
+                    if (heldBack) { lastX = x; lastY = y; break; }   // the pointer stays where the finger landed
                     if (pressed) { lastX = x; lastY = y; pointerTo(x, y); }
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_UP:
@@ -1934,10 +2046,26 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                         } else if (pending) {
                             tapClick(downX, downY);           // hold 40ms so Waylith/ImGui widgets register click
                         }
-                        release(x, y);
+                        boolean unseen = pressed && !heldBack
+                                && android.os.SystemClock.uptimeMillis() - followedMs < 40;
+                        if ((heldBack || unseen) && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                            flicked = true;                   // decide and follow finish it
+                            if (unseen) {
+                                // The pointer has only just gone to the finger: the game gets a frame to see it.
+                                heldBack = true;
+                                flickStep = 4;
+                                pointerTo(x, y);
+                                ui.postDelayed(follow, 40);
+                            }
+                            // Asked here too: with the finger up the mod takes the pointer off the screen.
+                            flickOnWindow = (placingMode() & 3) == 3;
+                            lastX = x; lastY = y;
+                        } else {
+                            release(x, y);
+                        }
                     }
                     endTwoPan();
-                    pending = false; pressed = false; gesture = false; rightClicked = false;
+                    pending = false; pressed &= flicked; gesture = false; rightClicked = false;
                     placeMode = 0; hovering = false;
                     break;
             }

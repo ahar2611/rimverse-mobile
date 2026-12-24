@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Tam</string>
     <string name="pd_set_haptics">Dokunsal geri bildirim</string>
     <string name="pd_set_haptics_sub">Uygulamada ve oyunda hafif titreşimler</string>
+    <string name="pd_set_small_pics">Daha küçük resimler</string>
+    <string name="pd_set_small_pics_meta">Daha az bellek kullanır; bitkiler biraz bulanık görünür. Sonraki açılıştan itibaren</string>
     <string name="pd_set_account">Hesap</string>
     <string name="pd_set_steam">Steam hesabı</string>
     <string name="pd_set_signed_in">Giriş yapıldı</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Steam ile giriş yap</string>
     <string name="pd_w_copy_meta">Linux için bir RimWorld 1.7 zip\'i seç (örneğin bir PC\'den kopyalanmış) ya da GOG\'un Linux yükleyicisini (.sh), birden fazlaysa bir zip içinde. Uygulama onu kopyalayıp yükler, bu yüzden dosya ve oyun için yer gerekir.</string>
     <string name="pd_w_copy_pick">Dosyayı seç</string>
+    <string name="pd_lm_title">Bu telefonda %1$d GB bellek (RAM) var</string>
+    <string name="pd_lm_msg">RimWorld\'ün iyi çalışması için yaklaşık %1$d GB gerekir. Daha azıyla yavaş olabilir ya da kendiliğinden kapanabilir. Yine de denersen, daha az bellek kullanan küçük resimlerle başlar.</string>
+    <string name="pd_lm_try">Yine de dene</string>
     <string name="pd_w_back">Geri</string>
     <string name="pd_w_approve_title">Steam uygulamasında onayla</string>
     <string name="pd_w_approve_meta">Telefonunda bir giriş isteği bekliyor.</string>

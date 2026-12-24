@@ -1005,6 +1005,8 @@
     <string name="pd_set_hud_full">Kaikki</string>
     <string name="pd_set_haptics">Haptiikka</string>
     <string name="pd_set_haptics_sub">Kevyet tärähdykset sovelluksessa ja pelissä</string>
+    <string name="pd_set_small_pics">Pienemmät kuvat</string>
+    <string name="pd_set_small_pics_meta">Vie vähemmän muistia; kasvit näyttävät hieman epätarkoilta. Seuraavasta käynnistyksestä alkaen</string>
     <string name="pd_set_account">Tili</string>
     <string name="pd_set_steam">Steam-tili</string>
     <string name="pd_set_signed_in">Kirjautunut</string>
@@ -1052,6 +1054,9 @@
     <string name="pd_w_form_title">Kirjaudu Steamilla</string>
     <string name="pd_w_copy_meta">Valitse RimWorld 1.7:n Linux-version zip (vaikkapa PC:ltä kopioitu) tai GOG:n Linux-asennusohjelma (.sh), tai useampi zipissä. Sovellus kopioi sen ja asentaa sen, joten tilaa tarvitaan sekä tiedostolle että pelille.</string>
     <string name="pd_w_copy_pick">Valitse tiedosto</string>
+    <string name="pd_lm_title">Tässä puhelimessa on %1$d Gt muistia (RAM)</string>
+    <string name="pd_lm_msg">RimWorld tarvitsee noin %1$d Gt toimiakseen hyvin. Vähemmällä se voi olla hidas tai sulkeutua itsestään. Jos kokeilet silti, se käynnistyy pienemmillä kuvilla, jotka vievät vähemmän muistia.</string>
+    <string name="pd_lm_try">Kokeile silti</string>
     <string name="pd_w_back">Takaisin</string>
     <string name="pd_w_approve_title">Hyväksy Steam-sovelluksessa</string>
     <string name="pd_w_approve_meta">Kirjautumispyyntö odottaa puhelimessasi.</string>

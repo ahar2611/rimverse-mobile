@@ -983,6 +983,8 @@
     <string name="pd_set_hud_full">詳細</string>
     <string name="pd_set_haptics">触覚フィードバック</string>
     <string name="pd_set_haptics_sub">アプリとゲームで軽い振動</string>
+    <string name="pd_set_small_pics">小さめの画像</string>
+    <string name="pd_set_small_pics_meta">メモリの使用が減りますが、植物が少しぼやけます。次の起動から有効です</string>
     <string name="pd_set_account">アカウント</string>
     <string name="pd_set_steam">Steam アカウント</string>
     <string name="pd_set_signed_in">サインイン済み</string>
@@ -1029,6 +1031,9 @@
     <string name="pd_w_form_title">Steam でサインイン</string>
     <string name="pd_w_copy_meta">Linux 版 RimWorld 1.7 の zip (PC からコピーしたものなど) か、GOG の Linux インストーラー (.sh、複数なら zip にまとめたもの) を選んでください。アプリがコピーしてインストールするので、ファイルとゲームの分の空き容量が必要です。</string>
     <string name="pd_w_copy_pick">ファイルを選択</string>
+    <string name="pd_lm_title">このスマホのメモリ (RAM) は %1$d GB です</string>
+    <string name="pd_lm_msg">RimWorld を快適に動かすには約 %1$d GB が必要です。少ないと動作が遅くなったり、勝手に終了したりすることがあります。それでも試す場合は、メモリの使用が少ない小さめの画像で始まります。</string>
+    <string name="pd_lm_try">それでも試す</string>
     <string name="pd_w_back">戻る</string>
     <string name="pd_w_approve_title">Steam アプリで承認</string>
     <string name="pd_w_approve_meta">スマホでサインインのリクエストが待っています。</string>
