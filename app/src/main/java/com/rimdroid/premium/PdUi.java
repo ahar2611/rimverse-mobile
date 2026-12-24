@@ -380,8 +380,12 @@ final class PdUi {
         end.setGravity(Gravity.CENTER_VERTICAL);
         TextView v = text(c, value == null ? "" : value, 14, 400, MUTED);
         v.setTag("value");
-        // A long value wraps at half the screen, so it can't squeeze the title down to nothing.
-        v.setMaxWidth(dp(c, c.getResources().getConfiguration().screenWidthDp * 0.45f));
+        // A long value wraps at half the screen, so it can't squeeze the title down to nothing, and sooner
+        // when the title's longest word needs the room ("Steam-Konto" broke in two with large text).
+        // 40 for the page's margins, 28 for the row's, 38 for the gap and the chevron.
+        float screen = c.getResources().getConfiguration().screenWidthDp;
+        int rest = dp(c, screen - 106) - (int) Math.ceil(longestWord(text(c, title, 15, 500, TEXT)));
+        v.setMaxWidth(Math.max(dp(c, 72), Math.min(dp(c, screen * 0.45f), rest)));
         v.setGravity(Gravity.END);
         end.addView(v);
         TextView chev = text(c, "›", 20, 400, FAINT);
@@ -393,6 +397,13 @@ final class PdUi {
         row.setClickable(true);
         row.setOnClickListener(onClick);
         return row;
+    }
+
+    /** How wide the longest word of a text is drawn. */
+    static float longestWord(TextView t) {
+        float most = 0;
+        for (String word : t.getText().toString().split("\\s+")) most = Math.max(most, t.getPaint().measureText(word));
+        return most;
     }
 
     /** A link row with a small icon before its title (Community links). */
