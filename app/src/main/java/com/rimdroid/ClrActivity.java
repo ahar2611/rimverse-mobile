@@ -559,9 +559,30 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // Rimverse Test only: a game that plays by itself for a few minutes (TestRun), then closes. Else null.
     private com.rimdroid.premium.TestRun testRun;
     private final com.rimdroid.premium.TestRun.Hands testHands = new com.rimdroid.premium.TestRun.Hands() {
-        @Override public void key(int glfwKey, char typed) {
-            inKey(glfwKey, 1, typed);
-            ui.postDelayed(() -> inKey(glfwKey, 0, typed), 80);
+        // The rail is 9% of the height in from the right edge, its speeds (pause to 3x) around the middle.
+        @Override public void tapSpeed(int speed) {
+            float y = speed == 1 ? 0.491f : speed == 2 ? 0.567f : 0.642f;
+            finger(y, y, 0);
+        }
+        @Override public void slideToFastest() { finger(0.5f, 0.9f, 10); }
+
+        /** One finger on the right rail, from one height (part of the screen's) to another in so many steps. */
+        private void finger(float from, float to, int steps) {
+            android.view.View v = getWindow().getDecorView();
+            float h = v.getHeight(), x = v.getWidth() - cutRight - 0.094f * h;
+            long down = android.os.SystemClock.uptimeMillis();
+            touch(android.view.MotionEvent.ACTION_DOWN, down, x, from * h);
+            for (int i = 1; i <= steps; i++) {
+                float y = (from + (to - from) * i / steps) * h;
+                ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_MOVE, down, x, y), 200 + 40L * i);
+            }
+            ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, to * h), steps == 0 ? 80 : 500 + 40L * steps);
+        }
+        private void touch(int action, long down, float x, float y) {
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
+            e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            dispatchTouchEvent(e);
+            e.recycle();
         }
         @Override public void scroll(float dy) {
             inTouch(2, bufferW / 2f, bufferH / 2f);

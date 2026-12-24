@@ -24,9 +24,12 @@ public final class TestRun {
     static final String EXTRA_SECONDS = "rimverse.test_seconds";
     static final String EXTRA_LIMIT = "rimverse.test_limit";
 
-    /** Asks the game for one key press or a scroll (ClrActivity's own input path). */
+    /** What a player's fingers would do (ClrActivity's own input path). */
     public interface Hands {
-        void key(int glfwKey, char typed);
+        /** Taps a speed on the right rail (1 to 3); the game's speed keys do nothing while Mobile UI shows its rail. */
+        void tapSpeed(int speed);
+        /** Lands on the rail's speeds and slides down past the last one: 3x at any size of the screen's buttons. */
+        void slideToFastest();
         void scroll(float dy);
     }
 
@@ -39,6 +42,7 @@ public final class TestRun {
     private final int seconds, limit;
     private final long began = System.nanoTime();
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
+    private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
     private TestRun(Context c, int seconds, int limit) {
@@ -75,14 +79,21 @@ public final class TestRun {
             part = Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
-            // A Mobile UI that never tells its speed (below 0) gets the key at each part's start and every 10 s.
-            boolean press = speed < 0 ? part != pressedPart || sec - lastPress >= 10 : speed != want && sec - lastPress >= 3;
-            if (press) {
+            // Each part's start: a tap, then (at 3x) the slide, which needs a few frames a second. A Mobile UI
+            // that tells its speed (0 and up) is asked again until it is right.
+            boolean first = pressedPart != part;
+            if (speed != want && (first || speed >= 0 && sec - lastPress >= 6)) {
                 pressedPart = part;
                 lastPress = sec;
-                hands.key('0' + want, (char) ('0' + want));
+                slid = false;
+                Log.i(TAG, "tap " + want + "x");
+                hands.tapSpeed(want);
+            } else if (want == 3 && !slid && speed != 3 && pressedPart == part && sec - lastPress >= 3) {
+                slid = true;
+                Log.i(TAG, "slide to 3x");
+                hands.slideToFastest();
             }
-            if (part == 2 && scrolls < 12) { scrolls++; hands.scroll(-3f); }
+            if (part == 2 && (speed == 3 || slid && sec - lastPress >= 6) && scrolls < 12) { scrolls++; hands.scroll(-3f); }
         }
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
