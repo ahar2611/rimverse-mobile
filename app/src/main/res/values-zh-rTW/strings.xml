@@ -1673,6 +1673,8 @@
     <string name="pd_upd_failed">更新沒有下載完。請稍後再試。</string>
     <string name="pd_set_updates">檢查更新</string>
     <string name="pd_set_updates_meta">開啟應用程式時，最多每 2 小時一次</string>
+    <string name="pd_set_our_phone">測試手機</string>
+    <string name="pd_set_our_phone_meta">它傳送的內容與玩家分開統計</string>
     <string name="pd_set_beta">取得測試版更新</string>
     <string name="pd_set_beta_meta">搶先體驗新內容</string>
     <string name="pd_link_discord_beta">測試版聊天和新聞</string>

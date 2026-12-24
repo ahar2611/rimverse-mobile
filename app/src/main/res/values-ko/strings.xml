@@ -1643,6 +1643,8 @@
     <string name="pd_upd_failed">업데이트 다운로드가 끝나지 않았어요. 잠시 후 다시 시도해 주세요.</string>
     <string name="pd_set_updates">업데이트 확인</string>
     <string name="pd_set_updates_meta">앱을 열 때, 최대 2시간마다</string>
+    <string name="pd_set_our_phone">테스트용 휴대폰</string>
+    <string name="pd_set_our_phone_meta">보내는 정보를 플레이어와 따로 집계합니다</string>
     <string name="pd_set_beta">베타 업데이트 받기</string>
     <string name="pd_set_beta_meta">새 기능을 누구보다 먼저</string>
     <string name="pd_link_discord_beta">베타 채팅과 소식</string>

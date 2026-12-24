@@ -1787,6 +1787,8 @@
     <string name="pd_upd_failed">Aktualizacja nie pobrała się do końca. Spróbuj ponownie za chwilę.</string>
     <string name="pd_set_updates">Sprawdzaj aktualizacje</string>
     <string name="pd_set_updates_meta">Przy otwarciu aplikacji, najwyżej co 2 godziny</string>
+    <string name="pd_set_our_phone">Telefon testowy</string>
+    <string name="pd_set_our_phone_meta">To, co wysyła, liczy się osobno od graczy</string>
     <string name="pd_set_beta">Otrzymuj aktualizacje beta</string>
     <string name="pd_set_beta_meta">Nowości przed wszystkimi</string>
     <string name="pd_link_discord_beta">Czat i wieści z bety</string>

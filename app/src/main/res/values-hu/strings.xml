@@ -1691,6 +1691,8 @@
     <string name="pd_upd_failed">A frissítés letöltése nem fejeződött be. Próbáld újra egy kicsit később.</string>
     <string name="pd_set_updates">Frissítések keresése</string>
     <string name="pd_set_updates_meta">Az app megnyitásakor, legfeljebb 2 óránként</string>
+    <string name="pd_set_our_phone">Teszttelefon</string>
+    <string name="pd_set_our_phone_meta">Amit küld, a játékosoktól külön számít</string>
     <string name="pd_set_beta">Béta frissítések kérése</string>
     <string name="pd_set_beta_meta">Az újdonságok elsőként, mindenki más előtt</string>
     <string name="pd_link_discord_beta">Béta csevegés és hírek</string>
