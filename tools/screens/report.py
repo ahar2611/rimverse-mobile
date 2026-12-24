@@ -144,7 +144,9 @@ def main():
         md += ["", "### Buttons pressed", ""] + ["- %s: %s" % (n, w or "ok") for n, w in new["presses"]]
     if old:
         md += ["", "### Look different from master", ""] + (["- %s (%.1f%%)" % (l, d) for d, l, _, _ in changed] or ["None."])
-        gone = sorted(set(old["shots"]) - set(new["shots"]))
+        gone = sorted(l for l in set(old["shots"]) - set(new["shots"]) if any(l.startswith(tag + "-") for tag in by_pass) and "-do-" not in l)
+        if not any("-do-" not in l for l in new["shots"]):   # only the buttons were pressed this time
+            gone = []
         if gone and not broke:
             md += ["", "Not reached this time: " + ", ".join(gone)]
     with open(os.path.join(a.out, "report.md"), "w", encoding="utf-8") as f:

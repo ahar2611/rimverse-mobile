@@ -130,7 +130,7 @@ class Actions:
                 self.want(opens, "no open button on the rows")
                 self.press(opens[0])
                 time.sleep(6)
-                self.want("WorkshopActivity" in self.c.front(), "the row's button opened " + (self.c.front() or "nothing"))
+                self.want("WorkshopBrowser" in self.c.front(), "the row's button opened " + (self.c.front() or "nothing"))
                 self.shot("shared-list-workshop")
         finally:
             self.c.sh("settings put system font_scale 1.0")
@@ -147,7 +147,9 @@ class Actions:
 
     def save_mods(self):
         self.page("colonies")
-        self.tap("1 mod missing", whole=False)
+        self.tap("extra mods", whole=False)
+        time.sleep(1)
+        self.want(self.c.sheets(), "no sheet came up")
         self.shot("save-mods")
 
     def website(self):
@@ -179,8 +181,10 @@ class Actions:
             time.sleep(1.5)
         self.press(self.need("Rimverse", whole=False))
         self.shot("widget-picker")
-        nodes = [n for n in self.nodes() if "Rimverse" in (n.get("content-desc", "") + n.get("text", ""))]
-        self.press(nodes[-1])
+        c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
+        time.sleep(2)
+        self.shot("widget-picker-open")
+        self.tap("Colony, wide", whole=False)
         self.tap("Add", whole=False)
         time.sleep(5)
         c.sh("input keyevent KEYCODE_HOME")

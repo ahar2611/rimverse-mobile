@@ -26,6 +26,10 @@ an email for every red run. Changes that don't touch the launcher aren't walked 
   Workshop, Add a game copy, the card after a crash. Upright and wide.
 - English, German and Japanese, the last two with 1.3x text, and every language whose texts changed.
 
+- One more walk presses buttons (`tools/screens/actions.py`): presets, clearing storage, What's new, icon
+  shortcuts, a shared mod list, a save's mods, the website link, the card after a crash, the widget, and pages at
+  the largest text. A button check that fails is said and stays green.
+
 Not looked at: the lower part of sheets, the game itself, touch feel, speed, animations (they are off, so that pictures can be
 compared), and anything behind a Steam or GOG sign-in.
 
@@ -41,4 +45,5 @@ compared), and anything behind a Steam or GOG sign-in.
 ## By hand
 
 Actions > Launcher screens > Run workflow, with the number of a build run. `langs: all` walks through
-all 26 languages (each four languages get their own emulator).
+all 26 languages (each four languages get their own emulator). `only: actions` presses the buttons and nothing else, `only: en:up:1.0`
+is one walk; these set no status.
