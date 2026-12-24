@@ -14,7 +14,7 @@ doesn't open or an empty picture. Always exits 0 unless the check itself broke.
 """
 import argparse, io, json, os, re, subprocess, sys, tempfile, time
 
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 PKG = "com.rimverse.mobile"
 PREFS = "shared_prefs/com.rimdroid.PREFS.xml"
@@ -25,11 +25,11 @@ MUST_NOT_RESOLVE = ["rimverse.app", "rimverse-bot.vercel.app"]
 # page, how it opens, the screen that must then be in front, screenfuls to photograph
 PAGES = [
     ("home", ["--es", "page", "home"], "PremiumActivity", 1),
-    ("colonies", ["--es", "page", "colonies"], "PremiumActivity", 1),
-    ("mods", ["--es", "page", "mods"], "PremiumActivity", 2),
-    ("store", ["--es", "page", "store"], "PremiumActivity", 2),
-    ("settings", ["--es", "page", "settings"], "PremiumActivity", 7),
-    ("storage", ["--es", "page", "storage"], "PremiumActivity", 1),
+    ("colonies", ["--es", "page", "colonies"], "PremiumActivity", 3),
+    ("mods", ["--es", "page", "mods"], "PremiumActivity", 4),
+    ("store", ["--es", "page", "store"], "PremiumActivity", 4),
+    ("settings", ["--es", "page", "settings"], "PremiumActivity", 12),
+    ("storage", ["--es", "page", "storage"], "PremiumActivity", 4),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
     ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
     ("workshop", ["--es", "open", "WorkshopActivity"], "WorkshopActivity", 1),
@@ -148,16 +148,20 @@ class Check:
         self.sh("am start -W -n %s/%s %s" % (PKG, activity, extras), timeout=180, check=False)
         time.sleep(wait)
 
-    def shot(self, label):
+    def shot(self, label, after=None):
+        """Takes the picture; with after (the picture before a scroll) only if the page still moved."""
         png = self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)
         im = Image.open(io.BytesIO(png)).convert("RGB")
         if (im.width > im.height) != self.wide:
             raise RuntimeError("%s should be %s but is %dx%d" % (label, "wide" if self.wide else "upright", *im.size))
+        if after and max(ImageStat.Stat(ImageChops.difference(im, after)).mean) < 0.2:
+            return None
         im.save(os.path.join(self.a.out, "shots", label + ".jpg"), quality=88)
         self.shots.append(label)
         self.say(label)
         if max(ImageStat.Stat(im).stddev) < 3:
             self.problem(label, "an empty picture")
+        return im
 
     def problem(self, where, what):
         line = "%s: %s" % (where, what)
@@ -219,19 +223,18 @@ class Check:
             self.say("COVERED", label)
 
     def turn(self, way):
-        """Turns the screen and makes sure it did, on Android's own Settings."""
+        """Makes the screen wide or upright, and makes sure of it on Android's own Settings. A wide phone is
+        one with its size swapped: a turned one goes back upright by itself when the app opens."""
         self.wide = way == "wide"
         w, h = self.a.size.split("x")
-        for size, turn in ((w + "x" + h, 1 if self.wide else 0), (h + "x" + w if self.wide else w + "x" + h, 0)):
-            self.sh("wm size %s; wm user-rotation lock %d" % (size, turn))
-            self.sh("am start -W -a android.settings.SETTINGS", timeout=60, check=False)
-            time.sleep(2)
-            im = Image.open(io.BytesIO(self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)))
-            self.sh("input keyevent KEYCODE_HOME")
-            if (im.width > im.height) == self.wide:
-                return
-            self.say("not %s with size %s, rotation %d" % (way, size, turn))
-        raise RuntimeError("the screen does not turn " + way)
+        self.sh("wm size " + (h + "x" + w if self.wide else w + "x" + h))
+        self.sh("wm user-rotation lock 0")
+        self.sh("am start -W -a android.settings.SETTINGS", timeout=60, check=False)
+        time.sleep(2)
+        im = Image.open(io.BytesIO(self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)))
+        self.sh("input keyevent KEYCODE_HOME")
+        if (im.width > im.height) != self.wide:
+            raise RuntimeError("the screen does not turn " + way)
 
     def look(self, tag, lang, way, font):
         self.stop()
@@ -257,11 +260,14 @@ class Check:
             if self.audit(label, extras, expect, page):
                 time.sleep(8 if page == "workshop" else 3 if page == "store" else 0.5)
                 self.uncover(label)
+                last = None
                 for n in range(screens):
                     if n:
                         self.sh("am broadcast -a %s -p %s --ei scroll %d" % (ACTION, PKG, n))
                         time.sleep(1.8)
-                    self.shot(label + ("-%d" % (n + 1) if n else ""))
+                    last = self.shot(label + ("-%d" % (n + 1) if n else ""), last)
+                    if not last:   # the end of the page
+                        break
                 if "open" in extras:
                     self.sh("input keyevent KEYCODE_BACK")
                     time.sleep(1.5)
