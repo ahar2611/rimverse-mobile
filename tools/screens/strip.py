@@ -33,12 +33,17 @@ try:
         c.sh("logcat -c", check=False)
         c.wide = True
         c.sh("am start -n %s/com.rimdroid.ClrActivity --es rimdroid.instance RimWorld" % PKG, check=False)
-        for wait in (1.5, 2, 3):
-            time.sleep(wait)
+        views, best = [], []
+        for _ in range(24):
+            time.sleep(0.3)
             top = c.sh("dumpsys activity com.rimdroid.ClrActivity", check=False)
             views = re.findall(r"((?:android\.view\.SurfaceView|DecorView@\w+|android\.widget\.FrameLayout)\S*).{0,60}? (-?\d+,-?\d+--?\d+,-?\d+)", top)
             if any("SurfaceView" in v for v, _ in views):
+                best = views
                 break
+        views = best or views
+        with open(os.path.join(a.out, "%s-%s-log.txt" % (a.part, kind)), "w") as f:
+            f.write(c.sh("logcat -d -v time | grep -i 'rimdroid\\|AndroidRuntime\\|ActivityTaskManager\\|DEBUG\\|rimverse' | tail -300", check=False))
         fact("%s: %s" % (kind, " | ".join("%s %s" % (v.split("{")[0].split(".")[-1], b) for v, b in views[:6])))
         fact("%s: %s" % (kind, re.findall(r"cutout=DisplayCutout\{insets=Rect\([^)]*\)", c.sh("dumpsys display", check=False))[:1]))
         try:
