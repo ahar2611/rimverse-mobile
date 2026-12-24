@@ -34,6 +34,12 @@ After the first upload the file can be named by its `gs://` path in the results 
 again. `model=MediumPhone.arm,version=34` is a virtual phone (10 free runs a day): good for trying the check
 itself, but it draws without a graphics chip (0.5 frames a second), so its speed says nothing.
 
+Other mods or another save don't need the game sent again: a second, small file goes over it after unpacking,
+`--other-files` with `/data/local/tmp/rimverse-extra.zip=<file>` added after a comma. It is laid out like the big
+one: `Mods/<folder>/...`, `unity3d/.../Config/ModsConfig.xml` with the list of mods, `unity3d/.../Saves/<name>.rws`.
+The newest save by its date in the zip is the one that opens. The phone's log (tag `RimverseTest`) names
+the folders in Mods.
+
 The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
 last one (it lands on 3x whatever the size of the buttons, but needs a few frames a second). The game's keys 1
 to 3 do nothing there. Look at the video to see that 3x is lit before trusting the 3x numbers.
