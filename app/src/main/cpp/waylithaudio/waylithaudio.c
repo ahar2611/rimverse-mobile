@@ -111,7 +111,7 @@ typedef struct Voice {
     Sound* sound;
     struct Group* group;                  // where its output goes (NULL: straight to the output)
     ma_audio_buffer_ref buffer;
-    ma_decoder decoder; int hasDecoder;
+    ma_decoder* decoder;                  // KIND_STREAM_*, on its own so that it can outlive the voice
     UserSource user;
     uint64_t handle;
     float volume;
@@ -128,6 +128,63 @@ static Table g_sounds, g_voices, g_groups;
 static void lock(void) { pthread_mutex_lock(&g_lock); }
 static void unlock(void) { pthread_mutex_unlock(&g_lock); }
 
+// Starting a Vorbis decoder unpacks the sound's code tables: about 0.3 ms on a computer, more on a phone, on the
+// game's own thread and again for every shot and footstep. So a short sound's decoder is kept when its voice ends,
+// and the next voice of the same sound plays with it from the start. At most SPARES (about 200 KB each), the one
+// that waited longest goes first. RIMVERSE_SPARE_DECODERS=0: a new one every time. All with g_lock held.
+#define SPARES 24
+#define SPARE_SECONDS 20
+static struct { Sound* sound; ma_decoder* decoder; uint64_t age; } g_spares[SPARES];
+static uint64_t g_spareAge, g_played, g_reused;
+
+static void decoder_free(ma_decoder* d) {
+    ma_decoder_uninit(d);
+    free(d);
+}
+
+static int spares_on(void) {
+    static int on = -1;
+    if (on < 0) {
+        const char* e = getenv("RIMVERSE_SPARE_DECODERS");
+        on = !(e && e[0] == '0');
+        if (!on) LOGI("a new decoder for every sound played (RIMVERSE_SPARE_DECODERS=0)");
+    }
+    return on;
+}
+
+static ma_decoder* spare_take(const Sound* s) {
+    if (!s->vorbis) return NULL;
+    int best = -1;
+    for (int i = 0; i < SPARES; i++)
+        if (g_spares[i].sound == s && (best < 0 || g_spares[i].age > g_spares[best].age)) best = i;
+    if (best < 0) return NULL;
+    ma_decoder* d = g_spares[best].decoder;
+    memset(&g_spares[best], 0, sizeof g_spares[best]);
+    ma_data_source_set_looping(d, MA_FALSE);   // the last voice may have looped
+    if (ma_decoder_seek_to_pcm_frame(d, 0) == MA_SUCCESS) return d;
+    decoder_free(d);
+    return NULL;
+}
+
+// Nothing plays from it any more. Keeps it or frees it.
+static void spare_give(Sound* s, ma_decoder* d) {
+    if (s->released || !s->vorbis || s->frames > (uint64_t)s->rate * SPARE_SECONDS || !spares_on()) { decoder_free(d); return; }
+    int at = 0;
+    for (int i = 0; i < SPARES && g_spares[at].decoder; i++)
+        if (!g_spares[i].decoder || g_spares[i].age < g_spares[at].age) at = i;
+    if (g_spares[at].decoder) decoder_free(g_spares[at].decoder);
+    g_spares[at].sound = s; g_spares[at].decoder = d; g_spares[at].age = ++g_spareAge;
+}
+
+// Of one sound, or all of them. A decoder reads from the sound's memory: always before that goes.
+static void spares_drop(const Sound* s) {
+    for (int i = 0; i < SPARES; i++) {
+        if (!g_spares[i].decoder || (s && g_spares[i].sound != s)) continue;
+        decoder_free(g_spares[i].decoder);
+        memset(&g_spares[i], 0, sizeof g_spares[i]);
+    }
+}
+
 static void sound_free(Sound* s) {
     if (s->ownsPcm) free(s->pcm);
     free(s->ownMem);
@@ -137,7 +194,7 @@ static void sound_free(Sound* s) {
 
 static void voice_free(Voice* v) {
     ma_sound_uninit(&v->snd);
-    if (v->hasDecoder) ma_decoder_uninit(&v->decoder);
+    if (v->decoder) spare_give(v->sound, v->decoder);
     if (v->sound->kind == KIND_USER) ma_data_source_uninit(&v->user.base);
     if (v->sound->kind == KIND_PCM) ma_audio_buffer_ref_uninit(&v->buffer);
     Sound* s = v->sound;
@@ -410,6 +467,7 @@ API void wa_shutdown(void) {
     if (!g_ready) { unlock(); return; }
     keeper_stop();
     for (uint32_t i = 0; i < g_voices.cap; i++) if (g_voices.items[i]) voice_free(g_voices.items[i]);
+    spares_drop(NULL);
     for (uint32_t i = 0; i < g_groups.cap; i++) if (g_groups.items[i]) {
         Group* g = g_groups.items[i];
         ma_sound_group_uninit(&g->group);
@@ -711,6 +769,7 @@ API void wa_sound_release(uint64_t h) {
     if (s) {
         tbl_remove(&g_sounds, h);
         s->released = 1;
+        spares_drop(s);
         if (s->refs == 0) sound_free(s);
         else if (s->kind == KIND_STREAM_MEMORY && !s->ownMem) {
             // The game may unmap the file now: nothing plays from it any more. The last voice frees the sound.
@@ -795,16 +854,21 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
             source = &v->buffer;
             break;
         case KIND_STREAM_MEMORY:
-            if (s->vorbis) dc.encodingFormat = ma_encoding_format_vorbis;
-            r = ma_decoder_init_memory(s->mem, s->memSize, &dc, &v->decoder);
-            v->hasDecoder = r == MA_SUCCESS;
-            source = &v->decoder;
+        case KIND_STREAM_FILE: {
+            ma_decoder* d = spare_take(s);
+            g_played++;
+            if (d) { g_reused++; r = MA_SUCCESS; }
+            else if ((d = malloc(sizeof(ma_decoder)))) {
+                if (s->vorbis) dc.encodingFormat = ma_encoding_format_vorbis;
+                r = s->kind == KIND_STREAM_FILE ? ma_decoder_init_file(s->path, &dc, d) : ma_decoder_init_memory(s->mem, s->memSize, &dc, d);
+                if (r != MA_SUCCESS) { free(d); d = NULL; }
+            }
+            if (g_played == 100 || g_played == 1000 || g_played == 10000)
+                LOGI("%llu sounds played, %llu of them without starting a decoder", (unsigned long long)g_played, (unsigned long long)g_reused);
+            v->decoder = d;
+            source = d;
             break;
-        case KIND_STREAM_FILE:
-            r = ma_decoder_init_file(s->path, &dc, &v->decoder);
-            v->hasDecoder = r == MA_SUCCESS;
-            source = &v->decoder;
-            break;
+        }
         case KIND_USER: {
             ma_data_source_config c = ma_data_source_config_init();
             c.vtable = &g_userVtable;
@@ -817,7 +881,7 @@ API uint64_t wa_voice_play(uint64_t soundHandle, uint64_t groupHandle, int start
     if (r == MA_SUCCESS)
         r = ma_sound_init_from_data_source(&g_engine, source, MA_SOUND_FLAG_NO_SPATIALIZATION, g ? &g->group : NULL, &v->snd);
     if (r != MA_SUCCESS) {
-        if (v->hasDecoder) ma_decoder_uninit(&v->decoder);
+        if (v->decoder) decoder_free(v->decoder);
         g_error = r;
         unlock();
         free(v);
