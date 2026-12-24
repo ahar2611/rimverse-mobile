@@ -121,8 +121,8 @@ struct Job {
     }
 };
 
-const unsigned SHARE = 128;       // blocks: 10 to 30 microseconds, so a slow core that takes the last one holds nobody up long
-const unsigned PER_HELPER = 512;  // blocks: less isn't worth waking one more
+const unsigned SHARE = 128;       // blocks: 5 to 15 microseconds, so a slow core that takes the last one holds nobody up long
+const unsigned PER_HELPER = 1024; // blocks: less isn't worth waking one more, and the first one only from twice that (measured on a Galaxy S25)
 const int IDLE_SECONDS = 5;
 
 pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -200,6 +200,6 @@ extern "C" uint64_t rd_bc_transcode(const RdBcRegion* regions, uint32_t count, i
     }
     job.cuts.push_back((uint32_t)work.size());
     static const unsigned cores = std::max(1u, std::min(8u, std::thread::hardware_concurrency()));
-    share(job, (unsigned)std::min<uint64_t>(cores - 1, total / PER_HELPER));
+    share(job, total < 2 * PER_HELPER ? 0 : (unsigned)std::min<uint64_t>(cores - 1, total / PER_HELPER));
     return total;
 }
