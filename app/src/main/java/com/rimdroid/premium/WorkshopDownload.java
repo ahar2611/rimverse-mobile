@@ -237,7 +237,7 @@ final class WorkshopDownload {
                 installing = !got.isEmpty();
                 changed();
                 if (updateFolders != null) installUpdates(app, gi, got, updateFolders, titles, r);
-                else install(app, gi, got, r);
+                else install(app, gi, got, titles, r);
             } catch (Throwable t) {
                 Log.e(TAG, "workshop download failed", t);
             } finally {
@@ -357,7 +357,7 @@ final class WorkshopDownload {
     }
 
     /** Move each mod into Mods, then switch the new ones on with what they need, sorted. */
-    private static void install(Context app, GameInstance gi, Map<Long, Got> arrived, Result r) {
+    private static void install(Context app, GameInstance gi, Map<Long, Got> arrived, Map<Long, String> titles, Result r) {
         if (arrived.isEmpty()) return;
         File dir = new File(gi.getGamePath());
         File mods = new File(dir, "Mods");
@@ -366,7 +366,11 @@ final class WorkshopDownload {
         for (Map.Entry<Long, Got> e : arrived.entrySet()) {
             Got got = e.getValue();
             ModImporter.Result ir = ModImporter.importFolder(got.folder, mods, String.valueOf(e.getKey()), got.version);
-            if (ir.imported.isEmpty()) Log.w(TAG, "nothing imported from " + got.folder.getName() + ": " + ir.errors);
+            if (ir.imported.isEmpty()) {
+                Log.w(TAG, "nothing imported from " + got.folder.getName() + ": " + ir.errors);
+                String title = titles.get(e.getKey());
+                r.failed.add(title != null ? title : String.valueOf(e.getKey()));
+            }
         }
         List<ModList.Mod> all = ModList.installed(dir);
         Map<String, ModList.Mod> byId = ModList.byId(all);
