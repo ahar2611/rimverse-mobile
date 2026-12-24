@@ -175,6 +175,7 @@ public class GogActivity extends AppCompatActivity implements GogDownloadQueue.L
                 handle(url);   // the redirect can arrive as a plain navigation
             }
             @Override public void onPageFinished(WebView view, String url) {
+                GogAuth.fitSignIn(view, url);
                 if (establishing && url != null && url.contains("gog.com")) finishSignIn();
                 // GOG's page takes a few seconds: the card stays hidden until it has drawn, not a black box.
                 else if (!codeTaken && !establishing && web.getVisibility() != View.VISIBLE) {

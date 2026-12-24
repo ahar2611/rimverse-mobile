@@ -166,15 +166,23 @@ final class ModListSheet {
             default: label = R.string.pd_ml_not_workshop; color = PdUi.MUTED; break;
         }
         TextView end = PdUi.text(c, c.getString(label), 12.5f, 600, color);
-        end.setGravity(Gravity.END);
-        end.setMaxWidth(PdUi.dp(c, 110));
+        // At the largest system fonts a label beside the name leaves it too little room (a name broken
+        // inside a word, "Works…" on a badge): there it stands under the name.
+        boolean under = c.getResources().getConfiguration().fontScale >= 1.5f;
+        end.setGravity(under ? Gravity.START : Gravity.END);
+        if (!under) end.setMaxWidth(PdUi.dp(c, 110));
         // Short labels: never split inside a word ("Downloa ds") at a large system font.
         PdUi.capScale(end, 12.5f, 1.3f);
         end.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
         l.end = end;
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-2, -2);
-        elp.setMarginStart(PdUi.dp(c, 10));
-        r.addView(end, elp);
+        if (under) {
+            elp.topMargin = PdUi.dp(c, 2);
+            texts.addView(end, 1, elp);
+        } else {
+            elp.setMarginStart(PdUi.dp(c, 10));
+            r.addView(end, elp);
+        }
 
         // Open this mod on the Workshop (our own page, or Steam's when Settings says so). Rows with no
         // Workshop page keep the same gap, so the state labels stay in one column.
