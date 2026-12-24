@@ -235,7 +235,10 @@ final class DotnetPatcher {
         }
     }
 
-    /** {@link #laxMetadata} and {@link AccessChecks#grant} on a mod's assembly; false if it is not one. */
+    /**
+     * {@link #laxMetadata} and {@link AccessChecks#grant} on a mod's assembly; a file that isn't one is left alone. False only
+     * if it couldn't be read or written.
+     */
     static boolean laxModAssembly(File f) {
         try {
             byte[] b = Files.readAllBytes(f.toPath());
@@ -262,8 +265,11 @@ final class DotnetPatcher {
                         + (mono != null ? "; Mono-only runtime members redirected to the hooks" : ""));
             }
             return true;
+        } catch (IOException e) {
+            Log.w(TAG, "cannot check " + f + ": " + e);
+            return false;
         } catch (Exception e) {
-            return false;   // a native DLL, or not an assembly at all
+            return true;   // a native DLL, or not an assembly at all
         }
     }
 
