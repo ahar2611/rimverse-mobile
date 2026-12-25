@@ -1005,7 +1005,7 @@
     <string name="pd_set_haptics">햅틱</string>
     <string name="pd_set_haptics_sub">앱과 게임에서 가벼운 진동</string>
     <string name="pd_set_small_pics">작은 그림</string>
-    <string name="pd_set_small_pics_meta">메모리를 덜 쓰지만 식물이 조금 흐릿해요. 다음 시작부터 적용돼요</string>
+    <string name="pd_set_small_pics_meta">메모리를 덜 쓰지만 가까이서 보면 바닥이 조금 덜 선명해요. 다음 시작부터 적용돼요</string>
     <string name="pd_set_account">계정</string>
     <string name="pd_set_steam">Steam 계정</string>
     <string name="pd_set_signed_in">로그인됨</string>

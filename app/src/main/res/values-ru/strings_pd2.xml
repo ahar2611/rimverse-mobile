@@ -141,7 +141,7 @@
     <string name="pd_set_haptics">Вибрация</string>
     <string name="pd_set_haptics_sub">Мягкие отклики в приложении и в игре</string>
     <string name="pd_set_small_pics">Картинки поменьше</string>
-    <string name="pd_set_small_pics_meta">Занимают меньше памяти; растения немного размыты. Со следующего запуска</string>
+    <string name="pd_set_small_pics_meta">Занимают меньше памяти; вблизи земля чуть менее чёткая. Со следующего запуска</string>
     <string name="pd_set_account">Аккаунт</string>
     <string name="pd_set_steam">Аккаунт Steam</string>
     <string name="pd_set_signed_in">Вход выполнен</string>
