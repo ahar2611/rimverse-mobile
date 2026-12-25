@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: idn33, script: idn, run: "51773656882", steps: "all", api: "33" }
-          - { part: idn34, script: idn, run: "51773656882", steps: "all", api: "34" }
-          - { part: idn36, script: idn, run: "51773656882", steps: "all", api: "36" }
+          - { part: idbig, script: walk, run: "51773656882", steps: "id:up:1.3;id:wide:1.0;id:wide:1.3", api: "35" }
+          - { part: play30, script: old, run: "51774514391", steps: "play", api: "30" }
+          - { part: play31, script: old, run: "51774514391", steps: "play", api: "31" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

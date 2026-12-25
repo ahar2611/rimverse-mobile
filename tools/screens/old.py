@@ -48,6 +48,7 @@ class Old(Check):
         self.sh("input keyevent KEYCODE_HOME")
 
     def pick(self, name, row, tag):
+        self.stop()
         self.start(wait=5)
         if self.tap(*NOT_NOW):
             time.sleep(2)
@@ -72,6 +73,7 @@ class Old(Check):
         self.crashes(tag)
 
     def play(self, word, tag):
+        self.stop()
         self.start(wait=6)
         if self.tap(*NOT_NOW):
             time.sleep(2)
@@ -100,7 +102,10 @@ class Old(Check):
     def run(self):
         self.fact("Android " + self.sh("getprop ro.build.version.release") + ", API " + self.sh("getprop ro.build.version.sdk"))
         self.sh("logcat -G 8M", check=False)
-        Check.run(self)                      # every screen, upright and wide, and the buttons
+        if self.a.passes == "play":
+            self.prepare()
+        else:
+            Check.run(self)                  # every screen, upright and wide, and the buttons
         self.look("x", "", "up", "1.0")
         self.new_phone()
         self.start(wait=8)
