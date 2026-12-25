@@ -19,7 +19,12 @@ class Killed(Find):
         if self.kill and "-game-" in name:
             before = self.pids()
             if PKG in before:
-                adj = self.sh("cat /proc/%s/oom_score_adj" % before[PKG], check=False)
+                # Android takes it only once it is put away for good (700), its state saved.
+                for _ in range(30):
+                    adj = self.sh("cat /proc/%s/oom_score_adj" % before[PKG], check=False)
+                    if adj.isdigit() and int(adj) >= 700:
+                        break
+                    time.sleep(0.2)
                 self.sh("kill -9 " + before[PKG], check=False)
                 time.sleep(1)
                 self.fact("%s: launcher process closed (oom_score_adj %s); processes %s, then %s" % (name, adj, sorted(before), sorted(self.pids())))
@@ -56,13 +61,16 @@ class Killed(Find):
         self.start(wait=6)
         self.open(None)
         self.tap("Go on"); time.sleep(2)
-        self.round("Play", "search-fine", "fine", (3,))
-        self.again("search-fine")
-        self.fact("search: %s; own list back %s" % (self.search(), self.mods() == OWN))
-        self.tap("It works"); time.sleep(2)
-        self.round("Play", "search-dies", "dies", (3,))
-        self.again("search-dies")
-        self.fact("search: %s; own list back %s" % (self.search(), self.mods() == OWN))
+        for n, what in ((1, "dies"), (2, "fine"), (3, "fails")):
+            tag = "search%d-%s" % (n, what)
+            self.round("Play", tag, what, (3,))
+            s = self.search() or {}
+            self.fact("%s: search at %s after %s games; own list back %s" % (tag, s.get("step"), s.get("games"), self.mods() == OWN))
+            self.again(tag)
+            s = self.search() or {}
+            self.fact("%s: search at %s after %s games; own list back %s" % (tag, s.get("step"), s.get("games"), self.mods() == OWN))
+            if what == "fine":
+                self.tap("It works"); time.sleep(2)
         self.crashes("all")
 
 
