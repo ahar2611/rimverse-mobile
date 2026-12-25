@@ -195,6 +195,12 @@ class Mods(Check):
                 self.stop()
             elif what == "saves":
                 self.saves(tag)
+            elif what == "swap":     # the security provider change by itself, under load (swap/Swap.java)
+                apk = self.sh("pm path " + PKG).replace("package:", "").split()[0]
+                self.adb("push", os.path.join(os.environ["RUNNER_TEMP"], "swap", "classes.dex"), "/data/local/tmp/swap.dex")
+                for way in ("old", "new", "new"):
+                    for line in self.sh("CLASSPATH=%s:/data/local/tmp/swap.dex app_process /system/bin com.rimdroid.Swap %s 2>&1" % (apk, way), check=False, timeout=300).split("\n"):
+                        self.fact("%s %s: %s" % (tag, way, line[:300]))
             elif what == "mods":
                 self.stop()
                 self.start(wait=5)

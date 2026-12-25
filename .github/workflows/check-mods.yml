@@ -17,9 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: mods, script: mods, run: "51762291547", steps: "add:1874644848,mods,add:735106432", api: "34" }
-          - { part: startdebug, script: startup, run: "51762291547", run2: "51758320631", steps: "2", api: "34" }
-          - { part: startrelease, script: startup, run: "51762294256", run2: "51762296948", steps: "2", api: "34" }
+          - { part: mods, script: mods, run: "51763720492", steps: "swap,add:1874644848,add:735106432,add:818773962,mods", api: "34" }
+          - { part: mods36, script: mods, run: "51763720492", steps: "swap,add:1874644848,add:735106432,add:818773962", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -50,6 +49,14 @@ jobs:
           }
           get "$RUN" launcher
           if [ -n "${{ matrix.run2 }}" ]; then get "${{ matrix.run2 }}" launcher2; fi
+      - name: The provider change by itself
+        if: contains(matrix.steps, 'swap')
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); AJ=$(ls "$ANDROID_HOME"/platforms/android-3[4-6]/android.jar | tail -1)
+          mkdir -p "$RUNNER_TEMP/swap/c"
+          javac --release 11 -cp "$AJ" -d "$RUNNER_TEMP/swap/c" tools/screens/swap/Swap.java
+          "$BT/d8" --min-api 33 --lib "$AJ" --output "$RUNNER_TEMP/swap" $(find "$RUNNER_TEMP/swap/c" -name '*.class')
       - name: Only Steam can be reached
         run: |
           set -euo pipefail
