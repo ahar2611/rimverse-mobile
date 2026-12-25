@@ -355,6 +355,7 @@ public class ReportActivity extends AppCompatActivity {
         // One line with the number of changed settings; a tap on it opens their names.
         TextView changed = PdUi.text(this, "", 12, 600, PdUi.MUTED);
         changed.setGravity(Gravity.CENTER_VERTICAL);
+        changed.setMinHeight(PdUi.dp(this, 44));
         changed.setVisibility(View.GONE);
         box.addView(changed);
         TextView names = PdUi.text(this, "", 12, 400, PdUi.MUTED);
@@ -381,6 +382,7 @@ public class ReportActivity extends AppCompatActivity {
                     java.util.List<ChangedSettings.One> moved = ChangedSettings.of(this, gi);
                     ui.post(() -> {
                         lines.setText(sb);
+                        if (moved.isEmpty()) return;
                         showChanged(changed, names, moved);
                         changed.setVisibility(lines.getVisibility());   // closed again meanwhile
                     });
@@ -396,9 +398,7 @@ public class ReportActivity extends AppCompatActivity {
     /** "Settings you changed: 3", opening to "UI size: Larger" and so on. */
     private void showChanged(TextView head, TextView names, java.util.List<ChangedSettings.One> moved) {
         String label = getString(R.string.pd_rpi_changed) + ": " + moved.size();
-        head.setText(label + (moved.isEmpty() ? "" : "  ▾"));
-        head.setMinHeight(PdUi.dp(this, moved.isEmpty() ? 28 : 44));
-        if (moved.isEmpty()) return;
+        head.setText(label + "  ▾");
         StringBuilder sb = new StringBuilder();
         for (ChangedSettings.One o : moved) {
             if (sb.length() > 0) sb.append('\n');
