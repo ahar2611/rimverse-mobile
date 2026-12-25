@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Seda ei parandata</string>
     <string name="pd_rpi_last_game">Viimane mäng</string>
     <string name="pd_rpi_last_game_val">Kaadrisagedus, mälu ja viimased ekraanid</string>
+    <string name="pd_rpi_changed">Sinu muudetud seaded</string>
     <string name="pd_perf_try">Proovi uusi kiirendusi</string>
     <string name="pd_perf_try_meta">Iga teine mäng töötab ilma nendeta, et saaksime võrrelda.</string>
     <string name="pd_wd_title">Paku parem sõna</string>

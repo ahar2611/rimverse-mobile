@@ -1761,6 +1761,7 @@
     <string name="pd_rb_wont_fix">수정하지 않음</string>
     <string name="pd_rpi_last_game">지난 게임</string>
     <string name="pd_rpi_last_game_val">프레임, 메모리, 마지막 화면들</string>
+    <string name="pd_rpi_changed">바꾼 설정</string>
     <string name="pd_perf_try">새 속도 개선 써 보기</string>
     <string name="pd_perf_try_meta">비교할 수 있게 한 게임 걸러 한 번은 끄고 실행해요.</string>
     <string name="pd_wd_title">더 좋은 표현 제안</string>

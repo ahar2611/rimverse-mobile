@@ -618,6 +618,7 @@
     <string name="pd_rb_wont_fix">不会修复</string>
     <string name="pd_rpi_last_game">上次游戏</string>
     <string name="pd_rpi_last_game_val">帧率、内存和最后打开的界面</string>
+    <string name="pd_rpi_changed">你更改过的设置</string>
     <string name="pd_perf_try">试用新的加速功能</string>
     <string name="pd_perf_try_meta">每隔一局会关闭它们，方便我们对比。</string>
     <string name="pd_wd_title">建议更好的说法</string>

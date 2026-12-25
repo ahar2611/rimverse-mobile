@@ -1908,6 +1908,7 @@
     <string name="pd_rb_wont_fix">Nebude opravené</string>
     <string name="pd_rpi_last_game">Posledná hra</string>
     <string name="pd_rpi_last_game_val">Snímková frekvencia, pamäť a posledné obrazovky</string>
+    <string name="pd_rpi_changed">Zmenené nastavenia</string>
     <string name="pd_perf_try">Skúšať nové zrýchlenia</string>
     <string name="pd_perf_try_meta">Každá druhá hra beží bez nich, aby sme mohli porovnávať.</string>
     <string name="pd_wd_title">Navrhni lepšie slovo</string>

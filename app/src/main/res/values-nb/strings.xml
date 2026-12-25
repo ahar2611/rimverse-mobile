@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Blir ikke fikset</string>
     <string name="pd_rpi_last_game">Forrige spill</string>
     <string name="pd_rpi_last_game_val">Bildefrekvens, minne og de siste skjermene</string>
+    <string name="pd_rpi_changed">Innstillinger du har endret</string>
     <string name="pd_perf_try">Prøv nye fartsforbedringer</string>
     <string name="pd_perf_try_meta">Annethvert spill kjører uten dem, så vi kan sammenligne.</string>
     <string name="pd_wd_title">Foreslå et bedre ord</string>

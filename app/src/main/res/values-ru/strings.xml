@@ -614,6 +614,7 @@
     <string name="pd_rb_wont_fix">Исправлять не будем</string>
     <string name="pd_rpi_last_game">Последняя игра</string>
     <string name="pd_rpi_last_game_val">Частота кадров, память и последние экраны</string>
+    <string name="pd_rpi_changed">Изменённые настройки</string>
     <string name="pd_perf_try">Пробовать новые ускорения</string>
     <string name="pd_perf_try_meta">Каждая вторая игра идёт без них, чтобы мы могли сравнить.</string>
     <string name="pd_wd_title">Предложить слово получше</string>

@@ -380,6 +380,12 @@ public final class GameLanguage {
         return folder.substring(0, cut);
     }
 
+    /** The best folder in {@code languages} (a mod's or the game's) for a locale, or null when it has none. */
+    public static String folderFor(Locale l, File languages) {
+        for (String k : keys(l)) if (new File(languages, k).isDirectory()) return k;
+        return null;
+    }
+
     /** RimWorld's language keys for a phone locale, best first. */
     static String[] keys(Locale l) {
         String lang = code(l), country = l.getCountry(), script = l.getScript();

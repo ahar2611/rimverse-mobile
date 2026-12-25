@@ -614,6 +614,7 @@ Na nuvem: %2$s
     <string name="pd_rb_wont_fix">Não será corrigido</string>
     <string name="pd_rpi_last_game">Último jogo</string>
     <string name="pd_rpi_last_game_val">FPS, memória e as últimas telas</string>
+    <string name="pd_rpi_changed">Configurações que você mudou</string>
     <string name="pd_perf_try">Testar novas acelerações</string>
     <string name="pd_perf_try_meta">Um jogo sim, um não roda sem elas, para podermos comparar.</string>
     <string name="pd_wd_title">Sugerir uma palavra melhor</string>

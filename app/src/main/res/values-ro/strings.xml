@@ -1859,6 +1859,7 @@
     <string name="pd_rb_wont_fix">Nu va fi rezolvat</string>
     <string name="pd_rpi_last_game">Ultimul joc</string>
     <string name="pd_rpi_last_game_val">Cadre, memorie și ultimele ecrane</string>
+    <string name="pd_rpi_changed">Setări pe care le-ai schimbat</string>
     <string name="pd_perf_try">Încearcă accelerări noi</string>
     <string name="pd_perf_try_meta">Un joc da, unul nu rulează fără ele, ca să putem compara.</string>
     <string name="pd_wd_title">Sugerează un cuvânt mai bun</string>
