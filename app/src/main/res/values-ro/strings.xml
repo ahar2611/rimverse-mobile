@@ -1517,6 +1517,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versiune actualizată pentru %1$s</string>
     <string name="pd_ms_offer_meta">Aceleași moduri, încă primesc actualizări</string>
+    <string name="pd_ms_switch">Schimbă</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Schimbă</item>
         <item quantity="few">Schimbă %1$d moduri</item>
@@ -1535,6 +1536,7 @@
         <item quantity="few">%1$s moduri schimbate</item>
         <item quantity="other">%1$s de moduri schimbate</item>
     </plurals>
+    <string name="pd_ms_switched_one">Schimbat: %1$s</string>
     <string name="pd_ms_undo">Anulează</string>
     <string name="pd_ms_downloading">Se descarcă · %1$d%%</string>
     <string name="pd_ms_waiting">Așteaptă descărcarea</string>
@@ -1578,6 +1580,7 @@
         <item quantity="few">%1$s moduri actualizate</item>
         <item quantity="other">%1$s de moduri actualizate</item>
     </plurals>
+    <string name="pd_mu_updated_one">Actualizat: %1$s</string>
     <string name="pd_mu_undo_meta">Versiunile anterioare se păstrează 3 zile</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Revii la versiunea anterioară?</item>
@@ -1597,6 +1600,7 @@
         <item quantity="few">%1$s moduri sunt pornite, dar nu sunt pe acest telefon</item>
         <item quantity="other">%1$s de moduri sunt pornite, dar nu sunt pe acest telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s e pornit, dar nu e pe acest telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod pornit, dar lipsă</item>
         <item quantity="few">%1$d moduri pornite, dar lipsă</item>

@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Version à jour pour %1$s</string>
     <string name="pd_ms_offer_meta">Les mêmes mods, toujours mis à jour</string>
+    <string name="pd_ms_switch">Changer</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Changer</item>
         <item quantity="other">Changer %1$d mods</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">%1$s changé</item>
         <item quantity="other">%1$s mods changés</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s changé</string>
     <string name="pd_ms_undo">Annuler</string>
     <string name="pd_ms_downloading">Téléchargement · %1$d%%</string>
     <string name="pd_ms_waiting">En attente de téléchargement</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">%1$s mis à jour</item>
         <item quantity="other">%1$s mods mis à jour</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s mis à jour</string>
     <string name="pd_mu_undo_meta">Les versions précédentes sont gardées 3 jours</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Revenir à la version précédente ?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">%1$s est activé mais absent de ce téléphone</item>
         <item quantity="other">%1$s mods sont activés mais absents de ce téléphone</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s est activé mais absent de ce téléphone</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod activé mais manquant</item>
         <item quantity="other">%1$d mods activés mais manquants</item>

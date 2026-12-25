@@ -28,4 +28,10 @@ public class LanguageTest {
         assertEquals("de", row("de-AT"));
         assertEquals("", row("xx"));
     }
+
+    @Test
+    public void indonesianUnderBothOfItsCodes() {
+        for (Locale l : new Locale[] {new Locale("in"), new Locale("id"), Locale.forLanguageTag("id-ID")})
+            assertEquals("id", Language.TAGS[Language.indexOf(l)]);
+    }
 }

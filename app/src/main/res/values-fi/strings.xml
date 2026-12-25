@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Päivitetty versio: %1$s</string>
     <string name="pd_ms_offer_meta">Samat modit, saavat yhä päivityksiä</string>
+    <string name="pd_ms_switch">Vaihda</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Vaihda</item>
         <item quantity="other">Vaihda %1$d modia</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">Vaihdettu: %1$s</item>
         <item quantity="other">%1$s modia vaihdettu</item>
     </plurals>
+    <string name="pd_ms_switched_one">Vaihdettu: %1$s</string>
     <string name="pd_ms_undo">Kumoa</string>
     <string name="pd_ms_downloading">Ladataan · %1$d%%</string>
     <string name="pd_ms_waiting">Odottaa latausta</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">Päivitetty: %1$s</item>
         <item quantity="other">%1$s modia päivitetty</item>
     </plurals>
+    <string name="pd_mu_updated_one">Päivitetty: %1$s</string>
     <string name="pd_mu_undo_meta">Aiemmat versiot säilytetään 3 päivää</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Palataanko aiempaan versioon?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">%1$s on päällä, mutta ei tässä puhelimessa</item>
         <item quantity="other">%1$s modia on päällä, mutta ei tässä puhelimessa</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s on päällä, mutta ei tässä puhelimessa</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d modi päällä, mutta puuttuu</item>
         <item quantity="other">%1$d modia päällä, mutta puuttuu</item>

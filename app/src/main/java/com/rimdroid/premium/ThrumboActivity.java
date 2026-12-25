@@ -303,6 +303,19 @@ public class ThrumboActivity extends AppCompatActivity {
         if (!big) llp.setMarginStart(PdUi.dp(c, 8));
         words.addView(feedLeft, llp);
         f.addView(words, flp);
+        // A long word ("Beri makan") in the narrow panel of a phone held sideways: the count goes under it as well.
+        f.addOnLayoutChangeListener((v, x0, y0, x1, y1, ox0, oy0, ox1, oy1) -> {
+            if (words.getOrientation() == LinearLayout.VERTICAL) return;
+            float need = PdUi.dp(c, 22 + 8 + 8 + 8) + feedText.getPaint().measureText(feedText.getText().toString())
+                    + feedLeft.getPaint().measureText(feedLeft.getText().toString());
+            if (need <= x1 - x0) return;
+            v.post(() -> {
+                words.setOrientation(LinearLayout.VERTICAL);
+                words.setGravity(Gravity.START);
+                llp.setMarginStart(0);
+                feedLeft.setLayoutParams(llp);
+            });
+        });
         f.setClickable(true);
         f.setFocusable(true);
         f.setOnClickListener(v -> feed());

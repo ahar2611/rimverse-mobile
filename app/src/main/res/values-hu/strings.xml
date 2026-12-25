@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Frissített verzió ehhez: %1$s</string>
     <string name="pd_ms_offer_meta">Ugyanazok a modok, továbbra is kapnak frissítéseket</string>
+    <string name="pd_ms_switch">Váltás</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Váltás</item>
         <item quantity="other">%1$d mod váltása</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">Váltva: %1$s</item>
         <item quantity="other">%1$s mod váltva</item>
     </plurals>
+    <string name="pd_ms_switched_one">Váltva: %1$s</string>
     <string name="pd_ms_undo">Visszavonás</string>
     <string name="pd_ms_downloading">Letöltés · %1$d%%</string>
     <string name="pd_ms_waiting">Letöltésre vár</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">Frissítve: %1$s</item>
         <item quantity="other">%1$s mod frissítve</item>
     </plurals>
+    <string name="pd_mu_updated_one">Frissítve: %1$s</string>
     <string name="pd_mu_undo_meta">A korábbi verziók 3 napig megmaradnak</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Visszatérsz a korábbi verzióhoz?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">A(z) %1$s be van kapcsolva, de nincs ezen a telefonon</item>
         <item quantity="other">%1$s mod be van kapcsolva, de nincs ezen a telefonon</item>
     </plurals>
+    <string name="pd_mm_title_one">A(z) %1$s be van kapcsolva, de nincs ezen a telefonon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod bekapcsolva, de hiányzik</item>
         <item quantity="other">%1$d mod bekapcsolva, de hiányzik</item>
