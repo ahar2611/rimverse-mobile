@@ -48,6 +48,10 @@ public final class TestLoopActivity extends Activity {
     private static final String HUD_FILE = "test-hud.txt";
     /** How long each start plays in the colony. */
     private static final int[] PLAY_SECONDS = { 180, 60 };
+    /** After that another app is open for so long, and takes so much memory. */
+    private static final int AWAY_SECONDS = 40, AWAY_MB = 400;
+    /** In the game's folder, from either zip: line 1 is the first start's environment, line 2 the second's. */
+    private static final String ENV_FILE = "test-env.txt";
     /** The game gives up after this long without the colony, unpacking not counted. */
     private static final int LIMIT_SECONDS = 720;
 
@@ -128,7 +132,17 @@ public final class TestLoopActivity extends Activity {
         Intent i = DotnetEngine.launchIntent(this, gi)
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
                 .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS[start - 1])
-                .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS);
+                .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS)
+                .putExtra(TestRun.EXTRA_AWAY, AWAY_SECONDS)
+                .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
+        File env = new File(gi.getGamePath(), ENV_FILE);
+        if (env.isFile()) {
+            java.util.List<String> lines = Files.readAllLines(env.toPath());
+            if (lines.size() >= start) {
+                i.putExtra(TestRun.EXTRA_ENV, lines.get(start - 1));
+                say("With " + lines.get(start - 1));
+            }
+        }
         covered = false;
         openedAt = SystemClock.elapsedRealtime();
         Files.deleteIfExists(TestRun.file(this).toPath());   // an earlier start's numbers must not pass for this one's
@@ -168,6 +182,7 @@ public final class TestLoopActivity extends Activity {
     private String unfinished() {
         try {
             String all = new String(Files.readAllBytes(TestRun.file(this).toPath()), StandardCharsets.UTF_8);
+            if (all.contains(TestRun.GONE)) return "the phone closed the game while another app was open";
             return all.contains("\n# done") ? null : "the game went away before the run was over";
         } catch (IOException e) {
             return "the game wrote nothing down";
