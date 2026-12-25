@@ -879,6 +879,27 @@
         <item quantity="one">%d mod açık · yükleme sırası düzenli, çakışma yok</item>
         <item quantity="other">%d mod açık · yükleme sırası düzenli, çakışma yok</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Yükleme sırası: %d mod yanlış yerde</item>
+        <item quantity="other">Yükleme sırası: %d mod yanlış yerde</item>
+    </plurals>
+    <string name="pd_lo_meta">Oyun modlarını yukarıdan aşağıya yükler. Rimverse onları yapımcılarının kurallarına ve oyuncuların paylaştığı kurallara göre sıralar.</string>
+    <string name="pd_lo_then">Sıralamadan sonra</string>
+    <string name="pd_lo_game">RimWorld ve genişletmelerin</string>
+    <string name="pd_lo_free">Kural yok, yerinde kalır</string>
+    <string name="pd_lo_late">Olabildiğince geç</string>
+    <string name="pd_lo_early">Olabildiğince erken</string>
+    <string name="pd_lo_after">Şundan sonra: %1$s</string>
+    <string name="pd_lo_before">Şundan önce: %1$s</string>
+    <string name="pd_lo_needs">ona ihtiyacı var</string>
+    <string name="pd_lo_needed">onun bu moda ihtiyacı var</string>
+    <string name="pd_lo_author">yapımcısı böyle istiyor</string>
+    <string name="pd_lo_other_author">diğer modun yapımcısı böyle istiyor</string>
+    <string name="pd_lo_players">oyuncuların paylaştığı bir kural</string>
+    <string name="pd_lo_pair">Önce %1$s, sonra %2$s</string>
+    <string name="pd_lo_left_out">Dışarıda kaldı, başka bir kural tersini söylüyor</string>
+    <string name="pd_lo_sort">Şimdi sırala</string>
+    <string name="pd_lo_done">Yükleme sırası düzenlendi</string>
     <string name="pd_m_none_on">Tüm modlar kapalı</string>
     <string name="pd_m_missing">Eksik: %1$s</string>
     <string name="pd_m_incompatible">Birlikte çalışmıyor: %1$s</string>
@@ -1467,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s için güncel sürüm</string>
     <string name="pd_ms_offer_meta">Aynı modlar, hâlâ güncelleme alıyor</string>
+    <string name="pd_ms_switch">Geç</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Geç</item>
         <item quantity="other">%1$d moda geç</item>
@@ -1482,6 +1504,7 @@
         <item quantity="one">%1$s değiştirildi</item>
         <item quantity="other">%1$s mod değiştirildi</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s değiştirildi</string>
     <string name="pd_ms_undo">Geri al</string>
     <string name="pd_ms_downloading">İndiriliyor · %%%1$d</string>
     <string name="pd_ms_waiting">İndirmeyi bekliyor</string>
@@ -1522,6 +1545,7 @@
         <item quantity="one">%1$s güncellendi</item>
         <item quantity="other">%1$s mod güncellendi</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s güncellendi</string>
     <string name="pd_mu_undo_meta">Önceki sürümler 3 gün saklanır</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Önceki sürüme dönülsün mü?</item>
@@ -1539,6 +1563,7 @@
         <item quantity="one">%1$s açık ama bu telefonda yok</item>
         <item quantity="other">%1$s mod açık ama bu telefonda yok</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s açık ama bu telefonda yok</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod açık ama eksik</item>
         <item quantity="other">%1$d mod açık ama eksik</item>

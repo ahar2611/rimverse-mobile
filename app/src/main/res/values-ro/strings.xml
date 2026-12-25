@@ -893,6 +893,28 @@
         <item quantity="few">%d moduri pornite · ordine de încărcare sortată, fără conflicte</item>
         <item quantity="other">%d de moduri pornite · ordine de încărcare sortată, fără conflicte</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordinea de încărcare: %d mod nu este la locul lui</item>
+        <item quantity="few">Ordinea de încărcare: %d moduri nu sunt la locul lor</item>
+        <item quantity="other">Ordinea de încărcare: %d de moduri nu sunt la locul lor</item>
+    </plurals>
+    <string name="pd_lo_meta">Jocul încarcă modurile de sus în jos. Rimverse le sortează după regulile autorilor și după cele împărtășite de jucători.</string>
+    <string name="pd_lo_then">După sortare</string>
+    <string name="pd_lo_game">RimWorld și extensiile tale</string>
+    <string name="pd_lo_free">Fără regulă, își păstrează locul</string>
+    <string name="pd_lo_late">Cât mai târziu</string>
+    <string name="pd_lo_early">Cât mai devreme</string>
+    <string name="pd_lo_after">După %1$s</string>
+    <string name="pd_lo_before">Înainte de %1$s</string>
+    <string name="pd_lo_needs">are nevoie de el</string>
+    <string name="pd_lo_needed">acela are nevoie de acest mod</string>
+    <string name="pd_lo_author">autorul lui cere asta</string>
+    <string name="pd_lo_other_author">autorul celuilalt mod cere asta</string>
+    <string name="pd_lo_players">regulă împărtășită de jucători</string>
+    <string name="pd_lo_pair">%1$s înainte de %2$s</string>
+    <string name="pd_lo_left_out">Lăsate deoparte, altă regulă spune opusul</string>
+    <string name="pd_lo_sort">Sortează acum</string>
+    <string name="pd_lo_done">Ordinea de încărcare a fost sortată</string>
     <string name="pd_m_none_on">Toate modurile sunt oprite</string>
     <string name="pd_m_missing">Lipsesc: %1$s</string>
     <string name="pd_m_incompatible">Nu merg împreună: %1$s</string>
@@ -1495,6 +1517,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versiune actualizată pentru %1$s</string>
     <string name="pd_ms_offer_meta">Aceleași moduri, încă primesc actualizări</string>
+    <string name="pd_ms_switch">Schimbă</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Schimbă</item>
         <item quantity="few">Schimbă %1$d moduri</item>
@@ -1513,6 +1536,7 @@
         <item quantity="few">%1$s moduri schimbate</item>
         <item quantity="other">%1$s de moduri schimbate</item>
     </plurals>
+    <string name="pd_ms_switched_one">Schimbat: %1$s</string>
     <string name="pd_ms_undo">Anulează</string>
     <string name="pd_ms_downloading">Se descarcă · %1$d%%</string>
     <string name="pd_ms_waiting">Așteaptă descărcarea</string>
@@ -1556,6 +1580,7 @@
         <item quantity="few">%1$s moduri actualizate</item>
         <item quantity="other">%1$s de moduri actualizate</item>
     </plurals>
+    <string name="pd_mu_updated_one">Actualizat: %1$s</string>
     <string name="pd_mu_undo_meta">Versiunile anterioare se păstrează 3 zile</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Revii la versiunea anterioară?</item>
@@ -1575,6 +1600,7 @@
         <item quantity="few">%1$s moduri sunt pornite, dar nu sunt pe acest telefon</item>
         <item quantity="other">%1$s de moduri sunt pornite, dar nu sunt pe acest telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s e pornit, dar nu e pe acest telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod pornit, dar lipsă</item>
         <item quantity="few">%1$d moduri pornite, dar lipsă</item>

@@ -879,6 +879,27 @@
         <item quantity="one">%d mod sees · laadimisjärjekord sorditud, konflikte pole</item>
         <item quantity="other">%d modi sees · laadimisjärjekord sorditud, konflikte pole</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laadimisjärjekord: %d mod on vales kohas</item>
+        <item quantity="other">Laadimisjärjekord: %d modi on vales kohas</item>
+    </plurals>
+    <string name="pd_lo_meta">Mäng laadib modid ülalt alla. Rimverse järjestab need autorite reeglite ja mängijate jagatud reeglite järgi.</string>
+    <string name="pd_lo_then">Pärast järjestamist</string>
+    <string name="pd_lo_game">RimWorld ja sinu laiendused</string>
+    <string name="pd_lo_free">Reeglit pole, jääb oma kohale</string>
+    <string name="pd_lo_late">Nii hilja kui võimalik</string>
+    <string name="pd_lo_early">Nii vara kui võimalik</string>
+    <string name="pd_lo_after">Pärast: %1$s</string>
+    <string name="pd_lo_before">Enne: %1$s</string>
+    <string name="pd_lo_needs">vajab seda</string>
+    <string name="pd_lo_needed">see vajab käesolevat modi</string>
+    <string name="pd_lo_author">selle autor soovib nii</string>
+    <string name="pd_lo_other_author">teise modi autor soovib nii</string>
+    <string name="pd_lo_players">mängijate jagatud reegel</string>
+    <string name="pd_lo_pair">%1$s enne modi %2$s</string>
+    <string name="pd_lo_left_out">Välja jäetud, teine reegel ütleb vastupidist</string>
+    <string name="pd_lo_sort">Järjesta kohe</string>
+    <string name="pd_lo_done">Laadimisjärjekord on järjestatud</string>
     <string name="pd_m_none_on">Kõik modid on väljas</string>
     <string name="pd_m_missing">Puudu: %1$s</string>
     <string name="pd_m_incompatible">Ei tööta koos: %1$s</string>
@@ -1467,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Uuendatud versioon: %1$s</string>
     <string name="pd_ms_offer_meta">Samad modid, saavad endiselt uuendusi</string>
+    <string name="pd_ms_switch">Vaheta</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Vaheta</item>
         <item quantity="other">Vaheta %1$d modi</item>
@@ -1482,6 +1504,7 @@
         <item quantity="one">Vahetatud: %1$s</item>
         <item quantity="other">%1$s modi vahetatud</item>
     </plurals>
+    <string name="pd_ms_switched_one">Vahetatud: %1$s</string>
     <string name="pd_ms_undo">Võta tagasi</string>
     <string name="pd_ms_downloading">Laadin alla · %1$d%%</string>
     <string name="pd_ms_waiting">Ootab allalaadimist</string>
@@ -1522,6 +1545,7 @@
         <item quantity="one">Uuendatud: %1$s</item>
         <item quantity="other">%1$s modi uuendatud</item>
     </plurals>
+    <string name="pd_mu_updated_one">Uuendatud: %1$s</string>
     <string name="pd_mu_undo_meta">Varasemad versioonid hoitakse alles 3 päeva</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Kas minna tagasi varasema versiooni juurde?</item>
@@ -1539,6 +1563,7 @@
         <item quantity="one">%1$s on sees, aga pole selles telefonis</item>
         <item quantity="other">%1$s modi on sees, aga pole selles telefonis</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s on sees, aga pole selles telefonis</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod sees, aga puudu</item>
         <item quantity="other">%1$d modi sees, aga puudu</item>

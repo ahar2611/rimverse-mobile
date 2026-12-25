@@ -879,6 +879,27 @@
         <item quantity="one">%d mod aan · laadvolgorde gesorteerd, geen conflicten</item>
         <item quantity="other">%d mods aan · laadvolgorde gesorteerd, geen conflicten</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laadvolgorde: %d mod op de verkeerde plek</item>
+        <item quantity="other">Laadvolgorde: %d mods op de verkeerde plek</item>
+    </plurals>
+    <string name="pd_lo_meta">Het spel laadt je mods van boven naar beneden. Rimverse sorteert ze op de regels van hun makers en op regels die spelers delen.</string>
+    <string name="pd_lo_then">Na het sorteren</string>
+    <string name="pd_lo_game">RimWorld en je uitbreidingen</string>
+    <string name="pd_lo_free">Geen regel, blijft op zijn plek</string>
+    <string name="pd_lo_late">Zo laat mogelijk</string>
+    <string name="pd_lo_early">Zo vroeg mogelijk</string>
+    <string name="pd_lo_after">Na %1$s</string>
+    <string name="pd_lo_before">Voor %1$s</string>
+    <string name="pd_lo_needs">heeft die nodig</string>
+    <string name="pd_lo_needed">die heeft deze mod nodig</string>
+    <string name="pd_lo_author">de maker vraagt erom</string>
+    <string name="pd_lo_other_author">de maker van die mod vraagt erom</string>
+    <string name="pd_lo_players">een regel die spelers delen</string>
+    <string name="pd_lo_pair">%1$s vóór %2$s</string>
+    <string name="pd_lo_left_out">Weggelaten, een andere regel zegt het tegenovergestelde</string>
+    <string name="pd_lo_sort">Nu sorteren</string>
+    <string name="pd_lo_done">Laadvolgorde gesorteerd</string>
     <string name="pd_m_none_on">Alle mods staan uit</string>
     <string name="pd_m_missing">Ontbreekt: %1$s</string>
     <string name="pd_m_incompatible">Werken niet samen: %1$s</string>
@@ -1467,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Bijgewerkte versie voor %1$s</string>
     <string name="pd_ms_offer_meta">Dezelfde mods, die nog updates krijgen</string>
+    <string name="pd_ms_switch">Overstappen</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Overstappen</item>
         <item quantity="other">%1$d mods overzetten</item>
@@ -1482,6 +1504,7 @@
         <item quantity="one">%1$s overgezet</item>
         <item quantity="other">%1$s mods overgezet</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s overgezet</string>
     <string name="pd_ms_undo">Ongedaan maken</string>
     <string name="pd_ms_downloading">Downloaden · %1$d%%</string>
     <string name="pd_ms_waiting">Wacht op download</string>
@@ -1522,6 +1545,7 @@
         <item quantity="one">%1$s bijgewerkt</item>
         <item quantity="other">%1$s mods bijgewerkt</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s bijgewerkt</string>
     <string name="pd_mu_undo_meta">De eerdere versies worden 3 dagen bewaard</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Terug naar de eerdere versie?</item>
@@ -1539,6 +1563,7 @@
         <item quantity="one">%1$s staat aan maar niet op deze telefoon</item>
         <item quantity="other">%1$s mods staan aan maar niet op deze telefoon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s staat aan maar niet op deze telefoon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod aan maar ontbreekt</item>
         <item quantity="other">%1$d mods aan maar ontbreken</item>

@@ -907,6 +907,29 @@
         <item quantity="many">%d modów włączonych · kolejność posortowana, bez konfliktów</item>
         <item quantity="other">%d modów włączonych · kolejność posortowana, bez konfliktów</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Kolejność ładowania: %d mod na złym miejscu</item>
+        <item quantity="few">Kolejność ładowania: %d mody na złym miejscu</item>
+        <item quantity="many">Kolejność ładowania: %d modów na złym miejscu</item>
+        <item quantity="other">Kolejność ładowania: %d modów na złym miejscu</item>
+    </plurals>
+    <string name="pd_lo_meta">Gra ładuje mody od góry do dołu. Rimverse sortuje je według reguł ich autorów i reguł udostępnianych przez graczy.</string>
+    <string name="pd_lo_then">Po sortowaniu</string>
+    <string name="pd_lo_game">RimWorld i twoje dodatki</string>
+    <string name="pd_lo_free">Brak reguły, zostaje na miejscu</string>
+    <string name="pd_lo_late">Jak najpóźniej</string>
+    <string name="pd_lo_early">Jak najwcześniej</string>
+    <string name="pd_lo_after">Po: %1$s</string>
+    <string name="pd_lo_before">Przed: %1$s</string>
+    <string name="pd_lo_needs">potrzebuje go</string>
+    <string name="pd_lo_needed">tamten potrzebuje tego moda</string>
+    <string name="pd_lo_author">prosi o to jego autor</string>
+    <string name="pd_lo_other_author">prosi o to autor tamtego moda</string>
+    <string name="pd_lo_players">reguła udostępniona przez graczy</string>
+    <string name="pd_lo_pair">%1$s przed %2$s</string>
+    <string name="pd_lo_left_out">Pominięte, inna reguła mówi odwrotnie</string>
+    <string name="pd_lo_sort">Sortuj teraz</string>
+    <string name="pd_lo_done">Posortowano kolejność ładowania</string>
     <string name="pd_m_none_on">Wszystkie mody są wyłączone</string>
     <string name="pd_m_missing">Brakuje: %1$s</string>
     <string name="pd_m_incompatible">Nie działają razem: %1$s</string>
@@ -1523,6 +1546,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Zaktualizowana wersja dla %1$s</string>
     <string name="pd_ms_offer_meta">Te same mody, wciąż aktualizowane</string>
+    <string name="pd_ms_switch">Przełącz</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Przełącz</item>
         <item quantity="few">Przełącz %1$d mody</item>
@@ -1544,6 +1568,7 @@
         <item quantity="many">Przełączono %1$s modów</item>
         <item quantity="other">Przełączono %1$s modów</item>
     </plurals>
+    <string name="pd_ms_switched_one">Przełączono %1$s</string>
     <string name="pd_ms_undo">Cofnij</string>
     <string name="pd_ms_downloading">Pobieranie · %1$d%%</string>
     <string name="pd_ms_waiting">Czeka na pobranie</string>
@@ -1590,6 +1615,7 @@
         <item quantity="many">Zaktualizowano %1$s modów</item>
         <item quantity="other">Zaktualizowano %1$s modów</item>
     </plurals>
+    <string name="pd_mu_updated_one">Zaktualizowano %1$s</string>
     <string name="pd_mu_undo_meta">Wcześniejsze wersje są przechowywane przez 3 dni</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Wrócić do wcześniejszej wersji?</item>
@@ -1611,6 +1637,7 @@
         <item quantity="many">%1$s modów jest włączonych, ale nie ma ich na tym telefonie</item>
         <item quantity="other">%1$s modów jest włączonych, ale nie ma ich na tym telefonie</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s jest włączony, ale nie ma go na tym telefonie</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod włączony, ale brakuje go</item>
         <item quantity="few">%1$d mody włączone, ale ich brakuje</item>

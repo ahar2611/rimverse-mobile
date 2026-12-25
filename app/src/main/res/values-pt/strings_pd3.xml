@@ -248,6 +248,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versão atualizada de %1$s</string>
     <string name="pd_ms_offer_meta">Os mesmos mods, que ainda recebem atualizações</string>
+    <string name="pd_ms_switch">Trocar</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Trocar</item>
         <item quantity="other">Trocar %1$d mods</item>
@@ -263,6 +264,7 @@
         <item quantity="one">%1$s trocado</item>
         <item quantity="other">%1$s mods trocados</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s trocado</string>
     <string name="pd_ms_undo">Desfazer</string>
     <string name="pd_ms_downloading">Baixando · %1$d%%</string>
     <string name="pd_ms_waiting">Esperando para baixar</string>
@@ -303,6 +305,7 @@
         <item quantity="one">%1$s atualizado</item>
         <item quantity="other">%1$s mods atualizados</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s atualizado</string>
     <string name="pd_mu_undo_meta">As versões anteriores ficam guardadas por 3 dias</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Voltar para a versão anterior?</item>
@@ -320,6 +323,7 @@
         <item quantity="one">%1$s está ligado, mas não está neste celular</item>
         <item quantity="other">%1$s mods estão ligados, mas não estão neste celular</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s está ligado, mas não está neste celular</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod ligado, mas faltando</item>
         <item quantity="other">%1$d mods ligados, mas faltando</item>
