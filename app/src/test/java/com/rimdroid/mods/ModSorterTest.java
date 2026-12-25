@@ -131,6 +131,20 @@ public class ModSorterTest {
         why(r, "a", true, "b", ModSorter.By.AUTHOR);
     }
 
+    /** Layered Wall Destruction (3024527775) needs a mod that it asks to load before. */
+    @Test public void whatAModNeedsMayLoadAfterItWhenItsAuthorSaysSo() {
+        mod(ModList.CORE);
+        mod("patches");
+        mod("walls").dependencies.add(new ModList.Dependency("patches", "Patches", ""));
+        mods.get("walls").loadBefore.add("patches");
+        mod("a").dependencies.add(new ModList.Dependency("walls", "Walls", ""));
+        ModSorter.Result r = sort(ModList.CORE, "patches", "a", "walls");
+        assertEquals(Arrays.asList(ModList.CORE, "walls", "patches", "a"), r.order);
+        assertTrue(r.conflicts.isEmpty());
+        assertTrue(r.missing.isEmpty());
+        why(r, "a", true, "walls", ModSorter.By.NEEDS);
+    }
+
     /** The shared rules contradict themselves in places: the list must not turn over at every sort. */
     @Test public void playersRulesThatContradictEachOtherKeepTheOrder() {
         mod(ModList.CORE);

@@ -53,6 +53,9 @@ public final class Tricks {
     /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
     public static final String AUTO_PRESET = "autopreset";
 
+    /** What .NET measured about the game's code, kept for the next start ({@link KeptProfile}). */
+    public static final String KEPT_PROFILE = "keptprofile";
+
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
     static {
@@ -66,6 +69,7 @@ public final class Tricks {
         ENV.put(HEAP_TIDY, "RIMVERSE_HEAP_TIDY");
         ENV.put(AWAY_MEMORY, "RIMVERSE_AWAY_MEMORY");
         ENV.put(AUTO_PRESET, "RIMVERSE_AUTO_PRESET");   // read by nobody: the launcher asks isOff
+        ENV.put(KEPT_PROFILE, "RIMVERSE_KEEP_PROFILE");
     }
 
     private Tricks() {}

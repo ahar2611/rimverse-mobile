@@ -15,7 +15,9 @@
 // back as the same assembly and been listed twice, once under that mod; that is left out too.
 //
 // The same for 0MultiplayerAPI.dll (Dec 24): 78 of 500 mods looked at ship a copy, in several versions, and
-// every second version gave that red line. The first one stays, mods bind to it by name.
+// every second version gave that red line. One stays, mods bind to it by name. Which one matters here: 0.3 has no
+// MP.InInterface, and the mods built with 0.5 or 0.6 ask for it (Stack gap, Useful Marks; Dec 25). So the
+// newest copy of all active mods is loaded, in the place of the first one.
 //
 // And for the few other libraries that several mods ship (Dec 25, 735 mods looked at: FloatSubMenu in Nice
 // Inventory Tab and Useful Colonist Bar, IHoldMultipleThings in Pick Up And Haul and LWM's Deep Storage, ...).
@@ -31,6 +33,8 @@ public static class RimDroidSkipLooseHarmony
     static bool patched;
     static int logged;
     static string loadedPath;
+    static Type mods; // Verse.LoadedModManager
+    static readonly HashSet<string> moved = new HashSet<string>(StringComparer.Ordinal); // files already loaded for an earlier mod
     static Action<int, string> log;
 
     internal static void Install(Assembly harmony, Action<int, string> logger)
@@ -46,6 +50,7 @@ public static class RimDroidSkipLooseHarmony
                 string n = a.GetName().Name;
                 if (n != "Assembly-CSharp" && n != "RimWorld") continue;
                 pack = a.GetType("Verse.ModContentPack", false);
+                mods = a.GetType("Verse.LoadedModManager", false);
                 if (pack != null) break;
             }
             MethodInfo files = null;
@@ -83,8 +88,49 @@ public static class RimDroidSkipLooseHarmony
 
     static readonly HashSet<string> Shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "0MultiplayerAPI", "FloatSubMenu", "IHoldMultipleThings", "LunarLoader", "LogModVersion", "Newtonsoft.Json", "0ModSettingsFramework"
+        "0MultiplayerAPI", "FloatSubMenu", "IHoldMultipleThings", "LunarLoader", "LogModVersion", "Newtonsoft.Json", "0ModSettingsFramework",
+        "AlienRace"
     };
+
+    // Those of them whose newer copies can do more, by their own version number.
+    static readonly HashSet<string> NewestFirst = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "0MultiplayerAPI" };
+
+    // The newest copy in the folders that the active mods load; null when that is the given one, or they can't be read.
+    static string Newer(string name, string first)
+    {
+        const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
+        string best = null;
+        Version top = AssemblyName.GetAssemblyName(first).Version;
+        System.Collections.IEnumerable all = mods?.GetProperty("RunningModsListForReading", any)?.GetValue(null) as System.Collections.IEnumerable;
+        if (all == null) return null;
+        foreach (object mod in all)
+        {
+            if (!(mod?.GetType().GetField("foldersToLoadDescendingOrder", any)?.GetValue(mod) is List<string> folders)) continue;
+            foreach (string folder in folders)
+            {
+                string dir = Path.Combine(folder, "Assemblies");
+                if (!Directory.Exists(dir)) continue;
+                foreach (string f in Directory.GetFiles(dir, "*.dll", SearchOption.AllDirectories))
+                {
+                    if (!string.Equals(Path.GetFileNameWithoutExtension(f), name, StringComparison.OrdinalIgnoreCase)) continue;
+                    try
+                    {
+                        Version v = AssemblyName.GetAssemblyName(f).Version;
+                        if (v > top) { top = v; best = Path.GetFullPath(f); }
+                    }
+                    catch { } // not a readable copy
+                }
+            }
+        }
+        return best;
+    }
+
+    static bool Loaded(string name)
+    {
+        foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+            if (!a.IsDynamic && string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
 
     // An assembly of that name is in the game, and it didn't come from this file.
     static bool LoadedElsewhere(string name, string full)
@@ -112,7 +158,18 @@ public static class RimDroidSkipLooseHarmony
                 string name = Path.GetFileNameWithoutExtension(f.Name);
                 if (!harmony && !Shared.Contains(name)) continue;
                 string full = Path.GetFullPath(f.FullName);
-                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !LoadedElsewhere(name, full)) continue;
+                if (!harmony && !moved.Contains(full) && NewestFirst.Contains(name) && !Loaded(name))
+                {
+                    string newer = Newer(name, full);
+                    if (newer != null)
+                    {
+                        moved.Add(newer);
+                        __result[i] = new Tuple<string, FileInfo>(__result[i].Item1, new FileInfo(newer));
+                        log(4, "loose Harmony: " + newer + " instead of the older " + full);
+                    }
+                    continue;
+                }
+                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !moved.Contains(full) && !LoadedElsewhere(name, full)) continue;
                 __result.RemoveAt(i);
                 if (logged++ < 10) log(4, "loose Harmony: left out " + full + " (already loaded)");
             }

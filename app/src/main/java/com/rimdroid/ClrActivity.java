@@ -976,6 +976,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             } catch (Exception e) {
                 Log.w(TAG, "runtime settings from the environment field not applied: " + e);
             }
+            com.rimdroid.premium.KeptProfile.apply(this);
             // Harmony's MonoMod drops a native helper into /tmp, which Android does not have
             // (mkstemp: permission denied, every patch failed); librdglibc swaps the helper there.
             File monomodDrop = new File(getCacheDir(), "monomod");
