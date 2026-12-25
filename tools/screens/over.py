@@ -2,7 +2,7 @@
 """One-off check: what of ours still works while a game runs? A made-up game that only waits, so whatever redraws or uses the processor is the launcher's part."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-exec(compile(open(os.path.join(HERE, "loadf.py"), encoding="utf-8").read().split("ap = argparse")[0], "loadf.py", "exec"))
+exec(compile(open(os.path.join(HERE, "loadf.py"), encoding="utf-8").read().split("\nap = argparse")[0], "loadf.py", "exec"))
 
 
 class Over(LoadFails):
@@ -13,7 +13,7 @@ class Over(LoadFails):
 
     def threads(self, pid):
         out = {}
-        for l in self.app("sh -c 'cat /proc/%s/task/*/stat'" % pid, check=False).split("\n"):
+        for l in self.app("cat /proc/%s/task/*/stat" % pid, check=False).split("\n"):
             m = re.match(r"(\d+) \((.*)\) \S (.*)", l.strip())
             if m:
                 f = m.group(3).split()
