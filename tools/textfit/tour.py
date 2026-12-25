@@ -6,7 +6,7 @@ Needs a debuggable launcher build (any test build) on an emulator or phone. Run 
 
     python tools/textfit/tour.py --serial emulator-5560 --out D:/.../_test/textfit-1222
 
-Options: --langs et,ca (default: all 26), --font-scale 1.3 (a second pass with bigger system
+Options: --langs et,ca (default: all 27), --font-scale 1.3 (a second pass with bigger system
 text; the old value is put back), --adb PATH. The app's own language setting is put back at the end.
 Output: <out>/<lang>/<page>[-<n>].png and <out>/reports/<lang>-<page>.txt, plus <out>/summary.txt.
 """
@@ -15,7 +15,7 @@ import argparse, os, subprocess, sys, time
 PKG = "com.rimverse.mobile"
 ACTION = "com.rimverse.TEXTFIT"
 LANGS = ["en", "de", "fr", "ru", "es", "pt-BR", "zh-CN", "ja", "ko", "pl", "it", "tr", "uk", "cs",
-         "zh-TW", "sk", "hu", "nl", "sv", "nb", "da", "fi", "el", "ro", "ca", "et"]
+         "zh-TW", "sk", "hu", "nl", "sv", "nb", "da", "fi", "el", "ro", "ca", "et", "id"]
 # page name -> (broadcast extras, screenfuls to photograph)
 PAGES = [
     ("home", ["--es", "page", "home"], 1),
