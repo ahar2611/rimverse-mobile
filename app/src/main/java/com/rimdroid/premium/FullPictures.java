@@ -16,9 +16,9 @@ public final class FullPictures {
     /** The instance's environment field: MB to try, 0 = everything halved as before. */
     public static final String TEST = "RIMVERSE_FULL_PICTURES";
 
-    /** Everything: ground, plants and the big building sheets. */
-    static final int ALL = 320;
-    /** Ground and plants, which make most of the difference up close. */
+    /** Ground, floors and plants, with room for many mods. */
+    static final int PLENTY = 192;
+    /** Ground, floors and plants. */
     static final int GROUND = 96;
     /** The ground, and a few plants. */
     static final int LITTLE = 48;
@@ -40,6 +40,6 @@ public final class FullPictures {
         }
         // "Smaller pictures", also after a game the phone closed for memory and in a light start.
         if (tier == InstanceSettings.TEX_ULTRA || converted) return 0;
-        return ramGb >= 12 ? ALL : ramGb >= 8 ? GROUND : ramGb >= 6 ? LITTLE : 0;
+        return ramGb >= 12 ? PLENTY : ramGb >= 8 ? GROUND : ramGb >= 6 ? LITTLE : 0;
     }
 }

@@ -1589,15 +1589,16 @@ static void keep_load(void) {
     if (g_keepCount) MLOG("texture shrink: %u picture size(s) kept full size (stored with their top level alone)", g_keepCount);
 }
 
-// Full size for strong phones: RIMDROID_TEX_FULL_MB=<MB>. The map's own pictures (ground, plants, buildings,
+// Full size for strong phones: RIMDROID_TEX_FULL_MB=<MB>. The map's own pictures (ground, floors and
 // the game's sheets: both sides a power of two) keep their full-size level as long as those levels together
 // stay under the budget; what comes after it is halved as usual, so a long mod list can't fill the phone.
 // Up close the ground and floors (their own pictures, with every smaller level) make most of the difference and
-// are cheap, then come the sheets of plants and things up to 2048x2048. The game makes its giant sheets of
-// buildings early, so each kind leaves room for the ones that matter more.
+// are cheap, then come the sheets of plants and things: those leave some of the budget to the ground, which the
+// game loads later. The giant sheets (4096x4096 and up: buildings, walls) stay halved: 70 MB more, and their
+// smooth drawings look the same (compared side by side at the closest zoom, Dec 25).
 // Menu and loading pictures (8000x5000, 3840x2160 ...) are bigger than any phone's screen: always halved.
 #define FULL_MAX 512
-#define FULL_GIANT_LEAVES ((VkDeviceSize)96 << 20)
+#define FULL_LARGEST ((VkDeviceSize)4 << 20)        // the full-size level of a 2048x2048 picture
 #define FULL_SHEET_LEAVES ((VkDeviceSize)32 << 20)
 static struct { VkImage image; VkDeviceSize bytes; } g_full[FULL_MAX];
 static VkDeviceSize g_fullBudget, g_fullBytes;
@@ -1616,8 +1617,8 @@ static int power_of_two(uint32_t v) { return v && !(v & (v - 1)); }
 static int full_take(const VkImageCreateInfo* info, VkDeviceSize* bytes) {
     if (!g_fullBudget || !power_of_two(info->extent.width) || !power_of_two(info->extent.height)) return 0;
     *bytes = full_level_bytes(info);
-    VkDeviceSize left = *bytes > ((VkDeviceSize)4 << 20) ? FULL_GIANT_LEAVES : info->mipLevels < 10 ? FULL_SHEET_LEAVES : 0;
-    if (g_fullBytes + *bytes + left > g_fullBudget || g_fullCount >= FULL_MAX) return 0;
+    VkDeviceSize left = info->mipLevels < 10 ? FULL_SHEET_LEAVES : 0;
+    if (*bytes > FULL_LARGEST || g_fullBytes + *bytes + left > g_fullBudget || g_fullCount >= FULL_MAX) return 0;
     g_fullBytes += *bytes;
     g_fullCount++;
     return 1;

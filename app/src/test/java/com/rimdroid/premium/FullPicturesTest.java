@@ -14,7 +14,7 @@ public class FullPicturesTest {
         for (int gb : new int[] { -1, 0, 3, 4 }) assertEquals(gb + " GB", 0, mb(gb));
         assertEquals(FullPictures.LITTLE, mb(6));
         for (int gb : new int[] { 8, 10 }) assertEquals(gb + " GB", FullPictures.GROUND, mb(gb));
-        for (int gb : new int[] { 12, 16, 24 }) assertEquals(gb + " GB", FullPictures.ALL, mb(gb));
+        for (int gb : new int[] { 12, 16, 24 }) assertEquals(gb + " GB", FullPictures.PLENTY, mb(gb));
     }
 
     @Test public void smallerPicturesStaysSmaller() {
@@ -28,6 +28,6 @@ public class FullPicturesTest {
     @Test public void theTestSwitchWins() {
         assertEquals(64, FullPictures.budget(4, InstanceSettings.TEX_ULTRA, true, "64"));
         assertEquals(0, FullPictures.budget(16, InstanceSettings.TEX_LOW, false, "0"));
-        assertEquals(FullPictures.ALL, FullPictures.budget(16, InstanceSettings.TEX_LOW, false, "yes"));
+        assertEquals(FullPictures.PLENTY, FullPictures.budget(16, InstanceSettings.TEX_LOW, false, "yes"));
     }
 }
