@@ -40,7 +40,11 @@ public final class SavesGate {
         File f = file(c);
         if (!f.isFile()) return false;
         if (System.currentTimeMillis() - f.lastModified() > STALE_MS) return false;
-        return launcherRunning(c);
+        if (launcherRunning(c)) return true;
+        // Android closed it for its memory while the game loads (seen on a 4 GB phone): nobody else takes
+        // the file away any more, and the mod would stand still for 90 seconds waiting for it.
+        f.delete();
+        return false;
     }
 
     private static boolean launcherRunning(Context c) {
