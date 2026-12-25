@@ -50,6 +50,8 @@ public final class StartCover implements Choreographer.FrameCallback {
     public interface Source {
         int flags();
         int bridge();
+        /** Saves are still coming down: the picture waits for them. */
+        default boolean savesComing(Context c) { return SavesGate.pending(c); }
     }
 
     private static final int FLAG_INIT = 1, FLAG_START_COVER = 1 << 8, FLAG_START_DONE = 1 << 10;
@@ -76,6 +78,11 @@ public final class StartCover implements Choreographer.FrameCallback {
     /** At the last step the menu is a second or two away. Longer than this without a word, and no colony to open: it is there. */
     private static final long MENU_MAX_MS = 20_000;
     private static final int CREAM = 0xFFF3EFE6;
+    /** What the card can say as its step. */
+    private static final int[] STEP_TEXTS = {R.string.pd_start_step_game, R.string.pd_start_step_files,
+            R.string.pd_start_step_mods, R.string.pd_start_step_last, R.string.pd_start_saves};
+    private static final int CARD_DP = 300, CARD_SIDE_DP = 18, DOT_DP = 6;
+    private static final float SMALLEST_STEP = 0.8f;
 
     private final Activity a;
     private final Source src;
@@ -160,13 +167,15 @@ public final class StartCover implements Choreographer.FrameCallback {
 
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(Math.round(18 * d), Math.round(14 * d), Math.round(18 * d), Math.round(16 * d));
+        card.setPadding(Math.round(CARD_SIDE_DP * d), Math.round(14 * d), Math.round(CARD_SIDE_DP * d), Math.round(16 * d));
         card.setBackground(GlassLook.of(a, PdUi.BUTTON_RADIUS));
         card.setClipToOutline(true);
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         stepText = text(inter, "", 15, 600, CREAM);
+        // Each dot has its own width before it, the first one too.
+        fitSteps((CARD_DP - 2 * CARD_SIDE_DP - 2 * DOT_DP * dots.length) * d);
         head.addView(stepText, new LinearLayout.LayoutParams(0, -2, 1f));
         for (int i = 0; i < dots.length; i++) {
             View dot = new View(a);
@@ -175,9 +184,9 @@ public final class StartCover implements Choreographer.FrameCallback {
             g.setColor(CREAM);
             dot.setBackground(g);
             dot.setAlpha(0.25f);
-            int s = Math.round(6 * d);
+            int s = Math.round(DOT_DP * d);
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(s, s);
-            if (i > 0) dl.setMarginStart(s);
+            dl.setMarginStart(s);
             head.addView(dot, dl);
             dots[i] = dot;
         }
@@ -194,7 +203,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(2, Math.round(3 * d)));
         bl.topMargin = Math.round(12 * d);
         card.addView(bar, bl);
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(300 * d), -2);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(CARD_DP * d), -2);
         cl.setMarginStart(Math.round(24 * d));
         row.addView(card, cl);
 
@@ -237,6 +246,35 @@ public final class StartCover implements Choreographer.FrameCallback {
     public static StartCover show(Activity a, FrameLayout root, Source src, com.rimdroid.game.GameInstance gi) {
         return new StartCover(a, root, src, gi);
     }
+
+    /**
+     * For {@link TextFitAudit} in test builds: the picture over a launcher screen, standing at one step with what it says there.
+     *
+     * @param what very-first, first, minutes, minute or saves
+     */
+    static StartCover sample(Activity a, String what) {
+        int step = java.util.Arrays.asList("very-first", "first", "minutes", "minute", "saves").indexOf(what);
+        boolean saves = step == 4;
+        int flags = FLAG_INIT | Math.min(3, step) << 24 | (20 + 15 * step) << 16;
+        StartCover c = new StartCover(a, a.findViewById(android.R.id.content), new Source() {
+            @Override public int flags() { return flags; }
+            @Override public int bridge() { return 5; }
+            @Override public boolean savesComing(Context x) { return saves; }
+        }, null);
+        String past = "\nsave-again 0 2000 40000 190000 250000";
+        c.timesRead(new StartTimes(step == 0 ? null : (step == 1 ? "before" : "now") + past, "now", 0, step > 1), false);
+        return c;
+    }
+
+    /** Takes a {@link #sample} away. */
+    void drop() {
+        if (removed) return;
+        removed = true;
+        pauses.text();
+        ((ViewGroup) cover.getParent()).removeView(cover);
+    }
+
+    View view() { return cover; }
 
     private void timesRead(StartTimes t, boolean strongPhone) {
         times = t;
@@ -306,6 +344,21 @@ public final class StartCover implements Choreographer.FrameCallback {
         t.setIncludeFontPadding(false);
         t.setShadowLayer(14, 0, 0, 0x99000000);
         return t;
+    }
+
+    /**
+     * One size for all the steps, so that the longest of them fits and the card doesn't change while they go by. With large
+     * text in a language with long words that isn't enough: two lines then, always, for the same reason.
+     */
+    private void fitSteps(float room) {
+        float widest = 0;
+        for (int id : STEP_TEXTS) widest = Math.max(widest, stepText.getPaint().measureText(a.getString(id)));
+        float fit = Math.min(1f, (room - 2) / widest);
+        stepText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, stepText.getTextSize() * Math.max(SMALLEST_STEP, fit));
+        if (fit >= SMALLEST_STEP) return;
+        stepText.setSingleLine(false);
+        stepText.setLines(2);
+        stepText.setGravity(Gravity.CENTER_VERTICAL);
     }
 
     @Override public void doFrame(long frameTimeNanos) {
@@ -388,7 +441,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         boolean settled = modUp && now - modUpMs >= 300;   // the mod sets its version just after INIT
         if (now - gateCheckedMs > 400) {
             gateCheckedMs = now;
-            gatePending = SavesGate.pending(a) && now - shownMs < GATE_MAX_MS;
+            gatePending = src.savesComing(a) && now - shownMs < GATE_MAX_MS;
         }
 
         int step;
@@ -493,9 +546,7 @@ public final class StartCover implements Choreographer.FrameCallback {
     }
 
     private String stepLabel(int step) {
-        int id = step <= 0 ? R.string.pd_start_step_game : step == 1 ? R.string.pd_start_step_files
-                : step == 2 ? R.string.pd_start_step_mods : R.string.pd_start_step_last;
-        return a.getString(id);
+        return a.getString(STEP_TEXTS[Math.max(0, Math.min(3, step))]);
     }
 
     private void swapText(TextView t, String s) {

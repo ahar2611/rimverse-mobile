@@ -51,12 +51,14 @@ import java.util.Map;
  * [--es open ThrumboActivity] [--es press pd_wb_filters] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py
  * runs it for every language. open hands every extra on to the screen it opens. press taps what shows the text
  * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
+ * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
     static final String ACTION = "com.rimverse.TEXTFIT";
     private static final String TAG = "TextFit";
     private static WeakReference<Activity> top = new WeakReference<>(null);
     private static WeakReference<Dialog> lastSheet = new WeakReference<>(null);
+    private static StartCover picture;
     private static Map<String, String> englishOnly;
 
     private TextFitAudit() {}
@@ -88,7 +90,7 @@ public final class TextFitAudit {
     private static void handle(Application app, Intent i) {
         String label = i.getStringExtra("label");
         String page = i.getStringExtra("page");
-        String open = i.getStringExtra("open"), press = i.getStringExtra("press");
+        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start");
         int scroll = i.getIntExtra("scroll", -1);
         boolean side = i.getBooleanExtra("side", false);
         Handler h = new Handler(Looper.getMainLooper());
@@ -107,6 +109,10 @@ public final class TextFitAudit {
             Activity now = top.get();
             if (now == null) return;
             if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
+            if (start != null) {
+                if (picture != null) picture.drop();
+                picture = start.equals("off") ? null : StartCover.sample(now, start);
+            }
             if (scroll >= 0) scrollPage(shownRoot(now), scroll, side);
             if (label != null) h.postDelayed(() -> write(app, now, label), 500);
         }, open != null ? 1500 : 900);
@@ -172,9 +178,10 @@ public final class TextFitAudit {
 
     private static void write(Application app, Activity a, String label) {
         List<String> found = new ArrayList<>();
-        audit(a, a.getWindow().getDecorView(), "page", found);
+        boolean covered = picture != null && picture.up();
+        audit(a, covered ? picture.view() : a.getWindow().getDecorView(), covered ? "start picture" : "page", found);
         Dialog d = lastSheet.get();
-        if (d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
+        if (!covered && d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
         StringBuilder out = new StringBuilder();
         out.append("# ").append(label).append(" · ").append(a.getClass().getSimpleName())
                 .append(" · ").append(a.getResources().getConfiguration().getLocales().get(0).toLanguageTag())
