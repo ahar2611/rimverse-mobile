@@ -63,7 +63,7 @@ public final class PerfPreset {
         }
     }
 
-    /** For the log: "" or " (auto)", with what its games changed about it. */
+    /** For the log and reports: "" or " (auto)", with what its games changed about it: " (auto, moved up)". */
     public static String autoNote(android.content.Context c) { return autoPicked() ? " (auto" + AutoPreset.note(c) + ")" : ""; }
 
     /** Whether a game measures what a frame takes, which only {@link AutoPreset} uses. The test app always logs it. */

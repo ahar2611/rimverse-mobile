@@ -136,7 +136,7 @@ public final class ReportSummary {
             sb.append("Perf     : phone class ")
               .append(com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(com.rimdroid.RimDroidApplication.APP)))
               .append(", preset ").append(com.rimdroid.premium.PerfPreset.effective(com.rimdroid.RimDroidApplication.APP))
-              .append(com.rimdroid.premium.PerfPreset.autoPicked() ? " (auto)" : "").append('\n');
+              .append(com.rimdroid.premium.PerfPreset.autoNote(com.rimdroid.RimDroidApplication.APP)).append('\n');
         } catch (RuntimeException ignored) { }
         String env = s.getEnvVars();
         if (env != null && !env.trim().isEmpty()) sb.append("Env vars : ").append(env.trim()).append('\n');
