@@ -15,7 +15,7 @@ import argparse, glob, json, os, re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-LIVE = ("-store", "-workshop")   # news and mods straight from Steam: different every day
+LIVE = ("-store", "-workshop", "-workshop-mod", "-workshop-add", "-steam-page")   # news and mods straight from Steam: different every day
 
 
 def load(folder):
@@ -41,6 +41,33 @@ NAMES = ("app_name", "workshop_menu")   # the same in every language
 
 def live(label):
     return re.sub(r"-\d+$", "", label).endswith(LIVE)
+
+
+def ours(label):
+    """The launcher's own texts in the language of a picture. On a page that shows Steam's words only these count."""
+    if label not in OURS:
+        lang = re.match(r"[^-]+-(.+?)-(?:up|wide)", label)
+        lang = lang.group(1) if lang else "en"
+        folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
+        said = set()
+        for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res", folder, "strings*.xml")):
+            with open(f, encoding="utf-8") as h:
+                for t in re.findall(r"<(?:string|item)\b[^>]*>(.*?)</(?:string|item)>", h.read(), re.S):
+                    t = re.sub(r"\\(['\"@?])", r"\1", t.replace("\\n", " ")).replace("&amp;", "&").replace("&lt;", "<")
+                    said.add(t)
+        OURS[label] = said
+    return OURS[label]
+
+
+OURS = {}
+
+
+def counts(label, line):
+    """A finding that is about a text of ours: on a live page one of Steam's titles may well be cut."""
+    if not live(label):
+        return True
+    t = re.search(r'"(.*)"', line)
+    return bool(t) and t.group(1) in ours(label)
 
 
 def key(line):
@@ -108,7 +135,7 @@ def main():
     for label, lines in new["text"].items():
         known = {key(l) for l in old["text"].get(label, [])} if old else set()
         for l in lines:
-            if not live(label) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
+            if counts(label, l) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
                 text.append("%s: %s" % (label, l))
     if old:
         for label in new["shots"]:
