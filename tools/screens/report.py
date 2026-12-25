@@ -15,15 +15,16 @@ import argparse, glob, json, os, re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-LIVE = ("-store", "-workshop", "-workshop-mod", "-workshop-add", "-steam-page")   # news and mods straight from Steam: different every day
+LIVE = ("-store", "-workshop", "-workshop-filters", "-workshop-mod", "-workshop-add", "-steam-page")   # news and mods straight from Steam: different every day
 
 
 def load(folder):
-    out = {"problems": [], "broke": [], "shots": [], "text": {}, "presses": []}
+    out = {"problems": [], "broke": [], "quiet": [], "shots": [], "text": {}, "presses": []}
     for f in sorted(glob.glob(os.path.join(folder, "result-*.json"))):
         with open(f, encoding="utf-8") as h:
             r = json.load(h)
         out["problems"] += r["problems"]
+        out["quiet"] += r.get("quiet", [])
         out["shots"] += r["shots"]
         out["presses"] += r.get("presses", [])
         if r.get("covered"):
@@ -166,6 +167,8 @@ def main():
     if broke:
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]
     md += ["", "### Problems", ""] + (["- " + p for p in problems] or ["None: every screen opened, nothing crashed."])
+    if new["quiet"]:
+        md += ["", "Steam didn't answer, so these show no mods: " + ", ".join(new["quiet"])]
     md += ["", "### Text that doesn't fit" + (" and did on master" if old else " (nothing to compare with yet)"), ""] + (["- `%s`" % t.replace("`", "'") for t in text] or ["Nothing new."])
     if new["presses"]:
         md += ["", "### Buttons pressed", ""] + ["- %s: %s" % (n, w or "ok") for n, w in new["presses"]]
@@ -186,6 +189,8 @@ def main():
         said.append("NOT FULLY CHECKED, the check itself broke")
     if not problems and not broke:
         said.append("%s, all open, no crash" % plural(len(new["shots"]), "picture", "pictures"))
+    if new["quiet"]:
+        said.append("Steam didn't answer on %s" % plural(len(new["quiet"]), "page", "pages"))
     wrong = sum(1 for _, w in new["presses"] if w)
     if wrong:
         said.append("%d of %d button checks failed" % (wrong, len(new["presses"])))

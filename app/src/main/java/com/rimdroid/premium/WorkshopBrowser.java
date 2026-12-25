@@ -1900,6 +1900,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             ModNotes.Note rn = maintainedInstead(it);
             if (rn != null) addById(rn.replacementId); else add(it);
         });
+        PdUi.fitOneLine(detailAction);
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, h, 1f);
         al.setMarginStart(dp(10));
         bar.addView(detailAction, al);

@@ -30,6 +30,7 @@ covers every change since the last commit that was checked.
   our own Workshop (the list, its filters, a mod's page, what Add asks), Steam's page behind "Open on Steam",
   Add a game copy, the card after a crash. Upright and wide.
 - On pages with Steam's words in them only texts of ours count as cut off.
+- The walk waits until the emulator reaches Steam. If Steam doesn't answer, the status says so; it isn't a problem of ours.
 - English, German and Japanese, the last two with 1.3x text, and every language whose texts changed.
 - One more walk presses buttons (`tools/screens/actions.py`): presets, clearing storage, What's new, icon
   shortcuts, a shared mod list, a save's mods, the website link, the card after a crash, the widget, and pages at
