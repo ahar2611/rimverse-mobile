@@ -146,6 +146,7 @@ final class AppUpdate {
 
     /** At app start: drops an old download and, if 2 hours have passed, asks GitHub again. */
     static void checkIfDue(Context c) {
+        if (TestApp.ON) return;   // it runs what was put in
         Context app = c.getApplicationContext();
         if (known() == null) deleteDownloads(app);
         else if (state == IDLE && file(app, known()).isFile()) state = READY;

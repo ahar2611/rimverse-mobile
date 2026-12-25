@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="55" android:scaleX="0.74" android:scaleY="0.74" android:translateY="-11">
+        <path android:pathData="M79.03,43.89A27,27 0 1,1 64.11,28.97" android:strokeColor="#FF2A1A06" android:strokeWidth="5.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+        <path android:pathData="M86,21L74.5,33.5" android:strokeColor="#FF2A1A06" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+        <path android:pathData="M71.00,34.40a2.60,2.60 0 1,0 5.20,0a2.60,2.60 0 1,0 -5.20,0Z" android:fillColor="#FF2A1A06"/>
+        <path android:pathData="M54.00,39.50L58.35,47.47L67.42,47.25L62.70,55.00L67.42,62.75L58.35,62.53L54.00,70.50L49.65,62.53L40.58,62.75L45.30,55.00L40.58,47.25L49.65,47.47Z" android:strokeColor="#FF2A1A06" android:strokeWidth="2.17" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+        <path android:pathData="M54.00,39.50L58.35,47.47L67.42,47.25L62.70,55.00L67.42,62.75L58.35,62.53L54.00,70.50L49.65,62.53L40.58,62.75L45.30,55.00L40.58,47.25L49.65,47.47Z" android:fillColor="#FF2A1A06"/>
+        <path android:pathData="M50.90,39.50a3.10,3.10 0 1,0 6.20,0a3.10,3.10 0 1,0 -6.20,0ZM64.32,47.25a3.10,3.10 0 1,0 6.20,0a3.10,3.10 0 1,0 -6.20,0ZM64.32,62.75a3.10,3.10 0 1,0 6.20,0a3.10,3.10 0 1,0 -6.20,0ZM50.90,70.50a3.10,3.10 0 1,0 6.20,0a3.10,3.10 0 1,0 -6.20,0ZM37.48,62.75a3.10,3.10 0 1,0 6.20,0a3.10,3.10 0 1,0 -6.20,0ZM37.48,47.25a3.10,3.10 0 1,0 6.20,0a3.10,3.10 0 1,0 -6.20,0Z" android:fillColor="#FF2A1A06"/>
+    </group>
+    <path android:pathData="M0,67h108v18h-108z" android:fillColor="#FF2A1A06"/>
+    <path android:pathData="M36.5,71.5h6.5v2h-2.25v7h-2v-7h-2.25zM46.0,71.5h6.5v2h-4.5v1.5h4v2h-4v1.5h4.5v2h-6.5zM55.5,71.5h6.5v2h-4.5v1.5h4.5v5.5h-6.5v-2h4.5v-1.5h-4.5zM65.0,71.5h6.5v2h-2.25v7h-2v-7h-2.25z" android:fillColor="#FFFFFFFF"/>
+</vector>

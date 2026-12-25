@@ -27,6 +27,14 @@ on:
         description: "Release build for players: bundles the newest phone-checked mod tag (mod-*), not main"
         type: boolean
         default: false
+      test_app:
+        description: "Rimverse Test instead: own id, name and icon, installs next to the real app; never for players"
+        type: boolean
+        default: false
+
+env:
+  # The file and artifact name. "Rimverse-Test" (input test_app) is never picked up by publish-release.yml.
+  APP_FILE: ${{ inputs.test_app && 'Rimverse-Test' || 'Rimverse-Mobile' }}
 
 jobs:
   build:
@@ -139,7 +147,7 @@ jobs:
         env:
           MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
           MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/rimverse-mobile-ui' }}
-          MOBILE_UI_REF: ${{ vars.MOBILE_UI_REF || 'main' }}
+          MOBILE_UI_REF: mod-0.4.7
           RELEASE_BUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.release && 'true' || 'false' }}
         run: |
           set -euo pipefail
@@ -229,22 +237,22 @@ jobs:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
+        run: ./gradlew assembleDebug ${{ inputs.emulator && '-PemulatorAbi=true' || '' }} ${{ inputs.test_app && '-PtestApp=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug
-          path: app/build/outputs/apk/debug/Rimverse-Mobile-${{ steps.app_version.outputs.name }}-debug.apk
+          name: ${{ env.APP_FILE }}-${{ steps.app_version.outputs.name }}-debug
+          path: app/build/outputs/apk/debug/${{ env.APP_FILE }}-${{ steps.app_version.outputs.name }}-debug.apk
           retention-days: 30
 
       # Builds of a push to master are for our own phone tests, which need adb run-as: their release APK
       # is debuggable (and signed with the release key like any other). Players never get one:
       # publish-release.yml takes only hand-started runs and refuses a debuggable APK.
       - name: Build Release APK
-        run: ./gradlew assembleRelease ${{ (github.event_name == 'push' || inputs.debuggable) && '-PrimdroidDebuggable=true' || '' }} ${{ inputs.emulator && '-PemulatorAbi=true' || '' }}
+        run: ./gradlew assembleRelease ${{ (github.event_name == 'push' || inputs.debuggable) && '-PrimdroidDebuggable=true' || '' }} ${{ inputs.emulator && '-PemulatorAbi=true' || '' }} ${{ inputs.test_app && '-PtestApp=true' || '' }}
         env:
           ANDROID_NDK_HOME: ${{ env.NDK_HOME }}
 
@@ -258,7 +266,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          APK: app/build/outputs/apk/release/Rimverse-Mobile-${{ steps.app_version.outputs.name }}.apk
+          APK: app/build/outputs/apk/release/${{ env.APP_FILE }}-${{ steps.app_version.outputs.name }}.apk
         run: |
           if [ -z "$SIGNING_KEY_BASE64" ] || [ -z "$SIGNING_STORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASSWORD" ]; then
             echo "Signing secrets not configured; leaving Release APK debug-signed."
@@ -276,6 +284,6 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rimverse-Mobile-${{ steps.app_version.outputs.name }}
-          path: app/build/outputs/apk/release/Rimverse-Mobile-${{ steps.app_version.outputs.name }}.apk
+          name: ${{ env.APP_FILE }}-${{ steps.app_version.outputs.name }}
+          path: app/build/outputs/apk/release/${{ env.APP_FILE }}-${{ steps.app_version.outputs.name }}.apk
           retention-days: 30
