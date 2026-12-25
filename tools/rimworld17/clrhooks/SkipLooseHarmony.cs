@@ -13,6 +13,10 @@
 // tries it. The first Harmony loaded (the Harmony mod, which sits first) stays the only one; every
 // other assembly of that mod loads as before. A copy with exactly the loaded identity would have come
 // back as the same assembly and been listed twice, once under that mod; that is left out too.
+//
+// The same for 0MultiplayerAPI.dll (Dec 24): 78 of 500 mods looked at ship a copy, in several versions, and
+// every second version gave that red line. The first one stays, mods bind to it by name. Only for these two
+// names: for anything else the red line says something a player may need to know.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -73,6 +77,20 @@ public static class RimDroidSkipLooseHarmony
         }
     }
 
+    const string MultiplayerApi = "0MultiplayerAPI";
+
+    // An assembly of that name is in the game, and it didn't come from this file.
+    static bool LoadedElsewhere(string name, string full)
+    {
+        foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (a.IsDynamic || !string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase)) continue;
+            string at = a.Location;
+            return string.IsNullOrEmpty(at) || !string.Equals(Path.GetFullPath(at), full, StringComparison.Ordinal);
+        }
+        return false;
+    }
+
     // __1 is the content path ("Assemblies/" when ReloadAll asks).
     public static void Postfix(string __1, List<Tuple<string, FileInfo>> __result)
     {
@@ -82,11 +100,13 @@ public static class RimDroidSkipLooseHarmony
             for (int i = __result.Count - 1; i >= 0; i--)
             {
                 FileInfo f = __result[i]?.Item2;
-                if (f == null || !string.Equals(f.Name, "0Harmony.dll", StringComparison.OrdinalIgnoreCase)) continue;
+                if (f == null) continue;
+                bool harmony = string.Equals(f.Name, "0Harmony.dll", StringComparison.OrdinalIgnoreCase);
+                if (!harmony && !string.Equals(f.Name, MultiplayerApi + ".dll", StringComparison.OrdinalIgnoreCase)) continue;
                 string full = Path.GetFullPath(f.FullName);
-                if (loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal)) continue;
+                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !LoadedElsewhere(MultiplayerApi, full)) continue;
                 __result.RemoveAt(i);
-                if (logged++ < 10) log(4, "loose Harmony: left out " + full + " (Harmony is already loaded)");
+                if (logged++ < 10) log(4, "loose Harmony: left out " + full + " (already loaded)");
             }
         }
         catch (Exception e)
