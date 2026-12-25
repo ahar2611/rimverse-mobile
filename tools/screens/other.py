@@ -87,12 +87,15 @@ class Other(Mods):
 
     def seek(self, want):
         """Scrolls the list of mods (it has its own box) down and up until a node fits, whole enough to tap."""
+        last = None
         for go in range(16):
             hits = [n for n in self.full() if want(n)]
             if hits:
                 y1, y2 = [int(v) for v in re.findall(r"\d+", hits[0].get("bounds"))][1::2]
-                if y2 - y1 > 40 and y2 < 1440:
+                # The last row never comes up any further: take it where it stays.
+                if y2 - y1 > 40 and (y2 < 1440 or y2 == last):
                     return hits[0]
+                last = y2
             a, b = (1380, 1080) if go < 9 else (1000, 1400)
             self.sh("input swipe 300 %d 300 %d 500" % (a, b))
             time.sleep(1.2)
