@@ -170,21 +170,16 @@ public class ReportActivity extends AppCompatActivity {
         col.addView(error, fieldLp(10, -2));
 
         int h = getResources().getDimensionPixelSize(R.dimen.pd_play_height);
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBaselineAligned(false);
-        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
         TextView share = PdUi.ghostButton(this, getString(R.string.pd_rp_share), v -> {
             setResult(RESULT_FIRST_USER);   // Home opens its share sheet
             finish();
         });
-        PdUi.fitOneLine(share);
-        bar.addView(share, new LinearLayout.LayoutParams(0, h, 1f));
         send = PdUi.primaryButton(this, getString(R.string.pd_rp_send), v -> send());
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, h, 1f);
-        slp.setMarginStart(PdUi.dp(this, 10));
-        PdUi.fitOneLine(send);
-        bar.addView(send, slp);
+        // "Share instead" is long in some languages, "Send" short: they share the line by what each needs.
+        float shareNeeds = PdUi.need(share), sendNeeds = PdUi.need(send);
+        LinearLayout bar = new PairBar(this, h, PdUi.dp(this, 10), 0.5f, PdUi.fitOneLine(share), () -> shareNeeds,
+                PdUi.fitOneLine(send), () -> sendNeeds);
+        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         setContentView(root);

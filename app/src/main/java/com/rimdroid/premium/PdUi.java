@@ -177,6 +177,14 @@ final class PdUi {
         return t;
     }
 
+    /** The width a button's label needs on one line, its sides included, in pixels. */
+    static float need(TextView button) {
+        CharSequence shown = button.getText();
+        // A section label is written small and shown in capitals.
+        if (button.getTransformationMethod() != null) shown = button.getTransformationMethod().getTransformation(shown, button);
+        return button.getPaddingLeft() + button.getPaddingRight() + 2 + button.getPaint().measureText(shown.toString());
+    }
+
     /** The system font is set large (Settings > Display > Font size, about a third up or more). */
     static boolean bigText(Context c) {
         return c.getResources().getConfiguration().fontScale >= 1.3f;
@@ -282,7 +290,26 @@ final class PdUi {
 
     /** Page title with an optional small count beside it. */
     static LinearLayout titleRow(Context c, CharSequence title, CharSequence count) {
-        LinearLayout row = new LinearLayout(c);
+        LinearLayout row = new LinearLayout(c) {
+            @Override protected void onMeasure(int w, int h) {
+                super.onMeasure(w, h);
+                // Title and count stand on one line. A count of two lines (Greek, a small phone, large text) ends
+                // at the bottom with the title instead.
+                View n = getChildAt(1);
+                boolean oneLine = !(n instanceof TextView && ((TextView) n).getLineCount() > 1);
+                setBaselineAligned(oneLine);
+                if (!oneLine) return;
+                // Android forgets the height this takes, and the title loses its accents at the top.
+                int above = 0, below = 0;
+                for (int i = 0; i < getChildCount(); i++) {
+                    View v = getChildAt(i);
+                    int line = Math.max(0, v.getBaseline());
+                    above = Math.max(above, line);
+                    below = Math.max(below, v.getMeasuredHeight() - line + ((MarginLayoutParams) v.getLayoutParams()).bottomMargin);
+                }
+                if (above + below > getMeasuredHeight()) setMeasuredDimension(getMeasuredWidth(), above + below);
+            }
+        };
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.BOTTOM);
         TextView t = capScale(text(c, R.style.PdText_Title, title), 28, 1.3f);
@@ -328,9 +355,7 @@ final class PdUi {
 
     /** One row: title (and optional subtitle) on the left, any view on the right. */
     static LinearLayout row(Context c, CharSequence title, CharSequence subtitle, View end) {
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
+        WordRow row = new WordRow(c);
         row.setMinimumHeight(dp(c, subtitle == null ? 52 : 60));
         row.setPadding(dp(c, 16), dp(c, 8), dp(c, 12), dp(c, 8));
         LinearLayout texts = new LinearLayout(c);
@@ -340,12 +365,12 @@ final class PdUi {
         // system font gets more, and so does the narrow column of a phone held sideways.
         boolean large = c.getResources().getConfiguration().fontScale > 1.15f || !portrait(c);
         TextView t = text(c, title, 15, 500, TEXT);
-        t.setMaxLines(large ? 5 : 3);
+        t.setMaxLines(large ? 5 : 4);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t);
         if (subtitle != null) {
             TextView s = text(c, subtitle, 12, 400, MUTED);
-            s.setMaxLines(large ? 8 : 4);
+            s.setMaxLines(large ? 10 : 6);
             s.setEllipsize(android.text.TextUtils.TruncateAt.END);
             s.setPadding(0, dp(c, 3), 0, 0);
             s.setTag("subtitle");
@@ -359,6 +384,7 @@ final class PdUi {
                     : new LinearLayout.LayoutParams(given.width, given.height);
             lp.setMarginStart(dp(c, 10));
             row.addView(end, lp);
+            row.share(texts, end);
             // A switch row plays Select when the switch flips, not a Tap as well.
             if (end instanceof android.widget.CompoundButton) {
                 TouchHaptics.kind(row, TouchHaptics.NONE);
@@ -507,9 +533,9 @@ final class PdUi {
             dot.setBackground(rounded(WARN, 0, c, 100));
             row.addView(dot, new LinearLayout.LayoutParams(dp(c, 7), dp(c, 7)));
         }
-        // Two lines on a narrow screen ("… load order sorted, no conflicts" must not lose its end).
+        // More lines on a narrow screen ("… load order sorted, no conflicts" must not lose its end).
         TextView t = text(c, s, 13, 400, MUTED);
-        t.setMaxLines(2);
+        t.setMaxLines(3);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setTag("status");
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);

@@ -3,24 +3,28 @@ package com.rimdroid.premium;
 import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 /**
  * A page's bottom buttons on a phone held upright: two side buttons, then the main one, which takes
  * whatever width they leave. When the labels don't all fit on one line (long languages, a large system
- * font), the side buttons share the first line and the main one gets a full line of its own, so no
- * label is ever squeezed away.
+ * font), the side buttons share the first line and the main one gets a full line of its own. Where even
+ * that line is too short for the two (a small phone, large text), their labels shrink to fit.
  */
 final class FitBar extends ViewGroup {
-    private final int height, gap, mainGap;
+    private final int height, gap, mainGap, needA, needB;
     private boolean two;
 
-    FitBar(Context c, int height, View a, View b, View main) {
+    FitBar(Context c, int height, TextView a, TextView b, View main) {
         super(c);
         this.height = height;
         gap = PdUi.dp(c, 8);
         mainGap = PdUi.dp(c, 10);
-        addView(a);
-        addView(b);
+        // Taken before fitOneLine shrinks a label: later on they would ask for the shrunk width.
+        needA = (int) Math.ceil(PdUi.need(a));
+        needB = (int) Math.ceil(PdUi.need(b));
+        addView(PdUi.fitOneLine(a));
+        addView(PdUi.fitOneLine(b));
         addView(main);
     }
 
@@ -28,24 +32,18 @@ final class FitBar extends ViewGroup {
         int width = MeasureSpec.getSize(widthSpec);
         int free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
         int tall = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY);
-        int[] want = new int[3];
-        for (int i = 0; i < 3; i++) {
-            getChildAt(i).measure(free, tall);
-            want[i] = getChildAt(i).getMeasuredWidth();
-        }
-        two = want[0] + gap + want[1] + mainGap + want[2] > width;
+        getChildAt(2).measure(free, tall);
+        two = needA + gap + needB + mainGap + getChildAt(2).getMeasuredWidth() > width;
         int a, b, main;
         if (two) {
             // Even halves, unless one label needs more than half.
             int room = width - gap;
-            a = room / 2;
-            if (want[1] > room - a) a = Math.max(room - want[1], Math.min(want[0], room / 3));
-            else if (want[0] > a) a = Math.min(want[0], room - Math.min(want[1], room / 3));
+            a = PairBar.first(room, 0.5f, needA, needB);
             b = room - a;
             main = width;
         } else {
-            a = want[0];
-            b = want[1];
+            a = needA;
+            b = needB;
             main = width - a - gap - b - mainGap;
         }
         getChildAt(0).measure(MeasureSpec.makeMeasureSpec(a, MeasureSpec.EXACTLY), tall);

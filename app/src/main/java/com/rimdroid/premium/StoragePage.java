@@ -89,20 +89,15 @@ final class StoragePage {
 
     /** "Settings ›" (back) beside the page title. */
     private View header() {
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
         TextView back = PdUi.text(c, c.getString(R.string.pd_st_back), 14, 500, PdUi.MUTED);
         back.setGravity(Gravity.CENTER_VERTICAL);
         back.setMinHeight(PdUi.dp(c, 44));
         back.setPadding(0, 0, PdUi.dp(c, 8), 0);
         back.setContentDescription(c.getString(R.string.pd_st_back_a11y));
         back.setOnClickListener(v -> host.showPage(PremiumActivity.PAGE_SETTINGS));
-        row.addView(back);
-        TextView t = PdUi.text(c, R.style.PdText_Title, c.getString(R.string.pd_st_title));
+        TextView t = PdUi.capScale(PdUi.text(c, R.style.PdText_Title, c.getString(R.string.pd_st_title)), 28, 1.3f);
         t.setAccessibilityHeading(true);
-        row.addView(t);
-        return row;
+        return new StackRow(c, back, t, false);
     }
 
     private void rescan() {
