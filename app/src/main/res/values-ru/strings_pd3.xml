@@ -258,6 +258,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Обновлённая версия для %1$s</string>
     <string name="pd_ms_offer_meta">Те же моды, но всё ещё обновляются</string>
+    <string name="pd_ms_switch">Заменить</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Заменить %1$d мод</item>
         <item quantity="few">Заменить %1$d мода</item>
@@ -274,11 +275,12 @@
     <string name="pd_ms_sheet_meta">То же место в порядке загрузки. Старые версии выключаются, а не удаляются.</string>
     <string name="pd_ms_not_now">Не сейчас</string>
     <plurals name="pd_ms_switched">
-        <item quantity="one">%1$s заменён</item>
+        <item quantity="one">Заменено модов: %1$s</item>
         <item quantity="few">Заменено модов: %1$s</item>
         <item quantity="many">Заменено модов: %1$s</item>
         <item quantity="other">Заменено модов: %1$s</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s заменён</string>
     <string name="pd_ms_undo">Отменить</string>
     <string name="pd_ms_downloading">Скачивается · %1$d%%</string>
     <string name="pd_ms_waiting">Ждёт загрузки</string>
@@ -320,11 +322,12 @@
     <string name="pd_mu_wait">Дождись конца текущей загрузки</string>
     <string name="pd_mu_failed">Не удалось обновить %1$s. Прежняя версия на месте.</string>
     <plurals name="pd_mu_updated">
-        <item quantity="one">%1$s обновлён</item>
+        <item quantity="one">Обновлено модов: %1$s</item>
         <item quantity="few">Обновлено модов: %1$s</item>
         <item quantity="many">Обновлено модов: %1$s</item>
         <item quantity="other">Обновлено модов: %1$s</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s обновлён</string>
     <string name="pd_mu_undo_meta">Прежние версии хранятся 3 дня</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Вернуть прежнюю версию?</item>
@@ -341,11 +344,12 @@
     <string name="pd_set_auto_mods">Обновлять моды автоматически</string>
     <string name="pd_set_auto_mods_sub">По Wi-Fi, когда открываешь приложение. Отменить можно на странице Моды в течение 3 дней.</string>
     <plurals name="pd_mm_title">
-        <item quantity="one">%1$s включён, но его нет на этом телефоне</item>
+        <item quantity="one">%1$s мод включён, но его нет на этом телефоне</item>
         <item quantity="few">%1$s мода включены, но их нет на этом телефоне</item>
         <item quantity="many">%1$s модов включены, но их нет на этом телефоне</item>
         <item quantity="other">%1$s мода включены, но их нет на этом телефоне</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s включён, но его нет на этом телефоне</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d мод включён, но отсутствует</item>
         <item quantity="few">%1$d мода включены, но отсутствуют</item>

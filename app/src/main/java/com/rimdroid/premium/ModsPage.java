@@ -300,6 +300,8 @@ final class ModsPage {
         float cap = port ? 1.3f : 99f;
         TextView browse = PdUi.fitOneLine(PdUi.capScale(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)), 15, cap));
         TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
+        // What each label needs at its full size (fitOneLine shrinks it later on).
+        float browseNeeds = need(browse), pasteNeeds = need(paste);
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         landBar = null;
         portAdd = null;
@@ -311,13 +313,7 @@ final class ModsPage {
             hlp.setMarginStart(PdUi.dp(c, 6));
             // A large system font: the two buttons already say it, and the list keeps the room.
             if (!PdUi.bigText(c)) main.addView(hint, hlp);
-            LinearLayout bar = new LinearLayout(c);
-            bar.setOrientation(LinearLayout.HORIZONTAL);
-            bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
-            bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, h, 1f);
-            plp.setMarginStart(PdUi.dp(c, 10));
-            bar.addView(paste, plp);
+            LinearLayout bar = new PairBar(c, h, PdUi.dp(c, 10), 0.5f, browse, () -> browseNeeds, paste, () -> pasteNeeds);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
             blp.topMargin = PdUi.dp(c, 12);
             main.addView(bar, blp);
@@ -342,19 +338,16 @@ final class ModsPage {
                 right.addView(info, new LinearLayout.LayoutParams(-1, -2));
             }
             right.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
-            LinearLayout bar = new LinearLayout(c);
-            bar.setOrientation(folderLayout ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-            bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
+            LinearLayout bar;
             if (folderLayout) {
+                bar = new LinearLayout(c);
+                bar.setOrientation(LinearLayout.VERTICAL);
                 bar.addView(browse, new LinearLayout.LayoutParams(-1, h));
                 LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, h);
                 plp.topMargin = PdUi.dp(c, 10);
                 bar.addView(paste, plp);
             } else {
-                bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
-                LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, h, 1f);
-                plp.setMarginStart(PdUi.dp(c, 10));
-                bar.addView(paste, plp);
+                bar = new PairBar(c, h, PdUi.dp(c, 10), 0.5f, browse, () -> browseNeeds, paste, () -> pasteNeeds);
             }
             right.addView(bar, new LinearLayout.LayoutParams(-1, -2));
             // Ticking mods: the actions take the buttons' place.
@@ -1087,14 +1080,11 @@ final class ModsPage {
         }
         List<String> last = s.editable && ModSwitch.canUndo(c) ? ModSwitch.lastNames(c) : java.util.Collections.emptyList();
         if (!last.isEmpty()) {
-            int n = last.size();
             if (slimOffer) {
-                slimRow(c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
-                        n == 1 ? last.get(0) : String.valueOf(n)), c.getString(R.string.pd_ms_undo), false, this::undo);
+                slimRow(switchedLine(last), c.getString(R.string.pd_ms_undo), false, this::undo);
                 return;
             }
-            offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
-                    n == 1 ? last.get(0) : String.valueOf(n)), 16, 700, PdUi.TEXT));
+            offerCard.addView(PdUi.text(c, switchedLine(last), 16, 700, PdUi.TEXT));
             TextView undo = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_ms_undo), v -> undo()));
             LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(-1, h);
             ul.topMargin = PdUi.dp(c, 14);
@@ -1116,7 +1106,7 @@ final class ModsPage {
                 ? c.getString(R.string.pd_ms_offer_title_one, s.offers.get(0).mod.name)
                 : c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, n, n);
         if (slimOffer) {
-            slimRow(title, c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), true, () -> askSwitch(s, s.offers));
+            slimRow(title, c.getString(R.string.pd_ms_switch), true, () -> askSwitch(s, s.offers));
             return;
         }
         offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
@@ -1149,8 +1139,7 @@ final class ModsPage {
             slimRow(title, c.getString(R.string.pd_mm_fix), true, () -> missingSheet(s, get, waiting, look));
             return;
         }
-        offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
-                n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)), 16, 700, PdUi.TEXT));
+        offerCard.addView(PdUi.text(c, missingTitle(s), 16, 700, PdUi.TEXT));
         TextView meta = PdUi.text(c, c.getString(R.string.pd_mm_meta), 13, 400, PdUi.MUTED);
         meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
         offerCard.addView(meta);
@@ -1244,7 +1233,7 @@ final class ModsPage {
         int n = s.outdated.size();
         String title = n == 1 ? c.getString(R.string.pd_mu_title_one, s.outdated.get(0).name)
                 : c.getResources().getQuantityString(R.plurals.pd_mu_title, n, n);
-        String label = c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
+        String label = n == 1 ? c.getString(R.string.pd_mu_menu_update) : c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
         Runnable go = () -> updateMods(s, s.outdated);
         if (slimOffer) { slimRow(title, label, true, go); return; }
         offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
@@ -1365,7 +1354,7 @@ final class ModsPage {
     /** "Updated 3 mods · Undo", while the earlier versions are kept. */
     private void fillUpdateUndo(State s, int h) {
         int n = s.undoNames.size();
-        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_updated, 1, s.undoNames.get(0))
+        String title = n == 1 ? c.getString(R.string.pd_mu_updated_one, s.undoNames.get(0))
                 : c.getResources().getQuantityString(R.plurals.pd_mu_updated, n, String.valueOf(n));
         Runnable ask = () -> undoSheet(s);
         if (slimOffer) { slimRow(title, c.getString(R.string.pd_ms_undo), false, ask); return; }
@@ -1442,8 +1431,7 @@ final class ModsPage {
             msg.append("\n\n").append(line);
         }
         if (busy) msg.append("\n\n").append(c.getString(R.string.pd_mm_downloading));
-        Sheet sheet = new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
-                n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)))
+        Sheet sheet = new Sheet(host, missingTitle(s))
                 .icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER)
                 .message(msg);
         if (!busy && !get.isEmpty())
@@ -1464,6 +1452,23 @@ final class ModsPage {
 
     private String findLabel(int k, int of) {
         return k == 1 && of > 1 ? c.getString(R.string.pd_mm_find_1) : c.getResources().getQuantityString(R.plurals.pd_mm_find, k, k);
+    }
+
+    // One mod goes by its name in a text of its own: Japanese, Korean, Chinese and Indonesian have no
+    // singular, so their plural text would say "Harmony mods" for it.
+
+    /** "Switched Harmony", "Switched 3 mods". */
+    private String switchedLine(List<String> names) {
+        int n = names.size();
+        return n == 1 ? c.getString(R.string.pd_ms_switched_one, names.get(0))
+                : c.getResources().getQuantityString(R.plurals.pd_ms_switched, n, String.valueOf(n));
+    }
+
+    /** "Harmony is on but not on this phone", "3 mods are on but not on this phone". */
+    private String missingTitle(State s) {
+        int n = s.missing.size();
+        return n == 1 ? c.getString(R.string.pd_mm_title_one, missingName(s.missing.get(0)))
+                : c.getResources().getQuantityString(R.plurals.pd_mm_title, n, String.valueOf(n));
     }
 
     private String missingName(MissingMods.Entry e) {
@@ -1524,7 +1529,7 @@ final class ModsPage {
                 .message(c.getString(R.string.pd_ms_sheet_meta))
                 .content(rows)
                 .cancelLabel(c.getString(R.string.pd_ms_not_now))
-                .confirm(c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), false, () -> doSwitch(s, picked))
+                .confirm(c.getString(R.string.pd_ms_switch), false, () -> doSwitch(s, picked))
                 .show();
     }
 
@@ -2912,6 +2917,12 @@ final class ModsPage {
         List<ModListLink.Entry> list = ModListLink.parse(text);
         if (list == null) { host.say(c.getString(R.string.pd_ml_bad_link), Haptics.WARNING); return; }
         new ModListSheet(host, list, this::refresh).show();
+    }
+
+    /** The width a button's label needs on one line, its sides included. */
+    private static float need(TextView button) {
+        return button.getPaddingLeft() + button.getPaddingRight() + 2
+                + button.getPaint().measureText(button.getText().toString());
     }
 
     private void pasteLink() {

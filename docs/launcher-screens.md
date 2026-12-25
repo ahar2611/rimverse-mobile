@@ -48,5 +48,5 @@ compared), and anything behind a Steam or GOG sign-in.
 ## By hand
 
 Actions > Launcher screens > Run workflow, with the number of a build run. `langs: all` walks through
-all 26 languages (each four languages get their own emulator). `only: actions` presses the buttons and nothing else, `only: en:up:1.0`
+all 27 languages (each four languages get their own emulator). `only: actions` presses the buttons and nothing else, `only: en:up:1.0`
 is one walk; these set no status.

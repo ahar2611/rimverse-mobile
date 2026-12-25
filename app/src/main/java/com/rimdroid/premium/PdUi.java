@@ -330,8 +330,8 @@ final class PdUi {
         texts.setOrientation(LinearLayout.VERTICAL);
         // Lines enough for the longest languages before an ellipsis: a name like "Performance
         // overlay" wraps instead of losing its end, and so does a long translated one. A large
-        // system font gets more.
-        boolean large = c.getResources().getConfiguration().fontScale > 1.15f;
+        // system font gets more, and so does the narrow column of a phone held sideways.
+        boolean large = c.getResources().getConfiguration().fontScale > 1.15f || !portrait(c);
         TextView t = text(c, title, 15, 500, TEXT);
         t.setMaxLines(large ? 5 : 3);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);

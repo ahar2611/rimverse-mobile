@@ -277,8 +277,6 @@ public class ThrumboActivity extends AppCompatActivity {
         if (!port) p.addView(new View(c), new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // Feed and Pat, where the thumb rests.
-        LinearLayout actions = new LinearLayout(c);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout f = new LinearLayout(c);
         f.setOrientation(LinearLayout.HORIZONTAL);
         f.setGravity(Gravity.CENTER);
@@ -303,12 +301,23 @@ public class ThrumboActivity extends AppCompatActivity {
         if (!big) llp.setMarginStart(PdUi.dp(c, 8));
         words.addView(feedLeft, llp);
         f.addView(words, flp);
+        // A long word ("Beri makan") in the narrow panel of a phone held sideways: the count goes under it as well.
+        f.addOnLayoutChangeListener((v, x0, y0, x1, y1, ox0, oy0, ox1, oy1) -> {
+            if (words.getOrientation() == LinearLayout.VERTICAL) return;
+            float need = PdUi.dp(c, 22 + 8 + 8 + 8) + feedText.getPaint().measureText(feedText.getText().toString())
+                    + feedLeft.getPaint().measureText(feedLeft.getText().toString());
+            if (need <= x1 - x0) return;
+            v.post(() -> {
+                words.setOrientation(LinearLayout.VERTICAL);
+                words.setGravity(Gravity.START);
+                llp.setMarginStart(0);
+                feedLeft.setLayoutParams(llp);
+            });
+        });
         f.setClickable(true);
         f.setFocusable(true);
         f.setOnClickListener(v -> feed());
         feed = f;
-        // A large system font: each button starts from what its words need, or a long one ("Streicheln") gets cut.
-        actions.addView(f, new LinearLayout.LayoutParams(big ? -2 : 0, PdUi.dp(c, 56), big ? 1f : 1.25f));
         LinearLayout pt = new LinearLayout(c);
         pt.setOrientation(LinearLayout.HORIZONTAL);
         pt.setGravity(Gravity.CENTER);
@@ -318,13 +327,25 @@ public class ThrumboActivity extends AppCompatActivity {
         pt.addView(heart, new LinearLayout.LayoutParams(PdUi.dp(c, 16), PdUi.dp(c, 16)));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.setMarginStart(PdUi.dp(c, 8));
-        pt.addView(PdUi.oneLine(PdUi.capScale(PdUi.text(c, getString(R.string.pd_th_pat), 15, 700, PdUi.TEXT), 15, 1.3f)), tlp);
+        TextView patText = PdUi.oneLine(PdUi.capScale(PdUi.text(c, getString(R.string.pd_th_pat), 15, 700, PdUi.TEXT), 15, 1.3f));
+        pt.addView(patText, tlp);
         pt.setClickable(true);
         pt.setFocusable(true);
         pt.setOnClickListener(v -> pat());
-        LinearLayout.LayoutParams plp2 = new LinearLayout.LayoutParams(big ? -2 : 0, PdUi.dp(c, 56), 1f);
-        plp2.setMarginStart(PdUi.dp(c, 10));
-        actions.addView(pt, plp2);
+        LinearLayout actions;
+        if (big) {
+            // A large system font: each button starts from what its words need, or a long one ("Streicheln") gets cut.
+            actions = new LinearLayout(c);
+            actions.addView(f, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 56), 1f));
+            LinearLayout.LayoutParams plp2 = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 56), 1f);
+            plp2.setMarginStart(PdUi.dp(c, 10));
+            actions.addView(pt, plp2);
+        } else {
+            // The icon, the gap, the word, and 8 on each side.
+            float feedNeeds = PdUi.dp(c, 22 + 8 + 16) + feedText.getPaint().measureText(feedText.getText().toString());
+            float patNeeds = PdUi.dp(c, 16 + 8 + 16) + patText.getPaint().measureText(patText.getText().toString());
+            actions = new PairBar(c, PdUi.dp(c, 56), PdUi.dp(c, 10), 1.25f / 2.25f, f, () -> feedNeeds, pt, () -> patNeeds);
+        }
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-1, -2);
         alp.topMargin = PdUi.dp(c, 12);
         p.addView(actions, alp);

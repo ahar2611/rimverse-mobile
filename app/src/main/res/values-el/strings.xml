@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Ενημερωμένη έκδοση για το %1$s</string>
     <string name="pd_ms_offer_meta">Τα ίδια mods, που συνεχίζουν να ενημερώνονται</string>
+    <string name="pd_ms_switch">Αλλαγή</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Αλλαγή</item>
         <item quantity="other">Αλλαγή %1$d mods</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">Άλλαξε το %1$s</item>
         <item quantity="other">Άλλαξαν %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Άλλαξε το %1$s</string>
     <string name="pd_ms_undo">Αναίρεση</string>
     <string name="pd_ms_downloading">Λήψη · %1$d%%</string>
     <string name="pd_ms_waiting">Αναμονή για λήψη</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">Ενημερώθηκε το %1$s</item>
         <item quantity="other">Ενημερώθηκαν %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Ενημερώθηκε το %1$s</string>
     <string name="pd_mu_undo_meta">Οι προηγούμενες εκδόσεις κρατιούνται για 3 ημέρες</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Επιστροφή στην προηγούμενη έκδοση;</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">Το %1$s είναι ενεργό, αλλά δεν είναι σε αυτό το κινητό</item>
         <item quantity="other">%1$s mods είναι ενεργά, αλλά δεν είναι σε αυτό το κινητό</item>
     </plurals>
+    <string name="pd_mm_title_one">Το %1$s είναι ενεργό, αλλά δεν είναι σε αυτό το κινητό</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod ενεργό αλλά λείπει</item>
         <item quantity="other">%1$d mods ενεργά αλλά λείπουν</item>
