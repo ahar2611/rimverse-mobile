@@ -17,10 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: wide1, script: walk, run: "51777521448", steps: "cs:wide:1.0;es:wide:1.0;ja:wide:1.0;pl:wide:1.0;sk:wide:1.0;zh-CN:wide:1.0", api: "35" }
-          - { part: wide2, script: walk, run: "51777521448", steps: "da:wide:1.0;et:wide:1.0;ko:wide:1.0;pt-BR:wide:1.0;sv:wide:1.0;zh-TW:wide:1.0", api: "35" }
-          - { part: wide3, script: walk, run: "51777521448", steps: "de:wide:1.0;fi:wide:1.0;nb:wide:1.0;ro:wide:1.0;tr:wide:1.0", api: "35" }
-          - { part: wide4, script: walk, run: "51777521448", steps: "el:wide:1.0;it:wide:1.0;nl:wide:1.0;ru:wide:1.0;uk:wide:1.0", api: "35" }
+          - { part: pack35, script: lpack, run: "51780211166", steps: "all", api: "35" }
+          - { part: pack33, script: lpack, run: "51780211166", steps: "all", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -63,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
-          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamserver.net steamcontent.com akamaihd.net gstatic.com www.google.com; do echo --server=/$h/127.0.0.53; done)
+          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamserver.net steamcontent.com akamaihd.net gstatic.com www.google.com ${{ matrix.script == 'lpack' && 'github.com githubusercontent.com' || '' }}; do echo --server=/$h/127.0.0.53; done)
       - name: Start it
         timeout-minutes: 4
         run: |
