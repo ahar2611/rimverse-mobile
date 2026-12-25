@@ -1675,6 +1675,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private TextView detailAction;
     /** "Get this one anyway", under the main button when a maintained version is offered instead. */
     private TextView detailAlt;
+    /** Beside the better one's name on an old mod's page: whether it is in the mods by now. */
+    private TextView detailBetter;
     private LinearLayout needsBox;
 
     private void openDetailById(long id) {
@@ -1842,7 +1844,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         // No longer updated, and a maintained version exists: say so, with the way to it. The same for
         // a mod made for another RimWorld when somebody published one for this version.
         ModNotes.Note instead = betterOne(it);
-        if (instead != null && !mine.contains(instead.replacementId)) {
+        detailBetter = null;
+        if (instead != null) {
             boolean newer = instead != pageNote;
             LinearLayout notice = new LinearLayout(this);
             notice.setOrientation(LinearLayout.VERTICAL);
@@ -1856,7 +1859,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             notice.addView(nm);
             long rid = instead.replacementId;
             String rname = instead.replacementName.isEmpty() ? getString(R.string.pd_ms_found) : instead.replacementName;
-            notice.addView(PdUi.linkRow(this, rname, "", v -> openDetailById(rid)));
+            LinearLayout to = PdUi.linkRow(this, rname, "", v -> openDetailById(rid));
+            detailBetter = to.findViewWithTag("value");
+            detailBetter.setTextColor(PdUi.OK);
+            notice.addView(to);
             LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2);
             ql.topMargin = dp(12);
             words.addView(notice, ql);
@@ -1981,14 +1987,19 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private void bindDetailAction() {
         if (detailAction == null || detailItem == null) return;
         int st = state(detailItem);
-        boolean can = st == STATE_ADD;
-        ModNotes.Note better = maintainedInstead(detailItem);
-        boolean instead = better != null;
-        if (detailAlt != null) detailAlt.setVisibility(instead ? View.VISIBLE : View.GONE);
-        detailAction.setText(instead ? better != ModNotes.load(this).find(String.valueOf(detailItem.id), null)
+        ModNotes.Note better = betterOne(detailItem);
+        boolean here = better != null && mine.contains(better.replacementId);
+        if (detailBetter != null) detailBetter.setText(here ? getString(R.string.pd_wb_already_have) : "");
+        // An old mod that could be added: the big button is about the better one, this one stays below.
+        boolean instead = better != null && st == STATE_ADD;
+        boolean coming = instead && !here && WorkshopDownload.get().busyWith(better.replacementId);
+        boolean can = st == STATE_ADD && !(instead && (here || coming));
+        if (detailAlt != null) detailAlt.setVisibility(instead && !coming ? View.VISIBLE : View.GONE);
+        detailAction.setText(coming ? getString(R.string.pd_wb_adding)
+                : st == STATE_HAVE && detailItem.id != HARMONY_WORKSHOP_ID || instead && here ? getString(R.string.pd_wb_have_it)
+                : instead ? better != ModNotes.load(this).find(String.valueOf(detailItem.id), null)
                         ? getString(R.string.pd_mv_use_one, gameVersion) : getString(R.string.pd_ms_get_maintained)
                 : detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
-                : st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
                 : st == STATE_BUSY ? busyText()
                 : detailItem.collection ? getString(R.string.pd_wb_add_collection) : getString(R.string.pd_wb_add));
         detailAction.setEnabled(can);
