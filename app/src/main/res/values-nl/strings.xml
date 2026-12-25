@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Haptiek</string>
     <string name="pd_set_haptics_sub">Zachte tikjes in de app en het spel</string>
     <string name="pd_set_small_pics">Kleinere afbeeldingen</string>
-    <string name="pd_set_small_pics_meta">Gebruikt minder geheugen; planten zijn wat wazig. Vanaf de volgende start</string>
+    <string name="pd_set_small_pics_meta">Gebruikt minder geheugen; van dichtbij is de grond iets minder scherp. Vanaf de volgende start</string>
     <string name="pd_set_account">Account</string>
     <string name="pd_set_steam">Steam-account</string>
     <string name="pd_set_signed_in">Ingelogd</string>

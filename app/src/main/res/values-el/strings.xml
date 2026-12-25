@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Απτική απόκριση</string>
     <string name="pd_set_haptics_sub">Απαλές δονήσεις στην εφαρμογή και στο παιχνίδι</string>
     <string name="pd_set_small_pics">Μικρότερες εικόνες</string>
-    <string name="pd_set_small_pics_meta">Λιγότερη μνήμη· τα φυτά φαίνονται λίγο θολά. Από την επόμενη εκκίνηση</string>
+    <string name="pd_set_small_pics_meta">Λιγότερη μνήμη· από κοντά το έδαφος φαίνεται λίγο λιγότερο καθαρό. Από την επόμενη εκκίνηση</string>
     <string name="pd_set_account">Λογαριασμός</string>
     <string name="pd_set_steam">Λογαριασμός Steam</string>
     <string name="pd_set_signed_in">Συνδεδεμένος λογαριασμός</string>

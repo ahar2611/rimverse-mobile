@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Retour haptique</string>
     <string name="pd_set_haptics_sub">De légères vibrations dans l\'appli et le jeu</string>
     <string name="pd_set_small_pics">Images plus petites</string>
-    <string name="pd_set_small_pics_meta">Prend moins de mémoire ; les plantes sont un peu floues. Dès le prochain démarrage</string>
+    <string name="pd_set_small_pics_meta">Prend moins de mémoire ; de près, le sol est un peu moins net. Dès le prochain démarrage</string>
     <string name="pd_set_account">Compte</string>
     <string name="pd_set_steam">Compte Steam</string>
     <string name="pd_set_signed_in">Connecté</string>

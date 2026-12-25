@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Haptik</string>
     <string name="pd_set_haptics_sub">Sanfte Vibrationen in der App und im Spiel</string>
     <string name="pd_set_small_pics">Kleinere Bilder</string>
-    <string name="pd_set_small_pics_meta">Braucht weniger Arbeitsspeicher; Pflanzen sind etwas unscharf. Ab dem nächsten Start</string>
+    <string name="pd_set_small_pics_meta">Braucht weniger Arbeitsspeicher; der Boden ist aus der Nähe etwas weniger scharf. Ab dem nächsten Start</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Steam-Konto</string>
     <string name="pd_set_signed_in">Angemeldet</string>

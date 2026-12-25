@@ -1074,7 +1074,7 @@
     <string name="pd_set_haptics">Haptika</string>
     <string name="pd_set_haptics_sub">Jemné ťuknutí v aplikaci i ve hře</string>
     <string name="pd_set_small_pics">Menší obrázky</string>
-    <string name="pd_set_small_pics_meta">Bere méně paměti; rostliny jsou trochu rozmazané. Od příštího spuštění</string>
+    <string name="pd_set_small_pics_meta">Bere méně paměti; zblízka je zem trochu méně ostrá. Od příštího spuštění</string>
     <string name="pd_set_account">Účet</string>
     <string name="pd_set_steam">Účet Steam</string>
     <string name="pd_set_signed_in">Přihlášeno</string>

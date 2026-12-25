@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Haptik</string>
     <string name="pd_set_haptics_sub">Lätta vibrationer i appen och spelet</string>
     <string name="pd_set_small_pics">Mindre bilder</string>
-    <string name="pd_set_small_pics_meta">Tar mindre minne; växter blir lite suddiga. Från nästa start</string>
+    <string name="pd_set_small_pics_meta">Tar mindre minne; marken blir lite mindre skarp på nära håll. Från nästa start</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Steam-konto</string>
     <string name="pd_set_signed_in">Inloggad</string>

@@ -1005,7 +1005,7 @@
     <string name="pd_set_haptics">触覚フィードバック</string>
     <string name="pd_set_haptics_sub">アプリとゲームで軽い振動</string>
     <string name="pd_set_small_pics">小さめの画像</string>
-    <string name="pd_set_small_pics_meta">メモリの使用が減りますが、植物が少しぼやけます。次の起動から有効です</string>
+    <string name="pd_set_small_pics_meta">メモリの使用が減りますが、拡大すると地面が少しぼやけます。次の起動から有効です</string>
     <string name="pd_set_account">アカウント</string>
     <string name="pd_set_steam">Steam アカウント</string>
     <string name="pd_set_signed_in">サインイン済み</string>

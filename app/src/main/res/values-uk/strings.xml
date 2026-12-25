@@ -1074,7 +1074,7 @@
     <string name="pd_set_haptics">Тактильний відгук</string>
     <string name="pd_set_haptics_sub">Легкі дотики в застосунку й у грі</string>
     <string name="pd_set_small_pics">Менші зображення</string>
-    <string name="pd_set_small_pics_meta">Займають менше пам\'яті; рослини трохи розмиті. З наступного запуску</string>
+    <string name="pd_set_small_pics_meta">Займають менше пам\'яті; зблизька земля трохи менш чітка. З наступного запуску</string>
     <string name="pd_set_account">Обліковий запис</string>
     <string name="pd_set_steam">Обліковий запис Steam</string>
     <string name="pd_set_signed_in">Вхід виконано</string>

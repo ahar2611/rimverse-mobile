@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Haptiikka</string>
     <string name="pd_set_haptics_sub">Kevyet tärähdykset sovelluksessa ja pelissä</string>
     <string name="pd_set_small_pics">Pienemmät kuvat</string>
-    <string name="pd_set_small_pics_meta">Vie vähemmän muistia; kasvit näyttävät hieman epätarkoilta. Seuraavasta käynnistyksestä alkaen</string>
+    <string name="pd_set_small_pics_meta">Vie vähemmän muistia; maa näyttää läheltä hieman epätarkemmalta. Seuraavasta käynnistyksestä alkaen</string>
     <string name="pd_set_account">Tili</string>
     <string name="pd_set_steam">Steam-tili</string>
     <string name="pd_set_signed_in">Kirjautunut</string>

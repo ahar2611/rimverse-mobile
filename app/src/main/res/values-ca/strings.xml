@@ -1028,7 +1028,7 @@
     <string name="pd_set_haptics">Vibració</string>
     <string name="pd_set_haptics_sub">Tocs suaus a l\'aplicació i al joc</string>
     <string name="pd_set_small_pics">Imatges més petites</string>
-    <string name="pd_set_small_pics_meta">Gasta menys memòria; les plantes es veuen una mica borroses. A partir del pròxim inici</string>
+    <string name="pd_set_small_pics_meta">Gasta menys memòria; de prop, el terra es veu una mica menys nítid. A partir del pròxim inici</string>
     <string name="pd_set_account">Compte</string>
     <string name="pd_set_steam">Compte de Steam</string>
     <string name="pd_set_signed_in">Sessió iniciada</string>
