@@ -907,6 +907,29 @@
         <item quantity="many">%d модів увімкнено · порядок відсортовано, без конфліктів</item>
         <item quantity="other">%d мода ввімкнено · порядок відсортовано, без конфліктів</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Порядок завантаження: %d мод не на місці</item>
+        <item quantity="few">Порядок завантаження: %d моди не на місці</item>
+        <item quantity="many">Порядок завантаження: %d модів не на місці</item>
+        <item quantity="other">Порядок завантаження: %d мода не на місці</item>
+    </plurals>
+    <string name="pd_lo_meta">Гра завантажує моди згори вниз. Rimverse сортує їх за правилами авторів і за правилами, якими діляться гравці.</string>
+    <string name="pd_lo_then">Після сортування</string>
+    <string name="pd_lo_game">RimWorld і твої доповнення</string>
+    <string name="pd_lo_free">Правила немає, лишається на місці</string>
+    <string name="pd_lo_late">Якомога пізніше</string>
+    <string name="pd_lo_early">Якомога раніше</string>
+    <string name="pd_lo_after">Після %1$s</string>
+    <string name="pd_lo_before">Перед %1$s</string>
+    <string name="pd_lo_needs">потрібен цьому моду</string>
+    <string name="pd_lo_needed">тому моду потрібен цей</string>
+    <string name="pd_lo_author">так просить автор</string>
+    <string name="pd_lo_other_author">так просить автор того мода</string>
+    <string name="pd_lo_players">правило від гравців</string>
+    <string name="pd_lo_pair">%1$s перед %2$s</string>
+    <string name="pd_lo_left_out">Не враховано: інше правило каже навпаки</string>
+    <string name="pd_lo_sort">Сортувати</string>
+    <string name="pd_lo_done">Порядок завантаження відсортовано</string>
     <string name="pd_m_none_on">Усі моди вимкнено</string>
     <string name="pd_m_missing">Бракує: %1$s</string>
     <string name="pd_m_incompatible">Не працюють разом: %1$s</string>

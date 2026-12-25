@@ -907,6 +907,29 @@
         <item quantity="many">%d módov zapnutých · poradie zoradené, bez konfliktov</item>
         <item quantity="other">%d módov zapnutých · poradie zoradené, bez konfliktov</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Poradie načítania: %d mód na zlom mieste</item>
+        <item quantity="few">Poradie načítania: %d módy na zlom mieste</item>
+        <item quantity="many">Poradie načítania: %d módu na zlom mieste</item>
+        <item quantity="other">Poradie načítania: %d módov na zlom mieste</item>
+    </plurals>
+    <string name="pd_lo_meta">Hra načítava módy zhora nadol. Rimverse ich zoraďuje podľa pravidiel ich autorov a podľa pravidiel, ktoré zdieľajú hráči.</string>
+    <string name="pd_lo_then">Po zoradení</string>
+    <string name="pd_lo_game">RimWorld a tvoje rozšírenia</string>
+    <string name="pd_lo_free">Bez pravidla, zostáva na mieste</string>
+    <string name="pd_lo_late">Čo najneskôr</string>
+    <string name="pd_lo_early">Čo najskôr</string>
+    <string name="pd_lo_after">Po: %1$s</string>
+    <string name="pd_lo_before">Pred: %1$s</string>
+    <string name="pd_lo_needs">potrebuje ho</string>
+    <string name="pd_lo_needed">ten potrebuje tento mód</string>
+    <string name="pd_lo_author">chce to jeho autor</string>
+    <string name="pd_lo_other_author">chce to autor toho druhého</string>
+    <string name="pd_lo_players">pravidlo zdieľané hráčmi</string>
+    <string name="pd_lo_pair">%1$s pred %2$s</string>
+    <string name="pd_lo_left_out">Vynechané, iné pravidlo hovorí opak</string>
+    <string name="pd_lo_sort">Zoradiť teraz</string>
+    <string name="pd_lo_done">Poradie načítania zoradené</string>
     <string name="pd_m_none_on">Všetky módy sú vypnuté</string>
     <string name="pd_m_missing">Chýba: %1$s</string>
     <string name="pd_m_incompatible">Nefungujú spolu: %1$s</string>

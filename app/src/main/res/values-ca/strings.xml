@@ -879,6 +879,27 @@
         <item quantity="one">%d mod activat · ordre de càrrega ordenat, sense conflictes</item>
         <item quantity="other">%d mods activats · ordre de càrrega ordenat, sense conflictes</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordre de càrrega: %d mod fora de lloc</item>
+        <item quantity="other">Ordre de càrrega: %d mods fora de lloc</item>
+    </plurals>
+    <string name="pd_lo_meta">El joc carrega els mods de dalt a baix. Rimverse els ordena segons les regles dels seus autors i les que comparteixen els jugadors.</string>
+    <string name="pd_lo_then">Després d\'ordenar</string>
+    <string name="pd_lo_game">RimWorld i les teves expansions</string>
+    <string name="pd_lo_free">Sense regla, es queda al seu lloc</string>
+    <string name="pd_lo_late">Tan tard com es pugui</string>
+    <string name="pd_lo_early">Tan aviat com es pugui</string>
+    <string name="pd_lo_after">Després de %1$s</string>
+    <string name="pd_lo_before">Abans de %1$s</string>
+    <string name="pd_lo_needs">el necessita</string>
+    <string name="pd_lo_needed">necessita aquest mod</string>
+    <string name="pd_lo_author">ho demana el seu autor</string>
+    <string name="pd_lo_other_author">ho demana l\'autor d\'aquell mod</string>
+    <string name="pd_lo_players">regla compartida pels jugadors</string>
+    <string name="pd_lo_pair">%1$s abans de %2$s</string>
+    <string name="pd_lo_left_out">Descartades, una altra regla diu el contrari</string>
+    <string name="pd_lo_sort">Ordena ara</string>
+    <string name="pd_lo_done">Ordre de càrrega ordenat</string>
     <string name="pd_m_none_on">Tots els mods estan desactivats</string>
     <string name="pd_m_missing">Falta: %1$s</string>
     <string name="pd_m_incompatible">No funcionen junts: %1$s</string>

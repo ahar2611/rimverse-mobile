@@ -879,6 +879,27 @@
         <item quantity="one">%d mod ενεργό · σειρά φόρτωσης ταξινομημένη, χωρίς συγκρούσεις</item>
         <item quantity="other">%d mods ενεργά · σειρά φόρτωσης ταξινομημένη, χωρίς συγκρούσεις</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Σειρά φόρτωσης: %d mod σε λάθος θέση</item>
+        <item quantity="other">Σειρά φόρτωσης: %d mods σε λάθος θέση</item>
+    </plurals>
+    <string name="pd_lo_meta">Το παιχνίδι φορτώνει τα mods από πάνω προς τα κάτω. Το Rimverse τα ταξινομεί με τους κανόνες των δημιουργών τους και με κανόνες που μοιράζονται οι παίκτες.</string>
+    <string name="pd_lo_then">Μετά την ταξινόμηση</string>
+    <string name="pd_lo_game">RimWorld και οι επεκτάσεις σου</string>
+    <string name="pd_lo_free">Χωρίς κανόνα, μένει στη θέση του</string>
+    <string name="pd_lo_late">Όσο πιο αργά γίνεται</string>
+    <string name="pd_lo_early">Όσο πιο νωρίς γίνεται</string>
+    <string name="pd_lo_after">Μετά από: %1$s</string>
+    <string name="pd_lo_before">Πριν από: %1$s</string>
+    <string name="pd_lo_needs">το χρειάζεται</string>
+    <string name="pd_lo_needed">εκείνο χρειάζεται αυτό το mod</string>
+    <string name="pd_lo_author">το ζητά ο δημιουργός του</string>
+    <string name="pd_lo_other_author">το ζητά ο δημιουργός του άλλου mod</string>
+    <string name="pd_lo_players">κανόνας που μοιράζονται οι παίκτες</string>
+    <string name="pd_lo_pair">%1$s πριν από %2$s</string>
+    <string name="pd_lo_left_out">Παραλείφθηκαν, άλλος κανόνας λέει το αντίθετο</string>
+    <string name="pd_lo_sort">Ταξινόμηση τώρα</string>
+    <string name="pd_lo_done">Η σειρά φόρτωσης ταξινομήθηκε</string>
     <string name="pd_m_none_on">Όλα τα mods είναι ανενεργά</string>
     <string name="pd_m_missing">Λείπουν: %1$s</string>
     <string name="pd_m_incompatible">Δεν λειτουργούν μαζί: %1$s</string>

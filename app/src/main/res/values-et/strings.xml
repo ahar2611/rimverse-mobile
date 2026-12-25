@@ -879,6 +879,27 @@
         <item quantity="one">%d mod sees · laadimisjärjekord sorditud, konflikte pole</item>
         <item quantity="other">%d modi sees · laadimisjärjekord sorditud, konflikte pole</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laadimisjärjekord: %d mod on vales kohas</item>
+        <item quantity="other">Laadimisjärjekord: %d modi on vales kohas</item>
+    </plurals>
+    <string name="pd_lo_meta">Mäng laadib modid ülalt alla. Rimverse järjestab need autorite reeglite ja mängijate jagatud reeglite järgi.</string>
+    <string name="pd_lo_then">Pärast järjestamist</string>
+    <string name="pd_lo_game">RimWorld ja sinu laiendused</string>
+    <string name="pd_lo_free">Reeglit pole, jääb oma kohale</string>
+    <string name="pd_lo_late">Nii hilja kui võimalik</string>
+    <string name="pd_lo_early">Nii vara kui võimalik</string>
+    <string name="pd_lo_after">Pärast: %1$s</string>
+    <string name="pd_lo_before">Enne: %1$s</string>
+    <string name="pd_lo_needs">vajab seda</string>
+    <string name="pd_lo_needed">see vajab käesolevat modi</string>
+    <string name="pd_lo_author">selle autor soovib nii</string>
+    <string name="pd_lo_other_author">teise modi autor soovib nii</string>
+    <string name="pd_lo_players">mängijate jagatud reegel</string>
+    <string name="pd_lo_pair">%1$s enne modi %2$s</string>
+    <string name="pd_lo_left_out">Välja jäetud, teine reegel ütleb vastupidist</string>
+    <string name="pd_lo_sort">Järjesta kohe</string>
+    <string name="pd_lo_done">Laadimisjärjekord on järjestatud</string>
     <string name="pd_m_none_on">Kõik modid on väljas</string>
     <string name="pd_m_missing">Puudu: %1$s</string>
     <string name="pd_m_incompatible">Ei tööta koos: %1$s</string>

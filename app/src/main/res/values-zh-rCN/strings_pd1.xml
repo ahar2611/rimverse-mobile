@@ -319,6 +319,26 @@
     <plurals name="pd_m_sorted_n">
         <item quantity="other">已开启 %d 个模组 · 加载顺序已排好，无冲突</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="other">加载顺序：%d 个模组的位置不对</item>
+    </plurals>
+    <string name="pd_lo_meta">游戏从上到下加载模组。Rimverse 按模组作者的规则和玩家共享的规则为它们排序。</string>
+    <string name="pd_lo_then">排序后</string>
+    <string name="pd_lo_game">RimWorld 和你的扩展包</string>
+    <string name="pd_lo_free">没有规则，保持原位</string>
+    <string name="pd_lo_late">尽可能靠后</string>
+    <string name="pd_lo_early">尽可能靠前</string>
+    <string name="pd_lo_after">在 %1$s 之后</string>
+    <string name="pd_lo_before">在 %1$s 之前</string>
+    <string name="pd_lo_needs">需要它</string>
+    <string name="pd_lo_needed">它需要这个模组</string>
+    <string name="pd_lo_author">作者要求如此</string>
+    <string name="pd_lo_other_author">对方模组的作者要求如此</string>
+    <string name="pd_lo_players">玩家共享的规则</string>
+    <string name="pd_lo_pair">%1$s 在 %2$s 之前</string>
+    <string name="pd_lo_left_out">未采用，另有规则与之相反</string>
+    <string name="pd_lo_sort">立即排序</string>
+    <string name="pd_lo_done">加载顺序已排好</string>
     <string name="pd_m_none_on">所有模组都已关闭</string>
     <string name="pd_m_missing">缺少：%1$s</string>
     <string name="pd_m_incompatible">互不兼容：%1$s</string>
