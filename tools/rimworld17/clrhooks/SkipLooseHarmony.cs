@@ -15,8 +15,12 @@
 // back as the same assembly and been listed twice, once under that mod; that is left out too.
 //
 // The same for 0MultiplayerAPI.dll (Dec 24): 78 of 500 mods looked at ship a copy, in several versions, and
-// every second version gave that red line. The first one stays, mods bind to it by name. Only for these two
-// names: for anything else the red line says something a player may need to know.
+// every second version gave that red line. The first one stays, mods bind to it by name.
+//
+// And for the few other libraries that several mods ship (Dec 25, 735 mods looked at: FloatSubMenu in Nice
+// Inventory Tab and Useful Colonist Bar, IHoldMultipleThings in Pick Up And Haul and LWM's Deep Storage, ...).
+// Every copy has all that any of those mods asks of it. Only for these names: for anything else the red line
+// says something a player may need to know.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -77,7 +81,10 @@ public static class RimDroidSkipLooseHarmony
         }
     }
 
-    const string MultiplayerApi = "0MultiplayerAPI";
+    static readonly HashSet<string> Shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "0MultiplayerAPI", "FloatSubMenu", "IHoldMultipleThings", "LunarLoader", "LogModVersion", "Newtonsoft.Json", "0ModSettingsFramework"
+    };
 
     // An assembly of that name is in the game, and it didn't come from this file.
     static bool LoadedElsewhere(string name, string full)
@@ -102,9 +109,10 @@ public static class RimDroidSkipLooseHarmony
                 FileInfo f = __result[i]?.Item2;
                 if (f == null) continue;
                 bool harmony = string.Equals(f.Name, "0Harmony.dll", StringComparison.OrdinalIgnoreCase);
-                if (!harmony && !string.Equals(f.Name, MultiplayerApi + ".dll", StringComparison.OrdinalIgnoreCase)) continue;
+                string name = Path.GetFileNameWithoutExtension(f.Name);
+                if (!harmony && !Shared.Contains(name)) continue;
                 string full = Path.GetFullPath(f.FullName);
-                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !LoadedElsewhere(MultiplayerApi, full)) continue;
+                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !LoadedElsewhere(name, full)) continue;
                 __result.RemoveAt(i);
                 if (logged++ < 10) log(4, "loose Harmony: left out " + full + " (already loaded)");
             }
