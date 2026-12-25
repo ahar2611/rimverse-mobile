@@ -15,16 +15,17 @@ import argparse, glob, json, os, re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-LIVE = ("-store", "-workshop")   # news and mods straight from Steam: different every day
+LIVE = ("-store", "-workshop", "-workshop-mod", "-workshop-add", "-steam-page")   # news and mods straight from Steam: different every day
 
 
 def load(folder):
-    out = {"problems": [], "broke": [], "shots": [], "text": {}}
+    out = {"problems": [], "broke": [], "shots": [], "text": {}, "presses": []}
     for f in sorted(glob.glob(os.path.join(folder, "result-*.json"))):
         with open(f, encoding="utf-8") as h:
             r = json.load(h)
         out["problems"] += r["problems"]
         out["shots"] += r["shots"]
+        out["presses"] += r.get("presses", [])
         if r.get("covered"):
             out["broke"].append("a sheet hides %s: close it in check.py first" % ", ".join(r["covered"]))
         if r["broke"]:
@@ -40,6 +41,33 @@ NAMES = ("app_name", "workshop_menu")   # the same in every language
 
 def live(label):
     return re.sub(r"-\d+$", "", label).endswith(LIVE)
+
+
+def ours(label):
+    """The launcher's own texts in the language of a picture. On a page that shows Steam's words only these count."""
+    if label not in OURS:
+        lang = re.match(r"[^-]+-(.+?)-(?:up|wide)", label)
+        lang = lang.group(1) if lang else "en"
+        folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
+        said = set()
+        for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res", folder, "strings*.xml")):
+            with open(f, encoding="utf-8") as h:
+                for t in re.findall(r"<(?:string|item)\b[^>]*>(.*?)</(?:string|item)>", h.read(), re.S):
+                    t = re.sub(r"\\(['\"@?])", r"\1", t.replace("\\n", " ")).replace("&amp;", "&").replace("&lt;", "<")
+                    said.add(t)
+        OURS[label] = said
+    return OURS[label]
+
+
+OURS = {}
+
+
+def counts(label, line):
+    """A finding that is about a text of ours: on a live page one of Steam's titles may well be cut."""
+    if not live(label):
+        return True
+    t = re.search(r'"(.*)"', line)
+    return bool(t) and t.group(1) in ours(label)
 
 
 def key(line):
@@ -107,7 +135,7 @@ def main():
     for label, lines in new["text"].items():
         known = {key(l) for l in old["text"].get(label, [])} if old else set()
         for l in lines:
-            if not live(label) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
+            if counts(label, l) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
                 text.append("%s: %s" % (label, l))
     if old:
         for label in new["shots"]:
@@ -139,9 +167,13 @@ def main():
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]
     md += ["", "### Problems", ""] + (["- " + p for p in problems] or ["None: every screen opened, nothing crashed."])
     md += ["", "### Text that doesn't fit" + (" and did on master" if old else " (nothing to compare with yet)"), ""] + (["- `%s`" % t.replace("`", "'") for t in text] or ["Nothing new."])
+    if new["presses"]:
+        md += ["", "### Buttons pressed", ""] + ["- %s: %s" % (n, w or "ok") for n, w in new["presses"]]
     if old:
         md += ["", "### Look different from master", ""] + (["- %s (%.1f%%)" % (l, d) for d, l, _, _ in changed] or ["None."])
-        gone = sorted(set(old["shots"]) - set(new["shots"]))
+        gone = sorted(l for l in set(old["shots"]) - set(new["shots"]) if any(l.startswith(tag + "-") for tag in by_pass) and "-do-" not in l)
+        if not any("-do-" not in l for l in new["shots"]):   # only the buttons were pressed this time
+            gone = []
         if gone and not broke:
             md += ["", "Not reached this time: " + ", ".join(gone)]
     with open(os.path.join(a.out, "report.md"), "w", encoding="utf-8") as f:
@@ -154,6 +186,9 @@ def main():
         said.append("NOT FULLY CHECKED, the check itself broke")
     if not problems and not broke:
         said.append("%s, all open, no crash" % plural(len(new["shots"]), "picture", "pictures"))
+    wrong = sum(1 for _, w in new["presses"] if w)
+    if wrong:
+        said.append("%d of %d button checks failed" % (wrong, len(new["presses"])))
     if old:
         said.append(plural(len(text), "new text", "new texts") + " cut off")
         said.append("%d look different" % len(changed))

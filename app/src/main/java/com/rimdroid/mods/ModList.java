@@ -364,6 +364,17 @@ public final class ModList {
         return mods;
     }
 
+    /** The lower-case packageId in a mod folder's About.xml, "" when there is none. */
+    public static String idOf(File folder) {
+        File about = new File(folder, "About/About.xml");
+        if (!about.isFile()) return "";
+        try {
+            return text(factory().newDocumentBuilder().parse(about).getDocumentElement(), "packageId").toLowerCase(Locale.ROOT);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static void scan(File dir, boolean official, String version, List<Mod> out) {
         File[] folders = dir.listFiles();
         if (folders == null) return;

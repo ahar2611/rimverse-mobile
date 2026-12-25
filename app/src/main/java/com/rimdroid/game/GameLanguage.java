@@ -6,6 +6,7 @@ import android.os.LocaleList;
 import android.util.Log;
 
 import com.rimdroid.InstanceSettings;
+import com.rimdroid.mods.ModList;
 
 import java.io.File;
 import java.io.IOException;
@@ -24,6 +25,11 @@ import java.util.regex.Pattern;
  * own language list (the mod saves it at once) reaches the launcher when it comes back to the front
  * ({@link #syncFromGame}). The first game of an install starts in the launcher's or phone's language
  * (B11, Dec 20).
+ *
+ * <p>RimWorld has no Indonesian of its own: a mod brings it (our Mobile UI its own texts, the
+ * translators' language pack the game's). While none that is on does, the game can only speak
+ * English. That English is nobody's pick: the launcher stays Indonesian, and the game gets its
+ * language as soon as it can load it.
  */
 public final class GameLanguage {
     private static final String TAG = "RimDroid/GameLanguage";
@@ -49,10 +55,12 @@ public final class GameLanguage {
         return p;
     }
 
-    private static void writeState(GameInstance gi, String game, String launcher) throws IOException {
+    /** {@code lacks}: the game is in English only because it can't load the launcher's language. */
+    private static void writeState(GameInstance gi, String game, String launcher, boolean lacks) throws IOException {
         Properties p = new Properties();
         p.setProperty("game", game == null ? "" : game);
         p.setProperty("launcher", launcher);
+        p.setProperty("lacks", String.valueOf(lacks));
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
         p.store(out, "Rimverse: launcher and game language last in step");
         File f = stateFile(gi);
@@ -75,7 +83,7 @@ public final class GameLanguage {
     /** The launcher's languages (premium/Language.java): RimWorld's key for each. */
     private static final String[][] LAUNCHER = {
             {"en", "English"}, {"ru", "Russian"}, {"es", "Spanish"}, {"es", "SpanishLatin"},
-            {"pt-BR", "PortugueseBrazilian"}, {"pt-BR", "Portuguese"}, {"zh-CN", "ChineseSimplified"}, {"de", "German"}, {"fr", "French"}, {"ja", "Japanese"}, {"ko", "Korean"}, {"pl", "Polish"}, {"it", "Italian"}, {"tr", "Turkish"}, {"uk", "Ukrainian"}, {"cs", "Czech"}, {"zh-TW", "ChineseTraditional"}, {"sk", "Slovak"}, {"hu", "Hungarian"}, {"nl", "Dutch"}, {"sv", "Swedish"}, {"nb", "Norwegian"}, {"da", "Danish"}, {"fi", "Finnish"}, {"el", "Greek"}, {"ro", "Romanian"}, {"ca", "Catalan"}, {"et", "Estonian"}};
+            {"pt-BR", "PortugueseBrazilian"}, {"pt-BR", "Portuguese"}, {"zh-CN", "ChineseSimplified"}, {"de", "German"}, {"fr", "French"}, {"ja", "Japanese"}, {"ko", "Korean"}, {"pl", "Polish"}, {"it", "Italian"}, {"tr", "Turkish"}, {"uk", "Ukrainian"}, {"cs", "Czech"}, {"zh-TW", "ChineseTraditional"}, {"sk", "Slovak"}, {"hu", "Hungarian"}, {"nl", "Dutch"}, {"sv", "Swedish"}, {"nb", "Norwegian"}, {"da", "Danish"}, {"fi", "Finnish"}, {"el", "Greek"}, {"ro", "Romanian"}, {"ca", "Catalan"}, {"et", "Estonian"}, {"id", "Indonesian"}};
 
     /** The launcher's language tag for a game language folder, or null for one the launcher doesn't have. */
     static String launcherTag(String folder) {
@@ -115,24 +123,29 @@ public final class GameLanguage {
             String xml = readPrefs(prefs);
             String game = folderIn(xml);
             String key = launcherKey(c);
-            String synced = readState(gi).getProperty("launcher");
+            Properties st = readState(gi);
+            String synced = st.getProperty("launcher");
             if (synced == null && game != null) {   // in step from here on, the player's pick stands
-                writeState(gi, game, key);
+                writeState(gi, game, key, false);
                 is.setLanguageDefaulted();
                 return;
             }
-            if (key.equals(synced)) return;
-            List<String> installed = installed(new File(gi.getGamePath(), "Data/Core/Languages"));
-            LocaleList app = appLocales(c);
-            String folder = pick(toList(app.isEmpty() ? systemLocales(c) : app), installed);
-            if (folder == null) folder = game == null ? null : english(installed);
+            List<Locale> want = launcherLocales(c);
+            boolean behind = key.equals(synced) && lacked(st, want) && same(game, st.getProperty("game"));
+            if (key.equals(synced) && !behind) return;
+            List<String> loadable = loadable(gi, want);
+            String folder = pick(want, loadable);
+            if (behind && folder == null) return;   // still can't load it
+            boolean lacks = lacks(want, loadable);
+            if (folder == null) folder = game == null ? null : english(loadable);
             if (folder != null && !folder.equals(game)) {
                 File dir = prefs.getParentFile();
                 if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
                 writeSynced(prefs, withLanguage(xml, folder).getBytes(StandardCharsets.UTF_8));
                 Log.i(TAG, "game language follows the launcher: " + folder);
             }
-            writeState(gi, folder != null ? folder : game, key);
+            // With nothing written, the game names its own English in Prefs.xml: no pick either.
+            writeState(gi, folder != null ? folder : lacks ? english(loadable) : null, key, lacks);
             is.setLanguageDefaulted();
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "cannot set the game language in " + prefs, e);
@@ -155,6 +168,14 @@ public final class GameLanguage {
             LocaleList app = appLocales(c), sys = systemLocales(c);
             String phone = sys.isEmpty() ? "en" : launcherLanguage(sys.get(0));
             String key = launcherKey(c);
+            if (isEnglish(game)) {
+                // The game falls back to English by itself when the mod that brought its language is off.
+                List<Locale> want = launcherLocales(c);
+                if (lacks(want, loadable(gi, want))) {
+                    writeState(gi, game, key, true);
+                    return false;
+                }
+            }
             boolean changed = false;
             if (tag != null) {
                 String want = launcherLanguage(Locale.forLanguageTag(tag));
@@ -170,7 +191,7 @@ public final class GameLanguage {
                     }
                 }
             }
-            writeState(gi, game, key);
+            writeState(gi, game, key, false);
             return changed;
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "cannot read the game language", e);
@@ -185,17 +206,91 @@ public final class GameLanguage {
     }
 
     /**
+     * The locale's language code. Indonesian is "in" to Java up to Android 14 and "id" from
+     * Android 15 on, whatever tag the locale was made from: always "id" here.
+     */
+    public static String code(Locale l) {
+        String lang = l.getLanguage();
+        return "in".equals(lang) ? "id" : lang;
+    }
+
+    /**
      * A locale as the launcher tells its languages apart: the language, except Chinese, which is
      * zh-CN or zh-TW by its script or region. Comparing bare languages made Simplified and Traditional
      * "the same", so switching between them in the game never reached the launcher (Dec 21 check).
      */
     static String launcherLanguage(Locale l) {
-        String lang = l.getLanguage();
+        String lang = code(l);
         if (!"zh".equals(lang)) return lang;
         String script = l.getScript(), country = l.getCountry();
         boolean traditional = !script.isEmpty() ? "Hant".equals(script)
                 : "TW".equals(country) || "HK".equals(country) || "MO".equals(country);
         return traditional ? "zh-TW" : "zh-CN";
+    }
+
+    private static List<Locale> launcherLocales(Context c) {
+        LocaleList app = appLocales(c);
+        return toList(app.isEmpty() ? systemLocales(c) : app);
+    }
+
+    /** No language named is English too. */
+    private static boolean isEnglish(String folder) {
+        return folder == null || folder.isEmpty() || "English".equalsIgnoreCase(keyOf(folder));
+    }
+
+    private static boolean same(String a, String b) {
+        return isEnglish(a) ? isEnglish(b) : a.equals(b);
+    }
+
+    /**
+     * When they were last in step the game couldn't load the launcher's language. A file from before
+     * this was written down doesn't say: with Indonesian, new to the launcher, it couldn't.
+     */
+    static boolean lacked(Properties st, List<Locale> want) {
+        String lacks = st.getProperty("lacks");
+        return lacks != null ? Boolean.parseBoolean(lacks)
+                : isEnglish(st.getProperty("game")) && !want.isEmpty() && "id".equals(launcherLanguage(want.get(0)));
+    }
+
+    /** The launcher shows a language that the game can't load ({@code loadable} empty: not known, so no). */
+    static boolean lacks(List<Locale> want, List<String> loadable) {
+        return !want.isEmpty() && !loadable.isEmpty() && !"en".equals(shownLanguage(launcherLanguage(want.get(0))))
+                && pick(want.subList(0, 1), loadable) == null;
+    }
+
+    /** RimWorld itself comes without this language (false too when its languages can't be read). */
+    public static boolean misses(GameInstance gi, Locale l) {
+        List<String> own = installed(new File(gi.getGamePath(), "Data/Core/Languages"));
+        return !own.isEmpty() && pick(java.util.Collections.singletonList(l), own) == null;
+    }
+
+    /**
+     * The language folders the coming game can load. The game merges the Languages folders of every
+     * mod that is on with its own; they are looked through only for a launcher language it doesn't ship.
+     */
+    private static List<String> loadable(GameInstance gi, List<Locale> want) {
+        File game = new File(gi.getGamePath());
+        List<String> own = installed(new File(game, "Data/Core/Languages"));
+        if (!lacks(want, own)) return own;
+        List<String> on = ModList.activeOrder(game);   // raw list: only the ids of folders that are there are looked up in it
+        File[] mods = new File(game, "Mods").listFiles(File::isDirectory);
+        if (on == null || mods == null) return own;
+        List<String> out = new ArrayList<>(own);
+        for (File mod : mods) {
+            String folder = pick(want.subList(0, 1), inMod(mod));
+            if (folder != null && !out.contains(folder) && on.contains(ModList.idOf(mod))) out.add(folder);
+        }
+        return out;
+    }
+
+    /** A mod's language folders: at its top or one folder down ("1.7/Languages", "Common/Languages"). */
+    static List<String> inMod(File mod) {
+        List<String> out = new ArrayList<>(installed(new File(mod, "Languages")));
+        File[] subs = mod.listFiles(File::isDirectory);
+        if (subs != null) for (File sub : subs)
+            if (!"Languages".equals(sub.getName()))
+                for (String f : installed(new File(sub, "Languages"))) if (!out.contains(f)) out.add(f);
+        return out;
     }
 
     private static String english(List<String> installed) {
@@ -287,7 +382,7 @@ public final class GameLanguage {
 
     /** RimWorld's language keys for a phone locale, best first. */
     static String[] keys(Locale l) {
-        String lang = l.getLanguage(), country = l.getCountry(), script = l.getScript();
+        String lang = code(l), country = l.getCountry(), script = l.getScript();
         switch (lang) {
             case "ja": return new String[] { "Japanese" };
             case "ko": return new String[] { "Korean" };
@@ -321,6 +416,7 @@ public final class GameLanguage {
             case "ca": return new String[] { "Catalan" };
             case "et": return new String[] { "Estonian" };
             case "vi": return new String[] { "Vietnamese" };
+            case "id": return new String[] { "Indonesian" };
             default: return new String[0];
         }
     }

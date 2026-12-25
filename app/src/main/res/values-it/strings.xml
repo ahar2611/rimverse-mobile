@@ -620,6 +620,7 @@
     <string name="pd_c_synced">sincronizzato %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (copia di Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (copia di questo telefono)</string>
+    <string name="pd_c_kept_mods">%1$s (prima del cambio di mod)</string>
     <string name="pd_cloud_pulling">Recupero dei tuoi ultimi salvataggi da Steam Cloud…</string>
     <string name="pd_cloud_rejected">Accedi di nuovo a Steam per tenere sincronizzati i salvataggi</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod attiva · ordine di caricamento sistemato, nessun conflitto</item>
         <item quantity="other">%d mod attive · ordine di caricamento sistemato, nessun conflitto</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordine di caricamento: %d mod fuori posto</item>
+        <item quantity="other">Ordine di caricamento: %d mod fuori posto</item>
+    </plurals>
+    <string name="pd_lo_meta">Il gioco carica le mod dall\'alto in basso. Rimverse le ordina secondo le regole dei loro autori e quelle condivise dai giocatori.</string>
+    <string name="pd_lo_then">Dopo l\'ordinamento</string>
+    <string name="pd_lo_game">RimWorld e le tue espansioni</string>
+    <string name="pd_lo_free">Nessuna regola, resta al suo posto</string>
+    <string name="pd_lo_late">Il più tardi possibile</string>
+    <string name="pd_lo_early">Il prima possibile</string>
+    <string name="pd_lo_after">Dopo %1$s</string>
+    <string name="pd_lo_before">Prima di %1$s</string>
+    <string name="pd_lo_needs">ne ha bisogno</string>
+    <string name="pd_lo_needed">l\'altra ha bisogno di questa mod</string>
+    <string name="pd_lo_author">lo chiede il suo autore</string>
+    <string name="pd_lo_other_author">lo chiede l\'autore dell\'altra mod</string>
+    <string name="pd_lo_players">regola condivisa dai giocatori</string>
+    <string name="pd_lo_pair">%1$s prima di %2$s</string>
+    <string name="pd_lo_left_out">Escluse, un\'altra regola dice il contrario</string>
+    <string name="pd_lo_sort">Ordina ora</string>
+    <string name="pd_lo_done">Ordine di caricamento sistemato</string>
     <string name="pd_m_none_on">Tutte le mod sono disattivate</string>
     <string name="pd_m_missing">Mancanti: %1$s</string>
     <string name="pd_m_incompatible">Non funzionano insieme: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Aggiungi entrambe</string>
     <string name="pd_wb_add_all_n">Aggiungi tutte e %1$d</string>
     <string name="pd_wb_add_collection_q">Aggiungere questa collezione?</string>
-    <string name="pd_wb_collection_meta">%1$d mod si scaricano una dopo l\'altra.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Quelle che hai già aggiornate vengono saltate.</string>
     <string name="pd_wb_added_one">%1$s aggiunta. Pronta alla prossima partita.</string>
     <string name="pd_wb_added_many">%1$d mod aggiunte. Pronte alla prossima partita.</string>
     <string name="pd_wb_added_off">Aggiunta. Attivala in Mod.</string>
+    <string name="pd_wb_current_n">Già aggiornate: %1$d</string>
+    <string name="pd_wb_current_all">Hai già tutto, ed è aggiornato.</string>
     <string name="pd_wb_queued">Aggiunta di %1$s…</string>
     <string name="pd_wb_steam_page">La pagina del Workshop di Steam</string>
     <string name="pd_wb_mod_gone">Questa mod non è più nel Workshop.</string>
@@ -1288,7 +1312,54 @@
     <string name="pd_crash_title">Rimverse si è chiuso inaspettatamente</string>
     <string name="pd_crash_meta">Riprendi dall\'ultimo salvataggio della colonia, oppure avvia una volta solo con le mod di base.</string>
     <string name="pd_crash_meta_no_save">Avvia una volta solo con le mod di base per controllare se la causa è una mod.</string>
-    <string name="pd_crash_meta_again">Si è fermato due volte all\'avvio. Un avvio solo con le mod di base di solito lo sblocca.</string>
+    <string name="pd_load_title">Il gioco non è riuscito a finire il caricamento</string>
+    <string name="pd_load_meta">Probabilmente uno dei tuoi mod ha un errore che il gioco non riesce a superare. Avvia una volta solo con i mod di base. Dopo torna la tua lista di mod.</string>
+    <string name="pd_load_core_meta">Nessuno dei tuoi mod era attivo, quindi un file del gioco stesso potrebbe essere danneggiato. Reinstallare il gioco può risolvere.</string>
+    <string name="pd_light_start">Avvio leggero</string>
+    <string name="pd_light_meta">Si è fermato due volte prima di essere pronto. Un avvio leggero usa solo i mod di base e immagini più piccole, solo per questa volta. Dopo torna la tua lista di mod.</string>
+    <string name="pd_light_mods_meta">L\'avvio leggero funziona, ma con i tuoi mod si è fermato di nuovo due volte. La lista di mod è troppo per questo telefono, oppure uno dei mod rompe il gioco.</string>
+    <string name="pd_cant_title">Questo telefono non riesce ancora a far girare il gioco</string>
+    <string name="pd_cant_meta">Si è fermato anche con solo i mod di base e immagini più piccole. Continuiamo a lavorarci, e puoi riprovare quando vuoi.</string>
+    <string name="pd_notnow_title">In questo momento il gioco non si avvia</string>
+    <string name="pd_notnow_meta">Si è fermato anche con solo i mod di base e immagini più piccole. Su questo telefono si era già avviato, quindi il telefono non è la causa.</string>
+    <string name="pd_light_ok_title">L\'avvio leggero ha funzionato</string>
+    <string name="pd_light_ok_meta">I tuoi mod sono di nuovo attivi per la prossima partita. Le immagini più piccole restano, perché risparmiano memoria. Puoi cambiarlo qui o nelle Impostazioni.</string>
+    <string name="pd_find_title">Trova il mod che non va</string>
+    <string name="pd_find_waiting">La ricerca del mod che non va ti aspetta.</string>
+    <string name="pd_find_go">Avanti</string>
+    <string name="pd_find_intro">Rimverse avvia alcune partite brevi, ognuna solo con una parte dei tuoi mod. Guarda se c\'è il problema, poi chiudi il gioco. Partite necessarie: circa %1$d.</string>
+    <string name="pd_find_safe">Si giocano in una piccola colonia di prova e i tuoi salvataggi restano chiusi. Dopo ogni partita torna la tua lista di mod. L\'avvio può richiedere più tempo del solito.</string>
+    <string name="pd_find_changed">I tuoi mod sono cambiati dall\'ultima ricerca, quindi ricomincia.</string>
+    <string name="pd_find_game">Partita %1$d di circa %2$d</string>
+    <string name="pd_find_log">Il registro dell\'ultima partita indica %1$s. Questa partita ha gli altri tuoi mod.</string>
+    <string name="pd_find_full">Questa partita ha tutti i tuoi mod, per vedere se si rompe anche la colonia di prova.</string>
+    <string name="pd_find_some">Mod attivi in questa partita: %1$d di %2$d.</string>
+    <string name="pd_find_last">Resta solo %1$s. Questa partita ha gli altri tuoi mod.</string>
+    <string name="pd_find_none">Finora si sono rotte tutte le partite. Questa non ha nessuno dei tuoi mod.</string>
+    <string name="pd_find_crashed">Quella partita è andata in crash, quindi conta come rotta.</string>
+    <string name="pd_find_ask">Quella partita ha funzionato?</string>
+    <string name="pd_find_ask_meta">Se il problema non è apparso, funziona. Se non ne sei certo, rigioca la stessa partita.</string>
+    <string name="pd_find_memory">Android ha chiuso quella partita perché il telefono ha finito la memoria. Questo da solo non dice nulla su un mod.</string>
+    <string name="pd_find_works">Funziona</string>
+    <string name="pd_find_broken">Ancora rotto</string>
+    <string name="pd_find_again">Rigiocala</string>
+    <string name="pd_find_stop">Ferma la ricerca</string>
+    <string name="pd_find_two">Servono due mod</string>
+    <string name="pd_find_two_meta">Ogni mod funziona da solo, ma due di loro non funzionano insieme. La ricerca può trovarne uno. Partite necessarie: circa %1$d.</string>
+    <string name="pd_find_second">Anche un altro mod lo rompe</string>
+    <string name="pd_find_second_meta">%1$s rompe il gioco, ma anche senza il gioco si rompe ancora. La ricerca può continuare per l\'altro mod. Partite necessarie: circa %2$d.</string>
+    <string name="pd_find_leave">Lascialo disattivato</string>
+    <string name="pd_find_keep">Tienilo attivo</string>
+    <string name="pd_find_found">Trovato</string>
+    <string name="pd_find_found_meta">%1$s rompe il gioco. Senza, gli altri tuoi mod funzionano.</string>
+    <string name="pd_find_found_two">%1$s rompe il gioco insieme a un altro mod. Senza, gli altri tuoi mod funzionano.</string>
+    <string name="pd_find_found_more">Questi mod rompono il gioco: %1$s. Senza, gli altri tuoi mod funzionano.</string>
+    <string name="pd_find_found_with">Si disattiva insieme: %1$s.</string>
+    <string name="pd_find_off">Disattivato: %1$s. Puoi riattivarlo nella pagina Mod.</string>
+    <string name="pd_find_nothere">Funziona con tutti i tuoi mod</string>
+    <string name="pd_find_nothere_meta">Il problema non è apparso nella colonia di prova. Forse serve la tua colonia o una partita più lunga, e questa ricerca non può trovarlo.</string>
+    <string name="pd_find_notmods">Non è un mod</string>
+    <string name="pd_find_notmods_meta">Il gioco si rompe anche senza i tuoi mod. Segnala il problema, così possiamo guardarci.</string>
     <string name="pd_crash_restore">Carica il salvataggio automatico</string>
     <string name="pd_crash_no_mods">Solo mod di base</string>
     <string name="pd_crash_mem_title">Il telefono ha esaurito la memoria RAM</string>
@@ -1358,6 +1429,8 @@
     <string name="pd_dl_starting">Avvio…</string>
     <string name="pd_dl_game_ready">RimWorld è pronto per giocare</string>
     <string name="pd_dl_tap_to_play">Tocca per giocare</string>
+    <string name="pd_dl_paused">Download in pausa</string>
+    <string name="pd_dl_paused_meta">Apri Rimverse per continuare</string>
     <string name="pd_dl_mods">Download delle mod</string>
     <string name="pd_dl_mods_ready">Le mod sono pronte</string>
     <string name="pd_dl_installing">Inserimento nel gioco</string>
@@ -1415,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versione aggiornata per %1$s</string>
     <string name="pd_ms_offer_meta">Le stesse mod, ancora aggiornate</string>
+    <string name="pd_ms_switch">Passa</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Passa</item>
         <item quantity="other">Passa a %1$d mod</item>
@@ -1430,6 +1504,7 @@
         <item quantity="one">Passata a %1$s</item>
         <item quantity="other">Passate %1$s mod</item>
     </plurals>
+    <string name="pd_ms_switched_one">Passata a %1$s</string>
     <string name="pd_ms_undo">Annulla</string>
     <string name="pd_ms_downloading">Download · %1$d%%</string>
     <string name="pd_ms_waiting">In attesa del download</string>
@@ -1437,6 +1512,19 @@
     <string name="pd_ms_put_back">Impossibile ottenere la versione mantenuta, quindi %1$s è di nuovo attiva</string>
     <string name="pd_ms_undone">Tornato alle vecchie versioni</string>
     <string name="pd_ms_failed">Impossibile cambiare. Non è stato modificato niente.</string>
+    <string name="pd_mv_title_one">%1$s è solo per RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mod non sono fatte per RimWorld %2$s</string>
+    <string name="pd_mv_meta">Giochi a RimWorld %1$s. Una mod per un\'altra versione può rompere i menu o impedire a una nuova colonia di partire. Alcune funzionano lo stesso.</string>
+    <string name="pd_mv_newer">Per RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Ce n\'è una per RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Usa quella per RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Usa quelle per RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Attiva comunque</string>
+    <string name="pd_mv_on_others">Attiva solo le altre</string>
+    <string name="pd_mv_off_one">Disattivala</string>
+    <string name="pd_mv_off_many">Disattivale</string>
+    <string name="pd_mv_keep_many">Tienile attive</string>
+    <string name="pd_mv_added">Non fatte per RimWorld %1$s: %2$s. Se qualcosa si rompe, inizia da queste.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Aggiornamento per %1$s</item>
         <item quantity="other">%1$d aggiornamenti di mod</item>
@@ -1457,6 +1545,7 @@
         <item quantity="one">%1$s aggiornata</item>
         <item quantity="other">%1$s mod aggiornate</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s aggiornata</string>
     <string name="pd_mu_undo_meta">Le versioni precedenti vengono conservate per 3 giorni</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Tornare alla versione precedente?</item>
@@ -1474,6 +1563,7 @@
         <item quantity="one">%1$s è attiva ma non è su questo telefono</item>
         <item quantity="other">%1$s mod sono attive ma non sono su questo telefono</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s è attiva ma non è su questo telefono</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod attiva ma mancante</item>
         <item quantity="other">%1$d mod attive ma mancanti</item>
@@ -1691,6 +1781,8 @@
     <string name="pd_upd_failed">Il download dell\'aggiornamento non è finito. Riprova tra un momento.</string>
     <string name="pd_set_updates">Cerca aggiornamenti</string>
     <string name="pd_set_updates_meta">All\'apertura dell\'app, al massimo ogni 2 ore</string>
+    <string name="pd_set_our_phone">Telefono di prova</string>
+    <string name="pd_set_our_phone_meta">Quello che invia è contato a parte dai giocatori</string>
     <string name="pd_set_beta">Ricevi gli aggiornamenti beta</string>
     <string name="pd_set_beta_meta">Le novità prima di tutti</string>
     <string name="pd_link_discord_beta">Chat e notizie della beta</string>

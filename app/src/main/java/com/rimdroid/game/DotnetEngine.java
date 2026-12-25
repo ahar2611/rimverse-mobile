@@ -150,11 +150,14 @@ public final class DotnetEngine {
             tpa.append((ours != null && ours.isFile() ? ours.getCanonicalFile() : f).getAbsolutePath());
         }
         int gameCount = 0;
-        retargetX64Assemblies(game);
-        DotnetPatcher.patchPlatformChecks(game);
-        DotnetPatcher.gpuTextureEncoder(game, !bcConversion(gi));
-        DotnetPatcher.laxGameAssembly(game);
-        patchMods(game);
+        long from = android.os.SystemClock.uptimeMillis();
+        long apk = apkStamp(context);
+        CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
+                apk == 0 ? null : "1 " + apk + " bc" + bcConversion(gi), CheckedFiles.DISK);
+        patchGame(game, checked, !bcConversion(gi));
+        patchMods(game, checked);
+        checked.save();
+        Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms");
         File[] gameFiles = game.listFiles();
         // Precompiled copies (PrecompiledGame, a test switch): each used only while it matches the
         // file it was compiled from, which the patchers above have just brought up to date.
@@ -188,6 +191,30 @@ public final class DotnetEngine {
         return props;
     }
 
+    /** The game's own assemblies, all of them or none: the steps read each other's files and the .rdorig originals. */
+    static void patchGame(File game, CheckedFiles checked, boolean gpuEncoder) {
+        List<File> files = gameAssemblies(game);
+        boolean known = !files.isEmpty();
+        for (File f : files) known &= checked.known(f);
+        if (known) return;
+        retargetX64Assemblies(game);
+        DotnetPatcher.patchPlatformChecks(game);
+        DotnetPatcher.gpuTextureEncoder(game, gpuEncoder);
+        DotnetPatcher.laxGameAssembly(game);
+        DotnetPatcher.grantGameHelper(game);
+        for (File f : gameAssemblies(game)) checked.done(f);   // listed again: an original may have been set aside
+    }
+
+    private static List<File> gameAssemblies(File game) {
+        List<File> out = new ArrayList<>();
+        File[] files = game.listFiles();
+        if (files != null) for (File f : files) {
+            String n = f.getName();
+            if (n.endsWith(".dll") || n.endsWith(".dll.rdorig")) out.add(f);
+        }
+        return out;
+    }
+
     /**
      * RimWorld.dll and com.rlabrecque.steamworks.net.dll are built for x64 (PE machine AMD64, IL
      * only, no precompiled code): the stock runtime refuses them on ARM ("The assembly architecture
@@ -204,22 +231,24 @@ public final class DotnetEngine {
         }
     }
 
-    /** An IL-only PE32+ assembly marked AMD64 becomes ARM64 (same length, header only). */
+    private static final int AMD64 = 0x8664, ARM64 = 0xAA64;
+
+    /** An IL-only PE32+ assembly marked for the other processor (a few mods are built on ARM computers) gets this one's mark (same length, header only). */
     private static void retargetX64(File f, boolean backup) {
-        if (X64) return;   // x86_64 runtime: AMD64 is the right mark
         try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw")) {
             if (raf.length() < 512) return;
             byte[] head = new byte[4096];
             raf.readFully(head, 0, (int) Math.min(head.length, raf.length()));
-            int machine = x64Machine(head);
+            int machine = machine(head, X64 ? ARM64 : AMD64);
             if (machine < 0) return;
             if (backup) {
                 File orig = new File(f.getPath() + ".rdorig");
                 if (!orig.exists()) java.nio.file.Files.copy(f.toPath(), orig.toPath());
             }
             raf.seek(machine);
-            raf.write(new byte[] { (byte) 0x64, (byte) 0xAA });        // IMAGE_FILE_MACHINE_ARM64
-            Log.i(TAG, "retargeted " + f.getPath() + " x64 -> arm64 (IL only)");
+            int here = X64 ? AMD64 : ARM64;
+            raf.write(new byte[] { (byte) here, (byte) (here >> 8) });
+            Log.i(TAG, "retargeted " + f.getPath() + (X64 ? " arm64 -> x64" : " x64 -> arm64") + " (IL only)");
         } catch (IOException e) {
             Log.w(TAG, "cannot retarget " + f.getName() + ": " + e);
         }
@@ -228,19 +257,50 @@ public final class DotnetEngine {
     /** {@link #retargetX64(File, boolean)} on an assembly in memory; false if it needs none. */
     static boolean retargetX64(byte[] b) {
         if (X64) return false;
-        int machine = x64Machine(b);
+        int machine = machine(b, AMD64);
         if (machine < 0) return false;
         b[machine] = (byte) 0x64;
         b[machine + 1] = (byte) 0xAA;
         return true;
     }
 
-    /** Where the machine field of an IL-only AMD64 PE32+ assembly is, or -1 if it is not one. */
-    private static int x64Machine(byte[] head) {
+    /** An IL-only assembly marked "32-bit only" becomes one for any CPU (same length, one flag). */
+    private static void allow64Bit(File f) {
+        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw")) {
+            if (raf.length() < 512) return;
+            byte[] head = new byte[4096];
+            raf.readFully(head, 0, (int) Math.min(head.length, raf.length()));
+            int at = only32BitFlags(head);
+            if (at < 0) return;
+            raf.seek(at);
+            raf.write(new byte[] { (byte) (head[at] & ~0x02), head[at + 1], (byte) (head[at + 2] & ~0x02) });
+            Log.i(TAG, f.getPath() + ": no longer marked 32-bit only (IL only)");
+        } catch (IOException e) {
+            Log.w(TAG, "cannot check " + f.getName() + " for 32-bit only: " + e);
+        }
+    }
+
+    /** Where the flags of an IL-only PE32 assembly marked 32BITREQUIRED are (CLI header), or -1 if it is not one. */
+    static int only32BitFlags(byte[] head) {
+        if (head.length < 512 || head[0] != 'M' || head[1] != 'Z') return -1;
+        int pe = le32(head, 0x3c);
+        if (pe < 0 || pe + 24 + 224 > head.length) return -1;
+        if (le16(head, pe + 4) != 0x14c || le16(head, pe + 24) != 0x10b) return -1;   // i386, PE32
+        int cliRva = le32(head, pe + 24 + 96 + 14 * 8);
+        if (cliRva == 0) return -1;                                 // native, not .NET
+        int cli = rvaToOffset(head, pe, cliRva);
+        if (cli < 0 || cli + 72 > head.length) return -1;
+        int flags = le32(head, cli + 16);
+        if ((flags & 1) == 0 || (flags & 2) == 0 || le32(head, cli + 64) != 0) return -1;   // IL only, 32-bit only, no ReadyToRun
+        return cli + 16;
+    }
+
+    /** Where the machine field of an IL-only PE32+ assembly for that processor is, or -1 if it is not one. */
+    static int machine(byte[] head, int processor) {
         if (head.length < 512 || head[0] != 'M' || head[1] != 'Z') return -1;
         int pe = le32(head, 0x3c);
         if (pe < 0 || pe + 24 + 240 > head.length) return -1;
-        if (le16(head, pe + 4) != 0x8664) return -1;                // AMD64 only
+        if (le16(head, pe + 4) != processor) return -1;
         int opt = pe + 24;
         if (le16(head, opt) != 0x20b) return -1;                    // PE32+
         int cliRva = le32(head, opt + 112 + 14 * 8);
@@ -254,11 +314,14 @@ public final class DotnetEngine {
     }
 
     /**
-     * Mods on RimWorld 1.7, before every launch (idempotent; a re-downloaded mod is handled again):
+     * Mods on RimWorld 1.7, before every launch (idempotent; only files that are new or changed since their last check, so a
+     * re-downloaded mod is handled again):
      * <ul>
      * <li>x64-marked IL-only assemblies (CameraPlus and others) are retargeted like the game's own:
      *   stock .NET refuses them on ARM64 ("assembly architecture is not compatible"); the game's
      *   runtime has a switch for it (WaylithClr.LaxAssemblyArchitecture).</li>
+     * <li>IL-only assemblies marked "32-bit only" (EPOE-Forked's EPIA.dll) lose that mark: every
+     *   64-bit .NET refuses them, though their IL runs on any CPU (2026-12-24).</li>
      * <li>MonoMod inside Lib.Harmony (and any MonoMod*.dll) takes the existence of
      *   /system/build.prop as "Android", for which MonoMod.Core has no platform
      *   (PlatformTriple.CreateCurrentSystem: NotImplementedException) — so Harmony could patch
@@ -268,27 +331,68 @@ public final class DotnetEngine {
      *   game's runtime allows (DotnetPatcher.laxMetadata; Harmony and MonoMod are left alone).</li>
      * </ul>
      */
-    static void patchMods(File game) {
+    static void patchMods(File game, CheckedFiles checked) {
         File mods = new File(game, "Mods");
         if (!mods.isDirectory()) return;
+        List<File> all = new ArrayList<>(), work = new ArrayList<>();
+        assemblies(mods, all);
+        for (File f : all) {
+            // A sealed DLL (Lunar) also counts as changed when only its seal did.
+            File seal = seal(f);
+            boolean known = checked.known(f);
+            if (seal.isFile()) known &= checked.known(seal);
+            if (!known) work.add(f);
+        }
+        // Each file by itself, so several at once: the first start with many mods reads them all.
+        int threads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 1));
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(Math.min(threads, Math.max(1, work.size())));
+        for (File f : work) pool.execute(() -> {
+            try {
+                String n = f.getName();
+                retargetX64(f, false);
+                allow64Bit(f);
+                boolean read = n.equals("0Harmony.dll") || n.startsWith("MonoMod") ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
+                resealLunar(f, mods);
+                if (!read) return;   // couldn't be read or written: try again next time
+                checked.done(f);
+                if (seal(f).isFile()) checked.done(seal(f));
+            } catch (Throwable t) {   // one bad file must not end the app
+                Log.w(TAG, "cannot check " + f, t);
+            }
+        });
+        pool.shutdown();
+        try {
+            while (!pool.awaitTermination(1, java.util.concurrent.TimeUnit.MINUTES)) Log.i(TAG, "still checking the mods' assemblies");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        Log.i(TAG, "mods: " + all.size() + " assemblies, " + work.size() + " new or changed");
+    }
+
+    /** Folders of a mod with nothing but pictures, sounds and texts: most of its files. */
+    private static final Set<String> NO_CODE = new HashSet<>(java.util.Arrays.asList("textures", "sounds", "languages", ".git"));
+    /** Never folders, so not asked: one question to the disk less for each of thousands of files. */
+    private static final Set<String> PLAIN_FILES = new HashSet<>(java.util.Arrays.asList("xml", "png", "dds", "jpg", "txt", "cs", "pdb", "ogg", "wav", "md"));
+
+    /** Every DLL under a folder. */
+    static void assemblies(File dir, List<File> out) {
         java.util.ArrayDeque<File> dirs = new java.util.ArrayDeque<>();
-        dirs.add(mods);
-        int seen = 0;
+        dirs.add(dir);
         while (!dirs.isEmpty()) {
             File[] list = dirs.poll().listFiles();
             if (list == null) continue;
             for (File f : list) {
-                if (f.isDirectory()) { dirs.add(f); continue; }
-                String n = f.getName();
-                if (!n.toLowerCase(Locale.ROOT).endsWith(".dll")) continue;
-                seen++;
-                retargetX64(f, false);
-                if (n.equals("0Harmony.dll") || n.startsWith("MonoMod")) hideAndroidFromMonoMod(f);
-                else DotnetPatcher.laxModAssembly(f);
-                resealLunar(f, mods);
+                String n = f.getName().toLowerCase(Locale.ROOT);
+                if (NO_CODE.contains(n) || PLAIN_FILES.contains(n.substring(n.lastIndexOf('.') + 1)) && n.indexOf('.') > 0) continue;
+                if (f.isDirectory()) dirs.add(f);
+                else if (n.endsWith(".dll")) out.add(f);
             }
         }
-        Log.i(TAG, "mods: " + seen + " assemblies checked");
+    }
+
+    private static File seal(File dll) {
+        String n = dll.getName();
+        return new File(dll.getParentFile(), n.substring(0, n.length() - 4) + ".lfc");
     }
 
     /**
@@ -300,8 +404,7 @@ public final class DotnetEngine {
      */
     private static void resealLunar(File dll, File mods) {
         try {
-            String n = dll.getName();
-            File lfc = new File(dll.getParentFile(), n.substring(0, n.length() - 4) + ".lfc");
+            File lfc = seal(dll);
             if (!lfc.isFile() || lfc.length() != 16) return;
             File root = dll.getParentFile();   // the mod's own folder: the one right under Mods
             while (root != null && root.getParentFile() != null && !root.getParentFile().equals(mods))
@@ -333,7 +436,8 @@ public final class DotnetEngine {
     private static final byte[] BUILD_PROP = "/system/build.prop".getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
     private static final byte[] NO_PATH = "/system/build.none".getBytes(java.nio.charset.StandardCharsets.UTF_16LE);
 
-    private static void hideAndroidFromMonoMod(File f) {
+    /** False if the file couldn't be read or written. */
+    private static boolean hideAndroidFromMonoMod(File f) {
         try {
             byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
             int n = 0;
@@ -344,11 +448,13 @@ public final class DotnetEngine {
                 n++;
                 i += BUILD_PROP.length - 1;
             }
-            if (n == 0) return;
+            if (n == 0) return true;
             java.nio.file.Files.write(f.toPath(), b);
             Log.i(TAG, "MonoMod in " + f.getPath() + " now sees Linux (" + n + ")");
+            return true;
         } catch (IOException e) {
             Log.w(TAG, "cannot patch " + f.getName() + ": " + e);
+            return false;
         }
     }
 

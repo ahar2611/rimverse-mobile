@@ -1,5 +1,7 @@
 package com.rimdroid;
 
+import android.app.Activity;
+import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -7,7 +9,9 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.os.Bundle;
 import android.os.IBinder;
+import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
@@ -138,6 +142,11 @@ public class DownloadKeepAliveService extends Service {
         android.app.ActivityManager.RunningAppProcessInfo me = new android.app.ActivityManager.RunningAppProcessInfo();
         android.app.ActivityManager.getMyMemoryState(me);
         if (me.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) return;
+        note(c, title, text);
+    }
+
+    /** One plain notification that goes with a tap, on the channel of "Ready to play". */
+    private static void note(Context c, String title, String text) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         if (nm.getNotificationChannel(READY_CHANNEL_ID) == null) {
@@ -155,7 +164,71 @@ public class DownloadKeepAliveService extends Service {
         } catch (SecurityException ignored) { /* notifications not allowed */ }
     }
 
+    /**
+     * What the notification said when Android ended the service: from Android 15 on it may run six hours a day in the
+     * background, and an app that goes on after that is closed as crashed. Null: not ended, or picked up again since.
+     */
+    private static String cutOff;
+
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        cutOff();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    /** The download can't go on without the app on the screen: say so, and remember to pick it up again. */
+    private void cutOff() {
+        Log.i("DownloadKeepAlive", "Android's time in the background is used up");
+        foreground = false;
+        synchronized (DownloadKeepAliveService.class) { cutOff = text; }
+        note(this, getString(R.string.pd_dl_paused), getString(R.string.pd_dl_paused_meta));
+        getApplication().unregisterActivityLifecycleCallbacks(BACK);   // never twice
+        getApplication().registerActivityLifecycleCallbacks(BACK);
+    }
+
+    /** Waits for whichever of our screens comes first. */
+    private static final Application.ActivityLifecycleCallbacks BACK = new Application.ActivityLifecycleCallbacks() {
+        @Override public void onActivityResumed(Activity a) {
+            a.getApplication().unregisterActivityLifecycleCallbacks(this);
+            onScreen(a.getApplicationContext());
+        }
+        @Override public void onActivityCreated(Activity a, Bundle b) {}
+        @Override public void onActivityStarted(Activity a) {}
+        @Override public void onActivityPaused(Activity a) {}
+        @Override public void onActivityStopped(Activity a) {}
+        @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+        @Override public void onActivityDestroyed(Activity a) {}
+    };
+
+    /** The app is on the screen again, which gives it new time in the background: carry on as before. */
+    private static void onScreen(Context ctx) {
+        String text;
+        synchronized (DownloadKeepAliveService.class) {
+            text = cutOff;
+            cutOff = null;
+        }
+        if (text == null) return;
+        forgetNote(ctx);
+        try {
+            start(ctx, text);
+        } catch (RuntimeException e) {
+            Log.w("DownloadKeepAlive", "not picked up again", e);
+        }
+    }
+
+    private static void forgetNote(Context ctx) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(READY_NOTIF_ID);
+    }
+
     public static void stop(Context ctx) {
+        boolean noted;
+        synchronized (DownloadKeepAliveService.class) {
+            noted = cutOff != null;
+            cutOff = null;
+        }
+        if (noted) forgetNote(ctx);
         synchronized (DownloadKeepAliveService.class) {
             if (startPending) { stopPending = true; return; }
         }
@@ -163,15 +236,22 @@ public class DownloadKeepAliveService extends Service {
                 new Intent(ctx.getApplicationContext(), DownloadKeepAliveService.class));
     }
 
+    private String text = DEFAULT_TEXT;
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         createChannel();
-        String text = (intent != null && intent.getStringExtra(EXTRA_TEXT) != null)
+        text = (intent != null && intent.getStringExtra(EXTRA_TEXT) != null)
                 ? intent.getStringExtra(EXTRA_TEXT) : DEFAULT_TEXT;
         // The first look, until the first percent arrives: the step, with a moving bar.
         Notification n = live(this, text, getString(R.string.pd_dl_starting), -1);
-        startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-        foreground = true;
+        boolean allowed = true;
+        try {
+            startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        } catch (IllegalStateException e) {   // today's six hours in the background are used up (Android 15)
+            allowed = false;
+        }
+        foreground = allowed;
         lastProgress = -1;
         boolean stopNow;
         synchronized (DownloadKeepAliveService.class) {
@@ -179,8 +259,9 @@ public class DownloadKeepAliveService extends Service {
             stopNow = stopPending;
             stopPending = false;
         }
+        if (!allowed && !stopNow) cutOff();
         // Foreground as promised, so a stop that came early is now safe to honour.
-        if (stopNow) stopSelf();
+        if (stopNow || !allowed) stopSelf();
         return START_NOT_STICKY;   // don't auto-restart if killed
     }
 

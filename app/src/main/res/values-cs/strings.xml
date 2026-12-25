@@ -622,6 +622,7 @@
     <string name="pd_c_synced">synchronizováno %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopie ze Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kopie z tohoto telefonu)</string>
+    <string name="pd_c_kept_mods">%1$s (před změnou modů)</string>
     <string name="pd_cloud_pulling">Stahujeme tvoje nejnovější uložené hry ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Přihlas se znovu do Steamu, aby se uložené hry dál synchronizovaly</string>
     <plurals name="pd_cloud_pushed">
@@ -906,6 +907,29 @@
         <item quantity="many">%d módu zapnuto · pořadí seřazeno, bez konfliktů</item>
         <item quantity="other">%d módů zapnuto · pořadí seřazeno, bez konfliktů</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Pořadí načítání: %d mód na špatném místě</item>
+        <item quantity="few">Pořadí načítání: %d módy na špatném místě</item>
+        <item quantity="many">Pořadí načítání: %d módu na špatném místě</item>
+        <item quantity="other">Pořadí načítání: %d módů na špatném místě</item>
+    </plurals>
+    <string name="pd_lo_meta">Hra načítá mody shora dolů. Rimverse je řadí podle pravidel jejich autorů a podle pravidel, která sdílejí hráči.</string>
+    <string name="pd_lo_then">Po seřazení</string>
+    <string name="pd_lo_game">RimWorld a tvá rozšíření</string>
+    <string name="pd_lo_free">Bez pravidla, zůstává na místě</string>
+    <string name="pd_lo_late">Co nejpozději</string>
+    <string name="pd_lo_early">Co nejdříve</string>
+    <string name="pd_lo_after">Po: %1$s</string>
+    <string name="pd_lo_before">Před: %1$s</string>
+    <string name="pd_lo_needs">potřebuje ho</string>
+    <string name="pd_lo_needed">ten potřebuje tento mód</string>
+    <string name="pd_lo_author">chce to jeho autor</string>
+    <string name="pd_lo_other_author">chce to autor toho druhého</string>
+    <string name="pd_lo_players">pravidlo sdílené hráči</string>
+    <string name="pd_lo_pair">%1$s před %2$s</string>
+    <string name="pd_lo_left_out">Vynecháno, jiné pravidlo říká opak</string>
+    <string name="pd_lo_sort">Seřadit teď</string>
+    <string name="pd_lo_done">Pořadí načítání seřazeno</string>
     <string name="pd_m_none_on">Všechny módy jsou vypnuté</string>
     <string name="pd_m_missing">Chybí: %1$s</string>
     <string name="pd_m_incompatible">Nefungují spolu: %1$s</string>
@@ -1281,10 +1305,12 @@
     <string name="pd_wb_add_both">Přidat oba</string>
     <string name="pd_wb_add_all_n">Přidat všechny (%1$d)</string>
     <string name="pd_wb_add_collection_q">Přidat tuto kolekci?</string>
-    <string name="pd_wb_collection_meta">Módů: %1$d, stahují se jeden po druhém.</string>
+    <string name="pd_wb_collection_meta">Módů: %1$d. Co už máš a je aktuální, se přeskočí.</string>
     <string name="pd_wb_added_one">Přidáno %1$s. Připraveno na příští hraní.</string>
     <string name="pd_wb_added_many">Přidáno módů: %1$d. Připraveno na příští hraní.</string>
     <string name="pd_wb_added_off">Přidáno. Zapni ho v Módech.</string>
+    <string name="pd_wb_current_n">Už aktuální: %1$d</string>
+    <string name="pd_wb_current_all">Všechno už máš a je to aktuální.</string>
     <string name="pd_wb_queued">Přidávání %1$s…</string>
     <string name="pd_wb_steam_page">Vlastní stránka Workshopu na Steamu</string>
     <string name="pd_wb_mod_gone">Tento mód už ve Workshopu není.</string>
@@ -1340,7 +1366,54 @@
     <string name="pd_crash_title">Rimverse se nečekaně zavřel</string>
     <string name="pd_crash_meta">Pokračuj od posledního uložení kolonie, nebo jednou spusť jen se základními módy.</string>
     <string name="pd_crash_meta_no_save">Spusť jednou jen se základními módy a ověř, jestli to nezpůsobil mód.</string>
-    <string name="pd_crash_meta_again">Hra se při spuštění dvakrát zastavila. Jedno spuštění jen se základními módy ji obvykle rozběhne.</string>
+    <string name="pd_load_title">Hra se nedokázala načíst do konce</string>
+    <string name="pd_load_meta">Některý z tvých módů má nejspíš chybu, přes kterou se hra nedostane. Spusť ji jednou jen se základními módy. Tvůj seznam módů se pak vrátí.</string>
+    <string name="pd_load_core_meta">Žádný z tvých módů nebyl zapnutý, takže může být poškozený některý soubor samotné hry. Přeinstalování hry to může spravit.</string>
+    <string name="pd_light_start">Spustit odlehčeně</string>
+    <string name="pd_light_meta">Dvakrát se zastavila, než byla připravená. Odlehčené spuštění použije jen základní módy a menší obrázky, jen pro tentokrát. Tvůj seznam módů se pak vrátí.</string>
+    <string name="pd_light_mods_meta">Odlehčené spuštění funguje, ale s tvými módy se hra zase dvakrát zastavila. Seznam módů je na tento telefon příliš velký, nebo některý mód hru rozbíjí.</string>
+    <string name="pd_cant_title">Tento telefon hru zatím nezvládne</string>
+    <string name="pd_cant_meta">Zastavila se i jen se základními módy a menšími obrázky. Pracujeme na tom dál a můžeš to kdykoli zkusit znovu.</string>
+    <string name="pd_notnow_title">Hra se teď nespustí</string>
+    <string name="pd_notnow_meta">Zastavila se i jen se základními módy a menšími obrázky. Na tomto telefonu se už dřív spustila, takže telefonem to není.</string>
+    <string name="pd_light_ok_title">Odlehčené spuštění fungovalo</string>
+    <string name="pd_light_ok_meta">Tvoje módy jsou pro další hru zase zapnuté. Menší obrázky zůstávají, protože šetří paměť. Změnit to můžeš tady nebo v Nastavení.</string>
+    <string name="pd_find_title">Najít rozbitý mód</string>
+    <string name="pd_find_waiting">Hledání rozbitého módu na tebe čeká.</string>
+    <string name="pd_find_go">Pokračovat</string>
+    <string name="pd_find_intro">Rimverse spustí několik krátkých her, každou jen s částí tvých módů. Podívej se, jestli se problém objeví, a pak hru zavři. Potřebných her: asi %1$d.</string>
+    <string name="pd_find_safe">Běží v malé zkušební kolonii a tvoje uložené hry zůstanou zavřené. Po každé hře se vrátí tvůj seznam módů. Spuštění může trvat déle než obvykle.</string>
+    <string name="pd_find_changed">Tvoje módy se od posledního hledání změnily, takže začíná znovu.</string>
+    <string name="pd_find_game">Hra %1$d z asi %2$d</string>
+    <string name="pd_find_log">Záznam poslední hry ukazuje na %1$s. Tato hra má ostatní módy.</string>
+    <string name="pd_find_full">Tato hra má všechny tvoje módy, aby bylo vidět, jestli se rozbije i zkušební kolonie.</string>
+    <string name="pd_find_some">Zapnuté módy v této hře: %1$d z %2$d.</string>
+    <string name="pd_find_last">Zbývá jen %1$s. Tato hra má ostatní módy.</string>
+    <string name="pd_find_none">Zatím se rozbila každá hra. Tato nemá žádný z tvých módů.</string>
+    <string name="pd_find_crashed">Ta hra spadla, takže se počítá jako rozbitá.</string>
+    <string name="pd_find_ask">Fungovala ta hra?</string>
+    <string name="pd_find_ask_meta">Pokud se problém neobjevil, funguje. Pokud si nejsi jistý, zahraj si stejnou hru znovu.</string>
+    <string name="pd_find_memory">Android tu hru zavřel, protože telefonu došla paměť. To samo o sobě o módu nic neříká.</string>
+    <string name="pd_find_works">Funguje</string>
+    <string name="pd_find_broken">Pořád rozbité</string>
+    <string name="pd_find_again">Zahrát znovu</string>
+    <string name="pd_find_stop">Ukončit hledání</string>
+    <string name="pd_find_two">Jsou na to potřeba dva módy</string>
+    <string name="pd_find_two_meta">Každý mód funguje sám, ale dva z nich nefungují spolu. Hledání může jeden z nich najít. Potřebných her: asi %1$d.</string>
+    <string name="pd_find_second">Rozbíjí to i jiný mód</string>
+    <string name="pd_find_second_meta">%1$s rozbíjí hru, ale bez něj se hra rozbije také. Hledání může pokračovat a najít ten druhý. Potřebných her: asi %2$d.</string>
+    <string name="pd_find_leave">Nechat vypnutý</string>
+    <string name="pd_find_keep">Nechat zapnutý</string>
+    <string name="pd_find_found">Nalezeno</string>
+    <string name="pd_find_found_meta">%1$s rozbíjí hru. Bez něj ostatní módy fungují.</string>
+    <string name="pd_find_found_two">%1$s rozbíjí hru společně s jiným módem. Bez něj ostatní módy fungují.</string>
+    <string name="pd_find_found_more">Tyto módy rozbíjejí hru: %1$s. Bez nich ostatní módy fungují.</string>
+    <string name="pd_find_found_with">Vypne se s ním: %1$s.</string>
+    <string name="pd_find_off">Vypnuto: %1$s. Znovu to můžeš zapnout na stránce Módy.</string>
+    <string name="pd_find_nothere">Funguje se všemi tvými módy</string>
+    <string name="pd_find_nothere_meta">Ve zkušební kolonii se problém neobjevil. Možná potřebuje tvoji vlastní kolonii nebo delší hru, a to toto hledání nenajde.</string>
+    <string name="pd_find_notmods">Není to módem</string>
+    <string name="pd_find_notmods_meta">Hra se rozbije i bez tvých módů. Nahlas prosím problém, ať se na něj můžeme podívat.</string>
     <string name="pd_crash_restore">Načíst automatické uložení</string>
     <string name="pd_crash_no_mods">Jen základní módy</string>
     <string name="pd_crash_mem_title">Telefonu došla operační paměť</string>
@@ -1410,6 +1483,8 @@
     <string name="pd_dl_starting">Začínáme…</string>
     <string name="pd_dl_game_ready">RimWorld je připravený ke hraní</string>
     <string name="pd_dl_tap_to_play">Klepni a hraj</string>
+    <string name="pd_dl_paused">Stahování pozastaveno</string>
+    <string name="pd_dl_paused_meta">Otevři Rimverse a bude pokračovat</string>
     <string name="pd_dl_mods">Stahování módů</string>
     <string name="pd_dl_mods_ready">Módy jsou připravené</string>
     <string name="pd_dl_installing">Dáváme je do hry</string>
@@ -1471,6 +1546,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Aktualizovaná verze pro %1$s</string>
     <string name="pd_ms_offer_meta">Stejné módy, pořád dostávají aktualizace</string>
+    <string name="pd_ms_switch">Přepnout</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Přepnout</item>
         <item quantity="few">Přepnout %1$d módy</item>
@@ -1492,6 +1568,7 @@
         <item quantity="many">Přepnuto %1$s módu</item>
         <item quantity="other">Přepnuto %1$s módů</item>
     </plurals>
+    <string name="pd_ms_switched_one">Přepnuto: %1$s</string>
     <string name="pd_ms_undo">Zpět</string>
     <string name="pd_ms_downloading">Stahování · %1$d%%</string>
     <string name="pd_ms_waiting">Čeká na stažení</string>
@@ -1499,6 +1576,19 @@
     <string name="pd_ms_put_back">Udržovanou verzi nešlo získat, takže %1$s je zase zapnutý</string>
     <string name="pd_ms_undone">Zpátky ke starým verzím</string>
     <string name="pd_ms_failed">Přepnutí se nepovedlo. Nic se nezměnilo.</string>
+    <string name="pd_mv_title_one">%1$s je jen pro RimWorld %2$s</string>
+    <string name="pd_mv_title_many">Mody, které nejsou pro RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Hraješ RimWorld %1$s. Mod pro jinou verzi může rozbít nabídky nebo zabránit startu nové kolonie. Některé přesto fungují.</string>
+    <string name="pd_mv_newer">Pro RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Existuje jeden pro RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Použít ten pro RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Použít ty pro RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Přesto zapnout</string>
+    <string name="pd_mv_on_others">Zapnout jen ostatní</string>
+    <string name="pd_mv_off_one">Vypnout ho</string>
+    <string name="pd_mv_off_many">Vypnout je</string>
+    <string name="pd_mv_keep_many">Nechat zapnuté</string>
+    <string name="pd_mv_added">Není pro RimWorld %1$s: %2$s. Když se něco rozbije, začni u nich.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Aktualizace pro %1$s</item>
         <item quantity="few">%1$d aktualizace módů</item>
@@ -1525,6 +1615,7 @@
         <item quantity="many">Aktualizováno %1$s módu</item>
         <item quantity="other">Aktualizováno %1$s módů</item>
     </plurals>
+    <string name="pd_mu_updated_one">Aktualizováno: %1$s</string>
     <string name="pd_mu_undo_meta">Předchozí verze se uchovávají 3 dny</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Vrátit se k předchozí verzi?</item>
@@ -1546,6 +1637,7 @@
         <item quantity="many">%1$s módu je zapnuto, ale v tomto telefonu nejsou</item>
         <item quantity="other">%1$s módů je zapnuto, ale v tomto telefonu nejsou</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s je zapnutý, ale v tomto telefonu není</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mód zapnutý, ale chybí</item>
         <item quantity="few">%1$d módy zapnuté, ale chybí</item>
@@ -1787,6 +1879,8 @@
     <string name="pd_upd_failed">Aktualizace se nestihla stáhnout. Zkus to za chvíli znovu.</string>
     <string name="pd_set_updates">Hledat aktualizace</string>
     <string name="pd_set_updates_meta">Při otevření aplikace, nejvýše každé 2 hodiny</string>
+    <string name="pd_set_our_phone">Testovací telefon</string>
+    <string name="pd_set_our_phone_meta">Co odesílá, se počítá odděleně od hráčů</string>
     <string name="pd_set_beta">Dostávat beta aktualizace</string>
     <string name="pd_set_beta_meta">Novinky dřív než ostatní</string>
     <string name="pd_link_discord_beta">Beta chat a novinky</string>

@@ -3,8 +3,6 @@ package com.rimdroid;
 import android.app.Application;
 import android.util.Log;
 
-import java.security.Security;
-
 public class RimDroidApplication extends Application {
 
     /** Name of the file the crash logger appends uncaught stack traces to (in getFilesDir()). */
@@ -18,7 +16,6 @@ public class RimDroidApplication extends Application {
         super.onCreate();
         APP = this;
         installCrashLogger();          // FIRST — so even early-startup crashes get recorded
-        installFullBouncyCastle();
         AppStorage.init(this);
         com.rimdroid.premium.TextFitAudit.install(this);   // test builds only: the language tour's text check
         LauncherPreferences.init(this);
@@ -26,7 +23,12 @@ public class RimDroidApplication extends Application {
         // (see RimWorldInstanceSetup / memory unityplayer_4871_swap). Off the UI thread: this
         // hashes a ~33MB file per instance. Game-fix reference assets (e.g. the known-good
         // libsteam_api.so) are extracted FIRST on the same thread so the reconcile can use them.
-        new Thread(() -> {
+        // Only the launcher's own process does it: the game's process (":clr") is always started by a
+        // launcher that has done it already, RimWorld 1.7 uses none of these files, and there it would
+        // only take time and memory from a game that is starting. The sound decoder needs none of it.
+        String proc = getProcessName();
+        boolean mainProcess = (proc == null) || proc.equals(getPackageName());
+        if (mainProcess) new Thread(() -> {
             RimWorldInstanceSetup.ensureGameFixAssets(RimDroidApplication.this);
             RimWorldInstanceSetup.reconcileExistingInstances(
                     AppStorage.requireSingleton().getInstancesDir());
@@ -42,8 +44,6 @@ public class RimDroidApplication extends Application {
         // interposes dlopen process-wide and loads normal arm64 libs (libfmod) into box64's
         // namespace, crashing them. In :fmoddec, dlopen stays the real bionic one. See
         // FmodDecodeService / [[audio_fmod_plan]].
-        String proc = getProcessName();
-        boolean mainProcess = (proc == null) || proc.equals(getPackageName());
         if (mainProcess) {
             System.loadLibrary("rimdroid");
             // x86_64 emulator builds have no box64 / librimdroidlinker (legacy Unity path, arm64 only).
@@ -68,18 +68,6 @@ public class RimDroidApplication extends Application {
     }
 
     /**
-     * Replace Android's built-in, STRIPPED-DOWN "BC" security provider with the full
-     * bcprov-jdk18on one (same name "BC") so JavaSteam's depot code can do
-     * {@code MessageDigest.getInstance("SHA-1", "BC")} when saving manifests.
-     *
-     * Android ships a trimmed BouncyCastle as provider "BC" (com.android.org.bouncycastle) that
-     * lacks SHA-1 MessageDigest; {@code Security.addProvider} is then a no-op because a provider
-     * named "BC" already exists, so our added bcprov never takes effect. We remove the system one
-     * and append the full provider under the same name. Appending (addProvider) keeps it LOWEST
-     * priority so it never overrides Conscrypt/AndroidOpenSSL for default (no-provider) lookups —
-     * it only answers when code explicitly asks for provider "BC".
-     */
-    /**
      * Record EVERY uncaught exception (on ANY thread) to a file before the process dies.
      *
      * The in-app Steam downloader runs network work on threads owned by JavaSteam/ktor; if one of
@@ -103,15 +91,5 @@ public class RimDroidApplication extends Application {
             Log.e("RimDroid", "Uncaught exception on thread '" + thread.getName() + "'", ex);
             if (prev != null) prev.uncaughtException(thread, ex);   // keep default crash behaviour
         });
-    }
-
-    private static void installFullBouncyCastle() {
-        try {
-            Security.removeProvider("BC");
-            Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
-            Log.i("RimDroid", "Installed full BouncyCastle as provider BC");
-        } catch (Throwable t) {
-            Log.e("RimDroid", "Failed to install full BouncyCastle provider", t);
-        }
     }
 }

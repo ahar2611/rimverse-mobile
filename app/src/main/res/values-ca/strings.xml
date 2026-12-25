@@ -620,6 +620,7 @@
     <string name="pd_c_synced">sincronitzat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (còpia de Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (còpia d\'aquest telèfon)</string>
+    <string name="pd_c_kept_mods">%1$s (abans de canviar mods)</string>
     <string name="pd_cloud_pulling">Obtenint les teves últimes partides de Steam Cloud…</string>
     <string name="pd_cloud_rejected">Torna a iniciar sessió a Steam per mantenir les partides sincronitzades</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod activat · ordre de càrrega ordenat, sense conflictes</item>
         <item quantity="other">%d mods activats · ordre de càrrega ordenat, sense conflictes</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordre de càrrega: %d mod fora de lloc</item>
+        <item quantity="other">Ordre de càrrega: %d mods fora de lloc</item>
+    </plurals>
+    <string name="pd_lo_meta">El joc carrega els mods de dalt a baix. Rimverse els ordena segons les regles dels seus autors i les que comparteixen els jugadors.</string>
+    <string name="pd_lo_then">Després d\'ordenar</string>
+    <string name="pd_lo_game">RimWorld i les teves expansions</string>
+    <string name="pd_lo_free">Sense regla, es queda al seu lloc</string>
+    <string name="pd_lo_late">Tan tard com es pugui</string>
+    <string name="pd_lo_early">Tan aviat com es pugui</string>
+    <string name="pd_lo_after">Després de %1$s</string>
+    <string name="pd_lo_before">Abans de %1$s</string>
+    <string name="pd_lo_needs">el necessita</string>
+    <string name="pd_lo_needed">necessita aquest mod</string>
+    <string name="pd_lo_author">ho demana el seu autor</string>
+    <string name="pd_lo_other_author">ho demana l\'autor d\'aquell mod</string>
+    <string name="pd_lo_players">regla compartida pels jugadors</string>
+    <string name="pd_lo_pair">%1$s abans de %2$s</string>
+    <string name="pd_lo_left_out">Descartades, una altra regla diu el contrari</string>
+    <string name="pd_lo_sort">Ordena ara</string>
+    <string name="pd_lo_done">Ordre de càrrega ordenat</string>
     <string name="pd_m_none_on">Tots els mods estan desactivats</string>
     <string name="pd_m_missing">Falta: %1$s</string>
     <string name="pd_m_incompatible">No funcionen junts: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Afegeix-los tots dos</string>
     <string name="pd_wb_add_all_n">Afegeix-los tots (%1$d)</string>
     <string name="pd_wb_add_collection_q">Vols afegir aquesta col·lecció?</string>
-    <string name="pd_wb_collection_meta">%1$d mods es baixen un darrere l\'altre.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. El que ja tens al dia s\'omet.</string>
     <string name="pd_wb_added_one">S\'ha afegit %1$s. A punt la pròxima vegada que juguis.</string>
     <string name="pd_wb_added_many">S\'han afegit %1$d mods. A punt la pròxima vegada que juguis.</string>
     <string name="pd_wb_added_off">Afegit. Activa\'l a Mods.</string>
+    <string name="pd_wb_current_n">Ja al dia: %1$d</string>
+    <string name="pd_wb_current_all">Ja ho tens tot, i al dia.</string>
     <string name="pd_wb_queued">Afegint %1$s…</string>
     <string name="pd_wb_steam_page">La pàgina del Workshop de Steam</string>
     <string name="pd_wb_mod_gone">Aquest mod ja no és al Workshop.</string>
@@ -1288,7 +1312,54 @@
     <string name="pd_crash_title">Rimverse s\'ha tancat inesperadament</string>
     <string name="pd_crash_meta">Continua des de l\'última partida desada de la colònia, o inicia una vegada només amb els mods bàsics.</string>
     <string name="pd_crash_meta_no_save">Inicia una vegada només amb els mods bàsics per comprovar si l\'ha causat un mod.</string>
-    <string name="pd_crash_meta_again">S\'ha aturat dues vegades en arrencar. Normalment un inici només amb els mods bàsics ho fa funcionar.</string>
+    <string name="pd_load_title">El joc no ha pogut acabar de carregar</string>
+    <string name="pd_load_meta">Probablement un dels teus mods té un error que el joc no pot superar. Inicia una vegada només amb els mods bàsics. Després torna la teva llista de mods.</string>
+    <string name="pd_load_core_meta">No hi havia cap dels teus mods activat, així que pot ser que un fitxer del joc estigui malmès. Reinstal·lar el joc ho pot arreglar.</string>
+    <string name="pd_light_start">Inici lleuger</string>
+    <string name="pd_light_meta">S\'ha aturat dues vegades abans d\'estar a punt. Un inici lleuger fa servir només els mods bàsics i imatges més petites, només aquesta vegada. Després torna la teva llista de mods.</string>
+    <string name="pd_light_mods_meta">L\'inici lleuger funciona, però amb els teus mods s\'ha tornat a aturar dues vegades. La llista de mods és massa per a aquest telèfon, o un dels mods espatlla el joc.</string>
+    <string name="pd_cant_title">Aquest telèfon encara no pot executar el joc</string>
+    <string name="pd_cant_meta">També s\'ha aturat amb només els mods bàsics i imatges més petites. Hi continuem treballant, i pots tornar-ho a provar quan vulguis.</string>
+    <string name="pd_notnow_title">Ara mateix el joc no s\'inicia</string>
+    <string name="pd_notnow_meta">També s\'ha aturat amb només els mods bàsics i imatges més petites. Abans ja s\'havia iniciat en aquest telèfon, així que el telèfon no n\'és la causa.</string>
+    <string name="pd_light_ok_title">L\'inici lleuger ha funcionat</string>
+    <string name="pd_light_ok_meta">Els teus mods tornen a estar activats per a la propera partida. Les imatges més petites es queden, perquè estalvien memòria. Ho pots canviar aquí o a Configuració.</string>
+    <string name="pd_find_title">Troba el mod que falla</string>
+    <string name="pd_find_waiting">La cerca del mod que falla t\'espera.</string>
+    <string name="pd_find_go">Segueix</string>
+    <string name="pd_find_intro">Rimverse inicia unes quantes partides curtes, cadascuna només amb alguns dels teus mods. Mira si el problema hi és i després tanca el joc. Partides necessàries: unes %1$d.</string>
+    <string name="pd_find_safe">Són en una petita colònia de prova i les teves partides desades no s\'obren. Després de cada partida torna la teva llista de mods. L\'inici pot trigar més del normal.</string>
+    <string name="pd_find_changed">Els teus mods han canviat des de l\'última cerca, així que torna a començar.</string>
+    <string name="pd_find_game">Partida %1$d d\'unes %2$d</string>
+    <string name="pd_find_log">El registre de l\'última partida apunta a %1$s. Aquesta partida té els altres mods.</string>
+    <string name="pd_find_full">Aquesta partida té tots els teus mods, per veure si la colònia de prova també falla.</string>
+    <string name="pd_find_some">Mods activats en aquesta partida: %1$d de %2$d.</string>
+    <string name="pd_find_last">Només queda %1$s. Aquesta partida té els altres mods.</string>
+    <string name="pd_find_none">Fins ara han fallat totes les partides. Aquesta no té cap dels teus mods.</string>
+    <string name="pd_find_crashed">Aquella partida s\'ha tancat amb un error, així que compta com a fallida.</string>
+    <string name="pd_find_ask">Ha funcionat aquella partida?</string>
+    <string name="pd_find_ask_meta">Si el problema no ha aparegut, funciona. Si no n\'estàs segur, torna a jugar la mateixa partida.</string>
+    <string name="pd_find_memory">Android ha tancat aquella partida perquè el telèfon s\'ha quedat sense memòria. Això sol no diu res d\'un mod.</string>
+    <string name="pd_find_works">Funciona</string>
+    <string name="pd_find_broken">Encara falla</string>
+    <string name="pd_find_again">Torna-la a jugar</string>
+    <string name="pd_find_stop">Atura la cerca</string>
+    <string name="pd_find_two">En calen dos</string>
+    <string name="pd_find_two_meta">Cada mod funciona sol, però dos d\'ells no funcionen junts. La cerca en pot trobar un. Partides necessàries: unes %1$d.</string>
+    <string name="pd_find_second">Un altre mod també el fa fallar</string>
+    <string name="pd_find_second_meta">%1$s fa fallar el joc, però sense ell el joc encara falla. La cerca pot continuar per trobar l\'altre mod. Partides necessàries: unes %2$d.</string>
+    <string name="pd_find_leave">Deixa\'l desactivat</string>
+    <string name="pd_find_keep">Deixa\'l activat</string>
+    <string name="pd_find_found">Trobat</string>
+    <string name="pd_find_found_meta">%1$s fa fallar el joc. Sense ell, els altres mods funcionen.</string>
+    <string name="pd_find_found_two">%1$s fa fallar el joc juntament amb un altre mod. Sense ell, els altres mods funcionen.</string>
+    <string name="pd_find_found_more">Aquests mods fan fallar el joc: %1$s. Sense ells, els altres mods funcionen.</string>
+    <string name="pd_find_found_with">Es desactiva amb ell: %1$s.</string>
+    <string name="pd_find_off">Desactivat: %1$s. El pots tornar a activar a la pàgina Mods.</string>
+    <string name="pd_find_nothere">Funciona amb tots els teus mods</string>
+    <string name="pd_find_nothere_meta">El problema no ha aparegut a la colònia de prova. Potser cal la teva colònia o una partida més llarga, i aquesta cerca no ho pot trobar.</string>
+    <string name="pd_find_notmods">No és un mod</string>
+    <string name="pd_find_notmods_meta">El joc també falla sense cap dels teus mods. Informa del problema perquè el puguem mirar.</string>
     <string name="pd_crash_restore">Carrega el desament automàtic</string>
     <string name="pd_crash_no_mods">Només mods bàsics</string>
     <string name="pd_crash_mem_title">El telèfon s\'ha quedat sense memòria RAM</string>
@@ -1358,6 +1429,8 @@
     <string name="pd_dl_starting">Començant…</string>
     <string name="pd_dl_game_ready">RimWorld és a punt per jugar</string>
     <string name="pd_dl_tap_to_play">Toca per jugar</string>
+    <string name="pd_dl_paused">Baixada en pausa</string>
+    <string name="pd_dl_paused_meta">Obre Rimverse per continuar</string>
     <string name="pd_dl_mods">Baixant mods</string>
     <string name="pd_dl_mods_ready">Els mods són a punt</string>
     <string name="pd_dl_installing">Posant-los al joc</string>
@@ -1415,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versió actualitzada de %1$s</string>
     <string name="pd_ms_offer_meta">Els mateixos mods, que encara reben actualitzacions</string>
+    <string name="pd_ms_switch">Canvia</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Canvia</item>
         <item quantity="other">Canvia %1$d mods</item>
@@ -1430,6 +1504,7 @@
         <item quantity="one">Canviat: %1$s</item>
         <item quantity="other">%1$s mods canviats</item>
     </plurals>
+    <string name="pd_ms_switched_one">Canviat: %1$s</string>
     <string name="pd_ms_undo">Desfés</string>
     <string name="pd_ms_downloading">Baixant · %1$d%%</string>
     <string name="pd_ms_waiting">Esperant per baixar</string>
@@ -1437,6 +1512,19 @@
     <string name="pd_ms_put_back">No s\'ha pogut obtenir la versió mantinguda, així que %1$s torna a estar activat</string>
     <string name="pd_ms_undone">S\'ha tornat a les versions antigues</string>
     <string name="pd_ms_failed">No s\'ha pogut canviar. No s\'ha modificat res.</string>
+    <string name="pd_mv_title_one">%1$s només és per a RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods no estan fets per a RimWorld %2$s</string>
+    <string name="pd_mv_meta">Jugues a RimWorld %1$s. Un mod per a una altra versió pot trencar menús o impedir que comenci una colònia nova. Alguns funcionen igualment.</string>
+    <string name="pd_mv_newer">Per a RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">N\'hi ha un per a RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Fes servir el de RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Fes servir els de RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Activa\'l igualment</string>
+    <string name="pd_mv_on_others">Activa només els altres</string>
+    <string name="pd_mv_off_one">Desactiva\'l</string>
+    <string name="pd_mv_off_many">Desactiva\'ls</string>
+    <string name="pd_mv_keep_many">Deixa\'ls activats</string>
+    <string name="pd_mv_added">No fets per a RimWorld %1$s: %2$s. Si alguna cosa es trenca, comença per aquests.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Actualització de %1$s</item>
         <item quantity="other">%1$d actualitzacions de mods</item>
@@ -1457,6 +1545,7 @@
         <item quantity="one">Actualitzat: %1$s</item>
         <item quantity="other">%1$s mods actualitzats</item>
     </plurals>
+    <string name="pd_mu_updated_one">Actualitzat: %1$s</string>
     <string name="pd_mu_undo_meta">Les versions anteriors es guarden 3 dies</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Vols tornar a la versió anterior?</item>
@@ -1474,6 +1563,7 @@
         <item quantity="one">%1$s està activat però no és en aquest telèfon</item>
         <item quantity="other">%1$s mods estan activats però no són en aquest telèfon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s està activat però no és en aquest telèfon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod activat però absent</item>
         <item quantity="other">%1$d mods activats però absents</item>
@@ -1691,6 +1781,8 @@
     <string name="pd_upd_failed">L\'actualització no s\'ha acabat de baixar. Torna-ho a provar d\'aquí a un moment.</string>
     <string name="pd_set_updates">Cerca actualitzacions</string>
     <string name="pd_set_updates_meta">En obrir l\'aplicació, com a molt cada 2 hores</string>
+    <string name="pd_set_our_phone">Telèfon de proves</string>
+    <string name="pd_set_our_phone_meta">El que envia es compta a part dels jugadors</string>
     <string name="pd_set_beta">Rep les actualitzacions beta</string>
     <string name="pd_set_beta_meta">Les novetats primer, abans que ningú</string>
     <string name="pd_link_discord_beta">Xat i notícies de la beta</string>

@@ -235,7 +235,31 @@ final class DotnetPatcher {
         }
     }
 
-    /** {@link #laxMetadata} and {@link AccessChecks#grant} on a mod's assembly; false if it is not one. */
+    /**
+     * {@link AccessChecks#grant} on the game's own PrepatcherCompat. One of its classes implements an interface
+     * Harmony keeps to itself (Mono.Cecil's IAssemblyResolver, internal in 0Harmony.dll), which only the game's own
+     * runtime lets pass: here asking that assembly for its types threw, and so did every mod that asks all loaded
+     * assemblies for theirs. Melee Animation never patched the melee attacks that way (cloud game, 2026-12-24).
+     */
+    static void grantGameHelper(File gameDir) {
+        File f = new File(gameDir, "RimWorldWaylith.PrepatcherCompat.dll");
+        if (!f.isFile()) return;   // an older game build
+        try {
+            byte[] granted = AccessChecks.grant(Files.readAllBytes(f.toPath()));
+            if (granted == null) return;   // has it already
+            File orig = new File(f.getPath() + ".rdorig");
+            if (!orig.exists()) Files.copy(f.toPath(), orig.toPath());
+            Files.write(f.toPath(), granted);
+            Log.i(TAG, f.getName() + ": its types can be listed");
+        } catch (Exception e) {
+            Log.w(TAG, "cannot patch " + f.getName() + ": " + e);
+        }
+    }
+
+    /**
+     * {@link #laxMetadata} and {@link AccessChecks#grant} on a mod's assembly; a file that isn't one is left alone. False only
+     * if it couldn't be read or written.
+     */
     static boolean laxModAssembly(File f) {
         try {
             byte[] b = Files.readAllBytes(f.toPath());
@@ -243,6 +267,7 @@ final class DotnetPatcher {
             // found no folder on Android, where stock .NET says "not Linux" (2026-12-05).
             int linux = patchModLinuxChecks(b);
             int changed = laxMetadata(b);
+            if (f.getName().equals("HarmonyMod.RuntimeIL.dll") && AccessChecks.runtimeTypesFromFacade(b)) changed++;
             byte[] granted = AccessChecks.grant(b);
             byte[] inner = AccessChecks.grantEmbedded(granted != null ? granted : b);   // assemblies inside it
             if (inner != null) granted = inner;
@@ -262,8 +287,11 @@ final class DotnetPatcher {
                         + (mono != null ? "; Mono-only runtime members redirected to the hooks" : ""));
             }
             return true;
+        } catch (IOException e) {
+            Log.w(TAG, "cannot check " + f + ": " + e);
+            return false;
         } catch (Exception e) {
-            return false;   // a native DLL, or not an assembly at all
+            return true;   // a native DLL, or not an assembly at all
         }
     }
 

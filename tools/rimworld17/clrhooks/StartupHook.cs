@@ -22,6 +22,9 @@
 //  - Steamworks.NET's "steam_api" / "steam_api64" go to our 1.7 Steam stub (RouteSteam).
 //  - MonoMod inside Harmony P/Invokes glibc's "libc" (and "libdl.so.2"); Android's libc is bionic.
 //    Those go to librdglibc.so, which translates the few calls whose ABI differs.
+//  - The engine's graphics benchmark, which slow phones repeat at every start, is left out; see
+//    SkipGpuBenchmark.cs.
+//  - A loading that a mod broke ends on a card of the launcher instead of a dead main menu; see LoadWatch.cs.
 //  - Not a WaylithClr switch: PerfProbe.cs logs frame hitches with the GC and JIT work around them.
 using System;
 using System.Collections.Generic;
@@ -86,6 +89,7 @@ internal static class StartupHook
             Say(6, "AndroidHost: " + (init == null ? "no Initialize(IntPtr, Func<int>)" : "no entry point") + "; the game will not get a window");
             return;
         }
+        RimDroidSkipGpuBenchmark.Install(Say);
         string[] all = Environment.GetCommandLineArgs();
         string[] args = all.Length > 1 ? all[1..] : Array.Empty<string>();
         try
@@ -225,9 +229,11 @@ internal static class StartupHook
         return null;
     }
 
-    // An assembly called `name` holding nothing but type forwarders to every top-level type of
-    // `targetName` (nested types travel with their parent). Loaded under the requested name, it
-    // passes the runtime's name check that a plain redirect to UnityStubs would fail.
+    // An assembly called `name` holding nothing but type forwarders to every type of `targetName`.
+    // Loaded under the requested name, it passes the runtime's name check that a plain redirect to
+    // UnityStubs would fail. Nested types need a row of their own, under their parent's: without it
+    // VideoPlayer.EventHandler (Vanilla Backgrounds Expanded: an error every frame of the main menu)
+    // and UnityWebRequest.Result were "not found" (2026-12-24).
     static byte[] BuildFacade(string name, Version version, string targetName, out int count)
     {
         Assembly target = Assembly.Load(new AssemblyName(targetName));
@@ -252,8 +258,9 @@ internal static class StartupHook
                 if (!t.GetDeclaringType().IsNil) continue;
                 string ns = md.GetString(t.Namespace), n = md.GetString(t.Name);
                 if (n == "<Module>" || !seen.Add(ns + "." + n)) continue;
-                b.AddExportedType(Forwarder, b.GetOrAddString(ns), b.GetOrAddString(n), targetRef, 0);
+                ExportedTypeHandle row = b.AddExportedType(Forwarder, b.GetOrAddString(ns), b.GetOrAddString(n), targetRef, 0);
                 count++;
+                AddNested(b, md, t, row);
             }
             foreach (ExportedTypeHandle h in md.ExportedTypes)
             {
@@ -261,14 +268,36 @@ internal static class StartupHook
                 if (t.Implementation.Kind == HandleKind.ExportedType) continue;
                 string ns = md.GetString(t.Namespace), n = md.GetString(t.Name);
                 if (!seen.Add(ns + "." + n)) continue;
-                b.AddExportedType(Forwarder, b.GetOrAddString(ns), b.GetOrAddString(n), targetRef, 0);
+                ExportedTypeHandle row = b.AddExportedType(Forwarder, b.GetOrAddString(ns), b.GetOrAddString(n), targetRef, 0);
                 count++;
+                AddNested(b, md, h, row);
             }
             ManagedPEBuilder image = new ManagedPEBuilder(PEHeaderBuilder.CreateLibraryHeader(),
                 new MetadataRootBuilder(b), new BlobBuilder());
             BlobBuilder blob = new BlobBuilder();
             image.Serialize(blob);
             return blob.ToArray();
+        }
+    }
+
+    // The types inside a forwarded one, and theirs: no namespace, no flags, the parent's row as the place.
+    static void AddNested(MetadataBuilder b, MetadataReader md, TypeDefinition parent, ExportedTypeHandle parentRow)
+    {
+        foreach (TypeDefinitionHandle h in parent.GetNestedTypes())
+        {
+            TypeDefinition t = md.GetTypeDefinition(h);
+            AddNested(b, md, t, b.AddExportedType(0, default(StringHandle), b.GetOrAddString(md.GetString(t.Name)), parentRow, 0));
+        }
+    }
+
+    // The same for a type the target forwards itself.
+    static void AddNested(MetadataBuilder b, MetadataReader md, ExportedTypeHandle parent, ExportedTypeHandle parentRow)
+    {
+        foreach (ExportedTypeHandle h in md.ExportedTypes)
+        {
+            ExportedType t = md.GetExportedType(h);
+            if (t.Implementation.Kind != HandleKind.ExportedType || (ExportedTypeHandle)t.Implementation != parent) continue;
+            AddNested(b, md, h, b.AddExportedType(0, default(StringHandle), b.GetOrAddString(md.GetString(t.Name)), parentRow, 0));
         }
     }
 
@@ -319,6 +348,7 @@ internal static class StartupHook
         {
             try { PerfProbe.GameAssemblyLoaded(a); } catch { }
             try { HeapTidy.Start(a); } catch { }
+            try { LoadWatch.Start(a); } catch { }
         }
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
@@ -342,6 +372,7 @@ internal static class StartupHook
             RimDroidSkipRuntimeIL.Install(a, Log);
             RimDroidSkipLooseHarmony.Install(a, Log);
             RimDroidQuietFieldInjection.Install(a, Log);
+            RimDroidForgiveLetterCase.Run(Log);
         }
     }
 

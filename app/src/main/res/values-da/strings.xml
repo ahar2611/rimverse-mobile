@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synkroniseret %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopi fra Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopi)</string>
+    <string name="pd_c_kept_mods">%1$s (før mods blev ændret)</string>
     <string name="pd_cloud_pulling">Henter dine nyeste gemte spil fra Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log ind på Steam igen for at holde dine gemte spil synkroniseret</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod slået til · indlæsningsrækkefølge sorteret, ingen konflikter</item>
         <item quantity="other">%d mods slået til · indlæsningsrækkefølge sorteret, ingen konflikter</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Indlæsningsrækkefølge: %d mod står forkert</item>
+        <item quantity="other">Indlæsningsrækkefølge: %d mods står forkert</item>
+    </plurals>
+    <string name="pd_lo_meta">Spillet indlæser dine mods oppefra og ned. Rimverse sorterer dem efter deres udvikleres regler og regler, som spillere deler.</string>
+    <string name="pd_lo_then">Efter sortering</string>
+    <string name="pd_lo_game">RimWorld og dine udvidelser</string>
+    <string name="pd_lo_free">Ingen regel, beholder sin plads</string>
+    <string name="pd_lo_late">Så sent som muligt</string>
+    <string name="pd_lo_early">Så tidligt som muligt</string>
+    <string name="pd_lo_after">Efter %1$s</string>
+    <string name="pd_lo_before">Før %1$s</string>
+    <string name="pd_lo_needs">har brug for det</string>
+    <string name="pd_lo_needed">det har brug for dette mod</string>
+    <string name="pd_lo_author">udvikleren beder om det</string>
+    <string name="pd_lo_other_author">det andet mods udvikler beder om det</string>
+    <string name="pd_lo_players">en regel, som spillere deler</string>
+    <string name="pd_lo_pair">%1$s før %2$s</string>
+    <string name="pd_lo_left_out">Udeladt, en anden regel siger det modsatte</string>
+    <string name="pd_lo_sort">Sortér nu</string>
+    <string name="pd_lo_done">Indlæsningsrækkefølgen er sorteret</string>
     <string name="pd_m_none_on">Alle mods er slået fra</string>
     <string name="pd_m_missing">Mangler: %1$s</string>
     <string name="pd_m_incompatible">Virker ikke sammen: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Tilføj begge</string>
     <string name="pd_wb_add_all_n">Tilføj alle %1$d</string>
     <string name="pd_wb_add_collection_q">Tilføj denne samling?</string>
-    <string name="pd_wb_collection_meta">%1$d mods downloades efter hinanden.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. Det, du allerede har opdateret, springes over.</string>
     <string name="pd_wb_added_one">%1$s er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_many">%1$d mods er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_off">Tilføjet. Slå det til under Mods.</string>
+    <string name="pd_wb_current_n">Allerede opdateret: %1$d</string>
+    <string name="pd_wb_current_all">Du har det hele i forvejen, og det er opdateret.</string>
     <string name="pd_wb_queued">Tilføjer %1$s…</string>
     <string name="pd_wb_steam_page">Steams egen Workshop-side</string>
     <string name="pd_wb_mod_gone">Dette mod findes ikke længere på Workshop.</string>
@@ -1288,7 +1312,54 @@
     <string name="pd_crash_title">Rimverse lukkede uventet</string>
     <string name="pd_crash_meta">Fortsæt, hvor din koloni sidst blev gemt, eller start én gang med kun kernemods.</string>
     <string name="pd_crash_meta_no_save">Start én gang med kun kernemods for at se, om et mod var årsagen.</string>
-    <string name="pd_crash_meta_again">Det stoppede to gange under start. Én start med kun kernemods får det som regel i gang.</string>
+    <string name="pd_load_title">Spillet kunne ikke indlæses færdigt</string>
+    <string name="pd_load_meta">Et af dine mods har sandsynligvis en fejl, som spillet ikke kan komme forbi. Start én gang med kun kernemods. Din egen modliste kommer tilbage bagefter.</string>
+    <string name="pd_load_core_meta">Ingen af dine mods var slået til, så en af spillets egne filer kan være beskadiget. Det kan hjælpe at geninstallere spillet.</string>
+    <string name="pd_light_start">Start det let</string>
+    <string name="pd_light_meta">Det stoppede to gange, før det var klar. En let start bruger kun kernemods og mindre billeder, kun denne ene gang. Din egen modliste kommer tilbage bagefter.</string>
+    <string name="pd_light_mods_meta">En let start virker, men med dine egne mods stoppede det to gange igen. Modlisten er for meget for denne telefon, eller en af modsene ødelægger spillet.</string>
+    <string name="pd_cant_title">Denne telefon kan ikke køre spillet endnu</string>
+    <string name="pd_cant_meta">Det stoppede også med kun kernemods og mindre billeder. Vi arbejder videre på det, og du kan altid prøve igen.</string>
+    <string name="pd_notnow_title">Spillet starter ikke lige nu</string>
+    <string name="pd_notnow_meta">Det stoppede også med kun kernemods og mindre billeder. Det er startet på denne telefon før, så telefonen er ikke årsagen.</string>
+    <string name="pd_light_ok_title">Den lette start virkede</string>
+    <string name="pd_light_ok_meta">Dine egne mods er slået til igen til næste spil. De mindre billeder bliver, fordi de sparer hukommelse. Du kan ændre det her eller i Indstillinger.</string>
+    <string name="pd_find_title">Find det ødelagte mod</string>
+    <string name="pd_find_waiting">Søgningen efter det ødelagte mod venter på dig.</string>
+    <string name="pd_find_go">Videre</string>
+    <string name="pd_find_intro">Rimverse starter nogle korte spil, hvert med kun nogle af dine mods. Se, om problemet er der, og luk så spillet. Spil i alt: cirka %1$d.</string>
+    <string name="pd_find_safe">De kører i en lille testkoloni, og dine gemte spil forbliver lukkede. Efter hvert spil er din egen modliste tilbage. En start kan tage længere tid end normalt.</string>
+    <string name="pd_find_changed">Dine mods er ændret siden sidste søgning, så den begynder forfra.</string>
+    <string name="pd_find_game">Spil %1$d af cirka %2$d</string>
+    <string name="pd_find_log">Loggen fra sidste spil peger på %1$s. Dette spil har dine andre mods.</string>
+    <string name="pd_find_full">Dette spil har alle dine mods for at se, om testkolonien også går i stykker.</string>
+    <string name="pd_find_some">Mods slået til i dette spil: %1$d af %2$d.</string>
+    <string name="pd_find_last">Kun %1$s er tilbage. Dette spil har dine andre mods.</string>
+    <string name="pd_find_none">Alle spil er gået i stykker indtil nu. Dette har ingen af dine mods.</string>
+    <string name="pd_find_crashed">Det spil gik ned, så det tæller som ødelagt.</string>
+    <string name="pd_find_ask">Virkede det spil?</string>
+    <string name="pd_find_ask_meta">Hvis problemet ikke viste sig, virker det. Hvis du ikke er sikker, så spil det samme spil igen.</string>
+    <string name="pd_find_memory">Android lukkede det spil, fordi telefonen løb tør for hukommelse. Det alene siger intet om et mod.</string>
+    <string name="pd_find_works">Det virker</string>
+    <string name="pd_find_broken">Stadig ødelagt</string>
+    <string name="pd_find_again">Spil det igen</string>
+    <string name="pd_find_stop">Stop søgningen</string>
+    <string name="pd_find_two">Der skal to mods til</string>
+    <string name="pd_find_two_meta">Hvert mod virker alene, men to af dem virker ikke sammen. Søgningen kan finde det ene. Spil i alt: cirka %1$d.</string>
+    <string name="pd_find_second">Et andet mod ødelægger det også</string>
+    <string name="pd_find_second_meta">%1$s ødelægger spillet, men uden det går spillet stadig i stykker. Søgningen kan fortsætte efter det andet mod. Spil i alt: cirka %2$d.</string>
+    <string name="pd_find_leave">Lad det være slået fra</string>
+    <string name="pd_find_keep">Behold det slået til</string>
+    <string name="pd_find_found">Fundet</string>
+    <string name="pd_find_found_meta">%1$s ødelægger spillet. Uden det virker dine andre mods.</string>
+    <string name="pd_find_found_two">%1$s ødelægger spillet sammen med et andet mod. Uden det virker dine andre mods.</string>
+    <string name="pd_find_found_more">Disse mods ødelægger spillet: %1$s. Uden dem virker dine andre mods.</string>
+    <string name="pd_find_found_with">Slås fra sammen med det: %1$s.</string>
+    <string name="pd_find_off">Slået fra: %1$s. Du kan slå det til igen på siden Mods.</string>
+    <string name="pd_find_nothere">Det virker med alle dine mods</string>
+    <string name="pd_find_nothere_meta">Problemet viste sig ikke i testkolonien. Det kræver måske din egen koloni eller et længere spil, og det kan denne søgning ikke finde.</string>
+    <string name="pd_find_notmods">Det er ikke et mod</string>
+    <string name="pd_find_notmods_meta">Spillet går også i stykker uden dine mods. Rapportér problemet, så vi kan se på det.</string>
     <string name="pd_crash_restore">Indlæs autogemt spil</string>
     <string name="pd_crash_no_mods">Kun kernemods</string>
     <string name="pd_crash_mem_title">Din telefon løb tør for hukommelse</string>
@@ -1358,6 +1429,8 @@
     <string name="pd_dl_starting">Starter…</string>
     <string name="pd_dl_game_ready">RimWorld er klar til at blive spillet</string>
     <string name="pd_dl_tap_to_play">Tryk for at spille</string>
+    <string name="pd_dl_paused">Download sat på pause</string>
+    <string name="pd_dl_paused_meta">Åbn Rimverse for at fortsætte</string>
     <string name="pd_dl_mods">Downloader mods</string>
     <string name="pd_dl_mods_ready">Modsene er klar</string>
     <string name="pd_dl_installing">Lægger dem ind i spillet</string>
@@ -1415,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Opdateret version til %1$s</string>
     <string name="pd_ms_offer_meta">De samme mods, som stadig får opdateringer</string>
+    <string name="pd_ms_switch">Skift</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Skift</item>
         <item quantity="other">Skift %1$d mods</item>
@@ -1430,6 +1504,7 @@
         <item quantity="one">Skiftede %1$s</item>
         <item quantity="other">Skiftede %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Skiftede %1$s</string>
     <string name="pd_ms_undo">Fortryd</string>
     <string name="pd_ms_downloading">Downloader · %1$d%%</string>
     <string name="pd_ms_waiting">Venter på download</string>
@@ -1437,6 +1512,19 @@
     <string name="pd_ms_put_back">Kunne ikke hente den vedligeholdte version, så %1$s er slået til igen</string>
     <string name="pd_ms_undone">Tilbage til de gamle versioner</string>
     <string name="pd_ms_failed">Kunne ikke skifte. Intet blev ændret.</string>
+    <string name="pd_mv_title_one">%1$s er kun til RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods er ikke lavet til RimWorld %2$s</string>
+    <string name="pd_mv_meta">Du spiller RimWorld %1$s. Et mod til en anden version kan ødelægge menuer eller forhindre en ny koloni i at starte. Nogle virker alligevel.</string>
+    <string name="pd_mv_newer">Til RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Der findes et til RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Brug det til RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Brug dem til RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Slå til alligevel</string>
+    <string name="pd_mv_on_others">Slå kun de andre til</string>
+    <string name="pd_mv_off_one">Slå det fra</string>
+    <string name="pd_mv_off_many">Slå dem fra</string>
+    <string name="pd_mv_keep_many">Behold dem slået til</string>
+    <string name="pd_mv_added">Ikke lavet til RimWorld %1$s: %2$s. Hvis noget går i stykker, så start med disse.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Opdatering til %1$s</item>
         <item quantity="other">%1$d mods at opdatere</item>
@@ -1457,6 +1545,7 @@
         <item quantity="one">Opdaterede %1$s</item>
         <item quantity="other">Opdaterede %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Opdaterede %1$s</string>
     <string name="pd_mu_undo_meta">De tidligere versioner beholdes i 3 dage</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Gå tilbage til den tidligere version?</item>
@@ -1474,6 +1563,7 @@
         <item quantity="one">%1$s er slået til, men ikke på denne telefon</item>
         <item quantity="other">%1$s mods er slået til, men ikke på denne telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s er slået til, men ikke på denne telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod slået til, men mangler</item>
         <item quantity="other">%1$d mods slået til, men mangler</item>
@@ -1691,6 +1781,8 @@
     <string name="pd_upd_failed">Opdateringen blev ikke hentet færdig. Prøv igen om lidt.</string>
     <string name="pd_set_updates">Søg efter opdateringer</string>
     <string name="pd_set_updates_meta">Når du åbner appen, højst hver 2. time</string>
+    <string name="pd_set_our_phone">Testtelefon</string>
+    <string name="pd_set_our_phone_meta">Det, den sender, tælles adskilt fra spillerne</string>
     <string name="pd_set_beta">Få beta-opdateringer</string>
     <string name="pd_set_beta_meta">Nyt først, før alle andre</string>
     <string name="pd_link_discord_beta">Beta-chat og nyheder</string>

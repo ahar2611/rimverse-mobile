@@ -88,6 +88,10 @@ final class Sheet {
     /** Own content under the title (the app icon grid), scrolling like the rows do. */
     Sheet content(View v) { this.content = v; return this; }
 
+    /** Own content under the rows instead: a list that can get long never pushes them out of sight. */
+    Sheet contentBelow(View v) { this.content = v; this.below = true; return this; }
+    private boolean below;
+
     /** Runs once when the sheet goes away, however it was closed (after any button's own action). */
     Sheet onClose(Runnable r) { this.onClose = r; return this; }
     private Runnable onClose;
@@ -253,7 +257,7 @@ final class Sheet {
             m.setPadding(dp(4), headed ? dp(10) : 0, dp(4), 0);
             body.addView(m);
         }
-        if (content != null) {
+        if (content != null && !below) {
             LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2);
             ol.topMargin = headed || longMessage ? dp(12) : 0;
             body.addView(content, ol);
@@ -309,7 +313,7 @@ final class Sheet {
             }
             target.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
-        boolean anyAbove = longMessage || content != null;
+        boolean anyAbove = longMessage || content != null && !below;
         if (plain.getChildCount() > 0) {
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
             gl.topMargin = headed || anyAbove ? dp(14) : 0;
@@ -319,6 +323,11 @@ final class Sheet {
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
             gl.topMargin = plain.getChildCount() > 0 ? dp(10) : headed || anyAbove ? dp(14) : 0;
             body.addView(risky, gl);
+        }
+        if (content != null && below) {
+            LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2);
+            ol.topMargin = dp(12);
+            body.addView(content, ol);
         }
         if (body.getChildCount() > 0) {
             ScrollView sv = scroll = typing ? new TypingScroll(a) : new ScrollView(a);
@@ -331,6 +340,9 @@ final class Sheet {
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
         }
 
+        int screen = a.getResources().getDisplayMetrics().widthPixels;
+        int width = port ? portraitWidth(a)
+                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
         if (confirm != null || menu) {
             LinearLayout bar = new LinearLayout(a);
             bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -353,8 +365,19 @@ final class Sheet {
                     if (onConfirm != null) onConfirm.run();
                 });
                 LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(0, dp(52), 1f);
-                if (!single) glp.setMarginStart(dp(10));
-                bar.addView(go, glp);
+                int half = (width - card.getPaddingLeft() - card.getPaddingRight() - dp(10)) / 2;
+                TextView cancel = (TextView) bar.getChildAt(0);
+                if (cancel != null && !typing && (cut(cancel, half) || cut(go, half))) {
+                    // A label too long for half the width: one button above the other, the yes on top.
+                    bar.setOrientation(LinearLayout.VERTICAL);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, dp(52));
+                    clp.topMargin = dp(10);
+                    cancel.setLayoutParams(clp);
+                    bar.addView(go, 0, new LinearLayout.LayoutParams(-1, dp(52)));
+                } else {
+                    if (cancel != null) glp.setMarginStart(dp(10));
+                    bar.addView(go, glp);
+                }
                 okButton = go;
                 check();
             }
@@ -377,9 +400,6 @@ final class Sheet {
             }
         };
         root.setClipChildren(false);
-        int screen = a.getResources().getDisplayMetrics().widthPixels;
-        int width = port ? portraitWidth(a)
-                : Math.min(dp(wide ? 640 : 380), screen - dp(40));
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(width, -2,
                 port ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER);
         if (port) cl.bottomMargin = dp(12);
@@ -752,6 +772,13 @@ final class Sheet {
         b.setClickable(true);
         b.setFocusable(true);
         return b;
+    }
+
+    /** Whether a button this wide would cut its label even at the smallest size it shrinks to. */
+    private static boolean cut(TextView b, int width) {
+        android.text.TextPaint small = new android.text.TextPaint(b.getPaint());
+        small.setTextSize(b.getAutoSizeMinTextSize());
+        return small.measureText(b.getText().toString()) > width - b.getPaddingLeft() - b.getPaddingRight();
     }
 
     /** Portrait: rises from below on Smooth; landscape: grows in from a touch smaller, fading in. */

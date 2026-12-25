@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synkad %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopia från Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopia)</string>
+    <string name="pd_c_kept_mods">%1$s (innan moddarna ändrades)</string>
     <string name="pd_cloud_pulling">Hämtar dina senaste sparfiler från Steam Cloud…</string>
     <string name="pd_cloud_rejected">Logga in på Steam igen för att hålla dina sparfiler synkade</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d modd på · laddningsordning sorterad, inga konflikter</item>
         <item quantity="other">%d moddar på · laddningsordning sorterad, inga konflikter</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laddningsordning: %d modd på fel plats</item>
+        <item quantity="other">Laddningsordning: %d moddar på fel plats</item>
+    </plurals>
+    <string name="pd_lo_meta">Spelet laddar dina moddar uppifrån och ner. Rimverse sorterar dem efter skaparnas regler och regler som spelare delar.</string>
+    <string name="pd_lo_then">Efter sortering</string>
+    <string name="pd_lo_game">RimWorld och dina expansioner</string>
+    <string name="pd_lo_free">Ingen regel, behåller sin plats</string>
+    <string name="pd_lo_late">Så sent som möjligt</string>
+    <string name="pd_lo_early">Så tidigt som möjligt</string>
+    <string name="pd_lo_after">Efter %1$s</string>
+    <string name="pd_lo_before">Före %1$s</string>
+    <string name="pd_lo_needs">behöver den</string>
+    <string name="pd_lo_needed">den behöver den här modden</string>
+    <string name="pd_lo_author">skaparen ber om det</string>
+    <string name="pd_lo_other_author">den andra moddens skapare ber om det</string>
+    <string name="pd_lo_players">en regel som spelare delar</string>
+    <string name="pd_lo_pair">%1$s före %2$s</string>
+    <string name="pd_lo_left_out">Utelämnade, en annan regel säger motsatsen</string>
+    <string name="pd_lo_sort">Sortera nu</string>
+    <string name="pd_lo_done">Laddningsordningen är sorterad</string>
     <string name="pd_m_none_on">Alla moddar är av</string>
     <string name="pd_m_missing">Saknas: %1$s</string>
     <string name="pd_m_incompatible">Fungerar inte tillsammans: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Lägg till båda</string>
     <string name="pd_wb_add_all_n">Lägg till alla %1$d</string>
     <string name="pd_wb_add_collection_q">Lägga till den här samlingen?</string>
-    <string name="pd_wb_collection_meta">%1$d moddar laddas ner en efter en.</string>
+    <string name="pd_wb_collection_meta">%1$d moddar. Det du redan har uppdaterat hoppas över.</string>
     <string name="pd_wb_added_one">%1$s tillagd. Redo nästa gång du spelar.</string>
     <string name="pd_wb_added_many">%1$d moddar tillagda. Redo nästa gång du spelar.</string>
     <string name="pd_wb_added_off">Tillagd. Slå på den under Moddar.</string>
+    <string name="pd_wb_current_n">Redan uppdaterade: %1$d</string>
+    <string name="pd_wb_current_all">Du har redan allt, och det är uppdaterat.</string>
     <string name="pd_wb_queued">Lägger till %1$s…</string>
     <string name="pd_wb_steam_page">Steams egen Workshop-sida</string>
     <string name="pd_wb_mod_gone">Den här modden finns inte längre i Workshop.</string>
@@ -1288,7 +1312,54 @@
     <string name="pd_crash_title">Rimverse stängdes oväntat</string>
     <string name="pd_crash_meta">Fortsätt där din koloni senast sparades, eller starta en gång med bara kärnmoddarna.</string>
     <string name="pd_crash_meta_no_save">Starta en gång med bara kärnmoddarna för att se om en modd orsakade det.</string>
-    <string name="pd_crash_meta_again">Det stannade två gånger under starten. En start med bara kärnmoddarna brukar få igång det.</string>
+    <string name="pd_load_title">Spelet kunde inte laddas färdigt</string>
+    <string name="pd_load_meta">En av dina moddar har troligen ett fel som spelet inte kommer förbi. Starta en gång med bara kärnmoddar. Din egen moddlista kommer tillbaka efteråt.</string>
+    <string name="pd_load_core_meta">Ingen av dina moddar var på, så en av spelets egna filer kan vara skadad. Att installera om spelet kan lösa det.</string>
+    <string name="pd_light_start">Starta lätt</string>
+    <string name="pd_light_meta">Det stannade två gånger innan det var klart. En lätt start använder bara kärnmoddar och mindre bilder, bara den här gången. Din egen moddlista kommer tillbaka efteråt.</string>
+    <string name="pd_light_mods_meta">En lätt start fungerar, men med dina egna moddar stannade det två gånger igen. Moddlistan är för mycket för den här telefonen, eller så förstör en av moddarna spelet.</string>
+    <string name="pd_cant_title">Den här telefonen klarar inte spelet än</string>
+    <string name="pd_cant_meta">Det stannade också med bara kärnmoddar och mindre bilder. Vi jobbar vidare med det, och du kan försöka igen när du vill.</string>
+    <string name="pd_notnow_title">Spelet startar inte just nu</string>
+    <string name="pd_notnow_meta">Det stannade också med bara kärnmoddar och mindre bilder. Det har startat på den här telefonen förut, så telefonen är inte orsaken.</string>
+    <string name="pd_light_ok_title">Den lätta starten fungerade</string>
+    <string name="pd_light_ok_meta">Dina egna moddar är på igen till nästa spel. De mindre bilderna blir kvar, eftersom de sparar minne. Du kan ändra det här eller i Inställningar.</string>
+    <string name="pd_find_title">Hitta den trasiga modden</string>
+    <string name="pd_find_waiting">Sökningen efter den trasiga modden väntar på dig.</string>
+    <string name="pd_find_go">Vidare</string>
+    <string name="pd_find_intro">Rimverse startar några korta spel, vart och ett med bara några av dina moddar. Titta om problemet finns där och stäng sedan spelet. Spel som behövs: ungefär %1$d.</string>
+    <string name="pd_find_safe">De körs i en liten testkoloni och dina sparfiler förblir stängda. Efter varje spel är din egen moddlista tillbaka. En start kan ta längre tid än vanligt.</string>
+    <string name="pd_find_changed">Dina moddar har ändrats sedan förra sökningen, så den börjar om.</string>
+    <string name="pd_find_game">Spel %1$d av ungefär %2$d</string>
+    <string name="pd_find_log">Loggen från förra spelet pekar på %1$s. Det här spelet har dina andra moddar.</string>
+    <string name="pd_find_full">Det här spelet har alla dina moddar, för att se om testkolonin också går sönder.</string>
+    <string name="pd_find_some">Moddar på i det här spelet: %1$d av %2$d.</string>
+    <string name="pd_find_last">Bara %1$s är kvar. Det här spelet har dina andra moddar.</string>
+    <string name="pd_find_none">Alla spel har gått sönder hittills. Det här har ingen av dina moddar.</string>
+    <string name="pd_find_crashed">Det spelet kraschade, så det räknas som trasigt.</string>
+    <string name="pd_find_ask">Fungerade det spelet?</string>
+    <string name="pd_find_ask_meta">Om problemet inte dök upp fungerar det. Är du osäker, spela samma spel igen.</string>
+    <string name="pd_find_memory">Android stängde det spelet eftersom telefonen fick slut på minne. Det säger i sig inget om en modd.</string>
+    <string name="pd_find_works">Det fungerar</string>
+    <string name="pd_find_broken">Fortfarande trasigt</string>
+    <string name="pd_find_again">Spela det igen</string>
+    <string name="pd_find_stop">Avbryt sökningen</string>
+    <string name="pd_find_two">Det krävs två moddar</string>
+    <string name="pd_find_two_meta">Varje modd fungerar ensam, men två av dem fungerar inte ihop. Sökningen kan hitta den ena. Spel som behövs: ungefär %1$d.</string>
+    <string name="pd_find_second">En annan modd förstör det också</string>
+    <string name="pd_find_second_meta">%1$s förstör spelet, men utan den går spelet ändå sönder. Sökningen kan fortsätta efter den andra modden. Spel som behövs: ungefär %2$d.</string>
+    <string name="pd_find_leave">Låt den vara av</string>
+    <string name="pd_find_keep">Behåll den på</string>
+    <string name="pd_find_found">Hittad</string>
+    <string name="pd_find_found_meta">%1$s förstör spelet. Utan den fungerar dina andra moddar.</string>
+    <string name="pd_find_found_two">%1$s förstör spelet ihop med en annan modd. Utan den fungerar dina andra moddar.</string>
+    <string name="pd_find_found_more">De här moddarna förstör spelet: %1$s. Utan dem fungerar dina andra moddar.</string>
+    <string name="pd_find_found_with">Stängs av med den: %1$s.</string>
+    <string name="pd_find_off">Avstängd: %1$s. Du kan slå på den igen på sidan Moddar.</string>
+    <string name="pd_find_nothere">Det fungerar med alla dina moddar</string>
+    <string name="pd_find_nothere_meta">Problemet dök inte upp i testkolonin. Det kanske kräver din egen koloni eller ett längre spel, och det kan den här sökningen inte hitta.</string>
+    <string name="pd_find_notmods">Det är inte en modd</string>
+    <string name="pd_find_notmods_meta">Spelet går sönder även utan dina moddar. Rapportera problemet så att vi kan titta på det.</string>
     <string name="pd_crash_restore">Ladda autosparning</string>
     <string name="pd_crash_no_mods">Bara kärnmoddar</string>
     <string name="pd_crash_mem_title">Din telefon fick slut på minne</string>
@@ -1358,6 +1429,8 @@
     <string name="pd_dl_starting">Startar…</string>
     <string name="pd_dl_game_ready">RimWorld är redo att spelas</string>
     <string name="pd_dl_tap_to_play">Tryck för att spela</string>
+    <string name="pd_dl_paused">Nedladdningen är pausad</string>
+    <string name="pd_dl_paused_meta">Öppna Rimverse för att fortsätta</string>
     <string name="pd_dl_mods">Laddar ner moddar</string>
     <string name="pd_dl_mods_ready">Moddarna är redo</string>
     <string name="pd_dl_installing">Lägger in dem i spelet</string>
@@ -1415,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Uppdaterad version för %1$s</string>
     <string name="pd_ms_offer_meta">Samma moddar, som fortfarande får uppdateringar</string>
+    <string name="pd_ms_switch">Byt</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Byt</item>
         <item quantity="other">Byt %1$d moddar</item>
@@ -1430,6 +1504,7 @@
         <item quantity="one">Bytte %1$s</item>
         <item quantity="other">Bytte %1$s moddar</item>
     </plurals>
+    <string name="pd_ms_switched_one">Bytte %1$s</string>
     <string name="pd_ms_undo">Ångra</string>
     <string name="pd_ms_downloading">Laddar ner · %1$d%%</string>
     <string name="pd_ms_waiting">Väntar på nedladdning</string>
@@ -1437,6 +1512,19 @@
     <string name="pd_ms_put_back">Kunde inte hämta den underhållna versionen, så %1$s är på igen</string>
     <string name="pd_ms_undone">Tillbaka till de gamla versionerna</string>
     <string name="pd_ms_failed">Kunde inte byta. Inget ändrades.</string>
+    <string name="pd_mv_title_one">%1$s är bara för RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d moddar är inte gjorda för RimWorld %2$s</string>
+    <string name="pd_mv_meta">Du spelar RimWorld %1$s. En modd för en annan version kan förstöra menyer eller hindra en ny koloni från att starta. Vissa fungerar ändå.</string>
+    <string name="pd_mv_newer">För RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Det finns en för RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Använd den för RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Använd dem för RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Slå på ändå</string>
+    <string name="pd_mv_on_others">Slå bara på de andra</string>
+    <string name="pd_mv_off_one">Stäng av den</string>
+    <string name="pd_mv_off_many">Stäng av dem</string>
+    <string name="pd_mv_keep_many">Behåll dem på</string>
+    <string name="pd_mv_added">Inte gjorda för RimWorld %1$s: %2$s. Om något går sönder, börja med dessa.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Uppdatering för %1$s</item>
         <item quantity="other">%1$d moddar att uppdatera</item>
@@ -1457,6 +1545,7 @@
         <item quantity="one">Uppdaterade %1$s</item>
         <item quantity="other">Uppdaterade %1$s moddar</item>
     </plurals>
+    <string name="pd_mu_updated_one">Uppdaterade %1$s</string>
     <string name="pd_mu_undo_meta">De tidigare versionerna sparas i 3 dagar</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Gå tillbaka till den tidigare versionen?</item>
@@ -1474,6 +1563,7 @@
         <item quantity="one">%1$s är på men finns inte på den här telefonen</item>
         <item quantity="other">%1$s moddar är på men finns inte på den här telefonen</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s är på men finns inte på den här telefonen</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d modd på men saknas</item>
         <item quantity="other">%1$d moddar på men saknas</item>
@@ -1691,6 +1781,8 @@
     <string name="pd_upd_failed">Uppdateringen laddades inte ned klart. Försök igen om en stund.</string>
     <string name="pd_set_updates">Sök efter uppdateringar</string>
     <string name="pd_set_updates_meta">När du öppnar appen, högst varannan timme</string>
+    <string name="pd_set_our_phone">Testtelefon</string>
+    <string name="pd_set_our_phone_meta">Det den skickar räknas skilt från spelarna</string>
     <string name="pd_set_beta">Få betauppdateringar</string>
     <string name="pd_set_beta_meta">Nyheter först, före alla andra</string>
     <string name="pd_link_discord_beta">Betachatt och nyheter</string>

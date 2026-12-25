@@ -21,6 +21,10 @@ AUDIO_FMOD_*.md
 /unity/build/
 /dist/
 
+# Our build of .NET's native libraries (tools/dotnet-runtime/build.sh), made or cached by CI, never committed
+/dotnet-runtime/
+/dotnet-runtime-work/
+
 # Mobile UI mod (from its private repository) and Harmony (pinned release), copied in by CI
 # (see build.yml), never committed
 /app/src/main/assets/builtinmods/RimWorldMobileUI/

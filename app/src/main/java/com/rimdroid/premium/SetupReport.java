@@ -8,7 +8,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.rimdroid.BuildConfig;
 import com.rimdroid.LauncherPreferences;
 
 import java.util.HashSet;
@@ -149,6 +148,7 @@ final class SetupReport {
 
     private static void add(Context c, JsonObject event) {
         if (event == null || c == null) return;
+        event.addProperty("appVersion", DeviceResults.appVersion());   // it may wait through an update
         JsonArray w = waiting();
         w.add(event);
         while (w.size() > 40) w.remove(0);
@@ -196,8 +196,8 @@ final class SetupReport {
 
     private static JsonObject body(Context c, JsonObject event) {
         JsonObject o = event.deepCopy();
-        o.addProperty("installId", ReportSender.installId());
-        o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
+        OurPhone.sign(c, o);
+        if (!o.has("appVersion")) o.addProperty("appVersion", DeviceResults.appVersion());
         if (AppUpdate.beta()) o.addProperty("channel", "beta");
         o.addProperty("device", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
         if (android.os.Build.VERSION.SDK_INT >= 31) o.addProperty("soc", android.os.Build.SOC_MODEL);

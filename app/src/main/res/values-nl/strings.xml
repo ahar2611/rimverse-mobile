@@ -620,6 +620,7 @@
     <string name="pd_c_synced">gesynchroniseerd %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopie uit Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kopie van deze telefoon)</string>
+    <string name="pd_c_kept_mods">%1$s (voor de mods veranderden)</string>
     <string name="pd_cloud_pulling">Je nieuwste opslagen ophalen uit Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log opnieuw in bij Steam om je opslagen gesynchroniseerd te houden</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod aan · laadvolgorde gesorteerd, geen conflicten</item>
         <item quantity="other">%d mods aan · laadvolgorde gesorteerd, geen conflicten</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laadvolgorde: %d mod op de verkeerde plek</item>
+        <item quantity="other">Laadvolgorde: %d mods op de verkeerde plek</item>
+    </plurals>
+    <string name="pd_lo_meta">Het spel laadt je mods van boven naar beneden. Rimverse sorteert ze op de regels van hun makers en op regels die spelers delen.</string>
+    <string name="pd_lo_then">Na het sorteren</string>
+    <string name="pd_lo_game">RimWorld en je uitbreidingen</string>
+    <string name="pd_lo_free">Geen regel, blijft op zijn plek</string>
+    <string name="pd_lo_late">Zo laat mogelijk</string>
+    <string name="pd_lo_early">Zo vroeg mogelijk</string>
+    <string name="pd_lo_after">Na %1$s</string>
+    <string name="pd_lo_before">Voor %1$s</string>
+    <string name="pd_lo_needs">heeft die nodig</string>
+    <string name="pd_lo_needed">die heeft deze mod nodig</string>
+    <string name="pd_lo_author">de maker vraagt erom</string>
+    <string name="pd_lo_other_author">de maker van die mod vraagt erom</string>
+    <string name="pd_lo_players">een regel die spelers delen</string>
+    <string name="pd_lo_pair">%1$s vóór %2$s</string>
+    <string name="pd_lo_left_out">Weggelaten, een andere regel zegt het tegenovergestelde</string>
+    <string name="pd_lo_sort">Nu sorteren</string>
+    <string name="pd_lo_done">Laadvolgorde gesorteerd</string>
     <string name="pd_m_none_on">Alle mods staan uit</string>
     <string name="pd_m_missing">Ontbreekt: %1$s</string>
     <string name="pd_m_incompatible">Werken niet samen: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Beide toevoegen</string>
     <string name="pd_wb_add_all_n">Alle %1$d toevoegen</string>
     <string name="pd_wb_add_collection_q">Deze collectie toevoegen?</string>
-    <string name="pd_wb_collection_meta">%1$d mods worden na elkaar gedownload.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. Wat je al up-to-date hebt, wordt overgeslagen.</string>
     <string name="pd_wb_added_one">%1$s toegevoegd. Klaar voor de volgende keer dat je speelt.</string>
     <string name="pd_wb_added_many">%1$d mods toegevoegd. Klaar voor de volgende keer dat je speelt.</string>
     <string name="pd_wb_added_off">Toegevoegd. Zet de mod aan bij Mods.</string>
+    <string name="pd_wb_current_n">Al up-to-date: %1$d</string>
+    <string name="pd_wb_current_all">Je hebt alles al, en het is up-to-date.</string>
     <string name="pd_wb_queued">%1$s toevoegen…</string>
     <string name="pd_wb_steam_page">De eigen Workshop-pagina van Steam</string>
     <string name="pd_wb_mod_gone">Deze mod staat niet meer in de Workshop.</string>
@@ -1288,7 +1312,54 @@
     <string name="pd_crash_title">Rimverse is onverwacht gesloten</string>
     <string name="pd_crash_meta">Ga verder vanaf de laatste opslag van je kolonie, of start één keer met alleen de kernmods.</string>
     <string name="pd_crash_meta_no_save">Start één keer met alleen de kernmods om te zien of een mod de oorzaak was.</string>
-    <string name="pd_crash_meta_again">Het spel stopte twee keer tijdens het starten. Eén start met alleen de kernmods helpt meestal.</string>
+    <string name="pd_load_title">Het laden van het spel is niet gelukt</string>
+    <string name="pd_load_meta">Een van je mods heeft waarschijnlijk een fout waar het spel niet voorbij komt. Start één keer met alleen de kernmods. Daarna komt je eigen modlijst terug.</string>
+    <string name="pd_load_core_meta">Geen van je mods stond aan, dus misschien is een bestand van het spel zelf beschadigd. Het spel opnieuw installeren kan dat oplossen.</string>
+    <string name="pd_light_start">Licht starten</string>
+    <string name="pd_light_meta">Het stopte twee keer voordat het klaar was. Een lichte start gebruikt alleen de kernmods en kleinere afbeeldingen, alleen deze ene keer. Daarna komt je eigen modlijst terug.</string>
+    <string name="pd_light_mods_meta">Een lichte start werkt, maar met je eigen mods stopte het weer twee keer. De modlijst is te veel voor deze telefoon, of een van de mods maakt het spel kapot.</string>
+    <string name="pd_cant_title">Deze telefoon kan het spel nog niet aan</string>
+    <string name="pd_cant_meta">Het stopte ook met alleen de kernmods en kleinere afbeeldingen. We werken eraan verder, en je kunt het altijd opnieuw proberen.</string>
+    <string name="pd_notnow_title">Het spel start nu niet</string>
+    <string name="pd_notnow_meta">Het stopte ook met alleen de kernmods en kleinere afbeeldingen. Het is eerder op deze telefoon gestart, dus het ligt niet aan de telefoon.</string>
+    <string name="pd_light_ok_title">De lichte start werkte</string>
+    <string name="pd_light_ok_meta">Je eigen mods staan weer aan voor het volgende spel. De kleinere afbeeldingen blijven aan, omdat ze geheugen besparen. Je kunt dat hier of in Instellingen wijzigen.</string>
+    <string name="pd_find_title">De kapotte mod vinden</string>
+    <string name="pd_find_waiting">De zoektocht naar de kapotte mod wacht op je.</string>
+    <string name="pd_find_go">Verder</string>
+    <string name="pd_find_intro">Rimverse start een paar korte spellen, elk met maar een deel van je mods. Kijk of het probleem er is en sluit dan het spel. Benodigde spellen: ongeveer %1$d.</string>
+    <string name="pd_find_safe">Ze draaien in een kleine testkolonie en je opgeslagen spellen blijven dicht. Na elk spel is je eigen modlijst terug. Een start kan langer duren dan normaal.</string>
+    <string name="pd_find_changed">Je mods zijn veranderd sinds de vorige zoektocht, dus die begint opnieuw.</string>
+    <string name="pd_find_game">Spel %1$d van ongeveer %2$d</string>
+    <string name="pd_find_log">Het logboek van het laatste spel wijst naar %1$s. Dit spel heeft je andere mods.</string>
+    <string name="pd_find_full">Dit spel heeft al je mods, om te zien of de testkolonie ook kapotgaat.</string>
+    <string name="pd_find_some">Mods aan in dit spel: %1$d van %2$d.</string>
+    <string name="pd_find_last">Alleen %1$s is nog over. Dit spel heeft je andere mods.</string>
+    <string name="pd_find_none">Tot nu toe ging elk spel kapot. Dit spel heeft geen van je mods.</string>
+    <string name="pd_find_crashed">Dat spel is gecrasht, dus het telt als kapot.</string>
+    <string name="pd_find_ask">Werkte dat spel?</string>
+    <string name="pd_find_ask_meta">Als het probleem niet opdook, werkt het. Weet je het niet zeker, speel dan hetzelfde spel nog eens.</string>
+    <string name="pd_find_memory">Android sloot dat spel omdat het geheugen van de telefoon vol was. Dat alleen zegt niets over een mod.</string>
+    <string name="pd_find_works">Het werkt</string>
+    <string name="pd_find_broken">Nog steeds kapot</string>
+    <string name="pd_find_again">Nog eens spelen</string>
+    <string name="pd_find_stop">Zoektocht stoppen</string>
+    <string name="pd_find_two">Er zijn twee mods voor nodig</string>
+    <string name="pd_find_two_meta">Elke mod werkt alleen, maar twee ervan werken niet samen. De zoektocht kan er een vinden. Benodigde spellen: ongeveer %1$d.</string>
+    <string name="pd_find_second">Nog een mod maakt het kapot</string>
+    <string name="pd_find_second_meta">%1$s maakt het spel kapot, maar zonder die mod gaat het nog steeds kapot. De zoektocht kan verdergaan voor de andere mod. Benodigde spellen: ongeveer %2$d.</string>
+    <string name="pd_find_leave">Uit laten</string>
+    <string name="pd_find_keep">Aan laten</string>
+    <string name="pd_find_found">Gevonden</string>
+    <string name="pd_find_found_meta">%1$s maakt het spel kapot. Zonder die mod werken je andere mods.</string>
+    <string name="pd_find_found_two">%1$s maakt het spel samen met een andere mod kapot. Zonder die mod werken je andere mods.</string>
+    <string name="pd_find_found_more">Deze mods maken het spel kapot: %1$s. Zonder die mods werken je andere mods.</string>
+    <string name="pd_find_found_with">Gaat mee uit: %1$s.</string>
+    <string name="pd_find_off">Uitgezet: %1$s. Je kunt dat weer aanzetten op de pagina Mods.</string>
+    <string name="pd_find_nothere">Het werkt met al je mods</string>
+    <string name="pd_find_nothere_meta">Het probleem dook niet op in de testkolonie. Misschien heeft het je eigen kolonie of een langer spel nodig, en dat kan deze zoektocht niet vinden.</string>
+    <string name="pd_find_notmods">Het is geen mod</string>
+    <string name="pd_find_notmods_meta">Het spel gaat ook zonder je mods kapot. Meld het probleem, dan kunnen we ernaar kijken.</string>
     <string name="pd_crash_restore">Autosave laden</string>
     <string name="pd_crash_no_mods">Alleen kernmods</string>
     <string name="pd_crash_mem_title">Je telefoon had te weinig werkgeheugen</string>
@@ -1358,6 +1429,8 @@
     <string name="pd_dl_starting">Starten…</string>
     <string name="pd_dl_game_ready">RimWorld is klaar om te spelen</string>
     <string name="pd_dl_tap_to_play">Tik om te spelen</string>
+    <string name="pd_dl_paused">Download gepauzeerd</string>
+    <string name="pd_dl_paused_meta">Open Rimverse om verder te gaan</string>
     <string name="pd_dl_mods">Mods downloaden</string>
     <string name="pd_dl_mods_ready">Mods zijn klaar</string>
     <string name="pd_dl_installing">In het spel zetten</string>
@@ -1415,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Bijgewerkte versie voor %1$s</string>
     <string name="pd_ms_offer_meta">Dezelfde mods, die nog updates krijgen</string>
+    <string name="pd_ms_switch">Overstappen</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Overstappen</item>
         <item quantity="other">%1$d mods overzetten</item>
@@ -1430,6 +1504,7 @@
         <item quantity="one">%1$s overgezet</item>
         <item quantity="other">%1$s mods overgezet</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s overgezet</string>
     <string name="pd_ms_undo">Ongedaan maken</string>
     <string name="pd_ms_downloading">Downloaden · %1$d%%</string>
     <string name="pd_ms_waiting">Wacht op download</string>
@@ -1437,6 +1512,19 @@
     <string name="pd_ms_put_back">De onderhouden versie kon niet worden opgehaald, dus %1$s staat weer aan</string>
     <string name="pd_ms_undone">Terug naar de oude versies</string>
     <string name="pd_ms_failed">Overstappen lukte niet. Er is niets veranderd.</string>
+    <string name="pd_mv_title_one">%1$s is alleen voor RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods zijn niet gemaakt voor RimWorld %2$s</string>
+    <string name="pd_mv_meta">Je speelt RimWorld %1$s. Een mod voor een andere versie kan menu\'s kapotmaken of een nieuwe kolonie niet laten starten. Sommige werken toch.</string>
+    <string name="pd_mv_newer">Voor RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Er is er een voor RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Die voor RimWorld %1$s gebruiken</string>
+    <string name="pd_mv_use_many">Die voor RimWorld %1$s gebruiken</string>
+    <string name="pd_mv_on_anyway">Toch aanzetten</string>
+    <string name="pd_mv_on_others">Alleen de andere aanzetten</string>
+    <string name="pd_mv_off_one">Uitzetten</string>
+    <string name="pd_mv_off_many">Allemaal uitzetten</string>
+    <string name="pd_mv_keep_many">Allemaal aan laten</string>
+    <string name="pd_mv_added">Niet gemaakt voor RimWorld %1$s: %2$s. Gaat er iets mis, begin dan bij deze.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Update voor %1$s</item>
         <item quantity="other">%1$d mod-updates</item>
@@ -1457,6 +1545,7 @@
         <item quantity="one">%1$s bijgewerkt</item>
         <item quantity="other">%1$s mods bijgewerkt</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s bijgewerkt</string>
     <string name="pd_mu_undo_meta">De eerdere versies worden 3 dagen bewaard</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Terug naar de eerdere versie?</item>
@@ -1474,6 +1563,7 @@
         <item quantity="one">%1$s staat aan maar niet op deze telefoon</item>
         <item quantity="other">%1$s mods staan aan maar niet op deze telefoon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s staat aan maar niet op deze telefoon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod aan maar ontbreekt</item>
         <item quantity="other">%1$d mods aan maar ontbreken</item>
@@ -1691,6 +1781,8 @@
     <string name="pd_upd_failed">De update is niet helemaal gedownload. Probeer het zo opnieuw.</string>
     <string name="pd_set_updates">Zoeken naar updates</string>
     <string name="pd_set_updates_meta">Bij het openen van de app, hooguit elke 2 uur</string>
+    <string name="pd_set_our_phone">Testtelefoon</string>
+    <string name="pd_set_our_phone_meta">Wat hij verstuurt, telt apart van de spelers</string>
     <string name="pd_set_beta">Bèta-updates ontvangen</string>
     <string name="pd_set_beta_meta">Nieuwe dingen eerst, voor iedereen</string>
     <string name="pd_link_discord_beta">Bèta-chat en nieuws</string>

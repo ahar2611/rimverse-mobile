@@ -620,6 +620,7 @@
     <string name="pd_c_synced">%1$s eşitlendi</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud kopyası)</string>
     <string name="pd_c_kept_phone">%1$s (bu telefonun kopyası)</string>
+    <string name="pd_c_kept_mods">%1$s (modlar değişmeden önce)</string>
     <string name="pd_cloud_pulling">En son kayıtların Steam Cloud\'dan alınıyor…</string>
     <string name="pd_cloud_rejected">Kayıtlarını eşitli tutmak için Steam\'e yeniden giriş yap</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod açık · yükleme sırası düzenli, çakışma yok</item>
         <item quantity="other">%d mod açık · yükleme sırası düzenli, çakışma yok</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Yükleme sırası: %d mod yanlış yerde</item>
+        <item quantity="other">Yükleme sırası: %d mod yanlış yerde</item>
+    </plurals>
+    <string name="pd_lo_meta">Oyun modlarını yukarıdan aşağıya yükler. Rimverse onları yapımcılarının kurallarına ve oyuncuların paylaştığı kurallara göre sıralar.</string>
+    <string name="pd_lo_then">Sıralamadan sonra</string>
+    <string name="pd_lo_game">RimWorld ve genişletmelerin</string>
+    <string name="pd_lo_free">Kural yok, yerinde kalır</string>
+    <string name="pd_lo_late">Olabildiğince geç</string>
+    <string name="pd_lo_early">Olabildiğince erken</string>
+    <string name="pd_lo_after">Şundan sonra: %1$s</string>
+    <string name="pd_lo_before">Şundan önce: %1$s</string>
+    <string name="pd_lo_needs">ona ihtiyacı var</string>
+    <string name="pd_lo_needed">onun bu moda ihtiyacı var</string>
+    <string name="pd_lo_author">yapımcısı böyle istiyor</string>
+    <string name="pd_lo_other_author">diğer modun yapımcısı böyle istiyor</string>
+    <string name="pd_lo_players">oyuncuların paylaştığı bir kural</string>
+    <string name="pd_lo_pair">Önce %1$s, sonra %2$s</string>
+    <string name="pd_lo_left_out">Dışarıda kaldı, başka bir kural tersini söylüyor</string>
+    <string name="pd_lo_sort">Şimdi sırala</string>
+    <string name="pd_lo_done">Yükleme sırası düzenlendi</string>
     <string name="pd_m_none_on">Tüm modlar kapalı</string>
     <string name="pd_m_missing">Eksik: %1$s</string>
     <string name="pd_m_incompatible">Birlikte çalışmıyor: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">İkisini de ekle</string>
     <string name="pd_wb_add_all_n">%1$d modun hepsini ekle</string>
     <string name="pd_wb_add_collection_q">Bu koleksiyon eklensin mi?</string>
-    <string name="pd_wb_collection_meta">%1$d mod art arda inecek.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Zaten güncel olanlar atlanır.</string>
     <string name="pd_wb_added_one">%1$s eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_many">%1$d mod eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_off">Eklendi. Modlar\'dan aç.</string>
+    <string name="pd_wb_current_n">Zaten güncel: %1$d</string>
+    <string name="pd_wb_current_all">Hepsi zaten sende var ve güncel.</string>
     <string name="pd_wb_queued">%1$s ekleniyor…</string>
     <string name="pd_wb_steam_page">Steam\'in kendi Atölye sayfası</string>
     <string name="pd_wb_mod_gone">Bu mod artık Atölye\'de yok.</string>
@@ -1288,7 +1312,54 @@
     <string name="pd_crash_title">Rimverse beklenmedik şekilde kapandı</string>
     <string name="pd_crash_meta">Koloninin son kaydettiği yerden devam et ya da bir kez yalnızca temel modlarla başlat.</string>
     <string name="pd_crash_meta_no_save">Bir modun neden olup olmadığını görmek için bir kez yalnızca temel modlarla başlat.</string>
-    <string name="pd_crash_meta_again">Açılırken iki kez durdu. Yalnızca temel modlarla bir başlatma genellikle onu yürütür.</string>
+    <string name="pd_load_title">Oyun yüklemeyi bitiremedi</string>
+    <string name="pd_load_meta">Büyük ihtimalle modlarından birinde oyunun aşamadığı bir hata var. Bir kez yalnızca temel modlarla başlat. Kendi mod listen sonra geri gelir.</string>
+    <string name="pd_load_core_meta">Modlarından hiçbiri açık değildi, bu yüzden oyunun kendi dosyalarından biri bozulmuş olabilir. Oyunu yeniden yüklemek bunu düzeltebilir.</string>
+    <string name="pd_light_start">Hafif başlat</string>
+    <string name="pd_light_meta">Hazır olmadan iki kez durdu. Hafif başlatma, yalnızca bu seferlik, sadece temel modları ve daha küçük resimleri kullanır. Kendi mod listen sonra geri gelir.</string>
+    <string name="pd_light_mods_meta">Hafif başlatma çalışıyor, ama kendi modlarınla yine iki kez durdu. Mod listesi bu telefon için fazla, ya da modlardan biri oyunu bozuyor.</string>
+    <string name="pd_cant_title">Bu telefon oyunu henüz çalıştıramıyor</string>
+    <string name="pd_cant_meta">Yalnızca temel modlar ve daha küçük resimlerle de durdu. Üzerinde çalışmaya devam ediyoruz, istediğin zaman yeniden deneyebilirsin.</string>
+    <string name="pd_notnow_title">Oyun şu anda başlamıyor</string>
+    <string name="pd_notnow_meta">Yalnızca temel modlar ve daha küçük resimlerle de durdu. Bu telefonda daha önce başlamıştı, yani sebep telefon değil.</string>
+    <string name="pd_light_ok_title">Hafif başlatma işe yaradı</string>
+    <string name="pd_light_ok_meta">Kendi modların bir sonraki oyun için yeniden açık. Daha küçük resimler bellek tasarrufu sağladığı için açık kalıyor. Bunu buradan veya Ayarlar\'dan değiştirebilirsin.</string>
+    <string name="pd_find_title">Bozuk modu bul</string>
+    <string name="pd_find_waiting">Bozuk modun araması seni bekliyor.</string>
+    <string name="pd_find_go">İlerle</string>
+    <string name="pd_find_intro">Rimverse, her biri modlarının yalnızca bir kısmıyla birkaç kısa oyun başlatır. Sorun var mı bak, sonra oyunu kapat. Gereken oyun: yaklaşık %1$d.</string>
+    <string name="pd_find_safe">Küçük bir deneme kolonisinde çalışırlar ve kayıtların kapalı kalır. Her oyundan sonra kendi mod listen geri gelir. Başlatma her zamankinden uzun sürebilir.</string>
+    <string name="pd_find_changed">Modların son aramadan beri değişti, bu yüzden arama baştan başlıyor.</string>
+    <string name="pd_find_game">Oyun %1$d / yaklaşık %2$d</string>
+    <string name="pd_find_log">Son oyunun günlüğü %1$s modunu gösteriyor. Bu oyunda diğer modların var.</string>
+    <string name="pd_find_full">Bu oyunda bütün modların var, deneme kolonisi de bozuluyor mu görmek için.</string>
+    <string name="pd_find_some">Bu oyunda açık modlar: %1$d / %2$d.</string>
+    <string name="pd_find_last">Yalnızca %1$s kaldı. Bu oyunda diğer modların var.</string>
+    <string name="pd_find_none">Şimdiye kadar her oyun bozuldu. Bu oyunda modlarından hiçbiri yok.</string>
+    <string name="pd_find_crashed">O oyun çöktü, bu yüzden bozuk sayılıyor.</string>
+    <string name="pd_find_ask">O oyun çalıştı mı?</string>
+    <string name="pd_find_ask_meta">Sorun çıkmadıysa çalışıyor demektir. Emin değilsen aynı oyunu bir daha oyna.</string>
+    <string name="pd_find_memory">Telefonun belleği dolduğu için Android o oyunu kapattı. Bu tek başına bir mod hakkında bir şey söylemez.</string>
+    <string name="pd_find_works">Çalışıyor</string>
+    <string name="pd_find_broken">Hâlâ bozuk</string>
+    <string name="pd_find_again">Bir daha oyna</string>
+    <string name="pd_find_stop">Aramayı durdur</string>
+    <string name="pd_find_two">İki mod birlikte bozuyor</string>
+    <string name="pd_find_two_meta">Her mod tek başına çalışıyor, ama ikisi birlikte çalışmıyor. Arama bunlardan birini bulabilir. Gereken oyun: yaklaşık %1$d.</string>
+    <string name="pd_find_second">Başka bir mod da bozuyor</string>
+    <string name="pd_find_second_meta">%1$s oyunu bozuyor, ama onsuz da oyun hâlâ bozuluyor. Arama diğer mod için devam edebilir. Gereken oyun: yaklaşık %2$d.</string>
+    <string name="pd_find_leave">Kapalı kalsın</string>
+    <string name="pd_find_keep">Açık kalsın</string>
+    <string name="pd_find_found">Bulundu</string>
+    <string name="pd_find_found_meta">%1$s oyunu bozuyor. Onsuz diğer modların çalışıyor.</string>
+    <string name="pd_find_found_two">%1$s başka bir modla birlikte oyunu bozuyor. Onsuz diğer modların çalışıyor.</string>
+    <string name="pd_find_found_more">Bu modlar oyunu bozuyor: %1$s. Onlarsız diğer modların çalışıyor.</string>
+    <string name="pd_find_found_with">Onunla birlikte kapanır: %1$s.</string>
+    <string name="pd_find_off">Kapatıldı: %1$s. Modlar sayfasında yeniden açabilirsin.</string>
+    <string name="pd_find_nothere">Bütün modlarınla çalışıyor</string>
+    <string name="pd_find_nothere_meta">Sorun deneme kolonisinde çıkmadı. Kendi kolonin ya da daha uzun bir oyun gerekiyor olabilir ve bu arama onu bulamaz.</string>
+    <string name="pd_find_notmods">Sorun bir mod değil</string>
+    <string name="pd_find_notmods_meta">Oyun modların olmadan da bozuluyor. Bakabilmemiz için lütfen sorunu bildir.</string>
     <string name="pd_crash_restore">Otomatik kaydı yükle</string>
     <string name="pd_crash_no_mods">Yalnızca temel modlar</string>
     <string name="pd_crash_mem_title">Telefonunun belleği yetmedi</string>
@@ -1358,6 +1429,8 @@
     <string name="pd_dl_starting">Başlıyor…</string>
     <string name="pd_dl_game_ready">RimWorld oynamaya hazır</string>
     <string name="pd_dl_tap_to_play">Oynamak için dokun</string>
+    <string name="pd_dl_paused">İndirme duraklatıldı</string>
+    <string name="pd_dl_paused_meta">Devam etmek için Rimverse\'ü aç</string>
     <string name="pd_dl_mods">Modlar indiriliyor</string>
     <string name="pd_dl_mods_ready">Modlar hazır</string>
     <string name="pd_dl_installing">Oyuna yerleştiriliyor</string>
@@ -1415,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s için güncel sürüm</string>
     <string name="pd_ms_offer_meta">Aynı modlar, hâlâ güncelleme alıyor</string>
+    <string name="pd_ms_switch">Geç</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Geç</item>
         <item quantity="other">%1$d moda geç</item>
@@ -1430,6 +1504,7 @@
         <item quantity="one">%1$s değiştirildi</item>
         <item quantity="other">%1$s mod değiştirildi</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s değiştirildi</string>
     <string name="pd_ms_undo">Geri al</string>
     <string name="pd_ms_downloading">İndiriliyor · %%%1$d</string>
     <string name="pd_ms_waiting">İndirmeyi bekliyor</string>
@@ -1437,6 +1512,19 @@
     <string name="pd_ms_put_back">Bakımı süren sürüm alınamadı, bu yüzden %1$s yeniden açık</string>
     <string name="pd_ms_undone">Eski sürümlere dönüldü</string>
     <string name="pd_ms_failed">Geçilemedi. Hiçbir şey değişmedi.</string>
+    <string name="pd_mv_title_one">%1$s yalnızca RimWorld %2$s için</string>
+    <string name="pd_mv_title_many">%1$d mod RimWorld %2$s için yapılmamış</string>
+    <string name="pd_mv_meta">RimWorld %1$s oynuyorsun. Başka bir sürüm için yapılmış mod menüleri bozabilir ya da yeni koloninin başlamasını engelleyebilir. Bazıları yine de çalışır.</string>
+    <string name="pd_mv_newer">RimWorld %1$s için: %2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s için olanı var</string>
+    <string name="pd_mv_use_one">RimWorld %1$s için olanı kullan</string>
+    <string name="pd_mv_use_many">RimWorld %1$s için olanları kullan</string>
+    <string name="pd_mv_on_anyway">Yine de aç</string>
+    <string name="pd_mv_on_others">Yalnızca diğerlerini aç</string>
+    <string name="pd_mv_off_one">Kapat</string>
+    <string name="pd_mv_off_many">Hepsini kapat</string>
+    <string name="pd_mv_keep_many">Açık kalsınlar</string>
+    <string name="pd_mv_added">RimWorld %1$s için yapılmamış: %2$s. Bir şey bozulursa bunlardan başla.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">%1$s için güncelleme</item>
         <item quantity="other">%1$d mod güncellemesi</item>
@@ -1457,6 +1545,7 @@
         <item quantity="one">%1$s güncellendi</item>
         <item quantity="other">%1$s mod güncellendi</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s güncellendi</string>
     <string name="pd_mu_undo_meta">Önceki sürümler 3 gün saklanır</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Önceki sürüme dönülsün mü?</item>
@@ -1474,6 +1563,7 @@
         <item quantity="one">%1$s açık ama bu telefonda yok</item>
         <item quantity="other">%1$s mod açık ama bu telefonda yok</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s açık ama bu telefonda yok</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod açık ama eksik</item>
         <item quantity="other">%1$d mod açık ama eksik</item>
@@ -1691,6 +1781,8 @@
     <string name="pd_upd_failed">Güncellemenin indirilmesi bitmedi. Birazdan tekrar dene.</string>
     <string name="pd_set_updates">Güncellemeleri denetle</string>
     <string name="pd_set_updates_meta">Uygulamayı açtığında, en fazla 2 saatte bir</string>
+    <string name="pd_set_our_phone">Test telefonu</string>
+    <string name="pd_set_our_phone_meta">Gönderdikleri oyunculardan ayrı sayılır</string>
     <string name="pd_set_beta">Beta güncellemelerini al</string>
     <string name="pd_set_beta_meta">Yenilikler herkesten önce</string>
     <string name="pd_link_discord_beta">Beta sohbeti ve haberler</string>

@@ -241,8 +241,12 @@ final class ColoniesPage {
         if (s.colonists < 0 && s.storyteller == null) sep(meta).append(HomeModel.ago(s.savedAt, now));
         TextView m = wrapIf(big || port, PdUi.oneLine(PdUi.text(c, meta, 12.5f, 400, PdUi.MUTED)));
         // Too long for one line: the storyteller gets the second one, without a dot left at a line's end.
+        // At the largest system fonts the first part alone takes two: then there are three.
         if (port && s.storyteller != null && !first.isEmpty()
-                && m.getPaint().measureText(meta.toString()) > textRoom(c)) m.setText(first + "\n" + s.storyteller);
+                && m.getPaint().measureText(meta.toString()) > textRoom(c)) {
+            m.setText(first + "\n" + s.storyteller);
+            m.setMaxLines(3);
+        }
         m.setPadding(0, PdUi.dp(c, 5), 0, 0);
         texts.addView(m);
         boolean same = s.namedAfterColony();
@@ -386,8 +390,8 @@ final class ColoniesPage {
                     int dot = n.indexOf(" · ");
                     String name = dot > 0 ? n.substring(0, dot) : n.replace(".rws", "");
                     String from = SaveFiles.keptFrom(b);
-                    if (from != null) name = c.getString(SaveFiles.FROM_CLOUD.equals(from)
-                            ? R.string.pd_c_kept_cloud : R.string.pd_c_kept_phone, name);
+                    if (from != null) name = c.getString(SaveFiles.FROM_CLOUD.equals(from) ? R.string.pd_c_kept_cloud
+                            : SaveFiles.FROM_MODS.equals(from) ? R.string.pd_c_kept_mods : R.string.pd_c_kept_phone, name);
                     sheet.item(R.drawable.ic_pd_s_save, name + "  ·  " + df.format(new Date(b.lastModified())), () -> new Thread(() -> {
                         File back = SaveFiles.restore(gi, b);
                         host.runOnUiThread(() -> {

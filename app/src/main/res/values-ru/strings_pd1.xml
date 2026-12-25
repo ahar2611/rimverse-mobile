@@ -76,6 +76,7 @@
     <string name="pd_c_synced">синхронизировано %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (копия из Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (копия с этого телефона)</string>
+    <string name="pd_c_kept_mods">%1$s (до смены модов)</string>
     <string name="pd_cloud_pulling">Забираем последние сохранения из Steam Cloud…</string>
     <string name="pd_cloud_rejected">Войди в Steam ещё раз, чтобы сохранения синхронизировались</string>
     <plurals name="pd_cloud_pushed">
@@ -360,6 +361,29 @@
         <item quantity="many">%d модов включено · порядок загрузки отсортирован, конфликтов нет</item>
         <item quantity="other">%d мода включено · порядок загрузки отсортирован, конфликтов нет</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Порядок загрузки: %d мод не на месте</item>
+        <item quantity="few">Порядок загрузки: %d мода не на месте</item>
+        <item quantity="many">Порядок загрузки: %d модов не на месте</item>
+        <item quantity="other">Порядок загрузки: %d мода не на месте</item>
+    </plurals>
+    <string name="pd_lo_meta">Игра загружает моды сверху вниз. Rimverse сортирует их по правилам авторов и по правилам, которыми делятся игроки.</string>
+    <string name="pd_lo_then">После сортировки</string>
+    <string name="pd_lo_game">RimWorld и ваши дополнения</string>
+    <string name="pd_lo_free">Правила нет, остаётся на месте</string>
+    <string name="pd_lo_late">Как можно позже</string>
+    <string name="pd_lo_early">Как можно раньше</string>
+    <string name="pd_lo_after">После %1$s</string>
+    <string name="pd_lo_before">Перед %1$s</string>
+    <string name="pd_lo_needs">нужен этому моду</string>
+    <string name="pd_lo_needed">тому моду нужен этот</string>
+    <string name="pd_lo_author">так просит автор</string>
+    <string name="pd_lo_other_author">так просит автор того мода</string>
+    <string name="pd_lo_players">правило от игроков</string>
+    <string name="pd_lo_pair">%1$s перед %2$s</string>
+    <string name="pd_lo_left_out">Не учтены: другое правило говорит обратное</string>
+    <string name="pd_lo_sort">Сортировать</string>
+    <string name="pd_lo_done">Порядок загрузки отсортирован</string>
     <string name="pd_m_none_on">Все моды выключены</string>
     <string name="pd_m_missing">Не хватает: %1$s</string>
     <string name="pd_m_incompatible">Не работают вместе: %1$s</string>

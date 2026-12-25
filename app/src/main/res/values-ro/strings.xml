@@ -621,6 +621,7 @@
     <string name="pd_c_synced">sincronizat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (copia din Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (copia de pe acest telefon)</string>
+    <string name="pd_c_kept_mods">%1$s (înainte de schimbarea modurilor)</string>
     <string name="pd_cloud_pulling">Se aduc cele mai noi salvări din Steam Cloud…</string>
     <string name="pd_cloud_rejected">Conectează-te din nou la Steam ca salvările să rămână sincronizate</string>
     <plurals name="pd_cloud_pushed">
@@ -892,6 +893,28 @@
         <item quantity="few">%d moduri pornite · ordine de încărcare sortată, fără conflicte</item>
         <item quantity="other">%d de moduri pornite · ordine de încărcare sortată, fără conflicte</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordinea de încărcare: %d mod nu este la locul lui</item>
+        <item quantity="few">Ordinea de încărcare: %d moduri nu sunt la locul lor</item>
+        <item quantity="other">Ordinea de încărcare: %d de moduri nu sunt la locul lor</item>
+    </plurals>
+    <string name="pd_lo_meta">Jocul încarcă modurile de sus în jos. Rimverse le sortează după regulile autorilor și după cele împărtășite de jucători.</string>
+    <string name="pd_lo_then">După sortare</string>
+    <string name="pd_lo_game">RimWorld și extensiile tale</string>
+    <string name="pd_lo_free">Fără regulă, își păstrează locul</string>
+    <string name="pd_lo_late">Cât mai târziu</string>
+    <string name="pd_lo_early">Cât mai devreme</string>
+    <string name="pd_lo_after">După %1$s</string>
+    <string name="pd_lo_before">Înainte de %1$s</string>
+    <string name="pd_lo_needs">are nevoie de el</string>
+    <string name="pd_lo_needed">acela are nevoie de acest mod</string>
+    <string name="pd_lo_author">autorul lui cere asta</string>
+    <string name="pd_lo_other_author">autorul celuilalt mod cere asta</string>
+    <string name="pd_lo_players">regulă împărtășită de jucători</string>
+    <string name="pd_lo_pair">%1$s înainte de %2$s</string>
+    <string name="pd_lo_left_out">Lăsate deoparte, altă regulă spune opusul</string>
+    <string name="pd_lo_sort">Sortează acum</string>
+    <string name="pd_lo_done">Ordinea de încărcare a fost sortată</string>
     <string name="pd_m_none_on">Toate modurile sunt oprite</string>
     <string name="pd_m_missing">Lipsesc: %1$s</string>
     <string name="pd_m_incompatible">Nu merg împreună: %1$s</string>
@@ -1258,10 +1281,12 @@
     <string name="pd_wb_add_both">Adaugă-le pe amândouă</string>
     <string name="pd_wb_add_all_n">Adaugă toate cele %1$d</string>
     <string name="pd_wb_add_collection_q">Adaugi această colecție?</string>
-    <string name="pd_wb_collection_meta">%1$d moduri se descarcă unul după altul.</string>
+    <string name="pd_wb_collection_meta">Moduri: %1$d. Ce ai deja la zi se omite.</string>
     <string name="pd_wb_added_one">%1$s a fost adăugat. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_many">Au fost adăugate %1$d moduri. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_off">Adăugat. Pornește-l din Moduri.</string>
+    <string name="pd_wb_current_n">Deja la zi: %1$d</string>
+    <string name="pd_wb_current_all">Ai deja totul, și este la zi.</string>
     <string name="pd_wb_queued">Se adaugă %1$s…</string>
     <string name="pd_wb_steam_page">Pagina Workshop proprie a Steam</string>
     <string name="pd_wb_mod_gone">Acest mod nu mai e în Workshop.</string>
@@ -1314,7 +1339,54 @@
     <string name="pd_crash_title">Rimverse s-a închis neașteptat</string>
     <string name="pd_crash_meta">Continuă de la ultima salvare a coloniei sau pornește o dată doar cu modurile de bază.</string>
     <string name="pd_crash_meta_no_save">Pornește o dată doar cu modurile de bază ca să verifici dacă a cauzat-o un mod.</string>
-    <string name="pd_crash_meta_again">S-a oprit de două ori la pornire. O pornire doar cu modurile de bază de obicei îl repune pe picioare.</string>
+    <string name="pd_load_title">Jocul nu a putut termina încărcarea</string>
+    <string name="pd_load_meta">Probabil unul dintre modurile tale are o eroare de care jocul nu poate trece. Pornește o dată doar cu modurile de bază. Apoi revine lista ta de moduri.</string>
+    <string name="pd_load_core_meta">Niciunul dintre modurile tale nu era activat, așa că un fișier al jocului ar putea fi deteriorat. Reinstalarea jocului poate rezolva asta.</string>
+    <string name="pd_light_start">Pornire ușoară</string>
+    <string name="pd_light_meta">S-a oprit de două ori înainte să fie gata. O pornire ușoară folosește doar modurile de bază și imagini mai mici, doar de data asta. Apoi revine lista ta de moduri.</string>
+    <string name="pd_light_mods_meta">Pornirea ușoară merge, dar cu modurile tale s-a oprit iar de două ori. Lista de moduri e prea mult pentru acest telefon sau unul dintre moduri strică jocul.</string>
+    <string name="pd_cant_title">Acest telefon nu poate rula încă jocul</string>
+    <string name="pd_cant_meta">S-a oprit și doar cu modurile de bază și imagini mai mici. Lucrăm în continuare la asta și poți încerca din nou oricând.</string>
+    <string name="pd_notnow_title">Jocul nu pornește acum</string>
+    <string name="pd_notnow_meta">S-a oprit și doar cu modurile de bază și imagini mai mici. A mai pornit pe acest telefon, deci nu telefonul e cauza.</string>
+    <string name="pd_light_ok_title">Pornirea ușoară a mers</string>
+    <string name="pd_light_ok_meta">Modurile tale sunt din nou activate pentru jocul următor. Imaginile mai mici rămân, pentru că economisesc memorie. Poți schimba asta aici sau în Setări.</string>
+    <string name="pd_find_title">Găsește modul stricat</string>
+    <string name="pd_find_waiting">Căutarea modului stricat te așteaptă.</string>
+    <string name="pd_find_go">Mai departe</string>
+    <string name="pd_find_intro">Rimverse pornește câteva jocuri scurte, fiecare doar cu o parte din modurile tale. Uită-te dacă apare problema, apoi închide jocul. Jocuri necesare: aproximativ %1$d.</string>
+    <string name="pd_find_safe">Rulează într-o mică colonie de test, iar salvările tale rămân închise. După fiecare joc revine lista ta de moduri. Pornirea poate dura mai mult ca de obicei.</string>
+    <string name="pd_find_changed">Modurile tale s-au schimbat de la ultima căutare, așa că începe din nou.</string>
+    <string name="pd_find_game">Jocul %1$d din aproximativ %2$d</string>
+    <string name="pd_find_log">Jurnalul ultimului joc indică %1$s. Acest joc are celelalte moduri ale tale.</string>
+    <string name="pd_find_full">Acest joc are toate modurile tale, ca să vedem dacă se strică și colonia de test.</string>
+    <string name="pd_find_some">Moduri pornite în acest joc: %1$d din %2$d.</string>
+    <string name="pd_find_last">A rămas doar %1$s. Acest joc are celelalte moduri ale tale.</string>
+    <string name="pd_find_none">Până acum s-a stricat fiecare joc. Acesta nu are niciunul dintre modurile tale.</string>
+    <string name="pd_find_crashed">Acel joc s-a închis cu o eroare, așa că se socotește stricat.</string>
+    <string name="pd_find_ask">A mers acel joc?</string>
+    <string name="pd_find_ask_meta">Dacă problema nu a apărut, merge. Dacă nu ești sigur, joacă din nou același joc.</string>
+    <string name="pd_find_memory">Android a închis acel joc pentru că telefonul a rămas fără memorie. Doar asta nu spune nimic despre un mod.</string>
+    <string name="pd_find_works">Merge</string>
+    <string name="pd_find_broken">Tot stricat</string>
+    <string name="pd_find_again">Joacă din nou</string>
+    <string name="pd_find_stop">Oprește căutarea</string>
+    <string name="pd_find_two">E nevoie de două moduri</string>
+    <string name="pd_find_two_meta">Fiecare mod merge singur, dar două dintre ele nu merg împreună. Căutarea poate găsi unul dintre ele. Jocuri necesare: aproximativ %1$d.</string>
+    <string name="pd_find_second">Îl strică și alt mod</string>
+    <string name="pd_find_second_meta">%1$s strică jocul, dar și fără el jocul tot se strică. Căutarea poate continua pentru celălalt mod. Jocuri necesare: aproximativ %2$d.</string>
+    <string name="pd_find_leave">Lasă-l oprit</string>
+    <string name="pd_find_keep">Lasă-l pornit</string>
+    <string name="pd_find_found">Găsit</string>
+    <string name="pd_find_found_meta">%1$s strică jocul. Fără el, celelalte moduri merg.</string>
+    <string name="pd_find_found_two">%1$s strică jocul împreună cu alt mod. Fără el, celelalte moduri merg.</string>
+    <string name="pd_find_found_more">Aceste moduri strică jocul: %1$s. Fără ele, celelalte moduri merg.</string>
+    <string name="pd_find_found_with">Se oprește odată cu el: %1$s.</string>
+    <string name="pd_find_off">Oprit: %1$s. Îl poți porni din nou în pagina Moduri.</string>
+    <string name="pd_find_nothere">Merge cu toate modurile tale</string>
+    <string name="pd_find_nothere_meta">Problema nu a apărut în colonia de test. Poate are nevoie de colonia ta sau de un joc mai lung, iar asta nu poate găsi această căutare.</string>
+    <string name="pd_find_notmods">Nu e un mod</string>
+    <string name="pd_find_notmods_meta">Jocul se strică și fără modurile tale. Raportează problema, ca să ne putem uita la ea.</string>
     <string name="pd_crash_restore">Încarcă salvarea automată</string>
     <string name="pd_crash_no_mods">Doar modurile de bază</string>
     <string name="pd_crash_mem_title">Telefonul a rămas fără memorie RAM</string>
@@ -1384,6 +1456,8 @@
     <string name="pd_dl_starting">Începe…</string>
     <string name="pd_dl_game_ready">RimWorld e gata de joc</string>
     <string name="pd_dl_tap_to_play">Atinge ca să joci</string>
+    <string name="pd_dl_paused">Descărcare în pauză</string>
+    <string name="pd_dl_paused_meta">Deschide Rimverse ca să continue</string>
     <string name="pd_dl_mods">Se descarcă modurile</string>
     <string name="pd_dl_mods_ready">Modurile sunt gata</string>
     <string name="pd_dl_installing">Se pun în joc</string>
@@ -1443,6 +1517,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versiune actualizată pentru %1$s</string>
     <string name="pd_ms_offer_meta">Aceleași moduri, încă primesc actualizări</string>
+    <string name="pd_ms_switch">Schimbă</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Schimbă</item>
         <item quantity="few">Schimbă %1$d moduri</item>
@@ -1461,6 +1536,7 @@
         <item quantity="few">%1$s moduri schimbate</item>
         <item quantity="other">%1$s de moduri schimbate</item>
     </plurals>
+    <string name="pd_ms_switched_one">Schimbat: %1$s</string>
     <string name="pd_ms_undo">Anulează</string>
     <string name="pd_ms_downloading">Se descarcă · %1$d%%</string>
     <string name="pd_ms_waiting">Așteaptă descărcarea</string>
@@ -1468,6 +1544,19 @@
     <string name="pd_ms_put_back">Versiunea întreținută nu a putut fi obținută, așa că %1$s e din nou pornit</string>
     <string name="pd_ms_undone">Înapoi la versiunile vechi</string>
     <string name="pd_ms_failed">Schimbarea nu a reușit. Nu s-a modificat nimic.</string>
+    <string name="pd_mv_title_one">%1$s este doar pentru RimWorld %2$s</string>
+    <string name="pd_mv_title_many">Moduri care nu sunt pentru RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Joci RimWorld %1$s. Un mod pentru altă versiune poate strica meniuri sau poate împiedica o colonie nouă să pornească. Unele merg totuși.</string>
+    <string name="pd_mv_newer">Pentru RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Există unul pentru RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Folosește-l pe cel pentru RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Folosește-le pe cele pentru RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Pornește oricum</string>
+    <string name="pd_mv_on_others">Pornește doar celelalte</string>
+    <string name="pd_mv_off_one">Oprește-l</string>
+    <string name="pd_mv_off_many">Oprește-le</string>
+    <string name="pd_mv_keep_many">Lasă-le pornite</string>
+    <string name="pd_mv_added">Nu sunt pentru RimWorld %1$s: %2$s. Dacă se strică ceva, începe cu acestea.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Actualizare pentru %1$s</item>
         <item quantity="few">%1$d actualizări de moduri</item>
@@ -1491,6 +1580,7 @@
         <item quantity="few">%1$s moduri actualizate</item>
         <item quantity="other">%1$s de moduri actualizate</item>
     </plurals>
+    <string name="pd_mu_updated_one">Actualizat: %1$s</string>
     <string name="pd_mu_undo_meta">Versiunile anterioare se păstrează 3 zile</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Revii la versiunea anterioară?</item>
@@ -1510,6 +1600,7 @@
         <item quantity="few">%1$s moduri sunt pornite, dar nu sunt pe acest telefon</item>
         <item quantity="other">%1$s de moduri sunt pornite, dar nu sunt pe acest telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s e pornit, dar nu e pe acest telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod pornit, dar lipsă</item>
         <item quantity="few">%1$d moduri pornite, dar lipsă</item>
@@ -1739,6 +1830,8 @@
     <string name="pd_upd_failed">Actualizarea nu s-a descărcat complet. Încearcă din nou peste puțin timp.</string>
     <string name="pd_set_updates">Caută actualizări</string>
     <string name="pd_set_updates_meta">La deschiderea aplicației, cel mult o dată la 2 ore</string>
+    <string name="pd_set_our_phone">Telefon de test</string>
+    <string name="pd_set_our_phone_meta">Ce trimite se numără separat de jucători</string>
     <string name="pd_set_beta">Primește actualizări beta</string>
     <string name="pd_set_beta_meta">Noutățile primele, înaintea tuturor</string>
     <string name="pd_link_discord_beta">Chat și noutăți beta</string>

@@ -202,6 +202,24 @@ final class SettingsPage {
         lang[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_lang), Language.label(c, Language.current(c)),
                 v -> showLanguagePicker());
         PdUi.addRow(pg, lang[0]);
+        // RimWorld's own text, as long as the mod that brings this language is missing or off.
+        GameInstance copy = host.instance();
+        if (copy != null && LanguagePack.possible(c)) {
+            LinearLayout slot = new LinearLayout(c);
+            slot.setOrientation(LinearLayout.VERTICAL);
+            slot.setVisibility(View.GONE);
+            View line = new View(c);
+            line.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            lp.setMargins(PdUi.dp(c, 16), 0, PdUi.dp(c, 16), 0);
+            slot.addView(line, lp);
+            Runnable look = () -> LanguagePack.look(copy,
+                    s -> slot.setVisibility(s == LanguagePack.State.FINE ? View.GONE : View.VISIBLE));
+            slot.addView(PdUi.linkRow(c, c.getString(R.string.pd_lp_row), c.getString(R.string.pd_lp_row_meta), null,
+                    v -> LanguagePack.ask(host, copy, look)), new LinearLayout.LayoutParams(-1, -2));
+            pg.addView(slot, new LinearLayout.LayoutParams(-1, -2));
+            look.run();
+        }
         // Any text of the launcher can be better in a translation (L15): the player picks it and writes it.
         if (WordPicker.possible(c))
             PdUi.addRow(pg, PdUi.linkRow(c, c.getString(R.string.pd_wd_title), c.getString(R.string.pd_wd_meta), null,
@@ -729,6 +747,7 @@ final class SettingsPage {
                 {"0BSD License", "0BSD.txt"},
                 {"Bouncy Castle License", "BouncyCastle-MIT.txt"},
                 {"LGPL 2.1", "LGPL-2.1.txt"},
+                {"Use This Instead", "Use-This-Instead-MIT.txt"},
         };
         // Ludeon's disclaimer heads the sheet, word for word as the RimWorld EULA asks, in full.
         Sheet list = new Sheet(host, c.getString(R.string.pd_set_licenses)).icon(R.drawable.ic_pd_s_doc, Sheet.TINT_INFO)
@@ -844,6 +863,11 @@ final class SettingsPage {
         LinearLayout ur = PdUi.row(c, c.getString(R.string.pd_set_updates), c.getString(R.string.pd_set_updates_meta), upd);
         ur.setOnClickListener(v -> upd.toggle());
         PdUi.addRow(g, ur);
+        MaterialSwitch ours = PdUi.toggle(c, OurPhone.own());
+        ours.setOnCheckedChangeListener((b, on) -> OurPhone.setOwn(on));
+        LinearLayout or = PdUi.row(c, c.getString(R.string.pd_set_our_phone), c.getString(R.string.pd_set_our_phone_meta), ours);
+        or.setOnClickListener(v -> ours.toggle());
+        PdUi.addRow(g, or);
     }
 
     private void addDeveloper(LinearLayout col) {

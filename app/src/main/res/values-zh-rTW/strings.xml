@@ -649,6 +649,7 @@
     <string name="pd_c_synced">%1$s 已同步</string>
     <string name="pd_c_kept_cloud">%1$s（Steam 雲副本）</string>
     <string name="pd_c_kept_phone">%1$s（本機副本）</string>
+    <string name="pd_c_kept_mods">%1$s（更改模組前）</string>
     <string name="pd_cloud_pulling">正在從 Steam 雲取得最新存檔…</string>
     <string name="pd_cloud_rejected">請重新登入 Steam，以保持存檔同步</string>
     <plurals name="pd_cloud_pushed">
@@ -894,6 +895,26 @@
     <plurals name="pd_m_sorted_n">
         <item quantity="other">已開啟 %d 個模組 · 載入順序已排好，無衝突</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="other">載入順序：%d 個模組的位置不對</item>
+    </plurals>
+    <string name="pd_lo_meta">遊戲由上到下載入模組。Rimverse 依模組作者的規則和玩家共享的規則為它們排序。</string>
+    <string name="pd_lo_then">排序後</string>
+    <string name="pd_lo_game">RimWorld 和你的擴充包</string>
+    <string name="pd_lo_free">沒有規則，保持原位</string>
+    <string name="pd_lo_late">盡可能靠後</string>
+    <string name="pd_lo_early">盡可能靠前</string>
+    <string name="pd_lo_after">在 %1$s 之後</string>
+    <string name="pd_lo_before">在 %1$s 之前</string>
+    <string name="pd_lo_needs">需要它</string>
+    <string name="pd_lo_needed">它需要這個模組</string>
+    <string name="pd_lo_author">作者要求如此</string>
+    <string name="pd_lo_other_author">對方模組的作者要求如此</string>
+    <string name="pd_lo_players">玩家共享的規則</string>
+    <string name="pd_lo_pair">%1$s 在 %2$s 之前</string>
+    <string name="pd_lo_left_out">未採用，另有規則與之相反</string>
+    <string name="pd_lo_sort">立即排序</string>
+    <string name="pd_lo_done">載入順序已排好</string>
     <string name="pd_m_none_on">所有模組都已關閉</string>
     <string name="pd_m_missing">缺少：%1$s</string>
     <string name="pd_m_incompatible">互不相容：%1$s</string>
@@ -1242,10 +1263,12 @@
     <string name="pd_wb_add_both">兩個都新增</string>
     <string name="pd_wb_add_all_n">全部新增（%1$d 個）</string>
     <string name="pd_wb_add_collection_q">新增這個收藏集？</string>
-    <string name="pd_wb_collection_meta">%1$d 個模組會依次下載。</string>
+    <string name="pd_wb_collection_meta">%1$d 個模組。已有且最新的會略過。</string>
     <string name="pd_wb_added_one">已新增 %1$s。下次遊戲時即可使用。</string>
     <string name="pd_wb_added_many">已新增 %1$d 個模組。下次遊戲時即可使用。</string>
     <string name="pd_wb_added_off">已新增。請在模組頁面中啟用。</string>
+    <string name="pd_wb_current_n">已是最新：%1$d 個</string>
+    <string name="pd_wb_current_all">你已經全部擁有，而且都是最新的。</string>
     <string name="pd_wb_queued">正在新增 %1$s…</string>
     <string name="pd_wb_steam_page">Steam 自帶的工作坊頁面</string>
     <string name="pd_wb_mod_gone">這個模組已不在工作坊上。</string>
@@ -1292,7 +1315,54 @@
     <string name="pd_crash_title">Rimverse 意外關閉了</string>
     <string name="pd_crash_meta">從殖民地上次儲存的地方繼續，或只用核心模組啟動一次。</string>
     <string name="pd_crash_meta_no_save">只用核心模組啟動一次，看看是否是某個模組導致的。</string>
-    <string name="pd_crash_meta_again">啟動時已經停止了兩次。只用核心模組啟動一次通常就能恢復。</string>
+    <string name="pd_load_title">遊戲沒能完成載入</string>
+    <string name="pd_load_meta">很可能是你的某個模組有錯誤，讓遊戲無法繼續。請只用核心模組啟動一次。之後會恢復你自己的模組清單。</string>
+    <string name="pd_load_core_meta">你的模組都沒有啟用，所以可能是遊戲本身的檔案損壞了。重新安裝遊戲或許能解決。</string>
+    <string name="pd_light_start">輕量啟動</string>
+    <string name="pd_light_meta">遊戲還沒準備好就停了兩次。輕量啟動只使用核心模組和較小的圖片，僅此一次。之後會恢復你自己的模組清單。</string>
+    <string name="pd_light_mods_meta">輕量啟動可以執行，但用你自己的模組又停了兩次。模組清單對這支手機來說太重，或者其中一個模組讓遊戲出錯。</string>
+    <string name="pd_cant_title">這支手機目前還無法執行遊戲</string>
+    <string name="pd_cant_meta">只用核心模組和較小的圖片也停了。我們會繼續改進，你可以隨時再試。</string>
+    <string name="pd_notnow_title">遊戲現在無法啟動</string>
+    <string name="pd_notnow_meta">只用核心模組和較小的圖片也停了。遊戲以前在這支手機上啟動過，所以原因不在手機。</string>
+    <string name="pd_light_ok_title">輕量啟動成功了</string>
+    <string name="pd_light_ok_meta">下次遊戲時，你自己的模組會重新啟用。較小的圖片會保留，因為能節省記憶體。你可以在這裡或設定中更改。</string>
+    <string name="pd_find_title">找出出錯的模組</string>
+    <string name="pd_find_waiting">尋找出錯模組還沒完成，等你繼續。</string>
+    <string name="pd_find_go">下一步</string>
+    <string name="pd_find_intro">Rimverse 會啟動幾次短遊戲，每次只開啟你的一部分模組。看看問題是否出現，然後關閉遊戲。大約需要 %1$d 次遊戲。</string>
+    <string name="pd_find_safe">遊戲在一個小型測試殖民地中進行，不會開啟你的存檔。每次遊戲後都會恢復你自己的模組清單。啟動可能比平時久。</string>
+    <string name="pd_find_changed">上次尋找後你的模組有變化，所以要重新開始。</string>
+    <string name="pd_find_game">第 %1$d 次遊戲，共約 %2$d 次</string>
+    <string name="pd_find_log">上一次遊戲的記錄檔指向 %1$s。這次遊戲使用你的其他模組。</string>
+    <string name="pd_find_full">這次遊戲使用你的全部模組，看看測試殖民地是否也會出錯。</string>
+    <string name="pd_find_some">這次遊戲開啟的模組：%1$d / %2$d。</string>
+    <string name="pd_find_last">只剩下 %1$s。這次遊戲使用你的其他模組。</string>
+    <string name="pd_find_none">到目前為止每次遊戲都出錯。這次不使用你的任何模組。</string>
+    <string name="pd_find_crashed">那次遊戲當掉了，所以算作出錯。</string>
+    <string name="pd_find_ask">那次遊戲正常嗎？</string>
+    <string name="pd_find_ask_meta">如果問題沒有出現，就是正常。如果不確定，請再玩一次同樣的遊戲。</string>
+    <string name="pd_find_memory">手機記憶體不足，Android 關閉了那次遊戲。僅憑這一點不能說明模組有問題。</string>
+    <string name="pd_find_works">正常</string>
+    <string name="pd_find_broken">仍然出錯</string>
+    <string name="pd_find_again">再玩一次</string>
+    <string name="pd_find_stop">停止尋找</string>
+    <string name="pd_find_two">是兩個模組共同造成的</string>
+    <string name="pd_find_two_meta">每個模組單獨都正常，但其中兩個不能一起用。尋找可以找出其中一個。大約需要 %1$d 次遊戲。</string>
+    <string name="pd_find_second">還有另一個模組也會出錯</string>
+    <string name="pd_find_second_meta">%1$s 會讓遊戲出錯，但去掉它後遊戲仍然出錯。可以繼續尋找另一個模組。大約需要 %2$d 次遊戲。</string>
+    <string name="pd_find_leave">保持關閉</string>
+    <string name="pd_find_keep">保持開啟</string>
+    <string name="pd_find_found">找到了</string>
+    <string name="pd_find_found_meta">%1$s 會讓遊戲出錯。去掉它後，你的其他模組都正常。</string>
+    <string name="pd_find_found_two">%1$s 與另一個模組一起會讓遊戲出錯。去掉它後，你的其他模組都正常。</string>
+    <string name="pd_find_found_more">這些模組會讓遊戲出錯：%1$s。去掉它們後，你的其他模組都正常。</string>
+    <string name="pd_find_found_with">會一起關閉：%1$s。</string>
+    <string name="pd_find_off">已關閉：%1$s。你可以在模組頁面重新開啟。</string>
+    <string name="pd_find_nothere">使用全部模組也正常</string>
+    <string name="pd_find_nothere_meta">問題沒有在測試殖民地中出現。它可能需要你自己的殖民地或更長的遊戲時間，這種尋找找不到。</string>
+    <string name="pd_find_notmods">不是模組的問題</string>
+    <string name="pd_find_notmods_meta">不使用任何模組時遊戲也會出錯。請反饋問題，方便我們查看。</string>
     <string name="pd_crash_restore">載入自動存檔</string>
     <string name="pd_crash_no_mods">僅核心模組</string>
     <string name="pd_crash_mem_title">手機記憶體不足</string>
@@ -1362,6 +1432,8 @@
     <string name="pd_dl_starting">正在開始…</string>
     <string name="pd_dl_game_ready">RimWorld 可以玩了</string>
     <string name="pd_dl_tap_to_play">點選開始遊戲</string>
+    <string name="pd_dl_paused">下載已暫停</string>
+    <string name="pd_dl_paused_meta">開啟 Rimverse 繼續</string>
     <string name="pd_dl_mods">正在下載模組</string>
     <string name="pd_dl_mods_ready">模組已就緒</string>
     <string name="pd_dl_installing">正在放入遊戲</string>
@@ -1417,6 +1489,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s 有更新的版本</string>
     <string name="pd_ms_offer_meta">同樣的模組，仍在持續更新</string>
+    <string name="pd_ms_switch">替換</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="other">替換 %1$d 個模組</item>
     </plurals>
@@ -1427,8 +1500,9 @@
     <string name="pd_ms_sheet_meta">在載入順序中的位置不變。舊版本會被關閉，不會刪除。</string>
     <string name="pd_ms_not_now">以後再說</string>
     <plurals name="pd_ms_switched">
-        <item quantity="other">已替換 %1$s</item>
+        <item quantity="other">已替換 %1$s 個模組</item>
     </plurals>
+    <string name="pd_ms_switched_one">已替換 %1$s</string>
     <string name="pd_ms_undo">復原</string>
     <string name="pd_ms_downloading">正在下載 · %1$d%%</string>
     <string name="pd_ms_waiting">等待下載</string>
@@ -1436,6 +1510,19 @@
     <string name="pd_ms_put_back">無法取得維護版本，已重新啟用 %1$s</string>
     <string name="pd_ms_undone">已恢復為舊版本</string>
     <string name="pd_ms_failed">無法替換。沒有做任何更改。</string>
+    <string name="pd_mv_title_one">%1$s 僅適用於 RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d 個模組不適用於 RimWorld %2$s</string>
+    <string name="pd_mv_meta">你玩的是 RimWorld %1$s。適用於其他版本的模組可能會弄壞選單，或讓新殖民地無法開始。有些仍能使用。</string>
+    <string name="pd_mv_newer">適用於 RimWorld %1$s：%2$s</string>
+    <string name="pd_mv_found">有適用於 RimWorld %1$s 的版本</string>
+    <string name="pd_mv_use_one">使用適用於 RimWorld %1$s 的版本</string>
+    <string name="pd_mv_use_many">使用適用於 RimWorld %1$s 的版本</string>
+    <string name="pd_mv_on_anyway">仍然開啟</string>
+    <string name="pd_mv_on_others">只開啟其他模組</string>
+    <string name="pd_mv_off_one">關閉它</string>
+    <string name="pd_mv_off_many">全部關閉</string>
+    <string name="pd_mv_keep_many">全部保持開啟</string>
+    <string name="pd_mv_added">不適用於 RimWorld %1$s：%2$s。如果出現問題，請先檢查它們。</string>
     <plurals name="pd_mu_title">
         <item quantity="other">%1$d 個模組有可用更新</item>
     </plurals>
@@ -1451,8 +1538,9 @@
     <string name="pd_mu_wait">請等待目前下載完成</string>
     <string name="pd_mu_failed">無法更新 %1$s。原來的版本仍然保留。</string>
     <plurals name="pd_mu_updated">
-        <item quantity="other">已更新 %1$s</item>
+        <item quantity="other">已更新 %1$s 個模組</item>
     </plurals>
+    <string name="pd_mu_updated_one">已更新 %1$s</string>
     <string name="pd_mu_undo_meta">舊版本會保留 3 天</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="other">恢復到之前的版本？</item>
@@ -1466,8 +1554,9 @@
     <string name="pd_set_auto_mods">自動更新模組</string>
     <string name="pd_set_auto_mods_sub">連線 Wi-Fi 時，在開啟應用時進行。3 天內可在模組頁面復原。</string>
     <plurals name="pd_mm_title">
-        <item quantity="other">%1$s 已啟用，但不在這台手機上</item>
+        <item quantity="other">%1$s 個模組已啟用，但不在這台手機上</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s 已啟用，但不在這台手機上</string>
     <plurals name="pd_mm_short">
         <item quantity="other">%1$d 個模組已啟用但缺失</item>
     </plurals>
@@ -1673,6 +1762,8 @@
     <string name="pd_upd_failed">更新沒有下載完。請稍後再試。</string>
     <string name="pd_set_updates">檢查更新</string>
     <string name="pd_set_updates_meta">開啟應用程式時，最多每 2 小時一次</string>
+    <string name="pd_set_our_phone">測試手機</string>
+    <string name="pd_set_our_phone_meta">它傳送的內容與玩家分開統計</string>
     <string name="pd_set_beta">取得測試版更新</string>
     <string name="pd_set_beta_meta">搶先體驗新內容</string>
     <string name="pd_link_discord_beta">測試版聊天和新聞</string>

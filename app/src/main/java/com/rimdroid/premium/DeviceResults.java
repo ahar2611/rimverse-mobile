@@ -111,27 +111,73 @@ public final class DeviceResults {
     /** Frame-rate record of one game session. Fed once a second by ClrActivity while in a colony. */
     public static final class Session {
         private final long id = System.currentTimeMillis();
-        private final int[] perSecond = new int[301];   // seconds spent at each frame rate (0..300)
-        private int seconds;
-        private long frames;
+        private final Rate own = new Rate(), eased = new Rate();
+        private int seconds;   // all of them, the paused ones too
         private long lastFrames = -1, lastMs;
         private long stutters, lastStutters = -1;
 
         /**
-         * Call about once a second with the engine's frame count and its count of frames that took
-         * over 100 ms (-1 when unknown); {@code inColony} false skips the menus.
+         * What the game ran at in the last second: the preset's own frame rate, Battery's because it eased
+         * off (battery low, phone hot), or the screen's slowest because it was paused. Only the first says how
+         * the phone copes with the preset: a Balanced player who pauses half the time would look like 45 fps.
          */
-        public boolean tick(long frameCount, long stutterCount, boolean inColony) {
+        public static final int OWN = 0, EASED = 1, PAUSED = 2;
+
+        /** The seconds of one kind, by frame rate. */
+        private static final class Rate {
+            final int[] perSecond = new int[301];   // seconds spent at each frame rate (0..300)
+            int seconds;
+            long frames;
+
+            void add(int fps, long drawn) {
+                perSecond[Math.max(0, Math.min(300, fps))]++;
+                seconds++;
+                frames += drawn;
+            }
+
+            /** The frame rate the slowest share {@code p} of seconds stayed under (1% low). */
+            double percentile(double p) {
+                int target = (int) Math.floor(seconds * p);
+                int seen = 0;
+                for (int fps = 0; fps < perSecond.length; fps++) {
+                    seen += perSecond[fps];
+                    if (seen > target) return fps;
+                }
+                return 0;
+            }
+        }
+
+        void count(int fps, long drawn, int ranAt) {
+            seconds++;
+            if (ranAt != PAUSED) (ranAt == EASED ? eased : own).add(fps, drawn);
+        }
+
+        /**
+         * The game's frame rate, from the seconds at the preset's own rate. Were there under 30 of them, from
+         * those it eased off in, and then Battery is what ran. Neither (paused nearly all the time): none.
+         */
+        void rates(JsonObject o, String preset) {
+            Rate r = own.seconds >= 30 ? own : eased.seconds >= 30 ? eased : null;
+            if (r != null) {
+                o.addProperty("fpsAvg", Math.round(r.frames * 10.0 / r.seconds) / 10.0);
+                o.addProperty("fps1Low", r.percentile(0.01));
+            }
+            o.addProperty("preset", cap(r == eased ? PerfPreset.BATTERY : preset));
+        }
+
+        /**
+         * Call about once a second with the engine's frame count and its count of frames that took
+         * over 100 ms (-1 when unknown); {@code inColony} false skips the menus. {@code ranAt} is
+         * {@link #OWN}, {@link #EASED} or {@link #PAUSED}.
+         */
+        public boolean tick(long frameCount, long stutterCount, boolean inColony, int ranAt) {
             long now = android.os.SystemClock.elapsedRealtime();
             boolean counted = false;
             if (frameCount >= 0 && lastFrames >= 0 && inColony) {
                 double dt = (now - lastMs) / 1000.0;
                 if (dt > 0.5 && dt < 3) {
                     long d = frameCount - lastFrames;
-                    int fps = (int) Math.max(0, Math.min(300, Math.round(d / dt)));
-                    perSecond[fps]++;
-                    seconds++;
-                    frames += d;
+                    count((int) Math.max(0, Math.min(300, Math.round(d / dt))), d, ranAt);
                     if (stutterCount >= 0 && lastStutters >= 0) stutters += Math.max(0, stutterCount - lastStutters);
                     counted = true;
                 }
@@ -251,18 +297,17 @@ public final class DeviceResults {
             if (seconds < 30) return;
             JsonObject o = new JsonObject();
             o.addProperty("session", id);
-            o.addProperty("fpsAvg", Math.round(frames * 10.0 / seconds) / 10.0);
-            o.addProperty("fps1Low", percentile(0.01));
+            o.addProperty("appVersion", appVersion());
+            // X8: with the preset that ran, so the weekly phone ranking compares like with like.
+            try {
+                rates(o, PerfPreset.effective(c));
+                o.addProperty("presetSource", PerfPreset.source(c));
+            } catch (Throwable ignored) { }
             // Frames of over 100 ms per minute: the hitches a per-second frame rate averages away.
             o.addProperty("stuttersPerMin", Math.round(stutters * 600.0 / seconds) / 10.0);
             // X9: where they happened (screen tags from the mod; an older mod names none, so no field).
             JsonArray byScreen = topScreens();
             if (byScreen != null) o.add("stuttersByScreen", byScreen);
-            // X8: the preset that ran, so the weekly phone ranking compares like with like.
-            try {
-                o.addProperty("preset", cap(PerfPreset.effective(c)));
-                o.addProperty("presetSource", PerfPreset.source(c));
-            } catch (Throwable ignored) { }
             o.addProperty("sessionMin", seconds / 60);
             SpeedupTrial.Turn tried = turn;
             if (tried != null) o.add("trial", SpeedupTrial.object(tried, can, paced, onBeat));
@@ -304,17 +349,6 @@ public final class DeviceResults {
             } catch (Throwable t) {
                 Log.w(TAG, "session record not written", t);
             }
-        }
-
-        /** The frame rate the slowest share {@code p} of seconds stayed under (1% low). */
-        private double percentile(double p) {
-            int target = (int) Math.floor(seconds * p);
-            int seen = 0;
-            for (int fps = 0; fps < perSecond.length; fps++) {
-                seen += perSecond[fps];
-                if (seen > target) return fps;
-            }
-            return 0;
         }
     }
 
@@ -421,6 +455,7 @@ public final class DeviceResults {
         if (end == null || end.isEmpty()) return null;
         JsonObject o = new JsonObject();
         o.addProperty("session", System.currentTimeMillis());
+        o.addProperty("appVersion", CrashWatch.ranIn());
         o.addProperty("sessionMin", 0);
         try {
             o.addProperty("preset", cap(PerfPreset.effective(c)));
@@ -507,10 +542,12 @@ public final class DeviceResults {
 
     /** The last colony session's frame rate, kept for "Copy phone + FPS" (the record itself is sent and deleted). */
     private static void keepLastGame(JsonObject s) {
-        if (!s.has("fpsAvg")) return;
+        boolean timed = s.has("fpsAvg");   // not when it was paused nearly all the time (Session.rates)
+        if (!timed && (!s.has("sessionMin") || s.get("sessionMin").getAsInt() == 0)) return;
         StringBuilder sb = new StringBuilder("last game ");
         if (s.has("sessionMin")) sb.append(s.get("sessionMin").getAsInt()).append(" min: ");
-        sb.append(Math.round(s.get("fpsAvg").getAsDouble())).append(" fps avg");
+        if (timed) sb.append(Math.round(s.get("fpsAvg").getAsDouble())).append(" fps avg");
+        else sb.append("mostly paused");
         if (s.has("fps1Low")) sb.append(", 1% low ").append(Math.round(s.get("fps1Low").getAsDouble()));
         if (s.has("stuttersPerMin")) sb.append(", ").append(s.get("stuttersPerMin").getAsDouble()).append(" stutters/min");
         String most = mostStutters(s);
@@ -519,7 +556,7 @@ public final class DeviceResults {
         if (s.has("modsCount")) sb.append(", ").append(s.get("modsCount").getAsInt()).append(" mods");
         int low = s.has("fps1Low") ? (int) Math.round(s.get("fps1Low").getAsDouble()) : -1;
         prefs().edit().putString(KEY_LAST_GAME, sb.toString()).putString(KEY_LAST_SESSION, s.toString())
-                .putString(KEY_LAST_FPS, (s.has("session") ? s.get("session").getAsLong() : 0) + ","
+                .putString(KEY_LAST_FPS, !timed ? "" : (s.has("session") ? s.get("session").getAsLong() : 0) + ","
                         + Math.round(s.get("fpsAvg").getAsDouble()) + "," + low + ","
                         + (s.has("sessionMin") ? s.get("sessionMin").getAsInt() : 0) + ","
                         + (s.has("preset") ? s.get("preset").getAsString() : ""))
@@ -676,11 +713,34 @@ public final class DeviceResults {
     /** True when a result is waiting to go (the job keeps retrying while this holds). */
     static boolean waiting(Context c) { return mayGo() && sessionFile(c).isFile(); }
 
+    /** This app, as results and reports name it: "0.4.0-beta.5 (405)". */
+    static String appVersion() { return BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")"; }
+
+    /**
+     * The app version a game ran in. Its result can wait on the phone through an update (two games of beta 4
+     * went out as beta 5's first ones), so the record names it. One from before it did, and from before the
+     * last update, is of some earlier version nobody noted: null.
+     */
+    static String ranIn(JsonObject session, long updated, String now) {
+        if (session.has("appVersion")) return session.get("appVersion").getAsString();
+        return idOf(session) != 0 && idOf(session) < updated ? null : now;
+    }
+
+    /** When this version was installed, 0 if the phone doesn't say. */
+    private static long updatedAt(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     /** What would be sent, phone details included: shown by "What gets shared". */
     static JsonObject payload(Context c, JsonObject session) {
         JsonObject o = new JsonObject();
-        o.addProperty("installId", ReportSender.installId());
-        o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
+        OurPhone.sign(c, o);
+        String app = ranIn(session, updatedAt(c), appVersion());
+        if (app != null) o.addProperty("appVersion", app);
         if (session.has("modVersion")) o.add("modVersion", session.get("modVersion"));
         if (session.has("gameVersion")) o.add("gameVersion", session.get("gameVersion"));
         // Beta players' results are the ones that confirm a new game build (rimverse-bot's betaClean).
