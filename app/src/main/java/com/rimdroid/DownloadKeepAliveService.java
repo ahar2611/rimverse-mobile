@@ -1,5 +1,7 @@
 package com.rimdroid;
 
+import android.app.Activity;
+import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -7,6 +9,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
 
@@ -180,10 +183,26 @@ public class DownloadKeepAliveService extends Service {
         foreground = false;
         synchronized (DownloadKeepAliveService.class) { cutOff = text; }
         note(this, getString(R.string.pd_dl_paused), getString(R.string.pd_dl_paused_meta));
+        getApplication().unregisterActivityLifecycleCallbacks(BACK);   // never twice
+        getApplication().registerActivityLifecycleCallbacks(BACK);
     }
 
+    /** Waits for whichever of our screens comes first. */
+    private static final Application.ActivityLifecycleCallbacks BACK = new Application.ActivityLifecycleCallbacks() {
+        @Override public void onActivityResumed(Activity a) {
+            a.getApplication().unregisterActivityLifecycleCallbacks(this);
+            onScreen(a.getApplicationContext());
+        }
+        @Override public void onActivityCreated(Activity a, Bundle b) {}
+        @Override public void onActivityStarted(Activity a) {}
+        @Override public void onActivityPaused(Activity a) {}
+        @Override public void onActivityStopped(Activity a) {}
+        @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+        @Override public void onActivityDestroyed(Activity a) {}
+    };
+
     /** The app is on the screen again, which gives it new time in the background: carry on as before. */
-    public static void onScreen(Context ctx) {
+    private static void onScreen(Context ctx) {
         String text;
         synchronized (DownloadKeepAliveService.class) {
             text = cutOff;

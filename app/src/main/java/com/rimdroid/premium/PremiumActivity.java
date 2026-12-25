@@ -357,7 +357,6 @@ public class PremiumActivity extends AppCompatActivity {
         super.onResume();
         live = new java.lang.ref.WeakReference<>(this);
         resumedAt = android.os.SystemClock.uptimeMillis();
-        com.rimdroid.DownloadKeepAliveService.onScreen(getApplicationContext());
         int icon = AppIcon.mipmap(this, AppIcon.current(this));
         android.widget.ImageView brand = findViewById(R.id.pd_brand_icon);
         if (brand != null && icon != 0) brand.setImageResource(icon);
