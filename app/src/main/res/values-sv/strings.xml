@@ -879,6 +879,27 @@
         <item quantity="one">%d modd på · laddningsordning sorterad, inga konflikter</item>
         <item quantity="other">%d moddar på · laddningsordning sorterad, inga konflikter</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laddningsordning: %d modd på fel plats</item>
+        <item quantity="other">Laddningsordning: %d moddar på fel plats</item>
+    </plurals>
+    <string name="pd_lo_meta">Spelet laddar dina moddar uppifrån och ner. Rimverse sorterar dem efter skaparnas regler och regler som spelare delar.</string>
+    <string name="pd_lo_then">Efter sortering</string>
+    <string name="pd_lo_game">RimWorld och dina expansioner</string>
+    <string name="pd_lo_free">Ingen regel, behåller sin plats</string>
+    <string name="pd_lo_late">Så sent som möjligt</string>
+    <string name="pd_lo_early">Så tidigt som möjligt</string>
+    <string name="pd_lo_after">Efter %1$s</string>
+    <string name="pd_lo_before">Före %1$s</string>
+    <string name="pd_lo_needs">behöver den</string>
+    <string name="pd_lo_needed">den behöver den här modden</string>
+    <string name="pd_lo_author">skaparen ber om det</string>
+    <string name="pd_lo_other_author">den andra moddens skapare ber om det</string>
+    <string name="pd_lo_players">en regel som spelare delar</string>
+    <string name="pd_lo_pair">%1$s före %2$s</string>
+    <string name="pd_lo_left_out">Utelämnade, en annan regel säger motsatsen</string>
+    <string name="pd_lo_sort">Sortera nu</string>
+    <string name="pd_lo_done">Laddningsordningen är sorterad</string>
     <string name="pd_m_none_on">Alla moddar är av</string>
     <string name="pd_m_missing">Saknas: %1$s</string>
     <string name="pd_m_incompatible">Fungerar inte tillsammans: %1$s</string>

@@ -879,6 +879,27 @@
         <item quantity="one">%d mod bekapcsolva · betöltési sorrend rendezve, nincs ütközés</item>
         <item quantity="other">%d mod bekapcsolva · betöltési sorrend rendezve, nincs ütközés</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Betöltési sorrend: %d mod rossz helyen van</item>
+        <item quantity="other">Betöltési sorrend: %d mod rossz helyen van</item>
+    </plurals>
+    <string name="pd_lo_meta">A játék fentről lefelé tölti be a modokat. A Rimverse a készítőik szabályai és a játékosok megosztott szabályai szerint rendezi őket.</string>
+    <string name="pd_lo_then">Rendezés után</string>
+    <string name="pd_lo_game">RimWorld és a kiegészítőid</string>
+    <string name="pd_lo_free">Nincs rá szabály, a helyén marad</string>
+    <string name="pd_lo_late">A lehető legkésőbb</string>
+    <string name="pd_lo_early">A lehető legkorábban</string>
+    <string name="pd_lo_after">Ez után: %1$s</string>
+    <string name="pd_lo_before">Ez előtt: %1$s</string>
+    <string name="pd_lo_needs">szüksége van rá</string>
+    <string name="pd_lo_needed">annak szüksége van erre a modra</string>
+    <string name="pd_lo_author">a készítője kéri</string>
+    <string name="pd_lo_other_author">a másik mod készítője kéri</string>
+    <string name="pd_lo_players">játékosok megosztott szabálya</string>
+    <string name="pd_lo_pair">%1$s, utána %2$s</string>
+    <string name="pd_lo_left_out">Kihagyva, egy másik szabály az ellenkezőjét mondja</string>
+    <string name="pd_lo_sort">Rendezés most</string>
+    <string name="pd_lo_done">Betöltési sorrend rendezve</string>
     <string name="pd_m_none_on">Minden mod ki van kapcsolva</string>
     <string name="pd_m_missing">Hiányzik: %1$s</string>
     <string name="pd_m_incompatible">Nem működnek együtt: %1$s</string>

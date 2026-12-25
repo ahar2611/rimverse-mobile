@@ -333,6 +333,27 @@
         <item quantity="one">%d mod activo · orden de carga ordenado, sin conflictos</item>
         <item quantity="other">%d mods activos · orden de carga ordenado, sin conflictos</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Orden de carga: %d mod fuera de su sitio</item>
+        <item quantity="other">Orden de carga: %d mods fuera de su sitio</item>
+    </plurals>
+    <string name="pd_lo_meta">El juego carga tus mods de arriba abajo. Rimverse los ordena según las reglas de sus autores y las que comparten los jugadores.</string>
+    <string name="pd_lo_then">Después de ordenar</string>
+    <string name="pd_lo_game">RimWorld y tus expansiones</string>
+    <string name="pd_lo_free">Sin regla, se queda en su sitio</string>
+    <string name="pd_lo_late">Lo más tarde posible</string>
+    <string name="pd_lo_early">Lo antes posible</string>
+    <string name="pd_lo_after">Después de %1$s</string>
+    <string name="pd_lo_before">Antes de %1$s</string>
+    <string name="pd_lo_needs">lo necesita</string>
+    <string name="pd_lo_needed">ese mod necesita este</string>
+    <string name="pd_lo_author">lo pide su autor</string>
+    <string name="pd_lo_other_author">lo pide el autor del otro mod</string>
+    <string name="pd_lo_players">regla que comparten los jugadores</string>
+    <string name="pd_lo_pair">%1$s antes de %2$s</string>
+    <string name="pd_lo_left_out">Descartadas, otra regla dice lo contrario</string>
+    <string name="pd_lo_sort">Ordenar ahora</string>
+    <string name="pd_lo_done">Orden de carga ordenado</string>
     <string name="pd_m_none_on">Todos los mods están inactivos</string>
     <string name="pd_m_missing">Faltan: %1$s</string>
     <string name="pd_m_incompatible">No funcionan juntos: %1$s</string>

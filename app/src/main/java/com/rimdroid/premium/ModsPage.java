@@ -258,8 +258,9 @@ final class ModsPage {
         View statusText = status.findViewWithTag("status");
         if (port && statusText instanceof TextView) PdUi.capScale((TextView) statusText, 13, 1.3f);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
-        slp.topMargin = PdUi.dp(c, 12);
-        slp.setMarginStart(PdUi.dp(c, 6));
+        // A line one can tap (the load order), so it is as high as a finger; the room comes out of the gaps around it.
+        status.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 10), PdUi.dp(c, 6), PdUi.dp(c, port ? 10 : 8));
+        slp.topMargin = PdUi.dp(c, 2);
         left.addView(status, slp);
         // A small phone on its side: an even split, so the two buttons keep their labels whole.
         boolean small = c.getResources().getConfiguration().screenWidthDp < 720;
@@ -290,7 +291,7 @@ final class ModsPage {
         slimOffer = port || folderLayout;
         if (port) {
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, -2);
-            olp.topMargin = PdUi.dp(c, 14);
+            olp.topMargin = PdUi.dp(c, 4);
             main.addView(offerCard, olp);
         }
 
@@ -306,7 +307,7 @@ final class ModsPage {
             TextView hint = PdUi.text(c, c.getString(R.string.pd_m_add_meta), 13, 400, PdUi.MUTED);
             hint.setLineSpacing(PdUi.dp(c, 2), 1f);
             LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(-1, -2);
-            hlp.topMargin = PdUi.dp(c, 18);
+            hlp.topMargin = PdUi.dp(c, 8);
             hlp.setMarginStart(PdUi.dp(c, 6));
             // A large system font: the two buttons already say it, and the list keeps the room.
             if (!PdUi.bigText(c)) main.addView(hint, hlp);
@@ -2042,7 +2043,7 @@ final class ModsPage {
 
     private void setStatus(State s) {
         String text;
-        boolean good;
+        boolean good, order = false;
         int on = 0;
         for (ModList.Mod m : s.mods) if (s.active.contains(m.packageId)) on++;
         if (s.running) {
@@ -2059,9 +2060,16 @@ final class ModsPage {
         } else if (s.sorted != null && !s.sorted.incompatible.isEmpty()) {
             text = c.getString(R.string.pd_m_incompatible, s.sorted.incompatible.get(0));
             good = false;
+        } else if (s.sorted != null && !s.sorted.movers.isEmpty()) {
+            // The game's own mod screen, a save's mods or newer rules: the list isn't in the order the rules ask for.
+            int n = s.sorted.movers.size();
+            text = c.getResources().getQuantityString(R.plurals.pd_lo_out, n, n);
+            good = false;
+            order = true;
         } else {
             text = c.getResources().getQuantityString(R.plurals.pd_m_sorted_n, on, on);
             good = true;
+            order = s.sorted != null;
         }
         // Rebuilt rather than edited: the leading mark changes between a check and a dot.
         LinearLayout fresh = PdUi.status(c, text, good);
@@ -2071,7 +2079,44 @@ final class ModsPage {
             fresh.removeViewAt(0);
             status.addView(v);
         }
+        if (order) {
+            TextView chev = PdUi.text(c, "›", 18, 400, PdUi.FAINT);
+            chev.setPadding(PdUi.dp(c, 8), 0, PdUi.dp(c, 2), PdUi.dp(c, 2));
+            chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            status.addView(chev);
+            status.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 12));
+            status.setOnClickListener(v -> showOrder());
+        } else {
+            status.setBackground(null);
+            status.setOnClickListener(null);
+        }
+        status.setClickable(order);
         status.setVisibility(View.VISIBLE);
+    }
+
+    /** The mods in load order, each with the rule that puts it there. */
+    private void showOrder() {
+        State s = last;
+        if (s == null || s.sorted == null) return;
+        LoadOrderSheet.show(host, s.sorted, s.byId, s.editable ? () -> sortNow(s) : null);
+    }
+
+    /** Sorts the list as it stands now, with a way back. */
+    private void sortNow(State s) {
+        Context app = c.getApplicationContext();
+        WRITES.execute(() -> {
+            List<String> order = ModList.activeOrder(s.dir);
+            boolean ok = order != null
+                    && ModList.writeOrder(s.dir, ModSorter.sort(order, s.byId, CommunityRules.load(app)).order);
+            GameInstance gi = host.instance();
+            State next = gi == null ? null : load(app, gi);
+            host.runOnUiThread(() -> {
+                if (host.isFinishing()) return;
+                if (next != null) fill(next);
+                if (!ok) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
+                else showUndo(c.getString(R.string.pd_lo_done), () -> putOrderBack(s.dir, order), null);
+            });
+        });
     }
 
     private void showActions(View anchor, State s, ModList.Mod m) {
@@ -2821,6 +2866,8 @@ final class ModsPage {
         Sheet sh = new Sheet(host, c.getString(R.string.pd_ml_menu_title));
         if (gi != null && FindMod.possible(gi))
             sh.item(R.drawable.ic_pd_search, c.getString(R.string.pd_find_title), () -> FindMod.open(host, gi));
+        if (last != null && last.sorted != null)
+            sh.item(R.drawable.ic_pd_s_order, c.getString(R.string.mods_sort_title), this::showOrder);
         sh.item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
                 // A mod or an expansion the player has as a ZIP (from GOG, a PC, a friend): the install page.
                 .item(R.drawable.ic_pd_s_archive, c.getString(R.string.pd_m_add_file), this::addFromFile)
