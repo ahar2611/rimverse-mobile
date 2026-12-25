@@ -17,8 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: idwide, script: walk, run: "51777521448", steps: "id:wide:1.0;fr:wide:1.0;hu:wide:1.0;ca:wide:1.0", api: "35" }
-          - { part: a11b, script: old, run: "51777607155", steps: "actions", api: "30" }
+          - { part: wide1, script: walk, run: "51777521448", steps: "cs:wide:1.0;es:wide:1.0;ja:wide:1.0;pl:wide:1.0;sk:wide:1.0;zh-CN:wide:1.0", api: "35" }
+          - { part: wide2, script: walk, run: "51777521448", steps: "da:wide:1.0;et:wide:1.0;ko:wide:1.0;pt-BR:wide:1.0;sv:wide:1.0;zh-TW:wide:1.0", api: "35" }
+          - { part: wide3, script: walk, run: "51777521448", steps: "de:wide:1.0;fi:wide:1.0;nb:wide:1.0;ro:wide:1.0;tr:wide:1.0", api: "35" }
+          - { part: wide4, script: walk, run: "51777521448", steps: "el:wide:1.0;it:wide:1.0;nl:wide:1.0;ru:wide:1.0;uk:wide:1.0", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
