@@ -300,6 +300,8 @@ final class ModsPage {
         float cap = port ? 1.3f : 99f;
         TextView browse = PdUi.fitOneLine(PdUi.capScale(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)), 15, cap));
         TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
+        // What each label needs at its full size (fitOneLine shrinks it later on).
+        float browseNeeds = need(browse), pasteNeeds = need(paste);
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         landBar = null;
         portAdd = null;
@@ -311,13 +313,7 @@ final class ModsPage {
             hlp.setMarginStart(PdUi.dp(c, 6));
             // A large system font: the two buttons already say it, and the list keeps the room.
             if (!PdUi.bigText(c)) main.addView(hint, hlp);
-            LinearLayout bar = new LinearLayout(c);
-            bar.setOrientation(LinearLayout.HORIZONTAL);
-            bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
-            bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, h, 1f);
-            plp.setMarginStart(PdUi.dp(c, 10));
-            bar.addView(paste, plp);
+            LinearLayout bar = new PairBar(c, h, PdUi.dp(c, 10), 0.5f, browse, () -> browseNeeds, paste, () -> pasteNeeds);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
             blp.topMargin = PdUi.dp(c, 12);
             main.addView(bar, blp);
@@ -342,19 +338,16 @@ final class ModsPage {
                 right.addView(info, new LinearLayout.LayoutParams(-1, -2));
             }
             right.addView(new View(c), new LinearLayout.LayoutParams(1, 0, 1f));
-            LinearLayout bar = new LinearLayout(c);
-            bar.setOrientation(folderLayout ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-            bar.setBaselineAligned(false);   // else the two labels' baselines push one button down
+            LinearLayout bar;
             if (folderLayout) {
+                bar = new LinearLayout(c);
+                bar.setOrientation(LinearLayout.VERTICAL);
                 bar.addView(browse, new LinearLayout.LayoutParams(-1, h));
                 LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, h);
                 plp.topMargin = PdUi.dp(c, 10);
                 bar.addView(paste, plp);
             } else {
-                bar.addView(browse, new LinearLayout.LayoutParams(0, h, 1f));
-                LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, h, 1f);
-                plp.setMarginStart(PdUi.dp(c, 10));
-                bar.addView(paste, plp);
+                bar = new PairBar(c, h, PdUi.dp(c, 10), 0.5f, browse, () -> browseNeeds, paste, () -> pasteNeeds);
             }
             right.addView(bar, new LinearLayout.LayoutParams(-1, -2));
             // Ticking mods: the actions take the buttons' place.
@@ -2924,6 +2917,12 @@ final class ModsPage {
         List<ModListLink.Entry> list = ModListLink.parse(text);
         if (list == null) { host.say(c.getString(R.string.pd_ml_bad_link), Haptics.WARNING); return; }
         new ModListSheet(host, list, this::refresh).show();
+    }
+
+    /** The width a button's label needs on one line, its sides included. */
+    private static float need(TextView button) {
+        return button.getPaddingLeft() + button.getPaddingRight() + 2
+                + button.getPaint().measureText(button.getText().toString());
     }
 
     private void pasteLink() {
