@@ -1458,6 +1458,19 @@
     <string name="pd_ms_put_back">관리되는 버전을 받지 못해서 %1$s을(를) 다시 켰어요</string>
     <string name="pd_ms_undone">옛 버전으로 돌아갔어요</string>
     <string name="pd_ms_failed">바꾸지 못했어요. 아무것도 바뀌지 않았어요.</string>
+    <string name="pd_mv_title_one">%1$s은(는) RimWorld %2$s 전용이에요</string>
+    <string name="pd_mv_title_many">모드 %1$d개가 RimWorld %2$s용이 아니에요</string>
+    <string name="pd_mv_meta">지금 RimWorld %1$s을(를) 플레이하고 있어요. 다른 버전용 모드는 메뉴를 망가뜨리거나 새 정착지를 시작하지 못하게 할 수 있어요. 그래도 작동하는 모드도 있어요.</string>
+    <string name="pd_mv_newer">RimWorld %1$s용: %2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s용이 있어요</string>
+    <string name="pd_mv_use_one">RimWorld %1$s용 사용</string>
+    <string name="pd_mv_use_many">RimWorld %1$s용으로 사용</string>
+    <string name="pd_mv_on_anyway">그래도 켜기</string>
+    <string name="pd_mv_on_others">나머지만 켜기</string>
+    <string name="pd_mv_off_one">끄기</string>
+    <string name="pd_mv_off_many">모두 끄기</string>
+    <string name="pd_mv_keep_many">모두 켜 두기</string>
+    <string name="pd_mv_added">RimWorld %1$s용이 아님: %2$s. 문제가 생기면 이것부터 확인하세요.</string>
     <plurals name="pd_mu_title">
         <item quantity="other">모드 업데이트 %1$d개</item>
     </plurals>
