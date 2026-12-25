@@ -1,7 +1,6 @@
 package com.rimdroid.premium;
 
 import android.content.Context;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -299,12 +298,6 @@ final class SettingsPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(PdUi.dp(c, 12), PdUi.dp(c, 12), PdUi.dp(c, 12), PdUi.dp(c, 4));
 
-        LinearLayout strip = new LinearLayout(c);
-        strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setBaselineAligned(false);   // a word that shrank stays centred in its tile
-        int in = PdUi.dp(c, 4);
-        strip.setPadding(in, in, in, in);
-        strip.setBackground(PdUi.rounded(0x0FFFFFFF, 0, c, PdUi.BUTTON_RADIUS));
         TextView head = PdUi.text(c, "", 14, 600, PdUi.TEXT);
         TextView meta = PdUi.text(c, "", 12, 400, PdUi.MUTED);
         meta.setLineSpacing(PdUi.dp(c, 2), 1f);
@@ -315,10 +308,7 @@ final class SettingsPage {
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
             TextView o = PdUi.text(c, c.getString(labels[i]), 14, 700, PdUi.TEXT);
-            // With the largest system font the three still fit: the words shrink before they cut.
             o.setMaxLines(1);
-            o.setAutoSizeTextTypeUniformWithConfiguration(PdUi.dp(c, 9), Math.round(o.getTextSize()), 1,
-                    TypedValue.COMPLEX_UNIT_PX);
             o.setGravity(Gravity.CENTER);
             o.setClickable(true);
             o.setFocusable(true);
@@ -344,10 +334,11 @@ final class SettingsPage {
                 paint[0].run();
             });
             opts[i] = o;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, PdUi.dp(c, 44), 1f);
-            if (i > 0) lp.setMarginStart(PdUi.dp(c, 4));
-            strip.addView(o, lp);
         }
+        int in = PdUi.dp(c, 4), sides = PdUi.dp(c, 12);
+        WordStrip strip = new WordStrip(c, PdUi.dp(c, 44), in, opts, opts, new int[] { sides, sides, sides });
+        strip.setPadding(in, in, in, in);
+        strip.setBackground(PdUi.rounded(0x0FFFFFFF, 0, c, PdUi.BUTTON_RADIUS));
         paint[0] = () -> {
             String sys = PerfPreset.systemPreset(c);
             String cur = sys != null ? sys : PerfPreset.current();

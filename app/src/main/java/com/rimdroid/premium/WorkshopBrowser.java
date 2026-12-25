@@ -1257,7 +1257,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         TextView meta = PdUi.lines(PdUi.text(this, "", 12.5f, 500, PdUi.MUTED), 2);
         meta.setPadding(0, dp(3), 0, 0);
         words.addView(meta);
-        TextView phone = PdUi.lines(PdUi.text(this, "", 12, 600, PdUi.FAINT), 2);
+        // Three lines: a row leaves little room beside its picture on a small phone with large text.
+        TextView phone = PdUi.lines(PdUi.text(this, "", 12, 600, PdUi.FAINT), 3);
         phone.setPadding(0, dp(2), 0, 0);
         words.addView(phone);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
