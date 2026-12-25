@@ -25,7 +25,7 @@ android {
 
     defaultConfig {
         applicationId "com.rimverse.mobile"
-        minSdk = 33
+        minSdk = 30
         targetSdk = 35
         // Betas: versionName "0.4.0-beta.N" with versionCode 400 + N; the full 0.4.0 then takes the
         // next multiple of 10 above them (410), so it installs over every beta (docs/RELEASING.md).

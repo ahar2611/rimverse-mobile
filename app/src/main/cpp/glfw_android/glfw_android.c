@@ -8,7 +8,10 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE   // cpu_set_t and sched_setaffinity (big cores)
 #endif
+// The hint functions came with Android 13: before that they are null, and hint_start leaves them alone.
+#define __ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__ 1
 #include <jni.h>
+#include <android/api-level.h>
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -301,7 +304,7 @@ static void hint_start(void) {
     g_hintTids[g_hintN++] = me;
     if (gt && gt != me) g_hintTids[g_hintN++] = gt;
     hint_threads_priority();
-    APerformanceHintManager* m = APerformanceHint_getManager();
+    APerformanceHintManager* m = android_get_device_api_level() >= 33 ? APerformanceHint_getManager() : NULL;
     g_hint = m ? APerformanceHint_createSession(m, g_hintTids, (size_t)g_hintN, g_hintTargetNs) : NULL;
     g_hintTold = g_hintTargetNs;
     g_hintEfficientTold = 0;

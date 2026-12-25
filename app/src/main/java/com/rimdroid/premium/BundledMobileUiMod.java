@@ -66,7 +66,10 @@ public final class BundledMobileUiMod {
 
     private static String assetText(Context context, String path) {
         try (InputStream in = context.getAssets().open(path)) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();   // readAllBytes: Android 13
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8).trim();
         } catch (Exception e) {
             return null;
         }

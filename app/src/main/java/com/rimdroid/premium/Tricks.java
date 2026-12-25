@@ -65,7 +65,7 @@ public final class Tricks {
 
     /** The speedups the phone list turns off on this phone, by name; empty when there are none. */
     public static Set<String> off(Context c) {
-        try { return off(PhoneClasses.json(c), android.os.Build.SOC_MODEL); }
+        try { return off(PhoneClasses.json(c), DeviceClass.soc()); }
         catch (RuntimeException e) { return Collections.emptySet(); }
     }
 
@@ -89,7 +89,7 @@ public final class Tricks {
                 Log.w(TAG, e.getValue() + " not set: " + x);
             }
         }
-        if (!off.isEmpty()) Log.i(TAG, "off for " + android.os.Build.SOC_MODEL + " (phone list): " + String.join(", ", off));
+        if (!off.isEmpty()) Log.i(TAG, "off for " + DeviceClass.soc() + " (phone list): " + String.join(", ", off));
     }
 
     /** The known speedups this list turns off for this chip. Never throws on a list that doesn't read. */

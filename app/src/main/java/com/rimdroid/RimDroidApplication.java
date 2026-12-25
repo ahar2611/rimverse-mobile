@@ -28,6 +28,7 @@ public class RimDroidApplication extends Application {
         // only take time and memory from a game that is starting. The sound decoder needs none of it.
         String proc = getProcessName();
         boolean mainProcess = (proc == null) || proc.equals(getPackageName());
+        if (mainProcess) com.rimdroid.game.AppLanguage.start(this);
         if (mainProcess) new Thread(() -> {
             RimWorldInstanceSetup.ensureGameFixAssets(RimDroidApplication.this);
             RimWorldInstanceSetup.reconcileExistingInstances(

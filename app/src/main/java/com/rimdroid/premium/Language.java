@@ -1,10 +1,10 @@
 package com.rimdroid.premium;
 
-import android.app.LocaleManager;
 import android.content.Context;
 import android.os.LocaleList;
 
 import com.rimdroid.R;
+import com.rimdroid.game.AppLanguage;
 import com.rimdroid.game.GameLanguage;
 
 import java.util.Locale;
@@ -30,8 +30,7 @@ final class Language {
 
     /** Index into {@link #TAGS} of the language picked in the app, 0 when it follows the phone. */
     static int current(Context c) {
-        LocaleManager lm = c.getSystemService(LocaleManager.class);
-        LocaleList list = lm != null ? lm.getApplicationLocales() : LocaleList.getEmptyLocaleList();
+        LocaleList list = AppLanguage.picked(c);
         if (list.isEmpty()) return 0;
         return indexOf(list.get(0));
     }
@@ -55,8 +54,6 @@ final class Language {
     }
 
     static void set(Context c, int i) {
-        LocaleManager lm = c.getSystemService(LocaleManager.class);
-        if (lm == null) return;
-        lm.setApplicationLocales(i <= 0 ? LocaleList.getEmptyLocaleList() : LocaleList.forLanguageTags(TAGS[i]));
+        AppLanguage.set(c, i <= 0 ? LocaleList.getEmptyLocaleList() : LocaleList.forLanguageTags(TAGS[i]));
     }
 }

@@ -768,7 +768,7 @@ public final class DeviceResults {
             for (String k : new String[] { "menuSec", "colonySec" }) if (session.has(k)) o.add(k, session.get(k));
         // X8 phone classes: the raw chip id, the class it got and the preset and hitches it ran with,
         // for the weekly ranking that tunes phone-classes.json (contract: discord/data-api.md).
-        String soc = android.os.Build.SOC_MODEL;
+        String soc = DeviceClass.soc();
         if (soc != null && !soc.isEmpty()) o.addProperty("soc", soc);
         try { o.addProperty("deviceClass", DeviceClass.name(DeviceClass.get(c)).toUpperCase(java.util.Locale.ROOT)); }
         catch (Throwable ignored) { }

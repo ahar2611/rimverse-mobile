@@ -1,6 +1,5 @@
 package com.rimdroid.game;
 
-import android.app.LocaleManager;
 import android.content.Context;
 import android.os.LocaleList;
 import android.util.Log;
@@ -93,13 +92,11 @@ public final class GameLanguage {
     }
 
     private static LocaleList appLocales(Context c) {
-        LocaleManager lm = c.getSystemService(LocaleManager.class);
-        return lm != null ? lm.getApplicationLocales() : LocaleList.getEmptyLocaleList();
+        return AppLanguage.picked(c);
     }
 
     private static LocaleList systemLocales(Context c) {
-        LocaleManager lm = c.getSystemService(LocaleManager.class);
-        return lm != null ? lm.getSystemLocales() : LocaleList.getDefault();
+        return AppLanguage.phone(c);
     }
 
     /** The launcher's language setting: the one picked in the app, or the phone's. */
@@ -181,10 +178,9 @@ public final class GameLanguage {
                 String want = launcherLanguage(Locale.forLanguageTag(tag));
                 String shown = shownLanguage(app.isEmpty() ? phone : launcherLanguage(app.get(0)));
                 if (!want.equals(shown)) {
-                    LocaleManager lm = c.getSystemService(LocaleManager.class);
-                    if (lm != null) {
+                    {
                         boolean followPhone = want.equals(phone);
-                        lm.setApplicationLocales(followPhone ? LocaleList.getEmptyLocaleList() : LocaleList.forLanguageTags(tag));
+                        AppLanguage.set(c, followPhone ? LocaleList.getEmptyLocaleList() : LocaleList.forLanguageTags(tag));
                         key = followPhone ? "sys:" + sys.get(0).toLanguageTag() : "app:" + Locale.forLanguageTag(tag).toLanguageTag();
                         changed = true;
                         Log.i(TAG, "launcher language follows the game: " + game);
