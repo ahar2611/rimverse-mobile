@@ -1,5 +1,6 @@
 // A made-up game that starts, "loads" and then does what madeup.txt in its folder says. Written for this check.
 //   fails: the loading throws, and the main menu comes up anyway   |  slow: loads in two steps, like a mod with its own progress bar
+//   steps:5,25,60,8: says how far it is like the real mod, that many seconds in each step, then the menu for 12 s
 //   fine: loads, reaches the menu, quits after 8 s                 |  dies: loads, reaches the menu, crashes   |  stays: until it's killed
 // A line "check.a=dies" counts only while that mod is on, "check.a+check.b=fails" only with both; the first line that fits wins.
 // What the launcher handed over goes to madeup-got.txt.
@@ -49,6 +50,23 @@ static class Program
         got.Sort();
         try { File.WriteAllLines("madeup-got.txt", got); } catch { }
         Console.WriteLine("madeup: " + what + ", " + on.Count + " mods");
+
+        if (what.StartsWith("steps:"))
+        {
+            int[] sec = what.Substring(6).Split(',').Select(int.Parse).ToArray();
+            rd_clr_set_mod_bridge_version(5);
+            int all = Math.Max(1, sec.Sum()), gone = 0;
+            for (int step = 0; step < 4; step++)
+                for (int i = 0; i < sec[step]; i++, gone++)
+                {
+                    rd_clr_set_mod_flags(1 | step << 24 | (8 + 90 * gone / all) << 16);
+                    Thread.Sleep(1000);
+                }
+            rd_clr_set_mod_flags(1 | 1 << 10 | 3 << 24 | 100 << 16);
+            Console.WriteLine("madeup: main menu, start done");
+            Thread.Sleep(12000);
+            return 0;
+        }
 
         object loading = new object();
         LongEventHandler.Now(loading);

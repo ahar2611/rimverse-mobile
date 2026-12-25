@@ -17,15 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "shop1", script: wshop, run: "51832763256", steps: "id:up:1.0;id:wide:1.0;id:up:1.3;en:up:1.0;en:wide:1.0;en:up:1.3;de:up:1.0;de:wide:1.0;de:up:1.3", api: "35" }
-          - { part: "shop2", script: wshop, run: "51832763256", steps: "fr:up:1.0;fr:wide:1.0;fr:up:1.3;ru:up:1.0;ru:wide:1.0;ru:up:1.3;es:up:1.0;es:wide:1.0;es:up:1.3", api: "35" }
-          - { part: "shop3", script: wshop, run: "51832763256", steps: "pt-BR:up:1.0;pt-BR:wide:1.0;pt-BR:up:1.3;zh-CN:up:1.0;zh-CN:wide:1.0;zh-CN:up:1.3;ja:up:1.0;ja:wide:1.0;ja:up:1.3", api: "35" }
-          - { part: "shop4", script: wshop, run: "51832763256", steps: "ko:up:1.0;ko:wide:1.0;ko:up:1.3;pl:up:1.0;pl:wide:1.0;pl:up:1.3;it:up:1.0;it:wide:1.0;it:up:1.3", api: "35" }
-          - { part: "shop5", script: wshop, run: "51832763256", steps: "tr:up:1.0;tr:wide:1.0;tr:up:1.3;uk:up:1.0;uk:wide:1.0;uk:up:1.3;cs:up:1.0;cs:wide:1.0;cs:up:1.3", api: "35" }
-          - { part: "shop6", script: wshop, run: "51832763256", steps: "zh-TW:up:1.0;zh-TW:wide:1.0;zh-TW:up:1.3;sk:up:1.0;sk:wide:1.0;sk:up:1.3;hu:up:1.0;hu:wide:1.0;hu:up:1.3", api: "35" }
-          - { part: "shop7", script: wshop, run: "51832763256", steps: "nl:up:1.0;nl:wide:1.0;nl:up:1.3;sv:up:1.0;sv:wide:1.0;sv:up:1.3;nb:up:1.0;nb:wide:1.0;nb:up:1.3", api: "35" }
-          - { part: "shop8", script: wshop, run: "51832763256", steps: "da:up:1.0;da:wide:1.0;da:up:1.3;fi:up:1.0;fi:wide:1.0;fi:up:1.3;el:up:1.0;el:wide:1.0;el:up:1.3", api: "35" }
-          - { part: "shop9", script: wshop, run: "51832763256", steps: "ro:up:1.0;ro:wide:1.0;ro:up:1.3;ca:up:1.0;ca:wide:1.0;ca:up:1.3;et:up:1.0;et:wide:1.0;et:up:1.3", api: "35" }
+          - { part: "slow", script: eta, run: "51833949636", steps: "slow", api: "34" }
+          - { part: "change", script: eta, run: "51833949636", steps: "change", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
