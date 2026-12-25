@@ -8,7 +8,7 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
-  RUN: "51517373966"
+  RUN: "51697546653"
   ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
   look:
@@ -31,7 +31,7 @@ jobs:
       - name: APK
         run: |
           set -euo pipefail
-          for i in $(seq 90); do [ "$(gh api "repos/$REPO/actions/runs/$RUN" --jq .status)" = completed ] && break; sleep 10; done
+          for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$RUN" --jq .status)" = completed ] && break; sleep 10; done
           gh api "repos/$REPO/actions/runs/$RUN/artifacts" --jq '.artifacts[]|"\(.name) \(.size_in_bytes)"'
           ID=$(gh api "repos/$REPO/actions/runs/$RUN/artifacts" --jq '[.artifacts[] | select(.name | test("^Rimverse-Mobile-.*[0-9]$"))][0].id')
           gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/apk.zip"
