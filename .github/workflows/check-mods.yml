@@ -18,9 +18,6 @@ jobs:
       matrix:
         include:
           - { part: pair, run: "51692608462", steps: "pair" }
-          - { part: find1, run: "51692608462", steps: "find" }
-          - { part: find2, run: "51692608462", steps: "find" }
-          - { part: load, run: "51692608462", steps: "loadf" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

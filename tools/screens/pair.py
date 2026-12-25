@@ -3,7 +3,7 @@
 and writes down what the launcher gave it. The player only taps."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-exec(compile(open(os.path.join(HERE, "find.py"), encoding="utf-8").read().split("ap = argparse")[0], "find.py", "exec"))
+exec(compile(open(os.path.join(HERE, "find.py"), encoding="utf-8").read().split("\nap = argparse")[0], "find.py", "exec"))
 
 
 class Pair(Find):
