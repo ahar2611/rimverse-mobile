@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """One-off (D19): two changed settings and one extra switched off are what a report says, no more.
 Reports are built for real and stay in the queue: the report service can't be reached from here."""
-import argparse, json, os, re, sys, time
+import argparse, io, json, os, re, sys, tarfile, tempfile, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check
 from check import Check, GAME
+from standin import GAME as FOLDER
 
 FILE = "Mod_RimWorldMobileUI_MobileUiMod.xml"
 HEAD = "\ufeff<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<SettingsBlock>\n\t<ModSettings Class=\"RimWorldMobileUI.MobileUiSettings\">\n"
@@ -26,6 +27,24 @@ class Changed(Check):
         if not game:
             raise RuntimeError("no game folder")
         self.app("mkdir -p \"%s/Config\"; cat > \"%s/Config/%s\"" % (game, game, FILE), stdin=(HEAD + inner + FOOT).encode("utf-8"))
+
+    def words(self):
+        """The mod's own names for its settings in every language, as the app would unpack them with the mod."""
+        z = zipfile.ZipFile(self.a.apk)
+        inside = "assets/builtinmods/"
+        names = [n for n in z.namelist() if n.startswith(inside + "RimWorldMobileUI/Languages/") and n.endswith("/Keyed/RimverseMobileUI.xml")]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "words.tar")
+            with tarfile.open(path, "w") as tar:
+                for n in names:
+                    t = tarfile.TarInfo(FOLDER + "Mods/" + n[len(inside):])
+                    data = z.read(n)
+                    t.size, t.mode = len(data), 0o644
+                    tar.addfile(t, io.BytesIO(data))
+            self.adb("push", path, "/data/local/tmp/words.tar")
+        self.sh("chmod 644 /data/local/tmp/words.tar")
+        self.app("tar xf /data/local/tmp/words.tar")
+        self.fact("languages the mod brings", len(names))
 
     def form(self, label, what=None):
         """The report form with 'What gets sent' open and the names under it."""
@@ -69,11 +88,13 @@ class Changed(Check):
             if not n:
                 self.new_phone(); self.start(wait=8); self.stop(); self.stand_in()
                 self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
-                self.start(wait=10)   # puts the mod with its translations into the game folder
+                self.start(wait=8)
                 self.stop()
-                self.fact("mod languages", len(self.app("find files -path \"*Languages*\" -name RimverseMobileUI.xml", check=False).split("\n")))
+                self.words()
                 self.settings(PLAIN)
-                self.form("c-%s-untouched" % lang)
+                self.form("c-%s-untouched" % lang, "Nothing is changed here")
+                self.audit("c-send-untouched", ["--es", "press", "pd_rp_send"], "", "form")
+                self.queued("untouched report")
             self.settings(MOVED)
             self.prefs(pd_extra_groups=False)
             self.form("c-" + lang, "The window is too small on my phone")
@@ -82,7 +103,7 @@ class Changed(Check):
                 self.queued("bug report")
                 self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="NATIVE")
                 self.start(wait=9)
-                self.audit("c-crash", ["--es", "press", "pd_crash_send"], "PremiumActivity", "crash card")
+                self.audit("c-crash", ["--es", "press", "pd_crash_not_now"], "PremiumActivity", "crash card")
                 self.queued("crash report")
                 self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
         self.crashes("all")
@@ -92,7 +113,7 @@ ap = argparse.ArgumentParser()
 for k in ("apk", "out", "part", "steps"):
     ap.add_argument("--" + k, required=True)
 a = ap.parse_args()
-a.name, a.motion, a.minutes, a.size, a.density = "c", False, 25, "1080x2340", 420
+a.name, a.motion, a.minutes, a.size, a.density = "c", False, 42, "1080x2340", 420
 c = Changed(a)
 broke = None
 try:

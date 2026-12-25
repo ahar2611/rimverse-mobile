@@ -17,10 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "start1", script: startpic, run: "51835835716", steps: "id:wide:1.0;id:wide:1.3;en:wide:1.0;en:wide:1.3;de:wide:1.0;de:wide:1.3;fr:wide:1.0;fr:wide:1.3;ru:wide:1.0;ru:wide:1.3;es:wide:1.0;es:wide:1.3;pt-BR:wide:1.0;pt-BR:wide:1.3;zh-CN:wide:1.0;zh-CN:wide:1.3;ja:wide:1.0;ja:wide:1.3", api: "34" }
-          - { part: "start2", script: startpic, run: "51835835716", steps: "ko:wide:1.0;ko:wide:1.3;pl:wide:1.0;pl:wide:1.3;it:wide:1.0;it:wide:1.3;tr:wide:1.0;tr:wide:1.3;uk:wide:1.0;uk:wide:1.3;cs:wide:1.0;cs:wide:1.3;zh-TW:wide:1.0;zh-TW:wide:1.3;sk:wide:1.0;sk:wide:1.3;hu:wide:1.0;hu:wide:1.3", api: "34" }
-          - { part: "start3", script: startpic, run: "51835835716", steps: "nl:wide:1.0;nl:wide:1.3;sv:wide:1.0;sv:wide:1.3;nb:wide:1.0;nb:wide:1.3;da:wide:1.0;da:wide:1.3;fi:wide:1.0;fi:wide:1.3;el:wide:1.0;el:wide:1.3;ro:wide:1.0;ro:wide:1.3;ca:wide:1.0;ca:wide:1.3;et:wide:1.0;et:wide:1.3", api: "34" }
-          - { part: "changed", script: changed, run: "51835896605", steps: "en;id;de;ja;ru", api: "34" }
+          - { part: "changed1", script: changed, run: "51837083676", steps: "en;de;ru;pt-BR;ja;pl;tr;cs;sk;nl;nb;fi;ro;et", api: "34" }
+          - { part: "changed2", script: changed, run: "51837083676", steps: "id;fr;es;zh-CN;ko;it;uk;zh-TW;hu;sv;da;el;ca", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
