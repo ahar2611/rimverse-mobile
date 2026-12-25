@@ -38,8 +38,42 @@ class Killed(Find):
         self.start(wait=6)
         self.card(tag + "-launcher")
 
+    def gate(self):
+        """The note "saves are still coming" while the launcher lives, and once Android has closed it."""
+        note = "files/shared/saves-gate"
+        there = lambda: self.app("ls %s 2>/dev/null" % note, check=False).strip() == note
+        for kill in (False, True):
+            self.game("slow")
+            self.tap("Play")
+            t0 = time.time()
+            while not self.alive() and time.time() - t0 < 30:
+                time.sleep(0.2)
+            self.app("mkdir -p files/shared; date > " + note)
+            time.sleep(2)
+            self.fact("launcher %s: note there after 2 s: %s, processes %s" % ("closed" if kill else "kept", there(), sorted(self.pids())))
+            if kill:
+                self.kill = True
+                self.snap("gate-game-2s")
+            seen = []
+            for _ in range(6):
+                time.sleep(0.5)
+                seen.append(there())
+            self.fact("launcher %s: note there in the 3 s after that: %s, game alive %s" % ("closed" if kill else "kept", seen, self.alive()))
+            self.super_snap("gate-" + ("closed" if kill else "kept"))
+            while self.alive() and time.time() - t0 < 60:
+                time.sleep(0.5)
+            self.app("rm -f " + note, check=False)
+            self.start(wait=5)
+        self.crashes("all")
+
+    def super_snap(self, name):
+        LoadFails.snap(self, name)
+
     def run(self):
         self.setup()
+        if self.a.part == "gate":
+            self.gate()
+            return
         for kill in {"kept": (False,), "closed": (True,), "search": ()}[self.a.part]:
             self.kill = kill
             way = "closed" if kill else "kept"
