@@ -608,6 +608,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             inTouch(2, bufferW / 2f, bufferH / 2f);
             inScroll(0, dy);
         }
+        @Override public void leave(int seconds, int mb) {
+            startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
+                    .putExtra("seconds", seconds).putExtra("mb", mb));
+        }
     };
 
     private void endTestRun() {
@@ -951,7 +955,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
             // tools/rimworld17/clrhooks/PerfProbe.cs). Nothing else from that field is applied here.
             try {
-                String raw = gi.settings().getEnvVars();
+                String raw = com.rimdroid.premium.TestRun.env(getIntent(), gi.settings().getEnvVars());
                 if (raw != null) for (String token : raw.trim().split("\\s+")) {
                     int eq = token.indexOf('=');
                     boolean runtime = token.startsWith("DOTNET_") && eq > 7;
