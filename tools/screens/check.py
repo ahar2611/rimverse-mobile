@@ -43,6 +43,8 @@ PAGES = [
     ("workshop-mod", ["--es", "open", "WorkshopBrowser", *GAME, "--el", "item", MOD], "WorkshopBrowser", 2),
     ("workshop-add", ["--es", "press", "pd_wb_add"], "WorkshopBrowser", 1),
     ("steam-page", ["--es", "open", "WorkshopActivity", *GAME], "WorkshopActivity", 1),   # "Open on Steam"
+    # The picture while the game starts, with each of its steps and what it says about the time. Always sideways.
+    *(("start-" + w, ["--es", "start", w], "PremiumActivity", 1) for w in ("very-first", "first", "minutes", "minute", "saves")),
 ]
 
 
@@ -309,8 +311,10 @@ class Check:
         self.start()
         for i, (page, extras, expect, screens) in enumerate(PAGES):
             label = "%s-%s" % (tag, page)
+            if "start" in extras and not self.wide:
+                continue
             if self.audit(label, extras, expect, page):
-                if page in FROM_STEAM or "press" in extras:   # the texts once more when Steam's answer or the sheet is there
+                if page in FROM_STEAM or "press" in extras or "start" in extras:   # the texts once more when all of it is there
                     time.sleep(8 if page in FROM_STEAM else 3)
                     self.audit(label, [], expect, page)
                 else:
