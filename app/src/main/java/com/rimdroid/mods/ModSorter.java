@@ -110,10 +110,6 @@ public final class ModSorter {
                 edge(a, id, after, incoming);
                 rules.add(a, id, By.AUTHOR, false);
             }
-            for (ModList.Dependency d : m.dependencies) {
-                edge(d.packageId, id, after, incoming);
-                rules.add(d.packageId, id, By.NEEDS, false);
-            }
         }
         Map<String, Integer> tier = new HashMap<>();   // 0 as early as possible, 1 normal, 2 as late as possible
         for (String id : ids) {
@@ -140,6 +136,18 @@ public final class ModSorter {
                     edge(prev, id, after, incoming);
                     rules.add(prev, id, By.GAME, false);
                 }
+            }
+        }
+
+        // What a mod needs goes before it, unless the authors' own order says the opposite (Layered Wall Destruction
+        // needs its Additional Patches and asks to load before them).
+        for (String id : ids) {
+            ModList.Mod m = installed.get(id);
+            if (m == null) continue;
+            for (ModList.Dependency d : m.dependencies) {
+                if (!pos.containsKey(d.packageId) || reaches(id, d.packageId, after)) continue;
+                edge(d.packageId, id, after, incoming);
+                rules.add(d.packageId, id, By.NEEDS, false);
             }
         }
 
