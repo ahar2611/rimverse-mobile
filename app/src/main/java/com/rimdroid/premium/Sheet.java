@@ -469,6 +469,12 @@ final class Sheet {
             c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             c.hide(WindowInsetsCompat.Type.systemBars());
             w.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+            // Android 11 forgets the behaviour above when a window's flags change: the first tap in a
+            // sheet then only brought the bars back and never reached the button. The old flags stay.
+            if (android.os.Build.VERSION.SDK_INT < 31)
+                w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         } else {
             d.show();
         }
