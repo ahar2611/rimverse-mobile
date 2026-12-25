@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">A leghosszabb játék egy töltéssel</string>
     <string name="pd_perf_auto_head">Ehhez a telefonhoz választva</string>
     <string name="pd_perf_send">Küldés a fejlesztőknek</string>
-    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló. Csak a fejlesztők látják. Tartsd lenyomva, ha inkább másolnád</string>
+    <string name="pd_perf_send_meta">Telefon, képkockasebesség, módosított beállítások és játéknapló. Csak a fejlesztők látják. Tartsd lenyomva, ha inkább másolnád</string>
     <string name="pd_perf_sending">Küldés…</string>
     <string name="pd_perf_sent">Elküldve. Köszönjük!</string>
     <string name="pd_perf_queued">Nincs kapcsolat. Elmegy, amikor újra online leszel</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Mindent nagyobbra vehetsz a Mobile UI beállításaiban: Megjelenés > UI-méret.</string>
     <string name="pd_stop_lost_meta">Mit kerestél? Egy-két sor sokat segít.</string>
     <string name="pd_crash_send">Küldd el, mi történt</string>
-    <string name="pd_crash_send_meta">A játéknapló és az összeomlás részletei a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
+    <string name="pd_crash_send_meta">A játéknapló, az összeomlás részletei és a módosított beállítások a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
     <string name="pd_set_phone_votes">Telefonos szavazatok a modokon</string>
     <string name="pd_set_app_shortcuts">Alkalmazásikon-parancsikonok</string>

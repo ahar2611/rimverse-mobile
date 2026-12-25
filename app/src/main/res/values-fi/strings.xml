@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Pisin peliaika yhdellä latauksella</string>
     <string name="pd_perf_auto_head">Valittu tälle puhelimelle</string>
     <string name="pd_perf_send">Lähetä kehittäjille</string>
-    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
+    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys, muutetut asetukset ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
     <string name="pd_perf_sending">Lähetetään…</string>
     <string name="pd_perf_sent">Lähetetty. Kiitos!</string>
     <string name="pd_perf_queued">Ei yhteyttä. Se lähtee, kun olet taas verkossa</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Voit suurentaa kaikkea Mobile UI -asetuksista: Ulkoasu > UI:n koko.</string>
     <string name="pd_stop_lost_meta">Mitä etsit? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_crash_send">Lähetä, mitä tapahtui</string>
-    <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät Discordiimme, täydet lokit vain kehittäjille</string>
+    <string name="pd_crash_send_meta">Pelin loki, kaatumisen tiedot ja muutetut asetukset menevät Discordiimme, täydet lokit vain kehittäjille</string>
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
     <string name="pd_set_phone_votes">Puhelinäänet modeista</string>
     <string name="pd_set_app_shortcuts">Sovelluskuvakkeen pikakuvakkeet</string>

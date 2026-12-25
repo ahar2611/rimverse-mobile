@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Més temps de joc per càrrega</string>
     <string name="pd_perf_auto_head">Triat per a aquest telèfon</string>
     <string name="pd_perf_send">Envia als desenvolupadors</string>
-    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc. Només els veuen els desenvolupadors. Mantén premut per copiar-ho</string>
+    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon, configuració canviada i registre del joc. Només els desenvolupadors ho veuen. Mantén premut per copiar-ho</string>
     <string name="pd_perf_sending">Enviant…</string>
     <string name="pd_perf_sent">Enviat. Gràcies!</string>
     <string name="pd_perf_queued">Sense connexió. S\'enviarà quan tornis a estar en línia</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Pots fer-ho tot més gran a la configuració de Mobile UI: Aspecte > Mida de la interfície.</string>
     <string name="pd_stop_lost_meta">Què buscaves? Una o dues frases ajuden molt.</string>
     <string name="pd_crash_send">Envia què ha passat</string>
-    <string name="pd_crash_send_meta">El registre del joc i els detalls de la fallada van al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_crash_send_meta">El registre del joc, els detalls de la fallada i la configuració canviada van al nostre Discord; els registres complets, només als desenvolupadors</string>
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>
     <string name="pd_set_phone_votes">Vots de telèfons als mods</string>
     <string name="pd_set_app_shortcuts">Dreceres de la icona de l\'aplicació</string>

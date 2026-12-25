@@ -989,7 +989,7 @@
     <string name="pd_perf_battery_head">Waktu main terlama per pengisian daya</string>
     <string name="pd_perf_auto_head">Dipilih untuk ponsel ini</string>
     <string name="pd_perf_send">Kirim ke pengembang</string>
-    <string name="pd_perf_send_meta">Ponsel, frame rate, dan log game. Hanya pengembang yang melihatnya. Tahan untuk menyalin saja</string>
+    <string name="pd_perf_send_meta">Ponsel, frame rate, setelan yang diubah, dan log game. Hanya pengembang yang melihatnya. Tahan untuk menyalin saja</string>
     <string name="pd_perf_sending">Mengirim…</string>
     <string name="pd_perf_sent">Terkirim. Terima kasih!</string>
     <string name="pd_perf_queued">Tidak ada koneksi. Akan dikirim saat kamu online lagi</string>
@@ -1415,7 +1415,7 @@
     <string name="pd_stop_small_meta">Kamu bisa memperbesar semuanya di setelan Mobile UI: Penampilan > Ukuran antarmuka.</string>
     <string name="pd_stop_lost_meta">Apa yang kamu cari? Satu atau dua kalimat sangat membantu.</string>
     <string name="pd_crash_send">Kirim apa yang terjadi</string>
-    <string name="pd_crash_send_meta">Log game dan rincian crash masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
+    <string name="pd_crash_send_meta">Log game, rincian crash, dan setelan yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
     <string name="pd_crash_sent">Crash terkirim. Terima kasih!</string>
     <string name="pd_set_phone_votes">Suara ponsel untuk mod</string>
     <string name="pd_set_app_shortcuts">Pintasan ikon aplikasi</string>

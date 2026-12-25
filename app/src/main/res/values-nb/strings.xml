@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Lengst spilletid per lading</string>
     <string name="pd_perf_auto_head">Valgt for denne telefonen</string>
     <string name="pd_perf_send">Send til utviklerne</string>
-    <string name="pd_perf_send_meta">Telefon, bildefrekvens og spillogg. Bare utviklerne ser dem. Hold inne for å kopiere i stedet</string>
+    <string name="pd_perf_send_meta">Telefon, bildefrekvens, endrede innstillinger og spillogg. Bare utviklerne ser dem. Hold inne for å kopiere i stedet</string>
     <string name="pd_perf_sending">Sender…</string>
     <string name="pd_perf_sent">Sendt. Takk!</string>
     <string name="pd_perf_queued">Ingen forbindelse. Det sendes når du er på nett igjen</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Du kan gjøre alt større i Mobile UI-innstillingene: Utseende > UI-størrelse.</string>
     <string name="pd_stop_lost_meta">Hva lette du etter? En linje eller to hjelper mye.</string>
     <string name="pd_crash_send">Send hva som skjedde</string>
-    <string name="pd_crash_send_meta">Spilloggen og krasjdetaljene havner på Discorden vår, de fulle loggene går bare til utviklerne</string>
+    <string name="pd_crash_send_meta">Spilloggen, krasjdetaljene og endrede innstillinger havner på Discorden vår, de fulle loggene går bare til utviklerne</string>
     <string name="pd_crash_sent">Krasjet er sendt. Takk!</string>
     <string name="pd_set_phone_votes">Telefonstemmer på moder</string>
     <string name="pd_set_app_shortcuts">Snarveier på appikonet</string>

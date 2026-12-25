@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Περισσότερο παιχνίδι με μία φόρτιση</string>
     <string name="pd_perf_auto_head">Επιλέχθηκε για αυτό το κινητό</string>
     <string name="pd_perf_send">Αποστολή στους δημιουργούς</string>
-    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ και αρχείο καταγραφής. Τα βλέπουν μόνο οι δημιουργοί. Κράτα πατημένο για αντιγραφή</string>
+    <string name="pd_perf_send_meta">Κινητό, ρυθμός καρέ, αλλαγμένες ρυθμίσεις και αρχείο καταγραφής. Τα βλέπουν μόνο οι δημιουργοί. Κράτα πατημένο για αντιγραφή</string>
     <string name="pd_perf_sending">Αποστολή…</string>
     <string name="pd_perf_sent">Στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_perf_queued">Χωρίς σύνδεση. Θα σταλεί όταν συνδεθείς ξανά</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Μπορείς να τα κάνεις όλα μεγαλύτερα στις ρυθμίσεις Mobile UI: Εμφάνιση > Μέγεθος UI.</string>
     <string name="pd_stop_lost_meta">Τι έψαχνες; Μια δυο γραμμές βοηθούν πολύ.</string>
     <string name="pd_crash_send">Στείλε τι συνέβη</string>
-    <string name="pd_crash_send_meta">Το αρχείο καταγραφής και τα στοιχεία του κρασαρίσματος πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
+    <string name="pd_crash_send_meta">Το αρχείο καταγραφής, τα στοιχεία του κρασαρίσματος και οι αλλαγμένες ρυθμίσεις πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
     <string name="pd_crash_sent">Το κρασάρισμα στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_set_phone_votes">Ψήφοι κινητών για τα mods</string>
     <string name="pd_set_app_shortcuts">Συντομεύσεις εικονιδίου εφαρμογής</string>

@@ -1026,7 +1026,7 @@
     <string name="pd_perf_battery_head">Najdłuższa gra na jednym ładowaniu</string>
     <string name="pd_perf_auto_head">Dobrany do tego telefonu</string>
     <string name="pd_perf_send">Wyślij twórcom</string>
-    <string name="pd_perf_send_meta">Telefon, liczba klatek i log gry. Widzą je tylko twórcy. Przytrzymaj, aby zamiast tego skopiować</string>
+    <string name="pd_perf_send_meta">Telefon, liczba klatek, zmienione ustawienia i log gry. Widzą je tylko twórcy. Przytrzymaj, aby zamiast tego skopiować</string>
     <string name="pd_perf_sending">Wysyłam…</string>
     <string name="pd_perf_sent">Wysłano. Dzięki!</string>
     <string name="pd_perf_queued">Brak połączenia. Wyśle się, gdy wrócisz do sieci</string>
@@ -1470,7 +1470,7 @@
     <string name="pd_stop_small_meta">Wszystko można powiększyć w ustawieniach Mobile UI: Wygląd > Rozmiar interfejsu.</string>
     <string name="pd_stop_lost_meta">Czego brakowało? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_crash_send">Wyślij, co się stało</string>
-    <string name="pd_crash_send_meta">Log gry i szczegóły awarii trafiają na nasz Discord, pełne logi tylko do twórców</string>
+    <string name="pd_crash_send_meta">Log gry, szczegóły awarii i zmienione ustawienia trafiają na nasz Discord, pełne logi tylko do twórców</string>
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>
     <string name="pd_set_phone_votes">Głosy telefonów na mody</string>
     <string name="pd_set_app_shortcuts">Skróty na ikonie aplikacji</string>

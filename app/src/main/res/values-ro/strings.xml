@@ -1005,7 +1005,7 @@
     <string name="pd_perf_battery_head">Cel mai mult joc cu o încărcare</string>
     <string name="pd_perf_auto_head">Ales pentru acest telefon</string>
     <string name="pd_perf_send">Trimite dezvoltatorilor</string>
-    <string name="pd_perf_send_meta">Telefonul, cadrele și jurnalul jocului. Le văd doar dezvoltatorii. Ține apăsat ca să copiezi în schimb</string>
+    <string name="pd_perf_send_meta">Telefonul, cadrele, setările schimbate și jurnalul jocului. Le văd doar dezvoltatorii. Ține apăsat ca să copiezi în schimb</string>
     <string name="pd_perf_sending">Se trimite…</string>
     <string name="pd_perf_sent">Trimis. Mulțumim!</string>
     <string name="pd_perf_queued">Fără conexiune. Pleacă când revii online</string>
@@ -1443,7 +1443,7 @@
     <string name="pd_stop_small_meta">Poți mări totul în setările Mobile UI: Aspect > Mărimea UI.</string>
     <string name="pd_stop_lost_meta">Ce căutai? Un rând sau două ajută mult.</string>
     <string name="pd_crash_send">Trimite ce s-a întâmplat</string>
-    <string name="pd_crash_send_meta">Jurnalul jocului și detaliile închiderii ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
+    <string name="pd_crash_send_meta">Jurnalul jocului, detaliile închiderii și setările schimbate ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>
     <string name="pd_set_phone_votes">Voturi de pe telefoane pentru moduri</string>
     <string name="pd_set_app_shortcuts">Comenzi rapide pe pictograma aplicației</string>

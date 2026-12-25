@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Le plus long temps de jeu par charge</string>
     <string name="pd_perf_auto_head">Choisi pour ce téléphone</string>
     <string name="pd_perf_send">Envoyer aux devs</string>
-    <string name="pd_perf_send_meta">Téléphone, images par seconde et journal du jeu. Seuls les devs les voient. Maintiens pour copier à la place</string>
+    <string name="pd_perf_send_meta">Téléphone, images par seconde, paramètres changés et journal du jeu. Seuls les devs les voient. Maintiens pour copier à la place</string>
     <string name="pd_perf_sending">Envoi…</string>
     <string name="pd_perf_sent">Envoyé. Merci !</string>
     <string name="pd_perf_queued">Pas de connexion. Ça partira quand tu seras de nouveau en ligne</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Tu peux tout agrandir dans les réglages Mobile UI : Apparence > Taille de l\'interface.</string>
     <string name="pd_stop_lost_meta">Que cherchais-tu ? Une ligne ou deux aident beaucoup.</string>
     <string name="pd_crash_send">Envoyer ce qui s\'est passé</string>
-    <string name="pd_crash_send_meta">Le journal du jeu et les détails du plantage vont sur notre Discord, les journaux complets seulement aux devs</string>
+    <string name="pd_crash_send_meta">Le journal du jeu, les détails du plantage et les paramètres changés vont sur notre Discord, les journaux complets seulement aux devs</string>
     <string name="pd_crash_sent">Plantage envoyé. Merci !</string>
     <string name="pd_set_phone_votes">Votes des téléphones sur les mods</string>
     <string name="pd_set_app_shortcuts">Raccourcis de l\'icône de l\'appli</string>
