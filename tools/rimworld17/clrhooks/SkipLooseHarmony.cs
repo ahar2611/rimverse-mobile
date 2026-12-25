@@ -83,7 +83,8 @@ public static class RimDroidSkipLooseHarmony
 
     static readonly HashSet<string> Shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "0MultiplayerAPI", "FloatSubMenu", "IHoldMultipleThings", "LunarLoader", "LogModVersion", "Newtonsoft.Json", "0ModSettingsFramework"
+        "0MultiplayerAPI", "FloatSubMenu", "IHoldMultipleThings", "LunarLoader", "LogModVersion", "Newtonsoft.Json", "0ModSettingsFramework",
+        "AlienRace"
     };
 
     // An assembly of that name is in the game, and it didn't come from this file.
