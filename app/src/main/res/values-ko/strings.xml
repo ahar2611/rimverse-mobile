@@ -619,6 +619,7 @@
     <string name="pd_c_synced">%1$s 동기화됨</string>
     <string name="pd_c_kept_cloud">%1$s (Steam 클라우드 사본)</string>
     <string name="pd_c_kept_phone">%1$s (이 휴대폰의 사본)</string>
+    <string name="pd_c_kept_mods">%1$s (모드 변경 전)</string>
     <string name="pd_cloud_pulling">Steam 클라우드에서 최신 저장 파일을 가져오는 중…</string>
     <string name="pd_cloud_rejected">저장 파일 동기화를 유지하려면 Steam에 다시 로그인하세요</string>
     <plurals name="pd_cloud_pushed">
@@ -864,6 +865,26 @@
     <plurals name="pd_m_sorted_n">
         <item quantity="other">모드 %d개 켬 · 불러오기 순서 정렬됨, 충돌 없음</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="other">불러오기 순서: 모드 %d개의 위치가 맞지 않아요</item>
+    </plurals>
+    <string name="pd_lo_meta">게임은 모드를 위에서 아래로 불러와요. Rimverse는 모드 제작자의 규칙과 플레이어들이 공유한 규칙에 따라 정렬해요.</string>
+    <string name="pd_lo_then">정렬 후</string>
+    <string name="pd_lo_game">RimWorld와 확장팩</string>
+    <string name="pd_lo_free">규칙 없음, 자리 그대로</string>
+    <string name="pd_lo_late">가능한 한 뒤에</string>
+    <string name="pd_lo_early">가능한 한 앞에</string>
+    <string name="pd_lo_after">%1$s 다음</string>
+    <string name="pd_lo_before">%1$s 앞</string>
+    <string name="pd_lo_needs">이 모드에 필요함</string>
+    <string name="pd_lo_needed">그 모드가 이 모드를 필요로 함</string>
+    <string name="pd_lo_author">이 모드 제작자의 요청</string>
+    <string name="pd_lo_other_author">그 모드 제작자의 요청</string>
+    <string name="pd_lo_players">플레이어들이 공유한 규칙</string>
+    <string name="pd_lo_pair">%1$s → %2$s 순서</string>
+    <string name="pd_lo_left_out">다른 규칙과 반대라서 제외됨</string>
+    <string name="pd_lo_sort">지금 정렬</string>
+    <string name="pd_lo_done">불러오기 순서를 정렬했어요</string>
     <string name="pd_m_none_on">모든 모드가 꺼져 있어요</string>
     <string name="pd_m_missing">없음: %1$s</string>
     <string name="pd_m_incompatible">함께 작동하지 않음: %1$s</string>
@@ -1212,10 +1233,12 @@
     <string name="pd_wb_add_both">둘 다 추가</string>
     <string name="pd_wb_add_all_n">%1$d개 모두 추가</string>
     <string name="pd_wb_add_collection_q">이 컬렉션을 추가할까요?</string>
-    <string name="pd_wb_collection_meta">모드 %1$d개를 하나씩 차례로 다운로드해요.</string>
+    <string name="pd_wb_collection_meta">모드 %1$d개. 이미 최신인 모드는 건너뛰어요.</string>
     <string name="pd_wb_added_one">%1$s을(를) 추가했어요. 다음 플레이 때 준비돼요.</string>
     <string name="pd_wb_added_many">모드 %1$d개를 추가했어요. 다음 플레이 때 준비돼요.</string>
     <string name="pd_wb_added_off">추가했어요. 모드에서 켜세요.</string>
+    <string name="pd_wb_current_n">이미 최신: %1$d개</string>
+    <string name="pd_wb_current_all">이미 전부 있고, 최신이에요.</string>
     <string name="pd_wb_queued">%1$s 추가 중…</string>
     <string name="pd_wb_steam_page">Steam의 자체 창작마당 페이지</string>
     <string name="pd_wb_mod_gone">이 모드는 더 이상 창작마당에 없어요.</string>
@@ -1436,6 +1459,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s의 업데이트된 버전</string>
     <string name="pd_ms_offer_meta">같은 모드, 계속 업데이트되고 있어요</string>
+    <string name="pd_ms_switch">바꾸기</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="other">모드 %1$d개 바꾸기</item>
     </plurals>
@@ -1448,6 +1472,7 @@
     <plurals name="pd_ms_switched">
         <item quantity="other">모드 %1$s개를 바꿨어요</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s 모드를 바꿨어요</string>
     <string name="pd_ms_undo">실행 취소</string>
     <string name="pd_ms_downloading">다운로드 중 · %1$d%%</string>
     <string name="pd_ms_waiting">다운로드 대기 중</string>
@@ -1455,6 +1480,19 @@
     <string name="pd_ms_put_back">관리되는 버전을 받지 못해서 %1$s을(를) 다시 켰어요</string>
     <string name="pd_ms_undone">옛 버전으로 돌아갔어요</string>
     <string name="pd_ms_failed">바꾸지 못했어요. 아무것도 바뀌지 않았어요.</string>
+    <string name="pd_mv_title_one">%1$s은(는) RimWorld %2$s 전용이에요</string>
+    <string name="pd_mv_title_many">모드 %1$d개가 RimWorld %2$s용이 아니에요</string>
+    <string name="pd_mv_meta">지금 RimWorld %1$s을(를) 플레이하고 있어요. 다른 버전용 모드는 메뉴를 망가뜨리거나 새 정착지를 시작하지 못하게 할 수 있어요. 그래도 작동하는 모드도 있어요.</string>
+    <string name="pd_mv_newer">RimWorld %1$s용: %2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s용이 있어요</string>
+    <string name="pd_mv_use_one">RimWorld %1$s용 사용</string>
+    <string name="pd_mv_use_many">RimWorld %1$s용으로 사용</string>
+    <string name="pd_mv_on_anyway">그래도 켜기</string>
+    <string name="pd_mv_on_others">나머지만 켜기</string>
+    <string name="pd_mv_off_one">끄기</string>
+    <string name="pd_mv_off_many">모두 끄기</string>
+    <string name="pd_mv_keep_many">모두 켜 두기</string>
+    <string name="pd_mv_added">RimWorld %1$s용이 아님: %2$s. 문제가 생기면 이것부터 확인하세요.</string>
     <plurals name="pd_mu_title">
         <item quantity="other">모드 업데이트 %1$d개</item>
     </plurals>
@@ -1472,6 +1510,7 @@
     <plurals name="pd_mu_updated">
         <item quantity="other">모드 %1$s개를 업데이트했어요</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s 모드를 업데이트했어요</string>
     <string name="pd_mu_undo_meta">이전 버전은 3일 동안 보관돼요</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="other">이전 버전으로 되돌릴까요?</item>
@@ -1487,6 +1526,7 @@
     <plurals name="pd_mm_title">
         <item quantity="other">모드 %1$s개가 켜져 있지만 이 휴대폰에 없어요</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s 모드가 켜져 있지만 이 휴대폰에 없어요</string>
     <plurals name="pd_mm_short">
         <item quantity="other">모드 %1$d개가 켜져 있지만 없어요</item>
     </plurals>

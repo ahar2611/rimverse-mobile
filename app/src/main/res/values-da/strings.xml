@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synkroniseret %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopi fra Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopi)</string>
+    <string name="pd_c_kept_mods">%1$s (før mods blev ændret)</string>
     <string name="pd_cloud_pulling">Henter dine nyeste gemte spil fra Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log ind på Steam igen for at holde dine gemte spil synkroniseret</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod slået til · indlæsningsrækkefølge sorteret, ingen konflikter</item>
         <item quantity="other">%d mods slået til · indlæsningsrækkefølge sorteret, ingen konflikter</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Indlæsningsrækkefølge: %d mod står forkert</item>
+        <item quantity="other">Indlæsningsrækkefølge: %d mods står forkert</item>
+    </plurals>
+    <string name="pd_lo_meta">Spillet indlæser dine mods oppefra og ned. Rimverse sorterer dem efter deres udvikleres regler og regler, som spillere deler.</string>
+    <string name="pd_lo_then">Efter sortering</string>
+    <string name="pd_lo_game">RimWorld og dine udvidelser</string>
+    <string name="pd_lo_free">Ingen regel, beholder sin plads</string>
+    <string name="pd_lo_late">Så sent som muligt</string>
+    <string name="pd_lo_early">Så tidligt som muligt</string>
+    <string name="pd_lo_after">Efter %1$s</string>
+    <string name="pd_lo_before">Før %1$s</string>
+    <string name="pd_lo_needs">har brug for det</string>
+    <string name="pd_lo_needed">det har brug for dette mod</string>
+    <string name="pd_lo_author">udvikleren beder om det</string>
+    <string name="pd_lo_other_author">det andet mods udvikler beder om det</string>
+    <string name="pd_lo_players">en regel, som spillere deler</string>
+    <string name="pd_lo_pair">%1$s før %2$s</string>
+    <string name="pd_lo_left_out">Udeladt, en anden regel siger det modsatte</string>
+    <string name="pd_lo_sort">Sortér nu</string>
+    <string name="pd_lo_done">Indlæsningsrækkefølgen er sorteret</string>
     <string name="pd_m_none_on">Alle mods er slået fra</string>
     <string name="pd_m_missing">Mangler: %1$s</string>
     <string name="pd_m_incompatible">Virker ikke sammen: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Tilføj begge</string>
     <string name="pd_wb_add_all_n">Tilføj alle %1$d</string>
     <string name="pd_wb_add_collection_q">Tilføj denne samling?</string>
-    <string name="pd_wb_collection_meta">%1$d mods downloades efter hinanden.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. Det, du allerede har opdateret, springes over.</string>
     <string name="pd_wb_added_one">%1$s er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_many">%1$d mods er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_off">Tilføjet. Slå det til under Mods.</string>
+    <string name="pd_wb_current_n">Allerede opdateret: %1$d</string>
+    <string name="pd_wb_current_all">Du har det hele i forvejen, og det er opdateret.</string>
     <string name="pd_wb_queued">Tilføjer %1$s…</string>
     <string name="pd_wb_steam_page">Steams egen Workshop-side</string>
     <string name="pd_wb_mod_gone">Dette mod findes ikke længere på Workshop.</string>
@@ -1464,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Opdateret version til %1$s</string>
     <string name="pd_ms_offer_meta">De samme mods, som stadig får opdateringer</string>
+    <string name="pd_ms_switch">Skift</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Skift</item>
         <item quantity="other">Skift %1$d mods</item>
@@ -1479,6 +1504,7 @@
         <item quantity="one">Skiftede %1$s</item>
         <item quantity="other">Skiftede %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Skiftede %1$s</string>
     <string name="pd_ms_undo">Fortryd</string>
     <string name="pd_ms_downloading">Downloader · %1$d%%</string>
     <string name="pd_ms_waiting">Venter på download</string>
@@ -1486,6 +1512,19 @@
     <string name="pd_ms_put_back">Kunne ikke hente den vedligeholdte version, så %1$s er slået til igen</string>
     <string name="pd_ms_undone">Tilbage til de gamle versioner</string>
     <string name="pd_ms_failed">Kunne ikke skifte. Intet blev ændret.</string>
+    <string name="pd_mv_title_one">%1$s er kun til RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods er ikke lavet til RimWorld %2$s</string>
+    <string name="pd_mv_meta">Du spiller RimWorld %1$s. Et mod til en anden version kan ødelægge menuer eller forhindre en ny koloni i at starte. Nogle virker alligevel.</string>
+    <string name="pd_mv_newer">Til RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Der findes et til RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Brug det til RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Brug dem til RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Slå til alligevel</string>
+    <string name="pd_mv_on_others">Slå kun de andre til</string>
+    <string name="pd_mv_off_one">Slå det fra</string>
+    <string name="pd_mv_off_many">Slå dem fra</string>
+    <string name="pd_mv_keep_many">Behold dem slået til</string>
+    <string name="pd_mv_added">Ikke lavet til RimWorld %1$s: %2$s. Hvis noget går i stykker, så start med disse.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Opdatering til %1$s</item>
         <item quantity="other">%1$d mods at opdatere</item>
@@ -1506,6 +1545,7 @@
         <item quantity="one">Opdaterede %1$s</item>
         <item quantity="other">Opdaterede %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Opdaterede %1$s</string>
     <string name="pd_mu_undo_meta">De tidligere versioner beholdes i 3 dage</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Gå tilbage til den tidligere version?</item>
@@ -1523,6 +1563,7 @@
         <item quantity="one">%1$s er slået til, men ikke på denne telefon</item>
         <item quantity="other">%1$s mods er slået til, men ikke på denne telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s er slået til, men ikke på denne telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod slået til, men mangler</item>
         <item quantity="other">%1$d mods slået til, men mangler</item>

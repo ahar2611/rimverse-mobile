@@ -90,6 +90,16 @@ public final class ModUpdates {
         try { return id != null ? Long.parseLong(id) : 0; } catch (NumberFormatException e) { return 0; }
     }
 
+    /**
+     * The exact Workshop version this mod was installed from, or 0 when it isn't known: put in by hand,
+     * or the mod itself is no longer whole (no About.xml).
+     */
+    public static long installedVersion(File modDir) {
+        if (!new File(modDir, "About/About.xml").isFile()) return 0;
+        try { return Long.parseUnsignedLong(marker(modDir).getProperty("manifest", "0")); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
     private static long installedAt(File modDir) {
         try {
             String t = marker(modDir).getProperty("installed");

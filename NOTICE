@@ -214,7 +214,8 @@ Full license texts, shown in the app under Settings > About > Licenses: LICENSES
 LICENSES/Apache-2.0-LLVM-exception.txt, LICENSES/MIT.txt (with each component's copyright line
 above), LICENSES/BSD-2-Clause.txt, LICENSES/BSD-3-Clause.txt, LICENSES/Zlib.txt,
 LICENSES/0BSD.txt, LICENSES/BouncyCastle-MIT.txt, LICENSES/LGPL-2.1.txt,
-LICENSES/Inter-OFL-1.1.txt and LICENSES/Keyline-Icons-MIT.txt.
+LICENSES/Inter-OFL-1.1.txt, LICENSES/Keyline-Icons-MIT.txt and
+LICENSES/Use-This-Instead-MIT.txt.
 
 --------------------------------------------------------------------------------
 ICONS
@@ -227,6 +228,19 @@ https://thenounproject.com/icon/donate-285/
 Keyline Icons (app/src/main/res/drawable/ic_pd_*.xml)  MIT License
 Copyright (c) 2026 Keyline Icons. https://keylineicons.com/
 Full text: LICENSES/Keyline-Icons-MIT.txt
+
+--------------------------------------------------------------------------------
+DATA
+--------------------------------------------------------------------------------
+
+Which mod replaces an older one (app/src/main/assets/mods/newer-versions.txt),
+from the RimWorld mod "Use This Instead"  MIT License
+Copyright (c) 2020 Mlie. https://steamcommunity.com/sharedfiles/filedetails/?id=3396308787
+Full text: LICENSES/Use-This-Instead-MIT.txt
+
+--------------------------------------------------------------------------------
+MARKS
+--------------------------------------------------------------------------------
 
 Discord and Ko-fi marks (ic_pd_link_discord.xml, ic_pd_link_kofi.png) on the links
 to our Discord server and Ko-fi page. Discord's symbol is used in Blurple as its

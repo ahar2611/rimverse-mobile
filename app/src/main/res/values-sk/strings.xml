@@ -622,6 +622,7 @@
     <string name="pd_c_synced">synchronizované %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kópia zo Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kópia z tohto telefónu)</string>
+    <string name="pd_c_kept_mods">%1$s (pred zmenou modov)</string>
     <string name="pd_cloud_pulling">Sťahujeme tvoje najnovšie uložené hry zo Steam Cloud…</string>
     <string name="pd_cloud_rejected">Prihlás sa znova do Steamu, aby sa uložené hry ďalej synchronizovali</string>
     <plurals name="pd_cloud_pushed">
@@ -906,6 +907,29 @@
         <item quantity="many">%d módov zapnutých · poradie zoradené, bez konfliktov</item>
         <item quantity="other">%d módov zapnutých · poradie zoradené, bez konfliktov</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Poradie načítania: %d mód na zlom mieste</item>
+        <item quantity="few">Poradie načítania: %d módy na zlom mieste</item>
+        <item quantity="many">Poradie načítania: %d módu na zlom mieste</item>
+        <item quantity="other">Poradie načítania: %d módov na zlom mieste</item>
+    </plurals>
+    <string name="pd_lo_meta">Hra načítava módy zhora nadol. Rimverse ich zoraďuje podľa pravidiel ich autorov a podľa pravidiel, ktoré zdieľajú hráči.</string>
+    <string name="pd_lo_then">Po zoradení</string>
+    <string name="pd_lo_game">RimWorld a tvoje rozšírenia</string>
+    <string name="pd_lo_free">Bez pravidla, zostáva na mieste</string>
+    <string name="pd_lo_late">Čo najneskôr</string>
+    <string name="pd_lo_early">Čo najskôr</string>
+    <string name="pd_lo_after">Po: %1$s</string>
+    <string name="pd_lo_before">Pred: %1$s</string>
+    <string name="pd_lo_needs">potrebuje ho</string>
+    <string name="pd_lo_needed">ten potrebuje tento mód</string>
+    <string name="pd_lo_author">chce to jeho autor</string>
+    <string name="pd_lo_other_author">chce to autor toho druhého</string>
+    <string name="pd_lo_players">pravidlo zdieľané hráčmi</string>
+    <string name="pd_lo_pair">%1$s pred %2$s</string>
+    <string name="pd_lo_left_out">Vynechané, iné pravidlo hovorí opak</string>
+    <string name="pd_lo_sort">Zoradiť teraz</string>
+    <string name="pd_lo_done">Poradie načítania zoradené</string>
     <string name="pd_m_none_on">Všetky módy sú vypnuté</string>
     <string name="pd_m_missing">Chýba: %1$s</string>
     <string name="pd_m_incompatible">Nefungujú spolu: %1$s</string>
@@ -1281,10 +1305,12 @@
     <string name="pd_wb_add_both">Pridať oba</string>
     <string name="pd_wb_add_all_n">Pridať všetky (%1$d)</string>
     <string name="pd_wb_add_collection_q">Pridať túto kolekciu?</string>
-    <string name="pd_wb_collection_meta">Módov: %1$d, sťahujú sa jeden po druhom.</string>
+    <string name="pd_wb_collection_meta">Módov: %1$d. Čo už máš a je aktuálne, sa preskočí.</string>
     <string name="pd_wb_added_one">Pridané %1$s. Pripravené na ďalšie hranie.</string>
     <string name="pd_wb_added_many">Pridané módy: %1$d. Pripravené na ďalšie hranie.</string>
     <string name="pd_wb_added_off">Pridané. Zapni ho v Módoch.</string>
+    <string name="pd_wb_current_n">Už aktuálne: %1$d</string>
+    <string name="pd_wb_current_all">Všetko už máš a je to aktuálne.</string>
     <string name="pd_wb_queued">Pridávanie %1$s…</string>
     <string name="pd_wb_steam_page">Vlastná stránka Workshopu na Steame</string>
     <string name="pd_wb_mod_gone">Tento mód už vo Workshope nie je.</string>
@@ -1520,6 +1546,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Aktualizovaná verzia pre %1$s</string>
     <string name="pd_ms_offer_meta">Rovnaké módy, stále dostávajú aktualizácie</string>
+    <string name="pd_ms_switch">Prepnúť</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Prepnúť</item>
         <item quantity="few">Prepnúť %1$d módy</item>
@@ -1541,6 +1568,7 @@
         <item quantity="many">Prepnutých %1$s módov</item>
         <item quantity="other">Prepnutých %1$s módov</item>
     </plurals>
+    <string name="pd_ms_switched_one">Prepnuté: %1$s</string>
     <string name="pd_ms_undo">Späť</string>
     <string name="pd_ms_downloading">Sťahovanie · %1$d%%</string>
     <string name="pd_ms_waiting">Čaká na stiahnutie</string>
@@ -1548,6 +1576,19 @@
     <string name="pd_ms_put_back">Udržiavanú verziu sa nepodarilo získať, takže %1$s je znova zapnutý</string>
     <string name="pd_ms_undone">Späť k starým verziám</string>
     <string name="pd_ms_failed">Prepnutie sa nepodarilo. Nič sa nezmenilo.</string>
+    <string name="pd_mv_title_one">%1$s je len pre RimWorld %2$s</string>
+    <string name="pd_mv_title_many">Módy, ktoré nie sú pre RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Hráš RimWorld %1$s. Mód pre inú verziu môže pokaziť ponuky alebo zabrániť spusteniu novej kolónie. Niektoré aj tak fungujú.</string>
+    <string name="pd_mv_newer">Pre RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Existuje jeden pre RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Použiť ten pre RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Použiť tie pre RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Aj tak zapnúť</string>
+    <string name="pd_mv_on_others">Zapnúť len ostatné</string>
+    <string name="pd_mv_off_one">Vypnúť ho</string>
+    <string name="pd_mv_off_many">Vypnúť ich</string>
+    <string name="pd_mv_keep_many">Nechať zapnuté</string>
+    <string name="pd_mv_added">Nie sú pre RimWorld %1$s: %2$s. Keď sa niečo pokazí, začni pri nich.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Aktualizácia pre %1$s</item>
         <item quantity="few">%1$d aktualizácie módov</item>
@@ -1574,6 +1615,7 @@
         <item quantity="many">Aktualizovaných %1$s módov</item>
         <item quantity="other">Aktualizovaných %1$s módov</item>
     </plurals>
+    <string name="pd_mu_updated_one">Aktualizované: %1$s</string>
     <string name="pd_mu_undo_meta">Predchádzajúce verzie sa uchovávajú 3 dni</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Vrátiť sa k predchádzajúcej verzii?</item>
@@ -1595,6 +1637,7 @@
         <item quantity="many">%1$s módov je zapnutých, ale v tomto telefóne nie sú</item>
         <item quantity="other">%1$s módov je zapnutých, ale v tomto telefóne nie sú</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s je zapnutý, ale v tomto telefóne nie je</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mód zapnutý, ale chýba</item>
         <item quantity="few">%1$d módy zapnuté, ale chýbajú</item>

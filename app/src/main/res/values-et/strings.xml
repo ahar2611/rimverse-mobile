@@ -620,6 +620,7 @@
     <string name="pd_c_synced">sünkroonitud %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudi koopia)</string>
     <string name="pd_c_kept_phone">%1$s (selle telefoni koopia)</string>
+    <string name="pd_c_kept_mods">%1$s (enne modide muutmist)</string>
     <string name="pd_cloud_pulling">Toon su viimased salvestused Steam Cloudist…</string>
     <string name="pd_cloud_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti Steami sisse</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod sees · laadimisjärjekord sorditud, konflikte pole</item>
         <item quantity="other">%d modi sees · laadimisjärjekord sorditud, konflikte pole</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laadimisjärjekord: %d mod on vales kohas</item>
+        <item quantity="other">Laadimisjärjekord: %d modi on vales kohas</item>
+    </plurals>
+    <string name="pd_lo_meta">Mäng laadib modid ülalt alla. Rimverse järjestab need autorite reeglite ja mängijate jagatud reeglite järgi.</string>
+    <string name="pd_lo_then">Pärast järjestamist</string>
+    <string name="pd_lo_game">RimWorld ja sinu laiendused</string>
+    <string name="pd_lo_free">Reeglit pole, jääb oma kohale</string>
+    <string name="pd_lo_late">Nii hilja kui võimalik</string>
+    <string name="pd_lo_early">Nii vara kui võimalik</string>
+    <string name="pd_lo_after">Pärast: %1$s</string>
+    <string name="pd_lo_before">Enne: %1$s</string>
+    <string name="pd_lo_needs">vajab seda</string>
+    <string name="pd_lo_needed">see vajab käesolevat modi</string>
+    <string name="pd_lo_author">selle autor soovib nii</string>
+    <string name="pd_lo_other_author">teise modi autor soovib nii</string>
+    <string name="pd_lo_players">mängijate jagatud reegel</string>
+    <string name="pd_lo_pair">%1$s enne modi %2$s</string>
+    <string name="pd_lo_left_out">Välja jäetud, teine reegel ütleb vastupidist</string>
+    <string name="pd_lo_sort">Järjesta kohe</string>
+    <string name="pd_lo_done">Laadimisjärjekord on järjestatud</string>
     <string name="pd_m_none_on">Kõik modid on väljas</string>
     <string name="pd_m_missing">Puudu: %1$s</string>
     <string name="pd_m_incompatible">Ei tööta koos: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Lisa mõlemad</string>
     <string name="pd_wb_add_all_n">Lisa kõik (%1$d)</string>
     <string name="pd_wb_add_collection_q">Kas lisada see kollektsioon?</string>
-    <string name="pd_wb_collection_meta">%1$d modi laaditakse alla üksteise järel.</string>
+    <string name="pd_wb_collection_meta">Modisid: %1$d. Mis sul juba ajakohasena olemas on, jäetakse vahele.</string>
     <string name="pd_wb_added_one">%1$s lisatud. Valmis järgmiseks mängimiseks.</string>
     <string name="pd_wb_added_many">%1$d modi lisatud. Valmis järgmiseks mängimiseks.</string>
     <string name="pd_wb_added_off">Lisatud. Lülita see menüüs Modid sisse.</string>
+    <string name="pd_wb_current_n">Juba ajakohased: %1$d</string>
+    <string name="pd_wb_current_all">Sul on see kõik juba olemas ja ajakohane.</string>
     <string name="pd_wb_queued">Lisan: %1$s…</string>
     <string name="pd_wb_steam_page">Steami enda Workshopi leht</string>
     <string name="pd_wb_mod_gone">Seda modi pole enam Workshopis.</string>
@@ -1464,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Uuendatud versioon: %1$s</string>
     <string name="pd_ms_offer_meta">Samad modid, saavad endiselt uuendusi</string>
+    <string name="pd_ms_switch">Vaheta</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Vaheta</item>
         <item quantity="other">Vaheta %1$d modi</item>
@@ -1479,6 +1504,7 @@
         <item quantity="one">Vahetatud: %1$s</item>
         <item quantity="other">%1$s modi vahetatud</item>
     </plurals>
+    <string name="pd_ms_switched_one">Vahetatud: %1$s</string>
     <string name="pd_ms_undo">Võta tagasi</string>
     <string name="pd_ms_downloading">Laadin alla · %1$d%%</string>
     <string name="pd_ms_waiting">Ootab allalaadimist</string>
@@ -1486,6 +1512,19 @@
     <string name="pd_ms_put_back">Hooldatud versiooni ei õnnestunud hankida, seega on %1$s jälle sees</string>
     <string name="pd_ms_undone">Tagasi vanade versioonide juures</string>
     <string name="pd_ms_failed">Vahetamine ebaõnnestus. Midagi ei muudetud.</string>
+    <string name="pd_mv_title_one">%1$s on ainult RimWorld %2$s jaoks</string>
+    <string name="pd_mv_title_many">%1$d modi pole tehtud RimWorld %2$s jaoks</string>
+    <string name="pd_mv_meta">Sa mängid RimWorld %1$s. Teise versiooni modi võib menüüd katki teha või takistada uue koloonia algust. Mõned töötavad ikkagi.</string>
+    <string name="pd_mv_newer">RimWorld %1$s jaoks: %2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s jaoks on üks olemas</string>
+    <string name="pd_mv_use_one">Kasuta RimWorld %1$s oma</string>
+    <string name="pd_mv_use_many">Kasuta RimWorld %1$s omi</string>
+    <string name="pd_mv_on_anyway">Lülita ikkagi sisse</string>
+    <string name="pd_mv_on_others">Lülita sisse ainult teised</string>
+    <string name="pd_mv_off_one">Lülita see välja</string>
+    <string name="pd_mv_off_many">Lülita need välja</string>
+    <string name="pd_mv_keep_many">Jäta need sisse</string>
+    <string name="pd_mv_added">Pole RimWorld %1$s jaoks: %2$s. Kui midagi läheb katki, alusta neist.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Uuendus: %1$s</item>
         <item quantity="other">%1$d modi uuendust</item>
@@ -1506,6 +1545,7 @@
         <item quantity="one">Uuendatud: %1$s</item>
         <item quantity="other">%1$s modi uuendatud</item>
     </plurals>
+    <string name="pd_mu_updated_one">Uuendatud: %1$s</string>
     <string name="pd_mu_undo_meta">Varasemad versioonid hoitakse alles 3 päeva</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Kas minna tagasi varasema versiooni juurde?</item>
@@ -1523,6 +1563,7 @@
         <item quantity="one">%1$s on sees, aga pole selles telefonis</item>
         <item quantity="other">%1$s modi on sees, aga pole selles telefonis</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s on sees, aga pole selles telefonis</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod sees, aga puudu</item>
         <item quantity="other">%1$d modi sees, aga puudu</item>

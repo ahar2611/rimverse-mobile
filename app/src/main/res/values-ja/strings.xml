@@ -619,6 +619,7 @@
     <string name="pd_c_synced">%1$s に同期</string>
     <string name="pd_c_kept_cloud">%1$s (Steam クラウドのコピー)</string>
     <string name="pd_c_kept_phone">%1$s (このスマホのコピー)</string>
+    <string name="pd_c_kept_mods">%1$s (Mod 変更前)</string>
     <string name="pd_cloud_pulling">Steam クラウドから最新のセーブを取得中…</string>
     <string name="pd_cloud_rejected">セーブの同期を続けるには、Steam にもう一度サインインしてください</string>
     <plurals name="pd_cloud_pushed">
@@ -864,6 +865,26 @@
     <plurals name="pd_m_sorted_n">
         <item quantity="other">%d 個の Mod がオン · 読み込み順は整理済み、競合なし</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="other">読み込み順: %d 個の Mod の位置が違います</item>
+    </plurals>
+    <string name="pd_lo_meta">ゲームは Mod を上から順に読み込みます。Rimverse は、Mod の作者のルールとプレイヤーが共有しているルールに従って並べ替えます。</string>
+    <string name="pd_lo_then">並べ替え後</string>
+    <string name="pd_lo_game">RimWorld と拡張版</string>
+    <string name="pd_lo_free">ルールなし、位置はそのまま</string>
+    <string name="pd_lo_late">できるだけ後ろ</string>
+    <string name="pd_lo_early">できるだけ前</string>
+    <string name="pd_lo_after">%1$s の後</string>
+    <string name="pd_lo_before">%1$s の前</string>
+    <string name="pd_lo_needs">必要な Mod のため</string>
+    <string name="pd_lo_needed">相手がこの Mod を必要とするため</string>
+    <string name="pd_lo_author">この Mod の作者の指定</string>
+    <string name="pd_lo_other_author">相手の Mod の作者の指定</string>
+    <string name="pd_lo_players">プレイヤーが共有しているルール</string>
+    <string name="pd_lo_pair">%1$s を %2$s より前に</string>
+    <string name="pd_lo_left_out">ほかのルールと矛盾するため、使わなかったもの</string>
+    <string name="pd_lo_sort">今すぐ並べ替える</string>
+    <string name="pd_lo_done">読み込み順を並べ替えました</string>
     <string name="pd_m_none_on">すべての Mod がオフです</string>
     <string name="pd_m_missing">不足: %1$s</string>
     <string name="pd_m_incompatible">一緒に動きません: %1$s</string>
@@ -1212,10 +1233,12 @@
     <string name="pd_wb_add_both">両方追加</string>
     <string name="pd_wb_add_all_n">%1$d 個すべて追加</string>
     <string name="pd_wb_add_collection_q">このコレクションを追加しますか?</string>
-    <string name="pd_wb_collection_meta">%1$d 個の Mod を順番にダウンロードします。</string>
+    <string name="pd_wb_collection_meta">Mod %1$d 個。最新のものがすでにある Mod は飛ばします。</string>
     <string name="pd_wb_added_one">%1$s を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_many">%1$d 個の Mod を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_off">追加しました。Mod 画面でオンにしてください。</string>
+    <string name="pd_wb_current_n">すでに最新: %1$d 個</string>
+    <string name="pd_wb_current_all">すべて追加済みで、最新です。</string>
     <string name="pd_wb_queued">%1$s を追加中…</string>
     <string name="pd_wb_steam_page">Steam 自身の Workshop ページ</string>
     <string name="pd_wb_mod_gone">この Mod はもう Workshop にありません。</string>
@@ -1436,6 +1459,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s の更新版</string>
     <string name="pd_ms_offer_meta">同じ Mod で、今も更新されています</string>
+    <string name="pd_ms_switch">切り替える</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="other">%1$d 個の Mod を切り替える</item>
     </plurals>
@@ -1448,6 +1472,7 @@
     <plurals name="pd_ms_switched">
         <item quantity="other">%1$s 個の Mod を切り替えました</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s を切り替えました</string>
     <string name="pd_ms_undo">元に戻す</string>
     <string name="pd_ms_downloading">ダウンロード中 · %1$d%%</string>
     <string name="pd_ms_waiting">ダウンロード待ち</string>
@@ -1455,6 +1480,19 @@
     <string name="pd_ms_put_back">メンテナンス版を入手できなかったので、%1$s をオンに戻しました</string>
     <string name="pd_ms_undone">古い版に戻しました</string>
     <string name="pd_ms_failed">切り替えられませんでした。何も変更していません。</string>
+    <string name="pd_mv_title_one">%1$s は RimWorld %2$s 専用です</string>
+    <string name="pd_mv_title_many">%1$d 個の Mod は RimWorld %2$s 向けではありません</string>
+    <string name="pd_mv_meta">プレイ中のバージョンは RimWorld %1$s です。別のバージョン向けの Mod は、メニューが壊れたり、新しいコロニーを始められなくなったりすることがあります。動くものもあります。</string>
+    <string name="pd_mv_newer">RimWorld %1$s 向け:%2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s 向けのものがあります</string>
+    <string name="pd_mv_use_one">RimWorld %1$s 向けのものを使う</string>
+    <string name="pd_mv_use_many">RimWorld %1$s 向けのものを使う</string>
+    <string name="pd_mv_on_anyway">それでもオンにする</string>
+    <string name="pd_mv_on_others">ほかの Mod だけオンにする</string>
+    <string name="pd_mv_off_one">オフにする</string>
+    <string name="pd_mv_off_many">すべてオフにする</string>
+    <string name="pd_mv_keep_many">すべてオンのままにする</string>
+    <string name="pd_mv_added">RimWorld %1$s 向けではないもの:%2$s。問題が起きたら、まずこれらを疑ってください。</string>
     <plurals name="pd_mu_title">
         <item quantity="other">%1$d 個の Mod の更新</item>
     </plurals>
@@ -1472,6 +1510,7 @@
     <plurals name="pd_mu_updated">
         <item quantity="other">%1$s 個の Mod を更新しました</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s を更新しました</string>
     <string name="pd_mu_undo_meta">以前の版は 3 日間残ります</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="other">以前の版に戻しますか?</item>
@@ -1487,6 +1526,7 @@
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s 個の Mod がオンですが、このスマホにありません</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s はオンですが、このスマホにありません</string>
     <plurals name="pd_mm_short">
         <item quantity="other">%1$d 個の Mod がオンですが見つかりません</item>
     </plurals>

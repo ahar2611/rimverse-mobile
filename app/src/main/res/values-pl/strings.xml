@@ -622,6 +622,7 @@
     <string name="pd_c_synced">zsynchronizowano %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopia ze Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (kopia z tego telefonu)</string>
+    <string name="pd_c_kept_mods">%1$s (przed zmianą modów)</string>
     <string name="pd_cloud_pulling">Pobieram twoje najnowsze zapisy ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Zaloguj się ponownie do Steam, aby zapisy były zsynchronizowane</string>
     <plurals name="pd_cloud_pushed">
@@ -906,6 +907,29 @@
         <item quantity="many">%d modów włączonych · kolejność posortowana, bez konfliktów</item>
         <item quantity="other">%d modów włączonych · kolejność posortowana, bez konfliktów</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Kolejność ładowania: %d mod na złym miejscu</item>
+        <item quantity="few">Kolejność ładowania: %d mody na złym miejscu</item>
+        <item quantity="many">Kolejność ładowania: %d modów na złym miejscu</item>
+        <item quantity="other">Kolejność ładowania: %d modów na złym miejscu</item>
+    </plurals>
+    <string name="pd_lo_meta">Gra ładuje mody od góry do dołu. Rimverse sortuje je według reguł ich autorów i reguł udostępnianych przez graczy.</string>
+    <string name="pd_lo_then">Po sortowaniu</string>
+    <string name="pd_lo_game">RimWorld i twoje dodatki</string>
+    <string name="pd_lo_free">Brak reguły, zostaje na miejscu</string>
+    <string name="pd_lo_late">Jak najpóźniej</string>
+    <string name="pd_lo_early">Jak najwcześniej</string>
+    <string name="pd_lo_after">Po: %1$s</string>
+    <string name="pd_lo_before">Przed: %1$s</string>
+    <string name="pd_lo_needs">potrzebuje go</string>
+    <string name="pd_lo_needed">tamten potrzebuje tego moda</string>
+    <string name="pd_lo_author">prosi o to jego autor</string>
+    <string name="pd_lo_other_author">prosi o to autor tamtego moda</string>
+    <string name="pd_lo_players">reguła udostępniona przez graczy</string>
+    <string name="pd_lo_pair">%1$s przed %2$s</string>
+    <string name="pd_lo_left_out">Pominięte, inna reguła mówi odwrotnie</string>
+    <string name="pd_lo_sort">Sortuj teraz</string>
+    <string name="pd_lo_done">Posortowano kolejność ładowania</string>
     <string name="pd_m_none_on">Wszystkie mody są wyłączone</string>
     <string name="pd_m_missing">Brakuje: %1$s</string>
     <string name="pd_m_incompatible">Nie działają razem: %1$s</string>
@@ -1281,10 +1305,12 @@
     <string name="pd_wb_add_both">Dodaj oba</string>
     <string name="pd_wb_add_all_n">Dodaj wszystkie (%1$d)</string>
     <string name="pd_wb_add_collection_q">Dodać tę kolekcję?</string>
-    <string name="pd_wb_collection_meta">Mody (%1$d) pobiorą się jeden po drugim.</string>
+    <string name="pd_wb_collection_meta">Mody: %1$d. Te, które już masz aktualne, zostaną pominięte.</string>
     <string name="pd_wb_added_one">Dodano %1$s. Gotowe przy następnej grze.</string>
     <string name="pd_wb_added_many">Dodano modów: %1$d. Gotowe przy następnej grze.</string>
     <string name="pd_wb_added_off">Dodano. Włącz go w Modach.</string>
+    <string name="pd_wb_current_n">Już aktualne: %1$d</string>
+    <string name="pd_wb_current_all">Masz już wszystko i jest aktualne.</string>
     <string name="pd_wb_queued">Dodaję %1$s…</string>
     <string name="pd_wb_steam_page">Własna strona Warsztatu Steam</string>
     <string name="pd_wb_mod_gone">Tego moda nie ma już w Warsztacie.</string>
@@ -1520,6 +1546,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Zaktualizowana wersja dla %1$s</string>
     <string name="pd_ms_offer_meta">Te same mody, wciąż aktualizowane</string>
+    <string name="pd_ms_switch">Przełącz</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Przełącz</item>
         <item quantity="few">Przełącz %1$d mody</item>
@@ -1541,6 +1568,7 @@
         <item quantity="many">Przełączono %1$s modów</item>
         <item quantity="other">Przełączono %1$s modów</item>
     </plurals>
+    <string name="pd_ms_switched_one">Przełączono %1$s</string>
     <string name="pd_ms_undo">Cofnij</string>
     <string name="pd_ms_downloading">Pobieranie · %1$d%%</string>
     <string name="pd_ms_waiting">Czeka na pobranie</string>
@@ -1548,6 +1576,19 @@
     <string name="pd_ms_put_back">Nie udało się pobrać utrzymywanej wersji, więc %1$s znów jest włączony</string>
     <string name="pd_ms_undone">Przywrócono stare wersje</string>
     <string name="pd_ms_failed">Nie udało się przełączyć. Nic nie zostało zmienione.</string>
+    <string name="pd_mv_title_one">%1$s jest tylko do RimWorld %2$s</string>
+    <string name="pd_mv_title_many">Mody nie do RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Grasz w RimWorld %1$s. Mod do innej wersji może zepsuć menu albo sprawić, że nowa kolonia się nie zacznie. Niektóre i tak działają.</string>
+    <string name="pd_mv_newer">Do RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Jest taki do RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Użyj tego do RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Użyj tych do RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Włącz mimo to</string>
+    <string name="pd_mv_on_others">Włącz tylko pozostałe</string>
+    <string name="pd_mv_off_one">Wyłącz go</string>
+    <string name="pd_mv_off_many">Wyłącz je</string>
+    <string name="pd_mv_keep_many">Zostaw włączone</string>
+    <string name="pd_mv_added">Nie do RimWorld %1$s: %2$s. Jeśli coś się zepsuje, zacznij od nich.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Aktualizacja dla %1$s</item>
         <item quantity="few">%1$d aktualizacje modów</item>
@@ -1574,6 +1615,7 @@
         <item quantity="many">Zaktualizowano %1$s modów</item>
         <item quantity="other">Zaktualizowano %1$s modów</item>
     </plurals>
+    <string name="pd_mu_updated_one">Zaktualizowano %1$s</string>
     <string name="pd_mu_undo_meta">Wcześniejsze wersje są przechowywane przez 3 dni</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Wrócić do wcześniejszej wersji?</item>
@@ -1595,6 +1637,7 @@
         <item quantity="many">%1$s modów jest włączonych, ale nie ma ich na tym telefonie</item>
         <item quantity="other">%1$s modów jest włączonych, ale nie ma ich na tym telefonie</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s jest włączony, ale nie ma go na tym telefonie</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod włączony, ale brakuje go</item>
         <item quantity="few">%1$d mody włączone, ale ich brakuje</item>

@@ -560,23 +560,31 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
     private void showResult(WorkshopDownload.Result r) {
         List<String> got = new ArrayList<>(r.added);
         got.addAll(r.updated);
+        boolean allCurrent = got.isEmpty() && r.failed.isEmpty() && !r.cancelled && !r.current.isEmpty();
         String head;
-        Haptics.play(this, !got.isEmpty() ? Haptics.SUCCESS : r.cancelled ? Haptics.SOFT
+        Haptics.play(this, !got.isEmpty() || allCurrent ? Haptics.SUCCESS : r.cancelled ? Haptics.SOFT
                 : !r.failed.isEmpty() ? Haptics.ERROR : Haptics.WARNING);
         if (!got.isEmpty()) head = getResources().getQuantityString(R.plurals.pd_ws_added, got.size(), got.size());
         else if (r.cancelled) head = getString(R.string.pd_ws_stopped);
+        else if (allCurrent) head = getString(R.string.pd_wb_current_all);
         else head = getString(R.string.pd_ws_none);
         StringBuilder msg = new StringBuilder();
         if (!got.isEmpty()) {
             msg.append(String.join(", ", got)).append('\n');
             msg.append(getString(r.notSwitchedOn ? R.string.pd_ws_added_off : R.string.pd_ws_added_on));
         }
+        if (!r.current.isEmpty() && !allCurrent) {
+            if (msg.length() > 0) msg.append("\n\n");
+            msg.append(getString(R.string.pd_wb_current_n, r.current.size()));
+        }
+        if (!r.otherVersion.isEmpty())
+            msg.append("\n\n").append(getString(R.string.pd_mv_added, r.game, String.join(", ", r.otherVersion)));
         if (!r.failed.isEmpty()) {
             if (msg.length() > 0) msg.append("\n\n");
             msg.append(getString(R.string.pd_ws_failed, String.join(", ", r.failed)));
         }
         Sheet s = new Sheet(this, head);
-        if (!got.isEmpty()) s.icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK);
+        if (!got.isEmpty() || allCurrent) s.icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK);
         else if (!r.cancelled) s.icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN);
         if (msg.length() > 0) s.message(msg);
         if (!got.isEmpty()) {

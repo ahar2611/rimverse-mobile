@@ -68,8 +68,15 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 import kotlinx.coroutines.Deferred;
 import kotlinx.coroutines.GlobalScope;
@@ -105,8 +112,19 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         default void onPercent(int percent) {}
         /** What will be downloaded, before the first item: collections unfolded, id to title (null: not known). */
         default void onItems(Map<Long, String> items) {}
+        /** Right before {@link #onItems}: how many bytes each one is, where Steam says so. */
+        default void onSizes(Map<Long, Long> bytes) {}
+        /** An item begins; again for one that failed and is tried once more. */
+        default void onItemStart(long workshopId) {}
+        /** How much of one item is there. {@link #onPercent} tells the same without saying of which. */
+        default void onItemPercent(long workshopId, int percent) {}
+        default void onItemEnd(long workshopId, boolean ok) {}
+        /** Whether this mod of a collection is already installed in this version: then it isn't downloaded. */
+        default boolean alreadyHave(long workshopId, long manifest, String title) { return false; }
         /** One Workshop item packed into its zip, before onDone. */
         default void onModZip(long workshopId, File zip) {}
+        /** With {@link #asFolders}: one item's finished folder, the listener's to move away. */
+        default void onModFolder(long workshopId, File folder, String version) {}
         void onDone(String message);
     }
 
@@ -114,8 +132,25 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     private static final class PubInfo {
         int consumerAppId;
         long hcontentFile;     // SteamPipe content manifest GID
+        long bytes;            // 0: Steam didn't say
         String title = "(workshop item)";
         boolean ok;
+    }
+
+    /** An app's Workshop depot and its key: the same for all of its items. */
+    private static final class Depot {
+        final int id;
+        final byte[] key;
+        Depot(int id, byte[] key) { this.id = id; this.key = key; }
+    }
+
+    /** One item on its way. */
+    private static final class Item {
+        final long id;
+        String title;     // for an informative zip name
+        long manifest;    // its content manifest: the version
+        File have;        // a finished copy of that version, from before: nothing to download
+        Item(long id) { this.id = id; }
     }
 
     private List<Long> workshopIds;   // as entered; collections are unfolded into it on start
@@ -125,6 +160,21 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
 
     /** The new launcher's Workshop keeps its zips in app storage: no storage permission needed. */
     public SteamAnonModDownloader outputDir(File dir) { this.outputDir = dir; return this; }
+
+    /** Where finished items go as folders; null = zips. */
+    private File foldersDir;
+    /** How many items are on their way side by side. The classic screen's log tells of one after another. */
+    private int atOnce = 1;
+
+    /**
+     * Items as plain folders in {@code dir}, {@code atOnce} of them side by side: nothing is packed
+     * into a zip only to be unpacked again. What is still incomplete there is called "part-…".
+     */
+    public SteamAnonModDownloader asFolders(File dir, int atOnce) {
+        this.foldersDir = dir;
+        this.atOnce = Math.max(1, atOnce);
+        return this;
+    }
 
     /**
      * Workshop IDs from what the player typed or pasted: bare numbers, and links of mods or
@@ -156,9 +206,17 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     private static final int MAX_CONNECT_ATTEMPTS = 5;
     private volatile Thread workerThread;   // the download thread (interrupted on cancel)
     private volatile boolean doneEmitted;   // ensure exactly one terminal onDone
-    private volatile String lastTitle;   // resolved mod title, used for an informative zip name
-    private volatile long lastManifest;  // its content manifest: the version, kept in the zip's comment
-    private volatile File upToDateZip;   // a zip already holding that version: nothing to download
+
+    // What Steam is asked for once, for all items of the batch.
+    private final Map<Long, PubInfo> infos = new ConcurrentHashMap<>();
+    private final Map<Integer, Depot> depots = new HashMap<>();      // guarded by itself
+    private final Map<String, String> tokens = new HashMap<>();      // guarded by itself
+    private volatile List<Server> servers;
+    private final AtomicInteger nextServer = new AtomicInteger();
+    private final AtomicInteger parts = new AtomicInteger();
+    /** The chunks of all items: more items side by side don't mean more requests at once. */
+    private volatile ExecutorService chunkPool;
+    private volatile ExecutorService itemPool;   // with atOnce > 1
 
     public SteamAnonModDownloader(List<Long> workshopIds, Listener listener) {
         this.workshopIds = workshopIds;
@@ -180,15 +238,25 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         running = false;                     // chunk/file loops check this and bail
         Thread w = workerThread;
         if (w != null) w.interrupt();        // break the chunk .get() / Deferred wait
+        stopPools();
         try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
         done("Download cancelled.");
+    }
+
+    private void stopPools() {
+        ExecutorService items = itemPool, chunks = chunkPool;
+        if (items != null) items.shutdownNow();
+        if (chunks != null) chunks.shutdownNow();
     }
 
     @Override
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = new SteamClient();
+            steamClient = SteamClients.create();
+            // OkHttp's own limit is 5 at a time per server, and all chunks come from one: without this
+            // three of the PARALLEL_CHUNKS would only ever wait.
+            steamClient.getConfiguration().getHttpClient().dispatcher().setMaxRequestsPerHost(PARALLEL_CHUNKS);
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
             manager.subscribe(ConnectedCallback.class, this::onConnected);
@@ -257,60 +325,110 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         File downloadsDir = outputDir != null ? outputDir : storage.getDownloadsDir();
         File tmpRoot = new File(storage.getCachePath(), "anon_mod_work");
         Client cdn = new Client(steamClient);
-        int ok = 0, skipped = 0;
+        AtomicInteger ok = new AtomicInteger();
         try {
+            if (foldersDir != null) {
+                downloadsDir = foldersDir;
+                tmpRoot = foldersDir;
+            }
             if (!downloadsDir.exists() && !downloadsDir.mkdirs()) {
                 done("Cannot create downloads folder: " + downloadsDir + " (grant All-files access?)");
                 return;
             }
+            chunkPool = Executors.newFixedThreadPool(PARALLEL_CHUNKS);
             Map<Long, String> names = new HashMap<>();
             workshopIds = expandCollections(workshopIds, names);
             if (listener != null) {
                 Map<Long, String> items = new java.util.LinkedHashMap<>();
-                for (Long id : workshopIds) items.put(id, names.get(id));
+                Map<Long, Long> bytes = new HashMap<>();
+                for (Long id : workshopIds) {
+                    items.put(id, names.get(id));
+                    PubInfo info = infos.get(id);
+                    if (info != null && info.bytes > 0) bytes.put(id, info.bytes);
+                }
+                listener.onSizes(bytes);
                 listener.onItems(items);
             }
             // Two passes: an item that fails (a CDN node answering 503 for one chunk, a dropped
             // connection) is tried once more after the others, so one bad moment does not cost a
             // whole collection. Finished zips are kept either way.
-            List<Long> failed = new java.util.ArrayList<>();
-            for (Long id : workshopIds) {
-                if (!running) { progress("Aborted (disconnected)."); break; }
-                if (downloadItem(cdn, id, tmpRoot, downloadsDir)) ok++; else failed.add(id);
-            }
+            List<Long> failed = pass(cdn, workshopIds, tmpRoot, downloadsDir, ok);
+            int skipped = 0;
             if (running && !failed.isEmpty()) {
                 progress("=== Retrying " + failed.size() + " item(s) that failed ===");
-                for (Long id : failed) {
-                    if (!running) { progress("Aborted (disconnected)."); break; }
-                    if (downloadItem(cdn, id, tmpRoot, downloadsDir)) ok++; else skipped++;
-                }
+                skipped = pass(cdn, failed, tmpRoot, downloadsDir, ok).size();
             }
-            done("Mods done: " + ok + " downloaded, " + skipped + " skipped. Saved to " + downloadsDir);
+            done("Mods done: " + ok.get() + " downloaded, " + skipped + " skipped. Saved to " + downloadsDir);
         } catch (Throwable t) {
             Log.e(TAG, "downloadAll crashed", t);
             done("error: " + describe(t));
         } finally {
             running = false;
+            stopPools();
             try { steamUser.logOff(); } catch (Throwable ignored) {}
         }
     }
 
-    /** One item into its zip in {@code downloadsDir}; false when nothing usable came of it. */
+    /** Downloads these items, {@link #atOnce} side by side, and returns the ones that failed, in their order. */
+    private List<Long> pass(Client cdn, List<Long> ids, File tmpRoot, File downloadsDir, AtomicInteger ok) throws InterruptedException {
+        List<Long> failed = new java.util.ArrayList<>();
+        if (atOnce <= 1) {
+            for (Long id : ids) {
+                if (!running) { progress("Aborted (disconnected)."); break; }
+                if (downloadItem(cdn, id, tmpRoot, downloadsDir)) ok.incrementAndGet(); else failed.add(id);
+            }
+            return failed;
+        }
+        ExecutorService lanes = Executors.newFixedThreadPool(atOnce);
+        itemPool = lanes;
+        try {
+            Map<Long, Future<Boolean>> all = new java.util.LinkedHashMap<>();
+            for (Long id : ids) all.put(id, lanes.submit(() -> running && downloadItem(cdn, id, tmpRoot, downloadsDir)));
+            for (Map.Entry<Long, Future<Boolean>> e : all.entrySet()) {
+                boolean got = false;
+                try { got = e.getValue().get(); }
+                catch (java.util.concurrent.ExecutionException x) { Log.e(TAG, "item " + e.getKey() + " failed", x.getCause()); }
+                if (got) ok.incrementAndGet(); else failed.add(e.getKey());
+            }
+        } finally {
+            lanes.shutdownNow();
+        }
+        return failed;
+    }
+
+    /** One item into its zip (or folder) in {@code downloadsDir}; false when nothing usable came of it. */
     private boolean downloadItem(Client cdn, long id, File tmpRoot, File downloadsDir) {
         progress("=== Workshop item " + id + " (anonymous) ===");
-        File work = new File(tmpRoot, String.valueOf(id));
+        if (listener != null) listener.onItemStart(id);
+        // A folder of its own for each try: a late chunk of a failed one can't land in the next.
+        File work = new File(tmpRoot, foldersDir == null ? String.valueOf(id)
+                : "part-" + System.currentTimeMillis() + "-" + parts.incrementAndGet() + "-" + id);
         deleteRecursive(work);
-        if (!work.mkdirs()) { progress("✗ " + id + ": cannot create work dir"); return false; }
         boolean ok = false;
         try {
-            upToDateZip = null;
-            if (downloadOne(cdn, id, work, downloadsDir) && (upToDateZip != null || containsAboutXml(work))) {
-                // Informative name: "<Mod Title>_<id>.zip" (id kept for uniqueness/traceability).
-                File zip = upToDateZip != null ? upToDateZip
-                        : new File(downloadsDir, sanitizeFileName(lastTitle) + "_" + id + ".zip");
-                if (upToDateZip == null) ZipUtil.zipDir(work, zip, versionTag(id, lastManifest));
-                progress("✓ " + id + " → " + zip.getAbsolutePath());
-                if (listener != null) listener.onModZip(id, zip);
+            if (!work.mkdirs()) {
+                progress("✗ " + id + ": cannot create work dir");
+                return false;
+            }
+            Item item = new Item(id);
+            if (downloadOne(cdn, item, work, downloadsDir) && (item.have != null || containsAboutXml(work))) {
+                String version = versionTag(id, item.manifest);
+                File out = item.have;
+                if (foldersDir != null) {
+                    if (out == null) {
+                        out = folderOfVersion(id, item.manifest);
+                        if (!work.renameTo(out)) throw new java.io.IOException("cannot rename to " + out.getName());
+                    }
+                } else if (out == null) {
+                    // Informative name: "<Mod Title>_<id>.zip" (id kept for uniqueness/traceability).
+                    out = new File(downloadsDir, sanitizeFileName(item.title) + "_" + id + ".zip");
+                    ZipUtil.zipDir(work, out, version);
+                }
+                progress("✓ " + id + " → " + out.getAbsolutePath());
+                if (listener != null) {
+                    if (foldersDir != null) listener.onModFolder(id, out, version);
+                    else listener.onModZip(id, out);
+                }
                 ok = true;
             } else {
                 progress("✗ " + id + " — nothing usable downloaded "
@@ -320,9 +438,16 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             Log.e(TAG, "item " + id + " failed", t);
             progress("✗ " + id + " — " + describe(t)
                     + " (if it needs ownership, use the browser/ggntw option).");
+        } finally {
+            deleteRecursive(work);
+            if (listener != null) listener.onItemEnd(id, ok);
         }
-        deleteRecursive(work);
         return ok;
+    }
+
+    /** Where this version of an item lies once all of it is there (with {@link #asFolders}). */
+    private File folderOfVersion(long id, long manifest) {
+        return new File(foldersDir, id + "-" + Long.toUnsignedString(manifest));
     }
 
     /**
@@ -332,94 +457,74 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
      * {@code names} gets the titles of a collection's mods.
      */
     private List<Long> expandCollections(List<Long> ids, Map<Long, String> names) {
+        Map<Long, List<Long>> collections = new HashMap<>();
+        for (List<Long> some : hundreds(ids)) {
+            try {
+                collections.putAll(collectionChildren(some));
+            } catch (Exception e) {
+                Log.w(TAG, "collection check failed: " + describe(e));
+            }
+        }
+        // Everything there is to know about all of them, the collections' names too.
+        List<Long> all = new java.util.ArrayList<>(new java.util.LinkedHashSet<>(ids));
+        for (List<Long> children : collections.values())
+            for (Long child : children) if (!all.contains(child)) all.add(child);
+        for (List<Long> some : hundreds(all)) {
+            try {
+                infos.putAll(details(some));
+            } catch (Exception e) {
+                Log.w(TAG, "details: " + describe(e));   // each item asks for itself then
+            }
+        }
+        for (Map.Entry<Long, PubInfo> e : infos.entrySet())
+            if (e.getValue().ok && !e.getValue().title.isEmpty()) names.put(e.getKey(), e.getValue().title);
         List<Long> out = new java.util.ArrayList<>();
         for (Long id : ids) {
-            List<Long> children;
-            try {
-                children = collectionChildren(id);
-            } catch (Exception e) {
-                Log.w(TAG, "collection check for " + id + " failed: " + describe(e));
-                children = Collections.emptyList();
-            }
-            if (children.isEmpty()) {
+            List<Long> children = collections.get(id);
+            if (children == null || children.isEmpty()) {
                 if (!out.contains(id)) out.add(id);
                 continue;
             }
-            String title;
-            try { title = resolvePublishedFile(id).title; } catch (Exception e) { title = "(collection)"; }
-            progress("Collection '" + title + "' (" + id + "): " + children.size() + " mods");
+            String title = names.get(id);
+            progress("Collection '" + (title != null ? title : "(collection)") + "' (" + id + "): " + children.size() + " mods");
             // The mods by number and name, as the log shows them when typed in by hand.
-            Map<Long, String> titles = resolveTitles(children);
-            names.putAll(titles);
             int n = 0;
             for (Long child : children) {
                 n++;
-                String name = titles.get(child);
-                progress("  " + n + ". " + child + (name != null ? " — " + name : ""));
-                if (!out.contains(child)) out.add(child);
+                String name = names.get(child);
+                PubInfo info = infos.get(child);
+                // One that was asked for by itself is always downloaded: that is how a broken copy is replaced.
+                boolean have = !ids.contains(child) && info != null && info.ok && info.hcontentFile != 0
+                        && listener != null && listener.alreadyHave(child, info.hcontentFile, name);
+                progress("  " + n + ". " + child + (name != null ? " — " + name : "") + (have ? " (up to date)" : ""));
+                if (!have && !out.contains(child)) out.add(child);
             }
         }
         return out;
     }
 
-    /** Titles for many items in one request (GetPublishedFileDetails takes a list); missing on failure. */
-    private static Map<Long, String> resolveTitles(List<Long> ids) {
-        Map<Long, String> titles = new HashMap<>();
-        if (ids.isEmpty()) return titles;
-        try {
-            URL url = new URL("https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/");
-            HttpURLConnection c = (HttpURLConnection) url.openConnection();
-            try {
-                c.setRequestMethod("POST");
-                c.setDoOutput(true);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-                StringBuilder body = new StringBuilder("itemcount=" + ids.size());
-                for (int i = 0; i < ids.size(); i++) body.append("&publishedfileids%5B").append(i).append("%5D=").append(ids.get(i));
-                try (OutputStream os = c.getOutputStream()) {
-                    os.write(body.toString().getBytes(StandardCharsets.UTF_8));
-                }
-                int code = c.getResponseCode();
-                InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
-                StringBuilder sb = new StringBuilder();
-                if (in != null) {
-                    try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = r.readLine()) != null) sb.append(line);
-                    }
-                }
-                JSONObject resp = new JSONObject(sb.toString()).optJSONObject("response");
-                JSONArray arr = resp != null ? resp.optJSONArray("publishedfiledetails") : null;
-                for (int i = 0; arr != null && i < arr.length(); i++) {
-                    JSONObject d = arr.getJSONObject(i);
-                    if (d.optInt("result", 0) != 1) continue;
-                    try {
-                        titles.put(Long.parseLong(d.optString("publishedfileid", "")), d.optString("title", ""));
-                    } catch (NumberFormatException ignored) {}
-                }
-            } finally {
-                c.disconnect();
-            }
-        } catch (Exception e) {
-            Log.w(TAG, "titles: " + describe(e));
-        }
-        return titles;
+    /** Steam answers for a list of items in one request; a very long list goes in parts. */
+    private static List<List<Long>> hundreds(List<Long> ids) {
+        List<List<Long>> out = new java.util.ArrayList<>();
+        for (int from = 0; from < ids.size(); from += 100) out.add(ids.subList(from, Math.min(ids.size(), from + 100)));
+        return out;
     }
 
-    /** The mods of a collection in order, or an empty list for anything that is not a collection. */
-    private static List<Long> collectionChildren(long id) throws Exception {
-        URL url = new URL("https://api.steampowered.com/ISteamRemoteStorage/GetCollectionDetails/v1/");
+    /** One request about {@code ids} to Steam's public Web API: no login, no key. */
+    private static JSONObject askSteam(String what, String count, List<Long> ids) throws Exception {
+        URL url = new URL("https://api.steampowered.com/ISteamRemoteStorage/" + what + "/v1/");
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         try {
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setConnectTimeout(20000);
-            c.setReadTimeout(20000);
+            c.setReadTimeout(30000);
             c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            String body = "collectioncount=1&publishedfileids%5B0%5D=" + id;   // publishedfileids[0]=id
+            StringBuilder body = new StringBuilder(count + "=" + ids.size());
+            // publishedfileids[0]=id&publishedfileids[1]=…
+            for (int i = 0; i < ids.size(); i++) body.append("&publishedfileids%5B").append(i).append("%5D=").append(ids.get(i));
             try (OutputStream os = c.getOutputStream()) {
-                os.write(body.getBytes(StandardCharsets.UTF_8));
+                os.write(body.toString().getBytes(StandardCharsets.UTF_8));
             }
             int code = c.getResponseCode();
             InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
@@ -430,14 +535,21 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                     while ((line = r.readLine()) != null) sb.append(line);
                 }
             }
-            List<Long> children = new java.util.ArrayList<>();
             JSONObject resp = new JSONObject(sb.toString()).optJSONObject("response");
-            JSONArray details = resp != null ? resp.optJSONArray("collectiondetails") : null;
-            if (details == null || details.length() == 0) return children;
-            JSONObject d = details.getJSONObject(0);
-            if (d.optInt("result", 0) != 1) return children;
+            return resp != null ? resp : new JSONObject();
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** The mods of each collection among {@code ids}, in order; anything that is not a collection is left out. */
+    private static Map<Long, List<Long>> collectionChildren(List<Long> ids) throws Exception {
+        Map<Long, List<Long>> out = new HashMap<>();
+        JSONArray details = askSteam("GetCollectionDetails", "collectioncount", ids).optJSONArray("collectiondetails");
+        for (int n = 0; details != null && n < details.length(); n++) {
+            JSONObject d = details.getJSONObject(n);
             JSONArray arr = d.optJSONArray("children");
-            if (arr == null) return children;
+            if (d.optInt("result", 0) != 1 || arr == null) continue;
             // sortorder is the author's order; the array normally comes that way, but make sure.
             java.util.TreeMap<Integer, Long> ordered = new java.util.TreeMap<>();
             for (int i = 0; i < arr.length(); i++) {
@@ -447,47 +559,45 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                     ordered.put(ch.optInt("sortorder", i), Long.parseLong(ch.optString("publishedfileid", "")));
                 } catch (NumberFormatException ignored) {}
             }
-            children.addAll(ordered.values());
-            return children;
-        } finally {
-            c.disconnect();
+            try {
+                if (!ordered.isEmpty()) out.put(Long.parseLong(d.optString("publishedfileid", "")), new java.util.ArrayList<>(ordered.values()));
+            } catch (NumberFormatException ignored) {}
         }
+        return out;
     }
 
     /**
-     * Full manual SteamPipe download of one Workshop item into {@code work}, unless a zip in
-     * {@code downloadsDir} already holds this version: then that zip is {@link #upToDateZip} and
-     * nothing is downloaded.
+     * Full manual SteamPipe download of one Workshop item into {@code work}, unless a zip (or folder)
+     * in {@code downloadsDir} already holds this version: then that is {@link Item#have} and nothing
+     * is downloaded.
      */
-    private boolean downloadOne(Client cdn, long id, File work, File downloadsDir) throws Exception {
-        PubInfo info = resolvePublishedFile(id);
-        lastTitle = info.title;
+    private boolean downloadOne(Client cdn, Item item, File work, File downloadsDir) throws Exception {
+        long id = item.id;
+        PubInfo info = infos.remove(id);   // asked for with the whole batch; a second try asks again
+        if (info == null) info = details(Collections.singletonList(id)).get(id);
+        if (info == null) info = new PubInfo();
+        item.title = info.title;
         if (!info.ok || info.consumerAppId <= 0 || info.hcontentFile == 0) {
             progress("✗ " + id + ": not found / no content manifest.");
             return false;
         }
         int appId = info.consumerAppId;
         progress("item '" + info.title + "' → app " + appId + ", manifest " + info.hcontentFile);
-        lastManifest = info.hcontentFile;
-        File have = zipOfVersion(downloadsDir, id, info.hcontentFile);
-        if (have != null) {
+        item.manifest = info.hcontentFile;
+        File have = foldersDir != null ? folderOfVersion(id, info.hcontentFile) : zipOfVersion(downloadsDir, id, info.hcontentFile);
+        if (have != null && have.exists()) {
             progress("up to date, not downloading again: " + have.getName());
-            upToDateZip = have;
+            item.have = have;
             return true;
         }
 
-        int depot = resolveWorkshopDepot(appId);
-        if (depot <= 0) { progress("✗ could not resolve workshop depot for app " + appId); return false; }
-
-        byte[] depotKey = getDepotKey(depot, appId);
-        if (depotKey == null) {
-            progress("✗ no depot key (item likely needs game ownership).");
-            return false;
-        }
+        Depot d = depotOf(appId);
+        if (d == null) return false;
+        int depot = d.id;
+        byte[] depotKey = d.key;
 
         SteamContent content = steamClient.getHandler(SteamContent.class);
-        List<Server> servers = awaitDeferred(
-                content.getServersForSteamPipe(null, null, GlobalScope.INSTANCE), 30000);
+        List<Server> servers = serverList(content);
         if (servers == null || servers.isEmpty()) { progress("✗ no CDN servers"); return false; }
 
         long requestCode = awaitDeferred(
@@ -497,16 +607,17 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         // Try servers in order until one serves the manifest; remember which one worked.
         DepotManifest manifest = null;
         Exception lastErr = null;
-        Map<String, String> tokenCache = new HashMap<>();
-        int firstGood = -1;
-        for (int i = 0; i < servers.size(); i++) {
-            Server s = servers.get(i);
+        int first = nextServer.get();
+        for (int i = 0; i < servers.size() && running; i++) {
+            Server s = servers.get(Math.floorMod(first + i, servers.size()));
             try {
                 manifest = cdn.downloadManifestFuture(depot, info.hcontentFile, requestCode, s,
-                        depotKey, null, cdnTokenFor(content, appId, depot, s, tokenCache))
+                        depotKey, null, cdnTokenFor(content, appId, depot, s))
                         .get(90, TimeUnit.SECONDS);
-                firstGood = i;
+                if (i > 0) nextServer.compareAndSet(first, first + i);
                 break;
+            } catch (InterruptedException e) {
+                throw e;
             } catch (Exception e) {
                 lastErr = e;
                 Log.w(TAG, "manifest via " + s.getHost() + " failed: " + describe(e));
@@ -550,37 +661,39 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         // of small files, and one request at a time spends its time waiting, not transferring
         // (0.15 MB/s on a 117 MB mod, 2026-10-11). CDN edge nodes throw transient 503s under load;
         // each chunk rotates across the server list and retries on its own.
-        final java.util.concurrent.atomic.AtomicInteger nextServer =
-                new java.util.concurrent.atomic.AtomicInteger(Math.max(firstGood, 0));
-        final java.util.concurrent.atomic.AtomicLong doneBytes = new java.util.concurrent.atomic.AtomicLong();
-        final java.util.concurrent.atomic.AtomicInteger lastPct = new java.util.concurrent.atomic.AtomicInteger(-1);
+        AtomicLong doneBytes = new AtomicLong();
+        AtomicInteger lastPct = new AtomicInteger(-1);
+        AtomicBoolean gaveUp = new AtomicBoolean();
         final long total = totalBytes;
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(PARALLEL_CHUNKS);
-        List<java.util.concurrent.Future<?>> futures = new java.util.ArrayList<>();
+        List<Future<?>> futures = new java.util.ArrayList<>();
         try {
             for (ChunkJob job : jobs) {
-                futures.add(pool.submit(() -> {
-                    if (!running) return null;
-                    int written = fetchChunk(cdn, depot, job.chunk, servers, nextServer, depotKey, content, appId, tokenCache, job.file);
+                futures.add(chunkPool.submit(() -> {
+                    if (!running || gaveUp.get()) return null;
+                    int written = fetchChunk(cdn, depot, job.chunk, servers, depotKey, content, appId, job.file);
                     long done = doneBytes.addAndGet(written);
                     int pct = total > 0 ? (int) (done * 100 / total) : 0;
-                    if (lastPct.getAndSet(pct) != pct) percent(pct);
+                    if (lastPct.getAndSet(pct) != pct) {
+                        percent(pct);
+                        if (listener != null) listener.onItemPercent(id, pct);
+                    }
                     return null;
                 }));
             }
-            for (java.util.concurrent.Future<?> fu : futures) fu.get();   // the first failure stops the item
+            for (Future<?> fu : futures) fu.get();   // the first failure stops the item
         } catch (java.util.concurrent.ExecutionException e) {
             Throwable cause = e.getCause();
             throw cause instanceof Exception ? (Exception) cause : e;
         } finally {
-            pool.shutdownNow();
+            gaveUp.set(true);   // the pool goes on with the other items
+            for (Future<?> fu : futures) if (!fu.isDone()) fu.cancel(true);
         }
         if (!running) return false;
         progress("content fetched (" + (doneBytes.get() / (1024 * 1024)) + " MB)");
         return true;
     }
 
-    /** How many chunks download at once (DepotDownloader's default). */
+    /** How many chunks download at once, of all items together (DepotDownloader's default). */
     private static final int PARALLEL_CHUNKS = 8;
 
     private static final class ChunkJob {
@@ -590,9 +703,8 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     }
 
     /** One chunk, with retries across the CDN servers, written at its offset. Returns the bytes written. */
-    private int fetchChunk(Client cdn, int depot, ChunkData chunk, List<Server> servers,
-                           java.util.concurrent.atomic.AtomicInteger nextServer, byte[] depotKey,
-                           SteamContent content, int appId, Map<String, String> tokenCache, File out) throws Exception {
+    private int fetchChunk(Client cdn, int depot, ChunkData chunk, List<Server> servers, byte[] depotKey,
+                           SteamContent content, int appId, File out) throws Exception {
         // Buffer must be >= compressedLength (Future precondition); the decompressor writes
         // uncompressedLength. Tiny/incompressible chunks can store larger than raw → take max.
         byte[] dest = new byte[Math.max(chunk.getCompressedLength(), chunk.getUncompressedLength())];
@@ -603,7 +715,9 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             Server s = servers.get(Math.floorMod(nextServer.get(), servers.size()));
             try {
                 written = cdn.downloadDepotChunkFuture(depot, chunk, s, dest, depotKey, null,
-                        cdnTokenFor(content, appId, depot, s, tokenCache)).get(180, TimeUnit.SECONDS);
+                        cdnTokenFor(content, appId, depot, s)).get(180, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                throw e;
             } catch (Exception e) {
                 chunkErr = e;
                 Log.w(TAG, "chunk via " + s.getHost() + " failed (try " + (t + 1) + "): " + describe(e));
@@ -623,19 +737,43 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     }
 
     /** CDN auth token is optional for public content; fetch best-effort + cache per host, null on failure. */
-    private String cdnTokenFor(SteamContent content, int appId, int depot, Server s, Map<String, String> cache) {
+    private String cdnTokenFor(SteamContent content, int appId, int depot, Server s) {
         String host = s.getHost() != null ? s.getHost() : s.getVHost();
         if (host == null) return null;
-        synchronized (cache) {   // chunks download in parallel; one token request per host
-            if (cache.containsKey(host)) return cache.get(host);
+        String key = depot + "@" + host;
+        synchronized (tokens) {   // chunks download in parallel; one token request per host
+            if (tokens.containsKey(key)) return tokens.get(key);
             String token = null;
             try {
                 CDNAuthToken tok = awaitDeferred(
                         content.getCDNAuthToken(appId, depot, host, GlobalScope.INSTANCE), 15000);
                 if (tok != null && tok.getResult() == EResult.OK) token = tok.getToken();
             } catch (Throwable ignored) { /* public content usually doesn't need a token */ }
-            cache.put(host, token);
+            tokens.put(key, token);
             return token;
+        }
+    }
+
+    /** The app's Workshop depot with its key, asked for once; null (and said why) when Steam gives none. */
+    private Depot depotOf(int appId) {
+        synchronized (depots) {   // items side by side: the first one asks, the others wait for it
+            Depot d = depots.get(appId);
+            if (d != null) return d;
+            int id = resolveWorkshopDepot(appId);
+            if (id <= 0) { progress("✗ could not resolve workshop depot for app " + appId); return null; }
+            byte[] key = getDepotKey(id, appId);
+            if (key == null) { progress("✗ no depot key (item likely needs game ownership)."); return null; }
+            d = new Depot(id, key);
+            depots.put(appId, d);
+            return d;
+        }
+    }
+
+    private List<Server> serverList(SteamContent content) throws Exception {
+        synchronized (nextServer) {
+            if (servers == null || servers.isEmpty())
+                servers = awaitDeferred(content.getServersForSteamPipe(null, null, GlobalScope.INSTANCE), 30000);
+            return servers;
         }
     }
 
@@ -685,48 +823,26 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
 
     /**
      * Resolve consumer_app_id + content-manifest GID via the public Web API — no login, no CM needed.
-     * Keeps the downloader app-agnostic (we feed the right appId to the depot/manifest lookups).
+     * Keeps the downloader app-agnostic (we feed the right appId to the depot/manifest lookups). One
+     * request for up to a hundred items.
      */
-    private PubInfo resolvePublishedFile(long id) throws Exception {
-        URL url = new URL("https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/");
-        HttpURLConnection c = (HttpURLConnection) url.openConnection();
-        try {
-            c.setRequestMethod("POST");
-            c.setDoOutput(true);
-            c.setConnectTimeout(20000);
-            c.setReadTimeout(20000);
-            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            String body = "itemcount=1&publishedfileids%5B0%5D=" + id;   // publishedfileids[0]=id
-            try (OutputStream os = c.getOutputStream()) {
-                os.write(body.getBytes(StandardCharsets.UTF_8));
-            }
-            int code = c.getResponseCode();
-            InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
-            StringBuilder sb = new StringBuilder();
-            if (in != null) {
-                try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = r.readLine()) != null) sb.append(line);
-                }
-            }
+    private static Map<Long, PubInfo> details(List<Long> ids) throws Exception {
+        Map<Long, PubInfo> out = new HashMap<>();
+        if (ids.isEmpty()) return out;
+        JSONArray arr = askSteam("GetPublishedFileDetails", "itemcount", ids).optJSONArray("publishedfiledetails");
+        for (int i = 0; arr != null && i < arr.length(); i++) {
+            JSONObject d = arr.getJSONObject(i);
             PubInfo pf = new PubInfo();
-            JSONObject root = new JSONObject(sb.toString());
-            JSONObject resp = root.optJSONObject("response");
-            if (resp == null) return pf;
-            JSONArray arr = resp.optJSONArray("publishedfiledetails");
-            if (arr == null || arr.length() == 0) return pf;
-            JSONObject d = arr.getJSONObject(0);
             pf.ok = d.optInt("result", 0) == 1;
             pf.consumerAppId = (int) d.optLong("consumer_app_id", 0L);
             pf.title = d.optString("title", "(workshop item)");
-            String h = d.optString("hcontent_file", "");
-            if (!h.isEmpty()) {
-                try { pf.hcontentFile = Long.parseUnsignedLong(h); } catch (NumberFormatException ignored) {}
-            }
-            return pf;
-        } finally {
-            c.disconnect();
+            pf.bytes = Math.max(0, d.optLong("file_size", 0L));
+            try { pf.hcontentFile = Long.parseUnsignedLong(d.optString("hcontent_file", "0")); }
+            catch (NumberFormatException ignored) {}
+            try { out.put(Long.parseLong(d.optString("publishedfileid", "")), pf); }
+            catch (NumberFormatException ignored) {}
         }
+        return out;
     }
 
     /** Await a Kotlin Deferred from Java without coroutine interop: poll completion, then read it. */

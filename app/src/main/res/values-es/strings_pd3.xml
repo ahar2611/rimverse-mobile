@@ -17,10 +17,12 @@
     <string name="pd_wb_add_both">Añadir los dos</string>
     <string name="pd_wb_add_all_n">Añadir los %1$d</string>
     <string name="pd_wb_add_collection_q">¿Añadir esta colección?</string>
-    <string name="pd_wb_collection_meta">%1$d mods se descargan uno tras otro.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. Lo que ya tienes al día se omite.</string>
     <string name="pd_wb_added_one">%1$s añadido. Listo la próxima vez que juegues.</string>
     <string name="pd_wb_added_many">%1$d mods añadidos. Listos la próxima vez que juegues.</string>
     <string name="pd_wb_added_off">Añadido. Actívalo en Mods.</string>
+    <string name="pd_wb_current_n">Ya al día: %1$d</string>
+    <string name="pd_wb_current_all">Ya lo tienes todo, y al día.</string>
     <string name="pd_wb_queued">Añadiendo %1$s…</string>
     <string name="pd_wb_steam_page">Página de Workshop de Steam</string>
     <string name="pd_wb_mod_gone">Este mod ya no está en Workshop.</string>
@@ -246,6 +248,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versión actualizada de %1$s</string>
     <string name="pd_ms_offer_meta">Los mismos mods, que siguen recibiendo actualizaciones</string>
+    <string name="pd_ms_switch">Cambiar</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Cambiar</item>
         <item quantity="other">Cambiar %1$d mods</item>
@@ -261,6 +264,7 @@
         <item quantity="one">Se cambió %1$s</item>
         <item quantity="other">Se cambiaron %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Se cambió %1$s</string>
     <string name="pd_ms_undo">Deshacer</string>
     <string name="pd_ms_downloading">Descargando · %1$d%%</string>
     <string name="pd_ms_waiting">Esperando para descargar</string>
@@ -268,6 +272,19 @@
     <string name="pd_ms_put_back">No se pudo obtener la versión mantenida, así que %1$s vuelve a estar activo</string>
     <string name="pd_ms_undone">De vuelta a las versiones viejas</string>
     <string name="pd_ms_failed">No se pudo cambiar. No se modificó nada.</string>
+    <string name="pd_mv_title_one">%1$s es solo para RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods no están hechos para RimWorld %2$s</string>
+    <string name="pd_mv_meta">Juegas a RimWorld %1$s. Un mod para otra versión puede romper menús o impedir que empiece una colonia nueva. Algunos funcionan igual.</string>
+    <string name="pd_mv_newer">Para RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Hay uno para RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Usar el de RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Usar los de RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Activar de todos modos</string>
+    <string name="pd_mv_on_others">Activar solo los demás</string>
+    <string name="pd_mv_off_one">Desactivarlo</string>
+    <string name="pd_mv_off_many">Desactivarlos</string>
+    <string name="pd_mv_keep_many">Dejarlos activados</string>
+    <string name="pd_mv_added">No hechos para RimWorld %1$s: %2$s. Si algo falla, empieza por ellos.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">%1$d actualización de mod</item>
         <item quantity="other">%1$d actualizaciones de mods</item>
@@ -288,6 +305,7 @@
         <item quantity="one">%1$s actualizado</item>
         <item quantity="other">%1$s mods actualizados</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s actualizado</string>
     <string name="pd_mu_undo_meta">Las versiones anteriores se guardan 3 días</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">¿Volver a la versión anterior?</item>
@@ -305,6 +323,7 @@
         <item quantity="one">%1$s está activo pero no está en este teléfono</item>
         <item quantity="other">%1$s mods están activos pero no están en este teléfono</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s está activo pero no está en este teléfono</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod activo pero ausente</item>
         <item quantity="other">%1$d mods activos pero ausentes</item>

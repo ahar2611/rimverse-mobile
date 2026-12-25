@@ -622,6 +622,7 @@
     <string name="pd_c_synced">синхронізовано %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (копія зі Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (копія з цього телефона)</string>
+    <string name="pd_c_kept_mods">%1$s (до зміни модів)</string>
     <string name="pd_cloud_pulling">Отримуємо твої останні збереження зі Steam Cloud…</string>
     <string name="pd_cloud_rejected">Увійди в Steam ще раз, щоб збереження й далі синхронізувалися</string>
     <plurals name="pd_cloud_pushed">
@@ -906,6 +907,29 @@
         <item quantity="many">%d модів увімкнено · порядок відсортовано, без конфліктів</item>
         <item quantity="other">%d мода ввімкнено · порядок відсортовано, без конфліктів</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Порядок завантаження: %d мод не на місці</item>
+        <item quantity="few">Порядок завантаження: %d моди не на місці</item>
+        <item quantity="many">Порядок завантаження: %d модів не на місці</item>
+        <item quantity="other">Порядок завантаження: %d мода не на місці</item>
+    </plurals>
+    <string name="pd_lo_meta">Гра завантажує моди згори вниз. Rimverse сортує їх за правилами авторів і за правилами, якими діляться гравці.</string>
+    <string name="pd_lo_then">Після сортування</string>
+    <string name="pd_lo_game">RimWorld і твої доповнення</string>
+    <string name="pd_lo_free">Правила немає, лишається на місці</string>
+    <string name="pd_lo_late">Якомога пізніше</string>
+    <string name="pd_lo_early">Якомога раніше</string>
+    <string name="pd_lo_after">Після %1$s</string>
+    <string name="pd_lo_before">Перед %1$s</string>
+    <string name="pd_lo_needs">потрібен цьому моду</string>
+    <string name="pd_lo_needed">тому моду потрібен цей</string>
+    <string name="pd_lo_author">так просить автор</string>
+    <string name="pd_lo_other_author">так просить автор того мода</string>
+    <string name="pd_lo_players">правило від гравців</string>
+    <string name="pd_lo_pair">%1$s перед %2$s</string>
+    <string name="pd_lo_left_out">Не враховано: інше правило каже навпаки</string>
+    <string name="pd_lo_sort">Сортувати</string>
+    <string name="pd_lo_done">Порядок завантаження відсортовано</string>
     <string name="pd_m_none_on">Усі моди вимкнено</string>
     <string name="pd_m_missing">Бракує: %1$s</string>
     <string name="pd_m_incompatible">Не працюють разом: %1$s</string>
@@ -1281,10 +1305,12 @@
     <string name="pd_wb_add_both">Додати обидва</string>
     <string name="pd_wb_add_all_n">Додати всі (%1$d)</string>
     <string name="pd_wb_add_collection_q">Додати цю колекцію?</string>
-    <string name="pd_wb_collection_meta">Модів: %1$d, завантажуються один за одним.</string>
+    <string name="pd_wb_collection_meta">Модів: %1$d. Те, що вже є й оновлене, пропускається.</string>
     <string name="pd_wb_added_one">Додано %1$s. Готово до наступної гри.</string>
     <string name="pd_wb_added_many">Додано модів: %1$d. Готово до наступної гри.</string>
     <string name="pd_wb_added_off">Додано. Увімкни його в «Модах».</string>
+    <string name="pd_wb_current_n">Уже оновлені: %1$d</string>
+    <string name="pd_wb_current_all">У тебе вже все є, і все оновлене.</string>
     <string name="pd_wb_queued">Додаємо %1$s…</string>
     <string name="pd_wb_steam_page">Власна сторінка Майстерні Steam</string>
     <string name="pd_wb_mod_gone">Цього мода більше немає в Майстерні.</string>
@@ -1520,6 +1546,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Оновлена версія для %1$s</string>
     <string name="pd_ms_offer_meta">Ті самі моди, які й далі оновлюються</string>
+    <string name="pd_ms_switch">Перемкнути</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Перемкнути</item>
         <item quantity="few">Перемкнути %1$d моди</item>
@@ -1536,11 +1563,12 @@
     <string name="pd_ms_sheet_meta">Те саме місце в порядку завантаження. Старі версії вимикаються, а не видаляються.</string>
     <string name="pd_ms_not_now">Не зараз</string>
     <plurals name="pd_ms_switched">
-        <item quantity="one">Перемкнено: %1$s</item>
+        <item quantity="one">Перемкнено модів: %1$s</item>
         <item quantity="few">Перемкнено модів: %1$s</item>
         <item quantity="many">Перемкнено модів: %1$s</item>
         <item quantity="other">Перемкнено модів: %1$s</item>
     </plurals>
+    <string name="pd_ms_switched_one">Перемкнено: %1$s</string>
     <string name="pd_ms_undo">Скасувати</string>
     <string name="pd_ms_downloading">Завантаження · %1$d%%</string>
     <string name="pd_ms_waiting">Очікує завантаження</string>
@@ -1548,6 +1576,19 @@
     <string name="pd_ms_put_back">Не вдалося отримати підтримувану версію, тож %1$s знову ввімкнено</string>
     <string name="pd_ms_undone">Повернено старі версії</string>
     <string name="pd_ms_failed">Не вдалося перемкнути. Нічого не змінено.</string>
+    <string name="pd_mv_title_one">%1$s лише для RimWorld %2$s</string>
+    <string name="pd_mv_title_many">Моди не для RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Ти граєш у RimWorld %1$s. Мод для іншої версії може зламати меню або не дати почати нову колонію. Деякі все одно працюють.</string>
+    <string name="pd_mv_newer">Для RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Є мод для RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Узяти мод для RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Узяти моди для RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Усе одно ввімкнути</string>
+    <string name="pd_mv_on_others">Увімкнути лише решту</string>
+    <string name="pd_mv_off_one">Вимкнути його</string>
+    <string name="pd_mv_off_many">Вимкнути їх</string>
+    <string name="pd_mv_keep_many">Залишити ввімкненими</string>
+    <string name="pd_mv_added">Не для RimWorld %1$s: %2$s. Якщо щось зламається, почни з них.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">%1$d оновлення мода</item>
         <item quantity="few">%1$d оновлення модів</item>
@@ -1569,11 +1610,12 @@
     <string name="pd_mu_wait">Дочекайся завершення поточного завантаження</string>
     <string name="pd_mu_failed">Не вдалося оновити %1$s. Версія, що була, залишилася.</string>
     <plurals name="pd_mu_updated">
-        <item quantity="one">Оновлено: %1$s</item>
+        <item quantity="one">Оновлено модів: %1$s</item>
         <item quantity="few">Оновлено модів: %1$s</item>
         <item quantity="many">Оновлено модів: %1$s</item>
         <item quantity="other">Оновлено модів: %1$s</item>
     </plurals>
+    <string name="pd_mu_updated_one">Оновлено: %1$s</string>
     <string name="pd_mu_undo_meta">Попередні версії зберігаються 3 дні</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Повернутися до попередньої версії?</item>
@@ -1590,11 +1632,12 @@
     <string name="pd_set_auto_mods">Оновлювати моди автоматично</string>
     <string name="pd_set_auto_mods_sub">Через Wi-Fi, коли відкриваєш застосунок. Скасувати можна на сторінці «Моди» протягом 3 днів.</string>
     <plurals name="pd_mm_title">
-        <item quantity="one">Увімкнено, але немає на цьому телефоні: %1$s</item>
+        <item quantity="one">Модів увімкнено, але немає на цьому телефоні: %1$s</item>
         <item quantity="few">Модів увімкнено, але немає на цьому телефоні: %1$s</item>
         <item quantity="many">Модів увімкнено, але немає на цьому телефоні: %1$s</item>
         <item quantity="other">Модів увімкнено, але немає на цьому телефоні: %1$s</item>
     </plurals>
+    <string name="pd_mm_title_one">Увімкнено, але немає на цьому телефоні: %1$s</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d мод увімкнено, але його бракує</item>
         <item quantity="few">%1$d моди ввімкнено, але їх бракує</item>

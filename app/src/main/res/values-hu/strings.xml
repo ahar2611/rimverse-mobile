@@ -620,6 +620,7 @@
     <string name="pd_c_synced">szinkronizálva: %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud-másolat)</string>
     <string name="pd_c_kept_phone">%1$s (a telefon másolata)</string>
+    <string name="pd_c_kept_mods">%1$s (a modok változása előtt)</string>
     <string name="pd_cloud_pulling">A legújabb mentéseid lekérése a Steam Cloudból…</string>
     <string name="pd_cloud_rejected">Jelentkezz be újra a Steambe, hogy a mentéseid szinkronban maradjanak</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod bekapcsolva · betöltési sorrend rendezve, nincs ütközés</item>
         <item quantity="other">%d mod bekapcsolva · betöltési sorrend rendezve, nincs ütközés</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Betöltési sorrend: %d mod rossz helyen van</item>
+        <item quantity="other">Betöltési sorrend: %d mod rossz helyen van</item>
+    </plurals>
+    <string name="pd_lo_meta">A játék fentről lefelé tölti be a modokat. A Rimverse a készítőik szabályai és a játékosok megosztott szabályai szerint rendezi őket.</string>
+    <string name="pd_lo_then">Rendezés után</string>
+    <string name="pd_lo_game">RimWorld és a kiegészítőid</string>
+    <string name="pd_lo_free">Nincs rá szabály, a helyén marad</string>
+    <string name="pd_lo_late">A lehető legkésőbb</string>
+    <string name="pd_lo_early">A lehető legkorábban</string>
+    <string name="pd_lo_after">Ez után: %1$s</string>
+    <string name="pd_lo_before">Ez előtt: %1$s</string>
+    <string name="pd_lo_needs">szüksége van rá</string>
+    <string name="pd_lo_needed">annak szüksége van erre a modra</string>
+    <string name="pd_lo_author">a készítője kéri</string>
+    <string name="pd_lo_other_author">a másik mod készítője kéri</string>
+    <string name="pd_lo_players">játékosok megosztott szabálya</string>
+    <string name="pd_lo_pair">%1$s, utána %2$s</string>
+    <string name="pd_lo_left_out">Kihagyva, egy másik szabály az ellenkezőjét mondja</string>
+    <string name="pd_lo_sort">Rendezés most</string>
+    <string name="pd_lo_done">Betöltési sorrend rendezve</string>
     <string name="pd_m_none_on">Minden mod ki van kapcsolva</string>
     <string name="pd_m_missing">Hiányzik: %1$s</string>
     <string name="pd_m_incompatible">Nem működnek együtt: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Mindkettő hozzáadása</string>
     <string name="pd_wb_add_all_n">Mind a(z) %1$d hozzáadása</string>
     <string name="pd_wb_add_collection_q">Hozzáadod ezt a gyűjteményt?</string>
-    <string name="pd_wb_collection_meta">%1$d mod töltődik le egymás után.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Ami már megvan és naprakész, kimarad.</string>
     <string name="pd_wb_added_one">%1$s hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_many">%1$d mod hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_off">Hozzáadva. Kapcsold be a Modok között.</string>
+    <string name="pd_wb_current_n">Már naprakész: %1$d</string>
+    <string name="pd_wb_current_all">Már minden megvan belőle, és naprakész.</string>
     <string name="pd_wb_queued">%1$s hozzáadása…</string>
     <string name="pd_wb_steam_page">A Steam saját Workshop-oldala</string>
     <string name="pd_wb_mod_gone">Ez a mod már nincs a Workshopban.</string>
@@ -1464,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Frissített verzió ehhez: %1$s</string>
     <string name="pd_ms_offer_meta">Ugyanazok a modok, továbbra is kapnak frissítéseket</string>
+    <string name="pd_ms_switch">Váltás</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Váltás</item>
         <item quantity="other">%1$d mod váltása</item>
@@ -1479,6 +1504,7 @@
         <item quantity="one">Váltva: %1$s</item>
         <item quantity="other">%1$s mod váltva</item>
     </plurals>
+    <string name="pd_ms_switched_one">Váltva: %1$s</string>
     <string name="pd_ms_undo">Visszavonás</string>
     <string name="pd_ms_downloading">Letöltés · %1$d%%</string>
     <string name="pd_ms_waiting">Letöltésre vár</string>
@@ -1486,6 +1512,19 @@
     <string name="pd_ms_put_back">Nem sikerült beszerezni a karbantartott verziót, így a(z) %1$s újra be van kapcsolva</string>
     <string name="pd_ms_undone">Vissza a régi verziókhoz</string>
     <string name="pd_ms_failed">A váltás nem sikerült. Semmi sem változott.</string>
+    <string name="pd_mv_title_one">A(z) %1$s csak RimWorld %2$s verzióhoz való</string>
+    <string name="pd_mv_title_many">%1$d mod nem RimWorld %2$s verzióhoz készült</string>
+    <string name="pd_mv_meta">RimWorld %1$s verzióval játszol. Egy más verzióhoz való mod elronthat menüket, vagy miatta nem indul el az új kolónia. Néhány így is működik.</string>
+    <string name="pd_mv_newer">RimWorld %1$s verzióhoz: %2$s</string>
+    <string name="pd_mv_found">Van egy RimWorld %1$s verzióhoz</string>
+    <string name="pd_mv_use_one">A RimWorld %1$s verzióhoz valót kérem</string>
+    <string name="pd_mv_use_many">A RimWorld %1$s verzióhoz valókat kérem</string>
+    <string name="pd_mv_on_anyway">Bekapcsolás mégis</string>
+    <string name="pd_mv_on_others">Csak a többi bekapcsolása</string>
+    <string name="pd_mv_off_one">Kikapcsolom</string>
+    <string name="pd_mv_off_many">Kikapcsolom őket</string>
+    <string name="pd_mv_keep_many">Maradjanak bekapcsolva</string>
+    <string name="pd_mv_added">Nem RimWorld %1$s verzióhoz készült: %2$s. Ha valami elromlik, ezekkel kezdd.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Frissítés ehhez: %1$s</item>
         <item quantity="other">%1$d modfrissítés</item>
@@ -1506,6 +1545,7 @@
         <item quantity="one">Frissítve: %1$s</item>
         <item quantity="other">%1$s mod frissítve</item>
     </plurals>
+    <string name="pd_mu_updated_one">Frissítve: %1$s</string>
     <string name="pd_mu_undo_meta">A korábbi verziók 3 napig megmaradnak</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Visszatérsz a korábbi verzióhoz?</item>
@@ -1523,6 +1563,7 @@
         <item quantity="one">A(z) %1$s be van kapcsolva, de nincs ezen a telefonon</item>
         <item quantity="other">%1$s mod be van kapcsolva, de nincs ezen a telefonon</item>
     </plurals>
+    <string name="pd_mm_title_one">A(z) %1$s be van kapcsolva, de nincs ezen a telefonon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod bekapcsolva, de hiányzik</item>
         <item quantity="other">%1$d mod bekapcsolva, de hiányzik</item>

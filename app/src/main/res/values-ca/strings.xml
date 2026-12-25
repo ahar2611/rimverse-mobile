@@ -620,6 +620,7 @@
     <string name="pd_c_synced">sincronitzat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (còpia de Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (còpia d\'aquest telèfon)</string>
+    <string name="pd_c_kept_mods">%1$s (abans de canviar mods)</string>
     <string name="pd_cloud_pulling">Obtenint les teves últimes partides de Steam Cloud…</string>
     <string name="pd_cloud_rejected">Torna a iniciar sessió a Steam per mantenir les partides sincronitzades</string>
     <plurals name="pd_cloud_pushed">
@@ -878,6 +879,27 @@
         <item quantity="one">%d mod activat · ordre de càrrega ordenat, sense conflictes</item>
         <item quantity="other">%d mods activats · ordre de càrrega ordenat, sense conflictes</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordre de càrrega: %d mod fora de lloc</item>
+        <item quantity="other">Ordre de càrrega: %d mods fora de lloc</item>
+    </plurals>
+    <string name="pd_lo_meta">El joc carrega els mods de dalt a baix. Rimverse els ordena segons les regles dels seus autors i les que comparteixen els jugadors.</string>
+    <string name="pd_lo_then">Després d\'ordenar</string>
+    <string name="pd_lo_game">RimWorld i les teves expansions</string>
+    <string name="pd_lo_free">Sense regla, es queda al seu lloc</string>
+    <string name="pd_lo_late">Tan tard com es pugui</string>
+    <string name="pd_lo_early">Tan aviat com es pugui</string>
+    <string name="pd_lo_after">Després de %1$s</string>
+    <string name="pd_lo_before">Abans de %1$s</string>
+    <string name="pd_lo_needs">el necessita</string>
+    <string name="pd_lo_needed">necessita aquest mod</string>
+    <string name="pd_lo_author">ho demana el seu autor</string>
+    <string name="pd_lo_other_author">ho demana l\'autor d\'aquell mod</string>
+    <string name="pd_lo_players">regla compartida pels jugadors</string>
+    <string name="pd_lo_pair">%1$s abans de %2$s</string>
+    <string name="pd_lo_left_out">Descartades, una altra regla diu el contrari</string>
+    <string name="pd_lo_sort">Ordena ara</string>
+    <string name="pd_lo_done">Ordre de càrrega ordenat</string>
     <string name="pd_m_none_on">Tots els mods estan desactivats</string>
     <string name="pd_m_missing">Falta: %1$s</string>
     <string name="pd_m_incompatible">No funcionen junts: %1$s</string>
@@ -1235,10 +1257,12 @@
     <string name="pd_wb_add_both">Afegeix-los tots dos</string>
     <string name="pd_wb_add_all_n">Afegeix-los tots (%1$d)</string>
     <string name="pd_wb_add_collection_q">Vols afegir aquesta col·lecció?</string>
-    <string name="pd_wb_collection_meta">%1$d mods es baixen un darrere l\'altre.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. El que ja tens al dia s\'omet.</string>
     <string name="pd_wb_added_one">S\'ha afegit %1$s. A punt la pròxima vegada que juguis.</string>
     <string name="pd_wb_added_many">S\'han afegit %1$d mods. A punt la pròxima vegada que juguis.</string>
     <string name="pd_wb_added_off">Afegit. Activa\'l a Mods.</string>
+    <string name="pd_wb_current_n">Ja al dia: %1$d</string>
+    <string name="pd_wb_current_all">Ja ho tens tot, i al dia.</string>
     <string name="pd_wb_queued">Afegint %1$s…</string>
     <string name="pd_wb_steam_page">La pàgina del Workshop de Steam</string>
     <string name="pd_wb_mod_gone">Aquest mod ja no és al Workshop.</string>
@@ -1464,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versió actualitzada de %1$s</string>
     <string name="pd_ms_offer_meta">Els mateixos mods, que encara reben actualitzacions</string>
+    <string name="pd_ms_switch">Canvia</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Canvia</item>
         <item quantity="other">Canvia %1$d mods</item>
@@ -1479,6 +1504,7 @@
         <item quantity="one">Canviat: %1$s</item>
         <item quantity="other">%1$s mods canviats</item>
     </plurals>
+    <string name="pd_ms_switched_one">Canviat: %1$s</string>
     <string name="pd_ms_undo">Desfés</string>
     <string name="pd_ms_downloading">Baixant · %1$d%%</string>
     <string name="pd_ms_waiting">Esperant per baixar</string>
@@ -1486,6 +1512,19 @@
     <string name="pd_ms_put_back">No s\'ha pogut obtenir la versió mantinguda, així que %1$s torna a estar activat</string>
     <string name="pd_ms_undone">S\'ha tornat a les versions antigues</string>
     <string name="pd_ms_failed">No s\'ha pogut canviar. No s\'ha modificat res.</string>
+    <string name="pd_mv_title_one">%1$s només és per a RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods no estan fets per a RimWorld %2$s</string>
+    <string name="pd_mv_meta">Jugues a RimWorld %1$s. Un mod per a una altra versió pot trencar menús o impedir que comenci una colònia nova. Alguns funcionen igualment.</string>
+    <string name="pd_mv_newer">Per a RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">N\'hi ha un per a RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Fes servir el de RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Fes servir els de RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Activa\'l igualment</string>
+    <string name="pd_mv_on_others">Activa només els altres</string>
+    <string name="pd_mv_off_one">Desactiva\'l</string>
+    <string name="pd_mv_off_many">Desactiva\'ls</string>
+    <string name="pd_mv_keep_many">Deixa\'ls activats</string>
+    <string name="pd_mv_added">No fets per a RimWorld %1$s: %2$s. Si alguna cosa es trenca, comença per aquests.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Actualització de %1$s</item>
         <item quantity="other">%1$d actualitzacions de mods</item>
@@ -1506,6 +1545,7 @@
         <item quantity="one">Actualitzat: %1$s</item>
         <item quantity="other">%1$s mods actualitzats</item>
     </plurals>
+    <string name="pd_mu_updated_one">Actualitzat: %1$s</string>
     <string name="pd_mu_undo_meta">Les versions anteriors es guarden 3 dies</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Vols tornar a la versió anterior?</item>
@@ -1523,6 +1563,7 @@
         <item quantity="one">%1$s està activat però no és en aquest telèfon</item>
         <item quantity="other">%1$s mods estan activats però no són en aquest telèfon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s està activat però no és en aquest telèfon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod activat però absent</item>
         <item quantity="other">%1$d mods activats però absents</item>
