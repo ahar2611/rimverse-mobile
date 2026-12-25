@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Uuendatud versioon: %1$s</string>
     <string name="pd_ms_offer_meta">Samad modid, saavad endiselt uuendusi</string>
+    <string name="pd_ms_switch">Vaheta</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Vaheta</item>
         <item quantity="other">Vaheta %1$d modi</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">Vahetatud: %1$s</item>
         <item quantity="other">%1$s modi vahetatud</item>
     </plurals>
+    <string name="pd_ms_switched_one">Vahetatud: %1$s</string>
     <string name="pd_ms_undo">Võta tagasi</string>
     <string name="pd_ms_downloading">Laadin alla · %1$d%%</string>
     <string name="pd_ms_waiting">Ootab allalaadimist</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">Uuendatud: %1$s</item>
         <item quantity="other">%1$s modi uuendatud</item>
     </plurals>
+    <string name="pd_mu_updated_one">Uuendatud: %1$s</string>
     <string name="pd_mu_undo_meta">Varasemad versioonid hoitakse alles 3 päeva</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Kas minna tagasi varasema versiooni juurde?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">%1$s on sees, aga pole selles telefonis</item>
         <item quantity="other">%1$s modi on sees, aga pole selles telefonis</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s on sees, aga pole selles telefonis</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod sees, aga puudu</item>
         <item quantity="other">%1$d modi sees, aga puudu</item>

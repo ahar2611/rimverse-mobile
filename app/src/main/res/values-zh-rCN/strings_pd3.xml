@@ -243,6 +243,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s 有更新的版本</string>
     <string name="pd_ms_offer_meta">同样的模组，仍在持续更新</string>
+    <string name="pd_ms_switch">替换</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="other">替换 %1$d 个模组</item>
     </plurals>
@@ -253,8 +254,9 @@
     <string name="pd_ms_sheet_meta">在加载顺序中的位置不变。旧版本会被关闭，不会删除。</string>
     <string name="pd_ms_not_now">以后再说</string>
     <plurals name="pd_ms_switched">
-        <item quantity="other">已替换 %1$s</item>
+        <item quantity="other">已替换 %1$s 个模组</item>
     </plurals>
+    <string name="pd_ms_switched_one">已替换 %1$s</string>
     <string name="pd_ms_undo">撤销</string>
     <string name="pd_ms_downloading">正在下载 · %1$d%%</string>
     <string name="pd_ms_waiting">等待下载</string>
@@ -290,8 +292,9 @@
     <string name="pd_mu_wait">请等待当前下载完成</string>
     <string name="pd_mu_failed">无法更新 %1$s。原来的版本仍然保留。</string>
     <plurals name="pd_mu_updated">
-        <item quantity="other">已更新 %1$s</item>
+        <item quantity="other">已更新 %1$s 个模组</item>
     </plurals>
+    <string name="pd_mu_updated_one">已更新 %1$s</string>
     <string name="pd_mu_undo_meta">旧版本会保留 3 天</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="other">恢复到之前的版本？</item>
@@ -305,8 +308,9 @@
     <string name="pd_set_auto_mods">自动更新模组</string>
     <string name="pd_set_auto_mods_sub">连接 Wi-Fi 时，在打开应用时进行。3 天内可在模组页面撤销。</string>
     <plurals name="pd_mm_title">
-        <item quantity="other">%1$s 已启用，但不在这台手机上</item>
+        <item quantity="other">%1$s 个模组已启用，但不在这台手机上</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s 已启用，但不在这台手机上</string>
     <plurals name="pd_mm_short">
         <item quantity="other">%1$d 个模组已启用但缺失</item>
     </plurals>

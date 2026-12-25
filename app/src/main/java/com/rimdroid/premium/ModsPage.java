@@ -1087,14 +1087,11 @@ final class ModsPage {
         }
         List<String> last = s.editable && ModSwitch.canUndo(c) ? ModSwitch.lastNames(c) : java.util.Collections.emptyList();
         if (!last.isEmpty()) {
-            int n = last.size();
             if (slimOffer) {
-                slimRow(c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
-                        n == 1 ? last.get(0) : String.valueOf(n)), c.getString(R.string.pd_ms_undo), false, this::undo);
+                slimRow(switchedLine(last), c.getString(R.string.pd_ms_undo), false, this::undo);
                 return;
             }
-            offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_ms_switched, n,
-                    n == 1 ? last.get(0) : String.valueOf(n)), 16, 700, PdUi.TEXT));
+            offerCard.addView(PdUi.text(c, switchedLine(last), 16, 700, PdUi.TEXT));
             TextView undo = PdUi.fitOneLine(PdUi.ghostButton(c, c.getString(R.string.pd_ms_undo), v -> undo()));
             LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(-1, h);
             ul.topMargin = PdUi.dp(c, 14);
@@ -1116,7 +1113,7 @@ final class ModsPage {
                 ? c.getString(R.string.pd_ms_offer_title_one, s.offers.get(0).mod.name)
                 : c.getResources().getQuantityString(R.plurals.pd_ms_offer_title, n, n);
         if (slimOffer) {
-            slimRow(title, c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), true, () -> askSwitch(s, s.offers));
+            slimRow(title, c.getString(R.string.pd_ms_switch), true, () -> askSwitch(s, s.offers));
             return;
         }
         offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
@@ -1149,8 +1146,7 @@ final class ModsPage {
             slimRow(title, c.getString(R.string.pd_mm_fix), true, () -> missingSheet(s, get, waiting, look));
             return;
         }
-        offerCard.addView(PdUi.text(c, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
-                n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)), 16, 700, PdUi.TEXT));
+        offerCard.addView(PdUi.text(c, missingTitle(s), 16, 700, PdUi.TEXT));
         TextView meta = PdUi.text(c, c.getString(R.string.pd_mm_meta), 13, 400, PdUi.MUTED);
         meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
         offerCard.addView(meta);
@@ -1244,7 +1240,7 @@ final class ModsPage {
         int n = s.outdated.size();
         String title = n == 1 ? c.getString(R.string.pd_mu_title_one, s.outdated.get(0).name)
                 : c.getResources().getQuantityString(R.plurals.pd_mu_title, n, n);
-        String label = c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
+        String label = n == 1 ? c.getString(R.string.pd_mu_menu_update) : c.getResources().getQuantityString(R.plurals.pd_mu_update_n, n);
         Runnable go = () -> updateMods(s, s.outdated);
         if (slimOffer) { slimRow(title, label, true, go); return; }
         offerCard.addView(PdUi.text(c, title, 16, 700, PdUi.TEXT));
@@ -1365,7 +1361,7 @@ final class ModsPage {
     /** "Updated 3 mods · Undo", while the earlier versions are kept. */
     private void fillUpdateUndo(State s, int h) {
         int n = s.undoNames.size();
-        String title = n == 1 ? c.getResources().getQuantityString(R.plurals.pd_mu_updated, 1, s.undoNames.get(0))
+        String title = n == 1 ? c.getString(R.string.pd_mu_updated_one, s.undoNames.get(0))
                 : c.getResources().getQuantityString(R.plurals.pd_mu_updated, n, String.valueOf(n));
         Runnable ask = () -> undoSheet(s);
         if (slimOffer) { slimRow(title, c.getString(R.string.pd_ms_undo), false, ask); return; }
@@ -1442,8 +1438,7 @@ final class ModsPage {
             msg.append("\n\n").append(line);
         }
         if (busy) msg.append("\n\n").append(c.getString(R.string.pd_mm_downloading));
-        Sheet sheet = new Sheet(host, c.getResources().getQuantityString(R.plurals.pd_mm_title, n,
-                n == 1 ? missingName(s.missing.get(0)) : String.valueOf(n)))
+        Sheet sheet = new Sheet(host, missingTitle(s))
                 .icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER)
                 .message(msg);
         if (!busy && !get.isEmpty())
@@ -1464,6 +1459,23 @@ final class ModsPage {
 
     private String findLabel(int k, int of) {
         return k == 1 && of > 1 ? c.getString(R.string.pd_mm_find_1) : c.getResources().getQuantityString(R.plurals.pd_mm_find, k, k);
+    }
+
+    // One mod goes by its name in a text of its own: Japanese, Korean, Chinese and Indonesian have no
+    // singular, so their plural text would say "Harmony mods" for it.
+
+    /** "Switched Harmony", "Switched 3 mods". */
+    private String switchedLine(List<String> names) {
+        int n = names.size();
+        return n == 1 ? c.getString(R.string.pd_ms_switched_one, names.get(0))
+                : c.getResources().getQuantityString(R.plurals.pd_ms_switched, n, String.valueOf(n));
+    }
+
+    /** "Harmony is on but not on this phone", "3 mods are on but not on this phone". */
+    private String missingTitle(State s) {
+        int n = s.missing.size();
+        return n == 1 ? c.getString(R.string.pd_mm_title_one, missingName(s.missing.get(0)))
+                : c.getResources().getQuantityString(R.plurals.pd_mm_title, n, String.valueOf(n));
     }
 
     private String missingName(MissingMods.Entry e) {
@@ -1524,7 +1536,7 @@ final class ModsPage {
                 .message(c.getString(R.string.pd_ms_sheet_meta))
                 .content(rows)
                 .cancelLabel(c.getString(R.string.pd_ms_not_now))
-                .confirm(c.getResources().getQuantityString(R.plurals.pd_ms_switch_n, 1, 1), false, () -> doSwitch(s, picked))
+                .confirm(c.getString(R.string.pd_ms_switch), false, () -> doSwitch(s, picked))
                 .show();
     }
 
