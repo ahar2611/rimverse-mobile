@@ -461,7 +461,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (sortBox.getChildCount() > 0) lp.setMarginStart(dp(8));
                 sortBox.addView(v, lp);
             } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(44));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
                 lp.topMargin = dp(2);
                 sortBox.addView(v, lp);
             }
@@ -517,9 +517,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** A rail row: cream when it is the list shown. */
     private TextView railItem(String label, boolean on, View.OnClickListener click) {
-        TextView t = PdUi.oneLine(PdUi.text(this, label, 15, on ? 700 : 500, on ? PdUi.ON_PRIMARY : PdUi.TEXT));
+        TextView t = PdUi.lines(PdUi.text(this, label, 15, on ? 700 : 500, on ? PdUi.ON_PRIMARY : PdUi.TEXT), 2);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setPadding(dp(14), 0, dp(10), 0);
+        t.setMinHeight(dp(44));
+        t.setPadding(dp(14), dp(4), dp(10), dp(4));
         t.setBackground(PdUi.pressable(this, PdUi.rounded(on ? 0xFFF3EFE6 : 0, 0, this, PdUi.BUTTON_RADIUS), PdUi.BUTTON_RADIUS));
         t.setClickable(true);
         t.setSelected(on);
@@ -1177,10 +1178,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private void bindShelf(LinearLayout box) {
         LinearLayout row = box.findViewWithTag("shelf-row");
         row.removeAllViews();
-        int w = dp(port ? 168 : 200);
+        // Wider with larger text, so a card holds as many words as before.
+        int w = Math.round(dp(port ? 168 : 200) * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale)));
         for (WorkshopApi.Item it : shelfItems) {
             Holder h = makeCard(row);
-            h.itemView.setLayoutParams(new LinearLayout.LayoutParams(w, -2));
+            h.itemView.setLayoutParams(new LinearLayout.LayoutParams(w, -1));   // all as tall as the tallest
             ((LinearLayout.LayoutParams) h.itemView.getLayoutParams()).setMarginEnd(dp(10));
             h.title.setText(it.title);
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
@@ -1219,10 +1221,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         words.setPadding(dp(12), dp(10), dp(12), dp(12));
         TextView title = PdUi.oneLine(PdUi.text(this, "", 15, 700, PdUi.TEXT));
         words.addView(title);
-        TextView meta = PdUi.oneLine(PdUi.text(this, "", 12.5f, 500, PdUi.MUTED));
+        TextView meta = PdUi.lines(PdUi.text(this, "", 12.5f, 500, PdUi.MUTED), 2);
         meta.setPadding(0, dp(3), 0, 0);
         words.addView(meta);
-        TextView phone = PdUi.oneLine(PdUi.text(this, "", 12, 600, PdUi.FAINT));
+        TextView phone = PdUi.lines(PdUi.text(this, "", 12, 600, PdUi.FAINT), 2);
         phone.setPadding(0, dp(3), 0, 0);
         words.addView(phone);
         card.addView(words);
@@ -1252,10 +1254,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         title.setMaxLines(2);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         words.addView(title);
-        TextView meta = PdUi.oneLine(PdUi.text(this, "", 12.5f, 500, PdUi.MUTED));
+        TextView meta = PdUi.lines(PdUi.text(this, "", 12.5f, 500, PdUi.MUTED), 2);
         meta.setPadding(0, dp(3), 0, 0);
         words.addView(meta);
-        TextView phone = PdUi.oneLine(PdUi.text(this, "", 12, 600, PdUi.FAINT));
+        TextView phone = PdUi.lines(PdUi.text(this, "", 12, 600, PdUi.FAINT), 2);
         phone.setPadding(0, dp(2), 0, 0);
         words.addView(phone);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
