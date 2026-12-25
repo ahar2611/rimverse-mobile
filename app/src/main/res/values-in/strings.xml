@@ -1412,7 +1412,7 @@
     <string name="pd_stop_lost">Tidak menemukan sesuatu</string>
     <string name="pd_stop_look">Cuma lihat-lihat</string>
     <string name="pd_stop_slow_meta">Mode Hemat baterai membatasi game di 30 fps dan mengurangi efek kaca, sehingga lebih stabil di kebanyakan ponsel. Kamu bisa mengubahnya kapan saja di Setelan, bagian Performa.</string>
-    <string name="pd_stop_small_meta">Kamu bisa memperbesar semuanya di setelan Mobile UI: Tampilan > Ukuran UI.</string>
+    <string name="pd_stop_small_meta">Kamu bisa memperbesar semuanya di setelan Mobile UI: Penampilan > Ukuran antarmuka.</string>
     <string name="pd_stop_lost_meta">Apa yang kamu cari? Satu atau dua kalimat sangat membantu.</string>
     <string name="pd_crash_send">Kirim apa yang terjadi</string>
     <string name="pd_crash_send_meta">Log game dan rincian crash masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
@@ -1584,6 +1584,12 @@
     <string name="pd_zi_failed_many">File-file ini tidak bisa ditambahkan</string>
     <string name="pd_zi_err_no_mod">Tidak ada mod di zip ini. Mod punya folder About dengan About.xml di dalamnya.</string>
     <string name="pd_zi_err_read">File tidak bisa dibaca. Coba pilih lagi.</string>
+    <string name="pd_lp_title">RimWorld dalam %1$s juga?</string>
+    <string name="pd_lp_meta">RimWorld belum menyertakan bahasa ini. Terjemahan gratis buatan pemain, untuk game dan semua ekspansinya, akan ditambahkan ke modmu (2 MB).\n\nSimpanan lama akan menampilkan \"Mod tidak cocok\". Pilih \"Tetap muat\".</string>
+    <string name="pd_lp_add">Tambahkan</string>
+    <string name="pd_lp_done">RimWorld memakai %1$s mulai game berikutnya</string>
+    <string name="pd_lp_row">Teks RimWorld</string>
+    <string name="pd_lp_row_meta">Masih bahasa Inggris. Tambahkan terjemahan gratis</string>
     <string name="pd_zi_err_space">Ruang ponselmu habis. Kosongkan sedikit dan coba lagi.</string>
     <string name="pd_zi_err_not_zip">Ini bukan file zip, atau filenya rusak.</string>
     <string name="pd_zi_err_unknown">Ada yang tidak beres. Coba lagi.</string>

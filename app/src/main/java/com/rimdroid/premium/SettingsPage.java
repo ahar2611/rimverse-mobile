@@ -202,6 +202,24 @@ final class SettingsPage {
         lang[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_lang), Language.label(c, Language.current(c)),
                 v -> showLanguagePicker());
         PdUi.addRow(pg, lang[0]);
+        // RimWorld's own text, as long as the mod that brings this language is missing or off.
+        GameInstance copy = host.instance();
+        if (copy != null && LanguagePack.possible(c)) {
+            LinearLayout slot = new LinearLayout(c);
+            slot.setOrientation(LinearLayout.VERTICAL);
+            slot.setVisibility(View.GONE);
+            View line = new View(c);
+            line.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            lp.setMargins(PdUi.dp(c, 16), 0, PdUi.dp(c, 16), 0);
+            slot.addView(line, lp);
+            Runnable look = () -> LanguagePack.look(copy,
+                    s -> slot.setVisibility(s == LanguagePack.State.FINE ? View.GONE : View.VISIBLE));
+            slot.addView(PdUi.linkRow(c, c.getString(R.string.pd_lp_row), c.getString(R.string.pd_lp_row_meta), null,
+                    v -> LanguagePack.ask(host, copy, look)), new LinearLayout.LayoutParams(-1, -2));
+            pg.addView(slot, new LinearLayout.LayoutParams(-1, -2));
+            look.run();
+        }
         // Any text of the launcher can be better in a translation (L15): the player picks it and writes it.
         if (WordPicker.possible(c))
             PdUi.addRow(pg, PdUi.linkRow(c, c.getString(R.string.pd_wd_title), c.getString(R.string.pd_wd_meta), null,
