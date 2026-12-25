@@ -245,9 +245,11 @@ final class AccessChecks {
      * function pointer or zero, and the initializer's arity. New metadata rows (the hooks' AssemblyRef
      * if missing, a TypeRef, up to three generic MemberRefs, one MethodSpec per accessor) are added at
      * their tables' ends, so no token moves; the metadata copy and the bodies go to the end of the last
-     * section, as for {@link #grant}. Left as they are: accessors on generic types or methods, ones with
-     * a constant Default (only an initializer is supported), targets that are not classes, and
-     * properties. Returns null when nothing changes (none, or all done already: a done accessor has a
+     * section, as for {@link #grant}. A constant Default (a number or a bool) goes in as IL, as for
+     * Prepatcher's: Vanilla Factions Expanded - Empire keeps a tick that way ({@code Default = -100000}),
+     * and without a body every colonist failed to save (cloud game, 2026-12-24). Left as they are:
+     * accessors on generic types or methods, a Default that is a string or an enum, and targets that are
+     * not classes. Returns null when nothing changes (none, or all done already: a done accessor has a
      * body).
      */
     static byte[] injectFields(byte[] image) {
@@ -304,14 +306,14 @@ final class AccessChecks {
                 continue;
             }
             if (!INJECTED_ATTRIBUTE.equals(attrName) || !INJECTED_NAMESPACE.equals(attrNs)) continue;
-            String[] init = attributeInit(value);
-            if (init == null) continue;                                        // a constant Default: not supported
+            FirstValue first = firstValue(value);
+            if (first == null) continue;
             if ((parent & 31) == 0) {
                 int row = parent >> 5;
-                Accessor a = accessor(row, row, init[0], methodRange(row), -1);
-                if (a != null) list.add(a);
+                Accessor a = accessor(row, row, first.init, methodRange(row), -1);
+                if (a != null && constant(a, first)) list.add(a);
             } else {
-                extensionProperty(parent >> 5, init[0], list);
+                extensionProperty(parent >> 5, first, list);
             }
         }
         for (java.util.Map.Entry<Integer, PrepatcherInfo> e : prepatcher.entrySet()) {
@@ -504,23 +506,28 @@ final class AccessChecks {
                 if (u16(p) == 1) info.init = serString(p + 2);
                 return;
             case "DefaultValueAttribute": {
-                if (u16(p) != 1) { info.badDefault = true; return; }
-                int tag = b[p + 2] & 0xff, v = p + 3;
-                long bits;
-                switch (tag) {
-                    case 0x02: case 0x04: case 0x05: bits = b[v]; if (tag != 0x04) bits &= 0xff; break;
-                    case 0x03: case 0x07: bits = u16(v); break;
-                    case 0x06: bits = (short) u16(v); break;
-                    case 0x08: case 0x0c: bits = u32(v); break;
-                    case 0x09: bits = u32(v) & 0xffffffffL; break;
-                    case 0x0a: case 0x0b: case 0x0d: bits = (u32(v) & 0xffffffffL) | (long) u32(v + 4) << 32; break;
-                    default: info.badDefault = true; return;                    // a string, an enum, null...
-                }
-                info.defaultTag = tag;
-                info.defaultBits = bits;
+                long[] c = u16(p) == 1 ? constantAt(p + 2) : null;
+                if (c == null) { info.badDefault = true; return; }
+                info.defaultTag = (int) c[0];
+                info.defaultBits = c[1];
                 return;
             }
             default:
+        }
+    }
+
+    /** A primitive value in an attribute's blob, its element type first: {type, bits, bytes it takes}; null for anything else (a string, an enum, null). */
+    private long[] constantAt(int p) {
+        int tag = b[p] & 0xff, v = p + 1;
+        switch (tag) {
+            case 0x02: case 0x05: return new long[] { tag, b[v] & 0xff, 2 };
+            case 0x04: return new long[] { tag, b[v], 2 };
+            case 0x03: case 0x07: return new long[] { tag, u16(v), 3 };
+            case 0x06: return new long[] { tag, (short) u16(v), 3 };
+            case 0x08: case 0x0c: return new long[] { tag, u32(v), 5 };
+            case 0x09: return new long[] { tag, u32(v) & 0xffffffffL, 5 };
+            case 0x0a: case 0x0b: case 0x0d: return new long[] { tag, (u32(v) & 0xffffffffL) | (long) u32(v + 4) << 32, 9 };
+            default: return null;
         }
     }
 
@@ -549,9 +556,16 @@ final class AccessChecks {
         }
     }
 
-    /** {Initializer or null} from an [InjectedField] value blob; null when it sets a constant Default. */
-    private String[] attributeInit(int valueBlob) {
-        String init = null;
+    /** What an [InjectedField] says about the field's first value. */
+    private static final class FirstValue {
+        String init;         // the initializer's name, or null
+        int tag;             // the constant Default's element type, 0 for none
+        long bits;
+    }
+
+    /** From an [InjectedField]'s value blob; null when it says something we can't do (a Default that is a string or an enum). */
+    private FirstValue firstValue(int valueBlob) {
+        FirstValue out = new FirstValue();
         int p = blobData(valueBlob), end = p + blobLength(valueBlob);
         if (u16(p) != 1) return null;
         p += 2;
@@ -559,13 +573,30 @@ final class AccessChecks {
         for (int k = 0; k < named; k++) {
             int kind = b[p++] & 0xff, ft = b[p++] & 0xff;
             if (kind != 0x54 && kind != 0x53) return null;
-            if (ft != 0x0e) return null;                                       // Default (object): not supported
             String name = serString(p); p = serEnd(p);
-            String v = serString(p); p = serEnd(p);
-            if ("Initializer".equals(name)) init = v;
+            if (ft == 0x51) {                                                  // object: Default = a constant
+                long[] c = constantAt(p);
+                if (c == null || !"Default".equals(name)) return null;
+                out.tag = (int) c[0];
+                out.bits = c[1];
+                p += (int) c[2];
+            } else if (ft == 0x0e) {
+                String v = serString(p); p = serEnd(p);
+                if ("Initializer".equals(name)) out.init = v;
+            } else {
+                return null;
+            }
             if (p > end) return null;
         }
-        return new String[] { init };
+        return out.init != null && out.tag != 0 ? null : out;
+    }
+
+    /** Gives the accessor its constant; false when its field can't take one. */
+    private static boolean constant(Accessor a, FirstValue first) {
+        if (first.tag == 0) return true;
+        a.constant = constantFor(a.value, first.tag, first.bits);
+        a.variant = 1;
+        return a.constant != null;                                             // not a primitive field: left alone
     }
 
     /**
@@ -575,7 +606,7 @@ final class AccessChecks {
      * set_Name(T, value)}, whose bodies just throw "not injected" until the game replaces them. Both
      * get a body, sharing one value table (keyed by the getter), as the game's one field.
      */
-    private void extensionProperty(int prop, String init, List<Accessor> out) {
+    private void extensionProperty(int prop, FirstValue value, List<Accessor> out) {
         if (rows[0x15] == 0 || rows[0x17] == 0) return;
         int w02 = simple(0x02, rows), w17 = simple(0x17, rows);
         int owner = 0;
@@ -600,9 +631,10 @@ final class AccessChecks {
             else if (n.equals("set_" + name)) setter = m;
         }
         if (getter == 0) return;
-        Accessor g = accessor(getter, getter, init, range, -1);
-        Accessor st = setter != 0 ? accessor(setter, getter, init, range, 2) : null;
+        Accessor g = accessor(getter, getter, value.init, range, -1);
+        Accessor st = setter != 0 ? accessor(setter, getter, value.init, range, 2) : null;
         if (g == null || setter != 0 && st == null) return;                   // both or neither
+        if (!constant(g, value) || st != null && !constant(st, value)) return;
         out.add(g);
         if (st != null) out.add(st);
     }
