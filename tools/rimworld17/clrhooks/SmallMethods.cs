@@ -92,7 +92,8 @@ internal static unsafe class SmallMethods
         {
             Thread[] wait;
             lock (busy) wait = busy.ToArray();
-            foreach (Thread t in wait) t.Join();
+            // They were done long ago. Never without a limit: this runs inside .NET's own load of our mod.
+            foreach (Thread t in wait) t.Join(2000);
             Assembly[] all;
             lock (mods) all = mods.ToArray();
             foreach (Assembly a in all)
