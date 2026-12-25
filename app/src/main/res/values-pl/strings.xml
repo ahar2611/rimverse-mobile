@@ -1278,7 +1278,7 @@
     <string name="pd_wb_apply">Pokaż wyniki</string>
     <string name="pd_wb_shelf">Dobrze działa na telefonach</string>
     <string name="pd_set_phone_shelf">Półka „Dobrze działa na telefonach” w Warsztacie</string>
-    <string name="pd_wb_untested">Jeszcze nieprzetestowany na telefonach</string>
+    <string name="pd_wb_untested">Jeszcze nietestowany na telefonach</string>
     <string name="pd_wb_add">Dodaj do moich modów</string>
     <string name="pd_wb_no_room">Za mało miejsca na ten mod: wolne %1$s. Zwolnij miejsce w Ustawienia, Pamięć.</string>
     <string name="pd_wb_add_collection">Dodaj całą kolekcję</string>
