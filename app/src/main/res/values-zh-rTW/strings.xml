@@ -1292,6 +1292,9 @@
     <string name="pd_crash_title">Rimverse 意外關閉了</string>
     <string name="pd_crash_meta">從殖民地上次儲存的地方繼續，或只用核心模組啟動一次。</string>
     <string name="pd_crash_meta_no_save">只用核心模組啟動一次，看看是否是某個模組導致的。</string>
+    <string name="pd_load_title">遊戲沒能完成載入</string>
+    <string name="pd_load_meta">很可能是你的某個模組有錯誤，讓遊戲無法繼續。請只用核心模組啟動一次。之後會恢復你自己的模組清單。</string>
+    <string name="pd_load_core_meta">你的模組都沒有啟用，所以可能是遊戲本身的檔案損壞了。重新安裝遊戲或許能解決。</string>
     <string name="pd_light_start">輕量啟動</string>
     <string name="pd_light_meta">遊戲還沒準備好就停了兩次。輕量啟動只使用核心模組和較小的圖片，僅此一次。之後會恢復你自己的模組清單。</string>
     <string name="pd_light_mods_meta">輕量啟動可以執行，但用你自己的模組又停了兩次。模組清單對這支手機來說太重，或者其中一個模組讓遊戲出錯。</string>

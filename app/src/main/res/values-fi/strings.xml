@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse sulkeutui odottamatta</string>
     <string name="pd_crash_meta">Jatka siitä, mihin siirtokuntasi viimeksi tallentui, tai käynnistä kerran pelkillä perusmodeilla.</string>
     <string name="pd_crash_meta_no_save">Käynnistä kerran pelkillä perusmodeilla tarkistaaksesi, aiheuttiko modi tämän.</string>
+    <string name="pd_load_title">Peli ei pystynyt latautumaan loppuun</string>
+    <string name="pd_load_meta">Jossakin modeistasi on todennäköisesti virhe, jonka yli peli ei pääse. Käynnistä kerran vain perusmodeilla. Oma modilistasi palaa sen jälkeen.</string>
+    <string name="pd_load_core_meta">Yksikään modeistasi ei ollut päällä, joten jokin pelin omista tiedostoista voi olla vioittunut. Pelin asentaminen uudelleen voi korjata sen.</string>
     <string name="pd_light_start">Käynnistä kevyenä</string>
     <string name="pd_light_meta">Se pysähtyi kahdesti ennen kuin oli valmis. Kevyt käynnistys käyttää vain perusmodeja ja pienempiä kuvia, vain tämän kerran. Oma modilistasi palaa sen jälkeen.</string>
     <string name="pd_light_mods_meta">Kevyt käynnistys toimii, mutta omilla modeillasi peli pysähtyi taas kahdesti. Modilista on liikaa tälle puhelimelle, tai jokin modeista rikkoo pelin.</string>

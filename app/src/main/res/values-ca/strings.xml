@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse s\'ha tancat inesperadament</string>
     <string name="pd_crash_meta">Continua des de l\'última partida desada de la colònia, o inicia una vegada només amb els mods bàsics.</string>
     <string name="pd_crash_meta_no_save">Inicia una vegada només amb els mods bàsics per comprovar si l\'ha causat un mod.</string>
+    <string name="pd_load_title">El joc no ha pogut acabar de carregar</string>
+    <string name="pd_load_meta">Probablement un dels teus mods té un error que el joc no pot superar. Inicia una vegada només amb els mods bàsics. Després torna la teva llista de mods.</string>
+    <string name="pd_load_core_meta">No hi havia cap dels teus mods activat, així que pot ser que un fitxer del joc estigui malmès. Reinstal·lar el joc ho pot arreglar.</string>
     <string name="pd_light_start">Inici lleuger</string>
     <string name="pd_light_meta">S\'ha aturat dues vegades abans d\'estar a punt. Un inici lleuger fa servir només els mods bàsics i imatges més petites, només aquesta vegada. Després torna la teva llista de mods.</string>
     <string name="pd_light_mods_meta">L\'inici lleuger funciona, però amb els teus mods s\'ha tornat a aturar dues vegades. La llista de mods és massa per a aquest telèfon, o un dels mods espatlla el joc.</string>

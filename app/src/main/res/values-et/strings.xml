@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse sulgus ootamatult</string>
     <string name="pd_crash_meta">Jätka sealt, kus su koloonia viimati salvestati, või käivita üks kord ainult põhimodidega.</string>
     <string name="pd_crash_meta_no_save">Käivita üks kord ainult põhimodidega, et kontrollida, kas selle põhjustas mõni mod.</string>
+    <string name="pd_load_title">Mäng ei saanud lõpuni laaditud</string>
+    <string name="pd_load_meta">Tõenäoliselt on ühes sinu modidest viga, millest mäng mööda ei pääse. Käivita üks kord ainult põhimodidega. Sinu enda modide loend tuleb pärast tagasi.</string>
+    <string name="pd_load_core_meta">Ükski sinu modidest polnud sees, seega võib mõni mängu enda fail olla rikutud. Mängu uuesti paigaldamine võib selle parandada.</string>
     <string name="pd_light_start">Käivita kergelt</string>
     <string name="pd_light_meta">See peatus kaks korda, enne kui valmis sai. Kerge käivitus kasutab ainult põhimode ja väiksemaid pilte, ainult seekord. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_light_mods_meta">Kerge käivitus töötab, aga sinu enda modidega peatus mäng jälle kaks korda. Modide loend on selle telefoni jaoks liiga suur või lõhub üks modidest mängu.</string>

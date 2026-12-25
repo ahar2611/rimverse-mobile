@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse si è chiuso inaspettatamente</string>
     <string name="pd_crash_meta">Riprendi dall\'ultimo salvataggio della colonia, oppure avvia una volta solo con le mod di base.</string>
     <string name="pd_crash_meta_no_save">Avvia una volta solo con le mod di base per controllare se la causa è una mod.</string>
+    <string name="pd_load_title">Il gioco non è riuscito a finire il caricamento</string>
+    <string name="pd_load_meta">Probabilmente uno dei tuoi mod ha un errore che il gioco non riesce a superare. Avvia una volta solo con i mod di base. Dopo torna la tua lista di mod.</string>
+    <string name="pd_load_core_meta">Nessuno dei tuoi mod era attivo, quindi un file del gioco stesso potrebbe essere danneggiato. Reinstallare il gioco può risolvere.</string>
     <string name="pd_light_start">Avvio leggero</string>
     <string name="pd_light_meta">Si è fermato due volte prima di essere pronto. Un avvio leggero usa solo i mod di base e immagini più piccole, solo per questa volta. Dopo torna la tua lista di mod.</string>
     <string name="pd_light_mods_meta">L\'avvio leggero funziona, ma con i tuoi mod si è fermato di nuovo due volte. La lista di mod è troppo per questo telefono, oppure uno dei mod rompe il gioco.</string>
