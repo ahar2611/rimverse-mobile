@@ -49,6 +49,8 @@ public final class TestRun {
     private final int seconds, limit, away, awayMb;
     private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
     private volatile int leftAt = -1, backAt = -1;
+    private int tapAt = -1, tapFrom, taps;           // after coming back: when a finger was on a speed, and what the speed was
+    private boolean tapWorked;
     private final long began = System.nanoTime();
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
@@ -127,6 +129,7 @@ public final class TestRun {
             }
             if (part == 2 && (speed == 3 || slid && sec - lastPress >= 6) && scrolls < 12) { scrolls++; hands.scroll(-3f); }
         }
+        if (backAt >= 0) tapAgain(sec, speed, hands);
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
             line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part < 0 ? "settle" : PARTS[part],
@@ -145,9 +148,29 @@ public final class TestRun {
             return false;
         }
         boolean over = leftAt < 0 ? played || sec >= limit : sec >= (backAt < 0 ? leftAt + away + 60 : backAt + BACK);
+        if (over && tapAt >= 0 && !tapWorked) said("PROBLEM: " + taps + " taps after coming back did nothing, the speed is still " + speed);
         if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");
         return over;
+    }
+
+    /** Do touches still reach the game after coming back? It pauses itself when it comes back, so a finger on 1x has to start it. */
+    private void tapAgain(int sec, int speed, Hands hands) {
+        if (tapWorked || speed < 0) return;   // a Mobile UI that doesn't tell its speed can't answer
+        if (tapAt >= 0 && speed != tapFrom) {
+            tapWorked = true;
+            said("a tap after coming back works: the speed went from " + tapFrom + " to " + speed + " within " + (sec - tapAt) + " s");
+        } else if (sec >= (tapAt < 0 ? backAt + 4 : tapAt + 5) && taps < 3) {
+            if (taps++ == 0) tapFrom = speed;
+            tapAt = sec;
+            Log.i(TAG, "tap after coming back, the speed is " + speed);
+            hands.tapSpeed(tapFrom == 1 ? 3 : 1);
+        }
+    }
+
+    private void said(String what) {
+        write("# " + what + "\n", true);
+        Log.i(TAG, what);
     }
 
     // The game gets no ticks while it is away, but its memory is what this part is about.
