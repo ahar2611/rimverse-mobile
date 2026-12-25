@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Tek şarjla en uzun oyun</string>
     <string name="pd_perf_auto_head">Bu telefon için seçildi</string>
     <string name="pd_perf_send">Geliştiricilere gönder</string>
-    <string name="pd_perf_send_meta">Telefon, kare hızı ve oyun günlüğü. Bunları yalnızca geliştiriciler görür. Bunun yerine kopyalamak için basılı tut</string>
+    <string name="pd_perf_send_meta">Telefon, kare hızı, değiştirilen ayarlar ve oyun günlüğü. Bunları yalnızca geliştiriciler görür. Bunun yerine kopyalamak için basılı tut</string>
     <string name="pd_perf_sending">Gönderiliyor…</string>
     <string name="pd_perf_sent">Gönderildi. Teşekkürler!</string>
     <string name="pd_perf_queued">Bağlantı yok. Tekrar çevrimiçi olduğunda gider</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Her şeyi Mobile UI ayarlarından büyütebilirsin: Görünüm > Arayüz boyutu.</string>
     <string name="pd_stop_lost_meta">Ne arıyordun? Bir iki satır çok yardımcı olur.</string>
     <string name="pd_crash_send">Ne olduğunu gönder</string>
-    <string name="pd_crash_send_meta">Oyun günlüğü ve çökme ayrıntıları Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider</string>
+    <string name="pd_crash_send_meta">Oyun günlüğü, çökme ayrıntıları ve değiştirilen ayarlar Discord sunucumuza, tam günlükler yalnızca geliştiricilere gider</string>
     <string name="pd_crash_sent">Çökme gönderildi. Teşekkürler!</string>
     <string name="pd_set_phone_votes">Modlar için telefon oyları</string>
     <string name="pd_set_app_shortcuts">Uygulama simgesi kısayolları</string>

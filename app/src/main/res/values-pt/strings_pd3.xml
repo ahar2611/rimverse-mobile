@@ -176,7 +176,7 @@
     <string name="pd_stop_small_meta">Dá para aumentar tudo nas configurações da Mobile UI: Aparência > Tamanho da interface.</string>
     <string name="pd_stop_lost_meta">O que você procurava? Uma ou duas linhas ajudam muito.</string>
     <string name="pd_crash_send">Enviar o que aconteceu</string>
-    <string name="pd_crash_send_meta">O log do jogo e os detalhes do travamento vão para o nosso Discord; os logs completos, só para os devs</string>
+    <string name="pd_crash_send_meta">O log do jogo, os detalhes do travamento e as configurações alteradas vão para o nosso Discord; os logs completos, só para os devs</string>
     <string name="pd_crash_sent">Travamento enviado. Valeu!</string>
     <string name="pd_set_phone_votes">Votos de celulares nos mods</string>
     <string name="pd_set_app_shortcuts">Atalhos do ícone do app</string>

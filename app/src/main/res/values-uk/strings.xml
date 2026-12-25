@@ -1026,7 +1026,7 @@
     <string name="pd_perf_battery_head">Найдовша гра на одному заряді</string>
     <string name="pd_perf_auto_head">Обрано для цього телефона</string>
     <string name="pd_perf_send">Надіслати розробникам</string>
-    <string name="pd_perf_send_meta">Телефон, частота кадрів і журнал гри. Їх бачать лише розробники. Утримуй, щоб натомість скопіювати</string>
+    <string name="pd_perf_send_meta">Телефон, частота кадрів, змінені налаштування і журнал гри. Їх бачать лише розробники. Утримуй, щоб натомість скопіювати</string>
     <string name="pd_perf_sending">Надсилання…</string>
     <string name="pd_perf_sent">Надіслано. Дякуємо!</string>
     <string name="pd_perf_queued">Немає з\'єднання. Надішлеться, коли знову будеш онлайн</string>
@@ -1470,7 +1470,7 @@
     <string name="pd_stop_small_meta">Усе можна зробити більшим у налаштуваннях Mobile UI: Вигляд > Розмір інтерфейсу.</string>
     <string name="pd_stop_lost_meta">Що не вдалося знайти? Рядок-другий дуже допоможе.</string>
     <string name="pd_crash_send">Надіслати, що сталося</string>
-    <string name="pd_crash_send_meta">Журнал гри й подробиці збою потраплять у наш Discord, повні журнали — лише розробникам</string>
+    <string name="pd_crash_send_meta">Журнал гри, подробиці збою та змінені налаштування потраплять у наш Discord, повні журнали — лише розробникам</string>
     <string name="pd_crash_sent">Збій надіслано. Дякуємо!</string>
     <string name="pd_set_phone_votes">Голоси телефонів за моди</string>
     <string name="pd_set_app_shortcuts">Ярлики значка застосунку</string>

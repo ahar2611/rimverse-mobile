@@ -1075,7 +1075,7 @@ In the cloud: %2$s
     <string name="pd_perf_battery_head">Longest play on a charge</string>
     <string name="pd_perf_auto_head">Picked for this phone</string>
     <string name="pd_perf_send">Send to devs</string>
-    <string name="pd_perf_send_meta">Phone, frame rate and game log. Only the devs see them. Hold to copy instead</string>
+    <string name="pd_perf_send_meta">Phone, frame rate, changed settings and game log. Only the devs see them. Hold to copy instead</string>
     <string name="pd_perf_sending">Sending…</string>
     <string name="pd_perf_sent">Sent. Thanks!</string>
     <string name="pd_perf_queued">No connection. It goes when you\'re back online</string>
@@ -1523,7 +1523,7 @@ In the cloud: %2$s
     <string name="pd_stop_small_meta">You can make everything bigger in the Mobile UI settings: Look > UI size.</string>
     <string name="pd_stop_lost_meta">What were you looking for? A line or two helps a lot.</string>
     <string name="pd_crash_send">Send what happened</string>
-    <string name="pd_crash_send_meta">The game log and crash details go on our Discord, full logs only to the devs</string>
+    <string name="pd_crash_send_meta">The game log, crash details and changed settings go on our Discord, full logs only to the devs</string>
     <string name="pd_crash_sent">Crash sent. Thanks!</string>
     <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>

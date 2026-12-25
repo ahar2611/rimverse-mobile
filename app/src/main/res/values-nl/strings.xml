@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Het langst spelen op één lading</string>
     <string name="pd_perf_auto_head">Gekozen voor deze telefoon</string>
     <string name="pd_perf_send">Naar de makers sturen</string>
-    <string name="pd_perf_send_meta">Telefoon, framerate en spellogboek. Alleen de makers zien ze. Houd ingedrukt om in plaats daarvan te kopiëren</string>
+    <string name="pd_perf_send_meta">Telefoon, framerate, gewijzigde instellingen en spellogboek. Alleen de makers zien ze. Houd ingedrukt om in plaats daarvan te kopiëren</string>
     <string name="pd_perf_sending">Versturen…</string>
     <string name="pd_perf_sent">Verstuurd. Bedankt!</string>
     <string name="pd_perf_queued">Geen verbinding. Het gaat zodra je weer online bent</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Je kunt alles groter maken in de Mobile UI-instellingen: Uiterlijk > UI-grootte.</string>
     <string name="pd_stop_lost_meta">Wat zocht je? Een regel of twee helpt al veel.</string>
     <string name="pd_crash_send">Versturen wat er gebeurde</string>
-    <string name="pd_crash_send_meta">Het spellogboek en de crashdetails komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
+    <string name="pd_crash_send_meta">Het spellogboek, de crashdetails en gewijzigde instellingen komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>
     <string name="pd_set_phone_votes">Telefoonstemmen bij mods</string>
     <string name="pd_set_app_shortcuts">Snelkoppelingen op het app-pictogram</string>

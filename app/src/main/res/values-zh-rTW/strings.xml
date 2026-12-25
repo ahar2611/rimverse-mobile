@@ -993,7 +993,7 @@
     <string name="pd_perf_battery_head">一次充電玩得最久</string>
     <string name="pd_perf_auto_head">為這台手機選擇</string>
     <string name="pd_perf_send">傳送給開發者</string>
-    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌，只有開發者看得到。長按改為複製</string>
+    <string name="pd_perf_send_meta">手機資訊、幀率、變更過的設定和遊戲日誌，只有開發者看得到。長按改為複製</string>
     <string name="pd_perf_sending">正在傳送…</string>
     <string name="pd_perf_sent">已傳送，謝謝！</string>
     <string name="pd_perf_queued">沒有網路，聯網後會自動傳送</string>
@@ -1419,7 +1419,7 @@
     <string name="pd_stop_small_meta">可以在 Mobile UI 設定中把所有內容調大：外觀 > 介面大小。</string>
     <string name="pd_stop_lost_meta">你在找什麼？一兩句話就很有幫助。</string>
     <string name="pd_crash_send">傳送崩潰情況</string>
-    <string name="pd_crash_send_meta">遊戲日誌和崩潰詳情會發佈到我們的 Discord，完整日誌只傳給開發者</string>
+    <string name="pd_crash_send_meta">遊戲日誌、崩潰詳情和變更過的設定會發佈到我們的 Discord，完整日誌只傳給開發者</string>
     <string name="pd_crash_sent">已傳送。謝謝！</string>
     <string name="pd_set_phone_votes">模組的手機投票</string>
     <string name="pd_set_app_shortcuts">應用圖示快捷方式</string>

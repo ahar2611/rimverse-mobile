@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Længst spilletid pr. opladning</string>
     <string name="pd_perf_auto_head">Valgt til denne telefon</string>
     <string name="pd_perf_send">Send til udviklerne</string>
-    <string name="pd_perf_send_meta">Telefon, billedhastighed og spillog. Kun udviklerne ser dem. Hold nede for at kopiere i stedet</string>
+    <string name="pd_perf_send_meta">Telefon, billedhastighed, ændrede indstillinger og spillog. Kun udviklerne ser dem. Hold nede for at kopiere i stedet</string>
     <string name="pd_perf_sending">Sender…</string>
     <string name="pd_perf_sent">Sendt. Tak!</string>
     <string name="pd_perf_queued">Ingen forbindelse. Det sendes, når du er online igen</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Du kan gøre alting større i Mobile UI-indstillingerne: Udseende > UI-størrelse.</string>
     <string name="pd_stop_lost_meta">Hvad ledte du efter? En linje eller to hjælper meget.</string>
     <string name="pd_crash_send">Send, hvad der skete</string>
-    <string name="pd_crash_send_meta">Spilloggen og nedbrudsdetaljerne kommer på vores Discord, de fulde logge kun til udviklerne</string>
+    <string name="pd_crash_send_meta">Spilloggen, nedbrudsdetaljerne og ændrede indstillinger kommer på vores Discord, de fulde logge kun til udviklerne</string>
     <string name="pd_crash_sent">Nedbruddet er sendt. Tak!</string>
     <string name="pd_set_phone_votes">Telefonstemmer på mods</string>
     <string name="pd_set_app_shortcuts">Genveje på appikonet</string>
