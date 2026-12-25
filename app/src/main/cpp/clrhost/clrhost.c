@@ -111,6 +111,7 @@ static jclass g_activity_class;
 static jmethodID g_waylith_ready_method;
 static jmethodID g_haptic_method;
 static jmethodID g_share_method;
+static jmethodID g_load_failed_method;
 
 // ---- C# mod <-> ClrActivity bridge (haptics, back, background autosave, radial hold) ----
 static pthread_mutex_t g_bridge_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -208,6 +209,9 @@ static void cache_activity_refs(JNIEnv* env, jclass clazz) {
             g_share_method = (*env)->GetStaticMethodID(env, g_activity_class, "onNativeShare",
                                                        "(Ljava/lang/String;Ljava/lang/String;)V");
         if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        if (!g_load_failed_method)
+            g_load_failed_method = (*env)->GetStaticMethodID(env, g_activity_class, "onLoadFailed", "(Ljava/lang/String;)V");
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     }
 }
 
@@ -304,6 +308,28 @@ __attribute__((visibility("default"))) void rd_clr_share(const char* path, const
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     if (jp) (*env)->DeleteLocalRef(env, jp);
     if (jt) (*env)->DeleteLocalRef(env, jt);
+}
+
+// LoadWatch.cs. Open: the game's own loading is over, but it isn't loaded: either a mod loads the rest in its
+// own way, or it failed. Nobody hears "the start is done" (MOD_FLAG_START_DONE, 1<<10) before that is known.
+static atomic_int g_load_open;
+__attribute__((visibility("default"))) void rd_clr_set_load_open(int open) { atomic_store(&g_load_open, open ? 1 : 0); }
+
+// The game could not finish loading, "text" is its own error (or ""). What is on the screen by now is a main
+// menu that can't be used, so the app writes down why and the process ends, as after Quit but with an exit
+// code that isn't 0: the launcher comes up again and says what happened. Does not return.
+__attribute__((visibility("default"))) void rd_clr_load_failed(const char* text) {
+    atomic_store(&g_load_open, 1);
+    log_line(ANDROID_LOG_ERROR, "the game could not finish loading, closing it");
+    JNIEnv* env = g_activity_class && g_load_failed_method ? attach_env() : NULL;
+    if (env) {
+        jstring jt = text ? (*env)->NewStringUTF(env, text) : NULL;
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        (*env)->CallStaticVoidMethod(env, g_activity_class, g_load_failed_method, jt);
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    }
+    usleep(200 * 1000);   // the last lines may still be on their way to the logs
+    _exit(1);
 }
 
 // Colonists on the player's maps and the main map's width in cells (-1 = unknown). Cheap; call it
@@ -597,6 +623,7 @@ JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeGetModFlags(JNIEnv* e
     pthread_mutex_lock(&g_bridge_lock);
     int flags = g_mod_flags;
     pthread_mutex_unlock(&g_bridge_lock);
+    if (atomic_load(&g_load_open)) flags &= ~(1 << 10);
     return (jint)flags;
 }
 

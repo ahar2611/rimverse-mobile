@@ -167,6 +167,16 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         a.ui.post(() -> a.share(path, text));
     }
 
+    /**
+     * The game could not finish loading (LoadWatch.cs, on a thread of its own) and closes itself right after
+     * this. The launcher, back in front, reads what is written here and says what happened.
+     */
+    @SuppressWarnings("unused")
+    static void onLoadFailed(String error) {
+        ClrActivity a = current;
+        if (a != null) com.rimdroid.premium.StartMark.loadFailed(a.getApplicationContext(), error);
+    }
+
     private void share(String path, String text) {
         try {
             Intent send = new Intent(Intent.ACTION_SEND);

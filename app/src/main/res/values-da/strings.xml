@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse lukkede uventet</string>
     <string name="pd_crash_meta">Fortsæt, hvor din koloni sidst blev gemt, eller start én gang med kun kernemods.</string>
     <string name="pd_crash_meta_no_save">Start én gang med kun kernemods for at se, om et mod var årsagen.</string>
+    <string name="pd_load_title">Spillet kunne ikke indlæses færdigt</string>
+    <string name="pd_load_meta">Et af dine mods har sandsynligvis en fejl, som spillet ikke kan komme forbi. Start én gang med kun kernemods. Din egen modliste kommer tilbage bagefter.</string>
+    <string name="pd_load_core_meta">Ingen af dine mods var slået til, så en af spillets egne filer kan være beskadiget. Det kan hjælpe at geninstallere spillet.</string>
     <string name="pd_light_start">Start det let</string>
     <string name="pd_light_meta">Det stoppede to gange, før det var klar. En let start bruger kun kernemods og mindre billeder, kun denne ene gang. Din egen modliste kommer tilbage bagefter.</string>
     <string name="pd_light_mods_meta">En let start virker, men med dine egne mods stoppede det to gange igen. Modlisten er for meget for denne telefon, eller en af modsene ødelægger spillet.</string>

@@ -24,6 +24,7 @@
 //    Those go to librdglibc.so, which translates the few calls whose ABI differs.
 //  - The engine's graphics benchmark, which slow phones repeat at every start, is left out; see
 //    SkipGpuBenchmark.cs.
+//  - A loading that a mod broke ends on a card of the launcher instead of a dead main menu; see LoadWatch.cs.
 //  - Not a WaylithClr switch: PerfProbe.cs logs frame hitches with the GC and JIT work around them.
 using System;
 using System.Collections.Generic;
@@ -322,6 +323,7 @@ internal static class StartupHook
         {
             try { PerfProbe.GameAssemblyLoaded(a); } catch { }
             try { HeapTidy.Start(a); } catch { }
+            try { LoadWatch.Start(a); } catch { }
         }
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }

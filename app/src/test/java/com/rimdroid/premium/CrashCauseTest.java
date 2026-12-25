@@ -21,6 +21,14 @@ public class CrashCauseTest {
             assertEquals(Cause.OTHER, Cause.of(other));
     }
 
+    /** The loading stopped: always the same words, and never "go back to the autosave", which needs the same mods. */
+    @Test public void aFailedLoadingSaysSo() {
+        assertEquals(Cause.LOADING, Cause.of(LoadFailure.REASON));
+        for (Cause c : new Cause[] { Cause.LOADING, Cause.LOADING_CORE }) for (boolean save : new boolean[] { true, false })
+            assertArrayEquals(new int[] { c.meta }, new Crash("g", Step.USUAL, c).lines(save));
+        assertEquals(R.string.pd_load_title, new Crash("g", Step.USUAL, Cause.LOADING).title());
+    }
+
     @Test public void aRebuiltHomeGetsTheSameCause() {
         for (Cause c : Cause.values()) assertEquals(c, Cause.named(c.name()));
         assertEquals(Cause.OTHER, Cause.named(null));   // a crash kept by an older version

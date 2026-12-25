@@ -1262,6 +1262,9 @@
     <string name="pd_crash_title">Rimverse が予期せず終了しました</string>
     <string name="pd_crash_meta">コロニーの最後のセーブから再開するか、基本の Mod だけで一度起動してください。</string>
     <string name="pd_crash_meta_no_save">Mod が原因か確かめるため、基本の Mod だけで一度起動してください。</string>
+    <string name="pd_load_title">ゲームの読み込みを最後まで終えられませんでした</string>
+    <string name="pd_load_meta">おそらく、どれかの Mod にゲームが先に進めないエラーがあります。一度だけ基本の Mod のみで起動してください。そのあと自分の Mod リストに戻ります。</string>
+    <string name="pd_load_core_meta">自分の Mod はどれもオンではなかったので、ゲーム本体のファイルが壊れているかもしれません。ゲームを再インストールすると直ることがあります。</string>
     <string name="pd_light_start">軽く起動する</string>
     <string name="pd_light_meta">準備ができる前に 2 回止まりました。軽い起動では、今回だけ基本の Mod と小さめの画像だけを使います。そのあと自分の Mod リストに戻ります。</string>
     <string name="pd_light_mods_meta">軽い起動はできますが、自分の Mod ではまた 2 回止まりました。Mod リストがこのスマホには重すぎるか、どれかの Mod がゲームを壊しています。</string>

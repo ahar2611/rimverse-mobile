@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse is onverwacht gesloten</string>
     <string name="pd_crash_meta">Ga verder vanaf de laatste opslag van je kolonie, of start één keer met alleen de kernmods.</string>
     <string name="pd_crash_meta_no_save">Start één keer met alleen de kernmods om te zien of een mod de oorzaak was.</string>
+    <string name="pd_load_title">Het laden van het spel is niet gelukt</string>
+    <string name="pd_load_meta">Een van je mods heeft waarschijnlijk een fout waar het spel niet voorbij komt. Start één keer met alleen de kernmods. Daarna komt je eigen modlijst terug.</string>
+    <string name="pd_load_core_meta">Geen van je mods stond aan, dus misschien is een bestand van het spel zelf beschadigd. Het spel opnieuw installeren kan dat oplossen.</string>
     <string name="pd_light_start">Licht starten</string>
     <string name="pd_light_meta">Het stopte twee keer voordat het klaar was. Een lichte start gebruikt alleen de kernmods en kleinere afbeeldingen, alleen deze ene keer. Daarna komt je eigen modlijst terug.</string>
     <string name="pd_light_mods_meta">Een lichte start werkt, maar met je eigen mods stopte het weer twee keer. De modlijst is te veel voor deze telefoon, of een van de mods maakt het spel kapot.</string>
