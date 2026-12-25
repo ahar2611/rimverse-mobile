@@ -55,6 +55,9 @@ final class WorkshopDownload {
         final List<String> failed = new ArrayList<>();
         /** Mods of a collection that were already there in Steam's newest version: not downloaded again. */
         final List<String> current = new ArrayList<>();
+        /** Of the added ones, those made for another RimWorld version (ModVersions), and the game's own. */
+        final List<String> otherVersion = new ArrayList<>();
+        String game = "";
         boolean cancelled;
         /** Installed, but the game was running or the list could not be written: not switched on. */
         boolean notSwitchedOn;
@@ -388,6 +391,11 @@ final class WorkshopDownload {
             }
         }
         if (fresh.isEmpty()) return;
+        r.game = ModList.gameVersion(dir);
+        List<ModList.Mod> added = new ArrayList<>();
+        for (String id : fresh) if (byId.get(id) != null) added.add(byId.get(id));
+        for (ModVersions.Item i : ModVersions.among(app, added, r.game, ModNotes.load(app),
+                PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : null)) r.otherVersion.add(i.mod.name);
         if (InstanceShortcuts.isGameRunning(app)) { r.notSwitchedOn = true; return; }
         ModList.ensureConfig(dir);
         List<String> order = ModList.activeOrder(dir);
