@@ -15,6 +15,7 @@ import com.rimdroid.AppStorage;
 import com.rimdroid.BuildConfig;
 import com.rimdroid.ClrActivity;
 import com.rimdroid.InstanceShortcuts;
+import com.rimdroid.LauncherPreferences;
 import com.rimdroid.game.DotnetEngine;
 import com.rimdroid.game.GameInstance;
 
@@ -42,6 +43,9 @@ public final class TestLoopActivity extends Activity {
     private static final File GAME_ZIP = new File("/data/local/tmp/rimverse-game.zip");
     /** Goes over the game if it is there: other mods, another save, without sending the whole game again. */
     private static final File EXTRA_ZIP = new File("/data/local/tmp/rimverse-extra.zip");
+    /** In the game's folder, from either zip: "fps" puts the frame-rate counter on the screen, "full" the whole
+     *  performance bar, for a video that shows its own numbers. Without the file neither is there. */
+    private static final String HUD_FILE = "test-hud.txt";
     /** How long each start plays in the colony. */
     private static final int[] PLAY_SECONDS = { 180, 60 };
     /** The game gives up after this long without the colony, unpacking not counted. */
@@ -94,6 +98,7 @@ public final class TestLoopActivity extends Activity {
                 unpack(EXTRA_ZIP, game);
                 say("Extra files unpacked, mods: " + names(new File(game, "Mods")));
             } else if (EXTRA_ZIP.exists()) throw new IOException("can't read " + EXTRA_ZIP);   // never run without them unnoticed
+            showNumbers(new File(game, HUD_FILE));
             if (!DotnetEngine.isWaylith(gi) || !gi.missingCoreFiles().isEmpty())
                 throw new IOException("no whole game here: " + GAME_ZIP + (GAME_ZIP.exists() ? " is there" : " is not there")
                         + ", missing " + gi.missingCoreFiles());
@@ -106,6 +111,16 @@ public final class TestLoopActivity extends Activity {
             Log.e(TAG, "could not start", t);
             ui.post(() -> handBack("could not start: " + t));
         }
+    }
+
+    private void showNumbers(File f) throws IOException {
+        String what = f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).trim() : "";
+        LauncherPreferences prefs = LauncherPreferences.requireSingleton();
+        boolean full = what.equals("full");
+        prefs.setHudMode(full ? LauncherPreferences.HUD_FULL : what.equals("fps") ? LauncherPreferences.HUD_FPS : LauncherPreferences.HUD_OFF);
+        // Written out before the game's process reads it. The bar is a Developer-mode tool.
+        prefs.getSharedPrefs().edit().putBoolean(SettingsPage.KEY_DEV, full).commit();
+        if (!what.isEmpty()) say("Numbers on the screen: " + what);
     }
 
     private void open(GameInstance gi, String save, int start) throws IOException {

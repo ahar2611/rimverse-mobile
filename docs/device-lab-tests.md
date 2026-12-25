@@ -41,6 +41,9 @@ The newest save by its date in the zip is the one that opens. Its `<meta>` has t
 mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
 the folders in Mods.
 
+For a video that shows its own numbers put a file `test-hud.txt` at the top of either zip: `fps` is the counter
+players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
+
 The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
 last one (it lands on 3x whatever the size of the buttons, but needs a few frames a second). The game's keys 1
 to 3 do nothing there. Look at the video to see that 3x is lit before trusting the 3x numbers.
