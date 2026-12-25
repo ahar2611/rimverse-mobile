@@ -79,18 +79,28 @@ class Other(Mods):
     def switch(self, tag, key):
         """Taps a mod's switch, scrolled to if need be."""
         name = OLD[key][0]
-        for go in range(5):
-            hits = [n for n in self.full() if n.get("content-desc") == name and n.get("checkable") == "true"]
+        n = self.seek(lambda n: n.get("content-desc") == name and n.get("checkable") == "true")
+        if n is None:
+            self.problem(tag, "no switch for " + name)
+        else:
+            self.at(n)
+
+    def seek(self, want):
+        """Scrolls the list of mods (it has its own box) down and up until a node fits, whole enough to tap."""
+        for go in range(16):
+            hits = [n for n in self.full() if want(n)]
             if hits:
-                self.at(hits[0])
-                return
-            self.sh("input swipe 540 1700 540 1100 400")
-            time.sleep(1.5)
-        self.problem(tag, "no switch for " + name)
+                y1, y2 = [int(v) for v in re.findall(r"\d+", hits[0].get("bounds"))][1::2]
+                if y2 - y1 > 40 and y2 < 1440:
+                    return hits[0]
+            a, b = (1380, 1080) if go < 9 else (1000, 1400)
+            self.sh("input swipe 300 %d 300 %d 500" % (a, b))
+            time.sleep(1.2)
+        return None
 
     def switched(self, key):
-        hits = [n for n in self.full() if n.get("content-desc") == OLD[key][0] and n.get("checkable") == "true"]
-        return hits[0].get("checked") if hits else "?"
+        n = self.seek(lambda n: n.get("content-desc") == OLD[key][0] and n.get("checkable") == "true")
+        return n.get("checked") if n is not None else "?"
 
     def mods(self, wait=6):
         self.stop()
@@ -127,6 +137,7 @@ class Other(Mods):
         self.press(tag, "Not now")
         self.switch(tag, "run")
         self.show(tag + "-run-asks")
+        self.sh("logcat -c", check=False)
         self.press(tag, "Use the one for RimWorld 1.7")
         self.wait_down(tag)
         self.show(tag + "-run-after")
@@ -141,14 +152,11 @@ class Other(Mods):
         began = time.time()
         time.sleep(3)
         self.shot(tag + "-down")
-        while time.time() - began < limit:
-            said = self.texts()
-            if not [t for t in said if re.search(r"Downloading|Waiting to|Putting it|Updating|\d+%", t)]:
-                break
-            time.sleep(3)
-        else:
+        while time.time() - began < limit and "DONE:" not in self.log():
+            time.sleep(2)
+        if "DONE:" not in self.log():
             self.problem(tag, "not finished")
-        time.sleep(3)
+        time.sleep(5)
         self.fact("%s: took %.0fs" % (tag, time.time() - began))
 
     def already_on(self, tag):
@@ -158,6 +166,7 @@ class Other(Mods):
         self.show(tag + "-card")
         self.press(tag, "Review")
         self.show(tag + "-sheet")
+        self.sh("logcat -c", check=False)
         self.press(tag, "Use the one for RimWorld 1.7")
         self.wait_down(tag)
         self.show(tag + "-switched")
@@ -186,11 +195,16 @@ class Other(Mods):
         self.fact("== several at once")
         self.put([])
         self.mods()
-        self.press(tag, OLD["songs"][0], hold=True)
+        n = self.seek(lambda n: n.get("text") == OLD["songs"][0])
+        self.at(n, hold=True)
         self.show(tag + "-menu")
         self.press(tag, "Select")
         for k in ("gate", "mech", "run"):
-            self.press(tag, OLD[k][0])
+            n = self.seek(lambda n: n.get("text") == OLD[k][0])
+            if n is None:
+                self.problem(tag, "no row for " + k)
+            else:
+                self.at(n)
         self.show(tag + "-picked")
         self.press(tag, "Turn on")
         self.show(tag + "-asks")
@@ -220,6 +234,7 @@ class Other(Mods):
         """An old small mod inside a list: added, on, and the end says which ones are old."""
         self.fact("== a real old mod added anyway: 1467764609 Search and Destroy")
         self.put([])
+        self.sh("logcat -c", check=False)
         self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item 1467764609", wait=14)
         self.show(tag + "-page")
         self.press(tag, "Get this one anyway")
@@ -229,12 +244,54 @@ class Other(Mods):
             if t.startswith("Add both") or t.startswith("Add all"):
                 self.press(tag, t)
                 break
-        time.sleep(25)
+        for i in range(3):
+            self.shot("%s-adding%d" % (tag, i))
+            time.sleep(1)
+        self.wait_down(tag)
         self.show(tag + "-end")
         self.fact("%s: %s | %s" % (tag, self.order(), self.installed()))
         self.mods()
         self.show(tag + "-mods")
         self.crashes(tag)
+
+    def newer(self, tag):
+        """From the Workshop page of the old one straight to the newer one."""
+        self.fact("== the newer one from the old one's page")
+        self.put([])
+        self.app("cd %s && rm -rf Mods/Oldanc" % GAME)
+        self.sh("logcat -c", check=False)
+        self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item 2654846754", wait=14)
+        self.shot(tag + "-page")
+        self.press(tag, "Use the one for RimWorld 1.7")
+        time.sleep(4)
+        self.show(tag + "-needs")
+        for t in self.texts():
+            if t.startswith("Add both") or t.startswith("Add all"):
+                self.press(tag, t)
+                break
+        self.wait_down(tag)
+        self.show(tag + "-end")
+        self.fact("%s: %s | %s" % (tag, self.order(), self.installed()))
+        self.sh("input keyevent KEYCODE_BACK")
+        time.sleep(3)
+        self.shot(tag + "-cards")
+        self.crashes(tag)
+
+    def lots(self, tag):
+        """Fourteen old mods on at once, upright and wide."""
+        keep = dict(OLD)
+        for i in range(14):
+            OLD["x%d" % i] = ("Old Mod Number %d" % (i + 1), "1.5", "", "")
+        for lang, way, font in (("en", "up", "1.0"), ("en", "wide", "1.0"), ("fr", "wide", "1.3")):
+            self.put(["x%d" % i for i in range(14)])
+            self.look("l", lang, way, font)
+            self.mods()
+            self.press(tag, "Vérifier" if lang == "fr" else "Review")
+            self.show("%s-%s-%s" % (tag, lang, way))
+        self.look("l", "en", "up", "1.0")
+        self.app("cd %s && rm -rf Mods/Oldx*" % GAME)
+        OLD.clear()
+        OLD.update(keep)
 
     def looks(self, tag):
         words = {"de": ("Ansehen",), "ru": ("Посмотреть",), "ja": ("確認",), "fr": ("Vérifier",), "en": ("Review",)}

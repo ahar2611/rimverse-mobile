@@ -17,12 +17,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: turn, script: other, run: "51723129322", steps: "turning_on,many", api: "34" }
-          - { part: on, script: other, run: "51723129322", steps: "already_on", api: "34" }
-          - { part: shop, script: other, run: "51723129322", steps: "workshop,collection", api: "34" }
-          - { part: looks, script: other, run: "51723129322", steps: "looks", api: "34" }
-          - { part: turn15, script: other, run: "51723129322", steps: "turning_on,workshop", api: "35" }
-          - { part: on15, script: other, run: "51723129322", steps: "already_on,many", api: "35" }
+          - { part: turn, script: other, run: "51725925089", steps: "turning_on,many", api: "34" }
+          - { part: on, script: other, run: "51725925089", steps: "already_on,lots", api: "34" }
+          - { part: shop, script: other, run: "51725925089", steps: "collection,newer", api: "34" }
+          - { part: looks, script: other, run: "51725925089", steps: "looks", api: "34" }
+          - { part: turn15, script: other, run: "51725925089", steps: "turning_on,newer", api: "35" }
+          - { part: on15, script: other, run: "51725925089", steps: "already_on,many", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
