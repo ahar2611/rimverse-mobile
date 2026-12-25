@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Opdateret version til %1$s</string>
     <string name="pd_ms_offer_meta">De samme mods, som stadig får opdateringer</string>
+    <string name="pd_ms_switch">Skift</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Skift</item>
         <item quantity="other">Skift %1$d mods</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">Skiftede %1$s</item>
         <item quantity="other">Skiftede %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Skiftede %1$s</string>
     <string name="pd_ms_undo">Fortryd</string>
     <string name="pd_ms_downloading">Downloader · %1$d%%</string>
     <string name="pd_ms_waiting">Venter på download</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">Opdaterede %1$s</item>
         <item quantity="other">Opdaterede %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Opdaterede %1$s</string>
     <string name="pd_mu_undo_meta">De tidligere versioner beholdes i 3 dage</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Gå tilbage til den tidligere version?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">%1$s er slået til, men ikke på denne telefon</item>
         <item quantity="other">%1$s mods er slået til, men ikke på denne telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s er slået til, men ikke på denne telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod slået til, men mangler</item>
         <item quantity="other">%1$d mods slået til, men mangler</item>

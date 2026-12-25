@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.LocaleList;
 
 import com.rimdroid.R;
+import com.rimdroid.game.GameLanguage;
 
 import java.util.Locale;
 
@@ -18,10 +19,10 @@ final class Language {
     private Language() {}
 
     /** "" is the phone's language; the rest match res/xml/locales_config.xml. */
-    static final String[] TAGS = {"", "en", "de", "fr", "ru", "es", "pt-BR", "zh-CN", "ja", "ko", "pl", "it", "tr", "uk", "cs", "zh-TW", "sk", "hu", "nl", "sv", "nb", "da", "fi", "el", "ro", "ca", "et"};
+    static final String[] TAGS = {"", "en", "de", "fr", "ru", "es", "pt-BR", "zh-CN", "ja", "ko", "pl", "it", "tr", "uk", "cs", "zh-TW", "sk", "hu", "nl", "sv", "nb", "da", "fi", "el", "ro", "ca", "et", "id"};
 
     /** Each language in its own words, so it can be found whatever the app is showing. */
-    private static final String[] NATIVE = {null, "English", "Deutsch", "Français", "Русский", "Español", "Português", "简体中文", "日本語", "한국어", "Polski", "Italiano", "Türkçe", "Українська", "Čeština", "繁體中文", "Slovenčina", "Magyar", "Nederlands", "Svenska", "Norsk bokmål", "Dansk", "Suomi", "Ελληνικά", "Română", "Català", "Eesti"};
+    private static final String[] NATIVE = {null, "English", "Deutsch", "Français", "Русский", "Español", "Português", "简体中文", "日本語", "한국어", "Polski", "Italiano", "Türkçe", "Українська", "Čeština", "繁體中文", "Slovenčina", "Magyar", "Nederlands", "Svenska", "Norsk bokmål", "Dansk", "Suomi", "Ελληνικά", "Română", "Català", "Eesti", "Bahasa Indonesia"};
 
     static String label(Context c, int i) {
         return i == 0 ? c.getString(R.string.pd_set_lang_system) : NATIVE[i];
@@ -37,11 +38,11 @@ final class Language {
 
     /** The picker row for a locale: Chinese goes by script (Traditional for Hant, TW, HK, MO), the rest by language. */
     static int indexOf(Locale l) {
-        String lang = l.getLanguage();
+        String lang = GameLanguage.code(l);
         if ("zh".equals(lang)) lang = traditional(l) ? "zh-TW" : "zh-CN";
         for (int i = 1; i < TAGS.length; i++) {
             Locale t = Locale.forLanguageTag(TAGS[i]);
-            String tag = "zh".equals(t.getLanguage()) ? TAGS[i] : t.getLanguage();
+            String tag = "zh".equals(t.getLanguage()) ? TAGS[i] : GameLanguage.code(t);
             if (tag.equals(lang)) return i;
         }
         return 0;

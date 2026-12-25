@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Uppdaterad version för %1$s</string>
     <string name="pd_ms_offer_meta">Samma moddar, som fortfarande får uppdateringar</string>
+    <string name="pd_ms_switch">Byt</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Byt</item>
         <item quantity="other">Byt %1$d moddar</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">Bytte %1$s</item>
         <item quantity="other">Bytte %1$s moddar</item>
     </plurals>
+    <string name="pd_ms_switched_one">Bytte %1$s</string>
     <string name="pd_ms_undo">Ångra</string>
     <string name="pd_ms_downloading">Laddar ner · %1$d%%</string>
     <string name="pd_ms_waiting">Väntar på nedladdning</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">Uppdaterade %1$s</item>
         <item quantity="other">Uppdaterade %1$s moddar</item>
     </plurals>
+    <string name="pd_mu_updated_one">Uppdaterade %1$s</string>
     <string name="pd_mu_undo_meta">De tidigare versionerna sparas i 3 dagar</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Gå tillbaka till den tidigare versionen?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">%1$s är på men finns inte på den här telefonen</item>
         <item quantity="other">%1$s moddar är på men finns inte på den här telefonen</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s är på men finns inte på den här telefonen</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d modd på men saknas</item>
         <item quantity="other">%1$d moddar på men saknas</item>

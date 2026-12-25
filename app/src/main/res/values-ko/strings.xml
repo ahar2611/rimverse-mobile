@@ -1459,6 +1459,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s의 업데이트된 버전</string>
     <string name="pd_ms_offer_meta">같은 모드, 계속 업데이트되고 있어요</string>
+    <string name="pd_ms_switch">바꾸기</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="other">모드 %1$d개 바꾸기</item>
     </plurals>
@@ -1471,6 +1472,7 @@
     <plurals name="pd_ms_switched">
         <item quantity="other">모드 %1$s개를 바꿨어요</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s 모드를 바꿨어요</string>
     <string name="pd_ms_undo">실행 취소</string>
     <string name="pd_ms_downloading">다운로드 중 · %1$d%%</string>
     <string name="pd_ms_waiting">다운로드 대기 중</string>
@@ -1508,6 +1510,7 @@
     <plurals name="pd_mu_updated">
         <item quantity="other">모드 %1$s개를 업데이트했어요</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s 모드를 업데이트했어요</string>
     <string name="pd_mu_undo_meta">이전 버전은 3일 동안 보관돼요</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="other">이전 버전으로 되돌릴까요?</item>
@@ -1523,6 +1526,7 @@
     <plurals name="pd_mm_title">
         <item quantity="other">모드 %1$s개가 켜져 있지만 이 휴대폰에 없어요</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s 모드가 켜져 있지만 이 휴대폰에 없어요</string>
     <plurals name="pd_mm_short">
         <item quantity="other">모드 %1$d개가 켜져 있지만 없어요</item>
     </plurals>

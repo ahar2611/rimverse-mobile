@@ -1459,6 +1459,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">%1$s の更新版</string>
     <string name="pd_ms_offer_meta">同じ Mod で、今も更新されています</string>
+    <string name="pd_ms_switch">切り替える</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="other">%1$d 個の Mod を切り替える</item>
     </plurals>
@@ -1471,6 +1472,7 @@
     <plurals name="pd_ms_switched">
         <item quantity="other">%1$s 個の Mod を切り替えました</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s を切り替えました</string>
     <string name="pd_ms_undo">元に戻す</string>
     <string name="pd_ms_downloading">ダウンロード中 · %1$d%%</string>
     <string name="pd_ms_waiting">ダウンロード待ち</string>
@@ -1508,6 +1510,7 @@
     <plurals name="pd_mu_updated">
         <item quantity="other">%1$s 個の Mod を更新しました</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s を更新しました</string>
     <string name="pd_mu_undo_meta">以前の版は 3 日間残ります</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="other">以前の版に戻しますか?</item>
@@ -1523,6 +1526,7 @@
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s 個の Mod がオンですが、このスマホにありません</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s はオンですが、このスマホにありません</string>
     <plurals name="pd_mm_short">
         <item quantity="other">%1$d 個の Mod がオンですが見つかりません</item>
     </plurals>

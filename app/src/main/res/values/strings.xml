@@ -1596,6 +1596,7 @@ In the cloud: %2$s
     </plurals>
     <string name="pd_ms_offer_title_one">Updated version for %1$s</string>
     <string name="pd_ms_offer_meta">Same mods, still getting updates</string>
+    <string name="pd_ms_switch">Switch</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Switch</item>
         <item quantity="other">Switch %1$d mods</item>
@@ -1611,6 +1612,7 @@ In the cloud: %2$s
         <item quantity="one">Switched %1$s</item>
         <item quantity="other">Switched %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Switched %1$s</string>
     <string name="pd_ms_undo">Undo</string>
     <string name="pd_ms_downloading">Downloading · %1$d%%</string>
     <string name="pd_ms_waiting">Waiting to download</string>
@@ -1653,6 +1655,7 @@ In the cloud: %2$s
         <item quantity="one">Updated %1$s</item>
         <item quantity="other">Updated %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Updated %1$s</string>
     <string name="pd_mu_undo_meta">The earlier versions are kept for 3 days</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Go back to the earlier version?</item>
@@ -1672,6 +1675,7 @@ In the cloud: %2$s
         <item quantity="one">%1$s is on but not on this phone</item>
         <item quantity="other">%1$s mods are on but not on this phone</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s is on but not on this phone</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod on but missing</item>
         <item quantity="other">%1$d mods on but missing</item>

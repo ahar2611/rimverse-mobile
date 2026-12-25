@@ -1546,6 +1546,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Aktualizovaná verze pro %1$s</string>
     <string name="pd_ms_offer_meta">Stejné módy, pořád dostávají aktualizace</string>
+    <string name="pd_ms_switch">Přepnout</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Přepnout</item>
         <item quantity="few">Přepnout %1$d módy</item>
@@ -1567,6 +1568,7 @@
         <item quantity="many">Přepnuto %1$s módu</item>
         <item quantity="other">Přepnuto %1$s módů</item>
     </plurals>
+    <string name="pd_ms_switched_one">Přepnuto: %1$s</string>
     <string name="pd_ms_undo">Zpět</string>
     <string name="pd_ms_downloading">Stahování · %1$d%%</string>
     <string name="pd_ms_waiting">Čeká na stažení</string>
@@ -1613,6 +1615,7 @@
         <item quantity="many">Aktualizováno %1$s módu</item>
         <item quantity="other">Aktualizováno %1$s módů</item>
     </plurals>
+    <string name="pd_mu_updated_one">Aktualizováno: %1$s</string>
     <string name="pd_mu_undo_meta">Předchozí verze se uchovávají 3 dny</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Vrátit se k předchozí verzi?</item>
@@ -1634,6 +1637,7 @@
         <item quantity="many">%1$s módu je zapnuto, ale v tomto telefonu nejsou</item>
         <item quantity="other">%1$s módů je zapnuto, ale v tomto telefonu nejsou</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s je zapnutý, ale v tomto telefonu není</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mód zapnutý, ale chybí</item>
         <item quantity="few">%1$d módy zapnuté, ale chybí</item>

@@ -1488,6 +1488,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Bijgewerkte versie voor %1$s</string>
     <string name="pd_ms_offer_meta">Dezelfde mods, die nog updates krijgen</string>
+    <string name="pd_ms_switch">Overstappen</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Overstappen</item>
         <item quantity="other">%1$d mods overzetten</item>
@@ -1503,6 +1504,7 @@
         <item quantity="one">%1$s overgezet</item>
         <item quantity="other">%1$s mods overgezet</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s overgezet</string>
     <string name="pd_ms_undo">Ongedaan maken</string>
     <string name="pd_ms_downloading">Downloaden · %1$d%%</string>
     <string name="pd_ms_waiting">Wacht op download</string>
@@ -1543,6 +1545,7 @@
         <item quantity="one">%1$s bijgewerkt</item>
         <item quantity="other">%1$s mods bijgewerkt</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s bijgewerkt</string>
     <string name="pd_mu_undo_meta">De eerdere versies worden 3 dagen bewaard</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Terug naar de eerdere versie?</item>
@@ -1560,6 +1563,7 @@
         <item quantity="one">%1$s staat aan maar niet op deze telefoon</item>
         <item quantity="other">%1$s mods staan aan maar niet op deze telefoon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s staat aan maar niet op deze telefoon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod aan maar ontbreekt</item>
         <item quantity="other">%1$d mods aan maar ontbreken</item>
