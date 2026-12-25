@@ -42,6 +42,7 @@ import java.util.Map;
  * <li>WIDE: a line is wider than its box</li>
  * <li>GONE: the text is shown but has no room at all (its neighbours take it)</li>
  * <li>HINT: an empty field's hint runs past the field</li>
+ * <li>SPLIT: a line ends in the middle of a word</li>
  * <li>TALL: the lines are taller than their box (the bottom is cut)</li>
  * <li>CLIP: the box itself runs past a parent that cuts it (or the screen edge)</li>
  * <li>ROW: a sideways-scrolling row whose items don't all show (fine if meant to scroll)</li>
@@ -233,6 +234,8 @@ public final class TextFitAudit {
                 boolean cut = false;
                 for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) cut = true;
                 if (cut) found.add("CUT   " + where + " " + id + " \"" + s + "\"");
+                String split = WordRow.splitWord(l);
+                if (split != null) found.add("SPLIT " + where + " " + id + " \"" + s + "\" at " + split);
                 float widest = 0;
                 for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineMax(i));   // without the space it wrapped at
                 if (!cut && !t.isHorizontallyScrollable() && widest > boxW + px)

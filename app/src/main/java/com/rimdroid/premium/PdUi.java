@@ -177,6 +177,12 @@ final class PdUi {
         return t;
     }
 
+    /** The width a button's label needs on one line, its sides included, in pixels. */
+    static float need(TextView button) {
+        return button.getPaddingLeft() + button.getPaddingRight() + 2
+                + button.getPaint().measureText(button.getText().toString());
+    }
+
     /** The system font is set large (Settings > Display > Font size, about a third up or more). */
     static boolean bigText(Context c) {
         return c.getResources().getConfiguration().fontScale >= 1.3f;
@@ -328,9 +334,7 @@ final class PdUi {
 
     /** One row: title (and optional subtitle) on the left, any view on the right. */
     static LinearLayout row(Context c, CharSequence title, CharSequence subtitle, View end) {
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
+        WordRow row = new WordRow(c);
         row.setMinimumHeight(dp(c, subtitle == null ? 52 : 60));
         row.setPadding(dp(c, 16), dp(c, 8), dp(c, 12), dp(c, 8));
         LinearLayout texts = new LinearLayout(c);
@@ -340,12 +344,12 @@ final class PdUi {
         // system font gets more, and so does the narrow column of a phone held sideways.
         boolean large = c.getResources().getConfiguration().fontScale > 1.15f || !portrait(c);
         TextView t = text(c, title, 15, 500, TEXT);
-        t.setMaxLines(large ? 5 : 3);
+        t.setMaxLines(large ? 5 : 4);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t);
         if (subtitle != null) {
             TextView s = text(c, subtitle, 12, 400, MUTED);
-            s.setMaxLines(large ? 8 : 4);
+            s.setMaxLines(large ? 10 : 6);
             s.setEllipsize(android.text.TextUtils.TruncateAt.END);
             s.setPadding(0, dp(c, 3), 0, 0);
             s.setTag("subtitle");
@@ -359,6 +363,7 @@ final class PdUi {
                     : new LinearLayout.LayoutParams(given.width, given.height);
             lp.setMarginStart(dp(c, 10));
             row.addView(end, lp);
+            row.share(texts, end);
             // A switch row plays Select when the switch flips, not a Tap as well.
             if (end instanceof android.widget.CompoundButton) {
                 TouchHaptics.kind(row, TouchHaptics.NONE);
@@ -507,9 +512,9 @@ final class PdUi {
             dot.setBackground(rounded(WARN, 0, c, 100));
             row.addView(dot, new LinearLayout.LayoutParams(dp(c, 7), dp(c, 7)));
         }
-        // Two lines on a narrow screen ("… load order sorted, no conflicts" must not lose its end).
+        // More lines on a narrow screen ("… load order sorted, no conflicts" must not lose its end).
         TextView t = text(c, s, 13, 400, MUTED);
-        t.setMaxLines(2);
+        t.setMaxLines(3);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setTag("status");
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);

@@ -254,9 +254,6 @@ final class ModsPage {
         left.addView(listBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         status = PdUi.status(c, "", true);
         status.setVisibility(View.INVISIBLE);
-        // A large system font: the lines under the list grow no further than 1.3 times, so the list keeps its room.
-        View statusText = status.findViewWithTag("status");
-        if (port && statusText instanceof TextView) PdUi.capScale((TextView) statusText, 13, 1.3f);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
         // A line one can tap (the load order), so it is as high as a finger; the room comes out of the gaps around it.
         status.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 10), PdUi.dp(c, 6), PdUi.dp(c, port ? 10 : 8));
@@ -301,7 +298,7 @@ final class ModsPage {
         TextView browse = PdUi.fitOneLine(PdUi.capScale(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)), 15, cap));
         TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
         // What each label needs at its full size (fitOneLine shrinks it later on).
-        float browseNeeds = need(browse), pasteNeeds = need(paste);
+        float browseNeeds = PdUi.need(browse), pasteNeeds = PdUi.need(paste);
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         landBar = null;
         portAdd = null;
@@ -2078,6 +2075,8 @@ final class ModsPage {
         }
         // Rebuilt rather than edited: the leading mark changes between a check and a dot.
         LinearLayout fresh = PdUi.status(c, text, good);
+        // A large system font: the line under the list grows no further than 1.3 times, so the list keeps its room.
+        if (PdUi.portrait(c)) PdUi.capScale(fresh.findViewWithTag("status"), 13, 1.3f);
         status.removeAllViews();
         while (fresh.getChildCount() > 0) {
             View v = fresh.getChildAt(0);
@@ -2917,12 +2916,6 @@ final class ModsPage {
         List<ModListLink.Entry> list = ModListLink.parse(text);
         if (list == null) { host.say(c.getString(R.string.pd_ml_bad_link), Haptics.WARNING); return; }
         new ModListSheet(host, list, this::refresh).show();
-    }
-
-    /** The width a button's label needs on one line, its sides included. */
-    private static float need(TextView button) {
-        return button.getPaddingLeft() + button.getPaddingRight() + 2
-                + button.getPaint().measureText(button.getText().toString());
     }
 
     private void pasteLink() {

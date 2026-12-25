@@ -117,8 +117,8 @@ final class ColoniesPage {
 
         // One height for the whole bar, like every other pair of buttons in the launcher.
         int bh = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
-        View importSave = PdUi.ghostButton(c, c.getString(R.string.pd_c_import), v -> host.pickSaveToImport());
-        View backups = PdUi.ghostButton(c, c.getString(R.string.pd_c_backups), this::showBackups);
+        TextView importSave = PdUi.ghostButton(c, c.getString(R.string.pd_c_import), v -> host.pickSaveToImport());
+        TextView backups = PdUi.ghostButton(c, c.getString(R.string.pd_c_backups), this::showBackups);
         View play = PdUi.playButton(c, c.getString(R.string.pd_play), v -> host.play());
         ViewGroup bar;
         if (port) {
@@ -303,7 +303,7 @@ final class ColoniesPage {
         icon.setColorFilter(PdUi.AMBER_TEXT);
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         chip.addView(icon, new LinearLayout.LayoutParams(PdUi.dp(c, 14), PdUi.dp(c, 14)));
-        TextView t = PdUi.oneLine(PdUi.text(c, label, 12, 600, PdUi.AMBER_TEXT));
+        TextView t = PdUi.lines(PdUi.text(c, label, 12, 600, PdUi.AMBER_TEXT), 2);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.setMarginStart(PdUi.dp(c, 6));
         chip.addView(t, tlp);
