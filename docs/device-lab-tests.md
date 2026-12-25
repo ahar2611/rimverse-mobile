@@ -37,7 +37,8 @@ itself, but it draws without a graphics chip (0.5 frames a second), so its speed
 Other mods or another save don't need the game sent again: a second, small file goes over it after unpacking,
 `--other-files` with `/data/local/tmp/rimverse-extra.zip=<file>` added after a comma. It is laid out like the big
 one: `Mods/<folder>/...`, `unity3d/.../Config/ModsConfig.xml` with the list of mods, `unity3d/.../Saves/<name>.rws`.
-The newest save by its date in the zip is the one that opens. The phone's log (tag `RimverseTest`) names
+The newest save by its date in the zip is the one that opens. Its `<meta>` has to name the same
+mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
 the folders in Mods.
 
 The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
