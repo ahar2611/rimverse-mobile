@@ -879,6 +879,27 @@
         <item quantity="one">%d Mod an · Ladereihenfolge sortiert, keine Konflikte</item>
         <item quantity="other">%d Mods an · Ladereihenfolge sortiert, keine Konflikte</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ladereihenfolge: %d Mod am falschen Platz</item>
+        <item quantity="other">Ladereihenfolge: %d Mods am falschen Platz</item>
+    </plurals>
+    <string name="pd_lo_meta">Das Spiel lädt deine Mods von oben nach unten. Rimverse sortiert sie nach den Regeln ihrer Autoren und nach Regeln, die Spieler teilen.</string>
+    <string name="pd_lo_then">Nach dem Sortieren</string>
+    <string name="pd_lo_game">RimWorld und deine Erweiterungen</string>
+    <string name="pd_lo_free">Keine Regel, bleibt an seinem Platz</string>
+    <string name="pd_lo_late">So spät wie möglich</string>
+    <string name="pd_lo_early">So früh wie möglich</string>
+    <string name="pd_lo_after">Nach %1$s</string>
+    <string name="pd_lo_before">Vor %1$s</string>
+    <string name="pd_lo_needs">braucht ihn</string>
+    <string name="pd_lo_needed">er braucht diesen Mod</string>
+    <string name="pd_lo_author">sein Autor will es so</string>
+    <string name="pd_lo_other_author">der Autor des anderen Mods will es so</string>
+    <string name="pd_lo_players">eine Regel, die Spieler teilen</string>
+    <string name="pd_lo_pair">%1$s vor %2$s</string>
+    <string name="pd_lo_left_out">Weggelassen, eine andere Regel sagt das Gegenteil</string>
+    <string name="pd_lo_sort">Jetzt sortieren</string>
+    <string name="pd_lo_done">Ladereihenfolge sortiert</string>
     <string name="pd_m_none_on">Alle Mods sind aus</string>
     <string name="pd_m_missing">Fehlt: %1$s</string>
     <string name="pd_m_incompatible">Funktionieren nicht zusammen: %1$s</string>

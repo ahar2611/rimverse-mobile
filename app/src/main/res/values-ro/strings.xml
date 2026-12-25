@@ -893,6 +893,28 @@
         <item quantity="few">%d moduri pornite · ordine de încărcare sortată, fără conflicte</item>
         <item quantity="other">%d de moduri pornite · ordine de încărcare sortată, fără conflicte</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordinea de încărcare: %d mod nu este la locul lui</item>
+        <item quantity="few">Ordinea de încărcare: %d moduri nu sunt la locul lor</item>
+        <item quantity="other">Ordinea de încărcare: %d de moduri nu sunt la locul lor</item>
+    </plurals>
+    <string name="pd_lo_meta">Jocul încarcă modurile de sus în jos. Rimverse le sortează după regulile autorilor și după cele împărtășite de jucători.</string>
+    <string name="pd_lo_then">După sortare</string>
+    <string name="pd_lo_game">RimWorld și extensiile tale</string>
+    <string name="pd_lo_free">Fără regulă, își păstrează locul</string>
+    <string name="pd_lo_late">Cât mai târziu</string>
+    <string name="pd_lo_early">Cât mai devreme</string>
+    <string name="pd_lo_after">După %1$s</string>
+    <string name="pd_lo_before">Înainte de %1$s</string>
+    <string name="pd_lo_needs">are nevoie de el</string>
+    <string name="pd_lo_needed">acela are nevoie de acest mod</string>
+    <string name="pd_lo_author">autorul lui cere asta</string>
+    <string name="pd_lo_other_author">autorul celuilalt mod cere asta</string>
+    <string name="pd_lo_players">regulă împărtășită de jucători</string>
+    <string name="pd_lo_pair">%1$s înainte de %2$s</string>
+    <string name="pd_lo_left_out">Lăsate deoparte, altă regulă spune opusul</string>
+    <string name="pd_lo_sort">Sortează acum</string>
+    <string name="pd_lo_done">Ordinea de încărcare a fost sortată</string>
     <string name="pd_m_none_on">Toate modurile sunt oprite</string>
     <string name="pd_m_missing">Lipsesc: %1$s</string>
     <string name="pd_m_incompatible">Nu merg împreună: %1$s</string>

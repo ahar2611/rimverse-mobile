@@ -879,6 +879,27 @@
         <item quantity="one">%d mod attiva · ordine di caricamento sistemato, nessun conflitto</item>
         <item quantity="other">%d mod attive · ordine di caricamento sistemato, nessun conflitto</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordine di caricamento: %d mod fuori posto</item>
+        <item quantity="other">Ordine di caricamento: %d mod fuori posto</item>
+    </plurals>
+    <string name="pd_lo_meta">Il gioco carica le mod dall\'alto in basso. Rimverse le ordina secondo le regole dei loro autori e quelle condivise dai giocatori.</string>
+    <string name="pd_lo_then">Dopo l\'ordinamento</string>
+    <string name="pd_lo_game">RimWorld e le tue espansioni</string>
+    <string name="pd_lo_free">Nessuna regola, resta al suo posto</string>
+    <string name="pd_lo_late">Il più tardi possibile</string>
+    <string name="pd_lo_early">Il prima possibile</string>
+    <string name="pd_lo_after">Dopo %1$s</string>
+    <string name="pd_lo_before">Prima di %1$s</string>
+    <string name="pd_lo_needs">ne ha bisogno</string>
+    <string name="pd_lo_needed">l\'altra ha bisogno di questa mod</string>
+    <string name="pd_lo_author">lo chiede il suo autore</string>
+    <string name="pd_lo_other_author">lo chiede l\'autore dell\'altra mod</string>
+    <string name="pd_lo_players">regola condivisa dai giocatori</string>
+    <string name="pd_lo_pair">%1$s prima di %2$s</string>
+    <string name="pd_lo_left_out">Escluse, un\'altra regola dice il contrario</string>
+    <string name="pd_lo_sort">Ordina ora</string>
+    <string name="pd_lo_done">Ordine di caricamento sistemato</string>
     <string name="pd_m_none_on">Tutte le mod sono disattivate</string>
     <string name="pd_m_missing">Mancanti: %1$s</string>
     <string name="pd_m_incompatible">Non funzionano insieme: %1$s</string>

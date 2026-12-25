@@ -965,6 +965,27 @@ In the cloud: %2$s
         <item quantity="one">%d mod on · load order sorted, no conflicts</item>
         <item quantity="other">%d mods on · load order sorted, no conflicts</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Load order: %d mod in the wrong place</item>
+        <item quantity="other">Load order: %d mods in the wrong place</item>
+    </plurals>
+    <string name="pd_lo_meta">The game loads your mods from top to bottom. Rimverse sorts them by the rules of their authors and by rules players share.</string>
+    <string name="pd_lo_then">After sorting</string>
+    <string name="pd_lo_game">RimWorld and your expansions</string>
+    <string name="pd_lo_free">No rule, keeps its place</string>
+    <string name="pd_lo_late">As late as possible</string>
+    <string name="pd_lo_early">As early as possible</string>
+    <string name="pd_lo_after">After %1$s</string>
+    <string name="pd_lo_before">Before %1$s</string>
+    <string name="pd_lo_needs">needs it</string>
+    <string name="pd_lo_needed">it needs this mod</string>
+    <string name="pd_lo_author">its author asks for it</string>
+    <string name="pd_lo_other_author">that mod\'s author asks for it</string>
+    <string name="pd_lo_players">a rule players share</string>
+    <string name="pd_lo_pair">%1$s before %2$s</string>
+    <string name="pd_lo_left_out">Left out, another rule says the opposite</string>
+    <string name="pd_lo_sort">Sort now</string>
+    <string name="pd_lo_done">Load order sorted</string>
     <string name="pd_m_none_on">All mods are off</string>
     <string name="pd_m_missing">Missing: %1$s</string>
     <string name="pd_m_incompatible">Don\'t work together: %1$s</string>
