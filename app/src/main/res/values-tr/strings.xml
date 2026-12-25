@@ -1405,6 +1405,8 @@
     <string name="pd_dl_starting">Başlıyor…</string>
     <string name="pd_dl_game_ready">RimWorld oynamaya hazır</string>
     <string name="pd_dl_tap_to_play">Oynamak için dokun</string>
+    <string name="pd_dl_paused">İndirme duraklatıldı</string>
+    <string name="pd_dl_paused_meta">Devam etmek için Rimverse\'ü aç</string>
     <string name="pd_dl_mods">Modlar indiriliyor</string>
     <string name="pd_dl_mods_ready">Modlar hazır</string>
     <string name="pd_dl_installing">Oyuna yerleştiriliyor</string>

@@ -1457,6 +1457,8 @@
     <string name="pd_dl_starting">Začíname…</string>
     <string name="pd_dl_game_ready">RimWorld je pripravený na hranie</string>
     <string name="pd_dl_tap_to_play">Ťukni a hraj</string>
+    <string name="pd_dl_paused">Sťahovanie pozastavené</string>
+    <string name="pd_dl_paused_meta">Otvor Rimverse a bude pokračovať</string>
     <string name="pd_dl_mods">Sťahovanie módov</string>
     <string name="pd_dl_mods_ready">Módy sú pripravené</string>
     <string name="pd_dl_installing">Dávame ich do hry</string>

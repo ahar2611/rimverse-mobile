@@ -1405,6 +1405,8 @@
     <string name="pd_dl_starting">Startar…</string>
     <string name="pd_dl_game_ready">RimWorld är redo att spelas</string>
     <string name="pd_dl_tap_to_play">Tryck för att spela</string>
+    <string name="pd_dl_paused">Nedladdningen är pausad</string>
+    <string name="pd_dl_paused_meta">Öppna Rimverse för att fortsätta</string>
     <string name="pd_dl_mods">Laddar ner moddar</string>
     <string name="pd_dl_mods_ready">Moddarna är redo</string>
     <string name="pd_dl_installing">Lägger in dem i spelet</string>
