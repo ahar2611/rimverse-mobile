@@ -942,6 +942,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // DOTNET_TC_CallCountingDelayMs=64 in the environment field brings the wait back.
             android.system.Os.setenv("DOTNET_TC_CallCountingDelayMs", "0", true);
             android.system.Os.setenv("DOTNET_TC_CallCountThreshold", "64", true);
+            // Harmony gets ready while the engine starts, when the mods are the same as last time (EarlyHarmony.cs): its
+            // file and the mod list of the last start are kept here, one note per folder with a mod list (a light start
+            // has its own). 0 turns it off.
+            android.system.Os.setenv("RIMVERSE_EARLY_HARMONY", new File(getCacheDir(), "early-harmony-"
+                    + Integer.toHexString(gi.getConfigDataDir().getPath().hashCode()) + ".txt").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.

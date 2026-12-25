@@ -154,6 +154,7 @@ public static class RimDroidSkipLooseHarmony
     public static void Postfix(string __1, List<Tuple<string, FileInfo>> __result)
     {
         if (__result == null || __1 == null || !__1.TrimStart('/', '\\').StartsWith("Assemblies", StringComparison.OrdinalIgnoreCase)) return;
+        RimDroidForgiveLetterCase.Run(log);   // only when Harmony was loaded early, otherwise it ran by now
         try
         {
             for (int i = __result.Count - 1; i >= 0; i--)
@@ -164,6 +165,7 @@ public static class RimDroidSkipLooseHarmony
                 string name = Path.GetFileNameWithoutExtension(f.Name);
                 if (!harmony && !Shared.Contains(name)) continue;
                 string full = Path.GetFullPath(f.FullName);
+                if (harmony) EarlyHarmony.Asked(full);
                 if (!harmony && !moved.Contains(full) && NewestFirst.Contains(name) && !Loaded(name))
                 {
                     string newer = Newer(name, full);
