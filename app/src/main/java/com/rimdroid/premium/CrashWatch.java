@@ -40,6 +40,7 @@ final class CrashWatch {
     private static final String KEY_INSTANCE = "pd_crash_instance";
     /** L19: the failed starts so far, about the game that runs now, and what a light start left behind. */
     private static final String KEY_STARTS = "pd_failed_starts";
+    private static final String KEY_RUN_APP = "pd_run_app";           // the app version it started in
     private static final String KEY_RUN_MODS = "pd_run_mods";         // the mods it started with, in order
     private static final String KEY_RUN = "pd_run";                   // a Run's name
     private static final String KEY_NO_MENU = "pd_no_menu";           // the player's own list stopped before the menu: what it was, as FailedStarts.of
@@ -171,7 +172,8 @@ final class CrashWatch {
         SharedPreferences p = prefs();
         File dir = new File(gi.getGamePath());
         String now = String.join("\n", order(dir));
-        SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN, run.name());
+        SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN, run.name())
+                .putString(KEY_RUN_APP, DeviceResults.appVersion());
         if (run != Run.SEARCH) {
             FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
             s.starting(ownRun(gi));
@@ -186,6 +188,9 @@ final class CrashWatch {
         }
         e.commit();   // the game reads them in its own process
     }
+
+    /** The app version the last game was started in: an update may have come after it. */
+    static String ranIn() { return prefs().getString(KEY_RUN_APP, DeviceResults.appVersion()); }
 
     /** The app, the game build and the player's own mod list, also while a run without some of them has it aside. */
     private static String ownRun(GameInstance gi) {

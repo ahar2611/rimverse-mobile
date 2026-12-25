@@ -372,6 +372,7 @@ internal static class StartupHook
             RimDroidSkipRuntimeIL.Install(a, Log);
             RimDroidSkipLooseHarmony.Install(a, Log);
             RimDroidQuietFieldInjection.Install(a, Log);
+            RimDroidForgiveLetterCase.Run(Log);
         }
     }
 

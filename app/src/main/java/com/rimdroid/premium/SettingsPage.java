@@ -729,6 +729,7 @@ final class SettingsPage {
                 {"0BSD License", "0BSD.txt"},
                 {"Bouncy Castle License", "BouncyCastle-MIT.txt"},
                 {"LGPL 2.1", "LGPL-2.1.txt"},
+                {"Use This Instead", "Use-This-Instead-MIT.txt"},
         };
         // Ludeon's disclaimer heads the sheet, word for word as the RimWorld EULA asks, in full.
         Sheet list = new Sheet(host, c.getString(R.string.pd_set_licenses)).icon(R.drawable.ic_pd_s_doc, Sheet.TINT_INFO)

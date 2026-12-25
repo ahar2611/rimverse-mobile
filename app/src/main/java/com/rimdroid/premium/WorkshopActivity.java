@@ -577,6 +577,8 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
             if (msg.length() > 0) msg.append("\n\n");
             msg.append(getString(R.string.pd_wb_current_n, r.current.size()));
         }
+        if (!r.otherVersion.isEmpty())
+            msg.append("\n\n").append(getString(R.string.pd_mv_added, r.game, String.join(", ", r.otherVersion)));
         if (!r.failed.isEmpty()) {
             if (msg.length() > 0) msg.append("\n\n");
             msg.append(getString(R.string.pd_ws_failed, String.join(", ", r.failed)));

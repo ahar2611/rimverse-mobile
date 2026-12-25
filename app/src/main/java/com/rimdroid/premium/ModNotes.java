@@ -52,6 +52,13 @@ final class ModNotes {
         boolean conflict() { return CONFLICT.equals(overlap); }
         boolean abandoned() { return ABANDONED.equals(overlap); }
         boolean hasReplacement() { return abandoned() && replacementId > 0; }
+        /** A mod for another RimWorld version, with the one made for the player's (ModVersions). */
+        static Note newer(String name, ModVersions.Newer to) {
+            Note n = new Note(name, ABANDONED, "");
+            n.replacementId = to.id;
+            n.replacementName = to.name;
+            return n;
+        }
     }
 
     static final class Notes {
