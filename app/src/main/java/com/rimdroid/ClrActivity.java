@@ -679,7 +679,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final com.rimdroid.premium.LoadTimes loads = new com.rimdroid.premium.LoadTimes(System.nanoTime());
 
     private void loadTick(int flags) {
+        boolean starting = loads.menuSec() == 0;   // and nobody left the game meanwhile
         if (!loads.tick((flags & MOD_FLAG_START_DONE) != 0, (flags & MOD_FLAG_IN_GAME) != 0, System.nanoTime())) return;
+        if (starting && startCover != null) startCover.ready();
         Log.i(TAG, "load times: menu " + loads.menuSec() + " s, colony " + loads.colonySec() + " s");
         session.loadTimes(loads.menuSec(), loads.colonySec());
     }
@@ -1607,7 +1609,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
             @Override public int bridge() { return modBridgeVersion(); }
-        });
+        }, sessionInstance);
     }
 
     private void addOverlay(android.widget.FrameLayout root) {

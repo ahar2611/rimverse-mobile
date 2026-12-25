@@ -176,7 +176,7 @@ final class CrashWatch {
                 .putString(KEY_RUN_APP, DeviceResults.appVersion());
         if (run != Run.SEARCH) {
             FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
-            s.starting(ownRun(gi));
+            s.starting(copy(gi), ownRun(gi));
             e.putString(KEY_STARTS, s.write());
         }
         if (run == Run.LIGHT) {
@@ -189,17 +189,25 @@ final class CrashWatch {
         e.commit();   // the game reads them in its own process
     }
 
+    /** The last start is the player's own game with all their mods, not one without them and no test game. */
+    static boolean ownGame() { return Run.named(prefs().getString(KEY_RUN, "")) == Run.OWN; }
+
     /** The app version the last game was started in: an update may have come after it. */
     static String ranIn() { return prefs().getString(KEY_RUN_APP, DeviceResults.appVersion()); }
 
-    /** The app, the game build and the player's own mod list, also while a run without some of them has it aside. */
+    /** The app, the game build and the game copy. */
+    static String copy(GameInstance gi) {
+        return com.rimdroid.BuildConfig.VERSION_CODE + " " + com.rimdroid.GameBuilds.installedVersion(new File(gi.getGamePath()))
+                + " " + gi.getName();
+    }
+
+    /** The same and the player's own mod list, also while a run without some of them has it aside. */
     private static String ownRun(GameInstance gi) {
         SharedPreferences p = prefs();
         File dir = new File(gi.getGamePath());
         String now = String.join("\n", order(dir));
         String own = gi.getName().equals(p.getString(KEY_SAFE_INSTANCE, null)) ? p.getString(KEY_SAFE_ORDER, now) : now;
-        return com.rimdroid.BuildConfig.VERSION_CODE + " " + com.rimdroid.GameBuilds.installedVersion(dir)
-                + " " + gi.getName() + " " + own.hashCode();
+        return copy(gi) + " " + own.hashCode();
     }
 
     /** The last game with exactly these mods crashed before its menu. */

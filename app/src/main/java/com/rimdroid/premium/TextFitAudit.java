@@ -48,13 +48,17 @@ import java.util.Map;
  * <li>ENGLISH: the text is a launcher text this language has no translation for</li>
  * </ul>
  * adb shell am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label et-home [--es page mods]
- * [--es open ThrumboActivity] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py runs it for every language.
+ * [--es open ThrumboActivity] [--es press pd_wb_filters] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py
+ * runs it for every language. open hands every extra on to the screen it opens. press taps what shows the text
+ * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
+ * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
     static final String ACTION = "com.rimverse.TEXTFIT";
     private static final String TAG = "TextFit";
     private static WeakReference<Activity> top = new WeakReference<>(null);
     private static WeakReference<Dialog> lastSheet = new WeakReference<>(null);
+    private static StartCover picture;
     private static Map<String, String> englishOnly;
 
     private TextFitAudit() {}
@@ -86,14 +90,14 @@ public final class TextFitAudit {
     private static void handle(Application app, Intent i) {
         String label = i.getStringExtra("label");
         String page = i.getStringExtra("page");
-        String open = i.getStringExtra("open");
+        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start");
         int scroll = i.getIntExtra("scroll", -1);
         boolean side = i.getBooleanExtra("side", false);
         Handler h = new Handler(Looper.getMainLooper());
         if (open != null) {
             try {
                 Intent go = new Intent(app, Class.forName("com.rimdroid.premium." + open));
-                go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtras(i);
                 app.startActivity(go);
             } catch (ClassNotFoundException e) {
                 Log.w(TAG, "no screen " + open);
@@ -104,9 +108,45 @@ public final class TextFitAudit {
         h.postDelayed(() -> {
             Activity now = top.get();
             if (now == null) return;
-            if (scroll >= 0) scrollPage(now.getWindow().getDecorView(), scroll, side);
+            if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
+            if (start != null) {
+                if (picture != null) picture.drop();
+                picture = start.equals("off") ? null : StartCover.sample(now, start);
+            }
+            if (scroll >= 0) scrollPage(shownRoot(now), scroll, side);
             if (label != null) h.postDelayed(() -> write(app, now, label), 500);
         }, open != null ? 1500 : 900);
+    }
+
+    /** The open sheet, or the page when there is none. */
+    private static View shownRoot(Activity a) {
+        Dialog d = lastSheet.get();
+        return d != null && d.isShowing() && d.getWindow() != null ? d.getWindow().getDecorView() : a.getWindow().getDecorView();
+    }
+
+    /** Taps the last shown button with this text of ours, or one that begins with it ("Popular · Week"). */
+    private static boolean press(Activity a, String name) {
+        @android.annotation.SuppressLint("DiscouragedApi")
+        int id = a.getResources().getIdentifier(name, "string", a.getPackageName());
+        if (id == 0) return false;
+        String want = a.getString(id);
+        List<View> all = new ArrayList<>();
+        collect(shownRoot(a), all);
+        View best = null;
+        boolean whole = false;
+        for (View v : all) {
+            if (!v.isShown() || !v.isEnabled()) continue;
+            String says = v instanceof TextView ? ((TextView) v).getText().toString() : "";
+            String about = v.getContentDescription() == null ? "" : v.getContentDescription().toString();
+            boolean same = says.equals(want) || about.equals(want);
+            if (!same && (whole || !says.startsWith(want))) continue;
+            View b = v;
+            while (b != null && !b.hasOnClickListeners()) b = parentOf(b);
+            if (b == null) continue;
+            best = b;
+            whole = same;
+        }
+        return best != null && best.performClick();
     }
 
     /** Scrolls the page's biggest up-and-down list to screenful n (0 = top), for screenshots; with side a wide page's second column. */
@@ -138,9 +178,10 @@ public final class TextFitAudit {
 
     private static void write(Application app, Activity a, String label) {
         List<String> found = new ArrayList<>();
-        audit(a, a.getWindow().getDecorView(), "page", found);
+        boolean covered = picture != null && picture.up();
+        audit(a, covered ? picture.view() : a.getWindow().getDecorView(), covered ? "start picture" : "page", found);
         Dialog d = lastSheet.get();
-        if (d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
+        if (!covered && d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
         StringBuilder out = new StringBuilder();
         out.append("# ").append(label).append(" · ").append(a.getClass().getSimpleName())
                 .append(" · ").append(a.getResources().getConfiguration().getLocales().get(0).toLanguageTag())

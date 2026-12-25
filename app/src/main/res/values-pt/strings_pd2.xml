@@ -81,7 +81,7 @@
     <string name="pd_perf_battery_head">Mais tempo de jogo por carga</string>
     <string name="pd_perf_auto_head">Escolhido para este celular</string>
     <string name="pd_perf_send">Enviar aos devs</string>
-    <string name="pd_perf_send_meta">Celular, FPS e log do jogo. Só os devs veem. Segure para copiar</string>
+    <string name="pd_perf_send_meta">Celular, FPS, configurações alteradas e log do jogo. Só os devs veem. Segure para copiar</string>
     <string name="pd_perf_sending">Enviando…</string>
     <string name="pd_perf_sent">Enviado. Valeu!</string>
     <string name="pd_perf_queued">Sem conexão. Vai ser enviado quando você voltar a ficar online</string>

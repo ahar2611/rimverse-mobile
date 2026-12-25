@@ -1026,7 +1026,7 @@
     <string name="pd_perf_battery_head">Nejdelší hraní na jedno nabití</string>
     <string name="pd_perf_auto_head">Zvoleno pro tento telefon</string>
     <string name="pd_perf_send">Poslat vývojářům</string>
-    <string name="pd_perf_send_meta">Telefon, snímková frekvence a protokol hry. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
+    <string name="pd_perf_send_meta">Telefon, snímková frekvence, změněná nastavení a protokol hry. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
     <string name="pd_perf_sending">Odesílání…</string>
     <string name="pd_perf_sent">Odesláno. Děkujeme!</string>
     <string name="pd_perf_queued">Žádné připojení. Odešle se, až budeš zase online</string>
@@ -1470,7 +1470,7 @@
     <string name="pd_stop_small_meta">Všechno můžeš zvětšit v nastavení Mobile UI: Vzhled > Velikost UI.</string>
     <string name="pd_stop_lost_meta">Co se nedalo najít? Řádek nebo dva hodně pomůžou.</string>
     <string name="pd_crash_send">Poslat, co se stalo</string>
-    <string name="pd_crash_send_meta">Protokol hry a podrobnosti o pádu jdou na náš Discord, úplné protokoly jen vývojářům</string>
+    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o pádu a změněná nastavení jdou na náš Discord, úplné protokoly jen vývojářům</string>
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
     <string name="pd_set_phone_votes">Hlasy telefonů u módů</string>
     <string name="pd_set_app_shortcuts">Zkratky ikony aplikace</string>
@@ -1892,6 +1892,10 @@
     <string name="pd_start_step_files">Načítáme soubory hry</string>
     <string name="pd_start_step_mods">Načítáme módy</string>
     <string name="pd_start_step_last">Skoro hotovo</string>
+    <string name="pd_start_left_minutes">Zbývá asi %1$d min</string>
+    <string name="pd_start_left_minute">Zbývá asi minuta</string>
+    <string name="pd_start_first">První spuštění trvá déle, další budou rychlejší.</string>
+    <string name="pd_start_very_first">Napoprvé to může trvat několik minut.</string>
     <string name="pd_rp_privacy">Jak se nakládá s hlášeními: Soukromí  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s tady nepoběží</string>
@@ -1908,6 +1912,7 @@
     <string name="pd_rb_wont_fix">Nebude opraveno</string>
     <string name="pd_rpi_last_game">Poslední hra</string>
     <string name="pd_rpi_last_game_val">Snímková frekvence, paměť a poslední obrazovky</string>
+    <string name="pd_rpi_changed">Změněná nastavení</string>
     <string name="pd_perf_try">Zkoušet nová zrychlení</string>
     <string name="pd_perf_try_meta">Každá druhá hra běží bez nich, abychom mohli srovnávat.</string>
     <string name="pd_wd_title">Navrhni lepší slovo</string>

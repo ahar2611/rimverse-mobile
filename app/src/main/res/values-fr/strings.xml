@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Le plus long temps de jeu par charge</string>
     <string name="pd_perf_auto_head">Choisi pour ce téléphone</string>
     <string name="pd_perf_send">Envoyer aux devs</string>
-    <string name="pd_perf_send_meta">Téléphone, images par seconde et journal du jeu. Seuls les devs les voient. Maintiens pour copier à la place</string>
+    <string name="pd_perf_send_meta">Téléphone, images par seconde, paramètres changés et journal du jeu. Seuls les devs les voient. Maintiens pour copier à la place</string>
     <string name="pd_perf_sending">Envoi…</string>
     <string name="pd_perf_sent">Envoyé. Merci !</string>
     <string name="pd_perf_queued">Pas de connexion. Ça partira quand tu seras de nouveau en ligne</string>
@@ -1416,7 +1416,7 @@
     <string name="pd_stop_small_meta">Tu peux tout agrandir dans les réglages Mobile UI : Apparence > Taille de l\'interface.</string>
     <string name="pd_stop_lost_meta">Que cherchais-tu ? Une ligne ou deux aident beaucoup.</string>
     <string name="pd_crash_send">Envoyer ce qui s\'est passé</string>
-    <string name="pd_crash_send_meta">Le journal du jeu et les détails du plantage vont sur notre Discord, les journaux complets seulement aux devs</string>
+    <string name="pd_crash_send_meta">Le journal du jeu, les détails du plantage et les paramètres changés vont sur notre Discord, les journaux complets seulement aux devs</string>
     <string name="pd_crash_sent">Plantage envoyé. Merci !</string>
     <string name="pd_set_phone_votes">Votes des téléphones sur les mods</string>
     <string name="pd_set_app_shortcuts">Raccourcis de l\'icône de l\'appli</string>
@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Chargement des fichiers du jeu</string>
     <string name="pd_start_step_mods">Chargement des mods</string>
     <string name="pd_start_step_last">Presque prêt</string>
+    <string name="pd_start_left_minutes">Encore environ %1$d minutes</string>
+    <string name="pd_start_left_minute">Encore environ une minute</string>
+    <string name="pd_start_first">Le premier démarrage est plus long, les suivants sont plus rapides.</string>
+    <string name="pd_start_very_first">La première fois, cela peut prendre quelques minutes.</string>
     <string name="pd_rp_privacy">Comment les rapports sont traités : Confidentialité  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s ne peut pas tourner ici</string>
@@ -1810,6 +1814,7 @@
     <string name="pd_rb_wont_fix">Ne sera pas corrigé</string>
     <string name="pd_rpi_last_game">Dernière partie</string>
     <string name="pd_rpi_last_game_val">Images par seconde, mémoire et derniers écrans</string>
+    <string name="pd_rpi_changed">Paramètres que tu as changés</string>
     <string name="pd_perf_try">Essayer de nouvelles accélérations</string>
     <string name="pd_perf_try_meta">Une partie sur deux tourne sans elles, pour pouvoir comparer.</string>
     <string name="pd_wd_title">Proposer un meilleur mot</string>

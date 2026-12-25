@@ -963,7 +963,7 @@
     <string name="pd_perf_battery_head">1 回の充電で最も長く遊べる</string>
     <string name="pd_perf_auto_head">このスマホ向けに選択</string>
     <string name="pd_perf_send">開発者に送信</string>
-    <string name="pd_perf_send_meta">スマホ、フレームレート、ゲームのログ。見られるのは開発者だけです。長押しでコピー</string>
+    <string name="pd_perf_send_meta">スマホ、フレームレート、変更した設定、ゲームのログ。見られるのは開発者だけです。長押しでコピー</string>
     <string name="pd_perf_sending">送信中…</string>
     <string name="pd_perf_sent">送信しました。ありがとう!</string>
     <string name="pd_perf_queued">接続がありません。オンラインに戻ったら送信します</string>
@@ -1389,7 +1389,7 @@
     <string name="pd_stop_small_meta">Mobile UI の設定で全体を大きくできます: 外観 > UIサイズ。</string>
     <string name="pd_stop_lost_meta">何を探していましたか？1、2 行でも大いに役立ちます。</string>
     <string name="pd_crash_send">何が起きたかを送信</string>
-    <string name="pd_crash_send_meta">ゲームのログとクラッシュの詳細は Discord に公開され、完全なログは開発者だけに届きます</string>
+    <string name="pd_crash_send_meta">ゲームのログ、クラッシュの詳細、変更した設定は Discord に公開され、完全なログは開発者だけに届きます</string>
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
     <string name="pd_set_phone_votes">Mod のスマホ評価</string>
     <string name="pd_set_app_shortcuts">アプリアイコンのショートカット</string>
@@ -1745,6 +1745,10 @@
     <string name="pd_start_step_files">ゲームファイルを読み込み中</string>
     <string name="pd_start_step_mods">Mod を読み込み中</string>
     <string name="pd_start_step_last">もうすぐです</string>
+    <string name="pd_start_left_minutes">残り約 %1$d 分</string>
+    <string name="pd_start_left_minute">残り約 1 分</string>
+    <string name="pd_start_first">最初の起動は時間がかかりますが、次からは速くなります。</string>
+    <string name="pd_start_very_first">初回は数分かかることがあります。</string>
     <string name="pd_rp_privacy">レポートの扱いについて: プライバシー  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s はここでは動きません</string>
@@ -1761,6 +1765,7 @@
     <string name="pd_rb_wont_fix">修正予定なし</string>
     <string name="pd_rpi_last_game">前回のゲーム</string>
     <string name="pd_rpi_last_game_val">フレームレート、メモリ、直前の画面</string>
+    <string name="pd_rpi_changed">変更した設定</string>
     <string name="pd_perf_try">新しい高速化を試す</string>
     <string name="pd_perf_try_meta">比べられるように、1回おきにオフで動きます。</string>
     <string name="pd_wd_title">もっといい言葉を提案</string>

@@ -138,6 +138,7 @@ public final class ReportSummary {
               .append(", preset ").append(com.rimdroid.premium.PerfPreset.effective(com.rimdroid.RimDroidApplication.APP))
               .append(com.rimdroid.premium.PerfPreset.autoNote(com.rimdroid.RimDroidApplication.APP)).append('\n');
         } catch (RuntimeException ignored) { }
+        sb.append("Changed  : ").append(com.rimdroid.premium.ChangedSettings.line(com.rimdroid.RimDroidApplication.APP, gi)).append('\n');
         String env = s.getEnvVars();
         if (env != null && !env.trim().isEmpty()) sb.append("Env vars : ").append(env.trim()).append('\n');
         List<String> listed = com.rimdroid.mods.ModList.activeOrder(gamePath);   // raw list: counted against the loaded one below

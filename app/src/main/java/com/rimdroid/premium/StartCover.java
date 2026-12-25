@@ -1,6 +1,7 @@
 package com.rimdroid.premium;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -33,7 +34,8 @@ import java.io.FileOutputStream;
  * The world's art (never a colony picture), the colony's name and day, and a glass card with the step
  * ("Starting the game", "Loading game files", "Loading mods", "Almost there") and a thin bar that
  * only ever moves forward. With mod bridge 5+ the mod reports step and percent in its flags; older
- * mods get a bar paced by how long the last start took. It fades out over 220 ms with a light buzz.
+ * mods get a bar paced by how long the last start took. Under the step stands how long it still takes ({@link StartTimes}),
+ * for starts that take a while. It fades out over 220 ms with a light buzz.
  *
  * <p>It must cost the start nothing (Lanney, Dec 23: "optimize seamless start as much as possible"): the game loads on the
  * same few fast cores that would draw the picture again and again, so it is drawn {@link #FRAME_MS} apart, and it leaves
@@ -48,10 +50,14 @@ public final class StartCover implements Choreographer.FrameCallback {
     public interface Source {
         int flags();
         int bridge();
+        /** Saves are still coming down: the picture waits for them. */
+        default boolean savesComing(Context c) { return SavesGate.pending(c); }
     }
 
     private static final int FLAG_INIT = 1, FLAG_START_COVER = 1 << 8, FLAG_START_DONE = 1 << 10;
     private static final long TIMEOUT_MS = 180_000;
+    /** A phone that needed longer than that last time gets half as much again as it needed, but never more than this. */
+    private static final long TIMEOUT_MAX_MS = 600_000;
     /** The bar creeps a few pixels a second: 20 pictures a second show that as well as 120. */
     private static final long FRAME_MS = 50;
     /** For tests, in the environment field: milliseconds between two pictures of the bar; 0 = the bar stands still until the end. */
@@ -72,6 +78,11 @@ public final class StartCover implements Choreographer.FrameCallback {
     /** At the last step the menu is a second or two away. Longer than this without a word, and no colony to open: it is there. */
     private static final long MENU_MAX_MS = 20_000;
     private static final int CREAM = 0xFFF3EFE6;
+    /** What the card can say as its step. */
+    private static final int[] STEP_TEXTS = {R.string.pd_start_step_game, R.string.pd_start_step_files,
+            R.string.pd_start_step_mods, R.string.pd_start_step_last, R.string.pd_start_saves};
+    private static final int CARD_DP = 300, CARD_SIDE_DP = 18, DOT_DP = 6;
+    private static final float SMALLEST_STEP = 0.8f;
 
     private final Activity a;
     private final Source src;
@@ -80,11 +91,16 @@ public final class StartCover implements Choreographer.FrameCallback {
     private final View veil;
     private long wideSinceMs, fullSinceMs;
     private boolean veilLifting;
-    private final TextView stepText;
+    private final TextView stepText, timeText;
     private final View[] dots = new View[4];
     private final Line line = new Line();
     private final long shownMs;
     private final long lastInitMs, lastDoneMs;   // the last start's timings, for older mods
+    private StartTimes times;       // null until read, or when this start isn't the player's own game
+    private final long[] stepAt = new long[StartTimes.STEPS];   // when each step began, after the picture came up
+    private boolean gateSeen;       // it waited for the saves: how long that takes is up to the network
+    private int timeShown = StartTimes.NOTHING;
+    private long timeoutMs = TIMEOUT_MS;
     private long modUpMs, lastFrameNs, gateCheckedMs, lineDrawnMs;
     private long pictureMs = -1;    // -1: not read yet, the environment is set after the cover comes up
     private boolean gatePending, leaving, removed;
@@ -101,7 +117,7 @@ public final class StartCover implements Choreographer.FrameCallback {
     private final boolean opensColony;   // the start goes on into a save: "almost there" can take a minute then
     private final boolean still;    // the phone's animations are off
 
-    private StartCover(Activity a, FrameLayout root, Source src) {
+    private StartCover(Activity a, FrameLayout root, Source src, com.rimdroid.game.GameInstance gi) {
         this.a = a;
         this.src = src;
         Intent in = a.getIntent();
@@ -151,13 +167,15 @@ public final class StartCover implements Choreographer.FrameCallback {
 
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(Math.round(18 * d), Math.round(14 * d), Math.round(18 * d), Math.round(16 * d));
+        card.setPadding(Math.round(CARD_SIDE_DP * d), Math.round(14 * d), Math.round(CARD_SIDE_DP * d), Math.round(16 * d));
         card.setBackground(GlassLook.of(a, PdUi.BUTTON_RADIUS));
         card.setClipToOutline(true);
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         stepText = text(inter, "", 15, 600, CREAM);
+        // Each dot has its own width before it, the first one too.
+        fitSteps((CARD_DP - 2 * CARD_SIDE_DP - 2 * DOT_DP * dots.length) * d);
         head.addView(stepText, new LinearLayout.LayoutParams(0, -2, 1f));
         for (int i = 0; i < dots.length; i++) {
             View dot = new View(a);
@@ -166,19 +184,26 @@ public final class StartCover implements Choreographer.FrameCallback {
             g.setColor(CREAM);
             dot.setBackground(g);
             dot.setAlpha(0.25f);
-            int s = Math.round(6 * d);
+            int s = Math.round(DOT_DP * d);
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(s, s);
-            if (i > 0) dl.setMarginStart(s);
+            dl.setMarginStart(s);
             head.addView(dot, dl);
             dots[i] = dot;
         }
         card.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        timeText = text(inter, "", 13, 400, 0xC7F3EFE6);
+        timeText.setSingleLine(false);
+        timeText.setMaxLines(4);
+        timeText.setVisibility(View.GONE);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
+        tl.topMargin = Math.round(4 * d);
+        card.addView(timeText, tl);
         View bar = new View(a);
         bar.setBackground(line);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(2, Math.round(3 * d)));
         bl.topMargin = Math.round(12 * d);
         card.addView(bar, bl);
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(300 * d), -2);
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(CARD_DP * d), -2);
         cl.setMarginStart(Math.round(24 * d));
         row.addView(card, cl);
 
@@ -208,12 +233,87 @@ public final class StartCover implements Choreographer.FrameCallback {
         line.set(shown);
         setStep(0);
         pauses = new Pauses(a);
+        // Beside the start, and in time for the picture: it comes up out of black after this.
+        new Thread(() -> {
+            StartTimes t = StartTimes.read(a, gi, opensColony);
+            boolean strong = DeviceClass.get(a) == DeviceClass.HIGH;
+            if (t != null) cover.post(() -> timesRead(t, strong));
+        }, "rd-start-times").start();
         Choreographer.getInstance().postFrameCallback(this);
     }
 
     /** Puts the cover up over the game screen, for a start from Play; null when it isn't one. */
-    public static StartCover show(Activity a, FrameLayout root, Source src) {
-        return new StartCover(a, root, src);
+    public static StartCover show(Activity a, FrameLayout root, Source src, com.rimdroid.game.GameInstance gi) {
+        return new StartCover(a, root, src, gi);
+    }
+
+    /**
+     * For {@link TextFitAudit} in test builds: the picture over a launcher screen, standing at one step with what it says there.
+     *
+     * @param what very-first, first, minutes, minute or saves
+     */
+    static StartCover sample(Activity a, String what) {
+        int step = java.util.Arrays.asList("very-first", "first", "minutes", "minute", "saves").indexOf(what);
+        boolean saves = step == 4;
+        int flags = FLAG_INIT | Math.min(3, step) << 24 | (20 + 15 * step) << 16;
+        StartCover c = new StartCover(a, a.findViewById(android.R.id.content), new Source() {
+            @Override public int flags() { return flags; }
+            @Override public int bridge() { return 5; }
+            @Override public boolean savesComing(Context x) { return saves; }
+        }, null);
+        String past = "\nsave-again 0 2000 40000 190000 250000";
+        c.timesRead(new StartTimes(step == 0 ? null : (step == 1 ? "before" : "now") + past, "now", 0, step > 1), false);
+        return c;
+    }
+
+    /** Takes a {@link #sample} away. */
+    void drop() {
+        if (removed) return;
+        removed = true;
+        pauses.text();
+        ((ViewGroup) cover.getParent()).removeView(cover);
+    }
+
+    View view() { return cover; }
+
+    private void timesRead(StartTimes t, boolean strongPhone) {
+        times = t;
+        timeoutMs = timeoutMs(t.lastMs());
+        // Its line is there from the start or never, so the card keeps its size.
+        if (t.speaks(strongPhone) && !leaving) timeText.setVisibility(View.VISIBLE);
+    }
+
+    /** How long the picture may stay: what a phone needed last time has to fit. */
+    static long timeoutMs(long lastMs) { return Math.max(TIMEOUT_MS, Math.min(TIMEOUT_MAX_MS, lastMs * 3 / 2)); }
+
+    /** The game is at its menu or in the colony, also when the picture left before that: this start's times are kept for the next. */
+    public void ready() {
+        long end = SystemClock.uptimeMillis() - shownMs;
+        if (times == null || gateSeen) return;
+        String keep = times.finished(stepAt, end);
+        android.util.Log.i("RimDroid/StartCover", "the start took " + end + " ms, " + (times.first ? "a first one" : "a repeated one")
+                + "; expected from the last one " + times.lastMs() + " ms; steps at " + java.util.Arrays.toString(stepAt));
+        Context app = a.getApplicationContext();
+        new Thread(() -> StartTimes.keep(app, keep), "rd-start-times").start();
+    }
+
+    /** "About 2 minutes left" under the step. */
+    private void sayTime(long now) {
+        if (timeText.getVisibility() != View.VISIBLE) return;
+        int say = gateShown ? StartTimes.NOTHING : times.line(stepShown, now - shownMs - stepAt[stepShown]);
+        if (say == timeShown) return;
+        boolean had = timeShown != StartTimes.NOTHING;
+        timeShown = say;
+        android.util.Log.i("RimDroid/StartCover", "time left: " + (say > 0 ? say + " min" : say == 0 ? "nothing to say" : "a sentence, no time")
+                + ", step " + stepShown + ", " + (now - shownMs) + " ms after it came up");
+        String s = say == StartTimes.NOTHING ? "" : say == StartTimes.FIRST ? a.getString(R.string.pd_start_first)
+                : say == StartTimes.VERY_FIRST ? a.getString(R.string.pd_start_very_first)
+                : say == 1 ? a.getString(R.string.pd_start_left_minute) : a.getString(R.string.pd_start_left_minutes, say);
+        if (!had) { timeText.setAlpha(0f); timeText.setText(s); }
+        if (had && !s.isEmpty()) { swapText(timeText, s); return; }
+        // Nothing to say any more: it fades, and its place stays.
+        timeText.animate().cancel();
+        timeText.animate().alpha(s.isEmpty() ? 0f : 1f).setDuration(Motion.ms(a, 180)).start();
     }
 
     /** The picture still hides the game (or is fading): what the player taps or presses isn't meant for the game. */
@@ -244,6 +344,26 @@ public final class StartCover implements Choreographer.FrameCallback {
         t.setIncludeFontPadding(false);
         t.setShadowLayer(14, 0, 0, 0x99000000);
         return t;
+    }
+
+    /**
+     * One size for all the steps, so that the longest of them fits and the card doesn't change while they go by. With large
+     * text in a language with long words that isn't enough: two lines then, always, for the same reason.
+     */
+    private void fitSteps(float room) {
+        float size = stepText.getTextSize(), smallest = size * SMALLEST_STEP;
+        // Step by step: letters are as wide as whole pixels, so a width doesn't shrink in proportion.
+        while (widestStep() > room - 2 && size > smallest) stepText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size = Math.max(smallest, size - 0.5f));
+        if (widestStep() <= room - 2) return;
+        stepText.setSingleLine(false);
+        stepText.setLines(2);
+        stepText.setGravity(Gravity.CENTER_VERTICAL);
+    }
+
+    private float widestStep() {
+        float widest = 0;
+        for (int id : STEP_TEXTS) widest = Math.max(widest, stepText.getPaint().measureText(a.getString(id)));
+        return widest;
     }
 
     @Override public void doFrame(long frameTimeNanos) {
@@ -326,7 +446,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         boolean settled = modUp && now - modUpMs >= 300;   // the mod sets its version just after INIT
         if (now - gateCheckedMs > 400) {
             gateCheckedMs = now;
-            gatePending = SavesGate.pending(a) && now - shownMs < GATE_MAX_MS;
+            gatePending = src.savesComing(a) && now - shownMs < GATE_MAX_MS;
         }
 
         int step;
@@ -362,7 +482,7 @@ public final class StartCover implements Choreographer.FrameCallback {
             long usual = Math.max(0, lastDoneMs - lastInitMs);
             // A mod that says it is still loading files or mods is believed: with 60 mods that takes minutes on
             // a slow phone, also the first time (Dec 23). It has its own way out when nothing loads any more.
-            long limit = bridge >= 5 && step < 3 ? TIMEOUT_MS : Math.max(45_000, usual * 3);
+            long limit = bridge >= 5 && step < 3 ? timeoutMs : Math.max(45_000, usual * 3);
             boolean late = !opensColony && lastStepSinceMs != 0 && now - lastStepSinceMs > MENU_MAX_MS;
             if (!done && ((full && now - fullSinceMs > 2500) || late || now - modUpMs > limit)) done = fallback = true;
         } else if (modUp && !settled) {
@@ -377,8 +497,10 @@ public final class StartCover implements Choreographer.FrameCallback {
         // Saves still coming down when the game is ready for them: say so and wait.
         boolean waitingForSaves = gatePending && (done || step >= 3);
         if (waitingForSaves) { step = 3; t = Math.max(t, 0.97f); }
+        gateSeen |= waitingForSaves;
         setGate(waitingForSaves);
         setStep(step);
+        sayTime(now);
         if (step >= 3 && lastStepSinceMs == 0) lastStepSinceMs = now;
         tapLeaves = tapLeaves(modUp, bridge >= 5 || !settled, now - shownMs, lastStepSinceMs == 0 ? 0 : now - lastStepSinceMs);
         target = Math.max(target, Math.min(done ? 1f : 0.99f, t));
@@ -387,7 +509,7 @@ public final class StartCover implements Choreographer.FrameCallback {
         // loading screen and menu are better than a picture over them.
         boolean noMod = !modUp && now - shownMs > Math.max(NO_MOD_MIN_MS, lastInitMs * 3);
         if (noMod) android.util.Log.w("RimDroid/StartCover", "the mod has not checked in: letting the game through");
-        boolean timedOut = noMod || now - shownMs > TIMEOUT_MS;
+        boolean timedOut = noMod || now - shownMs > timeoutMs;
         if ((done && !gatePending) || timedOut) leave(quick, done && !timedOut && !fallback, now);
     }
 
@@ -415,30 +537,29 @@ public final class StartCover implements Choreographer.FrameCallback {
         if (step == stepShown && !gateShown) return;
         if (step < stepShown) step = stepShown;   // steps only go forward
         boolean changed = step != stepShown;
+        for (int i = Math.max(1, stepShown + 1); i <= step; i++) stepAt[i] = Math.max(1, SystemClock.uptimeMillis() - shownMs);
         stepShown = step;
         for (int i = 0; i < dots.length; i++)
             dots[i].animate().alpha(i <= step ? 1f : 0.25f).setDuration(Motion.ms(a, 220)).start();
-        if (changed && !gateShown) swapText(stepLabel(step));
+        if (changed && !gateShown) swapText(stepText, stepLabel(step));
     }
 
     private void setGate(boolean on) {
         if (on == gateShown) return;
         gateShown = on;
-        swapText(on ? a.getString(R.string.pd_start_saves) : stepLabel(stepShown));
+        swapText(stepText, on ? a.getString(R.string.pd_start_saves) : stepLabel(stepShown));
     }
 
     private String stepLabel(int step) {
-        int id = step <= 0 ? R.string.pd_start_step_game : step == 1 ? R.string.pd_start_step_files
-                : step == 2 ? R.string.pd_start_step_mods : R.string.pd_start_step_last;
-        return a.getString(id);
+        return a.getString(STEP_TEXTS[Math.max(0, Math.min(3, step))]);
     }
 
-    private void swapText(String s) {
-        if (stepText.length() == 0) { stepText.setText(s); return; }
-        stepText.animate().cancel();
-        stepText.animate().alpha(0f).setDuration(Motion.ms(a, 120)).withEndAction(() -> {
-            stepText.setText(s);
-            stepText.animate().alpha(1f).setDuration(Motion.ms(a, 180)).start();
+    private void swapText(TextView t, String s) {
+        if (t.length() == 0) { t.setText(s); return; }
+        t.animate().cancel();
+        t.animate().alpha(0f).setDuration(Motion.ms(a, 120)).withEndAction(() -> {
+            t.setText(s);
+            t.animate().alpha(1f).setDuration(Motion.ms(a, 180)).start();
         }).start();
     }
 

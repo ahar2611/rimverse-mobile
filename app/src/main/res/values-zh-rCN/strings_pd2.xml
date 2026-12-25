@@ -75,7 +75,7 @@
     <string name="pd_perf_battery_head">一次充电玩得最久</string>
     <string name="pd_perf_auto_head">为这台手机选择</string>
     <string name="pd_perf_send">发送给开发者</string>
-    <string name="pd_perf_send_meta">手机信息、帧率和游戏日志，只有开发者能看到。长按改为复制</string>
+    <string name="pd_perf_send_meta">手机信息、帧率、更改过的设置和游戏日志，只有开发者能看到。长按改为复制</string>
     <string name="pd_perf_sending">正在发送…</string>
     <string name="pd_perf_sent">已发送，谢谢！</string>
     <string name="pd_perf_queued">没有网络，联网后会自动发送</string>
