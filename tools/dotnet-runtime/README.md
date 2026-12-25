@@ -27,6 +27,11 @@ The app needs Android 13, so it can use the fast way:
 - `patches/0004`: .NET measures how busy code is used before it compiles the good version of it (dynamic PGO), and
   forgets all of it when the game ends. With `DOTNET_PgoKeepPath=<file>` it keeps the measurements: a method that made
   it to the good version in an earlier game skips the one with the counters. See below.
+- `patches/0005`: code that a program writes for itself while it runs (`DynamicMethod`) is always compiled with full
+  optimization, also when it runs only a few times. The game's loader writes about 760 parsers that way, one for every
+  kind of thing in its XML files, and hardly needs them after loading. `DOTNET_QuickDynamicMethods=ParseAnd` compiles
+  those whose name begins with `ParseAnd` quickly instead. Ten starts each on a Linux PC: 4.7 s
+  of compiling instead of 5.4.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
