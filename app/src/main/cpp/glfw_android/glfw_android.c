@@ -392,6 +392,76 @@ static int bc_stat(int tid, char* name, size_t n, unsigned long long* ticks) {
     return 1;
 }
 
+// ---- what a frame takes (2026-12-24) -----------------------------------------------------------------
+// For the launcher's own pick of the preset (premium/AutoPreset): whether a phone that holds 30 fps could
+// hold 60. Plain CPU time doesn't say: with a cap the clocks drop until the work fills most of the frame,
+// on any phone. So a thread's time counts by how fast its core was: the core's capacity against the
+// strongest one's, times its clock against its highest. Read once a second, so it is a sample; over the
+// minutes of a game that is enough. Whatever can't be read counts as full speed, which errs on the side of
+// "takes long".
+static _Atomic int g_presentTid;
+
+static double cpu_speed(int cpu) {
+    static long cap[64], top[64], best;
+    char p[96];
+    if (!best) {
+        for (int c = 0; c < 64; c++) {
+            snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", c);
+            top[c] = bc_read_long(p);
+            snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpu_capacity", c);
+            cap[c] = bc_read_long(p);
+        }
+        int known = cap[0] > 0;   // capacities for all cores or, without them, the top clocks
+        for (int c = 0; c < 64; c++) {
+            if (!known) cap[c] = top[c];
+            if (cap[c] > best) best = cap[c];
+        }
+        if (best <= 0) best = 1;
+    }
+    if (cpu < 0 || cpu >= 64 || cap[cpu] <= 0) return 1;
+    snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpufreq/scaling_cur_freq", cpu);
+    long now = bc_read_long(p);
+    double clock = now > 0 && top[cpu] > 0 && now < top[cpu] ? (double)now / top[cpu] : 1;
+    return clock * cap[cpu] / best;
+}
+
+// The core a thread ran on last: field 39 of its stat, the 37th after the name.
+static int last_cpu(int tid) {
+    char p[64], buf[512];
+    snprintf(p, sizeof p, "/proc/self/task/%d/stat", tid);
+    FILE* f = fopen(p, "r");
+    if (!f) return -1;
+    size_t got = fread(buf, 1, sizeof buf - 1, f);
+    fclose(f);
+    buf[got] = 0;
+    char* s = strrchr(buf, ')');
+    for (int i = 0; s && i < 37; i++) s = strchr(s + 1, ' ');
+    return s ? atoi(s + 1) : -1;
+}
+
+struct work_thread { int tid; long long cpu; };
+
+// What a thread did since the last call; -1 when it is new, or gone.
+static long long work_since(struct work_thread* w, int tid) {
+    struct timespec ts;
+    // The clock pthread_getcpuclockid gives for a thread, which has no variant for a plain thread id.
+    clockid_t clock = (clockid_t)((~(unsigned)tid << 3) | 6);
+    if (!tid || clock_gettime(clock, &ts)) { w->tid = 0; return -1; }
+    long long cpu = (long long)ts.tv_sec * 1000000000LL + ts.tv_nsec, did = cpu - w->cpu;
+    int same = w->tid == tid;
+    w->tid = tid;
+    w->cpu = cpu;
+    return same ? (long long)(did * cpu_speed(last_cpu(tid))) : -1;
+}
+
+// Called once a second, always on the same thread.
+JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_frameWork(JNIEnv* env, jclass c) {
+    static struct work_thread game, draw;
+    (void)env; (void)c;
+    long long g = work_since(&game, g_gameTid), d = work_since(&draw, g_presentTid);
+    return g < 0 || d < 0 ? -1 : g > d ? g : d;
+}
+
 static int bc_excluded(const char* name) {
     static const char* const skip[] = { "binder", "Binder", "hwui", "HeapTaskDaemon", "Rimverse", "Signal Catcher",
                                         "perfetto", "Profile Saver", "ReferenceQueue", "Finalizer" };
@@ -480,6 +550,7 @@ static void bigcores_start(void) {
 // work took (from the last present to this one, less any wait for a free swapchain image).
 API void rd_frame_work(long long ns) {
     static int bigcoresTried;
+    g_presentTid = gettid();
     if (!bigcoresTried) { bigcoresTried = 1; bigcores_start(); }
     if (g_hintState == 0) hint_start();
     if (g_hintState != 1) return;
