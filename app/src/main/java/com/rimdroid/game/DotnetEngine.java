@@ -201,6 +201,7 @@ public final class DotnetEngine {
         DotnetPatcher.patchPlatformChecks(game);
         DotnetPatcher.gpuTextureEncoder(game, gpuEncoder);
         DotnetPatcher.laxGameAssembly(game);
+        DotnetPatcher.grantGameHelper(game);
         for (File f : gameAssemblies(game)) checked.done(f);   // listed again: an original may have been set aside
     }
 

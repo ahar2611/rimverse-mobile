@@ -196,7 +196,7 @@ final class SetupReport {
 
     private static JsonObject body(Context c, JsonObject event) {
         JsonObject o = event.deepCopy();
-        o.addProperty("installId", ReportSender.installId());
+        OurPhone.sign(c, o);
         o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
         if (AppUpdate.beta()) o.addProperty("channel", "beta");
         o.addProperty("device", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);

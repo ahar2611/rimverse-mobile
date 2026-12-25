@@ -2,11 +2,40 @@
 // a pool of the engine's with 64 MB blocks for everything up to 32 MB, pictures in it that stay, each with an
 // upload buffer for every level that is gone a moment later, then some big pictures. Prints how much memory is
 // taken from the driver and how much of it is used. See check.sh.
+// The structs it passes are as long as the game's, with something else right behind them, and no two pictures or
+// buffers may share a byte.
 #include <stdlib.h>
 #include "../../app/src/main/cpp/vma/vma.cpp"
 
 #define OK(x) do { VkResult r_ = (x); if (r_ != VK_SUCCESS) { printf("%s: %d\n", #x, r_); exit(1); } } while (0)
 #define NEED(x) do { if (!(x)) { printf("WRONG: %s\n", #x); exit(1); } } while (0)
+
+// The game's struct: 48 bytes, and whatever the stack holds behind it.
+struct Game {
+    char bytes[48];
+    uint64_t behind;
+    explicit Game(const VmaAllocationCreateInfo& c) {
+        static const uint64_t STACK[] = { 0, 0x7ffecd3b1a40, 0x7f1809e65288, ~0ull, 1, 0xffffffff00000000 };
+        static unsigned turn;
+        memcpy(bytes, &c, sizeof bytes);
+        behind = STACK[turn++ % 6];
+    }
+    operator const VmaAllocationCreateInfo*() const { return (const VmaAllocationCreateInfo*)bytes; }
+};
+
+// Who has which bytes of which block.
+std::map<std::pair<VkDeviceMemory, VkDeviceSize>, VkDeviceSize> g_places;
+void place(const VmaAllocationInfo& i) {
+    auto at = g_places.lower_bound({ i.deviceMemory, i.offset });
+    if (at != g_places.end() && at->first.first == i.deviceMemory) NEED(i.offset + i.size <= at->first.second);
+    if (at != g_places.begin() && (--at)->first.first == i.deviceMemory) NEED(at->first.second + at->second <= i.offset);
+    g_places[{ i.deviceMemory, i.offset }] = i.size;
+}
+void leave(VmaAllocator a, VmaAllocation m) {
+    VmaAllocationInfo i;
+    vmaGetAllocationInfo(a, m, &i);
+    g_places.erase({ i.deviceMemory, i.offset });
+}
 
 int main(int argc, char** argv) {
     void* lib = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
@@ -80,7 +109,8 @@ int main(int argc, char** argv) {
         c.pool = size <= (32u << 20) ? pool : nullptr;
         Up u;
         VmaAllocationInfo info;
-        OK(vmaCreateBuffer(a, &b, &c, &u.b, &u.m, &info));
+        OK(vmaCreateBuffer(a, &b, Game(c), &u.b, &u.m, &info));
+        place(info);
         NEED(info.size >= size && info.memoryType == pi.memoryTypeIndex);
         void* p;
         OK(vmaMapMemory(a, u.m, &p));
@@ -104,7 +134,9 @@ int main(int argc, char** argv) {
         c.pool = (VkDeviceSize)w * h * 4 < (24u << 20) ? pool : nullptr;
         VkImage p;
         VmaAllocation m;
-        OK(vmaCreateImage(a, &im, &c, &p, &m, nullptr));
+        VmaAllocationInfo info;
+        OK(vmaCreateImage(a, &im, Game(c), &p, &m, &info));
+        place(info);
         pics.push_back({ p, m });
         for (uint32_t l = 0; l < im.mipLevels; l++) upload((VkDeviceSize)(w >> l) * (h >> l) * 4);
     };
@@ -114,15 +146,15 @@ int main(int argc, char** argv) {
         if (i % 900 == 0) picture(2048, 2048);
         if (i % 700 == 699) {   // a frame ends: the uploads are done
             most = std::max(most, taken("  loading"));
-            for (Up& u : ups) vmaDestroyBuffer(a, u.b, u.m);
+            for (Up& u : ups) leave(a, u.m), vmaDestroyBuffer(a, u.b, u.m);
             ups.clear();
         }
     }
     upload(40u << 20);   // too big for the upload blocks: the usual way
-    for (Up& u : ups) vmaDestroyBuffer(a, u.b, u.m);
+    for (Up& u : ups) leave(a, u.m), vmaDestroyBuffer(a, u.b, u.m);
     ups.clear();
     unsigned empty = taken("loaded");
-    for (auto& p : pics) vmaDestroyImage(a, p.first, p.second);
+    for (auto& p : pics) leave(a, p.second), vmaDestroyImage(a, p.first, p.second);
     taken("all gone");
     vmaDestroyPool(a, pool);
     vmaDestroyAllocator(a);
