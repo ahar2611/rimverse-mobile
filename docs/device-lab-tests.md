@@ -36,7 +36,7 @@ the second's.
 
 `RIMVERSE_TEST_OPEN=1` in such a line makes that start open the world and Build too, twice each, after the three speeds
 and before it leaves (66 seconds more). The seconds are named `world`, `colony`, `build`, `world 2`, `colony 2`, `build 2`;
-how long a first opening holds the game is in its Player.log (`frame gap ... s`).
+how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `hitch: ... longest N ms`, one line for each second with a long frame).
 
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
 the launcher's process while the game ran, which phones with 4 GB do.
