@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: mods, script: mods, run: "51763720492", steps: "swap,add:1874644848,add:735106432,add:818773962,mods", api: "34" }
-          - { part: mods36, script: mods, run: "51763720492", steps: "swap,add:1874644848,add:735106432,add:818773962", api: "36" }
+          - { part: idn34, script: idn, run: "51773656882", steps: "all", api: "34" }
+          - { part: idn36, script: idn, run: "51773656882", steps: "all", api: "36" }
+          - { part: idn33, script: idn, run: "51773656882", steps: "all", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -72,10 +73,10 @@ jobs:
             -dns-server 127.0.0.1 > emulator.log 2>&1 < /dev/null &
           sleep 10; tail -n 5 emulator.log; timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Look
-        timeout-minutes: 26
+        timeout-minutes: 46
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 1440 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" ${{ matrix.run2 && '--apk2 "$RUNNER_TEMP/launcher2.apk"' || '' }} < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          timeout -k 10 2640 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" ${{ matrix.run2 && '--apk2 "$RUNNER_TEMP/launcher2.apk"' || '' }} < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
