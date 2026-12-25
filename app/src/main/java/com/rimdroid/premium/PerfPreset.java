@@ -51,16 +51,23 @@ public final class PerfPreset {
      * The preset before the player picks one: Balanced on a flagship, Battery (30 fps, glass at rest,
      * a slightly softer picture) on everything else, where 60 fps of drawing takes the time the
      * colony itself needs (Dec 19: the first outside tester found the game "super laggy" and left).
+     * Its own games may move it from there ({@link AutoPreset}).
      */
     static String autoDefault() {
         android.content.Context c = com.rimdroid.RimDroidApplication.APP;
         if (c == null) return BALANCED;
         try {
-            return DeviceClass.get(c) == DeviceClass.HIGH ? BALANCED : BATTERY;
+            return AutoPreset.preset(c);
         } catch (RuntimeException e) {
             return BALANCED;
         }
     }
+
+    /** For the log: "" or " (auto)", with what its games changed about it. */
+    public static String autoNote(android.content.Context c) { return autoPicked() ? " (auto" + AutoPreset.note(c) + ")" : ""; }
+
+    /** Whether a game measures what a frame takes, which only {@link AutoPreset} uses. The test app always logs it. */
+    public static boolean measuresWork() { return autoPicked() || TestApp.ON; }
 
     static void set(String preset) { prefs().edit().putString(KEY, preset).apply(); }
 
