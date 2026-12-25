@@ -476,11 +476,57 @@ static void bigcores_start(void) {
     if (pthread_create(&t, NULL, bc_run, NULL) == 0) pthread_detach(t);
 }
 
+// ---- .NET's compiler steps back (trial, off unless asked for) ------------------------------------------
+// .NET compiles whatever the game uses often a second time, better, on a thread of its own: on a moto g04
+// 24 s of work in the first half minute of a colony. That thread has the same priority as everyone else's,
+// and a phone with two fast cores has the game's thread and the drawing thread for them already.
+// RIMVERSE_JIT_NICE=10 in the instance's environment gives it that nice value, so it only gets what the
+// others leave. .NET ends the thread after 4 idle seconds and starts a new one, hence the look once a second.
+static void* jit_nice_run(void* arg) {
+    int nice = (int)(intptr_t)arg, seen[BC_MAX], n = 0, told = 0;
+    setpriority(PRIO_PROCESS, gettid(), 10);
+    for (;; sleep(1)) {
+        DIR* d = opendir("/proc/self/task");
+        if (!d) continue;
+        int now[BC_MAX], nn = 0;
+        struct dirent* e;
+        while ((e = readdir(d)) && nn < BC_MAX) {
+            int tid = atoi(e->d_name), known = 0;
+            if (tid <= 0) continue;
+            for (int k = 0; k < n && !known; k++) known = seen[k] == tid;
+            now[nn++] = tid;
+            if (known) continue;
+            char p[64], name[20] = "";
+            snprintf(p, sizeof p, "/proc/self/task/%d/comm", tid);
+            FILE* f = fopen(p, "r");
+            if (!f) continue;
+            if (!fgets(name, sizeof name, f)) name[0] = 0;
+            fclose(f);
+            if (!strncmp(name, "dotnet", 6) || !strncmp(name, "Thread-", 7)) nn--;   // may not have its name yet: look again
+            if (strncmp(name, ".NET Tiered", 11)) continue;
+            int r = setpriority(PRIO_PROCESS, tid, nice);
+            if (told++ < 5) LOGI("perf: .NET's compiler thread %d to nice %d %s", tid, nice, r == 0 ? "ok" : strerror(errno));
+        }
+        closedir(d);
+        memcpy(seen, now, (size_t)nn * sizeof *now);
+        n = nn;
+    }
+    return NULL;
+}
+
+static void jit_nice_start(void) {
+    const char* e = getenv("RIMVERSE_JIT_NICE");
+    int nice = e ? atoi(e) : 0;
+    if (nice < 1 || nice > 19) return;
+    pthread_t t;
+    if (pthread_create(&t, NULL, jit_nice_run, (void*)(intptr_t)nice) == 0) pthread_detach(t);
+}
+
 // Once per presented frame, on the presenting thread, from libvulkan.so: the CPU time this frame's
 // work took (from the last present to this one, less any wait for a free swapchain image).
 API void rd_frame_work(long long ns) {
     static int bigcoresTried;
-    if (!bigcoresTried) { bigcoresTried = 1; bigcores_start(); }
+    if (!bigcoresTried) { bigcoresTried = 1; bigcores_start(); jit_nice_start(); }
     if (g_hintState == 0) hint_start();
     if (g_hintState != 1) return;
     int gt = g_gameTid;
