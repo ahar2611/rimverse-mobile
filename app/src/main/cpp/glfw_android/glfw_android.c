@@ -243,8 +243,28 @@ API int rd_game_tid(void) {
     int t = g_gameTid;
     return t ? t : g_presentTid;
 }
+// A game that stands still says nothing by itself: after 30 s without a frame, and again after 2 minutes,
+// the log gets where every thread stands (stall_stacks.c).
+void rd_stall_print(pid_t gameTid, int seconds);
+static void* stall_watch(void* unused) {
+    (void)unused;
+    pthread_setname_np(pthread_self(), "rd-stall-watch");
+    unsigned long long seen = 0;
+    for (int still = 0;;) {
+        sleep(5);
+        unsigned long long now = g_frames;
+        if (now != seen) { seen = now; still = 0; continue; }
+        still += 5;
+        if (still == 30 || still == 120) rd_stall_print(rd_game_tid(), still);
+    }
+    return NULL;
+}
 API void rd_frame_tick(void) {
-    if (!g_presentTid) g_presentTid = gettid();
+    if (!g_presentTid) {
+        g_presentTid = gettid();
+        pthread_t t;
+        if (!pthread_create(&t, NULL, stall_watch, NULL)) pthread_detach(t);
+    }
     g_frames++;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);

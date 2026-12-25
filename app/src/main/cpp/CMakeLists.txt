@@ -136,7 +136,7 @@ target_link_libraries(clrhost log dl)
 
 # libglfw.so — GLFW 3.4's API for RimWorld 1.7 over ClrActivity's surface (window, input, Vulkan
 # surface via VK_KHR_android_surface). Found by .NET before the game's own x86-64 libglfw.so.
-add_library(glfw SHARED glfw_android/glfw_android.c)
+add_library(glfw SHARED glfw_android/glfw_android.c glfw_android/stall_stacks.c)
 target_link_libraries(glfw android log dl)
 
 # libwaylithaudio.so — RimWorld 1.7's audio API (wa_*) on miniaudio 0.11.22 (public domain / MIT-0)
