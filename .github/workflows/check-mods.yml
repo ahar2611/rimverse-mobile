@@ -17,8 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: load, run: "51690740673", steps: "loadf" }
-          - { part: loadlangs, run: "51690740673", steps: "loadf" }
+          - { part: pair, run: "51692608462", steps: "pair" }
+          - { part: find1, run: "51692608462", steps: "find" }
+          - { part: find2, run: "51692608462", steps: "find" }
+          - { part: load, run: "51692608462", steps: "loadf" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
