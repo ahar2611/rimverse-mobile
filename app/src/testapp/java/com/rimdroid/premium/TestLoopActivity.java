@@ -40,6 +40,8 @@ import java.util.zip.ZipInputStream;
 public final class TestLoopActivity extends Activity {
     private static final String TAG = "RimverseTest";
     private static final File GAME_ZIP = new File("/data/local/tmp/rimverse-game.zip");
+    /** Goes over the game if it is there: other mods, another save, without sending the whole game again. */
+    private static final File EXTRA_ZIP = new File("/data/local/tmp/rimverse-extra.zip");
     /** How long each start plays in the colony. */
     private static final int[] PLAY_SECONDS = { 180, 60 };
     /** The game gives up after this long without the colony, unpacking not counted. */
@@ -88,6 +90,10 @@ public final class TestLoopActivity extends Activity {
                 unpack(GAME_ZIP, game);
                 say("Game unpacked in " + (System.nanoTime() - t) / 1_000_000_000L + " s");
             }
+            if (EXTRA_ZIP.canRead()) {
+                unpack(EXTRA_ZIP, game);
+                say("Extra files unpacked, mods: " + names(new File(game, "Mods")));
+            } else if (EXTRA_ZIP.exists()) throw new IOException("can't read " + EXTRA_ZIP);   // never run without them unnoticed
             if (!DotnetEngine.isWaylith(gi) || !gi.missingCoreFiles().isEmpty())
                 throw new IOException("no whole game here: " + GAME_ZIP + (GAME_ZIP.exists() ? " is there" : " is not there")
                         + ", missing " + gi.missingCoreFiles());
@@ -272,6 +278,13 @@ public final class TestLoopActivity extends Activity {
                 if (e.getTime() > 0) f.setLastModified(e.getTime());
             }
         }
+    }
+
+    private static String names(File dir) {
+        String[] all = dir.list();
+        if (all == null) return "none";
+        java.util.Arrays.sort(all);
+        return all.length + " (" + String.join(", ", all) + ")";
     }
 
     private static String newestSave(File dir) {
