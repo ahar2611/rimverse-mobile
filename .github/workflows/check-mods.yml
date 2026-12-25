@@ -17,7 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: gate, script: killed, run: "51758320631", steps: "x", api: "34" }
+          - { part: mods, script: mods, run: "51762291547", steps: "add:1874644848,mods,add:735106432", api: "34" }
+          - { part: startdebug, script: startup, run: "51762291547", run2: "51758320631", steps: "2", api: "34" }
+          - { part: startrelease, script: startup, run: "51762294256", run2: "51762296948", steps: "2", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -38,11 +40,16 @@ jobs:
       - name: APK
         run: |
           set -euo pipefail
-          for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$RUN" --jq .status)" = completed ] && break; sleep 10; done
-          ID=$(gh api "repos/$REPO/actions/runs/$RUN/artifacts" --jq '[.artifacts[] | select(.name | test("-debug$"))][0].id')
-          gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/apk.zip"
-          mkdir -p "$RUNNER_TEMP/apk" && unzip -q "$RUNNER_TEMP/apk.zip" -d "$RUNNER_TEMP/apk"
-          mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/launcher.apk"
+          get() {
+            for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$1" --jq .status)" = completed ] && break; sleep 10; done
+            # The debug APK where there is only that, else the release one.
+            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[0].id')
+            gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/$2.zip"
+            mkdir -p "$RUNNER_TEMP/$2" && unzip -q "$RUNNER_TEMP/$2.zip" -d "$RUNNER_TEMP/$2"
+            mv "$RUNNER_TEMP/$2"/*.apk "$RUNNER_TEMP/$2.apk"
+          }
+          get "$RUN" launcher
+          if [ -n "${{ matrix.run2 }}" ]; then get "${{ matrix.run2 }}" launcher2; fi
       - name: Only Steam can be reached
         run: |
           set -euo pipefail
@@ -61,7 +68,7 @@ jobs:
         timeout-minutes: 26
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 1440 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          timeout -k 10 1440 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" ${{ matrix.run2 && '--apk2 "$RUNNER_TEMP/launcher2.apk"' || '' }} < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
