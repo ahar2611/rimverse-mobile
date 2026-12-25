@@ -1216,6 +1216,8 @@
     <string name="pd_wb_added_one">%1$s を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_many">%1$d 個の Mod を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_off">追加しました。Mod 画面でオンにしてください。</string>
+    <string name="pd_wb_current_n">すでに最新: %1$d 個</string>
+    <string name="pd_wb_current_all">すべて追加済みで、最新です。</string>
     <string name="pd_wb_queued">%1$s を追加中…</string>
     <string name="pd_wb_steam_page">Steam 自身の Workshop ページ</string>
     <string name="pd_wb_mod_gone">この Mod はもう Workshop にありません。</string>

@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s aggiunta. Pronta alla prossima partita.</string>
     <string name="pd_wb_added_many">%1$d mod aggiunte. Pronte alla prossima partita.</string>
     <string name="pd_wb_added_off">Aggiunta. Attivala in Mod.</string>
+    <string name="pd_wb_current_n">Già aggiornate: %1$d</string>
+    <string name="pd_wb_current_all">Hai già tutto, ed è aggiornato.</string>
     <string name="pd_wb_queued">Aggiunta di %1$s…</string>
     <string name="pd_wb_steam_page">La pagina del Workshop di Steam</string>
     <string name="pd_wb_mod_gone">Questa mod non è più nel Workshop.</string>

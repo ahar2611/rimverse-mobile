@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s lisatud. Valmis järgmiseks mängimiseks.</string>
     <string name="pd_wb_added_many">%1$d modi lisatud. Valmis järgmiseks mängimiseks.</string>
     <string name="pd_wb_added_off">Lisatud. Lülita see menüüs Modid sisse.</string>
+    <string name="pd_wb_current_n">Juba ajakohased: %1$d</string>
+    <string name="pd_wb_current_all">Sul on see kõik juba olemas ja ajakohane.</string>
     <string name="pd_wb_queued">Lisan: %1$s…</string>
     <string name="pd_wb_steam_page">Steami enda Workshopi leht</string>
     <string name="pd_wb_mod_gone">Seda modi pole enam Workshopis.</string>

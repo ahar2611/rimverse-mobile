@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_many">%1$d mods er tilføjet. Klar næste gang du spiller.</string>
     <string name="pd_wb_added_off">Tilføjet. Slå det til under Mods.</string>
+    <string name="pd_wb_current_n">Allerede opdateret: %1$d</string>
+    <string name="pd_wb_current_all">Du har det hele i forvejen, og det er opdateret.</string>
     <string name="pd_wb_queued">Tilføjer %1$s…</string>
     <string name="pd_wb_steam_page">Steams egen Workshop-side</string>
     <string name="pd_wb_mod_gone">Dette mod findes ikke længere på Workshop.</string>

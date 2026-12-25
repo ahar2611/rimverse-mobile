@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s er lagt til. Klar neste gang du spiller.</string>
     <string name="pd_wb_added_many">%1$d moder er lagt til. Klare neste gang du spiller.</string>
     <string name="pd_wb_added_off">Lagt til. Slå den på under Moder.</string>
+    <string name="pd_wb_current_n">Allerede oppdatert: %1$d</string>
+    <string name="pd_wb_current_all">Du har alt allerede, og det er oppdatert.</string>
     <string name="pd_wb_queued">Legger til %1$s…</string>
     <string name="pd_wb_steam_page">Steams egen Workshop-side</string>
     <string name="pd_wb_mod_gone">Denne moden finnes ikke lenger i Workshop.</string>

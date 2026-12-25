@@ -47,6 +47,8 @@ final class WorkshopDownload {
         final List<String> added = new ArrayList<>();
         final List<String> updated = new ArrayList<>();
         final List<String> failed = new ArrayList<>();
+        /** Mods of a collection that were already there in Steam's newest version: not downloaded again. */
+        final List<String> current = new ArrayList<>();
         boolean cancelled;
         /** Installed, but the game was running or the list could not be written: not switched on. */
         boolean notSwitchedOn;
@@ -151,6 +153,7 @@ final class WorkshopDownload {
         Map<Long, File> zips = new LinkedHashMap<>();
         Object lock = new Object();
         final String[] doneMessage = {null};
+        List<String> upToDate = java.util.Collections.synchronizedList(new ArrayList<>());
         SteamAnonModDownloader dl = new SteamAnonModDownloader(new ArrayList<>(titles.keySet()),
                 new SteamAnonModDownloader.Listener() {
                     @Override public void onProgress(String message) {
@@ -163,6 +166,15 @@ final class WorkshopDownload {
                             synchronized (WorkshopDownload.this) { current = titles.get(id); }
                             changed();
                         }
+                    }
+                    private Map<Long, Long> here;
+                    @Override public boolean alreadyHave(long id, long manifest, String title) {
+                        if (updateFolders != null) return false;
+                        if (here == null) here = WorkshopPlan.versions(new File(gi.getGamePath(), "Mods"));
+                        Long v = here.get(id);
+                        if (v == null || v != manifest) return false;
+                        upToDate.add(title != null && !title.isEmpty() ? title : String.valueOf(id));
+                        return true;
                     }
                     @Override public void onItems(Map<Long, String> items) {
                         synchronized (WorkshopDownload.this) {
@@ -200,6 +212,7 @@ final class WorkshopDownload {
                     while (doneMessage[0] == null) lock.wait();
                 }
                 r.cancelled = doneMessage[0].toLowerCase(Locale.ROOT).contains("cancel");
+                r.current.addAll(upToDate);
                 Map<Long, File> got;
                 synchronized (zips) { got = new LinkedHashMap<>(zips); }
                 for (Long id : titles.keySet()) {
@@ -224,6 +237,7 @@ final class WorkshopDownload {
                         r.added.addAll(0, result.added);
                         r.updated.addAll(0, result.updated);
                         r.failed.addAll(0, result.failed);
+                        r.current.addAll(0, result.current);
                         r.notSwitchedOn |= result.notSwitchedOn;
                     }
                     if (updateFolders == null) result = r;

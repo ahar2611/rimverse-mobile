@@ -1239,6 +1239,8 @@
     <string name="pd_wb_added_one">%1$s toegevoegd. Klaar voor de volgende keer dat je speelt.</string>
     <string name="pd_wb_added_many">%1$d mods toegevoegd. Klaar voor de volgende keer dat je speelt.</string>
     <string name="pd_wb_added_off">Toegevoegd. Zet de mod aan bij Mods.</string>
+    <string name="pd_wb_current_n">Al up-to-date: %1$d</string>
+    <string name="pd_wb_current_all">Je hebt alles al, en het is up-to-date.</string>
     <string name="pd_wb_queued">%1$s toevoegen…</string>
     <string name="pd_wb_steam_page">De eigen Workshop-pagina van Steam</string>
     <string name="pd_wb_mod_gone">Deze mod staat niet meer in de Workshop.</string>

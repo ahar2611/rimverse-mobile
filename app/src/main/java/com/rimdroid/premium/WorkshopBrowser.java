@@ -1568,14 +1568,23 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             String text = r.notSwitchedOn ? getString(R.string.pd_wb_added_off)
                     : got.size() == 1 ? getString(R.string.pd_wb_added_one, got.get(0))
                     : getString(R.string.pd_wb_added_many, got.size());
+            if (!r.current.isEmpty()) text += "\n" + getString(R.string.pd_wb_current_n, r.current.size());
             note(text, Haptics.SUCCESS);
             return;
         }
         if (r.cancelled && got.isEmpty()) { note(getString(R.string.pd_ws_stopped), Haptics.SOFT); return; }
+        if (got.isEmpty() && r.failed.isEmpty() && !r.current.isEmpty()) {
+            note(getString(R.string.pd_wb_current_all), Haptics.SUCCESS);
+            return;
+        }
         Haptics.play(this, !got.isEmpty() ? Haptics.SUCCESS : Haptics.ERROR);
         StringBuilder msg = new StringBuilder();
         if (!got.isEmpty()) msg.append(String.join(", ", got)).append('\n')
                 .append(getString(r.notSwitchedOn ? R.string.pd_ws_added_off : R.string.pd_ws_added_on));
+        if (!r.current.isEmpty()) {
+            if (msg.length() > 0) msg.append("\n\n");
+            msg.append(getString(R.string.pd_wb_current_n, r.current.size()));
+        }
         if (!r.failed.isEmpty()) {
             if (msg.length() > 0) msg.append("\n\n");
             msg.append(getString(R.string.pd_ws_failed, String.join(", ", r.failed)));

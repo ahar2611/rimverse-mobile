@@ -1246,6 +1246,8 @@
     <string name="pd_wb_added_one">已新增 %1$s。下次遊戲時即可使用。</string>
     <string name="pd_wb_added_many">已新增 %1$d 個模組。下次遊戲時即可使用。</string>
     <string name="pd_wb_added_off">已新增。請在模組頁面中啟用。</string>
+    <string name="pd_wb_current_n">已是最新：%1$d 個</string>
+    <string name="pd_wb_current_all">你已經全部擁有，而且都是最新的。</string>
     <string name="pd_wb_queued">正在新增 %1$s…</string>
     <string name="pd_wb_steam_page">Steam 自帶的工作坊頁面</string>
     <string name="pd_wb_mod_gone">這個模組已不在工作坊上。</string>

@@ -1285,6 +1285,8 @@
     <string name="pd_wb_added_one">Dodano %1$s. Gotowe przy następnej grze.</string>
     <string name="pd_wb_added_many">Dodano modów: %1$d. Gotowe przy następnej grze.</string>
     <string name="pd_wb_added_off">Dodano. Włącz go w Modach.</string>
+    <string name="pd_wb_current_n">Już aktualne: %1$d</string>
+    <string name="pd_wb_current_all">Masz już wszystko i jest aktualne.</string>
     <string name="pd_wb_queued">Dodaję %1$s…</string>
     <string name="pd_wb_steam_page">Własna strona Warsztatu Steam</string>
     <string name="pd_wb_mod_gone">Tego moda nie ma już w Warsztacie.</string>
