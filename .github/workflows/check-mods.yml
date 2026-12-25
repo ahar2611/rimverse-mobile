@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: wideA, script: walk, run: "51782097141", steps: "hu:wide:1.0;el:wide:1.0;pt-BR:wide:1.0;en:wide:1.0", api: "35" }
-          - { part: wideB, script: walk, run: "51782097141", steps: "uk:wide:1.0;pl:wide:1.0;de:wide:1.0;ru:wide:1.0", api: "35" }
+          - { part: pack35, script: lpack, run: "51780843775", steps: "all", api: "35" }
+          - { part: pack33, script: lpack, run: "51780843775", steps: "all", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

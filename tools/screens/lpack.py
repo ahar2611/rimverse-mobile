@@ -213,6 +213,7 @@ class Idn(Check):
         for _ in range(8):
             t = self.texts()
             if "Bahasa" in t or "Sprache" in t:
+                self.sh("input swipe 540 1700 540 1100 500")   # the rows under it, clear of the bottom bar
                 break
             self.sh("input swipe 540 1700 540 1200 300")
             time.sleep(1.2)
