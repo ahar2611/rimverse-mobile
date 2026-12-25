@@ -253,6 +253,8 @@ public final class StartCover implements Choreographer.FrameCallback {
         long end = SystemClock.uptimeMillis() - shownMs;
         if (times == null || gateSeen) return;
         String keep = times.finished(stepAt, end);
+        android.util.Log.i("RimDroid/StartCover", "the start took " + end + " ms, " + (times.first ? "a first one" : "a repeated one")
+                + "; expected from the last one " + times.lastMs() + " ms; steps at " + java.util.Arrays.toString(stepAt));
         Context app = a.getApplicationContext();
         new Thread(() -> StartTimes.keep(app, keep), "rd-start-times").start();
     }
@@ -264,6 +266,8 @@ public final class StartCover implements Choreographer.FrameCallback {
         if (say == timeShown) return;
         boolean had = timeShown != StartTimes.NOTHING;
         timeShown = say;
+        android.util.Log.i("RimDroid/StartCover", "time left: " + (say > 0 ? say + " min" : say == 0 ? "nothing to say" : "a sentence, no time")
+                + ", step " + stepShown + ", " + (now - shownMs) + " ms after it came up");
         String s = say == StartTimes.NOTHING ? "" : say == StartTimes.FIRST ? a.getString(R.string.pd_start_first)
                 : say == StartTimes.VERY_FIRST ? a.getString(R.string.pd_start_very_first)
                 : say == 1 ? a.getString(R.string.pd_start_left_minute) : a.getString(R.string.pd_start_left_minutes, say);
