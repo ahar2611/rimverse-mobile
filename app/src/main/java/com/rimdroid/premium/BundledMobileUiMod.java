@@ -228,6 +228,11 @@ public final class BundledMobileUiMod {
         }
     }
 
+    /** The version of the Mobile UI in this game ("0.4.10"), or null when it has none. */
+    static String installedVersion(File instanceDir) {
+        return modVersion(new File(instanceDir, "Mods/" + MOD_DIR + "/About/About.xml"));
+    }
+
     /** About.xml's own modVersion ("3.0.4.0"), or null. */
     private static String modVersion(File about) {
         if (!about.isFile()) return null;

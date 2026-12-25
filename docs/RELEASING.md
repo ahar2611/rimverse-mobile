@@ -127,6 +127,9 @@ Publishing then:
   `website/virustotal.json`): `"files": { "<lowercase sha256>": { "release": "<tag>",
   "detections": 0, "engines": <engines>, "checked": "<YYYY-MM-DD>" } }`, then have the website
   redeployed. The Download section shows "VirusTotal: 0/<engines>" for the file it offers.
+- Copy the build run's **names-for-crash-traces** file to the project's own files. Without it a crash
+  trace from this release can't be read, and GitHub deletes it after 90 days
+  (tools/crash-trace/README.md).
 - Tag nothing else: the version lives in `app/build.gradle` and the release tag.
 
 ## Testing the update checker

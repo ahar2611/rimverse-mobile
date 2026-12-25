@@ -48,7 +48,7 @@ import java.util.Map;
  * <li>ENGLISH: the text is a launcher text this language has no translation for</li>
  * </ul>
  * adb shell am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label et-home [--es page mods]
- * [--es open ThrumboActivity] [--ei scroll 1] ; tools/textfit/tour.py runs it for every language.
+ * [--es open ThrumboActivity] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py runs it for every language.
  */
 public final class TextFitAudit {
     static final String ACTION = "com.rimverse.TEXTFIT";
@@ -88,6 +88,7 @@ public final class TextFitAudit {
         String page = i.getStringExtra("page");
         String open = i.getStringExtra("open");
         int scroll = i.getIntExtra("scroll", -1);
+        boolean side = i.getBooleanExtra("side", false);
         Handler h = new Handler(Looper.getMainLooper());
         if (open != null) {
             try {
@@ -103,19 +104,27 @@ public final class TextFitAudit {
         h.postDelayed(() -> {
             Activity now = top.get();
             if (now == null) return;
-            if (scroll >= 0) scrollPage(now.getWindow().getDecorView(), scroll);
+            if (scroll >= 0) scrollPage(now.getWindow().getDecorView(), scroll, side);
             if (label != null) h.postDelayed(() -> write(app, now, label), 500);
         }, open != null ? 1500 : 900);
     }
 
-    /** Scrolls the page's biggest up-and-down list to screenful n (0 = top), for screenshots. */
-    private static void scrollPage(View root, int n) {
+    /** Scrolls the page's biggest up-and-down list to screenful n (0 = top), for screenshots; with side a wide page's second column. */
+    private static void scrollPage(View root, int n, boolean side) {
         ScrollView best = null;
         List<View> all = new ArrayList<>();
         collect(root, all);
-        for (View v : all)
-            if (v instanceof ScrollView && v.isShown() && (best == null || v.getHeight() > best.getHeight()))
+        int[] at = new int[2];
+        int most = Integer.MIN_VALUE;
+        for (View v : all) {
+            if (!(v instanceof ScrollView) || !v.isShown()) continue;
+            v.getLocationInWindow(at);
+            int counts = side ? at[0] : v.getHeight();
+            if (best == null || counts > most) {
                 best = (ScrollView) v;
+                most = counts;
+            }
+        }
         if (best != null) best.scrollTo(0, (int) (n * best.getHeight() * 0.85f));
     }
 

@@ -17,16 +17,29 @@ A Robo test needs nothing in the app: it taps around by itself and keeps a video
 
 Only in Rimverse Test (`-PtestApp=true`): `TestLoopActivity` answers Test Lab's game loop start. It unpacks
 `/data/local/tmp/rimverse-game.zip` into the app, opens the newest save in it, plays 180 seconds (1x, 3x,
-3x zoomed out; `TestRun`) and closes the game. One line a second goes to the log (tag `RimverseTest`) and into
+3x zoomed out; `TestRun`) and closes the game. Then it starts the game once more with the same save, for 60
+seconds: the first start after an install writes files that later ones only read, so the second is what players
+mostly see. The result file holds both, each with its whole Player.log. One line a second goes to the log (tag `RimverseTest`) and into
 the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
 
     gcloud firebase test android run --type game-loop --app Rimverse-Test-<version>.apk \
       --other-files /data/local/tmp/rimverse-game.zip=rimverse-game.zip \
+      --directories-to-pull /sdcard/Android/data/com.rimverse.mobile.test/files \
       --device model=<id>,version=<api>,orientation=landscape --timeout 25m
+
+`lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
+the launcher's process while the game ran, which phones with 4 GB do.
 
 After the first upload the file can be named by its `gs://` path in the results bucket instead of being sent
 again. `model=MediumPhone.arm,version=34` is a virtual phone (10 free runs a day): good for trying the check
 itself, but it draws without a graphics chip (0.5 frames a second), so its speed says nothing.
+
+Other mods or another save don't need the game sent again: a second, small file goes over it after unpacking,
+`--other-files` with `/data/local/tmp/rimverse-extra.zip=<file>` added after a comma. It is laid out like the big
+one: `Mods/<folder>/...`, `unity3d/.../Config/ModsConfig.xml` with the list of mods, `unity3d/.../Saves/<name>.rws`.
+The newest save by its date in the zip is the one that opens. Its `<meta>` has to name the same
+mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
+the folders in Mods.
 
 The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
 last one (it lands on 3x whatever the size of the buttons, but needs a few frames a second). The game's keys 1
