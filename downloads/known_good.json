@@ -12,7 +12,7 @@
     }
   },
   "steam": {
-    "version": null,
+    "version": "1.7.5041",
     "build": 27448281,
     "updated": "2026-12-16",
     "manifest": "3005872544225198251",
@@ -30,7 +30,7 @@
   },
   "firstLook": {
     "build": 27448281,
-    "version": null,
+    "version": "1.7.5041",
     "state": "passed",
     "since": "2026-12-22",
     "checked": "2026-12-25",
