@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: six-old, run: "51693714742", steps: "six", api: "36" }
-          - { part: six-new, run: "51694468470", steps: "six", api: "36" }
+          - { part: picker-old, run: "51692608462", steps: "picker", api: "34" }
+          - { part: picker-new, run: "51693714742", steps: "picker", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

@@ -30,17 +30,19 @@ class Picker(Find):
         if what == "turned":
             self.sh("wm user-rotation lock 1"); time.sleep(3)
         if what == "closed":
+            # As it happens: another app comes to the front, Android closes ours, the player comes back to the picker.
             pid = self.sh("pidof " + PKG, check=False)
-            self.sh("am kill " + PKG); time.sleep(2)
-            if self.sh("pidof " + PKG, check=False) == pid:
-                self.app("kill -9 " + pid.split()[0], check=False); time.sleep(2)
+            self.sh("input keyevent KEYCODE_HOME"); time.sleep(8)
+            self.sh("am kill " + PKG); time.sleep(3)
             self.fact("closed: process %s before, %s after" % (pid, self.sh("pidof " + PKG, check=False) or "none"))
+            self.sh("monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG, check=False); time.sleep(6)
+            self.fact("back in front: %s" % self.front())
 
     def export(self, what):
         self.sh("rm -f /sdcard/Download/*.rws; wm user-rotation lock 0", check=False)
         self.stop(); self.start(wait=6)
         self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es page colonies" % PKG); time.sleep(4)
-        if not self.any("More"):
+        if not self.any("New Tidewater"):
             return
         time.sleep(2)
         self.any("Save a copy to the phone"); time.sleep(5)
