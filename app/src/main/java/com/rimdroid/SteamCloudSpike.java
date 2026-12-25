@@ -230,7 +230,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = new SteamClient();
+            steamClient = SteamClients.create();
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 
