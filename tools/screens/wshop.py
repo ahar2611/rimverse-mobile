@@ -11,7 +11,7 @@ for k in ("apk", "out", "part", "steps"):
 a = ap.parse_args()
 a.name, a.motion, a.minutes, a.size, a.density = "big", False, 42, "1080x2340", 420
 a.passes, a.add_copy = a.steps.replace(";", ","), "add_copy"
-check.PAGES = [p for p in check.PAGES if p[0].startswith("workshop")]
+check.PAGES = [p for p in check.PAGES if p[0] == "workshop"]   # only the list, that is what changed
 
 
 class Shop(Check):
