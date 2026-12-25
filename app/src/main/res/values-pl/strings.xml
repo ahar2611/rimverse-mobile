@@ -1908,6 +1908,7 @@
     <string name="pd_rb_wont_fix">Nie będzie naprawione</string>
     <string name="pd_rpi_last_game">Ostatnia gra</string>
     <string name="pd_rpi_last_game_val">Liczba klatek, pamięć i ostatnie ekrany</string>
+    <string name="pd_rpi_changed">Zmienione ustawienia</string>
     <string name="pd_perf_try">Wypróbuj nowe przyspieszenia</string>
     <string name="pd_perf_try_meta">Co druga gra działa bez nich, żebyśmy mogli porównać.</string>
     <string name="pd_wd_title">Zaproponuj lepsze słowo</string>

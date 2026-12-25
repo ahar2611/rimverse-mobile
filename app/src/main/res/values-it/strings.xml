@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Non verrà risolto</string>
     <string name="pd_rpi_last_game">Ultima partita</string>
     <string name="pd_rpi_last_game_val">Frame rate, memoria e le ultime schermate</string>
+    <string name="pd_rpi_changed">Impostazioni che hai cambiato</string>
     <string name="pd_perf_try">Prova nuove accelerazioni</string>
     <string name="pd_perf_try_meta">Una partita su due gira senza, così possiamo confrontare.</string>
     <string name="pd_wd_title">Suggerisci una parola migliore</string>

@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Wird nicht behoben</string>
     <string name="pd_rpi_last_game">Letztes Spiel</string>
     <string name="pd_rpi_last_game_val">Bildrate, Speicher und die letzten Bildschirme</string>
+    <string name="pd_rpi_changed">Von dir geänderte Einstellungen</string>
     <string name="pd_perf_try">Neue Beschleunigungen testen</string>
     <string name="pd_perf_try_meta">Jedes zweite Spiel läuft ohne sie, damit wir vergleichen können.</string>
     <string name="pd_wd_title">Besseres Wort vorschlagen</string>

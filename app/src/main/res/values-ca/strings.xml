@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">No s\'arreglarà</string>
     <string name="pd_rpi_last_game">Última partida</string>
     <string name="pd_rpi_last_game_val">Fotogrames per segon, memòria i les últimes pantalles</string>
+    <string name="pd_rpi_changed">Configuració que has canviat</string>
     <string name="pd_perf_try">Prova millores de velocitat noves</string>
     <string name="pd_perf_try_meta">Una partida sí i una no van sense, per poder comparar.</string>
     <string name="pd_wd_title">Suggereix una paraula millor</string>

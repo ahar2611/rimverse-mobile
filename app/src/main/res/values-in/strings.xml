@@ -1765,6 +1765,7 @@
     <string name="pd_rb_wont_fix">Tidak akan diperbaiki</string>
     <string name="pd_rpi_last_game">Game terakhir</string>
     <string name="pd_rpi_last_game_val">Frame rate, memori, dan layar terakhir</string>
+    <string name="pd_rpi_changed">Setelan yang kamu ubah</string>
     <string name="pd_perf_try">Coba percepatan baru</string>
     <string name="pd_perf_try_meta">Setiap game kedua berjalan tanpanya, supaya kami bisa membandingkan.</string>
     <string name="pd_wd_title">Usulkan kata yang lebih baik</string>

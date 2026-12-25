@@ -1905,6 +1905,7 @@ In the cloud: %2$s
     <string name="pd_rb_wont_fix">Won\'t be fixed</string>
     <string name="pd_rpi_last_game">Last game</string>
     <string name="pd_rpi_last_game_val">Frame rate, memory and the last screens</string>
+    <string name="pd_rpi_changed">Settings you changed</string>
     <string name="pd_perf_try">Try new speedups</string>
     <string name="pd_perf_try_meta">Every other game runs without them, so we can compare.</string>
     <string name="pd_wd_title">Suggest a better word</string>

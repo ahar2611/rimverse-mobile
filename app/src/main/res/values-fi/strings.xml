@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Ei korjata</string>
     <string name="pd_rpi_last_game">Viimeisin peli</string>
     <string name="pd_rpi_last_game_val">Ruudunpäivitys, muisti ja viimeiset näkymät</string>
+    <string name="pd_rpi_changed">Muuttamasi asetukset</string>
     <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
     <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
     <string name="pd_wd_title">Ehdota parempaa sanaa</string>

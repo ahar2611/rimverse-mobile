@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Düzeltilmeyecek</string>
     <string name="pd_rpi_last_game">Son oyun</string>
     <string name="pd_rpi_last_game_val">Kare hızı, bellek ve son ekranlar</string>
+    <string name="pd_rpi_changed">Değiştirdiğin ayarlar</string>
     <string name="pd_perf_try">Yeni hızlandırmaları dene</string>
     <string name="pd_perf_try_meta">Karşılaştırabilelim diye iki oyundan biri onlarsız çalışır.</string>
     <string name="pd_wd_title">Daha iyi bir kelime öner</string>

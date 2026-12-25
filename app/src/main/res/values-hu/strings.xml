@@ -1810,6 +1810,7 @@
     <string name="pd_rb_wont_fix">Nem lesz javítva</string>
     <string name="pd_rpi_last_game">Legutóbbi játék</string>
     <string name="pd_rpi_last_game_val">Képkockasebesség, memória és az utolsó képernyők</string>
+    <string name="pd_rpi_changed">Módosított beállítások</string>
     <string name="pd_perf_try">Új gyorsítások kipróbálása</string>
     <string name="pd_perf_try_meta">Minden második játék nélkülük fut, hogy össze tudjuk hasonlítani.</string>
     <string name="pd_wd_title">Javasolj jobb szót</string>

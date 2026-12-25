@@ -352,6 +352,15 @@ public class ReportActivity extends AppCompatActivity {
         lines.setLineSpacing(PdUi.dp(this, 2), 1f);
         lines.setVisibility(View.GONE);
         box.addView(lines);
+        // One line with the number of changed settings; a tap on it opens their names.
+        TextView changed = PdUi.text(this, "", 12, 600, PdUi.MUTED);
+        changed.setGravity(Gravity.CENTER_VERTICAL);
+        changed.setVisibility(View.GONE);
+        box.addView(changed);
+        TextView names = PdUi.text(this, "", 12, 400, PdUi.MUTED);
+        names.setLineSpacing(PdUi.dp(this, 2), 1f);
+        names.setVisibility(View.GONE);
+        box.addView(names);
         head.setOnClickListener(v -> {
             boolean open = lines.getVisibility() != View.VISIBLE;
             head.setText(getString(R.string.pd_rp_info) + (open ? "  ▴" : "  ▾"));
@@ -369,12 +378,38 @@ public class ReportActivity extends AppCompatActivity {
                     // The full set of logs, by name (LogExporter): the switch above turns all of it off.
                     sb.append('\n').append(getString(R.string.pd_rp_log)).append(": ").append(getString(R.string.pd_rpi_logs))
                             .append(" (Player.log, dotnet.log, logcat, Prefs.xml, ModsConfig.xml)");
-                    ui.post(() -> lines.setText(sb));
+                    java.util.List<ChangedSettings.One> moved = ChangedSettings.of(this, gi);
+                    ui.post(() -> {
+                        lines.setText(sb);
+                        showChanged(changed, names, moved);
+                        changed.setVisibility(lines.getVisibility());   // closed again meanwhile
+                    });
                 }, "rd-report-info").start();
             }
             lines.setVisibility(open ? View.VISIBLE : View.GONE);
+            changed.setVisibility(open && changed.length() > 0 ? View.VISIBLE : View.GONE);
+            if (!open && names.getVisibility() == View.VISIBLE) changed.performClick();
         });
         return box;
+    }
+
+    /** "Settings you changed: 3", opening to "UI size: Larger" and so on. */
+    private void showChanged(TextView head, TextView names, java.util.List<ChangedSettings.One> moved) {
+        String label = getString(R.string.pd_rpi_changed) + ": " + moved.size();
+        head.setText(label + (moved.isEmpty() ? "" : "  ▾"));
+        head.setMinHeight(PdUi.dp(this, moved.isEmpty() ? 28 : 44));
+        if (moved.isEmpty()) return;
+        StringBuilder sb = new StringBuilder();
+        for (ChangedSettings.One o : moved) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(o.label).append(": ").append(o.shown);
+        }
+        names.setText(sb);
+        head.setOnClickListener(v -> {
+            boolean open = names.getVisibility() != View.VISIBLE;
+            head.setText(label + (open ? "  ▴" : "  ▾"));
+            names.setVisibility(open ? View.VISIBLE : View.GONE);
+        });
     }
 
     private static String join(JsonElement arr) {
@@ -437,6 +472,7 @@ public class ReportActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
+            ChangedSettings.addTo(report, app, gi);
             File dir = ReportSender.build(app, gi, report, log, shot, null);
             ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(app, dir);
             ui.post(() -> done(o));

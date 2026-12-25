@@ -612,6 +612,7 @@ En la nube: %2$s
     <string name="pd_rb_wont_fix">No se arreglará</string>
     <string name="pd_rpi_last_game">Última partida</string>
     <string name="pd_rpi_last_game_val">FPS, memoria y las últimas pantallas</string>
+    <string name="pd_rpi_changed">Ajustes que cambiaste</string>
     <string name="pd_perf_try">Probar nuevas mejoras de velocidad</string>
     <string name="pd_perf_try_meta">Una de cada dos partidas va sin ellas, para poder comparar.</string>
     <string name="pd_wd_title">Sugerir una palabra mejor</string>

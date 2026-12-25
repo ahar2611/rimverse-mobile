@@ -1761,6 +1761,7 @@
     <string name="pd_rb_wont_fix">修正予定なし</string>
     <string name="pd_rpi_last_game">前回のゲーム</string>
     <string name="pd_rpi_last_game_val">フレームレート、メモリ、直前の画面</string>
+    <string name="pd_rpi_changed">変更した設定</string>
     <string name="pd_perf_try">新しい高速化を試す</string>
     <string name="pd_perf_try_meta">比べられるように、1回おきにオフで動きます。</string>
     <string name="pd_wd_title">もっといい言葉を提案</string>
