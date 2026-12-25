@@ -1236,10 +1236,12 @@
     <string name="pd_wb_add_both">Mindkettő hozzáadása</string>
     <string name="pd_wb_add_all_n">Mind a(z) %1$d hozzáadása</string>
     <string name="pd_wb_add_collection_q">Hozzáadod ezt a gyűjteményt?</string>
-    <string name="pd_wb_collection_meta">%1$d mod töltődik le egymás után.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Ami már megvan és naprakész, kimarad.</string>
     <string name="pd_wb_added_one">%1$s hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_many">%1$d mod hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_off">Hozzáadva. Kapcsold be a Modok között.</string>
+    <string name="pd_wb_current_n">Már naprakész: %1$d</string>
+    <string name="pd_wb_current_all">Már minden megvan belőle, és naprakész.</string>
     <string name="pd_wb_queued">%1$s hozzáadása…</string>
     <string name="pd_wb_steam_page">A Steam saját Workshop-oldala</string>
     <string name="pd_wb_mod_gone">Ez a mod már nincs a Workshopban.</string>
@@ -1406,6 +1408,8 @@
     <string name="pd_dl_starting">Kezdés…</string>
     <string name="pd_dl_game_ready">A RimWorld játékra kész</string>
     <string name="pd_dl_tap_to_play">Koppints a játékhoz</string>
+    <string name="pd_dl_paused">Letöltés szüneteltetve</string>
+    <string name="pd_dl_paused_meta">A folytatáshoz nyisd meg a Rimverse-t</string>
     <string name="pd_dl_mods">Modok letöltése</string>
     <string name="pd_dl_mods_ready">A modok készen állnak</string>
     <string name="pd_dl_installing">Bekerülnek a játékba</string>

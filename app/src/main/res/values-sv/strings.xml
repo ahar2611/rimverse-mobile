@@ -1236,10 +1236,12 @@
     <string name="pd_wb_add_both">Lägg till båda</string>
     <string name="pd_wb_add_all_n">Lägg till alla %1$d</string>
     <string name="pd_wb_add_collection_q">Lägga till den här samlingen?</string>
-    <string name="pd_wb_collection_meta">%1$d moddar laddas ner en efter en.</string>
+    <string name="pd_wb_collection_meta">%1$d moddar. Det du redan har uppdaterat hoppas över.</string>
     <string name="pd_wb_added_one">%1$s tillagd. Redo nästa gång du spelar.</string>
     <string name="pd_wb_added_many">%1$d moddar tillagda. Redo nästa gång du spelar.</string>
     <string name="pd_wb_added_off">Tillagd. Slå på den under Moddar.</string>
+    <string name="pd_wb_current_n">Redan uppdaterade: %1$d</string>
+    <string name="pd_wb_current_all">Du har redan allt, och det är uppdaterat.</string>
     <string name="pd_wb_queued">Lägger till %1$s…</string>
     <string name="pd_wb_steam_page">Steams egen Workshop-sida</string>
     <string name="pd_wb_mod_gone">Den här modden finns inte längre i Workshop.</string>
@@ -1406,6 +1408,8 @@
     <string name="pd_dl_starting">Startar…</string>
     <string name="pd_dl_game_ready">RimWorld är redo att spelas</string>
     <string name="pd_dl_tap_to_play">Tryck för att spela</string>
+    <string name="pd_dl_paused">Nedladdningen är pausad</string>
+    <string name="pd_dl_paused_meta">Öppna Rimverse för att fortsätta</string>
     <string name="pd_dl_mods">Laddar ner moddar</string>
     <string name="pd_dl_mods_ready">Moddarna är redo</string>
     <string name="pd_dl_installing">Lägger in dem i spelet</string>

@@ -53,4 +53,43 @@ public class LogSuspectTest {
                 "2026-12-20 15:23:10.963 ERROR [Verse] Unknown code",
                 "    at Someone.Else.Run() [0x0]"));
     }
+
+    /** What a mod logged because the keys were never loaded (from a run with a mod that breaks the loading). */
+    private static final String[] AFTERMATH = {
+            "2026-12-24 17:44:15.402 ERROR [Verse] Could not execute post-long-event action. Exception: System.NullReferenceException: Object reference not set to an instance of an object.",
+            "    at Verse.KeyBindingDef.get_MainKey() [0x0]",
+            "    at Big.Mod.Shapes.LoadDefs() [0x0]"};
+    private static final String[] LOADING = {
+            "2026-12-24 17:44:20.101 ERROR [Verse] Exception from asynchronous event: System.NullReferenceException: Object reference not set to an instance of an object.",
+            "[Ref DF8BE97A]",
+            "   at Verse.ThingFilter.SetAllow(ThingDef thingDef, Boolean allow)",
+            "   at RimWorld.RecipeDefGenerator.DefsFromRecipeMakers(Boolean hotReload)+MoveNext()",
+            "   at Verse.PlayDataLoader.DoPlayLoad()"};
+
+    private static String[] join(String[]... parts) {
+        return java.util.Arrays.stream(parts).flatMap(java.util.Arrays::stream).toArray(String[]::new);
+    }
+
+    @Test public void aFailedLoadingBlamesNobodyForWhatFollows() throws IOException {
+        assertEquals("big", find(AFTERMATH));   // on its own it is a mod's error like any other
+        assertNull(find(join(AFTERMATH, LOADING)));
+        assertNull(find(join(LOADING, AFTERMATH)));
+    }
+
+    @Test public void aFailedLoadingThatNamesItsMod() throws IOException {
+        String[] named = LOADING.clone();
+        named[2] = "   at LunarFramework.Patching.Run()";
+        assertEquals("m00nl1ght.framework", find(join(AFTERMATH, named)));
+        assertEquals("m00nl1ght.framework", find(join(named, AFTERMATH)));
+    }
+
+    @Test public void aModThatDidNotStartBeforeAFailedLoading() throws IOException {
+        String[] ctor = {"Error while instantiating a mod of type VanillaGravshipExpanded.GravshipsMod: System.TypeLoadException: x"};
+        assertEquals("vanillaexpanded.gravship", find(join(ctor, AFTERMATH, LOADING)));
+    }
+
+    /** The same words from a save that doesn't open: nothing to do with the loading at the start. */
+    @Test public void anotherEventIsNoFailedLoading() throws IOException {
+        assertEquals("big", find(join(AFTERMATH, new String[]{LOADING[0], "   at Verse.SavedGameLoaderNow.LoadGameFromSaveFileNow(String fileName)"})));
+    }
 }

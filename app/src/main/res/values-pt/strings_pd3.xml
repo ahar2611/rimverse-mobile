@@ -17,10 +17,12 @@
     <string name="pd_wb_add_both">Adicionar os dois</string>
     <string name="pd_wb_add_all_n">Adicionar os %1$d</string>
     <string name="pd_wb_add_collection_q">Adicionar esta coleção?</string>
-    <string name="pd_wb_collection_meta">%1$d mods são baixados um depois do outro.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. O que você já tem atualizado é pulado.</string>
     <string name="pd_wb_added_one">%1$s adicionado. Pronto na próxima vez que você jogar.</string>
     <string name="pd_wb_added_many">%1$d mods adicionados. Prontos na próxima vez que você jogar.</string>
     <string name="pd_wb_added_off">Adicionado. Ligue em Mods.</string>
+    <string name="pd_wb_current_n">Já atualizados: %1$d</string>
+    <string name="pd_wb_current_all">Você já tem tudo, e está atualizado.</string>
     <string name="pd_wb_queued">Adicionando %1$s…</string>
     <string name="pd_wb_steam_page">Página da Oficina da própria Steam</string>
     <string name="pd_wb_mod_gone">Este mod não está mais na Oficina.</string>
@@ -187,6 +189,8 @@
     <string name="pd_dl_starting">Começando…</string>
     <string name="pd_dl_game_ready">O RimWorld está pronto para jogar</string>
     <string name="pd_dl_tap_to_play">Toque para jogar</string>
+    <string name="pd_dl_paused">Download em pausa</string>
+    <string name="pd_dl_paused_meta">Abra o Rimverse para continuar</string>
     <string name="pd_dl_mods">Baixando mods</string>
     <string name="pd_dl_mods_ready">Os mods estão prontos</string>
     <string name="pd_dl_installing">Colocando no jogo</string>

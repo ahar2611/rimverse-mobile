@@ -17,10 +17,12 @@
     <string name="pd_wb_add_both">Добавить оба</string>
     <string name="pd_wb_add_all_n">Добавить все (%1$d)</string>
     <string name="pd_wb_add_collection_q">Добавить эту коллекцию?</string>
-    <string name="pd_wb_collection_meta">Модов: %1$d, скачиваются по очереди.</string>
+    <string name="pd_wb_collection_meta">Модов: %1$d. То, что уже есть и актуально, пропускается.</string>
     <string name="pd_wb_added_one">%1$s добавлен. Будет готов при следующей игре.</string>
     <string name="pd_wb_added_many">Добавлено модов: %1$d. Будут готовы при следующей игре.</string>
     <string name="pd_wb_added_off">Добавлен. Включи его в Модах.</string>
+    <string name="pd_wb_current_n">Уже актуальны: %1$d</string>
+    <string name="pd_wb_current_all">У тебя уже всё есть, и всё актуально.</string>
     <string name="pd_wb_queued">Добавляем %1$s…</string>
     <string name="pd_wb_steam_page">Страница Мастерской в самом Steam</string>
     <string name="pd_wb_mod_gone">Этого мода больше нет в Мастерской.</string>
@@ -193,6 +195,8 @@
     <string name="pd_dl_starting">Начинаем…</string>
     <string name="pd_dl_game_ready">RimWorld готова к игре</string>
     <string name="pd_dl_tap_to_play">Нажми, чтобы играть</string>
+    <string name="pd_dl_paused">Загрузка приостановлена</string>
+    <string name="pd_dl_paused_meta">Открой Rimverse, чтобы продолжить</string>
     <string name="pd_dl_mods">Скачиваем моды</string>
     <string name="pd_dl_mods_ready">Моды готовы</string>
     <string name="pd_dl_installing">Добавляем их в игру</string>

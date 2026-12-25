@@ -1236,10 +1236,12 @@
     <string name="pd_wb_add_both">Lisää molemmat</string>
     <string name="pd_wb_add_all_n">Lisää kaikki %1$d</string>
     <string name="pd_wb_add_collection_q">Lisätäänkö tämä kokoelma?</string>
-    <string name="pd_wb_collection_meta">%1$d modia ladataan yksi kerrallaan.</string>
+    <string name="pd_wb_collection_meta">Modeja: %1$d. Ne, jotka sinulla jo on ajan tasalla, ohitetaan.</string>
     <string name="pd_wb_added_one">%1$s lisätty. Valmiina seuraavalla pelikerralla.</string>
     <string name="pd_wb_added_many">%1$d modia lisätty. Valmiina seuraavalla pelikerralla.</string>
     <string name="pd_wb_added_off">Lisätty. Kytke se päälle Modit-kohdassa.</string>
+    <string name="pd_wb_current_n">Jo ajan tasalla: %1$d</string>
+    <string name="pd_wb_current_all">Sinulla on jo kaikki, ja ne ovat ajan tasalla.</string>
     <string name="pd_wb_queued">Lisätään %1$s…</string>
     <string name="pd_wb_steam_page">Steamin oma Workshop-sivu</string>
     <string name="pd_wb_mod_gone">Tätä modia ei ole enää Workshopissa.</string>
@@ -1406,6 +1408,8 @@
     <string name="pd_dl_starting">Aloitetaan…</string>
     <string name="pd_dl_game_ready">RimWorld on valmis pelattavaksi</string>
     <string name="pd_dl_tap_to_play">Napauta pelataksesi</string>
+    <string name="pd_dl_paused">Lataus keskeytetty</string>
+    <string name="pd_dl_paused_meta">Jatka avaamalla Rimverse</string>
     <string name="pd_dl_mods">Ladataan modeja</string>
     <string name="pd_dl_mods_ready">Modit ovat valmiina</string>
     <string name="pd_dl_installing">Lisätään niitä peliin</string>

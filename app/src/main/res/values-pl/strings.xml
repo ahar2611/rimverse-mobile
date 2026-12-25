@@ -1282,10 +1282,12 @@
     <string name="pd_wb_add_both">Dodaj oba</string>
     <string name="pd_wb_add_all_n">Dodaj wszystkie (%1$d)</string>
     <string name="pd_wb_add_collection_q">Dodać tę kolekcję?</string>
-    <string name="pd_wb_collection_meta">Mody (%1$d) pobiorą się jeden po drugim.</string>
+    <string name="pd_wb_collection_meta">Mody: %1$d. Te, które już masz aktualne, zostaną pominięte.</string>
     <string name="pd_wb_added_one">Dodano %1$s. Gotowe przy następnej grze.</string>
     <string name="pd_wb_added_many">Dodano modów: %1$d. Gotowe przy następnej grze.</string>
     <string name="pd_wb_added_off">Dodano. Włącz go w Modach.</string>
+    <string name="pd_wb_current_n">Już aktualne: %1$d</string>
+    <string name="pd_wb_current_all">Masz już wszystko i jest aktualne.</string>
     <string name="pd_wb_queued">Dodaję %1$s…</string>
     <string name="pd_wb_steam_page">Własna strona Warsztatu Steam</string>
     <string name="pd_wb_mod_gone">Tego moda nie ma już w Warsztacie.</string>
@@ -1458,6 +1460,8 @@
     <string name="pd_dl_starting">Zaczynam…</string>
     <string name="pd_dl_game_ready">RimWorld jest gotowy do gry</string>
     <string name="pd_dl_tap_to_play">Stuknij, aby grać</string>
+    <string name="pd_dl_paused">Pobieranie wstrzymane</string>
+    <string name="pd_dl_paused_meta">Otwórz Rimverse, aby kontynuować</string>
     <string name="pd_dl_mods">Pobieram mody</string>
     <string name="pd_dl_mods_ready">Mody są gotowe</string>
     <string name="pd_dl_installing">Wgrywam je do gry</string>

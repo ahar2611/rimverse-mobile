@@ -17,10 +17,12 @@
     <string name="pd_wb_add_both">两个都添加</string>
     <string name="pd_wb_add_all_n">全部添加（%1$d 个）</string>
     <string name="pd_wb_add_collection_q">添加这个合集？</string>
-    <string name="pd_wb_collection_meta">%1$d 个模组会依次下载。</string>
+    <string name="pd_wb_collection_meta">%1$d 个模组。已有且最新的会跳过。</string>
     <string name="pd_wb_added_one">已添加 %1$s。下次游戏时即可使用。</string>
     <string name="pd_wb_added_many">已添加 %1$d 个模组。下次游戏时即可使用。</string>
     <string name="pd_wb_added_off">已添加。请在模组页面中启用。</string>
+    <string name="pd_wb_current_n">已是最新：%1$d 个</string>
+    <string name="pd_wb_current_all">你已经全部拥有，而且都是最新的。</string>
     <string name="pd_wb_queued">正在添加 %1$s…</string>
     <string name="pd_wb_steam_page">Steam 自带的创意工坊页面</string>
     <string name="pd_wb_mod_gone">这个模组已不在创意工坊上。</string>
@@ -184,6 +186,8 @@
     <string name="pd_dl_starting">正在开始…</string>
     <string name="pd_dl_game_ready">RimWorld 可以玩了</string>
     <string name="pd_dl_tap_to_play">点击开始游戏</string>
+    <string name="pd_dl_paused">下载已暂停</string>
+    <string name="pd_dl_paused_meta">打开 Rimverse 继续</string>
     <string name="pd_dl_mods">正在下载模组</string>
     <string name="pd_dl_mods_ready">模组已就绪</string>
     <string name="pd_dl_installing">正在放入游戏</string>

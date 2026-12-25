@@ -1259,10 +1259,12 @@
     <string name="pd_wb_add_both">Adaugă-le pe amândouă</string>
     <string name="pd_wb_add_all_n">Adaugă toate cele %1$d</string>
     <string name="pd_wb_add_collection_q">Adaugi această colecție?</string>
-    <string name="pd_wb_collection_meta">%1$d moduri se descarcă unul după altul.</string>
+    <string name="pd_wb_collection_meta">Moduri: %1$d. Ce ai deja la zi se omite.</string>
     <string name="pd_wb_added_one">%1$s a fost adăugat. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_many">Au fost adăugate %1$d moduri. Gata data viitoare când joci.</string>
     <string name="pd_wb_added_off">Adăugat. Pornește-l din Moduri.</string>
+    <string name="pd_wb_current_n">Deja la zi: %1$d</string>
+    <string name="pd_wb_current_all">Ai deja totul, și este la zi.</string>
     <string name="pd_wb_queued">Se adaugă %1$s…</string>
     <string name="pd_wb_steam_page">Pagina Workshop proprie a Steam</string>
     <string name="pd_wb_mod_gone">Acest mod nu mai e în Workshop.</string>
@@ -1432,6 +1434,8 @@
     <string name="pd_dl_starting">Începe…</string>
     <string name="pd_dl_game_ready">RimWorld e gata de joc</string>
     <string name="pd_dl_tap_to_play">Atinge ca să joci</string>
+    <string name="pd_dl_paused">Descărcare în pauză</string>
+    <string name="pd_dl_paused_meta">Deschide Rimverse ca să continue</string>
     <string name="pd_dl_mods">Se descarcă modurile</string>
     <string name="pd_dl_mods_ready">Modurile sunt gata</string>
     <string name="pd_dl_installing">Se pun în joc</string>

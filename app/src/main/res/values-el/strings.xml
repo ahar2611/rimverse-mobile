@@ -1236,10 +1236,12 @@
     <string name="pd_wb_add_both">Προσθήκη και των δύο</string>
     <string name="pd_wb_add_all_n">Προσθήκη και των %1$d</string>
     <string name="pd_wb_add_collection_q">Προσθήκη αυτής της συλλογής;</string>
-    <string name="pd_wb_collection_meta">%1$d mods κατεβαίνουν το ένα μετά το άλλο.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. Όσα έχεις ήδη ενημερωμένα παραλείπονται.</string>
     <string name="pd_wb_added_one">Προστέθηκε το %1$s. Έτοιμο για το επόμενο παιχνίδι.</string>
     <string name="pd_wb_added_many">Προστέθηκαν %1$d mods. Έτοιμα για το επόμενο παιχνίδι.</string>
     <string name="pd_wb_added_off">Προστέθηκε. Ενεργοποίησέ το στα Mods.</string>
+    <string name="pd_wb_current_n">Ήδη ενημερωμένα: %1$d</string>
+    <string name="pd_wb_current_all">Τα έχεις ήδη όλα, και είναι ενημερωμένα.</string>
     <string name="pd_wb_queued">Προσθήκη του %1$s…</string>
     <string name="pd_wb_steam_page">Η σελίδα Workshop του ίδιου του Steam</string>
     <string name="pd_wb_mod_gone">Αυτό το mod δεν υπάρχει πια στο Workshop.</string>
@@ -1406,6 +1408,8 @@
     <string name="pd_dl_starting">Ξεκινά…</string>
     <string name="pd_dl_game_ready">Το RimWorld είναι έτοιμο για παιχνίδι</string>
     <string name="pd_dl_tap_to_play">Πάτα για να παίξεις</string>
+    <string name="pd_dl_paused">Η λήψη σταμάτησε προσωρινά</string>
+    <string name="pd_dl_paused_meta">Άνοιξε το Rimverse για να συνεχιστεί</string>
     <string name="pd_dl_mods">Λήψη mods</string>
     <string name="pd_dl_mods_ready">Τα mods είναι έτοιμα</string>
     <string name="pd_dl_installing">Τοποθέτηση στο παιχνίδι</string>

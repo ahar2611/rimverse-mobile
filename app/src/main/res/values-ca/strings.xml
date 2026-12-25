@@ -1236,10 +1236,12 @@
     <string name="pd_wb_add_both">Afegeix-los tots dos</string>
     <string name="pd_wb_add_all_n">Afegeix-los tots (%1$d)</string>
     <string name="pd_wb_add_collection_q">Vols afegir aquesta col·lecció?</string>
-    <string name="pd_wb_collection_meta">%1$d mods es baixen un darrere l\'altre.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. El que ja tens al dia s\'omet.</string>
     <string name="pd_wb_added_one">S\'ha afegit %1$s. A punt la pròxima vegada que juguis.</string>
     <string name="pd_wb_added_many">S\'han afegit %1$d mods. A punt la pròxima vegada que juguis.</string>
     <string name="pd_wb_added_off">Afegit. Activa\'l a Mods.</string>
+    <string name="pd_wb_current_n">Ja al dia: %1$d</string>
+    <string name="pd_wb_current_all">Ja ho tens tot, i al dia.</string>
     <string name="pd_wb_queued">Afegint %1$s…</string>
     <string name="pd_wb_steam_page">La pàgina del Workshop de Steam</string>
     <string name="pd_wb_mod_gone">Aquest mod ja no és al Workshop.</string>
@@ -1406,6 +1408,8 @@
     <string name="pd_dl_starting">Començant…</string>
     <string name="pd_dl_game_ready">RimWorld és a punt per jugar</string>
     <string name="pd_dl_tap_to_play">Toca per jugar</string>
+    <string name="pd_dl_paused">Baixada en pausa</string>
+    <string name="pd_dl_paused_meta">Obre Rimverse per continuar</string>
     <string name="pd_dl_mods">Baixant mods</string>
     <string name="pd_dl_mods_ready">Els mods són a punt</string>
     <string name="pd_dl_installing">Posant-los al joc</string>

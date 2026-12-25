@@ -29,8 +29,8 @@ android {
         targetSdk = 35
         // Betas: versionName "0.4.0-beta.N" with versionCode 400 + N; the full 0.4.0 then takes the
         // next multiple of 10 above them (410), so it installs over every beta (docs/RELEASING.md).
-        versionCode 404
-        versionName "0.4.0-beta.4"
+        versionCode 405
+        versionName "0.4.0-beta.5"
         // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 33 has
         // native multidex, but the build still needs this flag to split the dex.
         multiDexEnabled true
@@ -290,6 +290,7 @@ dependencies {
     // versions JavaSteam 1.8.0 was built against (gradle/libs.versions.toml). xz (1.9) is
     // already above; zstd-jni is only needed for the depot-download step (add later).
     implementation 'in.dragonbra:javasteam:1.8.0'
+    implementation 'com.squareup.okhttp3:okhttp:5.3.2'         // JavaSteam's own; named here to set how many requests go side by side
     implementation 'org.bouncycastle:bcprov-jdk18on:1.83'      // crypto provider JavaSteam needs
     implementation 'com.google.protobuf:protobuf-java:4.31.1'  // must match JavaSteam's protobuf
 

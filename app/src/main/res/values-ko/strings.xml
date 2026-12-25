@@ -1213,10 +1213,12 @@
     <string name="pd_wb_add_both">둘 다 추가</string>
     <string name="pd_wb_add_all_n">%1$d개 모두 추가</string>
     <string name="pd_wb_add_collection_q">이 컬렉션을 추가할까요?</string>
-    <string name="pd_wb_collection_meta">모드 %1$d개를 하나씩 차례로 다운로드해요.</string>
+    <string name="pd_wb_collection_meta">모드 %1$d개. 이미 최신인 모드는 건너뛰어요.</string>
     <string name="pd_wb_added_one">%1$s을(를) 추가했어요. 다음 플레이 때 준비돼요.</string>
     <string name="pd_wb_added_many">모드 %1$d개를 추가했어요. 다음 플레이 때 준비돼요.</string>
     <string name="pd_wb_added_off">추가했어요. 모드에서 켜세요.</string>
+    <string name="pd_wb_current_n">이미 최신: %1$d개</string>
+    <string name="pd_wb_current_all">이미 전부 있고, 최신이에요.</string>
     <string name="pd_wb_queued">%1$s 추가 중…</string>
     <string name="pd_wb_steam_page">Steam의 자체 창작마당 페이지</string>
     <string name="pd_wb_mod_gone">이 모드는 더 이상 창작마당에 없어요.</string>
@@ -1380,6 +1382,8 @@
     <string name="pd_dl_starting">시작 중…</string>
     <string name="pd_dl_game_ready">RimWorld를 플레이할 수 있어요</string>
     <string name="pd_dl_tap_to_play">눌러서 플레이</string>
+    <string name="pd_dl_paused">다운로드가 일시 중지됐어요</string>
+    <string name="pd_dl_paused_meta">Rimverse를 열면 이어서 진행돼요</string>
     <string name="pd_dl_mods">모드 다운로드 중</string>
     <string name="pd_dl_mods_ready">모드가 준비됐어요</string>
     <string name="pd_dl_installing">게임에 넣는 중</string>

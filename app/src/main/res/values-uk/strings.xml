@@ -1282,10 +1282,12 @@
     <string name="pd_wb_add_both">Додати обидва</string>
     <string name="pd_wb_add_all_n">Додати всі (%1$d)</string>
     <string name="pd_wb_add_collection_q">Додати цю колекцію?</string>
-    <string name="pd_wb_collection_meta">Модів: %1$d, завантажуються один за одним.</string>
+    <string name="pd_wb_collection_meta">Модів: %1$d. Те, що вже є й оновлене, пропускається.</string>
     <string name="pd_wb_added_one">Додано %1$s. Готово до наступної гри.</string>
     <string name="pd_wb_added_many">Додано модів: %1$d. Готово до наступної гри.</string>
     <string name="pd_wb_added_off">Додано. Увімкни його в «Модах».</string>
+    <string name="pd_wb_current_n">Уже оновлені: %1$d</string>
+    <string name="pd_wb_current_all">У тебе вже все є, і все оновлене.</string>
     <string name="pd_wb_queued">Додаємо %1$s…</string>
     <string name="pd_wb_steam_page">Власна сторінка Майстерні Steam</string>
     <string name="pd_wb_mod_gone">Цього мода більше немає в Майстерні.</string>
@@ -1458,6 +1460,8 @@
     <string name="pd_dl_starting">Починаємо…</string>
     <string name="pd_dl_game_ready">RimWorld готова до гри</string>
     <string name="pd_dl_tap_to_play">Натисни, щоб грати</string>
+    <string name="pd_dl_paused">Завантаження призупинено</string>
+    <string name="pd_dl_paused_meta">Відкрий Rimverse, щоб продовжити</string>
     <string name="pd_dl_mods">Завантаження модів</string>
     <string name="pd_dl_mods_ready">Моди готові</string>
     <string name="pd_dl_installing">Додаємо їх у гру</string>

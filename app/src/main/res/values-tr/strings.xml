@@ -1236,10 +1236,12 @@
     <string name="pd_wb_add_both">İkisini de ekle</string>
     <string name="pd_wb_add_all_n">%1$d modun hepsini ekle</string>
     <string name="pd_wb_add_collection_q">Bu koleksiyon eklensin mi?</string>
-    <string name="pd_wb_collection_meta">%1$d mod art arda inecek.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Zaten güncel olanlar atlanır.</string>
     <string name="pd_wb_added_one">%1$s eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_many">%1$d mod eklendi. Bir sonraki oyununda hazır.</string>
     <string name="pd_wb_added_off">Eklendi. Modlar\'dan aç.</string>
+    <string name="pd_wb_current_n">Zaten güncel: %1$d</string>
+    <string name="pd_wb_current_all">Hepsi zaten sende var ve güncel.</string>
     <string name="pd_wb_queued">%1$s ekleniyor…</string>
     <string name="pd_wb_steam_page">Steam\'in kendi Atölye sayfası</string>
     <string name="pd_wb_mod_gone">Bu mod artık Atölye\'de yok.</string>
@@ -1406,6 +1408,8 @@
     <string name="pd_dl_starting">Başlıyor…</string>
     <string name="pd_dl_game_ready">RimWorld oynamaya hazır</string>
     <string name="pd_dl_tap_to_play">Oynamak için dokun</string>
+    <string name="pd_dl_paused">İndirme duraklatıldı</string>
+    <string name="pd_dl_paused_meta">Devam etmek için Rimverse\'ü aç</string>
     <string name="pd_dl_mods">Modlar indiriliyor</string>
     <string name="pd_dl_mods_ready">Modlar hazır</string>
     <string name="pd_dl_installing">Oyuna yerleştiriliyor</string>

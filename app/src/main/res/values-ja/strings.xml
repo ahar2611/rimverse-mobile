@@ -1213,10 +1213,12 @@
     <string name="pd_wb_add_both">両方追加</string>
     <string name="pd_wb_add_all_n">%1$d 個すべて追加</string>
     <string name="pd_wb_add_collection_q">このコレクションを追加しますか?</string>
-    <string name="pd_wb_collection_meta">%1$d 個の Mod を順番にダウンロードします。</string>
+    <string name="pd_wb_collection_meta">Mod %1$d 個。最新のものがすでにある Mod は飛ばします。</string>
     <string name="pd_wb_added_one">%1$s を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_many">%1$d 個の Mod を追加しました。次のプレイで使えます。</string>
     <string name="pd_wb_added_off">追加しました。Mod 画面でオンにしてください。</string>
+    <string name="pd_wb_current_n">すでに最新: %1$d 個</string>
+    <string name="pd_wb_current_all">すべて追加済みで、最新です。</string>
     <string name="pd_wb_queued">%1$s を追加中…</string>
     <string name="pd_wb_steam_page">Steam 自身の Workshop ページ</string>
     <string name="pd_wb_mod_gone">この Mod はもう Workshop にありません。</string>
@@ -1380,6 +1382,8 @@
     <string name="pd_dl_starting">開始中…</string>
     <string name="pd_dl_game_ready">RimWorld をプレイできます</string>
     <string name="pd_dl_tap_to_play">タップしてプレイ</string>
+    <string name="pd_dl_paused">ダウンロードを一時停止しました</string>
+    <string name="pd_dl_paused_meta">Rimverse を開くと続きます</string>
     <string name="pd_dl_mods">Mod をダウンロード中</string>
     <string name="pd_dl_mods_ready">Mod の準備ができました</string>
     <string name="pd_dl_installing">ゲームに配置中</string>

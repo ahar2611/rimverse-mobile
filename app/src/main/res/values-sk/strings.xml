@@ -1282,10 +1282,12 @@
     <string name="pd_wb_add_both">Pridať oba</string>
     <string name="pd_wb_add_all_n">Pridať všetky (%1$d)</string>
     <string name="pd_wb_add_collection_q">Pridať túto kolekciu?</string>
-    <string name="pd_wb_collection_meta">Módov: %1$d, sťahujú sa jeden po druhom.</string>
+    <string name="pd_wb_collection_meta">Módov: %1$d. Čo už máš a je aktuálne, sa preskočí.</string>
     <string name="pd_wb_added_one">Pridané %1$s. Pripravené na ďalšie hranie.</string>
     <string name="pd_wb_added_many">Pridané módy: %1$d. Pripravené na ďalšie hranie.</string>
     <string name="pd_wb_added_off">Pridané. Zapni ho v Módoch.</string>
+    <string name="pd_wb_current_n">Už aktuálne: %1$d</string>
+    <string name="pd_wb_current_all">Všetko už máš a je to aktuálne.</string>
     <string name="pd_wb_queued">Pridávanie %1$s…</string>
     <string name="pd_wb_steam_page">Vlastná stránka Workshopu na Steame</string>
     <string name="pd_wb_mod_gone">Tento mód už vo Workshope nie je.</string>
@@ -1458,6 +1460,8 @@
     <string name="pd_dl_starting">Začíname…</string>
     <string name="pd_dl_game_ready">RimWorld je pripravený na hranie</string>
     <string name="pd_dl_tap_to_play">Ťukni a hraj</string>
+    <string name="pd_dl_paused">Sťahovanie pozastavené</string>
+    <string name="pd_dl_paused_meta">Otvor Rimverse a bude pokračovať</string>
     <string name="pd_dl_mods">Sťahovanie módov</string>
     <string name="pd_dl_mods_ready">Módy sú pripravené</string>
     <string name="pd_dl_installing">Dávame ich do hry</string>
