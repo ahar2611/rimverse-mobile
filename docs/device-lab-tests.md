@@ -19,7 +19,8 @@ Only in Rimverse Test (`-PtestApp=true`): `TestLoopActivity` answers Test Lab's 
 `/data/local/tmp/rimverse-game.zip` into the app, opens the newest save in it, plays 180 seconds (1x, 3x,
 3x zoomed out; `TestRun`) and closes the game. Then it starts the game once more with the same save, for 60
 seconds: the first start after an install writes files that later ones only read, so the second is what players
-mostly see. The result file holds both, each with its whole Player.log. One line a second goes to the log (tag `RimverseTest`) and into
+mostly see. The result file holds both, each with its memory.log (what the memory
+was made of, and what the clean-ups in the background gave back) and its whole Player.log. One line a second goes to the log (tag `RimverseTest`) and into
 the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
 
     gcloud firebase test android run --type game-loop --app Rimverse-Test-<version>.apk \

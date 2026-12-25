@@ -248,6 +248,7 @@ public final class TestLoopActivity extends Activity {
         add(s, "every second", TestRun.file(this), 200_000);
         add(s, "session", new File(getFilesDir(), "device-results/session.json"), 20_000);
         add(s, "memory and screens", GameTrail.file(this), 40_000);
+        add(s, "memory.log", new File(game, ClrActivity.MEMORY_FILE), 200_000);
         add(s, "dotnet.log", new File(game, "dotnet.log"), 1_000_000);
         add(s, "Player.log", new File(game,
                 "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"), 1_000_000);
@@ -257,7 +258,7 @@ public final class TestLoopActivity extends Activity {
     /** The short part in the phone's log too, which a lab always keeps (the seconds are there already). */
     private static void toLog(int start, String all) {
         Log.i(TAG, "| start " + start);
-        int from = all.indexOf("== session"), end = all.indexOf("== dotnet.log", from);
+        int from = all.indexOf("== session"), end = all.indexOf("== memory.log", from);
         for (String l : all.substring(from, end).split("\n"))
             for (int i = 0; i < l.length(); i += 3000) Log.i(TAG, "| " + l.substring(i, Math.min(l.length(), i + 3000)));
     }
