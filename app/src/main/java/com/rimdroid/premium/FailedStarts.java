@@ -67,8 +67,8 @@ final class FailedStarts {
 
     int count;
     boolean lightWorked, lightFailed;
-    /** What the count is for: another version of the app or the game, or another mod list, starts a fresh one. */
-    String of;
+    /** What the count is for: the app, the game build and the game copy, and the same with its mod list. */
+    String game, of;
 
     static FailedStarts read(String json) {
         FailedStarts s = new FailedStarts();
@@ -78,6 +78,7 @@ final class FailedStarts {
             s.lightWorked = o.get("worked").getAsBoolean();
             s.lightFailed = o.get("failed").getAsBoolean();
             if (o.has("of")) s.of = o.get("of").getAsString();
+            if (o.has("game")) s.game = o.get("game").getAsString();
         } catch (RuntimeException ignored) { }   // none yet
         return s;
     }
@@ -88,13 +89,24 @@ final class FailedStarts {
         o.addProperty("worked", lightWorked);
         o.addProperty("failed", lightFailed);
         if (of != null) o.addProperty("of", of);
+        if (game != null) o.addProperty("game", game);
         return o.toString();
     }
 
-    /** Play. {@code of}: the app, the game build and the player's own mod list. */
-    void starting(String of) {
+    /**
+     * Play. Another version of the app or the game starts a fresh count. Another mod list doesn't: taking a few
+     * mods out is what people try first, and a 4 GB phone was closed with 74, then 70, then 66 mods on Dec 25
+     * without ever being offered the light start. Only when that failed too, other mods are worth a fresh look.
+     *
+     * @param game the app, the game build and the game copy
+     * @param of the same and the player's own mod list
+     */
+    void starting(String game, String of) {
         if (of.equals(this.of)) return;
+        boolean same = game.equals(this.game);
+        this.game = game;
         this.of = of;
+        if (same && !lightFailed) return;
         count = 0;
         lightWorked = lightFailed = false;
     }
