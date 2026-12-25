@@ -942,6 +942,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // DOTNET_TC_CallCountingDelayMs=64 in the environment field brings the wait back.
             android.system.Os.setenv("DOTNET_TC_CallCountingDelayMs", "0", true);
             android.system.Os.setenv("DOTNET_TC_CallCountThreshold", "64", true);
+            // Which small methods the mods change: our mod writes them down when loading is over, and the start hook keeps
+            // .NET from building those into other code (tools/rimworld17/clrhooks/SmallMethods.cs). In the cache folder,
+            // without it one start is a little longer. RIMVERSE_SMALL_METHODS=0 in the environment field turns it off.
+            android.system.Os.setenv("RIMVERSE_SMALL_METHODS", new java.io.File(getCacheDir(), "small-methods.txt").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
