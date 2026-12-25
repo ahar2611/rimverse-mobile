@@ -3,14 +3,14 @@
 // .NET compiles a busy method three times: quickly, then once more with counters in it to see how it is used, and
 // only then well. All of that starts over with every start of the game, and it falls into the loading and
 // into the first minutes on the map. Our own build of .NET (tools/dotnet-runtime, patch 4) writes the measurements
-// into a file when it is asked to, and at the next start a method that is in the file skips the middle step. .NET
+// into a file when it is asked to, and at the next start a method that was done skips the middle step. .NET
 // can't ask itself: on Android a game ends without a word, and only we know when there is time.
 //
 // So: two minutes after a load, then every five minutes, and when the player leaves the game, each time only when
 // enough new methods were measured since the last file.
 //
-// In the cloud with a big colony and five expansions (2026-12-25): ready to play after 24 s
-// instead of 28, and 11 frames over 30 ms instead of 22 in the first 30 s on the map. The file has 0.5 MB.
+// In the cloud with a big colony and five expansions (2026-12-25): ready to play after 20 to 22 s instead of 25 to 27,
+// and the play at 3x is as fast. The file has 1 MB.
 // The launcher names the file in DOTNET_PgoKeepPath (KeptProfile.java there) and drops it after a crash.
 // RIMVERSE_KEEP_PROFILE=0 (or "keptprofile" in the phone list) turns it off.
 using System;

@@ -25,8 +25,8 @@ The app needs Android 13, so it can use the fast way:
   thread goes on without. Microsoft fixed the same for .NET 11
   ([dotnet/runtime#125361](https://github.com/dotnet/runtime/pull/125361)), not for .NET 10.
 - `patches/0004`: .NET measures how busy code is used before it compiles the good version of it (dynamic PGO), and
-  forgets all of it when the game ends. With `DOTNET_PgoKeepPath=<file>` it keeps the measurements: a method that is
-  in the file skips the version with the counters. See below.
+  forgets all of it when the game ends. With `DOTNET_PgoKeepPath=<file>` it keeps the measurements: a method that made
+  it to the good version in an earlier game skips the one with the counters. See below.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
@@ -36,8 +36,11 @@ The app needs Android 13, so it can use the fast way:
 text (52 MB for a big colony), only when a program ends properly, which a game on Android never does, and reading it
 turns the measuring off. `patches/0004` adds one file, `pgokeep.cpp`, and a few lines where it is asked:
 
-- The file has the counters of every method that made it to the good version, with its types as numbers: 0.5 MB for
-  the same colony. It is read in one piece at the start. Damaged, or from another build of these libraries: ignored.
+- The file has the counters of every method that was measured, with its types as numbers: 1 MB for the same colony.
+  It is read in one piece at the start. Damaged, or from another build of these libraries: ignored.
+- Only a method that made it to the good version skips the measuring. The others are mostly small ones whose callers
+  were compiled well first and took them in. What was counted in them is used for those callers, as in the first
+  run, and they are measured again on their own.
 - A method is the same one when its assembly (MVID and size), its token and its type arguments are the same, so an
   update of the game or of a mod drops only what it changed.
 - Types are looked up when a method needs them, and only in assemblies that are loaded already: which mod loads when
@@ -58,6 +61,7 @@ in the package's `.nuspec`). If a patch no longer fits, the build stops.
 ## Checking
 
 `check/run-on-phone.sh` compares both builds on a phone without the game: per-thread values in many threads, and times
-of the runtime's small jobs.
+of the runtime's small jobs. `check.dll <report> <name> keep` with `DOTNET_PgoKeepPath` set is the check for the kept
+measurements: the sum must be the same in every run, and from the second one on fewer methods are compiled.
 
 The runtime is MIT licensed, © .NET Foundation and contributors; so are the patches.

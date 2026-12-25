@@ -100,10 +100,18 @@ diff --git a/src/coreclr/vm/pgo.h b/src/coreclr/vm/pgo.h
  
  public:
  
+@@ -212,6 +214,7 @@ private:
+ class LoaderAllocatorPgoManager : public PgoManager
+ {
+     friend class PgoManager;
++    friend class PgoKeep;
+     Crst m_lock;
+     PtrSHash<PgoManager::HeaderList, MethodDesc*> m_pgoDataLookup;
+ 
 diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 --- /dev/null
 +++ b/src/coreclr/vm/pgokeep.cpp
-@@ -0,0 +1,864 @@
+@@ -0,0 +1,917 @@
 +// Licensed to the .NET Foundation under one or more agreements.
 +// The .NET Foundation licenses this file to you under the MIT license.
 +
@@ -118,9 +126,13 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +//               Vector        element type
 +//               Array         element type, rank
 +//               Method        module, row in its method table, declaring type, number of arguments, the arguments
-+//   methods   module, row, 1 or 0 for generic, the stable hash if so (4 bytes), age (1 byte), size of the rest,
-+//             size of the schema, the schema as PgoManager keeps it in memory, then what was measured. Handles are
++//   methods   module, row, flags, the stable hash if it is generic (4 bytes), age (1 byte), how much was counted,
++//             size of the rest, size of the schema, the schema as PgoManager keeps it in memory, then what was measured. Handles are
 +//             written as (type, how often) pairs: of the 32 places of a histogram most hold the same type.
++//
++// A method is "ready" once its optimized version was compiled from these measurements. The others matter too: most are
++// small ones whose callers were optimized first and took them in, so they were never called often enough themselves. In
++// the next run the callers need what was measured in them, but they are measured again on their own.
 +//
 +// It is read in one piece at startup and stays as it is. Types are looked up when the JIT asks for a method that names
 +// them, and only in assemblies that are loaded already: this must not be the reason why an assembly is loaded.
@@ -142,13 +154,14 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +    typedef ICorJitInfo::PgoInstrumentationKind Kind;
 +
 +    const uint32_t FileMagic = 0x4B474F50;       // "POGK"
-+    const uint32_t FileFormat = 1;
++    const uint32_t FileFormat = 2;
 +    const uint32_t FileSizeMax = 32 << 20;
 +    const uint32_t DataSizeMax = 4 << 20;        // of one method in memory
 +    const uint32_t ItemsMax = 200 * 1000;
 +    const uint32_t ArgumentsMax = 32;
 +    const uint8_t  AgeMax = 10;                  // a method not asked for in this many saves is left out
 +
++    enum MethodFlags : uint8_t { Generic = 1, Ready = 2 };
 +    enum TypeKind : uint8_t { Definition = 1, Instance, Vector, Array, Method };
 +
 +    // How a histogram names a type: these two, or the place in the list of types + HandleFirst.
@@ -270,7 +283,8 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +    struct KeptMethod
 +    {
 +        uint32_t module, row, hash, data, size;  // data = where in s_methodBytes
-+        uint8_t  generic, age;
++        uint32_t counted;
++        uint8_t  flags, age;
 +        Volatile<uint8_t> asked;                 // the JIT or the tiering wanted it in this run
 +    };
 +
@@ -363,7 +377,7 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +        for (uint32_t at = TableHash(module, row, hash) & s_tableMask; s_table[at] != 0; at = (at + 1) & s_tableMask)
 +        {
 +            KeptMethod* m = &s_methods[s_table[at] - 1];
-+            if (m->row == row && m->module == module && m->hash == hash && (m->generic != 0) == generic) return m;
++            if (m->row == row && m->module == module && m->hash == hash && ((m->flags & Generic) != 0) == generic) return m;
 +        }
 +        return NULL;
 +    }
@@ -504,14 +518,15 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +            KeptMethod* m = &s_methods[i];
 +            m->module = methods.Number();
 +            m->row = methods.Number();
-+            m->generic = methods.Byte();
++            m->flags = methods.Byte();
 +            m->hash = 0;
-+            if (m->generic != 0)
++            if ((m->flags & Generic) != 0)
 +            {
 +                const uint8_t* hash = methods.Bytes(sizeof(uint32_t));
 +                if (hash != NULL) memcpy(&m->hash, hash, sizeof(uint32_t));
 +            }
 +            m->age = methods.Byte();
++            m->counted = methods.Number();
 +            m->size = methods.Number();
 +            m->data = (uint32_t)(methods.At() - s_methodBytes);
 +            m->asked = 0;
@@ -527,6 +542,25 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +        s_typeCount = header.types;
 +        s_methodCount = header.methods;
 +        return true;
++    }
++
++    // How often its blocks and edges were passed, all together.
++    uint32_t Counted(const uint8_t* data, StackSArray<Schema>& schemas)
++    {
++        LIMITED_METHOD_CONTRACT;
++
++        uint64_t counted = 0;
++        for (COUNT_T s = 0; s < schemas.GetCount(); s++)
++        {
++            const Schema& schema = schemas[s];
++            Kind kind = schema.InstrumentationKind;
++            for (int32_t i = 0; i < schema.Count; i++)
++            {
++                if (kind == Kind::BasicBlockIntCount || kind == Kind::EdgeIntCount) counted += VolatileLoadWithoutBarrier((uint32_t*)(data + schema.Offset) + i);
++                else if (kind == Kind::BasicBlockLongCount || kind == Kind::EdgeLongCount) counted += VolatileLoadWithoutBarrier((uint64_t*)(data + schema.Offset) + i);
++            }
++        }
++        return counted > UINT32_MAX ? UINT32_MAX : (uint32_t)counted;
 +    }
 +
 +    // ---- writing ----
@@ -665,8 +699,7 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +        }
 +    };
 +
-+    // What is measured by now goes to the JIT for good, so only what was enough for the optimized version is kept.
-+    bool IsMeasured(MethodDesc* pMD)
++    bool IsReady(MethodDesc* pMD)
 +    {
 +        STANDARD_VM_CONTRACT;
 +
@@ -678,7 +711,7 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +    }
 +
 +    // Schema and measurements of one method. False when there is something in it that can't be written.
-+    bool WriteMethod(const PgoManager::Header& header, Lists& lists, Writer& w)
++    bool WriteMethod(const PgoManager::Header& header, Lists& lists, Writer& w, uint32_t* pCounted)
 +    {
 +        STANDARD_VM_CONTRACT;
 +
@@ -687,6 +720,7 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +        if (!ReadInstrumentationSchemaWithLayoutIntoSArray(data, header.SchemaSizeMax(), header.countsOffset, &schemas) || schemas.GetCount() == 0)
 +            return false;
 +
++        *pCounted = Counted(data, schemas);
 +        w.Number((uint32_t)header.SchemaSizeMax());
 +        w.Bytes(data, (uint32_t)header.SchemaSizeMax());
 +        for (COUNT_T s = 0; s < schemas.GetCount(); s++)
@@ -730,13 +764,14 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +        return true;
 +    }
 +
-+    void WriteKey(Writer& w, uint32_t module, uint32_t row, bool generic, uint32_t hash, uint8_t age, uint32_t size)
++    void WriteKey(Writer& w, uint32_t module, uint32_t row, uint8_t flags, uint32_t hash, uint8_t age, uint32_t counted, uint32_t size)
 +    {
 +        w.Number(module);
 +        w.Number(row);
-+        w.Byte(generic ? 1 : 0);
-+        if (generic) w.Bytes(&hash, sizeof(hash));
++        w.Byte(flags);
++        if ((flags & Generic) != 0) w.Bytes(&hash, sizeof(hash));
 +        w.Byte(age);
++        w.Number(counted);
 +        w.Number(size);
 +    }
 +
@@ -820,9 +855,26 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +    STANDARD_VM_CONTRACT;
 +
 +    KeptMethod* m = FindMethod(pMD);
-+    if (m == NULL) return false;
++    if (m == NULL || (m->flags & Ready) == 0) return false;
 +    m->asked = 1;
 +    return true;
++}
++
++// What this run has counted in the method so far.
++uint32_t PgoKeep::CountedNow(MethodDesc* pMD)
++{
++    STANDARD_VM_CONTRACT;
++
++    LoaderAllocatorPgoManager* pManager = (LoaderAllocatorPgoManager*)pMD->GetLoaderAllocator()->GetPgoManager();
++    if (pManager == NULL) return 0;
++    PgoManager::HeaderList* found;
++    {
++        CrstHolder lock(&pManager->m_lock);
++        found = pManager->m_pgoDataLookup.Lookup(pMD);
++    }
++    StackSArray<Schema> schemas;
++    if (found == NULL || !ReadInstrumentationSchemaWithLayoutIntoSArray(found->header.GetData(), found->header.SchemaSizeMax(), found->header.countsOffset, &schemas)) return 0;
++    return Counted(found->header.GetData(), schemas);
 +}
 +
 +HRESULT PgoKeep::Get(MethodDesc* pMD, BYTE** pAllocatedData, Schema** ppSchema, UINT32* pCountSchemaItems,
@@ -833,6 +885,7 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +    KeptMethod* m = FindMethod(pMD);
 +    if (m == NULL) return E_NOTIMPL;
 +    m->asked = 1;
++    if ((m->flags & Ready) == 0 && CountedNow(pMD) >= m->counted) return E_NOTIMPL;
 +
 +    Reader r(s_methodBytes + m->data, m->size);
 +    uint32_t schemaSize = r.Number();
@@ -912,29 +965,37 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +            return true;
 +        });
 +
-+        // The ones to write, moved to the front.
-+        COUNT_T added = 0;
++        // Only when enough of them are ready that weren't before.
++        COUNT_T ready = 0;
 +        for (COUNT_T i = 0; i < measured.GetCount(); i++)
 +        {
 +            MethodDesc* pMD = measured[i]->header.method;
-+            if (FindMethod(pMD) == NULL && IsMeasured(pMD)) measured[added++] = measured[i];
++            KeptMethod* m = FindMethod(pMD);
++            if ((m == NULL || (m->flags & Ready) == 0) && IsReady(pMD)) ready++;
 +        }
 +
 +        result = 0;
-+        if (added > s_added && (int)(added - s_added) >= minimumNew)
++        if (ready > s_added && (int)(ready - s_added) >= minimumNew)
 +        {
 +            Lists lists;
 +            Writer methods, one;
 +            uint32_t count = 0;
-+            for (COUNT_T i = 0; i < added; i++)
++            NewArrayHolder<bool> replaced = new bool[s_methodCount + 1];
++            memset(replaced, 0, s_methodCount + 1);
++            for (COUNT_T i = 0; i < measured.GetCount(); i++)
 +            {
 +                const PgoManager::Header& header = measured[i]->header;
 +                MethodDesc* pMD = header.method;
-+                uint32_t module = lists.ModuleAt(pMD->GetModule());
++                KeptMethod* m = FindMethod(pMD);
++                if (m != NULL && (m->flags & Ready) != 0) continue;
++                uint8_t flags = IsReady(pMD) ? Ready : 0;
++                uint32_t module = lists.ModuleAt(pMD->GetModule()), counted = 0;
 +                one.Clear();
-+                if (module == 0 || !WriteMethod(header, lists, one)) continue;
-+                bool generic = pMD->HasClassOrMethodInstantiation();
-+                WriteKey(methods, module - 1, RidFromToken(pMD->GetMemberDef()), generic, generic ? (uint32_t)pMD->GetStableHash() : 0, 0, one.Size());
++                if (module == 0 || !WriteMethod(header, lists, one, &counted)) continue;
++                if (flags == 0 && counted <= (m == NULL ? 0 : m->counted)) continue;
++                if (m != NULL) replaced[m - s_methods] = true;
++                if (pMD->HasClassOrMethodInstantiation()) flags |= Generic;
++                WriteKey(methods, module - 1, RidFromToken(pMD->GetMemberDef()), flags, (flags & Generic) != 0 ? (uint32_t)pMD->GetStableHash() : 0, 0, counted, one.Size());
 +                methods.Bytes(one.Data(), one.Size());
 +                count++;
 +            }
@@ -942,13 +1003,13 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 +            {
 +                KeptMethod* m = &s_methods[i];
 +                uint8_t age = m->asked ? 0 : m->age + 1;
-+                if (age > AgeMax) continue;
-+                WriteKey(methods, m->module, m->row, m->generic != 0, m->hash, age, m->size);
++                if (replaced[i] || age > AgeMax) continue;
++                WriteKey(methods, m->module, m->row, m->flags, m->hash, age, m->counted, m->size);
 +                methods.Bytes(s_methodBytes + m->data, m->size);
 +                count++;
 +            }
 +            result = WriteFile(s_path, lists, methods, count) ? (int)count : -3;
-+            if (result > 0) s_added = added;
++            if (result > 0) s_added = ready;
 +        }
 +    }
 +    EX_CATCH
@@ -971,7 +1032,7 @@ diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
 diff --git a/src/coreclr/vm/pgokeep.h b/src/coreclr/vm/pgokeep.h
 --- /dev/null
 +++ b/src/coreclr/vm/pgokeep.h
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,48 @@
 +// Licensed to the .NET Foundation under one or more agreements.
 +// The .NET Foundation licenses this file to you under the MIT license.
 +
@@ -983,10 +1044,13 @@ diff --git a/src/coreclr/vm/pgokeep.h b/src/coreclr/vm/pgokeep.h
 +// PgoKeep keeps what dynamic PGO measured in one run for the next one.
 +//
 +// Dynamic PGO measures every hot method anew at each start: a second, instrumented version is compiled, runs 30 times,
-+// and only then comes the optimized one. With DOTNET_PgoKeepPath=<file> a method that an earlier run has measured goes
-+// straight to its optimized version, compiled with those measurements. All others are measured as usual, and
-+// rimverse_pgo_keep() adds them to the file. DOTNET_WritePGOData can't do that: it writes text (50 MB for a big game),
-+// only at a clean exit, and reading it turns the measuring off.
++// and only then comes the optimized one. With DOTNET_PgoKeepPath=<file> a method that was optimized in an earlier run goes
++// straight to its optimized version, compiled with the measurements of that run. All others are measured as usual, and
++// rimverse_pgo_keep() adds them to the file. The file also has what was counted in methods that were not optimized
++// themselves: callers that inline them want to know it. Such a method is still measured on its own.
++//
++// DOTNET_WritePGOData can't do that: it writes text (50 MB for a big game), only at a clean exit, and reading it turns
++// the measuring off.
 +//
 +// A method counts as the same one when its assembly (MVID and size), its token and its type arguments are the same.
 +class PgoKeep
@@ -997,7 +1061,7 @@ diff --git a/src/coreclr/vm/pgokeep.h b/src/coreclr/vm/pgokeep.h
 +
 +    static bool IsEnabled() { LIMITED_METHOD_CONTRACT; return s_path != NULL; }
 +
-+    // Whether an earlier run has measured this method.
++    // Whether an earlier run has measured this method well enough to skip the instrumented version.
 +    static bool Has(MethodDesc* pMD);
 +
 +    // The measurements in the shape the JIT wants them. The caller frees *pAllocatedData.
@@ -1009,6 +1073,9 @@ diff --git a/src/coreclr/vm/pgokeep.h b/src/coreclr/vm/pgokeep.h
 +    static int Save(int minimumNew);
 +
 +private:
++    // How much this run has counted in the method so far.
++    static uint32_t CountedNow(MethodDesc* pMD);
++
 +    static char* s_path;
 +};
 +
