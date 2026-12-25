@@ -147,6 +147,16 @@ public final class PerfPreset {
         public int state() { return hot ? EASE_HOT : battery ? EASE_BATTERY : EASE_NONE; }
     }
 
+    /**
+     * Whether the game runs below the preset's own frame rate and why, for {@link DeviceResults.Session}.
+     * {@code target} is the frame rate asked for now, {@code own} the preset's (0 = no cap). Battery eased off
+     * is still Battery, and a screen that can't go below the preset's rate isn't slower while paused.
+     */
+    public static int ranAt(boolean pausedSlow, boolean easedOff, int target, int own) {
+        if (!pausedSlow && !easedOff || own > 0 && target >= own) return DeviceResults.Session.OWN;
+        return easedOff ? DeviceResults.Session.EASED : DeviceResults.Session.PAUSED;
+    }
+
     /** What a preset asks of the game and the screen. */
     public static final class Plan {
         /** Frame-rate cap, 0 = as fast as the screen goes. */
