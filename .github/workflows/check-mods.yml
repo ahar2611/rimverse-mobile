@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: pack35, script: lpack, run: "51784643543", steps: "all", api: "35" }
+          - { part: lightmods, script: lightmods, run: "51823061295", steps: "all", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
