@@ -262,6 +262,37 @@ public final class DotnetEngine {
         return true;
     }
 
+    /** An IL-only assembly marked "32-bit only" becomes one for any CPU (same length, one flag). */
+    private static void allow64Bit(File f) {
+        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw")) {
+            if (raf.length() < 512) return;
+            byte[] head = new byte[4096];
+            raf.readFully(head, 0, (int) Math.min(head.length, raf.length()));
+            int at = only32BitFlags(head);
+            if (at < 0) return;
+            raf.seek(at);
+            raf.write(new byte[] { (byte) (head[at] & ~0x02), head[at + 1], (byte) (head[at + 2] & ~0x02) });
+            Log.i(TAG, f.getPath() + ": no longer marked 32-bit only (IL only)");
+        } catch (IOException e) {
+            Log.w(TAG, "cannot check " + f.getName() + " for 32-bit only: " + e);
+        }
+    }
+
+    /** Where the flags of an IL-only PE32 assembly marked 32BITREQUIRED are (CLI header), or -1 if it is not one. */
+    static int only32BitFlags(byte[] head) {
+        if (head.length < 512 || head[0] != 'M' || head[1] != 'Z') return -1;
+        int pe = le32(head, 0x3c);
+        if (pe < 0 || pe + 24 + 224 > head.length) return -1;
+        if (le16(head, pe + 4) != 0x14c || le16(head, pe + 24) != 0x10b) return -1;   // i386, PE32
+        int cliRva = le32(head, pe + 24 + 96 + 14 * 8);
+        if (cliRva == 0) return -1;                                 // native, not .NET
+        int cli = rvaToOffset(head, pe, cliRva);
+        if (cli < 0 || cli + 72 > head.length) return -1;
+        int flags = le32(head, cli + 16);
+        if ((flags & 1) == 0 || (flags & 2) == 0 || le32(head, cli + 64) != 0) return -1;   // IL only, 32-bit only, no ReadyToRun
+        return cli + 16;
+    }
+
     /** Where the machine field of an IL-only AMD64 PE32+ assembly is, or -1 if it is not one. */
     private static int x64Machine(byte[] head) {
         if (head.length < 512 || head[0] != 'M' || head[1] != 'Z') return -1;
@@ -287,6 +318,8 @@ public final class DotnetEngine {
      * <li>x64-marked IL-only assemblies (CameraPlus and others) are retargeted like the game's own:
      *   stock .NET refuses them on ARM64 ("assembly architecture is not compatible"); the game's
      *   runtime has a switch for it (WaylithClr.LaxAssemblyArchitecture).</li>
+     * <li>IL-only assemblies marked "32-bit only" (EPOE-Forked's EPIA.dll) lose that mark: every
+     *   64-bit .NET refuses them, though their IL runs on any CPU (2026-12-24).</li>
      * <li>MonoMod inside Lib.Harmony (and any MonoMod*.dll) takes the existence of
      *   /system/build.prop as "Android", for which MonoMod.Core has no platform
      *   (PlatformTriple.CreateCurrentSystem: NotImplementedException) — so Harmony could patch
@@ -315,6 +348,7 @@ public final class DotnetEngine {
             try {
                 String n = f.getName();
                 retargetX64(f, false);
+                allow64Bit(f);
                 boolean read = n.equals("0Harmony.dll") || n.startsWith("MonoMod") ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
                 resealLunar(f, mods);
                 if (!read) return;   // couldn't be read or written: try again next time
