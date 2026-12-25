@@ -14,8 +14,10 @@
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 #include <vulkan/vulkan.h>
 
 #include <algorithm>
@@ -33,6 +35,9 @@
 #define VMA_ASSERT(expr)
 #define VMA_CALL_PRE __attribute__((visibility("default")))
 #define vmaCreateAllocator vmaCreateAllocator_impl
+#define vmaDestroyAllocator vmaDestroyAllocator_impl
+#define vmaCreatePool vmaCreatePool_impl
+#define vmaDestroyPool vmaDestroyPool_impl
 #define vmaCreateImage vmaCreateImage_impl
 #define vmaCreateDedicatedImage vmaCreateDedicatedImage_impl
 #define vmaAllocateMemoryForImage vmaAllocateMemoryForImage_impl
@@ -42,6 +47,7 @@
 #define vmaAllocateMemoryForBuffer vmaAllocateMemoryForBuffer_impl
 #define vmaAllocateMemory vmaAllocateMemory_impl
 #define vmaAllocateDedicatedMemory vmaAllocateDedicatedMemory_impl
+#define vmaAllocateMemoryPages vmaAllocateMemoryPages_impl
 #define vmaDestroyImage vmaDestroyImage_impl
 #define vmaDestroyBuffer vmaDestroyBuffer_impl
 #define vmaFreeMemory vmaFreeMemory_impl
@@ -49,6 +55,9 @@
 #include "vk_mem_alloc.h"
 #include "../memfile/rd_memfile.h"
 #undef vmaCreateAllocator
+#undef vmaDestroyAllocator
+#undef vmaCreatePool
+#undef vmaDestroyPool
 #undef vmaCreateImage
 #undef vmaCreateDedicatedImage
 #undef vmaAllocateMemoryForImage
@@ -58,12 +67,125 @@
 #undef vmaAllocateMemoryForBuffer
 #undef vmaAllocateMemory
 #undef vmaAllocateDedicatedMemory
+#undef vmaAllocateMemoryPages
 #undef vmaDestroyImage
 #undef vmaDestroyBuffer
 #undef vmaFreeMemory
 
 #define API extern "C" __attribute__((visibility("default")))
 #define TAG "RimDroid/vma"
+
+// ---- what the game asks for ---------------------------------------------------------------------------
+//
+// The game's VmaAllocationCreateInfo (48 bytes, builds 5028 and 5041) ends before minAlignment, which VMA 3.4.0
+// added. Read from the game's struct, that was whatever the stack held behind it. With a pointer there, hardly any
+// block had a fitting place and nearly every picture took a new one: up to 12 GB taken for 0.4 GB in use, in about
+// every second start on emulators. With all bits set, a buffer was put on top of others in use, and the game
+// crashed (both seen on a computer, 2026-12-24). So only what the game's struct has is read.
+struct Asked : VmaAllocationCreateInfo {
+    explicit Asked(const VmaAllocationCreateInfo* game) : VmaAllocationCreateInfo() {
+        static_assert(offsetof(VmaAllocationCreateInfo, minAlignment) == 48, "the game's struct has 48 bytes");
+        memcpy((void*)this, game, offsetof(VmaAllocationCreateInfo, minAlignment));
+    }
+};
+
+// ---- less memory taken and not used -------------------------------------------------------------------
+//
+// Memory is taken from the driver in blocks, and a block goes back only once nothing is left in it. The engine
+// keeps a pool of 64 MB blocks for everything up to 32 MB (the rest is in VMA's own blocks of 256 MB), and puts
+// pictures, which stay, side by side with the upload buffers they come from, one for each level of a picture
+// and gone a moment later. After a load 180 to 310 MB stayed taken and empty for good: 1050 MB for 841 on a
+// Galaxy A15, 1204 for 968 on a moto g04 with 4 GB, where Android closed the game while loading (Test Lab,
+// 2026-12-23/24). Hence blocks of 16 MB, with memory of its own for whatever is over half of that, and upload
+// buffers in blocks of their own, which are empty and given back when the load is over.
+// RIMVERSE_GPU_BLOCKS=0 is the old way.
+
+namespace {
+
+bool smallBlocks() {
+    static const bool on = [] { const char* e = getenv("RIMVERSE_GPU_BLOCKS"); return !(e && e[0] == '0'); }();
+    return on;
+}
+
+const VkDeviceSize BLOCK = 16ull << 20, UPLOAD_MAX = 8ull << 20;
+PFN_vkGetDeviceMemoryCommitment g_commitment;   // how much of an on-demand piece of memory the driver has taken
+
+struct UploadPool { VmaAllocator allocator; VmaAllocationCreateInfo wanted; VmaPool pool; };
+std::mutex g_poolMu;
+std::vector<UploadPool> g_pools;          // one, or a few: one for each way the engine asks for such a buffer
+std::map<VmaPool, uint32_t> g_poolType;   // the engine's own pools and their kind of memory
+
+// The pool for this buffer, or null for the usual way.
+VmaPool uploadPool(VmaAllocator allocator, const VkBufferCreateInfo* b, const VmaAllocationCreateInfo* a) {
+    if (!smallBlocks() || !b || !a || b->usage != VK_BUFFER_USAGE_TRANSFER_SRC_BIT || b->pNext || b->flags
+        || b->sharingMode != VK_SHARING_MODE_EXCLUSIVE || b->size > UPLOAD_MAX
+        || (a->flags & (VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT | VMA_ALLOCATION_CREATE_CAN_ALIAS_BIT))) return nullptr;
+    std::lock_guard<std::mutex> lock(g_poolMu);
+    for (const UploadPool& p : g_pools)
+        if (p.allocator == allocator && p.wanted.pool == a->pool && p.wanted.flags == a->flags && p.wanted.usage == a->usage
+            && p.wanted.requiredFlags == a->requiredFlags && p.wanted.preferredFlags == a->preferredFlags
+            && p.wanted.memoryTypeBits == a->memoryTypeBits) return p.pool;
+    if (g_pools.size() >= 8) return nullptr;
+    VmaPoolCreateInfo info = {};
+    info.blockSize = BLOCK;
+    info.priority = 0.5f;
+    VmaPool pool = nullptr;
+    // The same kind of memory as without us: the engine's pool's, or what VMA would have picked for this buffer.
+    auto theirs = g_poolType.find(a->pool);
+    bool known = theirs != g_poolType.end();
+    if (known) info.memoryTypeIndex = theirs->second;
+    else known = !a->pool && vmaFindMemoryTypeIndexForBufferInfo(allocator, b, a, &info.memoryTypeIndex) == VK_SUCCESS;
+    if (!known || vmaCreatePool_impl(allocator, &info, &pool) != VK_SUCCESS) pool = nullptr;
+    g_pools.push_back({ allocator, *a, pool });   // also a null one, so that it isn't tried again for every buffer
+    __android_log_print(ANDROID_LOG_INFO, TAG, "upload buffers %s, memory type %u", pool ? "in blocks of their own" : "stay with the rest", info.memoryTypeIndex);
+    return pool;
+}
+
+}  // namespace
+
+// The engine's pools: blocks of the size we want instead of its 64 MB. A pool without a fixed size may also
+// give something big memory of its own, which a fixed one never does.
+API VkResult vmaCreatePool(VmaAllocator allocator, const VmaPoolCreateInfo* pCreateInfo, VmaPool* pPool) {
+    VmaPoolCreateInfo info = *pCreateInfo;
+    bool ours = smallBlocks() && info.blockSize > BLOCK && !(info.flags & VMA_POOL_CREATE_LINEAR_ALGORITHM_BIT) && !info.pMemoryAllocateNext;
+    if (ours) {
+        info.maxBlockCount *= info.blockSize / BLOCK;   // 0 = any number
+        info.blockSize = 0;
+    }
+    VkResult r = vmaCreatePool_impl(allocator, &info, pPool);
+    if (r == VK_SUCCESS) {
+        std::lock_guard<std::mutex> lock(g_poolMu);
+        g_poolType[*pPool] = info.memoryTypeIndex;
+    }
+    __android_log_print(ANDROID_LOG_INFO, TAG, "a pool of memory type %u: blocks of %u MB asked for, %s (flags %u, at least %u, at most %u blocks)", info.memoryTypeIndex,
+                        (unsigned)(pCreateInfo->blockSize >> 20), ours ? "smaller ones given" : "as asked", (unsigned)info.flags, (unsigned)info.minBlockCount, (unsigned)info.maxBlockCount);
+    return r;
+}
+
+API void vmaDestroyPool(VmaAllocator allocator, VmaPool pool) {
+    {
+        std::lock_guard<std::mutex> lock(g_poolMu);
+        g_poolType.erase(pool);
+        for (size_t i = g_pools.size(); pool && i-- > 0;)
+            if (g_pools[i].allocator == allocator && g_pools[i].wanted.pool == pool) {   // the upload buffers that belonged in it
+                if (g_pools[i].pool) vmaDestroyPool_impl(allocator, g_pools[i].pool);
+                g_pools.erase(g_pools.begin() + i);
+            }
+    }
+    vmaDestroyPool_impl(allocator, pool);
+}
+
+API void vmaDestroyAllocator(VmaAllocator allocator) {
+    {
+        std::lock_guard<std::mutex> lock(g_poolMu);
+        for (size_t i = g_pools.size(); i-- > 0;)
+            if (g_pools[i].allocator == allocator) {
+                if (g_pools[i].pool) vmaDestroyPool_impl(allocator, g_pools[i].pool);
+                g_pools.erase(g_pools.begin() + i);
+            }
+    }
+    vmaDestroyAllocator_impl(allocator);
+}
 
 API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAllocator* pAllocator) {
     VmaAllocatorCreateInfo info = *pCreateInfo;
@@ -87,8 +209,108 @@ API VkResult vmaCreateAllocator(const VmaAllocatorCreateInfo* pCreateInfo, VmaAl
         }
     }
     info.pVulkanFunctions = &fns;
+    if (smallBlocks() && (!info.preferredLargeHeapBlockSize || info.preferredLargeHeapBlockSize > BLOCK)) info.preferredLargeHeapBlockSize = BLOCK;
+    g_commitment = info.device && fns.vkGetDeviceProcAddr ? (PFN_vkGetDeviceMemoryCommitment)fns.vkGetDeviceProcAddr(info.device, "vkGetDeviceMemoryCommitment") : nullptr;
     return vmaCreateAllocator_impl(&info, pAllocator);
 }
+
+// ---- depth pictures: memory only when something is written to it ---------------------------------------
+//
+// A phone's graphics chip keeps depth in its own small tiles while it draws, so a depth picture that is cleared
+// at the start of a pass and dropped at its end needs no memory at all. vulkan_wrapper.c makes the passes drop
+// it where nothing reads it. Such pictures get "lazily allocated" memory here: the driver takes it only when a
+// pass does write its depth out, so one that is read back after all still works, it just costs what it did
+// before. Only for pictures that can be used for nothing but drawing into, on chips that have such memory;
+// all others go the usual way. Ten depth pictures were 112 MB on a Galaxy S25, 71 MB on a moto g04 (2026-12-24).
+// RIMVERSE_DEPTH_MEMORY=0 is the old way.
+//
+// The engine makes the depth next to each picture for the screen (3 or 4, half of all depth) so that shaders
+// could read it too, but nothing in it ever does (looked up in builds 5028 and 5041). These are recognised by
+// their format and exactly that pair of uses, and made for drawing only. Should a shader be given one after
+// all, vulkan_wrapper.c sees it, goes on writing depth out, and leaves the file rd_depth_read: from the next
+// start on they are made as asked.
+
+namespace {
+
+struct OnDemand { VkDevice device; VkDeviceMemory memory; VkDeviceSize bytes; };
+std::mutex g_demandMu;
+std::unordered_map<VmaAllocation, OnDemand> g_onDemand;
+int g_depthLogged;
+
+bool isDepth(VkFormat f) { return f >= VK_FORMAT_D16_UNORM && f <= VK_FORMAT_D32_SFLOAT_S8_UINT; }
+
+// One of the engine's own depth pictures for the screen: asked for as "shaders may read it", which none does.
+bool screenDepth(const VkImageCreateInfo* i) {
+    static const bool on = [] {
+        const char* e = getenv("RIMVERSE_DEPTH_STORE");
+        const char* home = getenv("HOME");
+        const bool read = home && access((std::string(home) + "/rd_depth_read").c_str(), F_OK) == 0;
+        if (read) __android_log_print(ANDROID_LOG_INFO, TAG, "depth pictures as asked: a shader read one in an earlier start");
+        return !(e && e[0] == '0') && !read;
+    }();
+    return on && i && !i->pNext && i->format == VK_FORMAT_D32_SFLOAT_S8_UINT && i->mipLevels == 1 && i->arrayLayers == 1
+           && i->usage == (VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
+}
+
+// The picture in memory of that kind, or false: then the usual way.
+bool depthOnDemand(VmaAllocator allocator, const VkImageCreateInfo* image, const VmaAllocationCreateInfo* wanted,
+                   VkImage* out, VmaAllocation* allocation, VmaAllocationInfo* allocationInfo) {
+    static const bool on = [] { const char* e = getenv("RIMVERSE_DEPTH_MEMORY"); return !(e && e[0] == '0'); }();
+    if (!image || !wanted || !allocation || !isDepth(image->format)) return false;
+    const VkImageUsageFlags drawing = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+    VkResult r = VK_ERROR_FEATURE_NOT_PRESENT;
+    if (on && (image->usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) && !(image->usage & ~drawing)
+        && !(wanted->flags & (VMA_ALLOCATION_CREATE_MAPPED_BIT | VMA_ALLOCATION_CREATE_CAN_ALIAS_BIT))) {
+        VkImageCreateInfo i = *image;
+        i.usage |= VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
+        VmaAllocationCreateInfo a = {};
+        a.usage = VMA_MEMORY_USAGE_GPU_LAZILY_ALLOCATED;
+        a.flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;   // what is taken is told per piece of memory
+        a.pUserData = wanted->pUserData;
+        a.priority = wanted->priority;
+        r = vmaCreateImage_impl(allocator, &i, &a, out, allocation, allocationInfo);
+        if (r == VK_SUCCESS) {
+            VmaAllocationInfo got;
+            vmaGetAllocationInfo(allocator, *allocation, &got);
+            VmaAllocatorInfo of;
+            vmaGetAllocatorInfo(allocator, &of);
+            std::lock_guard<std::mutex> lock(g_demandMu);
+            g_onDemand[*allocation] = { of.device, got.deviceMemory, got.size };
+        }
+    }
+    if (g_depthLogged < 16) {
+        g_depthLogged++;
+        __android_log_print(ANDROID_LOG_INFO, TAG, "depth picture %ux%u, format %d, %u samples, usage 0x%x: %s", image->extent.width, image->extent.height, (int)image->format,
+                            (unsigned)image->samples, (unsigned)image->usage, r == VK_SUCCESS ? "memory only when written to" : !on ? "as asked (switched off)"
+                            : r == VK_ERROR_FEATURE_NOT_PRESENT ? "as asked" : "as asked (the driver refused)");
+    }
+    return r == VK_SUCCESS;
+}
+
+bool isOnDemand(VmaAllocation a) {
+    std::lock_guard<std::mutex> lock(g_demandMu);
+    return g_onDemand.count(a) != 0;
+}
+
+void forgetOnDemand(VmaAllocation a) {
+    std::lock_guard<std::mutex> lock(g_demandMu);
+    g_onDemand.erase(a);
+}
+
+// How many there are, their size, and how much memory the driver has taken for them.
+unsigned onDemandNow(VkDeviceSize* size, VkDeviceSize* taken) {
+    std::lock_guard<std::mutex> lock(g_demandMu);
+    *size = *taken = 0;
+    for (const auto& e : g_onDemand) {
+        VkDeviceSize now = e.second.bytes;   // all of it, if the driver can't say
+        if (g_commitment) g_commitment(e.second.device, e.second.memory, &now);
+        *size += e.second.bytes;
+        *taken += now;
+    }
+    return (unsigned)g_onDemand.size();
+}
+
+}  // namespace
 
 // ---- accounting -------------------------------------------------------------------------------------
 
@@ -108,7 +330,10 @@ std::mutex g_mu;
 std::unordered_map<VmaAllocation, Rec> g_live;
 VmaAllocator g_allocator;
 uint64_t g_lastLogMs, g_firstLogMs;
-VkDeviceSize g_peak;
+VkDeviceSize g_peak;                      // the most that was live at once, counted at every change
+VkDeviceSize g_liveBytes, g_uploadBytes;  // now
+VkDeviceSize g_topLive, g_topUploads;     // the most since the last report
+VkDeviceSize g_peakUploads;
 int g_bigLogged;
 
 uint64_t nowMs() {
@@ -190,7 +415,6 @@ void summary(bool force) {
             g.bytes += r.bytes; g.count++;
         }
     }
-    if (total > g_peak) g_peak = total;
     VkDeviceSize blocks = 0, inBlocks = 0;
     if (g_allocator) {
         VmaTotalStatistics st;
@@ -198,12 +422,18 @@ void summary(bool force) {
         blocks = st.total.statistics.blockBytes;
         inBlocks = st.total.statistics.allocationBytes;
     }
+    VkDeviceSize demandSize, demandTaken;
+    const unsigned demand = onDemandNow(&demandSize, &demandTaken);
+    blocks -= std::min(blocks, demandSize - std::min(demandSize, demandTaken));
+    inBlocks -= std::min(inBlocks, demandSize - std::min(demandSize, demandTaken));
     __android_log_print(ANDROID_LOG_INFO, TAG,
         "live %u MB (peak %u MB); VMA blocks %u MB holding %u MB | images %u MB (%u), memory for images %u MB (%u), "
         "buffers %u MB (%u), memory for buffers %u MB (%u), raw %u MB (%u)",
         mb(total), mb(g_peak), mb(blocks), mb(inBlocks), mb(kind[IMAGE]), kindCount[IMAGE],
         mb(kind[IMAGE_MEMORY]), kindCount[IMAGE_MEMORY], mb(kind[BUFFER]), kindCount[BUFFER],
         mb(kind[BUFFER_MEMORY]), kindCount[BUFFER_MEMORY], mb(kind[RAW]), kindCount[RAW]);
+    if (demand)
+        __android_log_print(ANDROID_LOG_INFO, TAG, "  depth on demand: %u pictures of %u MB, %u MB of it taken (not in live)", demand, mb(demandSize), mb(demandTaken));
     static long s_fileAt;
     const bool file = rd_memfile_due(&s_fileAt);
     std::string line;
@@ -222,6 +452,29 @@ void summary(bool force) {
                         mb(kind[BUFFER] + kind[BUFFER_MEMORY]), mb(kind[RAW]));
     for (const auto& g : buffers)
         __android_log_print(ANDROID_LOG_INFO, TAG, "  buffers %-19s %5u MB  %5u buffers", g.first.c_str(), mb(g.second.bytes), g.second.count);
+    // Between two of these reports a lot comes and goes while the game loads, so the highest value is counted, not sampled.
+    __android_log_print(ANDROID_LOG_INFO, TAG, "  most since the last report: live %u MB, uploads %u MB | since the start: uploads %u MB",
+                        mb(g_topLive), mb(g_topUploads), mb(g_peakUploads));
+    g_topLive = g_liveBytes;
+    g_topUploads = g_uploadBytes;
+}
+
+bool isUpload(const Rec& r) { return r.kind == BUFFER && !strcmp(bufferRole(r.usage), "staging (upload)"); }
+
+// Caller holds g_mu.
+void count(const Rec& r, bool made) {
+    if (!made) {
+        g_liveBytes -= r.bytes;
+        if (isUpload(r)) g_uploadBytes -= r.bytes;
+        return;
+    }
+    g_liveBytes += r.bytes;
+    g_topLive = std::max(g_topLive, g_liveBytes);
+    g_peak = std::max(g_peak, g_liveBytes);
+    if (!isUpload(r)) return;
+    g_uploadBytes += r.bytes;
+    g_topUploads = std::max(g_topUploads, g_uploadBytes);
+    g_peakUploads = std::max(g_peakUploads, g_uploadBytes);
 }
 
 void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCreateInfo* image, uint32_t bufferUsage) {
@@ -230,7 +483,7 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
     vmaGetAllocationInfo(allocator, a, &info);
     Rec r = {};
     r.kind = kind;
-    r.bytes = info.size;
+    r.bytes = isOnDemand(a) ? 0 : info.size;   // on demand: counted by what is taken, see summary()
     if (image) {
         r.format = image->format;
         r.width = image->extent.width;
@@ -243,7 +496,10 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
     }
     std::lock_guard<std::mutex> lock(g_mu);
     g_allocator = allocator;
+    auto old = g_live.find(a);
+    if (old != g_live.end()) count(old->second, false);
     g_live[a] = r;
+    count(r, true);
     if (image && (r.width >= 4096 || r.height >= 4096) && g_bigLogged < 60) {
         g_bigLogged++;
         const char* n = formatName(r.format);
@@ -255,8 +511,13 @@ void track(VmaAllocator allocator, VmaAllocation a, Kind kind, const VkImageCrea
 
 void untrack(VmaAllocation a) {
     if (!a) return;
+    forgetOnDemand(a);
     std::lock_guard<std::mutex> lock(g_mu);
-    g_live.erase(a);
+    auto it = g_live.find(a);
+    if (it != g_live.end()) {
+        count(it->second, false);
+        g_live.erase(it);
+    }
     summary(false);
 }
 
@@ -265,7 +526,15 @@ void untrack(VmaAllocation a) {
 API VkResult vmaCreateImage(VmaAllocator allocator, const VkImageCreateInfo* pImageCreateInfo,
                             const VmaAllocationCreateInfo* pAllocationCreateInfo, VkImage* pImage,
                             VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateImage_impl(allocator, pImageCreateInfo, pAllocationCreateInfo, pImage, pAllocation, pAllocationInfo);
+    const Asked asked(pAllocationCreateInfo);
+    VkImageCreateInfo drawnOnly;
+    if (screenDepth(pImageCreateInfo)) {
+        drawnOnly = *pImageCreateInfo;
+        drawnOnly.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+        pImageCreateInfo = &drawnOnly;
+    }
+    VkResult r = depthOnDemand(allocator, pImageCreateInfo, &asked, pImage, pAllocation, pAllocationInfo) ? VK_SUCCESS
+               : vmaCreateImage_impl(allocator, pImageCreateInfo, &asked, pImage, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE, pImageCreateInfo, 0);
     return r;
 }
@@ -273,7 +542,8 @@ API VkResult vmaCreateImage(VmaAllocator allocator, const VkImageCreateInfo* pIm
 API VkResult vmaCreateDedicatedImage(VmaAllocator allocator, const VkImageCreateInfo* pImageCreateInfo,
                                      const VmaAllocationCreateInfo* pAllocationCreateInfo, void* pMemoryAllocateNext,
                                      VkImage* pImage, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateDedicatedImage_impl(allocator, pImageCreateInfo, pAllocationCreateInfo, pMemoryAllocateNext,
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateDedicatedImage_impl(allocator, pImageCreateInfo, &asked, pMemoryAllocateNext,
                                               pImage, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE, pImageCreateInfo, 0);
     return r;
@@ -281,7 +551,8 @@ API VkResult vmaCreateDedicatedImage(VmaAllocator allocator, const VkImageCreate
 
 API VkResult vmaAllocateMemoryForImage(VmaAllocator allocator, VkImage image, const VmaAllocationCreateInfo* pCreateInfo,
                                        VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateMemoryForImage_impl(allocator, image, pCreateInfo, pAllocation, pAllocationInfo);
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateMemoryForImage_impl(allocator, image, &asked, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, IMAGE_MEMORY, nullptr, 0);
     return r;
 }
@@ -289,7 +560,14 @@ API VkResult vmaAllocateMemoryForImage(VmaAllocator allocator, VkImage image, co
 API VkResult vmaCreateBuffer(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                              const VmaAllocationCreateInfo* pAllocationCreateInfo, VkBuffer* pBuffer,
                              VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, pBuffer, pAllocation, pAllocationInfo);
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = VK_ERROR_UNKNOWN;
+    if (VmaPool pool = uploadPool(allocator, pBufferCreateInfo, &asked)) {
+        VmaAllocationCreateInfo own = asked;
+        own.pool = pool;
+        r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, &own, pBuffer, pAllocation, pAllocationInfo);
+    }
+    if (r != VK_SUCCESS) r = vmaCreateBuffer_impl(allocator, pBufferCreateInfo, &asked, pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
 }
@@ -297,7 +575,8 @@ API VkResult vmaCreateBuffer(VmaAllocator allocator, const VkBufferCreateInfo* p
 API VkResult vmaCreateBufferWithAlignment(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                                           const VmaAllocationCreateInfo* pAllocationCreateInfo, VkDeviceSize minAlignment,
                                           VkBuffer* pBuffer, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, minAlignment,
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, &asked, minAlignment,
                                                    pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
@@ -306,7 +585,8 @@ API VkResult vmaCreateBufferWithAlignment(VmaAllocator allocator, const VkBuffer
 API VkResult vmaCreateDedicatedBuffer(VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo,
                                       const VmaAllocationCreateInfo* pAllocationCreateInfo, void* pMemoryAllocateNext,
                                       VkBuffer* pBuffer, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaCreateDedicatedBuffer_impl(allocator, pBufferCreateInfo, pAllocationCreateInfo, pMemoryAllocateNext,
+    const Asked asked(pAllocationCreateInfo);
+    VkResult r = vmaCreateDedicatedBuffer_impl(allocator, pBufferCreateInfo, &asked, pMemoryAllocateNext,
                                                pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
@@ -314,7 +594,8 @@ API VkResult vmaCreateDedicatedBuffer(VmaAllocator allocator, const VkBufferCrea
 
 API VkResult vmaAllocateMemoryForBuffer(VmaAllocator allocator, VkBuffer buffer, const VmaAllocationCreateInfo* pCreateInfo,
                                         VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateMemoryForBuffer_impl(allocator, buffer, pCreateInfo, pAllocation, pAllocationInfo);
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateMemoryForBuffer_impl(allocator, buffer, &asked, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER_MEMORY, nullptr, 0);
     return r;
 }
@@ -322,15 +603,24 @@ API VkResult vmaAllocateMemoryForBuffer(VmaAllocator allocator, VkBuffer buffer,
 API VkResult vmaAllocateMemory(VmaAllocator allocator, const VkMemoryRequirements* pVkMemoryRequirements,
                                const VmaAllocationCreateInfo* pCreateInfo, VmaAllocation* pAllocation,
                                VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateMemory_impl(allocator, pVkMemoryRequirements, pCreateInfo, pAllocation, pAllocationInfo);
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateMemory_impl(allocator, pVkMemoryRequirements, &asked, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, RAW, nullptr, 0);
     return r;
+}
+
+API VkResult vmaAllocateMemoryPages(VmaAllocator allocator, const VkMemoryRequirements* pVkMemoryRequirements,
+                                    const VmaAllocationCreateInfo* pCreateInfo, size_t allocationCount,
+                                    VmaAllocation* pAllocations, VmaAllocationInfo* pAllocationInfo) {
+    const Asked asked(pCreateInfo);
+    return vmaAllocateMemoryPages_impl(allocator, pVkMemoryRequirements, &asked, allocationCount, pAllocations, pAllocationInfo);
 }
 
 API VkResult vmaAllocateDedicatedMemory(VmaAllocator allocator, const VkMemoryRequirements* pVkMemoryRequirements,
                                         const VmaAllocationCreateInfo* pCreateInfo, void* pMemoryAllocateNext,
                                         VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
-    VkResult r = vmaAllocateDedicatedMemory_impl(allocator, pVkMemoryRequirements, pCreateInfo, pMemoryAllocateNext,
+    const Asked asked(pCreateInfo);
+    VkResult r = vmaAllocateDedicatedMemory_impl(allocator, pVkMemoryRequirements, &asked, pMemoryAllocateNext,
                                                  pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, RAW, nullptr, 0);
     return r;

@@ -85,7 +85,9 @@ public class PremiumActivity extends AppCompatActivity {
     private boolean continueOnLoad;
     private ColoniesPage colonies;
     private ModsPage mods;
+    /** The save on its way out while Android's picker is open. Kept over a rebuilt screen: turning the phone there is enough. */
     private File pendingExport;
+    private static final String STATE_EXPORT = "pending_export";
 
     private final androidx.activity.result.ActivityResultLauncher<String[]> importPicker =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
@@ -110,7 +112,11 @@ public class PremiumActivity extends AppCompatActivity {
         planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
         frost = attachFrost();
         GlassLook.inflated(this);
-        if (savedInstanceState != null) zipIntoData = savedInstanceState.getBoolean("zip_into_data");
+        if (savedInstanceState != null) {
+            zipIntoData = savedInstanceState.getBoolean("zip_into_data");
+            String export = savedInstanceState.getString(STATE_EXPORT);
+            if (export != null) pendingExport = new File(export);
+        }
         PdUi.shadeShortPortrait(this);
         PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.pd_info, R.id.pd_actions, R.id.pd_nav);
         immersive();
@@ -317,6 +323,7 @@ public class PremiumActivity extends AppCompatActivity {
         super.onSaveInstanceState(out);
         out.putString(STATE_PAGE, page);
         out.putBoolean("zip_into_data", zipIntoData);
+        if (pendingExport != null) out.putString(STATE_EXPORT, pendingExport.getPath());
     }
 
     /**
@@ -745,6 +752,9 @@ public class PremiumActivity extends AppCompatActivity {
             ui.post(() -> { if (!isFinishing()) bind(m, hero); });
         }, "rd-home").start();
     }
+
+    /** Something else than the Mods page changed the list. */
+    void modsChanged() { if (PAGE_MODS.equals(page) && mods != null) mods.refresh(); }
 
     /** The Workshop in the launcher's own frame; {@code url} (may be null) opens one mod's page. */
     void openWorkshop(String url) {
@@ -1263,6 +1273,11 @@ public class PremiumActivity extends AppCompatActivity {
      * {@code noExtraMods}: one run with only the game, its expansions, Harmony and Mobile UI.
      */
     void play(String loadSave, boolean noExtraMods) {
+        play(loadSave, noExtraMods ? CrashWatch.Run.CORE_ONLY : CrashWatch.Run.OWN);
+    }
+
+    void play(String loadSave, CrashWatch.Run run) {
+        boolean search = run == CrashWatch.Run.SEARCH;
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
         GameInstance gi = model == null ? null : model.instance;
@@ -1290,7 +1305,7 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         launching = true;
-        boolean cloud = CloudSync.enabled(this);
+        boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
         // Play turns into the start's progress pill; the game's cover carries on from it.
         morph = PlayMorph.start(this, cloud);
         long tapped = android.os.SystemClock.uptimeMillis();
@@ -1314,18 +1329,25 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             SafeStart.settle(app, gameDir);
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
-            MobileUiUpdate.beforeStart(app);
+            CrashWatch.lightOver(app, gi);
+            // A test game that a mod breaks says nothing about a new Mobile UI.
+            if (!search) MobileUiUpdate.beforeStart(app);
             BundledMobileUiMod.sync(app, gameDir);
-            if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
+            if (search) FindMod.starting(gi);
+            else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);
+            CrashWatch.starting(gi, run);
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
-            new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
+            if (!search) new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
+            if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
+            if (search) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SEARCH, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
-            HomeModel shown = model;
+            HomeModel shown = search ? null : model;
             SeamlessStart.prepare(app, game, shown);
+            if (search) FindMod.cover(this, game);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
             // The pill takes its place (260 ms), then the game takes over.
             long wait = Math.max(0, 300 - (android.os.SystemClock.uptimeMillis() - tapped));
@@ -1456,12 +1478,23 @@ public class PremiumActivity extends AppCompatActivity {
         GameInstance gi = model == null ? null : model.instance;
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            if (gi != null) CrashWatch.restoreMods(gi);
+            if (gi != null) {
+                CrashWatch.restoreMods(gi);
+                CrashWatch.lightOver(app, gi);
+            }
             // How the game ended first: the session summary says whether it crashed.
-            CrashWatch.Crash crash = CrashWatch.check(app);
+            CrashWatch.Crash crash = CrashWatch.check(app, gi);
+            if (gi != null && FindMod.due(gi)) {   // a test game: nothing about it is counted or asked
+                onLiveScreen(a -> FindMod.openDue(a, gi));
+                return;
+            }
             int next = DeviceResults.afterGame(app, gi);
             if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
+                if (gi != null && CrashWatch.takeLightTell()) {
+                    onLiveScreen(a -> a.lightWorked(gi));
+                    return;
+                }
                 int[] slow = next == DeviceResults.ASK_SHARE ? null : DeviceResults.slowTipDue();
                 if (next == DeviceResults.ASK_SHARE) onLiveScreen(PremiumActivity::askDeviceResults);
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
@@ -1686,18 +1719,31 @@ public class PremiumActivity extends AppCompatActivity {
         // L16: a game the phone closed for memory says so, or players blame a mod for it.
         StringBuilder why = new StringBuilder();
         for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
-        Sheet sh = new Sheet(this, getString(crash.cause.title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+        Sheet sh = new Sheet(this, getString(crash.title())).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(why)
                 .wide()   // sideways a narrow card with large text was all message, the rows out of sight
                 .cancelLabel(getString(R.string.pd_crash_not_now));
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
-        if (crash.startsBadly || autosave == null) {
-            if (autosave != null) sh.item(R.drawable.ic_pd_s_restore, getString(R.string.pd_crash_restore), restore);
+        boolean usual = crash.step == FailedStarts.Step.USUAL;
+        if (crash.cause == CrashWatch.Cause.LOADING) {
+            sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);   // the autosave needs the same mods to load
+            offerSearch(sh, crashed);
+        } else if (crash.cause == CrashWatch.Cause.LOADING_CORE) {
+            sh.item(R.drawable.ic_pd_s_folder, getString(R.string.pd_dev_repair), () -> showPage(PAGE_STORAGE));
+        } else if (crash.step.light()) {
+            sh.confirm(getString(R.string.pd_light_start), false, () -> play(null, CrashWatch.Run.LIGHT));
+            if (crash.step == FailedStarts.Step.LIGHT_AGAIN) offerSearch(sh, crashed);
+        } else if (crash.step.last()) {
+            sh.ok(getString(R.string.pd_x_close), null);
+        } else if (usual && autosave == null) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
-        } else {
+            // Fewer mods always help against a memory kill, so the search would blame the wrong one.
+            if (crash.cause == CrashWatch.Cause.OTHER) offerSearch(sh, crashed);
+        } else if (usual) {
             sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
             sh.confirm(getString(R.string.pd_crash_restore), false, restore);
+            if (crash.cause == CrashWatch.Cause.OTHER) offerSearch(sh, crashed);
         }
         // Dec 19 (Lanney, "We need data"): what happened goes to us when the sheet closes, whichever
         // way, unless the player turns this switch off. One tap at most.
@@ -1711,8 +1757,8 @@ public class PremiumActivity extends AppCompatActivity {
         // What helps after a memory kill, as switches and links in the card itself: the sheet's own rows
         // close it, and closing it is an answer.
         java.util.List<android.view.View> help = new java.util.ArrayList<>();
-        if (crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
-        if (crash.cause != CrashWatch.Cause.OTHER && gi != null) {
+        if (usual && crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
+        if (usual && crash.cause.memory() && gi != null) {
             com.rimdroid.InstanceSettings is = gi.settings();
             if (CrashWatch.offersPictures(is.getTexTier() == com.rimdroid.InstanceSettings.TEX_ULTRA))
                 help.add(SettingsPage.smallPictures(this, is));
@@ -1750,6 +1796,22 @@ public class PremiumActivity extends AppCompatActivity {
             }, "rd-crash-send").start();
         });
         sh.show();
+    }
+
+    /** "Find the mod" (L17) as a row of the crash card, with at least two mods to choose between. */
+    private void offerSearch(Sheet sh, GameInstance crashed) {
+        GameInstance gi = crashed != null ? crashed : instance();
+        if (gi != null && FindMod.possible(gi)) sh.item(R.drawable.ic_pd_search, getString(R.string.pd_find_title), () -> FindMod.open(this, gi));
+    }
+
+    /** After a light start that worked (L19): the mods are back, the small pictures stay, with their switch. */
+    private void lightWorked(GameInstance gi) {
+        new Sheet(this, getString(R.string.pd_light_ok_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_light_ok_meta))
+                .wide()
+                .cancelLabel(getString(R.string.pd_wn_ok))
+                .content(SettingsPage.smallPictures(this, gi.settings()))
+                .show();
     }
 
     /** The instance whose saves go up to Steam Cloud once its game has closed. */

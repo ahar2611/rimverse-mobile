@@ -245,9 +245,11 @@ final class AccessChecks {
      * function pointer or zero, and the initializer's arity. New metadata rows (the hooks' AssemblyRef
      * if missing, a TypeRef, up to three generic MemberRefs, one MethodSpec per accessor) are added at
      * their tables' ends, so no token moves; the metadata copy and the bodies go to the end of the last
-     * section, as for {@link #grant}. Left as they are: accessors on generic types or methods, ones with
-     * a constant Default (only an initializer is supported), targets that are not classes, and
-     * properties. Returns null when nothing changes (none, or all done already: a done accessor has a
+     * section, as for {@link #grant}. A constant Default (a number or a bool) goes in as IL, as for
+     * Prepatcher's: Vanilla Factions Expanded - Empire keeps a tick that way ({@code Default = -100000}),
+     * and without a body every colonist failed to save (cloud game, 2026-12-24). Left as they are:
+     * accessors on generic types or methods, a Default that is a string or an enum, and targets that are
+     * not classes. Returns null when nothing changes (none, or all done already: a done accessor has a
      * body).
      */
     static byte[] injectFields(byte[] image) {
@@ -304,14 +306,14 @@ final class AccessChecks {
                 continue;
             }
             if (!INJECTED_ATTRIBUTE.equals(attrName) || !INJECTED_NAMESPACE.equals(attrNs)) continue;
-            String[] init = attributeInit(value);
-            if (init == null) continue;                                        // a constant Default: not supported
+            FirstValue first = firstValue(value);
+            if (first == null) continue;
             if ((parent & 31) == 0) {
                 int row = parent >> 5;
-                Accessor a = accessor(row, row, init[0], methodRange(row), -1);
-                if (a != null) list.add(a);
+                Accessor a = accessor(row, row, first.init, methodRange(row), -1);
+                if (a != null && constant(a, first)) list.add(a);
             } else {
-                extensionProperty(parent >> 5, init[0], list);
+                extensionProperty(parent >> 5, first, list);
             }
         }
         for (java.util.Map.Entry<Integer, PrepatcherInfo> e : prepatcher.entrySet()) {
@@ -504,23 +506,28 @@ final class AccessChecks {
                 if (u16(p) == 1) info.init = serString(p + 2);
                 return;
             case "DefaultValueAttribute": {
-                if (u16(p) != 1) { info.badDefault = true; return; }
-                int tag = b[p + 2] & 0xff, v = p + 3;
-                long bits;
-                switch (tag) {
-                    case 0x02: case 0x04: case 0x05: bits = b[v]; if (tag != 0x04) bits &= 0xff; break;
-                    case 0x03: case 0x07: bits = u16(v); break;
-                    case 0x06: bits = (short) u16(v); break;
-                    case 0x08: case 0x0c: bits = u32(v); break;
-                    case 0x09: bits = u32(v) & 0xffffffffL; break;
-                    case 0x0a: case 0x0b: case 0x0d: bits = (u32(v) & 0xffffffffL) | (long) u32(v + 4) << 32; break;
-                    default: info.badDefault = true; return;                    // a string, an enum, null...
-                }
-                info.defaultTag = tag;
-                info.defaultBits = bits;
+                long[] c = u16(p) == 1 ? constantAt(p + 2) : null;
+                if (c == null) { info.badDefault = true; return; }
+                info.defaultTag = (int) c[0];
+                info.defaultBits = c[1];
                 return;
             }
             default:
+        }
+    }
+
+    /** A primitive value in an attribute's blob, its element type first: {type, bits, bytes it takes}; null for anything else (a string, an enum, null). */
+    private long[] constantAt(int p) {
+        int tag = b[p] & 0xff, v = p + 1;
+        switch (tag) {
+            case 0x02: case 0x05: return new long[] { tag, b[v] & 0xff, 2 };
+            case 0x04: return new long[] { tag, b[v], 2 };
+            case 0x03: case 0x07: return new long[] { tag, u16(v), 3 };
+            case 0x06: return new long[] { tag, (short) u16(v), 3 };
+            case 0x08: case 0x0c: return new long[] { tag, u32(v), 5 };
+            case 0x09: return new long[] { tag, u32(v) & 0xffffffffL, 5 };
+            case 0x0a: case 0x0b: case 0x0d: return new long[] { tag, (u32(v) & 0xffffffffL) | (long) u32(v + 4) << 32, 9 };
+            default: return null;
         }
     }
 
@@ -549,9 +556,16 @@ final class AccessChecks {
         }
     }
 
-    /** {Initializer or null} from an [InjectedField] value blob; null when it sets a constant Default. */
-    private String[] attributeInit(int valueBlob) {
-        String init = null;
+    /** What an [InjectedField] says about the field's first value. */
+    private static final class FirstValue {
+        String init;         // the initializer's name, or null
+        int tag;             // the constant Default's element type, 0 for none
+        long bits;
+    }
+
+    /** From an [InjectedField]'s value blob; null when it says something we can't do (a Default that is a string or an enum). */
+    private FirstValue firstValue(int valueBlob) {
+        FirstValue out = new FirstValue();
         int p = blobData(valueBlob), end = p + blobLength(valueBlob);
         if (u16(p) != 1) return null;
         p += 2;
@@ -559,13 +573,30 @@ final class AccessChecks {
         for (int k = 0; k < named; k++) {
             int kind = b[p++] & 0xff, ft = b[p++] & 0xff;
             if (kind != 0x54 && kind != 0x53) return null;
-            if (ft != 0x0e) return null;                                       // Default (object): not supported
             String name = serString(p); p = serEnd(p);
-            String v = serString(p); p = serEnd(p);
-            if ("Initializer".equals(name)) init = v;
+            if (ft == 0x51) {                                                  // object: Default = a constant
+                long[] c = constantAt(p);
+                if (c == null || !"Default".equals(name)) return null;
+                out.tag = (int) c[0];
+                out.bits = c[1];
+                p += (int) c[2];
+            } else if (ft == 0x0e) {
+                String v = serString(p); p = serEnd(p);
+                if ("Initializer".equals(name)) out.init = v;
+            } else {
+                return null;
+            }
             if (p > end) return null;
         }
-        return new String[] { init };
+        return out.init != null && out.tag != 0 ? null : out;
+    }
+
+    /** Gives the accessor its constant; false when its field can't take one. */
+    private static boolean constant(Accessor a, FirstValue first) {
+        if (first.tag == 0) return true;
+        a.constant = constantFor(a.value, first.tag, first.bits);
+        a.variant = 1;
+        return a.constant != null;                                             // not a primitive field: left alone
     }
 
     /**
@@ -575,7 +606,7 @@ final class AccessChecks {
      * set_Name(T, value)}, whose bodies just throw "not injected" until the game replaces them. Both
      * get a body, sharing one value table (keyed by the getter), as the game's one field.
      */
-    private void extensionProperty(int prop, String init, List<Accessor> out) {
+    private void extensionProperty(int prop, FirstValue value, List<Accessor> out) {
         if (rows[0x15] == 0 || rows[0x17] == 0) return;
         int w02 = simple(0x02, rows), w17 = simple(0x17, rows);
         int owner = 0;
@@ -600,9 +631,10 @@ final class AccessChecks {
             else if (n.equals("set_" + name)) setter = m;
         }
         if (getter == 0) return;
-        Accessor g = accessor(getter, getter, init, range, -1);
-        Accessor st = setter != 0 ? accessor(setter, getter, init, range, 2) : null;
+        Accessor g = accessor(getter, getter, value.init, range, -1);
+        Accessor st = setter != 0 ? accessor(setter, getter, value.init, range, 2) : null;
         if (g == null || setter != 0 && st == null) return;                   // both or neither
+        if (!constant(g, value) || st != null && !constant(st, value)) return;
         out.add(g);
         if (st != null) out.add(st);
     }
@@ -957,12 +989,21 @@ final class AccessChecks {
         for (int i = 0; i < sections; i++)
             if (u32(sectionTable + i * 40 + 12) > u32(last + 12)) return null;   // not last in memory too
         int va = u32(last + 12), vsize = u32(last + 8), raw = u32(last + 20), rawSize = u32(last + 16);
-        if (raw + rawSize != b.length) return null;                             // data after it (a signature)
+        // A signed file ends in its signature, which a changed file can't keep (.NET does not look at it): the
+        // new data goes in its place. The game's PrepatcherCompat is signed, and so are some mods' libraries.
+        int end = raw + rawSize, dir = certificates(), cert = dir < 0 ? 0 : u32(dir), certSize = dir < 0 ? 0 : u32(dir + 4);
+        boolean signed = certSize > 0 && cert == end && cert + certSize == b.length;
+        if (end != b.length && !signed) return null;                             // other data after it
         int fileAlign = u32(opt + 36), sectAlign = u32(opt + 32);
         int at = (Math.max(vsize, 0) + 15) & ~15;
         int newVsize = at + data.length;
         int newRawSize = (newVsize + fileAlign - 1) / fileAlign * fileAlign;
         byte[] out = Arrays.copyOf(b, raw + newRawSize);
+        if (signed) {
+            Arrays.fill(out, Math.min(end, out.length), out.length, (byte) 0);
+            put32(out, dir, 0);
+            put32(out, dir + 4, 0);
+        }
         System.arraycopy(data, 0, out, raw + at, data.length);
         put32(out, last + 8, newVsize);
         put32(out, last + 16, newRawSize);
@@ -972,6 +1013,38 @@ final class AccessChecks {
         if (image > u32(opt + 56)) put32(out, opt + 56, image);
         where[0] = va + at;
         return out;
+    }
+
+    /**
+     * The Harmony mod's add-on for Ludeon's own .NET (HarmonyMod.RuntimeIL) looks for that runtime's types in
+     * System.Private.CoreLib, where stock .NET has none. The game never uses the add-on here (RimDroidSkipRuntimeIL), but it
+     * stays loaded, and a mod that asks every loaded assembly for its types got an exception there (Melee Animation, cloud
+     * game, 2026-12-24). System.Runtime forwards everything of CoreLib's, and to our stand-ins too: it looks there.
+     * In place; false when it does already.
+     */
+    static boolean runtimeTypesFromFacade(byte[] image) {
+        try {
+            AccessChecks a = new AccessChecks(image);
+            a.parse();
+            for (int r = 1; r <= a.rows[0x23]; r++) {
+                if (!FRAMEWORK[0].equals(a.assemblyRefName(r))) continue;
+                int row = a.start[0x23] + (r - 1) * a.size[0x23], name = a.strings + a.idx(row + 12 + a.bi, a.si);
+                byte[] facade = "System.Runtime".getBytes(StandardCharsets.US_ASCII);
+                System.arraycopy(facade, 0, image, name, facade.length);
+                Arrays.fill(image, name + facade.length, name + FRAMEWORK[0].length(), (byte) 0);
+                Arrays.fill(image, row + 12, row + 12 + a.bi, (byte) 0);       // no public key token: it is another assembly's
+                return true;
+            }
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The header's entry for the file's signature (a file offset and a size), or -1 without one. */
+    private int certificates() {
+        boolean plus = u16(opt) == 0x20b;
+        return u32(opt + (plus ? 108 : 92)) > 4 ? opt + (plus ? 112 : 96) + 4 * 8 : -1;
     }
 
     /**

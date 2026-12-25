@@ -2,7 +2,6 @@ package com.rimdroid.premium;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -42,7 +41,7 @@ final class WordOutbox {
     static void send(Context context, WordMatch.Line line, String better, String lang, Consumer<Result> then) {
         Context c = context.getApplicationContext();
         JsonObject o = new JsonObject();
-        o.addProperty("installId", ReportSender.installId());
+        OurPhone.sign(c, o);
         o.addProperty("app", "launcher");
         o.addProperty("lang", lang);
         JsonArray keys = new JsonArray();
@@ -52,7 +51,7 @@ final class WordOutbox {
         o.addProperty("now", line.now);
         o.addProperty("better", better);
         o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
-        if (emulator()) o.addProperty("emulator", true);   // checked by the server, not kept
+        if (OurPhone.emulator()) o.addProperty("emulator", true);   // checked by the server, not kept
         IO.execute(() -> {
             Result r = post(o);
             if (r == Result.LATER) {
@@ -114,10 +113,5 @@ final class WordOutbox {
             } catch (RuntimeException ignored) { }   // a broken entry just goes
             drop(first);
         }
-    }
-
-    private static boolean emulator() {
-        String h = Build.HARDWARE == null ? "" : Build.HARDWARE, p = Build.PRODUCT == null ? "" : Build.PRODUCT;
-        return h.contains("ranchu") || h.contains("goldfish") || p.startsWith("sdk_");
     }
 }
