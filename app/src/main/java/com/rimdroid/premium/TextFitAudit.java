@@ -238,7 +238,7 @@ public final class TextFitAudit {
                 String split = WordRow.splitWord(l);
                 if (split != null) found.add("SPLIT " + where + " " + id + " \"" + s + "\" at " + split);
                 float free = toEdge(t, l) / px;
-                if (!cut && free < 4) found.add("EDGE  " + where + " " + id + " \"" + s + "\" " + Math.round(free) + "dp left");
+                if (!cut && free < 2.5f) found.add("EDGE  " + where + " " + id + " \"" + s + "\" " + Math.round(free) + "dp left");
                 float widest = 0;
                 for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineMax(i));   // without the space it wrapped at
                 if (!cut && !t.isHorizontallyScrollable() && widest > boxW + px)

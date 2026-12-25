@@ -1628,9 +1628,8 @@ final class ModsPage {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = PdUi.section(c, label);
         t.setPadding(PdUi.dp(c, 6), 0, 0, 0);
-        head.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         countView.setPadding(PdUi.dp(c, 8), 0, PdUi.dp(c, 6), 0);
-        head.addView(countView);
+        head.addView(new StackRow(c, t, countView, true), new LinearLayout.LayoutParams(0, -2, 1f));
         head.setPadding(0, 0, 0, PdUi.dp(c, 8));
         return head;
     }

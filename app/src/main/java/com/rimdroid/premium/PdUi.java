@@ -179,8 +179,10 @@ final class PdUi {
 
     /** The width a button's label needs on one line, its sides included, in pixels. */
     static float need(TextView button) {
-        return button.getPaddingLeft() + button.getPaddingRight() + 2
-                + button.getPaint().measureText(button.getText().toString());
+        CharSequence shown = button.getText();
+        // A section label is written small and shown in capitals.
+        if (button.getTransformationMethod() != null) shown = button.getTransformationMethod().getTransformation(shown, button);
+        return button.getPaddingLeft() + button.getPaddingRight() + 2 + button.getPaint().measureText(shown.toString());
     }
 
     /** The system font is set large (Settings > Display > Font size, about a third up or more). */

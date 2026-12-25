@@ -5,13 +5,14 @@ import android.text.Layout;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * A row with words on the left and one view on the right. A button there that leaves the words too little
- * (they would lose their end or break in the middle of a word) goes under them instead: "Reinstall" is twice
- * as long in Greek, Dutch and Finnish, and on a small phone it left the title beside it ten letters a line.
+ * A row with words on the left and one view on the right. A button or a word there that leaves the words
+ * too little (they would lose their end or break in the middle of a word) goes under them instead: "Reinstall" is
+ * twice as long in Greek, Dutch and Finnish, and on a small phone it left the title beside it ten letters a line.
  */
 final class WordRow extends LinearLayout {
     private View words, end;
@@ -31,7 +32,7 @@ final class WordRow extends LinearLayout {
 
     @Override protected void onMeasure(int w, int h) {
         super.onMeasure(w, h);
-        below = getChildCount() == 2 && end instanceof TextView && end.hasOnClickListeners() && end.getVisibility() != GONE
+        below = getChildCount() == 2 && end instanceof TextView && !(end instanceof CompoundButton) && end.getVisibility() != GONE
                 && MeasureSpec.getMode(w) != MeasureSpec.UNSPECIFIED && cramped(words);
         if (!below) return;
         int free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
@@ -48,12 +49,12 @@ final class WordRow extends LinearLayout {
         int top = getPaddingTop();
         words.layout(getPaddingLeft(), top, getPaddingLeft() + words.getMeasuredWidth(), top + words.getMeasuredHeight());
         top += words.getMeasuredHeight() + gap();
-        int left = getLayoutDirection() == LAYOUT_DIRECTION_RTL ? getPaddingLeft()
-                : getWidth() - getPaddingRight() - end.getMeasuredWidth();
+        // A button stays on the thumb's side, a word starts where the words above it do.
+        int left = end.hasOnClickListeners() ? getWidth() - getPaddingRight() - end.getMeasuredWidth() : getPaddingLeft();
         end.layout(left, top, left + end.getMeasuredWidth(), top + end.getMeasuredHeight());
     }
 
-    private int gap() { return PdUi.dp(getContext(), 8); }
+    private int gap() { return PdUi.dp(getContext(), end.hasOnClickListeners() ? 8 : 3); }
 
     /** A line of these words ends in dots, or in the middle of a word. */
     private static boolean cramped(View v) {
