@@ -117,6 +117,13 @@ final class PdUi {
         return t;
     }
 
+    /** Up to {@code n} lines, for words that are longer in some languages; the last one ends in dots. */
+    static TextView lines(TextView t, int n) {
+        t.setMaxLines(n);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return t;
+    }
+
     /** One corner for every button (Play, primary, ghost, icon, rail item, field), one for every
      *  card, sheet and the rail. Small labels (badges, chips, switches) are fully round. */
     static final float BUTTON_RADIUS = 16, CARD_RADIUS = 22;

@@ -26,7 +26,7 @@ PAGES = [
     ("storage", ["--es", "page", "storage"], 2),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], 1),
     ("report", ["--es", "open", "ReportActivity"], 2),
-    ("workshop", ["--es", "open", "WorkshopActivity"], 2),
+    ("workshop", ["--es", "open", "WorkshopBrowser", "--es", "instance", "RimWorld"], 2),
 ]
 
 
