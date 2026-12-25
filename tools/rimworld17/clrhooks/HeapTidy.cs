@@ -18,8 +18,9 @@
 // with a collection in the background instead.
 //
 // After a load it first lets go of two things nobody uses any more:
-//  - .NET's shared pool of byte buffers keeps what texture decoding borrowed (51 MB in 11 buffers). Buffers
-//    of 1 MB and more go; a later borrower simply gets a new one.
+//  - .NET's shared pool of byte buffers keeps what texture decoding borrowed (51 MB in 11 buffers), and so does
+//    every thread for itself (103 MB on a big colony). Buffers of 1 MB and more go; a later borrower simply
+//    gets a new one.
 //  - Verse.TKeySystem.treatAsList, filled and read while the defs load and emptied only by the next full
 //    load, holds the XML of every def (38 MB with its strings).
 //
@@ -123,6 +124,8 @@ internal static class HeapTidy
                 n++;
             }
             if (n > 0) dropped = ", " + n + " sizes of idle buffers dropped";
+            long own = DropThreadBuffers(pool, inst);
+            if (own > 0) dropped += ", " + Mb(own) + " MB of idle buffers that threads kept for themselves";
         }
         catch (Exception e) { Log("buffer pool left alone: " + e.GetType().Name); }
         try
@@ -137,6 +140,32 @@ internal static class HeapTidy
         }
         catch (Exception e) { Log("def XML left alone: " + e.GetType().Name); }
         return dropped;
+    }
+
+    // Before that shelf, every thread keeps the last buffer of each size it gave back for itself. .NET lets go of those
+    // only when full collections come 30 s apart. A big colony of five expansions (2026-12-24): 103 MB, one of them 64 MB.
+    // Clearing a place is what the pool's own Trim does, and the thread that owns it copes with an empty one at any time.
+    static long DropThreadBuffers(object pool, BindingFlags inst)
+    {
+        var threads = pool.GetType().GetField("_allTlsBuckets", inst)?.GetValue(pool) as IEnumerable;
+        if (threads == null) return 0;
+        long bytes = 0;
+        PropertyInfo key = null;
+        FieldInfo buffer = null;
+        foreach (object pair in threads)
+        {
+            key ??= pair.GetType().GetProperty("Key");
+            var places = key.GetValue(pair) as Array;   // place i: a buffer of 16 << i and when it was put there
+            for (int i = 16; places != null && i < places.Length; i++)
+            {
+                object place = places.GetValue(i);
+                buffer ??= place.GetType().GetField("Array", inst | BindingFlags.Public);
+                if (!(buffer.GetValue(place) is byte[] b)) continue;
+                bytes += b.Length;
+                places.SetValue(Activator.CreateInstance(place.GetType()), i);
+            }
+        }
+        return bytes;
     }
 
     static bool Bind()
