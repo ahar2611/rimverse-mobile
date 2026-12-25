@@ -25,7 +25,7 @@ import java.util.List;
 final class ZipInstall {
 
     /** Below this the work is usually done before a "working" sheet could be read: show none. */
-    private static final long WAIT_SHEET_DELAY_MS = 450;
+    static final long WAIT_SHEET_DELAY_MS = 450;
 
     private ZipInstall() {}
 
@@ -43,20 +43,9 @@ final class ZipInstall {
             return;
         }
         String first = ContentInstaller.displayName(a, uris.get(0));
-        ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setIndeterminate(true);
-        bar.setIndeterminateTintList(ColorStateList.valueOf(PdUi.AMBER));
-        FrameLayout barBox = new FrameLayout(a);
-        int pad = PdUi.dp(a, 4);
-        barBox.setPadding(pad, PdUi.dp(a, 6), pad, PdUi.dp(a, 4));
-        barBox.addView(bar, new FrameLayout.LayoutParams(-1, PdUi.dp(a, 6)));
-        Sheet wait = new Sheet(a, uris.size() == 1
+        Sheet wait = waiting(a, uris.size() == 1
                 ? a.getString(R.string.pd_zi_adding_one, first)
-                : a.getString(R.string.pd_zi_adding_many, uris.size()))
-                .icon(R.drawable.ic_pd_s_archive, Sheet.TINT_AMBER)
-                .message(a.getString(R.string.pd_zi_wait))
-                .content(barBox)
-                .ok(a.getString(R.string.pd_zi_hide), null);
+                : a.getString(R.string.pd_zi_adding_many, uris.size()));
         Handler main = new Handler(Looper.getMainLooper());
         boolean[] done = { false };
         main.postDelayed(() -> { if (!done[0] && !a.isFinishing()) wait.show(); }, WAIT_SHEET_DELAY_MS);
@@ -84,6 +73,22 @@ final class ZipInstall {
                 if (after != null) after.run();
             });
         }, "rd-zip-install").start();
+    }
+
+    /** What shows while something goes in; hiding it doesn't stop the work. */
+    static Sheet waiting(Activity a, CharSequence title) {
+        ProgressBar bar = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setIndeterminate(true);
+        bar.setIndeterminateTintList(ColorStateList.valueOf(PdUi.AMBER));
+        FrameLayout barBox = new FrameLayout(a);
+        int pad = PdUi.dp(a, 4);
+        barBox.setPadding(pad, PdUi.dp(a, 6), pad, PdUi.dp(a, 4));
+        barBox.addView(bar, new FrameLayout.LayoutParams(-1, PdUi.dp(a, 6)));
+        return new Sheet(a, title)
+                .icon(R.drawable.ic_pd_s_archive, Sheet.TINT_AMBER)
+                .message(a.getString(R.string.pd_zi_wait))
+                .content(barBox)
+                .ok(a.getString(R.string.pd_zi_hide), null);
     }
 
     private static void result(Activity a, ContentInstaller.Outcome o, boolean dlc, int files, String fileName) {
