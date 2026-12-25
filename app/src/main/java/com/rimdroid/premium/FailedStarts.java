@@ -95,8 +95,8 @@ final class FailedStarts {
 
     /**
      * Play. Another version of the app or the game starts a fresh count. Another mod list doesn't: taking a few
-     * mods out is what people try first, and a 4 GB phone was closed with 74, then 70, then 66 mods on Dec 25
-     * without ever being offered the light start. Only when that failed too, other mods are worth a fresh look.
+     * mods out is what people try first, so on a phone with little memory every try had another list and the
+     * light start was never offered. Only when that failed too, other mods are worth a fresh look.
      *
      * @param game the app, the game build and the game copy
      * @param of the same and the player's own mod list

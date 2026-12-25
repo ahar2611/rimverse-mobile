@@ -96,7 +96,7 @@ public class FailedStartsTest {
         assertEquals(Step.NOT_NOW, after(e, e).step(e, false, true));
     }
 
-    /** A player's 4 GB phone, Dec 25: closed with 74 mods, with 70 and with 66. */
+    /** A phone with little memory, and a few mods less at every try. */
     @Test public void takingModsOutBetweenTriesKeepsTheCount() {
         End e = crash(SLOW, false);
         FailedStarts s = after(e);
