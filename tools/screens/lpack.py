@@ -307,6 +307,9 @@ class Idn(Check):
         self.audit("mods", ["--es", "page", "mods"], "PremiumActivity", "mods")
         time.sleep(3)
         self.shot("%s-8-mods" % self.a.part)
+        t = self.texts()
+        self.must("the list is in order", not [x for x in t if "Urutan muat" in x] and "RimWorld Indonesian Language Pack" in t, t)
+        self.fact("        order: " + " ".join(re.findall("<li>([^<]*)</li>", self.read(CONFIG + "/ModsConfig.xml").split("<knownExpansions>")[0])))
 
         self.fact("== switched off by the player")
         self.stop()
