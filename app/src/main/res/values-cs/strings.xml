@@ -1340,6 +1340,9 @@
     <string name="pd_crash_title">Rimverse se nečekaně zavřel</string>
     <string name="pd_crash_meta">Pokračuj od posledního uložení kolonie, nebo jednou spusť jen se základními módy.</string>
     <string name="pd_crash_meta_no_save">Spusť jednou jen se základními módy a ověř, jestli to nezpůsobil mód.</string>
+    <string name="pd_load_title">Hra se nedokázala načíst do konce</string>
+    <string name="pd_load_meta">Některý z tvých módů má nejspíš chybu, přes kterou se hra nedostane. Spusť ji jednou jen se základními módy. Tvůj seznam módů se pak vrátí.</string>
+    <string name="pd_load_core_meta">Žádný z tvých módů nebyl zapnutý, takže může být poškozený některý soubor samotné hry. Přeinstalování hry to může spravit.</string>
     <string name="pd_light_start">Spustit odlehčeně</string>
     <string name="pd_light_meta">Dvakrát se zastavila, než byla připravená. Odlehčené spuštění použije jen základní módy a menší obrázky, jen pro tentokrát. Tvůj seznam módů se pak vrátí.</string>
     <string name="pd_light_mods_meta">Odlehčené spuštění funguje, ale s tvými módy se hra zase dvakrát zastavila. Seznam módů je na tento telefon příliš velký, nebo některý mód hru rozbíjí.</string>

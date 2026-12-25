@@ -1262,6 +1262,9 @@
     <string name="pd_crash_title">Rimverse가 예기치 않게 종료됐어요</string>
     <string name="pd_crash_meta">정착지가 마지막으로 저장된 곳부터 이어하거나, 핵심 모드만으로 한 번 시작하세요.</string>
     <string name="pd_crash_meta_no_save">모드가 원인인지 확인하려면 핵심 모드만으로 한 번 시작하세요.</string>
+    <string name="pd_load_title">게임을 끝까지 불러오지 못했습니다</string>
+    <string name="pd_load_meta">아마 모드 하나에 게임이 넘어갈 수 없는 오류가 있습니다. 핵심 모드만으로 한 번 시작하세요. 그다음에는 내 모드 목록이 돌아옵니다.</string>
+    <string name="pd_load_core_meta">내 모드는 하나도 켜져 있지 않았으므로 게임 자체의 파일이 손상되었을 수 있습니다. 게임을 다시 설치하면 해결될 수 있습니다.</string>
     <string name="pd_light_start">가볍게 시작</string>
     <string name="pd_light_meta">준비되기 전에 두 번 멈췄습니다. 가벼운 시작은 이번 한 번만 핵심 모드와 작은 그림만 사용합니다. 그다음에는 내 모드 목록이 돌아옵니다.</string>
     <string name="pd_light_mods_meta">가벼운 시작은 되지만, 내 모드로는 다시 두 번 멈췄습니다. 모드 목록이 이 휴대폰에 너무 무겁거나, 모드 하나가 게임을 망가뜨리고 있습니다.</string>

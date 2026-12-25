@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">A Rimverse váratlanul bezárult</string>
     <string name="pd_crash_meta">Folytasd ott, ahol a kolóniád utoljára mentett, vagy indítsd el egyszer csak az alapmodokkal.</string>
     <string name="pd_crash_meta_no_save">Indítsd el egyszer csak az alapmodokkal, hogy kiderüljön, egy mod okozta-e.</string>
+    <string name="pd_load_title">A játék nem tudott végig betölteni</string>
+    <string name="pd_load_meta">Valószínűleg az egyik mododban olyan hiba van, amin a játék nem jut túl. Indítsd el egyszer csak az alapmodokkal. Utána visszajön a saját modlistád.</string>
+    <string name="pd_load_core_meta">Egyik modod sem volt bekapcsolva, így lehet, hogy a játék egyik saját fájlja sérült. A játék újratelepítése segíthet.</string>
     <string name="pd_light_start">Könnyű indítás</string>
     <string name="pd_light_meta">Kétszer leállt, mielőtt elkészült volna. A könnyű indítás csak az alapmodokat és kisebb képeket használ, csak most az egyszer. Utána visszajön a saját modlistád.</string>
     <string name="pd_light_mods_meta">A könnyű indítás működik, de a saját modjaiddal megint kétszer leállt. A modlista túl sok ennek a telefonnak, vagy az egyik mod elrontja a játékot.</string>

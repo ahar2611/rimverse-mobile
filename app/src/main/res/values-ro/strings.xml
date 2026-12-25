@@ -1314,6 +1314,9 @@
     <string name="pd_crash_title">Rimverse s-a închis neașteptat</string>
     <string name="pd_crash_meta">Continuă de la ultima salvare a coloniei sau pornește o dată doar cu modurile de bază.</string>
     <string name="pd_crash_meta_no_save">Pornește o dată doar cu modurile de bază ca să verifici dacă a cauzat-o un mod.</string>
+    <string name="pd_load_title">Jocul nu a putut termina încărcarea</string>
+    <string name="pd_load_meta">Probabil unul dintre modurile tale are o eroare de care jocul nu poate trece. Pornește o dată doar cu modurile de bază. Apoi revine lista ta de moduri.</string>
+    <string name="pd_load_core_meta">Niciunul dintre modurile tale nu era activat, așa că un fișier al jocului ar putea fi deteriorat. Reinstalarea jocului poate rezolva asta.</string>
     <string name="pd_light_start">Pornire ușoară</string>
     <string name="pd_light_meta">S-a oprit de două ori înainte să fie gata. O pornire ușoară folosește doar modurile de bază și imagini mai mici, doar de data asta. Apoi revine lista ta de moduri.</string>
     <string name="pd_light_mods_meta">Pornirea ușoară merge, dar cu modurile tale s-a oprit iar de două ori. Lista de moduri e prea mult pentru acest telefon sau unul dintre moduri strică jocul.</string>

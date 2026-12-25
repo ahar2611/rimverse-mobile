@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse wurde unerwartet geschlossen</string>
     <string name="pd_crash_meta">Mach dort weiter, wo deine Kolonie zuletzt gespeichert hat, oder starte einmal nur mit den Kern-Mods.</string>
     <string name="pd_crash_meta_no_save">Starte einmal nur mit den Kern-Mods, um zu prüfen, ob ein Mod schuld war.</string>
+    <string name="pd_load_title">Das Spiel konnte nicht fertig laden</string>
+    <string name="pd_load_meta">Wahrscheinlich hat eine deiner Mods einen Fehler, an dem das Spiel nicht vorbeikommt. Starte einmal nur mit den Kern-Mods. Deine eigene Mod-Liste kommt danach zurück.</string>
+    <string name="pd_load_core_meta">Keine deiner Mods war an, also ist vielleicht eine Datei des Spiels selbst beschädigt. Das Spiel neu zu installieren kann das beheben.</string>
     <string name="pd_light_start">Leicht starten</string>
     <string name="pd_light_meta">Es ist zweimal stehen geblieben, bevor es bereit war. Ein leichter Start nutzt nur die Kern-Mods und kleinere Bilder, nur dieses eine Mal. Deine eigene Mod-Liste kommt danach zurück.</string>
     <string name="pd_light_mods_meta">Der leichte Start klappt, aber mit deinen eigenen Mods ist es wieder zweimal stehen geblieben. Die Mod-Liste ist zu viel für dieses Handy, oder eine der Mods macht das Spiel kaputt.</string>

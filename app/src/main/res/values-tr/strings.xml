@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse beklenmedik şekilde kapandı</string>
     <string name="pd_crash_meta">Koloninin son kaydettiği yerden devam et ya da bir kez yalnızca temel modlarla başlat.</string>
     <string name="pd_crash_meta_no_save">Bir modun neden olup olmadığını görmek için bir kez yalnızca temel modlarla başlat.</string>
+    <string name="pd_load_title">Oyun yüklemeyi bitiremedi</string>
+    <string name="pd_load_meta">Büyük ihtimalle modlarından birinde oyunun aşamadığı bir hata var. Bir kez yalnızca temel modlarla başlat. Kendi mod listen sonra geri gelir.</string>
+    <string name="pd_load_core_meta">Modlarından hiçbiri açık değildi, bu yüzden oyunun kendi dosyalarından biri bozulmuş olabilir. Oyunu yeniden yüklemek bunu düzeltebilir.</string>
     <string name="pd_light_start">Hafif başlat</string>
     <string name="pd_light_meta">Hazır olmadan iki kez durdu. Hafif başlatma, yalnızca bu seferlik, sadece temel modları ve daha küçük resimleri kullanır. Kendi mod listen sonra geri gelir.</string>
     <string name="pd_light_mods_meta">Hafif başlatma çalışıyor, ama kendi modlarınla yine iki kez durdu. Mod listesi bu telefon için fazla, ya da modlardan biri oyunu bozuyor.</string>

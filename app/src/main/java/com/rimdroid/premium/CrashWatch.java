@@ -72,9 +72,12 @@ final class CrashWatch {
     /**
      * L16: why the game was closed, as far as the sheet says it. Memory comes in three kinds: Android
      * says so, a phone that can't name it (then it is only likely), and Android 17's limit for one app.
+     * And a game that could not finish loading ({@link LoadFailure}): with mods one of them, else the game itself.
      */
     enum Cause {
         OTHER(R.string.pd_crash_title, 0),
+        LOADING(R.string.pd_load_title, R.string.pd_load_meta),
+        LOADING_CORE(R.string.pd_load_title, R.string.pd_load_core_meta),
         MEMORY(R.string.pd_crash_mem_title, R.string.pd_crash_mem_meta),
         MEMORY_LIKELY(R.string.pd_crash_memp_title, R.string.pd_crash_memp_meta),
         MEMORY_LIMIT(R.string.pd_crash_lim_title, R.string.pd_crash_lim_meta);
@@ -87,8 +90,13 @@ final class CrashWatch {
             if ("LOW_MEMORY".equals(reason)) return MEMORY;
             if ("LOW_MEMORY_LIKELY".equals(reason)) return MEMORY_LIKELY;
             if ("MEMORY_LIMIT".equals(reason)) return MEMORY_LIMIT;
+            if (LoadFailure.REASON.equals(reason)) return LOADING;
             return OTHER;
         }
+
+        boolean memory() { return this == MEMORY || this == MEMORY_LIKELY || this == MEMORY_LIMIT; }
+
+        boolean loading() { return this == LOADING || this == LOADING_CORE; }
 
         /** From its own name, as kept in the preferences. */
         static Cause named(String name) {
@@ -131,6 +139,7 @@ final class CrashWatch {
 
         /** The sheet's sentences, a line each: why it closed, when we know, then the way back in. */
         int[] lines(boolean autosave) {
+            if (cause.loading()) return new int[] { cause.meta };
             if (step.last()) {
                 int say = step == FailedStarts.Step.PHONE_CANT ? R.string.pd_cant_meta : R.string.pd_notnow_meta;
                 // No advice any more; that it was the memory is still worth knowing.
@@ -285,7 +294,8 @@ final class CrashWatch {
             if (run == Run.SEARCH) FindMod.ended(false, false);
             return null;
         }
-        String reason = reasonName(end);
+        String loadError = StartMark.loadError(c);
+        String reason = loadError != null ? LoadFailure.REASON : reasonName(end);
         long after = end.getTimestamp() - started;
         String pretend = pretend(c);
         if (pretend != null) {
@@ -293,21 +303,24 @@ final class CrashWatch {
             reason = w[0];
             if (w.length > 1) after = Long.parseLong(w[1]) * 1000;
         }
-        boolean crashed = pretend != null ? !"FINE".equals(reason) : isCrash(end);
+        boolean loading = LoadFailure.REASON.equals(reason);
+        boolean crashed = pretend != null ? !"FINE".equals(reason) : loading || isCrash(end);
         if (run == Run.SEARCH) {
-            FindMod.ended(crashed, Cause.of(reason) != Cause.OTHER);
+            FindMod.ended(crashed, Cause.of(reason).memory());
             return null;
         }
-        boolean light = run == Run.LIGHT, menu = StartMark.reached(c);
+        boolean light = run == Run.LIGHT, menu = !loading && StartMark.reached(c);
         String mods = p.getString(KEY_RUN_MODS, "");
-        FailedStarts.End how = new FailedStarts.End(crashed, after, menu,
-                java.util.Arrays.asList(mods.split("\n")).contains(BundledMobileUiMod.PACKAGE_ID), light);
+        List<String> ran = java.util.Arrays.asList(mods.split("\n"));
+        // A game that could not finish loading surely never got to its menu, however long it took.
+        FailedStarts.End how = new FailedStarts.End(crashed, after, menu, loading || ran.contains(BundledMobileUiMod.PACKAGE_ID), light);
         FailedStarts starts = FailedStarts.read(p.getString(KEY_STARTS, ""));
         starts.ended(how);
         if (run == Run.OWN && (how.gotIn() || how.failed() && how.menuKnown && !menu))
             p.edit().putString(KEY_NO_MENU, how.gotIn() ? null : starts.of).apply();
         p.edit().putString(KEY_STARTS, starts.write()).putBoolean(KEY_MENU_EVER, menu || p.getBoolean(KEY_MENU_EVER, false)).apply();
-        String said = describe(end) + (light ? ", light start" : "");
+        LoadFailure failure = loading ? new LoadFailure(loadError) : null;
+        String said = (loading ? failure.summary() : describe(end)) + (light ? ", light start" : "");
         // For the session summary and a crash report: how this game ended, in a few words.
         p.edit().putString(KEY_END, crashed ? said : "")
                 .putLong(KEY_END_AT, after).apply();
@@ -315,6 +328,7 @@ final class CrashWatch {
         keepTrail(c, crashed, started);
         if (crashed) p.edit().putString(KEY_CRASH_BACKGROUND, background).putString(KEY_END_REASON, reason).putString(KEY_END_SUMMARY, said)
                 .putString(KEY_CRASH_MODS, mods.isEmpty() ? null : mods)
+                .putString(KEY_END_WHERE, loading ? failure.where() : null)
                 .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
@@ -324,6 +338,10 @@ final class CrashWatch {
         boolean ours = gi != null && gi.getName().equals(instance);
         FailedStarts.Step step = starts.step(how, !ours || canBeLighter(gi), ours && menuEver(gi));
         Cause cause = Cause.of(reason);
+        if (loading) {   // smaller pictures don't help, and the card stays the same however often it happens
+            step = FailedStarts.Step.USUAL;
+            if (mods.isEmpty() || extras(ran).isEmpty()) cause = Cause.LOADING_CORE;
+        }
         p.edit().putString(KEY_OPEN, instance).putLong(KEY_OPEN_AT, System.currentTimeMillis())
                 .putString(KEY_OPEN_STEP, step.name()).putString(KEY_OPEN_CAUSE, cause.name())
                 .remove(KEY_OPEN_QUIET).apply();
@@ -444,6 +462,8 @@ final class CrashWatch {
         }
         int min = lastEndMinutes();
         if (min >= 0) o.addProperty("minutes", min);
+        String where = p.getString(KEY_END_WHERE, null);
+        if (where != null && !where.isEmpty()) o.addProperty("where", where.length() > 120 ? where.substring(0, 120) : where);
         String end = p.getString(KEY_END_SUMMARY, null);
         if (end != null && !end.isEmpty()) o.addProperty("summary", end.length() > 80 ? end.substring(0, 80) : end);
         return o;
@@ -476,6 +496,7 @@ final class CrashWatch {
     }
 
     private static final String KEY_END_SUMMARY = "pd_crash_last_summary";
+    private static final String KEY_END_WHERE = "pd_crash_last_where";
 
     static String reasonName(int r) {
         switch (r) {

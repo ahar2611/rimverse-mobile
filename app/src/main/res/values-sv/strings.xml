@@ -1288,6 +1288,9 @@
     <string name="pd_crash_title">Rimverse stängdes oväntat</string>
     <string name="pd_crash_meta">Fortsätt där din koloni senast sparades, eller starta en gång med bara kärnmoddarna.</string>
     <string name="pd_crash_meta_no_save">Starta en gång med bara kärnmoddarna för att se om en modd orsakade det.</string>
+    <string name="pd_load_title">Spelet kunde inte laddas färdigt</string>
+    <string name="pd_load_meta">En av dina moddar har troligen ett fel som spelet inte kommer förbi. Starta en gång med bara kärnmoddar. Din egen moddlista kommer tillbaka efteråt.</string>
+    <string name="pd_load_core_meta">Ingen av dina moddar var på, så en av spelets egna filer kan vara skadad. Att installera om spelet kan lösa det.</string>
     <string name="pd_light_start">Starta lätt</string>
     <string name="pd_light_meta">Det stannade två gånger innan det var klart. En lätt start använder bara kärnmoddar och mindre bilder, bara den här gången. Din egen moddlista kommer tillbaka efteråt.</string>
     <string name="pd_light_mods_meta">En lätt start fungerar, men med dina egna moddar stannade det två gånger igen. Moddlistan är för mycket för den här telefonen, eller så förstör en av moddarna spelet.</string>

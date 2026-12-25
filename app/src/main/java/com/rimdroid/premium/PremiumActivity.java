@@ -1719,7 +1719,12 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
         boolean usual = crash.step == FailedStarts.Step.USUAL;
-        if (crash.step.light()) {
+        if (crash.cause == CrashWatch.Cause.LOADING) {
+            sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);   // the autosave needs the same mods to load
+            offerSearch(sh, crashed);
+        } else if (crash.cause == CrashWatch.Cause.LOADING_CORE) {
+            sh.item(R.drawable.ic_pd_s_folder, getString(R.string.pd_dev_repair), () -> showPage(PAGE_STORAGE));
+        } else if (crash.step.light()) {
             sh.confirm(getString(R.string.pd_light_start), false, () -> play(null, CrashWatch.Run.LIGHT));
             if (crash.step == FailedStarts.Step.LIGHT_AGAIN) offerSearch(sh, crashed);
         } else if (crash.step.last()) {
@@ -1746,7 +1751,7 @@ public class PremiumActivity extends AppCompatActivity {
         // close it, and closing it is an answer.
         java.util.List<android.view.View> help = new java.util.ArrayList<>();
         if (usual && crash.cause == CrashWatch.Cause.MEMORY_LIKELY && BackgroundLimit.limited(this)) help.add(BackgroundLimit.row(this));
-        if (usual && crash.cause != CrashWatch.Cause.OTHER && gi != null) {
+        if (usual && crash.cause.memory() && gi != null) {
             com.rimdroid.InstanceSettings is = gi.settings();
             if (CrashWatch.offersPictures(is.getTexTier() == com.rimdroid.InstanceSettings.TEX_ULTRA))
                 help.add(SettingsPage.smallPictures(this, is));

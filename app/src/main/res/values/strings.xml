@@ -1386,6 +1386,9 @@ In the cloud: %2$s
     <string name="pd_crash_title">Rimverse closed unexpectedly</string>
     <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
     <string name="pd_crash_meta_no_save">Start once with only the core mods to check whether a mod caused it.</string>
+    <string name="pd_load_title">The game couldn\'t finish loading</string>
+    <string name="pd_load_meta">One of your mods probably has an error that the game can\'t get past. Start once with only the core mods. Your own mod list comes back afterwards.</string>
+    <string name="pd_load_core_meta">None of your mods were on, so one of the game\'s own files may be damaged. Reinstalling the game can fix that.</string>
     <string name="pd_light_start">Start it light</string>
     <string name="pd_light_meta">It stopped twice before it was ready. A light start uses only the core mods and smaller pictures, just this once. Your own mod list comes back afterwards.</string>
     <string name="pd_light_mods_meta">A light start works, but with your own mods it stopped twice again. The mod list is too much for this phone, or one of the mods breaks the game.</string>

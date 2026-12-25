@@ -1340,6 +1340,9 @@
     <string name="pd_crash_title">Rimverse nieoczekiwanie się zamknął</string>
     <string name="pd_crash_meta">Wróć do ostatniego zapisu kolonii albo uruchom raz tylko z podstawowymi modami.</string>
     <string name="pd_crash_meta_no_save">Uruchom raz tylko z podstawowymi modami, aby sprawdzić, czy przyczyną był mod.</string>
+    <string name="pd_load_title">Gra nie zdołała wczytać się do końca</string>
+    <string name="pd_load_meta">Prawdopodobnie jeden z twoich modów ma błąd, którego gra nie potrafi ominąć. Uruchom raz tylko z podstawowymi modami. Potem wraca twoja lista modów.</string>
+    <string name="pd_load_core_meta">Żaden z twoich modów nie był włączony, więc któryś plik samej gry może być uszkodzony. Ponowna instalacja gry może to naprawić.</string>
     <string name="pd_light_start">Lekki start</string>
     <string name="pd_light_meta">Gra zatrzymała się dwa razy, zanim była gotowa. Lekki start używa tylko podstawowych modów i mniejszych obrazków, tylko ten jeden raz. Potem wraca twoja lista modów.</string>
     <string name="pd_light_mods_meta">Lekki start działa, ale z twoimi modami gra znów zatrzymała się dwa razy. Lista modów to za dużo dla tego telefonu albo któryś mod psuje grę.</string>
