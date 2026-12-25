@@ -86,7 +86,7 @@ internal static class HeapTidy
     static long allocatedAtShort;
     static bool sweepShort;
 
-    static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
+    internal static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
 
     /// <summary>From StartupHook.OnAssemblyLoad when the game's own assembly arrives.</summary>
     public static void Start(Assembly gameAssembly)
@@ -95,6 +95,7 @@ internal static class HeapTidy
         game = gameAssembly;
         tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
         sweep = tidy && Environment.GetEnvironmentVariable("RIMVERSE_HEAP_SWEEP") != "0";
+        AwayMemory.Start();
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
@@ -186,11 +187,11 @@ internal static class HeapTidy
             : "tidied in the background only (the game's LongEventHandler was not understood)");
         var clock = Stopwatch.StartNew();
         double awaySince = -1, nextLine = 30;
-        bool doneAway = false, background = true;
+        bool doneAway = false, background = true, shortAway = false;
         int quiet = 0, polls = 0;
         while (true)
         {
-            Thread.Sleep(awaySince >= 0 ? 1000 : PollMs);
+            Thread.Sleep(awaySince >= 0 && doneAway ? 1000 : PollMs);
             try
             {
                 double now = clock.Elapsed.TotalSeconds;
@@ -213,15 +214,22 @@ internal static class HeapTidy
 
                 if (sweep && awaySince < 0) Sweep(now, loading);
 
-                if (!background || ++polls % 7 != 0 && awaySince < 0) continue;
+                if (!background || ++polls % 4 != 0 && awaySince < 0) continue;
                 bool away;
                 try { away = rd_clr_in_background() != 0; } catch { background = false; continue; }
                 if (!away) { awaySince = -1; doneAway = false; }
-                else if (awaySince < 0) awaySince = now;
-                else if (!doneAway && !loading && now - awaySince >= BackgroundSeconds)
+                else if (awaySince < 0) { awaySince = now; shortAway = AwayMemory.On && AwayMemory.Wanted(); }
+                else if (!doneAway && !loading && now - awaySince >= (shortAway ? AwayMemory.Seconds : BackgroundSeconds))
                 {
                     doneAway = true;
-                    if (GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt) Tidy("in the background");
+                    bool worth = GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt;
+                    if (!shortAway) { if (worth) Tidy("in the background" + DropLeftovers()); continue; }
+                    string did = AwayMemory.Pictures(Away);
+                    if (worth && Away()) Tidy("in the background" + DropLeftovers());
+                    AwayMemory.CHeap();
+                    string line = "in the background: " + did + ", " + AwayMemory.Compress(Away);
+                    Log(line);
+                    File(line);
                 }
             }
             catch (Exception e)
@@ -231,6 +239,8 @@ internal static class HeapTidy
             }
         }
     }
+
+    static bool Away() { return rd_clr_in_background() != 0; }
 
     // While something loads: has .NET done a full collection that held the game, and what was allocated by then?
     static void SeeFull()
