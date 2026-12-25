@@ -183,7 +183,7 @@ class Idn(Check):
     def texts(self):
         return [t for t, _ in self.nodes() if t]
 
-    def until(self, what, seconds=12):
+    def wait_for(self, what, seconds=12):
         """The texts on the screen once one of them is `what` (a start of it is enough)."""
         end = time.time() + seconds
         t = []
@@ -237,13 +237,13 @@ class Idn(Check):
         self.fact("== asked once, 'Not now'")
         self.fresh()
         self.open()
-        t = self.until(self.ASK)
+        t = self.wait_for(self.ASK)
         self.must("the question comes up", self.has(t, self.ASK), t)
         self.shot("%s-1-question" % self.a.part)
         self.must("Not now", bool(self.tap("Nanti saja")))
         time.sleep(2)
         self.open()
-        t = self.until(self.ASK, 8)
+        t = self.wait_for(self.ASK, 8)
         self.must("not asked again", not self.has(t, self.ASK), t)
         t = self.settings()
         self.must("Settings has the row", self.ROW in t, t)
@@ -253,10 +253,10 @@ class Idn(Check):
         self.sh("cmd connectivity airplane-mode enable; svc wifi disable; svc data disable", check=False)
         time.sleep(4)
         self.tap(self.ROW)
-        self.until(self.ASK, 6)
+        self.wait_for(self.ASK, 6)
         time.sleep(1)
         self.must("Settings asks", bool(self.tap("Tambahkan")))
-        t = self.until("Bahasa Indonesia tidak bisa", 20)
+        t = self.wait_for("Bahasa Indonesia tidak bisa", 20)
         self.must("says that it didn't work", self.has(t, "Bahasa Indonesia tidak bisa"), t)
         self.shot("%s-3-no-connection" % self.a.part)
         self.must("nothing was put in", "No such file" in self.ls() or not self.read(self.PACK + "/About/About.xml"), self.ls())
@@ -267,7 +267,7 @@ class Idn(Check):
         self.fact("== added from Settings")
         t = self.settings()
         self.tap(self.ROW)
-        t = self.until(self.ASK, 6)
+        t = self.wait_for(self.ASK, 6)
         self.shot("%s-4-question-in-settings" % self.a.part)
         self.sh("logcat -c", check=False)
         begin = time.time()
@@ -309,9 +309,9 @@ class Idn(Check):
         t = self.settings()
         self.must("Settings has the row", self.ROW in t, t)
         self.tap(self.ROW)
-        self.until(self.ASK, 6)
+        self.wait_for(self.ASK, 6)
         self.tap("Tambahkan")
-        t = self.until("RimWorld memakai", 15)
+        t = self.wait_for("RimWorld memakai", 15)
         self.must("on again without a download", self.on() == 1, self.on())
 
         self.fact("== an older release")
@@ -332,21 +332,21 @@ class Idn(Check):
         self.fresh()
         self.sh("settings put system font_scale 1.3")
         self.open()
-        t = self.until(self.ASK)
+        t = self.wait_for(self.ASK)
         self.shot("%s-9-large" % self.a.part)
         self.must("the question comes up", self.has(t, self.ASK), t)
         self.sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
         self.open()
-        t = self.until(self.ASK)
+        t = self.wait_for(self.ASK)
         self.wide = True
         self.shot("%s-10-wide-large" % self.a.part)
         self.wide = False
         self.must("the question comes up again, it had no answer", self.has(t, self.ASK), t)
         self.sh("settings put system font_scale 1.0; settings put system user_rotation 0")
         self.open()
-        self.until(self.ASK)
+        self.wait_for(self.ASK)
         self.tap("Tambahkan")
-        t = self.until("RimWorld memakai", 30)
+        t = self.wait_for("RimWorld memakai", 30)
         self.must("added", self.on() == 1 and self.has(t, "RimWorld memakai"), (self.on(), t))
         self.shot("%s-11-added-on-Home" % self.a.part)
 
@@ -361,7 +361,7 @@ class Idn(Check):
         self.locale("id")
         self.reset("English,Indonesian (Bahasa Indonesia)")
         self.open()
-        t = self.until(self.ASK, 8)
+        t = self.wait_for(self.ASK, 8)
         self.must("a RimWorld that ships it: no question", not self.has(t, self.ASK) and "Main" in t, t)
         t = self.settings()
         self.must("and no row", self.ROW not in t and "Bahasa" in t, t)
