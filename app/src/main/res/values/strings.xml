@@ -1472,6 +1472,8 @@ In the cloud: %2$s
     <string name="pd_dl_starting">Starting…</string>
     <string name="pd_dl_game_ready">RimWorld is ready to play</string>
     <string name="pd_dl_tap_to_play">Tap to play</string>
+    <string name="pd_dl_paused">Download paused</string>
+    <string name="pd_dl_paused_meta">Open Rimverse to continue</string>
     <string name="pd_dl_mods">Downloading mods</string>
     <string name="pd_dl_mods_ready">Mods are ready</string>
     <string name="pd_dl_installing">Putting them in the game</string>

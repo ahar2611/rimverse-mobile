@@ -1343,6 +1343,8 @@
     <string name="pd_dl_starting">시작 중…</string>
     <string name="pd_dl_game_ready">RimWorld를 플레이할 수 있어요</string>
     <string name="pd_dl_tap_to_play">눌러서 플레이</string>
+    <string name="pd_dl_paused">다운로드가 일시 중지됐어요</string>
+    <string name="pd_dl_paused_meta">Rimverse를 열면 이어서 진행돼요</string>
     <string name="pd_dl_mods">모드 다운로드 중</string>
     <string name="pd_dl_mods_ready">모드가 준비됐어요</string>
     <string name="pd_dl_installing">게임에 넣는 중</string>

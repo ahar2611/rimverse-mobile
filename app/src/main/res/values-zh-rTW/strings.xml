@@ -1373,6 +1373,8 @@
     <string name="pd_dl_starting">正在開始…</string>
     <string name="pd_dl_game_ready">RimWorld 可以玩了</string>
     <string name="pd_dl_tap_to_play">點選開始遊戲</string>
+    <string name="pd_dl_paused">下載已暫停</string>
+    <string name="pd_dl_paused_meta">開啟 Rimverse 繼續</string>
     <string name="pd_dl_mods">正在下載模組</string>
     <string name="pd_dl_mods_ready">模組已就緒</string>
     <string name="pd_dl_installing">正在放入遊戲</string>

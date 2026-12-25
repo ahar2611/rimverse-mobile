@@ -1369,6 +1369,8 @@
     <string name="pd_dl_starting">Aloitetaan…</string>
     <string name="pd_dl_game_ready">RimWorld on valmis pelattavaksi</string>
     <string name="pd_dl_tap_to_play">Napauta pelataksesi</string>
+    <string name="pd_dl_paused">Lataus keskeytetty</string>
+    <string name="pd_dl_paused_meta">Jatka avaamalla Rimverse</string>
     <string name="pd_dl_mods">Ladataan modeja</string>
     <string name="pd_dl_mods_ready">Modit ovat valmiina</string>
     <string name="pd_dl_installing">Lisätään niitä peliin</string>

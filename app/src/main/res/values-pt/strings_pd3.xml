@@ -151,6 +151,8 @@
     <string name="pd_dl_starting">Começando…</string>
     <string name="pd_dl_game_ready">O RimWorld está pronto para jogar</string>
     <string name="pd_dl_tap_to_play">Toque para jogar</string>
+    <string name="pd_dl_paused">Download em pausa</string>
+    <string name="pd_dl_paused_meta">Abra o Rimverse para continuar</string>
     <string name="pd_dl_mods">Baixando mods</string>
     <string name="pd_dl_mods_ready">Os mods estão prontos</string>
     <string name="pd_dl_installing">Colocando no jogo</string>

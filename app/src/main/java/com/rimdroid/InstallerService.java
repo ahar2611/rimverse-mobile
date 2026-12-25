@@ -115,7 +115,12 @@ public class InstallerService extends Service {
         String task = intent.getStringExtra(EXTRA_TASK);
         if (task == null) return START_NOT_STICKY;
 
-        startForeground(NOTIF_ID, buildNotification("Installing..."));
+        try {
+            startForeground(NOTIF_ID, buildNotification("Installing..."));
+        } catch (IllegalStateException e) {
+            // A long download has used up today's six hours in the background (Android 15): go on without.
+            Log.w(TAG, "not in the foreground: " + e.getMessage());
+        }
         String taskName = intent.getStringExtra(EXTRA_INSTANCE_NAME);
         switch (task) {
             case TASK_INSTALL_INSTANCE: postState(getString(R.string.install_progress_installing, taskName), null, -1); break;
@@ -180,6 +185,15 @@ public class InstallerService extends Service {
         }).start();
 
         return START_NOT_STICKY;
+    }
+
+    /** Android 15 and up: six hours a day in the background are used up. A service that stays then is taken as a crash;
+     *  the work itself goes on in its thread. */
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        Log.w(TAG, "Android's time in the background is used up");
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
     }
 
     @Override

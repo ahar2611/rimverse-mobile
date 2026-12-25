@@ -1369,6 +1369,8 @@
     <string name="pd_dl_starting">Kezdés…</string>
     <string name="pd_dl_game_ready">A RimWorld játékra kész</string>
     <string name="pd_dl_tap_to_play">Koppints a játékhoz</string>
+    <string name="pd_dl_paused">Letöltés szüneteltetve</string>
+    <string name="pd_dl_paused_meta">A folytatáshoz nyisd meg a Rimverse-t</string>
     <string name="pd_dl_mods">Modok letöltése</string>
     <string name="pd_dl_mods_ready">A modok készen állnak</string>
     <string name="pd_dl_installing">Bekerülnek a játékba</string>

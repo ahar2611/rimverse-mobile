@@ -1343,6 +1343,8 @@
     <string name="pd_dl_starting">開始中…</string>
     <string name="pd_dl_game_ready">RimWorld をプレイできます</string>
     <string name="pd_dl_tap_to_play">タップしてプレイ</string>
+    <string name="pd_dl_paused">ダウンロードを一時停止しました</string>
+    <string name="pd_dl_paused_meta">Rimverse を開くと続きます</string>
     <string name="pd_dl_mods">Mod をダウンロード中</string>
     <string name="pd_dl_mods_ready">Mod の準備ができました</string>
     <string name="pd_dl_installing">ゲームに配置中</string>
