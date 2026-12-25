@@ -1405,6 +1405,8 @@
     <string name="pd_dl_starting">Starten…</string>
     <string name="pd_dl_game_ready">RimWorld is klaar om te spelen</string>
     <string name="pd_dl_tap_to_play">Tik om te spelen</string>
+    <string name="pd_dl_paused">Download gepauzeerd</string>
+    <string name="pd_dl_paused_meta">Open Rimverse om verder te gaan</string>
     <string name="pd_dl_mods">Mods downloaden</string>
     <string name="pd_dl_mods_ready">Mods zijn klaar</string>
     <string name="pd_dl_installing">In het spel zetten</string>

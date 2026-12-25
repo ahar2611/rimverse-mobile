@@ -1405,6 +1405,8 @@
     <string name="pd_dl_starting">Començant…</string>
     <string name="pd_dl_game_ready">RimWorld és a punt per jugar</string>
     <string name="pd_dl_tap_to_play">Toca per jugar</string>
+    <string name="pd_dl_paused">Baixada en pausa</string>
+    <string name="pd_dl_paused_meta">Obre Rimverse per continuar</string>
     <string name="pd_dl_mods">Baixant mods</string>
     <string name="pd_dl_mods_ready">Els mods són a punt</string>
     <string name="pd_dl_installing">Posant-los al joc</string>

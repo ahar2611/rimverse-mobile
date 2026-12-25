@@ -193,6 +193,8 @@
     <string name="pd_dl_starting">Начинаем…</string>
     <string name="pd_dl_game_ready">RimWorld готова к игре</string>
     <string name="pd_dl_tap_to_play">Нажми, чтобы играть</string>
+    <string name="pd_dl_paused">Загрузка приостановлена</string>
+    <string name="pd_dl_paused_meta">Открой Rimverse, чтобы продолжить</string>
     <string name="pd_dl_mods">Скачиваем моды</string>
     <string name="pd_dl_mods_ready">Моды готовы</string>
     <string name="pd_dl_installing">Добавляем их в игру</string>

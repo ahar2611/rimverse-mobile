@@ -85,7 +85,9 @@ public class PremiumActivity extends AppCompatActivity {
     private boolean continueOnLoad;
     private ColoniesPage colonies;
     private ModsPage mods;
+    /** The save on its way out while Android's picker is open. Kept over a rebuilt screen: turning the phone there is enough. */
     private File pendingExport;
+    private static final String STATE_EXPORT = "pending_export";
 
     private final androidx.activity.result.ActivityResultLauncher<String[]> importPicker =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
@@ -110,7 +112,11 @@ public class PremiumActivity extends AppCompatActivity {
         planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
         frost = attachFrost();
         GlassLook.inflated(this);
-        if (savedInstanceState != null) zipIntoData = savedInstanceState.getBoolean("zip_into_data");
+        if (savedInstanceState != null) {
+            zipIntoData = savedInstanceState.getBoolean("zip_into_data");
+            String export = savedInstanceState.getString(STATE_EXPORT);
+            if (export != null) pendingExport = new File(export);
+        }
         PdUi.shadeShortPortrait(this);
         PdUi.narrowOnTablet(this, R.id.pd_brand, R.id.pd_info, R.id.pd_actions, R.id.pd_nav);
         immersive();
@@ -317,6 +323,7 @@ public class PremiumActivity extends AppCompatActivity {
         super.onSaveInstanceState(out);
         out.putString(STATE_PAGE, page);
         out.putBoolean("zip_into_data", zipIntoData);
+        if (pendingExport != null) out.putString(STATE_EXPORT, pendingExport.getPath());
     }
 
     /**

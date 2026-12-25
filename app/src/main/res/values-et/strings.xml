@@ -1405,6 +1405,8 @@
     <string name="pd_dl_starting">Alustan…</string>
     <string name="pd_dl_game_ready">RimWorld on mängimiseks valmis</string>
     <string name="pd_dl_tap_to_play">Mängimiseks puuduta</string>
+    <string name="pd_dl_paused">Allalaadimine on peatatud</string>
+    <string name="pd_dl_paused_meta">Jätkamiseks ava Rimverse</string>
     <string name="pd_dl_mods">Laadin mode alla</string>
     <string name="pd_dl_mods_ready">Modid on valmis</string>
     <string name="pd_dl_installing">Panen need mängu</string>

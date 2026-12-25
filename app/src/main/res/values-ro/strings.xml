@@ -1431,6 +1431,8 @@
     <string name="pd_dl_starting">Începe…</string>
     <string name="pd_dl_game_ready">RimWorld e gata de joc</string>
     <string name="pd_dl_tap_to_play">Atinge ca să joci</string>
+    <string name="pd_dl_paused">Descărcare în pauză</string>
+    <string name="pd_dl_paused_meta">Deschide Rimverse ca să continue</string>
     <string name="pd_dl_mods">Se descarcă modurile</string>
     <string name="pd_dl_mods_ready">Modurile sunt gata</string>
     <string name="pd_dl_installing">Se pun în joc</string>
