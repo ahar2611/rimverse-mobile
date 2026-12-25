@@ -17,13 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "sm1", script: smallall, run: "51850052072", steps: "en:up:1.3;pt-BR:up:1.0;ko:up:1.3;tr:up:1.0;sk:up:1.3;sv:up:1.0;el:up:1.3;et:up:1.0", api: "35" }
-          - { part: "sm2", script: smallall, run: "51850052072", steps: "de:up:1.0;zh-CN:up:1.3;ko:up:1.0;uk:up:1.3;sk:up:1.0;nb:up:1.3;el:up:1.0;id:up:1.3", api: "35" }
-          - { part: "sm3", script: smallall, run: "51850052072", steps: "ru:up:1.3;zh-CN:up:1.0;pl:up:1.3;uk:up:1.0;hu:up:1.3;nb:up:1.0;ro:up:1.3;id:up:1.0", api: "35" }
-          - { part: "sm4", script: smallall, run: "51850052072", steps: "ru:up:1.0;fr:up:1.3;pl:up:1.0;cs:up:1.3;hu:up:1.0;da:up:1.3;ro:up:1.0", api: "35" }
-          - { part: "sm5", script: smallall, run: "51850052072", steps: "es:up:1.3;fr:up:1.0;it:up:1.3;cs:up:1.0;nl:up:1.3;da:up:1.0;ca:up:1.3", api: "35" }
-          - { part: "sm6", script: smallall, run: "51850052072", steps: "es:up:1.0;ja:up:1.3;it:up:1.0;zh-TW:up:1.3;nl:up:1.0;fi:up:1.3;ca:up:1.0", api: "35" }
-          - { part: "sm7", script: smallall, run: "51850052072", steps: "pt-BR:up:1.3;ja:up:1.0;tr:up:1.3;zh-TW:up:1.0;sv:up:1.3;fi:up:1.0;et:up:1.3", api: "35" }
+          - { part: "sm1", script: smallall, run: "51854194850", steps: "en:up:1.3;pt-BR:up:1.0;ko:up:1.3;tr:up:1.0;sk:up:1.3;sv:up:1.0;el:up:1.3;et:up:1.0", api: "35" }
+          - { part: "sm2", script: smallall, run: "51854194850", steps: "de:up:1.0;zh-CN:up:1.3;ko:up:1.0;uk:up:1.3;sk:up:1.0;nb:up:1.3;el:up:1.0;id:up:1.3", api: "35" }
+          - { part: "sm3", script: smallall, run: "51854194850", steps: "ru:up:1.3;zh-CN:up:1.0;pl:up:1.3;uk:up:1.0;hu:up:1.3;nb:up:1.0;ro:up:1.3;id:up:1.0", api: "35" }
+          - { part: "sm4", script: smallall, run: "51854194850", steps: "ru:up:1.0;fr:up:1.3;pl:up:1.0;cs:up:1.3;hu:up:1.0;da:up:1.3;ro:up:1.0", api: "35" }
+          - { part: "sm5", script: smallall, run: "51854194850", steps: "es:up:1.3;fr:up:1.0;it:up:1.3;cs:up:1.0;nl:up:1.3;da:up:1.0;ca:up:1.3", api: "35" }
+          - { part: "sm6", script: smallall, run: "51854194850", steps: "es:up:1.0;ja:up:1.3;it:up:1.0;zh-TW:up:1.3;nl:up:1.0;fi:up:1.3;ca:up:1.0", api: "35" }
+          - { part: "sm7", script: smallall, run: "51854194850", steps: "pt-BR:up:1.3;ja:up:1.0;tr:up:1.3;zh-TW:up:1.0;sv:up:1.3;fi:up:1.0;et:up:1.3", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
