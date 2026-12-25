@@ -351,14 +351,19 @@ public final class StartCover implements Choreographer.FrameCallback {
      * text in a language with long words that isn't enough: two lines then, always, for the same reason.
      */
     private void fitSteps(float room) {
-        float widest = 0;
-        for (int id : STEP_TEXTS) widest = Math.max(widest, stepText.getPaint().measureText(a.getString(id)));
-        float fit = Math.min(1f, (room - 2) / widest);
-        stepText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, stepText.getTextSize() * Math.max(SMALLEST_STEP, fit));
-        if (fit >= SMALLEST_STEP) return;
+        float size = stepText.getTextSize(), smallest = size * SMALLEST_STEP;
+        // Step by step: letters are as wide as whole pixels, so a width doesn't shrink in proportion.
+        while (widestStep() > room - 2 && size > smallest) stepText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size = Math.max(smallest, size - 0.5f));
+        if (widestStep() <= room - 2) return;
         stepText.setSingleLine(false);
         stepText.setLines(2);
         stepText.setGravity(Gravity.CENTER_VERTICAL);
+    }
+
+    private float widestStep() {
+        float widest = 0;
+        for (int id : STEP_TEXTS) widest = Math.max(widest, stepText.getPaint().measureText(a.getString(id)));
+        return widest;
     }
 
     @Override public void doFrame(long frameTimeNanos) {
