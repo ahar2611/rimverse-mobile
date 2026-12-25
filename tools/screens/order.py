@@ -59,7 +59,7 @@ class Order(Other):
 
     def line(self):
         """The line under the list, whatever it says."""
-        hits = [n for n in self.full() if n.get("text") and re.search(r"load order|Load order:", n.get("text"))]
+        hits = [n for n in self.full() if n.get("text") and re.search(r"load order sorted, |Load order:", n.get("text"))]
         return hits[-1] if hits else None
 
     def open_line(self, tag):
@@ -108,9 +108,13 @@ class Order(Other):
         self.open_line(tag)
         self.through(tag + "-sheet")
         self.press(tag, "Sort now")
-        self.show(tag + "-after")
+        # The way back is there for a few seconds only: no pictures in between.
+        hits = [n for n in self.full() if "Undo" in (n.get("text") or "")]
         self.fact("%s: sorted %s" % (tag, self.order()))
-        self.press(tag, "Undo")
+        if hits:
+            self.at(hits[-1])
+        else:
+            self.problem(tag, "no Undo")
         time.sleep(2)
         self.shot(tag + "-undone")
         self.fact("%s: undone, as before: %s" % (tag, self.order() == WRONG))
@@ -156,14 +160,14 @@ class Order(Other):
         self.crashes(tag)
 
     def looks(self, tag):
-        for lang, way, font in (("de", "up", "1.0"), ("ru", "up", "1.3"), ("ja", "up", "1.0"), ("fi", "up", "1.0"), ("en", "wide", "1.0"), ("fr", "wide", "1.3"), ("hu", "up", "2.0")):
+        for lang, way, font in (("en", "up", "1.0"), ("zh-CN", "up", "1.0"), ("tr", "up", "1.0"), ("en", "wide", "1.0"), ("fr", "wide", "1.3"), ("hu", "up", "2.0")):
             self.lay(WRONG)
             self.look("l", lang, way, font)
             self.up = way == "up"
             self.mods()
             t = "%s-%s-%s" % (tag, lang, way)
             self.shot(t + "-page")
-            hits = [n for n in self.full() if re.search(r"(Ladereihenfolge|Порядок загрузки|読み込み順|Latausjärjestys|Load order|Ordre de chargement|Betöltési sorrend) ?:", n.get("text") or "")]
+            hits = [n for n in self.full() if re.search(r"(Ladereihenfolge|Порядок загрузки|読み込み順|Latausjärjestys|Load order|Ordre de chargement|Betöltési sorrend|加载顺序|Yükleme sırası) ?[:：]", n.get("text") or "")]
             if not hits:
                 self.problem(t, "no line: %s" % self.texts())
                 continue

@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: order, script: order, run: "51733230154", steps: "sorted_list,wrong", api: "34" }
-          - { part: rules, script: order, run: "51733230154", steps: "loops,switches", api: "35" }
-          - { part: looks, script: order, run: "51733230154", steps: "looks", api: "34" }
+          - { part: order, script: order, run: "51735705500", steps: "sorted_list,wrong", api: "34" }
+          - { part: rules, script: order, run: "51735705500", steps: "loops,switches", api: "35" }
+          - { part: looks, script: order, run: "51735705500", steps: "looks", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
