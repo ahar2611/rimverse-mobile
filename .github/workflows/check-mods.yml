@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: three, run: "51709594319", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods,add:3729828012", api: "34" }
-          - { part: saves, run: "51709594319", steps: "saves", api: "34" }
-          - { part: three15, run: "51709594319", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods", api: "35" }
+          - { part: three, script: mods, run: "51709594319", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods,add:3729828012", api: "34" }
+          - { part: saves, script: mods, run: "51709594319", steps: "saves", api: "34" }
+          - { part: three15, script: mods, run: "51709594319", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -63,7 +63,7 @@ jobs:
         timeout-minutes: 26
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 1440 python3 -u tools/screens/${{ matrix.steps }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          timeout -k 10 1440 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
