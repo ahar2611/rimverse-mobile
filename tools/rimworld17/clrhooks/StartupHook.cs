@@ -11,6 +11,7 @@
 //  - WaylithClr.IsolatedLoadsResolveByName / LaxAssemblyBinding: a mod assembly loaded from bytes
 //    sits in a load context of its own and does not see other mods' assemblies; a reference is
 //    answered with an already loaded assembly of the same simple name, whatever its version.
+//  - Harmony looks through every library for each patch it finds again; see HarmonyLookups.cs.
 //  - WaylithClr.LaxPrivateFieldNames: see LaxFieldNames.cs (Harmony's field lookups).
 //  - DynamicMethods made with Mono-era attributes (Private | Static): see LaxDynamicMethods.cs.
 //  - WaylithClr.LaxCallvirt: a transpiler's callvirt on a static method runs as a call; see LaxCallvirt.cs.
@@ -365,6 +366,7 @@ internal static class StartupHook
         // WaylithClr.LaxPrivateFieldNames: Harmony finds framework fields by their Mono names too.
         if (name == "0Harmony")
         {
+            RimDroidHarmonyLookups.Install(a, Log);
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidLaxDynamicMethods.Install(a, Log);
             RimDroidLaxCallvirt.Install(a, Log);
