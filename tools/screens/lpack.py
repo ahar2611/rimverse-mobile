@@ -299,6 +299,11 @@ class Idn(Check):
         self.shot("%s-7-row-gone" % self.a.part)
         self.play("id", "with the translation")
         self.must("the game is told Indonesian", self.game() == "Indonesian", self.game())
+        # The made-up game ended by itself, so the launcher asks about a crash first.
+        self.open()
+        self.wait_for("Rimverse tertutup", 8)
+        self.fact("        the crash question: %s" % bool(self.tap("Nanti saja")))
+        time.sleep(1)
         self.audit("mods", ["--es", "page", "mods"], "PremiumActivity", "mods")
         time.sleep(3)
         self.shot("%s-8-mods" % self.a.part)
