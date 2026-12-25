@@ -28,7 +28,9 @@ import java.util.List;
  *
  * "Start without extra mods" is one run with only the game, its expansions, Harmony and Mobile UI.
  * The player's own mod list is kept aside and put back as soon as that run is over. A light start (L19)
- * is such a run with the smallest pictures as well: {@link FailedStarts} says when the card offers it.
+ * is such a run with the smallest pictures as well: {@link FailedStarts} says when the card offers it. The
+ * test games of "Find the mod" (L17, {@link FindMod}) keep the list aside in the same way, and no crash card,
+ * no count and no report comes from them.
  */
 final class CrashWatch {
     private static final String TAG = "RimDroid/CrashWatch";
@@ -39,7 +41,8 @@ final class CrashWatch {
     /** L19: the failed starts so far, about the game that runs now, and what a light start left behind. */
     private static final String KEY_STARTS = "pd_failed_starts";
     private static final String KEY_RUN_MODS = "pd_run_mods";         // the mods it started with, in order
-    private static final String KEY_RUN_LIGHT = "pd_run_light";       // it is a light start
+    private static final String KEY_RUN = "pd_run";                   // a Run's name
+    private static final String KEY_NO_MENU = "pd_no_menu";           // the player's own list stopped before the menu: what it was, as FailedStarts.of
     private static final String KEY_LIGHT_PICTURES = "pd_light_pictures";   // the picture size before it, "instance\nsize"
     private static final String KEY_LIGHT_TELL = "pd_light_tell";     // it worked: say once that the pictures stay small
     private static final String KEY_CRASH_MODS = "pd_crash_mods";     // the mods of the last game that crashed
@@ -102,6 +105,22 @@ final class CrashWatch {
         }
     }
 
+    /** What Play starts. */
+    enum Run {
+        OWN,
+        /** Only the game, its expansions, Harmony and Mobile UI. */
+        CORE_ONLY,
+        /** The same, with the smallest pictures (L19). */
+        LIGHT,
+        /** A test game of "Find the mod" (L17). */
+        SEARCH;
+
+        static Run named(String name) {
+            for (Run r : values()) if (r.name().equals(name)) return r;
+            return OWN;
+        }
+    }
+
     /** What the last game's end looked like. */
     static final class Crash {
         final String instance;
@@ -146,18 +165,19 @@ final class CrashWatch {
 
     /**
      * Play, before {@link #started} and off the main thread: which mods this game has, for a report about it,
-     * and with {@code light} the smallest pictures. The mods of a run without extra ones are off by now.
+     * and for a light start the smallest pictures. The mods that this run leaves out are off by now.
      */
-    static void starting(GameInstance gi, boolean light) {
+    static void starting(GameInstance gi, Run run) {
         SharedPreferences p = prefs();
         File dir = new File(gi.getGamePath());
         String now = String.join("\n", order(dir));
-        String own = gi.getName().equals(p.getString(KEY_SAFE_INSTANCE, null)) ? p.getString(KEY_SAFE_ORDER, now) : now;
-        FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
-        s.starting(com.rimdroid.BuildConfig.VERSION_CODE + " " + com.rimdroid.GameBuilds.installedVersion(dir)
-                + " " + gi.getName() + " " + own.hashCode());
-        SharedPreferences.Editor e = p.edit().putString(KEY_STARTS, s.write()).putString(KEY_RUN_MODS, now).putBoolean(KEY_RUN_LIGHT, light);
-        if (light) {
+        SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN, run.name());
+        if (run != Run.SEARCH) {
+            FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
+            s.starting(ownRun(gi));
+            e.putString(KEY_STARTS, s.write());
+        }
+        if (run == Run.LIGHT) {
             int size = gi.settings().getTexTier();
             if (size != InstanceSettings.TEX_ULTRA) {
                 gi.settings().setTexTier(InstanceSettings.TEX_ULTRA);
@@ -166,6 +186,19 @@ final class CrashWatch {
         }
         e.commit();   // the game reads them in its own process
     }
+
+    /** The app, the game build and the player's own mod list, also while a run without some of them has it aside. */
+    private static String ownRun(GameInstance gi) {
+        SharedPreferences p = prefs();
+        File dir = new File(gi.getGamePath());
+        String now = String.join("\n", order(dir));
+        String own = gi.getName().equals(p.getString(KEY_SAFE_INSTANCE, null)) ? p.getString(KEY_SAFE_ORDER, now) : now;
+        return com.rimdroid.BuildConfig.VERSION_CODE + " " + com.rimdroid.GameBuilds.installedVersion(dir)
+                + " " + gi.getName() + " " + own.hashCode();
+    }
+
+    /** The last game with exactly these mods crashed before its menu. */
+    static boolean stopsBeforeMenu(GameInstance gi) { return ownRun(gi).equals(prefs().getString(KEY_NO_MENU, null)); }
 
     /**
      * After a light start: the pictures stay small when it got in, which Home then says once; otherwise they
@@ -256,7 +289,11 @@ final class CrashWatch {
                 .remove(KEY_BACKGROUND).putString(KEY_END_BACKGROUND, background).apply();
 
         ApplicationExitInfo end = lastGameExit(c, started);
-        if (end == null) return null;   // no record: say nothing rather than guess
+        Run run = Run.named(p.getString(KEY_RUN, null));
+        if (end == null) {   // no record: say nothing rather than guess
+            if (run == Run.SEARCH) FindMod.ended(false, false);
+            return null;
+        }
         String loadError = StartMark.loadError(c);
         String reason = loadError != null ? LoadFailure.REASON : reasonName(end);
         long after = end.getTimestamp() - started;
@@ -267,14 +304,20 @@ final class CrashWatch {
             if (w.length > 1) after = Long.parseLong(w[1]) * 1000;
         }
         boolean loading = LoadFailure.REASON.equals(reason);
-        boolean crashed = pretend != null || loading || isCrash(end);
-        boolean light = p.getBoolean(KEY_RUN_LIGHT, false), menu = !loading && StartMark.reached(c);
+        boolean crashed = pretend != null ? !"FINE".equals(reason) : loading || isCrash(end);
+        if (run == Run.SEARCH) {
+            FindMod.ended(crashed, Cause.of(reason).memory());
+            return null;
+        }
+        boolean light = run == Run.LIGHT, menu = !loading && StartMark.reached(c);
         String mods = p.getString(KEY_RUN_MODS, "");
         List<String> ran = java.util.Arrays.asList(mods.split("\n"));
         // A game that could not finish loading surely never got to its menu, however long it took.
         FailedStarts.End how = new FailedStarts.End(crashed, after, menu, loading || ran.contains(BundledMobileUiMod.PACKAGE_ID), light);
         FailedStarts starts = FailedStarts.read(p.getString(KEY_STARTS, ""));
         starts.ended(how);
+        if (run == Run.OWN && (how.gotIn() || how.failed() && how.menuKnown && !menu))
+            p.edit().putString(KEY_NO_MENU, how.gotIn() ? null : starts.of).apply();
         p.edit().putString(KEY_STARTS, starts.write()).putBoolean(KEY_MENU_EVER, menu || p.getBoolean(KEY_MENU_EVER, false)).apply();
         LoadFailure failure = loading ? new LoadFailure(loadError) : null;
         String said = (loading ? failure.summary() : describe(end)) + (light ? ", light start" : "");
@@ -297,8 +340,7 @@ final class CrashWatch {
         Cause cause = Cause.of(reason);
         if (loading) {   // smaller pictures don't help, and the card stays the same however often it happens
             step = FailedStarts.Step.USUAL;
-            if (mods.isEmpty() || ours && withoutExtras(ran, ModList.byId(ModList.installed(new File(gi.getGamePath())))).size() == ran.size())
-                cause = Cause.LOADING_CORE;
+            if (mods.isEmpty() || extras(ran).isEmpty()) cause = Cause.LOADING_CORE;
         }
         p.edit().putString(KEY_OPEN, instance).putLong(KEY_OPEN_AT, System.currentTimeMillis())
                 .putString(KEY_OPEN_STEP, step.name()).putString(KEY_OPEN_CAUSE, cause.name())
@@ -311,7 +353,7 @@ final class CrashWatch {
         File dir = new File(gi.getGamePath());
         List<String> order = order(dir);
         return gi.settings().getTexTier() != InstanceSettings.TEX_ULTRA
-                || withoutExtras(order, ModList.byId(ModList.installed(dir))).size() < order.size();
+                || !extras(order).isEmpty();
     }
 
     /** The game got to its menu on this phone before: seen by us, or the file it writes there itself (see SafeStart). */
@@ -321,7 +363,7 @@ final class CrashWatch {
 
     /**
      * Test builds only: files/pretend-crash names the reason ("LOW_MEMORY_LIKELY") the next end of the game
-     * counts as, once, and how many seconds it ran if a number follows. An emulator never runs out of memory,
+     * counts as, once, and how many seconds it ran if a number follows; FINE is no crash. An emulator never runs out of memory,
      * and it may name its memory kills.
      */
     private static String pretend(Context c) {
@@ -590,12 +632,18 @@ final class CrashWatch {
      * One run with only the game, its expansions, Harmony and Mobile UI: the player's list is kept
      * aside until {@link #restoreMods} puts it back. Returns false (and changes nothing) on failure.
      */
-    static boolean modsOffForOneRun(GameInstance gi) {
+    static boolean modsOffForOneRun(GameInstance gi) { return modsOffForOneRun(gi, java.util.Collections.emptyList()); }
+
+    /** The same with these mods on as well, in the player's order. */
+    static boolean modsOffForOneRun(GameInstance gi, java.util.Collection<String> but) {
         File dir = new File(gi.getGamePath());
         restoreMods(gi);   // never stack two runs: the kept list is the player's own
         List<String> order = order(dir);
         if (order.isEmpty()) return false;
-        List<String> safe = withoutExtras(order, ModList.byId(ModList.installed(dir)));
+        List<String> extras = extras(order);
+        extras.removeAll(but);
+        List<String> safe = new ArrayList<>(order);
+        safe.removeAll(extras);
         if (safe.size() == order.size()) return true;   // nothing extra to switch off
         prefs().edit().putString(KEY_SAFE_ORDER, String.join("\n", order))
                 .putString(KEY_SAFE_INSTANCE, gi.getName()).commit();
@@ -608,20 +656,17 @@ final class CrashWatch {
     }
 
     /** The mods that are on, in order; none before the game's first start wrote its list. */
-    private static List<String> order(File dir) {
+    static List<String> order(File dir) {
         List<String> on = ModList.activeOrder(dir);
         return on == null ? new ArrayList<>() : on;
     }
 
-    private static List<String> withoutExtras(List<String> order, java.util.Map<String, ModList.Mod> mods) {
-        List<String> safe = new ArrayList<>();
-        for (String id : order) {
-            ModList.Mod m = mods.get(id);
-            boolean keep = (m != null && m.official) || ModList.CORE.equals(id);
-            for (String k : KEEP) keep |= k.equals(id);
-            if (keep) safe.add(id);
-        }
-        return safe;
+    /** All but the game, its expansions, Harmony and Mobile UI. */
+    static List<String> extras(List<String> order) {
+        List<String> extras = new ArrayList<>(order);
+        extras.removeAll(java.util.Arrays.asList(KEEP));
+        extras.removeIf(id -> id.startsWith(ModList.CORE));   // an expansion is "ludeon.rimworld.royalty"
+        return extras;
     }
 
     /** Puts the player's mod list back after a run without extra mods. Safe to call any time. */

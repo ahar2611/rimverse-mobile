@@ -40,6 +40,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_SAVES_GATE = "rimverse.saves_gate";
     /** One start with only the core mods and the smallest pictures (CrashWatch, L19). */
     public static final String EXTRA_LIGHT = "rimverse.light_start";
+    /** A test game of "Find the mod" (FindMod, L17): a small throwaway colony, and no result of it is kept. */
+    public static final String EXTRA_SEARCH = "rimverse.find_mod";
     private static final String TAG = "RimDroid/clr";
     private static boolean started;   // one runtime per process
 
@@ -676,6 +678,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private void saveSession() {
+        if (getIntent().getBooleanExtra(EXTRA_SEARCH, false)) return;
         int[] info = { -1, -1 };
         if (clrHostReady) { try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {} }
         GameInstance gi = sessionInstance;
@@ -939,8 +942,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
-            // A light start (L19) is no usual game, so it is no turn.
-            if (!getIntent().getBooleanExtra(EXTRA_LIGHT, false))
+            // A light start (L19) or a test game of "Find the mod" (L17) is no usual game, so it is no turn.
+            boolean search = getIntent().getBooleanExtra(EXTRA_SEARCH, false);
+            if (!search && !getIntent().getBooleanExtra(EXTRA_LIGHT, false))
                 session.trial(com.rimdroid.premium.SpeedupTrial.begin(this, gi.settings().getEnvVars()));
             // Runtime tuning tests without a build (weaker phones, Dec 19): the instance's environment
             // field's DOTNET_* entries (e.g. DOTNET_GCgen0size=0x4000000, DOTNET_TieredPGO=0) reach
@@ -976,6 +980,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String load = getIntent().getStringExtra(EXTRA_LOAD_SAVE);
             if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD");
+            // The mod goes straight into a small test colony and never saves anything in it.
+            if (search) android.system.Os.setenv("RIMVERSE_TEST_COLONY", "1", true);
+            else android.system.Os.unsetenv("RIMVERSE_TEST_COLONY");
             // Seamless start: the same picture and title the app's cover shows, for the mod to keep up
             // until the menu (or the save) is ready, then cross-fade into the game.
             String startImage = getIntent().getStringExtra(EXTRA_START_IMAGE);

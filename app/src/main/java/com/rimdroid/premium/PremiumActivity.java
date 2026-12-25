@@ -746,6 +746,9 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-home").start();
     }
 
+    /** Something else than the Mods page changed the list. */
+    void modsChanged() { if (PAGE_MODS.equals(page) && mods != null) mods.refresh(); }
+
     /** The Workshop in the launcher's own frame; {@code url} (may be null) opens one mod's page. */
     void openWorkshop(String url) {
         GameInstance gi = instance();
@@ -1262,10 +1265,12 @@ public class PremiumActivity extends AppCompatActivity {
      * Starts the game. {@code loadSave}: a save the Mobile UI mod opens at once (null = main menu);
      * {@code noExtraMods}: one run with only the game, its expansions, Harmony and Mobile UI.
      */
-    void play(String loadSave, boolean noExtraMods) { play(loadSave, noExtraMods, false); }
+    void play(String loadSave, boolean noExtraMods) {
+        play(loadSave, noExtraMods ? CrashWatch.Run.CORE_ONLY : CrashWatch.Run.OWN);
+    }
 
-    /** {@code light}: that run without extra mods, with the smallest pictures as well (L19, {@link FailedStarts}). */
-    private void play(String loadSave, boolean noExtraMods, boolean light) {
+    void play(String loadSave, CrashWatch.Run run) {
+        boolean search = run == CrashWatch.Run.SEARCH;
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
         GameInstance gi = model == null ? null : model.instance;
@@ -1293,7 +1298,7 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         launching = true;
-        boolean cloud = CloudSync.enabled(this);
+        boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
         // Play turns into the start's progress pill; the game's cover carries on from it.
         morph = PlayMorph.start(this, cloud);
         long tapped = android.os.SystemClock.uptimeMillis();
@@ -1318,20 +1323,24 @@ public class PremiumActivity extends AppCompatActivity {
             SafeStart.settle(app, gameDir);
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
             CrashWatch.lightOver(app, gi);
-            MobileUiUpdate.beforeStart(app);
+            // A test game that a mod breaks says nothing about a new Mobile UI.
+            if (!search) MobileUiUpdate.beforeStart(app);
             BundledMobileUiMod.sync(app, gameDir);
-            if (noExtraMods) CrashWatch.modsOffForOneRun(gi);
-            CrashWatch.starting(gi, light);
+            if (search) FindMod.starting(gi);
+            else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);
+            CrashWatch.starting(gi, run);
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
-            new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
+            if (!search) new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
-            if (light) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
+            if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
+            if (search) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SEARCH, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
-            HomeModel shown = model;
+            HomeModel shown = search ? null : model;
             SeamlessStart.prepare(app, game, shown);
+            if (search) FindMod.cover(this, game);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
             // The pill takes its place (260 ms), then the game takes over.
             long wait = Math.max(0, 300 - (android.os.SystemClock.uptimeMillis() - tapped));
@@ -1468,6 +1477,10 @@ public class PremiumActivity extends AppCompatActivity {
             }
             // How the game ended first: the session summary says whether it crashed.
             CrashWatch.Crash crash = CrashWatch.check(app, gi);
+            if (gi != null && FindMod.due(gi)) {   // a test game: nothing about it is counted or asked
+                onLiveScreen(a -> FindMod.openDue(a, gi));
+                return;
+            }
             int next = DeviceResults.afterGame(app, gi);
             if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
@@ -1708,17 +1721,22 @@ public class PremiumActivity extends AppCompatActivity {
         boolean usual = crash.step == FailedStarts.Step.USUAL;
         if (crash.cause == CrashWatch.Cause.LOADING) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);   // the autosave needs the same mods to load
+            offerSearch(sh, crashed);
         } else if (crash.cause == CrashWatch.Cause.LOADING_CORE) {
             sh.item(R.drawable.ic_pd_s_folder, getString(R.string.pd_dev_repair), () -> showPage(PAGE_STORAGE));
         } else if (crash.step.light()) {
-            sh.confirm(getString(R.string.pd_light_start), false, () -> play(null, true, true));
+            sh.confirm(getString(R.string.pd_light_start), false, () -> play(null, CrashWatch.Run.LIGHT));
+            if (crash.step == FailedStarts.Step.LIGHT_AGAIN) offerSearch(sh, crashed);
         } else if (crash.step.last()) {
             sh.ok(getString(R.string.pd_x_close), null);
         } else if (usual && autosave == null) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);
+            // Fewer mods always help against a memory kill, so the search would blame the wrong one.
+            if (crash.cause == CrashWatch.Cause.OTHER) offerSearch(sh, crashed);
         } else if (usual) {
             sh.item(R.drawable.ic_pd_s_puzzle, getString(R.string.pd_crash_no_mods), noMods);
             sh.confirm(getString(R.string.pd_crash_restore), false, restore);
+            if (crash.cause == CrashWatch.Cause.OTHER) offerSearch(sh, crashed);
         }
         // Dec 19 (Lanney, "We need data"): what happened goes to us when the sheet closes, whichever
         // way, unless the player turns this switch off. One tap at most.
@@ -1771,6 +1789,12 @@ public class PremiumActivity extends AppCompatActivity {
             }, "rd-crash-send").start();
         });
         sh.show();
+    }
+
+    /** "Find the mod" (L17) as a row of the crash card, with at least two mods to choose between. */
+    private void offerSearch(Sheet sh, GameInstance crashed) {
+        GameInstance gi = crashed != null ? crashed : instance();
+        if (gi != null && FindMod.possible(gi)) sh.item(R.drawable.ic_pd_search, getString(R.string.pd_find_title), () -> FindMod.open(this, gi));
     }
 
     /** After a light start that worked (L19): the mods are back, the small pictures stay, with their switch. */
