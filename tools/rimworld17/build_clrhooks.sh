@@ -19,12 +19,15 @@ native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else pri
 REFS="$WORK/refs.rsp"
 for f in "$FW"/*.dll; do printf '%s\n' "-r:\"$(native "$f")\"" >> "$REFS"; done
 mkdir -p "$OUT"
+compile() {
+    if [ -n "${CSC_DLL:-}" ]; then "${DOTNET:-dotnet}" "$CSC_DLL" "$@"; else "${CSC:-csc}" "$@"; fi
+}
+# Names of the game's library the hook uses directly (clrhooks/names), to compile against only.
+compile -nologo -noconfig -nostdlib+ -target:library -deterministic+ \
+    "-out:$(native "$WORK/Assembly-CSharp.dll")" "@$(native "$REFS")" "$(native "$HERE/clrhooks/names/Assembly-CSharp.cs")"
+printf '%s\n' "-r:\"$(native "$WORK/Assembly-CSharp.dll")\"" >> "$REFS"
 set -- -nologo -noconfig -nostdlib+ -target:library -optimize+ -deterministic+ -unsafe+ \
     "-out:$(native "$OUT/RimDroidClrHooks.dll")" "@$(native "$REFS")"
 for f in "$HERE"/clrhooks/*.cs; do set -- "$@" "$(native "$f")"; done
-if [ -n "${CSC_DLL:-}" ]; then
-    "${DOTNET:-dotnet}" "$CSC_DLL" "$@"
-else
-    "${CSC:-csc}" "$@"
-fi
+compile "$@"
 echo "built $OUT/RimDroidClrHooks.dll"
