@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: over-before, run: "51648779080", steps: "over", api: "34" }
-          - { part: over-beta5, run: "51697551557", steps: "over", api: "34" }
+          - { part: three, run: "51709594319", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods,add:3729828012", api: "34" }
+          - { part: saves, run: "51709594319", steps: "saves", api: "34" }
+          - { part: three15, run: "51709594319", steps: "add:3625633526,old:3625587677,rm:3625587416,add:3625633526,mods", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
