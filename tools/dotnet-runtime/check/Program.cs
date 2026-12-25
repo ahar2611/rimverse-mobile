@@ -115,6 +115,7 @@ static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => { lock (report) report.WriteLine("  STOPPED: " + e.ExceptionObject); };
         report.WriteLine($"{args[1]}\t.NET {Environment.Version}\tprocess start to Main {(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds:F0} ms");
         if (args.Length > 2 && args[2] == "keep") { Check(Keep.Run(report), "kept measurements"); report.WriteLine("  wrong: " + errors); return errors == 0 ? 0 : 1; }
+        if (args.Length > 2 && args[2] == "quick") { Check(Quick.Run(report), "quick parsers"); report.WriteLine("  wrong: " + errors); return errors == 0 ? 0 : 1; }
         TimeOnce("compile 6000 methods (Linq.Expressions)", () => Compile("System.Linq.Expressions"));
         TimeOnce("compile 6000 methods (DataContractSerialization)", () => Compile("System.Private.DataContractSerialization"));
         TimeOnce("compile 6000 methods (Xml)", () => Compile("System.Private.Xml"));
