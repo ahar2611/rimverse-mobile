@@ -17,13 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: load, run: "51697551557", steps: "loadf", api: "34" }
-          - { part: loadlangs, run: "51697551557", steps: "loadf", api: "34" }
-          - { part: light, run: "51697551557", steps: "light", api: "34" }
-          - { part: stuck-new, run: "51697551557", steps: "stuck", api: "34" }
-          - { part: picker-new, run: "51697551557", steps: "picker", api: "35" }
-          - { part: six-new, run: "51697551557", steps: "six", api: "35" }
-          - { part: pair, run: "51697551557", steps: "pair", api: "34" }
+          - { part: over-before, run: "51648779080", steps: "over", api: "34" }
+          - { part: over-beta5, run: "51697551557", steps: "over", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
