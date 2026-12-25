@@ -22,6 +22,9 @@ import java.util.Map;
  * itself at every change, and this is where it says why.
  */
 final class LoadOrderSheet {
+    /** What players know Core as. */
+    private static final String GAME = "RimWorld";
+
     private final PremiumActivity c;
     private final ModSorter.Result r;
     private final Map<String, ModList.Mod> byId;
@@ -40,9 +43,16 @@ final class LoadOrderSheet {
     private void open(Runnable sort) {
         LinearLayout body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);
+        // In what scrolls, not under the title: a phone held wide, or large text, needs the room for the list.
+        TextView meta = PdUi.text(c, c.getString(R.string.pd_lo_meta), 13.5f, 400, PdUi.MUTED);
+        meta.setLineSpacing(PdUi.dp(c, 3), 1f);
+        meta.setPadding(PdUi.dp(c, 6), 0, PdUi.dp(c, 6), 0);
+        body.addView(meta);
         boolean out = !r.movers.isEmpty();
         if (out) {
-            head(body, c.getResources().getQuantityString(R.plurals.pd_lo_out, r.movers.size(), r.movers.size()));
+            // The page's line without its first words: "Load order" is this sheet's title.
+            String line = c.getResources().getQuantityString(R.plurals.pd_lo_out, r.movers.size(), r.movers.size());
+            head(body, line.replaceFirst("^[^:：]*[:：]\\s*", ""));
             LinearLayout moved = PdUi.group(c);
             for (String id : r.movers) PdUi.addRow(moved, row(0, name(id), reason(id)));
             body.addView(moved);
@@ -65,11 +75,13 @@ final class LoadOrderSheet {
                     else names.add(o.name);
                 }
                 i--;
-                String title = core ? c.getString(R.string.pd_lo_game) : String.join(", ", names);
+                String title = !core ? String.join(", ", names) : names.isEmpty() ? GAME : c.getString(R.string.pd_lo_game);
                 PdUi.addRow(all, row(++n, title, core && !names.isEmpty() ? String.join(", ", names) : null));
             } else PdUi.addRow(all, row(++n, m.name, reason(m.packageId)));
         }
-        body.addView(all);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-1, -2);
+        alp.topMargin = out ? 0 : PdUi.dp(c, 14);
+        body.addView(all, alp);
         List<View> lost = new ArrayList<>();
         for (ModSorter.Pair p : r.leftOut)
             if (byId.containsKey(p.first) && byId.containsKey(p.second))
@@ -81,7 +93,7 @@ final class LoadOrderSheet {
             body.addView(g);
         }
         Sheet sheet = new Sheet(c, c.getString(R.string.mods_sort_title)).icon(R.drawable.ic_pd_s_order, Sheet.TINT_AMBER)
-                .message(c.getString(R.string.pd_lo_meta)).content(body);
+                .content(body);
         if (out && sort != null) sheet.confirm(c.getString(R.string.pd_lo_sort), false, sort);
         else sheet.ok(c.getString(R.string.pd_done), null);
         sheet.show();
@@ -90,7 +102,7 @@ final class LoadOrderSheet {
     private void head(LinearLayout body, String text) {
         TextView t = PdUi.section(c, text);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = PdUi.dp(c, body.getChildCount() == 0 ? 2 : 18);
+        lp.topMargin = PdUi.dp(c, 18);
         body.addView(t, lp);
     }
 
@@ -114,7 +126,7 @@ final class LoadOrderSheet {
 
     private String name(String id) {
         ModList.Mod m = byId.get(id);
-        return m == null ? id : m.name;
+        return ModList.CORE.equals(id) ? GAME : m == null ? id : m.name;
     }
 
     /** "After Harmony · needs it"; for a mod that no rule names, that it keeps its place. */
@@ -124,7 +136,7 @@ final class LoadOrderSheet {
         if (w == null) return m != null && m.official ? null : c.getString(R.string.pd_lo_free);
         String place = w.other == null ? c.getString(w.after ? R.string.pd_lo_late : R.string.pd_lo_early)
                 : c.getString(w.after ? R.string.pd_lo_after : R.string.pd_lo_before,
-                        w.by == ModSorter.By.GAME ? "RimWorld" : name(w.other));
+                        w.by == ModSorter.By.GAME ? GAME : name(w.other));
         int by;
         switch (w.by) {
             case NEEDS: by = w.after ? R.string.pd_lo_needs : R.string.pd_lo_needed; break;
