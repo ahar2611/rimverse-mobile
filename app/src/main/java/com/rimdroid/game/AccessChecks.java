@@ -957,12 +957,21 @@ final class AccessChecks {
         for (int i = 0; i < sections; i++)
             if (u32(sectionTable + i * 40 + 12) > u32(last + 12)) return null;   // not last in memory too
         int va = u32(last + 12), vsize = u32(last + 8), raw = u32(last + 20), rawSize = u32(last + 16);
-        if (raw + rawSize != b.length) return null;                             // data after it (a signature)
+        // A signed file ends in its signature, which a changed file can't keep (.NET does not look at it): the
+        // new data goes in its place. The game's PrepatcherCompat is signed, and so are some mods' libraries.
+        int end = raw + rawSize, dir = certificates(), cert = dir < 0 ? 0 : u32(dir), certSize = dir < 0 ? 0 : u32(dir + 4);
+        boolean signed = certSize > 0 && cert == end && cert + certSize == b.length;
+        if (end != b.length && !signed) return null;                             // other data after it
         int fileAlign = u32(opt + 36), sectAlign = u32(opt + 32);
         int at = (Math.max(vsize, 0) + 15) & ~15;
         int newVsize = at + data.length;
         int newRawSize = (newVsize + fileAlign - 1) / fileAlign * fileAlign;
         byte[] out = Arrays.copyOf(b, raw + newRawSize);
+        if (signed) {
+            Arrays.fill(out, Math.min(end, out.length), out.length, (byte) 0);
+            put32(out, dir, 0);
+            put32(out, dir + 4, 0);
+        }
         System.arraycopy(data, 0, out, raw + at, data.length);
         put32(out, last + 8, newVsize);
         put32(out, last + 16, newRawSize);
@@ -972,6 +981,38 @@ final class AccessChecks {
         if (image > u32(opt + 56)) put32(out, opt + 56, image);
         where[0] = va + at;
         return out;
+    }
+
+    /**
+     * The Harmony mod's add-on for Ludeon's own .NET (HarmonyMod.RuntimeIL) looks for that runtime's types in
+     * System.Private.CoreLib, where stock .NET has none. The game never uses the add-on here (RimDroidSkipRuntimeIL), but it
+     * stays loaded, and a mod that asks every loaded assembly for its types got an exception there (Melee Animation, cloud
+     * game, 2026-12-24). System.Runtime forwards everything of CoreLib's, and to our stand-ins too: it looks there.
+     * In place; false when it does already.
+     */
+    static boolean runtimeTypesFromFacade(byte[] image) {
+        try {
+            AccessChecks a = new AccessChecks(image);
+            a.parse();
+            for (int r = 1; r <= a.rows[0x23]; r++) {
+                if (!FRAMEWORK[0].equals(a.assemblyRefName(r))) continue;
+                int row = a.start[0x23] + (r - 1) * a.size[0x23], name = a.strings + a.idx(row + 12 + a.bi, a.si);
+                byte[] facade = "System.Runtime".getBytes(StandardCharsets.US_ASCII);
+                System.arraycopy(facade, 0, image, name, facade.length);
+                Arrays.fill(image, name + facade.length, name + FRAMEWORK[0].length(), (byte) 0);
+                Arrays.fill(image, row + 12, row + 12 + a.bi, (byte) 0);       // no public key token: it is another assembly's
+                return true;
+            }
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The header's entry for the file's signature (a file offset and a size), or -1 without one. */
+    private int certificates() {
+        boolean plus = u16(opt) == 0x20b;
+        return u32(opt + (plus ? 108 : 92)) > 4 ? opt + (plus ? 112 : 96) + 4 * 8 : -1;
     }
 
     /**
