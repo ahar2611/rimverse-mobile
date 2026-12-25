@@ -24,6 +24,9 @@ ACTION = "com.rimverse.TEXTFIT"
 HOME = "com.rimdroid.premium.PremiumActivity"
 # Never reached from here: the bot takes reports and results, the site counts phones that open the app.
 MUST_NOT_RESOLVE = ["rimverse.app", "rimverse-bot.vercel.app"]
+GAME = ["--es", "instance", "RimWorld"]
+MOD = "1718190143"   # Vanilla Furniture Expanded: in the Workshop for years, needs other mods
+FROM_STEAM = ("workshop", "workshop-mod", "steam-page")   # these load from Steam first
 # page, how it opens, the screen that must then be in front, screenfuls to photograph
 PAGES = [
     ("home", ["--es", "page", "home"], "PremiumActivity", 1),
@@ -34,7 +37,12 @@ PAGES = [
     ("storage", ["--es", "page", "storage"], "PremiumActivity", 4),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
     ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
-    ("workshop", ["--es", "open", "WorkshopActivity"], "WorkshopActivity", 1),
+    # Our own Workshop, then what its buttons open: a page with "press" stays on the screen before it.
+    ("workshop", ["--es", "open", "WorkshopBrowser", *GAME], "WorkshopBrowser", 1),
+    ("workshop-filters", ["--es", "press", "pd_wb_filters"], "WorkshopBrowser", 5),
+    ("workshop-mod", ["--es", "open", "WorkshopBrowser", *GAME, "--el", "item", MOD], "WorkshopBrowser", 2),
+    ("workshop-add", ["--es", "press", "pd_wb_add"], "WorkshopBrowser", 1),
+    ("steam-page", ["--es", "open", "WorkshopActivity", *GAME], "WorkshopActivity", 1),   # "Open on Steam"
 ]
 
 
@@ -274,6 +282,14 @@ class Check:
 
     # ---- the walk ----
 
+    def back_home(self):
+        """Closes sheets and screens until the launcher's own pages are in front again."""
+        for _ in range(4):
+            if self.front().endswith("PremiumActivity") and not self.sheets():
+                return
+            self.sh("input keyevent KEYCODE_BACK")
+            time.sleep(1.5)
+
     def one_screen(self, tag, page, activity=HOME, extras="", expect="PremiumActivity", wait=6):
         """A screen or sheet that comes up by itself when the app opens."""
         label = "%s-%s" % (tag, page)
@@ -291,11 +307,18 @@ class Check:
 
     def walk(self, tag):
         self.start()
-        for page, extras, expect, screens in PAGES:
+        for i, (page, extras, expect, screens) in enumerate(PAGES):
             label = "%s-%s" % (tag, page)
             if self.audit(label, extras, expect, page):
-                time.sleep(8 if page == "workshop" else 3 if page == "store" else 0.5)
-                self.uncover(label)
+                if page in FROM_STEAM or "press" in extras:   # the texts once more when Steam's answer or the sheet is there
+                    time.sleep(8 if page in FROM_STEAM else 3)
+                    self.audit(label, [], expect, page)
+                else:
+                    time.sleep(3 if page == "store" else 0.5)
+                if "press" not in extras:
+                    self.uncover(label)
+                elif not self.sheets():
+                    self.problem(label, "nothing opened")
                 last = None
                 for n in range(screens):
                     if n:
@@ -306,9 +329,8 @@ class Check:
                         break
                 if self.wide and page == "settings":
                     self.right_side(label)
-                if "open" in extras:
-                    self.sh("input keyevent KEYCODE_BACK")
-                    time.sleep(1.5)
+            if expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
+                self.back_home()
             self.crashes(label)
 
     def run(self):
