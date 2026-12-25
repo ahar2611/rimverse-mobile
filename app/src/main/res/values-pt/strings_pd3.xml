@@ -17,7 +17,7 @@
     <string name="pd_wb_add_both">Adicionar os dois</string>
     <string name="pd_wb_add_all_n">Adicionar os %1$d</string>
     <string name="pd_wb_add_collection_q">Adicionar esta coleção?</string>
-    <string name="pd_wb_collection_meta">%1$d mods são baixados um depois do outro.</string>
+    <string name="pd_wb_collection_meta">%1$d mods. O que você já tem atualizado é pulado.</string>
     <string name="pd_wb_added_one">%1$s adicionado. Pronto na próxima vez que você jogar.</string>
     <string name="pd_wb_added_many">%1$d mods adicionados. Prontos na próxima vez que você jogar.</string>
     <string name="pd_wb_added_off">Adicionado. Ligue em Mods.</string>

@@ -75,4 +75,50 @@ public class ModImporterTest {
         assertTrue("a new mod is not an update", r.updated.isEmpty());
         assertEquals("[Filth]", ModImporter.importZip(z, mods, "x").updated.toString());
     }
+
+    private File folder(String name, String... pathsThenTexts) throws IOException {
+        File dir = new File(tmp.getRoot(), "inst/.rd_workshop/" + name);
+        for (int i = 0; i < pathsThenTexts.length; i += 2) {
+            File f = new File(dir, pathsThenTexts[i]);
+            f.getParentFile().mkdirs();
+            Files.write(f.toPath(), pathsThenTexts[i + 1].getBytes(StandardCharsets.UTF_8));
+        }
+        return dir;
+    }
+
+    /** The launcher's own downloads arrive as folders: moved into Mods, no zip in between. */
+    @Test public void aFolderIsMovedIntoMods() throws IOException {
+        File mods = tmp.newFolder("inst", "Mods");
+        File one = folder("111111-1", "About/About.xml", "<ModMetaData>v1</ModMetaData>", "Old.txt", "old");
+        ModImporter.Result r = ModImporter.importFolder(one, mods, "111111", "rimdroid workshop=111111 manifest=1");
+        assertEquals(r.errors.toString(), java.util.Collections.singletonList("111111"), r.imported);
+        assertTrue(r.updated.isEmpty());
+        assertFalse("moved, not copied", one.exists());
+        assertEquals(1, com.rimdroid.mods.ModUpdates.installedVersion(new File(mods, "111111")));
+
+        File two = folder("111111-2", "About/About.xml", "<ModMetaData>v2</ModMetaData>");
+        r = ModImporter.importFolder(two, mods, "111111", "rimdroid workshop=111111 manifest=2");
+        assertEquals(java.util.Collections.singletonList("111111"), r.updated);
+        assertEquals("<ModMetaData>v2</ModMetaData>", read(new File(mods, "111111/About/About.xml")));
+        assertFalse("files of the old version go", new File(mods, "111111/Old.txt").exists());
+        assertEquals(2, com.rimdroid.mods.ModUpdates.installedVersion(new File(mods, "111111")));
+        assertFalse("no staging left behind", new File(mods.getParentFile(), ".rd_import").exists());
+    }
+
+    /** A mod may keep a second About.xml inside itself (an older version's): still one mod. */
+    @Test public void aFolderWithAModInsideStaysOneMod() throws IOException {
+        File mods = tmp.newFolder("inst", "Mods");
+        File one = folder("222222-1", "About/About.xml", "<ModMetaData/>", "Old/About/About.xml", "<ModMetaData/>");
+        ModImporter.importFolder(one, mods, "222222", null);
+        assertEquals(1, mods.list().length);
+        assertTrue(new File(mods, "222222/Old/About/About.xml").exists());
+    }
+
+    @Test public void aFolderAroundTheModIsLeftAway() throws IOException {
+        File mods = tmp.newFolder("inst", "Mods");
+        File one = folder("333333-1", "Nice Plants/about/ABOUT.XML", "<ModMetaData/>", "readme.txt", "x");
+        assertEquals(java.util.Collections.singletonList("Nice Plants"), ModImporter.importFolder(one, mods, "333333", null).imported);
+        File none = folder("444444-1", "readme.txt", "x");
+        assertFalse(ModImporter.importFolder(none, mods, "444444", null).ok());
+    }
 }

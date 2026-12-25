@@ -1281,7 +1281,7 @@
     <string name="pd_wb_add_both">Přidat oba</string>
     <string name="pd_wb_add_all_n">Přidat všechny (%1$d)</string>
     <string name="pd_wb_add_collection_q">Přidat tuto kolekci?</string>
-    <string name="pd_wb_collection_meta">Módů: %1$d, stahují se jeden po druhém.</string>
+    <string name="pd_wb_collection_meta">Módů: %1$d. Co už máš a je aktuální, se přeskočí.</string>
     <string name="pd_wb_added_one">Přidáno %1$s. Připraveno na příští hraní.</string>
     <string name="pd_wb_added_many">Přidáno módů: %1$d. Připraveno na příští hraní.</string>
     <string name="pd_wb_added_off">Přidáno. Zapni ho v Módech.</string>

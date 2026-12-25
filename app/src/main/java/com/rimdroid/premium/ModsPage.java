@@ -410,6 +410,7 @@ final class ModsPage {
         new Thread(() -> {
             State s = load(app, gi);
             host.runOnUiThread(() -> fill(s));
+            WorkshopDownload.get().sweepUnlessRunning(s.dir);
             // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
             // (and no mobile data) what it finds starts updating right away.
             if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
@@ -1448,9 +1449,9 @@ final class ModsPage {
 
     private String pendingText(ModSwitch.Pending p) {
         WorkshopDownload d = WorkshopDownload.get();
-        if (!p.name.equals(d.current())) return c.getString(R.string.pd_ms_waiting);
         if (d.installing()) return c.getString(R.string.pd_ms_installing);
-        return c.getString(R.string.pd_ms_downloading, d.percent());
+        int percent = d.percentOf(p.workshopId);
+        return percent < 0 ? c.getString(R.string.pd_ms_waiting) : c.getString(R.string.pd_ms_downloading, percent);
     }
 
     /** While the maintained versions download, their rows count up; the list catches up when they are in. */

@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Legg til begge</string>
     <string name="pd_wb_add_all_n">Legg til alle %1$d</string>
     <string name="pd_wb_add_collection_q">Legge til denne samlingen?</string>
-    <string name="pd_wb_collection_meta">%1$d moder lastes ned etter hverandre.</string>
+    <string name="pd_wb_collection_meta">%1$d moder. Det du allerede har oppdatert, hoppes over.</string>
     <string name="pd_wb_added_one">%1$s er lagt til. Klar neste gang du spiller.</string>
     <string name="pd_wb_added_many">%1$d moder er lagt til. Klare neste gang du spiller.</string>
     <string name="pd_wb_added_off">Lagt til. Slå den på under Moder.</string>

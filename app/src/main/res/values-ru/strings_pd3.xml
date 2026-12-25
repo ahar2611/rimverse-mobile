@@ -17,7 +17,7 @@
     <string name="pd_wb_add_both">Добавить оба</string>
     <string name="pd_wb_add_all_n">Добавить все (%1$d)</string>
     <string name="pd_wb_add_collection_q">Добавить эту коллекцию?</string>
-    <string name="pd_wb_collection_meta">Модов: %1$d, скачиваются по очереди.</string>
+    <string name="pd_wb_collection_meta">Модов: %1$d. То, что уже есть и актуально, пропускается.</string>
     <string name="pd_wb_added_one">%1$s добавлен. Будет готов при следующей игре.</string>
     <string name="pd_wb_added_many">Добавлено модов: %1$d. Будут готовы при следующей игре.</string>
     <string name="pd_wb_added_off">Добавлен. Включи его в Модах.</string>

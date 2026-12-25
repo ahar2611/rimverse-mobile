@@ -1235,7 +1235,7 @@
     <string name="pd_wb_add_both">Mindkettő hozzáadása</string>
     <string name="pd_wb_add_all_n">Mind a(z) %1$d hozzáadása</string>
     <string name="pd_wb_add_collection_q">Hozzáadod ezt a gyűjteményt?</string>
-    <string name="pd_wb_collection_meta">%1$d mod töltődik le egymás után.</string>
+    <string name="pd_wb_collection_meta">%1$d mod. Ami már megvan és naprakész, kimarad.</string>
     <string name="pd_wb_added_one">%1$s hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_many">%1$d mod hozzáadva. A következő játéknál kész.</string>
     <string name="pd_wb_added_off">Hozzáadva. Kapcsold be a Modok között.</string>

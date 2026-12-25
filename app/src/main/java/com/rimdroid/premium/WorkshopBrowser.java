@@ -1936,11 +1936,19 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         detailAction.setText(instead ? getString(R.string.pd_ms_get_maintained)
                 : detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
                 : st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
-                : st == STATE_BUSY ? getString(R.string.pd_wb_adding)
+                : st == STATE_BUSY ? busyText()
                 : detailItem.collection ? getString(R.string.pd_wb_add_collection) : getString(R.string.pd_wb_add));
         detailAction.setEnabled(can);
         detailAction.setAlpha(can ? 1f : 0.55f);
         if (needsBox != null && needsBox.getTag() instanceof List) fillNeeds(castItems(needsBox.getTag()));
+    }
+
+    /** A collection takes a while: how far it is. The bar that says so lies under this page. */
+    private String busyText() {
+        WorkshopDownload d = WorkshopDownload.get();
+        if (detailItem.collection && d.installing()) return getString(R.string.pd_ws_installing);
+        if (!detailItem.collection || d.total() < 2 || d.index() < 1) return getString(R.string.pd_wb_adding);
+        return getString(R.string.pd_ws_downloading, d.index(), Math.max(d.index(), d.total()));
     }
 
     @SuppressWarnings("unchecked")
