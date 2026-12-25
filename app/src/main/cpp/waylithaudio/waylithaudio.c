@@ -15,8 +15,10 @@
 //  - There is no "release voice": the game stops voices or forgets finished one-shots, so finished
 //    voices are freed in wa_update and their handles just stop answering.
 //  - Filters and effects (low/high pass, echo, reverb) answer -3, which the game accepts as "fine".
-// Unity's coordinates are left-handed and miniaudio's right-handed: z is negated for the listener
-// and voice positions so left and right stay where they belong.
+// Unity's coordinates are left-handed and miniaudio's right-handed. The game turns them itself: it
+// negates x of the listener and of every voice before it calls (MiniAudioBackend.SetListener and
+// Voice.SetPosition). They go on as they come; mirroring z here as well put left and right the wrong
+// way round until 2026-12-24 (tools/sound-check).
 #include <android/log.h>
 #include <pthread.h>
 #include <stdint.h>
@@ -511,9 +513,9 @@ API void wa_set_master_paused(int paused) {
 
 API void wa_set_listener(float px, float py, float pz, float fx, float fy, float fz, float ux, float uy, float uz) {
     if (!g_ready) return;
-    ma_engine_listener_set_position(&g_engine, 0, px, py, -pz);
-    ma_engine_listener_set_direction(&g_engine, 0, fx, fy, -fz);
-    ma_engine_listener_set_world_up(&g_engine, 0, ux, uy, -uz);
+    ma_engine_listener_set_position(&g_engine, 0, px, py, pz);
+    ma_engine_listener_set_direction(&g_engine, 0, fx, fy, fz);
+    ma_engine_listener_set_world_up(&g_engine, 0, ux, uy, uz);
 }
 
 static void sounds_log(void);
@@ -933,7 +935,7 @@ API void wa_voice_set_3d(uint64_t h, int enabled, float minDistance, float maxDi
         }
     });
 }
-API void wa_voice_set_3d_position(uint64_t h, float x, float y, float z) { WITH_VOICE(h, ma_sound_set_position(&v->snd, x, y, -z)); }
+API void wa_voice_set_3d_position(uint64_t h, float x, float y, float z) { WITH_VOICE(h, ma_sound_set_position(&v->snd, x, y, z)); }
 
 API uint64_t wa_voice_get_position_frames(uint64_t h) {
     ma_uint64 c = 0;
