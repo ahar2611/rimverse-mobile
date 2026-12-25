@@ -696,6 +696,7 @@ In the cloud: %2$s
     <string name="pd_c_synced">synced %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud copy)</string>
     <string name="pd_c_kept_phone">%1$s (this phone\'s copy)</string>
+    <string name="pd_c_kept_mods">%1$s (before mods changed)</string>
     <!-- The start, from Play to the game's menu (English only, like the mod's own text). -->
     <string name="pd_start_saves">Getting your saves</string>
     <string name="pd_start_step_game">Starting the game</string>

@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synkronoitu %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudin kopio)</string>
     <string name="pd_c_kept_phone">%1$s (tämän puhelimen kopio)</string>
+    <string name="pd_c_kept_mods">%1$s (ennen modien muutosta)</string>
     <string name="pd_cloud_pulling">Haetaan uusimmat tallennuksesi Steam Cloudista…</string>
     <string name="pd_cloud_rejected">Kirjaudu Steamiin uudelleen pitääksesi tallennuksesi synkronoituina</string>
     <plurals name="pd_cloud_pushed">

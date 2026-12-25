@@ -619,6 +619,7 @@
     <string name="pd_c_synced">%1$s 동기화됨</string>
     <string name="pd_c_kept_cloud">%1$s (Steam 클라우드 사본)</string>
     <string name="pd_c_kept_phone">%1$s (이 휴대폰의 사본)</string>
+    <string name="pd_c_kept_mods">%1$s (모드 변경 전)</string>
     <string name="pd_cloud_pulling">Steam 클라우드에서 최신 저장 파일을 가져오는 중…</string>
     <string name="pd_cloud_rejected">저장 파일 동기화를 유지하려면 Steam에 다시 로그인하세요</string>
     <plurals name="pd_cloud_pushed">

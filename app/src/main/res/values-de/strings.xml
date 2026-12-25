@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synchronisiert %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Kopie aus der Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (Kopie von diesem Handy)</string>
+    <string name="pd_c_kept_mods">%1$s (vor der Mod-Änderung)</string>
     <string name="pd_cloud_pulling">Deine neuesten Spielstände werden aus der Steam Cloud geholt…</string>
     <string name="pd_cloud_rejected">Melde dich erneut bei Steam an, damit deine Spielstände synchron bleiben</string>
     <plurals name="pd_cloud_pushed">

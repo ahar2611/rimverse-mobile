@@ -622,6 +622,7 @@
     <string name="pd_c_synced">синхронізовано %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (копія зі Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (копія з цього телефона)</string>
+    <string name="pd_c_kept_mods">%1$s (до зміни модів)</string>
     <string name="pd_cloud_pulling">Отримуємо твої останні збереження зі Steam Cloud…</string>
     <string name="pd_cloud_rejected">Увійди в Steam ще раз, щоб збереження й далі синхронізувалися</string>
     <plurals name="pd_cloud_pushed">

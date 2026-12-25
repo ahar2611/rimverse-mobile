@@ -1310,6 +1310,7 @@ public class PremiumActivity extends AppCompatActivity {
         morph = PlayMorph.start(this, cloud);
         long tapped = android.os.SystemClock.uptimeMillis();
         android.content.Context app = getApplicationContext();
+        Thread pull = null;
         if (cloud) {
             // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
             // for them (SavesGate) before it first reads the saves folder, under the start cover.
@@ -1317,15 +1318,17 @@ public class PremiumActivity extends AppCompatActivity {
             SavesGate.open(app);
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
-            new Thread(() -> {
+            pull = new Thread(() -> {
                 try {
                     CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 180_000);
                     if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
                 } finally {
                     SavesGate.close(app);
                 }
-            }, "rd-cloud-pull").start();
+            }, "rd-cloud-pull");
+            pull.start();
         }
+        Thread cloudSaves = pull;
         new Thread(() -> {
             SafeStart.settle(app, gameDir);
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
@@ -1339,6 +1342,13 @@ public class PremiumActivity extends AppCompatActivity {
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
             if (!search) new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
+            // Beside the start too: the game first saves minutes from now. After the cloud's saves are in.
+            // A test game never opens a save, and its mods are not the player's own list.
+            if (!search) new Thread(() -> {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                try { if (cloudSaves != null) cloudSaves.join(); } catch (InterruptedException e) { return; }
+                SaveBeforeMods.starting(app, gi);
+            }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);

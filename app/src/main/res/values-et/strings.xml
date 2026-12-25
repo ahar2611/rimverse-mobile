@@ -620,6 +620,7 @@
     <string name="pd_c_synced">sünkroonitud %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudi koopia)</string>
     <string name="pd_c_kept_phone">%1$s (selle telefoni koopia)</string>
+    <string name="pd_c_kept_mods">%1$s (enne modide muutmist)</string>
     <string name="pd_cloud_pulling">Toon su viimased salvestused Steam Cloudist…</string>
     <string name="pd_cloud_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti Steami sisse</string>
     <plurals name="pd_cloud_pushed">

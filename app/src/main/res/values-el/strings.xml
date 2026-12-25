@@ -620,6 +620,7 @@
     <string name="pd_c_synced">συγχρονίστηκε %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (αντίγραφο Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (αντίγραφο αυτού του κινητού)</string>
+    <string name="pd_c_kept_mods">%1$s (πριν αλλάξουν τα mods)</string>
     <string name="pd_cloud_pulling">Λήψη των τελευταίων αποθηκεύσεών σου από το Steam Cloud…</string>
     <string name="pd_cloud_rejected">Συνδέσου ξανά στο Steam για να μένουν οι αποθηκεύσεις σου συγχρονισμένες</string>
     <plurals name="pd_cloud_pushed">

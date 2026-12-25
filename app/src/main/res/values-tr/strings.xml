@@ -620,6 +620,7 @@
     <string name="pd_c_synced">%1$s eşitlendi</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud kopyası)</string>
     <string name="pd_c_kept_phone">%1$s (bu telefonun kopyası)</string>
+    <string name="pd_c_kept_mods">%1$s (modlar değişmeden önce)</string>
     <string name="pd_cloud_pulling">En son kayıtların Steam Cloud\'dan alınıyor…</string>
     <string name="pd_cloud_rejected">Kayıtlarını eşitli tutmak için Steam\'e yeniden giriş yap</string>
     <plurals name="pd_cloud_pushed">

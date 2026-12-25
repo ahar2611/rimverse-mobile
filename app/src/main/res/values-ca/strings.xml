@@ -620,6 +620,7 @@
     <string name="pd_c_synced">sincronitzat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (còpia de Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (còpia d\'aquest telèfon)</string>
+    <string name="pd_c_kept_mods">%1$s (abans de canviar mods)</string>
     <string name="pd_cloud_pulling">Obtenint les teves últimes partides de Steam Cloud…</string>
     <string name="pd_cloud_rejected">Torna a iniciar sessió a Steam per mantenir les partides sincronitzades</string>
     <plurals name="pd_cloud_pushed">

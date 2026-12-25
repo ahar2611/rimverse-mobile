@@ -299,6 +299,8 @@ final class SaveFiles {
 
     /** Where a sync's kept copy came from: shown in Backups, and such copies are never pruned. */
     static final String FROM_PHONE = "phone", FROM_CLOUD = "Steam Cloud";
+    /** A copy made before the mods changed ({@link SaveBeforeMods}, which keeps its own few). */
+    static final String FROM_MODS = "mods";
 
     /**
      * Steam Cloud sync: the version that lost (this phone's or the cloud's) goes into the backups
@@ -333,16 +335,17 @@ final class SaveFiles {
         File[] fs = backupsDir(gi).listFiles((d, f) -> f.startsWith(base + " · ") && f.endsWith(".rws"));
         if (fs == null) return false;
         long len = save.length();
-        for (File f : fs)
-            if (f.length() == len && sha.equalsIgnoreCase(com.rimdroid.SteamCloudSpike.sha1Hex(f))) return true;
+        for (File f : fs)   // one made before the mods changed goes again by itself, so it doesn't count
+            if (f.length() == len && !FROM_MODS.equals(keptFrom(f)) && sha.equalsIgnoreCase(com.rimdroid.SteamCloudSpike.sha1Hex(f))) return true;
         return false;
     }
 
-    /** "phone" or "Steam Cloud" for a copy that {@link #keepCopy} made, else null. */
+    /** "phone" or "Steam Cloud" for a copy that {@link #keepCopy} made, "mods" for one of {@link SaveBeforeMods}, else null. */
     static String keptFrom(File backup) {
         String n = backup.getName();
         if (n.contains(" · " + FROM_PHONE + " · ")) return FROM_PHONE;
         if (n.contains(" · " + FROM_CLOUD + " · ")) return FROM_CLOUD;
+        if (n.contains(" · " + FROM_MODS + " · ")) return FROM_MODS;
         return null;
     }
 
@@ -417,8 +420,7 @@ final class SaveFiles {
      */
     private static void prune(File dir, File justMade) {
         // Copies kept by Steam Cloud sync are never cleaned up: they may be the only one of a version.
-        File[] fs = dir.listFiles((d, n) -> n.endsWith(".rws")
-                && !n.contains(" · " + FROM_PHONE + " · ") && !n.contains(" · " + FROM_CLOUD + " · "));
+        File[] fs = dir.listFiles((d, n) -> n.endsWith(".rws") && keptFrom(new File(d, n)) == null);
         if (fs == null || fs.length <= KEEP_BACKUPS) return;
         java.util.Map<File, Long> made = new java.util.HashMap<>();
         for (File f : fs) made.put(f, madeAt(f));

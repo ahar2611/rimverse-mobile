@@ -74,6 +74,7 @@
     <string name="pd_c_synced">sincronizado %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (cópia da Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (cópia deste celular)</string>
+    <string name="pd_c_kept_mods">%1$s (antes de mudar os mods)</string>
     <string name="pd_cloud_pulling">Trazendo seus últimos jogos salvos da Steam Cloud…</string>
     <string name="pd_cloud_rejected">Entre na Steam de novo para manter seus jogos salvos sincronizados</string>
     <plurals name="pd_cloud_pushed">

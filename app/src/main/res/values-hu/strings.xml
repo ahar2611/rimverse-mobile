@@ -620,6 +620,7 @@
     <string name="pd_c_synced">szinkronizálva: %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud-másolat)</string>
     <string name="pd_c_kept_phone">%1$s (a telefon másolata)</string>
+    <string name="pd_c_kept_mods">%1$s (a modok változása előtt)</string>
     <string name="pd_cloud_pulling">A legújabb mentéseid lekérése a Steam Cloudból…</string>
     <string name="pd_cloud_rejected">Jelentkezz be újra a Steambe, hogy a mentéseid szinkronban maradjanak</string>
     <plurals name="pd_cloud_pushed">

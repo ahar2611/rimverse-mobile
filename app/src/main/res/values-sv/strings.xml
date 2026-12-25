@@ -620,6 +620,7 @@
     <string name="pd_c_synced">synkad %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopia från Steam Cloud)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopia)</string>
+    <string name="pd_c_kept_mods">%1$s (innan moddarna ändrades)</string>
     <string name="pd_cloud_pulling">Hämtar dina senaste sparfiler från Steam Cloud…</string>
     <string name="pd_cloud_rejected">Logga in på Steam igen för att hålla dina sparfiler synkade</string>
     <plurals name="pd_cloud_pushed">

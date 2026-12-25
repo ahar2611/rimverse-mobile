@@ -38,6 +38,9 @@ final class SaveMods {
         KEEP.add(ModList.BUILTIN);
     }
 
+    /** One of ours or Harmony: stays on, and says nothing about a save. */
+    static boolean keptOn(String packageId) { return KEEP.contains(packageId); }
+
     static final class Entry {
         final String packageId, name;
         final long workshopId;      // 0 = not on the Workshop (or not known)
