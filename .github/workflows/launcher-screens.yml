@@ -94,10 +94,10 @@ jobs:
             say "Nothing in the launcher changed: not needed"
           fi
           # Always English, German and Japanese; also the languages this change touches.
-          ALL=en,de,fr,ru,es,pt-BR,zh-CN,ja,ko,pl,it,tr,uk,cs,zh-TW,sk,hu,nl,sv,nb,da,fi,el,ro,ca,et
+          ALL=en,de,fr,ru,es,pt-BR,zh-CN,ja,ko,pl,it,tr,uk,cs,zh-TW,sk,hu,nl,sv,nb,da,fi,el,ro,ca,et,id
           if [ "$LANGS" = all ]; then EXTRA=$ALL
           elif [ -n "$LANGS" ]; then EXTRA=$LANGS
-          else EXTRA=$(sed -nE 's#^app/src/main/res/values-([a-z]{2})(-r([A-Z]{2}))?/.*#\1-\3#p' files.txt | sed 's/-$//' | sort -u | head -n 26 | paste -sd,); fi
+          else EXTRA=$(sed -nE 's#^app/src/main/res/values-([a-z]{2})(-r([A-Z]{2}))?/.*#\1-\3#p' files.txt | sed 's/-$//; s/^in$/id/' | sort -u | head -n 27 | paste -sd,); fi
           # Two walks per emulator, the emulators at the same time.
           jq -cn --arg extra "$EXTRA" --arg all "$ALL" '
             ($all | split(",")) as $known
