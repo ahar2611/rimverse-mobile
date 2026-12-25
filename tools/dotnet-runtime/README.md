@@ -1,7 +1,7 @@
 # .NET's native libraries, built for the app
 
 RimWorld 1.7 runs on Microsoft's .NET runtime for Android. Two of its native libraries, `libcoreclr.so` (the
-runtime) and `libclrjit.so` (its compiler), are built here from Microsoft's official source with three small
+runtime) and `libclrjit.so` (its compiler), are built here from Microsoft's official source with a few small
 patches. Everything else, all of the framework, is the unchanged NuGet package (`fetchDotnetRuntime` in
 `app/build.gradle`).
 
@@ -24,6 +24,11 @@ The app needs Android 13, so it can use the fast way:
   `coreclr_initialize -> 0x8007054f` and a black screen, very likely what two reports from Xiaomi phones show. Now the
   thread goes on without. Microsoft fixed the same for .NET 11
   ([dotnet/runtime#125361](https://github.com/dotnet/runtime/pull/125361)), not for .NET 10.
+- `patches/0005`: code that a program writes for itself while it runs (`DynamicMethod`) is always compiled with full
+  optimization, also when it runs only a few times. The game's loader writes about 760 parsers that way, one for every
+  kind of thing in its XML files, and hardly needs them after loading. `DOTNET_QuickDynamicMethods=ParseAnd` compiles
+  those whose name begins with `ParseAnd` quickly instead. Ten starts each on a Linux PC: 4.7 s
+  of compiling instead of 5.4.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
