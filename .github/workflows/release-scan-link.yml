@@ -40,4 +40,10 @@ jobs:
           jq -r .body <<<"$REL" > "$BODY"
           if grep -qi "virustotal.com" "$BODY"; then echo "Already linked."; exit 0; fi
           printf '\nVirus scan: [VirusTotal report](https://www.virustotal.com/gui/file/%s)\n' "$SUM" >> "$BODY"
-          jq -n --rawfile b "$BODY" '{body: $b}' | gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" --input - --jq .html_url
+          # The tag goes along: without it GitHub takes the tag off a draft ("untagged-..."), and Publish
+          # would then use that name (seen on beta 5's draft).
+          NOW=$(jq -n --rawfile b "$BODY" --arg t "$TAG" '{tag_name: $t, body: $b}' |
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" --input -)
+          jq -r .html_url <<<"$NOW"
+          GOT=$(jq -r .tag_name <<<"$NOW")
+          [ "$GOT" = "$TAG" ] || { echo "::error::The release's tag is now $GOT, set it back to $TAG before Publish"; exit 1; }

@@ -73,9 +73,9 @@ final class KnownIssues {
     }
 
     /** "This is it": a +1 on the issue, with the same device info a report carries. */
-    static PlusOne plusOne(String issueId, JsonObject info) {
+    static PlusOne plusOne(android.content.Context c, String issueId, JsonObject info) {
         JsonObject body = new JsonObject();
-        body.addProperty("installId", ReportSender.installId());
+        OurPhone.sign(c, body);
         body.addProperty("id", issueId);
         for (String k : new String[] { "appVersion", "gameVersion", "device", "channel" })
             if (info != null && info.has(k)) body.add(k, info.get(k));

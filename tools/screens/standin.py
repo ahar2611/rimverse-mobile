@@ -4,7 +4,7 @@
 Every file is written here: a few empty files with the names the launcher looks for, our own
 About.xml texts, two tiny saves and drawn pictures. Nothing of the game is in it, and it can't start.
 
-    python3 tools/screens/standin.py standin.tar
+    python3 tools/screens/standin.py standin.tar [the emulator's time in seconds]
 
 The tar holds files/instances/RimWorld/... , to unpack in the app's data folder (adb run-as).
 """
@@ -67,7 +67,7 @@ def picture(ground, seed):
 
 
 def main():
-    now = int(time.time())
+    now = int(sys.argv[2]) if len(sys.argv) > 2 else int(time.time())
     core = [("ludeon.rimworld", "Core"), ("brrainz.harmony", "Harmony")]
     files = {
         "RimWorld.dll": b"", "RimWorld.runtimeconfig.json": b"{}", "Assembly-CSharp.dll": b"", "Assets.zip": b"",
@@ -89,6 +89,7 @@ def main():
     files[info + "New Tidewater.properties"] = "colonists=5\n"
     files[info + "Autosave-1.jpg"] = picture((206, 214, 222), 7)
     files[info + "Autosave-1.properties"] = "colonists=11\n"
+    files[USER + "RimDroid/last-session.properties"] = "colony=New Tidewater\nday=Day 61\ncolonists=5\n"
     files[USER + "Config/ModsConfig.xml"] = (
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ModsConfigData>\n<version>1.7.5041 rev1</version>\n<activeMods>\n"
         + "".join("<li>%s</li>\n" % m for m in ("brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty",

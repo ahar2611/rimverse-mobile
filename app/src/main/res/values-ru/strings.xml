@@ -585,6 +585,8 @@
     <string name="pd_upd_failed">Обновление не догрузилось. Попробуй ещё раз чуть позже.</string>
     <string name="pd_set_updates">Проверять обновления</string>
     <string name="pd_set_updates_meta">При открытии приложения, не чаще раза в 2 часа</string>
+    <string name="pd_set_our_phone">Тестовый телефон</string>
+    <string name="pd_set_our_phone_meta">То, что он отправляет, считается отдельно от игроков</string>
     <string name="pd_set_beta">Получать бета-обновления</string>
     <string name="pd_set_beta_meta">Новое раньше всех</string>
     <string name="pd_link_discord_beta">Бета-чат и новости</string>

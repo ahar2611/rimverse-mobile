@@ -67,6 +67,10 @@ of small fixes is too much for the release page and the Discord post.
 - Read it as it will look in Discord: if it needs scrolling, cut it.
 - Betas never sound like a major update (Lanney, Dec 19: there will be many). Keep the tone low-key,
   for example "A small beta update: ...", and save big words for the full release.
+  Only when Lanney says that a beta is a big one does the first sentence say so (beta.5, Dec 23).
+- Speed and memory gains may stand in their own `## Faster` section above `## New`, at most 4 bullets,
+  with rough percentages (Lanney, Dec 23). Write only what was measured and is in this build, and name
+  the phone below the list. The What's new card shows the first five bullets of the whole text.
 - Name people as Lanney (and credit others by their public names). End with Ludeon's exact
   disclaimer.
 - Don't add the SHA-256 or the mod version: the draft step adds both.
@@ -127,6 +131,9 @@ Publishing then:
   `website/virustotal.json`): `"files": { "<lowercase sha256>": { "release": "<tag>",
   "detections": 0, "engines": <engines>, "checked": "<YYYY-MM-DD>" } }`, then have the website
   redeployed. The Download section shows "VirusTotal: 0/<engines>" for the file it offers.
+- Copy the build run's **names-for-crash-traces** file to the project's own files. Without it a crash
+  trace from this release can't be read, and GitHub deletes it after 90 days
+  (tools/crash-trace/README.md).
 - Tag nothing else: the version lives in `app/build.gradle` and the release tag.
 
 ## Testing the update checker
