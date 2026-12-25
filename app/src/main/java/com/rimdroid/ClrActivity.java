@@ -584,6 +584,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             float y = speed == 1 ? 0.491f : speed == 2 ? 0.567f : 0.642f;
             finger(y, y, 0);
         }
+        @Override public void tapLeft(float y) {
+            float h = getWindow().getDecorView().getHeight(), x = cutLeft + 0.094f * h;
+            long down = android.os.SystemClock.uptimeMillis();
+            touch(android.view.MotionEvent.ACTION_DOWN, down, x, y * h);
+            ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, y * h), 80);
+        }
         // Ends below 3x but above the Menu button, which would open under the finger.
         @Override public void slideToFastest() { finger(0.5f, 0.72f, 10); }
 

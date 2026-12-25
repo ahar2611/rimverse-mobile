@@ -18,7 +18,8 @@ import java.util.Locale;
  * nobody can touch (docs/device-lab-tests.md; started by TestLoopActivity in src/testapp). Fed once a second by
  * ClrActivity in the game's process. The save plays at 1x, then 3x, then 3x zoomed all the way out. Then
  * another app covers it for a while and takes memory, as a messenger with its keyboard does, and the game
- * comes back for some seconds before it closes. Null in every other game.
+ * comes back for some seconds before it closes. With RIMVERSE_TEST_OPEN=1 in the start's environment it also
+ * opens the world and Build, each a first and a second time, before it leaves. Null in every other game.
  */
 public final class TestRun {
     private static final String TAG = "RimverseTest";
@@ -34,6 +35,8 @@ public final class TestRun {
         /** Lands on the rail's speeds and slides down past the last one: 3x at any size of the screen's buttons. */
         void slideToFastest();
         void scroll(float dy);
+        /** Taps the left rail at this height (part of the screen's). */
+        void tapLeft(float y);
         /** Another app comes up over the game for so long and takes so much memory. */
         void leave(int seconds, int mb);
     }
@@ -41,12 +44,19 @@ public final class TestRun {
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
     private static final String[] PARTS = { "1x", "3x", "3x far" };
     private static final int[] SPEEDS = { 1, 3, 3 };
+    // What it opens, where on the left rail, and for how long. The world's button leads back to the colony too.
+    private static final String[] OPENS = { "world", "colony", "build", "world 2", "colony 2", "build 2" };
+    private static final float WORLD = 0.882f, BUILD = 0.296f;
+    private static final float[] OPENS_AT = { WORLD, WORLD, BUILD, WORLD, WORLD, BUILD };
+    private static final int[] OPENS_FOR = { 20, 10, 8, 10, 10, 8 };
     private static final int BACK = 20;              // seconds in the game again before the run is over
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
 
     private final File out;
     private final PowerManager power;
     private final int seconds, limit, away, awayMb;
+    private final boolean opens;
+    private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
     private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
     private volatile int leftAt = -1, backAt = -1;
     private final long began = System.nanoTime();
@@ -54,7 +64,8 @@ public final class TestRun {
     private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
-    private TestRun(Context c, int seconds, int limit, int away, int awayMb) {
+    private TestRun(Context c, int seconds, int limit, int away, int awayMb, boolean opens) {
+        this.opens = opens;
         this.seconds = seconds;
         this.limit = limit;
         this.away = away;
@@ -74,13 +85,22 @@ public final class TestRun {
     public static TestRun of(Context c, Intent i) {
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
         return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900),
-                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0)) : null;
+                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(i.getStringExtra(EXTRA_ENV))) : null;
     }
 
     /** The environment field with the lab's own part behind it, which wins. Rimverse Test only. */
     public static String env(Intent i, String field) {
         String more = BuildConfig.TEST_APP && i != null ? i.getStringExtra(EXTRA_ENV) : null;
         return more == null ? field : (field == null ? "" : field + " ") + more;
+    }
+
+    static boolean opens(String env) { return env != null && (" " + env + " ").contains(" RIMVERSE_TEST_OPEN=1 "); }
+
+    /** Seconds all of it takes. */
+    static int opensFor() {
+        int all = 0;
+        for (int s : OPENS_FOR) all += s;
+        return all;
     }
 
     /** The game went away and never came back: Android ended it, and starts it anew when it is in front again. */
@@ -107,7 +127,7 @@ public final class TestRun {
             Log.i(TAG, "back after " + (sec - leftAt) + " s");
         }
         int part = -1;
-        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE)
+        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))
             part = Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
@@ -127,15 +147,21 @@ public final class TestRun {
             }
             if (part == 2 && (speed == 3 || slid && sec - lastPress >= 6) && scrolls < 12) { scrolls++; hands.scroll(-3f); }
         }
+        if (opens && leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds
+                && opened < OPENS.length && (opened == 0 || sec >= openAt + OPENS_FOR[opened - 1])) {
+            openAt = sec;
+            Log.i(TAG, "tap for " + OPENS[opened]);
+            hands.tapLeft(OPENS_AT[opened++]);
+        }
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
-            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part < 0 ? "settle" : PARTS[part],
+            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : opened > 0 ? OPENS[opened - 1] : "settle",
                     (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed);
         }
         lastFrames = frames;
         lastStutters = stutters;
         lastNs = now;
-        boolean played = colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds;
+        boolean played = colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds + (opens ? opensFor() : 0);
         if (played && away > 0 && leftAt < 0 && sec < limit) {
             leftAt = sec;
             write(LEFT, true);
