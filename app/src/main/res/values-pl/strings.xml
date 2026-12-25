@@ -907,6 +907,29 @@
         <item quantity="many">%d modów włączonych · kolejność posortowana, bez konfliktów</item>
         <item quantity="other">%d modów włączonych · kolejność posortowana, bez konfliktów</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Kolejność ładowania: %d mod na złym miejscu</item>
+        <item quantity="few">Kolejność ładowania: %d mody na złym miejscu</item>
+        <item quantity="many">Kolejność ładowania: %d modów na złym miejscu</item>
+        <item quantity="other">Kolejność ładowania: %d modów na złym miejscu</item>
+    </plurals>
+    <string name="pd_lo_meta">Gra ładuje mody od góry do dołu. Rimverse sortuje je według reguł ich autorów i reguł udostępnianych przez graczy.</string>
+    <string name="pd_lo_then">Po sortowaniu</string>
+    <string name="pd_lo_game">RimWorld i twoje dodatki</string>
+    <string name="pd_lo_free">Brak reguły, zostaje na miejscu</string>
+    <string name="pd_lo_late">Jak najpóźniej</string>
+    <string name="pd_lo_early">Jak najwcześniej</string>
+    <string name="pd_lo_after">Po: %1$s</string>
+    <string name="pd_lo_before">Przed: %1$s</string>
+    <string name="pd_lo_needs">potrzebuje go</string>
+    <string name="pd_lo_needed">tamten potrzebuje tego moda</string>
+    <string name="pd_lo_author">prosi o to jego autor</string>
+    <string name="pd_lo_other_author">prosi o to autor tamtego moda</string>
+    <string name="pd_lo_players">reguła udostępniona przez graczy</string>
+    <string name="pd_lo_pair">%1$s przed %2$s</string>
+    <string name="pd_lo_left_out">Pominięte, inna reguła mówi odwrotnie</string>
+    <string name="pd_lo_sort">Sortuj teraz</string>
+    <string name="pd_lo_done">Posortowano kolejność ładowania</string>
     <string name="pd_m_none_on">Wszystkie mody są wyłączone</string>
     <string name="pd_m_missing">Brakuje: %1$s</string>
     <string name="pd_m_incompatible">Nie działają razem: %1$s</string>

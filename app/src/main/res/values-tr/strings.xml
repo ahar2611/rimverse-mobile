@@ -879,6 +879,27 @@
         <item quantity="one">%d mod açık · yükleme sırası düzenli, çakışma yok</item>
         <item quantity="other">%d mod açık · yükleme sırası düzenli, çakışma yok</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Yükleme sırası: %d mod yanlış yerde</item>
+        <item quantity="other">Yükleme sırası: %d mod yanlış yerde</item>
+    </plurals>
+    <string name="pd_lo_meta">Oyun modlarını yukarıdan aşağıya yükler. Rimverse onları yapımcılarının kurallarına ve oyuncuların paylaştığı kurallara göre sıralar.</string>
+    <string name="pd_lo_then">Sıralamadan sonra</string>
+    <string name="pd_lo_game">RimWorld ve genişletmelerin</string>
+    <string name="pd_lo_free">Kural yok, yerinde kalır</string>
+    <string name="pd_lo_late">Olabildiğince geç</string>
+    <string name="pd_lo_early">Olabildiğince erken</string>
+    <string name="pd_lo_after">Şundan sonra: %1$s</string>
+    <string name="pd_lo_before">Şundan önce: %1$s</string>
+    <string name="pd_lo_needs">ona ihtiyacı var</string>
+    <string name="pd_lo_needed">onun bu moda ihtiyacı var</string>
+    <string name="pd_lo_author">yapımcısı böyle istiyor</string>
+    <string name="pd_lo_other_author">diğer modun yapımcısı böyle istiyor</string>
+    <string name="pd_lo_players">oyuncuların paylaştığı bir kural</string>
+    <string name="pd_lo_pair">Önce %1$s, sonra %2$s</string>
+    <string name="pd_lo_left_out">Dışarıda kaldı, başka bir kural tersini söylüyor</string>
+    <string name="pd_lo_sort">Şimdi sırala</string>
+    <string name="pd_lo_done">Yükleme sırası düzenlendi</string>
     <string name="pd_m_none_on">Tüm modlar kapalı</string>
     <string name="pd_m_missing">Eksik: %1$s</string>
     <string name="pd_m_incompatible">Birlikte çalışmıyor: %1$s</string>

@@ -26,14 +26,55 @@ import java.util.Set;
  * the authors' own rules always win and only their contradictions are reported.
  * Contradicting rules (A before B, B before A) cannot all hold: they are reported, and the mod that
  * stood earliest goes first. Rules naming mods that are not active are ignored for the order.
+ *
+ * The result also says why: {@link Result#why} has the rule behind each mod's place, {@link
+ * Result#movers} the mods that really have to move, and {@link Result#leftOut} the rules that could
+ * not hold because another one says the opposite.
  */
 public final class ModSorter {
     static final String[] OFFICIAL = { ModList.CORE, "ludeon.rimworld.royalty", "ludeon.rimworld.ideology",
             "ludeon.rimworld.biotech", "ludeon.rimworld.anomaly", "ludeon.rimworld.odyssey" };
 
+    /** Who asks for a mod's place. */
+    public enum By {
+        /** One of the two needs the other. */
+        NEEDS,
+        /** The author of the mod itself. */
+        AUTHOR,
+        /** The author of the other mod. */
+        OTHER_AUTHOR,
+        /** The rules players collected. */
+        PLAYERS,
+        /** Core and the expansions come before other mods. */
+        GAME
+    }
+
+    /** The rule behind a mod's place. */
+    public static final class Why {
+        /** After {@link #other}, or before it. */
+        public final boolean after;
+        /** The packageId of the mod it is placed by; null for "as late (after) or as early as possible". */
+        public final String other;
+        public final By by;
+        Why(boolean after, String other, By by) { this.after = after; this.other = other; this.by = by; }
+    }
+
+    /** "first loads before second", as packageIds. */
+    public static final class Pair {
+        public final String first, second;
+        Pair(String first, String second) { this.first = first; this.second = second; }
+    }
+
     public static final class Result {
         public final List<String> order = new ArrayList<>();
+        /** How many places in the list hold another mod than before (one mod to the top moves them all). */
         public int moved;
+        /** The mods that change place among the others, as few as possible, in the new order. */
+        public final List<String> movers = new ArrayList<>();
+        /** Why each mod stands where it does; no entry for one that no rule names. */
+        public final Map<String, Why> why = new HashMap<>();
+        /** Rules that lost to one that says the opposite. */
+        public final List<Pair> leftOut = new ArrayList<>();
         /** Required but not installed: "Name (Workshop id)". */
         public final List<ModList.Dependency> missing = new ArrayList<>();
         /** Required, installed, but switched off: their mods. */
@@ -54,6 +95,7 @@ public final class ModSorter {
         Map<String, Set<String>> after = new HashMap<>();   // id -> ids that must come after it
         Map<String, Integer> incoming = new HashMap<>();
         for (String id : ids) { after.put(id, new LinkedHashSet<>()); incoming.put(id, 0); }
+        Rules rules = new Rules();
 
         Set<String> beforeOfficial = new HashSet<>();   // mods that ask to load before Core or a DLC
         for (String id : ids) {
@@ -61,10 +103,13 @@ public final class ModSorter {
             if (m == null) continue;
             for (String b : m.loadBefore) {
                 edge(id, b, after, incoming);
+                rules.add(id, b, By.AUTHOR, true);
                 for (String o : OFFICIAL) if (o.equals(b)) beforeOfficial.add(id);
             }
-            for (String a : m.loadAfter) edge(a, id, after, incoming);
-            for (ModList.Dependency d : m.dependencies) edge(d.packageId, id, after, incoming);
+            for (String a : m.loadAfter) {
+                edge(a, id, after, incoming);
+                rules.add(a, id, By.AUTHOR, false);
+            }
         }
         Map<String, Integer> tier = new HashMap<>();   // 0 as early as possible, 1 normal, 2 as late as possible
         for (String id : ids) {
@@ -77,23 +122,52 @@ public final class ModSorter {
         String prev = null;
         for (String o : OFFICIAL) {
             if (!pos.containsKey(o)) continue;
-            if (prev != null) edge(prev, o, after, incoming);
+            if (prev != null) {
+                edge(prev, o, after, incoming);
+                rules.add(prev, o, By.GAME, false);
+            }
             prev = o;
         }
         if (prev != null) {
             for (String id : ids) {
                 ModList.Mod m = installed.get(id);
                 boolean official = m != null && m.official;
-                if (!official && !beforeOfficial.contains(id) && !isOfficialId(id)) edge(prev, id, after, incoming);
+                if (!official && !beforeOfficial.contains(id) && !isOfficialId(id)) {
+                    edge(prev, id, after, incoming);
+                    rules.add(prev, id, By.GAME, false);
+                }
             }
         }
 
-        // The collected rules last, each only if it keeps the order possible.
+        // What a mod needs goes before it, unless the authors' own order says the opposite (Layered Wall Destruction
+        // needs its Additional Patches and asks to load before them).
+        for (String id : ids) {
+            ModList.Mod m = installed.get(id);
+            if (m == null) continue;
+            for (ModList.Dependency d : m.dependencies) {
+                if (!pos.containsKey(d.packageId) || reaches(id, d.packageId, after)) continue;
+                edge(d.packageId, id, after, incoming);
+                rules.add(d.packageId, id, By.NEEDS, false);
+            }
+        }
+
+        // The collected rules last, each only if it keeps the order possible. Those the list already
+        // follows go first: where they contradict each other, a list once sorted stays as it is.
+        List<Pair> collected = new ArrayList<>(), broken = new ArrayList<>();
         for (String id : ids) {
             CommunityRules.Rule c = community.get(id);
             if (c == null) continue;
-            for (String b : c.loadBefore) softEdge(id, b, after, incoming);
-            for (String a : c.loadAfter) softEdge(a, id, after, incoming);
+            for (String b : c.loadBefore) if (pos.containsKey(b)) (pos.get(id) < pos.get(b) ? collected : broken).add(new Pair(id, b));
+            for (String a : c.loadAfter) if (pos.containsKey(a)) (pos.get(a) < pos.get(id) ? collected : broken).add(new Pair(a, id));
+        }
+        collected.addAll(broken);
+        for (Pair l : collected) {
+            if (l.first.equals(l.second)) continue;
+            if (reaches(l.second, l.first, after)) leave(r, l.first, l.second);
+            else {
+                edge(l.first, l.second, after, incoming);
+                rules.add(l.first, l.second, By.PLAYERS, false);
+            }
         }
 
         // Kahn's algorithm, always taking the earliest-standing ready mod of the earliest tier.
@@ -124,6 +198,7 @@ public final class ModSorter {
             }
         }
         for (int i = 0; i < r.order.size(); i++) if (!r.order.get(i).equals(ids.get(i))) r.moved++;
+        explain(r, pos, after, tier, rules, installed);
 
         // Warnings: what the active mods need, and incompatible pairs.
         Set<String> active = new HashSet<>(ids), seenMissing = new HashSet<>(), seenInactive = new HashSet<>();
@@ -163,10 +238,94 @@ public final class ModSorter {
         return false;
     }
 
-    /** {@link #edge}, unless second already has to load before first. */
-    private static void softEdge(String first, String second, Map<String, Set<String>> after, Map<String, Integer> incoming) {
-        if (first.equals(second) || !after.containsKey(first) || !after.containsKey(second)) return;
-        if (!reaches(second, first, after)) edge(first, second, after, incoming);
+    /** Who asked for "first loads before second", for every pair of mods in the list. */
+    private static final class Rules {
+        private static final class Rule {
+            final By by;
+            final boolean firstAsks;   // the mod that loads first asks for it, else the other one
+            Rule(By by, boolean firstAsks) { this.by = by; this.firstAsks = firstAsks; }
+        }
+        private final Map<String, Map<String, Rule>> all = new HashMap<>();   // first -> second -> rule
+
+        /** Asked for twice, the stronger reason stays: needed, then an author's, then the players'. */
+        void add(String first, String second, By by, boolean firstAsks) {
+            Map<String, Rule> m = all.computeIfAbsent(first, k -> new HashMap<>());
+            Rule old = m.get(second);
+            if (old == null || by.ordinal() < old.by.ordinal()) m.put(second, new Rule(by, firstAsks));
+        }
+
+        /** The reason seen from the mod that loads second ("after first") or first ("before second"). */
+        Why why(String first, String second, boolean forSecond) {
+            Map<String, Rule> m = all.get(first);
+            Rule rule = m == null ? null : m.get(second);
+            if (rule == null) return null;
+            By by = rule.by == By.AUTHOR && rule.firstAsks == forSecond ? By.OTHER_AUTHOR : rule.by;
+            return new Why(forSecond, forSecond ? first : second, by);
+        }
+    }
+
+    /** Fills in why each mod stands where it does, which ones had to move, and the authors' rules that lost. */
+    private static void explain(Result r, Map<String, Integer> old, Map<String, Set<String>> after,
+                                Map<String, Integer> tier, Rules rules, Map<String, ModList.Mod> installed) {
+        int n = r.order.size();
+        Map<String, Integer> now = new HashMap<>();
+        for (int i = 0; i < n; i++) now.put(r.order.get(i), i);
+        Map<String, List<String>> before = new HashMap<>();   // id -> what a rule puts before it
+        for (String id : r.order) before.put(id, new ArrayList<>());
+        for (String first : r.order) for (String second : after.get(first)) before.get(second).add(first);
+
+        int[] weight = new int[n];
+        for (int i = 0; i < n; i++) {
+            String id = r.order.get(i);
+            if (isOfficialId(id)) { weight[i] = 4 * n + 4; continue; }
+            Why turned = null, late = null, early = null;   // a rule the old order broke, then the nearest that hold
+            for (String p : before.get(id)) {
+                Why w = rules.why(p, id, true);
+                if (now.get(p) > i) { if (w != null && w.by != By.GAME) leave(r, p, id); continue; }
+                if (old.get(p) > old.get(id) && (turned == null || now.get(p) > now.get(turned.other)))
+                    turned = w;
+                if (w != null && w.by != By.GAME && (late == null || now.get(p) > now.get(late.other))) late = w;
+            }
+            boolean down = turned != null;
+            for (String s : after.get(id)) {
+                if (now.get(s) < i) continue;
+                Why w = rules.why(id, s, false);
+                if (!down && old.get(s) < old.get(id) && (turned == null || now.get(s) < now.get(turned.other)))
+                    turned = w;
+                if (w != null && w.by != By.GAME && (early == null || now.get(s) < now.get(early.other))) early = w;
+            }
+            int t = tier.get(id);
+            Why why;
+            if (t == 2 && (turned == null || turned.after)) why = new Why(true, null, By.PLAYERS);
+            else if (turned != null) why = turned;
+            else if (t == 0) why = new Why(false, null, By.PLAYERS);
+            else if (late != null) why = late;
+            else why = early;
+            if (why != null) r.why.put(id, why);
+            // Which mods "stay": as many as possible, and rather those that no rule asked to move.
+            weight[i] = 4 * n + (t != 1 ? 0 : turned != null ? 1 : why != null ? 2 : 3);
+        }
+
+        // The heaviest run of mods that kept their order among each other stays; the rest moved.
+        long[] best = new long[n];
+        int[] from = new int[n];
+        int end = -1;
+        for (int i = 0; i < n; i++) {
+            from[i] = -1;
+            for (int j = 0; j < i; j++)
+                if (old.get(r.order.get(j)) < old.get(r.order.get(i)) && best[j] > best[i]) { best[i] = best[j]; from[i] = j; }
+            best[i] += weight[i];
+            if (end < 0 || best[i] > best[end]) end = i;
+        }
+        Set<String> stay = new HashSet<>();
+        for (int i = end; i >= 0; i = from[i]) stay.add(r.order.get(i));
+        for (String id : r.order) if (!stay.contains(id) && installed.containsKey(id)) r.movers.add(id);
+    }
+
+    /** Notes a rule that could not hold, once (both mods can ask for the same). */
+    private static void leave(Result r, String first, String second) {
+        for (Pair l : r.leftOut) if (l.first.equals(first) && l.second.equals(second)) return;
+        r.leftOut.add(new Pair(first, second));
     }
 
     /** True when "from" must load before "to" through the rules so far. */

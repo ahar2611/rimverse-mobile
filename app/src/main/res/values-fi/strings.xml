@@ -879,6 +879,27 @@
         <item quantity="one">%d modi päällä · latausjärjestys lajiteltu, ei ristiriitoja</item>
         <item quantity="other">%d modia päällä · latausjärjestys lajiteltu, ei ristiriitoja</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Latausjärjestys: %d modi väärässä paikassa</item>
+        <item quantity="other">Latausjärjestys: %d modia väärässä paikassa</item>
+    </plurals>
+    <string name="pd_lo_meta">Peli lataa modit ylhäältä alas. Rimverse lajittelee ne tekijöiden sääntöjen ja pelaajien jakamien sääntöjen mukaan.</string>
+    <string name="pd_lo_then">Lajittelun jälkeen</string>
+    <string name="pd_lo_game">RimWorld ja laajennuksesi</string>
+    <string name="pd_lo_free">Ei sääntöä, pysyy paikallaan</string>
+    <string name="pd_lo_late">Mahdollisimman myöhään</string>
+    <string name="pd_lo_early">Mahdollisimman aikaisin</string>
+    <string name="pd_lo_after">Tämän jälkeen: %1$s</string>
+    <string name="pd_lo_before">Ennen tätä: %1$s</string>
+    <string name="pd_lo_needs">tarvitsee sitä</string>
+    <string name="pd_lo_needed">se tarvitsee tätä modia</string>
+    <string name="pd_lo_author">tekijä pyytää sitä</string>
+    <string name="pd_lo_other_author">toisen modin tekijä pyytää sitä</string>
+    <string name="pd_lo_players">pelaajien jakama sääntö</string>
+    <string name="pd_lo_pair">%1$s ennen modia %2$s</string>
+    <string name="pd_lo_left_out">Jätetty pois, toinen sääntö sanoo päinvastoin</string>
+    <string name="pd_lo_sort">Lajittele nyt</string>
+    <string name="pd_lo_done">Latausjärjestys lajiteltu</string>
     <string name="pd_m_none_on">Kaikki modit ovat pois päältä</string>
     <string name="pd_m_missing">Puuttuu: %1$s</string>
     <string name="pd_m_incompatible">Eivät toimi yhdessä: %1$s</string>

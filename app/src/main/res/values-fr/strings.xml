@@ -879,6 +879,27 @@
         <item quantity="one">%d mod activé · ordre de chargement trié, aucun conflit</item>
         <item quantity="other">%d mods activés · ordre de chargement trié, aucun conflit</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Ordre de chargement : %d mod mal placé</item>
+        <item quantity="other">Ordre de chargement : %d mods mal placés</item>
+    </plurals>
+    <string name="pd_lo_meta">Le jeu charge tes mods de haut en bas. Rimverse les trie selon les règles de leurs auteurs et celles que partagent les joueurs.</string>
+    <string name="pd_lo_then">Après le tri</string>
+    <string name="pd_lo_game">RimWorld et tes extensions</string>
+    <string name="pd_lo_free">Aucune règle, garde sa place</string>
+    <string name="pd_lo_late">Le plus tard possible</string>
+    <string name="pd_lo_early">Le plus tôt possible</string>
+    <string name="pd_lo_after">Après %1$s</string>
+    <string name="pd_lo_before">Avant %1$s</string>
+    <string name="pd_lo_needs">en a besoin</string>
+    <string name="pd_lo_needed">l\'autre a besoin de ce mod</string>
+    <string name="pd_lo_author">son auteur le demande</string>
+    <string name="pd_lo_other_author">l\'auteur de l\'autre mod le demande</string>
+    <string name="pd_lo_players">règle partagée par les joueurs</string>
+    <string name="pd_lo_pair">%1$s avant %2$s</string>
+    <string name="pd_lo_left_out">Laissées de côté, une autre règle dit le contraire</string>
+    <string name="pd_lo_sort">Trier maintenant</string>
+    <string name="pd_lo_done">Ordre de chargement trié</string>
     <string name="pd_m_none_on">Tous les mods sont désactivés</string>
     <string name="pd_m_missing">Manquant : %1$s</string>
     <string name="pd_m_incompatible">Ne marchent pas ensemble : %1$s</string>
