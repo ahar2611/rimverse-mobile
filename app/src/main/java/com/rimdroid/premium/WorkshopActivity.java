@@ -472,7 +472,10 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
         }
         title.setText(onItem && currentTitle != null ? currentTitle : getString(R.string.pd_ws_title));
         toggle.setVisibility(onItem ? View.VISIBLE : View.GONE);
-        hint.setVisibility(onItem ? View.GONE : View.VISIBLE);
+        // Nothing picked and no mod open: only the hint, with the room of the button that couldn't do anything yet.
+        boolean start = size == 0 && !onItem;
+        hint.setVisibility(start ? View.VISIBLE : View.GONE);
+        download.setVisibility(start ? View.GONE : View.VISIBLE);
         toggle.setText(queued ? R.string.pd_ws_on_list : R.string.pd_ws_add);
         toggle.setTextColor(queued ? PdUi.AMBER_TEXT : PdUi.TEXT);
         download.setText(size > 0 ? getResources().getQuantityString(R.plurals.pd_ws_download_n, size, size)

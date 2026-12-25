@@ -31,6 +31,7 @@ covers every change since the last commit that was checked.
   Add a game copy, the card after a crash. Upright and wide. Wide only: the picture while the game starts,
   with each of its steps (a made-up start, the game itself never runs here).
 - On pages with Steam's words in them only texts of ours count as cut off.
+- The walk waits until the emulator reaches Steam. If Steam doesn't answer, the status says so; it isn't a problem of ours.
 - English, German and Japanese, the last two with 1.3x text, and every language whose texts changed.
 - One more walk presses buttons (`tools/screens/actions.py`): presets, clearing storage, What's new, icon
   shortcuts, a shared mod list, a save's mods, the website link, the card after a crash, the widget, and pages at
