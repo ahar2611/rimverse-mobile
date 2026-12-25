@@ -283,6 +283,9 @@ final class LanguagePack {
 
     private static boolean switchOn(Context app, File dir) {
         ModList.ensureConfig(dir);
+        // Harmony and the launcher's own mod as Play would set them up: this can be a new game copy's first
+        // change, and a Harmony that is on without its folder says nothing about its place (before the game).
+        BundledMobileUiMod.sync(app, dir);
         List<String> order = ModList.activeOrder(dir);
         if (order == null) return false;
         if (!order.contains(MOD)) order.add(MOD);
