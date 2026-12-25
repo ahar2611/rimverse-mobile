@@ -71,8 +71,13 @@ class Idn(Check):
 
     # ---- the launcher ----
 
-    def shows(self, lang, tag):
-        """Opens the launcher and reads its Play button."""
+    def shows(self, lang, tag, back=False):
+        """Opens the launcher and reads its Play button. back: it was open all the time, behind the game."""
+        if back:
+            self.sh("input keyevent KEYCODE_HOME")
+            time.sleep(2)
+        else:
+            self.stop()
         self.start(wait=5)
         texts = []
         for _ in range(6):
@@ -81,7 +86,7 @@ class Idn(Check):
                 self.tap(*NOT_NOW)
                 time.sleep(2)
                 continue
-            if [t for t in texts if t in PLAY.values()]:
+            if PLAY[lang] in texts:
                 break
             time.sleep(2)
         self.must("%s: the launcher is in %s" % (tag, lang), PLAY[lang] in texts, texts)
@@ -89,6 +94,7 @@ class Idn(Check):
         return texts
 
     def play(self, lang, tag):
+        self.stop()
         self.start(wait=5)
         if self.tap(*NOT_NOW):
             time.sleep(2)
@@ -112,6 +118,7 @@ class Idn(Check):
 
     def pick_in_settings(self, name, tag):
         """The launcher's own language picker, by hand."""
+        self.stop()
         self.start(wait=5)
         if self.tap(*NOT_NOW):
             time.sleep(2)
@@ -198,12 +205,12 @@ class Idn(Check):
         self.must("on: the game is told Indonesian", self.game() == "Indonesian", self.game())
         self.shows("id", "6-with-the-mod")
         self.game_says("English")
-        self.shows("en", "7-English-picked-in-the-game")
+        self.shows("en", "7-English-picked-in-the-game", back=True)
         self.game_says("Indonesian")
-        self.shows("id", "8-Indonesian-picked-in-the-game")
+        self.shows("id", "8-Indonesian-picked-in-the-game", back=True)
         self.mod(on=False)
         self.game_says("English")          # the game does this by itself when the folder is gone
-        self.shows("id", "9-mod-off-again")
+        self.shows("id", "9-mod-off-again", back=True)
         self.play("id", "mod off again")
         self.must("the game English", self.game() == "English", self.game())
         self.mod(on=True)
