@@ -88,6 +88,10 @@ final class Sheet {
     /** Own content under the title (the app icon grid), scrolling like the rows do. */
     Sheet content(View v) { this.content = v; return this; }
 
+    /** Own content under the rows instead: a list that can get long never pushes them out of sight. */
+    Sheet contentBelow(View v) { this.content = v; this.below = true; return this; }
+    private boolean below;
+
     /** Runs once when the sheet goes away, however it was closed (after any button's own action). */
     Sheet onClose(Runnable r) { this.onClose = r; return this; }
     private Runnable onClose;
@@ -253,7 +257,7 @@ final class Sheet {
             m.setPadding(dp(4), headed ? dp(10) : 0, dp(4), 0);
             body.addView(m);
         }
-        if (content != null) {
+        if (content != null && !below) {
             LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2);
             ol.topMargin = headed || longMessage ? dp(12) : 0;
             body.addView(content, ol);
@@ -309,7 +313,7 @@ final class Sheet {
             }
             target.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
-        boolean anyAbove = longMessage || content != null;
+        boolean anyAbove = longMessage || content != null && !below;
         if (plain.getChildCount() > 0) {
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
             gl.topMargin = headed || anyAbove ? dp(14) : 0;
@@ -319,6 +323,11 @@ final class Sheet {
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2);
             gl.topMargin = plain.getChildCount() > 0 ? dp(10) : headed || anyAbove ? dp(14) : 0;
             body.addView(risky, gl);
+        }
+        if (content != null && below) {
+            LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-1, -2);
+            ol.topMargin = dp(12);
+            body.addView(content, ol);
         }
         if (body.getChildCount() > 0) {
             ScrollView sv = scroll = typing ? new TypingScroll(a) : new ScrollView(a);

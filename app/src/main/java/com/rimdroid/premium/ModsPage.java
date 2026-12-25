@@ -1281,7 +1281,7 @@ final class ModsPage {
     /** What is wrong with these mods: the one to use instead under each, where there is one. */
     private Sheet otherVersionBase(State s, List<ModVersions.Item> items) {
         StringBuilder msg = new StringBuilder(c.getString(R.string.pd_mv_meta, s.game));
-        Sheet sheet = new Sheet(host, otherVersionTitle(s, items)).icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER);
+        Sheet sheet = new Sheet(host, otherVersionTitle(s, items)).icon(R.drawable.ic_pd_warning, Sheet.TINT_WARN);
         if (items.size() == 1) {
             ModVersions.Newer to = items.get(0).newer;
             if (to != null) msg.append("\n\n").append(c.getString(R.string.pd_mv_newer, s.game, to.name));
@@ -1290,7 +1290,7 @@ final class ModsPage {
             for (ModVersions.Item i : items) PdUi.addRow(rows, PdUi.row(c, i.mod.name, i.newer != null
                     ? c.getString(R.string.pd_mv_newer, s.game, i.newer.name)
                     : c.getString(R.string.pd_wb_made_for, ModVersions.newestOf(i.mod.supportedVersions)), null));
-            sheet.content(rows);
+            sheet.contentBelow(rows);
         }
         return sheet.message(msg);
     }

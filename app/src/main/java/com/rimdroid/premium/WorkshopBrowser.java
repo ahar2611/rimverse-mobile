@@ -688,6 +688,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 infoLoaded = true;
                 if (sortIsMine() || hideMine || phoneFilter != 0) refilter();
                 else adapter.notifyDataSetChanged();
+                if (detail != null) bindDetailAction();   // "In your mods" once its add is through
             });
             Map<String, PhoneVotes.Vote> latest = v;
             if (PhoneVotes.switchedOn()) {
@@ -1475,7 +1476,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         String msg = getString(R.string.pd_mv_meta, gameVersion);
         if (to != null) msg += "\n\n" + getString(R.string.pd_mv_newer, gameVersion, to.replacementName);
         Sheet s = new Sheet(this, getString(R.string.pd_mv_title_one, it.title, newestVersion(it)))
-                .icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER)
+                .icon(R.drawable.ic_pd_warning, Sheet.TINT_WARN)
                 .message(msg);
         if (to != null) s.item(R.drawable.ic_pd_s_download, getString(R.string.pd_mv_use_one, gameVersion), () -> addById(to.replacementId));
         s.item(R.drawable.ic_pd_s_on, getString(R.string.pd_ms_get_anyway), () -> addAnyway(it));
