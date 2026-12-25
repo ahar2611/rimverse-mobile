@@ -82,6 +82,8 @@ public class GameLanguageTest {
         assertEquals("ro", GameLanguage.launcherTag("Romanian (Română)"));
         assertEquals("ca", GameLanguage.launcherTag("Catalan (Català)"));
         assertEquals("et", GameLanguage.launcherTag("Estonian (Eesti)"));
+        assertEquals("id", GameLanguage.launcherTag("Indonesian"));
+        assertEquals("id", GameLanguage.launcherTag("Indonesian (Bahasa Indonesia)"));
         assertNull(GameLanguage.launcherTag("Vietnamese (Tiếng Việt)"));
         assertEquals("Russian (Русский)", GameLanguage.folderIn("<PrefsData><langFolderName>Russian (Русский)</langFolderName></PrefsData>"));
         assertNull(GameLanguage.folderIn("<PrefsData><langFolderName></langFolderName></PrefsData>"));
@@ -100,5 +102,49 @@ public class GameLanguageTest {
         assertEquals("zh-CN", GameLanguage.launcherLanguage(Locale.forLanguageTag("zh")));
         assertEquals("pt", GameLanguage.launcherLanguage(Locale.forLanguageTag("pt-BR")));
         assertEquals("es", GameLanguage.launcherLanguage(Locale.forLanguageTag("es-MX")));
+    }
+
+    private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
+
+    @Test public void indonesianUnderBothOfItsCodes() {
+        for (Locale l : new Locale[] { new Locale("in"), new Locale("id"), new Locale("in", "ID"), INDONESIA }) {
+            assertEquals("id", GameLanguage.launcherLanguage(l));
+            assertArrayEquals(new String[] { "Indonesian" }, GameLanguage.keys(l));
+        }
+    }
+
+    /** RimWorld ships no Indonesian: its English isn't a pick then, but it is once a mod brings the language. */
+    @Test public void aLanguageTheGameCannotLoad() {
+        List<String> withMod = new java.util.ArrayList<>(GAME);
+        withMod.add("Indonesian");
+        assertTrue(GameLanguage.lacks(Arrays.asList(INDONESIA, Locale.US), GAME));
+        assertTrue(GameLanguage.lacks(Arrays.asList(INDONESIA, Locale.GERMANY), GAME));
+        assertFalse(GameLanguage.lacks(Arrays.asList(INDONESIA, Locale.US), withMod));
+        assertEquals("Indonesian", GameLanguage.pick(Arrays.asList(INDONESIA, Locale.GERMANY), withMod));
+        assertFalse(GameLanguage.lacks(Arrays.asList(Locale.GERMANY), GAME));
+        assertFalse(GameLanguage.lacks(Arrays.asList(Locale.US), GAME));
+        assertFalse(GameLanguage.lacks(Arrays.asList(Locale.forLanguageTag("vi-VN")), GAME));   // the launcher is in English too
+        assertFalse(GameLanguage.lacks(Arrays.asList(INDONESIA), Arrays.asList()));              // no game to ask
+    }
+
+    @Test public void whatTheLastSyncSaid() {
+        java.util.Properties old = new java.util.Properties();
+        old.setProperty("game", "English");
+        assertTrue(GameLanguage.lacked(old, Arrays.asList(INDONESIA)));       // written before the launcher had it
+        assertFalse(GameLanguage.lacked(old, Arrays.asList(Locale.JAPAN)));   // English picked in the game
+        old.setProperty("lacks", "false");
+        assertFalse(GameLanguage.lacked(old, Arrays.asList(INDONESIA)));      // English picked in the game
+        old.setProperty("lacks", "true");
+        assertTrue(GameLanguage.lacked(old, Arrays.asList(INDONESIA)));
+    }
+
+    @Test public void aModsLanguageFolders() throws Exception {
+        java.io.File mod = java.nio.file.Files.createTempDirectory("mod").toFile();
+        assertTrue(new java.io.File(mod, "Languages/English").mkdirs());
+        assertTrue(new java.io.File(mod, "Languages/Indonesian").mkdirs());
+        assertTrue(new java.io.File(mod, "1.7/Languages/Indonesian").mkdirs());
+        assertTrue(new java.io.File(mod, "Common/Languages/Thai").mkdirs());
+        assertTrue(new java.io.File(mod, "Textures/UI").mkdirs());
+        assertEquals(Arrays.asList("English", "Indonesian", "Thai"), GameLanguage.inMod(mod));
     }
 }

@@ -253,7 +253,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = new SteamClient();
+            steamClient = SteamClients.create();
             // OkHttp's own limit is 5 at a time per server, and all chunks come from one: without this
             // three of the PARALLEL_CHUNKS would only ever wait.
             steamClient.getConfiguration().getHttpClient().dispatcher().setMaxRequestsPerHost(PARALLEL_CHUNKS);

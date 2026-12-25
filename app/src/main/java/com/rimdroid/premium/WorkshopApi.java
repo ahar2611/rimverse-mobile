@@ -264,7 +264,7 @@ final class WorkshopApi {
             close();
             closing = false;
             failure = null;
-            client = new SteamClient();
+            client = com.rimdroid.SteamClients.create();
             manager = new CallbackManager(client);
             SteamUser user = client.getHandler(SteamUser.class);
             SteamClient me = client;
