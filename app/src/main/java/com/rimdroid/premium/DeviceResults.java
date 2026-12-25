@@ -297,6 +297,7 @@ public final class DeviceResults {
             if (seconds < 30) return;
             JsonObject o = new JsonObject();
             o.addProperty("session", id);
+            o.addProperty("appVersion", appVersion());
             // X8: with the preset that ran, so the weekly phone ranking compares like with like.
             try {
                 rates(o, PerfPreset.effective(c));
@@ -454,6 +455,7 @@ public final class DeviceResults {
         if (end == null || end.isEmpty()) return null;
         JsonObject o = new JsonObject();
         o.addProperty("session", System.currentTimeMillis());
+        o.addProperty("appVersion", CrashWatch.ranIn());
         o.addProperty("sessionMin", 0);
         try {
             o.addProperty("preset", cap(PerfPreset.effective(c)));
@@ -711,11 +713,34 @@ public final class DeviceResults {
     /** True when a result is waiting to go (the job keeps retrying while this holds). */
     static boolean waiting(Context c) { return mayGo() && sessionFile(c).isFile(); }
 
+    /** This app, as results and reports name it: "0.4.0-beta.5 (405)". */
+    static String appVersion() { return BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")"; }
+
+    /**
+     * The app version a game ran in. Its result can wait on the phone through an update (two games of beta 4
+     * went out as beta 5's first ones), so the record names it. One from before it did, and from before the
+     * last update, is of some earlier version nobody noted: null.
+     */
+    static String ranIn(JsonObject session, long updated, String now) {
+        if (session.has("appVersion")) return session.get("appVersion").getAsString();
+        return idOf(session) != 0 && idOf(session) < updated ? null : now;
+    }
+
+    /** When this version was installed, 0 if the phone doesn't say. */
+    private static long updatedAt(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     /** What would be sent, phone details included: shown by "What gets shared". */
     static JsonObject payload(Context c, JsonObject session) {
         JsonObject o = new JsonObject();
         OurPhone.sign(c, o);
-        o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
+        String app = ranIn(session, updatedAt(c), appVersion());
+        if (app != null) o.addProperty("appVersion", app);
         if (session.has("modVersion")) o.add("modVersion", session.get("modVersion"));
         if (session.has("gameVersion")) o.add("gameVersion", session.get("gameVersion"));
         // Beta players' results are the ones that confirm a new game build (rimverse-bot's betaClean).
