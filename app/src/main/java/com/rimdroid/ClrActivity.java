@@ -557,7 +557,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             int flags = safeModFlags();
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
             if ((flags & MOD_FLAG_START_DONE) != 0) com.rimdroid.premium.StartMark.set(ClrActivity.this);
-            boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus());
+            boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus(), ranAt);
+            ranAt = ranAtNow;
             screensTick(counted);
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
@@ -1316,6 +1317,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         android.view.Display.Mode mode = slow ? slowestMode() : modeFor(plan);
         applyMode(mode);
         int target = slow ? Math.round(mode.getRefreshRate()) : plan.fps;
+        ranAtNow = com.rimdroid.premium.PerfPreset.ranAt(slow, low, target, perfBase.fps);
+        if (ranAtNow != com.rimdroid.premium.DeviceResults.Session.OWN) ranAt = ranAtNow;
         if (slow != perfEfficient) {
             perfEfficient = slow;
             try { perfHintEfficient(slow); } catch (UnsatisfiedLinkError ignored) {}
@@ -1337,6 +1340,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
     private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;
+    // DeviceResults.Session's OWN, EASED or PAUSED: now, and for the second being counted (a part of it is enough).
+    private int ranAtNow, ranAt;
 
     // Memory (2026-12-21): Android 17 gives each app a memory budget by the phone's RAM (Pixel first, other
     // makers through 2027). Past it the app's memory is pushed to zRAM, which stutters, and then the app is
