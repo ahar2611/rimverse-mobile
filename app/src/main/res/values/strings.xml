@@ -1597,6 +1597,20 @@ In the cloud: %2$s
     <string name="pd_ms_put_back">Couldn\'t get the maintained version, so %1$s is back on</string>
     <string name="pd_ms_undone">Back to the old versions</string>
     <string name="pd_ms_failed">Couldn\'t switch. Nothing was changed.</string>
+    <!-- Mods made for another RimWorld version than the player's (ModVersions): a warning, never a block -->
+    <string name="pd_mv_title_one">%1$s is only for RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods aren\'t made for RimWorld %2$s</string>
+    <string name="pd_mv_meta">You play RimWorld %1$s. A mod for another version can break menus or stop a new colony from starting. Some still work.</string>
+    <string name="pd_mv_newer">For RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">There\'s one for RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Use the one for RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Use the ones for RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Turn on anyway</string>
+    <string name="pd_mv_on_others">Turn on only the others</string>
+    <string name="pd_mv_off_one">Turn it off</string>
+    <string name="pd_mv_off_many">Turn them off</string>
+    <string name="pd_mv_keep_many">Keep them on</string>
+    <string name="pd_mv_added">Not made for RimWorld %1$s: %2$s. If something breaks, start with these.</string>
     <!-- Workshop mod updates (ModUpdater): check, Update all, auto-update, Undo -->
     <plurals name="pd_mu_title">
         <item quantity="one">Update for %1$s</item>

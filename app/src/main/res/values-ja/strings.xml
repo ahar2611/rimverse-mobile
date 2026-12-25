@@ -1458,6 +1458,19 @@
     <string name="pd_ms_put_back">メンテナンス版を入手できなかったので、%1$s をオンに戻しました</string>
     <string name="pd_ms_undone">古い版に戻しました</string>
     <string name="pd_ms_failed">切り替えられませんでした。何も変更していません。</string>
+    <string name="pd_mv_title_one">%1$s は RimWorld %2$s 専用です</string>
+    <string name="pd_mv_title_many">%1$d 個の Mod は RimWorld %2$s 向けではありません</string>
+    <string name="pd_mv_meta">プレイ中のバージョンは RimWorld %1$s です。別のバージョン向けの Mod は、メニューが壊れたり、新しいコロニーを始められなくなったりすることがあります。動くものもあります。</string>
+    <string name="pd_mv_newer">RimWorld %1$s 向け:%2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s 向けのものがあります</string>
+    <string name="pd_mv_use_one">RimWorld %1$s 向けのものを使う</string>
+    <string name="pd_mv_use_many">RimWorld %1$s 向けのものを使う</string>
+    <string name="pd_mv_on_anyway">それでもオンにする</string>
+    <string name="pd_mv_on_others">ほかの Mod だけオンにする</string>
+    <string name="pd_mv_off_one">オフにする</string>
+    <string name="pd_mv_off_many">すべてオフにする</string>
+    <string name="pd_mv_keep_many">すべてオンのままにする</string>
+    <string name="pd_mv_added">RimWorld %1$s 向けではないもの:%2$s。問題が起きたら、まずこれらを疑ってください。</string>
     <plurals name="pd_mu_title">
         <item quantity="other">%1$d 個の Mod の更新</item>
     </plurals>

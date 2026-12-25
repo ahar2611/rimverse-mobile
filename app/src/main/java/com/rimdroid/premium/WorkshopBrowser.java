@@ -99,7 +99,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     // The game the mods go into, what it has, and what it can run.
     private GameInstance game;
     private volatile Set<Long> mine = Collections.emptySet();
-    private static final long HARMONY_WORKSHOP_ID = 2009463077L;
+    static final long HARMONY_WORKSHOP_ID = 2009463077L;
     // Names too: a mod copied in by hand has no Workshop id but is still there.
     private volatile Set<String> mineNames = Collections.emptySet();
     private volatile boolean[] owned = { true, true, true, true, true };
@@ -979,6 +979,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** The phone line under a card: the tally's verdict, or "not tested yet". */
     private void bindPhone(TextView t, WorkshopApi.Item it) {
+        // Made for another RimWorld: the first thing to know before its + is tapped.
+        if (otherVersion(it)) {
+            t.setVisibility(View.VISIBLE);
+            t.setText(versionFit(it));
+            t.setTextColor(PdUi.WARN);
+            return;
+        }
         // No longer updated says more than any phone verdict: the list shows it as the detail page does.
         ModNotes.Note gone = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
         if (gone != null && gone.abandoned()) {
@@ -1454,8 +1461,35 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         return true;
     }
 
-    /** Add: the mod, and what it needs that the game does not have yet. */
+    /** A mod its author never marked for the player's RimWorld, as far as anybody knows not working on it. */
+    private boolean otherVersion(WorkshopApi.Item it) {
+        return !it.collection && ModVersions.other(it.tags, gameVersion,
+                ModVersions.works(String.valueOf(it.id), ModNotes.load(this), votes));
+    }
+
+    /** Add; a mod made for another RimWorld asks first, and offers the one for this version (ModVersions). */
     private void add(WorkshopApi.Item it) {
+        if (game == null || gameOpen()) return;
+        if (!otherVersion(it) || ModVersions.isKept(this, it.id, gameVersion)) { addNow(it); return; }
+        ModNotes.Note to = maintainedInstead(it);
+        String msg = getString(R.string.pd_mv_meta, gameVersion);
+        if (to != null) msg += "\n\n" + getString(R.string.pd_mv_newer, gameVersion, to.replacementName);
+        Sheet s = new Sheet(this, getString(R.string.pd_mv_title_one, it.title, newestVersion(it)))
+                .icon(R.drawable.ic_pd_warning, Sheet.TINT_AMBER)
+                .message(msg);
+        if (to != null) s.item(R.drawable.ic_pd_s_download, getString(R.string.pd_mv_use_one, gameVersion), () -> addById(to.replacementId));
+        s.item(R.drawable.ic_pd_s_on, getString(R.string.pd_ms_get_anyway), () -> addAnyway(it));
+        s.cancelLabel(getString(R.string.pd_ms_not_now)).show();
+    }
+
+    /** The player wants this one although it is made for another RimWorld: not asked again. */
+    private void addAnyway(WorkshopApi.Item it) {
+        if (otherVersion(it)) ModVersions.keep(this, Collections.singletonList(String.valueOf(it.id)), gameVersion);
+        addNow(it);
+    }
+
+    /** The mod, and what it needs that the game does not have yet. */
+    private void addNow(WorkshopApi.Item it) {
         if (game == null || gameOpen()) return;
         if (it.collection) {
             new Sheet(this, getString(R.string.pd_wb_add_collection_q))
@@ -1500,7 +1534,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         all.addAll(needs);
         for (WorkshopApi.Item n : all) {
             TextView sz = PdUi.text(this, size(n.fileSize), 13, 500, PdUi.MUTED);
-            PdUi.addRow(rows, PdUi.row(this, n.title, null, sz));
+            PdUi.addRow(rows, PdUi.row(this, n.title, otherVersion(n) ? versionFit(n) : null, sz));
         }
         new Sheet(this, getString(R.string.pd_wb_add_q, it.title))
                 .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
@@ -1564,7 +1598,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         List<String> got = new ArrayList<>(r.added);
         got.addAll(r.updated);
         if (!got.isEmpty()) loadGameInfo();   // the ticks on the cards
-        if (!got.isEmpty() && r.failed.isEmpty()) {
+        if (!got.isEmpty() && r.failed.isEmpty() && r.otherVersion.isEmpty()) {
             String text = r.notSwitchedOn ? getString(R.string.pd_wb_added_off)
                     : got.size() == 1 ? getString(R.string.pd_wb_added_one, got.get(0))
                     : getString(R.string.pd_wb_added_many, got.size());
@@ -1585,6 +1619,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (msg.length() > 0) msg.append("\n\n");
             msg.append(getString(R.string.pd_wb_current_n, r.current.size()));
         }
+        if (!r.otherVersion.isEmpty())
+            msg.append("\n\n").append(getString(R.string.pd_mv_added, r.game, String.join(", ", r.otherVersion)));
         if (!r.failed.isEmpty()) {
             if (msg.length() > 0) msg.append("\n\n");
             msg.append(getString(R.string.pd_ws_failed, String.join(", ", r.failed)));
@@ -1802,18 +1838,23 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             nl.topMargin = dp(10);
             words.addView(nt, nl);
         }
-        // No longer updated, and a maintained version exists: say so, with the way to it.
-        if (pageNote != null && pageNote.hasReplacement() && !mine.contains(pageNote.replacementId)) {
+        // No longer updated, and a maintained version exists: say so, with the way to it. The same for
+        // a mod made for another RimWorld when somebody published one for this version.
+        ModNotes.Note instead = betterOne(it);
+        if (instead != null && !mine.contains(instead.replacementId)) {
+            boolean newer = instead != pageNote;
             LinearLayout notice = new LinearLayout(this);
             notice.setOrientation(LinearLayout.VERTICAL);
             notice.setBackground(PdUi.card(this));
             notice.setPadding(dp(16), dp(14), dp(16), dp(12));
-            notice.addView(PdUi.text(this, getString(R.string.pd_ms_notice_title), 15, 700, PdUi.TEXT));
-            TextView nm = PdUi.text(this, getString(R.string.pd_ms_notice_meta), 13, 400, PdUi.MUTED);
+            notice.addView(PdUi.text(this, newer ? getString(R.string.pd_mv_found, gameVersion)
+                    : getString(R.string.pd_ms_notice_title), 15, 700, PdUi.TEXT));
+            TextView nm = PdUi.text(this, newer ? getString(R.string.pd_mv_meta, gameVersion)
+                    : getString(R.string.pd_ms_notice_meta), 13, 400, PdUi.MUTED);
             nm.setPadding(0, dp(4), 0, dp(4));
             notice.addView(nm);
-            long rid = pageNote.replacementId;
-            String rname = pageNote.replacementName.isEmpty() ? getString(R.string.pd_ms_found) : pageNote.replacementName;
+            long rid = instead.replacementId;
+            String rname = instead.replacementName.isEmpty() ? getString(R.string.pd_ms_found) : instead.replacementName;
             notice.addView(PdUi.linkRow(this, rname, "", v -> openDetailById(rid)));
             LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2);
             ql.topMargin = dp(12);
@@ -1853,7 +1894,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(0, h, 1f);
         al.setMarginStart(dp(10));
         bar.addView(detailAction, al);
-        detailAlt = PdUi.ghostButton(this, getString(R.string.pd_ms_get_anyway), v -> add(it));
+        detailAlt = PdUi.ghostButton(this, getString(R.string.pd_ms_get_anyway), v -> addAnyway(it));
         detailAlt.setVisibility(View.GONE);
         LinearLayout.LayoutParams altl = new LinearLayout.LayoutParams(-1, dp(48));
         altl.setMargins(dp(14), dp(8), dp(14), 0);
@@ -1900,12 +1941,21 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         return 0;
     }
 
-    /** The note when this mod is no longer updated and its maintained version isn't here yet. */
+    /** The maintained version of this mod, or the one made for the player's RimWorld; null when there is none. */
     @Nullable
-    private ModNotes.Note maintainedInstead(WorkshopApi.Item it) {
+    private ModNotes.Note betterOne(WorkshopApi.Item it) {
         if (it == null || it.collection) return null;
         ModNotes.Note n = ModNotes.load(this).find(String.valueOf(it.id), null);
-        if (n == null || !n.hasReplacement() || mine.contains(n.replacementId)
+        if (n != null && n.hasReplacement()) return n;
+        ModVersions.Newer to = otherVersion(it) ? ModVersions.newest(this).find(it.id, gameVersion) : null;
+        return to == null ? null : ModNotes.Note.newer(it.title, to);
+    }
+
+    /** {@link #betterOne} while this mod could be added and the better one isn't here yet. */
+    @Nullable
+    private ModNotes.Note maintainedInstead(WorkshopApi.Item it) {
+        ModNotes.Note n = betterOne(it);
+        if (n == null || mine.contains(n.replacementId)
                 || WorkshopDownload.get().busyWith(n.replacementId)) return null;
         return state(it) == STATE_ADD ? n : null;
     }
@@ -1931,9 +1981,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (detailAction == null || detailItem == null) return;
         int st = state(detailItem);
         boolean can = st == STATE_ADD;
-        boolean instead = maintainedInstead(detailItem) != null;
+        ModNotes.Note better = maintainedInstead(detailItem);
+        boolean instead = better != null;
         if (detailAlt != null) detailAlt.setVisibility(instead ? View.VISIBLE : View.GONE);
-        detailAction.setText(instead ? getString(R.string.pd_ms_get_maintained)
+        detailAction.setText(instead ? better != ModNotes.load(this).find(String.valueOf(detailItem.id), null)
+                        ? getString(R.string.pd_mv_use_one, gameVersion) : getString(R.string.pd_ms_get_maintained)
                 : detailItem.id == HARMONY_WORKSHOP_ID ? getString(R.string.pd_wb_built_in)
                 : st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
                 : st == STATE_BUSY ? busyText()

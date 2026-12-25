@@ -262,6 +262,19 @@
     <string name="pd_ms_put_back">无法获取维护版本，已重新启用 %1$s</string>
     <string name="pd_ms_undone">已恢复为旧版本</string>
     <string name="pd_ms_failed">无法替换。没有做任何更改。</string>
+    <string name="pd_mv_title_one">%1$s 仅适用于 RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d 个模组不适用于 RimWorld %2$s</string>
+    <string name="pd_mv_meta">你玩的是 RimWorld %1$s。适用于其他版本的模组可能会弄坏菜单，或让新殖民地无法开始。有些仍能使用。</string>
+    <string name="pd_mv_newer">适用于 RimWorld %1$s：%2$s</string>
+    <string name="pd_mv_found">有适用于 RimWorld %1$s 的版本</string>
+    <string name="pd_mv_use_one">使用适用于 RimWorld %1$s 的版本</string>
+    <string name="pd_mv_use_many">使用适用于 RimWorld %1$s 的版本</string>
+    <string name="pd_mv_on_anyway">仍然开启</string>
+    <string name="pd_mv_on_others">只开启其他模组</string>
+    <string name="pd_mv_off_one">关闭它</string>
+    <string name="pd_mv_off_many">全部关闭</string>
+    <string name="pd_mv_keep_many">全部保持开启</string>
+    <string name="pd_mv_added">不适用于 RimWorld %1$s：%2$s。如果出现问题，请先检查它们。</string>
     <plurals name="pd_mu_title">
         <item quantity="other">%1$d 个模组有可用更新</item>
     </plurals>

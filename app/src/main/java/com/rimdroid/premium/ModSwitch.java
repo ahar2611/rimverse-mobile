@@ -86,6 +86,7 @@ final class ModSwitch {
                         .put("held", to.getName())
                         .put("name", o.mod.name)
                         .put("id", o.mod.packageId)
+                        .put("wasOn", at >= 0)
                         .put("newWs", o.note.replacementId)
                         .put("newName", o.note.replacementName.isEmpty() ? o.mod.name : o.note.replacementName)
                         .put("newWasHere", installedNew != null)
@@ -214,7 +215,8 @@ final class ModSwitch {
             File back = new File(mods, held.getName());
             if (held.isDirectory() && !back.exists() && !held.renameTo(back)) ok = false;
             List<String> order = ModList.activeOrder(dir);
-            if (order != null && !order.contains(id)) {
+            // A mod switched instead of being turned on (ModVersions) goes back to being off.
+            if (order != null && !order.contains(id) && u.optBoolean("wasOn", true)) {
                 order.add(id);
                 ModSorter.Result r = ModSorter.sort(order, ModList.byId(ModList.installed(dir)), CommunityRules.load(app));
                 ok &= ModList.writeOrder(dir, r.order);
@@ -224,6 +226,35 @@ final class ModSwitch {
         if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
             hold.delete();
         return ok;
+    }
+
+    /**
+     * What the maintained versions need that isn't here yet, asked from Steam: Workshop id to title.
+     * Empty without a network; the Mods page then names what is missing. Runs off the main thread.
+     */
+    static Map<Long, String> needs(File dir, List<Offer> picked) {
+        Map<Long, String> out = new LinkedHashMap<>();
+        java.util.Set<Long> here = new java.util.HashSet<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (ModList.Mod m : ModList.installed(dir)) {
+            here.add(ModUpdates.workshopId(m.folder));
+            names.add(m.name.trim().toLowerCase(java.util.Locale.ROOT));
+        }
+        here.add(WorkshopBrowser.HARMONY_WORKSHOP_ID);
+        List<Long> ids = new ArrayList<>();
+        for (Offer o : picked) if (!here.contains(o.note.replacementId)) ids.add(o.note.replacementId);
+        if (ids.isEmpty()) return out;
+        try {
+            List<Long> children = new ArrayList<>();
+            for (WorkshopApi.Item it : WorkshopApi.get().details(ids))
+                for (Long c : it.children) if (!here.contains(c) && !ids.contains(c) && !children.contains(c)) children.add(c);
+            if (children.isEmpty()) return out;
+            for (WorkshopApi.Item it : WorkshopApi.get().details(children))
+                if (it.title != null && !names.contains(it.title.trim().toLowerCase(java.util.Locale.ROOT))) out.put(it.id, it.title);
+        } catch (Exception e) {
+            Log.i(TAG, "Needs not known: " + e);
+        }
+        return out;
     }
 
     private static File free(File f) {
