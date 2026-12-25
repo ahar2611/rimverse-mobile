@@ -35,12 +35,16 @@ class Picker(Find):
             self.sh("input keyevent KEYCODE_HOME"); time.sleep(8)
             self.sh("am kill " + PKG); time.sleep(3)
             self.fact("closed: process %s before, %s after" % (pid, self.sh("pidof " + PKG, check=False) or "none"))
-            self.sh("monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG, check=False); time.sleep(6)
+            for _ in range(2):   # through the recent apps, a tap on the icon would close the picker
+                self.sh("input keyevent KEYCODE_APP_SWITCH"); time.sleep(3)
+            time.sleep(4)
             self.fact("back in front: %s" % self.front())
 
     def export(self, what):
         self.sh("rm -f /sdcard/Download/*.rws; wm user-rotation lock 0", check=False)
-        self.stop(); self.start(wait=6)
+        self.stop()
+        self.sh("am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; input keyevent KEYCODE_HOME", check=False)
+        self.start(wait=6)
         self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es page colonies" % PKG); time.sleep(4)
         if not self.any("New Tidewater"):
             return
@@ -57,7 +61,9 @@ class Picker(Find):
 
     def report(self, what):
         self.sh("wm user-rotation lock 0", check=False)
-        self.stop(); self.start(wait=6)
+        self.stop()
+        self.sh("am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; input keyevent KEYCODE_HOME", check=False)
+        self.start(wait=6)
         self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es open ReportActivity" % PKG); time.sleep(4)
         for hint, text in (("What happened?", "The%scolony%svanished"), ("Attach screenshot", None)):
             if text:
