@@ -17,7 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: order, script: order, run: "51735705500", steps: "wrong", api: "34" }
+          - { part: kept, script: killed, run: "51735705500", steps: "x", api: "34" }
+          - { part: closed, script: killed, run: "51735705500", steps: "x", api: "34" }
+          - { part: search, script: killed, run: "51735705500", steps: "x", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
