@@ -1892,6 +1892,10 @@
     <string name="pd_start_step_files">Načítavame súbory hry</string>
     <string name="pd_start_step_mods">Načítavame módy</string>
     <string name="pd_start_step_last">Takmer hotovo</string>
+    <string name="pd_start_left_minutes">Zostáva asi %1$d min</string>
+    <string name="pd_start_left_minute">Zostáva asi minúta</string>
+    <string name="pd_start_first">Prvé spustenie trvá dlhšie, ďalšie budú rýchlejšie.</string>
+    <string name="pd_start_very_first">Prvýkrát to môže trvať niekoľko minút.</string>
     <string name="pd_rp_privacy">Ako sa narába s hláseniami: Súkromie  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s tu nepobeží</string>

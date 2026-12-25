@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Carregant els fitxers del joc</string>
     <string name="pd_start_step_mods">Carregant els mods</string>
     <string name="pd_start_step_last">Gairebé a punt</string>
+    <string name="pd_start_left_minutes">Queden uns %1$d minuts</string>
+    <string name="pd_start_left_minute">Queda més o menys un minut</string>
+    <string name="pd_start_first">La primera arrencada tarda més, les següents són més ràpides.</string>
+    <string name="pd_start_very_first">El primer cop això pot trigar uns minuts.</string>
     <string name="pd_rp_privacy">Com es tracten els informes: Privadesa  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s no funciona aquí</string>

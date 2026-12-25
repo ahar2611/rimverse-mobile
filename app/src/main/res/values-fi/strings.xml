@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Ladataan pelitiedostoja</string>
     <string name="pd_start_step_mods">Ladataan modeja</string>
     <string name="pd_start_step_last">Melkein valmista</string>
+    <string name="pd_start_left_minutes">Noin %1$d minuuttia jäljellä</string>
+    <string name="pd_start_left_minute">Noin minuutti jäljellä</string>
+    <string name="pd_start_first">Ensimmäinen käynnistys kestää kauemmin, seuraavat ovat nopeampia.</string>
+    <string name="pd_start_very_first">Ensimmäisellä kerralla tämä voi kestää muutaman minuutin.</string>
     <string name="pd_rp_privacy">Näin raportteja käsitellään: Tietosuoja  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s ei toimi täällä</string>

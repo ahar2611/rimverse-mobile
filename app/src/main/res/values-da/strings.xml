@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Indlæser spilfiler</string>
     <string name="pd_start_step_mods">Indlæser mods</string>
     <string name="pd_start_step_last">Næsten klar</string>
+    <string name="pd_start_left_minutes">Cirka %1$d minutter tilbage</string>
+    <string name="pd_start_left_minute">Cirka et minut tilbage</string>
+    <string name="pd_start_first">Den første start tager længere tid, de næste går hurtigere.</string>
+    <string name="pd_start_very_first">Det kan tage et par minutter første gang.</string>
     <string name="pd_rp_privacy">Sådan håndteres rapporter: Privatliv  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s kan ikke køre her</string>

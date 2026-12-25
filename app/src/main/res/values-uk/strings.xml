@@ -1892,6 +1892,10 @@
     <string name="pd_start_step_files">Завантаження файлів гри</string>
     <string name="pd_start_step_mods">Завантаження модів</string>
     <string name="pd_start_step_last">Майже готово</string>
+    <string name="pd_start_left_minutes">Залишилося близько %1$d хв</string>
+    <string name="pd_start_left_minute">Залишилося близько хвилини</string>
+    <string name="pd_start_first">Перший запуск триває довше, наступні будуть швидшими.</string>
+    <string name="pd_start_very_first">Першого разу це може тривати кілька хвилин.</string>
     <string name="pd_rp_privacy">Як обробляються звіти: Конфіденційність  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s тут не запуститься</string>

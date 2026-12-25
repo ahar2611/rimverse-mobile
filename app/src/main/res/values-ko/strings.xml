@@ -1745,6 +1745,10 @@
     <string name="pd_start_step_files">게임 파일 불러오는 중</string>
     <string name="pd_start_step_mods">모드 불러오는 중</string>
     <string name="pd_start_step_last">거의 다 됐어요</string>
+    <string name="pd_start_left_minutes">약 %1$d분 남았어요</string>
+    <string name="pd_start_left_minute">약 1분 남았어요</string>
+    <string name="pd_start_first">첫 시작은 더 오래 걸리지만 다음부터는 빨라져요.</string>
+    <string name="pd_start_very_first">처음에는 몇 분 걸릴 수 있어요.</string>
     <string name="pd_rp_privacy">보고서 처리 방식: 개인정보 보호  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s은(는) 여기서 실행할 수 없어요</string>

@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Oyun dosyaları yükleniyor</string>
     <string name="pd_start_step_mods">Modlar yükleniyor</string>
     <string name="pd_start_step_last">Neredeyse hazır</string>
+    <string name="pd_start_left_minutes">Yaklaşık %1$d dakika kaldı</string>
+    <string name="pd_start_left_minute">Yaklaşık bir dakika kaldı</string>
+    <string name="pd_start_first">İlk başlatma daha uzun sürer, sonrakiler daha hızlıdır.</string>
+    <string name="pd_start_very_first">İlk seferde bu birkaç dakika sürebilir.</string>
     <string name="pd_rp_privacy">Raporlar nasıl işlenir: Gizlilik  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s burada çalışmaz</string>

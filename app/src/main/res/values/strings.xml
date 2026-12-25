@@ -703,6 +703,10 @@ In the cloud: %2$s
     <string name="pd_start_step_files">Loading game files</string>
     <string name="pd_start_step_mods">Loading mods</string>
     <string name="pd_start_step_last">Almost there</string>
+    <string name="pd_start_left_minutes">About %1$d minutes left</string>
+    <string name="pd_start_left_minute">About a minute left</string>
+    <string name="pd_start_first">The first start takes longer, the next ones are quicker.</string>
+    <string name="pd_start_very_first">This can take a few minutes the first time.</string>
     <string name="pd_cloud_pulling">Getting your latest saves from Steam Cloud…</string>
     <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
     <plurals name="pd_cloud_pushed">

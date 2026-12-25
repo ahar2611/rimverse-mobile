@@ -189,11 +189,14 @@ final class CrashWatch {
         e.commit();   // the game reads them in its own process
     }
 
+    /** The last start is the player's own game with all their mods, not one without them and no test game. */
+    static boolean ownGame() { return Run.named(prefs().getString(KEY_RUN, "")) == Run.OWN; }
+
     /** The app version the last game was started in: an update may have come after it. */
     static String ranIn() { return prefs().getString(KEY_RUN_APP, DeviceResults.appVersion()); }
 
     /** The app, the game build and the game copy. */
-    private static String copy(GameInstance gi) {
+    static String copy(GameInstance gi) {
         return com.rimdroid.BuildConfig.VERSION_CODE + " " + com.rimdroid.GameBuilds.installedVersion(new File(gi.getGamePath()))
                 + " " + gi.getName();
     }

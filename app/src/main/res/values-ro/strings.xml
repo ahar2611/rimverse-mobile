@@ -1843,6 +1843,10 @@
     <string name="pd_start_step_files">Se încarcă fișierele jocului</string>
     <string name="pd_start_step_mods">Se încarcă modurile</string>
     <string name="pd_start_step_last">Aproape gata</string>
+    <string name="pd_start_left_minutes">Au mai rămas cam %1$d minute</string>
+    <string name="pd_start_left_minute">A mai rămas cam un minut</string>
+    <string name="pd_start_first">Prima pornire durează mai mult, următoarele sunt mai rapide.</string>
+    <string name="pd_start_very_first">Prima dată poate dura câteva minute.</string>
     <string name="pd_rp_privacy">Cum sunt tratate rapoartele: Confidențialitate  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s nu poate rula aici</string>

@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Chargement des fichiers du jeu</string>
     <string name="pd_start_step_mods">Chargement des mods</string>
     <string name="pd_start_step_last">Presque prêt</string>
+    <string name="pd_start_left_minutes">Encore environ %1$d minutes</string>
+    <string name="pd_start_left_minute">Encore environ une minute</string>
+    <string name="pd_start_first">Le premier démarrage est plus long, les suivants sont plus rapides.</string>
+    <string name="pd_start_very_first">La première fois, cela peut prendre quelques minutes.</string>
     <string name="pd_rp_privacy">Comment les rapports sont traités : Confidentialité  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s ne peut pas tourner ici</string>

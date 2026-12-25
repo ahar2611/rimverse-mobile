@@ -1745,6 +1745,10 @@
     <string name="pd_start_step_files">ゲームファイルを読み込み中</string>
     <string name="pd_start_step_mods">Mod を読み込み中</string>
     <string name="pd_start_step_last">もうすぐです</string>
+    <string name="pd_start_left_minutes">残り約 %1$d 分</string>
+    <string name="pd_start_left_minute">残り約 1 分</string>
+    <string name="pd_start_first">最初の起動は時間がかかりますが、次からは速くなります。</string>
+    <string name="pd_start_very_first">初回は数分かかることがあります。</string>
     <string name="pd_rp_privacy">レポートの扱いについて: プライバシー  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s はここでは動きません</string>

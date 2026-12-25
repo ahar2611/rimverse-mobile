@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Laadin mängufaile</string>
     <string name="pd_start_step_mods">Laadin mode</string>
     <string name="pd_start_step_last">Peaaegu valmis</string>
+    <string name="pd_start_left_minutes">Umbes %1$d minutit jäänud</string>
+    <string name="pd_start_left_minute">Umbes minut jäänud</string>
+    <string name="pd_start_first">Esimene käivitus võtab kauem, järgmised on kiiremad.</string>
+    <string name="pd_start_very_first">Esimesel korral võib see võtta mõne minuti.</string>
     <string name="pd_rp_privacy">Kuidas raporteid käsitletakse: Privaatsus  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s siin ei käivitu</string>

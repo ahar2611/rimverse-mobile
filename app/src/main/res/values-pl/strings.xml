@@ -1892,6 +1892,10 @@
     <string name="pd_start_step_files">Wczytuję pliki gry</string>
     <string name="pd_start_step_mods">Wczytuję mody</string>
     <string name="pd_start_step_last">Prawie gotowe</string>
+    <string name="pd_start_left_minutes">Zostało około %1$d min</string>
+    <string name="pd_start_left_minute">Została około minuta</string>
+    <string name="pd_start_first">Pierwsze uruchomienie trwa dłużej, kolejne są szybsze.</string>
+    <string name="pd_start_very_first">Za pierwszym razem może to potrwać kilka minut.</string>
     <string name="pd_rp_privacy">Jak traktujemy zgłoszenia: Prywatność  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s tu nie zadziała</string>
