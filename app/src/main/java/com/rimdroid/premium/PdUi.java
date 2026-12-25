@@ -291,10 +291,21 @@ final class PdUi {
         LinearLayout row = new LinearLayout(c) {
             @Override protected void onMeasure(int w, int h) {
                 super.onMeasure(w, h);
-                // A count of two lines (Greek, a small phone, large text): Android lines up the first lines but
-                // forgets the height this takes, and the title lost its accents at the top. Then both end at the bottom.
+                // Title and count stand on one line. A count of two lines (Greek, a small phone, large text) ends
+                // at the bottom with the title instead.
                 View n = getChildAt(1);
-                setBaselineAligned(!(n instanceof TextView && ((TextView) n).getLineCount() > 1));
+                boolean oneLine = !(n instanceof TextView && ((TextView) n).getLineCount() > 1);
+                setBaselineAligned(oneLine);
+                if (!oneLine) return;
+                // Android forgets the height this takes, and the title loses its accents at the top.
+                int above = 0, below = 0;
+                for (int i = 0; i < getChildCount(); i++) {
+                    View v = getChildAt(i);
+                    int line = Math.max(0, v.getBaseline());
+                    above = Math.max(above, line);
+                    below = Math.max(below, v.getMeasuredHeight() - line + ((MarginLayoutParams) v.getLayoutParams()).bottomMargin);
+                }
+                if (above + below > getMeasuredHeight()) setMeasuredDimension(getMeasuredWidth(), above + below);
             }
         };
         row.setOrientation(LinearLayout.HORIZONTAL);

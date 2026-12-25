@@ -283,7 +283,7 @@ public final class TextFitAudit {
         int left = me[0], right = me[0] + v.getWidth(), top = me[1], bottom = me[1] + v.getHeight();
         boolean scrolls = false;
         for (View p = parentOf(v); p != null; p = parentOf(p)) {
-            if (p instanceof HorizontalScrollView || p.getClass().getName().contains("RecyclerView")
+            if (p instanceof HorizontalScrollView || p instanceof androidx.recyclerview.widget.RecyclerView
                     || p.getClass().getName().contains("ViewPager")) return null;
             int[] at = new int[2];
             p.getLocationInWindow(at);
@@ -301,7 +301,9 @@ public final class TextFitAudit {
     private static float toEdge(TextView t, Layout l) {
         View button = t;
         while (button != null && !(button.isClickable() && button.getBackground() != null)) button = parentOf(button);
-        if (button == null) return Float.MAX_VALUE;
+        // A link is as wide as its words: only a label in the middle of its button counts.
+        boolean link = button == t && (t.getGravity() & android.view.Gravity.HORIZONTAL_GRAVITY_MASK) != android.view.Gravity.CENTER_HORIZONTAL;
+        if (button == null || link) return Float.MAX_VALUE;
         int[] me = new int[2], at = new int[2];
         t.getLocationInWindow(me);
         button.getLocationInWindow(at);
