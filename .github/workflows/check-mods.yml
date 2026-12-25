@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: picker-old, run: "51692608462", steps: "picker" }
-          - { part: picker-new, run: "51693714742", steps: "picker" }
+          - { part: six-old, run: "51693714742", steps: "six", api: "36" }
+          - { part: six-new, run: "51694468470", steps: "six", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -30,7 +30,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          IMAGE="system-images;android-34;google_apis;x86_64"
+          IMAGE="system-images;android-${{ matrix.api }};google_apis;x86_64"
           mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | sdkmanager --licenses > /dev/null
           sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null
