@@ -288,7 +288,15 @@ final class PdUi {
 
     /** Page title with an optional small count beside it. */
     static LinearLayout titleRow(Context c, CharSequence title, CharSequence count) {
-        LinearLayout row = new LinearLayout(c);
+        LinearLayout row = new LinearLayout(c) {
+            @Override protected void onMeasure(int w, int h) {
+                super.onMeasure(w, h);
+                // A count of two lines (Greek, a small phone, large text): Android lines up the first lines but
+                // forgets the height this takes, and the title lost its accents at the top. Then both end at the bottom.
+                View n = getChildAt(1);
+                setBaselineAligned(!(n instanceof TextView && ((TextView) n).getLineCount() > 1));
+            }
+        };
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.BOTTOM);
         TextView t = capScale(text(c, R.style.PdText_Title, title), 28, 1.3f);

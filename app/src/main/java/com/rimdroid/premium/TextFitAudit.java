@@ -43,6 +43,7 @@ import java.util.Map;
  * <li>GONE: the text is shown but has no room at all (its neighbours take it)</li>
  * <li>HINT: an empty field's hint runs past the field</li>
  * <li>SPLIT: a line ends in the middle of a word</li>
+ * <li>EDGE: the words of a button touch its edge</li>
  * <li>TALL: the lines are taller than their box (the bottom is cut)</li>
  * <li>CLIP: the box itself runs past a parent that cuts it (or the screen edge)</li>
  * <li>ROW: a sideways-scrolling row whose items don't all show (fine if meant to scroll)</li>
@@ -236,6 +237,8 @@ public final class TextFitAudit {
                 if (cut) found.add("CUT   " + where + " " + id + " \"" + s + "\"");
                 String split = WordRow.splitWord(l);
                 if (split != null) found.add("SPLIT " + where + " " + id + " \"" + s + "\" at " + split);
+                float free = toEdge(t, l) / px;
+                if (!cut && free < 4) found.add("EDGE  " + where + " " + id + " \"" + s + "\" " + Math.round(free) + "dp left");
                 float widest = 0;
                 for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineMax(i));   // without the space it wrapped at
                 if (!cut && !t.isHorizontallyScrollable() && widest > boxW + px)
@@ -273,11 +276,12 @@ public final class TextFitAudit {
                 + l.getLineCount() + " lines, " + px(l.getHeight(), px) + "dp in " + px(boxH, px) + "dp");
     }
 
-    /** The first parent that cuts this box off at the side, unless that parent scrolls sideways. */
+    /** The first parent that cuts this box off at the side, or at the top or bottom, unless it scrolls that way. */
     private static String clippedBy(View v, int screenW) {
         int[] me = new int[2];
         v.getLocationInWindow(me);
-        int left = me[0], right = me[0] + v.getWidth();
+        int left = me[0], right = me[0] + v.getWidth(), top = me[1], bottom = me[1] + v.getHeight();
+        boolean scrolls = false;
         for (View p = parentOf(v); p != null; p = parentOf(p)) {
             if (p instanceof HorizontalScrollView || p.getClass().getName().contains("RecyclerView")
                     || p.getClass().getName().contains("ViewPager")) return null;
@@ -285,9 +289,29 @@ public final class TextFitAudit {
             p.getLocationInWindow(at);
             boolean clips = !(p instanceof ViewGroup) || ((ViewGroup) p).getClipChildren();
             if (clips && (left < at[0] - 1 || right > at[0] + p.getWidth() + 1)) return name(p);
+            if (p instanceof ScrollView || p instanceof androidx.core.widget.NestedScrollView) scrolls = true;
+            if (clips && !scrolls && top < at[1] - 1) return name(p) + " at the top";
+            if (clips && !scrolls && bottom > at[1] + p.getHeight() + 1) return name(p) + " at the bottom";
         }
         if (left < -1 || right > screenW + 1) return "screen edge";
         return null;
+    }
+
+    /** The room between the words and the side of the button they stand in, in pixels; plenty where there is no button. */
+    private static float toEdge(TextView t, Layout l) {
+        View button = t;
+        while (button != null && !(button.isClickable() && button.getBackground() != null)) button = parentOf(button);
+        if (button == null) return Float.MAX_VALUE;
+        int[] me = new int[2], at = new int[2];
+        t.getLocationInWindow(me);
+        button.getLocationInWindow(at);
+        float first = Float.MAX_VALUE, last = 0;
+        for (int i = 0; i < l.getLineCount(); i++) {
+            first = Math.min(first, l.getLineLeft(i));
+            last = Math.max(last, l.getLineLeft(i) + l.getLineMax(i));
+        }
+        float from = me[0] + t.getTotalPaddingLeft() - t.getScrollX() - at[0];
+        return Math.min(from + first, button.getWidth() - from - last);
     }
 
     private static View parentOf(View v) {
