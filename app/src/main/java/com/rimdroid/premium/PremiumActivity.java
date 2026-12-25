@@ -385,6 +385,7 @@ public class PremiumActivity extends AppCompatActivity {
             ui.postDelayed(this::betaWelcome, 900);
             ui.postDelayed(this::offerNewCopy, 1100);
             ui.postDelayed(() -> askPlayedMods(false), 1200);
+            ui.postDelayed(this::offerLanguagePack, 1300);
             ui.postDelayed(this::reportNews, 1500);
         };
         if (splashUp) afterSplash = show; else show.run();
@@ -404,6 +405,7 @@ public class PremiumActivity extends AppCompatActivity {
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
             // Back from the game (or anywhere): the home screen widget shows the same colony.
             ColonyWidget.updateAll(getApplicationContext(), m);
+            LanguagePack.updateInBackground(getApplicationContext(), m.instance);
             ui.post(() -> {
                 if (isFinishing()) return;
                 bind(m, hero);
@@ -1192,6 +1194,21 @@ public class PremiumActivity extends AppCompatActivity {
                 .confirm(getString(R.string.pd_copy_new_yes), false, () -> switchCopy(copy))
                 .onClose(GameCopies::offered)
                 .show();
+    }
+
+    /** The launcher is in a language RimWorld doesn't ship: its translation is offered, once. */
+    private void offerLanguagePack() {
+        if (TestApp.ON || !LanguagePack.possible(this) || LanguagePack.askedBefore(this) || !quiet()) return;
+        LanguagePack.look(model.instance, s -> {
+            if (s == LanguagePack.State.MISSING && quiet()) LanguagePack.ask(this, model.instance, this::afterZipInstall);
+        });
+    }
+
+    /** Nothing else is going on: a question can come up by itself. */
+    private boolean quiet() {
+        return !isFinishing() && !launching && model != null && model.instance != null
+                && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                && !InstanceShortcuts.isGameRunning(this) && !sheetUp();
     }
 
     private Glass note;
