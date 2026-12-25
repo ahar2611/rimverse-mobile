@@ -92,6 +92,15 @@ static char** to_cstrings(JNIEnv* env, jobjectArray arr, int* count) {
 
 static void exit_now(void) { _exit(0); }
 
+// The game could not start at all. Going back to the app left the player with a black screen and nobody with
+// a report, so the process ends as a crash: the launcher then shows its crash card, and the message stands in
+// the crash record as well as in dotnet.log.
+__attribute__((noreturn)) static void could_not_start(const char* msg) {
+    log_line(ANDROID_LOG_ERROR, msg);
+    usleep(200 * 1000);   // what .NET printed last may still be on its way through the pipe
+    __android_log_assert(NULL, TAG, "%s", msg);
+}
+
 // RimWorld 1.7.5013+ opens its window through Waylith's own Android backend, which must be set up
 // with a JNIEnv that sees the app's classes (AndroidHost.Initialize looks up
 // com.ludeon.waylith.WaylithActivity). RimDroidClrHooks does that from the game's startup hook, which
@@ -102,6 +111,7 @@ static jclass g_activity_class;
 static jmethodID g_waylith_ready_method;
 static jmethodID g_haptic_method;
 static jmethodID g_share_method;
+static jmethodID g_load_failed_method;
 
 // ---- C# mod <-> ClrActivity bridge (haptics, back, background autosave, radial hold) ----
 static pthread_mutex_t g_bridge_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -112,6 +122,9 @@ static int g_action_q[ACTION_Q_CAP];
 static int g_action_head = 0, g_action_tail = 0;
 static int g_touch_holding = 0;
 static float g_touch_x = 0.0f, g_touch_y = 0.0f;
+// The same touch once it has left the spot it landed on (1), and where the finger is by then.
+static int g_finger_moved = 0;
+static float g_finger_x = 0.0f, g_finger_y = 0.0f;
 static int g_safe_left = 0, g_safe_top = 0, g_safe_right = 0, g_safe_bottom = 0;
 // The display cutout's own rect per side (0 left, 1 top, 2 right, 3 bottom): x, y, w, h in buffer
 // pixels from the top left; w or h 0 = no cutout on that side.
@@ -129,8 +142,8 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 11 = rd_clr_get_extras (the Mods page's Built in extras: which groups are switched on);
 // 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
-// (No number: rd_clr_set_screen_tag, X9 stutters by screen, and rd_clr_set_game_state, what was going on
-// before a crash; the mod finds them by their symbols.)
+// (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
+// before a crash, and rd_clr_get_finger_way, which way a drag goes; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -199,6 +212,9 @@ static void cache_activity_refs(JNIEnv* env, jclass clazz) {
         if (!g_share_method)
             g_share_method = (*env)->GetStaticMethodID(env, g_activity_class, "onNativeShare",
                                                        "(Ljava/lang/String;Ljava/lang/String;)V");
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        if (!g_load_failed_method)
+            g_load_failed_method = (*env)->GetStaticMethodID(env, g_activity_class, "onLoadFailed", "(Ljava/lang/String;)V");
         if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     }
 }
@@ -296,6 +312,28 @@ __attribute__((visibility("default"))) void rd_clr_share(const char* path, const
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     if (jp) (*env)->DeleteLocalRef(env, jp);
     if (jt) (*env)->DeleteLocalRef(env, jt);
+}
+
+// LoadWatch.cs. Open: the game's own loading is over, but it isn't loaded: either a mod loads the rest in its
+// own way, or it failed. Nobody hears "the start is done" (MOD_FLAG_START_DONE, 1<<10) before that is known.
+static atomic_int g_load_open;
+__attribute__((visibility("default"))) void rd_clr_set_load_open(int open) { atomic_store(&g_load_open, open ? 1 : 0); }
+
+// The game could not finish loading, "text" is its own error (or ""). What is on the screen by now is a main
+// menu that can't be used, so the app writes down why and the process ends, as after Quit but with an exit
+// code that isn't 0: the launcher comes up again and says what happened. Does not return.
+__attribute__((visibility("default"))) void rd_clr_load_failed(const char* text) {
+    atomic_store(&g_load_open, 1);
+    log_line(ANDROID_LOG_ERROR, "the game could not finish loading, closing it");
+    JNIEnv* env = g_activity_class && g_load_failed_method ? attach_env() : NULL;
+    if (env) {
+        jstring jt = text ? (*env)->NewStringUTF(env, text) : NULL;
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        (*env)->CallStaticVoidMethod(env, g_activity_class, g_load_failed_method, jt);
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    }
+    usleep(200 * 1000);   // the last lines may still be on their way to the logs
+    _exit(1);
 }
 
 // Colonists on the player's maps and the main map's width in cells (-1 = unknown). Cheap; call it
@@ -565,6 +603,18 @@ __attribute__((visibility("default"))) void rd_clr_get_touch_hold(int* holding, 
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// Which way the finger goes: a drag's press arrives where the finger landed and the pointer waits there with it
+// (ClrActivity.TouchInput). 1 once the finger has left that spot, for a tap 0; x and y are where it is, or was
+// when it lifted, in buffer pixels from the top left. Both stay until the next finger lands.
+__attribute__((visibility("default"))) int rd_clr_get_finger_way(float* x, float* y) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int moved = g_finger_moved;
+    if (x) *x = g_finger_x;
+    if (y) *y = g_finger_y;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return moved;
+}
+
 __attribute__((visibility("default"))) void rd_clr_get_safe_insets(int* left, int* top, int* right, int* bottom) {
     pthread_mutex_lock(&g_bridge_lock);
     if (left) *left = g_safe_left;
@@ -600,6 +650,7 @@ JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeGetModFlags(JNIEnv* e
     pthread_mutex_lock(&g_bridge_lock);
     int flags = g_mod_flags;
     pthread_mutex_unlock(&g_bridge_lock);
+    if (atomic_load(&g_load_open)) flags &= ~(1 << 10);
     return (jint)flags;
 }
 
@@ -617,6 +668,16 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetTouchHold(JNIEnv* 
     g_touch_holding = holding;   /* 1 finger down, 2 long press fired (the mod reads both) */
     g_touch_x = x;
     g_touch_y = y;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetFingerWay(JNIEnv* env, jclass clazz,
+                                                                      jint moved, jfloat x, jfloat y) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_finger_moved = moved;
+    g_finger_x = x;
+    g_finger_y = y;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
@@ -662,9 +723,9 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
-// Returns the managed exit code, or a negative number when the runtime could not start.
+// Runs the game and never returns: the process ends with it, or as a crash if the runtime could not start.
 
-JNIEXPORT jint JNICALL
+JNIEXPORT void JNICALL
 Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr, jstring jAssembly,
                                      jstring jLogFile, jobjectArray jKeys, jobjectArray jValues, jobjectArray jArgs) {
     g_env = env;
@@ -685,22 +746,17 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     char** keys = to_cstrings(env, jKeys, &nKeys);
     char** values = to_cstrings(env, jValues, &nValues);
     char** args = to_cstrings(env, jArgs, &nArgs);
-    jint result = -1;
 
     void* lib = dlopen(coreclrPath, RTLD_NOW | RTLD_LOCAL);
     if (!lib) {
         char msg[1024];
         snprintf(msg, sizeof(msg), "dlopen %s failed: %s", coreclrPath, dlerror());
-        log_line(ANDROID_LOG_ERROR, msg);
-        goto out;
+        could_not_start(msg);
     }
     coreclr_initialize_fn init = (coreclr_initialize_fn)dlsym(lib, "coreclr_initialize");
     coreclr_execute_assembly_fn exec = (coreclr_execute_assembly_fn)dlsym(lib, "coreclr_execute_assembly");
     coreclr_set_error_writer_fn set_writer = (coreclr_set_error_writer_fn)dlsym(lib, "coreclr_set_error_writer");
-    if (!init || !exec) {
-        log_line(ANDROID_LOG_ERROR, "coreclr_initialize / coreclr_execute_assembly not exported");
-        goto out;
-    }
+    if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
 
     void* host = NULL;
@@ -710,9 +766,9 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     {
         char msg[256];
         snprintf(msg, sizeof(msg), "coreclr_initialize -> 0x%08x", (unsigned)hr);
-        log_line(hr < 0 ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, msg);
+        if (hr < 0) could_not_start(msg);
+        log_line(ANDROID_LOG_INFO, msg);
     }
-    if (hr < 0) { result = -2; goto out; }
 
     // From here on the game owns the process, and when it ends, the process ends at once (_exit).
     // A normal exit() runs every library's exit-time cleanup on the game's thread while Android's
@@ -727,14 +783,8 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     {
         char msg[256];
         snprintf(msg, sizeof(msg), "coreclr_execute_assembly -> 0x%08x, exit code %u", (unsigned)hr, exitCode);
-        log_line(hr < 0 ? ANDROID_LOG_ERROR : ANDROID_LOG_INFO, msg);
+        if (hr < 0) could_not_start(msg);
+        log_line(ANDROID_LOG_INFO, msg);
     }
-    result = hr < 0 ? -3 : (jint)exitCode;
-    if (hr >= 0) _exit((int)exitCode);   // the game's Main returned: done, the same quick way
-
-out:
-    (*env)->ReleaseStringUTFChars(env, jCoreclr, coreclrPath);
-    (*env)->ReleaseStringUTFChars(env, jAssembly, assembly);
-    (*env)->ReleaseStringUTFChars(env, jLogFile, logFile);
-    return result;
+    _exit((int)exitCode);   // the game's Main returned: done, the same quick way
 }

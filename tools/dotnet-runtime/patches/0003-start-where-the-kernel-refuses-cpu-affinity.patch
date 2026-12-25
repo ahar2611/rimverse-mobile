@@ -1,0 +1,18 @@
+diff --git a/src/coreclr/pal/src/thread/thread.cpp b/src/coreclr/pal/src/thread/thread.cpp
+--- a/src/coreclr/pal/src/thread/thread.cpp
++++ b/src/coreclr/pal/src/thread/thread.cpp
+@@ -1554,10 +1554,10 @@
+             st = sched_setaffinity(0, CPU_ALLOC_SIZE(configuredCpuCount), pCpuSet);
+             if (st != 0)
+             {
+-                ASSERT("sched_setaffinity failed!\n");
+-                CPU_FREE(pCpuSet);
+-                palError = ERROR_INTERNAL_ERROR;
+-                goto fail;
++                // Some phones' kernels refuse this (EPERM), even for the mask that was just read. The thread
++                // then keeps the CPUs of the thread that started it, which is no reason to stop:
++                // https://github.com/dotnet/runtime/pull/125361
++                WARN("sched_setaffinity failed, errno %d\n", errno);
+             }
+         }
+         else

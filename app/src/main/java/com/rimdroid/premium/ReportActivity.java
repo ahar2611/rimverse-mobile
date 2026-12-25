@@ -21,6 +21,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -207,7 +208,32 @@ public class ReportActivity extends AppCompatActivity {
                 else matches.setVisibility(View.GONE);
             }
         });
+        if (saved != null) restore(saved);
         updateSend();
+    }
+
+    private static final String STATE_WHAT = "rp_what", STATE_STEPS = "rp_steps", STATE_DISCORD = "rp_discord",
+            STATE_LOG = "rp_log", STATE_SHOT = "rp_shot";
+
+    /** Android may close the app while the picture picker is open (little memory): what was typed so far stays. */
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(STATE_WHAT, what.getText().toString());
+        out.putString(STATE_STEPS, steps.getText().toString());
+        out.putString(STATE_DISCORD, discord.getText().toString());
+        out.putBoolean(STATE_LOG, withLog.isChecked());
+        out.putParcelable(STATE_SHOT, screenshot);
+    }
+
+    private void restore(Bundle saved) {
+        what.setText(saved.getString(STATE_WHAT, ""));
+        what.setSelection(what.length());
+        steps.setText(saved.getString(STATE_STEPS, ""));
+        discord.setText(saved.getString(STATE_DISCORD, ""));
+        withLog.setChecked(saved.getBoolean(STATE_LOG, true));
+        screenshot = androidx.core.os.BundleCompat.getParcelable(saved, STATE_SHOT, Uri.class);
+        updateShot();
     }
 
     private static int words(String s) {
@@ -256,7 +282,7 @@ public class ReportActivity extends AppCompatActivity {
         button.setAlpha(0.45f);
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            KnownIssues.PlusOne r = KnownIssues.plusOne(is.id, ReportSender.info(app, gi));
+            KnownIssues.PlusOne r = KnownIssues.plusOne(app, is.id, ReportSender.info(app, gi));
             ui.post(() -> {
                 if (isFinishing()) return;
                 button.setEnabled(true);
@@ -398,7 +424,7 @@ public class ReportActivity extends AppCompatActivity {
         send.setText(R.string.pd_rp_sending);
         error.setVisibility(View.GONE);
         JsonObject report = new JsonObject();
-        report.addProperty("installId", ReportSender.installId());
+        OurPhone.sign(this, report);
         report.addProperty("what", w);
         String st = steps.getText().toString().trim();
         if (!st.isEmpty()) report.addProperty("steps", st);

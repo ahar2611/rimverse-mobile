@@ -679,7 +679,7 @@ public final class DeviceResults {
     /** What would be sent, phone details included: shown by "What gets shared". */
     static JsonObject payload(Context c, JsonObject session) {
         JsonObject o = new JsonObject();
-        o.addProperty("installId", ReportSender.installId());
+        OurPhone.sign(c, o);
         o.addProperty("appVersion", BuildConfig.VERSION_NAME.replace("-mobile", "") + " (" + BuildConfig.VERSION_CODE + ")");
         if (session.has("modVersion")) o.add("modVersion", session.get("modVersion"));
         if (session.has("gameVersion")) o.add("gameVersion", session.get("gameVersion"));

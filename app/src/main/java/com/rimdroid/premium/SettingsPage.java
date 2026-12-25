@@ -844,6 +844,11 @@ final class SettingsPage {
         LinearLayout ur = PdUi.row(c, c.getString(R.string.pd_set_updates), c.getString(R.string.pd_set_updates_meta), upd);
         ur.setOnClickListener(v -> upd.toggle());
         PdUi.addRow(g, ur);
+        MaterialSwitch ours = PdUi.toggle(c, OurPhone.own());
+        ours.setOnCheckedChangeListener((b, on) -> OurPhone.setOwn(on));
+        LinearLayout or = PdUi.row(c, c.getString(R.string.pd_set_our_phone), c.getString(R.string.pd_set_our_phone_meta), ours);
+        or.setOnClickListener(v -> ours.toggle());
+        PdUi.addRow(g, or);
     }
 
     private void addDeveloper(LinearLayout col) {
