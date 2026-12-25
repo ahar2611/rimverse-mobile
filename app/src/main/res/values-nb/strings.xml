@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Laster inn spillfiler</string>
     <string name="pd_start_step_mods">Laster inn moder</string>
     <string name="pd_start_step_last">Nesten klar</string>
+    <string name="pd_start_left_minutes">Omtrent %1$d minutter igjen</string>
+    <string name="pd_start_left_minute">Omtrent ett minutt igjen</string>
+    <string name="pd_start_first">Den første starten tar lengre tid, de neste går raskere.</string>
+    <string name="pd_start_very_first">Dette kan ta noen minutter første gang.</string>
     <string name="pd_rp_privacy">Slik håndteres rapporter: Personvern  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s kan ikke kjøre her</string>

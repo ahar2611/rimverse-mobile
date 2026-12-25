@@ -1775,6 +1775,10 @@
     <string name="pd_start_step_files">正在載入遊戲檔案</string>
     <string name="pd_start_step_mods">正在載入模組</string>
     <string name="pd_start_step_last">馬上就好</string>
+    <string name="pd_start_left_minutes">還剩約 %1$d 分鐘</string>
+    <string name="pd_start_left_minute">還剩約 1 分鐘</string>
+    <string name="pd_start_first">首次啟動時間較長，之後會更快。</string>
+    <string name="pd_start_very_first">第一次可能需要幾分鐘。</string>
     <string name="pd_rp_privacy">報告如何處理：隱私  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s 無法在這裡執行</string>

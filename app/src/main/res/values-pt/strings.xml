@@ -598,6 +598,10 @@ Na nuvem: %2$s
     <string name="pd_start_step_files">Carregando arquivos do jogo</string>
     <string name="pd_start_step_mods">Carregando mods</string>
     <string name="pd_start_step_last">Quase lá</string>
+    <string name="pd_start_left_minutes">Faltam cerca de %1$d minutos</string>
+    <string name="pd_start_left_minute">Falta cerca de um minuto</string>
+    <string name="pd_start_first">A primeira inicialização demora mais, as próximas são mais rápidas.</string>
+    <string name="pd_start_very_first">Na primeira vez, isso pode levar alguns minutos.</string>
     <string name="pd_rp_privacy">Como os relatórios são tratados: Privacidade  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s não roda aqui</string>

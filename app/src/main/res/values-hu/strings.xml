@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Játékfájlok betöltése</string>
     <string name="pd_start_step_mods">Modok betöltése</string>
     <string name="pd_start_step_last">Mindjárt kész</string>
+    <string name="pd_start_left_minutes">Még kb. %1$d perc</string>
+    <string name="pd_start_left_minute">Még kb. egy perc</string>
+    <string name="pd_start_first">Az első indítás tovább tart, a következők gyorsabbak.</string>
+    <string name="pd_start_very_first">Első alkalommal ez eltarthat néhány percig.</string>
     <string name="pd_rp_privacy">Hogyan kezeljük a jelentéseket: Adatvédelem  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">A RimWorld %1$s itt nem fut</string>

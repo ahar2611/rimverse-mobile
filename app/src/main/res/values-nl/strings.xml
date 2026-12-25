@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Spelbestanden laden</string>
     <string name="pd_start_step_mods">Mods laden</string>
     <string name="pd_start_step_last">Bijna klaar</string>
+    <string name="pd_start_left_minutes">Nog ongeveer %1$d minuten</string>
+    <string name="pd_start_left_minute">Nog ongeveer een minuut</string>
+    <string name="pd_start_first">De eerste start duurt langer, de volgende gaan sneller.</string>
+    <string name="pd_start_very_first">De eerste keer kan dit een paar minuten duren.</string>
     <string name="pd_rp_privacy">Hoe meldingen worden behandeld: Privacy  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s werkt hier niet</string>

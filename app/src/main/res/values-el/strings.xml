@@ -1794,6 +1794,10 @@
     <string name="pd_start_step_files">Φόρτωση αρχείων παιχνιδιού</string>
     <string name="pd_start_step_mods">Φόρτωση mods</string>
     <string name="pd_start_step_last">Σχεδόν έτοιμο</string>
+    <string name="pd_start_left_minutes">Απομένουν περίπου %1$d λεπτά</string>
+    <string name="pd_start_left_minute">Απομένει περίπου ένα λεπτό</string>
+    <string name="pd_start_first">Η πρώτη εκκίνηση διαρκεί περισσότερο, οι επόμενες είναι πιο γρήγορες.</string>
+    <string name="pd_start_very_first">Την πρώτη φορά αυτό μπορεί να πάρει μερικά λεπτά.</string>
     <string name="pd_rp_privacy">Πώς χειριζόμαστε τις αναφορές: Απόρρητο  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">Το RimWorld %1$s δεν τρέχει εδώ</string>

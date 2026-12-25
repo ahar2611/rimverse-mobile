@@ -645,6 +645,10 @@
     <string name="pd_start_step_files">Memuat file game</string>
     <string name="pd_start_step_mods">Memuat mod</string>
     <string name="pd_start_step_last">Hampir selesai</string>
+    <string name="pd_start_left_minutes">Sekitar %1$d menit lagi</string>
+    <string name="pd_start_left_minute">Sekitar satu menit lagi</string>
+    <string name="pd_start_first">Memulai pertama kali lebih lama, berikutnya lebih cepat.</string>
+    <string name="pd_start_very_first">Pertama kali, ini bisa memakan waktu beberapa menit.</string>
     <string name="pd_cloud_pulling">Mengambil simpanan terbarumu dari Steam Cloud…</string>
     <string name="pd_cloud_rejected">Masuk ke Steam lagi supaya simpananmu tetap tersinkron</string>
     <plurals name="pd_cloud_pushed">
