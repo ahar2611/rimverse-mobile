@@ -58,6 +58,8 @@ internal static class HeapTidy
     const long ShortNews = 48L << 20;   // and at least this much asked for since
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
+    const long QuickMs = 300;           // a phone whose clean-up after a load took longer has slow processors: see OutOfSight
+    const double SweepWaitSeconds = 20;
     const long JustDone = 256L << 20;   // and .NET's own is recent as long as no more than this was asked for since (S25: 104 MB, soon gone)
 
     [DllImport("clrhost")]
@@ -79,7 +81,7 @@ internal static class HeapTidy
     static Assembly game;
     static FieldInfo currentEvent, eventQueue, whenFinished;
     static bool tidy;
-    static long allocatedAtTidy;
+    static long allocatedAtTidy, heldMs = long.MaxValue;
 
     static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
     static long fullIndex, allocatedAtFull;   // the last collection that held the game, as Run saw it
@@ -215,7 +217,10 @@ internal static class HeapTidy
                 {
                     double took = now - loadingSince;
                     loadingSince = -1;
-                    if (took >= MinLoadSeconds) AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
+                    if (took < MinLoadSeconds) continue;
+                    AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
+                    GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
+                    if (full.Index > 0) heldMs = Held(full);
                 }
 
                 if (sweep && awaySince < 0) Sweep(now, loading);
@@ -229,9 +234,9 @@ internal static class HeapTidy
                 {
                     doneAway = true;
                     bool worth = GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt;
-                    if (!shortAway) { if (worth) Tidy("in the background" + DropLeftovers()); continue; }
+                    if (!shortAway) { if (worth) OutOfSight(); continue; }
                     string did = AwayMemory.Pictures(Away);
-                    if (worth && Away()) Tidy("in the background" + DropLeftovers());
+                    if (worth && Away()) OutOfSight();
                     AwayMemory.CHeap();
                     string line = "in the background: " + did + ", " + AwayMemory.Compress(Away);
                     Log(line);
@@ -247,6 +252,38 @@ internal static class HeapTidy
     }
 
     static bool Away() { return rd_clr_in_background() != 0; }
+
+    // Closing the holes holds the game, and an app out of sight only gets the slow processors: what took 1 s after a load on
+    // a moto g04 took 4 to 6 s here (2026-12-25), and who looked something up quickly came back to a frozen game. So on
+    // such a phone it is the sweep, which holds nothing. The holes stay, and what lay in them goes to
+    // compressed memory with the rest.
+    static void OutOfSight()
+    {
+        string when = "in the background" + DropLeftovers();
+        if (heldMs <= QuickMs) { Tidy(when); return; }
+        GCMemoryInfo a = GC.GetGCMemoryInfo(GCKind.Any);
+        long before = GC.GetGCMemoryInfo(GCKind.Background).Index;
+        var clock = Stopwatch.StartNew();
+        allocatedAtTidy = GC.GetTotalAllocatedBytes(false);
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false, false);
+        GCMemoryInfo b;
+        while ((b = GC.GetGCMemoryInfo(GCKind.Background)).Index == before)
+        {
+            if (!Away() || clock.Elapsed.TotalSeconds > SweepWaitSeconds) return;
+            Thread.Sleep(100);
+        }
+        string line = "swept " + when + ": " + Mb(a.HeapSizeBytes - a.FragmentedBytes) + " -> " + Mb(b.HeapSizeBytes - b.FragmentedBytes) + " MB in use, taken from the phone "
+            + Mb(b.TotalCommittedBytes) + " MB, " + clock.ElapsedMilliseconds + " ms, held the game " + Held(b) + " ms";
+        Log(line);
+        File(line);
+    }
+
+    static long Held(GCMemoryInfo g)
+    {
+        double ms = 0;
+        foreach (TimeSpan p in g.PauseDurations) ms += p.TotalMilliseconds;
+        return (long)ms;
+    }
 
     // The save on leaving goes first: Android may end the game at any moment now, and a collection would hold it up. Without our
     // mod nobody answers the request, so an unanswered one counts for ten seconds only.
@@ -301,10 +338,8 @@ internal static class HeapTidy
             if (g.Index > sweepIndex)
             {
                 sweepIndex = 0;
-                double stop = 0;
-                foreach (TimeSpan p in g.PauseDurations) stop += p.TotalMilliseconds;
                 string line = "swept after a " + (sweepShort ? "look at the phone's memory" : sweepBurst == 0 ? "load" : "burst of " + Mb(sweepBurst) + " MB") + ": " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
-                    + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + (long)stop + " ms";
+                    + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + Held(g) + " ms";
                 Log(line);
                 File(line);
             }
