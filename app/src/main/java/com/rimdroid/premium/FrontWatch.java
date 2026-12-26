@@ -13,9 +13,11 @@ import java.util.List;
  * (player report from a realme 10, Dec 23; that the focus was the reason there is not proven, so the
  * picture standing still is written down with what Android said at that moment).
  *
- * <p>Two rules: until a colony is up there is nothing to pause, so the game keeps going whatever has the
- * focus; and a touch that reaches the game means the player is looking at it. In a colony the focus
- * counts as before (the shade comes down, the game waits). "In a colony" is true already while the last
+ * <p>Three rules: until a colony is up there is nothing to pause, so the game keeps going whatever has the
+ * focus; a touch that reaches the game means the player is looking at it; and a focus the game never got
+ * since it came to the front says nothing (an OPPO A38 opens its games panel over every game and keeps
+ * the focus there: the colony stood still from its first second until a touch, Dec 26). Else the focus
+ * counts in a colony (the shade comes down, the game waits). "In a colony" is true already while the last
  * part of it loads (Dec 23: stopped there under the shade), so the picture must have moved for a few
  * seconds without the loading screen first. Used from the main thread only.
  */
@@ -30,6 +32,7 @@ public final class FrontWatch {
 
     private final long createdNs;
     private boolean windowFocus, touched, resumed, surface, colony;
+    private boolean hadFocus;   // at some time since the game came to the front
     private boolean named, loading;   // whether the mod names its screens, and the loading screen is the last one
     private int upSec;
     private int focusLost;
@@ -42,7 +45,7 @@ public final class FrontWatch {
     public FrontWatch(long createdNs) { this.createdNs = createdNs; }
 
     /** What the engine is to be told about its focus. */
-    public boolean draws() { return windowFocus || resumed && surface && (touched || !colony); }
+    public boolean draws() { return windowFocus || resumed && surface && (touched || !colony || !hadFocus); }
 
     /** The game has a surface to draw on, or no longer. */
     public void surface(boolean on) { surface = on; }
@@ -57,6 +60,7 @@ public final class FrontWatch {
         if (has == windowFocus) return;
         if (!has && resumed) { focusLost++; news = true; }
         windowFocus = has;
+        if (has) hadFocus = true;
         touched = false;
     }
 
@@ -67,6 +71,7 @@ public final class FrontWatch {
     }
 
     public void resumed(boolean on) {
+        if (on && !resumed) hadFocus = windowFocus;
         resumed = on;
         if (!on) {
             touched = false;

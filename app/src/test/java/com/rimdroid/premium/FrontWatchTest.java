@@ -96,6 +96,34 @@ public class FrontWatchTest {
         assertFalse(w.draws());
     }
 
+    @Test public void aFocusItNeverGotDoesNotStopAColony() {
+        FrontWatch w = new FrontWatch(0);   // the phone's games panel came with the game and keeps the focus
+        w.resumed(true);
+        w.surface(true);
+        w.screen("map");
+        for (int i = 0; i <= FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
+        assertTrue("up, and nothing was pulled over it", w.draws());
+        w.focus(true);    // the panel closes
+        w.focus(false);   // the shade, later
+        assertFalse(w.draws());
+    }
+
+    @Test public void backWithoutTheFocusAColonyGoesOn() {
+        FrontWatch w = inColony();
+        w.focus(false);   // the shade, and home from there
+        assertFalse(w.draws());
+        w.resumed(false);
+        w.surface(false);
+        assertFalse(w.draws());
+        w.resumed(true);
+        w.surface(true);
+        assertTrue("what lies over it now was there first", w.draws());
+        w.focus(true);
+        assertTrue(w.draws());
+        w.focus(false);
+        assertFalse(w.draws());
+    }
+
     @Test public void awayNothingDraws() {
         FrontWatch w = inFront();
         w.resumed(false);
