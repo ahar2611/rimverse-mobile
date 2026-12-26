@@ -620,16 +620,20 @@
     <string name="pd_c_title">Colonii</string>
     <string name="pd_c_synced">sincronizat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (copia din Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (copia din GOG)</string>
     <string name="pd_c_kept_phone">%1$s (copia de pe acest telefon)</string>
     <string name="pd_c_kept_mods">%1$s (înainte de schimbarea modurilor)</string>
     <string name="pd_cloud_pulling">Se aduc cele mai noi salvări din Steam Cloud…</string>
     <string name="pd_cloud_rejected">Conectează-te din nou la Steam ca salvările să rămână sincronizate</string>
+    <string name="pd_cloud_gog_rejected">Conectează-te din nou la GOG ca salvările să rămână sincronizate</string>
+    <string name="pd_cloud_gog_pushed">Salvări trimise la GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvare trimisă în Steam Cloud</item>
         <item quantity="few">%d salvări trimise în Steam Cloud</item>
         <item quantity="other">%d de salvări trimise în Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizează salvările cu Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sincronizează salvările cu GOG</string>
     <string name="pd_set_backup">Copie de rezervă a salvărilor cu telefonul</string>
     <string name="pd_set_backup_meta">Salvările și setările tale intră în copia de rezervă a telefonului, așa că un telefon nou îți primește înapoi coloniile. Fără date de cont.</string>
     <string name="pd_set_backup_just_now">chiar acum</string>
@@ -789,10 +793,13 @@
     <string name="pd_c_delete_meta">Se mută în Copii de rezervă, ca s-o poți readuce mai târziu.</string>
     <string name="pd_c_deleted">Mutată în Copii de rezervă</string>
     <string name="pd_c_delete_cloud_meta">Se mută în Copiile de rezervă de pe acest telefon. Ștergerea peste tot o elimină și din Steam Cloud, așa că PC-ul tău n-o va mai primi înapoi.</string>
+    <string name="pd_c_delete_gog_meta">Se mută în Copiile de rezervă de pe acest telefon. Ștergerea peste tot o elimină și din GOG, așa că PC-ul tău n-o va mai primi înapoi.</string>
     <string name="pd_c_delete_here">Doar pe acest telefon</string>
     <string name="pd_c_delete_everywhere">Șterge peste tot</string>
     <string name="pd_c_deleted_everywhere">Ștearsă aici și din Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Ștearsă aici și din GOG</string>
     <string name="pd_c_cloud_delete_failed">Mutată în Copii de rezervă. Nu a putut fi eliminată din Steam Cloud, așa că ar putea reveni.</string>
+    <string name="pd_c_gog_delete_failed">Mutată în Copii de rezervă. Nu a putut fi eliminată din GOG, așa că ar putea reveni.</string>
     <string name="pd_c_backed_up">Copie făcută</string>
     <string name="pd_c_no_backups">Încă nicio copie de rezervă</string>
     <string name="pd_c_restored">Restaurată ca %1$s</string>
@@ -1800,6 +1807,7 @@
     <string name="pd_th_mood_content">Mulțumit</string>
     <string name="pd_th_mood_missed">I-a fost dor de tine</string>
     <string name="pd_th_news_sync">Salvări sincronizate cu Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Salvări sincronizate cu GOG</string>
     <string name="pd_th_news_update">Actualizare gata</string>
     <string name="pd_th_news_day">%1$s: a ajuns în ziua %2$d</string>
     <string name="pd_th_hi_nap">Zzz… a, salut. Îmi odihneam cornul.</string>

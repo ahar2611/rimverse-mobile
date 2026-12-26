@@ -71,6 +71,7 @@
     <string name="pd_th_mood_content">Доволен</string>
     <string name="pd_th_mood_missed">Скучал по тебе</string>
     <string name="pd_th_news_sync">Сохранения синхронизированы со Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Сохранения синхронизированы с GOG</string>
     <string name="pd_th_news_update">Обновление готово</string>
     <string name="pd_th_news_day">%1$s: уже %2$d-й день</string>
     <string name="pd_th_hi_nap">Хррр… а, привет. Просто даю рогу отдохнуть.</string>

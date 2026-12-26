@@ -619,15 +619,19 @@
     <string name="pd_c_title">Kolonier</string>
     <string name="pd_c_synced">synkroniseret %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopi fra Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kopi fra GOG)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopi)</string>
     <string name="pd_c_kept_mods">%1$s (før mods blev ændret)</string>
     <string name="pd_cloud_pulling">Henter dine nyeste gemte spil fra Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log ind på Steam igen for at holde dine gemte spil synkroniseret</string>
+    <string name="pd_cloud_gog_rejected">Log ind på GOG igen for at holde dine gemte spil synkroniseret</string>
+    <string name="pd_cloud_gog_pushed">Gemte spil sendt til GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d gemt spil sendt til Steam Cloud</item>
         <item quantity="other">%d gemte spil sendt til Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser gemte spil med Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synkroniser gemte spil med GOG</string>
     <string name="pd_set_backup">Sikkerhedskopiér gemte spil med telefonen</string>
     <string name="pd_set_backup_meta">Dine gemte spil og indstillinger kommer med i telefonens sikkerhedskopi, så en ny telefon får dine kolonier tilbage. Ingen kontooplysninger.</string>
     <string name="pd_set_backup_just_now">lige nu</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Den flyttes til Sikkerhedskopier, så du kan hente den tilbage senere.</string>
     <string name="pd_c_deleted">Flyttet til Sikkerhedskopier</string>
     <string name="pd_c_delete_cloud_meta">Den flyttes til Sikkerhedskopier på denne telefon. Slet overalt fjerner den også fra Steam Cloud, så din pc ikke får den tilbage.</string>
+    <string name="pd_c_delete_gog_meta">Den flyttes til Sikkerhedskopier på denne telefon. Slet overalt fjerner den også fra GOG, så din pc ikke får den tilbage.</string>
     <string name="pd_c_delete_here">Kun på denne telefon</string>
     <string name="pd_c_delete_everywhere">Slet overalt</string>
     <string name="pd_c_deleted_everywhere">Slettet her og fra Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Slettet her og fra GOG</string>
     <string name="pd_c_cloud_delete_failed">Flyttet til Sikkerhedskopier. Den kunne ikke fjernes fra Steam Cloud, så den kan komme tilbage.</string>
+    <string name="pd_c_gog_delete_failed">Flyttet til Sikkerhedskopier. Den kunne ikke fjernes fra GOG, så den kan komme tilbage.</string>
     <string name="pd_c_backed_up">Sikkerhedskopieret</string>
     <string name="pd_c_no_backups">Ingen sikkerhedskopier endnu</string>
     <string name="pd_c_restored">Gendannet som %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Tilfreds</string>
     <string name="pd_th_mood_missed">Har savnet dig</string>
     <string name="pd_th_news_sync">Gemte spil synkroniseret med Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Gemte spil synkroniseret med GOG</string>
     <string name="pd_th_news_update">Opdatering klar</string>
     <string name="pd_th_news_day">%1$s nåede dag %2$d</string>
     <string name="pd_th_hi_nap">Zzz… åh, hej. Hviler bare mit horn.</string>

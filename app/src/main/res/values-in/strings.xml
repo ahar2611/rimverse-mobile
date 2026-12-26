@@ -638,6 +638,7 @@
     <string name="pd_c_title">Koloni</string>
     <string name="pd_c_synced">tersinkron %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (salinan Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (salinan GOG)</string>
     <string name="pd_c_kept_phone">%1$s (salinan ponsel ini)</string>
     <string name="pd_c_kept_mods">%1$s (sebelum mod berubah)</string>
     <string name="pd_start_saves">Mengambil simpananmu</string>
@@ -651,10 +652,13 @@
     <string name="pd_start_very_first">Pertama kali, ini bisa memakan waktu beberapa menit.</string>
     <string name="pd_cloud_pulling">Mengambil simpanan terbarumu dari Steam Cloud…</string>
     <string name="pd_cloud_rejected">Masuk ke Steam lagi supaya simpananmu tetap tersinkron</string>
+    <string name="pd_cloud_gog_rejected">Masuk ke GOG lagi supaya simpananmu tetap tersinkron</string>
+    <string name="pd_cloud_gog_pushed">Simpanan dikirim ke GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sinkronkan simpanan dengan Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sinkronkan simpanan dengan GOG</string>
     <string name="pd_set_backup">Cadangkan simpanan bersama ponselmu</string>
     <string name="pd_set_backup_meta">Simpanan dan setelanmu ikut dalam cadangan ponsel, jadi kolonimu kembali di ponsel baru. Tanpa data akun.</string>
     <string name="pd_set_backup_just_now">baru saja</string>
@@ -793,10 +797,13 @@
     <string name="pd_c_delete_meta">Simpanan pindah ke Cadangan, jadi nanti bisa kamu kembalikan.</string>
     <string name="pd_c_deleted">Dipindahkan ke Cadangan</string>
     <string name="pd_c_delete_cloud_meta">Simpanan pindah ke Cadangan di ponsel ini. Menghapusnya di semua tempat juga menghapusnya dari Steam Cloud, jadi PC kamu tidak akan mendapatkannya lagi.</string>
+    <string name="pd_c_delete_gog_meta">Simpanan pindah ke Cadangan di ponsel ini. Menghapusnya di semua tempat juga menghapusnya dari GOG, jadi PC kamu tidak akan mendapatkannya lagi.</string>
     <string name="pd_c_delete_here">Hanya di ponsel ini</string>
     <string name="pd_c_delete_everywhere">Hapus di semua tempat</string>
     <string name="pd_c_deleted_everywhere">Dihapus di sini dan dari Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Dihapus di sini dan dari GOG</string>
     <string name="pd_c_cloud_delete_failed">Dipindahkan ke Cadangan. Simpanan tidak bisa dihapus dari Steam Cloud, jadi mungkin muncul lagi.</string>
+    <string name="pd_c_gog_delete_failed">Dipindahkan ke Cadangan. Simpanan tidak bisa dihapus dari GOG, jadi mungkin muncul lagi.</string>
     <string name="pd_c_backed_up">Dicadangkan</string>
     <string name="pd_c_no_backups">Belum ada cadangan</string>
     <string name="pd_c_restored">Dipulihkan sebagai %1$s</string>
@@ -1738,6 +1745,7 @@
     <string name="pd_th_mood_content">Puas</string>
     <string name="pd_th_mood_missed">Kangen kamu</string>
     <string name="pd_th_news_sync">Simpanan tersinkron dengan Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Simpanan tersinkron dengan GOG</string>
     <string name="pd_th_news_update">Pembaruan siap</string>
     <string name="pd_th_news_day">%1$s mencapai hari ke-%2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, hai. Cuma mengistirahatkan tandukku.</string>

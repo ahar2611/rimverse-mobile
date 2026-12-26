@@ -139,6 +139,31 @@ public final class GogAuth {
         return accessToken;
     }
 
+    /**
+     * A pass for RimWorld's own folder in GOG's cloud ({@link GogCloud}): GOG gives it for our sign-in and the game's
+     * number and key. "Without a new session" leaves our own sign-in as it is, so nothing of the answer is kept.
+     */
+    static synchronized GogCloud.Pass pass(String client, String key) throws java.io.IOException {
+        try {
+            for (int tries = 0; ; tries++) {
+                bearer();   // our own sign-in still holds, or this says that it is over
+                String kept = refreshToken != null ? refreshToken : GogSession.load(RimDroidApplication.APP);
+                if (kept == null) throw new SignedOut("signed out");
+                try {
+                    JSONObject j = ask(client, key, "grant_type=refresh_token&refresh_token=" + enc(kept) + "&without_new_session=1");
+                    return new GogCloud.Pass(j.getString("access_token"), j.getString("user_id"), client);
+                } catch (GogApi.Refused e) {
+                    if (tries > 0 || e.code != 400 && e.code != 401) throw e;
+                    refused();   // is it our sign-in, or the game's key? A new token of our own tells
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new java.io.IOException("GOG's pass for the cloud wasn't readable");
+        }
+    }
+
     /** GOG refused the token before its time: {@link #bearer()} asks for a new one. */
     static void refused() { expiresAtMs = 0; }
 
@@ -200,9 +225,23 @@ public final class GogAuth {
 
     /** One call to the token endpoint. {@code grantParams} carries grant_type and its arguments. */
     private static JSONObject token(String grantParams) throws Exception {
+        try {
+            return ask(CLIENT_ID, CLIENT_SECRET, grantParams);
+        } catch (GogApi.Refused e) {
+            // 400 for every sign-in after a working build means GOG rotated the Galaxy client
+            // credentials above, not that the user typed something wrong. For a kept sign-in it is over.
+            if ((e.code == 400 || e.code == 401) && grantParams.startsWith("grant_type=refresh_token")) {
+                signOut();
+                throw new SignedOut("not taken any more (HTTP " + e.code + ")");
+            }
+            throw e;
+        }
+    }
+
+    private static JSONObject ask(String client, String key, String grantParams) throws Exception {
         String url = GogHosts.auth() + "/token"
-                + "?client_id="     + enc(CLIENT_ID)
-                + "&client_secret=" + enc(CLIENT_SECRET)
+                + "?client_id="     + enc(client)
+                + "&client_secret=" + enc(key)
                 + "&" + grantParams;
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         try {
@@ -212,12 +251,6 @@ public final class GogAuth {
             conn.setReadTimeout(15000);
             int code = conn.getResponseCode();
             if (code != 200) {
-                // 400 for every sign-in after a working build means GOG rotated the Galaxy client
-                // credentials above, not that the user typed something wrong. For a kept sign-in it is over.
-                if ((code == 400 || code == 401) && grantParams.startsWith("grant_type=refresh_token")) {
-                    signOut();
-                    throw new SignedOut("not taken any more (HTTP " + code + ")");
-                }
                 Log.w(TAG, "no token: HTTP " + code + " " + readAll(conn.getErrorStream()));
                 throw new GogApi.Refused(code, "a token");
             }

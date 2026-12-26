@@ -619,15 +619,19 @@
     <string name="pd_c_title">Kolonien</string>
     <string name="pd_c_synced">synchronisiert %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Kopie aus der Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (Kopie aus GOG)</string>
     <string name="pd_c_kept_phone">%1$s (Kopie von diesem Handy)</string>
     <string name="pd_c_kept_mods">%1$s (vor der Mod-Änderung)</string>
     <string name="pd_cloud_pulling">Deine neuesten Spielstände werden aus der Steam Cloud geholt…</string>
     <string name="pd_cloud_rejected">Melde dich erneut bei Steam an, damit deine Spielstände synchron bleiben</string>
+    <string name="pd_cloud_gog_rejected">Melde dich erneut bei GOG an, damit deine Spielstände synchron bleiben</string>
+    <string name="pd_cloud_gog_pushed">Spielstände an GOG gesendet</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d Spielstand an die Steam Cloud gesendet</item>
         <item quantity="other">%d Spielstände an die Steam Cloud gesendet</item>
     </plurals>
     <string name="pd_set_cloud_sync">Spielstände mit der Steam Cloud synchronisieren</string>
+    <string name="pd_set_gog_sync">Spielstände mit GOG synchronisieren</string>
     <string name="pd_set_backup">Spielstände mit dem Handy sichern</string>
     <string name="pd_set_backup_meta">Deine Spielstände und Einstellungen kommen ins Backup deines Handys, sodass ein neues Handy deine Kolonien zurückbekommt. Keine Kontodaten.</string>
     <string name="pd_set_backup_just_now">gerade eben</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Er wandert in die Sicherungen, du kannst ihn also später zurückholen.</string>
     <string name="pd_c_deleted">In die Sicherungen verschoben</string>
     <string name="pd_c_delete_cloud_meta">Er wandert auf diesem Handy in die Sicherungen. Überall löschen entfernt ihn auch aus der Steam Cloud, sodass dein PC ihn nicht zurückbekommt.</string>
+    <string name="pd_c_delete_gog_meta">Er wandert auf diesem Handy in die Sicherungen. Überall löschen entfernt ihn auch aus GOG, sodass dein PC ihn nicht zurückbekommt.</string>
     <string name="pd_c_delete_here">Nur auf diesem Handy</string>
     <string name="pd_c_delete_everywhere">Überall löschen</string>
     <string name="pd_c_deleted_everywhere">Hier und aus der Steam Cloud gelöscht</string>
+    <string name="pd_c_deleted_gog">Hier und aus GOG gelöscht</string>
     <string name="pd_c_cloud_delete_failed">In die Sicherungen verschoben. Aus der Steam Cloud konnte er nicht entfernt werden, er kommt also eventuell zurück.</string>
+    <string name="pd_c_gog_delete_failed">In die Sicherungen verschoben. Aus GOG konnte er nicht entfernt werden, er kommt also eventuell zurück.</string>
     <string name="pd_c_backed_up">Gesichert</string>
     <string name="pd_c_no_backups">Noch keine Sicherungen</string>
     <string name="pd_c_restored">Wiederhergestellt als %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Zufrieden</string>
     <string name="pd_th_mood_missed">Hat dich vermisst</string>
     <string name="pd_th_news_sync">Spielstände mit der Steam Cloud synchronisiert</string>
+    <string name="pd_th_news_sync_gog">Spielstände mit GOG synchronisiert</string>
     <string name="pd_th_news_update">Update bereit</string>
     <string name="pd_th_news_day">%1$s hat Tag %2$d erreicht</string>
     <string name="pd_th_hi_nap">Zzz… oh, hallo. Ich ruhe nur mein Horn aus.</string>

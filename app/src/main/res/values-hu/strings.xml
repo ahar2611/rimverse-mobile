@@ -619,15 +619,19 @@
     <string name="pd_c_title">Kolóniák</string>
     <string name="pd_c_synced">szinkronizálva: %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud-másolat)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG-másolat)</string>
     <string name="pd_c_kept_phone">%1$s (a telefon másolata)</string>
     <string name="pd_c_kept_mods">%1$s (a modok változása előtt)</string>
     <string name="pd_cloud_pulling">A legújabb mentéseid lekérése a Steam Cloudból…</string>
     <string name="pd_cloud_rejected">Jelentkezz be újra a Steambe, hogy a mentéseid szinkronban maradjanak</string>
+    <string name="pd_cloud_gog_rejected">Jelentkezz be újra a GOG-ba, hogy a mentéseid szinkronban maradjanak</string>
+    <string name="pd_cloud_gog_pushed">Mentések elküldve a GOG-ba</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d mentés elküldve a Steam Cloudba</item>
         <item quantity="other">%d mentés elküldve a Steam Cloudba</item>
     </plurals>
     <string name="pd_set_cloud_sync">Mentések szinkronizálása a Steam Clouddal</string>
+    <string name="pd_set_gog_sync">Mentések szinkronizálása a GOG-gal</string>
     <string name="pd_set_backup">Mentések biztonsági mentése a telefonnal</string>
     <string name="pd_set_backup_meta">A mentéseid és beállításaid a telefonod biztonsági mentésébe kerülnek, így egy új telefon visszakapja a kolóniáidat. Fiókadatok nélkül.</string>
     <string name="pd_set_backup_just_now">épp most</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">A Biztonsági mentések közé kerül, így később visszahozhatod.</string>
     <string name="pd_c_deleted">Áthelyezve a Biztonsági mentések közé</string>
     <string name="pd_c_delete_cloud_meta">Ezen a telefonon a Biztonsági mentések közé kerül. Ha mindenhonnan törlöd, a Steam Cloudból is eltűnik, így a PC-d nem kapja vissza.</string>
+    <string name="pd_c_delete_gog_meta">Ezen a telefonon a Biztonsági mentések közé kerül. Ha mindenhonnan törlöd, a GOG-ból is eltűnik, így a PC-d nem kapja vissza.</string>
     <string name="pd_c_delete_here">Csak ezen a telefonon</string>
     <string name="pd_c_delete_everywhere">Törlés mindenhonnan</string>
     <string name="pd_c_deleted_everywhere">Törölve innen és a Steam Cloudból</string>
+    <string name="pd_c_deleted_gog">Törölve innen és a GOG-ból</string>
     <string name="pd_c_cloud_delete_failed">Áthelyezve a Biztonsági mentések közé. A Steam Cloudból nem sikerült eltávolítani, így visszajöhet.</string>
+    <string name="pd_c_gog_delete_failed">Áthelyezve a Biztonsági mentések közé. A GOG-ból nem sikerült eltávolítani, így visszajöhet.</string>
     <string name="pd_c_backed_up">Biztonsági mentés kész</string>
     <string name="pd_c_no_backups">Még nincs biztonsági mentés</string>
     <string name="pd_c_restored">Visszaállítva ezen a néven: %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Elégedett</string>
     <string name="pd_th_mood_missed">Hiányoztál neki</string>
     <string name="pd_th_news_sync">Mentések szinkronizálva a Steam Clouddal</string>
+    <string name="pd_th_news_sync_gog">Mentések szinkronizálva a GOG-gal</string>
     <string name="pd_th_news_update">Frissítés kész</string>
     <string name="pd_th_news_day">%1$s elérte a(z) %2$d. napot</string>
     <string name="pd_th_hi_nap">Zzz… ó, szia. Csak pihentetem a szarvam.</string>

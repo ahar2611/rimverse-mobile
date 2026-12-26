@@ -695,6 +695,7 @@ In the cloud: %2$s
     <string name="pd_c_title">Colonies</string>
     <string name="pd_c_synced">synced %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud copy)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG copy)</string>
     <string name="pd_c_kept_phone">%1$s (this phone\'s copy)</string>
     <string name="pd_c_kept_mods">%1$s (before mods changed)</string>
     <!-- The start, from Play to the game's menu (English only, like the mod's own text). -->
@@ -709,11 +710,14 @@ In the cloud: %2$s
     <string name="pd_start_very_first">This can take a few minutes the first time.</string>
     <string name="pd_cloud_pulling">Getting your latest saves from Steam Cloud…</string>
     <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
+    <string name="pd_cloud_gog_rejected">Sign in to GOG again to keep your saves in sync</string>
+    <string name="pd_cloud_gog_pushed">Saves sent to GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d save sent to Steam Cloud</item>
         <item quantity="other">%d saves sent to Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sync saves with Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sync saves with GOG</string>
     <string name="pd_set_backup">Back up saves with your phone</string>
     <string name="pd_set_backup_meta">Your saves and settings go into your phone\'s backup, so a new phone gets your colonies back. No account details.</string>
     <string name="pd_set_backup_just_now">just now</string>
@@ -865,10 +869,13 @@ In the cloud: %2$s
     <string name="pd_c_delete_meta">It moves to Backups, so you can bring it back later.</string>
     <string name="pd_c_deleted">Moved to Backups</string>
     <string name="pd_c_delete_cloud_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from Steam Cloud, so your PC won\'t get it back.</string>
+    <string name="pd_c_delete_gog_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from GOG, so your PC won\'t get it back.</string>
     <string name="pd_c_delete_here">Only on this phone</string>
     <string name="pd_c_delete_everywhere">Delete everywhere</string>
     <string name="pd_c_deleted_everywhere">Deleted here and from Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Deleted here and from GOG</string>
     <string name="pd_c_cloud_delete_failed">Moved to Backups. It couldn\'t be removed from Steam Cloud, so it may come back.</string>
+    <string name="pd_c_gog_delete_failed">Moved to Backups. It couldn\'t be removed from GOG, so it may come back.</string>
     <string name="pd_c_backed_up">Backed up</string>
     <string name="pd_c_no_backups">No backups yet</string>
     <string name="pd_c_restored">Restored as %1$s</string>
@@ -1877,6 +1884,7 @@ In the cloud: %2$s
     <string name="pd_th_mood_content">Content</string>
     <string name="pd_th_mood_missed">Missed you</string>
     <string name="pd_th_news_sync">Saves synced with Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Saves synced with GOG</string>
     <string name="pd_th_news_update">Update ready</string>
     <string name="pd_th_news_day">%1$s reached day %2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, hi. Just resting my horn.</string>

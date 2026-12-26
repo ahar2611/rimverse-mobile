@@ -619,15 +619,19 @@
     <string name="pd_c_title">Koloniler</string>
     <string name="pd_c_synced">%1$s eşitlendi</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud kopyası)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG kopyası)</string>
     <string name="pd_c_kept_phone">%1$s (bu telefonun kopyası)</string>
     <string name="pd_c_kept_mods">%1$s (modlar değişmeden önce)</string>
     <string name="pd_cloud_pulling">En son kayıtların Steam Cloud\'dan alınıyor…</string>
     <string name="pd_cloud_rejected">Kayıtlarını eşitli tutmak için Steam\'e yeniden giriş yap</string>
+    <string name="pd_cloud_gog_rejected">Kayıtlarını eşitli tutmak için GOG\'a yeniden giriş yap</string>
+    <string name="pd_cloud_gog_pushed">Kayıtlar GOG\'a gönderildi</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d kayıt Steam Cloud\'a gönderildi</item>
         <item quantity="other">%d kayıt Steam Cloud\'a gönderildi</item>
     </plurals>
     <string name="pd_set_cloud_sync">Kayıtları Steam Cloud ile eşitle</string>
+    <string name="pd_set_gog_sync">Kayıtları GOG ile eşitle</string>
     <string name="pd_set_backup">Kayıtları telefonunla yedekle</string>
     <string name="pd_set_backup_meta">Kayıtların ve ayarların telefonunun yedeğine girer, böylece yeni bir telefon kolonilerini geri alır. Hesap bilgisi yok.</string>
     <string name="pd_set_backup_just_now">az önce</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Yedekler\'e taşınır, böylece daha sonra geri getirebilirsin.</string>
     <string name="pd_c_deleted">Yedekler\'e taşındı</string>
     <string name="pd_c_delete_cloud_meta">Bu telefonda Yedekler\'e taşınır. Her yerden silmek onu Steam Cloud\'dan da kaldırır, böylece PC\'n onu geri almaz.</string>
+    <string name="pd_c_delete_gog_meta">Bu telefonda Yedekler\'e taşınır. Her yerden silmek onu GOG\'dan da kaldırır, böylece PC\'n onu geri almaz.</string>
     <string name="pd_c_delete_here">Yalnızca bu telefonda</string>
     <string name="pd_c_delete_everywhere">Her yerden sil</string>
     <string name="pd_c_deleted_everywhere">Burada ve Steam Cloud\'da silindi</string>
+    <string name="pd_c_deleted_gog">Burada ve GOG\'da silindi</string>
     <string name="pd_c_cloud_delete_failed">Yedekler\'e taşındı. Steam Cloud\'dan kaldırılamadı, bu yüzden geri gelebilir.</string>
+    <string name="pd_c_gog_delete_failed">Yedekler\'e taşındı. GOG\'dan kaldırılamadı, bu yüzden geri gelebilir.</string>
     <string name="pd_c_backed_up">Yedeklendi</string>
     <string name="pd_c_no_backups">Henüz yedek yok</string>
     <string name="pd_c_restored">%1$s olarak geri yüklendi</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Memnun</string>
     <string name="pd_th_mood_missed">Seni özledi</string>
     <string name="pd_th_news_sync">Kayıtlar Steam Cloud ile eşitlendi</string>
+    <string name="pd_th_news_sync_gog">Kayıtlar GOG ile eşitlendi</string>
     <string name="pd_th_news_update">Güncelleme hazır</string>
     <string name="pd_th_news_day">%1$s %2$d. güne ulaştı</string>
     <string name="pd_th_hi_nap">Zzz… ah, merhaba. Sadece boynuzumu dinlendiriyorum.</string>

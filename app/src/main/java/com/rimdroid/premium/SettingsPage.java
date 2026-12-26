@@ -552,6 +552,11 @@ final class SettingsPage {
         // Only for those who came with GOG: it keeps the download going and brings expansions bought later.
         if (GogAuth.isSignedIn()) {
             LinearLayout[] gog = new LinearLayout[1];
+            // Its own switch, off at first: the PC's saves come down before Play, this phone's go up after the game.
+            MaterialSwitch gs = PdUi.toggle(c, CloudSync.gogSwitchedOn());
+            gs.setOnCheckedChangeListener((b, on) -> CloudSync.setGogSwitchedOn(on));
+            LinearLayout gsr = PdUi.row(c, c.getString(R.string.pd_set_gog_sync), null, gs);
+            gsr.setOnClickListener(v -> gs.toggle());
             gog[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_gog), c.getString(R.string.pd_set_signed_in), v -> {
                 if (!GogAuth.isSignedIn()) { host.openGogSignIn(); return; }
                 new Sheet(host, c.getString(R.string.pd_set_gog_out_title)).icon(R.drawable.ic_pd_s_logout, Sheet.TINT_WARN)
@@ -559,10 +564,13 @@ final class SettingsPage {
                         .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
                             GogAuth.signOut();
                             PdUi.setValue(gog[0], c.getString(R.string.pd_set_signed_out));
+                            gs.setChecked(false);
+                            gsr.setVisibility(View.GONE);
                         })
                         .show();
             });
             PdUi.addRow(g, gog[0]);
+            PdUi.addRow(g, gsr);
         }
         // Before Play the cloud's newer saves come down; after the game this phone's go up.
         MaterialSwitch cloud = PdUi.toggle(c, CloudSync.switchedOn());

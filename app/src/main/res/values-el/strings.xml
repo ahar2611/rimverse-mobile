@@ -619,15 +619,19 @@
     <string name="pd_c_title">Αποικίες</string>
     <string name="pd_c_synced">συγχρονίστηκε %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (αντίγραφο Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (αντίγραφο GOG)</string>
     <string name="pd_c_kept_phone">%1$s (αντίγραφο αυτού του κινητού)</string>
     <string name="pd_c_kept_mods">%1$s (πριν αλλάξουν τα mods)</string>
     <string name="pd_cloud_pulling">Λήψη των τελευταίων αποθηκεύσεών σου από το Steam Cloud…</string>
     <string name="pd_cloud_rejected">Συνδέσου ξανά στο Steam για να μένουν οι αποθηκεύσεις σου συγχρονισμένες</string>
+    <string name="pd_cloud_gog_rejected">Συνδέσου ξανά στο GOG για να μένουν οι αποθηκεύσεις σου συγχρονισμένες</string>
+    <string name="pd_cloud_gog_pushed">Οι αποθηκεύσεις στάλθηκαν στο GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d αποθήκευση στάλθηκε στο Steam Cloud</item>
         <item quantity="other">%d αποθηκεύσεις στάλθηκαν στο Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Συγχρονισμός αποθηκεύσεων με το Steam Cloud</string>
+    <string name="pd_set_gog_sync">Συγχρονισμός αποθηκεύσεων με το GOG</string>
     <string name="pd_set_backup">Αντίγραφο αποθηκεύσεων μαζί με το κινητό</string>
     <string name="pd_set_backup_meta">Οι αποθηκεύσεις και οι ρυθμίσεις σου μπαίνουν στο αντίγραφο ασφαλείας του κινητού σου, έτσι ένα νέο κινητό παίρνει πίσω τις αποικίες σου. Χωρίς στοιχεία λογαριασμού.</string>
     <string name="pd_set_backup_just_now">μόλις τώρα</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Μετακινείται στα Αντίγραφα ασφαλείας, ώστε να μπορείς να το επαναφέρεις αργότερα.</string>
     <string name="pd_c_deleted">Μετακινήθηκε στα Αντίγραφα ασφαλείας</string>
     <string name="pd_c_delete_cloud_meta">Μετακινείται στα Αντίγραφα ασφαλείας αυτού του κινητού. Η διαγραφή παντού το αφαιρεί και από το Steam Cloud, έτσι το PC σου δεν θα το ξαναπάρει.</string>
+    <string name="pd_c_delete_gog_meta">Μετακινείται στα Αντίγραφα ασφαλείας αυτού του κινητού. Η διαγραφή παντού το αφαιρεί και από το GOG, έτσι το PC σου δεν θα το ξαναπάρει.</string>
     <string name="pd_c_delete_here">Μόνο σε αυτό το κινητό</string>
     <string name="pd_c_delete_everywhere">Διαγραφή παντού</string>
     <string name="pd_c_deleted_everywhere">Διαγράφηκε εδώ και από το Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Διαγράφηκε εδώ και από το GOG</string>
     <string name="pd_c_cloud_delete_failed">Μετακινήθηκε στα Αντίγραφα ασφαλείας. Δεν αφαιρέθηκε από το Steam Cloud, οπότε ίσως επιστρέψει.</string>
+    <string name="pd_c_gog_delete_failed">Μετακινήθηκε στα Αντίγραφα ασφαλείας. Δεν αφαιρέθηκε από το GOG, οπότε ίσως επιστρέψει.</string>
     <string name="pd_c_backed_up">Έγινε αντίγραφο ασφαλείας</string>
     <string name="pd_c_no_backups">Κανένα αντίγραφο ασφαλείας ακόμα</string>
     <string name="pd_c_restored">Επαναφέρθηκε ως %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Ικανοποιημένο</string>
     <string name="pd_th_mood_missed">Του έλειψες</string>
     <string name="pd_th_news_sync">Οι αποθηκεύσεις συγχρονίστηκαν με το Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Οι αποθηκεύσεις συγχρονίστηκαν με το GOG</string>
     <string name="pd_th_news_update">Ενημέρωση έτοιμη</string>
     <string name="pd_th_news_day">%1$s: έφτασε στην ημέρα %2$d</string>
     <string name="pd_th_hi_nap">Ζζζ… α, γεια. Απλώς ξεκουράζω το κέρατό μου.</string>

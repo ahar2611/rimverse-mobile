@@ -621,10 +621,13 @@
     <string name="pd_c_title">Kolónie</string>
     <string name="pd_c_synced">synchronizované %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kópia zo Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kópia z GOG)</string>
     <string name="pd_c_kept_phone">%1$s (kópia z tohto telefónu)</string>
     <string name="pd_c_kept_mods">%1$s (pred zmenou modov)</string>
     <string name="pd_cloud_pulling">Sťahujeme tvoje najnovšie uložené hry zo Steam Cloud…</string>
     <string name="pd_cloud_rejected">Prihlás sa znova do Steamu, aby sa uložené hry ďalej synchronizovali</string>
+    <string name="pd_cloud_gog_rejected">Prihlás sa znova do GOG, aby sa uložené hry ďalej synchronizovali</string>
+    <string name="pd_cloud_gog_pushed">Uložené hry odoslané do GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odoslaná do Steam Cloud</item>
         <item quantity="few">%d uložené hry odoslané do Steam Cloud</item>
@@ -632,6 +635,7 @@
         <item quantity="other">%d uložených hier odoslaných do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizovať uložené hry so Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synchronizovať uložené hry s GOG</string>
     <string name="pd_set_backup">Zálohovať uložené hry s telefónom</string>
     <string name="pd_set_backup_meta">Tvoje uložené hry a nastavenia idú do zálohy telefónu, takže nový telefón ti vráti tvoje kolónie. Žiadne údaje o účte.</string>
     <string name="pd_set_backup_just_now">práve teraz</string>
@@ -802,10 +806,13 @@
     <string name="pd_c_delete_meta">Presunie sa do Záloh, takže ju môžeš neskôr vrátiť.</string>
     <string name="pd_c_deleted">Presunuté do Záloh</string>
     <string name="pd_c_delete_cloud_meta">Presunie sa do Záloh v tomto telefóne. Zmazanie všade ju odstráni aj zo Steam Cloud, takže ju tvoje PC nevráti.</string>
+    <string name="pd_c_delete_gog_meta">Presunie sa do Záloh v tomto telefóne. Zmazanie všade ju odstráni aj z GOG, takže ju tvoje PC nevráti.</string>
     <string name="pd_c_delete_here">Len v tomto telefóne</string>
     <string name="pd_c_delete_everywhere">Zmazať všade</string>
     <string name="pd_c_deleted_everywhere">Zmazané tu aj zo Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Zmazané tu aj z GOG</string>
     <string name="pd_c_cloud_delete_failed">Presunuté do Záloh. Zo Steam Cloud sa ju nepodarilo odstrániť, takže sa môže vrátiť.</string>
+    <string name="pd_c_gog_delete_failed">Presunuté do Záloh. Z GOG sa ju nepodarilo odstrániť, takže sa môže vrátiť.</string>
     <string name="pd_c_backed_up">Zálohované</string>
     <string name="pd_c_no_backups">Zatiaľ žiadne zálohy</string>
     <string name="pd_c_restored">Obnovené ako %1$s</string>
@@ -1849,6 +1856,7 @@
     <string name="pd_th_mood_content">Spokojný</string>
     <string name="pd_th_mood_missed">Cnelo sa mu</string>
     <string name="pd_th_news_sync">Uložené hry synchronizované so Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Uložené hry synchronizované s GOG</string>
     <string name="pd_th_news_update">Aktualizácia pripravená</string>
     <string name="pd_th_news_day">%1$s: deň %2$d</string>
     <string name="pd_th_hi_nap">Chrr… á, ahoj. Len si oddychujem roh.</string>

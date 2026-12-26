@@ -73,15 +73,19 @@
     <string name="pd_c_title">Colônias</string>
     <string name="pd_c_synced">sincronizado %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (cópia da Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (cópia da GOG)</string>
     <string name="pd_c_kept_phone">%1$s (cópia deste celular)</string>
     <string name="pd_c_kept_mods">%1$s (antes de mudar os mods)</string>
     <string name="pd_cloud_pulling">Trazendo seus últimos jogos salvos da Steam Cloud…</string>
     <string name="pd_cloud_rejected">Entre na Steam de novo para manter seus jogos salvos sincronizados</string>
+    <string name="pd_cloud_gog_rejected">Entre na GOG de novo para manter seus jogos salvos sincronizados</string>
+    <string name="pd_cloud_gog_pushed">Jogos salvos enviados à GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d jogo salvo enviado para a Steam Cloud</item>
         <item quantity="other">%d jogos salvos enviados para a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizar jogos salvos com a Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sincronizar jogos salvos com a GOG</string>
     <string name="pd_set_backup">Fazer backup dos jogos salvos com o celular</string>
     <string name="pd_set_backup_meta">Seus jogos salvos e configurações entram no backup do celular, então um celular novo recebe suas colônias de volta. Sem dados da conta.</string>
     <string name="pd_set_backup_just_now">agora mesmo</string>
@@ -230,10 +234,13 @@
     <string name="pd_c_delete_meta">Vai para Backups, então você pode trazer de volta depois.</string>
     <string name="pd_c_deleted">Movido para Backups</string>
     <string name="pd_c_delete_cloud_meta">Neste celular vai para Backups. Apagar em todo lugar também tira da Steam Cloud, então seu PC não vai recuperar.</string>
+    <string name="pd_c_delete_gog_meta">Neste celular vai para Backups. Apagar em todo lugar também tira da GOG, então seu PC não vai recuperar.</string>
     <string name="pd_c_delete_here">Só neste celular</string>
     <string name="pd_c_delete_everywhere">Apagar em todo lugar</string>
     <string name="pd_c_deleted_everywhere">Apagado aqui e na Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Apagado aqui e na GOG</string>
     <string name="pd_c_cloud_delete_failed">Movido para Backups. Não deu para tirar da Steam Cloud, então pode voltar.</string>
+    <string name="pd_c_gog_delete_failed">Movido para Backups. Não deu para tirar da GOG, então pode voltar.</string>
     <string name="pd_c_backed_up">Backup feito</string>
     <string name="pd_c_no_backups">Nenhum backup ainda</string>
     <string name="pd_c_restored">Restaurado como %1$s</string>

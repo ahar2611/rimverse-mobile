@@ -619,15 +619,19 @@
     <string name="pd_c_title">Colonies</string>
     <string name="pd_c_synced">synchronisé %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (copie Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (copie GOG)</string>
     <string name="pd_c_kept_phone">%1$s (copie de ce téléphone)</string>
     <string name="pd_c_kept_mods">%1$s (avant le changement de mods)</string>
     <string name="pd_cloud_pulling">Récupération de tes dernières sauvegardes depuis Steam Cloud…</string>
     <string name="pd_cloud_rejected">Reconnecte-toi à Steam pour garder tes sauvegardes synchronisées</string>
+    <string name="pd_cloud_gog_rejected">Reconnecte-toi à GOG pour garder tes sauvegardes synchronisées</string>
+    <string name="pd_cloud_gog_pushed">Sauvegardes envoyées à GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d sauvegarde envoyée sur Steam Cloud</item>
         <item quantity="other">%d sauvegardes envoyées sur Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchroniser les sauvegardes avec Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synchroniser les sauvegardes avec GOG</string>
     <string name="pd_set_backup">Sauvegarder avec ton téléphone</string>
     <string name="pd_set_backup_meta">Tes sauvegardes et paramètres vont dans la sauvegarde de ton téléphone, donc un nouveau téléphone retrouve tes colonies. Aucune donnée de compte.</string>
     <string name="pd_set_backup_just_now">à l\'instant</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Elle va dans Copies de secours, tu peux donc la récupérer plus tard.</string>
     <string name="pd_c_deleted">Déplacée dans Copies de secours</string>
     <string name="pd_c_delete_cloud_meta">Elle va dans Copies de secours sur ce téléphone. La supprimer partout la retire aussi de Steam Cloud, donc ton PC ne la récupérera pas.</string>
+    <string name="pd_c_delete_gog_meta">Elle va dans Copies de secours sur ce téléphone. La supprimer partout la retire aussi de GOG, donc ton PC ne la récupérera pas.</string>
     <string name="pd_c_delete_here">Seulement sur ce téléphone</string>
     <string name="pd_c_delete_everywhere">Supprimer partout</string>
     <string name="pd_c_deleted_everywhere">Supprimée ici et de Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Supprimée ici et de GOG</string>
     <string name="pd_c_cloud_delete_failed">Déplacée dans Copies de secours. Elle n\'a pas pu être retirée de Steam Cloud, elle risque donc de revenir.</string>
+    <string name="pd_c_gog_delete_failed">Déplacée dans Copies de secours. Elle n\'a pas pu être retirée de GOG, elle risque donc de revenir.</string>
     <string name="pd_c_backed_up">Mise à l\'abri</string>
     <string name="pd_c_no_backups">Pas encore de copie de secours</string>
     <string name="pd_c_restored">Restaurée sous %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Content</string>
     <string name="pd_th_mood_missed">Tu lui as manqué</string>
     <string name="pd_th_news_sync">Sauvegardes synchronisées avec Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Sauvegardes synchronisées avec GOG</string>
     <string name="pd_th_news_update">Mise à jour prête</string>
     <string name="pd_th_news_day">%1$s a atteint le jour %2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, salut. Je repose juste ma corne.</string>

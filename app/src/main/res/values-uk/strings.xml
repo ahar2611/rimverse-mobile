@@ -621,10 +621,13 @@
     <string name="pd_c_title">Колонії</string>
     <string name="pd_c_synced">синхронізовано %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (копія зі Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (копія з GOG)</string>
     <string name="pd_c_kept_phone">%1$s (копія з цього телефона)</string>
     <string name="pd_c_kept_mods">%1$s (до зміни модів)</string>
     <string name="pd_cloud_pulling">Отримуємо твої останні збереження зі Steam Cloud…</string>
     <string name="pd_cloud_rejected">Увійди в Steam ще раз, щоб збереження й далі синхронізувалися</string>
+    <string name="pd_cloud_gog_rejected">Увійди в GOG ще раз, щоб збереження й далі синхронізувалися</string>
+    <string name="pd_cloud_gog_pushed">Збереження надіслано в GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d збереження надіслано в Steam Cloud</item>
         <item quantity="few">%d збереження надіслано в Steam Cloud</item>
@@ -632,6 +635,7 @@
         <item quantity="other">%d збереження надіслано в Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Синхронізувати збереження зі Steam Cloud</string>
+    <string name="pd_set_gog_sync">Синхронізувати збереження з GOG</string>
     <string name="pd_set_backup">Резервувати збереження з телефоном</string>
     <string name="pd_set_backup_meta">Твої збереження й налаштування потрапляють у резервну копію телефона, тож новий телефон поверне твої колонії. Без даних облікового запису.</string>
     <string name="pd_set_backup_just_now">щойно</string>
@@ -802,10 +806,13 @@
     <string name="pd_c_delete_meta">Воно переміщується в резервні копії, тож його можна повернути пізніше.</string>
     <string name="pd_c_deleted">Переміщено в резервні копії</string>
     <string name="pd_c_delete_cloud_meta">Воно переміщується в резервні копії на цьому телефоні. Видалення всюди також прибирає його зі Steam Cloud, тож твій ПК його не поверне.</string>
+    <string name="pd_c_delete_gog_meta">Воно переміщується в резервні копії на цьому телефоні. Видалення всюди також прибирає його з GOG, тож твій ПК його не поверне.</string>
     <string name="pd_c_delete_here">Лише на цьому телефоні</string>
     <string name="pd_c_delete_everywhere">Видалити всюди</string>
     <string name="pd_c_deleted_everywhere">Видалено тут і зі Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Видалено тут і з GOG</string>
     <string name="pd_c_cloud_delete_failed">Переміщено в резервні копії. Зі Steam Cloud його не вдалося прибрати, тож воно може повернутися.</string>
+    <string name="pd_c_gog_delete_failed">Переміщено в резервні копії. З GOG його не вдалося прибрати, тож воно може повернутися.</string>
     <string name="pd_c_backed_up">Копію зроблено</string>
     <string name="pd_c_no_backups">Резервних копій ще немає</string>
     <string name="pd_c_restored">Відновлено як %1$s</string>
@@ -1849,6 +1856,7 @@
     <string name="pd_th_mood_content">Задоволений</string>
     <string name="pd_th_mood_missed">Сумував за тобою</string>
     <string name="pd_th_news_sync">Збереження синхронізовано зі Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Збереження синхронізовано з GOG</string>
     <string name="pd_th_news_update">Оновлення готове</string>
     <string name="pd_th_news_day">%1$s: настав день %2$d</string>
     <string name="pd_th_hi_nap">Хррр… о, привіт. Просто даю ріжкові відпочити.</string>

@@ -619,15 +619,19 @@
     <string name="pd_c_title">Kolonier</string>
     <string name="pd_c_synced">synkad %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopia från Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kopia från GOG)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopia)</string>
     <string name="pd_c_kept_mods">%1$s (innan moddarna ändrades)</string>
     <string name="pd_cloud_pulling">Hämtar dina senaste sparfiler från Steam Cloud…</string>
     <string name="pd_cloud_rejected">Logga in på Steam igen för att hålla dina sparfiler synkade</string>
+    <string name="pd_cloud_gog_rejected">Logga in på GOG igen för att hålla dina sparfiler synkade</string>
+    <string name="pd_cloud_gog_pushed">Sparfiler skickade till GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d sparfil skickad till Steam Cloud</item>
         <item quantity="other">%d sparfiler skickade till Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synka sparfiler med Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synka sparfiler med GOG</string>
     <string name="pd_set_backup">Säkerhetskopiera sparfiler med telefonen</string>
     <string name="pd_set_backup_meta">Dina sparfiler och inställningar hamnar i telefonens säkerhetskopia, så att en ny telefon får tillbaka dina kolonier. Inga kontouppgifter.</string>
     <string name="pd_set_backup_just_now">nyss</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Den flyttas till Säkerhetskopior, så du kan ta tillbaka den senare.</string>
     <string name="pd_c_deleted">Flyttad till Säkerhetskopior</string>
     <string name="pd_c_delete_cloud_meta">Den flyttas till Säkerhetskopior på den här telefonen. Radera överallt tar också bort den från Steam Cloud, så din PC får inte tillbaka den.</string>
+    <string name="pd_c_delete_gog_meta">Den flyttas till Säkerhetskopior på den här telefonen. Radera överallt tar också bort den från GOG, så din PC får inte tillbaka den.</string>
     <string name="pd_c_delete_here">Bara på den här telefonen</string>
     <string name="pd_c_delete_everywhere">Radera överallt</string>
     <string name="pd_c_deleted_everywhere">Raderad här och från Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Raderad här och från GOG</string>
     <string name="pd_c_cloud_delete_failed">Flyttad till Säkerhetskopior. Den kunde inte tas bort från Steam Cloud, så den kan komma tillbaka.</string>
+    <string name="pd_c_gog_delete_failed">Flyttad till Säkerhetskopior. Den kunde inte tas bort från GOG, så den kan komma tillbaka.</string>
     <string name="pd_c_backed_up">Säkerhetskopierad</string>
     <string name="pd_c_no_backups">Inga säkerhetskopior än</string>
     <string name="pd_c_restored">Återställd som %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Nöjd</string>
     <string name="pd_th_mood_missed">Har saknat dig</string>
     <string name="pd_th_news_sync">Sparfiler synkade med Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Sparfiler synkade med GOG</string>
     <string name="pd_th_news_update">Uppdatering redo</string>
     <string name="pd_th_news_day">%1$s nådde dag %2$d</string>
     <string name="pd_th_hi_nap">Zzz… åh, hej. Vilar bara mitt horn.</string>
