@@ -16,4 +16,14 @@ public class TestRunTest {
         assertFalse(TestRun.closedWhileAway(PLAYED + "# back after 41 s\n141,back,30.0\n"));
         assertFalse(TestRun.closedWhileAway(PLAYED + TestRun.GONE + "# done\n"));   // said once is enough
     }
+
+    @Test public void opensOnlyWhenAsked() {
+        assertTrue(TestRun.opens("RIMVERSE_TEST_OPEN=1"));
+        assertTrue(TestRun.opens("DOTNET_TieredPGO=0 RIMVERSE_TEST_OPEN=1 RIMVERSE_X=2"));
+        assertFalse(TestRun.opens(null));
+        assertFalse(TestRun.opens(""));
+        assertFalse(TestRun.opens("RIMVERSE_TEST_OPEN=10"));
+        assertTrue(TestRun.far("RIMVERSE_X=2 RIMVERSE_TEST_FAR=1"));
+        assertFalse(TestRun.far("RIMVERSE_TEST_OPEN=1"));
+    }
 }
