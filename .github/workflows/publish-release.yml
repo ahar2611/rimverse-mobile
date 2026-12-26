@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Run id of the finished release build (Build Rimverse Mobile APK on master or on claude/release-<version>, release: true)"
+        description: "Run id of the finished release build (Build Rimverse Mobile APK on master or on <prefix>/release-<version>, release: true)"
         required: true
         type: string
       tag:
@@ -59,9 +59,10 @@ jobs:
           [ "$event" = "workflow_dispatch" ] || { echo "::error::Run $RUN_ID was not started by hand (release builds are)"; exit 1; }
           # A release is built from master, or from the one branch named after its version, so master can
           # stay open for other work while a beta is checked (docs/RELEASING.md, "A branch of its own").
+          # What stands before the slash doesn't matter.
           case "$branch" in
-            master|main|"claude/release-${TAG#v}") ;;
-            *) echo "::error::Run $RUN_ID built $branch, not master or claude/release-${TAG#v}"; exit 1 ;;
+            master|main|*/"release-${TAG#v}") ;;
+            *) echo "::error::Run $RUN_ID built $branch, not master or <prefix>/release-${TAG#v}"; exit 1 ;;
           esac
           # The notes are read from the branch this step runs on: the same one, or they could be another version's.
           [ "$branch" = "$GITHUB_REF_NAME" ] || { echo "::error::Run $RUN_ID built $branch: run this step on $branch too, not on $GITHUB_REF_NAME"; exit 1; }
