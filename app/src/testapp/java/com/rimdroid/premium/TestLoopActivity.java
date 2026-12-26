@@ -2,6 +2,7 @@ package com.rimdroid.premium;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -94,6 +95,10 @@ public final class TestLoopActivity extends Activity {
                 unpack(EXTRA_ZIP, game);
                 say("Extra files unpacked, mods: " + names(new File(game, "Mods")));
             } else if (EXTRA_ZIP.exists()) throw new IOException("can't read " + EXTRA_ZIP);   // never run without them unnoticed
+            if (new File(game, "test-pages.txt").isFile()) {   // no game: only the launcher's own pages
+                ui.post(this::pages);
+                return;
+            }
             if (!DotnetEngine.isWaylith(gi) || !gi.missingCoreFiles().isEmpty())
                 throw new IOException("no whole game here: " + GAME_ZIP + (GAME_ZIP.exists() ? " is there" : " is not there")
                         + ", missing " + gi.missingCoreFiles());
@@ -106,6 +111,58 @@ public final class TestLoopActivity extends Activity {
             Log.e(TAG, "could not start", t);
             ui.post(() -> handBack("could not start: " + t));
         }
+    }
+
+    /** Mods between all others: the page a player's launcher closed on. */
+    private static final String[] PAGES = { "mods", "home", "mods", "colonies", "mods", "store", "mods", "settings", "mods" };
+    private static final int PAGE_MS = 7000;
+    /** From this page on the phone is held upright, as most players hold it here. */
+    private static final int UPRIGHT_FROM = 4;
+    private Activity home;
+
+    /** Opens the launcher as a player sees it right after the install and goes from page to page. A crash ends the
+     *  whole run: the lab says so, and the last "page" line in the log names the page. */
+    private void pages() {
+        handedBack = true;   // nothing here waits for a game
+        getApplication().registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(Activity a) { if (a instanceof PremiumActivity) home = a; }
+            @Override public void onActivityCreated(Activity a, Bundle b) { }
+            @Override public void onActivityStarted(Activity a) { }
+            @Override public void onActivityPaused(Activity a) { }
+            @Override public void onActivityStopped(Activity a) { }
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
+            @Override public void onActivityDestroyed(Activity a) { }
+        });
+        startActivity(new Intent(this, PremiumActivity.class));
+        ui.postDelayed(() -> page(0, new StringBuilder()), 12_000);
+    }
+
+    private void page(int n, StringBuilder done) {
+        if (n == PAGES.length || home == null) {
+            String s = "Rimverse Test " + BuildConfig.VERSION_NAME + "\n" + DeviceClass.summary(this) + "\n"
+                    + (home == null ? "PROBLEM: the launcher did not open" : "pages opened:" + done) + "\n# done\n";
+            Log.i(TAG, s);
+            File dir = getExternalFilesDir(null);
+            if (dir != null) try {
+                Files.write(new File(dir, "lab-result.txt").toPath(), s.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                Log.w(TAG, "own result file not written: " + e);
+            }
+            if (home != null) home.finish();
+            finish();
+            return;
+        }
+        if (n == UPRIGHT_FROM && home.getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) {
+            Log.i(TAG, "upright from here on");
+            home.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+            ui.postDelayed(() -> page(n, done), 5000);
+            return;
+        }
+        int id = getResources().getIdentifier("pd_nav_" + PAGES[n], "id", getPackageName());
+        android.view.View button = home.findViewById(id);
+        Log.i(TAG, "page " + (n + 1) + " of " + PAGES.length + ": " + PAGES[n] + (button == null ? ", no button" : ""));
+        if (button != null) button.performClick();
+        ui.postDelayed(() -> page(n + 1, done.append(' ').append(PAGES[n])), PAGE_MS);
     }
 
     private void open(GameInstance gi, String save, int start) throws IOException {
