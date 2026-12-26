@@ -17,9 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "none36", script: gog, run: "51901965703", steps: "none", api: "36" }
-          - { part: "keys1", script: gog, run: "51901965703", steps: "looks=ko:up:1.0,ja:up:1.3", api: "35" }
-          - { part: "keys2", script: gog, run: "51901965703", steps: "looks=zh-CN:up:1.3,zh-TW:up:1.0", api: "35" }
+          - { part: "hdo", script: history, run: "51903210134", steps: "do", api: "35" }
+          - { part: "hup1", script: history, run: "51903210134", steps: "looks=ca:up:1.3,de:up:1.3,et:up:1.3,hu:up:1.3,ja:up:1.3,nl:up:1.3,ro:up:1.3,sv:up:1.3,zh-CN:up:1.3,en:up:1.0", api: "35" }
+          - { part: "hup2", script: history, run: "51903210134", steps: "looks=cs:up:1.3,el:up:1.3,fi:up:1.3,id:up:1.3,ko:up:1.3,pl:up:1.3,ru:up:1.3,tr:up:1.3,zh-TW:up:1.3,de:up:2.0", api: "35" }
+          - { part: "hup3", script: history, run: "51903210134", steps: "looks=da:up:1.3,es:up:1.3,fr:up:1.3,it:up:1.3,nb:up:1.3,pt:up:1.3,sk:up:1.3,uk:up:1.3", api: "35" }
+          - { part: "hwide1", script: history, run: "51903210134", steps: "looks=ca:wide:1.3,de:wide:1.3,et:wide:1.3,hu:wide:1.3,ja:wide:1.3,nl:wide:1.3,ro:wide:1.3,sv:wide:1.3,zh-CN:wide:1.3,en:wide:1.0", api: "35" }
+          - { part: "hwide2", script: history, run: "51903210134", steps: "looks=cs:wide:1.3,el:wide:1.3,fi:wide:1.3,id:wide:1.3,ko:wide:1.3,pl:wide:1.3,ru:wide:1.3,tr:wide:1.3,zh-TW:wide:1.3", api: "35" }
+          - { part: "hwide3", script: history, run: "51903210134", steps: "looks=da:wide:1.3,es:wide:1.3,fr:wide:1.3,it:wide:1.3,nb:wide:1.3,pt:wide:1.3,sk:wide:1.3,uk:wide:1.3", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
