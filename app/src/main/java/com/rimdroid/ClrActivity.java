@@ -79,7 +79,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetSafeInsets(int left, int top, int right, int bottom);
     /** The camera hole on one side (0 left, 1 top, 2 right, 3 bottom), in buffer pixels from the top left; w 0 = none. */
     private static native void nativeSetCutoutRect(int side, int x, int y, int w, int h);
+    /** Returns once the save has begun (or the mod said there is none), not when it is written. */
     private static native void nativeBeginPauseSave(int timeoutMs);
+    private static native int nativeSavePending();
     private static native int nativeGetModBridgeVersion();
     private static native void nativeSetBattery(int percent, int charging, int thermal);
     private static native void nativeSetFrameTarget(int fps);
@@ -310,8 +312,29 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     private boolean resumed;
 
-    @Override protected void onStart() { super.onStart(); inBackground(false); if (waylithCreated) nativeLifecycle(0); }
-    @Override protected void onStop() { if (waylithCreated) nativeLifecycle(3); inBackground(true); super.onStop(); }
+    // The engine answers these from the game's own thread, which may be writing the save: LeaveWait.
+    private final com.rimdroid.premium.LeaveWait leaving = new com.rimdroid.premium.LeaveWait();
+    private LeaveSave leaveSave;
+    private static final int ENGINE_WAIT_MS = 2000;   // as long as the engine itself waits
+
+    /** While a save holds the game's thread there is no answer to wait for: only long enough that the engine has been told. */
+    private static int engineWait() {
+        try { return nativeSavePending() == 2 ? 200 : ENGINE_WAIT_MS; }
+        catch (UnsatisfiedLinkError e) { return ENGINE_WAIT_MS; }
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        inBackground(false);
+        leaving.settle();
+        if (waylithCreated) nativeLifecycle(0);
+    }
+
+    @Override protected void onStop() {
+        if (waylithCreated) leaving.call("stop", engineWait(), () -> nativeLifecycle(3));
+        inBackground(true);
+        super.onStop();
+    }
 
     /** Out of sight, the .NET heap is tidied (clrhooks/HeapTidy.cs). */
     private static void inBackground(boolean on) {
@@ -707,6 +730,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         try {
             System.loadLibrary("clrhost");
             clrHostReady = true;
+            leaveSave = new LeaveSave(this, ClrActivity::nativeSavePending);
+            leaveSave.prepare();
         } catch (Throwable ignored) {}
         tellExtras();
         watchCalls();
@@ -785,6 +810,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 updateInputGeometry();
                 pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
+                leaving.settle();
                 if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
                 front.surface(true);
                 tellFocus();
@@ -793,7 +819,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 glfwSurface(null, 0, 0);
                 front.surface(false);
                 tellFocus();
-                if (waylithCreated) nativeSurfaceDestroyed();
+                if (waylithCreated) leaving.call("surface", engineWait(), () -> nativeSurfaceDestroyed());
             }
         });
         TouchInput touch = new TouchInput();
@@ -1691,6 +1717,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        leaving.settle();
+        leaving.back();
         if (waylithCreated) nativeLifecycle(1);
         front.resumed(true);
         tellFocus();
@@ -1712,20 +1740,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override protected void onPause() {
         resumed = false;
-        int flags = safeModFlags();
-        // The leave signal: the mod saves (background autosave) and/or pauses (resume paused); it skips what is off.
-        if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
-            // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
-            // out its time and only happen on return. Let it run for the save, then unfocus again.
-            boolean unfocused = focusTold != 1;
-            if (unfocused) nativeFocus(true);
-            try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
-            if (unfocused) nativeFocus(false);
-        }
-        if (waylithCreated) nativeLifecycle(2);
-        front.resumed(false);
-        tellFocus();
         super.onPause();
+        // Our own part first: if Android closes the game during the save, it still counts as left.
         if (gamepad != null) gamepad.stop();
         android.view.Choreographer.getInstance().removeFrameCallback(cursorWarp);
         if (inputManager != null) inputManager.unregisterInputDeviceListener(padListener);
@@ -1737,10 +1753,27 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.removeCallbacks(sessionTick);
         session.pause();
         trail.pause();
+        front.resumed(false);
         trail.front(front.json(), front.news());
         trailTick();
         loads.paused();
         saveSession();
+
+        int flags = safeModFlags();
+        // The leave signal: the mod saves (background autosave) and/or pauses (resume paused); it skips what is off.
+        if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
+            // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
+            // out its time and only happen on return. Let it run for the save, then unfocus again.
+            boolean unfocused = focusTold != 1;
+            if (unfocused) nativeFocus(true);
+            long t0 = leaving.now();
+            try { nativeBeginPauseSave(leaving.share(ENGINE_WAIT_MS)); } catch (UnsatisfiedLinkError ignored) {}
+            leaving.spent(t0);
+            if (leaveSave != null) leaveSave.hold();
+            if (unfocused) nativeFocus(false);
+        }
+        if (waylithCreated) leaving.call("pause", engineWait(), () -> nativeLifecycle(2));
+        tellFocus();
     }
 
     @Override protected void onDestroy() {
@@ -1757,6 +1790,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { unregisterReceiver(ringerReceiver); } catch (Throwable ignored) {}
             ringerWatched = false;
         }
+        if (leaveSave != null) leaveSave.close();
+        leaving.settle();   // a stop still under way must not come in after the end
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;
         super.onDestroy();

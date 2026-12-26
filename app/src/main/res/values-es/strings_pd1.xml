@@ -24,10 +24,11 @@
     <string name="pd_gu_pill_beta">Beta del juego lista</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">La build más nueva de Steam, aún no probada con Rimverse. Te llega primero porque Recibir actualizaciones beta está activado. Unos cientos de MB, más con expansiones.</string>
+    <string name="pd_gu_meta_beta_gog">La build más nueva de GOG, aún no probada con Rimverse. Te llega primero porque Recibir actualizaciones beta está activado. Unos cientos de MB, más con expansiones.</string>
     <string name="pd_gu_beta_note">Si algo falla, repórtalo desde Ajustes. Los demás siguen en la %1$s hasta que los jugadores beta confirmen esta.</string>
     <string name="pd_gu_pill_progress">Actualizando RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Instalando RimWorld</string>
-    <string name="pd_gu_pill_failed">La actualización del juego se detuvo</string>
+    <string name="pd_gu_pill_failed">La actualización se detuvo</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Probada con Rimverse. Unos cientos de MB de descarga, más con expansiones.</string>
     <string name="pd_gu_have">Ahora tienes la %1$s.</string>
@@ -73,15 +74,19 @@
     <string name="pd_c_title">Colonias</string>
     <string name="pd_c_synced">sincronizado %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (copia de Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (copia de GOG)</string>
     <string name="pd_c_kept_phone">%1$s (copia de este teléfono)</string>
     <string name="pd_c_kept_mods">%1$s (antes de cambiar mods)</string>
     <string name="pd_cloud_pulling">Trayendo tus últimas partidas de Steam Cloud…</string>
     <string name="pd_cloud_rejected">Vuelve a iniciar sesión en Steam para mantener tus partidas sincronizadas</string>
+    <string name="pd_cloud_gog_rejected">Vuelve a iniciar sesión en GOG para mantener tus partidas sincronizadas</string>
+    <string name="pd_cloud_gog_pushed">Partidas enviadas a GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d partida enviada a Steam Cloud</item>
         <item quantity="other">%d partidas enviadas a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizar partidas con Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sincronizar partidas con GOG</string>
     <string name="pd_set_backup">Respaldar partidas con tu teléfono</string>
     <string name="pd_set_backup_meta">Tus partidas y ajustes entran en la copia de seguridad del teléfono, así un teléfono nuevo recupera tus colonias. Sin datos de cuenta.</string>
     <string name="pd_set_backup_just_now">ahora mismo</string>
@@ -230,10 +235,13 @@
     <string name="pd_c_delete_meta">Pasa a Copias de seguridad, así puedes recuperarla después.</string>
     <string name="pd_c_deleted">Movida a Copias de seguridad</string>
     <string name="pd_c_delete_cloud_meta">En este teléfono pasa a Copias de seguridad. Borrarla en todas partes también la quita de Steam Cloud, así que tu PC no la recuperará.</string>
+    <string name="pd_c_delete_gog_meta">En este teléfono pasa a Copias de seguridad. Borrarla en todas partes también la quita de GOG, así que tu PC no la recuperará.</string>
     <string name="pd_c_delete_here">Solo en este teléfono</string>
     <string name="pd_c_delete_everywhere">Borrar en todas partes</string>
     <string name="pd_c_deleted_everywhere">Borrada aquí y de Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Borrada aquí y de GOG</string>
     <string name="pd_c_cloud_delete_failed">Movida a Copias de seguridad. No se pudo quitar de Steam Cloud, así que puede volver.</string>
+    <string name="pd_c_gog_delete_failed">Movida a Copias de seguridad. No se pudo quitar de GOG, así que puede volver.</string>
     <string name="pd_c_backed_up">Copia hecha</string>
     <string name="pd_c_no_backups">Aún no hay copias</string>
     <string name="pd_c_restored">Restaurada como %1$s</string>

@@ -40,7 +40,11 @@ public final class CloudSyncState {
 
     /** Read the record for an instance (an empty one if there is none yet, or it is unreadable). */
     public static CloudSyncState load(String instanceName) {
-        File f = new File(AppStorage.requireSingleton().getInstanceDir(instanceName), FILE);
+        return load(new File(AppStorage.requireSingleton().getInstanceDir(instanceName), FILE));
+    }
+
+    /** The same kind of record in a file of its own (GOG's cloud keeps one per account). */
+    public static CloudSyncState load(File f) {
         Map<String, String> m = new HashMap<>();
         if (f.isFile()) {
             try (java.io.Reader r = new java.io.InputStreamReader(

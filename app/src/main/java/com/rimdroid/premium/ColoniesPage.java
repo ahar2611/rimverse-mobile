@@ -174,8 +174,8 @@ final class ColoniesPage {
         if (host.isFinishing()) return;
         list.removeAllViews();
         String n = saves.isEmpty() ? "" : c.getResources().getQuantityString(R.plurals.pd_c_count, saves.size(), saves.size());
-        // Steam Cloud runs by itself; the only sign of it is when it last caught up.
-        long synced = SteamAccount.isSignedIn(c) && CloudSync.switchedOn() ? CloudSync.lastSync(host.instance()) : 0;
+        // The clouds run by themselves; the only sign of it is when it last caught up.
+        long synced = CloudSync.on(c) ? CloudSync.lastSync(host.instance()) : 0;
         if (synced > 0) {
             String when = HomeModel.ago(synced, System.currentTimeMillis()).toLowerCase(java.util.Locale.ROOT);
             n = n.isEmpty() ? c.getString(R.string.pd_c_synced, when) : n + "  ·  " + c.getString(R.string.pd_c_synced, when);
@@ -338,7 +338,7 @@ final class ColoniesPage {
     }
 
     /**
-     * Delete: the save moves to Backups. Signed in to Steam, it can also go from Steam Cloud,
+     * Delete: the save moves to Backups. Signed in to Steam or GOG, it can also go from the cloud,
      * otherwise the next sync would bring it back (sync itself never deletes anything).
      */
     private void confirmDelete(GameInstance gi, SaveFiles.Save s) {
@@ -348,13 +348,17 @@ final class ColoniesPage {
                 ? c.getString(R.string.pd_c_delete_title_day, which, s.day)
                 : c.getString(R.string.pd_c_delete_title, which));
         sheet.icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN);
-        if (!SteamAccount.isSignedIn(c)) {
+        boolean gog = CloudSync.gog(c);
+        if (!SteamAccount.isSignedIn(c) && !gog) {
             sheet.message(c.getString(R.string.pd_c_delete_meta))
                     .confirm(c.getString(R.string.pd_c_delete), true, () -> delete(gi, s, false))
                     .show();
             return;
         }
-        sheet.message(c.getString(R.string.pd_c_delete_cloud_meta))
+        String meta = c.getString(gog ? R.string.pd_c_delete_gog_meta : R.string.pd_c_delete_cloud_meta);
+        // Signed in to both, it goes from both, and the question says so.
+        if (gog && SteamAccount.isSignedIn(c)) meta = meta.replace("GOG", "Steam Cloud + GOG");
+        sheet.message(meta)
                 .item(R.drawable.ic_pd_s_trash, c.getString(R.string.pd_c_delete_here), () -> delete(gi, s, false))
                 .danger(c.getString(R.string.pd_c_delete_everywhere), () -> delete(gi, s, true))
                 .show();
@@ -362,13 +366,15 @@ final class ColoniesPage {
 
     private void delete(GameInstance gi, SaveFiles.Save s, boolean cloudToo) {
         String name = s.file.getName();
+        boolean gog = CloudSync.gog(c);
         new Thread(() -> {
             boolean ok = SaveFiles.remove(gi, s.file);
             boolean cloud = ok && cloudToo && CloudSync.deleteFromCloud(host.getApplicationContext(), gi, name, 20_000, 120_000);
             host.runOnUiThread(() -> {
                 toast(!ok ? R.string.pd_c_failed
                         : !cloudToo ? R.string.pd_c_deleted
-                        : cloud ? R.string.pd_c_deleted_everywhere : R.string.pd_c_cloud_delete_failed);
+                        : cloud ? (gog ? R.string.pd_c_deleted_gog : R.string.pd_c_deleted_everywhere)
+                        : gog ? R.string.pd_c_gog_delete_failed : R.string.pd_c_cloud_delete_failed);
                 refresh();
                 host.refreshHome();
             });
@@ -391,6 +397,7 @@ final class ColoniesPage {
                     String name = dot > 0 ? n.substring(0, dot) : n.replace(".rws", "");
                     String from = SaveFiles.keptFrom(b);
                     if (from != null) name = c.getString(SaveFiles.FROM_CLOUD.equals(from) ? R.string.pd_c_kept_cloud
+                            : SaveFiles.FROM_GOG.equals(from) ? R.string.pd_c_kept_gog
                             : SaveFiles.FROM_MODS.equals(from) ? R.string.pd_c_kept_mods : R.string.pd_c_kept_phone, name);
                     sheet.item(R.drawable.ic_pd_s_save, name + "  ·  " + df.format(new Date(b.lastModified())), () -> new Thread(() -> {
                         File back = SaveFiles.restore(gi, b);

@@ -278,6 +278,7 @@ final class WorkshopDownload {
                     try { ModListLink.settle(app, new File(gi.getGamePath())); }
                     catch (Throwable t) { Log.w(TAG, "shared list not settled", t); }
                 }
+                ModHistory.look(gi);
                 int got = r.added.size() + r.updated.size();
                 if (got > 0 && !r.cancelled && SettingsPage.readyNotices()) {
                     com.rimdroid.DownloadKeepAliveService.ready(app, app.getString(com.rimdroid.R.string.pd_dl_mods_ready),

@@ -810,15 +810,30 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                     r -> { if (r.getResultCode() == RESULT_FIRST_USER) reportProblem(); });
 
+    /** What the player was about to do when the sign-in turned out to be missing. */
+    private Runnable afterGog;
+
     /** GOG's sign-in page from here (Store, Settings): the page it was opened from shows what is new after it. */
     private final androidx.activity.result.ActivityResultLauncher<Intent> gogPage =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), r -> {
+                Runnable then = afterGog;
+                afterGog = null;
                 if (r.getResultCode() != RESULT_OK) return;
                 say(getString(R.string.gog_login_ok), Haptics.SUCCESS);
                 showPage(page);
+                if (then != null) new Thread(() -> {
+                    com.rimdroid.GogApi.readNewest(this);   // signing out forgot it, and it says what there is to do
+                    runOnUiThread(() -> { if (!isDestroyed()) then.run(); });
+                }, "rd-gog-newest").start();
             });
 
-    void openGogSignIn() { gogPage.launch(new Intent(this, GogActivity.class)); }
+    void openGogSignIn() { openGogSignIn(null); }
+
+    /** {@code then} goes on once they are signed in. */
+    void openGogSignIn(Runnable then) {
+        afterGog = then;
+        gogPage.launch(new Intent(this, GogActivity.class));
+    }
 
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
     void openReportForm(String area) { openReportForm(area, null); }
@@ -889,9 +904,13 @@ public class PremiumActivity extends AppCompatActivity {
 
     void repairGame() {
         if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }
-        if (!SteamAccount.isSignedIn(this)) { say(getString(R.string.pd_gu_signed_out), Haptics.WARNING); return; }
-        // About 1 GB comes down before anything is replaced: say so now, not halfway through.
         GameInstance gi = homeInstance();
+        if (GameUpdate.needsGog(this, gi)) { openGogSignIn(this::repairGame); return; }
+        if (!SteamAccount.isSignedIn(this) && !GameUpdate.fromGog(this, gi)) {
+            say(getString(R.string.pd_gu_signed_out), Haptics.WARNING);
+            return;
+        }
+        // About 1 GB comes down before anything is replaced: say so now, not halfway through.
         long free = gi == null ? -1 : new File(gi.getGamePath()).getUsableSpace();
         if (free >= 0 && free < REPAIR_ROOM) {
             say(getString(R.string.pd_gu_no_room, android.text.format.Formatter.formatShortFileSize(this, free)), Haptics.WARNING);
@@ -904,7 +923,7 @@ public class PremiumActivity extends AppCompatActivity {
                 say(getString(R.string.pd_gu_notif));
             } else {
                 // No build list yet (offline since install) or the sign-in can't be read: never silent.
-                say(getString(R.string.pd_gu_cant_start), Haptics.ERROR);
+                say(getString(GameUpdate.fromGog(this, gi) ? R.string.pd_gog_offline : R.string.pd_gu_cant_start), Haptics.ERROR);
             }
         });
     }
@@ -1120,16 +1139,28 @@ public class PremiumActivity extends AppCompatActivity {
         int bottom = info.getBottom();
         int widthSpec = View.MeasureSpec.makeMeasureSpec(info.getWidth(), View.MeasureSpec.EXACTLY);
         int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        float size = sp;
         for (int lines = 2; lines >= 1; lines--) {
             title.setMaxLines(lines);
-            for (size = sp; size >= 26; size -= 2) {
+            for (float size = sp; size >= 26; size -= 2) {
                 title.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
                 info.measure(widthSpec, heightSpec);
-                if (bottom - info.getMeasuredHeight() >= clear) return;
+                if (bottom - info.getMeasuredHeight() < clear) continue;
+                if (lines == 1) oneLine(title, size);
+                return;
             }
         }
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        oneLine(title, 26);
+    }
+
+    /** On its one line the title gets smaller before it loses its end. */
+    private static void oneLine(TextView title, float sp) {
+        int avail = title.getWidth() - title.getPaddingLeft() - title.getPaddingRight();
+        String text = title.getText().toString();
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        while (sp > 16 && title.getPaint().measureText(text) > avail) {
+            sp -= 2;
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        }
     }
 
     private static StringBuilder sep(StringBuilder sb) {
@@ -1372,6 +1403,7 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         launching = true;
+        int turn = CloudSync.gameStarts();   // the sync after the last game ends now, if it still runs
         boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
         // Play turns into the start's progress pill; the game's cover carries on from it.
         morph = PlayMorph.start(this, cloud);
@@ -1381,16 +1413,18 @@ public class PremiumActivity extends AppCompatActivity {
         if (cloud) {
             // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
             // for them (SavesGate) before it first reads the saves folder, under the start cover.
-            // If Steam stops answering for 15 s (or after 3 minutes in all), play what is here.
-            SavesGate.open(app);
+            // If a cloud stops answering for 15 s (or after 85 s in all), play what is here: the mod waits up to
+            // 90 s. A save put in place after that would lie under a colony that is already being played from
+            // the old one, and the next save would go over it. The sync after the game brings the rest.
+            int gate = SavesGate.open(app);
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {
                 try {
-                    CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 180_000);
-                    if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
+                    CloudSync.Result r = CloudSync.pull(app, gi, turn, 15_000, 85_000);
+                    if (r.rejected || r.gogRejected) ui.post(() -> say(getString(r.rejected ? R.string.pd_cloud_rejected : R.string.pd_cloud_gog_rejected), Haptics.WARNING));
                 } finally {
-                    SavesGate.close(app);
+                    SavesGate.close(app, gate);
                 }
             }, "rd-cloud-pull");
             pull.start();
@@ -1415,6 +1449,7 @@ public class PremiumActivity extends AppCompatActivity {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 try { if (cloudSaves != null) cloudSaves.join(); } catch (InterruptedException e) { return; }
                 SaveBeforeMods.starting(app, gi);
+                ModHistory.look(gi);
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
@@ -1922,7 +1957,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** The instance whose saves go up to Steam Cloud once its game has closed. */
+    /** The instance whose saves go up to the cloud once its game has closed. */
     private static final String KEY_PUSH_PENDING = "pd_cloud_push_pending";
 
     /** After a game: send its newer saves up, quietly, once the game has really closed. */
@@ -1933,12 +1968,16 @@ public class PremiumActivity extends AppCompatActivity {
         sp.edit().remove(KEY_PUSH_PENDING).apply();
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null || !name.equals(gi.getName())) return;
+        int turn = CloudSync.turn();
         new Thread(() -> {
-            // Runs as long as saves keep moving; gives up after 30 s without progress.
-            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, 30_000, 15 * 60_000);
+            // Runs as long as saves keep moving; gives up after 30 s without progress, or when a game starts.
+            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, turn, 30_000, 15 * 60_000);
+            if (r.stopped && !sp.contains(KEY_PUSH_PENDING)) sp.edit().putString(KEY_PUSH_PENDING, name).apply();
             ui.post(() -> {
                 if (isFinishing()) return;
                 if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
+                else if (r.gog > 0) say(getString(R.string.pd_cloud_gog_pushed), Haptics.SUCCESS);
                 else if (r.moved > 0) say(getResources().getQuantityString(R.plurals.pd_cloud_pushed, r.moved, r.moved), Haptics.SUCCESS);
                 if (r.removed > 0) refreshHome();   // saves deleted elsewhere left: Home's colony may change
                 if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
