@@ -7,11 +7,26 @@ once, and everything else reads it.
 ## Before you start
 
 - Everything for this version is merged into `master`, and the master build is green.
-- **Launcher screens** on that `master` commit is green and says it checked (docs/launcher-screens.md).
+- **Launcher screens** on that commit is green and says it checked (docs/launcher-screens.md).
 - The Rimverse Mobile interface (the mod) has a phone-checked tag, `mod-X.Y.Z`, whose
   `About.xml` says the same `modVersion`. Only a phone-checked mod tag ships to players: the release
   build takes the newest `mod-*` tag, never the mod's `main`.
 - The last phone pass ran on a release build of this exact version (feature freeze for that pass).
+
+## A branch of its own
+
+`master` doesn't wait for a release. Once everything a version should hold is merged:
+
+1. Make the branch `claude/release-<versionName>` from `master`, e.g. `claude/release-0.4.0-beta.7`.
+   The name matters: the draft step takes no other branch.
+2. The version and the notes (steps 1 and 2 below) go onto it, with a pull request into `master`.
+3. The last checks run on that branch, and so do **Build Rimverse Mobile APK** and **Draft a
+   release**: pick the branch under "Use workflow from" in both. Other work goes on into `master`.
+4. A fix that this version needs goes into `master` as always, and is cherry-picked onto the branch.
+5. After Publish, merge the pull request, so `master` has the version and the notes.
+
+Releasing from `master` itself still works, but then nothing else may be merged between the last
+check and the release build.
 
 ## Betas first
 
@@ -41,11 +56,11 @@ reused:
 | Next betas | `0.4.1-beta.1`, ... | 411, 412, ... |
 | Next release | `0.4.1` | 420, and so on |
 
-Merge that to `master`.
+Commit that on the release's branch.
 
 ## 2. Write the release notes
 
-Add `docs/release-notes/<versionName>.md` and merge it. A beta without its own file uses the
+Add `docs/release-notes/<versionName>.md` on the same branch. A beta without its own file uses the
 notes of its version (`0.4.0-beta.2` falls back to `0.4.0.md`); give it its own file when it should
 say what changed since the last beta. The same text is the GitHub release, the
 Discord post and the app's What's new card, so:
@@ -77,15 +92,15 @@ of small fixes is too much for the release page and the Discord post.
 
 ## 3. Build the release
 
-Actions > **Build Rimverse Mobile APK** > Run workflow on `master`, with **release** ticked (leave
-debuggable off). The run's summary names the mod tag inside, e.g. `mod-0.4.0`. A release build
-fails on purpose if there is no `mod-*` tag or its `modVersion` doesn't match. The builds GitHub makes on
-every push to `master` are debuggable test builds (for `adb run-as` on our own phones): never
-publish one; the draft step refuses them anyway.
+Actions > **Build Rimverse Mobile APK** > Run workflow on the release's branch, with **release**
+ticked (leave debuggable off). The run's summary names the mod tag inside, e.g. `mod-0.4.0`. A
+release build fails on purpose if there is no `mod-*` tag or its `modVersion` doesn't match. The
+builds GitHub makes on every push to `master` are debuggable test builds (for `adb run-as` on our
+own phones): never publish one; the draft step refuses them anyway.
 
 ## 4. Make the draft
 
-Actions > **Draft a release** > Run workflow:
+Actions > **Draft a release** > Run workflow on the same branch:
 
 - `run_id`: the number at the end of the build run's address
 - `tag`: `v` + versionName, e.g. `v0.4.0-beta.1` or `v0.4.0`. A `-beta.N` tag is made a
@@ -93,10 +108,10 @@ Actions > **Draft a release** > Run workflow:
 - `title`: empty gives "Rimverse Mobile 0.4.0 beta 1" for a beta and "Rimverse Mobile 0.4.0" for a
   release
 
-It refuses a build that isn't a successful release run of `master`, isn't signed with the Rimverse
-Mobile key, is debuggable, has the wrong version, or carries the mod's `main` instead of a tag. It
-then makes a **draft** with the file `Rimverse-Mobile-<version>.apk`, its `.sha256`, and the notes
-plus the mod version and the SHA-256.
+It refuses a build that isn't a successful release run of `master` or of this version's own branch,
+isn't signed with the Rimverse Mobile key, is debuggable, has the wrong version, or carries the mod's
+`main` instead of a tag. It then makes a **draft** with the file `Rimverse-Mobile-<version>.apk`, its
+`.sha256`, and the notes plus the mod version and the SHA-256.
 
 ### Virus scan, every release (Lanney, Dec 19 and 20)
 
