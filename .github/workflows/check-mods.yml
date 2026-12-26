@@ -17,12 +17,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "upd35", script: gog, run: "51908408502", steps: "update", api: "35" }
-          - { part: "upd33", script: gog, run: "51908408502", steps: "update", api: "33" }
-          - { part: "upd37", script: gog, run: "51908408502", steps: "update", api: "37.0" }
-          - { part: "add35", script: gog, run: "51908408502", steps: "cut;whole", api: "35" }
-          - { part: "hdo", script: history, run: "51907998166", steps: "do", api: "35" }
-          - { part: "hup", script: history, run: "51907998166", steps: "looks=cs:up:1.3,zh-TW:up:1.3,ru:up:1.3,it:up:1.3,pt:up:1.3,uk:up:1.3,de:up:2.0,ja:up:1.3,en:up:1.0", api: "35" }
+          - { part: "s1", script: gog, run: "51910302318", steps: "sheets_in=de:wide:1.3,el:wide:1.3,it:wide:1.3,es:wide:1.3,ca:wide:1.3,de:up:2.0,el:up:2.0,ru:up:2.0", api: "35" }
+          - { part: "s2", script: gog, run: "51910302318", steps: "sheets_in=ru:up:1.3,fi:up:1.3,pl:up:1.3,ro:up:1.3,tr:up:1.3,fr:up:1.3,pt:up:1.3,sv:up:1.3", api: "35" }
+          - { part: "s3", script: gog, run: "51910302318", steps: "small;sheets_in=el:up:1.3,it:up:1.3,de:up:1.3,es:up:1.3,ja:up:1.3,ru:up:1.3,en:up:1.0,tr:up:1.0", api: "35" }
+          - { part: "a1", script: gog, run: "51910302318", steps: "appupd=de:wide:1.3,el:wide:1.3,it:wide:1.3,es:wide:1.3,ca:wide:1.3,ru:wide:1.3,fi:wide:1.3,pl:wide:1.3,ro:wide:1.3", api: "35" }
+          - { part: "a2", script: gog, run: "51910302318", steps: "appupd=tr:up:1.3,fr:up:1.3,pt:up:1.3,sv:up:1.3,hu:up:1.3,uk:up:1.3,ja:up:1.3,ko:up:1.3,nl:up:1.3,en:wide:1.0,en:up:1.0", api: "35" }
+          - { part: "a3", script: gog, run: "51910302318", steps: "small;appupd=de:up:1.3,el:up:1.3,it:up:1.3,fr:up:1.3,ru:up:1.3,es:up:1.3,de:up:2.0,el:up:2.0,ja:up:2.0", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

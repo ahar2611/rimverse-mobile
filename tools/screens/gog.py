@@ -587,6 +587,7 @@ class Gog(Check):
             self.seen(tag, "pill", "PremiumActivity")
             self.tap(self.w("pd_gu_pill_beta"), wait=3)
             self.seen(tag, "beta", "PremiumActivity")
+            self.fact(bool(self.sees(self.w("pd_upd_go"))), tag + ": Update is in sight")
             self.gog.rate = 4 * MB
             self.tap(self.w("pd_upd_go"), wait=5)
             self.online(False); time.sleep(9)
@@ -598,6 +599,37 @@ class Gog(Check):
                 self.tap(self.w("pd_gu_pill_failed"), wait=3)
             self.seen(tag, "expired", "PremiumActivity")
             self.gog.rate = 0
+            self.crashes(tag)
+
+    def small(self):
+        """From here on a phone 360 dp wide."""
+        self.a.density = 480
+
+    def appupd(self):
+        """The app's own update: the pill, the sheet with many notes, ready to install."""
+        notes = ["Continue with GOG downloads everything itself", "Bought an expansion? It downloads right away", "See what changed in your mods, by day",
+                 "Saves can sync with GOG Galaxy", "Loading shows how long it still takes", "Long words fit on small phones", "Steam Cloud no longer holds up the start",
+                 "Collections skip mods you already have", "A page that fails no longer closes the app", "A failed loading says what went wrong"]
+        for one in self.a.looks.split(","):
+            self.lang, way, font = one.split(":")
+            tag = "app-%s-%s-%s" % (self.lang, way, font)
+            self.new_phone()
+            self.start(wait=6); self.stop()
+            self.stand_in()
+            self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_data_ask=False, pd_played_mods_told=True, pd_low_memory_try=True,
+                       pd_upd_tag="v0.9.0-beta.7", pd_upd_url="http://10.0.2.2:9/none.apk", pd_upd_size=142000000, pd_upd_pre=True,
+                       pd_upd_last=int(time.time() * 1000), pd_upd_lines="&#10;".join(notes))
+            self.look("g", self.lang, way, font)
+            self.start(wait=8)
+            self.seen(tag, "pill", "PremiumActivity")
+            self.tap(self.w("pd_update_ready"), wait=3)
+            self.seen(tag, "sheet", "PremiumActivity")
+            self.fact(bool(self.sees(self.w("pd_upd_go"))), tag + ": Update is in sight")
+            self.stop()
+            self.app("mkdir -p cache/updates; echo made up > cache/updates/rimverse-v0.9.0-beta.7.apk")
+            self.start(wait=8)
+            self.tap(self.w("pd_upd_install_ready"), wait=3)
+            self.seen(tag, "install", "PremiumActivity")
             self.crashes(tag)
 
     def looks(self):
