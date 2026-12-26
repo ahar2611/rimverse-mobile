@@ -32,14 +32,18 @@ class UnderPlay(Gog):
             if self.sees(t):
                 self.tap(t)
         self.sh("logcat -c", check=False)
+        # The bar moves all the time while it downloads, so the screen's list can't be read then: Play's place from before.
+        play = self.wait_for(lambda: [b for t, b, _ in self.nodes() if t.strip() == "Play"], 20)
         self.tap(self.w("pd_gu_pill"), wait=3)
-        self.gog.rate = 3 * MB
+        self.gog.rate = 2 * MB
         self.tap(self.w("pd_upd_go"), wait=2)
-        self.shot_text(tag + "-1-downloading")
+        self.shot(tag + "-1-downloading")
         self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
-        self.tap("Play", wait=1)
+        self.press(play[-1])
         self.fact(bool(self.wait_for(self.alive, 40, 0.5)), tag + ": Play works while it downloads")
         self.fact(self.made()["game"] == old and not self.says("it goes in once the game is closed"), tag + ": the download is still going")
+        time.sleep(3)
+        self.sh("screencap -p /sdcard/s.png"); self.adb("pull", "/sdcard/s.png", os.path.join(self.a.out, "shots", tag + "-1b-game.png"))
         self.gog.rate = 12 * MB
         self.fact(bool(self.wait_for(lambda: self.says("it goes in once the game is closed"), 70)), tag + ": downloaded, and it waits for the game")
         time.sleep(5)
