@@ -8,9 +8,8 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
-  RUN: "51918529482"
-  OLD_RUN: "51898604155"
-  ONLY: "gog"
+  RUN: "51924730319"
+  ONLY: ""
   ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
   look:
@@ -39,10 +38,7 @@ jobs:
           gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/apk.zip"
           mkdir -p "$RUNNER_TEMP/apk" && unzip -q "$RUNNER_TEMP/apk.zip" -d "$RUNNER_TEMP/apk"
           mv "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/new.apk"
-          ID=$(gh api "repos/$REPO/actions/runs/$OLD_RUN/artifacts" --jq '[.artifacts[] | select(.name | test("^Rimverse-Mobile-.*[0-9]$"))][0].id')
-          gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/old.zip"
-          mkdir -p "$RUNNER_TEMP/oldapk" && unzip -q "$RUNNER_TEMP/old.zip" -d "$RUNNER_TEMP/oldapk"
-          mv "$RUNNER_TEMP"/oldapk/*.apk "$RUNNER_TEMP/old.apk"
+          curl -sSfL -o "$RUNNER_TEMP/old.apk" https://github.com/$REPO/releases/download/v0.4.0-beta.5/Rimverse-Mobile-0.4.0-beta.5.apk
           sha256sum "$RUNNER_TEMP/new.apk" "$RUNNER_TEMP/old.apk"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
           "$BT/aapt2" dump badging "$RUNNER_TEMP/new.apk" | grep -E "^package|native-code|debuggable" || true
