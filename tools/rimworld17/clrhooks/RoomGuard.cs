@@ -69,7 +69,8 @@ internal static class RoomGuard
     static void Do(string when, string left, Func<bool> still, bool used)
     {
         if (Interlocked.Exchange(ref asked, 1) != 0) return;
-        bool understood = AwayMemory.OnMain(() =>
+        string wrong = "this game's pictures were not understood";
+        bool understood = Ask(ref wrong, () =>
         {
             try
             {
@@ -89,7 +90,18 @@ internal static class RoomGuard
             finally { Volatile.Write(ref asked, 0); }
         });
         if (understood) return;
+        Volatile.Write(ref asked, 0);
         mode = "0";
-        HeapTidy.Log("room guard off: this game's pictures were not understood");
+        HeapTidy.Log("room guard off: " + wrong);
+    }
+
+    static bool Ask(ref string wrong, Action what)
+    {
+        try { return AwayMemory.OnMain(what); }
+        catch (Exception e)
+        {
+            wrong = (e.InnerException ?? e).Message;
+            return false;
+        }
     }
 }

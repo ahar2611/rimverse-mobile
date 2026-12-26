@@ -103,6 +103,8 @@ internal static class HeapTidy
     static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
     static long fullIndex, allocatedAtFull;   // the last collection that held the game, as Run saw it
     static bool saved;                 // what runs is a save
+    static double savedAt;             // when it was last seen writing
+    const double SaveOver = 3;         // seconds: what still runs then is a load that began with a save
     static bool cleared;               // the colony before is cleaned up already
     static long allocatedAtLoad;
     static bool sweep;
@@ -257,7 +259,8 @@ internal static class HeapTidy
                 {
                     if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; saved = cleared = false; allocatedAtLoad = GC.GetTotalAllocatedBytes(false); }
                     quiet = 0;
-                    saved |= SavingNow();
+                    if (SavingNow()) { saved = true; savedAt = now; }
+                    else if (saved && now - savedAt > SaveOver) { saved = false; loadingSince = savedAt; }
                     if (!saved)
                     {
                         RoomGuard.Load(now, now - loadingSince, stillLoading);
