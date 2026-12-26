@@ -90,7 +90,27 @@ class Gog(Check):
             self.fact(bool(self.form()), "GOG's page is there")
 
     def form(self, seconds=40):
-        return self.wait_for(lambda: (lambda f: f if len(f) >= 2 else None)([b for _, b, c in self.nodes() if c.endswith("EditText")]), seconds)
+        look = lambda: (lambda f: f if len(f) >= 2 else None)([b for _, b, c in self.nodes() if c.endswith("EditText")])
+        f = self.wait_for(look, seconds)
+        if not f and self.front().endswith("GogActivity"):
+            # Now and then the looker gets no list of what a web page shows, though it is there: a fresh look helps.
+            self.facts.append("     (the page's list was empty: looked once more)")
+            self.sh("input keyevent KEYCODE_HOME"); time.sleep(1.5)
+            self.start(wait=3)
+            f = self.wait_for(look, 20)
+        return f
+
+    def keyboards(self, on):
+        """Korean, Japanese and Chinese keyboards turn typed letters into their own signs: off for those."""
+        if on == getattr(self, "keys_on", True):
+            return
+        if not on:
+            self.keys = self.sh("ime list -s", check=False).split()
+        for k in self.keys:
+            self.sh("ime %s %s" % ("enable" if on else "disable", k), check=False)
+        if on and self.keys:
+            self.sh("ime set " + self.keys[0], check=False)
+        self.keys_on = on
 
     def sign_in(self, who, tag=None):
         """Types on GOG's page like a player."""
@@ -391,6 +411,7 @@ class Gog(Check):
             self.app("mkdir -p files; printf http://10.0.2.2:%d > files/gog-test.txt" % fakegog.PORT)
             self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_data_ask=False, pd_played_mods_told=True, pd_low_memory_try=True)
             self.look("g", self.lang, way, font)
+            self.keyboards(self.lang[:2] not in ("ko", "ja", "zh"))
             self.one_screen(tag, "welcome", expect="WelcomeActivity")
             self.start(PAGE, wait=1)
             self.form()
