@@ -2,16 +2,21 @@
 // imgui_draw.cpp): two atlases, fonts with fallbacks behind them, made and removed 3,000 times in random order, the way
 // the game does it (it keeps its files and may move them). Wrong is: more than one copy of a file, a file that is gone
 // while a font still uses it, other data than the file, memory left over. With RIMVERSE_FONT_FOLDER set to the folder the
-// three files are in they count as the phone's own: then there must be no copy at all, only the files themselves.
+// three files are in they count as the phone's own: then there must be no copy at all, only the files themselves. With
+// FONTS_LAST=1 the three come mapped and announced, as from our mod: they must be used at exactly that place.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <fcntl.h>
+#include <sys/mman.h>
 #include <map>
 #include <vector>
 #include "imgui.h"
 #include "imgui_internal.h"
 
 #define NEED(x) do { if (!(x)) { printf("WRONG: %s (line %d)\n", #x, __LINE__); exit(1); } } while (0)
+
+extern "C" void rimverse_lasting_font_file(const void* data, int size);
 
 static std::map<void*, size_t> g_held;
 static size_t g_bytes, g_big, g_size[3];   // g_big: only pieces as big as one of the files
@@ -47,11 +52,17 @@ static int mapped(char** paths) {
 }
 
 int main(int argc, char** argv) {
-    const bool phone = getenv("RIMVERSE_FONT_FOLDER") != nullptr;
+    const bool last = getenv("FONTS_LAST") != nullptr, phone = last || getenv("RIMVERSE_FONT_FOLDER") != nullptr;
     NEED(argc == 4);
     std::vector<char> files[3] = { load(argv[1]), load(argv[2]), load(argv[3]) };
     size_t all = 0;
     for (int k = 0; k < 3; k++) { NEED(files[k].size() > 100000); all += g_size[k] = files[k].size(); }
+    void* place[3] = {};
+    for (int k = 0; last && k < 3; k++) {
+        place[k] = mmap(nullptr, files[k].size(), PROT_READ, MAP_SHARED, open(argv[k + 1], O_RDONLY), 0);
+        NEED(place[k] != MAP_FAILED);
+        rimverse_lasting_font_file(place[k], (int)files[k].size());
+    }
     ImGui::SetAllocatorFunctions(take, drop);
     ImGuiContext* c = ImGui::CreateContext();
     {
@@ -74,7 +85,7 @@ int main(int argc, char** argv) {
                     ImFontConfig cfg;
                     cfg.FontDataOwnedByAtlas = false;
                     cfg.MergeMode = k > 0;
-                    ImFont* f = atlas[a]->AddFontFromMemoryTTF(moved.data(), (int)moved.size(), 12.0f + rand() % 20, &cfg);
+                    ImFont* f = atlas[a]->AddFontFromMemoryTTF(last ? place[k] : moved.data(), (int)moved.size(), 12.0f + rand() % 20, &cfg);
                     NEED(f && (k == 0 || f == made));
                     made = f;
                 }
@@ -84,16 +95,16 @@ int main(int argc, char** argv) {
             for (auto& list : fonts) for (ImFont* f : list) for (ImFontConfig* s : f->Sources) {
                 size_t k = 0;
                 while (k < 3 && (size_t)s->FontDataSize != files[k].size()) k++;
-                NEED(k < 3 && g_held.count(s->FontData) == !phone && (step % 50 || !memcmp(s->FontData, files[k].data(), files[k].size())));
+                NEED(k < 3 && (!last || s->FontData == place[k]) && g_held.count(s->FontData) == !phone && (step % 50 || !memcmp(s->FontData, files[k].data(), files[k].size())));
             }
             if (g_big - before > most) most = g_big - before;
             NEED(any || g_big == before);
-            if (step % 50 == 0) NEED(mapped(argv) == (phone && any ? 3 : 0));
+            if (step % 50 == 0) NEED(mapped(argv) == (last || (phone && any) ? 3 : 0));
         }
         printf("%zu kB of font files, at most %zu kB held for up to 26 fonts\n", all >> 10, most >> 10);
         NEED(most == (phone ? 0 : all));
         for (auto* a : atlas) IM_DELETE(a);   // with fonts still in it
-        NEED(g_big == before && mapped(argv) == 0);
+        NEED(g_big == before && mapped(argv) == (last ? 3 : 0));
     }
     ImGui::DestroyContext(c);
     NEED(g_held.empty() && !g_bytes);

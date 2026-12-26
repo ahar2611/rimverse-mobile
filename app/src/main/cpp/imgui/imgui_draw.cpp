@@ -3018,6 +3018,8 @@ bool ImFontAtlas::Build()
 //
 // The fallbacks are the phone's own fonts, and those lie in its storage as files anyway. Such a file is used where it is
 // instead of being copied: it takes none of the game's memory, and the phone drops and reads its pages as it likes.
+// Our mod maps those files itself, so that the engine has no copy either, and tells us so with rimverse_lasting_font_file():
+// such data is used where it is, without a look at its bytes.
 // RIMVERSE_FONT_COPIES=2 copies them too. RIMVERSE_FONT_FOLDER=/a/folder is looked at first (tests).
 struct ImSharedFontFile { void* Data; int Size; int Users; bool OnPhone; };
 static ImSharedFontFile             GSharedFontFiles[64];   // Plain memory: nothing to tear down while the app closes.
@@ -3058,6 +3060,18 @@ static void* ImPhoneFontFile(const void* data, int size)
     return NULL;
 }
 
+// This font file never changes and is never taken away: its memory is a file's.
+extern "C" __attribute__((visibility("default"))) void rimverse_lasting_font_file(const void* data, int size)
+{
+    std::lock_guard<std::mutex> lock(GSharedFontFilesLock);
+    for (ImSharedFontFile& f : GSharedFontFiles)
+        if (f.Users == 0)
+        {
+            f = { const_cast<void*>(data), size, 1, true }; // This one user stays, so nobody unmaps it.
+            return;
+        }
+}
+
 static void* ImSharedFontFileUse(const void* data, int size)
 {
     static const char* const copies = getenv("RIMVERSE_FONT_COPIES");
@@ -3072,7 +3086,7 @@ static void* ImSharedFontFileUse(const void* data, int size)
             if (unused == NULL)
                 unused = &f;
         }
-        else if (f.Size == size && memcmp(f.Data, data, (size_t)size) == 0)
+        else if (f.Size == size && (f.Data == data || memcmp(f.Data, data, (size_t)size) == 0))
         {
             f.Users++;
             return f.Data;
