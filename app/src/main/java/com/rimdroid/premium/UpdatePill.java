@@ -2,8 +2,9 @@ package com.rimdroid.premium;
 
 import android.text.format.Formatter;
 import android.view.Gravity;
+import android.util.TypedValue;
 import android.view.View;
-import android.widget.FrameLayout;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,17 +20,27 @@ final class UpdatePill {
     private final PremiumActivity host;
     private final View pill;
     private final TextView pillText;
+    /** The app's icon and name, on the same line. */
+    private final View brand, icon, name;
+    private final float textSize;
     private boolean home = true;
     private Sheet sheet;
-    private FrameLayout actions;
-    private TextView progressText;
-    private View progressFill;
+    private UpdateFooter footer;
     private int shownState = -1;
 
     UpdatePill(PremiumActivity host) {
         this.host = host;
         pill = host.findViewById(R.id.pd_update);
         pillText = host.findViewById(R.id.pd_update_text);
+        brand = host.findViewById(R.id.pd_brand);
+        icon = host.findViewById(R.id.pd_brand_icon);
+        name = host.findViewById(R.id.pd_brand_name);
+        textSize = pillText != null ? pillText.getTextSize() : 0;
+        if (pillText != null) PdUi.oneLine(pillText);
+        if (pill != null) pill.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            makeRoom();
+            if (l != ol || r != or) v.post(this::fit);
+        });
         game = new GameUpdateSheet(host, this::changed);
         if (pill != null) pill.setOnClickListener(v -> {
             if (appUpdate() != null) openSheet(); else game.open();
@@ -71,9 +82,34 @@ final class UpdatePill {
         }
         pill.setVisibility(show ? View.VISIBLE : View.GONE);
         if (pillText != null) pillText.setText(pillLabel());
+        fit();
+        makeRoom();
         // The dot takes the picked world's accent.
         if (pill instanceof android.view.ViewGroup && ((android.view.ViewGroup) pill).getChildCount() > 0)
             ((android.view.ViewGroup) pill).getChildAt(0).setBackgroundTintList(android.content.res.ColorStateList.valueOf(PdUi.AMBER));
+    }
+
+    /** Between the app's icon and the Thrumbo: long words get smaller before they lose their end. */
+    private void fit() {
+        if (pillText == null || icon == null || brand == null || !(pill.getParent() instanceof ViewGroup)) return;
+        int line = ((ViewGroup) pill.getParent()).getWidth();
+        if (line == 0 || icon.getRight() == 0) return;   // not laid out yet: the layout asks again
+        int room = line - ((ViewGroup.MarginLayoutParams) pill.getLayoutParams()).getMarginEnd()
+                - brand.getLeft() - icon.getRight() - dp(10 + 7 + 10) - pill.getPaddingLeft() - pill.getPaddingRight();
+        android.text.TextPaint p = new android.text.TextPaint(pillText.getPaint());
+        p.setTextSize(textSize);
+        float need = p.measureText(pillText.getText().toString());
+        float size = need <= room ? textSize : Math.max(Math.min(dp(11), textSize), textSize * 0.99f * room / need);
+        if (Math.abs(size - pillText.getTextSize()) >= 0.5f) pillText.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+        if (pillText.getMaxWidth() != room) pillText.setMaxWidth(room);
+    }
+
+    /** The app's name goes while the pill needs its place (large text, long words); the icon stays. */
+    private void makeRoom() {
+        if (name == null || brand == null) return;
+        boolean covered = pill.getVisibility() == View.VISIBLE && pill.getWidth() > 0
+                && pill.getLeft() < brand.getLeft() + name.getRight() + dp(8);
+        name.setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
     }
 
     private CharSequence pillLabel() {
@@ -97,7 +133,7 @@ final class UpdatePill {
         if (host.isFinishing() || host.isDestroyed()) return;
         game.changed();
         refresh(home);
-        if (sheet == null || actions == null) return;
+        if (sheet == null || footer == null) return;
         int s = AppUpdate.state();
         if (AppUpdate.known() == null) { sheet.dismiss(); return; }
         if (s != shownState) showActions(s);
@@ -107,8 +143,6 @@ final class UpdatePill {
     void openSheet() {
         AppUpdate.Release r = AppUpdate.known();
         if (r == null) { refresh(home); return; }
-        LinearLayout body = new LinearLayout(host);
-        body.setOrientation(LinearLayout.VERTICAL);
         LinearLayout notes = new LinearLayout(host);
         notes.setOrientation(LinearLayout.VERTICAL);
         notes.setPadding(dp(4), 0, dp(4), 0);
@@ -126,27 +160,25 @@ final class UpdatePill {
             li.addView(t, tlp);
             notes.addView(li);
         }
-        if (notes.getChildCount() > 0) body.addView(notes);
-        actions = new FrameLayout(host);
-        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-1, -2);
-        al.topMargin = dp(notes.getChildCount() > 0 ? 16 : 4);
-        body.addView(actions, al);
+        footer = new UpdateFooter(host);
 
         String size = r.size > 0 ? Formatter.formatShortFileSize(host, r.size) : null;
         CharSequence meta = size != null ? host.getString(R.string.pd_upd_meta, size) : host.getString(R.string.pd_upd_meta_plain);
         sheet = new Sheet(host, host.getString(r.beta ? R.string.pd_upd_title_beta : R.string.pd_upd_title, r.version()))
                 .message(meta)
                 .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
-                .content(body);
+                .footer(footer);
+        if (notes.getChildCount() > 0) sheet.content(notes);
+        if (PdUi.bigText(host)) sheet.wide();
         shownState = -1;
         showActions(AppUpdate.state());
         sheet.show();
         Sheet mine = sheet;
         // Put away (Later, a tap outside, a pull down): a download carries on, the pill shows it.
-        actions.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+        footer.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) {}
             @Override public void onViewDetachedFromWindow(View v) {
-                if (sheet == mine) { sheet = null; actions = null; progressText = null; progressFill = null; }
+                if (sheet == mine) { sheet = null; footer = null; }
             }
         });
     }
@@ -154,72 +186,37 @@ final class UpdatePill {
     /** The sheet's bottom: Later and Update, the download's bar, or Install. */
     private void showActions(int s) {
         shownState = s;
-        actions.removeAllViews();
-        int h = dp(52);
         if (s == AppUpdate.DOWNLOADING) {
-            FrameLayout bar = new FrameLayout(host);
-            bar.setBackground(PdUi.rounded(0x14FFFFFF, 0x1FFFFFFF, host, PdUi.BUTTON_RADIUS));
-            progressText = PdUi.oneLine(PdUi.text(host, progressLabel(), 15, 600, PdUi.TEXT));
-            progressText.setGravity(Gravity.CENTER);
-            bar.addView(progressText, new FrameLayout.LayoutParams(-1, -1));
-            View track = new View(host);
-            track.setBackground(PdUi.rounded(0x1FFFFFFF, 0, host, 2));
-            FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, dp(3), Gravity.BOTTOM);
-            tl.setMargins(dp(20), 0, dp(20), dp(10));
-            bar.addView(track, tl);
-            progressFill = new View(host);
-            progressFill.setBackground(PdUi.rounded(0xFFF3EFE6, 0, host, 2));
-            progressFill.setPivotX(0);
-            progressFill.setScaleX(0f);
-            bar.addView(progressFill, new FrameLayout.LayoutParams(tl));
-            actions.addView(bar, new FrameLayout.LayoutParams(-1, h));
+            footer.bar();
             setProgress(false);
         } else if (s == AppUpdate.READY) {
             LinearLayout col = new LinearLayout(host);
             col.setOrientation(LinearLayout.VERTICAL);
-            TextView install = cream(PdUi.primaryButton(host, host.getString(R.string.pd_install), v -> {
+            TextView install = PdUi.fitOneLine(UpdateFooter.cream(PdUi.primaryButton(host, host.getString(R.string.pd_install), v -> {
                 if (!AppUpdate.install(host)) host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR);
-            }));
-            col.addView(install, new LinearLayout.LayoutParams(-1, h));
+            })));
+            col.addView(install, new LinearLayout.LayoutParams(-1, dp(52)));
             TextView hint = PdUi.text(host, host.getString(R.string.pd_upd_install_hint), 12.5f, 400, PdUi.MUTED);
             hint.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
             hl.topMargin = dp(10);
             col.addView(hint, hl);
-            actions.addView(col, new FrameLayout.LayoutParams(-1, -2));
+            footer.show(col);
             fadeIn(col);
         } else {
-            LinearLayout row = new LinearLayout(host);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            TextView later = PdUi.ghostButton(host, host.getString(R.string.pd_upd_later), v -> { if (sheet != null) sheet.dismiss(); });
-            row.addView(later, new LinearLayout.LayoutParams(0, h, 1f));
-            TextView go = cream(PdUi.primaryButton(host, host.getString(R.string.pd_upd_go),
-                    v -> {
+            footer.choose(PdUi.ghostButton(host, host.getString(R.string.pd_upd_later), v -> { if (sheet != null) sheet.dismiss(); }),
+                    PdUi.primaryButton(host, host.getString(R.string.pd_upd_go), v -> {
                         // Over mobile data a big update asks first (L11); waiting closes the sheet.
                         AppUpdate.Release known = AppUpdate.known();
                         long bytes = known != null ? known.size : -1;
                         DataGuard.check(host, bytes, () -> AppUpdate.download(host,
                                 () -> host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR)));
                     }));
-            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, h, 1f);
-            gl.setMarginStart(dp(10));
-            row.addView(go, gl);
-            actions.addView(row, new FrameLayout.LayoutParams(-1, -2));
         }
     }
 
     private void setProgress(boolean animate) {
-        if (progressText != null) progressText.setText(progressLabel());
-        if (progressFill == null) return;
-        float f = AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f;
-        progressFill.animate().cancel();
-        if (animate) Motion.spring(progressFill, Motion.SMOOTH).scaleX(f).start();
-        else progressFill.setScaleX(f);
-    }
-
-    private TextView cream(TextView b) {
-        b.setBackground(PdUi.pressable(host, PdUi.rounded(0xFFF3EFE6, 0, host, PdUi.BUTTON_RADIUS), PdUi.BUTTON_RADIUS));
-        return b;
+        footer.progress(progressLabel(), AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f, animate);
     }
 
     private static void fadeIn(View v) {

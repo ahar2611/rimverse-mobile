@@ -572,7 +572,7 @@
     <string name="pd_gu_meta_beta">La build la plus récente de Steam, pas encore testée avec Rimverse. Tu l\'as en premier parce que Recevoir les bêtas est activé. Quelques centaines de Mo, plus avec les extensions.</string>
     <string name="pd_gu_meta_beta_gog">La build la plus récente de GOG, pas encore testée avec Rimverse. Tu l\'as en premier parce que Recevoir les bêtas est activé. Quelques centaines de Mo, plus avec les extensions.</string>
     <string name="pd_gu_beta_note">Si quelque chose casse, signale-le depuis les Paramètres. Tous les autres restent sur la %1$s jusqu\'à ce que les joueurs bêta confirment celle-ci.</string>
-    <string name="pd_gu_pill_progress">Mise à jour de RimWorld · %1$d%%</string>
+    <string name="pd_gu_pill_progress">Mise à jour du jeu · %1$d%%</string>
     <string name="pd_gu_pill_installing">Mise en place de RimWorld</string>
     <string name="pd_gu_pill_failed">Mise à jour du jeu arrêtée</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
@@ -1788,7 +1788,7 @@
     <string name="pd_upd_meta_plain">Tes colonies et paramètres restent</string>
     <string name="pd_upd_later">Plus tard</string>
     <string name="pd_upd_go">Mettre à jour</string>
-    <string name="pd_upd_downloading">Téléchargement : %1$d sur %2$d Mo</string>
+    <string name="pd_upd_downloading">Téléchargé : %1$d sur %2$d Mo</string>
     <string name="pd_upd_downloading_plain">Téléchargement</string>
     <string name="pd_upd_install_ready">Prêt à installer</string>
     <string name="pd_upd_install_hint">Android te demandera de confirmer la mise à jour.</string>

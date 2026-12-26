@@ -1,8 +1,6 @@
 package com.rimdroid.premium;
 
-import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,9 +17,7 @@ final class GameUpdateSheet {
     private final PremiumActivity host;
     private final Runnable changed;
     private Sheet sheet;
-    private FrameLayout actions;
-    private TextView progressText;
-    private View progressFill;
+    private UpdateFooter footer;
     private GameUpdate.State shown;
     /** What the open sheet offers. */
     private boolean beta;
@@ -65,7 +61,7 @@ final class GameUpdateSheet {
             host.say(host.getString(R.string.pd_gu_done, v), Haptics.SUCCESS);
             return;
         }
-        if (sheet == null || actions == null) return;
+        if (sheet == null || footer == null) return;
         if (u.state() != shown) {
             // It stopped while the sheet is open (or goes on after that): the sheet says so, not only the button.
             boolean failed = u.state() == GameUpdate.State.FAILED;
@@ -100,27 +96,22 @@ final class GameUpdateSheet {
             if (steam != null) note(notes, steam);
         }
 
-        LinearLayout body = new LinearLayout(host);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.addView(notes);
-        actions = new FrameLayout(host);
-        LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-1, -2);
-        al.topMargin = dp(16);
-        body.addView(actions, al);
-
+        footer = new UpdateFooter(host);
         sheet = new Sheet(host, title(failed))
                 .message(message(failed))
                 .icon(R.drawable.ic_pd_s_download, tint(failed))
-                .content(body);
+                .content(notes)
+                .footer(footer);
+        if (PdUi.bigText(host)) sheet.wide();
         shown = null;
         showActions(u.state());
         sheet.show();
         Sheet mine = sheet;
         // Put away: the update carries on, the pill shows it.
-        actions.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+        footer.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) {}
             @Override public void onViewDetachedFromWindow(View v) {
-                if (sheet == mine) { sheet = null; actions = null; progressText = null; progressFill = null; }
+                if (sheet == mine) { sheet = null; footer = null; }
             }
         });
     }
@@ -156,44 +147,18 @@ final class GameUpdateSheet {
 
     private void showActions(GameUpdate.State s) {
         shown = s;
-        actions.removeAllViews();
-        int h = dp(52);
         if (s == GameUpdate.State.DOWNLOADING || s == GameUpdate.State.INSTALLING) {
-            FrameLayout bar = new FrameLayout(host);
-            bar.setBackground(PdUi.rounded(0x14FFFFFF, 0x1FFFFFFF, host, PdUi.BUTTON_RADIUS));
-            progressText = PdUi.oneLine(PdUi.text(host, progressLabel(), 15, 600, PdUi.TEXT));
-            progressText.setGravity(Gravity.CENTER);
-            bar.addView(progressText, new FrameLayout.LayoutParams(-1, -1));
-            View track = new View(host);
-            track.setBackground(PdUi.rounded(0x1FFFFFFF, 0, host, 2));
-            FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, dp(3), Gravity.BOTTOM);
-            tl.setMargins(dp(20), 0, dp(20), dp(10));
-            bar.addView(track, tl);
-            progressFill = new View(host);
-            progressFill.setBackground(PdUi.rounded(0xFFF3EFE6, 0, host, 2));
-            progressFill.setPivotX(0);
-            progressFill.setScaleX(0f);
-            bar.addView(progressFill, new FrameLayout.LayoutParams(tl));
-            actions.addView(bar, new FrameLayout.LayoutParams(-1, h));
+            footer.bar();
             setProgress(false);
-        } else {
-            LinearLayout row = new LinearLayout(host);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            TextView later = PdUi.ghostButton(host, host.getString(R.string.pd_upd_later), v -> {
-                GameUpdate.get().reset();
-                if (sheet != null) sheet.dismiss();
-                changed.run();
-            });
-            row.addView(later, new LinearLayout.LayoutParams(0, h, 1f));
-            boolean failed = s == GameUpdate.State.FAILED;
-            TextView go = PdUi.primaryButton(host, host.getString(!failed ? R.string.pd_upd_go
-                    : signInAgain() ? R.string.pd_w_sign_in : R.string.pd_gu_retry), v -> go());
-            go.setBackground(PdUi.pressable(host, PdUi.rounded(0xFFF3EFE6, 0, host, PdUi.BUTTON_RADIUS), PdUi.BUTTON_RADIUS));
-            LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, h, 1f);
-            gl.setMarginStart(dp(10));
-            row.addView(go, gl);
-            actions.addView(row, new FrameLayout.LayoutParams(-1, -2));
+            return;
         }
+        boolean failed = s == GameUpdate.State.FAILED;
+        footer.choose(PdUi.ghostButton(host, host.getString(R.string.pd_upd_later), v -> {
+            GameUpdate.get().reset();
+            if (sheet != null) sheet.dismiss();
+            changed.run();
+        }), PdUi.primaryButton(host, host.getString(!failed ? R.string.pd_upd_go
+                : signInAgain() ? R.string.pd_w_sign_in : R.string.pd_gu_retry), v -> go()));
     }
 
     private void go() {
@@ -243,13 +208,8 @@ final class GameUpdateSheet {
     }
 
     private void setProgress(boolean animate) {
-        if (progressText != null) progressText.setText(progressLabel());
-        if (progressFill == null) return;
         GameUpdate u = GameUpdate.get();
-        float f = u.state() == GameUpdate.State.INSTALLING ? 1f : u.percent() / 100f;
-        progressFill.animate().cancel();
-        if (animate) Motion.spring(progressFill, Motion.SMOOTH).scaleX(f).start();
-        else progressFill.setScaleX(f);
+        footer.progress(progressLabel(), u.state() == GameUpdate.State.INSTALLING ? 1f : u.percent() / 100f, animate);
     }
 
     private int dp(float v) { return PdUi.dp(host, v); }
