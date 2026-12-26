@@ -6,7 +6,8 @@ quarter to a third of its memory is available while its compressed memory is ful
 colony kept 150 MB that way, on a player's phone 780 MB were taken for 390 MB of objects.
 
 rimverse_gc_hand_back(1), called by the app while the phone runs short (clrhooks/HeapTidy.cs), makes every collection hand
-back the big blocks that are empty, and the empty insides of big blocks that are partly in use. 0 = as before.
+back the big blocks that are empty, and the gaps of 128 KB and more in blocks that are partly in use, also between big objects,
+which .NET never does. 0 = as before.
 
 It calls madvise(MADV_DONTNEED) itself: .NET's own VirtualReset may leave the pages where they are until the system asks.
 
@@ -41,6 +42,15 @@ It calls madvise(MADV_DONTNEED) itself: .NET's own VirtualReset may leave the pa
  
          decommit_step (decommit_step_milliseconds);
      }
+@@ -36140,7 +36145,7 @@
+         assert (size >= Align (min_obj_size));
+         make_unused_array (gap_start, size,
+                           (!settings.concurrent && (gen != youngest_generation)),
+-                          (gen->gen_num == max_generation));
++                          ((gen->gen_num == max_generation) || (g_handBackFreed && (gen->gen_num > max_generation))));
+         dprintf (3, ("fr: [%zx, %zx[", (size_t)gap_start, (size_t)gap_start+size));
+ 
+         if ((size >= min_free_list))
 @@ -45986,7 +45991,12 @@
          size_t size = align_lower_page ((size_t)o + sizeo - size_to_skip - plug_skew) - page_start;
          // Note we need to compensate for an OS bug here. This bug would cause the MEM_RESET to fail
