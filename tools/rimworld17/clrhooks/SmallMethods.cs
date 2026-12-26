@@ -73,34 +73,45 @@ internal static unsafe class SmallMethods
     /// <summary>For every library .NET loads.</summary>
     public static void Loaded(Assembly a, string name)
     {
-        if (wanted == null || a.IsDynamic) return;
-        if (name == Ours) { Finish(); return; }
+        Dictionary<string, Library> open = wanted;   // another thread may close it meanwhile
+        if (open == null || a.IsDynamic) return;
+        if (name == Ours) { Finish(open); return; }
         Library l;
-        lock (wanted) { if (!wanted.TryGetValue(name, out l)) return; }
+        lock (open) { if (!open.TryGetValue(name, out l)) return; }
         if (l.mod) { lock (mods) mods.Add(a); return; }
-        lock (wanted) { if (!wanted.Remove(name)) return; }
+        lock (open) { if (!open.Remove(name)) return; }
         // On a thread of its own: looking up a method loads its class, and the game goes on loading meanwhile.
         var t = new Thread(() => Mark(a, l)) { IsBackground = true, Name = "rd-small" };
         lock (busy) busy.Add(t);
         t.Start();
     }
 
-    /// <summary>Our mod is the last one to be loaded, and none has run yet: now the mods' own methods, whose libraries can see each other now.</summary>
-    static void Finish()
+    /// <summary>
+    /// Our mod is the last one to be loaded, and none has run yet: now the mods' own methods, whose libraries can see each other now. Should somebody have put
+    /// a mod behind ours, that one's methods stay unmarked, and our mod rewrites their callers as it did before all this.
+    /// </summary>
+    static void Finish(Dictionary<string, Library> open)
     {
         try
         {
             Thread[] wait;
             lock (busy) wait = busy.ToArray();
-            // They were done long ago. Never without a limit: this runs inside .NET's own load of our mod.
-            foreach (Thread t in wait) t.Join(2000);
+            // They were done long ago. Never without a limit, one for all of them: this runs inside .NET's own load of our mod.
+            long until = Environment.TickCount64 + 2000;
+            foreach (Thread t in wait) t.Join((int)Math.Max(0, until - Environment.TickCount64));
             Assembly[] all;
             lock (mods) all = mods.ToArray();
             foreach (Assembly a in all)
-                if (wanted.TryGetValue(a.GetName().Name, out Library l)) Mark(a, l);
+            {
+                Library l;
+                lock (open) { if (!open.TryGetValue(a.GetName().Name, out l)) continue; }
+                Mark(a, l);
+            }
             wanted = null;
-            AppContext.SetData(Data, marked);
-            log(4, "small methods: " + marked.Count + " that mods changed in the last start are never built in"
+            HashSet<IntPtr> done;
+            lock (marked) done = new HashSet<IntPtr>(marked);   // a copy: a thread that wasn't done in time goes on
+            AppContext.SetData(Data, done);
+            log(4, "small methods: " + done.Count + " that mods changed in the last start are never built in"
                 + (left > 0 ? ", " + left + " no longer there" : "") + ", " + (ticks * 1000 / System.Diagnostics.Stopwatch.Frequency) + " ms");
         }
         catch (Exception e) { log(5, "small methods: " + e.Message); }
