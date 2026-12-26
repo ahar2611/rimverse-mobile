@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (αποδοχή)</item>
         <item>B — Escape (πίσω)</item>
-        <item>X — Χτίσιμο (κράτα: εντολές)</item>
+        <item>X — Tab (μενού κατασκευής)</item>
         <item>Y — Space (παύση)</item>
         <item>LB — Σμίκρυνση</item>
         <item>RB — Μεγέθυνση</item>
-        <item>Select — Επιστράτευση</item>
+        <item>Select — Escape (πίσω)</item>
         <item>Start — Escape (πίσω)</item>
-        <item>L3 — Νεότερο γράμμα</item>
+        <item>L3 — Q (περιστροφή)</item>
         <item>R3 — Shift (πολλαπλή επιλογή)</item>
     </string-array>
     <string name="engine_label">Μηχανή</string>

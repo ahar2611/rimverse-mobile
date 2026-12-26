@@ -864,15 +864,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // A physical controller drives the on-screen controls' cursor and keys, as on the 1.6 engines
         // (GamepadHandler); 1.7 had no gamepad at all. Sticks and triggers come as generic motion to
         // the focused view only, so the surface takes focus.
-        gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls, new com.rimdroid.input.GamepadHandler.Mod() {
-            @Override public void act(int action) { try { nativePushAction(action); } catch (UnsatisfiedLinkError ignored) {} }
-            @Override public boolean back() {
-                if ((safeModFlags() & MOD_FLAG_BACK_HANDLER) == 0) return false;
-                handleBackPress();
-                return true;
-            }
-            @Override public boolean placing() { int m = placingMode() & 3; return m == 1 || m == 2; }
-        });
+        gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls);
         surface.setFocusable(true);
         surface.setFocusableInTouchMode(true);
         // No grey focus highlight over the picture after a hardware key press (the theme says so too).

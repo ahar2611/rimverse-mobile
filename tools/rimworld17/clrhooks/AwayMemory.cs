@@ -47,8 +47,17 @@ internal static class AwayMemory
 
     public static bool On => mode != "0";
 
-    /// <summary>Less than a third of the phone's memory can still be had, as Android counts it.</summary>
-    public static bool Wanted() { Read(out Memory m); return mode == "1" || m.Total > 0 && m.Available * 3 < m.Total; }
+    public static bool Wanted() { return mode == "1" || Short(out _); }
+
+    /// <summary>The phone runs short: under a third of its memory can still be had, as Android counts it, or under two
+    /// thirds together with the compressed memory that is left. Players' phones with 4 GB (moto g 5G, OPPO A38 class,
+    /// 2026-12-26) said "1000 MB free" all the time while compressed memory was full, and then closed the game.</summary>
+    public static bool Short(out string left)
+    {
+        Read(out Memory m);
+        left = m.Available + " MB free and " + m.SwapFree + " MB of compressed memory left";
+        return m.Total > 0 && (m.Available * 3 < m.Total || m.SwapTotal > 0 && (m.Available + m.SwapFree) * 3 < m.Total * 2);
+    }
 
     struct Memory { public long Total, Available, SwapTotal, SwapFree; }
 

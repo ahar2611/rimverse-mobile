@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (potvrdit)</item>
         <item>B — Escape (zpět)</item>
-        <item>X — Stavba (podržet: rozkazy)</item>
+        <item>X — Tab (menu stavby)</item>
         <item>Y — Space (pauza)</item>
         <item>LB — Oddálit</item>
         <item>RB — Přiblížit</item>
-        <item>Select — Do boje</item>
+        <item>Select — Escape (zpět)</item>
         <item>Start — Escape (zpět)</item>
-        <item>L3 — Nejnovější dopis</item>
+        <item>L3 — Q (otočit)</item>
         <item>R3 — Shift (výběr více)</item>
     </string-array>
     <string name="engine_label">Engine</string>

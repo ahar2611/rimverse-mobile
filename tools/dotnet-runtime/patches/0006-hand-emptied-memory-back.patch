@@ -1,0 +1,100 @@
+Hand emptied memory back while the phone runs short
+
+A collection that empties big blocks keeps them for the next need. They go back to the system only after several full
+collections, or at once when 90% of the machine's memory is in use. A phone with 4 GB never looks like that: it says that a
+quarter to a third of its memory is available while its compressed memory is full, and then closes the game. Loading a
+colony kept 150 MB that way, on a player's phone 780 MB were taken for 390 MB of objects.
+
+rimverse_gc_hand_back(1), called by the app while the phone runs short (clrhooks/HeapTidy.cs), makes every collection hand
+back the big blocks that are empty, and the empty insides of big blocks that are partly in use. 0 = as before.
+
+The second part never worked on Linux before 5.18: two advices to the kernel were added up as if they were flags.
+
+--- a/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
++++ b/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
+@@ -1,4 +1,5 @@
+ ; Unix hosting API
++rimverse_gc_hand_back
+ coreclr_create_delegate
+ coreclr_execute_assembly
+ coreclr_initialize
+--- a/src/coreclr/gc/gc.cpp
++++ b/src/coreclr/gc/gc.cpp
+@@ -55,6 +55,8 @@
+ #include "gcimpl.h"
+ #include "gcpriv.h"
+ 
++extern int g_handBackFreed; // gccommon.cpp
++
+ #ifdef TARGET_AMD64
+ #define USE_VXSORT
+ #else
+@@ -13539,7 +13541,7 @@
+     size_t total_basic_free_regions = total_num_free_regions[basic_free_region] + surplus_regions[basic_free_region].get_num_free_regions();
+     total_budget_in_region_units[basic_free_region] = compute_basic_region_budgets(heap_budget_in_region_units[basic_free_region], min_heap_budget_in_region_units[basic_free_region], total_basic_free_regions);
+ 
+-    bool aggressive_decommit_large_p = joined_last_gc_before_oom || dt_high_memory_load_p() || near_heap_hard_limit_p();
++    bool aggressive_decommit_large_p = joined_last_gc_before_oom || dt_high_memory_load_p() || near_heap_hard_limit_p() || g_handBackFreed;
+ 
+     int region_factor[count_distributed_free_region_kinds] = { 1, LARGE_REGION_FACTOR };
+ 
+@@ -13952,6 +13954,11 @@
+     {
+         gc_last_ephemeral_decommit_time = dd_time_clock (dd0);
+         size_t decommit_step_milliseconds = min (ephemeral_elapsed, (size_t)(10*1000));
++        if (g_handBackFreed)
++        {
++            // 160 MB: loading collects many times a second
++            decommit_step_milliseconds = max (decommit_step_milliseconds, (size_t)1000);
++        }
+ 
+         decommit_step (decommit_step_milliseconds);
+     }
+@@ -45986,7 +45993,12 @@
+         size_t size = align_lower_page ((size_t)o + sizeo - size_to_skip - plug_skew) - page_start;
+         // Note we need to compensate for an OS bug here. This bug would cause the MEM_RESET to fail
+         // on write watched memory.
+-        if (reset_mm_p && gc_heap::dt_high_memory_load_p())
++        if (g_handBackFreed)
++        {
++            // Inside a free object nothing is kept: whoever gets a piece of it has it cleared.
++            GCToOSInterface::VirtualReset((void*)page_start, size, false);
++        }
++        else if (reset_mm_p && gc_heap::dt_high_memory_load_p())
+         {
+ #ifdef MULTIPLE_HEAPS
+             bool unlock_p = true;
+--- a/src/coreclr/gc/gccommon.cpp
++++ b/src/coreclr/gc/gccommon.cpp
+@@ -28,6 +28,16 @@
+ 
+ #ifndef DACCESS_COMPILE
+ 
++// Set by the app while the phone runs short of memory: what a collection emptied goes back to the system at the next one,
++// see distribute_free_regions and reset_memory. Without it .NET keeps it for a while, unless it finds 90% of the
++// memory in use. A phone with 4 GB never says that: a quarter of it is always "available", while the game is swapped out.
++int g_handBackFreed = 0;
++
++extern "C" __attribute__((visibility("default"))) void rimverse_gc_hand_back (int on)
++{
++    g_handBackFreed = on;
++}
++
+ #ifdef WRITE_BARRIER_CHECK
+ uint8_t* g_GCShadow;
+ uint8_t* g_GCShadowEnd;
+--- a/src/coreclr/gc/unix/gcenv.unix.cpp
++++ b/src/coreclr/gc/unix/gcenv.unix.cpp
+@@ -741,6 +741,12 @@
+ {
+     int st = EINVAL;
+ 
++#ifdef __linux__
++    // The two advices below are numbers, not flags: together they are a third one (24, MADV_DONTNEED_LOCKED), which kernels
++    // before 5.18 don't know. This is what it does there.
++    return madvise(address, size, MADV_DONTNEED) == 0;
++#endif
++
+ #if defined(MADV_DONTDUMP) || defined(HAVE_MADV_FREE)
+ 
+     int madviseFlags = 0;

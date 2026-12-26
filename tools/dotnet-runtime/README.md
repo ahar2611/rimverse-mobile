@@ -32,6 +32,9 @@ The app needs Android 13, so it can use the fast way:
   kind of thing in its XML files, and hardly needs them after loading. `DOTNET_QuickDynamicMethods=ParseAnd` compiles
   those whose name begins with `ParseAnd` quickly instead. Ten starts each on a Linux PC: 4.7 s
   of compiling instead of 5.4. `check.dll <report> <name> quick` compiles the same code under both kinds of names.
+- `patches/0006`: big blocks that a collection emptied go back to the phone at the next one, instead of being kept for the
+  next need, while the app says that the phone runs short (`rimverse_gc_hand_back`, called by `clrhooks/HeapTidy.cs`).
+  .NET does that by itself only when 90% of the memory is in use, which a phone with 4 GB never says: it swaps instead.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
