@@ -42,19 +42,25 @@ import java.util.Map;
  * <li>WIDE: a line is wider than its box</li>
  * <li>GONE: the text is shown but has no room at all (its neighbours take it)</li>
  * <li>HINT: an empty field's hint runs past the field</li>
+ * <li>SPLIT: a line ends in the middle of a word</li>
+ * <li>EDGE: the words of a button touch its edge</li>
  * <li>TALL: the lines are taller than their box (the bottom is cut)</li>
  * <li>CLIP: the box itself runs past a parent that cuts it (or the screen edge)</li>
  * <li>ROW: a sideways-scrolling row whose items don't all show (fine if meant to scroll)</li>
  * <li>ENGLISH: the text is a launcher text this language has no translation for</li>
  * </ul>
  * adb shell am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label et-home [--es page mods]
- * [--es open ThrumboActivity] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py runs it for every language.
+ * [--es open ThrumboActivity] [--es press pd_wb_filters] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py
+ * runs it for every language. open hands every extra on to the screen it opens. press taps what shows the text
+ * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
+ * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
     static final String ACTION = "com.rimverse.TEXTFIT";
     private static final String TAG = "TextFit";
     private static WeakReference<Activity> top = new WeakReference<>(null);
     private static WeakReference<Dialog> lastSheet = new WeakReference<>(null);
+    private static StartCover picture;
     private static Map<String, String> englishOnly;
 
     private TextFitAudit() {}
@@ -86,14 +92,14 @@ public final class TextFitAudit {
     private static void handle(Application app, Intent i) {
         String label = i.getStringExtra("label");
         String page = i.getStringExtra("page");
-        String open = i.getStringExtra("open");
+        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start");
         int scroll = i.getIntExtra("scroll", -1);
         boolean side = i.getBooleanExtra("side", false);
         Handler h = new Handler(Looper.getMainLooper());
         if (open != null) {
             try {
                 Intent go = new Intent(app, Class.forName("com.rimdroid.premium." + open));
-                go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtras(i);
                 app.startActivity(go);
             } catch (ClassNotFoundException e) {
                 Log.w(TAG, "no screen " + open);
@@ -104,9 +110,45 @@ public final class TextFitAudit {
         h.postDelayed(() -> {
             Activity now = top.get();
             if (now == null) return;
-            if (scroll >= 0) scrollPage(now.getWindow().getDecorView(), scroll, side);
+            if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
+            if (start != null) {
+                if (picture != null) picture.drop();
+                picture = start.equals("off") ? null : StartCover.sample(now, start);
+            }
+            if (scroll >= 0) scrollPage(shownRoot(now), scroll, side);
             if (label != null) h.postDelayed(() -> write(app, now, label), 500);
         }, open != null ? 1500 : 900);
+    }
+
+    /** The open sheet, or the page when there is none. */
+    private static View shownRoot(Activity a) {
+        Dialog d = lastSheet.get();
+        return d != null && d.isShowing() && d.getWindow() != null ? d.getWindow().getDecorView() : a.getWindow().getDecorView();
+    }
+
+    /** Taps the last shown button with this text of ours, or one that begins with it ("Popular · Week"). */
+    private static boolean press(Activity a, String name) {
+        @android.annotation.SuppressLint("DiscouragedApi")
+        int id = a.getResources().getIdentifier(name, "string", a.getPackageName());
+        if (id == 0) return false;
+        String want = a.getString(id);
+        List<View> all = new ArrayList<>();
+        collect(shownRoot(a), all);
+        View best = null;
+        boolean whole = false;
+        for (View v : all) {
+            if (!v.isShown() || !v.isEnabled()) continue;
+            String says = v instanceof TextView ? ((TextView) v).getText().toString() : "";
+            String about = v.getContentDescription() == null ? "" : v.getContentDescription().toString();
+            boolean same = says.equals(want) || about.equals(want);
+            if (!same && (whole || !says.startsWith(want))) continue;
+            View b = v;
+            while (b != null && !b.hasOnClickListeners()) b = parentOf(b);
+            if (b == null) continue;
+            best = b;
+            whole = same;
+        }
+        return best != null && best.performClick();
     }
 
     /** Scrolls the page's biggest up-and-down list to screenful n (0 = top), for screenshots; with side a wide page's second column. */
@@ -138,9 +180,10 @@ public final class TextFitAudit {
 
     private static void write(Application app, Activity a, String label) {
         List<String> found = new ArrayList<>();
-        audit(a, a.getWindow().getDecorView(), "page", found);
+        boolean covered = picture != null && picture.up();
+        audit(a, covered ? picture.view() : a.getWindow().getDecorView(), covered ? "start picture" : "page", found);
         Dialog d = lastSheet.get();
-        if (d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
+        if (!covered && d != null && d.isShowing() && d.getWindow() != null) audit(a, d.getWindow().getDecorView(), "sheet", found);
         StringBuilder out = new StringBuilder();
         out.append("# ").append(label).append(" · ").append(a.getClass().getSimpleName())
                 .append(" · ").append(a.getResources().getConfiguration().getLocales().get(0).toLanguageTag())
@@ -192,6 +235,10 @@ public final class TextFitAudit {
                 boolean cut = false;
                 for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) cut = true;
                 if (cut) found.add("CUT   " + where + " " + id + " \"" + s + "\"");
+                String split = WordRow.splitWord(l);
+                if (split != null) found.add("SPLIT " + where + " " + id + " \"" + s + "\" at " + split);
+                float free = toEdge(t, l) / px;
+                if (!cut && free < 2.5f) found.add("EDGE  " + where + " " + id + " \"" + s + "\" " + Math.round(free) + "dp left");
                 float widest = 0;
                 for (int i = 0; i < l.getLineCount(); i++) widest = Math.max(widest, l.getLineMax(i));   // without the space it wrapped at
                 if (!cut && !t.isHorizontallyScrollable() && widest > boxW + px)
@@ -229,21 +276,44 @@ public final class TextFitAudit {
                 + l.getLineCount() + " lines, " + px(l.getHeight(), px) + "dp in " + px(boxH, px) + "dp");
     }
 
-    /** The first parent that cuts this box off at the side, unless that parent scrolls sideways. */
+    /** The first parent that cuts this box off at the side, or at the top or bottom, unless it scrolls that way. */
     private static String clippedBy(View v, int screenW) {
         int[] me = new int[2];
         v.getLocationInWindow(me);
-        int left = me[0], right = me[0] + v.getWidth();
+        int left = me[0], right = me[0] + v.getWidth(), top = me[1], bottom = me[1] + v.getHeight();
+        boolean scrolls = false;
         for (View p = parentOf(v); p != null; p = parentOf(p)) {
-            if (p instanceof HorizontalScrollView || p.getClass().getName().contains("RecyclerView")
+            if (p instanceof HorizontalScrollView || p instanceof androidx.recyclerview.widget.RecyclerView
                     || p.getClass().getName().contains("ViewPager")) return null;
             int[] at = new int[2];
             p.getLocationInWindow(at);
             boolean clips = !(p instanceof ViewGroup) || ((ViewGroup) p).getClipChildren();
             if (clips && (left < at[0] - 1 || right > at[0] + p.getWidth() + 1)) return name(p);
+            if (p instanceof ScrollView || p instanceof androidx.core.widget.NestedScrollView) scrolls = true;
+            if (clips && !scrolls && top < at[1] - 1) return name(p) + " at the top";
+            if (clips && !scrolls && bottom > at[1] + p.getHeight() + 1) return name(p) + " at the bottom";
         }
         if (left < -1 || right > screenW + 1) return "screen edge";
         return null;
+    }
+
+    /** The room between the words and the side of the button they stand in, in pixels; plenty where there is no button. */
+    private static float toEdge(TextView t, Layout l) {
+        View button = t;
+        while (button != null && !(button.isClickable() && button.getBackground() != null)) button = parentOf(button);
+        // A link is as wide as its words: only a label in the middle of its button counts.
+        boolean link = button == t && (t.getGravity() & android.view.Gravity.HORIZONTAL_GRAVITY_MASK) != android.view.Gravity.CENTER_HORIZONTAL;
+        if (button == null || link) return Float.MAX_VALUE;
+        int[] me = new int[2], at = new int[2];
+        t.getLocationInWindow(me);
+        button.getLocationInWindow(at);
+        float first = Float.MAX_VALUE, last = 0;
+        for (int i = 0; i < l.getLineCount(); i++) {
+            first = Math.min(first, l.getLineLeft(i));
+            last = Math.max(last, l.getLineLeft(i) + l.getLineMax(i));
+        }
+        float from = me[0] + t.getTotalPaddingLeft() - t.getScrollX() - at[0];
+        return Math.min(from + first, button.getWidth() - from - last);
     }
 
     private static View parentOf(View v) {

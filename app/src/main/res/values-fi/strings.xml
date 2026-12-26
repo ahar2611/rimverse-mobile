@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Pisin peliaika yhdellä latauksella</string>
     <string name="pd_perf_auto_head">Valittu tälle puhelimelle</string>
     <string name="pd_perf_send">Lähetä kehittäjille</string>
-    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
+    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys, muutetut asetukset ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
     <string name="pd_perf_sending">Lähetetään…</string>
     <string name="pd_perf_sent">Lähetetty. Kiitos!</string>
     <string name="pd_perf_queued">Ei yhteyttä. Se lähtee, kun olet taas verkossa</string>
@@ -1416,8 +1416,11 @@
     <string name="pd_stop_small_meta">Voit suurentaa kaikkea Mobile UI -asetuksista: Ulkoasu > UI:n koko.</string>
     <string name="pd_stop_lost_meta">Mitä etsit? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_crash_send">Lähetä, mitä tapahtui</string>
-    <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät Discordiimme, täydet lokit vain kehittäjille</string>
+    <string name="pd_crash_send_meta">Pelin loki, kaatumisen tiedot ja muutetut asetukset menevät Discordiimme, täydet lokit vain kehittäjille</string>
+    <string name="pd_crash_send_meta_app">Kaatumisen tiedot ja muutetut asetukset menevät Discordiimme, täydet lokit vain kehittäjille</string>
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
+    <string name="pd_page_broke">Tätä sivua ei voitu avata</string>
+    <string name="pd_page_broke_meta">Muu sovellus toimii yhä.</string>
     <string name="pd_set_phone_votes">Puhelinäänet modeista</string>
     <string name="pd_set_app_shortcuts">Sovelluskuvakkeen pikakuvakkeet</string>
     <string name="pd_sc_continue">Jatka</string>
@@ -1794,6 +1797,10 @@
     <string name="pd_start_step_files">Ladataan pelitiedostoja</string>
     <string name="pd_start_step_mods">Ladataan modeja</string>
     <string name="pd_start_step_last">Melkein valmista</string>
+    <string name="pd_start_left_minutes">Noin %1$d minuuttia jäljellä</string>
+    <string name="pd_start_left_minute">Noin minuutti jäljellä</string>
+    <string name="pd_start_first">Ensimmäinen käynnistys kestää kauemmin, seuraavat ovat nopeampia.</string>
+    <string name="pd_start_very_first">Ensimmäisellä kerralla tämä voi kestää muutaman minuutin.</string>
     <string name="pd_rp_privacy">Näin raportteja käsitellään: Tietosuoja  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s ei toimi täällä</string>
@@ -1810,6 +1817,7 @@
     <string name="pd_rb_wont_fix">Ei korjata</string>
     <string name="pd_rpi_last_game">Viimeisin peli</string>
     <string name="pd_rpi_last_game_val">Ruudunpäivitys, muisti ja viimeiset näkymät</string>
+    <string name="pd_rpi_changed">Muuttamasi asetukset</string>
     <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
     <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
     <string name="pd_wd_title">Ehdota parempaa sanaa</string>

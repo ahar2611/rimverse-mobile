@@ -1026,7 +1026,7 @@
     <string name="pd_perf_battery_head">Najdłuższa gra na jednym ładowaniu</string>
     <string name="pd_perf_auto_head">Dobrany do tego telefonu</string>
     <string name="pd_perf_send">Wyślij twórcom</string>
-    <string name="pd_perf_send_meta">Telefon, liczba klatek i log gry. Widzą je tylko twórcy. Przytrzymaj, aby zamiast tego skopiować</string>
+    <string name="pd_perf_send_meta">Telefon, liczba klatek, zmienione ustawienia i log gry. Widzą je tylko twórcy. Przytrzymaj, aby zamiast tego skopiować</string>
     <string name="pd_perf_sending">Wysyłam…</string>
     <string name="pd_perf_sent">Wysłano. Dzięki!</string>
     <string name="pd_perf_queued">Brak połączenia. Wyśle się, gdy wrócisz do sieci</string>
@@ -1278,7 +1278,7 @@
     <string name="pd_wb_apply">Pokaż wyniki</string>
     <string name="pd_wb_shelf">Dobrze działa na telefonach</string>
     <string name="pd_set_phone_shelf">Półka „Dobrze działa na telefonach” w Warsztacie</string>
-    <string name="pd_wb_untested">Jeszcze nieprzetestowany na telefonach</string>
+    <string name="pd_wb_untested">Jeszcze nietestowany na telefonach</string>
     <string name="pd_wb_add">Dodaj do moich modów</string>
     <string name="pd_wb_no_room">Za mało miejsca na ten mod: wolne %1$s. Zwolnij miejsce w Ustawienia, Pamięć.</string>
     <string name="pd_wb_add_collection">Dodaj całą kolekcję</string>
@@ -1470,8 +1470,11 @@
     <string name="pd_stop_small_meta">Wszystko można powiększyć w ustawieniach Mobile UI: Wygląd > Rozmiar interfejsu.</string>
     <string name="pd_stop_lost_meta">Czego brakowało? Jedno czy dwa zdania bardzo pomagają.</string>
     <string name="pd_crash_send">Wyślij, co się stało</string>
-    <string name="pd_crash_send_meta">Log gry i szczegóły awarii trafiają na nasz Discord, pełne logi tylko do twórców</string>
+    <string name="pd_crash_send_meta">Log gry, szczegóły awarii i zmienione ustawienia trafiają na nasz Discord, pełne logi tylko do twórców</string>
+    <string name="pd_crash_send_meta_app">Szczegóły awarii i zmienione ustawienia trafiają na nasz Discord, pełne logi tylko do twórców</string>
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>
+    <string name="pd_page_broke">Nie udało się otworzyć tej strony</string>
+    <string name="pd_page_broke_meta">Reszta aplikacji nadal działa.</string>
     <string name="pd_set_phone_votes">Głosy telefonów na mody</string>
     <string name="pd_set_app_shortcuts">Skróty na ikonie aplikacji</string>
     <string name="pd_sc_continue">Kontynuuj</string>
@@ -1892,6 +1895,10 @@
     <string name="pd_start_step_files">Wczytuję pliki gry</string>
     <string name="pd_start_step_mods">Wczytuję mody</string>
     <string name="pd_start_step_last">Prawie gotowe</string>
+    <string name="pd_start_left_minutes">Zostało około %1$d min</string>
+    <string name="pd_start_left_minute">Została około minuta</string>
+    <string name="pd_start_first">Pierwsze uruchomienie trwa dłużej, kolejne są szybsze.</string>
+    <string name="pd_start_very_first">Za pierwszym razem może to potrwać kilka minut.</string>
     <string name="pd_rp_privacy">Jak traktujemy zgłoszenia: Prywatność  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s tu nie zadziała</string>
@@ -1908,6 +1915,7 @@
     <string name="pd_rb_wont_fix">Nie będzie naprawione</string>
     <string name="pd_rpi_last_game">Ostatnia gra</string>
     <string name="pd_rpi_last_game_val">Liczba klatek, pamięć i ostatnie ekrany</string>
+    <string name="pd_rpi_changed">Zmienione ustawienia</string>
     <string name="pd_perf_try">Wypróbuj nowe przyspieszenia</string>
     <string name="pd_perf_try_meta">Co druga gra działa bez nich, żebyśmy mogli porównać.</string>
     <string name="pd_wd_title">Zaproponuj lepsze słowo</string>

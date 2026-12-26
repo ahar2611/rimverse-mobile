@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">A leghosszabb játék egy töltéssel</string>
     <string name="pd_perf_auto_head">Ehhez a telefonhoz választva</string>
     <string name="pd_perf_send">Küldés a fejlesztőknek</string>
-    <string name="pd_perf_send_meta">Telefon, képkockasebesség és játéknapló. Csak a fejlesztők látják. Tartsd lenyomva, ha inkább másolnád</string>
+    <string name="pd_perf_send_meta">Telefon, képkockasebesség, módosított beállítások és játéknapló. Csak a fejlesztők látják. Tartsd lenyomva, ha inkább másolnád</string>
     <string name="pd_perf_sending">Küldés…</string>
     <string name="pd_perf_sent">Elküldve. Köszönjük!</string>
     <string name="pd_perf_queued">Nincs kapcsolat. Elmegy, amikor újra online leszel</string>
@@ -1416,8 +1416,11 @@
     <string name="pd_stop_small_meta">Mindent nagyobbra vehetsz a Mobile UI beállításaiban: Megjelenés > UI-méret.</string>
     <string name="pd_stop_lost_meta">Mit kerestél? Egy-két sor sokat segít.</string>
     <string name="pd_crash_send">Küldd el, mi történt</string>
-    <string name="pd_crash_send_meta">A játéknapló és az összeomlás részletei a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
+    <string name="pd_crash_send_meta">A játéknapló, az összeomlás részletei és a módosított beállítások a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
+    <string name="pd_crash_send_meta_app">Az összeomlás részletei és a módosított beállítások a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
+    <string name="pd_page_broke">Ezt az oldalt nem sikerült megnyitni</string>
+    <string name="pd_page_broke_meta">Az app többi része továbbra is működik.</string>
     <string name="pd_set_phone_votes">Telefonos szavazatok a modokon</string>
     <string name="pd_set_app_shortcuts">Alkalmazásikon-parancsikonok</string>
     <string name="pd_sc_continue">Folytatás</string>
@@ -1794,6 +1797,10 @@
     <string name="pd_start_step_files">Játékfájlok betöltése</string>
     <string name="pd_start_step_mods">Modok betöltése</string>
     <string name="pd_start_step_last">Mindjárt kész</string>
+    <string name="pd_start_left_minutes">Még kb. %1$d perc</string>
+    <string name="pd_start_left_minute">Még kb. egy perc</string>
+    <string name="pd_start_first">Az első indítás tovább tart, a következők gyorsabbak.</string>
+    <string name="pd_start_very_first">Első alkalommal ez eltarthat néhány percig.</string>
     <string name="pd_rp_privacy">Hogyan kezeljük a jelentéseket: Adatvédelem  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">A RimWorld %1$s itt nem fut</string>
@@ -1810,6 +1817,7 @@
     <string name="pd_rb_wont_fix">Nem lesz javítva</string>
     <string name="pd_rpi_last_game">Legutóbbi játék</string>
     <string name="pd_rpi_last_game_val">Képkockasebesség, memória és az utolsó képernyők</string>
+    <string name="pd_rpi_changed">Módosított beállítások</string>
     <string name="pd_perf_try">Új gyorsítások kipróbálása</string>
     <string name="pd_perf_try_meta">Minden második játék nélkülük fut, hogy össze tudjuk hasonlítani.</string>
     <string name="pd_wd_title">Javasolj jobb szót</string>

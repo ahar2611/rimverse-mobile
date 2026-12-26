@@ -170,21 +170,16 @@ public class ReportActivity extends AppCompatActivity {
         col.addView(error, fieldLp(10, -2));
 
         int h = getResources().getDimensionPixelSize(R.dimen.pd_play_height);
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBaselineAligned(false);
-        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
         TextView share = PdUi.ghostButton(this, getString(R.string.pd_rp_share), v -> {
             setResult(RESULT_FIRST_USER);   // Home opens its share sheet
             finish();
         });
-        PdUi.fitOneLine(share);
-        bar.addView(share, new LinearLayout.LayoutParams(0, h, 1f));
         send = PdUi.primaryButton(this, getString(R.string.pd_rp_send), v -> send());
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, h, 1f);
-        slp.setMarginStart(PdUi.dp(this, 10));
-        PdUi.fitOneLine(send);
-        bar.addView(send, slp);
+        // "Share instead" is long in some languages, "Send" short: they share the line by what each needs.
+        float shareNeeds = PdUi.need(share), sendNeeds = PdUi.need(send);
+        LinearLayout bar = new PairBar(this, h, PdUi.dp(this, 10), 0.5f, PdUi.fitOneLine(share), () -> shareNeeds,
+                PdUi.fitOneLine(send), () -> sendNeeds);
+        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         setContentView(root);
@@ -352,6 +347,16 @@ public class ReportActivity extends AppCompatActivity {
         lines.setLineSpacing(PdUi.dp(this, 2), 1f);
         lines.setVisibility(View.GONE);
         box.addView(lines);
+        // One line with the number of changed settings; a tap on it opens their names.
+        TextView changed = PdUi.text(this, "", 12, 600, PdUi.MUTED);
+        changed.setGravity(Gravity.CENTER_VERTICAL);
+        changed.setMinHeight(PdUi.dp(this, 44));
+        changed.setVisibility(View.GONE);
+        box.addView(changed);
+        TextView names = PdUi.text(this, "", 12, 400, PdUi.MUTED);
+        names.setLineSpacing(PdUi.dp(this, 2), 1f);
+        names.setVisibility(View.GONE);
+        box.addView(names);
         head.setOnClickListener(v -> {
             boolean open = lines.getVisibility() != View.VISIBLE;
             head.setText(getString(R.string.pd_rp_info) + (open ? "  ▴" : "  ▾"));
@@ -369,12 +374,37 @@ public class ReportActivity extends AppCompatActivity {
                     // The full set of logs, by name (LogExporter): the switch above turns all of it off.
                     sb.append('\n').append(getString(R.string.pd_rp_log)).append(": ").append(getString(R.string.pd_rpi_logs))
                             .append(" (Player.log, dotnet.log, logcat, Prefs.xml, ModsConfig.xml)");
-                    ui.post(() -> lines.setText(sb));
+                    java.util.List<ChangedSettings.One> moved = ChangedSettings.of(this, gi);
+                    ui.post(() -> {
+                        lines.setText(sb);
+                        if (moved.isEmpty()) return;
+                        showChanged(changed, names, moved);
+                        changed.setVisibility(lines.getVisibility());   // closed again meanwhile
+                    });
                 }, "rd-report-info").start();
             }
             lines.setVisibility(open ? View.VISIBLE : View.GONE);
+            changed.setVisibility(open && changed.length() > 0 ? View.VISIBLE : View.GONE);
+            if (!open && names.getVisibility() == View.VISIBLE) changed.performClick();
         });
         return box;
+    }
+
+    /** "Settings you changed: 3", opening to "UI size: Larger" and so on. */
+    private void showChanged(TextView head, TextView names, java.util.List<ChangedSettings.One> moved) {
+        String label = getString(R.string.pd_rpi_changed) + ": " + moved.size();
+        head.setText(label + "  ▾");
+        StringBuilder sb = new StringBuilder();
+        for (ChangedSettings.One o : moved) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(o.label).append(": ").append(o.shown);
+        }
+        names.setText(sb);
+        head.setOnClickListener(v -> {
+            boolean open = names.getVisibility() != View.VISIBLE;
+            head.setText(label + (open ? "  ▴" : "  ▾"));
+            names.setVisibility(open ? View.VISIBLE : View.GONE);
+        });
     }
 
     private static String join(JsonElement arr) {
@@ -437,6 +467,7 @@ public class ReportActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
+            ChangedSettings.addTo(report, app, gi);
             File dir = ReportSender.build(app, gi, report, log, shot, null);
             ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(app, dir);
             ui.post(() -> done(o));

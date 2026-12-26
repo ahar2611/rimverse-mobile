@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Het langst spelen op één lading</string>
     <string name="pd_perf_auto_head">Gekozen voor deze telefoon</string>
     <string name="pd_perf_send">Naar de makers sturen</string>
-    <string name="pd_perf_send_meta">Telefoon, framerate en spellogboek. Alleen de makers zien ze. Houd ingedrukt om in plaats daarvan te kopiëren</string>
+    <string name="pd_perf_send_meta">Telefoon, framerate, gewijzigde instellingen en spellogboek. Alleen de makers zien ze. Houd ingedrukt om in plaats daarvan te kopiëren</string>
     <string name="pd_perf_sending">Versturen…</string>
     <string name="pd_perf_sent">Verstuurd. Bedankt!</string>
     <string name="pd_perf_queued">Geen verbinding. Het gaat zodra je weer online bent</string>
@@ -1416,8 +1416,11 @@
     <string name="pd_stop_small_meta">Je kunt alles groter maken in de Mobile UI-instellingen: Uiterlijk > UI-grootte.</string>
     <string name="pd_stop_lost_meta">Wat zocht je? Een regel of twee helpt al veel.</string>
     <string name="pd_crash_send">Versturen wat er gebeurde</string>
-    <string name="pd_crash_send_meta">Het spellogboek en de crashdetails komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
+    <string name="pd_crash_send_meta">Het spellogboek, de crashdetails en gewijzigde instellingen komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
+    <string name="pd_crash_send_meta_app">De crashdetails en gewijzigde instellingen komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>
+    <string name="pd_page_broke">Deze pagina kon niet worden geopend</string>
+    <string name="pd_page_broke_meta">De rest van de app werkt nog.</string>
     <string name="pd_set_phone_votes">Telefoonstemmen bij mods</string>
     <string name="pd_set_app_shortcuts">Snelkoppelingen op het app-pictogram</string>
     <string name="pd_sc_continue">Verdergaan</string>
@@ -1794,6 +1797,10 @@
     <string name="pd_start_step_files">Spelbestanden laden</string>
     <string name="pd_start_step_mods">Mods laden</string>
     <string name="pd_start_step_last">Bijna klaar</string>
+    <string name="pd_start_left_minutes">Nog ongeveer %1$d minuten</string>
+    <string name="pd_start_left_minute">Nog ongeveer een minuut</string>
+    <string name="pd_start_first">De eerste start duurt langer, de volgende gaan sneller.</string>
+    <string name="pd_start_very_first">De eerste keer kan dit een paar minuten duren.</string>
     <string name="pd_rp_privacy">Hoe meldingen worden behandeld: Privacy  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s werkt hier niet</string>
@@ -1810,6 +1817,7 @@
     <string name="pd_rb_wont_fix">Wordt niet opgelost</string>
     <string name="pd_rpi_last_game">Laatste spel</string>
     <string name="pd_rpi_last_game_val">Framerate, geheugen en de laatste schermen</string>
+    <string name="pd_rpi_changed">Instellingen die je hebt gewijzigd</string>
     <string name="pd_perf_try">Probeer nieuwe versnellingen</string>
     <string name="pd_perf_try_meta">Om de andere keer speel je zonder, zodat we kunnen vergelijken.</string>
     <string name="pd_wd_title">Stel een beter woord voor</string>

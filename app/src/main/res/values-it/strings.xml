@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Partite più lunghe con una carica</string>
     <string name="pd_perf_auto_head">Scelto per questo telefono</string>
     <string name="pd_perf_send">Invia agli sviluppatori</string>
-    <string name="pd_perf_send_meta">Telefono, frame rate e log del gioco. Li vedono solo gli sviluppatori. Tieni premuto per copiare invece</string>
+    <string name="pd_perf_send_meta">Telefono, frame rate, impostazioni cambiate e log del gioco. Li vedono solo gli sviluppatori. Tieni premuto per copiare invece</string>
     <string name="pd_perf_sending">Invio…</string>
     <string name="pd_perf_sent">Inviato. Grazie!</string>
     <string name="pd_perf_queued">Nessuna connessione. Partirà quando torni online</string>
@@ -1416,8 +1416,11 @@
     <string name="pd_stop_small_meta">Puoi ingrandire tutto nelle impostazioni di Mobile UI: Aspetto > Dimensione interfaccia.</string>
     <string name="pd_stop_lost_meta">Cosa cercavi? Una riga o due aiutano molto.</string>
     <string name="pd_crash_send">Invia cos\'è successo</string>
-    <string name="pd_crash_send_meta">Il log del gioco e i dettagli del crash vanno sul nostro Discord, i log completi solo agli sviluppatori</string>
+    <string name="pd_crash_send_meta">Il log del gioco, i dettagli del crash e le impostazioni cambiate vanno sul nostro Discord, i log completi solo agli sviluppatori</string>
+    <string name="pd_crash_send_meta_app">I dettagli del crash e le impostazioni cambiate vanno sul nostro Discord, i log completi solo agli sviluppatori</string>
     <string name="pd_crash_sent">Crash inviato. Grazie!</string>
+    <string name="pd_page_broke">Impossibile aprire questa pagina</string>
+    <string name="pd_page_broke_meta">Il resto dell\'app funziona ancora.</string>
     <string name="pd_set_phone_votes">Voti dei telefoni sulle mod</string>
     <string name="pd_set_app_shortcuts">Scorciatoie sull\'icona dell\'app</string>
     <string name="pd_sc_continue">Continua</string>
@@ -1794,6 +1797,10 @@
     <string name="pd_start_step_files">Caricamento dei file di gioco</string>
     <string name="pd_start_step_mods">Caricamento delle mod</string>
     <string name="pd_start_step_last">Quasi pronto</string>
+    <string name="pd_start_left_minutes">Ancora circa %1$d minuti</string>
+    <string name="pd_start_left_minute">Ancora circa un minuto</string>
+    <string name="pd_start_first">Il primo avvio dura di più, i prossimi sono più veloci.</string>
+    <string name="pd_start_very_first">La prima volta possono volerci alcuni minuti.</string>
     <string name="pd_rp_privacy">Come vengono gestite le segnalazioni: Privacy  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s non può girare qui</string>
@@ -1810,6 +1817,7 @@
     <string name="pd_rb_wont_fix">Non verrà risolto</string>
     <string name="pd_rpi_last_game">Ultima partita</string>
     <string name="pd_rpi_last_game_val">Frame rate, memoria e le ultime schermate</string>
+    <string name="pd_rpi_changed">Impostazioni che hai cambiato</string>
     <string name="pd_perf_try">Prova nuove accelerazioni</string>
     <string name="pd_perf_try_meta">Una partita su due gira senza, così possiamo confrontare.</string>
     <string name="pd_wd_title">Suggerisci una parola migliore</string>

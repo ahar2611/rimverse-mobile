@@ -1005,7 +1005,7 @@
     <string name="pd_perf_battery_head">Cel mai mult joc cu o încărcare</string>
     <string name="pd_perf_auto_head">Ales pentru acest telefon</string>
     <string name="pd_perf_send">Trimite dezvoltatorilor</string>
-    <string name="pd_perf_send_meta">Telefonul, cadrele și jurnalul jocului. Le văd doar dezvoltatorii. Ține apăsat ca să copiezi în schimb</string>
+    <string name="pd_perf_send_meta">Telefonul, cadrele, setările schimbate și jurnalul jocului. Le văd doar dezvoltatorii. Ține apăsat ca să copiezi în schimb</string>
     <string name="pd_perf_sending">Se trimite…</string>
     <string name="pd_perf_sent">Trimis. Mulțumim!</string>
     <string name="pd_perf_queued">Fără conexiune. Pleacă când revii online</string>
@@ -1443,8 +1443,11 @@
     <string name="pd_stop_small_meta">Poți mări totul în setările Mobile UI: Aspect > Mărimea UI.</string>
     <string name="pd_stop_lost_meta">Ce căutai? Un rând sau două ajută mult.</string>
     <string name="pd_crash_send">Trimite ce s-a întâmplat</string>
-    <string name="pd_crash_send_meta">Jurnalul jocului și detaliile închiderii ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
+    <string name="pd_crash_send_meta">Jurnalul jocului, detaliile închiderii și setările schimbate ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
+    <string name="pd_crash_send_meta_app">Detaliile închiderii și setările schimbate ajung pe Discordul nostru, jurnalele complete doar la dezvoltatori</string>
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>
+    <string name="pd_page_broke">Pagina aceasta nu s-a putut deschide</string>
+    <string name="pd_page_broke_meta">Restul aplicației funcționează în continuare.</string>
     <string name="pd_set_phone_votes">Voturi de pe telefoane pentru moduri</string>
     <string name="pd_set_app_shortcuts">Comenzi rapide pe pictograma aplicației</string>
     <string name="pd_sc_continue">Continuă</string>
@@ -1843,6 +1846,10 @@
     <string name="pd_start_step_files">Se încarcă fișierele jocului</string>
     <string name="pd_start_step_mods">Se încarcă modurile</string>
     <string name="pd_start_step_last">Aproape gata</string>
+    <string name="pd_start_left_minutes">Au mai rămas cam %1$d minute</string>
+    <string name="pd_start_left_minute">A mai rămas cam un minut</string>
+    <string name="pd_start_first">Prima pornire durează mai mult, următoarele sunt mai rapide.</string>
+    <string name="pd_start_very_first">Prima dată poate dura câteva minute.</string>
     <string name="pd_rp_privacy">Cum sunt tratate rapoartele: Confidențialitate  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s nu poate rula aici</string>
@@ -1859,6 +1866,7 @@
     <string name="pd_rb_wont_fix">Nu va fi rezolvat</string>
     <string name="pd_rpi_last_game">Ultimul joc</string>
     <string name="pd_rpi_last_game_val">Cadre, memorie și ultimele ecrane</string>
+    <string name="pd_rpi_changed">Setări pe care le-ai schimbat</string>
     <string name="pd_perf_try">Încearcă accelerări noi</string>
     <string name="pd_perf_try_meta">Un joc da, unul nu rulează fără ele, ca să putem compara.</string>
     <string name="pd_wd_title">Sugerează un cuvânt mai bun</string>

@@ -254,9 +254,6 @@ final class ModsPage {
         left.addView(listBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         status = PdUi.status(c, "", true);
         status.setVisibility(View.INVISIBLE);
-        // A large system font: the lines under the list grow no further than 1.3 times, so the list keeps its room.
-        View statusText = status.findViewWithTag("status");
-        if (port && statusText instanceof TextView) PdUi.capScale((TextView) statusText, 13, 1.3f);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
         // A line one can tap (the load order), so it is as high as a finger; the room comes out of the gaps around it.
         status.setPadding(PdUi.dp(c, 6), PdUi.dp(c, 10), PdUi.dp(c, 6), PdUi.dp(c, port ? 10 : 8));
@@ -301,7 +298,7 @@ final class ModsPage {
         TextView browse = PdUi.fitOneLine(PdUi.capScale(PdUi.ghostButton(c, c.getString(R.string.pd_m_browse), v -> host.openWorkshop(null)), 15, cap));
         TextView paste = PdUi.fitOneLine(PdUi.capScale(PdUi.primaryButton(c, c.getString(R.string.pd_m_paste), v -> pasteLink()), 15, cap));
         // What each label needs at its full size (fitOneLine shrinks it later on).
-        float browseNeeds = need(browse), pasteNeeds = need(paste);
+        float browseNeeds = PdUi.need(browse), pasteNeeds = PdUi.need(paste);
         int h = c.getResources().getDimensionPixelSize(R.dimen.pd_play_height);
         landBar = null;
         portAdd = null;
@@ -406,39 +403,55 @@ final class ModsPage {
         if (incoming != null) openList(incoming);
         Context app = c.getApplicationContext();
         new Thread(() -> {
-            State s = load(app, gi);
-            host.runOnUiThread(() -> fill(s));
-            WorkshopDownload.get().sweepUnlessRunning(s.dir);
-            // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
-            // (and no mobile data) what it finds starts updating right away.
-            if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
-                List<ModList.Mod> found = ModUpdater.check(app, s.dir);
-                if (found != null) {
-                    boolean auto = ModUpdater.autoUpdate() && !found.isEmpty() && !DataGuard.metered(app);
-                    State again = load(app, gi);
-                    again.votes = s.votes;
-                    host.runOnUiThread(() -> {
-                        if (auto && ModUpdater.update(host, gi, found)) { again.updating = true; followDownload(0); }
-                        fill(again);
-                    });
-                }
+            State s;
+            try {
+                s = load(app, gi);
+            } catch (RuntimeException | Error e) {   // a mod nobody thought of must not close the app
+                host.runOnUiThread(() -> host.pageFailed(this, e));
+                return;
             }
-            // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
-            Map<String, String> names = new java.util.LinkedHashMap<>();
-            for (MissingMods.Entry e : MissingMods.findable(s.missing))
-                if (WorkshopLookup.worthSearching(app, e.packageId)) names.put(e.packageId, e.name);
-            if (!names.isEmpty() && !WorkshopLookup.search(app, names).isEmpty()) {
-                State again = load(app, gi);
-                again.votes = s.votes;
-                host.runOnUiThread(() -> fill(again));
+            host.runOnUiThread(() -> show(s));
+            try {
+                lookFurther(app, gi, s);
+            } catch (RuntimeException | Error e) {   // the list is there, only what is newer about it isn't
+                android.util.Log.e("RimDroid/ModsPage", "the list stays as it is", e);
             }
-            // Phone votes (D5): the kept copy shows at once; a newer one fills in when it arrives.
-            Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
-            if (fresh != null) host.runOnUiThread(() -> { s.votes = fresh; fill(s); });
         }, "rd-mods").start();
     }
 
+    /** Updates, missing mods and votes for a list that already shows. On the network: off the UI thread. */
+    private void lookFurther(Context app, GameInstance gi, State s) {
+        WorkshopDownload.get().sweepUnlessRunning(s.dir);
+        // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
+        // (and no mobile data) what it finds starts updating right away.
+        if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
+            List<ModList.Mod> found = ModUpdater.check(app, s.dir);
+            if (found != null) {
+                boolean auto = ModUpdater.autoUpdate() && !found.isEmpty() && !DataGuard.metered(app);
+                State again = load(app, gi);
+                again.votes = s.votes;
+                host.runOnUiThread(() -> {
+                    if (auto && ModUpdater.update(host, gi, found)) { again.updating = true; followDownload(0); }
+                    show(again);
+                });
+            }
+        }
+        // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
+        Map<String, String> names = new java.util.LinkedHashMap<>();
+        for (MissingMods.Entry e : MissingMods.findable(s.missing))
+            if (WorkshopLookup.worthSearching(app, e.packageId)) names.put(e.packageId, e.name);
+        if (!names.isEmpty() && !WorkshopLookup.search(app, names).isEmpty()) {
+            State again = load(app, gi);
+            again.votes = s.votes;
+            host.runOnUiThread(() -> show(again));
+        }
+        // Phone votes (D5): the kept copy shows at once; a newer one fills in when it arrives.
+        Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
+        if (fresh != null) host.runOnUiThread(() -> { s.votes = fresh; show(s); });
+    }
+
     private static State load(Context app, GameInstance gi) {
+        LauncherCrash.pretend(app, "mods-list");
         State s = new State();
         s.dir = new File(gi.getGamePath());
         s.running = InstanceShortcuts.isGameRunning(app);
@@ -544,6 +557,14 @@ final class ModsPage {
             }
         });
         return box;
+    }
+
+    private void show(State s) {
+        try {
+            fill(s);
+        } catch (RuntimeException | Error e) {
+            host.pageFailed(this, e);
+        }
     }
 
     private void fill(State s) {
@@ -1631,9 +1652,8 @@ final class ModsPage {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = PdUi.section(c, label);
         t.setPadding(PdUi.dp(c, 6), 0, 0, 0);
-        head.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         countView.setPadding(PdUi.dp(c, 8), 0, PdUi.dp(c, 6), 0);
-        head.addView(countView);
+        head.addView(new StackRow(c, t, countView, true), new LinearLayout.LayoutParams(0, -2, 1f));
         head.setPadding(0, 0, 0, PdUi.dp(c, 8));
         return head;
     }
@@ -2078,6 +2098,8 @@ final class ModsPage {
         }
         // Rebuilt rather than edited: the leading mark changes between a check and a dot.
         LinearLayout fresh = PdUi.status(c, text, good);
+        // A large system font: the line under the list grows no further than 1.3 times, so the list keeps its room.
+        if (PdUi.portrait(c)) PdUi.capScale(fresh.findViewWithTag("status"), 13, 1.3f);
         status.removeAllViews();
         while (fresh.getChildCount() > 0) {
             View v = fresh.getChildAt(0);
@@ -2917,12 +2939,6 @@ final class ModsPage {
         List<ModListLink.Entry> list = ModListLink.parse(text);
         if (list == null) { host.say(c.getString(R.string.pd_ml_bad_link), Haptics.WARNING); return; }
         new ModListSheet(host, list, this::refresh).show();
-    }
-
-    /** The width a button's label needs on one line, its sides included. */
-    private static float need(TextView button) {
-        return button.getPaddingLeft() + button.getPaddingRight() + 2
-                + button.getPaint().measureText(button.getText().toString());
     }
 
     private void pasteLink() {

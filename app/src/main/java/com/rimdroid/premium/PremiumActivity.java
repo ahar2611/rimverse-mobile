@@ -385,6 +385,7 @@ public class PremiumActivity extends AppCompatActivity {
             ui.postDelayed(this::betaWelcome, 900);
             ui.postDelayed(this::offerNewCopy, 1100);
             ui.postDelayed(() -> askPlayedMods(false), 1200);
+            ui.postDelayed(this::offerLanguagePack, 1300);
             ui.postDelayed(this::reportNews, 1500);
         };
         if (splashUp) afterSplash = show; else show.run();
@@ -404,6 +405,7 @@ public class PremiumActivity extends AppCompatActivity {
             Bitmap hero = m.snapshot != null ? decodeHero(m.snapshot) : null;
             // Back from the game (or anywhere): the home screen widget shows the same colony.
             ColonyWidget.updateAll(getApplicationContext(), m);
+            LanguagePack.updateInBackground(getApplicationContext(), m.instance);
             ui.post(() -> {
                 if (isFinishing()) return;
                 bind(m, hero);
@@ -604,6 +606,7 @@ public class PremiumActivity extends AppCompatActivity {
         boolean moving = !target.equals(page) && hasWindowFocus();
         boolean wasHome = PAGE_HOME.equals(page);
         page = target;
+        LauncherCrash.page = target;
         selectNav(moving);
         boolean home = PAGE_HOME.equals(target);
         int homeVis = home ? View.VISIBLE : View.GONE;
@@ -638,16 +641,55 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         View content;
-        switch (target) {
-            case PAGE_COLONIES: colonies = new ColoniesPage(this); content = colonies.build(); break;
-            case PAGE_MODS: mods = new ModsPage(this); content = mods.build(); break;
-            case PAGE_STORE: content = new StorePage(this).build(); break;
-            case PAGE_STORAGE: content = new StoragePage(this).build(); break;
-            default: content = new SettingsPage(this).build(); break;
+        try {
+            LauncherCrash.pretend(this, target);
+            switch (target) {
+                case PAGE_COLONIES: colonies = new ColoniesPage(this); content = colonies.build(); break;
+                case PAGE_MODS: mods = new ModsPage(this); content = mods.build(); break;
+                case PAGE_STORE: content = new StorePage(this).build(); break;
+                case PAGE_STORAGE: content = new StoragePage(this).build(); break;
+                default: content = new SettingsPage(this).build(); break;
+            }
+        } catch (RuntimeException | Error e) {   // one page's fault never closes the app
+            content = brokenPage(e);
         }
         holder.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -1));
         holder.setVisibility(View.VISIBLE);
         arrive(content, moving);
+    }
+
+    private static String pageOffered;
+
+    /** What stands in for a page that failed, with the offer to send why. */
+    private View brokenPage(Throwable why) {
+        colonies = null;
+        mods = null;
+        android.util.Log.e("RimDroid/LauncherCrash", "the page " + page + " failed", why);
+        LauncherCrash crash = LauncherCrash.of(why);
+        // Offered once: "Try again" and coming back to the app build the page again.
+        if (!crash.summary.equals(pageOffered)) {
+            pageOffered = crash.summary;
+            ui.post(() -> { if (!isFinishing()) showLauncherCrash(crash, instance()); });
+        }
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER);
+        TextView t = PdUi.text(this, getString(R.string.pd_page_broke), 16, 700, PdUi.TEXT);
+        t.setGravity(android.view.Gravity.CENTER);
+        box.addView(t);
+        TextView again = PdUi.ghostButton(this, getString(R.string.pd_s_retry), v -> showPage(page));
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-2, dp(44));
+        lp.topMargin = dp(16);
+        box.addView(again, lp);
+        return box;
+    }
+
+    /** The Mods page failed after it was built (its list is read and shown a moment later): the same stand-in. */
+    void pageFailed(ModsPage failed, Throwable why) {
+        if (isFinishing() || mods != failed) return;   // the player is on another page by now
+        android.widget.FrameLayout holder = findViewById(R.id.pd_page);
+        holder.removeAllViews();
+        holder.addView(brokenPage(why), new android.widget.FrameLayout.LayoutParams(-1, -1));
     }
 
     // ---- what the pages use ----
@@ -1194,6 +1236,21 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** The launcher is in a language RimWorld doesn't ship: its translation is offered, once. */
+    private void offerLanguagePack() {
+        if (TestApp.ON || !LanguagePack.possible(this) || LanguagePack.askedBefore(this) || !quiet()) return;
+        LanguagePack.look(model.instance, s -> {
+            if (s == LanguagePack.State.MISSING && quiet()) LanguagePack.ask(this, model.instance, this::afterZipInstall);
+        });
+    }
+
+    /** Nothing else is going on: a question can come up by itself. */
+    private boolean quiet() {
+        return !isFinishing() && !launching && model != null && model.instance != null
+                && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                && !InstanceShortcuts.isGameRunning(this) && !sheetUp();
+    }
+
     private Glass note;
     private ImageView noteIcon;
     private TextView noteText;
@@ -1501,6 +1558,11 @@ public class PremiumActivity extends AppCompatActivity {
             int next = DeviceResults.afterGame(app, gi);
             if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
+                LauncherCrash own = LauncherCrash.waiting(app);
+                if (own != null) {
+                    onLiveScreen(a -> a.showLauncherCrash(own, gi));
+                    return;
+                }
                 if (gi != null && CrashWatch.takeLightTell()) {
                     onLiveScreen(a -> a.lightWorked(gi));
                     return;
@@ -1793,19 +1855,45 @@ public class PremiumActivity extends AppCompatActivity {
             if (!send.isChecked() || gi == null) return;
             com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
             extra.add("crash", CrashWatch.crashObject());
-            new Thread(() -> {
-                ReportSender.Outcome o = ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra);
-                // Said once the bot has it (or it waits for the network), on whichever screen is up.
-                if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
-                boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
-                onLiveScreen(a -> {
-                    if (sent) a.say(a.getString(R.string.pd_crash_sent)
-                            + (o.code != null ? "\n" + a.getString(R.string.pd_rb_code, o.code) : ""), Haptics.SUCCESS);
-                    else a.say(a.getString(R.string.pd_perf_queued));
-                });
-            }, "rd-crash-send").start();
+            new Thread(() -> crashSent(ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra)), "rd-crash-send").start();
         });
         sh.show();
+    }
+
+    /** Said once the bot has it (or it waits for the network), on whichever screen is up. */
+    private static void crashSent(ReportSender.Outcome o) {
+        if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
+        boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
+        onLiveScreen(a -> {
+            if (sent) a.say(a.getString(R.string.pd_crash_sent)
+                    + (o.code != null ? "\n" + a.getString(R.string.pd_rb_code, o.code) : ""), Haptics.SUCCESS);
+            else a.say(a.getString(R.string.pd_perf_queued));
+        });
+    }
+
+    /** The launcher itself crashed last time (not a game): the same card and switch, with nothing to restore. */
+    private void showLauncherCrash(LauncherCrash crash, GameInstance gi) {
+        if (crashSheet || !crash.open(this)) return;
+        crashSheet = true;
+        com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, LauncherCrash.sends());
+        send.setOnCheckedChangeListener((b, on) -> LauncherCrash.setSends(on));
+        android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta_app), send);
+        row.setOnClickListener(v -> send.toggle());
+        android.content.Context app = getApplicationContext();
+        // After one page only, the app is still there: say so.
+        new Sheet(this, getString(crash.caught ? R.string.pd_page_broke : R.string.pd_crash_title))
+                .icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+                .message(crash.caught ? getString(R.string.pd_page_broke_meta) : null)
+                .wide()
+                .content(row)
+                .ok(getString(R.string.pd_x_close), null)
+                .onClose(() -> {
+                    crashSheet = false;
+                    crash.answered(app);
+                    if (send.isChecked())
+                        new Thread(() -> crashSent(ReportSender.launcherCrash(app, gi, crash)), "rd-crash-send").start();
+                })
+                .show();
     }
 
     /** "Find the mod" (L17) as a row of the crash card, with at least two mods to choose between. */

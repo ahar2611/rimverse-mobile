@@ -21,9 +21,13 @@ from actions import Actions
 PKG = "com.rimverse.mobile"
 PREFS = "shared_prefs/com.rimdroid.PREFS.xml"
 ACTION = "com.rimverse.TEXTFIT"
+RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res")
 HOME = "com.rimdroid.premium.PremiumActivity"
 # Never reached from here: the bot takes reports and results, the site counts phones that open the app.
 MUST_NOT_RESOLVE = ["rimverse.app", "rimverse-bot.vercel.app"]
+GAME = ["--es", "instance", "RimWorld"]
+MOD = "1718190143"   # Vanilla Furniture Expanded: in the Workshop for years, needs other mods
+FROM_STEAM = ("workshop", "workshop-mod", "steam-page")   # these load from Steam first
 # page, how it opens, the screen that must then be in front, screenfuls to photograph
 PAGES = [
     ("home", ["--es", "page", "home"], "PremiumActivity", 1),
@@ -34,14 +38,21 @@ PAGES = [
     ("storage", ["--es", "page", "storage"], "PremiumActivity", 4),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
     ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
-    ("workshop", ["--es", "open", "WorkshopActivity"], "WorkshopActivity", 1),
+    # Our own Workshop, then what its buttons open: a page with "press" stays on the screen before it.
+    ("workshop", ["--es", "open", "WorkshopBrowser", *GAME], "WorkshopBrowser", 1),
+    ("workshop-filters", ["--es", "press", "pd_wb_filters"], "WorkshopBrowser", 5),
+    ("workshop-mod", ["--es", "open", "WorkshopBrowser", *GAME, "--el", "item", MOD], "WorkshopBrowser", 2),
+    ("workshop-add", ["--es", "press", "pd_wb_add"], "WorkshopBrowser", 1),
+    ("steam-page", ["--es", "open", "WorkshopActivity", *GAME], "WorkshopActivity", 1),   # "Open on Steam"
+    # The picture while the game starts, with each of its steps and what it says about the time. Always sideways.
+    *(("start-" + w, ["--es", "start", w], "PremiumActivity", 1) for w in ("very-first", "first", "minutes", "minute", "saves")),
 ]
 
 
 class Check:
     def __init__(self, a):
         self.a = a
-        self.problems, self.shots, self.covered = [], [], []
+        self.problems, self.shots, self.covered, self.quiet = [], [], [], []
         self.wide = False
         self.presses = []
         self.began = time.time()
@@ -101,6 +112,7 @@ class Check:
         # Motion off: pictures of the same screen are the same picture, so they can be compared.
         for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
             self.sh("settings put global %s %s" % (k, "1" if self.a.motion else "0"))
+        self.wait_for_steam()   # before the next line, which is also true without any network
         for host in MUST_NOT_RESOLVE:
             said = self.sh("ping -c 1 -W 2 %s 2>&1" % host, check=False)
             if "unknown host" not in said.lower():
@@ -255,6 +267,25 @@ class Check:
                 return
         raise RuntimeError("the emulator does not go " + ("online" if on else "offline"))
 
+    def wait_for_steam(self):
+        """A fresh emulator sometimes has no network for its first minutes."""
+        for n in range(30):
+            if "unknown host" not in self.sh("ping -c 1 -W 1 store.steampowered.com 2>&1", check=False).lower():
+                return True
+            if n == 14:
+                self.online(False)
+                self.online(True)
+            time.sleep(2)
+        self.say("Steam is out of reach")
+        return False
+
+    def says_offline(self, lang):
+        """Whether the launcher says that Steam can't be reached. Then a page without mods is no fault of its own."""
+        folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
+        with open(os.path.join(RES, folder, "strings.xml"), encoding="utf-8") as f:
+            text = re.search(r'name="pd_ws_offline">(.*?)</string>', f.read()).group(1).replace("\\'", "'")
+        return bool(Actions(self, "").find(text, whole=False))
+
     def right_side(self, label):
         """The second column of a wide page, which scrolls by itself."""
         last = None
@@ -274,6 +305,14 @@ class Check:
 
     # ---- the walk ----
 
+    def back_home(self):
+        """Closes sheets and screens until the launcher's own pages are in front again."""
+        for _ in range(4):
+            if self.front().endswith("PremiumActivity") and not self.sheets():
+                return
+            self.sh("input keyevent KEYCODE_BACK")
+            time.sleep(1.5)
+
     def one_screen(self, tag, page, activity=HOME, extras="", expect="PremiumActivity", wait=6):
         """A screen or sheet that comes up by itself when the app opens."""
         label = "%s-%s" % (tag, page)
@@ -289,13 +328,26 @@ class Check:
             self.stop()
             self.online(True)
 
-    def walk(self, tag):
+    def walk(self, tag, lang):
+        self.wait_for_steam()
         self.start()
-        for page, extras, expect, screens in PAGES:
+        for i, (page, extras, expect, screens) in enumerate(PAGES):
             label = "%s-%s" % (tag, page)
+            if "start" in extras and not self.wide:
+                continue
             if self.audit(label, extras, expect, page):
-                time.sleep(8 if page == "workshop" else 3 if page == "store" else 0.5)
-                self.uncover(label)
+                if page in FROM_STEAM or "press" in extras or "start" in extras:   # the texts once more when all of it is there
+                    time.sleep(8 if page in FROM_STEAM else 3)
+                    self.audit(label, [], expect, page)
+                else:
+                    time.sleep(3 if page == "store" else 0.5)
+                if "press" not in extras:
+                    self.uncover(label)
+                elif not self.sheets():
+                    if self.says_offline(lang):
+                        self.quiet.append(label)
+                    else:
+                        self.problem(label, "nothing opened")
                 last = None
                 for n in range(screens):
                     if n:
@@ -306,9 +358,8 @@ class Check:
                         break
                 if self.wide and page == "settings":
                     self.right_side(label)
-                if "open" in extras:
-                    self.sh("input keyevent KEYCODE_BACK")
-                    time.sleep(1.5)
+            if expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
+                self.back_home()
             self.crashes(label)
 
     def run(self):
@@ -330,7 +381,7 @@ class Check:
             self.prefs(pd_beta_welcome_shown=True)   # the next one-time sheet comes by itself
             self.one_screen(tag, "results-sheet", wait=8)
             self.prefs(pd_played_mods_told=True)
-            self.walk(tag)
+            self.walk(tag, lang)
             self.one_screen(tag, "add-copy", "com.rimdroid.premium.WelcomeActivity", "--ez %s true" % self.a.add_copy, "WelcomeActivity")
             self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="MEMORY")
             self.one_screen(tag, "crash-card", wait=8)
@@ -347,7 +398,7 @@ class Check:
 
     def write(self, broke=None):
         with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:
-            json.dump({"name": self.a.part, "broke": broke, "covered": self.covered, "presses": self.presses, "problems": self.problems, "shots": self.shots}, f, indent=1)
+            json.dump({"name": self.a.part, "broke": broke, "covered": self.covered, "presses": self.presses, "problems": self.problems, "quiet": self.quiet, "shots": self.shots}, f, indent=1)
 
 
 def logcat():

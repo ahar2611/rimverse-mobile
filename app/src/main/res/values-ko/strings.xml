@@ -963,7 +963,7 @@
     <string name="pd_perf_battery_head">한 번 충전으로 가장 오래 플레이</string>
     <string name="pd_perf_auto_head">이 휴대폰에 맞춰 선택됨</string>
     <string name="pd_perf_send">개발자에게 보내기</string>
-    <string name="pd_perf_send_meta">휴대폰, 프레임, 게임 로그예요. 개발자만 볼 수 있어요. 길게 누르면 대신 복사</string>
+    <string name="pd_perf_send_meta">휴대폰, 프레임, 바꾼 설정, 게임 로그예요. 개발자만 볼 수 있어요. 길게 누르면 대신 복사</string>
     <string name="pd_perf_sending">보내는 중…</string>
     <string name="pd_perf_sent">보냈어요. 고마워요!</string>
     <string name="pd_perf_queued">연결이 없어요. 다시 온라인이 되면 보내요</string>
@@ -1389,8 +1389,11 @@
     <string name="pd_stop_small_meta">Mobile UI 설정에서 모두 더 크게 할 수 있어요: 외관 > UI 크기.</string>
     <string name="pd_stop_lost_meta">무엇을 찾고 있었나요? 한두 줄이면 큰 도움이 돼요.</string>
     <string name="pd_crash_send">무슨 일이 있었는지 보내기</string>
-    <string name="pd_crash_send_meta">게임 로그와 멈춤 상세는 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
+    <string name="pd_crash_send_meta">게임 로그, 멈춤 상세, 바꾼 설정은 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
+    <string name="pd_crash_send_meta_app">멈춤 상세와 바꾼 설정은 Discord에 올라가고, 전체 로그는 개발자만 볼 수 있어요</string>
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>
+    <string name="pd_page_broke">이 페이지를 열지 못했어요</string>
+    <string name="pd_page_broke_meta">앱의 나머지 부분은 그대로 쓸 수 있어요.</string>
     <string name="pd_set_phone_votes">모드에 대한 휴대폰 평가</string>
     <string name="pd_set_app_shortcuts">앱 아이콘 바로가기</string>
     <string name="pd_sc_continue">이어하기</string>
@@ -1745,6 +1748,10 @@
     <string name="pd_start_step_files">게임 파일 불러오는 중</string>
     <string name="pd_start_step_mods">모드 불러오는 중</string>
     <string name="pd_start_step_last">거의 다 됐어요</string>
+    <string name="pd_start_left_minutes">약 %1$d분 남았어요</string>
+    <string name="pd_start_left_minute">약 1분 남았어요</string>
+    <string name="pd_start_first">첫 시작은 더 오래 걸리지만 다음부터는 빨라져요.</string>
+    <string name="pd_start_very_first">처음에는 몇 분 걸릴 수 있어요.</string>
     <string name="pd_rp_privacy">보고서 처리 방식: 개인정보 보호  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s은(는) 여기서 실행할 수 없어요</string>
@@ -1761,6 +1768,7 @@
     <string name="pd_rb_wont_fix">수정하지 않음</string>
     <string name="pd_rpi_last_game">지난 게임</string>
     <string name="pd_rpi_last_game_val">프레임, 메모리, 마지막 화면들</string>
+    <string name="pd_rpi_changed">바꾼 설정</string>
     <string name="pd_perf_try">새 속도 개선 써 보기</string>
     <string name="pd_perf_try_meta">비교할 수 있게 한 게임 걸러 한 번은 끄고 실행해요.</string>
     <string name="pd_wd_title">더 좋은 표현 제안</string>

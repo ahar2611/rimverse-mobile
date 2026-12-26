@@ -596,6 +596,10 @@ En la nube: %2$s
     <string name="pd_start_step_files">Cargando archivos del juego</string>
     <string name="pd_start_step_mods">Cargando mods</string>
     <string name="pd_start_step_last">Casi listo</string>
+    <string name="pd_start_left_minutes">Quedan unos %1$d minutos</string>
+    <string name="pd_start_left_minute">Queda más o menos un minuto</string>
+    <string name="pd_start_first">El primer inicio tarda más, los siguientes son más rápidos.</string>
+    <string name="pd_start_very_first">La primera vez puede tardar unos minutos.</string>
     <string name="pd_rp_privacy">Cómo se tratan los informes: Privacidad  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s no funciona aquí</string>
@@ -612,6 +616,7 @@ En la nube: %2$s
     <string name="pd_rb_wont_fix">No se arreglará</string>
     <string name="pd_rpi_last_game">Última partida</string>
     <string name="pd_rpi_last_game_val">FPS, memoria y las últimas pantallas</string>
+    <string name="pd_rpi_changed">Ajustes que cambiaste</string>
     <string name="pd_perf_try">Probar nuevas mejoras de velocidad</string>
     <string name="pd_perf_try_meta">Una de cada dos partidas va sin ellas, para poder comparar.</string>
     <string name="pd_wd_title">Sugerir una palabra mejor</string>

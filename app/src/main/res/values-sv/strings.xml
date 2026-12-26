@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Längst speltid per laddning</string>
     <string name="pd_perf_auto_head">Valt för den här telefonen</string>
     <string name="pd_perf_send">Skicka till utvecklarna</string>
-    <string name="pd_perf_send_meta">Telefon, bildfrekvens och spellogg. Bara utvecklarna ser dem. Håll in för att kopiera i stället</string>
+    <string name="pd_perf_send_meta">Telefon, bildfrekvens, ändrade inställningar och spellogg. Bara utvecklarna ser dem. Håll in för att kopiera i stället</string>
     <string name="pd_perf_sending">Skickar…</string>
     <string name="pd_perf_sent">Skickat. Tack!</string>
     <string name="pd_perf_queued">Ingen anslutning. Det skickas när du är online igen</string>
@@ -1416,8 +1416,11 @@
     <string name="pd_stop_small_meta">Du kan göra allt större i Mobile UI-inställningarna: Utseende > UI-storlek.</string>
     <string name="pd_stop_lost_meta">Vad letade du efter? En rad eller två hjälper mycket.</string>
     <string name="pd_crash_send">Skicka vad som hände</string>
-    <string name="pd_crash_send_meta">Spelloggen och kraschdetaljerna hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna</string>
+    <string name="pd_crash_send_meta">Spelloggen, kraschdetaljerna och ändrade inställningar hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna</string>
+    <string name="pd_crash_send_meta_app">Kraschdetaljerna och ändrade inställningar hamnar på vår Discord, de fullständiga loggarna går bara till utvecklarna</string>
     <string name="pd_crash_sent">Kraschen skickad. Tack!</string>
+    <string name="pd_page_broke">Sidan kunde inte öppnas</string>
+    <string name="pd_page_broke_meta">Resten av appen fungerar fortfarande.</string>
     <string name="pd_set_phone_votes">Telefonröster på moddar</string>
     <string name="pd_set_app_shortcuts">Genvägar på appikonen</string>
     <string name="pd_sc_continue">Fortsätt</string>
@@ -1794,6 +1797,10 @@
     <string name="pd_start_step_files">Läser in spelfiler</string>
     <string name="pd_start_step_mods">Läser in moddar</string>
     <string name="pd_start_step_last">Nästan klart</string>
+    <string name="pd_start_left_minutes">Cirka %1$d minuter kvar</string>
+    <string name="pd_start_left_minute">Cirka en minut kvar</string>
+    <string name="pd_start_first">Den första starten tar längre tid, de nästa går snabbare.</string>
+    <string name="pd_start_very_first">Första gången kan det ta några minuter.</string>
     <string name="pd_rp_privacy">Så hanteras rapporter: Integritet  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s kan inte köras här</string>
@@ -1810,6 +1817,7 @@
     <string name="pd_rb_wont_fix">Blir inte fixad</string>
     <string name="pd_rpi_last_game">Senaste spelet</string>
     <string name="pd_rpi_last_game_val">Bildfrekvens, minne och de senaste skärmarna</string>
+    <string name="pd_rpi_changed">Inställningar du har ändrat</string>
     <string name="pd_perf_try">Testa nya snabbare lösningar</string>
     <string name="pd_perf_try_meta">Vartannat spel körs utan dem, så att vi kan jämföra.</string>
     <string name="pd_wd_title">Föreslå ett bättre ord</string>

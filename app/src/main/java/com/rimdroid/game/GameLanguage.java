@@ -258,6 +258,12 @@ public final class GameLanguage {
                 && pick(want.subList(0, 1), loadable) == null;
     }
 
+    /** RimWorld itself comes without this language (false too when its languages can't be read). */
+    public static boolean misses(GameInstance gi, Locale l) {
+        List<String> own = installed(new File(gi.getGamePath(), "Data/Core/Languages"));
+        return !own.isEmpty() && pick(java.util.Collections.singletonList(l), own) == null;
+    }
+
     /**
      * The language folders the coming game can load. The game merges the Languages folders of every
      * mod that is on with its own; they are looked through only for a launcher language it doesn't ship.
@@ -372,6 +378,12 @@ public final class GameLanguage {
         if (sp >= 0) cut = Math.min(cut, sp);
         if (par >= 0) cut = Math.min(cut, par);
         return folder.substring(0, cut);
+    }
+
+    /** The best folder in {@code languages} (a mod's or the game's) for a locale, or null when it has none. */
+    public static String folderFor(Locale l, File languages) {
+        for (String k : keys(l)) if (new File(languages, k).isDirectory()) return k;
+        return null;
     }
 
     /** RimWorld's language keys for a phone locale, best first. */

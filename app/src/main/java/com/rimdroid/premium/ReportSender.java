@@ -164,8 +164,28 @@ final class ReportSender {
         if (KIND_CRASH.equals(kind) && CrashWatch.crashBackground() != null)
             session.addProperty("background", CrashWatch.crashBackground());
         report.add("session", session);
+        // What a person sends says what they changed; an answer to "How did it run?" doesn't.
+        if (!KIND_RATING.equals(kind)) ChangedSettings.addTo(report, c, gi);
         File trace = KIND_CRASH.equals(kind) ? CrashWatch.traceFile(c) : null;
         File dir = build(c, gi, report, !KIND_RATING.equals(kind), null, trace);
+        if (trace != null) trace.delete();
+        if (dir == null) return null;
+        Outcome o = sendBuilt(c, dir);
+        if (o.kind == Outcome.Kind.QUEUED) ReportJob.schedule(c);
+        return o;
+    }
+
+    /** A crash of the launcher itself: what went wrong, the phone and the full logs; nothing about the last game. */
+    static Outcome launcherCrash(Context c, GameInstance gi, LauncherCrash crash) {
+        JsonObject report = new JsonObject();
+        OurPhone.sign(c, report);
+        report.addProperty("kind", KIND_CRASH);
+        report.addProperty("area", "launcher");
+        report.add("crash", crash.json());
+        report.add("info", info(c, gi));
+        ChangedSettings.addTo(report, c, gi);
+        File trace = crash.trace(c);
+        File dir = build(c, gi, report, true, null, trace);
         if (trace != null) trace.delete();
         if (dir == null) return null;
         Outcome o = sendBuilt(c, dir);
@@ -196,14 +216,15 @@ final class ReportSender {
             // The bot can drop a repeat of the same report (one that went out while the phone gave
             // up waiting for the answer, then went again from the queue).
             report.addProperty("reportId", installId() + "-" + dir.getName());
-            if (withLog) {
+            boolean game = !LauncherCrash.isIn(report);   // else the last game has nothing to do with it
+            if (withLog && game) {
                 report.add("exits", CrashWatch.exits(c));
                 // The game the log is from: how it ran, its memory each minute and the last things it did.
                 if (!report.has("session")) report.add("session", DeviceResults.sessionObject(c, false));
                 GameTrail.addTo(report, report.has("crash") ? CrashWatch.trail(c) : GameTrail.read(GameTrail.file(c)), true);
             }
             write(new File(dir, "report.json"), new Gson().toJson(report).getBytes(StandardCharsets.UTF_8));
-            if (withLog && gi != null) {
+            if (withLog && game && gi != null) {
                 byte[] log = gzLog(c, gi);
                 if (log != null) write(new File(dir, "player.log.gz"), log);
             }

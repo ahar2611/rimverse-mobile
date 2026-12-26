@@ -993,7 +993,7 @@
     <string name="pd_perf_battery_head">一次充電玩得最久</string>
     <string name="pd_perf_auto_head">為這台手機選擇</string>
     <string name="pd_perf_send">傳送給開發者</string>
-    <string name="pd_perf_send_meta">手機資訊、幀率和遊戲日誌，只有開發者看得到。長按改為複製</string>
+    <string name="pd_perf_send_meta">手機資訊、幀率、變更過的設定和遊戲日誌，只有開發者看得到。長按改為複製</string>
     <string name="pd_perf_sending">正在傳送…</string>
     <string name="pd_perf_sent">已傳送，謝謝！</string>
     <string name="pd_perf_queued">沒有網路，聯網後會自動傳送</string>
@@ -1419,8 +1419,11 @@
     <string name="pd_stop_small_meta">可以在 Mobile UI 設定中把所有內容調大：外觀 > 介面大小。</string>
     <string name="pd_stop_lost_meta">你在找什麼？一兩句話就很有幫助。</string>
     <string name="pd_crash_send">傳送崩潰情況</string>
-    <string name="pd_crash_send_meta">遊戲日誌和崩潰詳情會發佈到我們的 Discord，完整日誌只傳給開發者</string>
+    <string name="pd_crash_send_meta">遊戲日誌、崩潰詳情和變更過的設定會發佈到我們的 Discord，完整日誌只傳給開發者</string>
+    <string name="pd_crash_send_meta_app">崩潰詳情和變更過的設定會發佈到我們的 Discord，完整日誌只傳給開發者</string>
     <string name="pd_crash_sent">已傳送。謝謝！</string>
+    <string name="pd_page_broke">無法開啟此頁面</string>
+    <string name="pd_page_broke_meta">應用程式的其他部分仍可使用。</string>
     <string name="pd_set_phone_votes">模組的手機投票</string>
     <string name="pd_set_app_shortcuts">應用圖示快捷方式</string>
     <string name="pd_sc_continue">繼續</string>
@@ -1775,6 +1778,10 @@
     <string name="pd_start_step_files">正在載入遊戲檔案</string>
     <string name="pd_start_step_mods">正在載入模組</string>
     <string name="pd_start_step_last">馬上就好</string>
+    <string name="pd_start_left_minutes">還剩約 %1$d 分鐘</string>
+    <string name="pd_start_left_minute">還剩約 1 分鐘</string>
+    <string name="pd_start_first">首次啟動時間較長，之後會更快。</string>
+    <string name="pd_start_very_first">第一次可能需要幾分鐘。</string>
     <string name="pd_rp_privacy">報告如何處理：隱私  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s 無法在這裡執行</string>
@@ -1791,6 +1798,7 @@
     <string name="pd_rb_wont_fix">不會修復</string>
     <string name="pd_rpi_last_game">上次遊戲</string>
     <string name="pd_rpi_last_game_val">幀率、記憶體和最後開啟的畫面</string>
+    <string name="pd_rpi_changed">你變更過的設定</string>
     <string name="pd_perf_try">試用新的加速功能</string>
     <string name="pd_perf_try_meta">每隔一局會關閉它們，方便我們比較。</string>
     <string name="pd_wd_title">建議更好的說法</string>

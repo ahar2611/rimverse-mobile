@@ -31,7 +31,7 @@
 // collection in the background, which stops the game for a few milliseconds only, and the next burst reuses
 // the space. Nothing is moved and nothing is handed back at once. RIMVERSE_HEAP_SWEEP=0 turns only this off.
 //
-// The same sweep while loading, when the phone itself runs short (under a sixth of its memory free): pictures
+// The same sweep while loading, when the phone itself runs short (AwayMemory.Short): pictures
 // that are already on the graphics chip only let go of their bytes once .NET has looked twice, 320 MB of them
 // at the end of a start (Galaxy A15, 2026-12-24), and Android closed the game on a moto g04 with 4 GB while its last pictures loaded.
 //
@@ -323,11 +323,11 @@ internal static class HeapTidy
         if (longLoad && sweepIndex == 0)   // ends with a clean-up of its own, so only when the phone can't wait for it
         {
             burst = 0;
-            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !PhoneShort(out long free)) return;
+            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !AwayMemory.Short(out string left)) return;
             allocatedAtShort = allocated;
             StartSweep(now, 0);
             sweepShort = true;
-            Log("the phone has only " + free + " MB free while loading: sweeping");
+            Log("the phone has only " + left + " while loading: sweeping");
             return;
         }
         if (sweepIndex != 0)
@@ -361,26 +361,6 @@ internal static class HeapTidy
         sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
         sweepFrom = last.HeapSizeBytes - last.FragmentedBytes;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false, false);
-    }
-
-    // Under a sixth of the phone's memory is free, as Android counts it.
-    static bool PhoneShort(out long freeMb)
-    {
-        long total = 0, free = -1;
-        foreach (string l in System.IO.File.ReadLines("/proc/meminfo"))
-        {
-            if (l.StartsWith("MemTotal:", StringComparison.Ordinal)) total = Kb(l);
-            else if (l.StartsWith("MemAvailable:", StringComparison.Ordinal)) { free = Kb(l); break; }
-        }
-        freeMb = free >> 10;
-        return free >= 0 && free * 6 < total;
-    }
-
-    static long Kb(string line)
-    {
-        long n = 0;
-        foreach (char c in line) if (c >= '0' && c <= '9') n = n * 10 + (c - '0');
-        return n;
     }
 
     static void Tidy(string when)

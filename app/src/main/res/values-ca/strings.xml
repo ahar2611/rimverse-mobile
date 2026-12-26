@@ -984,7 +984,7 @@
     <string name="pd_perf_battery_head">Més temps de joc per càrrega</string>
     <string name="pd_perf_auto_head">Triat per a aquest telèfon</string>
     <string name="pd_perf_send">Envia als desenvolupadors</string>
-    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon i registre del joc. Només els veuen els desenvolupadors. Mantén premut per copiar-ho</string>
+    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon, configuració canviada i registre del joc. Només els desenvolupadors ho veuen. Mantén premut per copiar-ho</string>
     <string name="pd_perf_sending">Enviant…</string>
     <string name="pd_perf_sent">Enviat. Gràcies!</string>
     <string name="pd_perf_queued">Sense connexió. S\'enviarà quan tornis a estar en línia</string>
@@ -1416,8 +1416,11 @@
     <string name="pd_stop_small_meta">Pots fer-ho tot més gran a la configuració de Mobile UI: Aspecte > Mida de la interfície.</string>
     <string name="pd_stop_lost_meta">Què buscaves? Una o dues frases ajuden molt.</string>
     <string name="pd_crash_send">Envia què ha passat</string>
-    <string name="pd_crash_send_meta">El registre del joc i els detalls de la fallada van al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_crash_send_meta">El registre del joc, els detalls de la fallada i la configuració canviada van al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_crash_send_meta_app">Els detalls de la fallada i la configuració canviada van al nostre Discord; els registres complets, només als desenvolupadors</string>
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>
+    <string name="pd_page_broke">Aquesta pàgina no s\'ha pogut obrir</string>
+    <string name="pd_page_broke_meta">La resta de l\'app continua funcionant.</string>
     <string name="pd_set_phone_votes">Vots de telèfons als mods</string>
     <string name="pd_set_app_shortcuts">Dreceres de la icona de l\'aplicació</string>
     <string name="pd_sc_continue">Continua</string>
@@ -1794,6 +1797,10 @@
     <string name="pd_start_step_files">Carregant els fitxers del joc</string>
     <string name="pd_start_step_mods">Carregant els mods</string>
     <string name="pd_start_step_last">Gairebé a punt</string>
+    <string name="pd_start_left_minutes">Queden uns %1$d minuts</string>
+    <string name="pd_start_left_minute">Queda més o menys un minut</string>
+    <string name="pd_start_first">La primera arrencada tarda més, les següents són més ràpides.</string>
+    <string name="pd_start_very_first">El primer cop això pot trigar uns minuts.</string>
     <string name="pd_rp_privacy">Com es tracten els informes: Privadesa  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s no funciona aquí</string>
@@ -1810,6 +1817,7 @@
     <string name="pd_rb_wont_fix">No s\'arreglarà</string>
     <string name="pd_rpi_last_game">Última partida</string>
     <string name="pd_rpi_last_game_val">Fotogrames per segon, memòria i les últimes pantalles</string>
+    <string name="pd_rpi_changed">Configuració que has canviat</string>
     <string name="pd_perf_try">Prova millores de velocitat noves</string>
     <string name="pd_perf_try_meta">Una partida sí i una no van sense, per poder comparar.</string>
     <string name="pd_wd_title">Suggereix una paraula millor</string>

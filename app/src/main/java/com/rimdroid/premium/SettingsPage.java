@@ -1,7 +1,6 @@
 package com.rimdroid.premium;
 
 import android.content.Context;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -202,6 +201,24 @@ final class SettingsPage {
         lang[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_lang), Language.label(c, Language.current(c)),
                 v -> showLanguagePicker());
         PdUi.addRow(pg, lang[0]);
+        // RimWorld's own text, as long as the mod that brings this language is missing or off.
+        GameInstance copy = host.instance();
+        if (copy != null && LanguagePack.possible(c)) {
+            LinearLayout slot = new LinearLayout(c);
+            slot.setOrientation(LinearLayout.VERTICAL);
+            slot.setVisibility(View.GONE);
+            View line = new View(c);
+            line.setBackgroundColor(PdUi.DIVIDER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Math.max(1, PdUi.dp(c, 1)));
+            lp.setMargins(PdUi.dp(c, 16), 0, PdUi.dp(c, 16), 0);
+            slot.addView(line, lp);
+            Runnable look = () -> LanguagePack.look(copy,
+                    s -> slot.setVisibility(s == LanguagePack.State.FINE ? View.GONE : View.VISIBLE));
+            slot.addView(PdUi.linkRow(c, c.getString(R.string.pd_lp_row), c.getString(R.string.pd_lp_row_meta), null,
+                    v -> LanguagePack.ask(host, copy, look)), new LinearLayout.LayoutParams(-1, -2));
+            pg.addView(slot, new LinearLayout.LayoutParams(-1, -2));
+            look.run();
+        }
         // Any text of the launcher can be better in a translation (L15): the player picks it and writes it.
         if (WordPicker.possible(c))
             PdUi.addRow(pg, PdUi.linkRow(c, c.getString(R.string.pd_wd_title), c.getString(R.string.pd_wd_meta), null,
@@ -281,12 +298,6 @@ final class SettingsPage {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(PdUi.dp(c, 12), PdUi.dp(c, 12), PdUi.dp(c, 12), PdUi.dp(c, 4));
 
-        LinearLayout strip = new LinearLayout(c);
-        strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setBaselineAligned(false);   // a word that shrank stays centred in its tile
-        int in = PdUi.dp(c, 4);
-        strip.setPadding(in, in, in, in);
-        strip.setBackground(PdUi.rounded(0x0FFFFFFF, 0, c, PdUi.BUTTON_RADIUS));
         TextView head = PdUi.text(c, "", 14, 600, PdUi.TEXT);
         TextView meta = PdUi.text(c, "", 12, 400, PdUi.MUTED);
         meta.setLineSpacing(PdUi.dp(c, 2), 1f);
@@ -297,10 +308,7 @@ final class SettingsPage {
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
             TextView o = PdUi.text(c, c.getString(labels[i]), 14, 700, PdUi.TEXT);
-            // With the largest system font the three still fit: the words shrink before they cut.
             o.setMaxLines(1);
-            o.setAutoSizeTextTypeUniformWithConfiguration(PdUi.dp(c, 9), Math.round(o.getTextSize()), 1,
-                    TypedValue.COMPLEX_UNIT_PX);
             o.setGravity(Gravity.CENTER);
             o.setClickable(true);
             o.setFocusable(true);
@@ -319,16 +327,18 @@ final class SettingsPage {
                     host.say(c.getString(R.string.pd_perf_by_system_tap, PerfPreset.gameModeApp()), Haptics.WARNING);
                     return;
                 }
-                if (id.equals(PerfPreset.current())) return;
+                // The one already on, but picked by the phone: a tap makes it the player's, and it stays.
+                if (id.equals(PerfPreset.current()) && !PerfPreset.autoPicked()) return;
                 PerfPreset.set(id);
                 Haptics.play(v, Haptics.SELECT);
                 paint[0].run();
             });
             opts[i] = o;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, PdUi.dp(c, 44), 1f);
-            if (i > 0) lp.setMarginStart(PdUi.dp(c, 4));
-            strip.addView(o, lp);
         }
+        int in = PdUi.dp(c, 4), sides = PdUi.dp(c, 12);
+        WordStrip strip = new WordStrip(c, PdUi.dp(c, 44), in, opts, opts, new int[] { sides, sides, sides });
+        strip.setPadding(in, in, in, in);
+        strip.setBackground(PdUi.rounded(0x0FFFFFFF, 0, c, PdUi.BUTTON_RADIUS));
         paint[0] = () -> {
             String sys = PerfPreset.systemPreset(c);
             String cur = sys != null ? sys : PerfPreset.current();
@@ -342,7 +352,7 @@ final class SettingsPage {
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
             head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp())
-                    : PerfPreset.autoPicked() && k == 0 ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
+                    : PerfPreset.autoPicked() ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
