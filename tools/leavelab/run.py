@@ -12,11 +12,11 @@ def show(name, back=None):
         if "LEAVELAB" in l or "LeaveSave" in l or "ANR" in l or "not respond" in l.lower(): print("  " + l[6:230])
     print(f"===== {name}: ANR", "YES" if "ANR in" in out else "no"); return out
 adb("settings", "put", "secure", "anr_show_background", "1"); adb("input", "keyevent", "82"); time.sleep(5)
-start(False, 200); adb("input", "keyevent", "3"); time.sleep(25); o = show("calibrate")
-m = re.search(r"save done in (\d+) ms", o); per = int(m.group(1)) / 200 if m else 40
+start(False, 6); adb("input", "keyevent", "3"); time.sleep(25); o = show("calibrate")
+m = re.search(r"save done in (\d+) ms", o); per = int(m.group(1)) / 6 if m else 700
 print("ms per unit", per)
-for secs in (3, 9):
-    work = max(10, int(secs * 1000 / per))
+for secs in (2, 5):
+    work = max(3, int(secs * 1000 / per))
     for old in (True, False):
         n = f"{'old' if old else 'new'} save of {secs} s"
         start(old, work); adb("input", "keyevent", "3"); time.sleep(1); adb("input", "tap", "500", "500"); time.sleep(secs + 14); show(n + ", home")
