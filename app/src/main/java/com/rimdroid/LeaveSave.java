@@ -32,6 +32,7 @@ final class LeaveSave {
     private final IntSupplier pending;   // 0 = no save going on or asked for
     private HandlerThread thread;
     private boolean registered;
+    private volatile long sentAt;
 
     LeaveSave(Context context, IntSupplier pending) {
         this.context = context.getApplicationContext();
@@ -42,7 +43,8 @@ final class LeaveSave {
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             // On its own thread, which this holds until the save is done: returning ends the broadcast.
-            long t0 = SystemClock.elapsedRealtime();
+            // Counted from the sending: Android's ten seconds may have begun long before this thread got to run.
+            long t0 = sentAt;
             while (pending.getAsInt() != 0 && SystemClock.elapsedRealtime() - t0 < LONGEST_MS) SystemClock.sleep(LOOK_MS);
             Log.i(TAG, "kept in front for " + (SystemClock.elapsedRealtime() - t0) + " ms"
                     + (pending.getAsInt() != 0 ? ", the save still goes on" : ""));
@@ -65,6 +67,7 @@ final class LeaveSave {
     void hold() {
         if (!registered) return;
         // Ordered: Android only waits for a receiver registered in code, and counts its app as busy, when others could come after it.
+        sentAt = SystemClock.elapsedRealtime();
         try { context.sendOrderedBroadcast(new Intent(action).setPackage(context.getPackageName()).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), null); }
         catch (RuntimeException e) { Log.w(TAG, "not held", e); }
     }
