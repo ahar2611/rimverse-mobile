@@ -434,8 +434,10 @@ final class CrashWatch {
     /** Android's trace of the last crash (ANR stack, native tombstone), gzipped, for the crash report. */
     static File traceFile(Context c) { return new File(c.getCacheDir(), "crash-trace.gz"); }
 
-    private static void keepTrace(Context c, ApplicationExitInfo e) {
-        File f = traceFile(c);
+    private static void keepTrace(Context c, ApplicationExitInfo e) { keepTrace(c, e, traceFile(c)); }
+
+    /** Android's trace of an end into {@code f}, gzipped; no file when there is none (or no end). */
+    static void keepTrace(Context c, ApplicationExitInfo e, File f) {
         f.delete();
         if (e == null) return;
         try (java.io.InputStream in = e.getTraceInputStream()) {
