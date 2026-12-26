@@ -17,14 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "whole34", script: gog, run: "51894414514", steps: "whole", api: "34" }
-          - { part: "whole36", script: gog, run: "51894414514", steps: "whole", api: "36" }
-          - { part: "cut35", script: gog, run: "51894414514", steps: "cut;room", api: "35" }
-          - { part: "none33", script: gog, run: "51894414514", steps: "none;expired", api: "33" }
-          - { part: "browser34", script: gog, run: "51894414514", steps: "browser", api: "34" }
-          - { part: "browser36", script: gog, run: "51894414514", steps: "browser", api: "36" }
-          - { part: "looks1", script: gog, run: "51894414514", steps: "looks=en:up:1.0,de:up:1.3,ru:up:1.0,ja:up:1.0,de:wide:1.0,el:wide:1.3", api: "34" }
-          - { part: "looks2", script: gog, run: "51894414514", steps: "looks=fr:up:1.3,uk:up:1.3,ko:up:1.0,hu:wide:1.0,fi:up:1.3,id:up:1.0", api: "35" }
+          - { part: "whole36", script: gog, run: "51896389206", steps: "whole", api: "36" }
+          - { part: "room35", script: gog, run: "51896389206", steps: "room", api: "35" }
+          - { part: "browser33", script: gog, run: "51896389206", steps: "browser", api: "33" }
+          - { part: "browser34", script: gog, run: "51896389206", steps: "browser", api: "34" }
+          - { part: "browser35", script: gog, run: "51896389206", steps: "browser", api: "35" }
+          - { part: "browser36", script: gog, run: "51896389206", steps: "browser", api: "36" }
+          - { part: "browser37", script: gog, run: "51896389206", steps: "browser", api: "37.0" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

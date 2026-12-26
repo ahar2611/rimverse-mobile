@@ -120,8 +120,8 @@ class Gog(Check):
         self.fact(bool(ok), "%s: Home opens by itself" % tag)
         got = self.installed()
         self.fact(sorted(got) == sorted(["Core"] + want), "%s: in the game: %s" % (tag, got))
-        sums = self.app("cd %s/Data && for f in */filler.bin; do stat -c '%%n %%s' $f; done" % GAME, check=False).split("\n")
-        self.fact(all(s.endswith(str(self.size(s))) for s in sums), "%s: whole files: %s" % (tag, sums))
+        there = {l.split()[-1].split("/")[0]: int(l.split()[4]) for l in self.app("cd %s/Data; ls -l */filler.bin" % GAME, check=False).split("\n") if l.startswith("-")}
+        self.fact(sorted(there) == sorted(got) and all(n == self.size(name) for name, n in there.items()), "%s: whole files: %s" % (tag, there))
         left = self.app("find files -path '*gog_download*' 2>/dev/null; ls -a %s | grep gog" % GAME, check=False)
         self.fact(not left.strip(), "%s: no installer or mark stays behind: %r" % (tag, left[:200]))
         self.crashes(tag)
@@ -332,6 +332,16 @@ class Gog(Check):
         self.tap("Google")
         self.shot_text("browser-1-sheet")
         self.fact(self.front().endswith("GogActivity"), "Google does not open inside the app")
+        # GOG's page waits two minutes for that window with everything switched off: after a no it must take a password.
+        self.tap("Cancel")
+        f = self.form()
+        if f:
+            self.press(f[0]); time.sleep(1.5)
+            self.sh("input text still"); time.sleep(1)
+        self.shot("browser-1b-after-a-no")
+        self.fact(bool(self.sees("still")), "after a no, the form can be used")
+        self.sh("input keyevent KEYCODE_BACK"); time.sleep(1.5)
+        self.tap("Google")
         self.tap(self.w("pd_gog_open_browser"), wait=8)
         self.shot_text("browser-2-tab")
         self.fact("chrome" in self.front(), "the browser's tab is open: " + self.front())
@@ -343,7 +353,7 @@ class Gog(Check):
         self.shot_text("browser-4-linked")
         self.tap("Continue as Somebody", wait=5)
         self.shot_text("browser-5-empty-page")
-        self.tap(self.w("pd_gog_tab_back"), wait=5)
+        self.back_to_us()
         self.shot("browser-6-back")
         self.wait_done("browser", list(fakegog.DLC.values()))
         self.asked("browser")
@@ -353,15 +363,23 @@ class Gog(Check):
         self.fresh()
         self.tap(self.w("pd_gog_other"))
         self.tap(self.w("pd_gog_open_browser"), wait=8)
-        self.tap("Google", wait=5)
-        self.tap("Continue as Somebody", wait=5)
+        self.shot_text("browser-7-known")
+        self.fact(not self.sees("Log in now"), "the browser still knows the account: nothing to type")
         pid = self.sh("pidof " + PKG, check=False)
         self.sh("kill -9 " + pid, check=False)
         time.sleep(2)
         self.tap(self.w("pd_gog_tab_back"), wait=6)
-        self.shot_text("browser-7-app-was-closed")
+        self.shot_text("browser-8-app-was-closed")
         self.wait_done("closed", list(fakegog.DLC.values()))
         self.crashes("browser")
+
+    def back_to_us(self):
+        """"Back to Rimverse"; once more when the other company's window had stayed in front of GOG's page."""
+        self.tap(self.w("pd_gog_tab_back"), wait=6)
+        if "chrome" in self.front():
+            self.shot_text("browser-5b-once-more")
+            self.fact(True, "the other window had stayed open: the tab came again, one more tap")
+            self.tap(self.w("pd_gog_tab_back"), wait=5)
 
     def looks(self):
         """The new screens in many languages, sizes and both ways; a finding of TextFitAudit is a fact."""

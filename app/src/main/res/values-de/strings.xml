@@ -1126,7 +1126,7 @@
     <string name="pd_w_gog">Mit GOG fortfahren</string>
     <string name="pd_gog_note_auto">Melde dich einmal an. RimWorld und deine Erweiterungen werden dann von selbst heruntergeladen.</string>
     <string name="pd_gog_other">Google, Discord oder ein anderes Konto</string>
-    <string name="pd_gog_browser">Ist dein GOG-Konto mit Google, Discord, Steam oder Apple verknüpft? Dann melde dich auf der Seite von GOG in deinem Browser an. Die Seite kann danach leer bleiben: Tippe unten auf „Zurück zu Rimverse“.</string>
+    <string name="pd_gog_browser">Ist dein GOG-Konto mit Google, Discord, Steam oder Xbox verknüpft? Dann melde dich auf der Seite von GOG in deinem Browser an. Die Seite kann danach leer bleiben: Tippe unten auf „Zurück zu Rimverse“.</string>
     <string name="pd_gog_open_browser">Browser öffnen</string>
     <string name="pd_gog_tab_back">Zurück zu Rimverse</string>
     <string name="pd_gog_early_title">Noch nicht angemeldet</string>

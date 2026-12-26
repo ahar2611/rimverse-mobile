@@ -1132,7 +1132,7 @@
     <string name="pd_w_gog">Lanjut dengan GOG</string>
     <string name="pd_gog_note_auto">Masuk sekali saja. RimWorld dan ekspansimu lalu terunduh sendiri.</string>
     <string name="pd_gog_other">Google, Discord, atau akun lain</string>
-    <string name="pd_gog_browser">Akun GOG kamu tertaut ke Google, Discord, Steam, atau Apple? Kalau begitu, masuk di halaman GOG lewat browsermu. Setelah itu halamannya bisa kosong: ketuk “Kembali ke Rimverse” di bawah.</string>
+    <string name="pd_gog_browser">Akun GOG kamu tertaut ke Google, Discord, Steam, atau Xbox? Kalau begitu, masuk di halaman GOG lewat browsermu. Setelah itu halamannya bisa kosong: ketuk “Kembali ke Rimverse” di bawah.</string>
     <string name="pd_gog_open_browser">Buka browser</string>
     <string name="pd_gog_tab_back">Kembali ke Rimverse</string>
     <string name="pd_gog_early_title">Belum masuk</string>

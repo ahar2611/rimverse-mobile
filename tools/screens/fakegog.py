@@ -7,7 +7,7 @@ A debug build of the launcher uses it when files/gog-test.txt holds its address 
 
     python3 tools/screens/fakegog.py            serves on port 8199, to try the page in a browser
 """
-import hashlib, html, io, json, os, random, socket, sys, threading, time, zipfile
+import hashlib, html, io, json, os, random, re, socket, sys, threading, time, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -95,13 +95,31 @@ class Gog:
         return account if time.time() < until else None
 
 
+# Built like GOG's own page (looked at Dec 25, signed out): a grey box, 390 wide whatever the screen, that scrolls by
+# itself; "Google" and the like open a window of their own, and the page waits two minutes for its answer with
+# everything on it switched off.
 PAGE = """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Log in</title><style>
-body{margin:0;background:#e1e1e1;font-family:sans-serif;color:#212121}form{width:390px;margin:0 auto;background:#fff;padding:24px;box-sizing:border-box}
+html,body{margin:0;height:100%%;overflow:hidden;background:#fff;font-family:sans-serif;color:#212121}
+.box{position:absolute;left:50%%;top:50%%;transform:translate(-50%%,-50%%);width:390px;max-height:90%%;overflow:auto;background:#ddd;box-shadow:0 0 12px #999}
+form{width:390px;padding:24px;box-sizing:border-box}
 h1{font-size:22px;text-align:center}input,button,a.b{display:block;width:100%%;box-sizing:border-box;margin:12px 0;padding:14px;font-size:16px;border:1px solid #bbb;border-radius:4px}
-button{background:#78387b;color:#fff;border:0}a.b{text-align:center;color:#212121;text-decoration:none}p{font-size:13px;color:#666;text-align:center}</style></head><body>
-<form method="post" action="/login"><h1>Made-up GOG</h1><p>A stand-in for checks</p>%s
+input{background:#eee}button{background:#78387b;color:#fff;border:0}a.b{text-align:center;background:#fff}p{font-size:13px;color:#555;text-align:center}.off{opacity:.4}</style></head><body>
+<div class="box"><form method="post" action="/login"><h1>Made-up GOG</h1><p>A stand-in for checks</p>%s
 <input name="user" placeholder="Email" autocomplete="off"><input name="pass" type="password" placeholder="Password" autocomplete="off">
-<button type="submit">Log in now</button><p>or continue with</p><a class="b" href="%s">Google</a><a class="b" href="%s">Discord</a></form></body></html>"""
+<button type="submit">Log in now</button><p>or continue with</p>
+<a class="b" role="button" data-url="/login/providers/google/init">Google</a><a class="b" role="button" data-url="/login/providers/discord/init">Discord</a></form></div><script>
+var win=null,timer=null,tries=0;
+function off(yes){document.querySelectorAll('input,button').forEach(function(e){e.disabled=yes});document.querySelector('form').className=yes?'off':'';}
+document.querySelectorAll('a.b').forEach(function(a){a.addEventListener('click',function(e){
+ e.preventDefault();
+ if(win===null||win.closed){off(true);win=window.open(a.getAttribute('data-url'),'Login','resizable=no,menubar=no,toolbar=no,location=no,status=no,width=400,height=600,left=100,top=100');
+  clearInterval(timer);timer=setInterval(function(){if(tries>120||win===null||win.closed){clearInterval(timer);off(false);return;}tries++;},1000);}
+ else win.focus();});});
+addEventListener('message',function(e){if(e.origin!==location.origin)return;location.replace('/on_login_success_external?login_token='+encodeURIComponent(e.data));},false);
+addEventListener('unload',function(){try{if(win!==null&&!win.closed)win.close();}catch(x){}});
+</script></body></html>"""
+
+TOLD = """<!DOCTYPE html><html><head><title>Signed in</title></head><body><script>if(window.opener)window.opener.postMessage('made-up-login','*');</script></body></html>"""
 
 LINKED = """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Another sign-in</title></head>
 <body style="font-family:sans-serif;padding:24px"><h1>Made-up Google</h1><a style="display:block;padding:20px;background:#ddd" href="%s">Continue as Somebody</a></body></html>"""
@@ -137,7 +155,7 @@ def handler(gog):
             if url.path != "/login":
                 return self.say(404)
             if who not in gog.accounts:
-                return self.say(200, PAGE % ("<p>Wrong e-mail or password</p>", self.linked(), self.linked()), "text/html")
+                return self.say(200, PAGE % "<p>Wrong e-mail or password</p>", "text/html")
             self.done(who)
 
         def linked(self):
@@ -147,7 +165,8 @@ def handler(gog):
         def done(self, who):
             code = "code%d" % random.randrange(10 ** 9)
             gog.code_of[code] = who
-            self.say(302, Location="http://10.0.2.2:%d/on_login_success?origin=client&code=%s" % (PORT, code))
+            self.say(302, Location="http://10.0.2.2:%d/on_login_success?origin=client&code=%s" % (PORT, code),
+                     Set_Cookie="made_up_session=%s; Path=/" % who)
 
         def do_HEAD(self):
             self.do_GET()
@@ -158,11 +177,16 @@ def handler(gog):
             path = self.what = url.path
             if gog.down:
                 return self.say(503)
+            known = re.search(r"made_up_session=(\w+)", self.headers.get("Cookie") or "")
+            if path == "/auth" and known:                   # like GOG: whoever is signed in there isn't asked again
+                return self.done(known.group(1))
             if path == "/auth":
-                return self.say(200, PAGE % ("", self.linked(), self.linked()), "text/html; charset=utf-8")
+                return self.say(200, PAGE % "", "text/html; charset=utf-8")
             if path == "/linked":
-                return self.say(200, LINKED % "/linked-done", "text/html")
-            if path == "/linked-done":
+                return self.say(200, LINKED % ("http://10.0.2.2:%d/login/providers/google/back" % PORT), "text/html")
+            if path.startswith("/login/providers/"):        # external-accounts.gog.com: out to the other company, and back
+                return self.say(200, TOLD, "text/html") if path.endswith("/back") else self.say(302, Location=self.linked())
+            if path == "/on_login_success_external":
                 return self.done("all")
             if path == "/on_login_success":
                 return self.say(200, "", "text/html")       # GOG's is empty as well
