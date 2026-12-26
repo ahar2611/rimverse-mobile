@@ -17,12 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "card-a", script: crashcard, run: "51878872262", steps: "mods:en:up:1.0:1080x2340:450;mods-list:en:up:1.0:1080x2340:450;settings:en:up:1.0:1080x2340:450;colonies:en:up:1.0:1080x2340:450;crash:en:up:1.0:1080x2340:450;native:en:up:1.0:1080x2340:450", api: "37.0" }
-          - { part: "card-b", script: crashcard, run: "51878872262", steps: "mods:de:up:1.3:1080x2340:540;mods-list:ja:up:1.0:1080x2340:450;mods:en:wide:1.0:1080x2340:450;crash:de:up:1.3:1080x2340:540;crash:en:wide:1.0:1080x2340:450", api: "35" }
-          - { part: "card-c", script: crashcard, run: "51878872262", steps: "mods:fr:up:1.0:1080x2340:450;mods:zh-CN:up:1.0:1080x2340:450;mods:hu:up:1.3:1080x2340:480;mods:el:up:1.0:1080x2340:450;mods:ru:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450", api: "33" }
-          - { part: "f37", script: modspage, run: "51697551557", steps: "fresh:en:up:1.0:1080x2340:450;fresh:es:up:1.0:1080x2340:450;fresh:en:up:1.0:1440x3120:600;fresh:pt-BR:up:1.15:1080x2340:450;fresh:en:wide:1.0:1080x2340:450", api: "37.0" }
-          - { part: "f372", script: modspage, run: "51697551557", steps: "fresh:en:up:1.0:1080x2340:450;fresh:es:up:1.0:1080x2340:450;fresh:en:up:1.0:1440x3120:600;fresh:pt-BR:up:1.15:1080x2340:450;fresh:en:wide:1.0:1080x2340:450", api: "37.2" }
-          - { part: "frel", script: modspage, run: "51697546653", steps: "fresh:en:up:1.0:1080x2340:450;fresh:es:up:1.0:1080x2340:450;fresh:en:up:1.0:1440x3120:600;fresh:pt-BR:up:1.15:1080x2340:450;fresh:en:wide:1.0:1080x2340:450", api: "35" }
+          - { part: "b37", script: modspage, run: "51697551557", steps: "behind:en:wide:1.0:1080x2340:450;behind:de:wide:1.0:1080x2340:450", api: "37.0" }
+          - { part: "brel", script: modspage, run: "51697546653", steps: "behind:en:wide:1.0:1080x2340:450", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
