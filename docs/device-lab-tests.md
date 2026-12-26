@@ -19,13 +19,20 @@ Only in Rimverse Test (`-PtestApp=true`): `TestLoopActivity` answers Test Lab's 
 `/data/local/tmp/rimverse-game.zip` into the app, opens the newest save in it, plays 180 seconds (1x, 3x,
 3x zoomed out; `TestRun`) and closes the game. Then it starts the game once more with the same save, for 60
 seconds: the first start after an install writes files that later ones only read, so the second is what players
-mostly see. The result file holds both, each with its whole Player.log. One line a second goes to the log (tag `RimverseTest`) and into
+mostly see. The result file holds both, each with its memory.log (what the memory
+was made of, and what the clean-ups in the background gave back) and its whole Player.log. One line a second goes to the log (tag `RimverseTest`) and into
 the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
 
     gcloud firebase test android run --type game-loop --app Rimverse-Test-<version>.apk \
       --other-files /data/local/tmp/rimverse-game.zip=rimverse-game.zip \
       --directories-to-pull /sdcard/Android/data/com.rimverse.mobile.test/files \
       --device model=<id>,version=<api>,orientation=landscape --timeout 25m
+
+Each start ends with another app over the game (`TestAwayActivity`, 40 seconds, 400 MB in a process of its own) and
+20 seconds back in the game: does the phone keep it, and how much memory does it hold meanwhile ("away" and "back" in the
+seconds)? If the phone closed it, the result says so under PROBLEM. To compare two settings in one run, put a file
+`test-env.txt` at the top of either zip: line 1 is the first start's environment (`RIMVERSE_AWAY_MEMORY=0`), line 2
+the second's.
 
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
 the launcher's process while the game ran, which phones with 4 GB do.

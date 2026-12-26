@@ -517,6 +517,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native long stutterStarts(long[] out);
     /** Even frame pacing: out[0] 1 when the phone can time frames, -1 when not; frames timed, and those shown on the beat. */
     static native void pacing(long[] out);
+    /** The busier of the game's and the drawing thread since the last call, in ns of the fastest core at its highest clock; -1 not known. */
+    static native long frameWork();
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones, 3 nothing,
@@ -548,6 +550,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private final com.rimdroid.premium.GameTrail trail = new com.rimdroid.premium.GameTrail(System.currentTimeMillis());
     private GameInstance sessionInstance;
     private int sessionTicks;
+    private boolean workWanted;   // the phone picked the preset, and may move it (AutoPreset)
     private final long[] paceBuf = new long[3];
     private final Runnable sessionTick = new Runnable() {
         @Override public void run() {
@@ -558,6 +561,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
             if ((flags & MOD_FLAG_START_DONE) != 0) com.rimdroid.premium.StartMark.set(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus(), ranAt);
+            if (workWanted) {
+                try { session.work(frameWork(), counted, ranAt, easeState == com.rimdroid.premium.PerfPreset.EASE_HOT); }
+                catch (UnsatisfiedLinkError ignored) {}
+            }
             ranAt = ranAtNow;
             screensTick(counted);
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
@@ -608,6 +615,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         @Override public void scroll(float dy) {
             inTouch(2, bufferW / 2f, bufferH / 2f);
             inScroll(0, dy);
+        }
+        @Override public void leave(int seconds, int mb) {
+            startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
+                    .putExtra("seconds", seconds).putExtra("mb", mb));
         }
     };
 
@@ -731,7 +742,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         perfPreset = com.rimdroid.premium.PerfPreset.effective(this);
         perfBase = com.rimdroid.premium.PerfPreset.plan(perfPreset);
         Log.i(TAG, "phone class " + com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this))
-                + ", preset " + perfPreset + (com.rimdroid.premium.PerfPreset.autoPicked() ? " (auto)" : ""));
+                + ", preset " + perfPreset + com.rimdroid.premium.PerfPreset.autoNote(this));
+        workWanted = com.rimdroid.premium.PerfPreset.measuresWork();
         perfLow = easeOffAtStart() != com.rimdroid.premium.PerfPreset.EASE_NONE;
         com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
@@ -954,7 +966,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
             // tools/rimworld17/clrhooks/PerfProbe.cs). Nothing else from that field is applied here.
             try {
-                String raw = gi.settings().getEnvVars();
+                String raw = com.rimdroid.premium.TestRun.env(getIntent(), gi.settings().getEnvVars());
                 if (raw != null) for (String token : raw.trim().split("\\s+")) {
                     int eq = token.indexOf('=');
                     boolean runtime = token.startsWith("DOTNET_") && eq > 7;

@@ -328,7 +328,8 @@ final class SettingsPage {
                     host.say(c.getString(R.string.pd_perf_by_system_tap, PerfPreset.gameModeApp()), Haptics.WARNING);
                     return;
                 }
-                if (id.equals(PerfPreset.current())) return;
+                // The one already on, but picked by the phone: a tap makes it the player's, and it stays.
+                if (id.equals(PerfPreset.current()) && !PerfPreset.autoPicked()) return;
                 PerfPreset.set(id);
                 Haptics.play(v, Haptics.SELECT);
                 paint[0].run();
@@ -352,7 +353,7 @@ final class SettingsPage {
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
             head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp())
-                    : PerfPreset.autoPicked() && k == 0 ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
+                    : PerfPreset.autoPicked() ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
