@@ -112,6 +112,17 @@ public class GogCloudSyncTest {
         assertEquals(sent, gog.sent);
     }
 
+    @Test public void aSaveThatBrokeOffStaysHere() throws Exception {
+        here("Half.rws", "<savegame><meta>", T);
+        here("Whole.rws", "<savegame></savegame>", T);
+        CloudSync.Result r = both();
+        assertTrue(r.ran);
+        assertEquals(1, r.moved);
+        assertNull(gog.text("Half.rws"));
+        assertEquals("<savegame></savegame>", gog.text("Whole.rws"));
+        assertEquals("<savegame><meta>", here("Half.rws"));
+    }
+
     @Test public void playedOnBothSidesKeepsBothVersions() throws Exception {
         gog.put("A.rws", "one", T);
         both();

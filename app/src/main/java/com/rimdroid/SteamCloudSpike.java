@@ -516,6 +516,10 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             // and move the cloud timestamp for nothing — and would make us ask about "replacing" a
             // file with itself, e.g. right after pulling.
             if (sameContent(f, cloudSha.get(f.getName()))) { unchanged++; continue; }
+            if (!com.rimdroid.premium.WholeSave.is(f)) {
+                progress("Left alone: " + f.getName() + " (it was never written to its end)");
+                continue;
+            }
             picked.add(f);
         }
         // Deletions travel too, the way Steam does it — but ONLY for names this instance is on record

@@ -275,6 +275,7 @@ public final class CloudSync {
                 try {
                     // It may have waited for the pull of a game that is open by now.
                     playing = InstanceShortcuts.isGameRunning(context);
+                    if (!playing) WholeSave.putBack(SaveFiles.savesDir(gi));
                     if (!playing && steam(context)) r.add(syncSteam(context, gi, turn, idleMs, maxMs));
                     if (!playing && gog(context) && !TURN.over(turn)) r.add(gog(context, gi, turn, idleMs, maxMs, true));
                 } finally {

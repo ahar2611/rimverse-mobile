@@ -87,7 +87,7 @@ public final class HomeModel {
         File newest = null;
         if (saves != null) {
             for (File f : saves) {
-                if (f.lastModified() > m.savedAt) {
+                if (f.lastModified() > m.savedAt && WholeSave.is(f)) {
                     m.savedAt = f.lastModified();
                     newest = f;
                 }

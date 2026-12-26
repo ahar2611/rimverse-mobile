@@ -399,6 +399,9 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
+            // Before Continue picks one: a save put back only after Play would be passed over, and then overwritten.
+            GameInstance home = HomeModel.homeInstance();
+            if (home != null && !InstanceShortcuts.isGameRunning(getApplicationContext())) WholeSave.putBack(SaveFiles.savesDir(home));
             HomeModel m = HomeModel.load();
             // A language picked in the game is the launcher's too; Android reopens the screens in it.
             com.rimdroid.game.GameLanguage.syncFromGame(getApplicationContext(), m.instance);
@@ -1422,6 +1425,7 @@ public class PremiumActivity extends AppCompatActivity {
             // 90 s. A save put in place after that would lie under a colony that is already being played from
             // the old one, and the next save would go over it. The sync after the game brings the rest.
             int gate = SavesGate.open(app);
+            if (!InstanceShortcuts.isGameRunning(app)) WholeSave.putBack(SaveFiles.savesDir(gi));
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {
