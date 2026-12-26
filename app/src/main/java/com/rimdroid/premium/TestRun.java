@@ -19,7 +19,8 @@ import java.util.Locale;
  * ClrActivity in the game's process. The save plays at 1x, then 3x, then 3x zoomed all the way out. Then
  * another app covers it for a while and takes memory, as a messenger with its keyboard does, and the game
  * comes back for some seconds before it closes. With RIMVERSE_TEST_OPEN=1 in the start's environment it also
- * opens the world and Build, each a first and a second time, before it leaves. Null in every other game.
+ * opens the world and Build, each a first and a second time, before it leaves; with RIMVERSE_TEST_FAR=1 it is
+ * at 3x and zoomed all the way out from the beginning. Null in every other game.
  */
 public final class TestRun {
     private static final String TAG = "RimverseTest";
@@ -55,7 +56,7 @@ public final class TestRun {
     private final File out;
     private final PowerManager power;
     private final int seconds, limit, away, awayMb;
-    private final boolean opens;
+    private final boolean opens, far;
     private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
     private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
     private volatile int leftAt = -1, backAt = -1;
@@ -64,8 +65,9 @@ public final class TestRun {
     private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
-    private TestRun(Context c, int seconds, int limit, int away, int awayMb, boolean opens) {
+    private TestRun(Context c, int seconds, int limit, int away, int awayMb, boolean opens, boolean far) {
         this.opens = opens;
+        this.far = far;
         this.seconds = seconds;
         this.limit = limit;
         this.away = away;
@@ -85,7 +87,7 @@ public final class TestRun {
     public static TestRun of(Context c, Intent i) {
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
         return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900),
-                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(i.getStringExtra(EXTRA_ENV))) : null;
+                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(i.getStringExtra(EXTRA_ENV)), far(i.getStringExtra(EXTRA_ENV))) : null;
     }
 
     /** The environment field with the lab's own part behind it, which wins. Rimverse Test only. */
@@ -94,7 +96,11 @@ public final class TestRun {
         return more == null ? field : (field == null ? "" : field + " ") + more;
     }
 
-    static boolean opens(String env) { return env != null && (" " + env + " ").contains(" RIMVERSE_TEST_OPEN=1 "); }
+    static boolean opens(String env) { return has(env, "RIMVERSE_TEST_OPEN=1"); }
+
+    static boolean far(String env) { return has(env, "RIMVERSE_TEST_FAR=1"); }
+
+    private static boolean has(String env, String word) { return env != null && (" " + env + " ").contains(" " + word + " "); }
 
     /** Seconds all of it takes. */
     static int opensFor() {
@@ -128,7 +134,7 @@ public final class TestRun {
         }
         int part = -1;
         if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))
-            part = Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
+            part = far ? PARTS.length - 1 : Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
             // Each part's start: a tap, then (at 3x) the slide, which needs a few frames a second. A Mobile UI
