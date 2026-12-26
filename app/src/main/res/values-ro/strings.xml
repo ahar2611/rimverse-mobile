@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (acceptă)</item>
         <item>B — Escape (înapoi)</item>
-        <item>X — Clădește (ține apăsat: ordine)</item>
+        <item>X — Tab (meniul de construcție)</item>
         <item>Y — Space (pauză)</item>
         <item>LB — Micșorează</item>
         <item>RB — Mărește</item>
-        <item>Select — Mobilizează</item>
+        <item>Select — Escape (înapoi)</item>
         <item>Start — Escape (înapoi)</item>
-        <item>L3 — Cea mai nouă scrisoare</item>
+        <item>L3 — Q (rotește)</item>
         <item>R3 — Shift (selecție multiplă)</item>
     </string-array>
     <string name="engine_label">Motor</string>

@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Retorn (acceptar)</item>
         <item>B — Escapada (enrere)</item>
-        <item>X — Obres (mantén: ordres)</item>
+        <item>X — Tab (menú d\'arquitecte)</item>
         <item>Y — Espai (pausa)</item>
         <item>LB — Allunya</item>
         <item>RB — Apropa</item>
-        <item>Select — Recluta</item>
+        <item>Select — Escapada (enrere)</item>
         <item>Start — Escapada (enrere)</item>
-        <item>L3 — Carta més nova</item>
+        <item>L3 — Q (girar)</item>
         <item>R3 — Majúscules (selecció múltiple)</item>
     </string-array>
     <string name="engine_label">Motor</string>

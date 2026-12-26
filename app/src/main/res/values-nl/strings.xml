@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bevestigen)</item>
         <item>B — Escape (terug)</item>
-        <item>X — Bouwen (vasthouden: bevelen)</item>
+        <item>X — Tab (bouwmenu)</item>
         <item>Y — Spatie (pauze)</item>
         <item>LB — Uitzoomen</item>
         <item>RB — Inzoomen</item>
-        <item>Select — Oproepen</item>
+        <item>Select — Escape (terug)</item>
         <item>Start — Escape (terug)</item>
-        <item>L3 — Nieuwste brief</item>
+        <item>L3 — Q (draaien)</item>
         <item>R3 — Shift (meervoudig selecteren)</item>
     </string-array>
     <string name="engine_label">Engine</string>
