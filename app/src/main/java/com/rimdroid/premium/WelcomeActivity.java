@@ -9,10 +9,12 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -178,6 +180,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         gog = findViewById(R.id.w_gog);
         PdUi.fitOneLine((TextView) gog);
         PdUi.fitOneLine(secondary);
+        if (landscape) secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
+        // "Waiting for a connection" on two lines beside the number: lined up by their first lines, the number
+        // would be pushed out of the row at the top.
+        eta.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            LinearLayout row = (LinearLayout) percentRow;
+            boolean one = eta.getLineCount() <= 1;
+            if (row.isBaselineAligned() != one) row.post(() -> { row.setBaselineAligned(one); row.requestLayout(); });
+        });
 
         View content = findViewById(R.id.pd_content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
@@ -490,12 +500,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             String err = s.error();
             if (err != null && err.startsWith(PremiumSetup.NO_ROOM)) {
                 title.setText(R.string.pd_s_no_room_title);
-                long free;
-                try { free = Long.parseLong(err.substring(PremiumSetup.NO_ROOM.length()).trim()); }
-                catch (NumberFormatException e) { free = 0; }
-                // A picked file needs room for itself and the unpacked game, not the Steam download's 1.3 GB.
-                meta.setText(getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room,
-                        android.text.format.Formatter.formatShortFileSize(this, free)));
+                String[] room = err.substring(PremiumSetup.NO_ROOM.length()).trim().split("/");
+                String free = size(room[0]);
+                // With GOG the sizes are known: said as they are, with the expansions. A picked file needs room
+                // for itself and the unpacked game, not the Steam download's 1.3 GB.
+                meta.setText(room.length > 1 ? getString(R.string.pd_s_dl_no_room, "RimWorld (" + size(room[1]) + ")", free)
+                        : getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room, free));
             } else if (err != null && err.startsWith(PremiumSetup.OLD_GAME)) {
                 title.setText(getString(R.string.pd_old_game_title, err.substring(PremiumSetup.OLD_GAME.length())));
                 meta.setText(R.string.pd_old_game_meta);
@@ -527,7 +537,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
         java.util.List<String> names = s.expansions();
         dlc.setVisibility(working && !names.isEmpty() ? View.VISIBLE : View.GONE);
-        if (working) PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
+        if (working) {
+            PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
+            // Five icons next to "With your expansions" in a long language: the words take two lines, not the last icon's place.
+            int room = info.getWidth() - names.size() * PdUi.dp(this, 34) - PdUi.dp(this, 12);
+            ((TextView) findViewById(R.id.w_dlc_label)).setMaxWidth(room > 0 ? room : Integer.MAX_VALUE);
+        }
 
         if (!signInOnly && !preview && m != Mode.SETUP)
             SetupReport.enter(this, SetupReport.STEAM, m == Mode.FORM ? "signin" : "welcome");
@@ -562,6 +577,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 : m == Mode.FORM ? R.string.pd_w_sign_in
                 : failed ? R.string.pd_s_retry : R.string.pd_w_confirm);
         gog.setVisibility(m == Mode.WELCOME && !TestApp.ON ? View.VISIBLE : View.GONE);
+        if (!landscape) {   // upright the buttons stand under the words: a third one moves the words up
+            ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
+            int under = PdUi.dp(this, gog.getVisibility() == View.VISIBLE ? 200 + 62 : 200);
+            if (at.bottomMargin != under) { at.bottomMargin = under; info.setLayoutParams(at); }
+        }
         secondary.setText(working ? R.string.pd_s_background
                 : signingIn || m == Mode.FORM ? R.string.pd_w_back
                 : m == Mode.WELCOME && !SettingsPage.devMode() ? R.string.pd_menu_import : R.string.pd_w_other);
@@ -600,6 +620,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private void updateInfoVisibility() {
         boolean card = form.getVisibility() == View.VISIBLE || waitPanel.getVisibility() == View.VISIBLE;
         info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    private String size(String bytes) {
+        long n;
+        try { n = Long.parseLong(bytes); } catch (NumberFormatException e) { n = 0; }
+        return android.text.format.Formatter.formatShortFileSize(this, n);
     }
 
     private String etaText(PremiumSetup s) {

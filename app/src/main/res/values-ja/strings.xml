@@ -1109,7 +1109,7 @@
     <string name="pd_w_gog">GOG で続ける</string>
     <string name="pd_gog_note_auto">一度サインインすれば、RimWorld と拡張パックが自動でダウンロードされます。</string>
     <string name="pd_gog_other">Google、Discord などのアカウント</string>
-    <string name="pd_gog_browser">GOG アカウントを Google、Discord、Steam、Apple と連携していますか? その場合はブラウザーで GOG のページからサインインしてください。その後ページが空白のままになることがあります。下の「Rimverse に戻る」をタップしてください。</string>
+    <string name="pd_gog_browser">GOG アカウントを Google、Discord、Steam、Xbox と連携していますか? その場合はブラウザーで GOG のページからサインインしてください。その後ページが空白のままになることがあります。下の「Rimverse に戻る」をタップしてください。</string>
     <string name="pd_gog_open_browser">ブラウザーを開く</string>
     <string name="pd_gog_tab_back">Rimverse に戻る</string>
     <string name="pd_gog_early_title">まだサインインしていません</string>

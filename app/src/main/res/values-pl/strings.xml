@@ -1181,7 +1181,7 @@
     <string name="pd_w_gog">Kontynuuj z GOG</string>
     <string name="pd_gog_note_auto">Zaloguj się raz. RimWorld i twoje dodatki pobiorą się potem same.</string>
     <string name="pd_gog_other">Google, Discord lub inne konto</string>
-    <string name="pd_gog_browser">Twoje konto GOG jest połączone z Google, Discordem, Steam lub Apple? Zaloguj się więc na stronie GOG w swojej przeglądarce. Strona może potem zostać pusta: stuknij „Wróć do Rimverse” na dole.</string>
+    <string name="pd_gog_browser">Twoje konto GOG jest połączone z Google, Discordem, Steamem lub Xboxem? Zaloguj się więc na stronie GOG w swojej przeglądarce. Strona może potem zostać pusta: stuknij „Wróć do Rimverse” na dole.</string>
     <string name="pd_gog_open_browser">Otwórz przeglądarkę</string>
     <string name="pd_gog_tab_back">Wróć do Rimverse</string>
     <string name="pd_gog_early_title">Jeszcze nie zalogowano</string>

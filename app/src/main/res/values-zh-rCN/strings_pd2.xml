@@ -214,7 +214,7 @@
     <string name="pd_w_gog">通过 GOG 继续</string>
     <string name="pd_gog_note_auto">只需登录一次，RimWorld 和你的扩展就会自动下载。</string>
     <string name="pd_gog_other">Google、Discord 或其他账号</string>
-    <string name="pd_gog_browser">你的 GOG 账号关联了 Google、Discord、Steam 或 Apple 吗？那就在浏览器里的 GOG 页面登录。之后页面可能是空白的：点按底部的“返回 Rimverse”。</string>
+    <string name="pd_gog_browser">你的 GOG 账号关联了 Google、Discord、Steam 或 Xbox 吗？那就在浏览器里的 GOG 页面登录。之后页面可能是空白的：点按底部的“返回 Rimverse”。</string>
     <string name="pd_gog_open_browser">打开浏览器</string>
     <string name="pd_gog_tab_back">返回 Rimverse</string>
     <string name="pd_gog_early_title">还没有登录</string>

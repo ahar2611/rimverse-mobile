@@ -20,7 +20,7 @@ import java.util.ArrayList;
 
 /**
  * GOG's sign-in page in a tab of the phone's own browser, over this app: the way in for accounts linked to Google,
- * Discord, Steam or Apple. Google refuses to sign anybody in inside another app's page, and an app must not pretend
+ * Steam, Discord or Xbox. Google refuses to sign anybody in inside another app's page, and an app must not pretend
  * to be a browser. GOG ends the sign-in on its own address, which only the browser sees; the tab's "Back to
  * Rimverse" hands that address over. No library for it: these are the names of androidx.browser's CustomTabsIntent.
  */

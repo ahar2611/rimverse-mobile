@@ -1229,7 +1229,7 @@ In the cloud: %2$s
     <string name="pd_w_gog">Continue with GOG</string>
     <string name="pd_gog_note_auto">Sign in once. RimWorld and your expansions then download by themselves.</string>
     <string name="pd_gog_other">Google, Discord or another account</string>
-    <string name="pd_gog_browser">Is your GOG account linked to Google, Discord, Steam or Apple? Then sign in on GOG\'s page in your browser. The page can stay empty after that: tap “Back to Rimverse” at the bottom.</string>
+    <string name="pd_gog_browser">Is your GOG account linked to Google, Discord, Steam or Xbox? Then sign in on GOG\'s page in your browser. The page can stay empty after that: tap “Back to Rimverse” at the bottom.</string>
     <string name="pd_gog_open_browser">Open the browser</string>
     <string name="pd_gog_tab_back">Back to Rimverse</string>
     <string name="pd_gog_early_title">Not signed in yet</string>

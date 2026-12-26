@@ -31,13 +31,26 @@ final class GogHosts {
         return host.equals("gog.com") || host.endsWith(".gog.com");
     }
 
+    /**
+     * GOG's "Google", "Steam"... buttons: a window of its own at external-accounts.gog.com/login/providers/NAME/init,
+     * which goes on to the other company. In the end it stands at .../back and tells GOG's page who it was.
+     */
+    static boolean linked(String host, String path) {
+        return own(host) && path != null && path.startsWith("/login/providers/");
+    }
+
+    /** ... and the other company has said yes. */
+    static boolean linkedDone(String host, String path) {
+        return linked(host, path) && path.endsWith("/back");
+    }
+
     private static String or(String real) {
         String t = test();
         return t != null ? t : real;
     }
 
     private static synchronized String test() {
-        if (!BuildConfig.DEBUG) return null;
+        if (!BuildConfig.DEBUG || RimDroidApplication.APP == null) return null;   // no app: a unit test
         if (!looked) {
             looked = true;
             File f = new File(RimDroidApplication.APP.getFilesDir(), "gog-test.txt");

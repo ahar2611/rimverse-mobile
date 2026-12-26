@@ -1133,7 +1133,7 @@
     <string name="pd_w_gog">Συνέχεια με GOG</string>
     <string name="pd_gog_note_auto">Συνδέσου μία φορά. Το RimWorld και οι επεκτάσεις σου κατεβαίνουν μετά μόνα τους.</string>
     <string name="pd_gog_other">Google, Discord ή άλλος λογαριασμός</string>
-    <string name="pd_gog_browser">Είναι ο λογαριασμός σου στο GOG συνδεδεμένος με Google, Discord, Steam ή Apple; Τότε συνδέσου στη σελίδα του GOG στον browser σου. Μετά η σελίδα μπορεί να μείνει κενή: πάτα «Πίσω στο Rimverse» κάτω.</string>
+    <string name="pd_gog_browser">Είναι ο λογαριασμός σου στο GOG συνδεδεμένος με Google, Discord, Steam ή Xbox; Τότε συνδέσου στη σελίδα του GOG στον browser σου. Μετά η σελίδα μπορεί να μείνει κενή: πάτα «Πίσω στο Rimverse» κάτω.</string>
     <string name="pd_gog_open_browser">Άνοιγμα browser</string>
     <string name="pd_gog_tab_back">Πίσω στο Rimverse</string>
     <string name="pd_gog_early_title">Δεν έχεις συνδεθεί ακόμα</string>

@@ -1157,7 +1157,7 @@
     <string name="pd_w_gog">Continuă cu GOG</string>
     <string name="pd_gog_note_auto">Conectează-te o singură dată. RimWorld și extensiile tale se descarcă apoi singure.</string>
     <string name="pd_gog_other">Google, Discord sau alt cont</string>
-    <string name="pd_gog_browser">Contul tău GOG este legat de Google, Discord, Steam sau Apple? Atunci conectează-te pe pagina GOG în browserul tău. Pagina poate rămâne goală după aceea: atinge „Înapoi la Rimverse” jos.</string>
+    <string name="pd_gog_browser">Contul tău GOG este legat de Google, Discord, Steam sau Xbox? Atunci conectează-te pe pagina GOG în browserul tău. Pagina poate rămâne goală după aceea: atinge „Înapoi la Rimverse” jos.</string>
     <string name="pd_gog_open_browser">Deschide browserul</string>
     <string name="pd_gog_tab_back">Înapoi la Rimverse</string>
     <string name="pd_gog_early_title">Încă nu ești conectat</string>

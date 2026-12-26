@@ -1133,7 +1133,7 @@
     <string name="pd_w_gog">Continua con GOG</string>
     <string name="pd_gog_note_auto">Accedi una volta sola. RimWorld e le tue espansioni si scaricano poi da soli.</string>
     <string name="pd_gog_other">Google, Discord o un altro account</string>
-    <string name="pd_gog_browser">Il tuo account GOG è collegato a Google, Discord, Steam o Apple? Allora accedi sulla pagina di GOG nel tuo browser. Dopo la pagina può restare vuota: tocca «Torna a Rimverse» in basso.</string>
+    <string name="pd_gog_browser">Il tuo account GOG è collegato a Google, Discord, Steam o Xbox? Allora accedi sulla pagina di GOG nel tuo browser. Dopo la pagina può restare vuota: tocca «Torna a Rimverse» in basso.</string>
     <string name="pd_gog_open_browser">Apri il browser</string>
     <string name="pd_gog_tab_back">Torna a Rimverse</string>
     <string name="pd_gog_early_title">Non hai ancora effettuato l\'accesso</string>
