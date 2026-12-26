@@ -664,6 +664,7 @@ public class PremiumActivity extends AppCompatActivity {
     private View brokenPage(Throwable why) {
         colonies = null;
         mods = null;
+        android.util.Log.e("RimDroid/LauncherCrash", "the page " + page + " failed", why);
         LauncherCrash crash = LauncherCrash.of(why);
         // Offered once: "Try again" and coming back to the app build the page again.
         if (!crash.summary.equals(pageOffered)) {

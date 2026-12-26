@@ -96,4 +96,14 @@ public class LauncherCrashTest {
         assertNull(LauncherCrash.read("no line about it\nstack"));
         assertNull(LauncherCrash.read("when|mods|X.y|Error\nstack"));
     }
+
+    @Test public void aPageThatFailedIsOfferedAtOnceWithoutAFile() {
+        LauncherCrash.page = "mods";
+        LauncherCrash c = LauncherCrash.of(new IllegalStateException("x"));
+        assertTrue(c.caught);
+        assertTrue(c.open(null));
+        assertEquals("LAUNCHER_CRASH", c.reason);
+        assertTrue(c.summary, c.summary.startsWith("Launcher: IllegalStateException in LauncherCrashTest."));
+        assertTrue(c.summary, c.summary.contains("(mods)") || c.summary.length() == 80);
+    }
 }

@@ -64,7 +64,6 @@ public final class LauncherCrash {
 
     /** A page's failure that was caught: the app is still open, and its card comes right away. */
     static LauncherCrash of(Throwable t) {
-        Log.e(TAG, "the page " + page + " failed", t);
         LauncherCrash c = read(write(System.currentTimeMillis(), page, Thread.currentThread().getName(), t));
         return new LauncherCrash(c.reason, c.where, c.summary, c.at, c.stack, null, true);
     }
@@ -187,7 +186,8 @@ public final class LauncherCrash {
 
     /** Its card wasn't closed yet, on this screen or on one before it. */
     boolean open(Context c) {
-        return caught || stack != null ? new File(c.getFilesDir(), FILE).isFile() : prefs().getLong(KEY_SEEN, 0) < at;
+        if (caught) return true;
+        return stack != null ? new File(c.getFilesDir(), FILE).isFile() : prefs().getLong(KEY_SEEN, 0) < at;
     }
 
     /** The card was closed, whichever way: this one isn't offered again. */
