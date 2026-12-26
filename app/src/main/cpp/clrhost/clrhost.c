@@ -156,6 +156,7 @@ static int g_colonists = -1, g_map_size = -1;
 static int g_game_speed = -2, g_saving = -1;
 // Performance presets: the frame rate the launcher wants now (-1 = no opinion, 0 = no cap).
 static int g_frame_target = -1;
+static int g_turbo_fps;   // turbo ticks' cap from the startup hook (Turbo.cs); 0 = none
 // X6: 1 while the Battery preset is on (chosen, or because the battery is low): the mod turns the blur
 // behind its panels and the grain off and keeps the tint. 0 = the player's own look. -1 = not told yet.
 static int g_low_power_glass = -1;
@@ -370,9 +371,20 @@ __attribute__((visibility("default"))) void rd_clr_set_game_state(int speed, int
 // about once a second and apply it when it changes.
 __attribute__((visibility("default"))) int rd_clr_get_frame_target(void) {
     pthread_mutex_lock(&g_bridge_lock);
-    int v = g_frame_target;
+    int v = g_frame_target, t = g_turbo_fps;
     pthread_mutex_unlock(&g_bridge_lock);
+    if (t > 0 && (v <= 0 || v > t)) v = t;   // turbo ticks only ever lowers the cap
     return v;
+}
+
+// Turbo ticks (startup hook, Turbo.cs): at 3x+ while the game falls behind, cap the fps at this many
+// (never below the preset's own cap: a lower preset cap wins above); 0 lifts it.
+__attribute__((visibility("default"))) void rd_clr_set_turbo(int fps) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int was = g_turbo_fps;
+    g_turbo_fps = fps > 0 ? fps : 0;
+    pthread_mutex_unlock(&g_bridge_lock);
+    if (was != g_turbo_fps) LOGI("turbo ticks: fps cap %d (0 = none)", g_turbo_fps);
 }
 
 // X6: whether the glass should rest now (see g_low_power_glass). Poll it with the frame target and,
