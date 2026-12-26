@@ -64,6 +64,12 @@ public final class InputLine {
         return true;
     }
 
+    /** The game is closing: what still waits has nobody to go to. */
+    public synchronized void drop() {
+        waiting.clear();
+        notifyAll();
+    }
+
     private void run() {
         begin.run();
         while (true) {

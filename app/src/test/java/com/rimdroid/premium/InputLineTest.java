@@ -69,4 +69,15 @@ public class InputLineTest {
         assertTrue(line.settle(5000));
         assertEquals(201, game.size());
     }
+
+    @Test public void aClosingGameGetsNothingMore() {
+        InputLine line = new InputLine(() -> { });
+        line.send(held("first"));
+        for (int i = 0; i < 5; i++) line.send(tell("late"));
+        assertFalse(line.settle(50));
+        line.drop();
+        cleaned.countDown();
+        assertTrue(line.settle(5000));
+        assertEquals(List.of("first"), game);
+    }
 }
