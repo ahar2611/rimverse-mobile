@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">La tua ultima partita ha avuto in media %1$d fps. La modalità Batteria limita il gioco a 30 fps e attenua gli effetti vetro, rendendolo più stabile sulla maggior parte dei telefoni. Puoi cambiarla quando vuoi nelle Impostazioni, in Prestazioni.</string>
     <string name="pd_slow_yes">Passa a Batteria</string>
     <string name="pd_slow_done">La modalità Batteria è attiva dalla prossima partita</string>
+    <string name="pd_faster_title">Il tuo telefono può fare di più</string>
+    <string name="pd_faster_meta">La tua ultima partita ha tenuto i 30 fps senza fatica. Bilanciato arriva a 60 fps, è più fluido e consuma più batteria. Se il telefono non ce la fa, il gioco torna da solo a Batteria.</string>
+    <string name="pd_faster_yes">Passa a Bilanciato</string>
+    <string name="pd_faster_done">La modalità Bilanciato è attiva dalla prossima partita</string>
     <string name="pd_bw_title">Ti diamo il benvenuto nella beta!</string>
     <string name="pd_bw_meta">Le tue partite ci aiutano a rendere Rimverse fluido su ogni telefono. La condivisione di come gira è attiva.</string>
     <string name="pd_bw_game">Come gira</string>

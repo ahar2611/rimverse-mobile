@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Je laatste spel haalde gemiddeld %1$d fps. De modus Batterij beperkt het spel tot 30 fps en tempert de glaseffecten, waardoor het op de meeste telefoons stabieler loopt. Je kunt dit altijd wijzigen in Instellingen, onder Prestaties.</string>
     <string name="pd_slow_yes">Overschakelen naar Batterij</string>
     <string name="pd_slow_done">De modus Batterij staat aan vanaf je volgende spel</string>
+    <string name="pd_faster_title">Je telefoon kan meer aan</string>
+    <string name="pd_faster_meta">Je laatste spel hield moeiteloos 30 fps vast. Gebalanceerd gaat tot 60 fps, speelt soepeler en gebruikt meer batterij. Kan je telefoon het niet bijhouden, dan gaat het spel vanzelf terug naar Batterij.</string>
+    <string name="pd_faster_yes">Overschakelen naar Gebalanceerd</string>
+    <string name="pd_faster_done">De modus Gebalanceerd staat aan vanaf je volgende spel</string>
     <string name="pd_bw_title">Welkom bij de bèta!</string>
     <string name="pd_bw_meta">Je spellen helpen ons Rimverse soepel te maken op elke telefoon. Delen hoe het draait staat aan.</string>
     <string name="pd_bw_game">Hoe het draait</string>

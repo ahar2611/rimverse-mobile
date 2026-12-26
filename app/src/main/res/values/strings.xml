@@ -1505,6 +1505,10 @@ In the cloud: %2$s
     <string name="pd_slow_meta_avg">Your last game averaged %1$d fps. Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
     <string name="pd_slow_yes">Switch to Battery</string>
     <string name="pd_slow_done">Battery mode is on from your next game</string>
+    <string name="pd_faster_title">Your phone can do more</string>
+    <string name="pd_faster_meta">Your last game held 30 fps easily. Balanced goes up to 60 fps for smoother play and uses more battery. If your phone can\'t keep up, the game goes back to Battery by itself.</string>
+    <string name="pd_faster_yes">Switch to Balanced</string>
+    <string name="pd_faster_done">Balanced is on from your next game</string>
     <!-- Beta welcome, once after setup on a beta install (Dec 19) -->
     <string name="pd_bw_title">Welcome to the beta!</string>
     <string name="pd_bw_meta">Your games help us make Rimverse smooth on every phone. Sharing how it runs is on.</string>

@@ -1404,6 +1404,10 @@
     <string name="pd_slow_meta_avg">Game terakhirmu rata-rata %1$d fps. Mode Hemat baterai membatasi game di 30 fps dan mengurangi efek kaca, sehingga lebih stabil di kebanyakan ponsel. Kamu bisa mengubahnya kapan saja di Setelan, bagian Performa.</string>
     <string name="pd_slow_yes">Ganti ke Hemat baterai</string>
     <string name="pd_slow_done">Mode Hemat baterai aktif mulai dari game berikutnya</string>
+    <string name="pd_faster_title">Ponselmu bisa lebih dari ini</string>
+    <string name="pd_faster_meta">Game terakhirmu bertahan di 30 fps dengan mudah. Seimbang bisa sampai 60 fps sehingga lebih mulus, dan memakai lebih banyak baterai. Kalau ponselmu tidak sanggup, game kembali sendiri ke Hemat baterai.</string>
+    <string name="pd_faster_yes">Ganti ke Seimbang</string>
+    <string name="pd_faster_done">Mode Seimbang aktif mulai dari game berikutnya</string>
     <string name="pd_bw_title">Selamat datang di beta!</string>
     <string name="pd_bw_meta">Permainanmu membantu kami membuat Rimverse mulus di setiap ponsel. Berbagi info tentang jalannya game sudah aktif.</string>
     <string name="pd_bw_game">Jalannya game</string>

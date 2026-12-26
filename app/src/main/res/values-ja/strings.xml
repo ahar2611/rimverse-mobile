@@ -1374,6 +1374,10 @@
     <string name="pd_slow_meta_avg">前回のプレイは平均 %1$d fps でした。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
     <string name="pd_slow_yes">バッテリーに切り替える</string>
     <string name="pd_slow_done">次のプレイからバッテリーモードがオンです</string>
+    <string name="pd_faster_title">このスマホならもっと動かせます</string>
+    <string name="pd_faster_meta">前回のプレイは余裕をもって 30 fps を保ちました。バランスは最大 60 fps でよりなめらかに動き、バッテリーの消費は増えます。スマホが追いつかないときは、自動でバッテリーに戻ります。</string>
+    <string name="pd_faster_yes">バランスに切り替える</string>
+    <string name="pd_faster_done">次のプレイからバランスがオンです</string>
     <string name="pd_bw_title">ベータへようこそ!</string>
     <string name="pd_bw_meta">あなたのプレイが、どのスマホでも Rimverse をなめらかにする助けになります。動作状況の共有はオンです。</string>
     <string name="pd_bw_game">動作状況</string>

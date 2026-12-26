@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Dein letztes Spiel lag im Schnitt bei %1$d fps. Der Akku-Modus begrenzt das Spiel auf 30 fps und beruhigt die Glaseffekte, das hält es auf den meisten Handys stabiler. Du kannst es jederzeit in den Einstellungen unter Leistung ändern.</string>
     <string name="pd_slow_yes">Zu Akku wechseln</string>
     <string name="pd_slow_done">Akku-Modus ist ab deinem nächsten Spiel an</string>
+    <string name="pd_faster_title">Dein Handy kann mehr</string>
+    <string name="pd_faster_meta">Dein letztes Spiel hielt 30 fps mühelos. Ausgewogen geht bis 60 fps, läuft flüssiger und braucht mehr Akku. Kommt dein Handy nicht mit, geht das Spiel von selbst zurück auf Akku.</string>
+    <string name="pd_faster_yes">Zu Ausgewogen wechseln</string>
+    <string name="pd_faster_done">Ausgewogen ist ab deinem nächsten Spiel an</string>
     <string name="pd_bw_title">Willkommen in der Beta!</string>
     <string name="pd_bw_meta">Deine Spiele helfen uns, Rimverse auf jedem Handy flüssig zu machen. Das Teilen, wie es läuft, ist an.</string>
     <string name="pd_bw_game">Wie es läuft</string>

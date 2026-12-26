@@ -1374,6 +1374,10 @@
     <string name="pd_slow_meta_avg">지난 플레이는 평균 %1$d fps였어요. 배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
     <string name="pd_slow_yes">배터리로 바꾸기</string>
     <string name="pd_slow_done">다음 플레이부터 배터리 모드가 켜져요</string>
+    <string name="pd_faster_title">이 휴대폰은 더 잘 돌릴 수 있어요</string>
+    <string name="pd_faster_meta">지난 플레이는 30 fps를 여유 있게 유지했어요. 균형은 최대 60 fps로 더 부드럽게 움직이고 배터리를 더 써요. 휴대폰이 따라가지 못하면 게임이 알아서 배터리로 돌아가요.</string>
+    <string name="pd_faster_yes">균형으로 바꾸기</string>
+    <string name="pd_faster_done">다음 플레이부터 균형 모드가 켜져요</string>
     <string name="pd_bw_title">베타에 오신 걸 환영해요!</string>
     <string name="pd_bw_meta">당신의 플레이가 모든 휴대폰에서 Rimverse를 부드럽게 만드는 데 도움이 돼요. 실행 상태 공유가 켜져 있어요.</string>
     <string name="pd_bw_game">실행 상태</string>

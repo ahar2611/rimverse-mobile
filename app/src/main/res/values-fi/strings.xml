@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Viime pelisi keskiarvo oli %1$d fps. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
     <string name="pd_slow_yes">Vaihda Akku-tilaan</string>
     <string name="pd_slow_done">Akku-tila on päällä seuraavasta pelistä alkaen</string>
+    <string name="pd_faster_title">Puhelimesi pystyy parempaan</string>
+    <string name="pd_faster_meta">Viime pelisi pysyi helposti 30 fps:ssä. Tasapainoinen nousee 60 fps:ään, joten peli on sulavampi, mutta kuluttaa enemmän akkua. Jos puhelin ei pysy mukana, peli palaa itse Akku-tilaan.</string>
+    <string name="pd_faster_yes">Vaihda Tasapainoiseen</string>
+    <string name="pd_faster_done">Tasapainoinen on päällä seuraavasta pelistä alkaen</string>
     <string name="pd_bw_title">Tervetuloa betaan!</string>
     <string name="pd_bw_meta">Pelisi auttavat meitä tekemään Rimversesta sulavan joka puhelimella. Toimivuuden jakaminen on päällä.</string>
     <string name="pd_bw_game">Miten peli toimii</string>

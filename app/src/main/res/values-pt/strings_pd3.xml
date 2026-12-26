@@ -143,6 +143,10 @@
     <string name="pd_slow_meta_avg">Seu último jogo teve média de %1$d FPS. O modo Bateria limita o jogo a 30 FPS e suaviza os efeitos de vidro, o que deixa tudo mais estável na maioria dos celulares. Você pode mudar quando quiser em Configurações, Desempenho.</string>
     <string name="pd_slow_yes">Mudar para Bateria</string>
     <string name="pd_slow_done">O modo Bateria vale a partir do próximo jogo</string>
+    <string name="pd_faster_title">Seu celular aguenta mais</string>
+    <string name="pd_faster_meta">Seu último jogo manteve 30 FPS com folga. O modo Equilibrado vai até 60 FPS, fica mais fluido e gasta mais bateria. Se o celular não acompanhar, o jogo volta sozinho para Bateria.</string>
+    <string name="pd_faster_yes">Mudar para Equilibrado</string>
+    <string name="pd_faster_done">O modo Equilibrado vale a partir do próximo jogo</string>
     <string name="pd_bw_title">Boas-vindas ao beta!</string>
     <string name="pd_bw_meta">Seus jogos ajudam a gente a deixar o Rimverse fluido em todo celular. Compartilhar como o jogo roda está ligado.</string>
     <string name="pd_bw_game">Como roda</string>
