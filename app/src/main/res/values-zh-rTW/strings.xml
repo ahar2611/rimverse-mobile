@@ -340,13 +340,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — 回車（確認）</item>
         <item>B — Esc（返回）</item>
-        <item>X — Tab（建築選單）</item>
+        <item>X — 建造（按住：命令）</item>
         <item>Y — 空格（暫停）</item>
         <item>LB — 縮小</item>
         <item>RB — 放大</item>
-        <item>Select — Esc（返回）</item>
+        <item>Select — 徵召</item>
         <item>Start — Esc（返回）</item>
-        <item>L3 — Q（旋轉）</item>
+        <item>L3 — 最新信件</item>
         <item>R3 — Shift（多選）</item>
     </string-array>
 

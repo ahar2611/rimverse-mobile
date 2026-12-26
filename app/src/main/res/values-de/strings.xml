@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bestätigen)</item>
         <item>B — Escape (zurück)</item>
-        <item>X — Tab (Architektenmenü)</item>
+        <item>X — Bauen (halten: Befehle)</item>
         <item>Y — Leertaste (Pause)</item>
         <item>LB — Herauszoomen</item>
         <item>RB — Hineinzoomen</item>
-        <item>Select — Escape (zurück)</item>
+        <item>Select — Kampfmodus</item>
         <item>Start — Escape (zurück)</item>
-        <item>L3 — Q (drehen)</item>
+        <item>L3 — Neuester Brief</item>
         <item>R3 — Umschalt (Mehrfachauswahl)</item>
     </string-array>
     <string name="engine_label">Engine</string>
