@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.ConnectivityManager;
 import android.net.Network;
-import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -267,9 +266,8 @@ public class GogActivity extends AppCompatActivity {
     }
 
     private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
-        @Override public void onCapabilitiesChanged(@NonNull Network n, @NonNull NetworkCapabilities caps) {
-            if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) main.post(GogActivity.this::onlineAgain);
-        }
+        // Not Android's "it works" check: that asks a Google server, which some countries block.
+        @Override public void onAvailable(@NonNull Network n) { main.postDelayed(GogActivity.this::onlineAgain, 1000); }
     };
     private boolean watching;
 
