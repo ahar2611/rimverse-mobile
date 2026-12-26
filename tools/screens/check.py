@@ -12,7 +12,7 @@ Writes <out>/shots/<name>-<pass>-<page>[-n].jpg, <out>/text/<label>.txt (TextFit
 <out>/result-<part>.json: {"problems": [...], "shots": [...]}. A problem is a crash, a screen that
 doesn't open or an empty picture. Always exits 0 unless the check itself broke.
 """
-import argparse, io, json, os, re, subprocess, sys, tempfile, time
+import argparse, io, json, os, re, subprocess, sys, tempfile, time, shlex
 
 from PIL import Image, ImageChops, ImageStat
 
@@ -78,7 +78,7 @@ class Check:
 
     def app(self, cmd, **kw):
         """A command as the app itself, in its data folder."""
-        return self.sh("run-as %s sh -c '%s'" % (PKG, cmd), **kw)
+        return self.sh("run-as %s sh -c %s" % (PKG, shlex.quote(cmd)), **kw)
 
     # ---- the emulator ----
 

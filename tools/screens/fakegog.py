@@ -60,12 +60,19 @@ class Gog:
         self.claim = 1                      # how much bigger the files are said to be
         self.auto = ''                      # this account signs in by itself, where typing can't be relied on
         self.down = False                   # GOG itself is out of order: 503 for everything
+        self.release(VERSION, game_mb, dlc_mb)
+
+    def release(self, version, game_mb=60, dlc_mb=12):
+        """GOG puts out this version: its installers are the only ones from now on."""
+        global VERSION
+        VERSION = version
         self.files = {GAME: installer({
             "game/RimWorld.dll": b"", "game/RimWorld.runtimeconfig.json": b"{}", "game/Assembly-CSharp.dll": b"", "game/Assets.zip": b"",
             "game/Version.txt": VERSION, "game/start_RimWorld.sh": "#!/bin/sh\n", "game/goggame-1094900565.info": "{}",
-            "game/Data/Core/About/About.xml": about("Core", "ludeon.rimworld")}, [("Data/Core/filler.bin", game_mb)], 1)}
+            "game/Data/Core/About/About.xml": about("Core", "ludeon.rimworld"), "game/Data/Core/made.txt": VERSION}, [("Data/Core/filler.bin", game_mb)], 1)}
         for i, (product, name) in enumerate(DLC.items()):
             self.files[product] = installer({"game/Data/%s/About/About.xml" % name: about(name, "ludeon.rimworld." + name.lower()),
+                                             "game/Data/%s/made.txt" % name: VERSION,
                                              "game/How to install %s.txt" % name: "x"}, [("Data/%s/filler.bin" % name, dlc_mb)], i + 2)
 
     def md5(self, product):

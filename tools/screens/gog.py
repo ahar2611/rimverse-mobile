@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One-off check of "Continue with GOG": from the sign-in to the installed game, with a made-up GOG (fakegog.py)."""
-import argparse, html, os, re, subprocess, sys, time
+import argparse, html, json, os, re, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check import Check, PKG, PREFS, RES
@@ -168,7 +168,9 @@ class Gog(Check):
         log = self.sh("logcat -d -v brief", check=False)
         bad = [l[:160] for l in log.split("\n") if "made-up-" in l or "sig=made-up" in l or "code=code" in l]
         self.fact(not bad, "%s: no token, code or signed address in the log %s" % (tag, bad[:3]))
-        disk = self.app("grep -rl 'made-up-refresh\\|made-up-access' . 2>/dev/null", check=False)
+        sure = self.app("echo made-up-access-0 > cache/sure.txt; grep -rl 'made-up-refresh\\|made-up-access' . 2>/dev/null; rm cache/sure.txt", check=False).split()
+        self.fact("./cache/sure.txt" in sure, "(the search for tokens finds one that is put there)")
+        disk = " ".join(f for f in sure if f != "./cache/sure.txt")
         self.fact(not disk.strip(), "%s: no readable token on the phone %r" % (tag, disk[:200]))
 
     def gog_log(self, tag):
@@ -298,7 +300,7 @@ class Gog(Check):
         self.fact(bool(self.wait_for(lambda: "Biotech" in self.installed(), 90)), "the Store brings Biotech from GOG: %s" % self.installed())
         time.sleep(3)
         self.shot_text("none-5-there")
-        left = self.app("find files -path '*gog_download*' 2>/dev/null", check=False)
+        left = self.app("find files -path '*gog_download*' -o -path '*gog_added*' 2>/dev/null", check=False)
         self.fact(not left.strip(), "nothing of it stays behind: %r" % left[:200])
         self.gog.rate = 0
         self.crashes("none")
@@ -406,6 +408,194 @@ class Gog(Check):
             self.shot_text("browser-5b-once-more")
             self.fact(True, "the other window had stayed open: the tab came again, one more tap")
             self.tap(self.w("pd_gog_tab_back"), wait=5)
+
+    # ---- a newer build for a game that is here ----
+
+    def tested(self, version):
+        """The list of tested builds the app reads, with this one as the tested one."""
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
+            json.dump({"rimworld17": {"version": version, "build": 27000000 + int(version.split(".")[-1]), "manifest": "1", "dlc": {}}}, t)
+        self.sh("mkdir -p /sdcard/Android/data/%s/files" % PKG, check=False)
+        self.adb("push", t.name, "/sdcard/Android/data/%s/files/known_good_test.json" % PKG)
+
+    def made(self):
+        """Which version every file of the game here is from."""
+        out = {"game": self.app("cat %s/Version.txt" % GAME, check=False).split(" ")[0].strip()}
+        for d in self.installed():
+            out[d] = (self.app("cat %s/Data/%s/made.txt 2>/dev/null" % (GAME, d), check=False).split(" ") or [""])[0].strip()
+        return out
+
+    SAVES = GAME + "/unity3d/Ludeon\\ Studios/RimWorld\\ by\\ Ludeon\\ Studios/Saves"
+
+    def players_things(self):
+        self.app("cd %s; mkdir -p Mods/Mine/About Data/Zipped; printf mine > Mods/Mine/About/About.xml; printf zip > Data/Zipped/About.xml; printf 1 > rd_check" % GAME)
+        self.app("mkdir -p %s; printf colony > %s/A.rws" % (self.SAVES, self.SAVES))
+
+    def still_there(self, tag):
+        got = self.app("cat %s/Mods/Mine/About/About.xml %s/Data/Zipped/About.xml %s/rd_check %s/A.rws" % (GAME, GAME, GAME, self.SAVES), check=False)
+        self.fact(got.strip() == "minezip1colony", "%s: mods, an expansion from a zip, switches and saves are still there: %r" % (tag, got[:120]))
+        left = self.app("find files -path '*gog_added*' 2>/dev/null; find files -path '*gog_download*' 2>/dev/null; find files -name '*instance_backups*' -exec ls -A {} ';' 2>/dev/null", check=False)
+        self.fact(not left.strip(), "%s: no download and no old copy stays behind: %r" % (tag, left[:200]))
+
+    def pill(self, name, seconds=25):
+        return bool(self.wait_for(lambda: self.sees(self.w(name)), seconds))
+
+    def updated(self, tag, version, seconds=120):
+        ok = self.wait_for(lambda: self.made().get("game") == version, seconds, 2)
+        time.sleep(5)
+        made = self.made()
+        self.fact(bool(ok) and all(v == version for k, v in made.items() if k != "Zipped"), "%s: everything is %s: %s" % (tag, version, made))
+        self.crashes(tag)
+
+    def update(self):
+        self.gog.release("1.7.5028 rev893")
+        self.fresh()
+        self.tested("1.7.5028")
+        self.sign_in("all")
+        self.wait_done("update", list(fakegog.DLC.values()))
+        self.players_things()
+        self.facts.append("     free: " + self.sh("df -h /data | tail -1", check=False))
+        asked = lambda since: [w for _, w, _ in self.gog.log[since:]]
+
+        # ---- the same version everywhere: nothing to do ----
+        self.stop(); self.start(wait=8)
+        self.fact(not self.sees(self.w("pd_gu_pill"), self.w("pd_gu_pill_beta")), "nothing newer: no pill")
+        self.shot_text("update-1-nothing-new")
+
+        # ---- GOG has a newer one that isn't tested: this is a beta build of the app, so it is offered as a beta ----
+        self.gog.release("1.7.5041 rev1065")
+        self.app("sed -i '/name=.newest./d' shared_prefs/gog_account.xml")       # as if six hours had gone by
+        self.stop(); self.start(wait=8)
+        self.fact(self.pill("pd_gu_pill_beta"), "newer on GOG, not tested: offered as a beta")
+        self.tap(self.w("pd_gu_pill_beta"), wait=3)
+        self.shot_text("update-2-beta-sheet")
+        self.fact(bool(self.sees(self.w("pd_gu_meta_beta_gog"))), "it says it is GOG's newest")
+        self.tap(self.w("pd_upd_later"))
+
+        # ---- the tested one: update, with everything that can go wrong on the way ----
+        self.tested("1.7.5041")
+        self.stop(); self.start(wait=8)
+        self.fact(self.pill("pd_gu_pill"), "tested by now: the pill says the update is ready")
+        self.shot("update-3-pill")
+        self.page("settings")
+        for n in range(8):
+            if self.sees(self.w("pd_set_rimworld")):
+                break
+            self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --ei scroll %d" % (PKG, n + 1)); time.sleep(1.8)
+        self.shot_text("update-4-settings")
+        self.start(wait=3)
+        self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es page home" % PKG); time.sleep(3)
+        self.tap(self.w("pd_gu_pill"), wait=3)
+        self.shot_text("update-5-sheet")
+        self.gog.rate = 4 * MB
+        since = len(self.gog.log)
+        self.tap(self.w("pd_upd_go"), wait=6)
+        self.shot_text("update-6-downloading")
+        self.online(False)
+        time.sleep(10)
+        self.shot_text("update-7-no-network")
+        self.fact(bool(self.sees(self.w("pd_gog_wait"))), "without a network the sheet says it waits")
+        self.online(True)
+        time.sleep(14)
+        self.shot("update-8-goes-on")
+        have = self.app("find files -path '*gog_added*' -name '*.part' -exec stat -c '%n %s' {} ';'", check=False)
+        self.fact(self.made()["game"] == "1.7.5028", "closed by force in the middle (%s): the game is as it was: %s" % (have.strip(), self.made()))
+        self.stop(); time.sleep(2)
+        again = len(self.gog.log)
+        self.start(wait=8)
+        self.fact(self.pill("pd_gu_pill"), "opened again: the pill offers it again")
+        self.tap(self.w("pd_gu_pill"), wait=3)
+        self.gog.rate = 15 * MB
+        self.tap(self.w("pd_upd_go"), wait=3)
+        self.updated("update", "1.7.5041")
+        self.shot_text("update-9-done")
+        self.fact(any(re.search(r"from [1-9]", w) for w in asked(again)), "it went on where it was: %s" % [w for w in asked(again) if "/cdn" in w])
+        self.fact(not self.sees(self.w("pd_gu_pill"), self.w("pd_gu_pill_beta")), "afterwards there is no pill")
+        self.still_there("update")
+        self.asked("update", since)
+
+        # ---- a broken file: Reinstall ----
+        self.app("rm %s/Assembly-CSharp.dll" % GAME)
+        self.page("storage")
+        self.reach("pd_st_reinstall")
+        self.shot_text("update-10-storage")
+        self.tap(self.w("pd_st_reinstall"), wait=3)
+        self.shot_text("update-11-reinstall")
+        self.tap(self.w("pd_st_reinstall"), wait=4)
+        ok = self.wait_for(lambda: "Assembly-CSharp.dll" in self.app("ls %s" % GAME, check=False), 90, 2)
+        time.sleep(5)
+        self.fact(bool(ok), "Reinstall puts a missing file back, from GOG")
+        self.updated("reinstall", "1.7.5041", 5)
+        self.still_there("reinstall")
+
+        # ---- GOG no longer knows the phone ----
+        self.gog.release("1.7.5050 rev1100")
+        self.tested("1.7.5050")
+        self.app("sed -i '/name=.newest./d' shared_prefs/gog_account.xml")
+        self.stop(); self.start(wait=8)
+        self.gog.sign_everybody_out()
+        self.tap(self.w("pd_gu_pill"), wait=3)
+        self.gog.rate = 0
+        self.tap(self.w("pd_upd_go"), wait=3)
+        self.fact(self.pill("pd_gu_pill_failed", 40) or bool(self.sees(self.w("pd_gu_failed_title"))), "an expired sign-in stops it")
+        self.shot_text("update-12-stopped")
+        if self.sees(self.w("pd_gu_pill_failed")):
+            self.tap(self.w("pd_gu_pill_failed"), wait=3)
+        self.shot_text("update-13-expired-sheet")
+        self.fact(bool(self.sees(self.w("pd_gog_expired"))), "the sheet says to sign in again")
+        self.tap(self.w("pd_w_sign_in"))
+        self.sign_in("all")
+        self.updated("signed in again", "1.7.5050")
+        self.shot_text("update-14-done")
+        self.still_there("signed in again")
+        self.secrets("update")
+        self.gog_log("update")
+        self.gog.release("1.7.5041 rev1065")
+
+    def reach(self, name):
+        for n in range(12):
+            if self.sees(self.w(name)):
+                return True
+            self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --ei scroll %d" % (PKG, n + 1)); time.sleep(1.8)
+        return False
+
+    def sheets_in(self):
+        """The new sheets in many languages, sizes and both ways."""
+        for one in self.a.looks.split(","):
+            self.lang, way, font = one.split(":")
+            tag = "%s-%s-%s" % (self.lang, way, font)
+            self.gog.release("1.7.5028 rev893")
+            self.new_phone()
+            self.app("mkdir -p files; printf http://10.0.2.2:%d > files/gog-test.txt" % fakegog.PORT)
+            self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_data_ask=False, pd_played_mods_told=True, pd_low_memory_try=True)
+            self.look("g", self.lang, "up", font)
+            self.keyboards(self.lang[:2] not in ("ko", "ja", "zh"))
+            self.tested("1.7.5028")
+            self.start(wait=6)
+            self.tap(self.w("pd_w_gog"))
+            self.sign_in("all")
+            self.wait_for(self.at_home, 120, 2)
+            self.gog.release("1.7.5041 rev1065")
+            self.app("sed -i '/name=.newest./d' shared_prefs/gog_account.xml")
+            self.stop()
+            if way != "up":
+                self.look("g", self.lang, way, font)
+            self.start(wait=8)
+            self.seen(tag, "pill", "PremiumActivity")
+            self.tap(self.w("pd_gu_pill_beta"), wait=3)
+            self.seen(tag, "beta", "PremiumActivity")
+            self.gog.rate = 4 * MB
+            self.tap(self.w("pd_upd_go"), wait=5)
+            self.online(False); time.sleep(9)
+            self.seen(tag, "waits", "PremiumActivity")
+            self.gog.sign_everybody_out()
+            self.online(True)
+            self.wait_for(lambda: self.sees(self.w("pd_gu_pill_failed"), self.w("pd_gu_failed_title")), 60, 2)
+            if self.sees(self.w("pd_gu_pill_failed")):
+                self.tap(self.w("pd_gu_pill_failed"), wait=3)
+            self.seen(tag, "expired", "PremiumActivity")
+            self.gog.rate = 0
+            self.crashes(tag)
 
     def looks(self):
         """The new screens in many languages, sizes and both ways; a finding of TextFitAudit is a fact."""
