@@ -1420,6 +1420,7 @@
     <string name="pd_stop_lost_meta">Apa yang kamu cari? Satu atau dua kalimat sangat membantu.</string>
     <string name="pd_crash_send">Kirim apa yang terjadi</string>
     <string name="pd_crash_send_meta">Log game, rincian crash, dan setelan yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
+    <string name="pd_crash_send_meta_app">Rincian crash dan setelan yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
     <string name="pd_crash_sent">Crash terkirim. Terima kasih!</string>
     <string name="pd_page_broke">Halaman ini tidak bisa dibuka</string>
     <string name="pd_page_broke_meta">Bagian lain aplikasi tetap berfungsi.</string>

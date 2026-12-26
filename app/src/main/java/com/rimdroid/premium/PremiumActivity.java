@@ -1877,7 +1877,7 @@ public class PremiumActivity extends AppCompatActivity {
         crashSheet = true;
         com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, LauncherCrash.sends());
         send.setOnCheckedChangeListener((b, on) -> LauncherCrash.setSends(on));
-        android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta), send);
+        android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta_app), send);
         row.setOnClickListener(v -> send.toggle());
         android.content.Context app = getApplicationContext();
         // After one page only, the app is still there: say so.

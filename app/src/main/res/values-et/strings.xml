@@ -1417,6 +1417,7 @@
     <string name="pd_stop_lost_meta">Mida sa otsisid? Rida või paar aitab palju.</string>
     <string name="pd_crash_send">Saada, mis juhtus</string>
     <string name="pd_crash_send_meta">Mängu logi, kokkujooksmise üksikasjad ja muudetud seaded lähevad meie Discordi, täielikud logid ainult arendajatele</string>
+    <string name="pd_crash_send_meta_app">Kokkujooksmise üksikasjad ja muudetud seaded lähevad meie Discordi, täielikud logid ainult arendajatele</string>
     <string name="pd_crash_sent">Kokkujooksmine saadetud. Aitäh!</string>
     <string name="pd_page_broke">Seda lehte ei saanud avada</string>
     <string name="pd_page_broke_meta">Ülejäänud rakendus töötab edasi.</string>

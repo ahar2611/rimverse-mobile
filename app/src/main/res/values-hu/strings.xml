@@ -1417,6 +1417,7 @@
     <string name="pd_stop_lost_meta">Mit kerestél? Egy-két sor sokat segít.</string>
     <string name="pd_crash_send">Küldd el, mi történt</string>
     <string name="pd_crash_send_meta">A játéknapló, az összeomlás részletei és a módosított beállítások a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
+    <string name="pd_crash_send_meta_app">Az összeomlás részletei és a módosított beállítások a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
     <string name="pd_page_broke">Ezt az oldalt nem sikerült megnyitni</string>
     <string name="pd_page_broke_meta">Az app többi része továbbra is működik.</string>

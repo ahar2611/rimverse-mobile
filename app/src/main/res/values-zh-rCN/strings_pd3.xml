@@ -174,6 +174,7 @@
     <string name="pd_stop_lost_meta">你在找什么？一两句话就很有帮助。</string>
     <string name="pd_crash_send">发送崩溃情况</string>
     <string name="pd_crash_send_meta">游戏日志、崩溃详情和更改过的设置会发布到我们的 Discord，完整日志只发给开发者</string>
+    <string name="pd_crash_send_meta_app">崩溃详情和更改过的设置会发布到我们的 Discord，完整日志只发给开发者</string>
     <string name="pd_crash_sent">已发送。谢谢！</string>
     <string name="pd_page_broke">无法打开此页面</string>
     <string name="pd_page_broke_meta">应用的其他部分仍可使用。</string>

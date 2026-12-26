@@ -1417,6 +1417,7 @@
     <string name="pd_stop_lost_meta">Τι έψαχνες; Μια δυο γραμμές βοηθούν πολύ.</string>
     <string name="pd_crash_send">Στείλε τι συνέβη</string>
     <string name="pd_crash_send_meta">Το αρχείο καταγραφής, τα στοιχεία του κρασαρίσματος και οι αλλαγμένες ρυθμίσεις πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
+    <string name="pd_crash_send_meta_app">Τα στοιχεία του κρασαρίσματος και οι αλλαγμένες ρυθμίσεις πηγαίνουν στο Discord μας, τα πλήρη αρχεία μόνο στους δημιουργούς</string>
     <string name="pd_crash_sent">Το κρασάρισμα στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_page_broke">Αυτή η σελίδα δεν άνοιξε</string>
     <string name="pd_page_broke_meta">Η υπόλοιπη εφαρμογή λειτουργεί κανονικά.</string>
