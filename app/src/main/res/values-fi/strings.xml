@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (hyväksy)</item>
         <item>B — Escape (takaisin)</item>
-        <item>X — Tab (rakennusvalikko)</item>
+        <item>X — Rakenna (pidä: käskyt)</item>
         <item>Y — Välilyönti (tauko)</item>
         <item>LB — Loitonna</item>
         <item>RB — Lähennä</item>
-        <item>Select — Escape (takaisin)</item>
+        <item>Select — Kutsu taisteluun</item>
         <item>Start — Escape (takaisin)</item>
-        <item>L3 — Q (kierrä)</item>
+        <item>L3 — Uusin kirje</item>
         <item>R3 — Shift (monivalinta)</item>
     </string-array>
     <string name="engine_label">Moottori</string>
