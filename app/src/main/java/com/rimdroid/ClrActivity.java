@@ -1074,6 +1074,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.
             com.rimdroid.BuiltinControllerUiMod.setActive(new File(gamePath), false);
             String safe = com.rimdroid.game.SafeStart.gameArgument(new File(gamePath));   // a safe start's own data folder
+            com.rimdroid.game.ReadAhead.start(this, new File(gamePath));
             Log.i(TAG, "runtime starts " + (android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis())
                     + " ms after the game's process");
             runClr(coreclr, assembly, logFile.getAbsolutePath(), keys, values,
