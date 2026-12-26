@@ -1139,16 +1139,18 @@ public class PremiumActivity extends AppCompatActivity {
         int bottom = info.getBottom();
         int widthSpec = View.MeasureSpec.makeMeasureSpec(info.getWidth(), View.MeasureSpec.EXACTLY);
         int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        float size = sp;
+        int avail = title.getWidth() - title.getPaddingLeft() - title.getPaddingRight();
+        String text = title.getText().toString();
         for (int lines = 2; lines >= 1; lines--) {
             title.setMaxLines(lines);
-            for (size = sp; size >= 26; size -= 2) {
+            // On one line it may get smaller than on two: the sizes here still grow with the system's.
+            for (float size = sp; size >= (lines == 1 ? 16 : 26); size -= 2) {
                 title.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+                if (lines == 1 && size > 16 && title.getPaint().measureText(text) > avail) continue;
                 info.measure(widthSpec, heightSpec);
                 if (bottom - info.getMeasuredHeight() >= clear) return;
             }
         }
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
     }
 
     private static StringBuilder sep(StringBuilder sb) {

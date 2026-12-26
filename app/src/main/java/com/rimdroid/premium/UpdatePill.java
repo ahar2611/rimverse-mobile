@@ -164,7 +164,9 @@ final class UpdatePill {
 
         String size = r.size > 0 ? Formatter.formatShortFileSize(host, r.size) : null;
         CharSequence meta = size != null ? host.getString(R.string.pd_upd_meta, size) : host.getString(R.string.pd_upd_meta_plain);
-        sheet = new Sheet(host, host.getString(r.beta ? R.string.pd_upd_title_beta : R.string.pd_upd_title, r.version()))
+        // "0.4.0-beta.7" says itself that it is one.
+        boolean say = r.beta && !r.version().contains("beta");
+        sheet = new Sheet(host, host.getString(say ? R.string.pd_upd_title_beta : R.string.pd_upd_title, r.version()))
                 .message(meta)
                 .icon(R.drawable.ic_pd_s_download, Sheet.TINT_AMBER)
                 .footer(footer);
