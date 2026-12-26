@@ -14,6 +14,9 @@
 // still for another 8.9 s after a save of 3 s (2026-12-26). So nothing is moved after one, only swept, see below.
 //
 // Another colony counts however short its load was: the old one is what lies around then, 700 MB of a small one.
+// And while the phone runs short (AwayMemory.Short) so does any loading screen that asked for much: the first look at the
+// planet asks for 450 MB in two seconds, and 300 MB of that stayed taken from the phone afterwards (cloud, 2026-12-26).
+// A sweep doesn't get those back, they lie between large objects that live.
 //
 // Not when there is nothing to close: the start ends with a full collection of the game's own, 0.5 s on an
 // S25, and a second one right after it held everything for another 0.25 s and gave nothing back (787 -> 802
@@ -66,6 +69,7 @@ internal static class HeapTidy
     const double RushSeconds = 1.5;     // sooner after a rush: opening a small colony asks for 300 MB in its first second
     const long Rush = 192L << 20;       // and is done with nearly all of it right away
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
+    const long MuchAsked = 192L << 20;  // a short loading screen that asked for this much is cleaned up after too while the phone is short
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
     const long QuickMs = 300;           // a phone whose clean-up after a load took longer has slow processors: see OutOfSight
     const double SweepWaitSeconds = 20;
@@ -265,10 +269,10 @@ internal static class HeapTidy
                     double took = now - loadingSince;
                     loadingSince = -1;
                     bool other = OtherColony();
-                    if (!other && took < MinLoadSeconds) continue;
+                    long news = GC.GetTotalAllocatedBytes(false) - allocatedAtLoad;
+                    if (!other && took < MinLoadSeconds && (saved || news < MuchAsked || !AwayMemory.Short(out _))) continue;
                     if (!other && saved)
                     {
-                        long news = GC.GetTotalAllocatedBytes(false) - allocatedAtLoad;
                         if (sweep && sweepIndex == 0 && news >= BurstTotal) StartSweep(now, news);
                         continue;
                     }
