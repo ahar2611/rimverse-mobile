@@ -20,16 +20,7 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
  coreclr_initialize
 --- a/src/coreclr/gc/gc.cpp
 +++ b/src/coreclr/gc/gc.cpp
-@@ -55,6 +55,8 @@
- #include "gcimpl.h"
- #include "gcpriv.h"
- 
-+extern int g_handBackFreed; // gccommon.cpp
-+
- #ifdef TARGET_AMD64
- #define USE_VXSORT
- #else
-@@ -13539,7 +13541,7 @@
+@@ -13539,7 +13539,7 @@
      size_t total_basic_free_regions = total_num_free_regions[basic_free_region] + surplus_regions[basic_free_region].get_num_free_regions();
      total_budget_in_region_units[basic_free_region] = compute_basic_region_budgets(heap_budget_in_region_units[basic_free_region], min_heap_budget_in_region_units[basic_free_region], total_basic_free_regions);
  
@@ -38,7 +29,7 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
  
      int region_factor[count_distributed_free_region_kinds] = { 1, LARGE_REGION_FACTOR };
  
-@@ -13952,6 +13954,11 @@
+@@ -13952,6 +13952,11 @@
      {
          gc_last_ephemeral_decommit_time = dd_time_clock (dd0);
          size_t decommit_step_milliseconds = min (ephemeral_elapsed, (size_t)(10*1000));
@@ -50,7 +41,7 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
  
          decommit_step (decommit_step_milliseconds);
      }
-@@ -45986,7 +45993,12 @@
+@@ -45986,7 +45991,12 @@
          size_t size = align_lower_page ((size_t)o + sizeo - size_to_skip - plug_skew) - page_start;
          // Note we need to compensate for an OS bug here. This bug would cause the MEM_RESET to fail
          // on write watched memory.
@@ -64,6 +55,16 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
          {
  #ifdef MULTIPLE_HEAPS
              bool unlock_p = true;
+--- a/src/coreclr/gc/gc.h
++++ b/src/coreclr/gc/gc.h
+@@ -160,6 +160,7 @@
+ extern "C" uint32_t g_num_processors;
+ 
+ extern VOLATILE(int32_t) g_fSuspensionPending;
++extern int g_handBackFreed; // gccommon.cpp
+ 
+ ::IGCHandleManager*  CreateGCHandleManager();
+ 
 --- a/src/coreclr/gc/gccommon.cpp
 +++ b/src/coreclr/gc/gccommon.cpp
 @@ -28,6 +28,16 @@
