@@ -343,13 +343,13 @@ Na nuvem: %2$s
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (aceitar)</item>
         <item>B — Escape (voltar)</item>
-        <item>X — Tab (menu do arquiteto)</item>
+        <item>X — Obras (segure: ordens)</item>
         <item>Y — Space (pausa)</item>
         <item>LB — Afastar</item>
         <item>RB — Aproximar</item>
-        <item>Select — Escape (voltar)</item>
+        <item>Select — Alistar</item>
         <item>Start — Escape (voltar)</item>
-        <item>L3 — Q (girar)</item>
+        <item>L3 — Carta mais recente</item>
         <item>R3 — Shift (seleção múltipla)</item>
     </string-array>
 
