@@ -183,6 +183,9 @@ public class GogActivity extends AppCompatActivity {
         if (busy || web == null) return;
         String code = back(intent);
         if (code != null) { take(code); return; }
+        // Signed in at Google and the like, but that window didn't close: GOG knows them now, and the tab
+        // opens at its end.
+        if (GogAuth.linkedDone(intent.getData())) { openBrowser(); return; }
         // Tapped before the sign-in was through: the tab is closed now, and opens again where it was.
         new Sheet(this, getString(R.string.pd_gog_early_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
                 .message(getString(R.string.pd_gog_early))
@@ -207,7 +210,9 @@ public class GogActivity extends AppCompatActivity {
                 String code = GogAuth.codeFrom(to.toString());
                 if (code != null) { take(code); return true; }
                 // "Google", "Discord"... on GOG's page: those can't finish in here.
-                if (request.isForMainFrame() && !GogAuth.own(to) && GogBrowser.find(GogActivity.this) != null) {
+                if (request.isForMainFrame() && GogAuth.linked(to) && GogBrowser.find(GogActivity.this) != null) {
+                    // The page waits two minutes for that sign-in with everything on it switched off: a new one.
+                    loadPage();
                     explainBrowser();
                     return true;
                 }

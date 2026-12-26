@@ -490,12 +490,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             String err = s.error();
             if (err != null && err.startsWith(PremiumSetup.NO_ROOM)) {
                 title.setText(R.string.pd_s_no_room_title);
-                long free;
-                try { free = Long.parseLong(err.substring(PremiumSetup.NO_ROOM.length()).trim()); }
-                catch (NumberFormatException e) { free = 0; }
-                // A picked file needs room for itself and the unpacked game, not the Steam download's 1.3 GB.
-                meta.setText(getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room,
-                        android.text.format.Formatter.formatShortFileSize(this, free)));
+                String[] room = err.substring(PremiumSetup.NO_ROOM.length()).trim().split("/");
+                String free = size(room[0]);
+                // With GOG the sizes are known: said as they are, with the expansions. A picked file needs room
+                // for itself and the unpacked game, not the Steam download's 1.3 GB.
+                meta.setText(room.length > 1 ? getString(R.string.pd_s_dl_no_room, "RimWorld (" + size(room[1]) + ")", free)
+                        : getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room, free));
             } else if (err != null && err.startsWith(PremiumSetup.OLD_GAME)) {
                 title.setText(getString(R.string.pd_old_game_title, err.substring(PremiumSetup.OLD_GAME.length())));
                 meta.setText(R.string.pd_old_game_meta);
@@ -600,6 +600,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private void updateInfoVisibility() {
         boolean card = form.getVisibility() == View.VISIBLE || waitPanel.getVisibility() == View.VISIBLE;
         info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    private String size(String bytes) {
+        long n;
+        try { n = Long.parseLong(bytes); } catch (NumberFormatException e) { n = 0; }
+        return android.text.format.Formatter.formatShortFileSize(this, n);
     }
 
     private String etaText(PremiumSetup s) {

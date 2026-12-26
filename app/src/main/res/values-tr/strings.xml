@@ -1126,7 +1126,7 @@
     <string name="pd_w_gog">GOG ile devam et</string>
     <string name="pd_gog_note_auto">Bir kez giriş yap. RimWorld ve genişletmelerin sonra kendiliğinden iner.</string>
     <string name="pd_gog_other">Google, Discord veya başka bir hesap</string>
-    <string name="pd_gog_browser">GOG hesabın Google, Discord, Steam veya Apple\'a bağlı mı? O zaman tarayıcında GOG\'un sayfasından giriş yap. Sonrasında sayfa boş kalabilir: alttaki “Rimverse\'e dön” düğmesine dokun.</string>
+    <string name="pd_gog_browser">GOG hesabın Google, Discord, Steam veya Xbox\'a bağlı mı? O zaman tarayıcında GOG\'un sayfasından giriş yap. Sonrasında sayfa boş kalabilir: alttaki “Rimverse\'e dön” düğmesine dokun.</string>
     <string name="pd_gog_open_browser">Tarayıcıyı aç</string>
     <string name="pd_gog_tab_back">Rimverse\'e dön</string>
     <string name="pd_gog_early_title">Henüz giriş yapılmadı</string>

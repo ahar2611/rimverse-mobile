@@ -1102,7 +1102,7 @@
     <string name="pd_w_gog">GOG로 계속</string>
     <string name="pd_gog_note_auto">한 번만 로그인하세요. RimWorld와 확장팩은 저절로 다운로드돼요.</string>
     <string name="pd_gog_other">Google, Discord 또는 다른 계정</string>
-    <string name="pd_gog_browser">GOG 계정이 Google, Discord, Steam 또는 Apple과 연결되어 있나요? 그러면 브라우저의 GOG 페이지에서 로그인하세요. 그 뒤 페이지가 비어 있을 수 있어요. 아래의 \"Rimverse로 돌아가기\"를 누르세요.</string>
+    <string name="pd_gog_browser">GOG 계정이 Google, Discord, Steam 또는 Xbox와 연결되어 있나요? 그러면 브라우저의 GOG 페이지에서 로그인하세요. 그 뒤 페이지가 비어 있을 수 있어요. 아래의 \"Rimverse로 돌아가기\"를 누르세요.</string>
     <string name="pd_gog_open_browser">브라우저 열기</string>
     <string name="pd_gog_tab_back">Rimverse로 돌아가기</string>
     <string name="pd_gog_early_title">아직 로그인하지 않았어요</string>

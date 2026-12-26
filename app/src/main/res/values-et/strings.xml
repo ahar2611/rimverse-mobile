@@ -1126,7 +1126,7 @@
     <string name="pd_w_gog">Jätka GOG-iga</string>
     <string name="pd_gog_note_auto">Logi sisse üks kord. RimWorld ja sinu lisad laaditakse siis ise alla.</string>
     <string name="pd_gog_other">Google, Discord või muu konto</string>
-    <string name="pd_gog_browser">Kas sinu GOG-i konto on seotud Google\'i, Discordi, Steami või Apple\'iga? Siis logi sisse GOG-i lehel oma brauseris. Leht võib pärast tühjaks jääda: puuduta all nuppu „Tagasi Rimverse\'i“.</string>
+    <string name="pd_gog_browser">Kas sinu GOG-i konto on seotud Google\'i, Discordi, Steami või Xboxiga? Siis logi sisse GOG-i lehel oma brauseris. Leht võib pärast tühjaks jääda: puuduta all nuppu „Tagasi Rimverse\'i“.</string>
     <string name="pd_gog_open_browser">Ava brauser</string>
     <string name="pd_gog_tab_back">Tagasi Rimverse\'i</string>
     <string name="pd_gog_early_title">Pole veel sisse logitud</string>

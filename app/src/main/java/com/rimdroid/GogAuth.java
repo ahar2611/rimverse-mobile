@@ -77,9 +77,14 @@ public final class GogAuth {
                 + "rvFit();addEventListener('resize',rvFit);})()", null);
     }
 
-    /** A page of GOG's own, not a linked account's sign-in. */
-    public static boolean own(android.net.Uri page) {
-        return GogHosts.own(page == null ? null : page.getHost());
+    /** A linked account's sign-in: another company's page, or the window of GOG's that leads there. */
+    public static boolean linked(android.net.Uri page) {
+        return page != null && (!GogHosts.own(page.getHost()) || GogHosts.linked(page.getHost(), page.getPath()));
+    }
+
+    /** That sign-in is through, but its window stayed in front of GOG's page. */
+    public static boolean linkedDone(android.net.Uri page) {
+        return page != null && GogHosts.linkedDone(page.getHost(), page.getPath());
     }
 
     /**

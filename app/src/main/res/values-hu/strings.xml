@@ -1126,7 +1126,7 @@
     <string name="pd_w_gog">Folytatás GOG-gal</string>
     <string name="pd_gog_note_auto">Jelentkezz be egyszer. A RimWorld és a kiegészítőid utána maguktól letöltődnek.</string>
     <string name="pd_gog_other">Google, Discord vagy más fiók</string>
-    <string name="pd_gog_browser">A GOG-fiókod a Google-höz, a Discordhoz, a Steamhez vagy az Apple-höz van kapcsolva? Akkor a GOG oldalán jelentkezz be a böngésződben. Az oldal utána üres maradhat: koppints lent a „Vissza a Rimverse-be” gombra.</string>
+    <string name="pd_gog_browser">A GOG-fiókod a Google-höz, a Discordhoz, a Steamhez vagy az Xboxhoz van kapcsolva? Akkor a GOG oldalán jelentkezz be a böngésződben. Az oldal utána üres maradhat: koppints lent a „Vissza a Rimverse-be” gombra.</string>
     <string name="pd_gog_open_browser">Böngésző megnyitása</string>
     <string name="pd_gog_tab_back">Vissza a Rimverse-be</string>
     <string name="pd_gog_early_title">Még nem vagy bejelentkezve</string>

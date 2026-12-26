@@ -1126,7 +1126,7 @@
     <string name="pd_w_gog">Doorgaan met GOG</string>
     <string name="pd_gog_note_auto">Log één keer in. RimWorld en je uitbreidingen worden daarna vanzelf gedownload.</string>
     <string name="pd_gog_other">Google, Discord of een ander account</string>
-    <string name="pd_gog_browser">Is je GOG-account gekoppeld aan Google, Discord, Steam of Apple? Log dan in op de pagina van GOG in je browser. De pagina kan daarna leeg blijven: tik onderaan op ‘Terug naar Rimverse’.</string>
+    <string name="pd_gog_browser">Is je GOG-account gekoppeld aan Google, Discord, Steam of Xbox? Log dan in op de pagina van GOG in je browser. De pagina kan daarna leeg blijven: tik onderaan op ‘Terug naar Rimverse’.</string>
     <string name="pd_gog_open_browser">Browser openen</string>
     <string name="pd_gog_tab_back">Terug naar Rimverse</string>
     <string name="pd_gog_early_title">Nog niet ingelogd</string>
