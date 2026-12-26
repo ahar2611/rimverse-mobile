@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Ta dernière partie tournait en moyenne à %1$d fps. Le mode Batterie plafonne le jeu à 30 fps et calme les effets de verre, ce qui le rend plus stable sur la plupart des téléphones. Tu peux le changer à tout moment dans Paramètres, sous Performances.</string>
     <string name="pd_slow_yes">Passer en Batterie</string>
     <string name="pd_slow_done">Le mode Batterie est activé dès ta prochaine partie</string>
+    <string name="pd_faster_title">Ton téléphone peut faire plus</string>
+    <string name="pd_faster_meta">Ta dernière partie a tenu 30 fps sans effort. Le mode Équilibré monte à 60 fps, le jeu est plus fluide et consomme plus de batterie. Si ton téléphone ne suit pas, le jeu revient tout seul en Batterie.</string>
+    <string name="pd_faster_yes">Passer en Équilibré</string>
+    <string name="pd_faster_done">Le mode Équilibré est activé dès ta prochaine partie</string>
     <string name="pd_bw_title">Bienvenue dans la bêta !</string>
     <string name="pd_bw_meta">Tes parties nous aident à rendre Rimverse fluide sur tous les téléphones. Le partage des performances est activé.</string>
     <string name="pd_bw_game">Comment ça tourne</string>

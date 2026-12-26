@@ -1428,6 +1428,10 @@
     <string name="pd_slow_meta_avg">Ultimul tău joc a avut în medie %1$d fps. Modul Baterie limitează jocul la 30 fps și calmează efectele de sticlă, ceea ce îl face mai stabil pe majoritatea telefoanelor. Îl poți schimba oricând din Setări, la Performanță.</string>
     <string name="pd_slow_yes">Treci pe Baterie</string>
     <string name="pd_slow_done">Modul Baterie e pornit de la următorul joc</string>
+    <string name="pd_faster_title">Telefonul tău poate mai mult</string>
+    <string name="pd_faster_meta">Ultimul tău joc a ținut ușor 30 fps. Modul Echilibrat ajunge la 60 fps, merge mai fluid și consumă mai multă baterie. Dacă telefonul nu face față, jocul revine singur la Baterie.</string>
+    <string name="pd_faster_yes">Treci pe Echilibrat</string>
+    <string name="pd_faster_done">Modul Echilibrat e pornit de la următorul joc</string>
     <string name="pd_bw_title">Bun venit în beta!</string>
     <string name="pd_bw_meta">Jocurile tale ne ajută să facem Rimverse fluid pe orice telefon. Trimiterea datelor despre cum rulează e pornită.</string>
     <string name="pd_bw_game">Cum rulează</string>

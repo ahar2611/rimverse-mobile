@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Az utolsó játékod átlagosan %1$d fps-sel futott. Az Akkumulátor mód 30 fps-re korlátozza a játékot, és visszafogja az üveghatásokat, így a legtöbb telefonon egyenletesebb marad. Bármikor módosíthatod a Beállításokban, a Teljesítmény részben.</string>
     <string name="pd_slow_yes">Váltás Akkumulátorra</string>
     <string name="pd_slow_done">Az Akkumulátor mód a következő játéktól érvényes</string>
+    <string name="pd_faster_title">A telefonod többre képes</string>
+    <string name="pd_faster_meta">Az utolsó játékod könnyedén tartotta a 30 fps-t. A Kiegyensúlyozott mód 60 fps-ig megy, így simább a játék, de több energiát használ. Ha a telefon nem bírja, a játék magától visszavált Akkumulátorra.</string>
+    <string name="pd_faster_yes">Váltás Kiegyensúlyozottra</string>
+    <string name="pd_faster_done">A Kiegyensúlyozott mód a következő játéktól érvényes</string>
     <string name="pd_bw_title">Üdv a bétában!</string>
     <string name="pd_bw_meta">A játékaid segítenek nekünk, hogy a Rimverse minden telefonon simán fusson. Annak megosztása, hogyan fut, be van kapcsolva.</string>
     <string name="pd_bw_game">Hogyan fut</string>

@@ -1634,6 +1634,7 @@ public class PremiumActivity extends AppCompatActivity {
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
                 else if (next == DeviceResults.ASK_WHY_LEFT) onLiveScreen(a -> a.askWhyLeft(gi));
+                else if (AutoPreset.offerDue(app)) onLiveScreen(PremiumActivity::suggestBalanced);
                 else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
@@ -1824,6 +1825,20 @@ public class PremiumActivity extends AppCompatActivity {
                 })
                 .show();
         DeviceResults.slowTipShown(false);   // shown: not again for this game, even if the sheet is just closed
+    }
+
+    /** The last game on Battery was easy for this phone (AutoPreset.offerDue): one tap goes up to Balanced. */
+    private void suggestBalanced() {
+        if (!PAGE_HOME.equals(page) || !quiet() || !AutoPreset.offerDue(this)) return;   // still due next time
+        new Sheet(this, getString(R.string.pd_faster_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_faster_meta))
+                .other(getString(R.string.pd_crash_not_now), AutoPreset::offerDeclined)
+                .confirm(getString(R.string.pd_faster_yes), false, () -> {
+                    AutoPreset.offerTaken(this);
+                    say(getString(R.string.pd_faster_done), Haptics.SUCCESS);
+                })
+                .onClose(AutoPreset::offerShown)
+                .show();
     }
 
     /**

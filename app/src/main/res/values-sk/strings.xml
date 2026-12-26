@@ -1455,6 +1455,10 @@
     <string name="pd_slow_meta_avg">Tvoja posledná hra mala priemerne %1$d fps. Režim Batéria obmedzí hru na 30 fps a stlmí sklenené efekty, čo ju na väčšine telefónov udrží stabilnejšiu. Zmeniť to môžeš kedykoľvek v Nastaveniach, v časti Výkon.</string>
     <string name="pd_slow_yes">Prepnúť na Batériu</string>
     <string name="pd_slow_done">Režim Batéria platí od ďalšej hry</string>
+    <string name="pd_faster_title">Tvoj telefón zvládne viac</string>
+    <string name="pd_faster_meta">Tvoja posledná hra držala 30 fps bez námahy. Režim Vyvážený ide až na 60 fps, takže je hra plynulejšia, a berie viac batérie. Ak to telefón nebude stíhať, hra sa sama vráti na Batériu.</string>
+    <string name="pd_faster_yes">Prepnúť na Vyvážený</string>
+    <string name="pd_faster_done">Režim Vyvážený platí od ďalšej hry</string>
     <string name="pd_bw_title">Vitaj v bete!</string>
     <string name="pd_bw_meta">Tvoje hry nám pomáhajú urobiť Rimverse plynulý na každom telefóne. Zdieľanie toho, ako hra beží, je zapnuté.</string>
     <string name="pd_bw_game">Ako hra beží</string>

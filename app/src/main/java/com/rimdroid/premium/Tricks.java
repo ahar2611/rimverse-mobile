@@ -51,7 +51,7 @@ public final class Tricks {
     /** Giving memory back while the player is in another app (clrhooks/AwayMemory.cs). */
     public static final String AWAY_MEMORY = "awaymemory";
 
-    /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
+    /** The preset moved down, or Balanced suggested, by how this phone's games ran ({@link AutoPreset}). */
     public static final String AUTO_PRESET = "autopreset";
 
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */

@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Su viimase mängu keskmine oli %1$d fps. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
     <string name="pd_slow_yes">Lülitu Aku peale</string>
     <string name="pd_slow_done">Aku režiim on sees alates järgmisest mängust</string>
+    <string name="pd_faster_title">Su telefon suudab rohkem</string>
+    <string name="pd_faster_meta">Su viimane mäng püsis kergesti 30 fps juures. Tasakaalus läheb kuni 60 fps-ini, mäng on sujuvam ja kulutab rohkem akut. Kui telefon ei jõua järele, läheb mäng ise tagasi Aku režiimile.</string>
+    <string name="pd_faster_yes">Lülitu Tasakaalus peale</string>
+    <string name="pd_faster_done">Tasakaalus on sees alates järgmisest mängust</string>
     <string name="pd_bw_title">Tere tulemast beetasse!</string>
     <string name="pd_bw_meta">Su mängud aitavad meil teha Rimverse\'i sujuvaks igas telefonis. Töötamise jagamine on sees.</string>
     <string name="pd_bw_game">Kuidas see töötab</string>
