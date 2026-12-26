@@ -17,13 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "sm1", script: smallall, run: "51854194850", steps: "en:up:1.3;pt-BR:up:1.0;ko:up:1.3;tr:up:1.0;sk:up:1.3;sv:up:1.0;el:up:1.3;et:up:1.0", api: "35" }
-          - { part: "sm2", script: smallall, run: "51854194850", steps: "de:up:1.0;zh-CN:up:1.3;ko:up:1.0;uk:up:1.3;sk:up:1.0;nb:up:1.3;el:up:1.0;id:up:1.3", api: "35" }
-          - { part: "sm3", script: smallall, run: "51854194850", steps: "ru:up:1.3;zh-CN:up:1.0;pl:up:1.3;uk:up:1.0;hu:up:1.3;nb:up:1.0;ro:up:1.3;id:up:1.0", api: "35" }
-          - { part: "sm4", script: smallall, run: "51854194850", steps: "ru:up:1.0;fr:up:1.3;pl:up:1.0;cs:up:1.3;hu:up:1.0;da:up:1.3;ro:up:1.0", api: "35" }
-          - { part: "sm5", script: smallall, run: "51854194850", steps: "es:up:1.3;fr:up:1.0;it:up:1.3;cs:up:1.0;nl:up:1.3;da:up:1.0;ca:up:1.3", api: "35" }
-          - { part: "sm6", script: smallall, run: "51854194850", steps: "es:up:1.0;ja:up:1.3;it:up:1.0;zh-TW:up:1.3;nl:up:1.0;fi:up:1.3;ca:up:1.0", api: "35" }
-          - { part: "sm7", script: smallall, run: "51854194850", steps: "pt-BR:up:1.3;ja:up:1.0;tr:up:1.3;zh-TW:up:1.0;sv:up:1.3;fi:up:1.0;et:up:1.3", api: "35" }
+          - { part: "mp37-0", script: modspage, run: "51697551557", steps: "bare:en:up:1.0:1080x2340:450;lists:en:up:1.0:1080x2340:450;played:en:up:1.0:1440x3120:600;mods:en:up:1.0:1080x2340:450;bare:es:up:1.15:1080x2340:450;bare:en:wide:1.0:1080x2340:450", api: "37.0" }
+          - { part: "mp37-2", script: modspage, run: "51697551557", steps: "bare:en:up:1.0:1080x2340:450;lists:en:up:1.0:1080x2340:450;played:en:up:1.0:1440x3120:600;mods:en:up:1.0:1080x2340:450;bare:es:up:1.15:1080x2340:450;bare:en:wide:1.0:1080x2340:450", api: "37.2" }
+          - { part: "mp36", script: modspage, run: "51697551557", steps: "bare:en:up:1.0:1080x2340:450;lists:en:up:1.0:1080x2340:450;played:en:up:1.0:1440x3120:600;mods:en:up:1.0:1080x2340:450;bare:es:up:1.15:1080x2340:450;bare:en:wide:1.0:1080x2340:450", api: "36" }
+          - { part: "mp34", script: modspage, run: "51697551557", steps: "bare:en:up:1.0:1080x2340:450;lists:en:up:1.0:1080x2340:450;played:en:up:1.0:1440x3120:600;mods:en:up:1.0:1080x2340:450;bare:es:up:1.15:1080x2340:450;bare:en:wide:1.0:1080x2340:450", api: "34" }
+          - { part: "mp33", script: modspage, run: "51697551557", steps: "bare:en:up:1.0:1080x2340:450;lists:en:up:1.0:1080x2340:450;played:en:up:1.0:1440x3120:600;mods:en:up:1.0:1080x2340:450;bare:es:up:1.15:1080x2340:450;bare:en:wide:1.0:1080x2340:450", api: "33" }
+          - { part: "mplang", script: modspage, run: "51697551557", steps: "bare:pt-BR:up:1.0:1080x2340:450;bare:de:up:1.3:1080x2340:540;bare:ru:up:1.0:1080x2340:450;bare:fr:up:1.0:1080x2340:390;bare:id:up:1.0:1080x2340:450;bare:tr:up:1.0:1080x2340:450;bare:zh-CN:up:1.0:1080x2340:450;bare:ja:up:1.0:1080x2340:450;bare:ko:up:1.0:1080x2340:450;bare:pl:up:1.0:1080x2340:450;bare:it:up:2.0:1080x2340:450;bare:uk:up:1.0:1080x2340:450", api: "37.0" }
+          - { part: "mprel", script: modspage, run: "51697546653", steps: "bare:en:up:1.0:1080x2340:450;lists:en:up:1.0:1080x2340:450;played:en:up:1.0:1440x3120:600;mods:en:up:1.0:1080x2340:450;bare:es:up:1.15:1080x2340:450;bare:en:wide:1.0:1080x2340:450", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

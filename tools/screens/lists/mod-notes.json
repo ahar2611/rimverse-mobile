@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "about": "Mods that Rimverse Mobile already covers or that clash with its touch UI. overlap: covered (badge 'Not needed', stays usable), partly (badge 'Partly covered', stays usable), warn (badge 'UI glitches', stays usable), conflict (badge 'Not compatible', switched off before every start outside Developer mode), abandoned (badge 'No longer updated'; with a replacement, the Mods page offers a one-tap switch to that maintained version). Matched by Workshop id, then by packageId for hand-copied mods.",
+  "mods": [
+    {
+      "workshopId": "867467808",
+      "packageIds": [
+        "brrainz.cameraplus"
+      ],
+      "name": "Camera+",
+      "overlap": "covered",
+      "note": "Rimverse already has wider zoom, fling and edge pan. It still works if you want its zoomed-out markers."
+    },
+    {
+      "workshopId": "1235181370",
+      "packageIds": [
+        "merthsoft.designatorshapes"
+      ],
+      "name": "Designator Shapes",
+      "overlap": "covered",
+      "note": "Rimverse's placement bar already has the drawing shapes, a zone brush and undo."
+    },
+    {
+      "workshopId": "1446523594",
+      "packageIds": [
+        "dubwise.dubsmintmenus"
+      ],
+      "name": "Dubs Mint Menus",
+      "overlap": "covered",
+      "note": "Rimverse has its features built in: Build search, pins and sorting, bill copy and paste, compare, add to other benches, research search and queue. Its own menus aren't needed."
+    },
+    {
+      "workshopId": "1508850027",
+      "packageIds": [
+        "jaxe.rimhud"
+      ],
+      "name": "RimHUD",
+      "overlap": "covered",
+      "note": "Rimverse has its summary built in: tap + on any selected pawn's panel for needs attention, health, mood, needs, skills, traits and up next. RimHUD's own HUD doesn't show on Rimverse's screens."
+    },
+    {
+      "workshopId": "730936602",
+      "packageIds": [
+        "brrainz.achtung"
+      ],
+      "name": "Achtung!",
+      "overlap": "covered",
+      "note": "Rimverse has its features built in: group orders, Keep at it (forced work, outside areas too) and moving a group in shape."
+    },
+    {
+      "workshopId": "3723880438",
+      "packageIds": [],
+      "name": "Controller Support",
+      "overlap": "conflict",
+      "note": "It redesigns every menu for a gamepad and fights the touch controls, so Rimverse keeps it off."
+    },
+    {
+      "workshopId": "3232415388",
+      "packageIds": [],
+      "name": "SimpleCameraSetting",
+      "overlap": "covered",
+      "note": "Rimverse already has wider zoom, fling and edge pan."
+    },
+    {
+      "workshopId": "3563882422",
+      "packageIds": [],
+      "name": "Better Architect Menu",
+      "overlap": "covered",
+      "note": "Rimverse's expanded Build page has its features: subcategories, grouping by tech level and sorting."
+    },
+    {
+      "workshopId": "2838035829",
+      "packageIds": [
+        "blockdude.scrollablegizmos"
+      ],
+      "name": "Scrollable Gizmos",
+      "overlap": "warn",
+      "note": "It may fight Rimverse's touch-sized action buttons. Try it and tell us how it goes."
+    },
+    {
+      "workshopId": "2775017012",
+      "packageIds": [],
+      "name": "Vanilla Backgrounds Expanded",
+      "overlap": "warn",
+      "note": "It may swap Rimverse's main menu background."
+    },
+    {
+      "workshopId": "1469041778",
+      "packageIds": [],
+      "name": "Controller Support for RimWorld",
+      "overlap": "conflict",
+      "note": "It turns the game into a gamepad layout and fights the touch controls, so Rimverse keeps it off."
+    },
+    {
+      "workshopId": "1668983184",
+      "packageIds": [],
+      "name": "RimThemes",
+      "overlap": "conflict",
+      "note": "It restyles every menu and window, which fights Rimverse's own touch UI, so Rimverse keeps it off."
+    },
+    {
+      "workshopId": "3788407731",
+      "packageIds": [],
+      "name": "SimplyUI",
+      "overlap": "conflict",
+      "note": "It restyles the whole interface, which fights Rimverse's own touch UI, so Rimverse keeps it off."
+    },
+    {
+      "workshopId": "3661802609",
+      "packageIds": [],
+      "name": "PrettyUI",
+      "overlap": "conflict",
+      "note": "It restyles the whole interface, which fights Rimverse's own touch UI, so Rimverse keeps it off."
+    },
+    {
+      "workshopId": "2882372932",
+      "packageIds": [],
+      "name": "CustomUIScales",
+      "overlap": "conflict",
+      "note": "Rimverse sets one UI size made for phones, so a custom UI scale would fight it. Rimverse keeps it off."
+    },
+    {
+      "workshopId": "1279012058",
+      "name": "Pick Up And Haul",
+      "overlap": "abandoned",
+      "note": "No longer updated. Pick Up And Haul - Continued is the same mod, kept up to date.",
+      "replacement": {
+        "workshopId": "3526273433",
+        "name": "Pick Up And Haul - Continued"
+      }
+    },
+    {
+      "workshopId": "753498552",
+      "name": "Hospitality",
+      "overlap": "abandoned",
+      "note": "No longer updated. Hospitality (Continued) is the same mod, kept up to date.",
+      "replacement": {
+        "workshopId": "3509486825",
+        "name": "Hospitality (Continued)"
+      }
+    },
+    {
+      "workshopId": "2664723367",
+      "name": "Performance Optimizer",
+      "overlap": "abandoned",
+      "note": "No longer updated. It may stop working with newer game versions."
+    },
+    {
+      "workshopId": "761421485",
+      "name": "Allow Tool",
+      "overlap": "abandoned",
+      "note": "No longer updated. There is no maintained version yet."
+    },
+    {
+      "workshopId": "1414302321",
+      "name": "Numbers",
+      "overlap": "warn",
+      "note": "Not updated for RimWorld 1.7: it fails to load, so there is no Numbers tab. No maintained version yet."
+    },
+    {
+      "workshopId": "3491552121",
+      "packageIds": [
+        "tixiv.whoshotmylegoff"
+      ],
+      "name": "Who shot my leg off?",
+      "overlap": "covered",
+      "note": "Rimverse's Health tab already shows what caused each injury."
+    },
+    {
+      "workshopId": "927155256",
+      "name": "Simple Sidearms",
+      "overlap": "abandoned",
+      "note": "No longer updated. There is no maintained version yet."
+    },
+    {
+      "workshopId": "3520130671",
+      "packageIds": [
+        "andromeda.nicebilltab"
+      ],
+      "name": "Nice Bill Tab",
+      "overlap": "covered",
+      "note": "Rimverse's Bills screen already has its best parts: item preview, compare, best material and making the ingredients too. It still works if you want its own look."
+    },
+    {
+      "workshopId": "3609897594",
+      "packageIds": [
+        "andromeda.niceinventorytab"
+      ],
+      "name": "Nice Inventory Tab",
+      "overlap": "covered",
+      "note": "Rimverse's Gear tab already shows stat explanations, what fits each slot and gear warnings. It still works if you want its own look."
+    },
+    {
+      "workshopId": "2478833213",
+      "packageIds": [
+        "sandy.rpgstyleinventory.avilmask.revamped"
+      ],
+      "name": "RPG Style Inventory Revamped",
+      "overlap": "covered",
+      "note": "Rimverse's expanded Gear tab already has a slot doll with empty slots shown. It still works if you want its own look."
+    },
+    {
+      "workshopId": "3513846773",
+      "packageIds": [
+        "dawnsglow.qualcolor"
+      ],
+      "name": "Quality Colors (Continued)",
+      "overlap": "covered",
+      "note": "Rimverse already colours item names by quality in its own lists. It still works if you want its colours."
+    },
+    {
+      "workshopId": "3685058533",
+      "packageIds": [
+        "andromeda.niceplantsmenu"
+      ],
+      "name": "Nice Plants Menu",
+      "overlap": "covered",
+      "note": "Rimverse's plant picker already shows frost, harvest, how many it feeds and its worth. It still works if you want its own look."
+    },
+    {
+      "workshopId": "1677616980",
+      "packageIds": [
+        "automatic.bionicicons"
+      ],
+      "name": "Bionic icons",
+      "overlap": "covered",
+      "note": "Rimverse's Health tab already marks bionics and prosthetics. It still works if you want its icons."
+    },
+    {
+      "workshopId": "2006605356",
+      "packageIds": [
+        "crashm.colorcodedmoodbar.11"
+      ],
+      "name": "CM Color Coded Mood Bar",
+      "overlap": "covered",
+      "note": "Rimverse's colonist strip already colours each portrait ring by mood, from extreme break risk to happy. It still works if you want its colours on the vanilla bar."
+    }
+  ],
+  "shelfAbout": "Order for the 'Runs well on phones' shelf (L6): the must-support list (Dec 13). The shelf only shows mods whose badge says Works on phone (in tested, or voted Works), in this order, then the rest of tested, then mods voted Works by 3+ players. Conflict and 'covered' mods never show.",
+  "shelf": [
+    "1561769193",
+    "730936602",
+    "1446523594",
+    "1508850027",
+    "2800857642",
+    "1508341791",
+    "3526354009",
+    "3416243474",
+    "3486264784",
+    "3513846773",
+    "3520130671",
+    "3609897594",
+    "3685058533",
+    "3506573327",
+    "2877392159",
+    "3769804600",
+    "2854310627",
+    "3396308787",
+    "1678847247",
+    "1662119905",
+    "1516158345",
+    "2006605356",
+    "1504723424",
+    "2202185773",
+    "798158924",
+    "2773943594",
+    "836308268",
+    "1718190143",
+    "1814383360",
+    "3014915404",
+    "2478833213",
+    "2038874626",
+    "3526273433",
+    "1874644848"
+  ],
+  "tested_about": "Mods we checked ourselves on a real phone and found working (PC-preview checks do not count): they count as a Works vote in the phone badge. Kept by the Mod Support thread from notes/mod-support-list.md section 5.",
+  "tested": [
+    "818773962",
+    "839005762",
+    "3526273433",
+    "1561769193",
+    "1508341791",
+    "2202185773",
+    "798158924",
+    "2773943594",
+    "867467808",
+    "761421485",
+    "2800857642",
+    "3506573327",
+    "3416243474",
+    "3486264784",
+    "2854310627",
+    "1874644848",
+    "735106432",
+    "1662119905",
+    "2038874626",
+    "3526354009",
+    "3769804600",
+    "1235181370",
+    "1446523594",
+    "2023507013",
+    "3609897594"
+  ],
+  "tested_at_about": "Per tested mod: the Workshop version we checked, as Steam's time_updated (seconds). A newer Workshop update turns its badge into 'Updated since tested' until it is checked again: then set the new time here. Dec 19: filled with the versions on Steam that day.",
+  "tested_at": {
+    "818773962": 1752434318,
+    "839005762": 1792092738,
+    "3526273433": 1797765469,
+    "1561769193": 1797581288,
+    "1508341791": 1791842110,
+    "2202185773": 1791876319,
+    "798158924": 1796382537,
+    "2773943594": 1794941675,
+    "867467808": 1797058949,
+    "761421485": 1752434339,
+    "2800857642": 1794941584,
+    "3506573327": 1792666319,
+    "3416243474": 1792559241,
+    "3486264784": 1792145285,
+    "2854310627": 1792476938,
+    "1874644848": 1792510755,
+    "735106432": 1754245078,
+    "1662119905": 1791924189,
+    "2038874626": 1792939567,
+    "3526354009": 1797740333,
+    "3769804600": 1793239351,
+    "1235181370": 1793611581,
+    "1446523594": 1793192736,
+    "2023507013": 1797098340,
+    "3609897594": 1797549221
+  }
+}
