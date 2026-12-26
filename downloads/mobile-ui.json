@@ -1,10 +1,10 @@
 {
-  "version": "0.4.13",
-  "tag": "mod-0.4.13",
-  "commit": "25de7ca8042e",
-  "url": "https://raw.githubusercontent.com/ahar2611/rimverse-mobile/c0fc55b57e0c466af12678ca36dfdc60729c460a/RimWorldMobileUI.zip",
-  "sha256": "8dbc0058b2d6fd177ca0fa2bd2f7a4525edb1bd845206cd5ba4cdccd622984f1",
-  "size": 2986793,
+  "version": "0.4.14",
+  "tag": "mod-0.4.14",
+  "commit": "e4ca1dffb8eb",
+  "url": "https://raw.githubusercontent.com/ahar2611/rimverse-mobile/ed401b8d8edf60e2410427a729b7747729160ed5/RimWorldMobileUI.zip",
+  "sha256": "b129e2001d020ae70431eabc1b98010abba9e81e8f0624a193baea7c68cb3af4",
+  "size": 3022137,
   "minLauncher": 0,
-  "updated": "2026-12-25T19:26:50Z"
+  "updated": "2026-12-26T08:55:35Z"
 }
