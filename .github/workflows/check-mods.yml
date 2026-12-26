@@ -1,7 +1,7 @@
 name: Check mod downloads (temporary)
 on:
   push:
-    branches: [ claude/check-mods ]
+    branches: [ claude/check-update-gate ]
 permissions:
   contents: read
   actions: read
@@ -17,9 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "h1", script: gog, run: "51916198934", steps: "sheets_in=ru:up:2.0,el:up:2.0,fi:up:2.0,en:up:1.0,ru:wide:1.3,de:wide:2.0", api: "35" }
-          - { part: "h2", script: gog, run: "51916198934", steps: "small;sheets_in=en:up:1.0,ru:up:1.0,ru:up:1.3,ru:up:2.0,fi:up:1.3,de:wide:1.0", api: "35" }
-          - { part: "upd33", script: gog, run: "51916198934", steps: "update", api: "33" }
+          - { part: "under35", script: underplay, run: "51930750447", steps: "play", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
