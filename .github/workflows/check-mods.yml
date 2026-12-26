@@ -17,12 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "r37-0", script: modspage, run: "51697551557", steps: "core:en:up:1.0:1080x2340:450;pc:en:up:1.0:1080x2340:450;clean:en:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450;odd:en:up:1.0:1080x2340:450;away:en:up:1.0:1080x2340:450;tour:en:up:1.0:1080x2340:450", api: "37.0" }
-          - { part: "r37-2", script: modspage, run: "51697551557", steps: "core:en:up:1.0:1080x2340:450;pc:en:up:1.0:1080x2340:450;clean:en:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450;odd:en:up:1.0:1080x2340:450;away:en:up:1.0:1080x2340:450;tour:en:up:1.0:1080x2340:450", api: "37.2" }
-          - { part: "r36", script: modspage, run: "51697551557", steps: "core:en:up:1.0:1080x2340:450;pc:en:up:1.0:1080x2340:450;clean:en:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450;odd:en:up:1.0:1080x2340:450;away:en:up:1.0:1080x2340:450;tour:en:up:1.0:1080x2340:450", api: "36" }
-          - { part: "r33", script: modspage, run: "51697551557", steps: "core:en:up:1.0:1080x2340:450;pc:en:up:1.0:1080x2340:450;clean:en:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450;odd:en:up:1.0:1080x2340:450;away:en:up:1.0:1080x2340:450;tour:en:up:1.0:1080x2340:450", api: "33" }
-          - { part: "rlang", script: modspage, run: "51697551557", steps: "bare:ar:up:1.0:1080x2340:450;bare:he:up:1.0:1080x2340:450;bare:fa:up:1.0:1080x2340:450;bare:hi:up:1.0:1080x2340:450;bare:th:up:1.0:1080x2340:450;bare:vi:up:1.0:1080x2340:450;bare:sr:up:1.0:1080x2340:450;bare:bn:up:1.0:1080x2340:450;bare:sv:up:1.0:1080x2340:450;bare:nl:up:1.0:1080x2340:450;bare:hu:up:1.0:1080x2340:450;bare:zh-TW:up:1.0:1080x2340:450", api: "37.0" }
-          - { part: "rrel", script: modspage, run: "51697546653", steps: "core:en:up:1.0:1080x2340:450;pc:en:up:1.0:1080x2340:450;clean:en:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450;odd:en:up:1.0:1080x2340:450;away:en:up:1.0:1080x2340:450;tour:en:up:1.0:1080x2340:450", api: "35" }
+          - { part: "card-a", script: crashcard, run: "51878411637", steps: "crash:en:up:1.0:1080x2340:450;native:en:up:1.0:1080x2340:450;mods:en:up:1.0:1080x2340:450;mods-list:en:up:1.0:1080x2340:450;settings:en:up:1.0:1080x2340:450;colonies:en:up:1.0:1080x2340:450", api: "37.0" }
+          - { part: "card-b", script: crashcard, run: "51878411637", steps: "crash:de:up:1.3:1080x2340:540;crash:ru:up:1.0:1080x2340:450;crash:en:wide:1.0:1080x2340:450;mods:de:up:1.3:1080x2340:540;mods-list:ja:up:1.0:1080x2340:450;mods:en:wide:1.0:1080x2340:450", api: "35" }
+          - { part: "card-c", script: crashcard, run: "51878411637", steps: "crash:fr:up:1.0:1080x2340:450;mods:fr:up:1.0:1080x2340:450;mods:zh-CN:up:1.0:1080x2340:450;mods:hu:up:1.3:1080x2340:480;mods:el:up:1.0:1080x2340:450;store:en:up:1.0:1080x2340:450;crash:en:up:1.0:1080x2340:450", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

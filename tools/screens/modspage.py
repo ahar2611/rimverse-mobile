@@ -209,19 +209,24 @@ class Page(Check):
                 self.crashes("broke-%d" % n)
 
 
-ap = argparse.ArgumentParser()
-for k in ("apk", "out", "part", "steps"):
-    ap.add_argument("--" + k, required=True)
-a = ap.parse_args()
-a.name, a.motion, a.minutes, a.size, a.density = "p", True, 42, "1440x3120", 560
-c, broke = Page(a), None
-try:
-    c.run()
-except Exception as e:
-    broke = "%s: %s" % (type(e).__name__, str(e)[:300])
-    print("BROKE", broke, flush=True)
-c.write(broke)
-with open(os.path.join(a.out, "facts-%s.txt" % a.part), "w", encoding="utf-8") as f:
-    f.write("\n".join(c.facts + ["PROBLEM %s" % (p,) for p in c.problems] + (["BROKE " + broke] if broke else ["done"])) + "\n")
-with open(os.path.join(a.out, "logcat-%s.txt" % a.part), "wb") as f:
-    f.write(check.logcat())
+def main(kind):
+    ap = argparse.ArgumentParser()
+    for k in ("apk", "out", "part", "steps"):
+        ap.add_argument("--" + k, required=True)
+    a = ap.parse_args()
+    a.name, a.motion, a.minutes, a.size, a.density = "p", True, 42, "1440x3120", 560
+    c, broke = kind(a), None
+    try:
+        c.run()
+    except Exception as e:
+        broke = "%s: %s" % (type(e).__name__, str(e)[:300])
+        print("BROKE", broke, flush=True)
+    c.write(broke)
+    with open(os.path.join(a.out, "facts-%s.txt" % a.part), "w", encoding="utf-8") as f:
+        f.write("\n".join(c.facts + ["PROBLEM %s" % (p,) for p in c.problems] + (["BROKE " + broke] if broke else ["done"])) + "\n")
+    with open(os.path.join(a.out, "logcat-%s.txt" % a.part), "wb") as f:
+        f.write(check.logcat())
+
+
+if __name__ == "__main__":
+    main(Page)
