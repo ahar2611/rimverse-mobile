@@ -12,7 +12,7 @@ Writes <out>/shots/<name>-<pass>-<page>[-n].jpg, <out>/text/<label>.txt (TextFit
 <out>/result-<part>.json: {"problems": [...], "shots": [...]}. A problem is a crash, a screen that
 doesn't open or an empty picture. Always exits 0 unless the check itself broke.
 """
-import argparse, io, json, os, re, subprocess, sys, tempfile, time
+import argparse, glob, io, json, os, re, subprocess, sys, tempfile, time
 
 from PIL import Image, ImageChops, ImageStat
 
@@ -282,8 +282,11 @@ class Check:
     def says_offline(self, lang):
         """Whether the launcher says that Steam can't be reached. Then a page without mods is no fault of its own."""
         folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
-        with open(os.path.join(RES, folder, "strings.xml"), encoding="utf-8") as f:
-            text = re.search(r'name="pd_ws_offline">(.*?)</string>', f.read()).group(1).replace("\\'", "'")
+        said = ""
+        for f in sorted(glob.glob(os.path.join(RES, folder, "strings*.xml"))):   # some languages keep it in a second file
+            with open(f, encoding="utf-8") as h:
+                said += h.read()
+        text = re.search(r'name="pd_ws_offline">(.*?)</string>', said).group(1).replace("\\'", "'")
         return bool(Actions(self, "").find(text, whole=False))
 
     def right_side(self, label):

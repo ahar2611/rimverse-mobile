@@ -180,7 +180,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         gog = findViewById(R.id.w_gog);
         PdUi.fitOneLine((TextView) gog);
         PdUi.fitOneLine(secondary);
-        if (landscape) secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
+        if (landscape) {
+            secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
+            secondary.setPadding(PdUi.dp(this, 10), 0, PdUi.dp(this, 10), 0);
+            narrowTexts();
+        }
         // "Waiting for a connection" on two lines beside the number: lined up by their first lines, the number
         // would be pushed out of the row at the top.
         eta.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -328,6 +332,28 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) immersive();
+    }
+
+    /** The main button's words on one line in every language: smaller rather than the icon pushed to its edge. */
+    private void fitPrimary(boolean icon) {
+        primaryText.setTextSize(18);   // as in the layout
+        float room = (landscape ? PdUi.dp(this, 268) : getResources().getDisplayMetrics().widthPixels
+                - 2 * getResources().getDimension(R.dimen.pd_edge)) - PdUi.dp(this, icon ? 30 + 32 : 30);
+        float need = primaryText.getPaint().measureText(primaryText.getText().toString());
+        if (need > room && room > 0) primaryText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                Math.max(PdUi.dp(this, 12), (float) Math.floor(primaryText.getTextSize() * room / need)));
+    }
+
+    /** Beside the code there is room for about 100dp of text: a large system font grows it only a little there. */
+    private void narrowTexts() {
+        android.view.ViewGroup texts = findViewById(R.id.w_qr_texts);
+        if (texts == null) return;
+        float scale = getResources().getConfiguration().fontScale;
+        for (int i = 0; i < texts.getChildCount(); i++) {
+            TextView t = (TextView) texts.getChildAt(i);
+            if (scale > 1.15f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * 1.15f / scale);
+            PdUi.keepWords(t, PdUi.dp(this, 101));
+        }
     }
 
     private void immersive() {
@@ -593,6 +619,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             else if (s.fromGog() && s.sessionRejected()) primaryText.setText(R.string.pd_w_sign_in);
             secondary.setText(backToStart(s) ? R.string.pd_w_back : R.string.pd_w_other);
         }
+        fitPrimary(m == Mode.WELCOME);
 
         // Scanning the code starts the download by itself: a phone with too little memory is asked first.
         boolean scan = m == Mode.WELCOME && !memoryAsks() && !TestApp.ON;

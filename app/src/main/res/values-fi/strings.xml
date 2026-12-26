@@ -1074,7 +1074,7 @@
     <string name="pd_w_title">Siirtokuntasi,\nmissä tahansa.</string>
     <string name="pd_w_meta">Kirjaudu tuodaksesi pelisi, laajennuksesi ja tallennuksesi.</string>
     <string name="pd_w_scan_title">Skannaa Steamilla</string>
-    <string name="pd_w_scan_meta">Steam-sovelluksesta toisella laitteella</string>
+    <string name="pd_w_scan_meta">Toisen laitteen Steamista</string>
     <string name="pd_w_continue">Jatka Steamilla</string>
     <string name="pd_w_other">Muita kirjautumistapoja</string>
     <string name="pd_w_account">Steam-tilin nimi</string>
