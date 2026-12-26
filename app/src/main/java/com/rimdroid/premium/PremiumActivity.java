@@ -1371,13 +1371,15 @@ public class PremiumActivity extends AppCompatActivity {
         if (cloud) {
             // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
             // for them (SavesGate) before it first reads the saves folder, under the start cover.
-            // If Steam stops answering for 15 s (or after 3 minutes in all), play what is here.
+            // If Steam stops answering for 15 s (or after 85 s in all), play what is here: the mod waits up to
+            // 90 s. A save put in place after that would lie under a colony that is already being played from
+            // the old one, and the next save would go over it. The sync after the game brings the rest.
             SavesGate.open(app);
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {
                 try {
-                    CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 180_000);
+                    CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 85_000);
                     if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
                 } finally {
                     SavesGate.close(app);
