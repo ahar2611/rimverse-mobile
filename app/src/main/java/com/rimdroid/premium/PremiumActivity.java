@@ -417,6 +417,7 @@ public class PremiumActivity extends AppCompatActivity {
                 else showPage(page);
                 liftBlack();
                 pushAfterGame();
+                updateAfterGame(10);
                 if (updateOnReturn) {
                     updateOnReturn = false;
                     if (updates != null && AppUpdate.known() != null) updates.openSheet();
@@ -1402,6 +1403,10 @@ public class PremiumActivity extends AppCompatActivity {
             startActivity(i);
             return;
         }
+        if (!GameUpdate.get().gameMayStart()) {   // a RimWorld update goes in right now
+            say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+            return;
+        }
         launching = true;
         boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
         // Play turns into the start's progress pill; the game's cover carries on from it.
@@ -1978,6 +1983,15 @@ public class PremiumActivity extends AppCompatActivity {
                 if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
             });
         }, "rd-cloud-push").start();
+    }
+
+    /** A RimWorld update that came down while the game was open goes in now. */
+    private void updateAfterGame(int tries) {
+        if (isFinishing() || launching || GameUpdate.get().installReady(this)) return;
+        // Back from the game: its process can take a moment to go away.
+        if (tries > 0) ui.postDelayed(() -> {
+            if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) updateAfterGame(tries - 1);
+        }, 1000);
     }
 
     void openClassic(String screen) {
