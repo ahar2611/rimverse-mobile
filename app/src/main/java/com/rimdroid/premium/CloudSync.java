@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.rimdroid.CloudPull;
 import com.rimdroid.CloudSyncState;
 import com.rimdroid.LauncherPreferences;
 import com.rimdroid.SteamCloudSpike;
@@ -40,6 +41,7 @@ public final class CloudSync {
         boolean unsafe;          // a version could not be kept: nothing may be sent up
         int kept;                // versions that lost and were kept in the backups
         int removed;             // saves deleted from the cloud elsewhere, moved to Backups here
+        private CloudPull pulled;   // what the pull has seen: the push replaces nothing else
     }
 
     private CloudSync() { }
@@ -207,8 +209,11 @@ public final class CloudSync {
                 }
             }
             state.save();
+            r.pulled = spike.pulled();
             r.ran = true;
-            stamp(gi);
+            // Saves that did not come down stay as they are on both sides, and the time of the last sync too.
+            if (r.pulled.whole()) stamp(gi);
+            else Log.w(TAG, "pull: not every save came down; the rest waits for the next sync");
             Log.i(TAG, "pull: " + r.moved + " save(s) from the cloud into " + gi.getName());
         } catch (Throwable t) {
             Log.w(TAG, "pull skipped", t);
@@ -223,7 +228,7 @@ public final class CloudSync {
     static Result sync(Context context, GameInstance gi, long idleMs, long maxMs) {
         Result in = pull(context, gi, idleMs, maxMs);
         if (in.rejected || !in.ran || in.unsafe) return in;
-        Result out = push(context, gi, idleMs, maxMs);
+        Result out = push(context, gi, idleMs, maxMs, in.pulled);
         out.kept += in.kept;
         out.removed += in.removed;
         return out;
@@ -235,7 +240,7 @@ public final class CloudSync {
     }
 
     /** Send this phone's newer saves up. Only through {@link #sync}, which keeps the cloud's first. */
-    private static Result push(Context context, GameInstance gi, long idleMs, long maxMs) {
+    private static Result push(Context context, GameInstance gi, long idleMs, long maxMs, CloudPull pulled) {
         Result r = new Result();
         try {
             if (gi == null || !enabled(context)) return r;
@@ -247,13 +252,13 @@ public final class CloudSync {
             AtomicInteger sent = new AtomicInteger();
             SteamCloudSpike spike = SteamCloudSpike.forPush(null, null, APP_ID, gi.getName(),
                     listener(rejected, ok, sent, "Sent: ", null)).withSession(acc.accountName, acc.refreshToken)
-                    .autoSync(true);
+                    .autoSync(pulled);
             run(spike, idleMs, maxMs);
             if (rejected.get()) return rejected(context, r);
             if (!ok.get()) return r;
             r.moved = sent.get();
             r.ran = true;
-            stamp(gi);
+            if (pulled.whole()) stamp(gi);
             Log.i(TAG, "push: " + r.moved + " save(s) from " + gi.getName() + " to the cloud");
         } catch (Throwable t) {
             Log.w(TAG, "push skipped", t);
@@ -383,6 +388,8 @@ public final class CloudSync {
                 java.nio.file.Files.copy(from.toPath(), tmp.toPath());
                 ok = true;
             } catch (Exception e) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();   // cut off, on a full disk
                 return false;
             }
         }
