@@ -1417,6 +1417,7 @@ public class PremiumActivity extends AppCompatActivity {
             // 90 s. A save put in place after that would lie under a colony that is already being played from
             // the old one, and the next save would go over it. The sync after the game brings the rest.
             int gate = SavesGate.open(app);
+            if (!InstanceShortcuts.isGameRunning(app)) WholeSave.putBack(SaveFiles.savesDir(gi));
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {

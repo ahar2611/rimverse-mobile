@@ -56,4 +56,23 @@ public class WholeSaveTest {
         assertEquals(whole, SaveBeforeMods.newest(saves));
         assertTrue("it stays where it is", half.isFile());
     }
+
+    @Test public void closedWhileASaveWasReplacedItComesBack() throws Exception {
+        File saves = tmp.newFolder("Saves");
+        byte[] all = bytes(SAVE), old = bytes("<savegame>old</savegame>");
+        put(saves, "Cut.rws.new", all); put(saves, "Cut.rws.old", old);
+        put(saves, "Dead.rws.new", Arrays.copyOf(all, 900)); put(saves, "Dead.rws.old", old);
+        put(saves, "Deleted.rws.old", old);
+        put(saves, "Here.rws", old); put(saves, "Here.rws.new", all); put(saves, "Here.rws.old", all);
+        put(saves, "Half.rws.new", all);
+        WholeSave.putBack(saves);
+        assertEquals("the newer one", all.length, new File(saves, "Cut.rws").length());
+        assertEquals("the older one, the newer isn't whole", old.length, new File(saves, "Dead.rws").length());
+        assertFalse(new File(saves, "Deleted.rws").exists());
+        assertEquals("one that is there stays", old.length, new File(saves, "Here.rws").length());
+        assertFalse("a first save that was never moved", new File(saves, "Half.rws").exists());
+        WholeSave.putBack(new File(saves, "none"));
+    }
+
+    private static void put(File dir, String name, byte[] b) throws Exception { Files.write(new File(dir, name).toPath(), b); }
 }

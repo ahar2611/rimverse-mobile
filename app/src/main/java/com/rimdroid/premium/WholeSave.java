@@ -36,6 +36,25 @@ public final class WholeSave {
         }
     }
 
+    /**
+     * The game replaces a save by moving the old one to ".old" and then ".new" into its place. Closed right between the two,
+     * the save is in no list, and a sync would put the cloud's older version there. Only for when no game runs: it does this
+     * itself. Both must be there without the save, so one the player deleted doesn't come back.
+     */
+    public static void putBack(File saves) {
+        File[] old = saves.listFiles((dir, name) -> name.endsWith(".rws.old"));
+        if (old == null) return;
+        for (File was : old) {
+            String path = was.getPath();
+            File save = new File(path.substring(0, path.length() - ".old".length()));
+            File next = new File(save.getPath() + ".new");
+            if (save.exists() || !next.isFile()) continue;
+            // Written to its end before the old one was moved. Only a phone that died itself can have lost some of it.
+            //noinspection ResultOfMethodCallIgnored
+            (is(next) ? next : was).renameTo(save);
+        }
+    }
+
     private static String read(RandomAccessFile f, long at, int n) throws IOException {
         byte[] b = new byte[n];
         f.seek(at);
