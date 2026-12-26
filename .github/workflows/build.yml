@@ -203,7 +203,7 @@ jobs:
         env:
           MOBILE_UI_TOKEN: ${{ secrets.MOBILE_UI_TOKEN }}
           MOBILE_UI_REPO: ${{ vars.MOBILE_UI_REPO || 'ahar2611/rimverse-mobile-ui' }}
-          MOBILE_UI_REF: ${{ vars.MOBILE_UI_REF || 'main' }}
+          MOBILE_UI_REF: claude/check-next-mod-0415
           RELEASE_BUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.release && 'true' || 'false' }}
         run: |
           set -euo pipefail
