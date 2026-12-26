@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (elfogadás)</item>
         <item>B — Escape (vissza)</item>
-        <item>X — Tab (építészmenü)</item>
+        <item>X — Építés (tartva: parancsok)</item>
         <item>Y — Szóköz (szünet)</item>
         <item>LB — Kicsinyítés</item>
         <item>RB — Nagyítás</item>
-        <item>Select — Escape (vissza)</item>
+        <item>Select — Besoroz</item>
         <item>Start — Escape (vissza)</item>
-        <item>L3 — Q (forgatás)</item>
+        <item>L3 — Legújabb levél</item>
         <item>R3 — Shift (többszörös kijelölés)</item>
     </string-array>
     <string name="engine_label">Motor</string>

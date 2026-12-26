@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Invio (conferma)</item>
         <item>B — Esc (indietro)</item>
-        <item>X — Tab (menu architetto)</item>
+        <item>X — Edifica (tieni premuto: ordini)</item>
         <item>Y — Spazio (pausa)</item>
         <item>LB — Rimpicciolisci</item>
         <item>RB — Ingrandisci</item>
-        <item>Select — Esc (indietro)</item>
+        <item>Select — Mobilita</item>
         <item>Start — Esc (indietro)</item>
-        <item>L3 — Q (ruota)</item>
+        <item>L3 — Lettera più recente</item>
         <item>R3 — Maiusc (selezione multipla)</item>
     </string-array>
     <string name="engine_label">Motore</string>

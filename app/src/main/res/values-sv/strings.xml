@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bekräfta)</item>
         <item>B — Escape (tillbaka)</item>
-        <item>X — Tab (byggmeny)</item>
+        <item>X — Bygg (håll: order)</item>
         <item>Y — Mellanslag (paus)</item>
         <item>LB — Zooma ut</item>
         <item>RB — Zooma in</item>
-        <item>Select — Escape (tillbaka)</item>
+        <item>Select — Kommendera</item>
         <item>Start — Escape (tillbaka)</item>
-        <item>L3 — Q (rotera)</item>
+        <item>L3 — Nyaste brevet</item>
         <item>R3 — Shift (välj flera)</item>
     </string-array>
     <string name="engine_label">Motor</string>
