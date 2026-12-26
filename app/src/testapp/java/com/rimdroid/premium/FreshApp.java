@@ -80,7 +80,11 @@ final class FreshApp {
             if (f.equals(not)) continue;
             File copy = new File(to, f.getName());
             if (isFolder(f)) remember(f, copy, not);
-            else Files.copy(f.toPath(), copy.toPath(), StandardCopyOption.COPY_ATTRIBUTES, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            else try {
+                Files.copy(f.toPath(), copy.toPath(), StandardCopyOption.COPY_ATTRIBUTES, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+            } catch (java.nio.file.NoSuchFileException e) {
+                // the app is starting meanwhile and took its own temporary file away
+            }
         }
     }
 

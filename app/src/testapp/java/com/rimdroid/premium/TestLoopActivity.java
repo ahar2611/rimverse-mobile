@@ -296,7 +296,8 @@ public final class TestLoopActivity extends Activity {
             long now = System.currentTimeMillis(), first = Long.parseLong(times.get(0)), longest = 0;
             for (int i = 0; i < times.size(); i++)
                 longest = Math.max(longest, (i + 1 < times.size() ? Long.parseLong(times.get(i + 1)) : now) - Long.parseLong(times.get(i)));
-            if (now + longest + REST_MS > first + RUN_MS) {
+            long spare = first + RUN_MS - now - longest;   // what is left for resting
+            if (spare < REST_MS) {
                 say("PROBLEM: no time left for check " + check + ", " + (now - first) / 60_000 + " minutes are gone");
                 return false;
             }
@@ -307,7 +308,7 @@ public final class TestLoopActivity extends Activity {
             long rested = SystemClock.elapsedRealtime();
             do Thread.sleep(REST_MS);
             while (power.getCurrentThermalStatus() > PowerManager.THERMAL_STATUS_NONE
-                    && SystemClock.elapsedRealtime() - rested < REST_MOST_MS);
+                    && SystemClock.elapsedRealtime() - rested + REST_MS <= Math.min(REST_MOST_MS, spare));
             say("Rested for " + (SystemClock.elapsedRealtime() - rested) / 1000 + " s, heat " + power.getCurrentThermalStatus());
             ui.post(() -> {
                 handedBack = busy = false;
