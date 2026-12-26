@@ -163,6 +163,12 @@ def main():
               os.path.join(a.out, "changed-%d.jpg" % (i // 12 + 1)), 3, 620)
 
     problems, broke = new["problems"], new["broke"]
+    # One walk without Steam is Steam's doing. All of them, on machines of their own, is more likely the build's:
+    # network rules in a debug manifest once cut it off, and the check called it a day without mods.
+    tried = {t for t, cells in by_pass.items() if any(n == "workshop-add" for n, _ in cells)}
+    without = {l[:-len("-workshop-add")] for l in new["quiet"] if l.endswith("-workshop-add")}
+    if len(tried) > 2 and tried <= without:
+        problems = problems + ["Steam was reached in none of %d walks: does this build still connect?" % len(tried)]
     md = ["## Launcher screens", "", "%s looked at." % plural(len(new["shots"]), "picture", "pictures")]
     if broke:
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]
