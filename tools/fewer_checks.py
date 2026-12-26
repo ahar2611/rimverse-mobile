@@ -40,6 +40,7 @@ def changes(base, head):
     return files
 
 def look(files):
+    files = [f for f in files if not f[2].endswith("fewer_checks_test.py")]  # its made-up changes look like the real thing
     found = []; say = lambda path, line, what: found.append((path, line, what))
     code = lambda ls: [x for x in ls if not COMMENT.match(x[1] if isinstance(x, tuple) else x)]
     hits = lambda rx, ls: [x for x in code(ls) if rx.search(x[1] if isinstance(x, tuple) else x)]
