@@ -1405,6 +1405,7 @@ public class PremiumActivity extends AppCompatActivity {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 try { if (cloudSaves != null) cloudSaves.join(); } catch (InterruptedException e) { return; }
                 SaveBeforeMods.starting(app, gi);
+                ModHistory.look(gi);
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);

@@ -347,16 +347,8 @@ public class ReportActivity extends AppCompatActivity {
         lines.setLineSpacing(PdUi.dp(this, 2), 1f);
         lines.setVisibility(View.GONE);
         box.addView(lines);
-        // One line with the number of changed settings; a tap on it opens their names.
-        TextView changed = PdUi.text(this, "", 12, 600, PdUi.MUTED);
-        changed.setGravity(Gravity.CENTER_VERTICAL);
-        changed.setMinHeight(PdUi.dp(this, 44));
-        changed.setVisibility(View.GONE);
-        box.addView(changed);
-        TextView names = PdUi.text(this, "", 12, 400, PdUi.MUTED);
-        names.setLineSpacing(PdUi.dp(this, 2), 1f);
-        names.setVisibility(View.GONE);
-        box.addView(names);
+        // One line with the number of changed settings, one with that of changed mods; a tap opens the names.
+        TextView[] changed = fold(box), modded = fold(box);
         head.setOnClickListener(v -> {
             boolean open = lines.getVisibility() != View.VISIBLE;
             head.setText(getString(R.string.pd_rp_info) + (open ? "  ▴" : "  ▾"));
@@ -375,36 +367,54 @@ public class ReportActivity extends AppCompatActivity {
                     sb.append('\n').append(getString(R.string.pd_rp_log)).append(": ").append(getString(R.string.pd_rpi_logs))
                             .append(" (Player.log, dotnet.log, logcat, Prefs.xml, ModsConfig.xml)");
                     java.util.List<ChangedSettings.One> moved = ChangedSettings.of(this, gi);
+                    StringBuilder settings = new StringBuilder();
+                    for (ChangedSettings.One o : moved)
+                        settings.append(settings.length() == 0 ? "" : "\n").append(o.label).append(": ").append(o.shown);
+                    com.google.gson.JsonArray mods = ModHistory.sent(gi);
+                    String mod = ModHistorySheet.lines(this, mods);
                     ui.post(() -> {
                         lines.setText(sb);
-                        if (moved.isEmpty()) return;
-                        showChanged(changed, names, moved);
-                        changed.setVisibility(lines.getVisibility());   // closed again meanwhile
+                        // Closed again meanwhile: they come with the next opening.
+                        fill(changed, R.string.pd_rpi_changed, moved.size(), settings, lines.getVisibility());
+                        fill(modded, R.string.pd_rpi_mod_history, mods.size(), mod, lines.getVisibility());
                     });
                 }, "rd-report-info").start();
             }
             lines.setVisibility(open ? View.VISIBLE : View.GONE);
-            changed.setVisibility(open && changed.length() > 0 ? View.VISIBLE : View.GONE);
-            if (!open && names.getVisibility() == View.VISIBLE) changed.performClick();
+            for (TextView[] f : new TextView[][] { changed, modded }) {
+                f[0].setVisibility(open && f[0].length() > 0 ? View.VISIBLE : View.GONE);
+                if (!open && f[1].getVisibility() == View.VISIBLE) f[0].performClick();
+            }
         });
         return box;
     }
 
-    /** "Settings you changed: 3", opening to "UI size: Larger" and so on. */
-    private void showChanged(TextView head, TextView names, java.util.List<ChangedSettings.One> moved) {
-        String label = getString(R.string.pd_rpi_changed) + ": " + moved.size();
-        head.setText(label + "  ▾");
-        StringBuilder sb = new StringBuilder();
-        for (ChangedSettings.One o : moved) {
-            if (sb.length() > 0) sb.append('\n');
-            sb.append(o.label).append(": ").append(o.shown);
-        }
-        names.setText(sb);
-        head.setOnClickListener(v -> {
-            boolean open = names.getVisibility() != View.VISIBLE;
-            head.setText(label + (open ? "  ▴" : "  ▾"));
-            names.setVisibility(open ? View.VISIBLE : View.GONE);
+    /** Two hidden texts under each other: a line to tap, and what it opens. */
+    private TextView[] fold(LinearLayout box) {
+        TextView head = PdUi.text(this, "", 12, 600, PdUi.MUTED);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setMinHeight(PdUi.dp(this, 44));
+        head.setVisibility(View.GONE);
+        box.addView(head);
+        TextView names = PdUi.text(this, "", 12, 400, PdUi.MUTED);
+        names.setLineSpacing(PdUi.dp(this, 2), 1f);
+        names.setVisibility(View.GONE);
+        box.addView(names);
+        return new TextView[] { head, names };
+    }
+
+    /** "Settings you changed: 3", opening to "UI size: Larger" and so on; nothing for none. */
+    private void fill(TextView[] fold, int title, int count, CharSequence names, int visibility) {
+        if (count == 0) return;
+        String label = getString(title) + ": " + count;
+        fold[0].setText(label + "  ▾");
+        fold[1].setText(names);
+        fold[0].setOnClickListener(v -> {
+            boolean open = fold[1].getVisibility() != View.VISIBLE;
+            fold[0].setText(label + (open ? "  ▴" : "  ▾"));
+            fold[1].setVisibility(open ? View.VISIBLE : View.GONE);
         });
+        fold[0].setVisibility(visibility);
     }
 
     private static String join(JsonElement arr) {
@@ -468,6 +478,7 @@ public class ReportActivity extends AppCompatActivity {
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
             ChangedSettings.addTo(report, app, gi);
+            ModHistory.addTo(report, gi);
             File dir = ReportSender.build(app, gi, report, log, shot, null);
             ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(app, dir);
             ui.post(() -> done(o));
