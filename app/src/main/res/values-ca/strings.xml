@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Retorn (acceptar)</item>
         <item>B — Escapada (enrere)</item>
-        <item>X — Tab (menú d\'arquitecte)</item>
+        <item>X — Obres (mantén: ordres)</item>
         <item>Y — Espai (pausa)</item>
         <item>LB — Allunya</item>
         <item>RB — Apropa</item>
-        <item>Select — Escapada (enrere)</item>
+        <item>Select — Recluta</item>
         <item>Start — Escapada (enrere)</item>
-        <item>L3 — Q (girar)</item>
+        <item>L3 — Carta més nova</item>
         <item>R3 — Majúscules (selecció múltiple)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta del joc a punt</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">La build més nova de Steam, encara no provada amb Rimverse. La reps abans perquè tens activat Rep les actualitzacions beta. Uns quants centenars de MB, més amb expansions.</string>
+    <string name="pd_gu_meta_beta_gog">La build més nova de GOG, encara no provada amb Rimverse. La reps abans perquè tens activat Rep les actualitzacions beta. Uns quants centenars de MB, més amb expansions.</string>
     <string name="pd_gu_beta_note">Si alguna cosa es trenca, informa-ne des de la Configuració. La resta de gent es queda a la %1$s fins que els jugadors de la beta confirmin aquesta.</string>
     <string name="pd_gu_pill_progress">Actualitzant RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Posant RimWorld al seu lloc</string>

@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (kinnita)</item>
         <item>B — Escape (tagasi)</item>
-        <item>X — Tab (ehitusmenüü)</item>
+        <item>X — Ehita (hoia: käsud)</item>
         <item>Y — Tühik (paus)</item>
         <item>LB — Suumi välja</item>
         <item>RB — Suumi sisse</item>
-        <item>Select — Escape (tagasi)</item>
+        <item>Select — Mobiliseeri</item>
         <item>Start — Escape (tagasi)</item>
-        <item>L3 — Q (pööra)</item>
+        <item>L3 — Uusim kiri</item>
         <item>R3 — Shift (mitmikvalik)</item>
     </string-array>
     <string name="engine_label">Mootor</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Mängu beeta valmis</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beeta</string>
     <string name="pd_gu_meta_beta">Steami uusim build, Rimverse\'iga veel testimata. Saad selle esimesena, sest Beetauuendused on sees. Paarsada MB, laiendustega rohkem.</string>
+    <string name="pd_gu_meta_beta_gog">GOG-i uusim build, Rimverse\'iga veel testimata. Saad selle esimesena, sest Beetauuendused on sees. Paarsada MB, laiendustega rohkem.</string>
     <string name="pd_gu_beta_note">Kui midagi läheb katki, teata sellest seadetes. Kõik teised jäävad versioonile %1$s, kuni beetamängijad selle kinnitavad.</string>
     <string name="pd_gu_pill_progress">Uuendan RimWorldi · %1$d%%</string>
     <string name="pd_gu_pill_installing">Panen RimWorldi paika</string>

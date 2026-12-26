@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Entrée (valider)</item>
         <item>B — Échap (retour)</item>
-        <item>X — Tab (menu architecte)</item>
+        <item>X — Bâtir (maintenir : ordres)</item>
         <item>Y — Espace (pause)</item>
         <item>LB — Dézoomer</item>
         <item>RB — Zoomer</item>
-        <item>Select — Échap (retour)</item>
+        <item>Select — Mobiliser</item>
         <item>Start — Échap (retour)</item>
-        <item>L3 — Q (pivoter)</item>
+        <item>L3 — Dernière lettre</item>
         <item>R3 — Maj (sélection multiple)</item>
     </string-array>
     <string name="engine_label">Moteur</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Bêta du jeu prête</string>
     <string name="pd_gu_title_beta">RimWorld %1$s bêta</string>
     <string name="pd_gu_meta_beta">La build la plus récente de Steam, pas encore testée avec Rimverse. Tu l\'as en premier parce que Recevoir les bêtas est activé. Quelques centaines de Mo, plus avec les extensions.</string>
+    <string name="pd_gu_meta_beta_gog">La build la plus récente de GOG, pas encore testée avec Rimverse. Tu l\'as en premier parce que Recevoir les bêtas est activé. Quelques centaines de Mo, plus avec les extensions.</string>
     <string name="pd_gu_beta_note">Si quelque chose casse, signale-le depuis les Paramètres. Tous les autres restent sur la %1$s jusqu\'à ce que les joueurs bêta confirment celle-ci.</string>
     <string name="pd_gu_pill_progress">Mise à jour de RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Mise en place de RimWorld</string>

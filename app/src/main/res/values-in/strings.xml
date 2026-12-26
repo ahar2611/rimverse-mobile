@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (terima)</item>
         <item>B — Escape (kembali)</item>
-        <item>X — Tab (menu arsitek)</item>
+        <item>X — Bangun (tahan: perintah)</item>
         <item>Y — Spasi (jeda)</item>
         <item>LB — Perkecil</item>
         <item>RB — Perbesar</item>
-        <item>Select — Escape (kembali)</item>
+        <item>Select — Siaga</item>
         <item>Start — Escape (kembali)</item>
-        <item>L3 — Q (putar)</item>
+        <item>L3 — Surat terbaru</item>
         <item>R3 — Shift (pilih banyak)</item>
     </string-array>
     <string name="engine_label">Mesin</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta game siap</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Build terbaru dari Steam, belum diuji dengan Rimverse. Kamu mendapatkannya lebih dulu karena Dapatkan pembaruan beta aktif. Beberapa ratus MB, lebih banyak dengan ekspansi.</string>
+    <string name="pd_gu_meta_beta_gog">Build terbaru dari GOG, belum diuji dengan Rimverse. Kamu mendapatkannya lebih dulu karena Dapatkan pembaruan beta aktif. Beberapa ratus MB, lebih banyak dengan ekspansi.</string>
     <string name="pd_gu_beta_note">Kalau ada yang rusak, laporkan lewat Setelan. Yang lain tetap di %1$s sampai pemain beta memastikan versi ini aman.</string>
     <string name="pd_gu_pill_progress">Memperbarui RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Memasang RimWorld</string>

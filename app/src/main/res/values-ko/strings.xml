@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (확인)</item>
         <item>B — Esc (뒤로)</item>
-        <item>X — Tab (건설 메뉴)</item>
+        <item>X — 건설 (길게: 명령)</item>
         <item>Y — Space (일시정지)</item>
         <item>LB — 축소</item>
         <item>RB — 확대</item>
-        <item>Select — Esc (뒤로)</item>
+        <item>Select — 소집</item>
         <item>Start — Esc (뒤로)</item>
-        <item>L3 — Q (회전)</item>
+        <item>L3 — 최신 편지</item>
         <item>R3 — Shift (다중 선택)</item>
     </string-array>
     <string name="engine_label">엔진</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">게임 베타 준비됨</string>
     <string name="pd_gu_title_beta">RimWorld %1$s 베타</string>
     <string name="pd_gu_meta_beta">Steam의 최신 빌드로, 아직 Rimverse에서 테스트하지 않았어요. 베타 업데이트 받기가 켜져 있어서 먼저 받아요. 수백 MB, 확장팩이 있으면 더 커요.</string>
+    <string name="pd_gu_meta_beta_gog">GOG의 최신 빌드로, 아직 Rimverse에서 테스트하지 않았어요. 베타 업데이트 받기가 켜져 있어서 먼저 받아요. 수백 MB, 확장팩이 있으면 더 커요.</string>
     <string name="pd_gu_beta_note">문제가 생기면 설정에서 신고하세요. 다른 사람들은 베타 플레이어가 이 빌드를 확인할 때까지 %1$s에 머물러요.</string>
     <string name="pd_gu_pill_progress">RimWorld 업데이트 중 · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld 배치 중</string>
@@ -1108,7 +1109,7 @@
     <string name="pd_gog_early_title">아직 로그인하지 않았어요</string>
     <string name="pd_gog_early">먼저 GOG 페이지에서 로그인을 마친 뒤 \"Rimverse로 돌아가기\"를 누르세요.</string>
     <string name="pd_gog_refused">GOG가 로그인을 받아들이지 않았어요. 다시 시도하세요.</string>
-    <string name="pd_gog_none_title">RimWorld가 없어요</string>
+    <string name="pd_gog_none_title">RimWorld가\n없어요</string>
     <string name="pd_gog_none_meta">이 GOG 계정에는 RimWorld가 없어요. 게임을 구매한 계정으로 로그인하세요.</string>
     <string name="pd_gog_other_account">다른 계정 사용</string>
     <string name="pd_gog_wait">연결을 기다리는 중</string>

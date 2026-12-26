@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (підтвердити)</item>
         <item>B — Escape (назад)</item>
-        <item>X — Tab (меню будівництва)</item>
+        <item>X — Будувати (утримувати: накази)</item>
         <item>Y — Space (пауза)</item>
         <item>LB — Віддалити</item>
         <item>RB — Наблизити</item>
-        <item>Select — Escape (назад)</item>
+        <item>Select — Бойовий режим</item>
         <item>Start — Escape (назад)</item>
-        <item>L3 — Q (повернути)</item>
+        <item>L3 — Найновіший лист</item>
         <item>R3 — Shift (вибір кількох)</item>
     </string-array>
     <string name="engine_label">Рушій</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Бета гри готова</string>
     <string name="pd_gu_title_beta">RimWorld %1$s бета</string>
     <string name="pd_gu_meta_beta">Найновіша збірка Steam, ще не перевірена з Rimverse. Ти отримуєш її раніше за інших, бо ввімкнено «Отримувати бета-оновлення». Кілька сотень МБ, більше з доповненнями.</string>
+    <string name="pd_gu_meta_beta_gog">Найновіша збірка GOG, ще не перевірена з Rimverse. Ти отримуєш її раніше за інших, бо ввімкнено «Отримувати бета-оновлення». Кілька сотень МБ, більше з доповненнями.</string>
     <string name="pd_gu_beta_note">Якщо щось зламається, повідом про це з налаштувань. Усі інші залишаються на %1$s, доки бета-гравці не підтвердять цю збірку.</string>
     <string name="pd_gu_pill_progress">Оновлення RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Встановлення RimWorld</string>

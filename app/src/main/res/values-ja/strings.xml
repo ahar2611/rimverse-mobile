@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (決定)</item>
         <item>B — Esc (戻る)</item>
-        <item>X — Tab (建築メニュー)</item>
+        <item>X — 建築 (長押し: 命令)</item>
         <item>Y — Space (一時停止)</item>
         <item>LB — ズームアウト</item>
         <item>RB — ズームイン</item>
-        <item>Select — Esc (戻る)</item>
+        <item>Select — 徴兵</item>
         <item>Start — Esc (戻る)</item>
-        <item>L3 — Q (回転)</item>
+        <item>L3 — 最新の手紙</item>
         <item>R3 — Shift (複数選択)</item>
     </string-array>
     <string name="engine_label">エンジン</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">ゲームのベータの準備完了</string>
     <string name="pd_gu_title_beta">RimWorld %1$s ベータ</string>
     <string name="pd_gu_meta_beta">Steam の最新ビルドで、まだ Rimverse ではテストしていません。「ベータ版の更新を受け取る」がオンなので先行して届きます。数百 MB、拡張版があればさらに増えます。</string>
+    <string name="pd_gu_meta_beta_gog">GOG の最新ビルドで、まだ Rimverse ではテストしていません。「ベータ版の更新を受け取る」がオンなので先行して届きます。数百 MB、拡張版があればさらに増えます。</string>
     <string name="pd_gu_beta_note">問題が起きたら設定から報告してください。他のプレイヤーは、ベータ参加者がこのビルドを確認するまで %1$s のままです。</string>
     <string name="pd_gu_pill_progress">RimWorld を更新中 · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld を配置中</string>

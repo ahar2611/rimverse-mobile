@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (hyväksy)</item>
         <item>B — Escape (takaisin)</item>
-        <item>X — Tab (rakennusvalikko)</item>
+        <item>X — Rakenna (pidä: käskyt)</item>
         <item>Y — Välilyönti (tauko)</item>
         <item>LB — Loitonna</item>
         <item>RB — Lähennä</item>
-        <item>Select — Escape (takaisin)</item>
+        <item>Select — Kutsu taisteluun</item>
         <item>Start — Escape (takaisin)</item>
-        <item>L3 — Q (kierrä)</item>
+        <item>L3 — Uusin kirje</item>
         <item>R3 — Shift (monivalinta)</item>
     </string-array>
     <string name="engine_label">Moottori</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Pelin beta valmis</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steamin uusin versio, ei vielä testattu Rimversen kanssa. Saat sen ensimmäisten joukossa, koska Beta-päivitykset on päällä. Muutama sata Mt, enemmän laajennusten kanssa.</string>
+    <string name="pd_gu_meta_beta_gog">GOG:n uusin versio, ei vielä testattu Rimversen kanssa. Saat sen ensimmäisten joukossa, koska Beta-päivitykset on päällä. Muutama sata Mt, enemmän laajennusten kanssa.</string>
     <string name="pd_gu_beta_note">Jos jokin menee rikki, ilmoita siitä asetuksista. Kaikki muut pysyvät versiossa %1$s, kunnes betapelaajat vahvistavat tämän.</string>
     <string name="pd_gu_pill_progress">Päivitetään RimWorldia · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorldia asetetaan paikoilleen</string>
@@ -1067,7 +1068,7 @@
     <string name="pd_w_title">Siirtokuntasi,\nmissä tahansa.</string>
     <string name="pd_w_meta">Kirjaudu tuodaksesi pelisi, laajennuksesi ja tallennuksesi.</string>
     <string name="pd_w_scan_title">Skannaa Steamilla</string>
-    <string name="pd_w_scan_meta">Steam-sovelluksesta toisella laitteella</string>
+    <string name="pd_w_scan_meta">Toisen laitteen Steamista</string>
     <string name="pd_w_continue">Jatka Steamilla</string>
     <string name="pd_w_other">Muita kirjautumistapoja</string>
     <string name="pd_w_account">Steam-tilin nimi</string>

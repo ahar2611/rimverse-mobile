@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (acceptă)</item>
         <item>B — Escape (înapoi)</item>
-        <item>X — Tab (meniul de construcție)</item>
+        <item>X — Clădește (ține apăsat: ordine)</item>
         <item>Y — Space (pauză)</item>
         <item>LB — Micșorează</item>
         <item>RB — Mărește</item>
-        <item>Select — Escape (înapoi)</item>
+        <item>Select — Mobilizează</item>
         <item>Start — Escape (înapoi)</item>
-        <item>L3 — Q (rotește)</item>
+        <item>L3 — Cea mai nouă scrisoare</item>
         <item>R3 — Shift (selecție multiplă)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta jocului e gata</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Cel mai nou build din Steam, încă netestat cu Rimverse. Îl primești mai devreme pentru că Actualizări beta e pornit. Câteva sute de MB, mai mult cu extensiile.</string>
+    <string name="pd_gu_meta_beta_gog">Cel mai nou build din GOG, încă netestat cu Rimverse. Îl primești mai devreme pentru că Actualizări beta e pornit. Câteva sute de MB, mai mult cu extensiile.</string>
     <string name="pd_gu_beta_note">Dacă se strică ceva, raportează din Setări. Toți ceilalți rămân pe %1$s până când jucătorii beta confirmă versiunea aceasta.</string>
     <string name="pd_gu_pill_progress">Se actualizează RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Se pune RimWorld la locul lui</string>

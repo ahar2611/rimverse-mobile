@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (potvrdiť)</item>
         <item>B — Escape (späť)</item>
-        <item>X — Tab (menu stavby)</item>
+        <item>X — Stavba (podržať: rozkazy)</item>
         <item>Y — Space (pauza)</item>
         <item>LB — Oddialiť</item>
         <item>RB — Priblížiť</item>
-        <item>Select — Escape (späť)</item>
+        <item>Select — Do boja</item>
         <item>Start — Escape (späť)</item>
-        <item>L3 — Q (otočiť)</item>
+        <item>L3 — Najnovší list</item>
         <item>R3 — Shift (výber viacerých)</item>
     </string-array>
     <string name="engine_label">Engine</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta hry pripravená</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Najnovší build zo Steamu, zatiaľ netestovaný s Rimverse. Dostávaš ho skôr ako ostatní, pretože máš zapnuté Beta aktualizácie. Pár sto MB, s rozšíreniami viac.</string>
+    <string name="pd_gu_meta_beta_gog">Najnovší build z GOG, zatiaľ netestovaný s Rimverse. Dostávaš ho skôr ako ostatní, pretože máš zapnuté Beta aktualizácie. Pár sto MB, s rozšíreniami viac.</string>
     <string name="pd_gu_beta_note">Keď sa niečo pokazí, nahlás to z Nastavení. Všetci ostatní zostanú na %1$s, kým beta hráči tento build nepotvrdia.</string>
     <string name="pd_gu_pill_progress">Aktualizácia RimWorldu · %1$d%%</string>
     <string name="pd_gu_pill_installing">Inštalácia RimWorldu</string>

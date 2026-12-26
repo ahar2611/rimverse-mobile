@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bekreft)</item>
         <item>B — Escape (tilbake)</item>
-        <item>X — Tab (byggemeny)</item>
+        <item>X — Bygg (hold: ordrer)</item>
         <item>Y — Mellomrom (pause)</item>
         <item>LB — Zoom ut</item>
         <item>RB — Zoom inn</item>
-        <item>Select — Escape (tilbake)</item>
+        <item>Select — Kall inn</item>
         <item>Start — Escape (tilbake)</item>
-        <item>L3 — Q (roter)</item>
+        <item>L3 — Nyeste brev</item>
         <item>R3 — Shift (velg flere)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Spillbeta klar</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steams nyeste versjon, ikke testet med Rimverse ennå. Du får den først fordi Få betaoppdateringer er på. Noen hundre MB, mer med utvidelser.</string>
+    <string name="pd_gu_meta_beta_gog">GOGs nyeste versjon, ikke testet med Rimverse ennå. Du får den først fordi Få betaoppdateringer er på. Noen hundre MB, mer med utvidelser.</string>
     <string name="pd_gu_beta_note">Hvis noe går i stykker, rapporter det fra Innstillinger. Alle andre blir på %1$s til betaspillerne bekrefter denne.</string>
     <string name="pd_gu_pill_progress">Oppdaterer RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Setter RimWorld på plass</string>
