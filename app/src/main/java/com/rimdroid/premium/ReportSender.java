@@ -165,7 +165,10 @@ final class ReportSender {
             session.addProperty("background", CrashWatch.crashBackground());
         report.add("session", session);
         // What a person sends says what they changed; an answer to "How did it run?" doesn't.
-        if (!KIND_RATING.equals(kind)) ChangedSettings.addTo(report, c, gi);
+        if (!KIND_RATING.equals(kind)) {
+            ChangedSettings.addTo(report, c, gi);
+            ModHistory.addTo(report, gi);
+        }
         File trace = KIND_CRASH.equals(kind) ? CrashWatch.traceFile(c) : null;
         File dir = build(c, gi, report, !KIND_RATING.equals(kind), null, trace);
         if (trace != null) trace.delete();
@@ -184,6 +187,7 @@ final class ReportSender {
         report.add("crash", crash.json());
         report.add("info", info(c, gi));
         ChangedSettings.addTo(report, c, gi);
+        ModHistory.addTo(report, gi);
         File trace = crash.trace(c);
         File dir = build(c, gi, report, true, null, trace);
         if (trace != null) trace.delete();

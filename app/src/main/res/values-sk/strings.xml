@@ -622,10 +622,13 @@
     <string name="pd_c_title">Kolónie</string>
     <string name="pd_c_synced">synchronizované %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kópia zo Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kópia z GOG)</string>
     <string name="pd_c_kept_phone">%1$s (kópia z tohto telefónu)</string>
     <string name="pd_c_kept_mods">%1$s (pred zmenou modov)</string>
     <string name="pd_cloud_pulling">Sťahujeme tvoje najnovšie uložené hry zo Steam Cloud…</string>
     <string name="pd_cloud_rejected">Prihlás sa znova do Steamu, aby sa uložené hry ďalej synchronizovali</string>
+    <string name="pd_cloud_gog_rejected">Prihlás sa znova do GOG, aby sa uložené hry ďalej synchronizovali</string>
+    <string name="pd_cloud_gog_pushed">Uložené hry odoslané do GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odoslaná do Steam Cloud</item>
         <item quantity="few">%d uložené hry odoslané do Steam Cloud</item>
@@ -633,6 +636,7 @@
         <item quantity="other">%d uložených hier odoslaných do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizovať uložené hry so Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synchronizovať uložené hry s GOG</string>
     <string name="pd_set_backup">Zálohovať uložené hry s telefónom</string>
     <string name="pd_set_backup_meta">Tvoje uložené hry a nastavenia idú do zálohy telefónu, takže nový telefón ti vráti tvoje kolónie. Žiadne údaje o účte.</string>
     <string name="pd_set_backup_just_now">práve teraz</string>
@@ -803,10 +807,13 @@
     <string name="pd_c_delete_meta">Presunie sa do Záloh, takže ju môžeš neskôr vrátiť.</string>
     <string name="pd_c_deleted">Presunuté do Záloh</string>
     <string name="pd_c_delete_cloud_meta">Presunie sa do Záloh v tomto telefóne. Zmazanie všade ju odstráni aj zo Steam Cloud, takže ju tvoje PC nevráti.</string>
+    <string name="pd_c_delete_gog_meta">Presunie sa do Záloh v tomto telefóne. Zmazanie všade ju odstráni aj z GOG, takže ju tvoje PC nevráti.</string>
     <string name="pd_c_delete_here">Len v tomto telefóne</string>
     <string name="pd_c_delete_everywhere">Zmazať všade</string>
     <string name="pd_c_deleted_everywhere">Zmazané tu aj zo Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Zmazané tu aj z GOG</string>
     <string name="pd_c_cloud_delete_failed">Presunuté do Záloh. Zo Steam Cloud sa ju nepodarilo odstrániť, takže sa môže vrátiť.</string>
+    <string name="pd_c_gog_delete_failed">Presunuté do Záloh. Z GOG sa ju nepodarilo odstrániť, takže sa môže vrátiť.</string>
     <string name="pd_c_backed_up">Zálohované</string>
     <string name="pd_c_no_backups">Zatiaľ žiadne zálohy</string>
     <string name="pd_c_restored">Obnovené ako %1$s</string>
@@ -1027,7 +1034,7 @@
     <string name="pd_perf_battery_head">Najdlhšie hranie na jedno nabitie</string>
     <string name="pd_perf_auto_head">Zvolené pre tento telefón</string>
     <string name="pd_perf_send">Poslať vývojárom</string>
-    <string name="pd_perf_send_meta">Telefón, snímková frekvencia, zmenené nastavenia a protokol hry. Vidia ich len vývojári. Podrž, ak chceš namiesto toho kopírovať</string>
+    <string name="pd_perf_send_meta">Telefón, snímková frekvencia, protokol hry, zmenené nastavenia a módy. Vidia ich len vývojári. Podrž, ak chceš namiesto toho kopírovať</string>
     <string name="pd_perf_sending">Odosielanie…</string>
     <string name="pd_perf_sent">Odoslané. Ďakujeme!</string>
     <string name="pd_perf_queued">Žiadne pripojenie. Odošle sa, keď budeš znova online</string>
@@ -1481,8 +1488,8 @@
     <string name="pd_stop_small_meta">Všetko môžeš zväčšiť v nastaveniach Mobile UI: Vzhľad > Veľkosť UI.</string>
     <string name="pd_stop_lost_meta">Čo sa nedalo nájsť? Riadok alebo dva veľmi pomôžu.</string>
     <string name="pd_crash_send">Poslať, čo sa stalo</string>
-    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o páde a zmenené nastavenia idú na náš Discord, úplné protokoly len vývojárom</string>
-    <string name="pd_crash_send_meta_app">Podrobnosti o páde a zmenené nastavenia idú na náš Discord, úplné protokoly len vývojárom</string>
+    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o páde, zmenené nastavenia a módy idú na náš Discord, úplné protokoly len vývojárom</string>
+    <string name="pd_crash_send_meta_app">Podrobnosti o páde, zmenené nastavenia a módy idú na náš Discord, úplné protokoly len vývojárom</string>
     <string name="pd_crash_sent">Pád odoslaný. Vďaka!</string>
     <string name="pd_page_broke">Túto stránku sa nepodarilo otvoriť</string>
     <string name="pd_page_broke_meta">Zvyšok aplikácie funguje ďalej.</string>
@@ -1697,7 +1704,7 @@
     <string name="pd_s_version">Verzia %1$s</string>
     <string name="pd_s_version_old">Pre %1$s. Pridaj ho znova zo ZIP pre %2$s</string>
     <string name="pd_mm_meta">Zapol ich zoznam módov uloženej hry. Hra ich preskakuje, kým tu nie sú.</string>
-    <string name="pd_mm_more">%1$s a %2$d ďalších</string>
+    <string name="pd_mm_more">%1$s a\u00A0%2$d\u00A0ďalších</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Stiahnuť ho</item>
@@ -1850,6 +1857,7 @@
     <string name="pd_th_mood_content">Spokojný</string>
     <string name="pd_th_mood_missed">Cnelo sa mu</string>
     <string name="pd_th_news_sync">Uložené hry synchronizované so Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Uložené hry synchronizované s GOG</string>
     <string name="pd_th_news_update">Aktualizácia pripravená</string>
     <string name="pd_th_news_day">%1$s: deň %2$d</string>
     <string name="pd_th_hi_nap">Chrr… á, ahoj. Len si oddychujem roh.</string>
@@ -1927,6 +1935,20 @@
     <string name="pd_rpi_last_game">Posledná hra</string>
     <string name="pd_rpi_last_game_val">Snímková frekvencia, pamäť a posledné obrazovky</string>
     <string name="pd_rpi_changed">Zmenené nastavenia</string>
+    <string name="pd_mh_title">História módov</string>
+    <string name="pd_mh_meta">Keď pošleš hlásenie, idú s ním aj posledné dva týždne.</string>
+    <string name="pd_mh_empty">Zatiaľ nič. Odteraz tu uvidíš každý mód, ktorý pridáš, odstrániš alebo aktualizuješ, aj s dátumom.</string>
+    <string name="pd_mh_added">Pridané</string>
+    <string name="pd_mh_added_n">Pridané</string>
+    <string name="pd_mh_removed">Odstránené</string>
+    <string name="pd_mh_removed_n">Odstránené</string>
+    <string name="pd_mh_updated">Aktualizované</string>
+    <string name="pd_mh_updated_n">Aktualizované</string>
+    <string name="pd_mh_on">Zapnuté</string>
+    <string name="pd_mh_on_n">Zapnuté</string>
+    <string name="pd_mh_off">Vypnuté</string>
+    <string name="pd_mh_off_n">Vypnuté</string>
+    <string name="pd_rpi_mod_history">Nedávno zmenené módy</string>
     <string name="pd_perf_try">Skúšať nové zrýchlenia</string>
     <string name="pd_perf_try_meta">Každá druhá hra beží bez nich, aby sme mohli porovnávať.</string>
     <string name="pd_wd_title">Navrhni lepšie slovo</string>

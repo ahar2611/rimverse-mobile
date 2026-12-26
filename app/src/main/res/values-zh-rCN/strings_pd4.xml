@@ -65,6 +65,7 @@
     <string name="pd_th_mood_content">满足</string>
     <string name="pd_th_mood_missed">想你了</string>
     <string name="pd_th_news_sync">存档已与 Steam 云同步</string>
+    <string name="pd_th_news_sync_gog">存档已与 GOG 同步</string>
     <string name="pd_th_news_update">更新已就绪</string>
     <string name="pd_th_news_day">%1$s 已到第 %2$d 天</string>
     <string name="pd_th_hi_nap">呼呼……哦，嗨。我只是在让我的角歇一歇。</string>

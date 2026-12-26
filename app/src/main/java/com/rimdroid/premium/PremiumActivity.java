@@ -1407,7 +1407,7 @@ public class PremiumActivity extends AppCompatActivity {
             pull = new Thread(() -> {
                 try {
                     CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 180_000);
-                    if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
+                    if (r.rejected || r.gogRejected) ui.post(() -> say(getString(r.rejected ? R.string.pd_cloud_rejected : R.string.pd_cloud_gog_rejected), Haptics.WARNING));
                 } finally {
                     SavesGate.close(app);
                 }
@@ -1434,6 +1434,7 @@ public class PremiumActivity extends AppCompatActivity {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 try { if (cloudSaves != null) cloudSaves.join(); } catch (InterruptedException e) { return; }
                 SaveBeforeMods.starting(app, gi);
+                ModHistory.look(gi);
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
@@ -1941,7 +1942,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** The instance whose saves go up to Steam Cloud once its game has closed. */
+    /** The instance whose saves go up to the cloud once its game has closed. */
     private static final String KEY_PUSH_PENDING = "pd_cloud_push_pending";
 
     /** After a game: send its newer saves up, quietly, once the game has really closed. */
@@ -1958,6 +1959,8 @@ public class PremiumActivity extends AppCompatActivity {
             ui.post(() -> {
                 if (isFinishing()) return;
                 if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
+                else if (r.gog > 0) say(getString(R.string.pd_cloud_gog_pushed), Haptics.SUCCESS);
                 else if (r.moved > 0) say(getResources().getQuantityString(R.plurals.pd_cloud_pushed, r.moved, r.moved), Haptics.SUCCESS);
                 if (r.removed > 0) refreshHome();   // saves deleted elsewhere left: Home's colony may change
                 if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
