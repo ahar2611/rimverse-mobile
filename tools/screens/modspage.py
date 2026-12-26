@@ -6,6 +6,14 @@ kinds: bare   a game copy with no Mods folder and no ModsConfig.xml (nothing sta
        played the same after a first game: ModsConfig.xml as the game writes it, no mods
        mods   the made-up mods
        lists  bare, with today's public lists already on the phone (votes, load-order rules, mod notes)
+       core   no expansions at all
+       pc     saves and a mod list from a PC: 260 mods that aren't here
+       clean  nothing set beforehand, so every first-time sheet comes
+       store  a Mods folder with only a text file in it, as a shop's copy has it
+       behind the game's process alive behind the launcher (held still, a made-up game ends at once)
+       odd    bold and high-contrast text, no animations, battery saver, light colours
+       away   Android throws the screen away whenever the app is left
+       tour   bare, then everything the page's buttons open
 """
 import argparse, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -59,6 +67,14 @@ class Page(Check):
         self.sh("wm density " + density)
         self.a.size = size
         self.spots = {}
+        odd = kind == "odd"
+        for cmd in ("settings put secure font_weight_adjustment %s" % ("300" if odd else "0"),
+                    "settings put secure high_text_contrast_enabled %s" % ("1" if odd else "0"),
+                    "settings put global animator_duration_scale %s" % ("0" if odd else "1"),
+                    "cmd uimode night %s" % ("no" if odd else "yes"),
+                    "cmd battery unplug; settings put global low_power %s" % ("1" if odd else "0"),
+                    "settings put global always_finish_activities %s" % ("1" if kind == "away" else "0")):
+            self.sh(cmd, check=False)
         self.look(tag, lang, way, font)
         self.new_phone()
         self.stand_in()
@@ -79,7 +95,36 @@ class Page(Check):
                 if name == "phone-votes.json":
                     data = data.replace(b'"NOW"', str(int(self.sh("date +%s")) * 1000).encode())
                 self.app("cat > " + to, stdin=data)
-        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
+        if kind in ("core", "pc"):
+            self.app("rm -rf %s/Data/Royalty %s/Data/Biotech" % (GAME, GAME))
+        if kind == "store":
+            self.app("mkdir -p %s/Mods" % GAME)
+            self.app("cat > %s/Mods/readme.txt" % GAME, stdin=b"Mods go here.\n")
+        if kind == "pc":
+            import standin
+            far = [("someone.mod%d" % i, "A mod from the PC, number %d (Continued)" % i) for i in range(260)]
+            core = [("ludeon.rimworld", "Core"), ("ludeon.rimworld.royalty", "Royalty"), ("ludeon.rimworld.odyssey", "Odyssey")]
+            saves = CONFIG.replace("/Config", "/Saves")
+            for i in range(12):
+                self.app("cat > %s/PC%d.rws" % (saves, i), stdin=standin.save("Colony & <b> %d" % i, 90 + i, "RandyRandom", core + far).replace("& <b>", "&amp; &lt;b&gt;").encode())
+            self.app("cat > %s/ModsConfig.xml" % CONFIG, stdin=(
+                '\ufeff<?xml version="1.0" encoding="utf-8"?>\r\n<ModsConfigData>\r\n  <version>1.6.4633 rev1261</version>\r\n  <activeMods>\r\n'
+                + "".join("    <li>%s</li>\r\n" % m for m, _ in core + far)
+                + "  </activeMods>\r\n  <knownExpansions>\r\n    <li>ludeon.rimworld.royalty</li>\r\n    <li>ludeon.rimworld.odyssey</li>\r\n"
+                  "  </knownExpansions>\r\n</ModsConfigData>").encode())
+        if kind != "clean":
+            self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
+        if kind == "behind":
+            self.start(wait=5)
+            self.sh("am start -n %s/com.rimdroid.ClrActivity" % PKG, check=False)
+            held = ""
+            for _ in range(40):
+                held = self.sh("pidof %s:clr" % PKG, check=False).split(" ")[0]
+                if held:
+                    self.sh("kill -STOP " + held, check=False)
+                    break
+                time.sleep(0.05)
+            self.fact("%s: the game's process is %s" % (tag, held or "NOT there"))
         self.start(wait=9)
         for _ in range(3):
             if not self.sheets():
@@ -95,6 +140,10 @@ class Page(Check):
                 break
             for i in range(4 if page == "mods" else 1):
                 time.sleep(1.5)
+                if kind == "away" and page == "mods" and i == 2:
+                    self.sh("input keyevent KEYCODE_HOME")
+                    time.sleep(2)
+                    self.start(wait=3)
                 if page == "mods":
                     try:
                         self.shot("%s-%s%d" % (tag, page, i))
@@ -107,7 +156,46 @@ class Page(Check):
                 break
         else:
             self.fact("%s: opened three times" % tag)
+            if kind == "tour":
+                self.tour(tag)
         self.crashes(tag)
+        if kind == "behind":
+            self.fact("%s: at the end the game's process is %s" % (tag, self.sh("pidof %s:clr" % PKG, check=False) or "gone"))
+            self.stop()
+
+    def words(self):
+        """What can be tapped now: its words (or its spoken name) and its middle."""
+        self.sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml", check=False, timeout=60)
+        out = []
+        for node in re.findall(r"<node [^>]*>", self.sh("cat /sdcard/u.xml", check=False)):
+            got = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", got.get("bounds", ""))
+            name = got.get("text") or got.get("content-desc")
+            if m and name:
+                x1, y1, x2, y2 = map(int, m.groups())
+                out.append((name, (x1 + x2) // 2, (y1 + y2) // 2))
+        return out
+
+    def tour(self, tag):
+        for n, what in enumerate(("Browse", "Paste link", "Built in", "More")):
+            self.back_home()
+            self.tap("pd_nav_mods")
+            time.sleep(2)
+            before = self.pid()
+            there = [w for w in self.words() if w[0].lower().startswith(what.lower())]
+            if not there:
+                self.fact("%s: nothing called %s, only %s" % (tag, what, [w[0][:30] for w in self.words()][:30]))
+                continue
+            self.sh("input tap %d %d" % there[0][1:])
+            time.sleep(14 if what == "Browse" else 4)
+            self.shot("%s-tour%d" % (tag, n))
+            if what == "Browse":   # a mod's own page, then back
+                self.sh("input tap 540 1100")
+                time.sleep(8)
+                self.shot("%s-tour%db" % (tag, n))
+            after = self.pid()
+            self.fact("%s: %s %s, in front %s" % (tag, what, "CRASHED %s" % self.ended() if before != after else "fine", self.front()))
+            self.crashes("%s-%d" % (tag, n))
 
     def run(self):
         self.prepare()
