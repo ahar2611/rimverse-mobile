@@ -11,6 +11,10 @@ once, and everything else reads it.
 - The Rimverse Mobile interface (the mod) has a phone-checked tag, `mod-X.Y.Z`, whose
   `About.xml` says the same `modVersion`. Only a phone-checked mod tag ships to players: the release
   build takes the newest `mod-*` tag, never the mod's `main`.
+- **Somebody who didn't write it has read what changed** since the last release, with the riskiest
+  parts first: saves, leaving and coming back, starting the game, mod and game updates (Lanney,
+  Dec 26). They look for what the tests don't cover: the app closed between two steps, storage
+  full, no network, two things at once. What they find is fixed or known before the draft is made.
 - The last phone pass ran on a release build of this exact version (feature freeze for that pass).
 
 ## A branch of its own
