@@ -38,6 +38,8 @@ the second's.
 and before it leaves (66 seconds more). The seconds are named `world`, `colony`, `build`, `world 2`, `colony 2`, `build 2`;
 how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `hitch: ... longest N ms`, one line for each second with a long frame).
 
+`RIMVERSE_TEST_FAR=1` makes a start play at 3x and zoomed all the way out from its first second in the colony.
+
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
 the launcher's process while the game ran, which phones with 4 GB do.
 
