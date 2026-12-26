@@ -11,14 +11,18 @@ once, and everything else reads it.
 - The Rimverse Mobile interface (the mod) has a phone-checked tag, `mod-X.Y.Z`, whose
   `About.xml` says the same `modVersion`. Only a phone-checked mod tag ships to players: the release
   build takes the newest `mod-*` tag, never the mod's `main`.
+- **Somebody who didn't write it has read what changed** since the last release, with the riskiest
+  parts first: saves, leaving and coming back, starting the game, mod and game updates (Lanney,
+  Dec 26). They look for what the tests don't cover: the app closed between two steps, storage
+  full, no network, two things at once. What they find is fixed or known before the draft is made.
 - The last phone pass ran on a release build of this exact version (feature freeze for that pass).
 
 ## A branch of its own
 
 `master` doesn't wait for a release. Once everything a version should hold is merged:
 
-1. Make the branch `claude/release-<versionName>` from `master`, e.g. `claude/release-0.4.0-beta.7`.
-   The name matters: the draft step takes no other branch.
+1. Make the branch `<prefix>/release-<versionName>` from `master`, e.g. `lanney/release-0.4.0-beta.7`.
+   The part after the slash matters: the draft step takes no other branch. The prefix is free.
 2. The version and the notes (steps 1 and 2 below) go onto it, with a pull request into `master`.
 3. The last checks run on that branch, and so do **Build Rimverse Mobile APK** and **Draft a
    release**: pick the branch under "Use workflow from" in both. Other work goes on into `master`.
