@@ -622,10 +622,13 @@
     <string name="pd_c_title">Kolonie</string>
     <string name="pd_c_synced">synchronizováno %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopie ze Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kopie z GOG)</string>
     <string name="pd_c_kept_phone">%1$s (kopie z tohoto telefonu)</string>
-    <string name="pd_c_kept_mods">%1$s (před změnou modů)</string>
+    <string name="pd_c_kept_mods">%1$s (před změnou módů)</string>
     <string name="pd_cloud_pulling">Stahujeme tvoje nejnovější uložené hry ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Přihlas se znovu do Steamu, aby se uložené hry dál synchronizovaly</string>
+    <string name="pd_cloud_gog_rejected">Přihlas se znovu do GOG, aby se uložené hry dál synchronizovaly</string>
+    <string name="pd_cloud_gog_pushed">Uložené hry odeslány do GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odeslána do Steam Cloud</item>
         <item quantity="few">%d uložené hry odeslány do Steam Cloud</item>
@@ -633,6 +636,7 @@
         <item quantity="other">%d uložených her odesláno do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizovat uložené hry se Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synchronizovat uložené hry s GOG</string>
     <string name="pd_set_backup">Zálohovat uložené hry s telefonem</string>
     <string name="pd_set_backup_meta">Tvoje uložené hry a nastavení jdou do zálohy telefonu, takže nový telefon ti vrátí tvoje kolonie. Žádné údaje o účtu.</string>
     <string name="pd_set_backup_just_now">právě teď</string>
@@ -803,10 +807,13 @@
     <string name="pd_c_delete_meta">Přesune se do Záloh, takže ji můžeš později vrátit.</string>
     <string name="pd_c_deleted">Přesunuto do Záloh</string>
     <string name="pd_c_delete_cloud_meta">Přesune se do Záloh v tomto telefonu. Smazání všude ji odstraní i ze Steam Cloud, takže ji tvůj PC nevrátí.</string>
+    <string name="pd_c_delete_gog_meta">Přesune se do Záloh v tomto telefonu. Smazání všude ji odstraní i z GOG, takže ji tvůj PC nevrátí.</string>
     <string name="pd_c_delete_here">Jen v tomto telefonu</string>
     <string name="pd_c_delete_everywhere">Smazat všude</string>
     <string name="pd_c_deleted_everywhere">Smazáno tady i ze Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Smazáno tady i z GOG</string>
     <string name="pd_c_cloud_delete_failed">Přesunuto do Záloh. Ze Steam Cloud ji nešlo odstranit, takže se může vrátit.</string>
+    <string name="pd_c_gog_delete_failed">Přesunuto do Záloh. Z GOG ji nešlo odstranit, takže se může vrátit.</string>
     <string name="pd_c_backed_up">Zálohováno</string>
     <string name="pd_c_no_backups">Zatím žádné zálohy</string>
     <string name="pd_c_restored">Obnoveno jako %1$s</string>
@@ -914,7 +921,7 @@
         <item quantity="many">Pořadí načítání: %d módu na špatném místě</item>
         <item quantity="other">Pořadí načítání: %d módů na špatném místě</item>
     </plurals>
-    <string name="pd_lo_meta">Hra načítá mody shora dolů. Rimverse je řadí podle pravidel jejich autorů a podle pravidel, která sdílejí hráči.</string>
+    <string name="pd_lo_meta">Hra načítá módy shora dolů. Rimverse je řadí podle pravidel jejich autorů a podle pravidel, která sdílejí hráči.</string>
     <string name="pd_lo_then">Po seřazení</string>
     <string name="pd_lo_game">RimWorld a tvá rozšíření</string>
     <string name="pd_lo_free">Bez pravidla, zůstává na místě</string>
@@ -1027,7 +1034,7 @@
     <string name="pd_perf_battery_head">Nejdelší hraní na jedno nabití</string>
     <string name="pd_perf_auto_head">Zvoleno pro tento telefon</string>
     <string name="pd_perf_send">Poslat vývojářům</string>
-    <string name="pd_perf_send_meta">Telefon, snímková frekvence, změněná nastavení a protokol hry. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
+    <string name="pd_perf_send_meta">Telefon, snímková frekvence, protokol hry, změněná nastavení a módy. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
     <string name="pd_perf_sending">Odesílání…</string>
     <string name="pd_perf_sent">Odesláno. Děkujeme!</string>
     <string name="pd_perf_queued">Žádné připojení. Odešle se, až budeš zase online</string>
@@ -1481,8 +1488,8 @@
     <string name="pd_stop_small_meta">Všechno můžeš zvětšit v nastavení Mobile UI: Vzhled > Velikost UI.</string>
     <string name="pd_stop_lost_meta">Co se nedalo najít? Řádek nebo dva hodně pomůžou.</string>
     <string name="pd_crash_send">Poslat, co se stalo</string>
-    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o pádu a změněná nastavení jdou na náš Discord, úplné protokoly jen vývojářům</string>
-    <string name="pd_crash_send_meta_app">Podrobnosti o pádu a změněná nastavení jdou na náš Discord, úplné protokoly jen vývojářům</string>
+    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o pádu, změněná nastavení a módy jdou na náš Discord, úplné protokoly jen vývojářům</string>
+    <string name="pd_crash_send_meta_app">Podrobnosti o pádu, změněná nastavení a módy jdou na náš Discord, úplné protokoly jen vývojářům</string>
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
     <string name="pd_page_broke">Tuto stránku se nepodařilo otevřít</string>
     <string name="pd_page_broke_meta">Zbytek aplikace funguje dál.</string>
@@ -1591,8 +1598,8 @@
     <string name="pd_ms_undone">Zpátky ke starým verzím</string>
     <string name="pd_ms_failed">Přepnutí se nepovedlo. Nic se nezměnilo.</string>
     <string name="pd_mv_title_one">%1$s je jen pro RimWorld %2$s</string>
-    <string name="pd_mv_title_many">Mody, které nejsou pro RimWorld %2$s: %1$d</string>
-    <string name="pd_mv_meta">Hraješ RimWorld %1$s. Mod pro jinou verzi může rozbít nabídky nebo zabránit startu nové kolonie. Některé přesto fungují.</string>
+    <string name="pd_mv_title_many">Módy, které nejsou pro RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Hraješ RimWorld %1$s. Mód pro jinou verzi může rozbít nabídky nebo zabránit startu nové kolonie. Některé přesto fungují.</string>
     <string name="pd_mv_newer">Pro RimWorld %1$s: %2$s</string>
     <string name="pd_mv_found">Existuje jeden pro RimWorld %1$s</string>
     <string name="pd_mv_use_one">Použít ten pro RimWorld %1$s</string>
@@ -1697,7 +1704,7 @@
     <string name="pd_s_version">Verze %1$s</string>
     <string name="pd_s_version_old">Pro %1$s. Přidej ho znovu ze ZIP pro %2$s</string>
     <string name="pd_mm_meta">Zapnul je seznam módů uložené hry. Hra je přeskakuje, dokud tu nejsou.</string>
-    <string name="pd_mm_more">%1$s a %2$d dalších</string>
+    <string name="pd_mm_more">%1$s a\u00A0%2$d\u00A0dalších</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Stáhnout ho</item>
@@ -1850,6 +1857,7 @@
     <string name="pd_th_mood_content">Spokojený</string>
     <string name="pd_th_mood_missed">Stýskalo se mu</string>
     <string name="pd_th_news_sync">Uložené hry synchronizovány se Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Uložené hry synchronizovány s GOG</string>
     <string name="pd_th_news_update">Aktualizace připravena</string>
     <string name="pd_th_news_day">%1$s: den %2$d</string>
     <string name="pd_th_hi_nap">Chrr… á, ahoj. Jen si odpočívám roh.</string>
@@ -1927,6 +1935,20 @@
     <string name="pd_rpi_last_game">Poslední hra</string>
     <string name="pd_rpi_last_game_val">Snímková frekvence, paměť a poslední obrazovky</string>
     <string name="pd_rpi_changed">Změněná nastavení</string>
+    <string name="pd_mh_title">Historie módů</string>
+    <string name="pd_mh_meta">Když pošleš hlášení, jdou s ním i poslední dva týdny.</string>
+    <string name="pd_mh_empty">Zatím nic. Od teď tu uvidíš každý mód, který přidáš, odebereš nebo aktualizuješ, i s datem.</string>
+    <string name="pd_mh_added">Přidáno</string>
+    <string name="pd_mh_added_n">Přidáno</string>
+    <string name="pd_mh_removed">Odebráno</string>
+    <string name="pd_mh_removed_n">Odebráno</string>
+    <string name="pd_mh_updated">Aktualizováno</string>
+    <string name="pd_mh_updated_n">Aktualizováno</string>
+    <string name="pd_mh_on">Zapnuto</string>
+    <string name="pd_mh_on_n">Zapnuto</string>
+    <string name="pd_mh_off">Vypnuto</string>
+    <string name="pd_mh_off_n">Vypnuto</string>
+    <string name="pd_rpi_mod_history">Nedávno změněné módy</string>
     <string name="pd_perf_try">Zkoušet nová zrychlení</string>
     <string name="pd_perf_try_meta">Každá druhá hra běží bez nich, abychom mohli srovnávat.</string>
     <string name="pd_wd_title">Navrhni lepší slovo</string>
