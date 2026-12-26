@@ -28,7 +28,7 @@
     <string name="pd_gu_beta_note">Si algo falla, repórtalo desde Ajustes. Los demás siguen en la %1$s hasta que los jugadores beta confirmen esta.</string>
     <string name="pd_gu_pill_progress">Actualizando RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Instalando RimWorld</string>
-    <string name="pd_gu_pill_failed">La actualización del juego se detuvo</string>
+    <string name="pd_gu_pill_failed">La actualización se detuvo</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Probada con Rimverse. Unos cientos de MB de descarga, más con expansiones.</string>
     <string name="pd_gu_have">Ahora tienes la %1$s.</string>

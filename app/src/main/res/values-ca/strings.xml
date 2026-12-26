@@ -574,7 +574,7 @@
     <string name="pd_gu_beta_note">Si alguna cosa es trenca, informa-ne des de la Configuració. La resta de gent es queda a la %1$s fins que els jugadors de la beta confirmin aquesta.</string>
     <string name="pd_gu_pill_progress">Actualitzant RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Posant RimWorld al seu lloc</string>
-    <string name="pd_gu_pill_failed">L\'actualització del joc s\'ha aturat</string>
+    <string name="pd_gu_pill_failed">L\'actualització s\'ha aturat</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Provat amb Rimverse. Uns quants centenars de MB per baixar, més amb expansions.</string>
     <string name="pd_gu_have">Ara tens la %1$s.</string>

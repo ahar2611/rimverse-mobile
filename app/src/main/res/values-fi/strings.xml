@@ -573,7 +573,7 @@
     <string name="pd_gu_meta_beta_gog">GOG:n uusin versio, ei vielä testattu Rimversen kanssa. Saat sen ensimmäisten joukossa, koska Beta-päivitykset on päällä. Muutama sata Mt, enemmän laajennusten kanssa.</string>
     <string name="pd_gu_beta_note">Jos jokin menee rikki, ilmoita siitä asetuksista. Kaikki muut pysyvät versiossa %1$s, kunnes betapelaajat vahvistavat tämän.</string>
     <string name="pd_gu_pill_progress">Päivitetään RimWorldia · %1$d%%</string>
-    <string name="pd_gu_pill_installing">RimWorldia asetetaan paikoilleen</string>
+    <string name="pd_gu_pill_installing">Asennetaan RimWorldia</string>
     <string name="pd_gu_pill_failed">Pelipäivitys pysähtyi</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Testattu Rimversen kanssa. Muutama sata Mt ladattavaa, enemmän laajennusten kanssa.</string>
