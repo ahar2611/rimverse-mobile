@@ -4,7 +4,7 @@
 // cure is a different one for too many corners, too many draws or too many pixels.
 //
 // With the switch every render pass writes the chip's clock before and after itself, and its draws and
-// indices (three for each triangle) are counted. Read back three frames later without waiting. Every ten seconds one line, tag
+// indices (three for each triangle) are counted. Read back three frames later without waiting. Every ten seconds (=5: every five) one line, tag
 // RimDroid/chip: how long the chip was busy a frame, then its passes, the longest first. On tile-based
 // chips (all phones) a pass's corners and pixels are worked on at different times, so neighbouring
 // passes may overlap: the frame's number counts the overlaps once, the passes' own numbers don't.
@@ -47,10 +47,11 @@ static struct {
     long long lineAt;
 } ct = { .open = -1 };
 
+// 0: off, else the seconds between two lines
 static int ct_wanted(void) {
     static int on = -1;
-    if (on < 0) { const char* e = getenv("RIMVERSE_CHIP_TIMES"); on = e && *e && strcmp(e, "0") ? 1 : 0; }
-    return on;
+    if (on < 0) { const char* e = getenv("RIMVERSE_CHIP_TIMES"); on = e ? atoi(e) : 0; if (on == 1) on = 10; }
+    return on > 0 ? on : 0;
 }
 
 // The game's device was made. queueFamily: the one its commands go to.
@@ -182,7 +183,7 @@ static void ct_present(long long now) {
         ct.kind[k].indices += (double)p->indices;
     }
     if (!ct.lineAt) ct.lineAt = now;
-    if (now - ct.lineAt < 10000000000LL) return;
+    if (now - ct.lineAt < ct_wanted() * 1000000000LL) return;
     ct.lineAt = now;
     if (ct.frames) ct_line();
     ct.kinds = 0;
