@@ -105,7 +105,10 @@ class Gog(Check):
             if tag and i == 0:
                 self.shot(tag + "-typing")
         self.sh("input keyevent KEYCODE_ENTER")
-        time.sleep(2)
+        time.sleep(3)
+        if self.sees("Log in now"):   # a slow machine lost the key
+            self.sh("input keyevent KEYCODE_ENTER")
+            time.sleep(3)
 
     def installed(self):
         """The game's own folders in the instance, once it is there."""
@@ -255,17 +258,16 @@ class Gog(Check):
         self.shot_text("none-2-store")
         self.gog.accounts["game"].add(1865538500)
         self.stop()
-        xml = self.app("cat shared_prefs/gog_account.xml", check=False)
-        self.facts.append("     gog_account: " + re.sub(r">[^<]{30,}<", ">...<", xml))
-        self.app("sed -i 's/name=\"checked\" value=\"[0-9]*\"/name=\"checked\" value=\"0\"/' shared_prefs/gog_account.xml", check=False)
-        self.gog.rate = 3 * MB
+        # A look at the shop, as a player does it; what was bought there is here when they come back.
         self.page("store")
-        time.sleep(4)
-        self.shot_text("none-3-bought-biotech")
-        for name in ("pd_s_dl", "pd_s_download", "pd_dl_download"):
-            if self.sees(self.w(name)):
-                self.tap(self.w(name), wait=3)
-                break
+        self.gog.rate = 3 * MB
+        self.tap(self.w("pd_s_get_gog"), wait=22)
+        self.shot_text("none-3-shop")
+        self.start(wait=4)
+        if not self.sees("Biotech"):
+            self.tap(self.w("pd_s_title"), wait=4)
+        self.shot_text("none-3b-bought-biotech")
+        self.tap(self.w("pd_s_download"), wait=3)
         self.shot_text("none-4-downloading")
         self.fact(bool(self.wait_for(lambda: "Biotech" in self.installed(), 90)), "the Store brings Biotech from GOG: %s" % self.installed())
         time.sleep(3)
@@ -282,7 +284,7 @@ class Gog(Check):
         self.wait_for(lambda: self.sees(self.w("pd_s_no_room_title")), 60)
         self.shot_text("room-1")
         self.fact(bool(self.sees(self.w("pd_s_no_room_title"))), "too little room is said before anything is downloaded")
-        self.fact(not any(w.startswith("GET /cdn") for _, w, _ in self.gog.log), "and nothing was downloaded")
+        self.fact(not any(w.startswith("/cdn") for _, w, _ in self.gog.log), "and nothing was downloaded")
         self.gog.claim = 1
         self.tap(self.w("pd_s_retry"))
         self.wait_done("room", list(fakegog.DLC.values()))
@@ -293,7 +295,7 @@ class Gog(Check):
         self.gog.rate = 5 * MB
         since = len(self.gog.log)
         self.sign_in("all")
-        self.wait_for(lambda: any(w.startswith("GET /cdn/1094900565") for _, w, _ in self.gog.log[since:]), 60)
+        self.wait_for(lambda: any(w.startswith("/cdn/1094900565") for _, w, _ in self.gog.log[since:]), 60)
         self.gog.sign_everybody_out()
         self.wait_for(lambda: self.sees(self.w("pd_gog_expired")), 60)
         self.shot_text("expired-1")
@@ -303,7 +305,7 @@ class Gog(Check):
         self.sign_in("all")
         self.gog.rate = 0
         self.wait_done("expired", list(fakegog.DLC.values()))
-        games = [w for _, w, _ in self.gog.log[since:] if w.startswith("GET /cdn/1094900565")]
+        games = [w for _, w, _ in self.gog.log[since:] if w.startswith("/cdn/1094900565")]
         self.fact(len(games) == 1, "the game itself was downloaded once: %s" % games)
         self.gog_log("expired")
 
@@ -314,11 +316,9 @@ class Gog(Check):
         self.tap(self.w("pd_w_gog"))
         time.sleep(4)
         self.shot_text("expired-2-page-offline")
-        self.online(True)
         self.gog.down = False
-        self.sh("input keyevent KEYCODE_HOME"); time.sleep(1)
-        self.start(PAGE, "-f 0x20000000", wait=3)
-        self.fact(bool(self.form()), "back with a connection: GOG's page loads by itself")
+        self.online(True)
+        self.fact(bool(self.form()), "the connection comes back while the page is open: GOG's page loads by itself")
         self.shot("expired-3-page-back")
         self.crashes("expired")
 
