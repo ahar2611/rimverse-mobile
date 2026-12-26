@@ -82,7 +82,8 @@ jobs:
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Set up Android build tools
-        uses: android-actions/setup-android@v3
+        # Not GitHub's own, and this job handles the signed app: one exact commit, so a changed tag can't get in.
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         with:
           packages: build-tools;35.0.0
 
