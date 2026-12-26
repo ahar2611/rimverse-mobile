@@ -353,9 +353,11 @@ internal static class HeapTidy
             burst = 0;
             long since = allocated - allocatedAtShort;
             if (since < ShortNews || now - sweptAt < (since < Rush ? ShortEverySeconds : RushSeconds) || !AwayMemory.Short(out string left)) return;
+            long idle = 0;   // 119 MB while the picture sheets of a first start are made
+            try { idle = DropThreadBuffers(System.Buffers.ArrayPool<byte>.Shared, BindingFlags.Instance | BindingFlags.NonPublic); } catch { }
             StartSweep(now, 0);
             sweepShort = true;
-            Log("the phone has only " + left + " while loading: sweeping");
+            Log("the phone has only " + left + " while loading: sweeping" + (idle > 0 ? ", with " + Mb(idle) + " MB of idle buffers" : ""));
             return;
         }
         if (sweepIndex != 0)
