@@ -339,6 +339,9 @@ internal static class HeapTidy
         GCMemoryInfo g = GC.GetGCMemoryInfo(GCKind.FullBlocking);
         long allocated = GC.GetTotalAllocatedBytes(false);
         long empty = g.FragmentedBytes + Math.Max(0, g.TotalCommittedBytes - g.HeapSizeBytes);
+        // While the phone runs short: what is taken from it by now. A new planet asked for 230 MB after the collection, which the
+        // rule below calls little, and 220 of them stayed taken as long as the planet was looked at (cloud, 2026-12-26).
+        if (AwayMemory.Short(out _)) empty = Math.Max(empty, GC.GetGCMemoryInfo(GCKind.Any).TotalCommittedBytes - g.HeapSizeBytes);
         if (allocatedAtFull < 0 || allocated - allocatedAtFull >= JustDone || empty >= FewHoles) { Tidy(when); return; }
         allocatedAtTidy = allocated;
         Log("not tidied " + when + ": .NET has just done it, " + Mb(g.HeapSizeBytes) + " MB with " + Mb(empty) + " MB empty");
