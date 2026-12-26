@@ -403,39 +403,55 @@ final class ModsPage {
         if (incoming != null) openList(incoming);
         Context app = c.getApplicationContext();
         new Thread(() -> {
-            State s = load(app, gi);
-            host.runOnUiThread(() -> fill(s));
-            WorkshopDownload.get().sweepUnlessRunning(s.dir);
-            // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
-            // (and no mobile data) what it finds starts updating right away.
-            if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
-                List<ModList.Mod> found = ModUpdater.check(app, s.dir);
-                if (found != null) {
-                    boolean auto = ModUpdater.autoUpdate() && !found.isEmpty() && !DataGuard.metered(app);
-                    State again = load(app, gi);
-                    again.votes = s.votes;
-                    host.runOnUiThread(() -> {
-                        if (auto && ModUpdater.update(host, gi, found)) { again.updating = true; followDownload(0); }
-                        fill(again);
-                    });
-                }
+            State s;
+            try {
+                s = load(app, gi);
+            } catch (RuntimeException | Error e) {   // a mod nobody thought of must not close the app
+                host.runOnUiThread(() -> host.pageFailed(this, e));
+                return;
             }
-            // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
-            Map<String, String> names = new java.util.LinkedHashMap<>();
-            for (MissingMods.Entry e : MissingMods.findable(s.missing))
-                if (WorkshopLookup.worthSearching(app, e.packageId)) names.put(e.packageId, e.name);
-            if (!names.isEmpty() && !WorkshopLookup.search(app, names).isEmpty()) {
-                State again = load(app, gi);
-                again.votes = s.votes;
-                host.runOnUiThread(() -> fill(again));
+            host.runOnUiThread(() -> show(s));
+            try {
+                lookFurther(app, gi, s);
+            } catch (RuntimeException | Error e) {   // the list is there, only what is newer about it isn't
+                android.util.Log.e("RimDroid/ModsPage", "the list stays as it is", e);
             }
-            // Phone votes (D5): the kept copy shows at once; a newer one fills in when it arrives.
-            Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
-            if (fresh != null) host.runOnUiThread(() -> { s.votes = fresh; fill(s); });
         }, "rd-mods").start();
     }
 
+    /** Updates, missing mods and votes for a list that already shows. On the network: off the UI thread. */
+    private void lookFurther(Context app, GameInstance gi, State s) {
+        WorkshopDownload.get().sweepUnlessRunning(s.dir);
+        // Workshop updates: Steam is asked at most every few hours (ModUpdater); with auto-update on
+        // (and no mobile data) what it finds starts updating right away.
+        if (s.editable && ModUpdater.due(app, s.dir) && !WorkshopDownload.get().isRunning()) {
+            List<ModList.Mod> found = ModUpdater.check(app, s.dir);
+            if (found != null) {
+                boolean auto = ModUpdater.autoUpdate() && !found.isEmpty() && !DataGuard.metered(app);
+                State again = load(app, gi);
+                again.votes = s.votes;
+                host.runOnUiThread(() -> {
+                    if (auto && ModUpdater.update(host, gi, found)) { again.updating = true; followDownload(0); }
+                    show(again);
+                });
+            }
+        }
+        // Missing mods with no Workshop id: search the Workshop by name; any match turns Find into Download.
+        Map<String, String> names = new java.util.LinkedHashMap<>();
+        for (MissingMods.Entry e : MissingMods.findable(s.missing))
+            if (WorkshopLookup.worthSearching(app, e.packageId)) names.put(e.packageId, e.name);
+        if (!names.isEmpty() && !WorkshopLookup.search(app, names).isEmpty()) {
+            State again = load(app, gi);
+            again.votes = s.votes;
+            host.runOnUiThread(() -> show(again));
+        }
+        // Phone votes (D5): the kept copy shows at once; a newer one fills in when it arrives.
+        Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
+        if (fresh != null) host.runOnUiThread(() -> { s.votes = fresh; show(s); });
+    }
+
     private static State load(Context app, GameInstance gi) {
+        LauncherCrash.pretend(app, "mods-list");
         State s = new State();
         s.dir = new File(gi.getGamePath());
         s.running = InstanceShortcuts.isGameRunning(app);
@@ -541,6 +557,14 @@ final class ModsPage {
             }
         });
         return box;
+    }
+
+    private void show(State s) {
+        try {
+            fill(s);
+        } catch (RuntimeException | Error e) {
+            host.pageFailed(this, e);
+        }
     }
 
     private void fill(State s) {

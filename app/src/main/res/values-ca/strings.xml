@@ -1417,7 +1417,10 @@
     <string name="pd_stop_lost_meta">Què buscaves? Una o dues frases ajuden molt.</string>
     <string name="pd_crash_send">Envia què ha passat</string>
     <string name="pd_crash_send_meta">El registre del joc, els detalls de la fallada i la configuració canviada van al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_crash_send_meta_app">Els detalls de la fallada i la configuració canviada van al nostre Discord; els registres complets, només als desenvolupadors</string>
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>
+    <string name="pd_page_broke">Aquesta pàgina no s\'ha pogut obrir</string>
+    <string name="pd_page_broke_meta">La resta de l\'app continua funcionant.</string>
     <string name="pd_set_phone_votes">Vots de telèfons als mods</string>
     <string name="pd_set_app_shortcuts">Dreceres de la icona de l\'aplicació</string>
     <string name="pd_sc_continue">Continua</string>

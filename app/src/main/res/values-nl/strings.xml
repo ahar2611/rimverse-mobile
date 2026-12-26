@@ -1417,7 +1417,10 @@
     <string name="pd_stop_lost_meta">Wat zocht je? Een regel of twee helpt al veel.</string>
     <string name="pd_crash_send">Versturen wat er gebeurde</string>
     <string name="pd_crash_send_meta">Het spellogboek, de crashdetails en gewijzigde instellingen komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
+    <string name="pd_crash_send_meta_app">De crashdetails en gewijzigde instellingen komen op onze Discord, de volledige logboeken gaan alleen naar de makers</string>
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>
+    <string name="pd_page_broke">Deze pagina kon niet worden geopend</string>
+    <string name="pd_page_broke_meta">De rest van de app werkt nog.</string>
     <string name="pd_set_phone_votes">Telefoonstemmen bij mods</string>
     <string name="pd_set_app_shortcuts">Snelkoppelingen op het app-pictogram</string>
     <string name="pd_sc_continue">Verdergaan</string>

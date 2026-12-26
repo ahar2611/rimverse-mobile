@@ -177,7 +177,10 @@
     <string name="pd_stop_lost_meta">O que você procurava? Uma ou duas linhas ajudam muito.</string>
     <string name="pd_crash_send">Enviar o que aconteceu</string>
     <string name="pd_crash_send_meta">O log do jogo, os detalhes do travamento e as configurações alteradas vão para o nosso Discord; os logs completos, só para os devs</string>
+    <string name="pd_crash_send_meta_app">Os detalhes do travamento e as configurações alteradas vão para o nosso Discord; os logs completos, só para os devs</string>
     <string name="pd_crash_sent">Travamento enviado. Valeu!</string>
+    <string name="pd_page_broke">Não foi possível abrir esta página</string>
+    <string name="pd_page_broke_meta">O resto do app continua funcionando.</string>
     <string name="pd_set_phone_votes">Votos de celulares nos mods</string>
     <string name="pd_set_app_shortcuts">Atalhos do ícone do app</string>
     <string name="pd_sc_continue">Continuar</string>

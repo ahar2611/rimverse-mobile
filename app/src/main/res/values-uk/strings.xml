@@ -1471,7 +1471,10 @@
     <string name="pd_stop_lost_meta">Що не вдалося знайти? Рядок-другий дуже допоможе.</string>
     <string name="pd_crash_send">Надіслати, що сталося</string>
     <string name="pd_crash_send_meta">Журнал гри, подробиці збою та змінені налаштування потраплять у наш Discord, повні журнали — лише розробникам</string>
+    <string name="pd_crash_send_meta_app">Подробиці збою та змінені налаштування потраплять у наш Discord, повні журнали — лише розробникам</string>
     <string name="pd_crash_sent">Збій надіслано. Дякуємо!</string>
+    <string name="pd_page_broke">Не вдалося відкрити цю сторінку</string>
+    <string name="pd_page_broke_meta">Решта застосунку працює.</string>
     <string name="pd_set_phone_votes">Голоси телефонів за моди</string>
     <string name="pd_set_app_shortcuts">Ярлики значка застосунку</string>
     <string name="pd_sc_continue">Продовжити</string>
