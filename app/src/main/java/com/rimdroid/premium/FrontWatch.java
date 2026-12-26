@@ -14,12 +14,14 @@ import java.util.List;
  * picture standing still is written down with what Android said at that moment).
  *
  * <p>Three rules: until a colony is up there is nothing to pause, so the game keeps going whatever has the
- * focus; a touch that reaches the game means the player is looking at it; and a focus the game never got
- * since it came to the front says nothing (an OPPO A38 opens its games panel over every game and keeps
- * the focus there: the colony stood still from its first second until a touch, Dec 26). Else the focus
- * counts in a colony (the shade comes down, the game waits). "In a colony" is true already while the last
- * part of it loads (Dec 23: stopped there under the shade), so the picture must have moved for a few
- * seconds without the loading screen first. Used from the main thread only.
+ * focus; a touch that reaches the game means the player is looking at it; and only a focus the game had in
+ * the colony for a few seconds since it came to the front can be taken away from it. An OPPO A38 opens its
+ * games panel over every game and keeps the focus there: the colony stood still from its first second until
+ * a touch (Dec 26). A panel that comes a moment after the game does must not do that either. Else the focus
+ * counts in a colony (the shade comes down, the game waits). A shade that was down before the colony was up
+ * leaves the picture going; the mod stops the time by itself then (ClrActivity.setCover). "In a colony" is
+ * true already while the last part of it loads (Dec 23: stopped there under the shade), so the picture must
+ * have moved for a few seconds without the loading screen first. Used from the main thread only.
  */
 public final class FrontWatch {
     /** The mod says when a colony is up. A game without it follows the focus again after this long. */
@@ -29,10 +31,12 @@ public final class FrontWatch {
     /** Seconds of moving picture in a colony before it counts as up; the longer one when the mod names no screens. */
     static final int UP_SEC = 5, UP_UNNAMED_SEC = 30;
     static final int KEPT = 6;
+    /** Seconds with the focus in a colony before losing it means something. */
+    static final int HELD_SEC = 3;
 
     private final long createdNs;
     private boolean windowFocus, touched, resumed, surface, colony;
-    private boolean hadFocus;   // at some time since the game came to the front
+    private int heldSec;   // seconds with the focus in this colony since the game came to the front
     private boolean named, loading;   // whether the mod names its screens, and the loading screen is the last one
     private int upSec;
     private int focusLost;
@@ -45,7 +49,7 @@ public final class FrontWatch {
     public FrontWatch(long createdNs) { this.createdNs = createdNs; }
 
     /** What the engine is to be told about its focus. */
-    public boolean draws() { return windowFocus || resumed && surface && (touched || !colony || !hadFocus); }
+    public boolean draws() { return windowFocus || resumed && surface && (touched || !colony || heldSec < HELD_SEC); }
 
     /** The game has a surface to draw on, or no longer. */
     public void surface(boolean on) { surface = on; }
@@ -60,7 +64,6 @@ public final class FrontWatch {
         if (has == windowFocus) return;
         if (!has && resumed) { focusLost++; news = true; }
         windowFocus = has;
-        if (has) hadFocus = true;
         touched = false;
     }
 
@@ -71,7 +74,7 @@ public final class FrontWatch {
     }
 
     public void resumed(boolean on) {
-        if (on && !resumed) hadFocus = windowFocus;
+        if (on && !resumed) heldSec = 0;
         resumed = on;
         if (!on) {
             touched = false;
@@ -90,11 +93,12 @@ public final class FrontWatch {
     public void tick(long now, boolean mod, boolean started, boolean inColony, long frames) {
         boolean moved = frames < 0 || lastFrames < 0 || frames != lastFrames;
         if (!mod) colony = now - createdNs > NO_MOD_NS;
-        else if (!inColony) { colony = false; upSec = 0; }
+        else if (!inColony) { colony = false; upSec = heldSec = 0; }
         else if (!colony) {   // once up it stays up: a save shows the loading screen too
             if (loading) upSec = 0;
             else if (moved && ++upSec >= (named ? UP_SEC : UP_UNNAMED_SEC)) colony = true;
         }
+        if (colony && resumed && windowFocus && heldSec < HELD_SEC) heldSec++;
         if (frames < 0) return;
         lastFrames = frames;
         if (moved) { end("went on"); return; }

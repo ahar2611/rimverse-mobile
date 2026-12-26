@@ -26,7 +26,13 @@ public class FrontWatchTest {
         FrontWatch w = inFront();
         w.screen("map");
         for (int i = 0; i <= FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
+        held(w, FrontWatch.UP_SEC + 1);
         return w;
+    }
+
+    /** The game has the focus for a while, from that second and frame on. */
+    private static void held(FrontWatch w, int from) {
+        for (int i = from; i < from + FrontWatch.HELD_SEC; i++) w.tick(i * S, true, true, true, i);
     }
 
     @Test public void theStartGoesOnWithoutTheFocus() {
@@ -55,15 +61,21 @@ public class FrontWatchTest {
         for (int i = 70; i < 90; i++) w.tick(i * S, true, true, true, 69);
         assertTrue("no new picture yet", w.draws());
         for (int i = 90; i < 90 + FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
-        assertFalse("it is up now, and the shade is down", w.draws());
+        assertTrue("up, but the focus went before that: the mod stops the time, the picture goes on", w.draws());
+        w.focus(true);
+        held(w, 100);
+        w.focus(false);
+        assertFalse("the shade in the colony", w.draws());
     }
 
     @Test public void anOlderModNamesNoScreens() {
         FrontWatch w = inFront();
-        w.focus(false);
         for (int i = 0; i < FrontWatch.UP_UNNAMED_SEC - 1; i++) w.tick(i * S, true, true, true, i);
-        assertTrue(w.draws());
-        w.tick(40 * S, true, true, true, 40);
+        w.focus(false);
+        assertTrue("may still be loading", w.draws());
+        w.focus(true);
+        held(w, 40);
+        w.focus(false);
         assertFalse(w.draws());
     }
 
@@ -104,6 +116,7 @@ public class FrontWatchTest {
         for (int i = 0; i <= FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
         assertTrue("up, and nothing was pulled over it", w.draws());
         w.focus(true);    // the panel closes
+        held(w, 10);
         w.focus(false);   // the shade, later
         assertFalse(w.draws());
     }
@@ -120,8 +133,25 @@ public class FrontWatchTest {
         assertTrue("what lies over it now was there first", w.draws());
         w.focus(true);
         assertTrue(w.draws());
+        held(w, 30);
         w.focus(false);
         assertFalse(w.draws());
+    }
+
+    @Test public void aPanelRightAfterTheGameCameDoesNotStopIt() {
+        FrontWatch w = inFront();   // the focus was there for a moment
+        w.focus(false);
+        w.screen("map");
+        for (int i = 0; i <= FrontWatch.UP_SEC; i++) w.tick(i * S, true, true, true, i);
+        assertTrue("at the start", w.draws());
+        w = inColony();
+        w.resumed(false);
+        w.focus(false);
+        w.resumed(true);
+        w.focus(true);
+        w.tick(20 * S, true, true, true, 20);
+        w.focus(false);
+        assertTrue("on coming back", w.draws());
     }
 
     @Test public void awayNothingDraws() {
@@ -140,10 +170,12 @@ public class FrontWatchTest {
 
     @Test public void withoutTheModTheFocusCountsAfterTenMinutes() {
         FrontWatch w = inFront();
-        w.focus(false);
         w.tick(300 * S, false, false, false, 10);
+        w.focus(false);
         assertTrue(w.draws());
-        w.tick(601 * S, false, false, false, 11);
+        w.focus(true);
+        for (int i = 0; i < FrontWatch.HELD_SEC; i++) w.tick((601 + i) * S, false, false, false, 11 + i);
+        w.focus(false);
         assertFalse(w.draws());
     }
 
