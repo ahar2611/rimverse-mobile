@@ -1822,7 +1822,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
         if (leaveSave != null) leaveSave.close();
         leaving.settle();   // a stop still under way must not come in after the end
-        toGame.settle(100);
+        if (!toGame.settle(100)) toGame.drop();
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;
         super.onDestroy();
