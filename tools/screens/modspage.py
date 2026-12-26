@@ -134,7 +134,8 @@ class Page(Check):
                     break
             time.sleep(12)
             self.fact("%s: the game's process is %s, in front %s" % (tag, self.sh("pidof %s:clr" % PKG, check=False) or "NOT there", self.front()))
-        self.start(wait=9)
+        # Opening the app over a running game only brings the game back: there the launcher gets a task of its own.
+        self.start(extras="-f 0x18000000" if kind == "behind" else "", wait=9)
         for _ in range(3):
             if not self.sheets():
                 break
