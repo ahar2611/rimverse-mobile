@@ -967,6 +967,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // .NET from building those into other code (tools/rimworld17/clrhooks/SmallMethods.cs). In the cache folder,
             // without it one start is a little longer. RIMVERSE_SMALL_METHODS=0 in the environment field turns it off.
             android.system.Os.setenv("RIMVERSE_SMALL_METHODS", new java.io.File(getCacheDir(), "small-methods.txt").getPath(), true);
+            // Harmony gets ready while the engine starts, when the mods are the same as last time (EarlyHarmony.cs): its
+            // file and the mod list of the last start are kept here, one note per folder with a mod list (a light start
+            // has its own). 0 turns it off.
+            android.system.Os.setenv("RIMVERSE_EARLY_HARMONY", new File(getCacheDir(), "early-harmony-"
+                    + Integer.toHexString(gi.getConfigDataDir().getPath().hashCode()) + ".txt").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
