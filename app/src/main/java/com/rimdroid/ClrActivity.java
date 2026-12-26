@@ -1392,7 +1392,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState();
         Log.i(TAG, line);
         memoryFileLine(line);
+        // Rimverse Test only: once a minute also what that memory is made of. On a thread of its own, it takes a while.
+        if (BuildConfig.TEST_APP && (memoryMaps++ & 1) == 1) {
+            Thread t = new Thread(() -> {
+                String map = com.rimdroid.premium.MemoryMap.read();
+                if (map == null) return;
+                Log.i(TAG, map);
+                memoryFileLine(map);
+            }, "memory map");
+            t.setPriority(Thread.MIN_PRIORITY);
+            t.start();
+        }
     }
+
+    private int memoryMaps;
 
     // Some makers' memory managers end the largest app when the phone's swap runs low, with RAM still free
     // (three such kills on a nubia NX711J, Dec 22 2026, are a possible case). So the line also says how much swap
