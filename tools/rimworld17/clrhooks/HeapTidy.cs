@@ -88,7 +88,7 @@ internal static class HeapTidy
 
     static int started;
     static Assembly game;
-    static FieldInfo currentEvent, eventQueue, whenFinished;
+    static FieldInfo currentEvent, eventQueue, whenFinished, colony;
     static bool tidy;
     static long allocatedAtTidy, heldMs = long.MaxValue;
 
@@ -119,6 +119,18 @@ internal static class HeapTidy
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
+
+    // The colony on screen is another one than after the last load, or there is none any more: the old one is what lies around now, 700 MB
+    // of a small colony, also where that took no three seconds.
+    static bool OtherColony()
+    {
+        object now = colony?.GetValue(null), before = null;
+        lastColony?.TryGetTarget(out before);
+        if (now == before) return false;
+        lastColony = now == null ? null : new WeakReference<object>(now);
+        return true;
+    }
+    static WeakReference<object> lastColony;
 
     // The game's queue of loads: something runs now, waits, or still has its closing steps to do.
     static bool Loading()
@@ -193,6 +205,7 @@ internal static class HeapTidy
     {
         const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         Type handler = game.GetType("Verse.LongEventHandler");
+        colony = game.GetType("Verse.Current")?.GetField("gameInt", any);
         currentEvent = handler?.GetField("currentEvent", any);
         eventQueue = handler?.GetField("eventQueue", any);
         whenFinished = handler?.GetField("toExecuteWhenFinished", any);
@@ -231,7 +244,7 @@ internal static class HeapTidy
                 {
                     double took = now - loadingSince;
                     loadingSince = -1;
-                    if (took < MinLoadSeconds) continue;
+                    if (!OtherColony() && took < MinLoadSeconds) continue;
                     AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
                     GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
                     if (full.Index > 0) heldMs = Held(full);
