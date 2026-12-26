@@ -223,7 +223,7 @@
     <string name="pd_w_gog">Continuar con GOG</string>
     <string name="pd_gog_note_auto">Inicia sesión una vez. RimWorld y tus expansiones se descargan después por sí solos.</string>
     <string name="pd_gog_other">Google, Discord u otra cuenta</string>
-    <string name="pd_gog_browser">¿Tu cuenta de GOG está vinculada a Google, Discord, Steam o Apple? Entonces inicia sesión en la página de GOG en tu navegador. Después la página puede quedarse vacía: toca «Volver a Rimverse» abajo.</string>
+    <string name="pd_gog_browser">¿Tu cuenta de GOG está vinculada a Google, Discord, Steam o Xbox? Entonces inicia sesión en la página de GOG en tu navegador. Después la página puede quedarse vacía: toca «Volver a Rimverse» abajo.</string>
     <string name="pd_gog_open_browser">Abrir el navegador</string>
     <string name="pd_gog_tab_back">Volver a Rimverse</string>
     <string name="pd_gog_early_title">Aún no has iniciado sesión</string>

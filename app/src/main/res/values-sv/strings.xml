@@ -1133,7 +1133,7 @@
     <string name="pd_w_gog">Fortsätt med GOG</string>
     <string name="pd_gog_note_auto">Logga in en gång. RimWorld och dina expansioner laddas sedan ner av sig själva.</string>
     <string name="pd_gog_other">Google, Discord eller ett annat konto</string>
-    <string name="pd_gog_browser">Är ditt GOG-konto kopplat till Google, Discord, Steam eller Apple? Logga då in på GOG:s sida i din webbläsare. Sidan kan vara tom efteråt: tryck på ”Tillbaka till Rimverse” längst ner.</string>
+    <string name="pd_gog_browser">Är ditt GOG-konto kopplat till Google, Discord, Steam eller Xbox? Logga då in på GOG:s sida i din webbläsare. Sidan kan vara tom efteråt: tryck på ”Tillbaka till Rimverse” längst ner.</string>
     <string name="pd_gog_open_browser">Öppna webbläsaren</string>
     <string name="pd_gog_tab_back">Tillbaka till Rimverse</string>
     <string name="pd_gog_early_title">Inte inloggad än</string>

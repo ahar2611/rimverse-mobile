@@ -208,7 +208,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                 sessionRejected = e instanceof GogAuth.SignedOut;
                 // Nothing can come of this account: the next try starts at GOG's page, for another one.
                 if (noGame) GogAuth.signOut();
-                fail(e instanceof GogInstall.NoRoom ? NO_ROOM + ((GogInstall.NoRoom) e).free : String.valueOf(e));
+                fail(e instanceof GogInstall.NoRoom ? NO_ROOM + ((GogInstall.NoRoom) e).free + "/" + ((GogInstall.NoRoom) e).needed : String.valueOf(e));
             }
         }, "rd-premium-gog").start();
     }
@@ -391,7 +391,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             notifyView();
             Context c = app;
             if (c != null) DownloadKeepAliveService.progress(c, c.getString(com.rimdroid.R.string.pd_dl_game),
-                    clamped, PdUi.timeLeft(c, etaMillis));
+                    clamped, clamped == 100 ? null : PdUi.timeLeft(c, etaMillis));
         }
     }
 
@@ -478,7 +478,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     /** Room a first download needs at the least: the game (about 1 GB) and some to spare.
      *  Owned expansions add to it; those are only known once Steam has answered. */
     static final long SETUP_ROOM = 1_300_000_000L;
-    /** An error that starts with this means the phone ran out of room (free bytes follow). */
+    /** An error that starts with this means the phone ran out of room (free bytes follow, and "/" with the needed ones when known). */
     public static final String NO_ROOM = "No room: ";
     /** An error that starts with this means the picked game is older than RimWorld 1.7 (its version follows). */
     public static final String OLD_GAME = "Old game: ";

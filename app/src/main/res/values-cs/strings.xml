@@ -1181,7 +1181,7 @@
     <string name="pd_w_gog">Pokračovat přes GOG</string>
     <string name="pd_gog_note_auto">Přihlas se jednou. RimWorld i tvoje rozšíření se pak stáhnou samy.</string>
     <string name="pd_gog_other">Google, Discord nebo jiný účet</string>
-    <string name="pd_gog_browser">Máš účet GOG propojený s Googlem, Discordem, Steamem nebo Applem? Pak se přihlas na stránce GOG ve svém prohlížeči. Stránka potom může zůstat prázdná: klepni dole na „Zpět do Rimverse“.</string>
+    <string name="pd_gog_browser">Máš účet GOG propojený s Googlem, Discordem, Steamem nebo Xboxem? Pak se přihlas na stránce GOG ve svém prohlížeči. Stránka potom může zůstat prázdná: klepni dole na „Zpět do Rimverse“.</string>
     <string name="pd_gog_open_browser">Otevřít prohlížeč</string>
     <string name="pd_gog_tab_back">Zpět do Rimverse</string>
     <string name="pd_gog_early_title">Ještě nejsi přihlášený</string>

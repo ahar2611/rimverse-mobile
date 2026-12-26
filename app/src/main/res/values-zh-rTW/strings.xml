@@ -1139,7 +1139,7 @@
     <string name="pd_w_gog">透過 GOG 繼續</string>
     <string name="pd_gog_note_auto">只要登入一次，RimWorld 和你的擴充內容就會自動下載。</string>
     <string name="pd_gog_other">Google、Discord 或其他帳號</string>
-    <string name="pd_gog_browser">你的 GOG 帳號連結了 Google、Discord、Steam 或 Apple 嗎？那就在瀏覽器裡的 GOG 頁面登入。之後頁面可能是空白的：點按底部的「返回 Rimverse」。</string>
+    <string name="pd_gog_browser">你的 GOG 帳號連結了 Google、Discord、Steam 或 Xbox 嗎？那就在瀏覽器裡的 GOG 頁面登入。之後頁面可能是空白的：點按底部的「返回 Rimverse」。</string>
     <string name="pd_gog_open_browser">開啟瀏覽器</string>
     <string name="pd_gog_tab_back">返回 Rimverse</string>
     <string name="pd_gog_early_title">還沒有登入</string>

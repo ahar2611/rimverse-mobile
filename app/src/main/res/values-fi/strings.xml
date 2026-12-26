@@ -1133,7 +1133,7 @@
     <string name="pd_w_gog">Jatka GOG:lla</string>
     <string name="pd_gog_note_auto">Kirjaudu kerran. RimWorld ja laajennuksesi latautuvat sitten itsestään.</string>
     <string name="pd_gog_other">Google, Discord tai muu tili</string>
-    <string name="pd_gog_browser">Onko GOG-tilisi yhdistetty Googleen, Discordiin, Steamiin tai Appleen? Kirjaudu silloin GOG:n sivulla selaimessasi. Sivu voi jäädä sen jälkeen tyhjäksi: napauta alhaalta ”Takaisin Rimverseen”.</string>
+    <string name="pd_gog_browser">Onko GOG-tilisi yhdistetty Googleen, Discordiin, Steamiin tai Xboxiin? Kirjaudu silloin GOG:n sivulla selaimessasi. Sivu voi jäädä sen jälkeen tyhjäksi: napauta alhaalta ”Takaisin Rimverseen”.</string>
     <string name="pd_gog_open_browser">Avaa selain</string>
     <string name="pd_gog_tab_back">Takaisin Rimverseen</string>
     <string name="pd_gog_early_title">Et ole vielä kirjautunut</string>

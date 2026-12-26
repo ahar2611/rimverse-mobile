@@ -88,6 +88,25 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         return out;
     }
 
+    /** The shop was opened: what is bought there shows up here soon after, not at the next read half a day later. */
+    static void shopOpened(Context c) {
+        prefs(c).edit().putLong("shop", System.currentTimeMillis()).apply();
+    }
+
+    private static final long SHOPPING = 60L * 60 * 1000, CHECK_SHOPPING = 20L * 1000;
+
+    static final class Due {   // its own class: a unit test has no main thread for the one around it
+        /** Whether a list read at {@code last} is too old now, with the shop opened at {@code shop} (0 = never). */
+        static boolean due(long now, long last, long shop) {
+            boolean shopping = now >= shop && now - shop < SHOPPING;
+            return now < last || now - last >= (shopping ? CHECK_SHOPPING : CHECK_EVERY);
+        }
+    }
+
+    private static boolean due(Context c, long last) {
+        return Due.due(System.currentTimeMillis(), last, prefs(c).getLong("shop", 0L));
+    }
+
     /** Reads the account's expansions again when the last read is old (or from another account). */
     synchronized void checkIfDue(Context context) {
         app = context.getApplicationContext();
@@ -97,7 +116,7 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         if (account == null) return;
         SharedPreferences p = prefs(app);
         boolean sameAccount = account.accountName.equals(p.getString("account", null));
-        if (sameAccount && System.currentTimeMillis() - p.getLong("checked", 0L) < CHECK_EVERY) return;
+        if (sameAccount && !due(app, p.getLong("checked", 0L))) return;
         checking = true;
         checkRun = true;
         SteamDownloadSpike s = SteamDownloadSpike.forDlc(null, null, Collections.emptyList(),
@@ -111,7 +130,7 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
 
     private void checkGogIfDue() {
         Context c = app;
-        if (checkingGog || !GogAuth.isSignedIn() || System.currentTimeMillis() - GogApi.expansionsRead(c) < CHECK_EVERY) return;
+        if (checkingGog || !GogAuth.isSignedIn() || !due(c, GogApi.expansionsRead(c))) return;
         checkingGog = true;
         new Thread(() -> {
             try {
