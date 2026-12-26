@@ -108,6 +108,10 @@ final class Sheet {
     Sheet contentBelow(View v) { this.content = v; this.below = true; return this; }
     private boolean below;
 
+    /** Own content under what scrolls, where a question has its buttons: it stays in sight. */
+    Sheet footer(View v) { this.footer = v; return this; }
+    private View footer;
+
     /** Runs once when the sheet goes away, however it was closed (after any button's own action). */
     Sheet onClose(Runnable r) { this.onClose = r; return this; }
     private Runnable onClose;
@@ -351,6 +355,12 @@ final class Sheet {
             int max = room(a, tall);
             // Weighted: with little room (the keyboard is up) this part gives way, never the buttons.
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
+        }
+
+        if (footer != null) {
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2);
+            fl.topMargin = card.getChildCount() > 1 || headed ? dp(14) : 0;
+            card.addView(footer, fl);
         }
 
         int screen = a.getResources().getDisplayMetrics().widthPixels;

@@ -130,6 +130,7 @@ static int g_safe_left = 0, g_safe_top = 0, g_safe_right = 0, g_safe_bottom = 0;
 // pixels from the top left; w or h 0 = no cutout on that side.
 static int g_cutout[4][4];
 static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
+static uint64_t g_saves_begun = 0;   // saves the mod said it begins (rd_clr_set_game_state)
 
 // Bridge version handshake (B1). The app's side: 2 = haptic kinds 3-6, battery/thermal, share;
 // 3 = haptic kinds 7-14 (Select, Success, Error, Warning, Light, Medium, Heavy, Soft);
@@ -380,6 +381,7 @@ __attribute__((visibility("default"))) void rd_clr_memory_line(const char* text)
 __attribute__((visibility("default"))) void rd_clr_set_game_state(int speed, int saving) {
     pthread_mutex_lock(&g_bridge_lock);
     g_game_speed = speed < 0 ? -1 : speed > 4 ? 4 : speed;
+    if (saving && g_saving != 1) { g_saves_begun++; pthread_cond_broadcast(&g_save_cond); }
     g_saving = saving ? 1 : 0;
     pthread_mutex_unlock(&g_bridge_lock);
 }
@@ -711,10 +713,19 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCutoutRect(JNIEnv*
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// rd_clr_save_pending for the launcher's side.
+JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeSavePending(JNIEnv* env, jclass clazz) {
+    (void)env; (void)clazz;
+    return rd_clr_save_pending();
+}
+
+// Asks the mod for the save on leaving and waits until it has begun, or was answered without one. Not
+// for its end: the engine runs no frames once it is told to pause, so the save has to come first, but
+// from its first moment on it holds the game's thread and whatever the engine is told waits behind it.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv* env, jclass clazz, jint timeoutMs) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
-    uint64_t target = ++g_save_gen;
+    uint64_t target = ++g_save_gen, begun = g_saves_begun;
     push_action_locked(2);   // ACTION_AUTOSAVE
     if (timeoutMs > 0) {
         struct timespec ts;
@@ -722,7 +733,7 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv
         ts.tv_sec += timeoutMs / 1000;
         ts.tv_nsec += (long)(timeoutMs % 1000) * 1000000L;
         if (ts.tv_nsec >= 1000000000L) { ts.tv_sec += 1; ts.tv_nsec -= 1000000000L; }
-        while (g_save_ack_gen < target) {
+        while (g_save_ack_gen < target && g_saves_begun == begun) {
             int rc = pthread_cond_timedwait(&g_save_cond, &g_bridge_lock, &ts);
             if (rc == ETIMEDOUT) break;
         }

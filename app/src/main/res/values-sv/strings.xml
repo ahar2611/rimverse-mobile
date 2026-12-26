@@ -574,7 +574,7 @@
     <string name="pd_gu_beta_note">Om något går sönder, rapportera det från Inställningar. Alla andra stannar på %1$s tills betaspelarna bekräftar den här.</string>
     <string name="pd_gu_pill_progress">Uppdaterar RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Lägger RimWorld på plats</string>
-    <string name="pd_gu_pill_failed">Speluppdateringen stoppades</string>
+    <string name="pd_gu_pill_failed">Uppdateringen stoppades</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Testad med Rimverse. Några hundra MB att ladda ner, mer med expansioner.</string>
     <string name="pd_gu_have">Du har %1$s nu.</string>

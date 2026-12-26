@@ -28,7 +28,7 @@
     <string name="pd_gu_beta_note">Если что-то сломается, сообщи об этом из Настроек. Остальные остаются на %1$s, пока бета-игроки не подтвердят эту версию.</string>
     <string name="pd_gu_pill_progress">Обновляем RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Устанавливаем RimWorld</string>
-    <string name="pd_gu_pill_failed">Обновление игры остановилось</string>
+    <string name="pd_gu_pill_failed">Обновление остановилось</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Проверена с Rimverse. Скачать нужно несколько сотен МБ, с дополнениями больше.</string>
     <string name="pd_gu_have">Сейчас у тебя %1$s.</string>
