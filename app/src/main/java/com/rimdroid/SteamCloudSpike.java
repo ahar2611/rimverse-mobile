@@ -682,6 +682,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                         // Both sides now hold this exact content — record it, so a later deletion
                         // here can be told apart from a file that was never ours.
                         state.remember(f.getName(), hex(sha));
+                        state.save();
                         progress("Sent: " + f.getName());
                     }
                     else { failed++; progress("FAILED " + f.getName() + " (sent=" + sent + " committed=" + committed + ")"); }
@@ -703,7 +704,8 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             }
             // Deleted ones leave the record, so nothing tries again; a refused one stays on it.
             for (String p : deleted) state.forget(baseName(p));
-            state.save();
+            // Cancelled: the next sync may already have written what it knows, and that is newer.
+            if (!cancelled) state.save();
             enumerationCompleted = true;
             done("Send complete: " + ok + " uploaded"
                     + (toDelete.isEmpty() ? "" : (", " + deleted.size() + " of " + toDelete.size() + " removed from the cloud"))

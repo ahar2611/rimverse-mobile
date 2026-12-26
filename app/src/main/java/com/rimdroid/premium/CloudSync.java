@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.rimdroid.CloudPull;
 import com.rimdroid.CloudSyncState;
+import com.rimdroid.InstanceShortcuts;
 import com.rimdroid.LauncherPreferences;
 import com.rimdroid.SteamCloudSpike;
 import com.rimdroid.SteamDownloadSpike;
@@ -41,10 +42,22 @@ public final class CloudSync {
         boolean unsafe;          // a version could not be kept: nothing may be sent up
         int kept;                // versions that lost and were kept in the backups
         int removed;             // saves deleted from the cloud elsewhere, moved to Backups here
+        boolean stopped;         // a game started meanwhile: the sync after that game does it all
         private CloudPull pulled;   // what the pull has seen: the push replaces nothing else
     }
 
+    private static final SyncTurn TURN = new SyncTurn();
+
     private CloudSync() { }
+
+    /**
+     * Every start of a game says so here first, synced or not: a sync that still runs ends at its next step. The
+     * answer goes to {@link #pull}.
+     */
+    public static int gameStarts() { return TURN.gameStarts(); }
+
+    /** For {@link #sync}: taken when it is decided, so that a game starting right after it still counts. */
+    static int turn() { return TURN.now(); }
 
     /** Signed in, switched on, and online (offline, Play must not wait for a sync that can't run). */
     static boolean enabled(Context c) {
@@ -111,24 +124,42 @@ public final class CloudSync {
 
     /**
      * Bring the cloud's newer saves down. Gives up (keeping everything as it was) once nothing has
-     * moved for {@code idleMs}, or after {@code maxMs} in all.
+     * moved for {@code idleMs}, or after {@code maxMs} in all, the wait for a sync that still ends
+     * among it. {@code turn} is what {@link #gameStarts} gave.
      */
-    static Result pull(Context context, GameInstance gi, long idleMs, long maxMs) {
+    static Result pull(Context context, GameInstance gi, int turn, long idleMs, long maxMs) {
+        long until = System.nanoTime() + maxMs * 1_000_000L;
+        try {
+            if (!TURN.enter(turn, maxMs)) return new Result();
+        } catch (InterruptedException e) {
+            return new Result();
+        }
+        try {
+            return bring(context, gi, turn, idleMs, (until - System.nanoTime()) / 1_000_000L);
+        } finally {
+            TURN.leave();
+        }
+    }
+
+    private static Result bring(Context context, GameInstance gi, int turn, long idleMs, long maxMs) {
         Result r = new Result();
+        File all = new File(context.getCacheDir(), "cloud_sync");
         try {
             if (gi == null || !enabled(context)) return r;
             SteamAccount acc = SteamAccount.load(context);
             if (acc == null) return r;
             File saves = SaveFiles.savesDir(gi);
-            File temp = new File(context.getCacheDir(), "cloud_sync/" + gi.getName());
+            // A folder of its own: a download that was cut off may still write for a moment.
+            clear(all);
+            File temp = new File(all, Long.toString(System.nanoTime()));
             AtomicBoolean rejected = new AtomicBoolean();
             AtomicBoolean ok = new AtomicBoolean();
             java.util.List<String> same = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
             SteamCloudSpike spike = SteamCloudSpike.forPull(null, null, APP_ID, temp, saves,
                     listener(rejected, ok, null, "Downloaded", same)).withSession(acc.accountName, acc.refreshToken);
-            run(spike, idleMs, maxMs);
+            run(spike, turn, idleMs, maxMs);
             if (rejected.get()) return rejected(context, r);
-            if (!ok.get()) return r;
+            if (!ok.get() || TURN.over(turn)) return r;
 
             CloudSyncState state = CloudSyncState.load(gi.getName());
             // Deleted from the cloud elsewhere (the PC, or Delete everywhere on another phone): a
@@ -217,21 +248,49 @@ public final class CloudSync {
             Log.i(TAG, "pull: " + r.moved + " save(s) from the cloud into " + gi.getName());
         } catch (Throwable t) {
             Log.w(TAG, "pull skipped", t);
+        } finally {
+            clear(all);
         }
         return r;
+    }
+
+    private static void clear(File dir) {
+        File[] in = dir.listFiles();
+        if (in == null) return;
+        for (File f : in) {
+            if (f.isDirectory()) clear(f);
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
     }
 
     /**
      * After a game: first the pull (so every cloud version that would be replaced is kept here),
      * then this phone's newer saves go up. Nothing is sent unless the pull went through cleanly.
+     * {@code turn} is what {@link #turn} gave.
      */
-    static Result sync(Context context, GameInstance gi, long idleMs, long maxMs) {
-        Result in = pull(context, gi, idleMs, maxMs);
-        if (in.rejected || !in.ran || in.unsafe) return in;
-        Result out = push(context, gi, idleMs, maxMs, in.pulled);
-        out.kept += in.kept;
-        out.removed += in.removed;
-        return out;
+    static Result sync(Context context, GameInstance gi, int turn, long idleMs, long maxMs) {
+        Result r = new Result();
+        boolean playing = false;
+        try {
+            if (TURN.enter(turn, maxMs)) {
+                try {
+                    // It may have waited for the pull of a game that is open by now.
+                    playing = InstanceShortcuts.isGameRunning(context);
+                    if (!playing) r = bring(context, gi, turn, idleMs, maxMs);
+                    if (!r.rejected && r.ran && !r.unsafe && !TURN.over(turn)) {
+                        Result in = r;
+                        r = push(context, gi, turn, idleMs, maxMs, in.pulled);
+                        r.kept += in.kept;
+                        r.removed += in.removed;
+                    }
+                } finally {
+                    TURN.leave();
+                }
+            }
+        } catch (InterruptedException ignored) { }
+        r.stopped = playing || TURN.over(turn);
+        return r;
     }
 
     private static void remember(CloudSyncState state, File f) {
@@ -240,7 +299,7 @@ public final class CloudSync {
     }
 
     /** Send this phone's newer saves up. Only through {@link #sync}, which keeps the cloud's first. */
-    private static Result push(Context context, GameInstance gi, long idleMs, long maxMs, CloudPull pulled) {
+    private static Result push(Context context, GameInstance gi, int turn, long idleMs, long maxMs, CloudPull pulled) {
         Result r = new Result();
         try {
             if (gi == null || !enabled(context)) return r;
@@ -253,7 +312,7 @@ public final class CloudSync {
             SteamCloudSpike spike = SteamCloudSpike.forPush(null, null, APP_ID, gi.getName(),
                     listener(rejected, ok, sent, "Sent: ", null)).withSession(acc.accountName, acc.refreshToken)
                     .autoSync(pulled);
-            run(spike, idleMs, maxMs);
+            run(spike, turn, idleMs, maxMs);
             if (rejected.get()) return rejected(context, r);
             if (!ok.get()) return r;
             r.moved = sent.get();
@@ -359,6 +418,11 @@ public final class CloudSync {
      * nothing has happened for {@code idleMs} (no step, no bytes), or after {@code maxMs} in all.
      */
     private static void run(SteamCloudSpike spike, long idleMs, long maxMs) throws InterruptedException {
+        run(spike, null, idleMs, maxMs);
+    }
+
+    /** The same, and it is also cancelled once {@code turn} is over. */
+    private static void run(SteamCloudSpike spike, Integer turn, long idleMs, long maxMs) throws InterruptedException {
         CountDownLatch end = new CountDownLatch(1);
         Thread t = new Thread(() -> {
             try { spike.run(); } finally { end.countDown(); }
@@ -368,8 +432,9 @@ public final class CloudSync {
         while (!end.await(500, TimeUnit.MILLISECONDS)) {
             long now = System.currentTimeMillis();
             boolean stalled = now - Math.max(start, spike.lastActivity()) > idleMs;
-            if (stalled || now - start > maxMs) {
-                Log.i(TAG, "Steam Cloud " + (stalled ? "stopped moving" : "took too long") + ": skipped");
+            boolean over = turn != null && TURN.over(turn);
+            if (stalled || over || now - start > maxMs) {
+                Log.i(TAG, "Steam Cloud " + (over ? "sync ends, a game starts" : stalled ? "stopped moving: skipped" : "took too long: skipped"));
                 spike.cancel();
                 end.await(5, TimeUnit.SECONDS);
                 return;

@@ -1362,6 +1362,7 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         launching = true;
+        int turn = CloudSync.gameStarts();   // the sync after the last game ends now, if it still runs
         boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
         // Play turns into the start's progress pill; the game's cover carries on from it.
         morph = PlayMorph.start(this, cloud);
@@ -1374,15 +1375,15 @@ public class PremiumActivity extends AppCompatActivity {
             // If Steam stops answering for 15 s (or after 85 s in all), play what is here: the mod waits up to
             // 90 s. A save put in place after that would lie under a colony that is already being played from
             // the old one, and the next save would go over it. The sync after the game brings the rest.
-            SavesGate.open(app);
+            int gate = SavesGate.open(app);
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {
                 try {
-                    CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 85_000);
+                    CloudSync.Result r = CloudSync.pull(app, gi, turn, 15_000, 85_000);
                     if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
                 } finally {
-                    SavesGate.close(app);
+                    SavesGate.close(app, gate);
                 }
             }, "rd-cloud-pull");
             pull.start();
@@ -1925,9 +1926,11 @@ public class PremiumActivity extends AppCompatActivity {
         sp.edit().remove(KEY_PUSH_PENDING).apply();
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null || !name.equals(gi.getName())) return;
+        int turn = CloudSync.turn();
         new Thread(() -> {
-            // Runs as long as saves keep moving; gives up after 30 s without progress.
-            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, 30_000, 15 * 60_000);
+            // Runs as long as saves keep moving; gives up after 30 s without progress, or when a game starts.
+            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, turn, 30_000, 15 * 60_000);
+            if (r.stopped && !sp.contains(KEY_PUSH_PENDING)) sp.edit().putString(KEY_PUSH_PENDING, name).apply();
             ui.post(() -> {
                 if (isFinishing()) return;
                 if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
