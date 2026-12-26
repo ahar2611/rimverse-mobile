@@ -48,6 +48,9 @@ public final class Tricks {
     /** Closing the .NET heap's holes after loads and in the background (clrhooks/HeapTidy.cs). */
     public static final String HEAP_TIDY = "heaptidy";
 
+    /** What .NET measured about the game's code, kept for the next start ({@link KeptProfile}). */
+    public static final String KEPT_PROFILE = "keptprofile";
+
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
     static {
@@ -59,6 +62,7 @@ public final class Tricks {
         ENV.put(SOUNDS, "RIMVERSE_MAPPED_SOUNDS");
         ENV.put(POOLS, "RIMVERSE_POOL_GROW");
         ENV.put(HEAP_TIDY, "RIMVERSE_HEAP_TIDY");
+        ENV.put(KEPT_PROFILE, "RIMVERSE_KEEP_PROFILE");
     }
 
     private Tricks() {}

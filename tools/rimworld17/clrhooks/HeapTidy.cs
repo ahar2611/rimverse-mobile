@@ -94,6 +94,7 @@ internal static class HeapTidy
         game = gameAssembly;
         tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
         sweep = tidy && Environment.GetEnvironmentVariable("RIMVERSE_HEAP_SWEEP") != "0";
+        KeptProfile.Start();
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
@@ -166,6 +167,7 @@ internal static class HeapTidy
             {
                 double now = clock.Elapsed.TotalSeconds;
                 if (now >= nextLine) { nextLine = now + 30; Line(); }
+                KeptProfile.Poll(now, bound && Loading());
                 if (!tidy) { Thread.Sleep(1000); continue; }
 
                 bool loading = bound && Loading();
