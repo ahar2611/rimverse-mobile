@@ -13,6 +13,8 @@ import android.util.Log;
 
 import com.rimdroid.AppStorage;
 import com.rimdroid.DownloadKeepAliveService;
+import com.rimdroid.GogAuth;
+import com.rimdroid.GogInstall;
 import com.rimdroid.InstallerService;
 import com.rimdroid.SteamDownloadSpike;
 
@@ -23,8 +25,8 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Getting RimWorld ready, start to finish, with nothing to pick: sign in (password with Steam app
- * approval, or a stored session), download the game together with every owned expansion straight
- * into the app's storage, then install it as an instance. One run at a time; it outlives the screen
+ * approval, GOG's own page, or a stored session of either), download the game together with every
+ * owned expansion straight into the app's storage, then install it as an instance. One run at a time; it outlives the screen
  * (a foreground service keeps the process alive), and the screen re-attaches to watch it.
  */
 public final class PremiumSetup implements SteamDownloadSpike.Listener {
@@ -118,16 +120,17 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
      *  (or when Steam's current build was taken instead). */
     public String buildVersion() { return buildVersion; }
 
-    private synchronized void start(Context context, SteamDownloadSpike dl, Phase first) {
-        if (isRunning()) return;
+    /** A new setup: nothing of the last one is left. {@code from}: SetupReport's word for where the game comes from. */
+    private void begin(Context context, String from) {
         app = context.getApplicationContext();
-        fromFile = false;
-        source = SetupReport.STEAM;
+        source = from;
         // A copy installed beside an existing game must not take over Home's Play.
         previousLast = HomeModel.hasGame()
                 ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
         error = null;
         sessionRejected = false;
+        noGame = false;
+        waiting = false;
         percent = 0;
         etaMillis = -1;
         percentStartAt = 0;
@@ -135,16 +138,31 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         expansionFractions.clear();
         expansions.clear();
         buildVersion = null;
+    }
+
+    private void keepAlive(int text) {
+        try {
+            DownloadKeepAliveService.start(app, app.getString(text));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "keep-alive refused", e);
+        }
+    }
+
+    private static File home() { return new File(AppStorage.requireSingleton().getHomePath()); }
+
+    private synchronized void start(Context context, SteamDownloadSpike dl, Phase first) {
+        if (isRunning()) return;
+        begin(context, SetupReport.STEAM);
         // The build tested with Rimverse (GameBuilds), not whatever Steam serves today.
         active = dl.directInstall(true).knownGoodBuild(true);
         // The game alone is about 1 GB: say there's no room now, not when the phone fills up halfway.
         // (A half-finished download already holds part of it: that one is let through.)
         if (!signInOnly) {
-            File home = new File(com.rimdroid.AppStorage.requireSingleton().getHomePath());
+            File home = home();
             File partial = new File(home, "game_download");
             String[] started = partial.list();
             long free = home.getUsableSpace();
-            if ((started == null || started.length == 0) && free > 0 && free < SETUP_ROOM) {
+            if ((started == null || started.length == 0) && !GogInstall.unfinished(home) && free > 0 && free < SETUP_ROOM) {
                 active = null;
                 SetupReport.enter(app, source, "download");
                 fail(NO_ROOM + free);
@@ -154,17 +172,58 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         set(first);
         // Also while only signing in: approving means switching to the Steam app, and in the
         // background, without this, the connection drops and Steam asks for approval again.
-        try {
-            DownloadKeepAliveService.start(app, app.getString(signInOnly ? R.string.pd_setup_steam_sign_in : R.string.pd_dl_game));
-        } catch (RuntimeException e) {
-            Log.w(TAG, "keep-alive refused", e);
-        }
-        new Thread(active, "rd-premium-setup").start();
+        keepAlive(signInOnly ? R.string.pd_setup_steam_sign_in : R.string.pd_dl_game);
+        new Thread(() -> {
+            if (!signInOnly) GogInstall.forget(home());   // begun with GOG, then changed their mind
+            dl.run();
+        }, "rd-premium-setup").start();
     }
 
-    /** Whether the running (or last) setup came from a file the player picked, not from Steam. */
-    public boolean fromFile() { return fromFile; }
-    private volatile boolean fromFile;
+    /**
+     * With the GOG sign-in: finds RimWorld and the owned expansions in the account, downloads, unpacks and
+     * installs them, and goes on where it stopped when the app was closed in between.
+     */
+    public synchronized void startWithGog(Context context) {
+        if (isRunning()) return;
+        begin(context, SetupReport.GOG);
+        signInOnly = false;
+        set(Phase.DOWNLOADING);
+        keepAlive(R.string.pd_dl_game);
+        Context a = app;
+        new Thread(() -> {
+            try {
+                File game = new GogInstall(a, home(), new GogInstall.Listener() {
+                    @Override public void onExpansions(List<String> names) {
+                        SetupReport.enter(a, SetupReport.GOG, "download");
+                        PremiumSetup.this.onExpansions(names);
+                    }
+                    @Override public void onProgress(float all) { updatePercent((int) (all * 100)); }
+                    @Override public void onWaiting(boolean now) { waiting = now; notifyView(); }
+                }).game();
+                onGameFolder(game);
+            } catch (Throwable e) {
+                Log.w(TAG, "GOG setup stopped", e);
+                DownloadKeepAliveService.stop(a);
+                noGame = e instanceof GogInstall.NoGame;
+                sessionRejected = e instanceof GogAuth.SignedOut;
+                // Nothing can come of this account: the next try starts at GOG's page, for another one.
+                if (noGame) GogAuth.signOut();
+                fail(e instanceof GogInstall.NoRoom ? NO_ROOM + ((GogInstall.NoRoom) e).free : String.valueOf(e));
+            }
+        }, "rd-premium-gog").start();
+    }
+
+    /** The running (or last) setup is GOG's. */
+    public boolean fromGog() { return SetupReport.GOG.equals(source); }
+    /** Signed in to GOG, but RimWorld isn't in that account. */
+    public boolean noGame() { return noGame; }
+    private volatile boolean noGame;
+    /** The download stands still until there is a connection again, then goes on by itself. */
+    public boolean waiting() { return waiting && phase == Phase.DOWNLOADING; }
+    private volatile boolean waiting;
+
+    /** Whether the running (or last) setup came from a file the player picked. */
+    public boolean fromFile() { return SetupReport.COPY.equals(source); }
     /** Where the game comes from, for the setup steps a player may share (SetupReport). */
     private volatile String source = SetupReport.STEAM;
 
@@ -175,25 +234,10 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
      */
     public synchronized void startFromFile(Context context, android.net.Uri uri) {
         if (isRunning() || uri == null) return;
-        app = context.getApplicationContext();
-        previousLast = HomeModel.hasGame()
-                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
-        fromFile = true;
-        source = SetupReport.COPY;
+        begin(context, SetupReport.COPY);
         signInOnly = false;
-        error = null;
-        sessionRejected = false;
-        percent = 0;
-        etaMillis = -1;
-        percentStartAt = 0;
-        expansions.clear();
-        buildVersion = null;
         set(Phase.DOWNLOADING);
-        try {
-            DownloadKeepAliveService.start(app, app.getString(R.string.pd_dl_game));
-        } catch (RuntimeException e) {
-            Log.w(TAG, "keep-alive refused", e);
-        }
+        keepAlive(R.string.pd_dl_game);
         Context a = app;
         new Thread(() -> {
             File copy = new File(a.getCacheDir(), "instance.zip");
@@ -233,36 +277,6 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                 fail(e.getMessage() != null ? e.getMessage() : com.rimdroid.RimDroidApplication.APP.getString(R.string.pd_setup_copy_stopped));
             }
         }, "rd-premium-file").start();
-    }
-
-    /**
-     * A game file already on the phone (a GOG installer we downloaded): installed in place, with its
-     * expansions' installers, beside any game already here.
-     */
-    public synchronized void startFromPath(Context context, File game, List<String> extras) {
-        if (isRunning() || game == null || !game.isFile()) return;
-        app = context.getApplicationContext();
-        previousLast = HomeModel.hasGame()
-                ? com.rimdroid.LauncherPreferences.requireSingleton().getLastInstanceName() : null;
-        fromFile = true;
-        source = SetupReport.GOG;
-        signInOnly = false;
-        error = null;
-        sessionRejected = false;
-        percent = 0;
-        etaMillis = -1;
-        expansions.clear();
-        buildVersion = null;
-        try {
-            DownloadKeepAliveService.start(app, app.getString(R.string.pd_dl_game));
-        } catch (RuntimeException e) {
-            Log.w(TAG, "keep-alive refused", e);
-        }
-        set(Phase.INSTALLING);
-        String name = AppStorage.freeDefaultInstanceName();
-        listenForInstall(name);
-        InstallerService.startInstallInstance(app, game.getAbsolutePath(), name,
-                extras == null ? new String[0] : extras.toArray(new String[0]));
     }
 
     /** The code the player typed (Steam app code or the one mailed to them). */
@@ -415,6 +429,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                     installReceiver = null;
                     DownloadKeepAliveService.stop(app);
                     if (ok) {
+                        new Thread(() -> GogInstall.forget(home()), "rd-gog-tidy").start();   // its last leftovers, or a try before this one
                         com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
                         com.rimdroid.LauncherPreferences.requireSingleton()
                                 .setLastInstanceName(previousLast != null ? previousLast : name);
@@ -424,7 +439,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                                 app.getString(com.rimdroid.R.string.pd_dl_game_ready), app.getString(com.rimdroid.R.string.pd_dl_tap_to_play));
                     } else {
                         String why = i.getStringExtra(InstallerService.EXTRA_MESSAGE);
-                        if (fromFile && GameFileError.of(why) == GameFileError.PARTS_MISSING) dropCopy(name, why);
+                        if (!SetupReport.STEAM.equals(source) && GameFileError.of(why) == GameFileError.PARTS_MISSING) dropCopy(name, why);
                         else fail(why);
                     }
                 }
@@ -472,8 +487,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     static String roomError(String message) {
         if (message == null || message.startsWith(NO_ROOM)) return message;
         if (message.contains("ENOSPC") || message.contains("No space left")) {
-            File home = new File(com.rimdroid.AppStorage.requireSingleton().getHomePath());
-            return NO_ROOM + home.getUsableSpace();
+            return NO_ROOM + home().getUsableSpace();
         }
         return message;
     }
@@ -500,10 +514,10 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             case SIGNING_IN: SetupReport.enter(c, source, "signin"); break;
             case APPROVE: SetupReport.enter(c, source, "approve"); break;
             case CODE: SetupReport.enter(c, source, "code"); break;
-            case DOWNLOADING: SetupReport.enter(c, source, SetupReport.COPY.equals(source) ? "copy" : "download"); break;
+            case DOWNLOADING: SetupReport.enter(c, source, fromFile() ? "copy" : fromGog() ? "gog_library" : "download"); break;
             case INSTALLING: SetupReport.enter(c, source, "install"); break;
             case DONE: SetupReport.done(c); break;
-            case FAILED: SetupReport.failed(c, SetupReport.error(error, fromFile, sessionRejected)); break;
+            case FAILED: SetupReport.failed(c, SetupReport.error(error, fromFile(), sessionRejected)); break;
             default:
         }
     }

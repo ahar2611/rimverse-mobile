@@ -11,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.rimdroid.GogAuth;
 import com.rimdroid.Haptics;
 import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
@@ -70,7 +71,7 @@ final class StorePage {
         left.setOrientation(LinearLayout.VERTICAL);
         left.addView(PdUi.section(c, c.getString(R.string.pd_s_expansions)));
         LinearLayout group = PdUi.group(c);
-        // Owned on Steam but not in the game: Download puts just that expansion in (ExpansionDownload).
+        // Owned on Steam or GOG but not in the game: Download puts just that expansion in (ExpansionDownload).
         ExpansionDownload dl = ExpansionDownload.get();
         owned = ExpansionDownload.owned(c);
         for (Object[] e : EXPANSIONS) {
@@ -78,9 +79,14 @@ final class StorePage {
             boolean installed = ModList.expansionInstalled(data, name);
             PdUi.addRow(group, expansionRow(name, (Integer) e[1], c.getString((Integer) e[2]), installed));
         }
-        // An expansion bought elsewhere (GOG) or copied from a PC comes in as a ZIP: the install page.
+        // An expansion copied from a PC comes in as a ZIP: the install page.
         // Always there (Lanney, Dec 19): after a game update an expansion from a ZIP goes in again.
-        PdUi.addRow(group, zipRow(have < EXPANSIONS.length));
+        boolean missing = have < EXPANSIONS.length;
+        if (missing && !TestApp.ON && !GogAuth.isSignedIn() && !SteamAccount.isSignedIn(c))
+            PdUi.addRow(group, markedRow(R.drawable.ic_pd_s_download, c.getString(R.string.pd_menu_gog),
+                    c.getString(R.string.pd_s_gog_meta), v -> host.openGogSignIn()));
+        PdUi.addRow(group, markedRow(R.drawable.ic_pd_s_archive, c.getString(missing ? R.string.pd_s_add_file : R.string.pd_s_update_file),
+                null, v -> host.pickZips(true)));
         dl.listen(() -> {
             if (!host.onPage(PremiumActivity.PAGE_STORE) || !root.isAttachedToWindow()) return;
             ExpansionDownload.State st = dl.state();
@@ -99,7 +105,7 @@ final class StorePage {
             }
             host.showPage(PremiumActivity.PAGE_STORE);
         });
-        if (have < EXPANSIONS.length) dl.checkIfDue(c);
+        if (missing) dl.checkIfDue(c);
         ScrollView sv = new ScrollView(c);
         sv.setVerticalScrollBarEnabled(false);
         PdUi.fadeV(sv);
@@ -152,14 +158,13 @@ final class StorePage {
     private File data;
     private String gameVersion;
 
-    /** "Add an expansion from a ZIP", with an archive mark in the same round tile as the expansions' glyphs (Lanney, Dec 18). */
-    private View zipRow(boolean missing) {
-        LinearLayout row = PdUi.linkRow(c, c.getString(missing ? R.string.pd_s_add_file : R.string.pd_s_update_file), null,
-                v -> host.pickZips(true));
+    /** "Add an expansion from a ZIP" and the like, with a mark in the same round tile as the expansions' glyphs (Lanney, Dec 18). */
+    private View markedRow(int icon, String title, String line, View.OnClickListener go) {
+        LinearLayout row = PdUi.linkRow(c, title, line, null, go);
         ImageView mark = new ImageView(c);
         int pad = PdUi.dp(c, 8);
         mark.setPadding(pad, pad, pad, pad);
-        mark.setImageResource(R.drawable.ic_pd_s_archive);
+        mark.setImageResource(icon);
         mark.setImageTintList(android.content.res.ColorStateList.valueOf(PdUi.MUTED));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -198,7 +203,7 @@ final class StorePage {
             get.setContentDescription(c.getString(R.string.pd_s_download_desc, name));
             end = get;
         } else {
-            TextView get = PdUi.ghostButton(c, c.getString(R.string.pd_s_get), v -> openStore(appId));
+            TextView get = PdUi.ghostButton(c, c.getString(shop()), v -> openStore(appId));
             // A small button inside the row: the row's name keeps the room.
             get.setTextSize(13);
             get.setPadding(PdUi.dp(c, 12), 0, PdUi.dp(c, 12), 0);
@@ -210,7 +215,7 @@ final class StorePage {
         if (below && row.getChildAt(0) instanceof LinearLayout) {
             TextView state = downloading ? progressLabel
                     : installed ? PdUi.badge(c, c.getString(R.string.pd_s_installed), OWNED)
-                    : PdUi.text(c, c.getString(canDownload ? R.string.pd_s_download : R.string.pd_s_get),
+                    : PdUi.text(c, c.getString(canDownload ? R.string.pd_s_download : shop()),
                             13, 700, PdUi.AMBER_TEXT);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
             slp.topMargin = PdUi.dp(c, 6);
@@ -304,7 +309,7 @@ final class StorePage {
         Haptics.play(host, Haptics.TAP);
         DataGuard.check(host, 600_000_000L, () -> {
             if (!dl.start(host, host.instance(), appId, name)) {
-                host.say(c.getString(SteamAccount.isSignedIn(c) ? R.string.pd_s_dl_busy : R.string.pd_gu_signed_out),
+                host.say(c.getString(SteamAccount.isSignedIn(c) || GogAuth.isSignedIn() ? R.string.pd_s_dl_busy : R.string.pd_gu_signed_out),
                         Haptics.WARNING);
                 return;
             }
@@ -312,10 +317,16 @@ final class StorePage {
         });
     }
 
+    /** Signed in to GOG alone: an expansion from Steam would be no use to their game. */
+    private boolean gogShop() { return GogAuth.isSignedIn() && !SteamAccount.isSignedIn(c); }
+
+    private int shop() { return gogShop() ? R.string.pd_s_get_gog : R.string.pd_s_get; }
+
     private void openStore(int appId) {
         try {
-            host.startActivity(new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://store.steampowered.com/app/" + appId + "/")));
+            host.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(gogShop()
+                    ? "https://www.gog.com/game/rimworld_" + ExpansionDownload.name(appId).toLowerCase(java.util.Locale.ROOT)
+                    : "https://store.steampowered.com/app/" + appId + "/")));
         } catch (ActivityNotFoundException e) {
             host.say(c.getString(R.string.pd_s_no_browser), Haptics.ERROR);
         }

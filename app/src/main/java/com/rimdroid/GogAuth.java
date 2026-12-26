@@ -13,33 +13,17 @@ import java.net.URL;
 import java.net.URLEncoder;
 
 /**
- * GOG sign-in for the in-app downloader (see docs/BRIEF_gog_downloader.md).
+ * The GOG sign-in: GOG's own page (in our WebView, or in the phone's browser) ends on an address that carries a
+ * code, and the code is exchanged here for a token. GOG's API takes the token alone; the account pages of the
+ * classic screen ({@link GogLibrary}) want the page's cookies as well.
  *
- * <p>GOG needs TWO credentials at once, which is the one surprise in this API:
- * <ul>
- *   <li>the <b>cookies</b> from the web login authorise the library listing
- *       ({@code /user/data/games}, {@code /account/gameDetails/&lt;id&gt;.json}) — those endpoints
- *       ignore the bearer token entirely;</li>
- *   <li>the <b>bearer token</b> authorises resolving a file's {@code galaxy_downlink_json_url}
- *       into the real CDN link.</li>
- * </ul>
- * So we run the OAuth code flow in a WebView ({@link com.rimdroid.fragments.GogLoginFragment}):
- * the WebView leaves the cookies in Android's {@link CookieManager}, and the authorisation code it
- * lands on is exchanged here for the tokens.
+ * <p>A page is not a convenience: GOG's sign-in can show a CAPTCHA, an e-mail check or a two-step code, and
+ * nobody types a password into the app itself. A sign-in through a linked account (Google and others) can't
+ * finish in a WebView: Google refuses, on a phone the flow just ended on a blank page (2026-09-14). Those go
+ * through the phone's browser, see {@link com.rimdroid.premium.GogActivity}.
  *
- * <p>A WebView is not a convenience: the login page can present a CAPTCHA, an e-mail two-step
- * check or a TOTP prompt, none of which a headless POST can clear.
- *
- * <p>What the WebView cannot do is finish a <b>linked-account</b> sign-in. Tried on device with
- * Google, 2026-09-14: the flow leaves our WebView for Play Services' own account activity, that
- * activity closes, and nothing comes back — the user is left on a blank page and we never see a
- * code. Only Google was measured; the other providers GOG offers were not, which is why the
- * on-screen note speaks of linked accounts in general and points people at a GOG password.
- *
- * <p><b>What is kept:</b> the tokens live in memory only and die with the process, matching the
- * Steam path. The cookies, however, are held by Android's own cookie store for this app — a WebView
- * cannot log in without them — so the sign-in survives a restart until {@link #signOut()} clears
- * it. The user-facing note says exactly that; do not copy Steam's "nothing is stored" wording.
+ * <p><b>What is kept:</b> GOG's refresh token, encrypted ({@link GogSession}), and the page's cookies in Android's
+ * own store for this app. {@link #signOut()} deletes both.
  */
 public final class GogAuth {
     private static final String TAG = "RimDroid/GOG";
@@ -51,26 +35,29 @@ public final class GogAuth {
     private static final String CLIENT_SECRET = "9d85c43b1482497dbbce61f6e4aa173a433796eeae2ca8c5f6129f2dc4de46d9";
 
     /** Galaxy's own redirect target. We never load it — catching the navigation IS the callback. */
-    public static final String REDIRECT_URI = "https://embed.gog.com/on_login_success?origin=client";
-
-    private static final String AUTH_URL  = "https://auth.gog.com/auth";
-    private static final String TOKEN_URL = "https://auth.gog.com/token";
+    private static String done() { return GogHosts.embed() + "/on_login_success"; }
+    private static String redirect() { return done() + "?origin=client"; }
 
     /** Refresh this long before the token actually expires, so a slow request can't straddle it. */
     private static final long REFRESH_MARGIN_MS = 60_000L;
 
-    private static String accessToken;
+    /** The sign-in is over: it was never there, was signed out, or GOG doesn't take it any more. */
+    public static final class SignedOut extends java.io.IOException {
+        SignedOut(String why) { super("GOG sign-in: " + why); }
+    }
+
+    private static volatile String accessToken;
     private static String refreshToken;
     private static String userId;
-    private static long   expiresAtMs;
+    private static volatile long expiresAtMs;
 
     private GogAuth() {}
 
     /** The page to load in the WebView to begin a sign-in. */
     public static String authUrl() {
-        return AUTH_URL
+        return GogHosts.auth() + "/auth"
                 + "?client_id="    + enc(CLIENT_ID)
-                + "&redirect_uri=" + enc(REDIRECT_URI)
+                + "&redirect_uri=" + enc(redirect())
                 + "&response_type=code"
                 + "&layout=client2";
     }
@@ -82,7 +69,7 @@ public final class GogAuth {
      */
     public static void fitSignIn(android.webkit.WebView web, String url) {
         String host = url == null ? null : android.net.Uri.parse(url).getHost();
-        if (host == null || !host.equals("gog.com") && !host.endsWith(".gog.com")) return;
+        if (!GogHosts.own(host)) return;
         web.evaluateJavascript("(function(){if(window.rvFit)return;"
                 + "window.rvFit=function(){var need=0,f=document.forms,i;"
                 + "for(i=0;i<f.length;i++)need=Math.max(need,f[i].offsetWidth);"
@@ -90,12 +77,17 @@ public final class GogAuth {
                 + "rvFit();addEventListener('resize',rvFit);})()", null);
     }
 
+    /** A page of GOG's own, not a linked account's sign-in. */
+    public static boolean own(android.net.Uri page) {
+        return GogHosts.own(page == null ? null : page.getHost());
+    }
+
     /**
      * The authorisation code, if this URL is the post-login redirect. The WebView hands us every
      * navigation; this returns null for all of them except the one that carries {@code ?code=}.
      */
     public static String codeFrom(String url) {
-        if (url == null || !url.startsWith("https://embed.gog.com/on_login_success")) return null;
+        if (url == null || !url.startsWith(done())) return null;
         try {
             String code = Uri.parse(url).getQueryParameter("code");
             return (code == null || code.isEmpty()) ? null : code;
@@ -107,14 +99,29 @@ public final class GogAuth {
 
     /** Exchange the code for tokens. Blocking — call off the UI thread. */
     public static synchronized void signInWithCode(String code) throws Exception {
-        store(token("grant_type=authorization_code"
-                + "&code="         + enc(code)
-                + "&redirect_uri=" + enc(REDIRECT_URI)));
-        Log.i(TAG, "signed in, user " + userId);
+        for (int tries = 0; ; tries++) {
+            try {
+                store(token("grant_type=authorization_code"
+                        + "&code="         + enc(code)
+                        + "&redirect_uri=" + enc(redirect())));
+                Log.i(TAG, "signed in");
+                return;
+            } catch (GogApi.Refused e) {
+                throw e;
+            } catch (java.io.IOException e) {
+                // Back from the browser, the first request can find the network still asleep.
+                if (tries == 2) throw e;
+                Thread.sleep(1500);
+            }
+        }
     }
 
-    public static synchronized boolean isSignedIn() {
-        return accessToken != null;
+    /** GOG answered and said no, as opposed to not being reached. */
+    public static boolean refused(Throwable e) { return e instanceof GogApi.Refused; }
+
+    /** Signed in now, or on an earlier day and never signed out. Never waits for a request (the screens ask). */
+    public static boolean isSignedIn() {
+        return accessToken != null || GogSession.has(RimDroidApplication.APP);
     }
 
     /** GOG's own id for the signed-in user, or null. Handy for logs; never send it anywhere else. */
@@ -122,19 +129,18 @@ public final class GogAuth {
         return userId;
     }
 
-    /**
-     * A valid access token, refreshing first if it is about to expire. Blocking — call off the UI
-     * thread. Use for the {@code galaxy_downlink_json_url} request; the listing endpoints want
-     * {@link #cookieHeader()} instead.
-     */
+    /** A token GOG takes now, asking for a new one when it has run out. Blocking: call off the UI thread. */
     public static synchronized String bearer() throws Exception {
-        if (accessToken == null) throw new IllegalStateException("not signed in");
-        if (System.currentTimeMillis() >= expiresAtMs - REFRESH_MARGIN_MS) {
-            Log.i(TAG, "access token expiring — refreshing");
-            store(token("grant_type=refresh_token&refresh_token=" + enc(refreshToken)));
-        }
+        if (accessToken != null && System.currentTimeMillis() < expiresAtMs - REFRESH_MARGIN_MS) return accessToken;
+        String kept = refreshToken != null ? refreshToken : GogSession.load(RimDroidApplication.APP);
+        if (kept == null) throw new SignedOut("signed out");
+        Log.i(TAG, "asking for a new access token");
+        store(token("grant_type=refresh_token&refresh_token=" + enc(kept)));
         return accessToken;
     }
+
+    /** GOG refused the token before its time: {@link #bearer()} asks for a new one. */
+    static void refused() { expiresAtMs = 0; }
 
     /**
      * The {@code Cookie:} header for gog.com, straight from the WebView's store. Null when the user
@@ -179,6 +185,7 @@ public final class GogAuth {
     public static synchronized void signOut() {
         accessToken = refreshToken = userId = null;
         expiresAtMs = 0;
+        GogSession.clear(RimDroidApplication.APP);
         try {
             CookieManager cm = CookieManager.getInstance();
             cm.removeAllCookies(null);
@@ -193,7 +200,7 @@ public final class GogAuth {
 
     /** One call to the token endpoint. {@code grantParams} carries grant_type and its arguments. */
     private static JSONObject token(String grantParams) throws Exception {
-        String url = TOKEN_URL
+        String url = GogHosts.auth() + "/token"
                 + "?client_id="     + enc(CLIENT_ID)
                 + "&client_secret=" + enc(CLIENT_SECRET)
                 + "&" + grantParams;
@@ -205,10 +212,14 @@ public final class GogAuth {
             conn.setReadTimeout(15000);
             int code = conn.getResponseCode();
             if (code != 200) {
-                // 400 here after a working build usually means GOG rotated the Galaxy client
-                // credentials above, not that the user typed something wrong.
-                throw new java.io.IOException("token endpoint returned HTTP " + code
-                        + ": " + readAll(conn.getErrorStream()));
+                // 400 for every sign-in after a working build means GOG rotated the Galaxy client
+                // credentials above, not that the user typed something wrong. For a kept sign-in it is over.
+                if ((code == 400 || code == 401) && grantParams.startsWith("grant_type=refresh_token")) {
+                    signOut();
+                    throw new SignedOut("not taken any more (HTTP " + code + ")");
+                }
+                Log.w(TAG, "no token: HTTP " + code + " " + readAll(conn.getErrorStream()));
+                throw new GogApi.Refused(code, "a token");
             }
             return new JSONObject(readAll(conn.getInputStream()));
         } finally {
@@ -222,6 +233,7 @@ public final class GogAuth {
         userId       = j.optString("user_id", userId);
         // expires_in is seconds, about an hour.
         expiresAtMs  = System.currentTimeMillis() + j.optLong("expires_in", 3600L) * 1000L;
+        GogSession.save(RimDroidApplication.APP, refreshToken);   // GOG hands out a new one each time
     }
 
     private static String readAll(InputStream in) throws Exception {
