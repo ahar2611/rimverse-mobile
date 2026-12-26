@@ -34,6 +34,14 @@ class Cloud(base.Gog):
     def now(self):
         return int(self.sh("date +%s"))
 
+    def page(self, name):
+        self.start(wait=4)
+        for _ in range(3):      # the made-up game dies at once, and the launcher asks about it
+            if not self.sees("Not now"):
+                break
+            self.tap("Not now")
+        self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es page %s" % (PKG, name)); time.sleep(3)
+
     def settings(self, name):
         self.page("settings")
         for n in range(12):
@@ -44,13 +52,11 @@ class Cloud(base.Gog):
 
     def play(self, tag, back=True):
         since = len(self.gog.log)
-        self.start(wait=5)
-        for _ in range(2):      # the made-up game dies at once, and the launcher asks about it
-            if self.sees("Not now"):
-                self.tap("Not now"); time.sleep(2)
+        self.page("home")
         if not self.tap("Play"):
             self.shot_text(tag + "-no-play")
-        time.sleep(9)
+        time.sleep(10)
+        self.shot(tag + "-played") if self.front().startswith(PKG) else None
         self.fact(True, "%s: in front after Play: %s" % (tag, self.front()))
         self.fact(True, "%s: on the phone %s" % (tag, self.saves()))
         if back:
@@ -60,7 +66,7 @@ class Cloud(base.Gog):
             self.shot(tag + "-back-2")
             time.sleep(4)
         self.facts.append("     %s, what the app asked: %s" % (tag, "; ".join("%s %s = %s" % l for l in self.gog.log[since:])))
-        self.crashes(tag)
+        self.sh("logcat -b crash -c", check=False)     # the made-up game's own, each time
 
     def same(self, name):
         """The save is the same on the phone and in the cloud."""

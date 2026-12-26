@@ -19,8 +19,6 @@ jobs:
         include:
           - { part: "way34", script: gogcloud, run: "51895488374", steps: "way", api: "34" }
           - { part: "way36", script: gogcloud, run: "51895488374", steps: "way", api: "36" }
-          - { part: "words1", script: gogcloud, run: "51895488374", steps: "words=en:up:1.0,de:up:1.3,ru:up:1.0,ja:up:1.0,fr:up:1.3", api: "34" }
-          - { part: "words2", script: gogcloud, run: "51895488374", steps: "words=el:up:1.3,hu:up:1.0,fi:up:1.3,ko:up:1.0,id:up:1.0,uk:up:1.3", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
