@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- DEBUG-ONLY: the made-up GOG of the cloud checks (GogHosts) runs on the computer behind an emulator, without
-     a certificate. Everything else stays as in a release: HTTPS only. -->
+     a certificate. For every address and not only that one: as soon as there is a rule for a single address,
+     Android refuses each TLS check that doesn't name its host, and JavaSteam's doesn't: no Steam at all. -->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

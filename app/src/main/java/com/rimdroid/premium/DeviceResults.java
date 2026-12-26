@@ -113,7 +113,7 @@ public final class DeviceResults {
         private final long id = System.currentTimeMillis();
         private final Rate own = new Rate(), eased = new Rate();
         private int seconds;   // all of them, the paused ones too
-        private long lastFrames = -1, lastMs;
+        private long lastFrames = -1, lastMs, lastDrawn;
         private long stutters, lastStutters = -1;
 
         /**
@@ -178,6 +178,7 @@ public final class DeviceResults {
                 if (dt > 0.5 && dt < 3) {
                     long d = frameCount - lastFrames;
                     count((int) Math.max(0, Math.min(300, Math.round(d / dt))), d, ranAt);
+                    drawn(d);
                     if (stutterCount >= 0 && lastStutters >= 0) stutters += Math.max(0, stutterCount - lastStutters);
                     counted = true;
                 }
@@ -186,6 +187,38 @@ public final class DeviceResults {
             lastStutters = stutterCount;
             lastMs = now;
             return counted;
+        }
+
+        // What a frame takes, for AutoPreset: the seconds at the preset's own rate by half milliseconds.
+        private final int[] byWork = new int[80];
+        private int workSeconds, hotSeconds;
+
+        /**
+         * Call right after {@link #tick} with its answer. {@code ns}: what the busier of the game's and the
+         * drawing thread did since the last call, as time on the fastest core at its highest clock (-1 not known);
+         * a capped game runs at low clocks, where the plain time says nothing about what the phone could do.
+         * {@code hot}: eased off for heat now.
+         */
+        public void work(long ns, boolean counted, int ranAt, boolean hot) {
+            if (!counted || ranAt == PAUSED) return;
+            if (hot) hotSeconds++;
+            if (ns < 0 || lastDrawn <= 0 || ranAt != OWN) return;
+            byWork[(int) Math.min(byWork.length - 1, ns / lastDrawn / 500_000)]++;
+            workSeconds++;
+        }
+
+        void drawn(long frames) { lastDrawn = frames; }
+
+        /** For this phone only, never sent: minutes at the preset's own rate, what a frame took in 9 of 10 of its seconds, time spent hot. */
+        void forAutoPreset(JsonObject o) {
+            o.addProperty("ownMin", own.seconds / 60);
+            int played = own.seconds + eased.seconds;
+            o.addProperty("playedMin", played / 60);
+            if (played > 0) o.addProperty("hotPercent", hotSeconds * 100 / played);
+            if (workSeconds < 30) return;
+            int seen = 0, i = 0;
+            while (i < byWork.length - 1 && (seen += byWork[i]) < workSeconds * 0.9) i++;
+            o.addProperty("workMs", (i + 1) / 2.0);
         }
 
         // X9 stutters by screen: per screen tag the mod names (map, world, trade, window:<class>, ...),
@@ -302,6 +335,9 @@ public final class DeviceResults {
             try {
                 rates(o, PerfPreset.effective(c));
                 o.addProperty("presetSource", PerfPreset.source(c));
+                forAutoPreset(o);
+                if (o.has("workMs")) Log.i(TAG, "a frame takes up to " + o.get("workMs") + " ms of the fastest core (9 of 10 seconds), hot "
+                        + o.get("hotPercent") + "%, " + own.seconds + " s");
             } catch (Throwable ignored) { }
             // Frames of over 100 ms per minute: the hitches a per-second frame rate averages away.
             o.addProperty("stuttersPerMin", Math.round(stutters * 600.0 / seconds) / 10.0);
@@ -405,6 +441,7 @@ public final class DeviceResults {
                 writeSession(c, s);
                 CrashWatch.forgetEnd();
             }
+            AutoPreset.afterGame(c, s);
         }
         if (switchedOn()) {
             boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
