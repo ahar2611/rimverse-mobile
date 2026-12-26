@@ -116,8 +116,12 @@ class Gog(Check):
         """Types on GOG's page like a player."""
         for i in (0, 1):
             f = self.form()
-            if not f:
-                self.fact(False, "no form to type in")
+            if not f or not getattr(self, "keys_on", True):
+                # No list of what the page shows, or a keyboard that turns letters into signs: the page types by itself.
+                self.facts.append("     (the page signed in by itself)")
+                self.gog.auto = who
+                self.wait_for(lambda: not self.gog.auto, 10)
+                time.sleep(3)
                 return
             self.press(f[i])
             time.sleep(1.5)

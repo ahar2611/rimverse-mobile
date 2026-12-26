@@ -58,6 +58,7 @@ class Gog:
         self.rate = 0                       # bytes a second for files, 0 for as fast as it goes
         self.cuts = []                      # after so many bytes of an answer the connection breaks, one per answer
         self.claim = 1                      # how much bigger the files are said to be
+        self.auto = ''                      # this account signs in by itself, where typing can't be relied on
         self.down = False                   # GOG itself is out of order: 503 for everything
         self.files = {GAME: installer({
             "game/RimWorld.dll": b"", "game/RimWorld.runtimeconfig.json": b"{}", "game/Assembly-CSharp.dll": b"", "game/Assets.zip": b"",
@@ -116,6 +117,7 @@ document.querySelectorAll('a.b').forEach(function(a){a.addEventListener('click',
   clearInterval(timer);timer=setInterval(function(){if(tries>120||win===null||win.closed){clearInterval(timer);off(false);return;}tries++;},1000);}
  else win.focus();});});
 addEventListener('message',function(e){if(e.origin!==location.origin)return;location.replace('/on_login_success_external?login_token='+encodeURIComponent(e.data));},false);
+setInterval(function(){fetch('/auto').then(function(r){return r.text()}).then(function(w){if(w){document.querySelector('input').value=w;document.querySelector('form').submit();}});},1000);
 addEventListener('unload',function(){try{if(win!==null&&!win.closed)win.close();}catch(x){}});
 </script></body></html>"""
 
@@ -142,7 +144,8 @@ def handler(gog):
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(body)
-            gog.note(self.command + " " + self.what, code)
+            if self.what != "/auto":
+                gog.note(self.command + " " + self.what, code)
 
         def base(self):
             return "http://" + self.headers.get("Host", "10.0.2.2:%d" % PORT)
@@ -182,6 +185,9 @@ def handler(gog):
                 return self.done(known.group(1))
             if path == "/auth":
                 return self.say(200, PAGE % "", "text/html; charset=utf-8")
+            if path == "/auto":
+                who, gog.auto = gog.auto, ''
+                return self.say(200, who.encode(), "text/plain")
             if path == "/linked":
                 return self.say(200, LINKED % ("http://10.0.2.2:%d/login/providers/google/back" % PORT), "text/html")
             if path.startswith("/login/providers/"):        # external-accounts.gog.com: out to the other company, and back

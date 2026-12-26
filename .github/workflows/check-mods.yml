@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "main1", script: gog, run: "51901965703", steps: "looks=pt:wide:1.3,cs:wide:1.3,sk:wide:1.3,fr:wide:1.3,el:wide:1.3,fi:wide:1.3", api: "35" }
-          - { part: "main2", script: gog, run: "51901965703", steps: "looks=de:wide:1.3,es:wide:1.3,nl:wide:1.3,ca:wide:1.3,in:wide:1.3,pt:up:1.3", api: "35" }
+          - { part: "none36", script: gog, run: "51901965703", steps: "none", api: "36" }
+          - { part: "keys1", script: gog, run: "51901965703", steps: "looks=ko:up:1.0,ja:up:1.3", api: "35" }
+          - { part: "keys2", script: gog, run: "51901965703", steps: "looks=zh-CN:up:1.3,zh-TW:up:1.0", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
