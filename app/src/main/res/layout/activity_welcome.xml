@@ -54,7 +54,7 @@
                 <ProgressBar android:id="@+id/w_qr_wait" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center"
                     android:indeterminateTint="@color/pd_on_amber" />
             </FrameLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical"
+            <LinearLayout android:id="@+id/w_qr_texts" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical"
                 android:layout_marginStart="14dp">
                 <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/pd_w_scan_title" android:textSize="15sp" android:textFontWeight="700" />

@@ -180,7 +180,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         gog = findViewById(R.id.w_gog);
         PdUi.fitOneLine((TextView) gog);
         PdUi.fitOneLine(secondary);
-        if (landscape) secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
+        if (landscape) {
+            secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
+            secondary.setPadding(PdUi.dp(this, 10), 0, PdUi.dp(this, 10), 0);
+            narrowTexts();
+        }
         // "Waiting for a connection" on two lines beside the number: lined up by their first lines, the number
         // would be pushed out of the row at the top.
         eta.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -328,6 +332,18 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) immersive();
+    }
+
+    /** Beside the code there is room for about 100dp of text: a large system font grows it only a little there. */
+    private void narrowTexts() {
+        android.view.ViewGroup texts = findViewById(R.id.w_qr_texts);
+        if (texts == null) return;
+        float scale = getResources().getConfiguration().fontScale;
+        for (int i = 0; i < texts.getChildCount(); i++) {
+            TextView t = (TextView) texts.getChildAt(i);
+            if (scale > 1.15f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * 1.15f / scale);
+            PdUi.keepWords(t, PdUi.dp(this, 101));
+        }
     }
 
     private void immersive() {
