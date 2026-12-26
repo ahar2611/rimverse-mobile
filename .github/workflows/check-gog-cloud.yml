@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "way34", script: gogcloud, run: "51895488374", steps: "way", api: "34" }
-          - { part: "way36", script: gogcloud, run: "51895488374", steps: "way", api: "36" }
+          - { part: "ended34", script: gogcloud, run: "51899252286", steps: "ended", api: "34" }
+          - { part: "ended36", script: gogcloud, run: "51899252286", steps: "ended", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

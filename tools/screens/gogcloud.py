@@ -167,6 +167,36 @@ class Cloud(base.Gog):
         with open(os.path.join(self.a.out, "gog-log.txt"), "w") as f:
             f.write(self.sh("logcat -d -v time -s RimDroid/GOG:V RimDroid/CloudSync:V", check=False))
 
+    def ended(self):
+        """GOG ends the sign-in while saves are kept in sync: signing in again from Settings, then signing out."""
+        self.ready()
+        self.prefs(pd_cloud_sync_gog=True)
+        self.play("ended-before")
+        self.fact(len(self.cloud()) == 2, "in sync before: %s" % sorted(self.cloud()))
+        self.gog.sign_everybody_out()
+        self.play("ended")
+        self.fact(self.settings("pd_set_gog_sync"), "the sign-in ended: the switch is still there")
+        self.shot_text("ended-1-settings")
+        self.tap(self.w("pd_set_gog"))
+        self.fact(bool(self.form()), "the GOG row leads to GOG's page")
+        self.sign_in("all")
+        self.wait_for(self.at_home, 30)
+        time.sleep(2)
+        self.shot_text("ended-2-signed-in-again")
+        when = self.pc_saves("PC Colony.rws", "Harbor of the PC", 33, 7200)
+        self.play("ended-after")
+        self.fact(self.saves().get("PC Colony.rws", (0,))[0] == when, "signed in again: the PC's save comes")
+        self.settings("pd_set_gog_sync")
+        self.tap(self.w("pd_set_gog"))
+        self.tap(self.w("pd_set_sign_out"))
+        self.shot_text("ended-3-signed-out")
+        self.fact('pd_cloud_sync_gog" value="true"' not in self.app("cat " + PREFS, check=False), "signed out: the sync is off")
+        self.fact(not self.settings("pd_set_gog_sync"), "and the switch is gone")
+        since = len(self.gog.log)
+        self.play("ended-signed-out")
+        self.fact(len(self.gog.log) == since, "signed out: GOG is asked nothing")
+        self.secrets("ended")
+
     def words(self):
         """The switch in Settings and the question before deleting, in many languages."""
         self.ready()
