@@ -21,8 +21,8 @@ once, and everything else reads it.
 
 `master` doesn't wait for a release. Once everything a version should hold is merged:
 
-1. Make the branch `claude/release-<versionName>` from `master`, e.g. `claude/release-0.4.0-beta.7`.
-   The name matters: the draft step takes no other branch.
+1. Make the branch `<prefix>/release-<versionName>` from `master`, e.g. `lanney/release-0.4.0-beta.7`.
+   The part after the slash matters: the draft step takes no other branch. The prefix is free.
 2. The version and the notes (steps 1 and 2 below) go onto it, with a pull request into `master`.
 3. The last checks run on that branch, and so do **Build Rimverse Mobile APK** and **Draft a
    release**: pick the branch under "Use workflow from" in both. Other work goes on into `master`.
