@@ -117,7 +117,7 @@
     <string name="pd_set_haptics">触感反馈</string>
     <string name="pd_set_haptics_sub">应用和游戏中的轻柔振动</string>
     <string name="pd_set_small_pics">较小的图片</string>
-    <string name="pd_set_small_pics_meta">占用内存更少，植物会略显模糊。下次启动时生效</string>
+    <string name="pd_set_small_pics_meta">占用内存更少，拉近时地面会略欠清晰。下次启动时生效</string>
     <string name="pd_set_account">账号</string>
     <string name="pd_set_steam">Steam 账号</string>
     <string name="pd_set_signed_in">已登录</string>

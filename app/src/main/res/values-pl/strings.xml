@@ -1082,7 +1082,7 @@
     <string name="pd_set_haptics">Wibracje</string>
     <string name="pd_set_haptics_sub">Delikatne stuknięcia w aplikacji i w grze</string>
     <string name="pd_set_small_pics">Mniejsze obrazki</string>
-    <string name="pd_set_small_pics_meta">Zajmują mniej pamięci; rośliny są trochę rozmyte. Od następnego uruchomienia</string>
+    <string name="pd_set_small_pics_meta">Zajmują mniej pamięci; z bliska ziemia jest trochę mniej ostra. Od następnego uruchomienia</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Konto Steam</string>
     <string name="pd_set_signed_in">Zalogowano</string>

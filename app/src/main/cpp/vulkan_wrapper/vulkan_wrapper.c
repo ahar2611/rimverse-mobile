@@ -613,6 +613,7 @@ static pthread_mutex_t g_smu = PTHREAD_MUTEX_INITIALIZER;
 static ShrunkImage g_shrunk[SHRUNK], g_shrunkSpare[SHRUNK];
 static int g_shrunkUsed;          // set once anything was shrunk: the fast path for everything else
 static unsigned g_shrunkLive, g_shrunkReserved, g_shrunkTombs;
+static void full_summary(void);
 static int g_shrinkOn = -1;       // -1: not read yet
 static unsigned g_shrinkMin = 2048, g_shrinkCount, g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost;
 static VkDeviceSize g_shrinkSavedApprox;
@@ -633,6 +634,7 @@ static void mem_summary(void) {   // g_mu held
          kgsl);
     cmd_summary();
     pools_summary(kgsl);
+    full_summary();
     if (g_shrinkCount) MLOG("textures shrunk: %u, ~%u MB saved, %u readbacks of a dropped level, %u filled from their top level, %u top-level-only uploads not filled",
                            g_shrinkCount, mb(g_shrinkSavedApprox), g_shrinkReadbacks, g_shrinkRescued, g_shrinkTopOnlyLost);
     if (g_nullWrites) MLOG("descriptor writes with a null handle so far: %u", g_nullWrites);
@@ -1587,6 +1589,47 @@ static void keep_load(void) {
     if (g_keepCount) MLOG("texture shrink: %u picture size(s) kept full size (stored with their top level alone)", g_keepCount);
 }
 
+// Full size for strong phones: RIMDROID_TEX_FULL_MB=<MB>. The map's own pictures (ground, floors and
+// the game's sheets: both sides a power of two) keep their full-size level as long as those levels together
+// stay under the budget; what comes after it is halved as usual, so a long mod list can't fill the phone.
+// Up close the ground and floors (their own pictures, with every smaller level) make most of the difference and
+// are cheap, then come the sheets of plants and things: those leave some of the budget to the ground, which the
+// game loads later. The giant sheets (4096x4096 and up: buildings, walls) stay halved: 70 MB more, and their
+// smooth drawings look the same (compared side by side at the closest zoom, Dec 25).
+// Menu and loading pictures (8000x5000, 3840x2160 ...) are bigger than any phone's screen: always halved.
+#define FULL_MAX 512
+#define FULL_LARGEST ((VkDeviceSize)4 << 20)        // the full-size level of a 2048x2048 picture
+#define FULL_SHEET_LEAVES ((VkDeviceSize)32 << 20)
+static struct { VkImage image; VkDeviceSize bytes; } g_full[FULL_MAX];
+static VkDeviceSize g_fullBudget, g_fullBytes;
+static unsigned g_fullCount;
+
+static VkDeviceSize full_level_bytes(const VkImageCreateInfo* info) {
+    VkFormat f = info->format;
+    int half = (f >= VK_FORMAT_BC1_RGB_UNORM_BLOCK && f <= VK_FORMAT_BC1_RGBA_SRGB_BLOCK)
+        || f == VK_FORMAT_BC4_UNORM_BLOCK || f == VK_FORMAT_BC4_SNORM_BLOCK;
+    return (VkDeviceSize)info->extent.width * info->extent.height / (half ? 2 : 1);
+}
+
+static int power_of_two(uint32_t v) { return v && !(v & (v - 1)); }
+
+// Takes room for this picture's full-size level; g_smu held. 0 = halve it.
+static int full_take(const VkImageCreateInfo* info, VkDeviceSize* bytes) {
+    if (!g_fullBudget || !power_of_two(info->extent.width) || !power_of_two(info->extent.height)) return 0;
+    *bytes = full_level_bytes(info);
+    VkDeviceSize left = info->mipLevels < 10 ? FULL_SHEET_LEAVES : 0;
+    if (*bytes > FULL_LARGEST || g_fullBytes + *bytes + left > g_fullBudget || g_fullCount >= FULL_MAX) return 0;
+    g_fullBytes += *bytes;
+    g_fullCount++;
+    return 1;
+}
+
+static void full_summary(void) {
+    if (g_fullBudget) MLOG("textures at full size: %u, %u of %u MB", g_fullCount, mb(g_fullBytes), mb(g_fullBudget));
+}
+
+static void full_give_back(VkDeviceSize bytes) { g_fullBytes -= bytes; g_fullCount--; }
+
 static void shrink_config(void) {
     if (g_shrinkOn >= 0) return;
     keep_load();
@@ -1597,7 +1640,9 @@ static void shrink_config(void) {
     if (__system_property_get("debug.rimverse.tex_shrink", prop) > 0 && prop[0] == '0') g_shrinkOn = 0;
     e = getenv("RIMDROID_TEX_SHRINK_MIN");
     if (e && atoi(e) >= 256) g_shrinkMin = (unsigned)atoi(e);
-    MLOG("texture shrink %s, from %u texels on a side", g_shrinkOn ? "on" : "off", g_shrinkMin);
+    e = getenv("RIMDROID_TEX_FULL_MB");
+    if (e && atoi(e) > 0) g_fullBudget = (VkDeviceSize)atoi(e) << 20;
+    MLOG("texture shrink %s, from %u texels on a side, up to %u MB at full size", g_shrinkOn ? "on" : "off", g_shrinkMin, mb(g_fullBudget));
 }
 
 static int is_block_compressed(VkFormat f) {
@@ -1694,10 +1739,13 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
         }
     }
     copy.format = depth_format(VK_NULL_HANDLE, copy.format);
-    int shrink = shrinkable(info);
+    int shrink = shrinkable(info), full = 0;
+    VkDeviceSize fullBytes = 0;
     if (shrink) {
         pthread_mutex_lock(&g_smu);
-        if (g_shrunkLive + g_shrunkReserved < SHRUNK_LIMIT) g_shrunkReserved++;
+        full = full_take(info, &fullBytes);
+        if (full) shrink = 0;
+        else if (g_shrunkLive + g_shrunkReserved < SHRUNK_LIMIT) g_shrunkReserved++;
         else shrink = 0;                                  // no room to track it: created as asked
         pthread_mutex_unlock(&g_smu);
     }
@@ -1707,6 +1755,12 @@ static VkResult VKAPI_CALL createimage_wrap(VkDevice d, const VkImageCreateInfo*
         copy.mipLevels = info->mipLevels - 1;
     }
     VkResult r = g_createImage(d, &copy, a, out);
+    if (full) {
+        pthread_mutex_lock(&g_smu);
+        if (r != VK_SUCCESS) full_give_back(fullBytes);
+        else for (int i = 0; i < FULL_MAX; i++) if (!g_full[i].image) { g_full[i].image = *out; g_full[i].bytes = fullBytes; break; }
+        pthread_mutex_unlock(&g_smu);
+    }
     if (sub && r == VK_SUCCESS) bc_track_image(*out, info->format);
     if (sub) {
         uint64_t key = 0x3000000000ULL ^ ((uint64_t)info->format << 40) ^ ((uint64_t)info->imageType << 36)
@@ -1777,10 +1831,16 @@ static void VKAPI_CALL destroyimage_wrap(VkDevice d, VkImage img, const VkAlloca
         pthread_mutex_unlock(&g_tmu);
     }
     if (img) depth_image_gone(img);
-    if (g_shrunkUsed) {
+    if (g_shrunkUsed || g_fullCount) {
         pthread_mutex_lock(&g_smu);
         int i = shrunk_index(img);
         if (i >= 0) shrunk_remove(i);
+        else if (img && g_fullCount)
+            for (i = 0; i < FULL_MAX; i++) if (g_full[i].image == img) {
+                full_give_back(g_full[i].bytes);
+                g_full[i].image = VK_NULL_HANDLE;
+                break;
+            }
         pthread_mutex_unlock(&g_smu);
     }
     if (img && g_convImages.live) {

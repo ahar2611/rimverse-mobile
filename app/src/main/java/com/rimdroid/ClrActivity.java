@@ -1068,7 +1068,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     : tier == com.rimdroid.InstanceSettings.TEX_LOW ? "1024" : "2048", true);
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
             // turned the engine's GPU encoder off for it (propertiesFor, above).
-            if (DotnetEngine.bcConversion(gi)) android.system.Os.setenv("RIMDROID_BC_CONVERT", "1", true);
+            boolean converted = DotnetEngine.bcConversion(gi);
+            if (converted) android.system.Os.setenv("RIMDROID_BC_CONVERT", "1", true);
+            // Phones with plenty of memory see the map's pictures as sharp as the PC has them.
+            android.system.Os.setenv(com.rimdroid.premium.FullPictures.ENV, String.valueOf(
+                    com.rimdroid.premium.FullPictures.budgetMb(this, tier, converted,
+                            android.system.Os.getenv(com.rimdroid.premium.FullPictures.TEST))), true);
             com.rimdroid.game.GameLanguage.syncToGame(this, gi, gi.settings());
             DotnetEngine.defaultUiScale(gi, gi.settings(), renderW, renderH);
             // The 1.6 built-in mod is no use on 1.7 (see BuiltinControllerUiMod.install): off if on.

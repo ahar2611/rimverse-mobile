@@ -1036,7 +1036,7 @@
     <string name="pd_set_haptics">Dokunsal geri bildirim</string>
     <string name="pd_set_haptics_sub">Uygulamada ve oyunda hafif titreşimler</string>
     <string name="pd_set_small_pics">Daha küçük resimler</string>
-    <string name="pd_set_small_pics_meta">Daha az bellek kullanır; bitkiler biraz bulanık görünür. Sonraki açılıştan itibaren</string>
+    <string name="pd_set_small_pics_meta">Daha az bellek kullanır; yakından bakınca zemin biraz daha az net görünür. Sonraki açılıştan itibaren</string>
     <string name="pd_set_account">Hesap</string>
     <string name="pd_set_steam">Steam hesabı</string>
     <string name="pd_set_signed_in">Giriş yapıldı</string>

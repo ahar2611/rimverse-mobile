@@ -1036,7 +1036,7 @@
     <string name="pd_set_haptics">Feedback aptico</string>
     <string name="pd_set_haptics_sub">Leggere vibrazioni nell\'app e nel gioco</string>
     <string name="pd_set_small_pics">Immagini più piccole</string>
-    <string name="pd_set_small_pics_meta">Usa meno memoria; le piante sono un po\' sfocate. Dal prossimo avvio</string>
+    <string name="pd_set_small_pics_meta">Usa meno memoria; da vicino il terreno è un po\' meno nitido. Dal prossimo avvio</string>
     <string name="pd_set_account">Account</string>
     <string name="pd_set_steam">Account Steam</string>
     <string name="pd_set_signed_in">Accesso effettuato</string>

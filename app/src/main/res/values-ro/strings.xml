@@ -1059,7 +1059,7 @@
     <string name="pd_set_haptics">Vibrații</string>
     <string name="pd_set_haptics_sub">Atingeri ușoare în aplicație și în joc</string>
     <string name="pd_set_small_pics">Imagini mai mici</string>
-    <string name="pd_set_small_pics_meta">Consumă mai puțină memorie; plantele sunt puțin neclare. De la următoarea pornire</string>
+    <string name="pd_set_small_pics_meta">Consumă mai puțină memorie; de aproape, solul e puțin mai puțin clar. De la următoarea pornire</string>
     <string name="pd_set_account">Cont</string>
     <string name="pd_set_steam">Cont Steam</string>
     <string name="pd_set_signed_in">Conectat</string>

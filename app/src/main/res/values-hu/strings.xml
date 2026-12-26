@@ -1036,7 +1036,7 @@
     <string name="pd_set_haptics">Haptika</string>
     <string name="pd_set_haptics_sub">Finom rezgések az alkalmazásban és a játékban</string>
     <string name="pd_set_small_pics">Kisebb képek</string>
-    <string name="pd_set_small_pics_meta">Kevesebb memóriát használ; a növények kissé homályosak. A következő indítástól</string>
+    <string name="pd_set_small_pics_meta">Kevesebb memóriát használ; közelről a talaj kissé kevésbé éles. A következő indítástól</string>
     <string name="pd_set_account">Fiók</string>
     <string name="pd_set_steam">Steam-fiók</string>
     <string name="pd_set_signed_in">Bejelentkezve</string>

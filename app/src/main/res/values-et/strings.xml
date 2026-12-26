@@ -1036,7 +1036,7 @@
     <string name="pd_set_haptics">Vibratsioon</string>
     <string name="pd_set_haptics_sub">Õrnad puudutused rakenduses ja mängus</string>
     <string name="pd_set_small_pics">Väiksemad pildid</string>
-    <string name="pd_set_small_pics_meta">Võtab vähem mälu; taimed on veidi udused. Alates järgmisest käivitusest</string>
+    <string name="pd_set_small_pics_meta">Võtab vähem mälu; lähedalt on maapind veidi vähem terav. Alates järgmisest käivitusest</string>
     <string name="pd_set_account">Konto</string>
     <string name="pd_set_steam">Steami konto</string>
     <string name="pd_set_signed_in">Sisse logitud</string>
