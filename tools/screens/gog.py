@@ -417,6 +417,13 @@ class Gog(Check):
             json.dump({"rimworld17": {"version": version, "build": 27000000 + int(version.split(".")[-1]), "manifest": "1", "dlc": {}}}, t)
         self.sh("mkdir -p /sdcard/Android/data/%s/files" % PKG, check=False)
         self.adb("push", t.name, "/sdcard/Android/data/%s/files/known_good_test.json" % PKG)
+        # Android 13's emulator gives a pushed file a label the app may not read: put it right (adb is root here).
+        if self.sh("getprop ro.build.version.sdk").strip() == "33":
+            d = "/data/media/0/Android/data/%s" % PKG
+            self.sh("restorecon -RF %s; chown $(stat -c %%u /data/data/%s):ext_data_rw %s/files %s/files/*; chmod 660 %s/files/known_good_test.json" % (d, PKG, d, d, d), check=False)
+            print(self.sh("ls -lZ %s/files" % d, check=False), flush=True)
+            out = self.app("cat /sdcard/Android/data/%s/files/known_good_test.json" % PKG, check=False)
+            print("the app reads:", out[:200], flush=True)
 
     def made(self):
         """Which version every file of the game here is from."""

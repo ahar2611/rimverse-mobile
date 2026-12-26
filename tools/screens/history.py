@@ -149,7 +149,7 @@ class History(Other):
         self.page("4-page"); self.says("4")
         self.sheet("4-sheet"); self.through("4-sheet", 3)
         self.sh("am broadcast -a %s -p %s --ei scroll 0" % (check.ACTION, PKG)); time.sleep(2)
-        many = [n for n in self.full() if re.search(r" and \d+ more\. ", n.get("content-desc") or "")]
+        many = [n for n in self.full() if re.search(r"[ \u00a0]and[ \u00a0]\d+[ \u00a0]more\. ", n.get("content-desc") or "")]
         self.fact("many-row: %s" % [n.get("content-desc") for n in many])
         if many:
             self.at(many[0]); self.audit("4-opened", [], "PremiumActivity", "sheet"); self.through("4-opened", 2)
