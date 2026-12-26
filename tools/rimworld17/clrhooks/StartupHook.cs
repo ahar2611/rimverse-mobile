@@ -58,6 +58,7 @@ internal static class StartupHook
         try { rd_set_placing_query(pollPlacingRef); } catch { }
         Log(4, "ready: " + redirects.Count + " assembly redirects");
         try { PerfProbe.Start(); } catch (Exception e) { Log(5, "perf probe not started: " + e.Message); }
+        try { FastCores.Start(); } catch (Exception e) { Log(5, "fast cores not started: " + e.Message); }
         StartAndroidHost();   // 1.7.5013+ only; returns at once on older builds
     }
 
@@ -347,6 +348,7 @@ internal static class StartupHook
         if (name == "Assembly-CSharp")
         {
             try { PerfProbe.GameAssemblyLoaded(a); } catch { }
+            FastCores.Game = a;
             try { HeapTidy.Start(a); } catch { }
             try { LoadWatch.Start(a); } catch { }
         }

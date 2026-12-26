@@ -552,6 +552,9 @@ API void rd_frame_stats(unsigned long long* frames, unsigned int* maxUs, unsigne
     *over100 = atomic_exchange(&g_gaps100, 0);
 }
 
+// Frames so far, without touching the gap stats above (FastCores.cs).
+API unsigned long long rd_frame_count(void) { return g_frames; }
+
 // 1 and the window's size while there is an Android surface.
 API int rd_surface_size(int* w, int* h) {
     pthread_mutex_lock(&g_lock);
