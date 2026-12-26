@@ -121,14 +121,16 @@ public class ReportActivity extends AppCompatActivity {
         what = field(getString(R.string.pd_rp_what), 4, WHAT_MAX);
         String start = getIntent().getStringExtra(EXTRA_WHAT);
         if (start != null) { what.setText(start); what.setSelection(what.length()); }
-        col.addView(what, fieldLp(0, 112));
+        what.setMinHeight(PdUi.dp(this, 112));
+        col.addView(what, fieldLp(0, -2));
         // D9: open bug posts that match what they're typing, each with a one-tap +1.
         matches = new LinearLayout(this);
         matches.setOrientation(LinearLayout.VERTICAL);
         matches.setVisibility(View.GONE);
         col.addView(matches, fieldLp(10, -2));
         steps = field(getString(R.string.pd_rp_steps), 3, 1000);
-        col.addView(steps, fieldLp(10, 88));
+        steps.setMinHeight(PdUi.dp(this, 88));
+        col.addView(steps, fieldLp(10, -2));
 
         LinearLayout g = PdUi.group(this);
         withLog = PdUi.toggle(this, true);
@@ -325,7 +327,13 @@ public class ReportActivity extends AppCompatActivity {
                 | (lines > 1 ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
-        if (lines > 1) { e.setGravity(Gravity.TOP | Gravity.START); e.setMinLines(lines); PdUi.fadeV(e, 12); }
+        if (lines > 1) {
+            e.setGravity(Gravity.TOP | Gravity.START);
+            // Grows with what is typed, and with a hint that needs more lines at large text.
+            e.setMinLines(lines);
+            e.setMaxLines(lines * 2);
+            PdUi.fadeV(e, 12);
+        }
         return e;
     }
 
