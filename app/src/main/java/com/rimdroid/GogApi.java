@@ -39,8 +39,26 @@ public final class GogApi {
     public static List<GogGame.Part> ownedParts() throws IOException {
         Set<Long> owned = ownedProducts();
         if (!owned.contains(GogGame.RIMWORLD)) return new java.util.ArrayList<>();
-        return GogGame.owned(GogGame.parse(get(GogHosts.api() + "/products/" + GogGame.RIMWORLD
-                + "?expand=downloads,expanded_dlcs", false, "the game's files")), owned);
+        return GogGame.owned(listed(), owned);
+    }
+
+    private static List<GogGame.Part> listed() throws IOException {
+        return GogGame.parse(get(GogHosts.api() + "/products/" + GogGame.RIMWORLD
+                + "?expand=downloads,expanded_dlcs", false, "the game's files"));
+    }
+
+    /** The game's version on GOG ("1.7.5041") for somebody signed in there, as last read; null when it never was. */
+    public static String newest(android.content.Context c) { return GogAuth.isSignedIn() ? GogSession.newest(c) : null; }
+
+    /** Reads it from GOG's public page, for those signed in there: nobody else's phone asks GOG anything. */
+    public static void readNewest(android.content.Context c) {
+        if (!GogAuth.isSignedIn()) return;
+        try {
+            String v = GogGame.version(listed());
+            if (v != null && GogAuth.isSignedIn()) GogSession.newest(c, v);
+        } catch (IOException | RuntimeException e) {
+            android.util.Log.w("RimDroid/GOG", "the newest version isn't readable now", e);
+        }
     }
 
     /** The numbers of everything the account owns. They stay here: only RimWorld's are looked at. */

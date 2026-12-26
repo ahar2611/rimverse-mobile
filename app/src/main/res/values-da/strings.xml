@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Spilbeta klar</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steams nyeste version, ikke testet med Rimverse endnu. Du får den først, fordi Hent betaopdateringer er slået til. Nogle hundrede MB, mere med udvidelser.</string>
+    <string name="pd_gu_meta_beta_gog">GOG\'s nyeste version, ikke testet med Rimverse endnu. Du får den først, fordi Hent betaopdateringer er slået til. Nogle hundrede MB, mere med udvidelser.</string>
     <string name="pd_gu_beta_note">Hvis noget går i stykker, så rapportér det fra Indstillinger. Alle andre bliver på %1$s, indtil betaspillerne bekræfter denne.</string>
     <string name="pd_gu_pill_progress">Opdaterer RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Sætter RimWorld på plads</string>

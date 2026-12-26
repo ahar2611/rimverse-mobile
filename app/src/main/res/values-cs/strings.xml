@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta hry připravena</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Nejnovější build ze Steamu, zatím netestovaný s Rimverse. Dostáváš ho dřív než ostatní, protože máš zapnuté Beta aktualizace. Pár set MB, s rozšířeními víc.</string>
+    <string name="pd_gu_meta_beta_gog">Nejnovější build z GOG, zatím netestovaný s Rimverse. Dostáváš ho dřív než ostatní, protože máš zapnuté Beta aktualizace. Pár set MB, s rozšířeními víc.</string>
     <string name="pd_gu_beta_note">Když se něco rozbije, nahlas to z Nastavení. Všichni ostatní zůstanou na %1$s, dokud beta hráči tento build nepotvrdí.</string>
     <string name="pd_gu_pill_progress">Aktualizace RimWorldu · %1$d%%</string>
     <string name="pd_gu_pill_installing">Instalace RimWorldu</string>

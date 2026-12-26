@@ -600,6 +600,7 @@
     <string name="pd_gu_pill_beta">遊戲測試版已就緒</string>
     <string name="pd_gu_title_beta">RimWorld %1$s 測試版</string>
     <string name="pd_gu_meta_beta">Steam 上的最新版本，尚未透過 Rimverse 測試。因為你開啟了「取得測試版更新」，所以你會最先拿到。幾百 MB，含擴充包會更大。</string>
+    <string name="pd_gu_meta_beta_gog">GOG 上的最新版本，尚未透過 Rimverse 測試。因為你開啟了「取得測試版更新」，所以你會最先拿到。幾百 MB，含擴充包會更大。</string>
     <string name="pd_gu_beta_note">如果出了問題，請在設定裡反饋。其他玩家會停留在 %1$s，直到測試版玩家確認這個版本沒問題。</string>
     <string name="pd_gu_pill_progress">正在更新 RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">正在安裝 RimWorld</string>

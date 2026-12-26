@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Spiel-Beta bereit</string>
     <string name="pd_gu_title_beta">RimWorld %1$s Beta</string>
     <string name="pd_gu_meta_beta">Der neueste Build von Steam, noch nicht mit Rimverse getestet. Du bekommst ihn zuerst, weil Beta-Updates an ist. Einige hundert MB, mehr mit Erweiterungen.</string>
+    <string name="pd_gu_meta_beta_gog">Der neueste Build von GOG, noch nicht mit Rimverse getestet. Du bekommst ihn zuerst, weil Beta-Updates an ist. Einige hundert MB, mehr mit Erweiterungen.</string>
     <string name="pd_gu_beta_note">Wenn etwas kaputtgeht, melde es in den Einstellungen. Alle anderen bleiben auf %1$s, bis Beta-Spieler diesen bestätigen.</string>
     <string name="pd_gu_pill_progress">RimWorld wird aktualisiert · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld wird eingespielt</string>

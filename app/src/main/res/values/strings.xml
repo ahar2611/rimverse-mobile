@@ -622,6 +622,7 @@ In the cloud: %2$s
     <string name="pd_gu_pill_beta">Game beta ready</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steam\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
+    <string name="pd_gu_meta_beta_gog">GOG\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
     <string name="pd_gu_beta_note">If something breaks, report it from Settings. Everyone else stays on %1$s until beta players confirm this one.</string>
     <string name="pd_gu_pill_progress">Updating RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Putting RimWorld in place</string>

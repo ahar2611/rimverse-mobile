@@ -76,6 +76,34 @@ public class GogGameTest {
     }
 
     @Test
+    public void theVersionIsTheGames() {
+        assertEquals("1.7.5041", GogGame.version(GogGame.parse(page())));
+        assertNull(GogGame.version(new ArrayList<>()));
+    }
+
+    @Test
+    public void everyoneWaitsUntilGogsNewestIsTheTestedOne() {
+        String here = "1.7.5028", tested = "1.7.5041";
+        assertTrue(GogGame.offer("1.7.5041", here, tested, false));
+        assertTrue(GogGame.offer("1.7.5041", here, tested, true));
+        assertFalse("GOG is behind the tested one", GogGame.offer("1.7.5035", here, tested, false));
+        assertFalse(GogGame.offer("1.7.5035", here, tested, true));
+        assertFalse("not tested yet", GogGame.offer("1.7.5050", here, tested, false));
+        assertTrue("beta players get it first", GogGame.offer("1.7.5050", here, tested, true));
+        assertFalse(GogGame.offer("1.7.5050", here, null, false));
+        assertTrue(GogGame.offer("1.7.5050", here, null, true));
+    }
+
+    @Test
+    public void nothingToOffer() {
+        assertFalse("it is here", GogGame.offer("1.7.5041", "1.7.5041", "1.7.5041", true));
+        assertFalse("never back", GogGame.offer("1.7.5028", "1.7.5041", "1.7.5028", true));
+        assertFalse("not the next game", GogGame.offer("1.8.6000", "1.7.5041", "1.8.6000", true));
+        assertFalse("never read", GogGame.offer(null, "1.7.5041", "1.7.5041", true));
+        assertFalse(GogGame.offer("1.7.5041", null, "1.7.5041", true));
+    }
+
+    @Test
     public void steamsNumbers() {
         assertEquals(1149640, GogGame.steamApp(ROYALTY));
         assertEquals(3022790, GogGame.steamApp(ODYSSEY));

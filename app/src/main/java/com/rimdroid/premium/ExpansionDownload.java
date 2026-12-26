@@ -149,7 +149,6 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         app = context.getApplicationContext();
         if (GameUpdate.get().running()) return false;
         boolean gog = !ownedOnSteam(app).contains(expansionApp) && GogApi.expansions(app).contains(expansionApp);
-        if (gog && PremiumSetup.get().isRunning()) return false;   // they share a folder
         SteamAccount account = SteamAccount.load(app);
         if (account == null && !gog) return false;
         File game = new File(gi.getGamePath());
@@ -177,14 +176,14 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
     /** The same from GOG: its installer, unpacked beside the game, then moved in as a whole. */
     private void fromGog(File game, int expansionApp) {
         String end;
-        File home = new File(com.rimdroid.AppStorage.requireSingleton().getHomePath());
+        File dir = GogInstall.added(new File(com.rimdroid.AppStorage.requireSingleton().getHomePath()));
         try {
-            GogInstall.moveIn(new GogInstall(app, home, new GogInstall.Listener() {
+            GogInstall.moveIn(new GogInstall(app, dir, new GogInstall.Listener() {
                 @Override public void onExpansions(List<String> names) { }
                 @Override public void onProgress(float all) { show((int) (all * 100)); }
                 @Override public void onWaiting(boolean waiting) { }
             }).expansion(expansionApp), game);
-            GogInstall.forget(home);
+            GogInstall.forget(dir);
             end = "Expansions added from GOG: " + name(expansionApp);
         } catch (Throwable t) {
             Log.w(TAG, "from GOG", t);

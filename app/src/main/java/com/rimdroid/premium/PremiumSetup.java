@@ -174,7 +174,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         // background, without this, the connection drops and Steam asks for approval again.
         keepAlive(signInOnly ? R.string.pd_setup_steam_sign_in : R.string.pd_dl_game);
         new Thread(() -> {
-            if (!signInOnly) GogInstall.forget(home());   // begun with GOG, then changed their mind
+            if (!signInOnly) GogInstall.forget(GogInstall.folder(home()));   // begun with GOG, then changed their mind
             dl.run();
         }, "rd-premium-setup").start();
     }
@@ -192,7 +192,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         Context a = app;
         new Thread(() -> {
             try {
-                File game = new GogInstall(a, home(), new GogInstall.Listener() {
+                File game = new GogInstall(a, GogInstall.folder(home()), new GogInstall.Listener() {
                     @Override public void onExpansions(List<String> names) {
                         SetupReport.enter(a, SetupReport.GOG, "download");
                         PremiumSetup.this.onExpansions(names);
@@ -429,11 +429,12 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                     installReceiver = null;
                     DownloadKeepAliveService.stop(app);
                     if (ok) {
-                        new Thread(() -> GogInstall.forget(home()), "rd-gog-tidy").start();   // its last leftovers, or a try before this one
+                        new Thread(() -> GogInstall.forget(GogInstall.folder(home())), "rd-gog-tidy").start();   // its last leftovers, or a try before this one
                         com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
                         com.rimdroid.LauncherPreferences.requireSingleton()
                                 .setLastInstanceName(previousLast != null ? previousLast : name);
                         if (previousLast != null) GameCopies.added(name);   // Home offers to switch
+                        GameUpdate.cameFrom(app, name, fromGog());
                         set(Phase.DONE);
                         if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
                                 app.getString(com.rimdroid.R.string.pd_dl_game_ready), app.getString(com.rimdroid.R.string.pd_dl_tap_to_play));

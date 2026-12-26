@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta παιχνιδιού έτοιμη</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Το νεότερο build του Steam, δεν έχει δοκιμαστεί ακόμα με το Rimverse. Το παίρνεις νωρίτερα γιατί είναι ενεργό το Ενημερώσεις beta. Μερικές εκατοντάδες MB, περισσότερα με επεκτάσεις.</string>
+    <string name="pd_gu_meta_beta_gog">Το νεότερο build του GOG, δεν έχει δοκιμαστεί ακόμα με το Rimverse. Το παίρνεις νωρίτερα γιατί είναι ενεργό το Ενημερώσεις beta. Μερικές εκατοντάδες MB, περισσότερα με επεκτάσεις.</string>
     <string name="pd_gu_beta_note">Αν κάτι χαλάσει, ανάφερέ το από τις Ρυθμίσεις. Όλοι οι άλλοι μένουν στην %1$s μέχρι οι παίκτες της beta να επιβεβαιώσουν αυτή.</string>
     <string name="pd_gu_pill_progress">Ενημέρωση RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Τοποθέτηση του RimWorld</string>

@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">ゲームのベータの準備完了</string>
     <string name="pd_gu_title_beta">RimWorld %1$s ベータ</string>
     <string name="pd_gu_meta_beta">Steam の最新ビルドで、まだ Rimverse ではテストしていません。「ベータ版の更新を受け取る」がオンなので先行して届きます。数百 MB、拡張版があればさらに増えます。</string>
+    <string name="pd_gu_meta_beta_gog">GOG の最新ビルドで、まだ Rimverse ではテストしていません。「ベータ版の更新を受け取る」がオンなので先行して届きます。数百 MB、拡張版があればさらに増えます。</string>
     <string name="pd_gu_beta_note">問題が起きたら設定から報告してください。他のプレイヤーは、ベータ参加者がこのビルドを確認するまで %1$s のままです。</string>
     <string name="pd_gu_pill_progress">RimWorld を更新中 · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld を配置中</string>

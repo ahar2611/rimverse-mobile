@@ -24,6 +24,7 @@
     <string name="pd_gu_pill_beta">Есть бета игры</string>
     <string name="pd_gu_title_beta">Бета RimWorld %1$s</string>
     <string name="pd_gu_meta_beta">Новейшая сборка из Steam, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_gu_meta_beta_gog">Новейшая сборка из GOG, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
     <string name="pd_gu_beta_note">Если что-то сломается, сообщи об этом из Настроек. Остальные остаются на %1$s, пока бета-игроки не подтвердят эту версию.</string>
     <string name="pd_gu_pill_progress">Обновляем RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Устанавливаем RimWorld</string>
