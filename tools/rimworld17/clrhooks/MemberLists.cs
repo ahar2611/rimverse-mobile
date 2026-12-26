@@ -11,7 +11,9 @@
 // objects it finds there (MemberInfoCache.Insert, MergeWithGlobalList).
 //
 // Each type gets a new, empty list, locked until its members are back. A thread that wants to add to it meanwhile waits
-// for the lock, as it does behind another thread's question; one that still reads the old list keeps that.
+// for the lock, as it does behind another thread's question; one that still reads the old list keeps that. Only complete
+// lists are taken: .NET never adds to one of those again, so a thread that is still busy with the old one can't come
+// away with an object the new one doesn't know. It holds the old list, and with it every member, over the collection.
 //
 // Harmony's own notebook of looked-up names goes too (MonoMod's ResolveReflectionCache: one text of 200 letters for each
 // name in a changed method, 5 MB, with 63 mods 12). It is only there to be quicker the second time.
@@ -39,7 +41,7 @@ internal sealed class MemberLists
     /// <summary>One of the five lists a type has: methods, constructors, fields, properties, events.</summary>
     sealed class Kind
     {
-        public FieldInfo Place, Members;
+        public FieldInfo Place, Members, Complete;
         public ConstructorInfo Make;
         public Type Element;
     }
@@ -101,10 +103,11 @@ internal sealed class MemberLists
         for (int i = 0; i < names.Length; i++)
         {
             FieldInfo place = cache.GetField(names[i], Inst);
-            FieldInfo members = place.FieldType.GetField("m_allMembers", Inst);
+            FieldInfo members = place.FieldType.GetField("m_allMembers", Inst), complete = place.FieldType.GetField("m_cacheComplete", Inst);
             ConstructorInfo make = place.FieldType.GetConstructor(Inst, null, new[] { cache }, null);
             if (make == null) throw new MissingMethodException(names[i]);
-            found[i] = new Kind { Place = place, Members = members, Make = make, Element = members.FieldType.GetElementType() };
+            if (complete.FieldType != typeof(bool)) throw new MissingFieldException("m_cacheComplete");
+            found[i] = new Kind { Place = place, Members = members, Complete = complete, Make = make, Element = members.FieldType.GetElementType() };
         }
         kinds = found;
     }
@@ -125,6 +128,7 @@ internal sealed class MemberLists
 
     void Empty(Type t)
     {
+        if (t.Assembly == typeof(object).Assembly) return;   // .NET's own: what happens in here asks them itself
         var handle = (IntPtr)cacheOfType.GetValue(t);
         if (handle == IntPtr.Zero) return;
         object cache = GCHandle.FromIntPtr(handle).Target;
@@ -132,17 +136,22 @@ internal sealed class MemberLists
         foreach (Kind k in kinds)
         {
             object old = k.Place.GetValue(cache);
-            if (old == null || k.Members.GetValue(old) is not object[] has || has.Length < Few) continue;
-            var list = new List { Kind = k, New = k.Make.Invoke(new[] { cache }), From = members.Count };
-            foreach (object member in has)
+            if (old == null || !Monitor.TryEnter(old)) continue;   // somebody is writing into it: the next clean-up will do
+            try
             {
-                if (member == null) break;   // the rest is room for later ones
-                members.Add(GCHandle.Alloc(member, GCHandleType.Weak));
+                if (!(bool)k.Complete.GetValue(old) || k.Members.GetValue(old) is not object[] has || has.Length < Few) continue;
+                var list = new List { Kind = k, New = k.Make.Invoke(new[] { cache }), From = members.Count };
+                foreach (object member in has)
+                {
+                    if (member == null) break;   // the rest is room for later ones
+                    members.Add(GCHandle.Alloc(member, GCHandleType.Weak));
+                }
+                list.Count = members.Count - list.From;
+                Monitor.Enter(list.New);
+                lists.Add(list);
+                k.Place.SetValue(cache, list.New);
             }
-            list.Count = members.Count - list.From;
-            Monitor.Enter(list.New);
-            lists.Add(list);
-            k.Place.SetValue(cache, list.New);
+            finally { Monitor.Exit(old); }
         }
     }
 
@@ -163,6 +172,12 @@ internal sealed class MemberLists
                 for (int i = 0; i < alive.Count; i++) back.SetValue(alive[i], i);
                 list.Kind.Members.SetValue(list.New, back);
                 kept += alive.Count;
+            }
+            catch (Exception e)
+            {
+                // No memory left, most likely. Every list has to be opened again all the same, or the next question about its type waits for good.
+                if (!failed) HeapTidy.Log("a member list not put back: " + e.GetType().Name + ": " + e.Message);
+                failed = true;
             }
             finally { Monitor.Exit(list.New); }
         }
