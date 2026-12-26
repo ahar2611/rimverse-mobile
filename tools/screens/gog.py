@@ -95,6 +95,8 @@ class Gog(Check):
         if not f and self.front().endswith("GogActivity"):
             # Now and then the looker gets no list of what a web page shows, though it is there: a fresh look helps.
             self.facts.append("     (the page's list was empty: looked once more)")
+            self.empties = getattr(self, "empties", 0) + 1
+            self.shot("empty-list-%d" % self.empties)
             self.sh("input keyevent KEYCODE_HOME"); time.sleep(1.5)
             self.start(wait=3)
             f = self.wait_for(look, 20)
