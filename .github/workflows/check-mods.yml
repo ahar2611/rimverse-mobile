@@ -17,8 +17,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "b37", script: modspage, run: "51697551557", steps: "behind:en:wide:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450", api: "37.0" }
-          - { part: "b35", script: modspage, run: "51697551557", steps: "behind:en:wide:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450", api: "35" }
+          - { part: "slow", script: eta, run: "51893654768", steps: "slow", api: "34" }
+          - { part: "card", script: crashcard, run: "51893654768", steps: "crash:en:up:1.0:1080x2340:450;crash:de:up:1.3:1080x2340:540;mods:en:up:1.0:1080x2340:450;mods-list:ja:up:1.0:1080x2340:450", api: "36" }
+          - { part: "lightmods", script: lightmods, run: "51893654768", steps: "all", api: "35" }
+          - { part: "pack35", script: lpack, run: "51893654768", steps: "all", api: "35" }
+          - { part: "mods", script: mods, run: "51893654768", steps: "add:1874644848,mods,add:735106432", api: "34" }
+          - { part: "turn", script: other, run: "51893654768", steps: "turning_on,many", api: "34" }
+          - { part: "changed", script: changed, run: "51893654768", steps: "en;de", api: "34" }
+          - { part: "find1", script: find, run: "51893654768", steps: "x", api: "34" }
+          - { part: "load", script: loadf, run: "51893654768", steps: "x", api: "34" }
+          - { part: "order", script: order, run: "51893654768", steps: "sorted_list,wrong", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
