@@ -83,7 +83,7 @@ class History(Other):
 
     def form(self, label):
         self.start()
-        self.audit(label + "-form", ["--es", "open", "ReportActivity", *check.GAME, "--es", "what", "'A test'"], "ReportActivity", "form")
+        self.audit(label + "-form", ["--es", "open", "ReportActivity", *check.GAME, "--es", "what", "'A made-up report from a check'"], "ReportActivity", "form")
         time.sleep(1)
         self.audit(label + "-sent", ["--es", "press", "pd_rp_info"], "ReportActivity", "form")
         time.sleep(5)

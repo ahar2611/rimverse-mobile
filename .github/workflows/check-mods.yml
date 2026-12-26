@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "none36b", script: gog, run: "51901965703", steps: "none", api: "36" }
+          - { part: "whole75", script: gog, run: "51904891048", steps: "none;whole", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
