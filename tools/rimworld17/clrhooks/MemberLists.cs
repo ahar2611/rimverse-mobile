@@ -2,7 +2,7 @@
 //
 // The first question about a type's methods or fields makes .NET write down all of them, one object each, and keep
 // them for as long as anybody holds a single one. Harmony holds every method a mod changes, so a changed method of Pawn keeps the
-// 1,400 others of Pawn, with their names and parameters. Loading asks about nearly every type, playing about very few. Small colony with
+// 378 others of Pawn, with their names and parameters. Loading asks about nearly every type, playing about very few. Small colony with
 // all expansions: 73,000 methods, 26,000 fields, 15 MB; with 63 mods 168,000 and 35 MB, a tenth of everything .NET holds.
 //
 // So the clean-up after a load (HeapTidy.Tidy) takes the lists away before its collection and afterwards puts back exactly the members
