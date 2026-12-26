@@ -43,6 +43,11 @@ Index of this file:
 #include <stdint.h>     // intptr_t
 #include <stdlib.h>     // RIMVERSE: getenv
 #include <mutex>        // RIMVERSE: ImSharedFontFile
+#include <dirent.h>     // RIMVERSE: ImPhoneFontFile
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 // Visual Studio warnings
 #ifdef _MSC_VER
@@ -3010,14 +3015,53 @@ bool ImFontAtlas::Build()
 // game has a font per size and style, each with the phone's fallbacks: in Japanese that was Samsung's 19 MB
 // font again and again. Files of the same size are compared byte by byte, which is quicker than copying them.
 // RIMVERSE_FONT_COPIES=1 is the old way, to compare.
-struct ImSharedFontFile { void* Data; int Size; int Users; };
+//
+// The fallbacks are the phone's own fonts, and those lie in its storage as files anyway. Such a file is used where it is
+// instead of being copied: it takes none of the game's memory, and the phone drops and reads its pages as it likes.
+// RIMVERSE_FONT_COPIES=2 copies them too. RIMVERSE_FONT_FOLDER=/a/folder is looked at first (tests).
+struct ImSharedFontFile { void* Data; int Size; int Users; bool OnPhone; };
 static ImSharedFontFile             GSharedFontFiles[64];   // Plain memory: nothing to tear down while the app closes.
 static std::mutex                   GSharedFontFilesLock;
 
+static void* ImPhoneFontFile(const void* data, int size)
+{
+    static const char* const folders[] = { getenv("RIMVERSE_FONT_FOLDER"), "/system/fonts", "/product/fonts", "/system_ext/fonts" };
+    if (size < 256 * 1024)
+        return NULL;
+    for (const char* folder : folders)
+    {
+        DIR* dir = folder != NULL ? opendir(folder) : NULL;
+        if (dir == NULL)
+            continue;
+        void* found = NULL;
+        while (dirent* e = found == NULL ? readdir(dir) : NULL)
+        {
+            struct stat st;
+            if (fstatat(dirfd(dir), e->d_name, &st, 0) != 0 || !S_ISREG(st.st_mode) || st.st_size != size)
+                continue;
+            const int fd = openat(dirfd(dir), e->d_name, O_RDONLY | O_CLOEXEC);
+            if (fd < 0)
+                continue;
+            void* file = mmap(NULL, (size_t)size, PROT_READ, MAP_PRIVATE, fd, 0);
+            close(fd);
+            if (file == MAP_FAILED)
+                continue;
+            if (memcmp(file, data, (size_t)size) == 0)
+                found = file;
+            else
+                munmap(file, (size_t)size);
+        }
+        closedir(dir);
+        if (found != NULL)
+            return found;
+    }
+    return NULL;
+}
+
 static void* ImSharedFontFileUse(const void* data, int size)
 {
-    static const bool off = getenv("RIMVERSE_FONT_COPIES") != NULL;
-    if (off)
+    static const char* const copies = getenv("RIMVERSE_FONT_COPIES");
+    if (copies != NULL && *copies != '2')
         return ImMemdup(data, (size_t)size);
     std::lock_guard<std::mutex> lock(GSharedFontFilesLock);
     ImSharedFontFile* unused = NULL;
@@ -3034,9 +3078,10 @@ static void* ImSharedFontFileUse(const void* data, int size)
             return f.Data;
         }
     }
-    void* copy = ImMemdup(data, (size_t)size);
+    void* phone = unused != NULL && copies == NULL ? ImPhoneFontFile(data, size) : NULL;
+    void* copy = phone != NULL ? phone : ImMemdup(data, (size_t)size);
     if (unused != NULL)
-        *unused = { copy, size, 1 };
+        *unused = { copy, size, 1, phone != NULL };
     return copy;
 }
 
@@ -3048,7 +3093,10 @@ static void ImSharedFontFileDone(void* data)
         {
             if (--f.Users > 0)
                 return;
-            break;
+            if (!f.OnPhone)
+                break;
+            munmap(data, (size_t)f.Size);
+            return;
         }
     IM_FREE(data); // The last user, or data that was given to the atlas to keep.
 }

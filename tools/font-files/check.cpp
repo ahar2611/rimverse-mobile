@@ -1,7 +1,8 @@
 // Checks that our libimgui.so keeps one copy of a font file, however many fonts are made from it (ImSharedFontFile in
 // imgui_draw.cpp): two atlases, fonts with fallbacks behind them, made and removed 3,000 times in random order, the way
 // the game does it (it keeps its files and may move them). Wrong is: more than one copy of a file, a file that is gone
-// while a font still uses it, other data than the file, memory left over.
+// while a font still uses it, other data than the file, memory left over. With RIMVERSE_FONT_FOLDER set to the folder the
+// three files are in they count as the phone's own: then there must be no copy at all, only the files themselves.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,7 +37,17 @@ static std::vector<char> load(const char* path) {
     return d;
 }
 
+// How many of the three files are in our memory as files
+static int mapped(char** paths) {
+    int n = 0;
+    std::vector<char> maps = load("/proc/self/maps");
+    maps.push_back(0);
+    for (int k = 1; k < 4; k++) for (const char* at = maps.data(); (at = strstr(at, paths[k])); at++) n++;
+    return n;
+}
+
 int main(int argc, char** argv) {
+    const bool phone = getenv("RIMVERSE_FONT_FOLDER") != nullptr;
     NEED(argc == 4);
     std::vector<char> files[3] = { load(argv[1]), load(argv[2]), load(argv[3]) };
     size_t all = 0;
@@ -73,15 +84,16 @@ int main(int argc, char** argv) {
             for (auto& list : fonts) for (ImFont* f : list) for (ImFontConfig* s : f->Sources) {
                 size_t k = 0;
                 while (k < 3 && (size_t)s->FontDataSize != files[k].size()) k++;
-                NEED(k < 3 && g_held.count(s->FontData) && (step % 50 || !memcmp(s->FontData, files[k].data(), files[k].size())));
+                NEED(k < 3 && g_held.count(s->FontData) == !phone && (step % 50 || !memcmp(s->FontData, files[k].data(), files[k].size())));
             }
             if (g_big - before > most) most = g_big - before;
             NEED(any || g_big == before);
+            if (step % 50 == 0) NEED(mapped(argv) == (phone && any ? 3 : 0));
         }
         printf("%zu kB of font files, at most %zu kB held for up to 26 fonts\n", all >> 10, most >> 10);
-        NEED(most == all);
+        NEED(most == (phone ? 0 : all));
         for (auto* a : atlas) IM_DELETE(a);   // with fonts still in it
-        NEED(g_big == before);
+        NEED(g_big == before && mapped(argv) == 0);
     }
     ImGui::DestroyContext(c);
     NEED(g_held.empty() && !g_bytes);
