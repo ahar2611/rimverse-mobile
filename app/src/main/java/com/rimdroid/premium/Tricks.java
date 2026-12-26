@@ -48,6 +48,9 @@ public final class Tricks {
     /** Closing the .NET heap's holes after loads and in the background (clrhooks/HeapTidy.cs). */
     public static final String HEAP_TIDY = "heaptidy";
 
+    /** Giving memory back while the player is in another app (clrhooks/AwayMemory.cs). */
+    public static final String AWAY_MEMORY = "awaymemory";
+
     /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
     public static final String AUTO_PRESET = "autopreset";
 
@@ -62,6 +65,7 @@ public final class Tricks {
         ENV.put(SOUNDS, "RIMVERSE_MAPPED_SOUNDS");
         ENV.put(POOLS, "RIMVERSE_POOL_GROW");
         ENV.put(HEAP_TIDY, "RIMVERSE_HEAP_TIDY");
+        ENV.put(AWAY_MEMORY, "RIMVERSE_AWAY_MEMORY");
         ENV.put(AUTO_PRESET, "RIMVERSE_AUTO_PRESET");   // read by nobody: the launcher asks isOff
     }
 

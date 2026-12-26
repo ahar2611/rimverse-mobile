@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (kinnita)</item>
         <item>B — Escape (tagasi)</item>
-        <item>X — Tab (ehitusmenüü)</item>
+        <item>X — Ehita (hoia: käsud)</item>
         <item>Y — Tühik (paus)</item>
         <item>LB — Suumi välja</item>
         <item>RB — Suumi sisse</item>
-        <item>Select — Escape (tagasi)</item>
+        <item>Select — Mobiliseeri</item>
         <item>Start — Escape (tagasi)</item>
-        <item>L3 — Q (pööra)</item>
+        <item>L3 — Uusim kiri</item>
         <item>R3 — Shift (mitmikvalik)</item>
     </string-array>
     <string name="engine_label">Mootor</string>

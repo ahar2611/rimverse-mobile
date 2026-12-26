@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (підтвердити)</item>
         <item>B — Escape (назад)</item>
-        <item>X — Tab (меню будівництва)</item>
+        <item>X — Будувати (утримувати: накази)</item>
         <item>Y — Space (пауза)</item>
         <item>LB — Віддалити</item>
         <item>RB — Наблизити</item>
-        <item>Select — Escape (назад)</item>
+        <item>Select — Бойовий режим</item>
         <item>Start — Escape (назад)</item>
-        <item>L3 — Q (повернути)</item>
+        <item>L3 — Найновіший лист</item>
         <item>R3 — Shift (вибір кількох)</item>
     </string-array>
     <string name="engine_label">Рушій</string>

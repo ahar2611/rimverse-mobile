@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (zatwierdź)</item>
         <item>B — Escape (wstecz)</item>
-        <item>X — Tab (menu budowy)</item>
+        <item>X — Budowa (przytrzymaj: rozkazy)</item>
         <item>Y — Spacja (pauza)</item>
         <item>LB — Oddal</item>
         <item>RB — Przybliż</item>
-        <item>Select — Escape (wstecz)</item>
+        <item>Select — Tryb bojowy</item>
         <item>Start — Escape (wstecz)</item>
-        <item>L3 — Q (obróć)</item>
+        <item>L3 — Najnowszy list</item>
         <item>R3 — Shift (wybór wielu)</item>
     </string-array>
     <string name="engine_label">Silnik</string>

@@ -344,13 +344,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (принять)</item>
         <item>B — Escape (назад)</item>
-        <item>X — Tab (меню архитектора)</item>
+        <item>X — Строить (удерживать: приказы)</item>
         <item>Y — Space (пауза)</item>
         <item>LB — Отдалить</item>
         <item>RB — Приблизить</item>
-        <item>Select — Escape (назад)</item>
+        <item>Select — Призвать</item>
         <item>Start — Escape (назад)</item>
-        <item>L3 — Q (поворот)</item>
+        <item>L3 — Новейшее письмо</item>
         <item>R3 — Shift (множ. выделение)</item>
     </string-array>
 

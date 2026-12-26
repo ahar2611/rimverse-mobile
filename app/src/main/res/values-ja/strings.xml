@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (決定)</item>
         <item>B — Esc (戻る)</item>
-        <item>X — Tab (建築メニュー)</item>
+        <item>X — 建築 (長押し: 命令)</item>
         <item>Y — Space (一時停止)</item>
         <item>LB — ズームアウト</item>
         <item>RB — ズームイン</item>
-        <item>Select — Esc (戻る)</item>
+        <item>Select — 徴兵</item>
         <item>Start — Esc (戻る)</item>
-        <item>L3 — Q (回転)</item>
+        <item>L3 — 最新の手紙</item>
         <item>R3 — Shift (複数選択)</item>
     </string-array>
     <string name="engine_label">エンジン</string>
