@@ -60,6 +60,8 @@ internal static class HeapTidy
     const double BurstOverSeconds = 3, SweepEverySeconds = 20;
     const double ShortEverySeconds = 6; // while loading on a phone that runs short
     const long ShortNews = 48L << 20;   // and at least this much asked for since
+    const double RushSeconds = 1.5;     // sooner after a rush: opening a small colony asks for 300 MB in its first second
+    const long Rush = 192L << 20;       // and is done with nearly all of it right away
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
     const long QuickMs = 300;           // a phone whose clean-up after a load took longer has slow processors: see OutOfSight
@@ -347,8 +349,8 @@ internal static class HeapTidy
         if (longLoad && sweepIndex == 0)   // ends with a clean-up of its own, so only when the phone can't wait for it
         {
             burst = 0;
-            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !AwayMemory.Short(out string left)) return;
-            allocatedAtShort = allocated;
+            long since = allocated - allocatedAtShort;
+            if (since < ShortNews || now - sweptAt < (since < Rush ? ShortEverySeconds : RushSeconds) || !AwayMemory.Short(out string left)) return;
             StartSweep(now, 0);
             sweepShort = true;
             Log("the phone has only " + left + " while loading: sweeping");
@@ -381,6 +383,7 @@ internal static class HeapTidy
         sweepShort = false;
         sweepBurst = after;
         sweptAt = now;
+        allocatedAtShort = GC.GetTotalAllocatedBytes(false);
         GCMemoryInfo last = GC.GetGCMemoryInfo(GCKind.Any);
         sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
         sweepFrom = last.HeapSizeBytes - last.FragmentedBytes;
