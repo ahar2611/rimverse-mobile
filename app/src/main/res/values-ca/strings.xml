@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta del joc a punt</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">La build més nova de Steam, encara no provada amb Rimverse. La reps abans perquè tens activat Rep les actualitzacions beta. Uns quants centenars de MB, més amb expansions.</string>
+    <string name="pd_gu_meta_beta_gog">La build més nova de GOG, encara no provada amb Rimverse. La reps abans perquè tens activat Rep les actualitzacions beta. Uns quants centenars de MB, més amb expansions.</string>
     <string name="pd_gu_beta_note">Si alguna cosa es trenca, informa-ne des de la Configuració. La resta de gent es queda a la %1$s fins que els jugadors de la beta confirmin aquesta.</string>
     <string name="pd_gu_pill_progress">Actualitzant RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Posant RimWorld al seu lloc</string>

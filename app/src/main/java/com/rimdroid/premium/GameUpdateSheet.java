@@ -84,9 +84,10 @@ final class GameUpdateSheet {
                 ? GameBuilds.installedVersion(new java.io.File(host.homeInstance().getGamePath())) : null;
         if (installed != null) note(notes, host.getString(R.string.pd_gu_have, installed));
         note(notes, host.getString(R.string.pd_gu_keep));
+        boolean gog = GameUpdate.fromGog(host, host.homeInstance());
         if (beta) {
             note(notes, host.getString(R.string.pd_gu_beta_note, GameBuildText.name(host, list.tested)));
-        } else {
+        } else if (!gog) {
             String steam = GameBuildText.steam(host, list);
             if (steam != null) note(notes, steam);
         }
@@ -101,7 +102,10 @@ final class GameUpdateSheet {
 
         sheet = new Sheet(host, failed ? host.getString(R.string.pd_gu_failed_title)
                 : host.getString(beta ? R.string.pd_gu_title_beta : R.string.pd_gu_title, version))
-                .message(host.getString(failed ? R.string.pd_gu_failed_meta : beta ? R.string.pd_gu_meta_beta : R.string.pd_gu_meta))
+                .message(failed && u.noRoom() >= 0 ? noRoom(u.noRoom())
+                        : failed && signInAgain() ? host.getString(R.string.pd_gog_expired)
+                        : host.getString(failed ? R.string.pd_gu_failed_meta : !beta ? R.string.pd_gu_meta
+                                : gog ? R.string.pd_gu_meta_beta_gog : R.string.pd_gu_meta_beta))
                 .icon(R.drawable.ic_pd_s_download, failed ? Sheet.TINT_WARN : Sheet.TINT_AMBER)
                 .content(body);
         shown = null;
@@ -164,7 +168,8 @@ final class GameUpdateSheet {
             });
             row.addView(later, new LinearLayout.LayoutParams(0, h, 1f));
             boolean failed = s == GameUpdate.State.FAILED;
-            TextView go = PdUi.primaryButton(host, host.getString(failed ? R.string.pd_gu_retry : R.string.pd_upd_go), v -> go());
+            TextView go = PdUi.primaryButton(host, host.getString(!failed ? R.string.pd_upd_go
+                    : signInAgain() ? R.string.pd_w_sign_in : R.string.pd_gu_retry), v -> go());
             go.setBackground(PdUi.pressable(host, PdUi.rounded(0xFFF3EFE6, 0, host, PdUi.BUTTON_RADIUS), PdUi.BUTTON_RADIUS));
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, h, 1f);
             gl.setMarginStart(dp(10));
@@ -178,7 +183,12 @@ final class GameUpdateSheet {
             host.say(host.getString(R.string.pd_gu_close_game), Haptics.WARNING);
             return;
         }
-        if (!SteamAccount.isSignedIn(host)) {
+        if (signInAgain()) {
+            if (sheet != null) sheet.dismiss();
+            host.openGogSignIn(this::go);
+            return;
+        }
+        if (!SteamAccount.isSignedIn(host) && !GameUpdate.fromGog(host, host.homeInstance())) {
             host.say(host.getString(R.string.pd_gu_signed_out), Haptics.WARNING);
             return;
         }
@@ -186,8 +196,7 @@ final class GameUpdateSheet {
         com.rimdroid.game.GameInstance gi = host.homeInstance();
         long free = gi == null ? -1 : new java.io.File(gi.getGamePath()).getUsableSpace();
         if (free >= 0 && free < PremiumActivity.REPAIR_ROOM) {
-            host.say(host.getString(R.string.pd_gu_no_room_update,
-                    android.text.format.Formatter.formatShortFileSize(host, free)), Haptics.WARNING);
+            host.say(noRoom(free), Haptics.WARNING);
             return;
         }
         GameUpdate.get().reset();
@@ -195,13 +204,21 @@ final class GameUpdateSheet {
         DataGuard.check(host, 1_000_000_000L, () -> {
             if (!GameUpdate.get().start(host, host.homeInstance(), false))
                 host.say(host.getString(ExpansionDownload.get().running() ? R.string.pd_s_dl_busy
-                        : R.string.pd_gu_signed_out), Haptics.WARNING);
+                        : GameUpdate.fromGog(host, host.homeInstance()) ? R.string.pd_gog_offline : R.string.pd_gu_signed_out), Haptics.WARNING);
             changed.run();
         });
     }
 
+    /** The game came from GOG, and GOG no longer knows this phone. */
+    private boolean signInAgain() { return GameUpdate.needsGog(host, host.homeInstance()); }
+
+    private String noRoom(long free) {
+        return host.getString(R.string.pd_gu_no_room_update, android.text.format.Formatter.formatShortFileSize(host, free));
+    }
+
     private CharSequence progressLabel() {
         GameUpdate u = GameUpdate.get();
+        if (u.waiting()) return host.getString(R.string.pd_gog_wait);
         if (u.state() == GameUpdate.State.INSTALLING) return host.getString(R.string.pd_gu_installing);
         String left = PdUi.timeLeft(host, u.etaMillis());
         return left != null ? u.percent() + "%  ·  " + left : u.percent() + "%";

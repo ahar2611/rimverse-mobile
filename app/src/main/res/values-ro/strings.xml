@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta jocului e gata</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Cel mai nou build din Steam, încă netestat cu Rimverse. Îl primești mai devreme pentru că Actualizări beta e pornit. Câteva sute de MB, mai mult cu extensiile.</string>
+    <string name="pd_gu_meta_beta_gog">Cel mai nou build din GOG, încă netestat cu Rimverse. Îl primești mai devreme pentru că Actualizări beta e pornit. Câteva sute de MB, mai mult cu extensiile.</string>
     <string name="pd_gu_beta_note">Dacă se strică ceva, raportează din Setări. Toți ceilalți rămân pe %1$s până când jucătorii beta confirmă versiunea aceasta.</string>
     <string name="pd_gu_pill_progress">Se actualizează RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Se pune RimWorld la locul lui</string>

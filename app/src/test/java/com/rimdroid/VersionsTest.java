@@ -39,6 +39,16 @@ public class VersionsTest {
         assertNull(Versions.parse(null));
     }
 
+    @Test
+    public void theSameGameWhateverTheBuild() {
+        assertTrue(Versions.sameMajor("1.7.5028", "1.7.5041"));
+        assertTrue(Versions.sameMajor("1.7", "1.7.5041"));
+        assertFalse(Versions.sameMajor("1.6.4633", "1.7.5041"));
+        assertFalse(Versions.sameMajor("1", "1.7.5041"));
+        assertFalse(Versions.sameMajor(null, "1.7.5041"));
+        assertFalse(Versions.sameMajor("1.7.5041", null));
+    }
+
     /** A zip with these files: name, text, name, text... */
     private File zip(String... files) throws IOException {
         File f = tmp.newFile();

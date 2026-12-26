@@ -641,7 +641,8 @@ final class SettingsPage {
             // Not asked yet on a new install (or for a new build): no reports to show until the answer comes.
             BuildHealth.Health bh = AppUpdate.beta() ? BuildHealth.cached(c, installed) : null;
             int reports = bh != null ? bh.reports : 0;
-            CharSequence state = GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer);
+            CharSequence state = GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer,
+                    GameUpdate.fromGog(c, host.homeInstance()));
             if (meta != null) meta.setText(reports > 0
                     ? state + "\n" + c.getResources().getQuantityString(R.plurals.pd_bh_problems, reports, reports)
                     : state);

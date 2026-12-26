@@ -24,7 +24,7 @@ import javax.crypto.spec.GCMParameterSpec;
 final class GogSession {
     private static final String TAG = "RimDroid/GOG";
     private static final String PREFS = "gog_account", KEY_ALIAS = "rimdroid_gog_session";
-    private static final String K_TOKEN = "token", K_IV = "iv", K_OWNED = "owned", K_CHECKED = "checked";
+    private static final String K_TOKEN = "token", K_IV = "iv", K_OWNED = "owned", K_CHECKED = "checked", K_NEWEST = "newest";
 
     private GogSession() {}
 
@@ -72,6 +72,11 @@ final class GogSession {
     }
 
     static long checked(Context c) { return prefs(c).getLong(K_CHECKED, 0L); }
+
+    /** The game's version on GOG, as last read. */
+    static String newest(Context c) { return prefs(c).getString(K_NEWEST, null); }
+
+    static void newest(Context c, String version) { prefs(c).edit().putString(K_NEWEST, version).apply(); }
 
     static synchronized void clear(Context c) {
         prefs(c).edit().clear().apply();

@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Oyun betası hazır</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steam\'in en yeni derlemesi, henüz Rimverse ile test edilmedi. Beta güncellemelerini al açık olduğu için önce sen alıyorsun. Birkaç yüz MB, genişletmelerle daha fazla.</string>
+    <string name="pd_gu_meta_beta_gog">GOG\'un en yeni derlemesi, henüz Rimverse ile test edilmedi. Beta güncellemelerini al açık olduğu için önce sen alıyorsun. Birkaç yüz MB, genişletmelerle daha fazla.</string>
     <string name="pd_gu_beta_note">Bir şey bozulursa Ayarlar\'dan bildir. Beta oyuncuları bunu onaylayana kadar herkes %1$s sürümünde kalır.</string>
     <string name="pd_gu_pill_progress">RimWorld güncelleniyor · %%%1$d</string>
     <string name="pd_gu_pill_installing">RimWorld yerine koyuluyor</string>

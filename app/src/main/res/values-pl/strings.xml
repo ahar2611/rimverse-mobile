@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta gry gotowa</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Najnowsza kompilacja ze Steam, jeszcze nieprzetestowana z Rimverse. Dostajesz ją wcześniej, bo masz włączone Pobieraj aktualizacje beta. Kilkaset MB, więcej z dodatkami.</string>
+    <string name="pd_gu_meta_beta_gog">Najnowsza kompilacja z GOG, jeszcze nieprzetestowana z Rimverse. Dostajesz ją wcześniej, bo masz włączone Pobieraj aktualizacje beta. Kilkaset MB, więcej z dodatkami.</string>
     <string name="pd_gu_beta_note">Jeśli coś się zepsuje, zgłoś to w Ustawieniach. Wszyscy inni zostają na %1$s, dopóki gracze bety nie potwierdzą tej wersji.</string>
     <string name="pd_gu_pill_progress">Aktualizuję RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Wgrywam RimWorld na miejsce</string>

@@ -26,6 +26,7 @@ import java.util.Map;
  * is newer than the installed game. It moves up only by hand, after a new Steam build was tried on a
  * phone. "steam" is kept current by the known-good-sync workflow; its version can be missing when
  * Ludeon's news did not name it. The last list read is kept, so the screens show it offline too.
+ * For those signed in to GOG its newest version is read at the same time ({@link GogApi#newest}).
  */
 public final class GameBuilds {
     private static final String TAG = "RimDroid/GameBuilds";
@@ -41,6 +42,9 @@ public final class GameBuilds {
         public final long manifest;
         /** Expansion depot → manifest, for the expansions that match this build. May be empty. */
         public final Map<Integer, Long> dlc;
+
+        /** One that is known by its version alone, as GOG names them. */
+        public static Build named(String version) { return new Build(version, 0L, 0L, Collections.emptyMap()); }
 
         Build(String version, long build, long manifest, Map<Integer, Long> dlc) {
             this.version = version;
@@ -118,13 +122,14 @@ public final class GameBuilds {
     public static void refreshIfDue(Context context, boolean force, Runnable changed) {
         Context app = context.getApplicationContext();
         if (fetching) return;
-        boolean due = force || testList(app) != null
+        boolean due = force || testList(app) != null || GogAuth.isSignedIn() && GogApi.newest(app) == null
                 || System.currentTimeMillis() - prefs(app).getLong("at", 0L) >= EVERY;
         if (!due) return;
         fetching = true;
         new Thread(() -> {
             try {
                 fetch(app);
+                GogApi.readNewest(app);
             } finally {
                 fetching = false;
                 if (changed != null) UI.post(changed);

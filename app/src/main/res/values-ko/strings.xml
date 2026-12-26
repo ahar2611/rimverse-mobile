@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">게임 베타 준비됨</string>
     <string name="pd_gu_title_beta">RimWorld %1$s 베타</string>
     <string name="pd_gu_meta_beta">Steam의 최신 빌드로, 아직 Rimverse에서 테스트하지 않았어요. 베타 업데이트 받기가 켜져 있어서 먼저 받아요. 수백 MB, 확장팩이 있으면 더 커요.</string>
+    <string name="pd_gu_meta_beta_gog">GOG의 최신 빌드로, 아직 Rimverse에서 테스트하지 않았어요. 베타 업데이트 받기가 켜져 있어서 먼저 받아요. 수백 MB, 확장팩이 있으면 더 커요.</string>
     <string name="pd_gu_beta_note">문제가 생기면 설정에서 신고하세요. 다른 사람들은 베타 플레이어가 이 빌드를 확인할 때까지 %1$s에 머물러요.</string>
     <string name="pd_gu_pill_progress">RimWorld 업데이트 중 · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld 배치 중</string>

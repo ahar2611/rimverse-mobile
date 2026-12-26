@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Játékbéta kész</string>
     <string name="pd_gu_title_beta">RimWorld %1$s béta</string>
     <string name="pd_gu_meta_beta">A Steam legújabb buildje, még nincs Rimverse-szel tesztelve. Te kapod meg elsőként, mert be van kapcsolva a Béta frissítések kérése. Néhány száz MB, kiegészítőkkel több.</string>
+    <string name="pd_gu_meta_beta_gog">A GOG legújabb buildje, még nincs Rimverse-szel tesztelve. Te kapod meg elsőként, mert be van kapcsolva a Béta frissítések kérése. Néhány száz MB, kiegészítőkkel több.</string>
     <string name="pd_gu_beta_note">Ha valami elromlik, jelentsd a Beállításokból. Mindenki más a(z) %1$s verzión marad, amíg a béta játékosok meg nem erősítik ezt.</string>
     <string name="pd_gu_pill_progress">RimWorld frissítése · %1$d%%</string>
     <string name="pd_gu_pill_installing">A RimWorld a helyére kerül</string>
