@@ -65,6 +65,7 @@ public final class TestRun {
     private final long began = System.nanoTime();
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
+    private boolean holds;                           // RIMVERSE_TEST_HOLD: .NET stands still once a minute, and a finger has to reach the game each second anyway
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
     private TestRun(Context c, int seconds, int limit, int away, int awayMb, boolean opens, boolean far) {
@@ -88,8 +89,11 @@ public final class TestRun {
 
     public static TestRun of(Context c, Intent i) {
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
-        return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900),
-                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(i.getStringExtra(EXTRA_ENV)), far(i.getStringExtra(EXTRA_ENV))) : null;
+        if (s <= 0) return null;
+        String env = i.getStringExtra(EXTRA_ENV);
+        TestRun t = new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900), i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(env), far(env));
+        t.holds = env != null && env.contains("RIMVERSE_TEST_HOLD=");
+        return t;
     }
 
     /** The environment field with the lab's own part behind it, which wins. Rimverse Test only. */
@@ -133,6 +137,13 @@ public final class TestRun {
             backAt = sec;
             write("# back after " + (sec - leftAt) + " s\n", true);
             Log.i(TAG, "back after " + (sec - leftAt) + " s");
+        }
+        if (holds) {
+            long at = System.nanoTime();
+            hands.scroll(0f);
+            long ms = (System.nanoTime() - at) / 1_000_000;
+            if (ms >= 200 || now - lastNs > 1_500_000_000L && lastNs != 0)
+                write("# held: this touch took " + ms + " ms, " + (now - lastNs) / 1_000_000 + " ms since the last second\n", true);
         }
         int part = -1;
         if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))

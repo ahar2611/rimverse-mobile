@@ -128,6 +128,7 @@ internal static class HeapTidy
         AwayMemory.Start();
         KeptProfile.Start();
         RoomGuard.Start();
+        HoldTest.Start();
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
