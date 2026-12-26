@@ -75,6 +75,16 @@ class Release(One):
         self.fact("WelcomeActivity" in self.front(), "fresh install of %s: Welcome page" % self.version())
         self.fact(not any("setup and loading" in t.lower() for t, _ in self.nodes()), "no sharing row on it")
         self.pic("new-3-welcome")
+        # GOG's real sign-in page, only looked at: nothing is typed there
+        if self.tap("Continue with GOG"):
+            time.sleep(20)
+            self.fact("GogActivity" in self.front(), "Continue with GOG opens its page (%s)" % self.front())
+            words = [w for w, _ in self.nodes() if w]
+            fields = self.sh("cat /sdcard/u.xml", check=False).count("android.widget.EditText")
+            self.facts.append("     fields: %d, words: %s" % (fields, words[:25]))
+            self.pic("new-3-gog")
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(3)
+            self.fact("WelcomeActivity" in self.front(), "Back: the Welcome page again (%s)" % self.front())
         self.turn("wide")
         self.start(wait=5)
         self.pic("new-4-welcome-wide")
