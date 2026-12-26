@@ -11,7 +11,7 @@ kinds: bare   a game copy with no Mods folder and no ModsConfig.xml (nothing sta
        clean  nothing set beforehand, so every first-time sheet comes
        fresh  the game just downloaded: only Core, no saves, no settings, no mods, and nothing set beforehand
        store  a Mods folder with only a text file in it, as a shop's copy has it
-       behind the game's process alive behind the launcher (held still, a made-up game ends at once)
+       behind a tiny game of our own runs behind the launcher
        odd    bold and high-contrast text, no animations, battery saver, light colours
        away   Android throws the screen away whenever the app is left
        tour   bare, then everything the page's buttons open
@@ -117,17 +117,23 @@ class Page(Check):
                   "  </knownExpansions>\r\n</ModsConfigData>").encode())
         if kind not in ("clean", "fresh"):
             self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
-        if kind == "behind":
-            self.start(wait=5)
-            self.sh("am start -n %s/com.rimdroid.ClrActivity" % PKG, check=False)
-            held = ""
+        if kind == "behind":   # our own tiny game, which really runs and stays open
+            here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "madeup")
+            for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+                self.adb("push", os.path.join(here, f), "/data/local/tmp/" + f)
+                self.sh("chmod 644 /data/local/tmp/" + f)
+                self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+            self.app("cat > %s/madeup.txt" % GAME, stdin=b"stays\n")
+            self.start(wait=6)
+            self.back_home()
+            play = [w for w in self.words() if w[0] in ("Play", "Continue", "Spielen", "Weiterspielen")]
+            self.sh("input tap %d %d" % play[0][1:])
             for _ in range(40):
-                held = self.sh("pidof %s:clr" % PKG, check=False).split(" ")[0]
-                if held:
-                    self.sh("kill -STOP " + held, check=False)
+                time.sleep(1)
+                if self.sh("pidof %s:clr" % PKG, check=False):
                     break
-                time.sleep(0.05)
-            self.fact("%s: the game's process is %s" % (tag, held or "NOT there"))
+            time.sleep(12)
+            self.fact("%s: the game's process is %s, in front %s" % (tag, self.sh("pidof %s:clr" % PKG, check=False) or "NOT there", self.front()))
         self.start(wait=9)
         for _ in range(3):
             if not self.sheets():
@@ -163,6 +169,8 @@ class Page(Check):
                 self.tour(tag)
         self.crashes(tag)
         if kind == "behind":
+            self.shot(tag + "-end")
+            self.fact("%s: on the page: %s" % (tag, [w[0][:50] for w in self.words()][:20]))
             self.fact("%s: at the end the game's process is %s" % (tag, self.sh("pidof %s:clr" % PKG, check=False) or "gone"))
             self.stop()
 

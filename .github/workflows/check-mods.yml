@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "b37", script: modspage, run: "51697551557", steps: "behind:en:wide:1.0:1080x2340:450;behind:de:wide:1.0:1080x2340:450", api: "37.0" }
-          - { part: "brel", script: modspage, run: "51697546653", steps: "behind:en:wide:1.0:1080x2340:450", api: "35" }
+          - { part: "b37", script: modspage, run: "51697551557", steps: "behind:en:wide:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450", api: "37.0" }
+          - { part: "b35", script: modspage, run: "51697551557", steps: "behind:en:wide:1.0:1080x2340:450;behind:en:up:1.0:1080x2340:450", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
