@@ -48,6 +48,8 @@ public final class BundledMobileUiMod {
     private static final String ASSET_STAMP = "rimdroid-bundle.txt";
     /** In the installed mod folder: marks the copy as the launcher's own. */
     private static final String STAMP = ".rimdroid-bundle";
+    /** What {@link #STAMP} says while a version is being copied in: no version, so the next start copies again. */
+    private static final String COPYING = "copying";
     /** The folders a bundle owns; cleared before an update so files the mod dropped go too. */
     private static final String[] BUNDLE_FOLDERS = {
             "About", "Assemblies", "Defs", "Languages", "Textures", "Sounds", "Patches", "Fonts" };
@@ -110,17 +112,14 @@ public final class BundledMobileUiMod {
             }
             String installed = firstInstall ? null : readText(stamp);
             if (!ownCopy && !version.equals(installed)) {
-                if (!firstInstall) {
-                    for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
-                }
-                if (source == null) {
-                    copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, modDir);
-                } else synchronized (MobileUiUpdate.LOCK) {
-                    copyFileTree(source, modDir);
-                }
-                // The stamp goes last, so an interrupted copy is redone on the next launch.
-                try (FileOutputStream o = new FileOutputStream(stamp)) {
-                    o.write(version.getBytes(StandardCharsets.UTF_8));
+                try {
+                    replace(modDir, version, () -> {
+                        if (source == null) copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, modDir);
+                        else synchronized (MobileUiUpdate.LOCK) { copyFileTree(source, modDir); }
+                    });
+                } catch (Exception e) {
+                    if (source != null) MobileUiUpdate.notCopied(context);
+                    throw e;
                 }
                 Log.i(TAG, "Mobile UI " + version + " installed into " + instanceDir.getName());
             }
@@ -138,6 +137,27 @@ public final class BundledMobileUiMod {
             // The mod must never make an otherwise valid instance unlaunchable.
             Log.w(TAG, "Mobile UI sync skipped", t);
         }
+    }
+
+    interface Copy { void run() throws Exception; }
+
+    /**
+     * Puts another version into the launcher's own mod folder. The stamp says {@link #COPYING} from before the first
+     * file goes until the last one is there, so a copy that broke off is never taken for a whole one: with the old
+     * stamp left beside missing files, going back to that old version copied nothing, and the mod stayed away. A
+     * folder without any stamp is the player's own and never comes here.
+     */
+    static void replace(File modDir, String version, Copy copy) throws Exception {
+        if (!modDir.isDirectory() && !modDir.mkdirs()) throw new java.io.IOException("Cannot create " + modDir);
+        File stamp = new File(modDir, STAMP);
+        writeStamp(stamp, COPYING);
+        for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
+        copy.run();
+        writeStamp(stamp, version);
+    }
+
+    private static void writeStamp(File stamp, String text) throws java.io.IOException {
+        try (FileOutputStream o = new FileOutputStream(stamp)) { o.write(text.getBytes(StandardCharsets.UTF_8)); }
     }
 
     /** The Harmony version inside the APK ("3.0.4.0"), or null when this APK carries none. */
