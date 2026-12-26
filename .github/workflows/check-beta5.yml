@@ -10,6 +10,7 @@ env:
   REPO: ${{ github.repository }}
   RUN: "51918529482"
   OLD_RUN: "51898604155"
+  ONLY: "gog"
   ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
   look:
@@ -51,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
-          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --log-queries --log-facility=/tmp/dns.log --server=/gstatic.com/127.0.0.53 --server=/gog.com/127.0.0.53 --server=/gog-statics.com/127.0.0.53
+          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --log-queries --log-facility=/tmp/dns.log --server=/gstatic.com/127.0.0.53 --server=/gog.com/127.0.0.53 --server=/gog-statics.com/127.0.0.53 --server=/cloudflare.com/127.0.0.53 --server=/google.com/127.0.0.53 --server=/recaptcha.net/127.0.0.53
       - name: Start it
         timeout-minutes: 4
         run: |
@@ -66,6 +67,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout -k 10 900 python3 -u tools/screens/release_check.py --apk "$RUNNER_TEMP/new.apk" --old "$RUNNER_TEMP/old.apk" --out out --part release < /dev/null
+          grep -o 'query\[[A-Z]*\] [^ ]*' /tmp/dns.log | sort | uniq -c | sort -rn > out/dns.txt || sudo grep -o 'query\[[A-Z]*\] [^ ]*' /tmp/dns.log | sort | uniq -c | sort -rn > out/dns.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

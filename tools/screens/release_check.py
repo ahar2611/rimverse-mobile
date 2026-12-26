@@ -35,7 +35,23 @@ class Release(One):
             if self.sees(t):
                 self.tap(t)
 
+    def gog(self):
+        """Only GOG's real sign-in page in the release file, looked at three times; nothing is typed there."""
+        self.prepare(); self.look("r", "en", "up", "1.0")
+        self.start(wait=10)
+        self.tap("Continue with GOG")
+        if self.sees("Try anyway"):
+            self.tap("Try anyway")
+        for i in (1, 2, 3):
+            time.sleep(12)
+            self.pic("gog-%d" % i)
+        self.facts.append("     words: %s" % [w for w, _ in self.nodes() if w][:30])
+        self.sh("dumpsys package com.google.android.webview | grep -m1 versionName > /sdcard/v.txt", check=False)
+        self.facts.append("     web view " + self.sh("cat /sdcard/v.txt", check=False).strip())
+
     def run(self):
+        if os.environ.get("ONLY") == "gog":
+            return self.gog()
         s = strings("en")
         new, self.a.apk = self.a.apk, self.a.old
         self.prepare()   # installs the last beta
