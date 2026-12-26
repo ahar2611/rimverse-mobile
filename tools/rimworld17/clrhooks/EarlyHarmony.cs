@@ -66,11 +66,13 @@ internal static class EarlyHarmony
         return true;
     }
 
-    /// <summary>The game is about to load this 0Harmony.dll.</summary>
+    /// <summary>The game is about to load this 0Harmony.dll. Only the first one counts: other mods ship old copies of
+    /// it, which are left out anyway.</summary>
     public static void Asked(string file)
     {
-        if (early == null || early == file || asked) return;
+        if (asked) return;
         asked = true;
+        if (early == null || early == file) return;
         try { File.Delete(note); } catch { }
         PerfProbe.LogLine("harmony: the game wants " + file + ", so the next start loads it with the mods again");
     }
