@@ -35,6 +35,10 @@
 // that are already on the graphics chip only let go of their bytes once .NET has looked twice, 320 MB of them
 // at the end of a start (Galaxy A15, 2026-12-24), and Android closed the game on a moto g04 with 4 GB while its last pictures loaded.
 //
+// And while the phone runs short .NET hands back what its collections empty (tools/dotnet-runtime, patch 0006). It keeps
+// big blocks for the next need otherwise: 150 MB while a small colony loads (cloud, 2026-12-26), and a player's phone with
+// 4 GB had 780 MB taken for 390 MB of objects. RIMVERSE_HAND_BACK=0 turns only this off, =1 does it on every phone.
+//
 // Every 30 s a line in $HOME/memory.log says how big the heap is and how much of it is empty.
 // RIMVERSE_HEAP_TIDY=0 (or "heaptidy" in the phone list) turns the tidying off, not the lines. Compared on
 // an S25 (2026-12-22): the same stutters with and without, 554 MB less one minute into a colony.
@@ -56,6 +60,8 @@ internal static class HeapTidy
     const double BurstOverSeconds = 3, SweepEverySeconds = 20;
     const double ShortEverySeconds = 6; // while loading on a phone that runs short
     const long ShortNews = 48L << 20;   // and at least this much asked for since
+    const double RushSeconds = 1.5;     // sooner after a rush: opening a small colony asks for 300 MB in its first second
+    const long Rush = 192L << 20;       // and is done with nearly all of it right away
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
     const long QuickMs = 300;           // a phone whose clean-up after a load took longer has slow processors: see OutOfSight
@@ -70,6 +76,9 @@ internal static class HeapTidy
 
     [DllImport("clrhost")]
     static extern void rd_clr_memory_line(string text);
+
+    [DllImport("clrhost")]
+    static extern int rd_clr_hand_back(int on);
 
     [DllImport("c")]
     static extern int gettid();
@@ -91,6 +100,9 @@ internal static class HeapTidy
     static int fullsAtBurst;
     static long allocatedAtShort;
     static bool sweepShort;
+    static string handBack;            // the switch, "0" also when this .NET can't
+    static bool handsBack;
+    static double handBackAt;
 
     internal static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
 
@@ -101,6 +113,7 @@ internal static class HeapTidy
         game = gameAssembly;
         tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
         sweep = tidy && Environment.GetEnvironmentVariable("RIMVERSE_HEAP_SWEEP") != "0";
+        handBack = tidy ? Environment.GetEnvironmentVariable("RIMVERSE_HAND_BACK") : "0";
         AwayMemory.Start();
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
@@ -205,6 +218,7 @@ internal static class HeapTidy
                 if (!tidy) { Thread.Sleep(1000); continue; }
 
                 bool loading = bound && Loading();
+                if (handBack != "0" && now >= handBackAt) HandBack(now + (loading ? 1 : 5));
                 if (loading)
                 {
                     if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; }
@@ -247,6 +261,18 @@ internal static class HeapTidy
                 return;
             }
         }
+    }
+
+    // It costs nothing until something was emptied, and then the time to clear a page again when it is needed. So it follows the phone.
+    static void HandBack(double next)
+    {
+        handBackAt = next;
+        string left = "";
+        bool on = handBack == "1" || AwayMemory.Short(out left);
+        if (on == handsBack) return;
+        try { if (rd_clr_hand_back(on ? 1 : 0) < 0) handBack = "0"; } catch { handBack = "0"; }   // Microsoft's .NET, or an older app
+        handsBack = on;
+        Log(handBack == "0" ? "this .NET keeps what it emptied" : on ? "handing back what is emptied, the phone has " + left : "keeping what is emptied again, the phone has " + left);
     }
 
     static bool Away() { return rd_clr_in_background() != 0; }
@@ -323,11 +349,13 @@ internal static class HeapTidy
         if (longLoad && sweepIndex == 0)   // ends with a clean-up of its own, so only when the phone can't wait for it
         {
             burst = 0;
-            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !AwayMemory.Short(out string left)) return;
-            allocatedAtShort = allocated;
+            long since = allocated - allocatedAtShort;
+            if (since < ShortNews || now - sweptAt < (since < Rush ? ShortEverySeconds : RushSeconds) || !AwayMemory.Short(out string left)) return;
+            long idle = 0;   // 119 MB while the picture sheets of a first start are made
+            try { idle = DropThreadBuffers(System.Buffers.ArrayPool<byte>.Shared, BindingFlags.Instance | BindingFlags.NonPublic); } catch { }
             StartSweep(now, 0);
             sweepShort = true;
-            Log("the phone has only " + left + " while loading: sweeping");
+            Log("the phone has only " + left + " while loading: sweeping" + (idle > 0 ? ", with " + Mb(idle) + " MB of idle buffers" : ""));
             return;
         }
         if (sweepIndex != 0)
@@ -357,6 +385,7 @@ internal static class HeapTidy
         sweepShort = false;
         sweepBurst = after;
         sweptAt = now;
+        allocatedAtShort = GC.GetTotalAllocatedBytes(false);
         GCMemoryInfo last = GC.GetGCMemoryInfo(GCKind.Any);
         sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
         sweepFrom = last.HeapSizeBytes - last.FragmentedBytes;
