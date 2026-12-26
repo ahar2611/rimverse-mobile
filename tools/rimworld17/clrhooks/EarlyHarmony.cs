@@ -55,7 +55,12 @@ internal static class EarlyHarmony
             AssemblyLoadContext.Default.LoadFromAssemblyPath(early);   // OnAssemblyLoad puts everything in, on this thread
             PerfProbe.LogLine("harmony: ready before any mod, took " + clock.ElapsedMilliseconds + " ms");
         }
-        catch (Exception e) { PerfProbe.LogLine("harmony: not early: " + e.GetType().Name + ": " + e.Message); }
+        catch (Exception e)
+        {
+            // Unless it is there all the same, it comes with the mods, as if nothing had been tried.
+            if (!Array.Exists(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetName().Name == "0Harmony")) early = null;
+            PerfProbe.LogLine("harmony: not early: " + e.GetType().Name + ": " + e.Message);
+        }
     }
 
     /// <summary>0Harmony has arrived. True when the game itself loads it, false when this did.</summary>
