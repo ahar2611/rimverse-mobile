@@ -21,8 +21,10 @@
 #include <vulkan/vulkan.h>
 
 #include <algorithm>
+#include <atomic>
 #include <map>
 #include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -98,6 +100,11 @@ struct Asked : VmaAllocationCreateInfo {
 // Galaxy A15, 1204 for 968 on a moto g04 with 4 GB, where Android closed the game while loading (Test Lab,
 // 2026-12-23/24). Hence blocks of 16 MB, with memory of its own for whatever is over half of that, and upload
 // buffers in blocks of their own, which are empty and given back when the load is over.
+//
+// The same for the drawings of the planet: our mod takes them off the chip a while after the planet was closed, and says with
+// rd_vma_apart when what is made belongs to it. 66 MB of them lay between the drawings of the map, and not one block could go
+// back (2026-12-26). VMA keeps the last block of every pool even when it is empty, so once they are gone the mod also has
+// the empty pools given up (rd_vma_empty). The next buffer makes a new one.
 // RIMVERSE_GPU_BLOCKS=0 is the old way.
 
 namespace {
@@ -110,19 +117,27 @@ bool smallBlocks() {
 const VkDeviceSize BLOCK = 16ull << 20, UPLOAD_MAX = 8ull << 20;
 PFN_vkGetDeviceMemoryCommitment g_commitment;   // how much of an on-demand piece of memory the driver has taken
 
-struct UploadPool { VmaAllocator allocator; VmaAllocationCreateInfo wanted; VmaPool pool; };
+struct UploadPool { VmaAllocator allocator; VmaAllocationCreateInfo wanted; VkBufferUsageFlags usage; VmaPool pool; };
 std::mutex g_poolMu;
-std::vector<UploadPool> g_pools;          // one, or a few: one for each way the engine asks for such a buffer
+std::vector<UploadPool> g_pools;          // a few: one for each way the engine asks for such a buffer
+std::atomic<bool> g_apart;                // drawings made now belong to the planet
+std::shared_mutex g_poolUse;              // shared while something is put into or taken out of a pool, alone while pools are given up
 std::map<VmaPool, uint32_t> g_poolType;   // the engine's own pools and their kind of memory
+
+const VkBufferUsageFlags DRAWING = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+
+// What stays when the planet is closed: small ones are names and buttons, and what the processor writes to in every frame isn't copied there.
+const VkDeviceSize DRAWING_MIN = 16ull << 10;
 
 // The pool for this buffer, or null for the usual way.
 VmaPool uploadPool(VmaAllocator allocator, const VkBufferCreateInfo* b, const VmaAllocationCreateInfo* a) {
-    if (!smallBlocks() || !b || !a || b->usage != VK_BUFFER_USAGE_TRANSFER_SRC_BIT || b->pNext || b->flags
+    if (!smallBlocks() || !b || !a || b->pNext || b->flags
+        || (b->usage != VK_BUFFER_USAGE_TRANSFER_SRC_BIT && !((b->usage & DRAWING) && (b->usage & VK_BUFFER_USAGE_TRANSFER_DST_BIT) && b->size >= DRAWING_MIN && g_apart.load(std::memory_order_relaxed)))
         || b->sharingMode != VK_SHARING_MODE_EXCLUSIVE || b->size > UPLOAD_MAX
         || (a->flags & (VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT | VMA_ALLOCATION_CREATE_CAN_ALIAS_BIT))) return nullptr;
     std::lock_guard<std::mutex> lock(g_poolMu);
     for (const UploadPool& p : g_pools)
-        if (p.allocator == allocator && p.wanted.pool == a->pool && p.wanted.flags == a->flags && p.wanted.usage == a->usage
+        if (p.allocator == allocator && !(p.usage & DRAWING) == !(b->usage & DRAWING) && p.wanted.pool == a->pool && p.wanted.flags == a->flags && p.wanted.usage == a->usage
             && p.wanted.requiredFlags == a->requiredFlags && p.wanted.preferredFlags == a->preferredFlags
             && p.wanted.memoryTypeBits == a->memoryTypeBits) return p.pool;
     if (g_pools.size() >= 8) return nullptr;
@@ -136,12 +151,35 @@ VmaPool uploadPool(VmaAllocator allocator, const VkBufferCreateInfo* b, const Vm
     if (known) info.memoryTypeIndex = theirs->second;
     else known = !a->pool && vmaFindMemoryTypeIndexForBufferInfo(allocator, b, a, &info.memoryTypeIndex) == VK_SUCCESS;
     if (!known || vmaCreatePool_impl(allocator, &info, &pool) != VK_SUCCESS) pool = nullptr;
-    g_pools.push_back({ allocator, *a, pool });   // also a null one, so that it isn't tried again for every buffer
-    __android_log_print(ANDROID_LOG_INFO, TAG, "upload buffers %s, memory type %u", pool ? "in blocks of their own" : "stay with the rest", info.memoryTypeIndex);
+    g_pools.push_back({ allocator, *a, b->usage, pool });   // also a null one, so that it isn't tried again for every buffer
+    __android_log_print(ANDROID_LOG_INFO, TAG, "%s %s, memory type %u", b->usage & DRAWING ? "the planet's drawings" : "upload buffers", pool ? "in blocks of their own" : "stay with the rest", info.memoryTypeIndex);
     return pool;
 }
 
 }  // namespace
+
+// From our mod: drawings made from now on belong to the planet, or no longer.
+API void rd_vma_apart(int on) { g_apart.store(on != 0, std::memory_order_relaxed); }
+
+// Our own pools with nothing in them are given up, with the empty block each of them keeps. Bytes.
+API int64_t rd_vma_empty(void) {
+    std::unique_lock<std::shared_mutex> alone(g_poolUse);
+    std::lock_guard<std::mutex> lock(g_poolMu);
+    int64_t bytes = 0;
+    for (size_t i = g_pools.size(); i-- > 0;) {
+        if (!g_pools[i].pool) continue;
+        VmaStatistics st = {};
+        vmaGetPoolStatistics(g_pools[i].allocator, g_pools[i].pool, &st);
+        if (st.allocationCount) {
+            if (g_pools[i].usage & DRAWING) __android_log_print(ANDROID_LOG_INFO, TAG, "%u drawings stay in the planet's blocks: %u of %u MB", st.allocationCount, (unsigned)(st.allocationBytes >> 20), (unsigned)(st.blockBytes >> 20));
+            continue;
+        }
+        bytes += (int64_t)st.blockBytes;
+        vmaDestroyPool_impl(g_pools[i].allocator, g_pools[i].pool);
+        g_pools.erase(g_pools.begin() + i);
+    }
+    return bytes;
+}
 
 // The engine's pools: blocks of the size we want instead of its 64 MB. A pool without a fixed size may also
 // give something big memory of its own, which a fixed one never does.
@@ -561,6 +599,7 @@ API VkResult vmaCreateBuffer(VmaAllocator allocator, const VkBufferCreateInfo* p
                              const VmaAllocationCreateInfo* pAllocationCreateInfo, VkBuffer* pBuffer,
                              VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
     const Asked asked(pAllocationCreateInfo);
+    std::shared_lock<std::shared_mutex> use(g_poolUse);
     VkResult r = VK_ERROR_UNKNOWN;
     if (VmaPool pool = uploadPool(allocator, pBufferCreateInfo, &asked)) {
         VmaAllocationCreateInfo own = asked;
@@ -576,8 +615,14 @@ API VkResult vmaCreateBufferWithAlignment(VmaAllocator allocator, const VkBuffer
                                           const VmaAllocationCreateInfo* pAllocationCreateInfo, VkDeviceSize minAlignment,
                                           VkBuffer* pBuffer, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo) {
     const Asked asked(pAllocationCreateInfo);
-    VkResult r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, &asked, minAlignment,
-                                                   pBuffer, pAllocation, pAllocationInfo);
+    std::shared_lock<std::shared_mutex> use(g_poolUse);
+    VkResult r = VK_ERROR_UNKNOWN;
+    if (VmaPool pool = pBufferCreateInfo && (pBufferCreateInfo->usage & DRAWING) ? uploadPool(allocator, pBufferCreateInfo, &asked) : nullptr) {
+        VmaAllocationCreateInfo own = asked;
+        own.pool = pool;
+        r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, &own, minAlignment, pBuffer, pAllocation, pAllocationInfo);
+    }
+    if (r != VK_SUCCESS) r = vmaCreateBufferWithAlignment_impl(allocator, pBufferCreateInfo, &asked, minAlignment, pBuffer, pAllocation, pAllocationInfo);
     if (r == VK_SUCCESS) track(allocator, *pAllocation, BUFFER, nullptr, pBufferCreateInfo->usage);
     return r;
 }
@@ -633,10 +678,12 @@ API void vmaDestroyImage(VmaAllocator allocator, VkImage image, VmaAllocation al
 
 API void vmaDestroyBuffer(VmaAllocator allocator, VkBuffer buffer, VmaAllocation allocation) {
     untrack(allocation);
+    std::shared_lock<std::shared_mutex> use(g_poolUse);
     vmaDestroyBuffer_impl(allocator, buffer, allocation);
 }
 
 API void vmaFreeMemory(VmaAllocator allocator, VmaAllocation allocation) {
     untrack(allocation);
+    std::shared_lock<std::shared_mutex> use(g_poolUse);
     vmaFreeMemory_impl(allocator, allocation);
 }
