@@ -8,7 +8,7 @@ colony kept 150 MB that way, on a player's phone 780 MB were taken for 390 MB of
 rimverse_gc_hand_back(1), called by the app while the phone runs short (clrhooks/HeapTidy.cs), makes every collection hand
 back the big blocks that are empty, and the empty insides of big blocks that are partly in use. 0 = as before.
 
-The second part never worked on Linux before 5.18: two advices to the kernel were added up as if they were flags.
+It calls madvise(MADV_DONTNEED) itself: .NET's own VirtualReset may leave the pages where they are until the system asks.
 
 --- a/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
 +++ b/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
@@ -49,7 +49,7 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
 +        if (g_handBackFreed)
 +        {
 +            // Inside a free object nothing is kept: whoever gets a piece of it has it cleared.
-+            GCToOSInterface::VirtualReset((void*)page_start, size, false);
++            GiveBackPages ((void*)page_start, size);
 +        }
 +        else if (reset_mm_p && gc_heap::dt_high_memory_load_p())
          {
@@ -57,17 +57,18 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
              bool unlock_p = true;
 --- a/src/coreclr/gc/gc.h
 +++ b/src/coreclr/gc/gc.h
-@@ -160,6 +160,7 @@
+@@ -160,6 +160,8 @@
  extern "C" uint32_t g_num_processors;
  
  extern VOLATILE(int32_t) g_fSuspensionPending;
 +extern int g_handBackFreed; // gccommon.cpp
++extern void GiveBackPages (void* address, size_t size);
  
  ::IGCHandleManager*  CreateGCHandleManager();
  
 --- a/src/coreclr/gc/gccommon.cpp
 +++ b/src/coreclr/gc/gccommon.cpp
-@@ -28,6 +28,16 @@
+@@ -28,6 +28,26 @@
  
  #ifndef DACCESS_COMPILE
  
@@ -81,21 +82,16 @@ The second part never worked on Linux before 5.18: two advices to the kernel wer
 +    g_handBackFreed = on;
 +}
 +
++#ifdef __linux__
++#include <sys/mman.h>
++void GiveBackPages (void* address, size_t size)
++{
++    madvise (address, size, MADV_DONTNEED);
++}
++#else
++void GiveBackPages (void*, size_t) {}
++#endif
++
  #ifdef WRITE_BARRIER_CHECK
  uint8_t* g_GCShadow;
  uint8_t* g_GCShadowEnd;
---- a/src/coreclr/gc/unix/gcenv.unix.cpp
-+++ b/src/coreclr/gc/unix/gcenv.unix.cpp
-@@ -741,6 +741,12 @@
- {
-     int st = EINVAL;
- 
-+#ifdef __linux__
-+    // The two advices below are numbers, not flags: together they are a third one (24, MADV_DONTNEED_LOCKED), which kernels
-+    // before 5.18 don't know. This is what it does there.
-+    return madvise(address, size, MADV_DONTNEED) == 0;
-+#endif
-+
- #if defined(MADV_DONTDUMP) || defined(HAVE_MADV_FREE)
- 
-     int madviseFlags = 0;
