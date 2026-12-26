@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.text.format.DateUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -83,9 +84,14 @@ final class ModHistorySheet {
             fold.removeAllViews();
             for (ModHistory.Line l : all) PdUi.addRow(fold, one(c, did, l));
         });
-        TextView chevron = row.findViewWithTag("chevron");
-        chevron.setText("▾");
-        chevron.setTextSize(13);
+        // It opens here and not on another page: the arrow of the Mods page's folders, pointing down.
+        View chevron = row.findViewWithTag("chevron");
+        ViewGroup end = (ViewGroup) chevron.getParent();
+        end.removeView(chevron);
+        ImageView down = new ImageView(c);
+        down.setImageResource(R.drawable.ic_pd_s_chevron);
+        down.setColorFilter(PdUi.FAINT);
+        end.addView(down, new LinearLayout.LayoutParams(PdUi.dp(c, 20), PdUi.dp(c, 20)));
         fold.addView(marked(c, row, did, title + ". " + said));
         return fold;
     }
