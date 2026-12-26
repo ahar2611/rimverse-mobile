@@ -56,13 +56,13 @@ public final class GogInstall {
     private int at;
 
     public GogInstall(Context c, File home, Listener listener) {
-        this(folder(home), () -> online(c), listener);
+        this(folder(home), l -> new GogFetch(folder(home), () -> online(c), l), listener);
     }
 
-    GogInstall(File dir, java.util.function.BooleanSupplier online, Listener listener) {
+    GogInstall(File dir, java.util.function.Function<GogFetch.Listener, GogFetch> fetch, Listener listener) {
         this.dir = dir;
         this.listener = listener;
-        fetch = new GogFetch(dir, online, new GogFetch.Listener() {
+        this.fetch = fetch.apply(new GogFetch.Listener() {
             @Override public void onBytes(long done, long size) { report(size <= 0 ? 0 : DOWNLOAD * done / size); }
             @Override public void onWaiting(boolean waiting) { listener.onWaiting(waiting); }
         });

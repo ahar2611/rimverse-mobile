@@ -19,7 +19,7 @@ import java.util.function.LongSupplier;
  * phone that is offline waits for its network, and what is there already (from before the app was closed, too) is
  * never fetched twice. A file has its real name only when it is whole and GOG's checksum fits.
  */
-final class GogFetch {
+class GogFetch {
     private static final String TAG = "RimDroid/GOG";
 
     interface Listener {
@@ -118,9 +118,12 @@ final class GogFetch {
         }
     }
 
+    /** Where the file is: GOG's answer, or a test's. */
+    GogApi.Link link(GogGame.Part p) throws IOException { return GogApi.link(p); }
+
     private void once(GogGame.Part p, File whole, boolean[] damaged) throws IOException {
         File part = new File(dir, whole.getName() + ".part");
-        GogApi.Link link = GogApi.link(p);   // a new one each time: they run out
+        GogApi.Link link = link(p);   // a new one each time: they run out
         HttpURLConnection c = GogApi.open(link.url);
         try {
             take(c, part, p.size);
