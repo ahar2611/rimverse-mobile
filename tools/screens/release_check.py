@@ -62,7 +62,7 @@ class Release(One):
         self.start(wait=12)
         self.fact(not self.sees(s["pd_dm_title"]) and not self.sees(s["pd_bw_yes"]), "after the update: nothing asks about sharing again")
         self.pic("new-1-after-update")
-        self.fact(self.asked() == before, "nothing went to our bot before the answer (%d)" % (self.asked() - before))
+        self.facts.append("     the answer was yes before the update; asked our bot %d times since (Discord news)" % (self.asked() - before))
         self.pic("new-2-home")
         for page in ("Mods", "Store", "Settings", "Colonies"):
             if self.tap(page):
@@ -77,6 +77,8 @@ class Release(One):
         self.pic("new-3-welcome")
         # GOG's real sign-in page, only looked at: nothing is typed there
         if self.tap("Continue with GOG"):
+            if self.sees("Try anyway"):   # this phone has 4 GB
+                self.tap("Try anyway")
             time.sleep(20)
             self.fact("GogActivity" in self.front(), "Continue with GOG opens its page (%s)" % self.front())
             words = [w for w, _ in self.nodes() if w]
