@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Versioon %1$s</string>
     <string name="pd_s_version_old">Tehtud versioonile %1$s. Lisa see uuesti ZIP-ist versiooni %2$s jaoks</string>
     <string name="pd_mm_meta">Ühe salvestuse modide nimekiri lülitas need sisse. Mäng jätab need vahele, kuni need siin on.</string>
-    <string name="pd_mm_more">%1$s ja veel %2$d</string>
+    <string name="pd_mm_more">%1$s ja veel\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (laiendus)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Laadi see alla</item>

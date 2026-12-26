@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Für %1$s gemacht. Füge sie für %2$s erneut aus einer ZIP hinzu</string>
     <string name="pd_mm_meta">Die Modliste eines Spielstands hat sie eingeschaltet. Das Spiel überspringt sie, bis sie da sind.</string>
-    <string name="pd_mm_more">%1$s und %2$d weitere</string>
+    <string name="pd_mm_more">%1$s und\u00A0%2$d\u00A0weitere</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">%1$d Mod herunterladen</item>

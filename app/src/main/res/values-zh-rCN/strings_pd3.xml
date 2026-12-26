@@ -353,7 +353,7 @@
     <string name="pd_s_version">版本 %1$s</string>
     <string name="pd_s_version_old">为 %1$s 制作。请为 %2$s 重新从 ZIP 添加</string>
     <string name="pd_mm_meta">某个存档的模组列表启用了它们。在它们到位之前，游戏会跳过它们。</string>
-    <string name="pd_mm_more">%1$s 及另外 %2$d 个</string>
+    <string name="pd_mm_more">%1$s 及另外\u00A0%2$d\u00A0个</string>
     <string name="pd_mm_dlc">%1$s（DLC）</string>
     <plurals name="pd_mm_download">
         <item quantity="other">下载 %1$d 个模组</item>

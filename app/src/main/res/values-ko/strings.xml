@@ -1569,7 +1569,7 @@
     <string name="pd_s_version">버전 %1$s</string>
     <string name="pd_s_version_old">%1$s용이에요. %2$s용 ZIP에서 다시 추가하세요</string>
     <string name="pd_mm_meta">저장 파일의 모드 목록이 이것들을 켰어요. 여기에 들어올 때까지 게임은 이것들을 건너뛰어요.</string>
-    <string name="pd_mm_more">%1$s 외 %2$d개</string>
+    <string name="pd_mm_more">%1$s 외\u00A0%2$d개</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="other">모드 %1$d개 다운로드</item>

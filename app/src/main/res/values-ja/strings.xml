@@ -1569,7 +1569,7 @@
     <string name="pd_s_version">バージョン %1$s</string>
     <string name="pd_s_version_old">%1$s 向けです。%2$s 向けの ZIP からもう一度追加してください</string>
     <string name="pd_mm_meta">セーブの Mod リストでオンになりました。ここに入るまでゲームはそれらを飛ばします。</string>
-    <string name="pd_mm_more">%1$s ほか %2$d 個</string>
+    <string name="pd_mm_more">%1$s ほか\u00A0%2$d\u00A0個</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="other">%1$d 個の Mod をダウンロード</item>

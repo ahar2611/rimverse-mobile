@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">%1$s verzió</string>
     <string name="pd_s_version_old">A(z) %1$s verzióhoz készült. Add hozzá újra egy ZIP-ből a(z) %2$s verzióhoz</string>
     <string name="pd_mm_meta">Egy mentés modlistája kapcsolta be őket. A játék kihagyja őket, amíg nincsenek itt.</string>
-    <string name="pd_mm_more">%1$s és még %2$d</string>
+    <string name="pd_mm_more">%1$s és még\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Letöltés</item>

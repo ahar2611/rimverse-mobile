@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Sürüm %1$s</string>
     <string name="pd_s_version_old">%1$s için yapıldı. %2$s için bir ZIP\'ten yeniden ekle</string>
     <string name="pd_mm_meta">Bir kaydın mod listesi onları açtı. Oyun, onlar buraya gelene kadar onları atlar.</string>
-    <string name="pd_mm_more">%1$s ve %2$d tane daha</string>
+    <string name="pd_mm_more">%1$s ve\u00A0%2$d\u00A0tane daha</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">İndir</item>

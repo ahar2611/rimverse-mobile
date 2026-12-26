@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Έκδοση %1$s</string>
     <string name="pd_s_version_old">Φτιαγμένο για την %1$s. Πρόσθεσέ το ξανά από ZIP για την %2$s</string>
     <string name="pd_mm_meta">Η λίστα mods μιας αποθήκευσης τα ενεργοποίησε. Το παιχνίδι τα παραλείπει μέχρι να έρθουν εδώ.</string>
-    <string name="pd_mm_more">%1$s και %2$d ακόμα</string>
+    <string name="pd_mm_more">%1$s και\u00A0%2$d\u00A0ακόμα</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Κατέβασέ το</item>

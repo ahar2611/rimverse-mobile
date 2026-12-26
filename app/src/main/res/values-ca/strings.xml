@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Versió %1$s</string>
     <string name="pd_s_version_old">Feta per a %1$s. Torna-la a afegir des d\'un ZIP per a %2$s</string>
     <string name="pd_mm_meta">La llista de mods d\'una partida els ha activat. El joc se\'ls salta fins que siguin aquí.</string>
-    <string name="pd_mm_more">%1$s i %2$d més</string>
+    <string name="pd_mm_more">%1$s i\u00A0%2$d\u00A0més</string>
     <string name="pd_mm_dlc">%1$s (expansió)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Baixa\'l</item>

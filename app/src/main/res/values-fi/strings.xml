@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Versio %1$s</string>
     <string name="pd_s_version_old">Tehty versiolle %1$s. Lisää se uudelleen ZIP-tiedostosta versiolle %2$s</string>
     <string name="pd_mm_meta">Tallennuksen modiluettelo kytki ne päälle. Peli ohittaa ne, kunnes ne ovat täällä.</string>
-    <string name="pd_mm_more">%1$s ja %2$d muuta</string>
+    <string name="pd_mm_more">%1$s ja\u00A0%2$d\u00A0muuta</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Lataa se</item>

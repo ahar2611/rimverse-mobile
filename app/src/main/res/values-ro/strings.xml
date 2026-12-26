@@ -1647,7 +1647,7 @@
     <string name="pd_s_version">Versiunea %1$s</string>
     <string name="pd_s_version_old">Făcut pentru %1$s. Adaugă-l din nou dintr-un ZIP pentru %2$s</string>
     <string name="pd_mm_meta">Lista de moduri a unei salvări le-a pornit. Jocul le sare până ajung aici.</string>
-    <string name="pd_mm_more">%1$s și încă %2$d</string>
+    <string name="pd_mm_more">%1$s și încă\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Descarcă-l</item>

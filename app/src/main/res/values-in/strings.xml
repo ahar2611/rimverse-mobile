@@ -1605,7 +1605,7 @@
     <string name="pd_s_version">Versi %1$s</string>
     <string name="pd_s_version_old">Dibuat untuk %1$s. Tambahkan lagi dari ZIP untuk %2$s</string>
     <string name="pd_mm_meta">Daftar mod dari sebuah simpanan mengaktifkannya. Game melewatinya sampai modnya ada di sini.</string>
-    <string name="pd_mm_more">%1$s dan %2$d lainnya</string>
+    <string name="pd_mm_more">%1$s dan\u00A0%2$d\u00A0lainnya</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="other">Unduh %1$d mod</item>

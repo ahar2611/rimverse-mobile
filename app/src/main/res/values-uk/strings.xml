@@ -1686,7 +1686,7 @@
     <string name="pd_s_version">Версія %1$s</string>
     <string name="pd_s_version_old">Для %1$s. Додай його знову з ZIP для %2$s</string>
     <string name="pd_mm_meta">Їх увімкнув список модів збереження. Гра пропускає їх, доки їх тут немає.</string>
-    <string name="pd_mm_more">%1$s і ще %2$d</string>
+    <string name="pd_mm_more">%1$s і ще\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Завантажити %1$d мод</item>

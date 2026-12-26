@@ -1733,7 +1733,7 @@ In the cloud: %2$s
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Made for %1$s. Add it again from a ZIP for %2$s</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
-    <string name="pd_mm_more">%1$s and %2$d more</string>
+    <string name="pd_mm_more">%1$s and\u00A0%2$d\u00A0more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Download it</item>

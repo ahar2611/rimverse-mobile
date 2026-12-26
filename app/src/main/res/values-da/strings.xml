@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Lavet til %1$s. Tilføj den igen fra en ZIP til %2$s</string>
     <string name="pd_mm_meta">Modlisten i et gemt spil slog dem til. Spillet springer dem over, indtil de er her.</string>
-    <string name="pd_mm_more">%1$s og %2$d mere</string>
+    <string name="pd_mm_more">%1$s og\u00A0%2$d\u00A0mere</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Download det</item>

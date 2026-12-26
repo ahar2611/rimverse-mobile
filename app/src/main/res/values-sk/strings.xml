@@ -1686,7 +1686,7 @@
     <string name="pd_s_version">Verzia %1$s</string>
     <string name="pd_s_version_old">Pre %1$s. Pridaj ho znova zo ZIP pre %2$s</string>
     <string name="pd_mm_meta">Zapol ich zoznam módov uloženej hry. Hra ich preskakuje, kým tu nie sú.</string>
-    <string name="pd_mm_more">%1$s a %2$d ďalších</string>
+    <string name="pd_mm_more">%1$s a\u00A0%2$d\u00A0ďalších</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Stiahnuť ho</item>

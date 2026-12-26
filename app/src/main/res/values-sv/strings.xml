@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Gjord för %1$s. Lägg till den igen från en ZIP för %2$s</string>
     <string name="pd_mm_meta">En sparfils moddlista slog på dem. Spelet hoppar över dem tills de finns här.</string>
-    <string name="pd_mm_more">%1$s och %2$d till</string>
+    <string name="pd_mm_more">%1$s och\u00A0%2$d\u00A0till</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Ladda ner den</item>

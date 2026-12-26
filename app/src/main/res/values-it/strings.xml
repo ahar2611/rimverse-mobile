@@ -1608,7 +1608,7 @@
     <string name="pd_s_version">Versione %1$s</string>
     <string name="pd_s_version_old">Fatta per la %1$s. Aggiungila di nuovo da uno ZIP per la %2$s</string>
     <string name="pd_mm_meta">La lista delle mod di un salvataggio le ha attivate. Il gioco le salta finché non sono qui.</string>
-    <string name="pd_mm_more">%1$s e altre %2$d</string>
+    <string name="pd_mm_more">%1$s e altre\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Scaricala</item>
