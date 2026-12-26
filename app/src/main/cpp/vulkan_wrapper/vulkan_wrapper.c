@@ -1597,6 +1597,8 @@ static void keep_load(void) {
 // game loads later. The giant sheets (4096x4096 and up: buildings, walls) stay halved: 70 MB more, and their
 // smooth drawings look the same (compared side by side at the closest zoom, Dec 25).
 // Menu and loading pictures (8000x5000, 3840x2160 ...) are bigger than any phone's screen: always halved.
+// Whoever raises FULL_LARGEST must raise MobileSheetTops.Full in the mod too: for compressed pictures with a larger top level the mod
+// hands over an empty one, because it is left out here on every phone. Shown at full size they would be invisible.
 #define FULL_MAX 512
 #define FULL_LARGEST ((VkDeviceSize)4 << 20)        // the full-size level of a 2048x2048 picture
 #define FULL_SHEET_LEAVES ((VkDeviceSize)32 << 20)
