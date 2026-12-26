@@ -550,14 +550,16 @@ final class SettingsPage {
         });
         PdUi.addRow(g, steam[0]);
         // Only for those who came with GOG: it keeps the download going and brings expansions bought later.
-        if (GogAuth.isSignedIn()) {
+        // It also stays when GOG ended the sign-in while saves were kept in sync: this is where to sign in again.
+        if (GogAuth.isSignedIn() || CloudSync.gogSwitchedOn()) {
             LinearLayout[] gog = new LinearLayout[1];
             // Its own switch, off at first: the PC's saves come down before Play, this phone's go up after the game.
             MaterialSwitch gs = PdUi.toggle(c, CloudSync.gogSwitchedOn());
             gs.setOnCheckedChangeListener((b, on) -> CloudSync.setGogSwitchedOn(on));
             LinearLayout gsr = PdUi.row(c, c.getString(R.string.pd_set_gog_sync), null, gs);
             gsr.setOnClickListener(v -> gs.toggle());
-            gog[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_gog), c.getString(R.string.pd_set_signed_in), v -> {
+            gog[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_gog),
+                    c.getString(GogAuth.isSignedIn() ? R.string.pd_set_signed_in : R.string.pd_set_signed_out), v -> {
                 if (!GogAuth.isSignedIn()) { host.openGogSignIn(); return; }
                 new Sheet(host, c.getString(R.string.pd_set_gog_out_title)).icon(R.drawable.ic_pd_s_logout, Sheet.TINT_WARN)
                         .message(c.getString(R.string.pd_set_gog_out_meta))
