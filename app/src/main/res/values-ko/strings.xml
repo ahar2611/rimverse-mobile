@@ -618,14 +618,18 @@
     <string name="pd_c_title">정착지</string>
     <string name="pd_c_synced">%1$s 동기화됨</string>
     <string name="pd_c_kept_cloud">%1$s (Steam 클라우드 사본)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG 사본)</string>
     <string name="pd_c_kept_phone">%1$s (이 휴대폰의 사본)</string>
     <string name="pd_c_kept_mods">%1$s (모드 변경 전)</string>
     <string name="pd_cloud_pulling">Steam 클라우드에서 최신 저장 파일을 가져오는 중…</string>
     <string name="pd_cloud_rejected">저장 파일 동기화를 유지하려면 Steam에 다시 로그인하세요</string>
+    <string name="pd_cloud_gog_rejected">저장 파일 동기화를 유지하려면 GOG에 다시 로그인하세요</string>
+    <string name="pd_cloud_gog_pushed">저장 파일을 GOG로 보냈어요</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">저장 파일 %d개를 Steam 클라우드로 보냈어요</item>
     </plurals>
     <string name="pd_set_cloud_sync">Steam 클라우드와 저장 파일 동기화</string>
+    <string name="pd_set_gog_sync">GOG와 저장 파일 동기화</string>
     <string name="pd_set_backup">휴대폰 백업에 저장 파일 포함</string>
     <string name="pd_set_backup_meta">저장 파일과 설정이 휴대폰 백업에 들어가서, 새 휴대폰에서도 정착지가 돌아와요. 계정 정보는 포함되지 않아요.</string>
     <string name="pd_set_backup_just_now">방금</string>
@@ -763,10 +767,13 @@
     <string name="pd_c_delete_meta">백업으로 옮겨지니 나중에 되살릴 수 있어요.</string>
     <string name="pd_c_deleted">백업으로 옮겼어요</string>
     <string name="pd_c_delete_cloud_meta">이 휴대폰의 백업으로 옮겨져요. 모든 곳에서 삭제하면 Steam 클라우드에서도 지워져서 PC로 다시 돌아오지 않아요.</string>
+    <string name="pd_c_delete_gog_meta">이 휴대폰의 백업으로 옮겨져요. 모든 곳에서 삭제하면 GOG에서도 지워져서 PC로 다시 돌아오지 않아요.</string>
     <string name="pd_c_delete_here">이 휴대폰에서만</string>
     <string name="pd_c_delete_everywhere">모든 곳에서 삭제</string>
     <string name="pd_c_deleted_everywhere">여기와 Steam 클라우드에서 삭제했어요</string>
+    <string name="pd_c_deleted_gog">여기와 GOG에서 삭제했어요</string>
     <string name="pd_c_cloud_delete_failed">백업으로 옮겼어요. Steam 클라우드에서는 지우지 못해서 다시 돌아올 수 있어요.</string>
+    <string name="pd_c_gog_delete_failed">백업으로 옮겼어요. GOG에서는 지우지 못해서 다시 돌아올 수 있어요.</string>
     <string name="pd_c_backed_up">백업함</string>
     <string name="pd_c_no_backups">아직 백업이 없어요</string>
     <string name="pd_c_restored">%1$s(으)로 복원했어요</string>
@@ -1702,6 +1709,7 @@
     <string name="pd_th_mood_content">만족함</string>
     <string name="pd_th_mood_missed">보고 싶었어</string>
     <string name="pd_th_news_sync">Steam 클라우드와 저장 파일을 동기화했어요</string>
+    <string name="pd_th_news_sync_gog">GOG와 저장 파일을 동기화했어요</string>
     <string name="pd_th_news_update">업데이트 준비됨</string>
     <string name="pd_th_news_day">%1$s이(가) %2$d일째를 맞았어요</string>
     <string name="pd_th_hi_nap">쿨쿨… 아, 안녕. 뿔 좀 쉬게 하는 중이야.</string>

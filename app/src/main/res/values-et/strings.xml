@@ -619,15 +619,19 @@
     <string name="pd_c_title">Kolooniad</string>
     <string name="pd_c_synced">sünkroonitud %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudi koopia)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG-i koopia)</string>
     <string name="pd_c_kept_phone">%1$s (selle telefoni koopia)</string>
     <string name="pd_c_kept_mods">%1$s (enne modide muutmist)</string>
     <string name="pd_cloud_pulling">Toon su viimased salvestused Steam Cloudist…</string>
     <string name="pd_cloud_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti Steami sisse</string>
+    <string name="pd_cloud_gog_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti GOG-i sisse</string>
+    <string name="pd_cloud_gog_pushed">Salvestused saadetud GOG-i</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvestus saadeti Steam Cloudi</item>
         <item quantity="other">%d salvestust saadeti Steam Cloudi</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sünkrooni salvestused Steam Cloudiga</string>
+    <string name="pd_set_gog_sync">Sünkrooni salvestused GOG-iga</string>
     <string name="pd_set_backup">Varunda salvestused telefoniga</string>
     <string name="pd_set_backup_meta">Su salvestused ja seaded lähevad telefoni varukoopiasse, nii et uus telefon saab su kolooniad tagasi. Kontoandmeid ei kaasata.</string>
     <string name="pd_set_backup_just_now">just praegu</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">See liigub varukoopiate hulka, nii et saad selle hiljem tagasi tuua.</string>
     <string name="pd_c_deleted">Viidud varukoopiate hulka</string>
     <string name="pd_c_delete_cloud_meta">See liigub selles telefonis varukoopiate hulka. Kõikjalt kustutamine eemaldab selle ka Steam Cloudist, nii et su arvuti seda tagasi ei saa.</string>
+    <string name="pd_c_delete_gog_meta">See liigub selles telefonis varukoopiate hulka. Kõikjalt kustutamine eemaldab selle ka GOG-ist, nii et su arvuti seda tagasi ei saa.</string>
     <string name="pd_c_delete_here">Ainult selles telefonis</string>
     <string name="pd_c_delete_everywhere">Kustuta kõikjalt</string>
     <string name="pd_c_deleted_everywhere">Kustutatud siit ja Steam Cloudist</string>
+    <string name="pd_c_deleted_gog">Kustutatud siit ja GOG-ist</string>
     <string name="pd_c_cloud_delete_failed">Viidud varukoopiate hulka. Steam Cloudist ei õnnestunud seda eemaldada, nii et see võib tagasi tulla.</string>
+    <string name="pd_c_gog_delete_failed">Viidud varukoopiate hulka. GOG-ist ei õnnestunud seda eemaldada, nii et see võib tagasi tulla.</string>
     <string name="pd_c_backed_up">Varundatud</string>
     <string name="pd_c_no_backups">Varukoopiaid veel pole</string>
     <string name="pd_c_restored">Taastatud nimega %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Rahul</string>
     <string name="pd_th_mood_missed">Igatses sind</string>
     <string name="pd_th_news_sync">Salvestused sünkroonitud Steam Cloudiga</string>
+    <string name="pd_th_news_sync_gog">Salvestused sünkroonitud GOG-iga</string>
     <string name="pd_th_news_update">Uuendus valmis</string>
     <string name="pd_th_news_day">%1$s jõudis päeva %2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, tere. Puhkasin lihtsalt oma sarve.</string>

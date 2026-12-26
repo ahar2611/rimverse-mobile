@@ -618,14 +618,18 @@
     <string name="pd_c_title">コロニー</string>
     <string name="pd_c_synced">%1$s に同期</string>
     <string name="pd_c_kept_cloud">%1$s (Steam クラウドのコピー)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG のコピー)</string>
     <string name="pd_c_kept_phone">%1$s (このスマホのコピー)</string>
     <string name="pd_c_kept_mods">%1$s (Mod 変更前)</string>
     <string name="pd_cloud_pulling">Steam クラウドから最新のセーブを取得中…</string>
     <string name="pd_cloud_rejected">セーブの同期を続けるには、Steam にもう一度サインインしてください</string>
+    <string name="pd_cloud_gog_rejected">セーブの同期を続けるには、GOG にもう一度サインインしてください</string>
+    <string name="pd_cloud_gog_pushed">セーブを GOG に送信しました</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d 件のセーブを Steam クラウドに送信しました</item>
     </plurals>
     <string name="pd_set_cloud_sync">Steam クラウドとセーブを同期</string>
+    <string name="pd_set_gog_sync">GOG とセーブを同期</string>
     <string name="pd_set_backup">スマホのバックアップにセーブを含める</string>
     <string name="pd_set_backup_meta">セーブと設定がスマホのバックアップに含まれるので、新しいスマホでもコロニーが戻ります。アカウント情報は含みません。</string>
     <string name="pd_set_backup_just_now">たった今</string>
@@ -763,10 +767,13 @@
     <string name="pd_c_delete_meta">バックアップに移動するので、後で戻せます。</string>
     <string name="pd_c_deleted">バックアップに移動しました</string>
     <string name="pd_c_delete_cloud_meta">このスマホのバックアップに移動します。すべてから削除すると Steam クラウドからも消えるので、PC に戻ってくることはありません。</string>
+    <string name="pd_c_delete_gog_meta">このスマホのバックアップに移動します。すべてから削除すると GOG からも消えるので、PC に戻ってくることはありません。</string>
     <string name="pd_c_delete_here">このスマホだけ</string>
     <string name="pd_c_delete_everywhere">すべてから削除</string>
     <string name="pd_c_deleted_everywhere">ここと Steam クラウドから削除しました</string>
+    <string name="pd_c_deleted_gog">ここと GOG から削除しました</string>
     <string name="pd_c_cloud_delete_failed">バックアップに移動しました。Steam クラウドからは削除できなかったので、また戻ってくることがあります。</string>
+    <string name="pd_c_gog_delete_failed">バックアップに移動しました。GOG からは削除できなかったので、また戻ってくることがあります。</string>
     <string name="pd_c_backed_up">バックアップしました</string>
     <string name="pd_c_no_backups">まだバックアップがありません</string>
     <string name="pd_c_restored">%1$s として復元しました</string>
@@ -1702,6 +1709,7 @@
     <string name="pd_th_mood_content">まんぞく</string>
     <string name="pd_th_mood_missed">さみしかった</string>
     <string name="pd_th_news_sync">セーブを Steam クラウドと同期しました</string>
+    <string name="pd_th_news_sync_gog">セーブを GOG と同期しました</string>
     <string name="pd_th_news_update">更新の準備完了</string>
     <string name="pd_th_news_day">%1$s が %2$d 日目を迎えました</string>
     <string name="pd_th_hi_nap">zzz… あ、やあ。ちょっと角を休めてたんだ。</string>

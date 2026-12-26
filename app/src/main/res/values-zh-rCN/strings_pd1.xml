@@ -72,14 +72,18 @@
     <string name="pd_c_title">殖民地</string>
     <string name="pd_c_synced">%1$s 已同步</string>
     <string name="pd_c_kept_cloud">%1$s（Steam 云副本）</string>
+    <string name="pd_c_kept_gog">%1$s（GOG 副本）</string>
     <string name="pd_c_kept_phone">%1$s（本机副本）</string>
     <string name="pd_c_kept_mods">%1$s（更改模组前）</string>
     <string name="pd_cloud_pulling">正在从 Steam 云获取最新存档…</string>
     <string name="pd_cloud_rejected">请重新登录 Steam，以保持存档同步</string>
+    <string name="pd_cloud_gog_rejected">请重新登录 GOG，以保持存档同步</string>
+    <string name="pd_cloud_gog_pushed">存档已发送到 GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">已将 %d 个存档上传到 Steam 云</item>
     </plurals>
     <string name="pd_set_cloud_sync">与 Steam 云同步存档</string>
+    <string name="pd_set_gog_sync">与 GOG 同步存档</string>
     <string name="pd_set_backup">用手机备份存档</string>
     <string name="pd_set_backup_meta">你的存档和设置会进入手机备份，换新手机时殖民地也能找回。不包含账号信息。</string>
     <string name="pd_set_backup_just_now">刚刚</string>
@@ -217,10 +221,13 @@
     <string name="pd_c_delete_meta">它会移到“备份”，之后还能找回。</string>
     <string name="pd_c_deleted">已移到备份</string>
     <string name="pd_c_delete_cloud_meta">在这台手机上它会移到“备份”。全部删除还会从 Steam 云移除，电脑上也找不回来。</string>
+    <string name="pd_c_delete_gog_meta">在这台手机上它会移到“备份”。全部删除还会从 GOG 移除，电脑上也找不回来。</string>
     <string name="pd_c_delete_here">仅在这台手机上</string>
     <string name="pd_c_delete_everywhere">全部删除</string>
     <string name="pd_c_deleted_everywhere">已从本机和 Steam 云删除</string>
+    <string name="pd_c_deleted_gog">已从本机和 GOG 删除</string>
     <string name="pd_c_cloud_delete_failed">已移到备份。无法从 Steam 云移除，所以它可能会回来。</string>
+    <string name="pd_c_gog_delete_failed">已移到备份。无法从 GOG 移除，所以它可能会回来。</string>
     <string name="pd_c_backed_up">已备份</string>
     <string name="pd_c_no_backups">还没有备份</string>
     <string name="pd_c_restored">已恢复为 %1$s</string>

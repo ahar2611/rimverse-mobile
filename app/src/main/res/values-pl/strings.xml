@@ -621,10 +621,13 @@
     <string name="pd_c_title">Kolonie</string>
     <string name="pd_c_synced">zsynchronizowano %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopia ze Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kopia z GOG)</string>
     <string name="pd_c_kept_phone">%1$s (kopia z tego telefonu)</string>
     <string name="pd_c_kept_mods">%1$s (przed zmianą modów)</string>
     <string name="pd_cloud_pulling">Pobieram twoje najnowsze zapisy ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Zaloguj się ponownie do Steam, aby zapisy były zsynchronizowane</string>
+    <string name="pd_cloud_gog_rejected">Zaloguj się ponownie do GOG, aby zapisy były zsynchronizowane</string>
+    <string name="pd_cloud_gog_pushed">Zapisy wysłane do GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d zapis wysłany do Steam Cloud</item>
         <item quantity="few">%d zapisy wysłane do Steam Cloud</item>
@@ -632,6 +635,7 @@
         <item quantity="other">%d zapisów wysłanych do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizuj zapisy ze Steam Cloud</string>
+    <string name="pd_set_gog_sync">Synchronizuj zapisy z GOG</string>
     <string name="pd_set_backup">Twórz kopię zapisów z telefonem</string>
     <string name="pd_set_backup_meta">Twoje zapisy i ustawienia trafiają do kopii zapasowej telefonu, więc nowy telefon odzyska twoje kolonie. Bez danych konta.</string>
     <string name="pd_set_backup_just_now">przed chwilą</string>
@@ -802,10 +806,13 @@
     <string name="pd_c_delete_meta">Trafi do Kopii zapasowych, więc możesz go później przywrócić.</string>
     <string name="pd_c_deleted">Przeniesiono do Kopii zapasowych</string>
     <string name="pd_c_delete_cloud_meta">Trafi do Kopii zapasowych na tym telefonie. Usunięcie wszędzie usuwa go też ze Steam Cloud, więc twój PC go nie odzyska.</string>
+    <string name="pd_c_delete_gog_meta">Trafi do Kopii zapasowych na tym telefonie. Usunięcie wszędzie usuwa go też z GOG, więc twój PC go nie odzyska.</string>
     <string name="pd_c_delete_here">Tylko na tym telefonie</string>
     <string name="pd_c_delete_everywhere">Usuń wszędzie</string>
     <string name="pd_c_deleted_everywhere">Usunięto tutaj i ze Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Usunięto tutaj i z GOG</string>
     <string name="pd_c_cloud_delete_failed">Przeniesiono do Kopii zapasowych. Nie udało się usunąć ze Steam Cloud, więc może wrócić.</string>
+    <string name="pd_c_gog_delete_failed">Przeniesiono do Kopii zapasowych. Nie udało się usunąć z GOG, więc może wrócić.</string>
     <string name="pd_c_backed_up">Kopia zrobiona</string>
     <string name="pd_c_no_backups">Brak kopii zapasowych</string>
     <string name="pd_c_restored">Przywrócono jako %1$s</string>
@@ -1849,6 +1856,7 @@
     <string name="pd_th_mood_content">Zadowolony</string>
     <string name="pd_th_mood_missed">Tęsknił za tobą</string>
     <string name="pd_th_news_sync">Zapisy zsynchronizowane ze Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Zapisy zsynchronizowane z GOG</string>
     <string name="pd_th_news_update">Aktualizacja gotowa</string>
     <string name="pd_th_news_day">%1$s osiągnęła dzień %2$d</string>
     <string name="pd_th_hi_nap">Zzz… o, cześć. Tylko odpoczywam z rogiem.</string>

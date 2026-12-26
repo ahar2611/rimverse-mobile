@@ -619,15 +619,19 @@
     <string name="pd_c_title">Siirtokunnat</string>
     <string name="pd_c_synced">synkronoitu %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudin kopio)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG-kopio)</string>
     <string name="pd_c_kept_phone">%1$s (tämän puhelimen kopio)</string>
     <string name="pd_c_kept_mods">%1$s (ennen modien muutosta)</string>
     <string name="pd_cloud_pulling">Haetaan uusimmat tallennuksesi Steam Cloudista…</string>
     <string name="pd_cloud_rejected">Kirjaudu Steamiin uudelleen pitääksesi tallennuksesi synkronoituina</string>
+    <string name="pd_cloud_gog_rejected">Kirjaudu GOG:iin uudelleen pitääksesi tallennuksesi synkronoituina</string>
+    <string name="pd_cloud_gog_pushed">Tallennukset lähetetty GOG:iin</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d tallennus lähetetty Steam Cloudiin</item>
         <item quantity="other">%d tallennusta lähetetty Steam Cloudiin</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkronoi tallennukset Steam Cloudiin</string>
+    <string name="pd_set_gog_sync">Synkronoi tallennukset GOG:iin</string>
     <string name="pd_set_backup">Varmuuskopioi tallennukset puhelimen mukana</string>
     <string name="pd_set_backup_meta">Tallennuksesi ja asetuksesi menevät puhelimesi varmuuskopioon, joten uusi puhelin saa siirtokuntasi takaisin. Ei tilitietoja.</string>
     <string name="pd_set_backup_just_now">juuri nyt</string>
@@ -776,10 +780,13 @@
     <string name="pd_c_delete_meta">Se siirtyy varmuuskopioihin, joten voit palauttaa sen myöhemmin.</string>
     <string name="pd_c_deleted">Siirretty varmuuskopioihin</string>
     <string name="pd_c_delete_cloud_meta">Se siirtyy tämän puhelimen varmuuskopioihin. Poistaminen kaikkialta poistaa sen myös Steam Cloudista, joten PC:si ei saa sitä takaisin.</string>
+    <string name="pd_c_delete_gog_meta">Se siirtyy tämän puhelimen varmuuskopioihin. Poistaminen kaikkialta poistaa sen myös GOG:ista, joten PC:si ei saa sitä takaisin.</string>
     <string name="pd_c_delete_here">Vain tästä puhelimesta</string>
     <string name="pd_c_delete_everywhere">Poista kaikkialta</string>
     <string name="pd_c_deleted_everywhere">Poistettu täältä ja Steam Cloudista</string>
+    <string name="pd_c_deleted_gog">Poistettu täältä ja GOG:ista</string>
     <string name="pd_c_cloud_delete_failed">Siirretty varmuuskopioihin. Sitä ei voitu poistaa Steam Cloudista, joten se voi palata.</string>
+    <string name="pd_c_gog_delete_failed">Siirretty varmuuskopioihin. Sitä ei voitu poistaa GOG:ista, joten se voi palata.</string>
     <string name="pd_c_backed_up">Varmuuskopioitu</string>
     <string name="pd_c_no_backups">Ei vielä varmuuskopioita</string>
     <string name="pd_c_restored">Palautettu nimellä %1$s</string>
@@ -1751,6 +1758,7 @@
     <string name="pd_th_mood_content">Tyytyväinen</string>
     <string name="pd_th_mood_missed">Kaipasi sinua</string>
     <string name="pd_th_news_sync">Tallennukset synkronoitu Steam Cloudiin</string>
+    <string name="pd_th_news_sync_gog">Tallennukset synkronoitu GOG:iin</string>
     <string name="pd_th_news_update">Päivitys valmis</string>
     <string name="pd_th_news_day">%1$s saavutti päivän %2$d</string>
     <string name="pd_th_hi_nap">Zzz… ai, hei. Lepuutan vain sarveani.</string>
