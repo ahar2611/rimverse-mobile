@@ -60,7 +60,7 @@ public final class GogLibrary {
      * when the session is perfectly good, so every request here presents the same agent as the
      * page the user signed in on. Cached; it cannot change while the process lives.
      */
-    private static String userAgent() {
+    static String userAgent() {
         String ua = userAgent;
         if (ua != null) return ua;
         try {

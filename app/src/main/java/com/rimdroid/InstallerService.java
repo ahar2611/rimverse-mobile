@@ -282,6 +282,7 @@ public class InstallerService extends Service {
                 deleteDir(zipFile);
             }
             deleteDir(new File(instanceDir, ".DepotDownloader"));   // the downloader's resume cache
+            deleteDir(new File(instanceDir, GogInstall.DONE));      // and the GOG one's
         } else if (gog) {
             broadcastProgress("Extracting GOG installer(s)...");
             try {

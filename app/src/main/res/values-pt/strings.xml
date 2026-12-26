@@ -246,7 +246,7 @@ Na nuvem: %2$s
     <string name="nav_gog_login">Entrar na GOG</string>
     <string name="gog_login_note">Entre com seu e-mail e senha da GOG. O login por conta vinculada não se conclui dentro de um app: se você costuma entrar assim, defina primeiro uma senha da GOG em gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Aviso</string>
-    <string name="gog_disclaimer_text">O Rimverse Mobile nunca vê sua senha — você a digita na página da própria GOG. O token de acesso fica apenas na memória e some quando o app fecha; os cookies do login permanecem no armazenamento privado deste app para não perguntar toda vez, e sair da conta apaga os dois.</string>
+    <string name="gog_disclaimer_text">O Rimverse Mobile nunca vê sua senha — você a digita na página da própria GOG. Seu login fica guardado com criptografia no armazenamento privado deste app, para não pedir toda vez, e sair o apaga.</string>
     <string name="gog_login_finishing">Concluindo o login…</string>
     <string name="gog_login_ok">Login na GOG concluído</string>
     <string name="gog_login_failed">Não foi possível entrar: %1$s</string>
