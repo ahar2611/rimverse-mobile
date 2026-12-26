@@ -323,6 +323,7 @@ final class StorePage {
     private int shop() { return gogShop() ? R.string.pd_s_get_gog : R.string.pd_s_get; }
 
     private void openStore(int appId) {
+        ExpansionDownload.shopOpened(c);
         try {
             host.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(gogShop()
                     ? "https://www.gog.com/game/rimworld_" + ExpansionDownload.name(appId).toLowerCase(java.util.Locale.ROOT)

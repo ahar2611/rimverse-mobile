@@ -2,6 +2,9 @@ package com.rimdroid.premium;
 
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,6 +13,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -255,7 +259,38 @@ public class GogActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         // Back from Android's network settings, for example.
+        onlineAgain();
+    }
+
+    private void onlineAgain() {
         if (web != null && !busy && problem == PROBLEM_OFFLINE) { problem = null; loadPage(); }
+    }
+
+    private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
+        @Override public void onCapabilitiesChanged(@NonNull Network n, @NonNull NetworkCapabilities caps) {
+            if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) main.post(GogActivity.this::onlineAgain);
+        }
+    };
+    private boolean watching;
+
+    /** The connection can come back while this page is open: Wi-Fi in reach again, or switched on from the top of the screen. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        try {
+            if (cm != null) { cm.registerDefaultNetworkCallback(network); watching = true; }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "can't watch the network", e);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!watching) return;
+        watching = false;
+        try { getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network); } catch (RuntimeException ignored) { }
     }
 
     /** GOG's code, from the page here or from the browser: one use, so only one at a time. */
@@ -265,6 +300,10 @@ public class GogActivity extends AppCompatActivity {
         problem = null;
         web.stopLoading();
         web.setVisibility(View.INVISIBLE);
+        // Android 13 kept the keyboard of GOG's page up over the next screen, whose words then gave way to it.
+        InputMethodManager keys = getSystemService(InputMethodManager.class);
+        if (keys != null) keys.hideSoftInputFromWindow(web.getWindowToken(), 0);
+        web.clearFocus();
         other.setEnabled(false);
         say(getString(R.string.gog_login_finishing), true);
         new Thread(() -> {
