@@ -18,6 +18,10 @@ final class GogHosts {
     static String auth()  { return or("https://auth.gog.com"); }
     static String embed() { return or("https://embed.gog.com"); }
     static String api()   { return or("https://api.gog.com"); }
+    /** What a build of a game consists of. */
+    static String content() { return or("https://content-system.gog.com"); }
+    /** Where Galaxy keeps saves. */
+    static String cloud() { return or("https://cloudstorage.gog.com"); }
 
     /** Whether {@code host} is GOG's own: every other page is somebody else's sign-in (Google, Discord...). */
     static boolean own(String host) {

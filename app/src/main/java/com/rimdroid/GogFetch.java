@@ -144,6 +144,8 @@ class GogFetch {
 
     /** The connection's file into {@code part}, going on where it stopped. {@code about}: its size, if GOG doesn't say. */
     void take(HttpURLConnection c, File part, long about) throws IOException {
+        // Some phones leave a connection hanging when the network goes: seen after 15 s, not half a minute.
+        c.setReadTimeout(15_000);
         long have = part.length();
         if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
         int code = c.getResponseCode();

@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta game siap</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Build terbaru dari Steam, belum diuji dengan Rimverse. Kamu mendapatkannya lebih dulu karena Dapatkan pembaruan beta aktif. Beberapa ratus MB, lebih banyak dengan ekspansi.</string>
+    <string name="pd_gu_meta_beta_gog">Build terbaru dari GOG, belum diuji dengan Rimverse. Kamu mendapatkannya lebih dulu karena Dapatkan pembaruan beta aktif. Beberapa ratus MB, lebih banyak dengan ekspansi.</string>
     <string name="pd_gu_beta_note">Kalau ada yang rusak, laporkan lewat Setelan. Yang lain tetap di %1$s sampai pemain beta memastikan versi ini aman.</string>
     <string name="pd_gu_pill_progress">Memperbarui RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Memasang RimWorld</string>
@@ -638,6 +639,7 @@
     <string name="pd_c_title">Koloni</string>
     <string name="pd_c_synced">tersinkron %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (salinan Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (salinan GOG)</string>
     <string name="pd_c_kept_phone">%1$s (salinan ponsel ini)</string>
     <string name="pd_c_kept_mods">%1$s (sebelum mod berubah)</string>
     <string name="pd_start_saves">Mengambil simpananmu</string>
@@ -651,10 +653,13 @@
     <string name="pd_start_very_first">Pertama kali, ini bisa memakan waktu beberapa menit.</string>
     <string name="pd_cloud_pulling">Mengambil simpanan terbarumu dari Steam Cloud…</string>
     <string name="pd_cloud_rejected">Masuk ke Steam lagi supaya simpananmu tetap tersinkron</string>
+    <string name="pd_cloud_gog_rejected">Masuk ke GOG lagi supaya simpananmu tetap tersinkron</string>
+    <string name="pd_cloud_gog_pushed">Simpanan dikirim ke GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sinkronkan simpanan dengan Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sinkronkan simpanan dengan GOG</string>
     <string name="pd_set_backup">Cadangkan simpanan bersama ponselmu</string>
     <string name="pd_set_backup_meta">Simpanan dan setelanmu ikut dalam cadangan ponsel, jadi kolonimu kembali di ponsel baru. Tanpa data akun.</string>
     <string name="pd_set_backup_just_now">baru saja</string>
@@ -793,10 +798,13 @@
     <string name="pd_c_delete_meta">Simpanan pindah ke Cadangan, jadi nanti bisa kamu kembalikan.</string>
     <string name="pd_c_deleted">Dipindahkan ke Cadangan</string>
     <string name="pd_c_delete_cloud_meta">Simpanan pindah ke Cadangan di ponsel ini. Menghapusnya di semua tempat juga menghapusnya dari Steam Cloud, jadi PC kamu tidak akan mendapatkannya lagi.</string>
+    <string name="pd_c_delete_gog_meta">Simpanan pindah ke Cadangan di ponsel ini. Menghapusnya di semua tempat juga menghapusnya dari GOG, jadi PC kamu tidak akan mendapatkannya lagi.</string>
     <string name="pd_c_delete_here">Hanya di ponsel ini</string>
     <string name="pd_c_delete_everywhere">Hapus di semua tempat</string>
     <string name="pd_c_deleted_everywhere">Dihapus di sini dan dari Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Dihapus di sini dan dari GOG</string>
     <string name="pd_c_cloud_delete_failed">Dipindahkan ke Cadangan. Simpanan tidak bisa dihapus dari Steam Cloud, jadi mungkin muncul lagi.</string>
+    <string name="pd_c_gog_delete_failed">Dipindahkan ke Cadangan. Simpanan tidak bisa dihapus dari GOG, jadi mungkin muncul lagi.</string>
     <string name="pd_c_backed_up">Dicadangkan</string>
     <string name="pd_c_no_backups">Belum ada cadangan</string>
     <string name="pd_c_restored">Dipulihkan sebagai %1$s</string>
@@ -993,7 +1001,7 @@
     <string name="pd_perf_battery_head">Waktu main terlama per pengisian daya</string>
     <string name="pd_perf_auto_head">Dipilih untuk ponsel ini</string>
     <string name="pd_perf_send">Kirim ke pengembang</string>
-    <string name="pd_perf_send_meta">Ponsel, frame rate, setelan yang diubah, dan log game. Hanya pengembang yang melihatnya. Tahan untuk menyalin saja</string>
+    <string name="pd_perf_send_meta">Ponsel, frame rate, log game, serta setelan dan mod yang diubah. Hanya pengembang yang melihatnya. Tahan untuk menyalin saja</string>
     <string name="pd_perf_sending">Mengirim…</string>
     <string name="pd_perf_sent">Terkirim. Terima kasih!</string>
     <string name="pd_perf_queued">Tidak ada koneksi. Akan dikirim saat kamu online lagi</string>
@@ -1429,8 +1437,8 @@
     <string name="pd_stop_small_meta">Kamu bisa memperbesar semuanya di setelan Mobile UI: Penampilan > Ukuran antarmuka.</string>
     <string name="pd_stop_lost_meta">Apa yang kamu cari? Satu atau dua kalimat sangat membantu.</string>
     <string name="pd_crash_send">Kirim apa yang terjadi</string>
-    <string name="pd_crash_send_meta">Log game, rincian crash, dan setelan yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
-    <string name="pd_crash_send_meta_app">Rincian crash dan setelan yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
+    <string name="pd_crash_send_meta">Log game, rincian crash, serta setelan dan mod yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
+    <string name="pd_crash_send_meta_app">Rincian crash serta setelan dan mod yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
     <string name="pd_crash_sent">Crash terkirim. Terima kasih!</string>
     <string name="pd_page_broke">Halaman ini tidak bisa dibuka</string>
     <string name="pd_page_broke_meta">Bagian lain aplikasi tetap berfungsi.</string>
@@ -1615,7 +1623,7 @@
     <string name="pd_s_version">Versi %1$s</string>
     <string name="pd_s_version_old">Dibuat untuk %1$s. Tambahkan lagi dari ZIP untuk %2$s</string>
     <string name="pd_mm_meta">Daftar mod dari sebuah simpanan mengaktifkannya. Game melewatinya sampai modnya ada di sini.</string>
-    <string name="pd_mm_more">%1$s dan %2$d lainnya</string>
+    <string name="pd_mm_more">%1$s dan\u00A0%2$d\u00A0lainnya</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="other">Unduh %1$d mod</item>
@@ -1738,6 +1746,7 @@
     <string name="pd_th_mood_content">Puas</string>
     <string name="pd_th_mood_missed">Kangen kamu</string>
     <string name="pd_th_news_sync">Simpanan tersinkron dengan Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Simpanan tersinkron dengan GOG</string>
     <string name="pd_th_news_update">Pembaruan siap</string>
     <string name="pd_th_news_day">%1$s mencapai hari ke-%2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, hai. Cuma mengistirahatkan tandukku.</string>
@@ -1783,6 +1792,20 @@
     <string name="pd_rpi_last_game">Game terakhir</string>
     <string name="pd_rpi_last_game_val">Frame rate, memori, dan layar terakhir</string>
     <string name="pd_rpi_changed">Setelan yang kamu ubah</string>
+    <string name="pd_mh_title">Riwayat mod</string>
+    <string name="pd_mh_meta">Saat kamu mengirim laporan, dua minggu terakhir ikut terkirim.</string>
+    <string name="pd_mh_empty">Belum ada apa-apa. Mulai sekarang, setiap mod yang kamu tambahkan, hapus, atau perbarui tercatat di sini beserta harinya.</string>
+    <string name="pd_mh_added">Ditambahkan</string>
+    <string name="pd_mh_added_n">Ditambahkan</string>
+    <string name="pd_mh_removed">Dihapus</string>
+    <string name="pd_mh_removed_n">Dihapus</string>
+    <string name="pd_mh_updated">Diperbarui</string>
+    <string name="pd_mh_updated_n">Diperbarui</string>
+    <string name="pd_mh_on">Diaktifkan</string>
+    <string name="pd_mh_on_n">Diaktifkan</string>
+    <string name="pd_mh_off">Dinonaktifkan</string>
+    <string name="pd_mh_off_n">Dinonaktifkan</string>
+    <string name="pd_rpi_mod_history">Mod yang baru saja berubah</string>
     <string name="pd_perf_try">Coba percepatan baru</string>
     <string name="pd_perf_try_meta">Setiap game kedua berjalan tanpanya, supaya kami bisa membandingkan.</string>
     <string name="pd_wd_title">Usulkan kata yang lebih baik</string>

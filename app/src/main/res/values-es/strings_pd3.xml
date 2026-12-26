@@ -176,8 +176,8 @@
     <string name="pd_stop_small_meta">Puedes hacerlo todo más grande en los ajustes de Mobile UI: Aspecto > Tamaño de la interfaz.</string>
     <string name="pd_stop_lost_meta">¿Qué buscabas? Una o dos líneas ayudan mucho.</string>
     <string name="pd_crash_send">Enviar lo que pasó</string>
-    <string name="pd_crash_send_meta">El registro del juego, los detalles del cierre y los ajustes cambiados van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
-    <string name="pd_crash_send_meta_app">Los detalles del cierre y los ajustes cambiados van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
+    <string name="pd_crash_send_meta">El registro del juego, los detalles del cierre, los ajustes y mods cambiados van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
+    <string name="pd_crash_send_meta_app">Los detalles del cierre, los ajustes y mods cambiados van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
     <string name="pd_crash_sent">Cierre enviado. ¡Gracias!</string>
     <string name="pd_page_broke">No se pudo abrir esta página</string>
     <string name="pd_page_broke_meta">El resto de la app sigue funcionando.</string>
@@ -368,7 +368,7 @@
     <string name="pd_s_version">Versión %1$s</string>
     <string name="pd_s_version_old">Hecha para %1$s. Vuelve a añadirla desde un ZIP para %2$s</string>
     <string name="pd_mm_meta">La lista de mods de una partida los activó. El juego los salta hasta que estén aquí.</string>
-    <string name="pd_mm_more">%1$s y %2$d más</string>
+    <string name="pd_mm_more">%1$s y\u00A0%2$d\u00A0más</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Descargarlo</item>

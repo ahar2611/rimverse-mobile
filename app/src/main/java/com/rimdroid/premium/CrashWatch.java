@@ -203,11 +203,14 @@ final class CrashWatch {
 
     /** The same and the player's own mod list, also while a run without some of them has it aside. */
     private static String ownRun(GameInstance gi) {
+        return copy(gi) + " " + String.join("\n", ownOrder(gi)).hashCode();
+    }
+
+    /** The player's own list, in order, also while a run without some of them has it aside. */
+    static List<String> ownOrder(GameInstance gi) {
         SharedPreferences p = prefs();
-        File dir = new File(gi.getGamePath());
-        String now = String.join("\n", order(dir));
-        String own = gi.getName().equals(p.getString(KEY_SAFE_INSTANCE, null)) ? p.getString(KEY_SAFE_ORDER, now) : now;
-        return copy(gi) + " " + own.hashCode();
+        String kept = gi.getName().equals(p.getString(KEY_SAFE_INSTANCE, null)) ? p.getString(KEY_SAFE_ORDER, null) : null;
+        return kept == null ? order(new File(gi.getGamePath())) : new ArrayList<>(java.util.Arrays.asList(kept.split("\n")));
     }
 
     /** The last game with exactly these mods crashed before its menu. */

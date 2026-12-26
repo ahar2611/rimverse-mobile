@@ -24,6 +24,7 @@
     <string name="pd_gu_pill_beta">Есть бета игры</string>
     <string name="pd_gu_title_beta">Бета RimWorld %1$s</string>
     <string name="pd_gu_meta_beta">Новейшая сборка из Steam, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_gu_meta_beta_gog">Новейшая сборка из GOG, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
     <string name="pd_gu_beta_note">Если что-то сломается, сообщи об этом из Настроек. Остальные остаются на %1$s, пока бета-игроки не подтвердят эту версию.</string>
     <string name="pd_gu_pill_progress">Обновляем RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Устанавливаем RimWorld</string>
@@ -75,10 +76,13 @@
     <string name="pd_c_title">Колонии</string>
     <string name="pd_c_synced">синхронизировано %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (копия из Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (копия из GOG)</string>
     <string name="pd_c_kept_phone">%1$s (копия с этого телефона)</string>
     <string name="pd_c_kept_mods">%1$s (до смены модов)</string>
     <string name="pd_cloud_pulling">Забираем последние сохранения из Steam Cloud…</string>
     <string name="pd_cloud_rejected">Войди в Steam ещё раз, чтобы сохранения синхронизировались</string>
+    <string name="pd_cloud_gog_rejected">Войди в GOG ещё раз, чтобы сохранения синхронизировались</string>
+    <string name="pd_cloud_gog_pushed">Сохранения отправлены в GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d сохранение отправлено в Steam Cloud</item>
         <item quantity="few">%d сохранения отправлены в Steam Cloud</item>
@@ -86,6 +90,7 @@
         <item quantity="other">%d сохранения отправлено в Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Синхронизировать сохранения со Steam Cloud</string>
+    <string name="pd_set_gog_sync">Синхронизировать сохранения с GOG</string>
     <string name="pd_set_backup">Резервная копия сохранений телефоном</string>
     <string name="pd_set_backup_meta">Сохранения и настройки попадают в резервную копию телефона, и новый телефон вернёт твои колонии. Без данных аккаунта.</string>
     <string name="pd_set_backup_just_now">только что</string>
@@ -256,10 +261,13 @@
     <string name="pd_c_delete_meta">Оно уйдёт в Резервные копии, и его можно будет вернуть.</string>
     <string name="pd_c_deleted">Перемещено в Резервные копии</string>
     <string name="pd_c_delete_cloud_meta">На этом телефоне оно уйдёт в Резервные копии. Удаление везде убирает его и из Steam Cloud, так что ПК его не вернёт.</string>
+    <string name="pd_c_delete_gog_meta">На этом телефоне оно уйдёт в Резервные копии. Удаление везде убирает его и из GOG, так что ПК его не вернёт.</string>
     <string name="pd_c_delete_here">Только на этом телефоне</string>
     <string name="pd_c_delete_everywhere">Удалить везде</string>
     <string name="pd_c_deleted_everywhere">Удалено здесь и из Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Удалено здесь и из GOG</string>
     <string name="pd_c_cloud_delete_failed">Перемещено в Резервные копии. Из Steam Cloud удалить не вышло, поэтому оно может вернуться.</string>
+    <string name="pd_c_gog_delete_failed">Перемещено в Резервные копии. Из GOG удалить не вышло, поэтому оно может вернуться.</string>
     <string name="pd_c_backed_up">Копия сделана</string>
     <string name="pd_c_no_backups">Пока нет копий</string>
     <string name="pd_c_restored">Восстановлено как %1$s</string>

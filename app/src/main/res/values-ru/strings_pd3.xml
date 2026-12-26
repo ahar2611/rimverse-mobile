@@ -182,8 +182,8 @@
     <string name="pd_stop_small_meta">Всё можно сделать крупнее в настройках Mobile UI: Вид > Размер интерфейса.</string>
     <string name="pd_stop_lost_meta">Что не получилось найти? Пара строк очень помогает.</string>
     <string name="pd_crash_send">Отправить, что случилось</string>
-    <string name="pd_crash_send_meta">Лог игры, данные о вылете и изменённые настройки попадут в наш Discord, полные логи — только разработчикам</string>
-    <string name="pd_crash_send_meta_app">Данные о вылете и изменённые настройки попадут в наш Discord, полные логи — только разработчикам</string>
+    <string name="pd_crash_send_meta">Лог игры, данные о вылете, изменённые настройки и моды попадут в наш Discord, полные логи — только разработчикам</string>
+    <string name="pd_crash_send_meta_app">Данные о вылете, изменённые настройки и моды попадут в наш Discord, полные логи — только разработчикам</string>
     <string name="pd_crash_sent">Вылет отправлен. Спасибо!</string>
     <string name="pd_page_broke">Не удалось открыть эту страницу</string>
     <string name="pd_page_broke_meta">Остальное приложение работает.</string>
@@ -398,7 +398,7 @@
     <string name="pd_s_version">Версия %1$s</string>
     <string name="pd_s_version_old">Сделано для %1$s. Добавь заново из ZIP для %2$s</string>
     <string name="pd_mm_meta">Их включил список модов сохранения. Игра пропускает их, пока их нет на телефоне.</string>
-    <string name="pd_mm_more">%1$s и ещё %2$d</string>
+    <string name="pd_mm_more">%1$s и ещё\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Скачать %1$d мод</item>

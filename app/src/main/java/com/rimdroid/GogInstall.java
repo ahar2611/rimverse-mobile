@@ -16,8 +16,8 @@ import java.util.Set;
 /**
  * RimWorld from GOG without a single choice: finds what the account owns of it, and brings the game and every
  * expansion one after the other: download, unpack, delete the installer. So it never takes much more room than the
- * finished game. Everything happens in the app's own storage (home/gog_download), so it needs no permission, and it
- * goes on where it stopped after the app was closed. Blocks: call from a worker thread.
+ * finished game. Everything happens in the app's own storage ({@link #folder}, {@link #added}), so it needs no
+ * permission, and it goes on where it stopped after the app was closed. Blocks: call from a worker thread.
  */
 public final class GogInstall {
     private static final String TAG = "RimDroid/GOG";
@@ -55,8 +55,9 @@ public final class GogInstall {
     private List<GogGame.Part> parts;
     private int at;
 
-    public GogInstall(Context c, File home, Listener listener) {
-        this(folder(home), l -> new GogFetch(folder(home), () -> online(c), l), listener);
+    /** {@code dir}: {@link #folder} or {@link #added}. */
+    public GogInstall(Context c, File dir, Listener listener) {
+        this(dir, l -> new GogFetch(dir, () -> online(c), l), listener);
     }
 
     GogInstall(File dir, java.util.function.Function<GogFetch.Listener, GogFetch> fetch, Listener listener) {
@@ -68,15 +69,19 @@ public final class GogInstall {
         });
     }
 
+    /** Where a new game copy is made. */
     public static File folder(File home) { return new File(home, "gog_download"); }
 
-    /** A download that was begun and never ended. */
+    /** Where an update or an expansion for a game that is here already is made: never in a new copy's way. */
+    public static File added(File home) { return new File(home, "gog_added"); }
+
+    /** A new game copy that was begun and never ended. */
     public static boolean unfinished(File home) {
         String[] there = folder(home).list();
         return there != null && there.length > 0;
     }
 
-    public static void forget(File home) { delete(folder(home)); }
+    public static void forget(File dir) { delete(dir); }
 
     /** The unpacked game with its expansions, ready to be moved into place. */
     public File game() throws IOException {

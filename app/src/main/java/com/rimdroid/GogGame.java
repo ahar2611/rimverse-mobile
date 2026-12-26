@@ -116,6 +116,22 @@ public final class GogGame {
         return 0;
     }
 
+    /** The game's version in GOG's list ("1.7.5041"), or null. */
+    static String version(List<Part> parts) {
+        for (Part p : parts) if (p.game()) return Versions.parse(p.version);
+        return null;
+    }
+
+    /**
+     * Whether GOG's {@code newest} goes into a game that is on {@code installed}. GOG hands out its newest build and
+     * no other, so everyone waits until that is the one tested with Rimverse; beta players get a newer one before.
+     */
+    public static boolean offer(String newest, String installed, String tested, boolean beta) {
+        if (!Versions.sameMajor(installed, newest) || Versions.compare(newest, installed) <= 0) return false;
+        int beside = tested == null ? 1 : Versions.compare(newest, tested);
+        return beside == 0 || beta && beside > 0;
+    }
+
     /** How much of {@code p} is in {@code dir} already, whole or begun. */
     static long have(Part p, File dir) {
         File whole = new File(dir, p.fileName());

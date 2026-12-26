@@ -622,6 +622,7 @@ In the cloud: %2$s
     <string name="pd_gu_pill_beta">Game beta ready</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steam\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
+    <string name="pd_gu_meta_beta_gog">GOG\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
     <string name="pd_gu_beta_note">If something breaks, report it from Settings. Everyone else stays on %1$s until beta players confirm this one.</string>
     <string name="pd_gu_pill_progress">Updating RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Putting RimWorld in place</string>
@@ -695,6 +696,7 @@ In the cloud: %2$s
     <string name="pd_c_title">Colonies</string>
     <string name="pd_c_synced">synced %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud copy)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG copy)</string>
     <string name="pd_c_kept_phone">%1$s (this phone\'s copy)</string>
     <string name="pd_c_kept_mods">%1$s (before mods changed)</string>
     <!-- The start, from Play to the game's menu (English only, like the mod's own text). -->
@@ -709,11 +711,14 @@ In the cloud: %2$s
     <string name="pd_start_very_first">This can take a few minutes the first time.</string>
     <string name="pd_cloud_pulling">Getting your latest saves from Steam Cloud…</string>
     <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
+    <string name="pd_cloud_gog_rejected">Sign in to GOG again to keep your saves in sync</string>
+    <string name="pd_cloud_gog_pushed">Saves sent to GOG</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d save sent to Steam Cloud</item>
         <item quantity="other">%d saves sent to Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sync saves with Steam Cloud</string>
+    <string name="pd_set_gog_sync">Sync saves with GOG</string>
     <string name="pd_set_backup">Back up saves with your phone</string>
     <string name="pd_set_backup_meta">Your saves and settings go into your phone\'s backup, so a new phone gets your colonies back. No account details.</string>
     <string name="pd_set_backup_just_now">just now</string>
@@ -865,10 +870,13 @@ In the cloud: %2$s
     <string name="pd_c_delete_meta">It moves to Backups, so you can bring it back later.</string>
     <string name="pd_c_deleted">Moved to Backups</string>
     <string name="pd_c_delete_cloud_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from Steam Cloud, so your PC won\'t get it back.</string>
+    <string name="pd_c_delete_gog_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from GOG, so your PC won\'t get it back.</string>
     <string name="pd_c_delete_here">Only on this phone</string>
     <string name="pd_c_delete_everywhere">Delete everywhere</string>
     <string name="pd_c_deleted_everywhere">Deleted here and from Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Deleted here and from GOG</string>
     <string name="pd_c_cloud_delete_failed">Moved to Backups. It couldn\'t be removed from Steam Cloud, so it may come back.</string>
+    <string name="pd_c_gog_delete_failed">Moved to Backups. It couldn\'t be removed from GOG, so it may come back.</string>
     <string name="pd_c_backed_up">Backed up</string>
     <string name="pd_c_no_backups">No backups yet</string>
     <string name="pd_c_restored">Restored as %1$s</string>
@@ -1075,7 +1083,7 @@ In the cloud: %2$s
     <string name="pd_perf_battery_head">Longest play on a charge</string>
     <string name="pd_perf_auto_head">Picked for this phone</string>
     <string name="pd_perf_send">Send to devs</string>
-    <string name="pd_perf_send_meta">Phone, frame rate, changed settings and game log. Only the devs see them. Hold to copy instead</string>
+    <string name="pd_perf_send_meta">Phone, frame rate, game log, changed settings and mods. Only the devs see them. Hold to copy instead</string>
     <string name="pd_perf_sending">Sending…</string>
     <string name="pd_perf_sent">Sent. Thanks!</string>
     <string name="pd_perf_queued">No connection. It goes when you\'re back online</string>
@@ -1533,8 +1541,8 @@ In the cloud: %2$s
     <string name="pd_stop_small_meta">You can make everything bigger in the Mobile UI settings: Look > UI size.</string>
     <string name="pd_stop_lost_meta">What were you looking for? A line or two helps a lot.</string>
     <string name="pd_crash_send">Send what happened</string>
-    <string name="pd_crash_send_meta">The game log, crash details and changed settings go on our Discord, full logs only to the devs</string>
-    <string name="pd_crash_send_meta_app">Crash details and changed settings go on our Discord, full logs only to the devs</string>
+    <string name="pd_crash_send_meta">The game log, crash details, changed settings and mods go on our Discord, full logs only to the devs</string>
+    <string name="pd_crash_send_meta_app">Crash details, changed settings and mods go on our Discord, full logs only to the devs</string>
     <string name="pd_crash_sent">Crash sent. Thanks!</string>
     <string name="pd_page_broke">This page couldn\'t open</string>
     <string name="pd_page_broke_meta">The rest of the app still works.</string>
@@ -1743,7 +1751,7 @@ In the cloud: %2$s
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Made for %1$s. Add it again from a ZIP for %2$s</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
-    <string name="pd_mm_more">%1$s and %2$d more</string>
+    <string name="pd_mm_more">%1$s and\u00A0%2$d\u00A0more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Download it</item>
@@ -1877,6 +1885,7 @@ In the cloud: %2$s
     <string name="pd_th_mood_content">Content</string>
     <string name="pd_th_mood_missed">Missed you</string>
     <string name="pd_th_news_sync">Saves synced with Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Saves synced with GOG</string>
     <string name="pd_th_news_update">Update ready</string>
     <string name="pd_th_news_day">%1$s reached day %2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, hi. Just resting my horn.</string>
@@ -1923,6 +1932,20 @@ In the cloud: %2$s
     <string name="pd_rpi_last_game">Last game</string>
     <string name="pd_rpi_last_game_val">Frame rate, memory and the last screens</string>
     <string name="pd_rpi_changed">Settings you changed</string>
+    <string name="pd_mh_title">Mod history</string>
+    <string name="pd_mh_meta">When you send a report, the last two weeks go along.</string>
+    <string name="pd_mh_empty">Nothing yet. From now on, every mod you add, remove or update is listed here with its day.</string>
+    <string name="pd_mh_added">Added</string>
+    <string name="pd_mh_added_n">Added</string>
+    <string name="pd_mh_removed">Removed</string>
+    <string name="pd_mh_removed_n">Removed</string>
+    <string name="pd_mh_updated">Updated</string>
+    <string name="pd_mh_updated_n">Updated</string>
+    <string name="pd_mh_on">Turned on</string>
+    <string name="pd_mh_on_n">Turned on</string>
+    <string name="pd_mh_off">Turned off</string>
+    <string name="pd_mh_off_n">Turned off</string>
+    <string name="pd_rpi_mod_history">Mods changed lately</string>
     <string name="pd_perf_try">Try new speedups</string>
     <string name="pd_perf_try_meta">Every other game runs without them, so we can compare.</string>
     <string name="pd_wd_title">Suggest a better word</string>
