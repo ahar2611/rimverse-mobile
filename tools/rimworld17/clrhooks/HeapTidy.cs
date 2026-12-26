@@ -10,7 +10,10 @@
 //  - when a long load ends (start, world and map generation, opening a save), before the first frames;
 //  - when the game has been in the background for a few seconds, which also makes Android less likely to
 //    end it there. Coming back from there costs nothing extra.
-// Never while playing. Autosaves are long events too, but shorter than MinLoadSeconds.
+// Never while playing. Saves are long events too, and on a slow phone they take as long as a load: a player's OPPO with 4 GB stood
+// still for another 8.9 s after a save of 3 s (2026-12-26). So nothing is moved after one, only swept, see below.
+//
+// Another colony counts however short its load was: the old one is what lies around then, 700 MB of a small one.
 //
 // Not when there is nothing to close: the start ends with a full collection of the game's own, 0.5 s on an
 // S25, and a second one right after it held everything for another 0.25 s and gave nothing back (787 -> 802
@@ -79,12 +82,15 @@ internal static class HeapTidy
 
     static int started;
     static Assembly game;
-    static FieldInfo currentEvent, eventQueue, whenFinished;
+    static FieldInfo currentEvent, eventQueue, whenFinished, colony, scribeMode;
+    static WeakReference<object> lastColony;
     static bool tidy;
     static long allocatedAtTidy, heldMs = long.MaxValue;
 
     static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
     static long fullIndex, allocatedAtFull;   // the last collection that held the game, as Run saw it
+    static bool saved;                 // what runs is a save
+    static long allocatedAtLoad;
     static bool sweep;
     static double burstCheckAt, burstAt, sweptAt = -SweepEverySeconds;
     static long burst, allocatedSeen, sweepIndex, sweepFrom, sweepBurst;
@@ -113,6 +119,19 @@ internal static class HeapTidy
             || (eventQueue?.GetValue(null) as ICollection)?.Count > 0
             || (whenFinished?.GetValue(null) as ICollection)?.Count > 0;
     }
+
+    // The colony on screen is another one than after the last load, or there is none any more.
+    static bool OtherColony()
+    {
+        object now = colony?.GetValue(null), before = null;
+        lastColony?.TryGetTarget(out before);
+        if (now == before) return false;
+        lastColony = now == null ? null : new WeakReference<object>(now);
+        return true;
+    }
+
+    // Verse.LoadSaveMode.Saving
+    static bool SavingNow() { return scribeMode != null && Convert.ToInt32(scribeMode.GetValue(null)) == 1; }
 
     // After a load, before the collection. Only what the comment at the top names, each on its own.
     static string DropLeftovers()
@@ -179,6 +198,8 @@ internal static class HeapTidy
     {
         const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         Type handler = game.GetType("Verse.LongEventHandler");
+        colony = game.GetType("Verse.Current")?.GetField("gameInt", any);
+        scribeMode = game.GetType("Verse.Scribe")?.GetField("mode", any);
         currentEvent = handler?.GetField("currentEvent", any);
         eventQueue = handler?.GetField("eventQueue", any);
         whenFinished = handler?.GetField("toExecuteWhenFinished", any);
@@ -207,15 +228,23 @@ internal static class HeapTidy
                 bool loading = bound && Loading();
                 if (loading)
                 {
-                    if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; }
+                    if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; saved = false; allocatedAtLoad = GC.GetTotalAllocatedBytes(false); }
                     quiet = 0;
+                    saved |= SavingNow();
                 }
                 if (loadingSince >= 0) SeeFull();
                 if (!loading && loadingSince >= 0 && ++quiet >= 2)
                 {
                     double took = now - loadingSince;
                     loadingSince = -1;
-                    if (took < MinLoadSeconds) continue;
+                    bool other = OtherColony();
+                    if (!other && took < MinLoadSeconds) continue;
+                    if (!other && saved)
+                    {
+                        long news = GC.GetTotalAllocatedBytes(false) - allocatedAtLoad;
+                        if (sweep && sweepIndex == 0 && news >= BurstTotal) StartSweep(now, news);
+                        continue;
+                    }
                     AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
                     GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
                     if (full.Index > 0) heldMs = Held(full);
