@@ -552,6 +552,7 @@ public class LauncherFragment extends Fragment {
                 return;
             }
             appendLog("Starting RimWorld 1.7 on .NET (experimental)...");
+            com.rimdroid.premium.CloudSync.gameStarts();   // a sync that still runs must not change the saves under it
             requireContext().startActivity(com.rimdroid.game.DotnetEngine.launchIntent(requireContext(), gi));
             return;
         }
