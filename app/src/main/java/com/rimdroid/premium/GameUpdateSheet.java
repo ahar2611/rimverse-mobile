@@ -23,6 +23,9 @@ final class GameUpdateSheet {
     private TextView progressText;
     private View progressFill;
     private GameUpdate.State shown;
+    /** What the open sheet offers. */
+    private boolean beta;
+    private String version;
 
     GameUpdateSheet(PremiumActivity host, Runnable changed) {
         this.host = host;
@@ -63,7 +66,12 @@ final class GameUpdateSheet {
             return;
         }
         if (sheet == null || actions == null) return;
-        if (u.state() != shown) showActions(u.state());
+        if (u.state() != shown) {
+            // It stopped while the sheet is open (or goes on after that): the sheet says so, not only the button.
+            boolean failed = u.state() == GameUpdate.State.FAILED;
+            if (failed != (shown == GameUpdate.State.FAILED)) sheet.turn(title(failed), message(failed), tint(failed));
+            showActions(u.state());
+        }
         else if (u.state() == GameUpdate.State.DOWNLOADING) setProgress(true);
     }
 
@@ -73,8 +81,8 @@ final class GameUpdateSheet {
         GameBuilds.Snapshot list = GameBuilds.cached(host);
         GameBuilds.Build b = offered();
         if (!u.running() && !failed && b == null) { changed.run(); return; }
-        boolean beta = u.running() || failed ? u.beta() : b != list.tested;
-        String version = u.target() != null && (u.running() || failed) ? u.target()
+        beta = u.running() || failed ? u.beta() : b != list.tested;
+        version = u.target() != null && (u.running() || failed) ? u.target()
                 : GameBuildText.name(host, b != null ? b : list.tested);
 
         LinearLayout notes = new LinearLayout(host);
@@ -100,13 +108,9 @@ final class GameUpdateSheet {
         al.topMargin = dp(16);
         body.addView(actions, al);
 
-        sheet = new Sheet(host, failed ? host.getString(R.string.pd_gu_failed_title)
-                : host.getString(beta ? R.string.pd_gu_title_beta : R.string.pd_gu_title, version))
-                .message(failed && u.noRoom() >= 0 ? noRoom(u.noRoom())
-                        : failed && signInAgain() ? host.getString(R.string.pd_gog_expired)
-                        : host.getString(failed ? R.string.pd_gu_failed_meta : !beta ? R.string.pd_gu_meta
-                                : gog ? R.string.pd_gu_meta_beta_gog : R.string.pd_gu_meta_beta))
-                .icon(R.drawable.ic_pd_s_download, failed ? Sheet.TINT_WARN : Sheet.TINT_AMBER)
+        sheet = new Sheet(host, title(failed))
+                .message(message(failed))
+                .icon(R.drawable.ic_pd_s_download, tint(failed))
                 .content(body);
         shown = null;
         showActions(u.state());
@@ -120,6 +124,20 @@ final class GameUpdateSheet {
             }
         });
     }
+
+    private CharSequence title(boolean failed) {
+        return failed ? host.getString(R.string.pd_gu_failed_title)
+                : host.getString(beta ? R.string.pd_gu_title_beta : R.string.pd_gu_title, version);
+    }
+
+    private CharSequence message(boolean failed) {
+        if (!failed) return host.getString(!beta ? R.string.pd_gu_meta
+                : GameUpdate.fromGog(host, host.homeInstance()) ? R.string.pd_gu_meta_beta_gog : R.string.pd_gu_meta_beta);
+        long free = GameUpdate.get().noRoom();
+        return free >= 0 ? noRoom(free) : host.getString(signInAgain() ? R.string.pd_gog_expired : R.string.pd_gu_failed_meta);
+    }
+
+    private static int tint(boolean failed) { return failed ? Sheet.TINT_WARN : Sheet.TINT_AMBER; }
 
     private void note(LinearLayout notes, CharSequence line) {
         LinearLayout li = new LinearLayout(host);
