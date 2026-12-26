@@ -972,7 +972,7 @@ public class PremiumActivity extends AppCompatActivity {
             File dest = null;
             try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
                 if (in != null) dest = SaveFiles.importFrom(gi, in, name);
-            } catch (Exception ignored) { }
+            } catch (Exception e) { android.util.Log.w("RimDroid", "importing a save: " + e.getClass().getSimpleName()); }
             File done = dest;
             ui.post(() -> {
                 say(getString(done != null ? R.string.pd_c_imported : R.string.pd_c_failed),
@@ -1002,7 +1002,7 @@ public class PremiumActivity extends AppCompatActivity {
             try (java.io.InputStream in = new java.io.FileInputStream(src);
                  java.io.OutputStream out = com.rimdroid.UriFiles.openReplace(getContentResolver(), uri)) {
                 if (out != null) { SaveFiles.pipe(in, out); ok = true; }
-            } catch (Exception ignored) { }
+            } catch (Exception e) { android.util.Log.w("RimDroid", "exporting a save: " + e.getClass().getSimpleName()); }
             boolean done = ok;
             ui.post(() -> say(getString(done ? R.string.pd_c_exported : R.string.pd_c_failed),
                     done ? Haptics.SUCCESS : Haptics.ERROR));

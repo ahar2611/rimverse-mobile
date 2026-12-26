@@ -90,7 +90,7 @@ public final class LauncherCrash {
     public static void keep(File filesDir, String thread, Throwable t) {
         try (FileOutputStream out = new FileOutputStream(new File(filesDir, FILE))) {
             out.write(write(System.currentTimeMillis(), page, thread, t).getBytes(StandardCharsets.UTF_8));
-        } catch (Throwable ignored) { }
+        } catch (Throwable e) { Log.w(TAG, "keeping the crash: " + e.getClass().getSimpleName()); }
     }
 
     /** One line about it ("time|page|where|what"), then the stack. */

@@ -600,7 +600,7 @@ public final class StartCover implements Choreographer.FrameCallback {
     private void writeTimes(long init, long done) {
         try (FileOutputStream out = new FileOutputStream(timesFile())) {
             out.write((init + "," + done).getBytes());
-        } catch (Throwable ignored) {}
+        } catch (Throwable e) { android.util.Log.w("RimDroid", "keeping the start's times: " + e.getClass().getSimpleName()); }
     }
 
     /**

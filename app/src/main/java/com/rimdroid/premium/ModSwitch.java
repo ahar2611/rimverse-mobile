@@ -92,7 +92,7 @@ final class ModSwitch {
                         .put("newWasHere", installedNew != null)
                         .put("newWasOn", installedNew != null && order.contains(installedNew.packageId));
                 undo.put(u);
-            } catch (Exception ignored) { }
+            } catch (Exception e) { Log.w(TAG, "noting a switched mod for Undo: " + e.getClass().getSimpleName()); }
             if (installedNew != null) {
                 if (!sameId) {
                     order.remove(installedNew.packageId);

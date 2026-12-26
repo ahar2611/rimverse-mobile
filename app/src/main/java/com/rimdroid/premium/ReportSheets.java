@@ -100,7 +100,7 @@ final class ReportSheets {
     private static void openInDiscord(Activity a, Sheet sh, String url) {
         if (url == null || !url.startsWith("https://")) return;
         sh.item(R.drawable.ic_pd_s_link, a.getString(R.string.pd_rp_open_discord), () -> {
-            try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { android.util.Log.w("RimDroid", "opening Discord: " + e.getClass().getSimpleName()); }
         });
     }
 }

@@ -163,7 +163,7 @@ public class ReportActivity extends AppCompatActivity {
         privacy.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
         privacy.setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.pd_privacy_url)))); }
-            catch (Exception ignored) {}
+            catch (Exception e) { android.util.Log.w("RimDroid", "opening the privacy page: " + e.getClass().getSimpleName()); }
         });
         col.addView(privacy, fieldLp(0, -2));
 
@@ -292,7 +292,7 @@ public class ReportActivity extends AppCompatActivity {
                         Sheet sh = new Sheet(this, getString(R.string.pd_rp_plus_done)).icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK)
                                 .message(getString(R.string.pd_rp_plus_meta));
                         if (url != null && !url.isEmpty()) sh.item(R.drawable.ic_pd_s_link, getString(R.string.pd_rp_open_discord), () -> {
-                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { android.util.Log.w("RimDroid", "opening Discord: " + e.getClass().getSimpleName()); }
                             finish();
                         });
                         sh.ok(getString(R.string.pd_rp_done), this::finish).show();

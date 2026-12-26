@@ -173,7 +173,7 @@ public final class MobileUiUpdate {
             String running = emptyToNull(read(new File(root(c), "running.txt")));
             String dl = stamp(c);
             if (running != null && running.equals(dl)) write(new File(cur(c), "good"), running);
-        } catch (Throwable ignored) {}
+        } catch (Throwable e) { Log.w(TAG, "marking the mod's version as good: " + e.getClass().getSimpleName()); }
     }
 
     private static SharedPreferences prefs(Context c) {
