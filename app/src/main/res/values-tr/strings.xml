@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (onayla)</item>
         <item>B — Escape (geri)</item>
-        <item>X — İnşa (basılı tut: emirler)</item>
+        <item>X — Tab (mimar menüsü)</item>
         <item>Y — Boşluk (duraklat)</item>
         <item>LB — Uzaklaştır</item>
         <item>RB — Yakınlaştır</item>
-        <item>Select — Çatışma modu</item>
+        <item>Select — Escape (geri)</item>
         <item>Start — Escape (geri)</item>
-        <item>L3 — En yeni mektup</item>
+        <item>L3 — Q (döndür)</item>
         <item>R3 — Shift (çoklu seçim)</item>
     </string-array>
     <string name="engine_label">Motor</string>

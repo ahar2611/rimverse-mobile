@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (확인)</item>
         <item>B — Esc (뒤로)</item>
-        <item>X — 건설 (길게: 명령)</item>
+        <item>X — Tab (건설 메뉴)</item>
         <item>Y — Space (일시정지)</item>
         <item>LB — 축소</item>
         <item>RB — 확대</item>
-        <item>Select — 소집</item>
+        <item>Select — Esc (뒤로)</item>
         <item>Start — Esc (뒤로)</item>
-        <item>L3 — 최신 편지</item>
+        <item>L3 — Q (회전)</item>
         <item>R3 — Shift (다중 선택)</item>
     </string-array>
     <string name="engine_label">엔진</string>

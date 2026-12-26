@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Entrée (valider)</item>
         <item>B — Échap (retour)</item>
-        <item>X — Bâtir (maintenir : ordres)</item>
+        <item>X — Tab (menu architecte)</item>
         <item>Y — Espace (pause)</item>
         <item>LB — Dézoomer</item>
         <item>RB — Zoomer</item>
-        <item>Select — Mobiliser</item>
+        <item>Select — Échap (retour)</item>
         <item>Start — Échap (retour)</item>
-        <item>L3 — Dernière lettre</item>
+        <item>L3 — Q (pivoter)</item>
         <item>R3 — Maj (sélection multiple)</item>
     </string-array>
     <string name="engine_label">Moteur</string>

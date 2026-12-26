@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (terima)</item>
         <item>B — Escape (kembali)</item>
-        <item>X — Bangun (tahan: perintah)</item>
+        <item>X — Tab (menu arsitek)</item>
         <item>Y — Spasi (jeda)</item>
         <item>LB — Perkecil</item>
         <item>RB — Perbesar</item>
-        <item>Select — Siaga</item>
+        <item>Select — Escape (kembali)</item>
         <item>Start — Escape (kembali)</item>
-        <item>L3 — Surat terbaru</item>
+        <item>L3 — Q (putar)</item>
         <item>R3 — Shift (pilih banyak)</item>
     </string-array>
     <string name="engine_label">Mesin</string>

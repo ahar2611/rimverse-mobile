@@ -369,13 +369,13 @@ In the cloud: %2$s
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (accept)</item>
         <item>B — Escape (back)</item>
-        <item>X — Build (hold: orders)</item>
+        <item>X — Tab (architect menu)</item>
         <item>Y — Space (pause)</item>
         <item>LB — Zoom out</item>
         <item>RB — Zoom in</item>
-        <item>Select — Draft</item>
+        <item>Select — Escape (back)</item>
         <item>Start — Escape (back)</item>
-        <item>L3 — Newest letter</item>
+        <item>L3 — Q (rotate)</item>
         <item>R3 — Shift (multi-select)</item>
     </string-array>
 

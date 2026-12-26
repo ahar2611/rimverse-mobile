@@ -19,14 +19,11 @@ import java.util.EnumSet;
  *   - Left stick     -> camera pan (held W/A/S/D)
  *   - RB / LB        -> zoom in / out (mouse wheel, pulsed while held)
  *   - RT             -> left click      LT -> right click  (analog triggers as buttons)
- *   - A -> Enter      B / Start -> Escape   Y -> Space (pause)     R3 -> Shift (queue)
- * RimWorld 1.7, where the mod helps (a {@link Mod} is given):
- *   - X              -> a short press Tab (Build); held, the wheel with the most used orders, a stick points at one
- *   - Select         -> R (draft)        L3 -> the newest letter
- *   - D-pad          -> Left/Right the colonist before/after, or turns what is being placed; Up/Down faster/slower
- * Older engines (no Mod):
- *   - X -> Tab        Select -> Escape   L3 -> Q (rotate)
+ *   - A -> Enter      B -> Escape        X -> Tab (Architect)      Y -> Space (pause)
+ *   - Start/Select -> Escape             L3 -> Q (rotate)          R3 -> Shift
  *   - D-pad          -> time controls: Left=speed1, Up=speed2, Right=speed3, Down=pause (Space)
+ *
+ * RimWorld's speed keys 1/2/3 may be unbound by default — set them in Options -> Keyboard if needed.
  *
  * Analog inputs need a per-frame loop (a held stick must keep moving the cursor / panning, but
  * Android only delivers a MotionEvent on change), so everything is driven from a Choreographer
@@ -44,22 +41,8 @@ public class GamepadHandler {
     private static final float CURSOR_PX_PER_SEC = 1400f;  // cursor speed at full deflection (screen px/s)
     private static final float ZOOM_INTERVAL = 0.09f;  // seconds between zoom notches while a bumper is held
 
-    /** RimWorld 1.7 with our mod: what no key of the game does. */
-    public interface Mod {
-        int NEWEST_LETTER = 4, WHEEL_OPEN = 5, WHEEL_TAKE = 6, WHEEL_CLOSE = 7, IN_USE = 8;
-        /** 16 to 23: the stick points up, then clockwise in eighths; 24: in the middle. */
-        int WHEEL_POINT = 16;
-        /** One of the numbers above, for the mod's NativeBridge (a mod that doesn't know it ignores it). */
-        void act(int action);
-        /** A building or a line of them is on the pointer. */
-        boolean placing();
-        /** The phone's Back: closes what is open, a letter too, which Escape doesn't. False: nobody there to do it. */
-        boolean back();
-    }
-
     private final Activity activity;
     private final InputControlsView controls;
-    private final Mod mod;
 
     // latest analog state (written by onMotion, read by the frame loop)
     private float rsX, rsY;     // right stick -> cursor
@@ -75,19 +58,13 @@ public class GamepadHandler {
     private float zoomAccum;
     // rising-edge memory for tap actions (pause / speeds / tab)
     private boolean ePause, eSpeed1, eSpeed2, eSpeed3;
-    private final HoldButton x = new HoldButton();
-    private int wheelAt = HoldButton.MIDDLE;
-    private boolean eLeft, eRight, eUp, eDown, eLetter, eBack, escape, told;
 
     private boolean running;
     private long lastFrameNs;
 
-    public GamepadHandler(Activity activity, InputControlsView controls) { this(activity, controls, null); }
-
-    public GamepadHandler(Activity activity, InputControlsView controls, Mod mod) {
+    public GamepadHandler(Activity activity, InputControlsView controls) {
         this.activity = activity;
         this.controls = controls;
-        this.mod = mod;
         GamepadMapping.load(activity);   // physical→logical button remap (from the mapper UI), identity by default
     }
 
@@ -111,8 +88,6 @@ public class GamepadHandler {
         bA = bB = bX = bY = bL1 = bR1 = bL2 = bR2 = bStart = bSelect = bL3 = bR3 = false;
         dUp = dDown = dLeft = dRight = false;
         ePause = eSpeed1 = eSpeed2 = eSpeed3 = false;
-        eLeft = eRight = eUp = eDown = eLetter = eBack = false;
-        if (x.drop()) mod.act(Mod.WHEEL_CLOSE);
     }
 
     // ============================= input events =============================
@@ -139,13 +114,13 @@ public class GamepadHandler {
         switch (GamepadMapping.toLogical(kc)) {
             case GamepadMapping.L_A:      bA = down;      return true;   // -> Enter / Accept
             case GamepadMapping.L_B:      bB = down;      return true;   // -> Escape
-            case GamepadMapping.L_X:      bX = down;      return true;   // -> Tab / Architect, held: orders
+            case GamepadMapping.L_X:      bX = down;      return true;   // -> Tab / Architect
             case GamepadMapping.L_Y:      bY = down;      return true;   // -> Space / Pause
             case GamepadMapping.L_LB:     bL1 = down;     return true;   // -> zoom out
             case GamepadMapping.L_RB:     bR1 = down;     return true;   // -> zoom in
-            case GamepadMapping.L_SELECT: bSelect = down; return true;   // -> R (draft), older engines Escape
+            case GamepadMapping.L_SELECT: bSelect = down; return true;   // -> Escape
             case GamepadMapping.L_START:  bStart = down;  return true;   // -> Escape
-            case GamepadMapping.L_L3:     bL3 = down;     return true;   // -> the newest letter, older engines Q (rotate)
+            case GamepadMapping.L_L3:     bL3 = down;     return true;   // -> Q (rotate)
             case GamepadMapping.L_R3:     bR3 = down;     return true;   // -> Shift
             default:
                 return true;   // swallow other gamepad buttons so they don't trigger focus/back nav
@@ -205,10 +180,6 @@ public class GamepadHandler {
     };
 
     private void applyFrame(float dt) {
-        // The wheel has the sticks: the pointer and the map stay where they are.
-        boolean wheel = mod != null && wheelFrame(dt);
-        float rsX = wheel ? 0f : this.rsX, rsY = wheel ? 0f : this.rsY, lsX = wheel ? 0f : this.lsX, lsY = wheel ? 0f : this.lsY;
-
         // right stick -> cursor
         float cx = curve(rsX), cy = curve(rsY);
         if (cx != 0f || cy != 0f)
@@ -226,18 +197,10 @@ public class GamepadHandler {
 
         // Face buttons follow the labels drawn by RimWorld's controller UI.
         setHeld(Binding.KEY_ENTER, bA);                        // A -> Accept / first command
-        boolean back = bB && !x.swallowsBack(bB);              // B -> Back
-        if (back && !eBack) escape = mod == null || !mod.back();
-        eBack = back;
-        setHeld(Binding.KEY_ESCAPE, back && escape || bStart || mod == null && bSelect);
-        if (mod == null) setHeld(Binding.KEY_TAB, bX);         // X -> Architect
+        setHeld(Binding.KEY_ESCAPE, bB || bStart || bSelect); // B/Menu -> Back
+        setHeld(Binding.KEY_TAB, bX);                          // X -> Architect
         setHeld(Binding.KEY_SPACE, bY);                        // Y -> Pause/resume
-        if (mod == null) setHeld(Binding.KEY_Q, bL3);          // L3 -> rotate blueprint
-        else {
-            setHeld(Binding.KEY_R, bSelect);                   // Select -> draft
-            if (bL3 && !eLetter) mod.act(Mod.NEWEST_LETTER);   // L3 -> the newest letter
-            eLetter = bL3;
-        }
+        setHeld(Binding.KEY_Q, bL3);                           // L3 -> rotate blueprint
         setHeld(Binding.KEY_LSHIFT, bR3);                      // R3 -> queue/multi-select modifier
 
         // bumpers -> pulsed zoom (mouse wheel). SCROLL bindings act once per inject.
@@ -248,43 +211,15 @@ public class GamepadHandler {
             else            zoomAccum = ZOOM_INTERVAL;   // cap so the next press fires promptly
         }
 
-        // D-pad (tap on rising edge), via keycodes OR HAT axes.
+        // D-pad -> time controls (tap on rising edge), via keycodes OR HAT axes.
         boolean dpUp    = dUp    || hatY < -0.5f;
         boolean dpDown  = dDown  || hatY >  0.5f;
         boolean dpLeft  = dLeft  || hatX < -0.5f;
         boolean dpRight = dRight || hatX >  0.5f;
-        if (mod != null) {
-            if (dpLeft && !eLeft || dpRight && !eRight) {
-                boolean turn = mod.placing();
-                if (dpLeft && !eLeft) controls.tapCursor(turn ? Binding.KEY_Q : Binding.KEY_COMMA);      // turn, or the colonist before
-                if (dpRight && !eRight) controls.tapCursor(turn ? Binding.KEY_E : Binding.KEY_PERIOD);   // turn, or the next colonist
-            }
-            eLeft = dpLeft; eRight = dpRight;
-            eUp = edgeTap(Binding.KEY_HOME, dpUp, eUp);          // faster
-            eDown = edgeTap(Binding.KEY_END, dpDown, eDown);     // slower
-            return;
-        }
         eSpeed1 = edgeTap(Binding.KEY_1, dpLeft,  eSpeed1);          // D-pad Left  -> speed 1
         eSpeed2 = edgeTap(Binding.KEY_2, dpUp,    eSpeed2);          // D-pad Up    -> speed 2
         eSpeed3 = edgeTap(Binding.KEY_3, dpRight, eSpeed3);          // D-pad Right -> speed 3
         ePause  = edgeTap(Binding.KEY_SPACE, dpDown, ePause);       // D-pad Down  -> pause
-    }
-
-    /** X on RimWorld 1.7: a short press is Build, a held one the order wheel. True while the wheel is open. */
-    private boolean wheelFrame(float dt) {
-        if (!told && (bX || bA || bB || bY || held.contains(Binding.MOUSE_LEFT) || curve(rsX) != 0f || curve(lsX) != 0f)) { told = true; mod.act(Mod.IN_USE); }
-        switch (x.frame(bX, bB, dt)) {
-            case TAP:   controls.tapCursor(Binding.KEY_TAB); break;
-            case OPEN:  wheelAt = HoldButton.MIDDLE; mod.act(Mod.WHEEL_OPEN); break;
-            case TAKE:  mod.act(Mod.WHEEL_TAKE); break;
-            case CLOSE: mod.act(Mod.WHEEL_CLOSE); break;
-            default:
-        }
-        if (!x.open()) return x.waitsForSticks(rsX, rsY, lsX, lsY);
-        boolean right = Math.hypot(rsX, rsY) >= Math.hypot(lsX, lsY);   // either stick points
-        int at = HoldButton.eighth(right ? rsX : lsX, right ? rsY : lsY, wheelAt);
-        if (at != wheelAt) { wheelAt = at; mod.act(Mod.WHEEL_POINT + at); }
-        return true;
     }
 
     // ============================= helpers =============================
