@@ -166,6 +166,10 @@ final class GameUpdateSheet {
             host.say(host.getString(R.string.pd_gu_close_game), Haptics.WARNING);
             return;
         }
+        if (GameUpdate.get().state() == GameUpdate.State.READY) {   // here already, it only waited for the game to close
+            GameUpdate.get().installReady(host);
+            return;
+        }
         if (signInAgain()) {
             if (sheet != null) sheet.dismiss();
             host.openGogSignIn(this::go);
