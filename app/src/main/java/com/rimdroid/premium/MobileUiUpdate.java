@@ -151,6 +151,19 @@ public final class MobileUiUpdate {
         }
     }
 
+    /** The downloaded copy didn't get into the game folder (no room): that start says nothing about it. */
+    static void notCopied(Context context) {
+        synchronized (LOCK) { takeBack(new File(cur(context.getApplicationContext()), "tries.txt")); }
+    }
+
+    /** One try fewer in {@code tries}. */
+    static void takeBack(File tries) {
+        try {
+            int n = Integer.parseInt(read(tries));
+            if (n > 0) write(tries, Integer.toString(n - 1));
+        } catch (NumberFormatException ignored) {}   // none counted
+    }
+
     /** The game's process, once the mod's INIT is seen: the copy that started works. Cheap after the first call. */
     public static void markStarted(Context context) {
         if (markedThisProcess) return;
