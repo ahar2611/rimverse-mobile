@@ -32,7 +32,7 @@ final class AutoPreset {
     /** Minutes at the preset's own rate before a game says that a phone can do more, or that it can't keep up. */
     static final int ENOUGH = 5, SOON = 2;
     static final long WAIT_MS = 30L * 24 * 3600_000;
-    /** After this many "Not now" the suggestion never comes again. */
+    /** Closed this often without a yes, the suggestion never comes again. */
     static final int ENOUGH_NO = 2;
     /** 30 fps held. The average alone: an autosave is a second or two without a frame on any phone. */
     static final double HELD = 29;
@@ -127,14 +127,11 @@ final class AutoPreset {
                 && PerfPreset.autoPicked() && PerfPreset.systemPreset(c) == null && PerfPreset.fpsOverride() < 0 && !off(c);
     }
 
-    /** The suggestion was shown: not again for 30 days, however it is closed. */
-    static void offerShown() {
-        prefs().edit().remove(KEY_OFFER).putLong(KEY_BACK, System.currentTimeMillis()).apply();
-    }
-
-    static void offerDeclined() {
+    /** The suggestion was closed: quiet for 30 days. A swipe or Back is a "Not now" too. */
+    static void offerClosed(boolean taken) {
         SharedPreferences p = prefs();
-        p.edit().putInt(KEY_NO, p.getInt(KEY_NO, 0) + 1).apply();
+        p.edit().remove(KEY_OFFER).putLong(KEY_BACK, System.currentTimeMillis())
+                .putInt(KEY_NO, taken ? 0 : p.getInt(KEY_NO, 0) + 1).apply();
     }
 
     /** The player said yes. Still the phone's own pick, so a game that doesn't keep up takes it back. */

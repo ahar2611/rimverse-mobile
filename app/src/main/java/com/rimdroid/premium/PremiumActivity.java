@@ -1830,14 +1830,16 @@ public class PremiumActivity extends AppCompatActivity {
     /** The last game on Battery was easy for this phone (AutoPreset.offerDue): one tap goes up to Balanced. */
     private void suggestBalanced() {
         if (!PAGE_HOME.equals(page) || !quiet() || !AutoPreset.offerDue(this)) return;   // still due next time
+        boolean[] taken = { false };
         new Sheet(this, getString(R.string.pd_faster_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
                 .message(getString(R.string.pd_faster_meta))
-                .other(getString(R.string.pd_crash_not_now), AutoPreset::offerDeclined)
+                .cancelLabel(getString(R.string.pd_crash_not_now))
                 .confirm(getString(R.string.pd_faster_yes), false, () -> {
+                    taken[0] = true;
                     AutoPreset.offerTaken(this);
                     say(getString(R.string.pd_faster_done), Haptics.SUCCESS);
                 })
-                .onClose(AutoPreset::offerShown)
+                .onClose(() -> AutoPreset.offerClosed(taken[0]))
                 .show();
     }
 
