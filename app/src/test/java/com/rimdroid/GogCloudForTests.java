@@ -40,9 +40,12 @@ public final class GogCloudForTests {
 
     public void close() throws IOException { server.close(); }
 
+    /** Says yes once a game starts. */
+    public volatile java.util.function.BooleanSupplier over = () -> false;
+
     public GogCloud open() {
         return new GogCloud("http://127.0.0.1:" + server.getLocalPort(),
-                anew -> new GogCloud.Pass(anew ? "new" : "old", user, "77"), 5_000, 30_000);
+                anew -> new GogCloud.Pass(anew ? "new" : "old", user, "77"), 5_000, 30_000, () -> over.getAsBoolean());
     }
 
     public synchronized void put(String name, String text, long at) throws Exception {
