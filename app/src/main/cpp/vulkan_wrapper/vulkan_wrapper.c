@@ -210,6 +210,10 @@ static VkResult pace_present(VkQueue q, const VkPresentInfoKHR* info) {
     return g_present(q, &copy);
 }
 
+#define CT_LOG(...) __android_log_print(ANDROID_LOG_INFO, "RimDroid/chip", __VA_ARGS__)
+#define CT_FN(name) real(name)
+#include "chiptimes.h"   // RIMVERSE_CHIP_TIMES=1: what the graphics chip itself is busy with
+
 static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info) {
     if (rd_frame_work) {
         long long now = mono_ns();
@@ -223,6 +227,7 @@ static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info)
     g_gpuWaitNs += p1 - p0;
     if (rd_frame_work) g_lastPresentDoneNs = p1;
     count_draw_cpu();
+    ct_present(p1);
     if (rd_frame_tick) rd_frame_tick();
     if (rd_surface_stale && rd_surface_stale()) return VK_ERROR_SURFACE_LOST_KHR;
     if (info->pResults) for (uint32_t i = 0; i < info->swapchainCount; i++)
@@ -553,6 +558,7 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
     }
     if (bc_convert()) BCDIAG("BC7 becomes %s%s", astc ? "ASTC 4x4" : "ETC2", g_astcDecode8 ? ", read as 8 bits" : "");
     VkResult r = g_createDevice(pd, &copy, a, out);
+    if (r == VK_SUCCESS && info->queueCreateInfoCount) ct_device(pd, *out, info->pQueueCreateInfos[0].queueFamilyIndex);
     if (r == VK_SUCCESS && pace) {
         PFN_vkGetDeviceProcAddr gd = g_gdpa ? g_gdpa : (PFN_vkGetDeviceProcAddr)real("vkGetDeviceProcAddr");
         g_getRefresh = gd ? (PFN_vkGetRefreshCycleDurationGOOGLE)gd(*out, "vkGetRefreshCycleDurationGOOGLE") : NULL;
@@ -2350,6 +2356,7 @@ static void VKAPI_CALL dispatch_wrap(VkCommandBuffer cb, uint32_t x, uint32_t y,
 
 static void VKAPI_CALL draw_wrap(VkCommandBuffer cb, uint32_t vc, uint32_t ic, uint32_t fv, uint32_t fi) {
     count_draw();
+    ct_draw((uint64_t)vc * ic);
     if (vc > (16u << 20) || ic > 200000) ring_add("draw %u vertices x %u instances", vc, ic);
     g_draw(cb, vc, ic, fv, fi);
 }
@@ -2521,6 +2528,7 @@ static void VKAPI_CALL beginrp_wrap(VkCommandBuffer cb, const VkRenderPassBeginI
     }
     VkRenderPassBeginInfo copy = *info;
     copy.renderPass = depth_pass_for(info);
+    ct_begin(cb, info->renderArea.extent.width, info->renderArea.extent.height);
     g_beginRp(cb, &copy, c);
 }
 
@@ -2532,12 +2540,20 @@ static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBegin
     }
     VkRenderPassBeginInfo copy = *info;
     copy.renderPass = depth_pass_for(info);
+    ct_begin(cb, info->renderArea.extent.width, info->renderArea.extent.height);
     g_beginRp2(cb, &copy, sb);
 }
 
 static void VKAPI_CALL endrp_wrap(VkCommandBuffer cb) {
     if (g_tracing) { PDIAG("cmd %llx: end render pass", (unsigned long long)cb); g_tracing = 0; }
     g_endRp(cb);
+    ct_end(cb);
+}
+
+static PFN_vkCmdEndRenderPass2 g_endRp2;
+static void VKAPI_CALL endrp2_wrap(VkCommandBuffer cb, const VkSubpassEndInfo* info) {
+    g_endRp2(cb, info);
+    ct_end(cb);
 }
 static PFN_vkCmdBindPipeline g_bindPipeline;
 static PFN_vkCmdPushConstants g_pushConstants;
@@ -2632,18 +2648,21 @@ static void VKAPI_CALL setscissor_wrap(VkCommandBuffer cb, uint32_t first, uint3
 static void VKAPI_CALL drawindexed_wrap(VkCommandBuffer cb, uint32_t ic, uint32_t inst, uint32_t fi, int32_t vo, uint32_t fin) {
     count_draw();
     if (g_tracing && g_traceBudget > 0) { g_traceBudget--; PDIAG("cmd %llx: drawIndexed %u x %u first %u vtxoff %d firstInst %u", (unsigned long long)cb, ic, inst, fi, vo, fin); }
+    ct_draw((uint64_t)ic * inst);
     if (ic > (16u << 20) || inst > 200000) ring_add("drawIndexed %u indices x %u instances", ic, inst);
     g_drawIndexed(cb, ic, inst, fi, vo, fin);
 }
 
 static void VKAPI_CALL drawindexedindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
     count_draw();
+    ct_draw(0);
     if (count > 100000) ring_add("drawIndexedIndirect %u draws", count);
     g_drawIndexedIndirect(cb, b, off, count, stride);
 }
 
 static void VKAPI_CALL drawindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
     count_draw();
+    ct_draw(0);
     if (count > 100000) ring_add("drawIndirect %u draws", count);
     g_drawIndirect(cb, b, off, count, stride);
 }
@@ -3311,7 +3330,8 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkCreateRenderPass2") || !strcmp(name, "vkCreateRenderPass2KHR")) { g_createRp2 = (PFN_vkCreateRenderPass2)f; return (PFN_vkVoidFunction)createrp2_wrap; }
     if (!strcmp(name, "vkCmdBeginRenderPass")) { g_beginRp = (PFN_vkCmdBeginRenderPass)f; return (PFN_vkVoidFunction)beginrp_wrap; }
     if (!strcmp(name, "vkCmdBeginRenderPass2") || !strcmp(name, "vkCmdBeginRenderPass2KHR")) { g_beginRp2 = (PFN_vkCmdBeginRenderPass2)f; return (PFN_vkVoidFunction)beginrp2_wrap; }
-    if (trace_wanted() && !strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
+    if (ct_wanted() && (!strcmp(name, "vkCmdEndRenderPass2") || !strcmp(name, "vkCmdEndRenderPass2KHR"))) { g_endRp2 = (PFN_vkCmdEndRenderPass2)f; return (PFN_vkVoidFunction)endrp2_wrap; }
+    if ((trace_wanted() || ct_wanted()) && !strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
     if (!strcmp(name, "vkQueueSubmit2") || !strcmp(name, "vkQueueSubmit2KHR")) { g_submit2 = (PFN_vkQueueSubmit2)f; return (PFN_vkVoidFunction)submit2_wrap; }
     if (!strcmp(name, "vkWaitForFences")) { g_waitFences = (PFN_vkWaitForFences)f; return (PFN_vkVoidFunction)waitfences_wrap; }
     if (!strcmp(name, "vkDeviceWaitIdle")) { g_waitIdle = (PFN_vkDeviceWaitIdle)f; return (PFN_vkVoidFunction)waitidle_wrap; }
