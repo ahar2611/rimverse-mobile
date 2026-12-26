@@ -9,6 +9,7 @@ kinds: bare   a game copy with no Mods folder and no ModsConfig.xml (nothing sta
        core   no expansions at all
        pc     saves and a mod list from a PC: 260 mods that aren't here
        clean  nothing set beforehand, so every first-time sheet comes
+       fresh  the game just downloaded: only Core, no saves, no settings, no mods, and nothing set beforehand
        store  a Mods folder with only a text file in it, as a shop's copy has it
        behind the game's process alive behind the launcher (held still, a made-up game ends at once)
        odd    bold and high-contrast text, no animations, battery saver, light colours
@@ -95,7 +96,9 @@ class Page(Check):
                 if name == "phone-votes.json":
                     data = data.replace(b'"NOW"', str(int(self.sh("date +%s")) * 1000).encode())
                 self.app("cat > " + to, stdin=data)
-        if kind in ("core", "pc"):
+        if kind == "fresh":
+            self.app("rm -rf %s/unity3d" % GAME)
+        if kind in ("core", "pc", "fresh"):
             self.app("rm -rf %s/Data/Royalty %s/Data/Biotech" % (GAME, GAME))
         if kind == "store":
             self.app("mkdir -p %s/Mods" % GAME)
@@ -112,7 +115,7 @@ class Page(Check):
                 + "".join("    <li>%s</li>\r\n" % m for m, _ in core + far)
                 + "  </activeMods>\r\n  <knownExpansions>\r\n    <li>ludeon.rimworld.royalty</li>\r\n    <li>ludeon.rimworld.odyssey</li>\r\n"
                   "  </knownExpansions>\r\n</ModsConfigData>").encode())
-        if kind != "clean":
+        if kind not in ("clean", "fresh"):
             self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
         if kind == "behind":
             self.start(wait=5)
