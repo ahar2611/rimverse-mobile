@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.rimdroid.CloudPull;
 import com.rimdroid.CloudSyncState;
 import com.rimdroid.GogAuth;
 import com.rimdroid.GogCloud;
@@ -44,6 +45,7 @@ public final class CloudSync {
         int removed;             // saves deleted from the cloud elsewhere, moved to Backups here
         int gog;                 // of the moved ones, GOG's
         boolean gogRejected;     // GOG's sign-in is over
+        private CloudPull pulled;   // what the pull has seen: the push replaces nothing else
 
         private void add(Result o) {
             moved += o.moved;
@@ -136,13 +138,16 @@ public final class CloudSync {
 
     /**
      * Bring the cloud's newer saves down. Gives up (keeping everything as it was) once nothing has
-     * moved for {@code idleMs}, or after {@code maxMs} in all.
+     * moved for {@code idleMs}, or after {@code maxMs} in all, both clouds together.
      */
     static Result pull(Context context, GameInstance gi, long idleMs, long maxMs) {
         Result r = new Result();
         if (gi == null || !enabled(context)) return r;
+        long until = System.nanoTime() + maxMs * 1_000_000L;
         if (steam(context)) r.add(pullSteam(context, gi, idleMs, maxMs));
-        if (gog(context)) r.add(gog(context, gi, idleMs, maxMs, false));
+        // Both clouds together have maxMs: before Play the mod waits for them only so long.
+        long left = (until - System.nanoTime()) / 1_000_000L;
+        if (gog(context) && left > 0) r.add(gog(context, gi, Math.min(idleMs, left), left, false));
         return r;
     }
 
@@ -203,8 +208,11 @@ public final class CloudSync {
             CloudSyncState state = CloudSyncState.load(gi.getName());
             if (!CloudMerge.merge(saves, temp, spike.goneFromCloud(), same, state, keeper(gi, SaveFiles.FROM_CLOUD), r)) return r;
             state.save();
+            r.pulled = spike.pulled();
             r.ran = true;
-            stamp(gi);
+            // Saves that did not come down stay as they are on both sides, and the time of the last sync too.
+            if (r.pulled.whole()) stamp(gi);
+            else Log.w(TAG, "pull: not every save came down; the rest waits for the next sync");
             Log.i(TAG, "pull: " + r.moved + " save(s) from the cloud into " + gi.getName());
         } catch (Throwable t) {
             Log.w(TAG, "pull skipped", t);
@@ -227,14 +235,14 @@ public final class CloudSync {
     private static Result syncSteam(Context context, GameInstance gi, long idleMs, long maxMs) {
         Result in = pullSteam(context, gi, idleMs, maxMs);
         if (in.rejected || !in.ran || in.unsafe) return in;
-        Result out = push(context, gi, idleMs, maxMs);
+        Result out = push(context, gi, idleMs, maxMs, in.pulled);
         out.kept += in.kept;
         out.removed += in.removed;
         return out;
     }
 
     /** Send this phone's newer saves up. Only through {@link #sync}, which keeps the cloud's first. */
-    private static Result push(Context context, GameInstance gi, long idleMs, long maxMs) {
+    private static Result push(Context context, GameInstance gi, long idleMs, long maxMs, CloudPull pulled) {
         Result r = new Result();
         try {
             if (gi == null || !enabled(context)) return r;
@@ -246,13 +254,13 @@ public final class CloudSync {
             AtomicInteger sent = new AtomicInteger();
             SteamCloudSpike spike = SteamCloudSpike.forPush(null, null, APP_ID, gi.getName(),
                     listener(rejected, ok, sent, "Sent: ", null)).withSession(acc.accountName, acc.refreshToken)
-                    .autoSync(true);
+                    .autoSync(pulled);
             run(spike, idleMs, maxMs);
             if (rejected.get()) return rejected(context, r);
             if (!ok.get()) return r;
             r.moved = sent.get();
             r.ran = true;
-            stamp(gi);
+            if (pulled.whole()) stamp(gi);
             Log.i(TAG, "push: " + r.moved + " save(s) from " + gi.getName() + " to the cloud");
         } catch (Throwable t) {
             Log.w(TAG, "push skipped", t);

@@ -87,6 +87,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     private final boolean upload;                         // push local saves TO the cloud instead
     private final java.util.Set<String> selected;         // null = every file; else only these filenames
     private File pullDir;                                 // pull target: a temp dir, NOT the Saves/ folder
+    private CloudPull pulled;                             // pull: what has come; push: what the pull before it had
     private File compareDir;                              // pull: existing Saves/, to skip identical files
     private final SteamDownloadSpike.Listener listener;   // same shape → same UI wiring
 
@@ -138,6 +139,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                                           File savesDir, SteamDownloadSpike.Listener l) {
         SteamCloudSpike s = new SteamCloudSpike(user, pass, appId, null, false, false, null, l);
         s.pullDir = tempDir;
+        s.pulled = new CloudPull(tempDir);
         s.compareDir = savesDir;
         return s;
     }
@@ -158,9 +160,13 @@ public class SteamCloudSpike implements Runnable, Cancellable {
 
     /**
      * Push mode for automatic sync: send only saves that are newer here than in the cloud (or not in
-     * the cloud at all), ask nothing, and delete nothing from the cloud.
+     * the cloud at all), ask nothing, and delete nothing from the cloud. A version in the cloud is
+     * replaced only if {@code before}, the pull that ran just before, has seen exactly that one.
      */
-    public SteamCloudSpike autoSync(boolean on) { this.autoSync = on; return this; }
+    public SteamCloudSpike autoSync(CloudPull before) { this.autoSync = true; this.pulled = before; return this; }
+
+    /** With {@link #forPull}: what has come. */
+    public CloudPull pulled() { return pulled; }
 
     /** Names (e.g. "Colony.rws") to remove from the cloud, and nothing else: no uploads at all. */
     private java.util.Set<String> deleteNames;
@@ -238,6 +244,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             manager.subscribe(DisconnectedCallback.class, this::onDisconnected);
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
 
+            if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
             running = true;
             progress("Connecting to Steam...");
             steamClient.connect();
@@ -315,7 +322,8 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             return;
         }
         progress("Connection lost — reconnecting...");
-        enumerationStarted = false;
+        // The run that has started goes on by itself (every request is tried again). A second one next to it
+        // would empty the folder under it and write the same files.
         try { Thread.sleep(2000L); } catch (InterruptedException ignored) {}
         if (!running) return;
         steamClient.connect();
@@ -421,6 +429,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 return;
             }
 
+            if (pulled != null) pulled.listed(live.size());
             if (files.isEmpty()) {
                 enumerationCompleted = true;
                 done("Cloud enumeration OK: 0 files. Nothing to download.");
@@ -436,7 +445,6 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 done("Cannot create the temporary folder: " + pullDir);
                 return;
             }
-            for (File old : orEmpty(pullDir.listFiles())) old.delete();   // start from a clean scratch
             int ok = 0, failed = 0, same = 0;
             for (AppFileInfo f : files) {
                 if (!running) break;
@@ -445,22 +453,19 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 // differences instead of asking about a file that is identical.
                 if (compareDir != null && sameContent(new File(compareDir, f.getFilename()), f.getShaFile())) {
                     progress("Unchanged, skipping: " + f.getFilename());
+                    pulled.same(f.getFilename(), f.getShaFile());
                     same++;
                     continue;
                 }
                 String path = prefixOf(f, prefixes) + f.getFilename();
                 byte[] raw = fetchAndDecode(cloud, path, f.getRawFileSize(), f.getShaFile());
                 if (raw == null) { failed++; continue; }   // fetchAndDecode logged the reason
-                File dest = new File(pullDir, f.getFilename());
-                try (java.io.FileOutputStream os = new java.io.FileOutputStream(dest)) {
-                    os.write(raw);
-                    // Carry the cloud's own timestamp across, so the placement step can compare
-                    // "mine vs theirs" by date without another round trip.
-                    if (f.getTimestamp() != null) dest.setLastModified(f.getTimestamp().getTime());
+                try {
+                    pulled.store(f.getFilename(), raw, f.getTimestamp() == null ? 0L : f.getTimestamp().getTime(), f.getShaFile());
                     ok++;
                     progress("Downloaded: " + f.getFilename() + " (" + raw.length + " B)");
-                } catch (Throwable t) {
-                    Log.w(TAG, "write failed for " + dest + ": " + redact(t));
+                } catch (java.io.IOException e) {
+                    progress("FAILED " + f.getFilename() + ": " + redact(e));
                     failed++;
                 }
             }
@@ -530,7 +535,9 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             java.util.List<File> newer = new java.util.ArrayList<>();
             for (File f : picked) {
                 CloudFile cf = alreadyInCloud.get(f.getName());
-                if (cf == null || f.lastModified() > cf.timestampMs + 2000L) newer.add(f);
+                if (cf != null && f.lastModified() <= cf.timestampMs + 2000L) continue;
+                if (cf == null || pulled.mayReplace(f.getName(), cloudSha.get(f.getName()))) newer.add(f);
+                else progress("Left alone: " + f.getName() + " (its version in the cloud didn't come down)");
             }
             picked = newer;
         }
