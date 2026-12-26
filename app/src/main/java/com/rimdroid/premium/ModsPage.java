@@ -411,6 +411,7 @@ final class ModsPage {
                 return;
             }
             host.runOnUiThread(() -> show(s));
+            ModHistory.look(gi, s.byId);
             try {
                 lookFurther(app, gi, s);
             } catch (RuntimeException | Error e) {   // the list is there, only what is newer about it isn't
@@ -2895,6 +2896,7 @@ final class ModsPage {
             sh.item(R.drawable.ic_pd_search, c.getString(R.string.pd_find_title), () -> FindMod.open(host, gi));
         if (last != null && last.sorted != null)
             sh.item(R.drawable.ic_pd_s_order, c.getString(R.string.mods_sort_title), this::showOrder);
+        if (gi != null) sh.item(R.drawable.ic_pd_s_restore, c.getString(R.string.pd_mh_title), () -> ModHistorySheet.open(host, gi));
         sh.item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
                 // A mod or an expansion the player has as a ZIP (from GOG, a PC, a friend): the install page.
                 .item(R.drawable.ic_pd_s_archive, c.getString(R.string.pd_m_add_file), this::addFromFile)
