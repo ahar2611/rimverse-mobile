@@ -17,6 +17,7 @@
 //  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported). The game's red
 //    "field injection is turned off" line becomes a message, since the launcher gives those
 //    accessors bodies; see QuietFieldInjection.cs.
+//  - Harmony gets ready on a thread of its own while the engine starts; see EarlyHarmony.cs.
 //  - A second 0Harmony.dll shipped inside another mod is left out before the game tries it (stock
 //    .NET cannot load it beside ours); see SkipLooseHarmony.cs.
 //  - Steamworks.NET's "steam_api" / "steam_api64" go to our 1.7 Steam stub (RouteSteam).
@@ -349,6 +350,7 @@ internal static class StartupHook
             try { PerfProbe.GameAssemblyLoaded(a); } catch { }
             try { HeapTidy.Start(a); } catch { }
             try { LoadWatch.Start(a); } catch { }
+            try { EarlyHarmony.Start(a); } catch { }
         }
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
@@ -372,7 +374,9 @@ internal static class StartupHook
             RimDroidSkipRuntimeIL.Install(a, Log);
             RimDroidSkipLooseHarmony.Install(a, Log);
             RimDroidQuietFieldInjection.Install(a, Log);
-            RimDroidForgiveLetterCase.Run(Log);
+            bool byGame = true;
+            try { byGame = EarlyHarmony.Loaded(Path.GetFullPath(a.Location)); } catch { }
+            if (byGame) RimDroidForgiveLetterCase.Run(Log);
         }
     }
 
