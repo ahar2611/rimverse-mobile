@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">La teva última partida va fer una mitjana de %1$d fps. El mode Bateria limita el joc a 30 fps i suavitza els efectes de vidre, cosa que el fa més estable a la majoria de telèfons. Ho pots canviar quan vulguis a Configuració, a Rendiment.</string>
     <string name="pd_slow_yes">Canvia a Bateria</string>
     <string name="pd_slow_done">El mode Bateria s\'activa a partir de la pròxima partida</string>
+    <string name="pd_faster_title">El teu telèfon pot donar més</string>
+    <string name="pd_faster_meta">La teva última partida s\'ha mantingut a 30 fps sense esforç. El mode Equilibrat arriba a 60 fps, amb un moviment més fluid, i gasta més bateria. Si el telèfon no pot seguir el ritme, el joc torna sol a Bateria.</string>
+    <string name="pd_faster_yes">Canvia a Equilibrat</string>
+    <string name="pd_faster_done">El mode Equilibrat s\'activa a partir de la pròxima partida</string>
     <string name="pd_bw_title">Et donem la benvinguda a la beta!</string>
     <string name="pd_bw_meta">Les teves partides ens ajuden a fer que Rimverse vagi fluid a tots els telèfons. Compartir com funciona està activat.</string>
     <string name="pd_bw_game">Com funciona</string>

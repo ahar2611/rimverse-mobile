@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Ditt senaste spel låg i snitt på %1$d fps. Batteri-läget begränsar spelet till 30 fps och tonar ner glaseffekterna, vilket gör det stabilare på de flesta telefoner. Du kan ändra det när som helst i Inställningar, under Prestanda.</string>
     <string name="pd_slow_yes">Byt till Batteri</string>
     <string name="pd_slow_done">Batteri-läget är på från ditt nästa spel</string>
+    <string name="pd_faster_title">Din telefon klarar mer</string>
+    <string name="pd_faster_meta">Ditt senaste spel höll lätt 30 fps. Balanserat går upp till 60 fps, flyter bättre och drar mer batteri. Om telefonen inte hänger med går spelet själv tillbaka till Batteri.</string>
+    <string name="pd_faster_yes">Byt till Balanserat</string>
+    <string name="pd_faster_done">Balanserat är på från ditt nästa spel</string>
     <string name="pd_bw_title">Välkommen till betan!</string>
     <string name="pd_bw_meta">Dina spel hjälper oss att göra Rimverse smidigt på alla telefoner. Delning av hur det går är på.</string>
     <string name="pd_bw_game">Hur det går</string>

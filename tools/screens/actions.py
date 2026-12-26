@@ -74,6 +74,26 @@ class Actions:
             self.need(says, whole=False)
             self.shot("preset-" + name.lower())
 
+    def suggests_balanced(self):
+        fresh = dict(pd_perf_preset=None, pd_perf_auto_step=None, pd_perf_auto_back=None, pd_perf_auto_offer=True)
+        asks = "Your phone can do more"
+        self.c.prefs(**fresh)
+        self.page("home")
+        self.need(asks)
+        self.shot("balanced-asks")
+        self.tap("Not now")
+        self.page("home")
+        self.want(not self.find(asks), "it asks again right after Not now")
+        self.page("settings")
+        self.need("30 fps, 60 Hz screen", whole=False)
+        self.c.prefs(**fresh)
+        self.page("home")
+        self.tap("Switch to Balanced")
+        self.shot("balanced-says-so")
+        self.page("settings")
+        self.need("60 fps and 60 Hz while playing", whole=False)
+        self.shot("balanced-on")
+
     def storage(self):
         app = self.c.app
         app("mkdir -p cache/check; head -c 3000000 /dev/zero > cache/check/filler")
@@ -201,7 +221,8 @@ class Actions:
         self.want(not self.find("Core mods only"), "the card stays after Not now")
 
     def run(self):
-        for name, step in (("Battery, Balanced, Smooth", self.presets), ("Storage clears caches and old backups", self.storage),
+        for name, step in (("Battery, Balanced, Smooth", self.presets), ("Home suggests Balanced", self.suggests_balanced),
+                           ("Storage clears caches and old backups", self.storage),
                            ("What's new shows once", self.whats_new), ("Icon shortcuts", self.shortcuts),
                            ("Shared mod list", lambda: self.shared_list("1.0")), ("Shared mod list, largest text", lambda: self.shared_list("2.0")),
                            ("Pages at the largest text", self.largest_text), ("A save's missing mods", self.save_mods),

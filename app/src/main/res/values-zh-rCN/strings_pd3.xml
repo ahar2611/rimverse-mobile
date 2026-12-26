@@ -140,6 +140,10 @@
     <string name="pd_slow_meta_avg">你上一局平均 %1$d fps。省电模式会把游戏限制在 30 fps，并减弱玻璃效果，在大多数手机上更稳定。你随时可以在设置的“性能”中更改。</string>
     <string name="pd_slow_yes">切换到省电模式</string>
     <string name="pd_slow_done">下一局起启用省电模式</string>
+    <string name="pd_faster_title">你的手机还能更流畅</string>
+    <string name="pd_faster_meta">你上一局轻松稳定在 30 fps。均衡模式最高 60 fps，画面更流畅，也更耗电。如果手机跟不上，游戏会自动回到省电模式。</string>
+    <string name="pd_faster_yes">切换到均衡模式</string>
+    <string name="pd_faster_done">下一局起启用均衡模式</string>
     <string name="pd_bw_title">欢迎参加测试版！</string>
     <string name="pd_bw_meta">你的游戏数据帮助我们让 Rimverse 在每台手机上都流畅运行。运行情况分享已开启。</string>
     <string name="pd_bw_game">运行情况</string>

@@ -1401,6 +1401,10 @@
     <string name="pd_slow_meta_avg">Son oyunun ortalama %1$d fps\'ydi. Pil modu oyunu 30 fps ile sınırlar ve cam efektlerini sakinleştirir; bu, çoğu telefonda daha istikrarlı tutar. Ayarlar\'da Performans altından istediğin zaman değiştirebilirsin.</string>
     <string name="pd_slow_yes">Pil moduna geç</string>
     <string name="pd_slow_done">Pil modu bir sonraki oyunundan itibaren açık</string>
+    <string name="pd_faster_title">Telefonun daha fazlasını yapabilir</string>
+    <string name="pd_faster_meta">Son oyunun 30 fps\'yi rahatça korudu. Dengeli mod 60 fps\'ye kadar çıkar, daha akıcıdır ve daha çok pil harcar. Telefonun yetişemezse oyun kendiliğinden Pil moduna döner.</string>
+    <string name="pd_faster_yes">Dengeli moda geç</string>
+    <string name="pd_faster_done">Dengeli mod bir sonraki oyunundan itibaren açık</string>
     <string name="pd_bw_title">Betaya hoş geldin!</string>
     <string name="pd_bw_meta">Oyunların, Rimverse\'ü her telefonda akıcı yapmamıza yardım ediyor. Nasıl çalıştığını paylaşma açık.</string>
     <string name="pd_bw_game">Nasıl çalışıyor</string>

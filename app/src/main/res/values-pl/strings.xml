@@ -1455,6 +1455,10 @@
     <string name="pd_slow_meta_avg">Twoja ostatnia gra miała średnio %1$d fps. Tryb Bateria ogranicza grę do 30 fps i wycisza efekty szkła, co na większości telefonów daje stabilniejszy obraz. Możesz to zmienić w każdej chwili w Ustawieniach, w sekcji Wydajność.</string>
     <string name="pd_slow_yes">Przełącz na Baterię</string>
     <string name="pd_slow_done">Tryb Bateria będzie włączony od następnej gry</string>
+    <string name="pd_faster_title">Twój telefon może więcej</string>
+    <string name="pd_faster_meta">Twoja ostatnia gra bez trudu trzymała 30 fps. Tryb Zrównoważony dochodzi do 60 fps, gra jest płynniejsza i zużywa więcej baterii. Jeśli telefon nie nadąży, gra sama wróci do trybu Bateria.</string>
+    <string name="pd_faster_yes">Przełącz na Zrównoważony</string>
+    <string name="pd_faster_done">Tryb Zrównoważony będzie włączony od następnej gry</string>
     <string name="pd_bw_title">Witaj w becie!</string>
     <string name="pd_bw_meta">Twoje gry pomagają nam sprawić, by Rimverse działał płynnie na każdym telefonie. Udostępnianie działania jest włączone.</string>
     <string name="pd_bw_game">Jak działa</string>
