@@ -176,7 +176,7 @@ final class PhoneVotes {
         out.add("mods", mods);
         try {
             Files.write(cacheFile(c).toPath(), out.toString().getBytes(StandardCharsets.UTF_8));
-        } catch (Throwable ignored) { }
+        } catch (Throwable e) { Log.w(TAG, "keeping the votes: " + e.getClass().getSimpleName()); }
         return parse(mods);
     }
 

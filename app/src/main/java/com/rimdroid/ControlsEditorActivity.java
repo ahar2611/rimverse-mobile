@@ -115,7 +115,7 @@ public class ControlsEditorActivity extends Activity implements InputControlsVie
         ((Button) findViewById(R.id.btn_bg_set)).setOnClickListener(v -> {
             android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT);
             i.setType("image/*");
-            try { startActivityForResult(i, REQ_PICK_BG); } catch (Throwable ignored) {}
+            try { startActivityForResult(i, REQ_PICK_BG); } catch (Throwable e) { android.util.Log.w("RimDroid", "picking a background: " + e.getClass().getSimpleName()); }
         });
         ((Button) findViewById(R.id.btn_bg_clear)).setOnClickListener(v -> {
             bgFile().delete();
@@ -483,7 +483,7 @@ public class ControlsEditorActivity extends Activity implements InputControlsVie
                         i.setType("*/*");
                         i.putExtra(android.content.Intent.EXTRA_MIME_TYPES,
                                 new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
-                        try { startActivityForResult(i, REQ_PICK_ICON_PACK); } catch (Throwable ignored) {}
+                        try { startActivityForResult(i, REQ_PICK_ICON_PACK); } catch (Throwable e) { android.util.Log.w("RimDroid", "picking an icon pack: " + e.getClass().getSimpleName()); }
                     } else {
                         deleteImportedPack();
                     }

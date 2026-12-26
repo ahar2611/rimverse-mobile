@@ -148,7 +148,7 @@ public class LauncherFragment extends Fragment {
                 try {
                     startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                             android.net.Uri.parse(item.link)));
-                } catch (Exception ignored) {}   // no browser
+                } catch (Exception e) { Log.w(TAG, "opening a link: " + e.getClass().getSimpleName()); }   // no browser
             });
             android.widget.ImageView image = card.findViewById(R.id.iv_news_image);
             new Thread(() -> {

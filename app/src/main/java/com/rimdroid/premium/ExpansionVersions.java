@@ -40,7 +40,7 @@ public final class ExpansionVersions {
         if (!new File(dir, "About/About.xml").isFile()) return;
         try {
             Files.write(new File(dir, FILE).toPath(), version.getBytes(StandardCharsets.UTF_8));
-        } catch (Exception ignored) { }
+        } catch (Exception e) { android.util.Log.w("RimDroid", "noting an expansion's version: " + e.getClass().getSimpleName()); }
     }
 
     /** Gives every installed official expansion without a version {@code version} (the game's, now). */

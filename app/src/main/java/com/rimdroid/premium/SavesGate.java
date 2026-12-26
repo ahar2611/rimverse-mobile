@@ -28,7 +28,7 @@ public final class SavesGate {
         if (dir != null && !dir.isDirectory()) dir.mkdirs();
         try (FileOutputStream out = new FileOutputStream(f)) {
             out.write(Long.toString(System.currentTimeMillis()).getBytes());
-        } catch (Throwable ignored) {}
+        } catch (Throwable e) { android.util.Log.w("RimDroid", "opening the way to the saves: " + e.getClass().getSimpleName()); }
     }
 
     static void close(Context c) {
