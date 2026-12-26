@@ -1,4 +1,4 @@
-name: Check GOG cloud saves (temporary)
+name: Check leaving the game (temporary)
 on:
   push:
     branches: [ claude/gog-cloud-check ]
@@ -17,11 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "way35", script: gogcloud, run: "51908014675", steps: "way", api: "35" }
-          - { part: "ended36", script: gogcloud, run: "51908014675", steps: "ended", api: "36" }
+          - { part: "leave33", api: "33" }
+          - { part: "leave34", api: "34" }
+          - { part: "leave36", api: "36" }
     name: ${{ matrix.part }}
-    env:
-      RUN: ${{ matrix.run }}
     steps:
       - uses: actions/checkout@v4
       - name: Emulator
@@ -37,37 +36,20 @@ jobs:
           for i in 1 2 3; do sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null && break; sleep 10; done
           echo no | avdmanager create avd -n check -k "$IMAGE" -d pixel_6 --force
           pip install --quiet --break-system-packages pillow
-      - name: APK
-        run: |
-          set -euo pipefail
-          get() {
-            for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$1" --jq .status)" = completed ] && break; sleep 10; done
-            # The debug APK where there is only that, else the release one.
-            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[0].id')
-            gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/$2.zip"
-            mkdir -p "$RUNNER_TEMP/$2" && unzip -q "$RUNNER_TEMP/$2.zip" -d "$RUNNER_TEMP/$2"
-            mv "$RUNNER_TEMP/$2"/*.apk "$RUNNER_TEMP/$2.apk"
-          }
-          get "$RUN" launcher
-      - name: Only Steam can be reached
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
-          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamserver.net steamcontent.com akamaihd.net gstatic.com www.google.com; do echo --server=/$h/127.0.0.53; done)
       - name: Start it
         timeout-minutes: 4
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb start-server
           nohup setsid "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 \
-            -dns-server 127.0.0.1 > emulator.log 2>&1 < /dev/null &
+            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 > emulator.log 2>&1 < /dev/null &
           sleep 10; tail -n 5 emulator.log; timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Look
         timeout-minutes: 46
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 2640 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          mkdir -p out; adb install -r tools/leavelab/lab.apk
+          timeout -k 10 1500 python3 -u tools/leavelab/run.py 2>&1 | tee out/leave.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
