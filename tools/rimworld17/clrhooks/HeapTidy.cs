@@ -90,6 +90,7 @@ internal static class HeapTidy
     static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
     static long fullIndex, allocatedAtFull;   // the last collection that held the game, as Run saw it
     static bool saved;                 // what runs is a save
+    static bool cleared;               // the colony before is cleaned up already
     static long allocatedAtLoad;
     static bool sweep;
     static double burstCheckAt, burstAt, sweptAt = -SweepEverySeconds;
@@ -108,6 +109,7 @@ internal static class HeapTidy
         tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
         sweep = tidy && Environment.GetEnvironmentVariable("RIMVERSE_HEAP_SWEEP") != "0";
         AwayMemory.Start();
+        RoomGuard.Start();
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
@@ -129,6 +131,9 @@ internal static class HeapTidy
         lastColony = now == null ? null : new WeakReference<object>(now);
         return true;
     }
+
+    // The colony of the last load has just been let go of, and the next one is about to be made.
+    static bool ColonyGone() { return lastColony != null && lastColony.TryGetTarget(out object before) && colony?.GetValue(null) != before; }
 
     // Verse.LoadSaveMode.Saving
     static bool SavingNow() { return scribeMode != null && Convert.ToInt32(scribeMode.GetValue(null)) == 1; }
@@ -216,6 +221,7 @@ internal static class HeapTidy
         double awaySince = -1, nextLine = 30;
         bool doneAway = false, background = true, shortAway = false;
         int quiet = 0, polls = 0;
+        Func<bool> stillLoading = () => Loading() && !SavingNow(), playing = () => !Loading() && !Away();
         while (true)
         {
             Thread.Sleep(awaySince >= 0 && doneAway ? 1000 : PollMs);
@@ -228,9 +234,14 @@ internal static class HeapTidy
                 bool loading = bound && Loading();
                 if (loading)
                 {
-                    if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; saved = false; allocatedAtLoad = GC.GetTotalAllocatedBytes(false); }
+                    if (loadingSince < 0) { loadingSince = now; fullIndex = GC.GetGCMemoryInfo(GCKind.FullBlocking).Index; allocatedAtFull = -1; saved = cleared = false; allocatedAtLoad = GC.GetTotalAllocatedBytes(false); }
                     quiet = 0;
                     saved |= SavingNow();
+                    if (!saved)
+                    {
+                        RoomGuard.Load(now, now - loadingSince, stillLoading);
+                        if (!cleared && RoomGuard.Clear() && ColonyGone()) { cleared = true; Tidy("before the next colony" + DropLeftovers()); }
+                    }
                 }
                 if (loadingSince >= 0) SeeFull();
                 if (!loading && loadingSince >= 0 && ++quiet >= 2)
@@ -248,6 +259,7 @@ internal static class HeapTidy
                     AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
                     GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
                     if (full.Index > 0) heldMs = Held(full);
+                    RoomGuard.Loaded();
                 }
 
                 if (sweep && awaySince < 0) Sweep(now, loading);
@@ -255,7 +267,12 @@ internal static class HeapTidy
                 if (!background || ++polls % 4 != 0 && awaySince < 0) continue;
                 bool away;
                 try { away = rd_clr_in_background() != 0; } catch { background = false; continue; }
-                if (!away) { awaySince = -1; doneAway = false; }
+                if (!away)
+                {
+                    awaySince = -1;
+                    doneAway = false;
+                    if (bound && !loading && loadingSince < 0) RoomGuard.Play(now, playing);
+                }
                 else if (awaySince < 0) { awaySince = now; shortAway = AwayMemory.On && AwayMemory.Wanted(); }
                 else if (!doneAway && !loading && now - awaySince >= (shortAway ? AwayMemory.Seconds : BackgroundSeconds) && !Saving(now - awaySince))
                 {
@@ -425,7 +442,7 @@ internal static class HeapTidy
             + "), taken " + Mb(g.TotalCommittedBytes) + ", gc " + GC.CollectionCount(0) + "/" + GC.CollectionCount(1) + "/" + GC.CollectionCount(2));
     }
 
-    static void File(string s) { try { rd_clr_memory_line(".NET heap " + s); } catch { } }
+    internal static void File(string s) { try { rd_clr_memory_line(".NET heap " + s); } catch { } }
 
     static long Mb(long bytes) { return bytes >> 20; }
 }
