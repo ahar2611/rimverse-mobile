@@ -60,11 +60,13 @@ class Release(One):
         self.fact(had == now, "the game folder and the colonies are the same (%d files)" % len(now.splitlines()))
         before = self.asked()
         self.start(wait=12)
-        self.fact(self.sees(s["pd_dm_title"]), "after the update: the sheet about what is new in sharing")
+        self.fact(not self.sees(s["pd_dm_title"]) and not self.sees(s["pd_bw_yes"]), "after the update: nothing asks about sharing again")
         self.pic("new-1-after-update")
         self.fact(self.asked() == before, "nothing went to our bot before the answer (%d)" % (self.asked() - before))
-        self.tap(s["pd_bw_yes"])
         self.pic("new-2-home")
+        for page in ("Mods", "Store", "Settings", "Colonies"):
+            if self.tap(page):
+                self.pic("new-2-" + page.lower())
         self.crashes("update")
         # a fresh phone
         self.adb("uninstall", PKG, timeout=120)
