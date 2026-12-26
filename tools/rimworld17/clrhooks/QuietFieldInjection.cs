@@ -33,6 +33,9 @@ public static class RimDroidQuietFieldInjection
         log = logger;
         try
         {
+            // When Harmony was ready before any mod (EarlyHarmony.cs) the game hasn't asked for this library yet, so
+            // it is loaded here; the game gets the same one later. An older game build doesn't have it.
+            try { Assembly.Load("RimWorldWaylith.PrepatcherCompat"); } catch { }
             MethodInfo report = null;
             foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
             {
