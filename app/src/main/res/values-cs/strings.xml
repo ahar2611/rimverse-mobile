@@ -1472,6 +1472,8 @@
     <string name="pd_crash_send">Poslat, co se stalo</string>
     <string name="pd_crash_send_meta">Protokol hry, podrobnosti o pádu a změněná nastavení jdou na náš Discord, úplné protokoly jen vývojářům</string>
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
+    <string name="pd_page_broke">Tuto stránku se nepodařilo otevřít</string>
+    <string name="pd_page_broke_meta">Zbytek aplikace funguje dál.</string>
     <string name="pd_set_phone_votes">Hlasy telefonů u módů</string>
     <string name="pd_set_app_shortcuts">Zkratky ikony aplikace</string>
     <string name="pd_sc_continue">Pokračovat</string>

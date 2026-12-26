@@ -1418,6 +1418,8 @@
     <string name="pd_crash_send">Küldd el, mi történt</string>
     <string name="pd_crash_send_meta">A játéknapló, az összeomlás részletei és a módosított beállítások a Discordunkra kerülnek, a teljes naplók csak a fejlesztőkhöz</string>
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
+    <string name="pd_page_broke">Ezt az oldalt nem sikerült megnyitni</string>
+    <string name="pd_page_broke_meta">Az app többi része továbbra is működik.</string>
     <string name="pd_set_phone_votes">Telefonos szavazatok a modokon</string>
     <string name="pd_set_app_shortcuts">Alkalmazásikon-parancsikonok</string>
     <string name="pd_sc_continue">Folytatás</string>

@@ -1421,6 +1421,8 @@
     <string name="pd_crash_send">傳送崩潰情況</string>
     <string name="pd_crash_send_meta">遊戲日誌、崩潰詳情和變更過的設定會發佈到我們的 Discord，完整日誌只傳給開發者</string>
     <string name="pd_crash_sent">已傳送。謝謝！</string>
+    <string name="pd_page_broke">無法開啟此頁面</string>
+    <string name="pd_page_broke_meta">應用程式的其他部分仍可使用。</string>
     <string name="pd_set_phone_votes">模組的手機投票</string>
     <string name="pd_set_app_shortcuts">應用圖示快捷方式</string>
     <string name="pd_sc_continue">繼續</string>
