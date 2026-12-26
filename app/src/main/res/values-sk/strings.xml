@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Prihlásiť sa do GOG</string>
     <string name="gog_login_note">Prihlás sa e-mailom a heslom GOG. Prihlásenie cez prepojený účet sa vnútri aplikácie nedokončí — ak sa tak normálne prihlasuješ, nastav si najprv heslo GOG: gog.com → Prihlásiť sa → Obnovenie hesla.</string>
     <string name="gog_disclaimer_title">Upozornenie</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile tvoje heslo nikdy nevidí: píšeš ho na vlastnej stránke GOG. Prístupový token je len v pamäti a zmizne, keď sa aplikácia zatvorí; prihlasovacie cookies zostávajú v súkromnom úložisku tejto aplikácie, aby sa ťa to nepýtalo zakaždým, a odhlásenie vymaže oboje.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile tvoje heslo nikdy nevidí: píšeš ho na vlastnej stránke GOG. Prihlásenie je uložené zašifrovane v súkromnom úložisku tejto aplikácie, takže sa ťa nepýta zakaždým, a odhlásenie ho zmaže.</string>
     <string name="gog_login_finishing">Dokončuje sa prihlásenie…</string>
     <string name="gog_login_ok">Prihlásené do GOG</string>
     <string name="gog_login_failed">Prihlásenie zlyhalo: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (potvrdiť)</item>
         <item>B — Escape (späť)</item>
-        <item>X — Tab (menu stavby)</item>
+        <item>X — Stavba (podržať: rozkazy)</item>
         <item>Y — Space (pauza)</item>
         <item>LB — Oddialiť</item>
         <item>RB — Priblížiť</item>
-        <item>Select — Escape (späť)</item>
+        <item>Select — Do boja</item>
         <item>Start — Escape (späť)</item>
-        <item>L3 — Q (otočiť)</item>
+        <item>L3 — Najnovší list</item>
         <item>R3 — Shift (výber viacerých)</item>
     </string-array>
     <string name="engine_label">Engine</string>
@@ -1171,16 +1171,26 @@
     <string name="pd_gog_opening">Otvárame GOG…</string>
     <string name="pd_gog_offline">Nedalo sa spojiť s GOG. Skontroluj pripojenie, vráť sa a skús to znova.</string>
     <string name="pd_gog_private">Heslo píšeš na vlastnej stránke GOG; Rimverse ho nikdy nevidí.</string>
-    <string name="pd_gog_check">Skontrolovať znova</string>
-    <string name="pd_gog_none">V tomto účte GOG nie je RimWorld.</string>
-    <string name="pd_gog_game">Hra · %1$s</string>
-    <string name="pd_gog_expansion">Rozšírenie · %1$s</string>
-    <string name="pd_gog_get">Získať</string>
-    <string name="pd_gog_waiting">Čaká sa</string>
-    <string name="pd_gog_install">Nainštalovať</string>
-    <string name="pd_gog_add">Pridať do hry</string>
-    <string name="pd_gog_needs_files">Súbory GOG idú do tvojho priečinka Download, takže si ich môžeš nechať. Povoľ prístup ku všetkým súborom a potom znova ťukni na Získať.</string>
-    <string name="pd_gog_dropped">Spojenie spadlo. Ťukni na Získať a bude sa pokračovať tam, kde to skončilo.</string>
+    <string name="pd_w_gog">Pokračovať cez GOG</string>
+    <string name="pd_gog_note_auto">Prihlás sa raz. RimWorld aj tvoje rozšírenia sa potom stiahnu samy.</string>
+    <string name="pd_gog_other">Google, Discord alebo iný účet</string>
+    <string name="pd_gog_browser">Máš účet GOG prepojený s Googlom, Discordom, Steamom alebo Xboxom? Potom sa prihlás na stránke GOG vo svojom prehliadači. Stránka potom môže ostať prázdna: ťukni dole na „Späť do Rimverse“.</string>
+    <string name="pd_gog_open_browser">Otvoriť prehliadač</string>
+    <string name="pd_gog_tab_back">Späť do Rimverse</string>
+    <string name="pd_gog_early_title">Ešte nie si prihlásený</string>
+    <string name="pd_gog_early">Najprv dokonči prihlásenie na stránke GOG a potom ťukni na „Späť do Rimverse“.</string>
+    <string name="pd_gog_refused">GOG prihlásenie neprijal. Skús to znova.</string>
+    <string name="pd_gog_none_title">RimWorld tu nie je</string>
+    <string name="pd_gog_none_meta">Tento účet GOG nemá RimWorld. Prihlás sa tým, na ktorom si ho kúpil.</string>
+    <string name="pd_gog_other_account">Použiť iný účet</string>
+    <string name="pd_gog_wait">Čaká sa na pripojenie</string>
+    <string name="pd_gog_expired">Prihlásenie do GOG vypršalo. Prihlás sa znova a sťahovanie bude pokračovať tam, kde skončilo.</string>
+    <string name="pd_gog_stopped">Skontroluj pripojenie a skús to znova. Sťahovanie pokračuje tam, kde skončilo.</string>
+    <string name="pd_set_gog">Účet GOG</string>
+    <string name="pd_set_gog_out_title">Odhlásiť sa z GOG?</string>
+    <string name="pd_set_gog_out_meta">Hra aj rozšírenia ostanú v tomto telefóne.</string>
+    <string name="pd_s_gog_meta">Stiahni si rozšírenia, ktoré si si tam kúpil</string>
+    <string name="pd_s_get_gog">Na GOG</string>
     <string name="pd_s_retry">Skúsiť znova</string>
     <string name="pd_s_done">Pripravené</string>
     <string name="pd_s_title">Obchod</string>

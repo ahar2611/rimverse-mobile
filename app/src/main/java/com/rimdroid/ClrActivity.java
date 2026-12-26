@@ -858,7 +858,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // A physical controller drives the on-screen controls' cursor and keys, as on the 1.6 engines
         // (GamepadHandler); 1.7 had no gamepad at all. Sticks and triggers come as generic motion to
         // the focused view only, so the surface takes focus.
-        gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls);
+        gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls, new com.rimdroid.input.GamepadHandler.Mod() {
+            @Override public void act(int action) { try { nativePushAction(action); } catch (UnsatisfiedLinkError ignored) {} }
+            @Override public boolean back() {
+                if ((safeModFlags() & MOD_FLAG_BACK_HANDLER) == 0) return false;
+                handleBackPress();
+                return true;
+            }
+            @Override public boolean placing() { int m = placingMode() & 3; return m == 1 || m == 2; }
+        });
         surface.setFocusable(true);
         surface.setFocusableInTouchMode(true);
         // No grey focus highlight over the picture after a hardware key press (the theme says so too).
@@ -1384,7 +1392,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState();
         Log.i(TAG, line);
         memoryFileLine(line);
+        // Rimverse Test only: once a minute also what that memory is made of. On a thread of its own, it takes a while.
+        if (BuildConfig.TEST_APP && (memoryMaps++ & 1) == 1) {
+            Thread t = new Thread(() -> {
+                String map = com.rimdroid.premium.MemoryMap.read();
+                if (map == null) return;
+                Log.i(TAG, map);
+                memoryFileLine(map);
+            }, "memory map");
+            t.setPriority(Thread.MIN_PRIORITY);
+            t.start();
+        }
     }
+
+    private int memoryMaps;
 
     // Some makers' memory managers end the largest app when the phone's swap runs low, with RAM still free
     // (three such kills on a nubia NX711J, Dec 22 2026, are a possible case). So the line also says how much swap

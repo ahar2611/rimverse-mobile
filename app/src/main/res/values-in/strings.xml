@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Masuk ke GOG</string>
     <string name="gog_login_note">Masuk dengan email dan kata sandi GOG kamu. Masuk lewat akun tertaut tidak bisa diselesaikan di dalam aplikasi. Kalau biasanya kamu masuk dengan cara itu, buat dulu kata sandi GOG: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Penafian</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile tidak pernah melihat kata sandimu; kamu mengetiknya di halaman GOG sendiri. Token akses hanya ada di memori dan hilang saat aplikasi ditutup; cookie masuk tetap di penyimpanan pribadi aplikasi ini supaya kamu tidak ditanya setiap kali, dan keluar akan menghapus keduanya.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile tidak pernah melihat kata sandimu; kamu mengetiknya di halaman GOG sendiri. Sesi masukmu disimpan terenkripsi di penyimpanan pribadi aplikasi ini supaya kamu tidak ditanya setiap kali, dan keluar akan menghapusnya.</string>
     <string name="gog_login_finishing">Menyelesaikan proses masuk…</string>
     <string name="gog_login_ok">Sudah masuk ke GOG</string>
     <string name="gog_login_failed">Gagal masuk: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (terima)</item>
         <item>B — Escape (kembali)</item>
-        <item>X — Tab (menu arsitek)</item>
+        <item>X — Bangun (tahan: perintah)</item>
         <item>Y — Spasi (jeda)</item>
         <item>LB — Perkecil</item>
         <item>RB — Perbesar</item>
-        <item>Select — Escape (kembali)</item>
+        <item>Select — Siaga</item>
         <item>Start — Escape (kembali)</item>
-        <item>L3 — Q (putar)</item>
+        <item>L3 — Surat terbaru</item>
         <item>R3 — Shift (pilih banyak)</item>
     </string-array>
     <string name="engine_label">Mesin</string>
@@ -1129,16 +1129,26 @@
     <string name="pd_gog_opening">Membuka GOG…</string>
     <string name="pd_gog_offline">GOG tidak bisa dihubungi. Periksa koneksimu, lalu kembali dan coba lagi.</string>
     <string name="pd_gog_private">Kamu mengetik kata sandi di halaman GOG sendiri; Rimverse tidak pernah melihatnya.</string>
-    <string name="pd_gog_check">Periksa lagi</string>
-    <string name="pd_gog_none">Tidak ada RimWorld di akun GOG ini.</string>
-    <string name="pd_gog_game">Game · %1$s</string>
-    <string name="pd_gog_expansion">Ekspansi · %1$s</string>
-    <string name="pd_gog_get">Ambil</string>
-    <string name="pd_gog_waiting">Menunggu</string>
-    <string name="pd_gog_install">Pasang</string>
-    <string name="pd_gog_add">Tambahkan ke game</string>
-    <string name="pd_gog_needs_files">File GOG masuk ke folder Download, jadi kamu bisa menyimpannya. Izinkan akses ke semua file, lalu ketuk Ambil lagi.</string>
-    <string name="pd_gog_dropped">Koneksi terputus. Ketuk Ambil untuk melanjutkan dari tempat berhentinya.</string>
+    <string name="pd_w_gog">Lanjut dengan GOG</string>
+    <string name="pd_gog_note_auto">Masuk sekali saja. RimWorld dan ekspansimu lalu terunduh sendiri.</string>
+    <string name="pd_gog_other">Google, Discord, atau akun lain</string>
+    <string name="pd_gog_browser">Akun GOG kamu tertaut ke Google, Discord, Steam, atau Xbox? Kalau begitu, masuk di halaman GOG lewat browsermu. Setelah itu halamannya bisa kosong: ketuk “Kembali ke Rimverse” di bawah.</string>
+    <string name="pd_gog_open_browser">Buka browser</string>
+    <string name="pd_gog_tab_back">Kembali ke Rimverse</string>
+    <string name="pd_gog_early_title">Belum masuk</string>
+    <string name="pd_gog_early">Selesaikan dulu proses masuk di halaman GOG, lalu ketuk “Kembali ke Rimverse”.</string>
+    <string name="pd_gog_refused">GOG tidak menerima proses masuk ini. Coba lagi.</string>
+    <string name="pd_gog_none_title">Tidak ada RimWorld di sini</string>
+    <string name="pd_gog_none_meta">Akun GOG ini tidak punya RimWorld. Masuk dengan akun yang kamu pakai untuk membelinya.</string>
+    <string name="pd_gog_other_account">Pakai akun lain</string>
+    <string name="pd_gog_wait">Menunggu koneksi</string>
+    <string name="pd_gog_expired">Sesi GOG kamu kedaluwarsa. Masuk lagi, dan unduhan lanjut dari tempat terakhir.</string>
+    <string name="pd_gog_stopped">Periksa koneksimu dan coba lagi. Unduhan lanjut dari tempat terakhir.</string>
+    <string name="pd_set_gog">Akun GOG</string>
+    <string name="pd_set_gog_out_title">Keluar dari GOG?</string>
+    <string name="pd_set_gog_out_meta">Game dan ekspansimu tetap ada di ponsel ini.</string>
+    <string name="pd_s_gog_meta">Unduh ekspansi yang kamu beli di sana</string>
+    <string name="pd_s_get_gog">Di GOG</string>
     <string name="pd_s_retry">Coba lagi</string>
     <string name="pd_s_done">Siap</string>
     <string name="pd_s_title">Toko</string>

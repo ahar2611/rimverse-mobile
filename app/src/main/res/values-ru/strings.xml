@@ -249,7 +249,7 @@
     <string name="nav_gog_login">Вход в GOG</string>
     <string name="gog_login_note">Входите по почте и паролю GOG. Вход через привязанный аккаунт внутри приложения не доходит до конца — если вы обычно заходите так, сначала задайте пароль GOG: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Дисклеймер</string>
-    <string name="gog_disclaimer_text">Пароль Rimverse Mobile не видит — вы вводите его на странице самого GOG. Токен доступа хранится только в памяти и исчезает при закрытии приложения; куки входа остаются в личном хранилище приложения, чтобы не спрашивать каждый раз, а выход из аккаунта удаляет и то, и другое.</string>
+    <string name="gog_disclaimer_text">Пароль Rimverse Mobile не видит — вы вводите его на странице самого GOG. Вход хранится в зашифрованном виде в личном хранилище приложения, чтобы не спрашивать каждый раз, а выход его удаляет.</string>
     <string name="gog_login_finishing">Завершаем вход…</string>
     <string name="gog_login_ok">Вход в GOG выполнен</string>
     <string name="gog_login_failed">Не удалось войти: %1$s</string>
@@ -344,13 +344,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (принять)</item>
         <item>B — Escape (назад)</item>
-        <item>X — Tab (меню архитектора)</item>
+        <item>X — Строить (удерживать: приказы)</item>
         <item>Y — Space (пауза)</item>
         <item>LB — Отдалить</item>
         <item>RB — Приблизить</item>
-        <item>Select — Escape (назад)</item>
+        <item>Select — Призвать</item>
         <item>Start — Escape (назад)</item>
-        <item>L3 — Q (поворот)</item>
+        <item>L3 — Новейшее письмо</item>
         <item>R3 — Shift (множ. выделение)</item>
     </string-array>
 

@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Se connecter à GOG</string>
     <string name="gog_login_note">Connecte-toi avec ton e-mail et ton mot de passe GOG. La connexion via un compte lié n\'aboutit pas dans une appli — si c\'est comme ça que tu te connectes d\'habitude, crée d\'abord un mot de passe GOG : gog.com → Se connecter → Réinitialiser le mot de passe.</string>
     <string name="gog_disclaimer_title">Avertissement</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile ne voit jamais ton mot de passe — tu le tapes sur la page de GOG elle-même. Le jeton d\'accès reste uniquement en mémoire et disparaît à la fermeture de l\'appli ; les cookies de connexion restent dans le stockage privé de cette appli pour ne pas te le redemander à chaque fois, et la déconnexion efface les deux.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile ne voit jamais ton mot de passe — tu le tapes sur la page de GOG elle-même. Ta connexion est gardée chiffrée dans le stockage privé de cette appli, pour ne pas te la redemander à chaque fois, et la déconnexion l\'efface.</string>
     <string name="gog_login_finishing">Finalisation de la connexion…</string>
     <string name="gog_login_ok">Connecté à GOG</string>
     <string name="gog_login_failed">Échec de la connexion : %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Entrée (valider)</item>
         <item>B — Échap (retour)</item>
-        <item>X — Tab (menu architecte)</item>
+        <item>X — Bâtir (maintenir : ordres)</item>
         <item>Y — Espace (pause)</item>
         <item>LB — Dézoomer</item>
         <item>RB — Zoomer</item>
-        <item>Select — Échap (retour)</item>
+        <item>Select — Mobiliser</item>
         <item>Start — Échap (retour)</item>
-        <item>L3 — Q (pivoter)</item>
+        <item>L3 — Dernière lettre</item>
         <item>R3 — Maj (sélection multiple)</item>
     </string-array>
     <string name="engine_label">Moteur</string>
@@ -1123,16 +1123,26 @@
     <string name="pd_gog_opening">Ouverture de GOG…</string>
     <string name="pd_gog_offline">Impossible de joindre GOG. Vérifie ta connexion, puis reviens en arrière et réessaie.</string>
     <string name="pd_gog_private">Tu tapes ton mot de passe sur la page de GOG elle-même ; Rimverse ne le voit jamais.</string>
-    <string name="pd_gog_check">Vérifier à nouveau</string>
-    <string name="pd_gog_none">Pas de RimWorld sur ce compte GOG.</string>
-    <string name="pd_gog_game">Le jeu · %1$s</string>
-    <string name="pd_gog_expansion">Extension · %1$s</string>
-    <string name="pd_gog_get">Obtenir</string>
-    <string name="pd_gog_waiting">En attente</string>
-    <string name="pd_gog_install">Installer</string>
-    <string name="pd_gog_add">Ajouter au jeu</string>
-    <string name="pd_gog_needs_files">Les fichiers GOG vont dans ton dossier Download, pour que tu puisses les garder. Autorise l\'accès à tous les fichiers, puis touche à nouveau Obtenir.</string>
-    <string name="pd_gog_dropped">La connexion a été coupée. Touche Obtenir pour reprendre là où ça s\'est arrêté.</string>
+    <string name="pd_w_gog">Continuer avec GOG</string>
+    <string name="pd_gog_note_auto">Connecte-toi une fois. RimWorld et tes extensions se téléchargent ensuite tout seuls.</string>
+    <string name="pd_gog_other">Google, Discord ou un autre compte</string>
+    <string name="pd_gog_browser">Ton compte GOG est lié à Google, Discord, Steam ou Xbox ? Alors connecte-toi sur la page de GOG dans ton navigateur. La page peut rester vide ensuite : touche « Retour à Rimverse » en bas.</string>
+    <string name="pd_gog_open_browser">Ouvrir le navigateur</string>
+    <string name="pd_gog_tab_back">Retour à Rimverse</string>
+    <string name="pd_gog_early_title">Pas encore connecté</string>
+    <string name="pd_gog_early">Termine d\'abord la connexion sur la page de GOG, puis touche « Retour à Rimverse ».</string>
+    <string name="pd_gog_refused">GOG n\'a pas accepté la connexion. Réessaie.</string>
+    <string name="pd_gog_none_title">Pas de RimWorld ici</string>
+    <string name="pd_gog_none_meta">Ce compte GOG n\'a pas RimWorld. Connecte-toi avec celui qui a servi à l\'acheter.</string>
+    <string name="pd_gog_other_account">Utiliser un autre compte</string>
+    <string name="pd_gog_wait">En attente de connexion</string>
+    <string name="pd_gog_expired">Ta connexion GOG a expiré. Reconnecte-toi, et le téléchargement reprend là où il s\'est arrêté.</string>
+    <string name="pd_gog_stopped">Vérifie ta connexion et réessaie. Le téléchargement reprend là où il s\'est arrêté.</string>
+    <string name="pd_set_gog">Compte GOG</string>
+    <string name="pd_set_gog_out_title">Se déconnecter de GOG ?</string>
+    <string name="pd_set_gog_out_meta">Ton jeu et tes extensions restent sur ce téléphone.</string>
+    <string name="pd_s_gog_meta">Télécharge les extensions que tu y as achetées</string>
+    <string name="pd_s_get_gog">Sur GOG</string>
     <string name="pd_s_retry">Réessayer</string>
     <string name="pd_s_done">Prêt</string>
     <string name="pd_s_title">Boutique</string>

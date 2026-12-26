@@ -352,6 +352,15 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetBackground(JNIEnv*
     atomic_store(&g_in_background, on ? 1 : 0);
 }
 
+// 2 while the game writes a save, 1 while the save asked for on leaving (nativeBeginPauseSave) is not answered yet
+// (it stays 1 with no mod to answer), 0 otherwise. AwayMemory.cs starts only after it.
+__attribute__((visibility("default"))) int rd_clr_save_pending(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_saving == 1 ? 2 : g_save_ack_gen < g_save_gen ? 1 : 0;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
 // A line for $HOME/memory.log from managed code (rd_memfile.h).
 __attribute__((visibility("default"))) void rd_clr_memory_line(const char* text) { if (text) rd_memfile_line("%s", text); }
 

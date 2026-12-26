@@ -246,7 +246,7 @@
     <string name="nav_gog_login">登录 GOG</string>
     <string name="gog_login_note">用你的 GOG 邮箱和密码登录。通过关联账号登录无法在应用内完成——如果你平时是这样登录的，请先设置一个 GOG 密码：gog.com → 登录 → 重置密码。</string>
     <string name="gog_disclaimer_title">说明</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile 看不到你的密码——你是在 GOG 自己的页面上输入的。访问令牌只保存在内存中，应用关闭后即消失；登录 cookie 保存在本应用的私有存储中，这样不用每次都登录，退出登录会把两者都清除。</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile 看不到你的密码——你是在 GOG 自己的页面上输入的。登录信息会加密保存在本应用的私有存储中，这样就不用每次都登录；退出登录会将其删除。</string>
     <string name="gog_login_finishing">正在完成登录…</string>
     <string name="gog_login_ok">已登录 GOG</string>
     <string name="gog_login_failed">登录失败：%1$s</string>
@@ -340,13 +340,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — 回车（确认）</item>
         <item>B — Esc（返回）</item>
-        <item>X — Tab（建筑菜单）</item>
+        <item>X — 建造（按住：命令）</item>
         <item>Y — 空格（暂停）</item>
         <item>LB — 缩小</item>
         <item>RB — 放大</item>
-        <item>Select — Esc（返回）</item>
+        <item>Select — 征召</item>
         <item>Start — Esc（返回）</item>
-        <item>L3 — Q（旋转）</item>
+        <item>L3 — 最新信件</item>
         <item>R3 — Shift（多选）</item>
     </string-array>
 

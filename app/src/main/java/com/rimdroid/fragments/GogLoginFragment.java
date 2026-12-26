@@ -197,7 +197,8 @@ public class GogLoginFragment extends Fragment implements GogDownloadQueue.Liste
         signedInBlock.setVisibility(signedIn ? View.VISIBLE : View.GONE);
         gameScroll.setVisibility(signedIn ? View.VISIBLE : View.GONE);
         web.setVisibility(signedIn ? View.GONE : View.VISIBLE);
-        if (signedIn) userLine.setText(getString(R.string.gog_user_id, String.valueOf(GogAuth.userId())));
+        if (signedIn) userLine.setText(GogAuth.userId() == null ? getString(R.string.gog_login_ok)
+                : getString(R.string.gog_user_id, GogAuth.userId()));
     }
 
     /** @return true when the URL was the login callback and we consumed it. */

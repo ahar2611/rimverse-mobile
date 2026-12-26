@@ -244,7 +244,7 @@ En la nube: %2$s
     <string name="nav_gog_login">Iniciar sesión en GOG</string>
     <string name="gog_login_note">Inicia sesión con tu correo y contraseña de GOG. El inicio de sesión mediante una cuenta vinculada no se completa dentro de una app: si sueles entrar así, primero establece una contraseña de GOG en gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Aviso</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile nunca ve tu contraseña: la escribes en la página de GOG. El token de acceso se guarda solo en memoria y desaparece al cerrar la app; las cookies de la sesión se quedan en el almacenamiento privado de esta app para no preguntarte cada vez, y cerrar sesión borra ambos.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile nunca ve tu contraseña: la escribes en la página de GOG. Tu inicio de sesión se guarda cifrado en el almacenamiento privado de esta app para no pedírtelo cada vez, y cerrar sesión lo borra.</string>
     <string name="gog_login_finishing">Completando el inicio de sesión…</string>
     <string name="gog_login_ok">Sesión iniciada en GOG</string>
     <string name="gog_login_failed">No se pudo iniciar sesión: %1$s</string>
@@ -341,13 +341,13 @@ En la nube: %2$s
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (aceptar)</item>
         <item>B — Escape (atrás)</item>
-        <item>X — Tab (menú de arquitecto)</item>
+        <item>X — Obras (mantener: órdenes)</item>
         <item>Y — Space (pausa)</item>
         <item>LB — Alejar</item>
         <item>RB — Acercar</item>
-        <item>Select — Escape (atrás)</item>
+        <item>Select — Reclutar</item>
         <item>Start — Escape (atrás)</item>
-        <item>L3 — Q (rotar)</item>
+        <item>L3 — Carta más reciente</item>
         <item>R3 — Shift (selección múltiple)</item>
     </string-array>
 

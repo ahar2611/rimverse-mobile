@@ -31,7 +31,7 @@ public class GogInstallerExtractorTest {
     private static byte[] bytes(String s) { return s.getBytes(StandardCharsets.UTF_8); }
 
     /** A GOG installer: a shell script with a zip behind it. Files: name, text, name, text... */
-    private static byte[] installer(String... files) throws IOException {
+    static byte[] installer(String... files) throws IOException {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         b.write(bytes("#!/bin/sh\n# This script was generated using Makeself 2.2.0\n"));
         byte[] pad = new byte[8000];
@@ -47,12 +47,12 @@ public class GogInstallerExtractorTest {
         return b.toByteArray();
     }
 
-    private static byte[] base() throws IOException {
+    static byte[] base() throws IOException {
         return installer("data/noarch/gameinfo", "RimWorld", GAME + "RimWorld.runtimeconfig.json", "{}",
                 GAME + "Version.txt", "1.7.5041 rev1065", GAME + "Data/Core/About/About.xml", "core");
     }
 
-    private static byte[] expansion(String name) throws IOException {
+    static byte[] expansion(String name) throws IOException {
         return installer("data/noarch/gameinfo", name, GAME + "Data/" + name + "/About/About.xml", name);
     }
 

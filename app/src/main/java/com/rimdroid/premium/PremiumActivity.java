@@ -810,6 +810,16 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                     r -> { if (r.getResultCode() == RESULT_FIRST_USER) reportProblem(); });
 
+    /** GOG's sign-in page from here (Store, Settings): the page it was opened from shows what is new after it. */
+    private final androidx.activity.result.ActivityResultLauncher<Intent> gogPage =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), r -> {
+                if (r.getResultCode() != RESULT_OK) return;
+                say(getString(R.string.gog_login_ok), Haptics.SUCCESS);
+                showPage(page);
+            });
+
+    void openGogSignIn() { gogPage.launch(new Intent(this, GogActivity.class)); }
+
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
     void openReportForm(String area) { openReportForm(area, null); }
 

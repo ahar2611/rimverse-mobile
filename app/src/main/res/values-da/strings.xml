@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Log ind på GOG</string>
     <string name="gog_login_note">Log ind med din e-mailadresse og adgangskode til GOG. Login via en tilknyttet konto kan ikke gennemføres inde i en app. Hvis det er sådan, du normalt logger ind, så opret først en GOG-adgangskode: gog.com → Log ind → Nulstil adgangskode.</string>
     <string name="gog_disclaimer_title">Ansvarsfraskrivelse</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile ser aldrig din adgangskode, du skriver den på GOG\'s egen side. Adgangstokenet ligger kun i hukommelsen og forsvinder, når appen lukkes; login-cookies bliver i appens private lager, så du ikke bliver spurgt hver gang, og log ud fjerner begge.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile ser aldrig din adgangskode, du skriver den på GOG\'s egen side. Dit login gemmes krypteret i denne apps private lager, så du ikke bliver spurgt hver gang, og når du logger ud, slettes det.</string>
     <string name="gog_login_finishing">Gennemfører login…</string>
     <string name="gog_login_ok">Logget ind på GOG</string>
     <string name="gog_login_failed">Login mislykkedes: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bekræft)</item>
         <item>B — Escape (tilbage)</item>
-        <item>X — Tab (byggemenu)</item>
+        <item>X — Byg (hold: ordrer)</item>
         <item>Y — Mellemrum (pause)</item>
         <item>LB — Zoom ud</item>
         <item>RB — Zoom ind</item>
-        <item>Select — Escape (tilbage)</item>
+        <item>Select — Indkald</item>
         <item>Start — Escape (tilbage)</item>
-        <item>L3 — Q (rotér)</item>
+        <item>L3 — Nyeste brev</item>
         <item>R3 — Shift (vælg flere)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -1123,16 +1123,26 @@
     <string name="pd_gog_opening">Åbner GOG…</string>
     <string name="pd_gog_offline">Kunne ikke nå GOG. Tjek din forbindelse, gå så tilbage, og prøv igen.</string>
     <string name="pd_gog_private">Du skriver din adgangskode på GOG\'s egen side; Rimverse ser den aldrig.</string>
-    <string name="pd_gog_check">Tjek igen</string>
-    <string name="pd_gog_none">Ingen RimWorld på denne GOG-konto.</string>
-    <string name="pd_gog_game">Spillet · %1$s</string>
-    <string name="pd_gog_expansion">Udvidelse · %1$s</string>
-    <string name="pd_gog_get">Hent</string>
-    <string name="pd_gog_waiting">Venter</string>
-    <string name="pd_gog_install">Installer</string>
-    <string name="pd_gog_add">Føj til spillet</string>
-    <string name="pd_gog_needs_files">GOG-filer havner i din Download-mappe, så du kan beholde dem. Giv adgang til alle filer, og tryk så på Hent igen.</string>
-    <string name="pd_gog_dropped">Forbindelsen blev afbrudt. Tryk på Hent for at fortsætte, hvor det stoppede.</string>
+    <string name="pd_w_gog">Fortsæt med GOG</string>
+    <string name="pd_gog_note_auto">Log ind én gang. RimWorld og dine udvidelser downloades så af sig selv.</string>
+    <string name="pd_gog_other">Google, Discord eller en anden konto</string>
+    <string name="pd_gog_browser">Er din GOG-konto knyttet til Google, Discord, Steam eller Xbox? Så log ind på GOG\'s side i din browser. Siden kan være tom bagefter: tryk på »Tilbage til Rimverse« nederst.</string>
+    <string name="pd_gog_open_browser">Åbn browseren</string>
+    <string name="pd_gog_tab_back">Tilbage til Rimverse</string>
+    <string name="pd_gog_early_title">Ikke logget ind endnu</string>
+    <string name="pd_gog_early">Log først helt ind på GOG\'s side, og tryk så på »Tilbage til Rimverse«.</string>
+    <string name="pd_gog_refused">GOG godtog ikke dit login. Prøv igen.</string>
+    <string name="pd_gog_none_title">Intet RimWorld her</string>
+    <string name="pd_gog_none_meta">Denne GOG-konto har ikke RimWorld. Log ind med den, du købte det med.</string>
+    <string name="pd_gog_other_account">Brug en anden konto</string>
+    <string name="pd_gog_wait">Venter på forbindelse</string>
+    <string name="pd_gog_expired">Dit GOG-login er udløbet. Log ind igen, så fortsætter downloaden, hvor den stoppede.</string>
+    <string name="pd_gog_stopped">Tjek din forbindelse, og prøv igen. Downloaden fortsætter, hvor den stoppede.</string>
+    <string name="pd_set_gog">GOG-konto</string>
+    <string name="pd_set_gog_out_title">Log ud af GOG?</string>
+    <string name="pd_set_gog_out_meta">Spillet og udvidelserne bliver på denne telefon.</string>
+    <string name="pd_s_gog_meta">Download de udvidelser, du har købt der</string>
+    <string name="pd_s_get_gog">På GOG</string>
     <string name="pd_s_retry">Prøv igen</string>
     <string name="pd_s_done">Klar</string>
     <string name="pd_s_title">Butik</string>

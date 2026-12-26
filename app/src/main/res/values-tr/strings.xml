@@ -246,7 +246,7 @@
     <string name="nav_gog_login">GOG\'a giriş yap</string>
     <string name="gog_login_note">GOG e-posta adresin ve şifrenle giriş yap. Bağlı bir hesapla giriş bir uygulamanın içinde tamamlanmaz; normalde böyle giriş yapıyorsan önce bir GOG şifresi belirle: gog.com → Giriş yap → Şifre sıfırlama.</string>
     <string name="gog_disclaimer_title">Uyarı</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile şifreni asla görmez; onu GOG\'un kendi sayfasına yazarsın. Erişim jetonu yalnızca bellekte tutulur ve uygulama kapanınca kaybolur; giriş çerezleri her seferinde sorulmaman için bu uygulamanın özel alanında kalır ve çıkış yapmak ikisini de siler.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile şifreni asla görmez; onu GOG\'un kendi sayfasına yazarsın. Girişin her seferinde sorulmasın diye bu uygulamanın özel alanında şifreli olarak saklanır ve çıkış yapınca silinir.</string>
     <string name="gog_login_finishing">Giriş tamamlanıyor…</string>
     <string name="gog_login_ok">GOG\'a giriş yapıldı</string>
     <string name="gog_login_failed">Giriş başarısız: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (onayla)</item>
         <item>B — Escape (geri)</item>
-        <item>X — Tab (mimar menüsü)</item>
+        <item>X — İnşa (basılı tut: emirler)</item>
         <item>Y — Boşluk (duraklat)</item>
         <item>LB — Uzaklaştır</item>
         <item>RB — Yakınlaştır</item>
-        <item>Select — Escape (geri)</item>
+        <item>Select — Çatışma modu</item>
         <item>Start — Escape (geri)</item>
-        <item>L3 — Q (döndür)</item>
+        <item>L3 — En yeni mektup</item>
         <item>R3 — Shift (çoklu seçim)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -1123,16 +1123,26 @@
     <string name="pd_gog_opening">GOG açılıyor…</string>
     <string name="pd_gog_offline">GOG\'a ulaşılamadı. Bağlantını kontrol et, sonra geri dönüp tekrar dene.</string>
     <string name="pd_gog_private">Şifreni GOG\'un kendi sayfasına yazarsın; Rimverse onu asla görmez.</string>
-    <string name="pd_gog_check">Tekrar kontrol et</string>
-    <string name="pd_gog_none">Bu GOG hesabında RimWorld yok.</string>
-    <string name="pd_gog_game">Oyun · %1$s</string>
-    <string name="pd_gog_expansion">Genişletme · %1$s</string>
-    <string name="pd_gog_get">Al</string>
-    <string name="pd_gog_waiting">Bekliyor</string>
-    <string name="pd_gog_install">Yükle</string>
-    <string name="pd_gog_add">Oyuna ekle</string>
-    <string name="pd_gog_needs_files">GOG dosyaları Download klasörüne gider, böylece onları saklayabilirsin. Tüm dosyalara erişime izin ver, sonra tekrar Al\'a dokun.</string>
-    <string name="pd_gog_dropped">Bağlantı koptu. Kaldığı yerden devam etmek için Al\'a dokun.</string>
+    <string name="pd_w_gog">GOG ile devam et</string>
+    <string name="pd_gog_note_auto">Bir kez giriş yap. RimWorld ve genişletmelerin sonra kendiliğinden iner.</string>
+    <string name="pd_gog_other">Google, Discord veya başka bir hesap</string>
+    <string name="pd_gog_browser">GOG hesabın Google, Discord, Steam veya Xbox\'a bağlı mı? O zaman tarayıcında GOG\'un sayfasından giriş yap. Sonrasında sayfa boş kalabilir: alttaki “Rimverse\'e dön” düğmesine dokun.</string>
+    <string name="pd_gog_open_browser">Tarayıcıyı aç</string>
+    <string name="pd_gog_tab_back">Rimverse\'e dön</string>
+    <string name="pd_gog_early_title">Henüz giriş yapılmadı</string>
+    <string name="pd_gog_early">Önce GOG\'un sayfasında girişi tamamla, sonra “Rimverse\'e dön” düğmesine dokun.</string>
+    <string name="pd_gog_refused">GOG girişi kabul etmedi. Tekrar dene.</string>
+    <string name="pd_gog_none_title">Burada RimWorld yok</string>
+    <string name="pd_gog_none_meta">Bu GOG hesabında RimWorld yok. Oyunu satın aldığın hesapla giriş yap.</string>
+    <string name="pd_gog_other_account">Başka bir hesap kullan</string>
+    <string name="pd_gog_wait">Bağlantı bekleniyor</string>
+    <string name="pd_gog_expired">GOG girişinin süresi doldu. Yeniden giriş yap; indirme kaldığı yerden devam eder.</string>
+    <string name="pd_gog_stopped">Bağlantını kontrol edip tekrar dene. İndirme kaldığı yerden devam eder.</string>
+    <string name="pd_set_gog">GOG hesabı</string>
+    <string name="pd_set_gog_out_title">GOG\'dan çıkış yapılsın mı?</string>
+    <string name="pd_set_gog_out_meta">Oyunun ve genişletmelerin bu telefonda kalır.</string>
+    <string name="pd_s_gog_meta">Oradan satın aldığın genişletmeleri indir</string>
+    <string name="pd_s_get_gog">GOG\'da</string>
     <string name="pd_s_retry">Tekrar dene</string>
     <string name="pd_s_done">Hazır</string>
     <string name="pd_s_title">Mağaza</string>

@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Kirjaudu GOG:iin</string>
     <string name="gog_login_note">Kirjaudu GOG-sähköpostillasi ja -salasanallasi. Kirjautuminen linkitetyn tilin kautta ei onnistu sovelluksen sisällä. Jos kirjaudut yleensä niin, aseta ensin GOG-salasana: gog.com → Kirjaudu → Salasanan palautus.</string>
     <string name="gog_disclaimer_title">Vastuuvapauslauseke</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile ei koskaan näe salasanaasi: kirjoitat sen GOG:n omalle sivulle. Käyttöoikeustunnus pidetään vain muistissa ja katoaa, kun sovellus suljetaan; kirjautumisevästeet jäävät tämän sovelluksen yksityiseen tallennustilaan, jotta sinulta ei kysytä joka kerta, ja uloskirjautuminen poistaa molemmat.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile ei koskaan näe salasanaasi: kirjoitat sen GOG:n omalle sivulle. Kirjautumisesi säilyy salattuna tämän sovelluksen yksityisessä tallennustilassa, jotta sitä ei kysytä joka kerta, ja uloskirjautuminen poistaa sen.</string>
     <string name="gog_login_finishing">Viimeistellään kirjautumista…</string>
     <string name="gog_login_ok">Kirjauduttu GOG:iin</string>
     <string name="gog_login_failed">Kirjautuminen epäonnistui: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (hyväksy)</item>
         <item>B — Escape (takaisin)</item>
-        <item>X — Tab (rakennusvalikko)</item>
+        <item>X — Rakenna (pidä: käskyt)</item>
         <item>Y — Välilyönti (tauko)</item>
         <item>LB — Loitonna</item>
         <item>RB — Lähennä</item>
-        <item>Select — Escape (takaisin)</item>
+        <item>Select — Kutsu taisteluun</item>
         <item>Start — Escape (takaisin)</item>
-        <item>L3 — Q (kierrä)</item>
+        <item>L3 — Uusin kirje</item>
         <item>R3 — Shift (monivalinta)</item>
     </string-array>
     <string name="engine_label">Moottori</string>
@@ -1067,7 +1067,7 @@
     <string name="pd_w_title">Siirtokuntasi,\nmissä tahansa.</string>
     <string name="pd_w_meta">Kirjaudu tuodaksesi pelisi, laajennuksesi ja tallennuksesi.</string>
     <string name="pd_w_scan_title">Skannaa Steamilla</string>
-    <string name="pd_w_scan_meta">Steam-sovelluksesta toisella laitteella</string>
+    <string name="pd_w_scan_meta">Toisen laitteen Steamista</string>
     <string name="pd_w_continue">Jatka Steamilla</string>
     <string name="pd_w_other">Muita kirjautumistapoja</string>
     <string name="pd_w_account">Steam-tilin nimi</string>
@@ -1123,16 +1123,26 @@
     <string name="pd_gog_opening">Avataan GOG…</string>
     <string name="pd_gog_offline">GOG:iin ei saatu yhteyttä. Tarkista yhteys, palaa takaisin ja yritä uudelleen.</string>
     <string name="pd_gog_private">Kirjoitat salasanasi GOG:n omalle sivulle; Rimverse ei koskaan näe sitä.</string>
-    <string name="pd_gog_check">Tarkista uudelleen</string>
-    <string name="pd_gog_none">Tällä GOG-tilillä ei ole RimWorldia.</string>
-    <string name="pd_gog_game">Peli · %1$s</string>
-    <string name="pd_gog_expansion">Laajennus · %1$s</string>
-    <string name="pd_gog_get">Hae</string>
-    <string name="pd_gog_waiting">Odottaa</string>
-    <string name="pd_gog_install">Asenna</string>
-    <string name="pd_gog_add">Lisää peliin</string>
-    <string name="pd_gog_needs_files">GOG-tiedostot menevät Download-kansioosi, jotta voit säilyttää ne. Salli pääsy kaikkiin tiedostoihin ja napauta sitten Hae uudelleen.</string>
-    <string name="pd_gog_dropped">Yhteys katkesi. Napauta Hae jatkaaksesi siitä, mihin jäätiin.</string>
+    <string name="pd_w_gog">Jatka GOG:lla</string>
+    <string name="pd_gog_note_auto">Kirjaudu kerran. RimWorld ja laajennuksesi latautuvat sitten itsestään.</string>
+    <string name="pd_gog_other">Google, Discord tai muu tili</string>
+    <string name="pd_gog_browser">Onko GOG-tilisi yhdistetty Googleen, Discordiin, Steamiin tai Xboxiin? Kirjaudu silloin GOG:n sivulla selaimessasi. Sivu voi jäädä sen jälkeen tyhjäksi: napauta alhaalta ”Takaisin Rimverseen”.</string>
+    <string name="pd_gog_open_browser">Avaa selain</string>
+    <string name="pd_gog_tab_back">Takaisin Rimverseen</string>
+    <string name="pd_gog_early_title">Et ole vielä kirjautunut</string>
+    <string name="pd_gog_early">Kirjaudu ensin loppuun GOG:n sivulla ja napauta sitten ”Takaisin Rimverseen”.</string>
+    <string name="pd_gog_refused">GOG ei hyväksynyt kirjautumista. Yritä uudelleen.</string>
+    <string name="pd_gog_none_title">RimWorldia ei löytynyt</string>
+    <string name="pd_gog_none_meta">Tällä GOG-tilillä ei ole RimWorldia. Kirjaudu sillä tilillä, jolla ostit sen.</string>
+    <string name="pd_gog_other_account">Käytä toista tiliä</string>
+    <string name="pd_gog_wait">Odotetaan yhteyttä</string>
+    <string name="pd_gog_expired">GOG-kirjautumisesi vanheni. Kirjaudu uudelleen, niin lataus jatkuu siitä, mihin se jäi.</string>
+    <string name="pd_gog_stopped">Tarkista yhteys ja yritä uudelleen. Lataus jatkuu siitä, mihin se jäi.</string>
+    <string name="pd_set_gog">GOG-tili</string>
+    <string name="pd_set_gog_out_title">Kirjaudutaanko ulos GOG:sta?</string>
+    <string name="pd_set_gog_out_meta">Peli ja laajennukset jäävät tähän puhelimeen.</string>
+    <string name="pd_s_gog_meta">Lataa sieltä ostamasi laajennukset</string>
+    <string name="pd_s_get_gog">GOG:ssa</string>
     <string name="pd_s_retry">Yritä uudelleen</string>
     <string name="pd_s_done">Valmis</string>
     <string name="pd_s_title">Kauppa</string>
