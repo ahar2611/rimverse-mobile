@@ -11,8 +11,10 @@ import org.w3c.dom.NodeList;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -48,11 +50,6 @@ public final class BundledMobileUiMod {
     private static final String ASSET_STAMP = "rimdroid-bundle.txt";
     /** In the installed mod folder: marks the copy as the launcher's own. */
     private static final String STAMP = ".rimdroid-bundle";
-    /** What {@link #STAMP} says while a version is being copied in: no version, so the next start copies again. */
-    private static final String COPYING = "copying";
-    /** The folders a bundle owns; cleared before an update so files the mod dropped go too. */
-    private static final String[] BUNDLE_FOLDERS = {
-            "About", "Assemblies", "Defs", "Languages", "Textures", "Sounds", "Patches", "Fonts" };
 
     private BundledMobileUiMod() { }
 
@@ -99,7 +96,6 @@ public final class BundledMobileUiMod {
                     // folder). Left there, the game started without the Mobile UI and the launcher never
                     // switched it on, so everything looked vanilla. Replaced by the bundled copy.
                     Log.w(TAG, "Mobile UI folder without a readable About.xml in " + instanceDir.getName() + ": replaced");
-                    deleteTree(modDir);
                 } else if (!PACKAGE_ID.equalsIgnoreCase(id)) {
                     Log.i(TAG, "Another mod (" + id + ") in the Mobile UI folder of " + instanceDir.getName() + ": left as is");
                     return;
@@ -113,9 +109,9 @@ public final class BundledMobileUiMod {
             String installed = firstInstall ? null : readText(stamp);
             if (!ownCopy && !version.equals(installed)) {
                 try {
-                    replace(modDir, version, () -> {
-                        if (source == null) copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, modDir);
-                        else synchronized (MobileUiUpdate.LOCK) { copyFileTree(source, modDir); }
+                    replace(instanceDir, MOD_DIR, version, into -> {
+                        if (source == null) copyAssetTree(context.getAssets(), ASSET_ROOT, ASSET_ROOT, into);
+                        else synchronized (MobileUiUpdate.LOCK) { copyFileTree(source, into); }
                     });
                 } catch (Exception e) {
                     if (source != null) MobileUiUpdate.notCopied(context);
@@ -139,25 +135,32 @@ public final class BundledMobileUiMod {
         }
     }
 
-    interface Copy { void run() throws Exception; }
+    interface Copy { void to(File folder) throws Exception; }
 
     /**
-     * Puts another version into the launcher's own mod folder. The stamp says {@link #COPYING} from before the first
-     * file goes until the last one is there, so a copy that broke off is never taken for a whole one: with the old
-     * stamp left beside missing files, going back to that old version copied nothing, and the mod stayed away. A
-     * folder without any stamp is the player's own and never comes here.
+     * Puts a version into the launcher's own folder {@code name} in Mods. It is built next to Mods (never inside it,
+     * where the game would load a half copy) and moved in whole, with the stamp already in it: a copy that breaks off
+     * leaves the version that is there as it was. A cut between the two moves leaves no folder, and the next start
+     * puts one in.
      */
-    static void replace(File modDir, String version, Copy copy) throws Exception {
-        if (!modDir.isDirectory() && !modDir.mkdirs()) throw new java.io.IOException("Cannot create " + modDir);
-        File stamp = new File(modDir, STAMP);
-        writeStamp(stamp, COPYING);
-        for (String d : BUNDLE_FOLDERS) deleteTree(new File(modDir, d));
-        copy.run();
-        writeStamp(stamp, version);
-    }
-
-    private static void writeStamp(File stamp, String text) throws java.io.IOException {
-        try (FileOutputStream o = new FileOutputStream(stamp)) { o.write(text.getBytes(StandardCharsets.UTF_8)); }
+    static void replace(File instanceDir, String name, String stamp, Copy copy) throws Exception {
+        File mods = new File(instanceDir, "Mods"), ours = new File(mods, name);
+        File tmp = new File(instanceDir, ".rd_bundle_new"), old = new File(instanceDir, ".rd_bundle_old");
+        deleteTree(tmp);
+        deleteTree(old);
+        try {
+            copy.to(tmp);
+            Files.write(new File(tmp, STAMP).toPath(), stamp.getBytes(StandardCharsets.UTF_8));
+            if (!mods.isDirectory() && !mods.mkdirs()) throw new IOException("Cannot create " + mods);
+            if (ours.exists() && !ours.renameTo(old)) throw new IOException("Cannot move " + ours);
+            if (!tmp.renameTo(ours)) {
+                if (old.exists() && !old.renameTo(ours)) Log.w(TAG, "cannot move " + name + " back");
+                throw new IOException("Cannot move " + name + " into " + mods);
+            }
+            deleteTree(old);
+        } finally {
+            deleteTree(tmp);   // what a copy that broke off took of the storage
+        }
     }
 
     /** The Harmony version inside the APK ("3.0.4.0"), or null when this APK carries none. */
@@ -218,22 +221,11 @@ public final class BundledMobileUiMod {
                 String stamp = HarmonyUpdate.STAMP_START + bestVersion;
                 boolean had = ours.exists();
                 if (!stamp.equals(mine)) {
-                    // Built next to Mods (never inside it, where the game would load a half copy),
-                    // then moved in whole, with the stamp already in it.
-                    File tmp = new File(instanceDir, ".rd_bundle_new");
-                    File old = new File(instanceDir, ".rd_bundle_old");
-                    deleteTree(tmp);
-                    deleteTree(old);
-                    if (bestFolder == null) copyAssetTree(context.getAssets(), HARMONY_ASSET, HARMONY_ASSET, tmp);
-                    else copyFileTree(bestFolder, tmp);
-                    new File(tmp, STAMP).delete();
-                    try (FileOutputStream o = new FileOutputStream(new File(tmp, STAMP))) {
-                        o.write(stamp.getBytes(StandardCharsets.UTF_8));
-                    }
-                    if (!mods.isDirectory() && !mods.mkdirs()) throw new java.io.IOException("Cannot create " + mods);
-                    if (ours.exists() && !ours.renameTo(old)) throw new java.io.IOException("Cannot move " + ours);
-                    if (!tmp.renameTo(ours)) throw new java.io.IOException("Cannot move Harmony into " + mods);
-                    deleteTree(old);
+                    File from = bestFolder;
+                    replace(instanceDir, HARMONY_DIR, stamp, into -> {
+                        if (from == null) copyAssetTree(context.getAssets(), HARMONY_ASSET, HARMONY_ASSET, into);
+                        else copyFileTree(from, into);
+                    });
                     Log.i(TAG, "Harmony " + bestVersion + (had ? " updated in " : " installed into ") + instanceDir.getName());
                 }
                 for (File m : others) {

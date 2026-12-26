@@ -33,49 +33,53 @@ public class BundledMobileUiModTest {
         put(new File(mod, "Assemblies/RimWorldMobileUI.dll"), version);
     }
 
-    @Test
-    public void aCopyThatBrokeOffIsNeverTakenForAWholeOne() throws Exception {
-        File mod = new File(folder.getRoot(), "Mods/RimWorldMobileUI");
-        File stamp = new File(mod, ".rimdroid-bundle"), dll = new File(mod, "Assemblies/RimWorldMobileUI.dll");
-        BundledMobileUiMod.replace(mod, "mod-0.4.14@a", () -> copy(mod, "0.4.14"));
-        assertEquals("mod-0.4.14@a", text(stamp));
+    private final String name = "RimWorldMobileUI";
 
+    private File mod() { return new File(folder.getRoot(), "Mods/" + name); }
+
+    private void put(String version) throws Exception {
+        BundledMobileUiMod.replace(folder.getRoot(), name, "mod-" + version, into -> copy(into, version));
+    }
+
+    private void breaksOff(String version) throws Exception {
         try {
-            BundledMobileUiMod.replace(mod, "mod-0.4.15@b", () -> {
-                put(new File(mod, "About/About.xml"), "0.4.15");
+            BundledMobileUiMod.replace(folder.getRoot(), name, "mod-" + version, into -> {
+                put(new File(into, "About/About.xml"), version);
                 throw new IOException("No space left on device");
             });
             fail();
-        } catch (IOException expected) {}
-        assertFalse(dll.exists());
-        // Neither version: whichever is wanted next, it is copied. And still ours, not the player's own.
-        assertEquals("copying", text(stamp));
-        assertTrue(BundledMobileUiMod.isBundledCopy(mod));
-
-        BundledMobileUiMod.replace(mod, "mod-0.4.14@a", () -> copy(mod, "0.4.14"));
-        assertEquals("mod-0.4.14@a", text(stamp));
-        assertEquals("0.4.14", text(dll));
+        } catch (IOException expected) {
+            assertEquals("No space left on device", expected.getMessage());
+        }
     }
 
     @Test
-    public void aFirstCopyThatBrokeOffIsStillOurs() throws Exception {
-        File mod = new File(folder.getRoot(), "Mods/RimWorldMobileUI");
-        try {
-            BundledMobileUiMod.replace(mod, "mod-0.4.14@a", () -> {
-                put(new File(mod, "About/About.xml"), "0.4.14");
-                throw new IOException("No space left on device");
-            });
-            fail();
-        } catch (IOException expected) {}
-        assertTrue(BundledMobileUiMod.isBundledCopy(mod));
+    public void aCopyThatBreaksOffLeavesTheOldVersionWhole() throws Exception {
+        put("0.4.14");
+        breaksOff("0.4.15");
+        assertEquals("mod-0.4.14", text(new File(mod(), ".rimdroid-bundle")));
+        assertEquals("0.4.14", text(new File(mod(), "About/About.xml")));
+        assertEquals("0.4.14", text(new File(mod(), "Assemblies/RimWorldMobileUI.dll")));
+        assertFalse("the piece takes no room", new File(folder.getRoot(), ".rd_bundle_new").exists());
+
+        put("0.4.15");
+        assertEquals("mod-0.4.15", text(new File(mod(), ".rimdroid-bundle")));
+        assertEquals("0.4.15", text(new File(mod(), "Assemblies/RimWorldMobileUI.dll")));
+        assertFalse(new File(folder.getRoot(), ".rd_bundle_old").exists());
+    }
+
+    @Test
+    public void aFirstCopyThatBreaksOffLeavesNothingInMods() throws Exception {
+        breaksOff("0.4.14");
+        assertFalse(mod().exists());
     }
 
     @Test
     public void filesTheNewVersionDroppedGo() throws Exception {
-        File mod = new File(folder.getRoot(), "Mods/RimWorldMobileUI");
-        BundledMobileUiMod.replace(mod, "mod-0.4.14@a", () -> put(new File(mod, "Defs/Old.xml"), "old"));
-        BundledMobileUiMod.replace(mod, "mod-0.4.15@b", () -> copy(mod, "0.4.15"));
-        assertFalse(new File(mod, "Defs/Old.xml").exists());
+        put("0.4.14");
+        put(new File(mod(), "Defs/Old.xml"), "old");
+        put("0.4.15");
+        assertFalse(new File(mod(), "Defs/Old.xml").exists());
     }
 
     @Test
