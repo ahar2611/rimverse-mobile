@@ -107,9 +107,16 @@
                 <TextView android:id="@+id/w_primary_text" style="@style/PdText.Play" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginStart="10dp" android:text="@string/pd_w_continue" android:textSize="18sp" />
             </LinearLayout>
-            <TextView android:id="@+id/w_secondary" style="@style/PdText.Button" android:layout_width="match_parent" android:layout_height="52dp"
-                android:layout_marginTop="10dp" android:gravity="center" android:background="@drawable/pd_glass_button"
-                android:clickable="true" android:focusable="true" android:text="@string/pd_w_other" />
+            <!-- Side by side: with the code to scan above, a small phone has no height for a third row. -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+                <TextView android:id="@+id/w_gog" style="@style/PdText.Button" android:layout_width="84dp" android:layout_height="match_parent"
+                    android:layout_marginEnd="10dp" android:gravity="center" android:background="@drawable/pd_glass_button"
+                    android:clickable="true" android:focusable="true" android:text="@string/pd_gog_title"
+                    android:contentDescription="@string/pd_w_gog" android:visibility="gone" />
+                <TextView android:id="@+id/w_secondary" style="@style/PdText.Button" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="match_parent" android:gravity="center" android:background="@drawable/pd_glass_button"
+                    android:clickable="true" android:focusable="true" android:text="@string/pd_w_other" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

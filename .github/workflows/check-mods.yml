@@ -17,16 +17,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "slow", script: eta, run: "51893654768", steps: "slow", api: "34" }
-          - { part: "card", script: crashcard, run: "51893654768", steps: "crash:en:up:1.0:1080x2340:450;crash:de:up:1.3:1080x2340:540;mods:en:up:1.0:1080x2340:450;mods-list:ja:up:1.0:1080x2340:450", api: "36" }
-          - { part: "lightmods", script: lightmods, run: "51893654768", steps: "all", api: "35" }
-          - { part: "pack35", script: lpack, run: "51893654768", steps: "all", api: "35" }
-          - { part: "mods", script: mods, run: "51893654768", steps: "add:1874644848,mods,add:735106432", api: "34" }
-          - { part: "turn", script: other, run: "51893654768", steps: "turning_on,many", api: "34" }
-          - { part: "changed", script: changed, run: "51893654768", steps: "en;de", api: "34" }
-          - { part: "find1", script: find, run: "51893654768", steps: "x", api: "34" }
-          - { part: "load", script: loadf, run: "51893654768", steps: "x", api: "34" }
-          - { part: "order", script: order, run: "51893654768", steps: "sorted_list,wrong", api: "35" }
+          - { part: "whole34", script: gog, run: "51894414514", steps: "whole", api: "34" }
+          - { part: "whole36", script: gog, run: "51894414514", steps: "whole", api: "36" }
+          - { part: "cut35", script: gog, run: "51894414514", steps: "cut;room", api: "35" }
+          - { part: "none33", script: gog, run: "51894414514", steps: "none;expired", api: "33" }
+          - { part: "browser34", script: gog, run: "51894414514", steps: "browser", api: "34" }
+          - { part: "browser36", script: gog, run: "51894414514", steps: "browser", api: "36" }
+          - { part: "looks1", script: gog, run: "51894414514", steps: "looks=en:up:1.0,de:up:1.3,ru:up:1.0,ja:up:1.0,de:wide:1.0,el:wide:1.3", api: "34" }
+          - { part: "looks2", script: gog, run: "51894414514", steps: "looks=fr:up:1.3,uk:up:1.3,ko:up:1.0,hu:wide:1.0,fi:up:1.3,id:up:1.0", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

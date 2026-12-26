@@ -246,7 +246,7 @@ Na nuvem: %2$s
     <string name="nav_gog_login">Entrar na GOG</string>
     <string name="gog_login_note">Entre com seu e-mail e senha da GOG. O login por conta vinculada não se conclui dentro de um app: se você costuma entrar assim, defina primeiro uma senha da GOG em gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Aviso</string>
-    <string name="gog_disclaimer_text">O Rimverse Mobile nunca vê sua senha — você a digita na página da própria GOG. O token de acesso fica apenas na memória e some quando o app fecha; os cookies do login permanecem no armazenamento privado deste app para não perguntar toda vez, e sair da conta apaga os dois.</string>
+    <string name="gog_disclaimer_text">O Rimverse Mobile nunca vê sua senha — você a digita na página da própria GOG. Seu login fica guardado com criptografia no armazenamento privado deste app, para não pedir toda vez, e sair o apaga.</string>
     <string name="gog_login_finishing">Concluindo o login…</string>
     <string name="gog_login_ok">Login na GOG concluído</string>
     <string name="gog_login_failed">Não foi possível entrar: %1$s</string>
@@ -598,6 +598,10 @@ Na nuvem: %2$s
     <string name="pd_start_step_files">Carregando arquivos do jogo</string>
     <string name="pd_start_step_mods">Carregando mods</string>
     <string name="pd_start_step_last">Quase lá</string>
+    <string name="pd_start_left_minutes">Faltam cerca de %1$d minutos</string>
+    <string name="pd_start_left_minute">Falta cerca de um minuto</string>
+    <string name="pd_start_first">A primeira inicialização demora mais, as próximas são mais rápidas.</string>
+    <string name="pd_start_very_first">Na primeira vez, isso pode levar alguns minutos.</string>
     <string name="pd_rp_privacy">Como os relatórios são tratados: Privacidade  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s não roda aqui</string>
@@ -614,6 +618,7 @@ Na nuvem: %2$s
     <string name="pd_rb_wont_fix">Não será corrigido</string>
     <string name="pd_rpi_last_game">Último jogo</string>
     <string name="pd_rpi_last_game_val">FPS, memória e as últimas telas</string>
+    <string name="pd_rpi_changed">Configurações que você mudou</string>
     <string name="pd_perf_try">Testar novas acelerações</string>
     <string name="pd_perf_try_meta">Um jogo sim, um não roda sem elas, para podermos comparar.</string>
     <string name="pd_wd_title">Sugerir uma palavra melhor</string>
