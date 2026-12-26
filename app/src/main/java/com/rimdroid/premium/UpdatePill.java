@@ -130,6 +130,8 @@ final class UpdatePill {
     }
 
     private void changed() {
+        // The download ended with the launcher in front: a game that only just closed must not hold it up.
+        if (GameUpdate.get().state() == GameUpdate.State.READY) host.updateAfterGame();
         if (host.isFinishing() || host.isDestroyed()) return;
         game.changed();
         refresh(home);

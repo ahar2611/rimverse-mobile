@@ -316,19 +316,23 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     /** Every start of the game asks first. False while its files are being replaced. */
     public boolean gameMayStart() { return gate.gameMayStart(SystemClock.elapsedRealtime()); }
 
-    /** False while a game is open or starts. */
+    /** False while a game is open or starts, or when Android lets no service start now: the download stays for later. */
     private boolean install(File dir) {
         if (!gate.installMayStart(InstanceShortcuts.isGameRunning(app), SystemClock.elapsedRealtime())) return false;
-        forgetReady();
-        set(State.INSTALLING);
-        listenForInstall();
+        State before = state;
+        state = State.INSTALLING;   // before the installer can report anything
+        BroadcastReceiver end = listenForInstall();
         try {
             InstallerService.startUpdateInstance(app, dir.getAbsolutePath(), instance);
-        } catch (RuntimeException e) {   // Android lets no service start now: it must not look as if it went on
-            Log.w(TAG, "the install can't start", e);
-            DownloadKeepAliveService.stop(app);
-            fail(String.valueOf(e));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "the install can't start now", e);
+            main.post(() -> { try { app.unregisterReceiver(end); } catch (IllegalArgumentException ignored) { } });
+            state = before;
+            gate.installed();
+            return false;
         }
+        forgetReady();
+        notifyWatchers();
         return true;
     }
 
@@ -375,49 +379,50 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         fail(message);
     }
 
-    private void listenForInstall() {
-        main.post(() -> {
-            BroadcastReceiver r = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context c, Intent i) {
-                    boolean ok = InstallerService.BROADCAST_DONE.equals(i.getAction())
-                            && i.getBooleanExtra(InstallerService.EXTRA_SUCCESS, false);
-                    try { app.unregisterReceiver(this); } catch (Exception ignored) { }
-                    DownloadKeepAliveService.stop(app);
-                    if (ok) {
-                        // The previous build is not kept: it is a gigabyte, and this build was tested.
-                        InstanceUpdater.deleteBackup(instance);
-                        // Which Steam build this copy is on now (Version.txt names only the version).
-                        String now = GameBuilds.installedVersion(
-                                com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance));
-                        File dataNow = new File(com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance), "Data");
-                        ExpansionVersions.markChanged(dataNow, expansionsBefore, now);
-                        // GOG may have had a newer one by the time it came: then it isn't the build with this number.
-                        boolean numbered = targetBuild != 0L && (!gog || target.equals(now));
-                        android.content.SharedPreferences.Editor e = prefs(app).edit();
-                        if (numbered) e.putString("version_" + instance, now).putLong("build_" + instance, targetBuild);
-                        else e.remove("version_" + instance).remove("build_" + instance);   // known by its version alone
-                        e.apply();
-                        if (gog) {
-                            cameFrom(app, instance, true);
-                            if (now != null) target = now;
-                            new Thread(() -> GogInstall.forget(gogFolder()), "rd-gog-tidy").start();
-                        }
-                        com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
-                        set(State.DONE);
-                        if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
-                                app.getString(R.string.pd_gu_done_notice, target), app.getString(R.string.pd_dl_tap_to_play));
-                    } else {
-                        fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
+    private BroadcastReceiver listenForInstall() {
+        BroadcastReceiver r = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                boolean ok = InstallerService.BROADCAST_DONE.equals(i.getAction())
+                        && i.getBooleanExtra(InstallerService.EXTRA_SUCCESS, false);
+                try { app.unregisterReceiver(this); } catch (Exception ignored) { }
+                DownloadKeepAliveService.stop(app);
+                if (ok) {
+                    // The previous build is not kept: it is a gigabyte, and this build was tested.
+                    InstanceUpdater.deleteBackup(instance);
+                    // Which Steam build this copy is on now (Version.txt names only the version).
+                    String now = GameBuilds.installedVersion(
+                            com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance));
+                    File dataNow = new File(com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance), "Data");
+                    ExpansionVersions.markChanged(dataNow, expansionsBefore, now);
+                    // GOG may have had a newer one by the time it came: then it isn't the build with this number.
+                    boolean numbered = targetBuild != 0L && (!gog || target.equals(now));
+                    android.content.SharedPreferences.Editor e = prefs(app).edit();
+                    if (numbered) e.putString("version_" + instance, now).putLong("build_" + instance, targetBuild);
+                    else e.remove("version_" + instance).remove("build_" + instance);   // known by its version alone
+                    e.apply();
+                    if (gog) {
+                        cameFrom(app, instance, true);
+                        if (now != null) target = now;
+                        new Thread(() -> GogInstall.forget(gogFolder()), "rd-gog-tidy").start();
                     }
+                    com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
+                    set(State.DONE);
+                    if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
+                            app.getString(R.string.pd_gu_done_notice, target), app.getString(R.string.pd_dl_tap_to_play));
+                } else {
+                    fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
                 }
-            };
+            }
+        };
+        main.post(() -> {
             IntentFilter f = new IntentFilter();
             f.addAction(InstallerService.BROADCAST_DONE);
             f.addAction(InstallerService.BROADCAST_ERROR);
             if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
             else app.registerReceiver(r, f);
         });
+        return r;
     }
 
     private void fail(String message) {

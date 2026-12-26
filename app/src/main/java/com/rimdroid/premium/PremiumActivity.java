@@ -417,7 +417,7 @@ public class PremiumActivity extends AppCompatActivity {
                 else showPage(page);
                 liftBlack();
                 pushAfterGame();
-                updateAfterGame(10);
+                updateAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
                     if (updates != null && AppUpdate.known() != null) updates.openSheet();
@@ -1471,6 +1471,14 @@ public class PremiumActivity extends AppCompatActivity {
                 // happens unseen, and the game's cover comes up out of the black (StartCover).
                 dipToBlack(() -> {
                     if (isFinishing()) return;
+                    // Asked again: away and back since the tap, or a long wait, may have let an update in.
+                    if (!GameUpdate.get().gameMayStart()) {
+                        launching = false;
+                        if (morph != null) { morph.undo(); morph = null; }
+                        liftBlack();
+                        say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+                        return;
+                    }
                     CrashWatch.started(app, gi);
                     fromGame = true;
                     startActivity(game);
@@ -1985,13 +1993,19 @@ public class PremiumActivity extends AppCompatActivity {
         }, "rd-cloud-push").start();
     }
 
-    /** A RimWorld update that came down while the game was open goes in now. */
+    private boolean updateWaits;
+
+    /** A RimWorld update that is here goes in now, or as soon as the game that just closed is gone. */
+    void updateAfterGame() {
+        if (!updateWaits) updateAfterGame(10);
+    }
+
     private void updateAfterGame(int tries) {
-        if (isFinishing() || launching || GameUpdate.get().installReady(this)) return;
-        // Back from the game: its process can take a moment to go away.
-        if (tries > 0) ui.postDelayed(() -> {
-            if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) updateAfterGame(tries - 1);
-        }, 1000);
+        updateWaits = false;
+        if (isFinishing() || launching || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                || GameUpdate.get().installReady(this) || tries == 0) return;
+        updateWaits = true;   // the game's process can take a moment to go away
+        ui.postDelayed(() -> updateAfterGame(tries - 1), 1000);
     }
 
     void openClassic(String screen) {
