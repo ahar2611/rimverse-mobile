@@ -1497,7 +1497,7 @@ In the cloud: %2$s
     <string name="pd_set_share_results">Share how the game runs</string>
     <string name="pd_set_share_results_meta">Phone model, frame rate, memory use, crashes, play time, Workshop mods, loading times and setup steps. No names.</string>
     <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
-    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size and which Workshop mods were on. It also shares loading times and the steps of setting up a game, with how long each took and errors. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size, battery temperature, what you play with and which Workshop mods were on. It also shares loading times and the steps of setting up a game, with how long each took and errors. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
     <!-- "Running slow?" tip after a laggy game (DeviceResults.slowTipDue, Dec 19) -->
     <string name="pd_slow_title">Running slow? Try Battery mode</string>

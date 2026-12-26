@@ -1394,7 +1394,7 @@
     <string name="pd_set_share_results">Jaa, miten peli toimii</string>
     <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, Workshop-modit, latausajat ja käyttöönoton vaiheet. Ei nimiä.</string>
     <string name="pd_dr_ask_title">Jaetaanko, miten peli toimii puhelimessasi?</string>
-    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja päällä olleet Workshop-modit. Se jakaa myös latausajat ja pelin käyttöönoton vaiheet: kauanko kukin kesti ja virheet. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
+    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko, akun lämpötila, millä pelaat ja päällä olleet Workshop-modit. Se jakaa myös latausajat ja pelin käyttöönoton vaiheet: kauanko kukin kesti ja virheet. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
     <string name="pd_dr_ask_yes">Jaa</string>
     <string name="pd_slow_title">Toimiiko hitaasti? Kokeile Akku-tilaa</string>
     <string name="pd_slow_meta">Viime pelisi keskiarvo oli %1$d fps ja alin %2$d. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
