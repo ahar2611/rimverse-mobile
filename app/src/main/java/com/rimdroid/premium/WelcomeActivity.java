@@ -9,10 +9,12 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -28,6 +30,8 @@ import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
+import com.rimdroid.GogAuth;
+import com.rimdroid.GogInstall;
 import com.rimdroid.LauncherActivity;
 import com.rimdroid.Haptics;
 import com.rimdroid.R;
@@ -39,8 +43,8 @@ import java.util.Map;
  * First run: sign in to Steam once, then RimWorld and every owned expansion arrive by themselves.
  *
  *  - Welcome: "Continue with Steam" (password, approved in the Steam app) and, in landscape, a QR
- *    code to scan from the Steam app on another device. Other ways (GOG, a game copy) open the
- *    classic screens.
+ *    code to scan from the Steam app on another device; "Continue with GOG" (GOG's own page); or a
+ *    game copy, picked as a file.
  *  - Setup: one percent, the time left and the expansions coming with the game. The download keeps
  *    going in the background; when the game is installed, Home takes over.
  *
@@ -107,7 +111,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     private boolean landscape;
     private boolean typing;
 
-    private View qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
+    /** GOG's sign-in page came back signed in: everything else happens by itself. */
+    private final androidx.activity.result.ActivityResultLauncher<Intent> gogPage =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                    r -> { if (r.getResultCode() == RESULT_OK) getGogGame(); });
+
+    private View gog, qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
     private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView, build;
     private EditText user, pass, code;
     private ImageView qrImage;
@@ -168,6 +177,21 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         primaryIcon = findViewById(R.id.w_primary_icon);
         primaryText = findViewById(R.id.w_primary_text);
         secondary = findViewById(R.id.w_secondary);
+        gog = findViewById(R.id.w_gog);
+        PdUi.fitOneLine((TextView) gog);
+        PdUi.fitOneLine(secondary);
+        if (landscape) {
+            secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
+            secondary.setPadding(PdUi.dp(this, 10), 0, PdUi.dp(this, 10), 0);
+            narrowTexts();
+        }
+        // "Waiting for a connection" on two lines beside the number: lined up by their first lines, the number
+        // would be pushed out of the row at the top.
+        eta.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            LinearLayout row = (LinearLayout) percentRow;
+            boolean one = eta.getLineCount() <= 1;
+            if (row.isBaselineAligned() != one) row.post(() -> { row.setBaselineAligned(one); row.requestLayout(); });
+        });
 
         View content = findViewById(R.id.pd_content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
@@ -185,6 +209,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
         primary.setOnClickListener(v -> onPrimary());
         secondary.setOnClickListener(this::onSecondary);
+        gog.setOnClickListener(v -> withMemory(this::continueWithGog));
         pass.setOnEditorActionListener((v, id, e) -> {
             if (id == EditorInfo.IME_ACTION_GO) { onPrimary(); return true; }
             return false;
@@ -204,7 +229,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                     return;
                 }
                 if (s.isRunning()) { moveTaskToBack(true); return; }
-                if (fileFailed(s)) { s.reset(); show(Mode.WELCOME); return; }
+                if (backToStart(s)) { s.reset(); show(Mode.WELCOME); return; }
                 finish();
             }
         });
@@ -227,13 +252,35 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
             show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
             // Signed in already: the setup would have started by itself, so the question comes by itself too.
-            if (signedIn() != null && memoryAsks() && !memoryTold) withMemory(this::startSignedIn);
+            if ((signedIn() != null || gogGoesOn()) && memoryAsks() && !memoryTold) withMemory(this::startSignedIn);
         }
     }
 
     private SteamAccount signedIn() { return preview || signInOnly || addCopy ? null : SteamAccount.load(this); }
 
+    /** Signed in to GOG and the game isn't here yet: it carries on by itself, like a Steam one. */
+    private boolean gogGoesOn() {
+        if (preview || signInOnly || addCopy || !GogAuth.isSignedIn()) return false;
+        // Signed in to both: the one that was begun.
+        return !SteamAccount.isSignedIn(this)
+                || GogInstall.unfinished(new java.io.File(com.rimdroid.AppStorage.requireSingleton().getHomePath()));
+    }
+
+    private void continueWithGog() {
+        if (GogAuth.isSignedIn()) getGogGame();
+        else gogPage.launch(new Intent(this, GogActivity.class));
+    }
+
+    private void getGogGame() {
+        PdUi.askNotificationsOnce(this);
+        android.content.Context app = getApplicationContext();
+        PremiumSetup s = PremiumSetup.get();
+        s.reset();
+        DataGuard.check(this, -1, () -> s.startWithGog(app));
+    }
+
     private void startSignedIn() {
+        if (gogGoesOn()) { getGogGame(); return; }
         SteamAccount account = signedIn();
         if (account != null) { PdUi.askNotificationsOnce(this); getGame(PremiumSetup.get(), account); }
     }
@@ -287,6 +334,28 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (hasFocus) immersive();
     }
 
+    /** The main button's words on one line in every language: smaller rather than the icon pushed to its edge. */
+    private void fitPrimary(boolean icon) {
+        primaryText.setTextSize(18);   // as in the layout
+        float room = (landscape ? PdUi.dp(this, 268) : getResources().getDisplayMetrics().widthPixels
+                - 2 * getResources().getDimension(R.dimen.pd_edge)) - PdUi.dp(this, icon ? 30 + 32 : 30);
+        float need = primaryText.getPaint().measureText(primaryText.getText().toString());
+        if (need > room && room > 0) primaryText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                Math.max(PdUi.dp(this, 12), (float) Math.floor(primaryText.getTextSize() * room / need)));
+    }
+
+    /** Beside the code there is room for about 100dp of text: a large system font grows it only a little there. */
+    private void narrowTexts() {
+        android.view.ViewGroup texts = findViewById(R.id.w_qr_texts);
+        if (texts == null) return;
+        float scale = getResources().getConfiguration().fontScale;
+        for (int i = 0; i < texts.getChildCount(); i++) {
+            TextView t = (TextView) texts.getChildAt(i);
+            if (scale > 1.15f) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * 1.15f / scale);
+            PdUi.keepWords(t, PdUi.dp(this, 101));
+        }
+    }
+
     private void immersive() {
         // Android's one-time "Viewing full screen" hint would cover the logo: until it has been seen,
         // the bars stay on the Welcome and the sign-in, and go on the download screen (FullScreen).
@@ -309,9 +378,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (s.phase() == PremiumSetup.Phase.FAILED) {
-            boolean file = s.fromFile();
+            boolean file = s.fromFile(), fromGog = s.fromGog();
             s.reset();
             if (file) { pickGameFile(); return; }   // a file that didn't work: pick it (or another) again
+            if (fromGog) { show(Mode.WELCOME); continueWithGog(); return; }
             if (TestApp.noSteam(this)) { show(Mode.WELCOME); return; }
             if (signInOnly) { show(Mode.FORM); return; }
             SteamAccount account = SteamAccount.load(this);
@@ -342,8 +412,9 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
     }
 
-    private static boolean fileFailed(PremiumSetup s) {
-        return s.phase() == PremiumSetup.Phase.FAILED && s.fromFile();
+    /** A failure of a way that has no form of its own to go back to: back is the start, with every way in. */
+    private static boolean backToStart(PremiumSetup s) {
+        return s.phase() == PremiumSetup.Phase.FAILED && (s.fromFile() || s.fromGog());
     }
 
     private void onSecondary(View anchor) {
@@ -358,9 +429,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
-        if (fileFailed(s)) { s.reset(); show(Mode.WELCOME); return; }
+        if (backToStart(s)) { s.reset(); show(Mode.WELCOME); return; }
+        if (mode == Mode.WELCOME && !SettingsPage.devMode()) { withMemory(this::explainGameFile); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
-                .item(R.drawable.ic_pd_s_link, getString(R.string.pd_menu_gog), () -> withMemory(() -> startActivity(new Intent(this, GogActivity.class))))
+                .item(R.drawable.ic_pd_s_link, getString(R.string.pd_w_gog), () -> withMemory(() -> { PremiumSetup.get().reset(); continueWithGog(); }))
                 .item(R.drawable.ic_pd_s_download, getString(R.string.pd_menu_import), () -> withMemory(this::explainGameFile));
         // The classic launcher is a developer tool (as on Home).
         if (SettingsPage.devMode()) other.item(R.drawable.ic_pd_s_doc, getString(R.string.pd_menu_classic), () -> openClassicScreen(null));
@@ -397,6 +469,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 String e = s.error() == null ? "" : s.error();
                 if (e.toLowerCase().contains("cancel")) { s.reset(); show(Mode.FORM); return; }
                 Haptics.play(this, Haptics.ERROR);
+                if (s.fromGog()) { show(Mode.SETUP); return; }   // it has no form here: said on the page itself
                 if (s.sessionRejected()) { s.reset(); formError = getString(R.string.pd_w_expired); show(Mode.FORM); return; }
                 int reason = signInError(e);
                 if (reason != 0) {
@@ -453,16 +526,22 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             String err = s.error();
             if (err != null && err.startsWith(PremiumSetup.NO_ROOM)) {
                 title.setText(R.string.pd_s_no_room_title);
-                long free;
-                try { free = Long.parseLong(err.substring(PremiumSetup.NO_ROOM.length()).trim()); }
-                catch (NumberFormatException e) { free = 0; }
-                // A picked file needs room for itself and the unpacked game, not the Steam download's 1.3 GB.
-                meta.setText(getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room,
-                        android.text.format.Formatter.formatShortFileSize(this, free)));
+                String[] room = err.substring(PremiumSetup.NO_ROOM.length()).trim().split("/");
+                String free = size(room[0]);
+                // With GOG the sizes are known: said as they are, with the expansions. A picked file needs room
+                // for itself and the unpacked game, not the Steam download's 1.3 GB.
+                meta.setText(room.length > 1 ? getString(R.string.pd_s_dl_no_room, "RimWorld (" + size(room[1]) + ")", free)
+                        : getString(s.fromFile() ? R.string.pd_s_no_room_file : R.string.pd_s_no_room, free));
             } else if (err != null && err.startsWith(PremiumSetup.OLD_GAME)) {
                 title.setText(getString(R.string.pd_old_game_title, err.substring(PremiumSetup.OLD_GAME.length())));
                 meta.setText(R.string.pd_old_game_meta);
-            } else if (why != null && !why.isEmpty()) meta.setText(getString(R.string.pd_s_failed_file, fileReason(why)));
+            } else if (why != null && !why.isEmpty()) {
+                meta.setText(getString(R.string.pd_s_failed_file, fileReason(why)));
+            } else if (s.fromGog() && s.noGame()) {
+                title.setText(R.string.pd_gog_none_title);
+                meta.setText(R.string.pd_gog_none_meta);
+            } else if (s.fromGog() && s.sessionRejected()) meta.setText(R.string.pd_gog_expired);
+            else if (s.fromGog()) meta.setText(R.string.pd_gog_stopped);
             else meta.setText(R.string.pd_s_failed_meta);
         } else {
             title.setText(R.string.pd_w_title);
@@ -476,7 +555,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
         // "RimWorld 1.7.5028, tested with Rimverse · Steam has 1.7.5028": while downloading, not once
         // Steam's current build had to be taken instead (the download then names no version).
-        boolean named = working && phase != PremiumSetup.Phase.INSTALLING
+        boolean named = working && !s.fromGog() && phase != PremiumSetup.Phase.INSTALLING
                 && (s.buildVersion() != null || s.percent() == 0);
         if (build != null) {
             build.setVisibility(named ? View.VISIBLE : View.GONE);
@@ -484,7 +563,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
         java.util.List<String> names = s.expansions();
         dlc.setVisibility(working && !names.isEmpty() ? View.VISIBLE : View.GONE);
-        if (working) PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
+        if (working) {
+            PremiumActivity.fillExpansions(findViewById(R.id.w_dlc_row), names);
+            // Five icons next to "With your expansions" in a long language: the words take two lines, not the last icon's place.
+            int room = info.getWidth() - names.size() * PdUi.dp(this, 34) - PdUi.dp(this, 12);
+            ((TextView) findViewById(R.id.w_dlc_label)).setMaxWidth(room > 0 ? room : Integer.MAX_VALUE);
+        }
 
         if (!signInOnly && !preview && m != Mode.SETUP)
             SetupReport.enter(this, SetupReport.STEAM, m == Mode.FORM ? "signin" : "welcome");
@@ -518,14 +602,24 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         primaryText.setText(m == Mode.WELCOME ? R.string.pd_w_continue
                 : m == Mode.FORM ? R.string.pd_w_sign_in
                 : failed ? R.string.pd_s_retry : R.string.pd_w_confirm);
+        gog.setVisibility(m == Mode.WELCOME && !TestApp.ON ? View.VISIBLE : View.GONE);
+        if (!landscape) {   // upright the buttons stand under the words: a third one moves the words up
+            ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
+            int under = PdUi.dp(this, gog.getVisibility() == View.VISIBLE ? 200 + 62 : 200);
+            if (at.bottomMargin != under) { at.bottomMargin = under; info.setLayoutParams(at); }
+        }
         secondary.setText(working ? R.string.pd_s_background
-                : signingIn || m == Mode.FORM ? R.string.pd_w_back : R.string.pd_w_other);
+                : signingIn || m == Mode.FORM ? R.string.pd_w_back
+                : m == Mode.WELCOME && !SettingsPage.devMode() ? R.string.pd_menu_import : R.string.pd_w_other);
         if (failed) {
             // A picked file didn't work: pick one again, or back to the start with every way in.
             boolean room = s.error() != null && s.error().startsWith(PremiumSetup.NO_ROOM);
             if (s.fromFile() && !room) primaryText.setText(R.string.pd_w_copy_pick);
-            secondary.setText(s.fromFile() ? R.string.pd_w_back : R.string.pd_w_other);
+            if (s.fromGog() && s.noGame()) primaryText.setText(R.string.pd_gog_other_account);
+            else if (s.fromGog() && s.sessionRejected()) primaryText.setText(R.string.pd_w_sign_in);
+            secondary.setText(backToStart(s) ? R.string.pd_w_back : R.string.pd_w_other);
         }
+        fitPrimary(m == Mode.WELCOME);
 
         // Scanning the code starts the download by itself: a phone with too little memory is asked first.
         boolean scan = m == Mode.WELCOME && !memoryAsks() && !TestApp.ON;
@@ -555,7 +649,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
     }
 
+    private String size(String bytes) {
+        long n;
+        try { n = Long.parseLong(bytes); } catch (NumberFormatException e) { n = 0; }
+        return android.text.format.Formatter.formatShortFileSize(this, n);
+    }
+
     private String etaText(PremiumSetup s) {
+        if (s.waiting()) return getString(R.string.pd_gog_wait);
         long ms = s.etaMillis();
         if (s.phase() == PremiumSetup.Phase.INSTALLING || ms < 0) return getString(R.string.pd_s_eta_starting);
         long min = Math.round(ms / 60000.0);

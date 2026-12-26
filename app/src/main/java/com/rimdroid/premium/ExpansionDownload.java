@@ -8,6 +8,9 @@ import android.util.Log;
 
 import com.rimdroid.DownloadKeepAliveService;
 import com.rimdroid.GameBuilds;
+import com.rimdroid.GogApi;
+import com.rimdroid.GogAuth;
+import com.rimdroid.GogInstall;
 import com.rimdroid.R;
 import com.rimdroid.SteamDownloadSpike;
 import com.rimdroid.game.GameInstance;
@@ -22,10 +25,11 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * An expansion the player owns on Steam but that isn't in their game (bought after the game was
+ * An expansion the player owns on Steam or GOG but that isn't in their game (bought after the game was
  * installed, or a game copy without it): the Store page offers Download, and this puts that one
  * expansion into the game, nothing else. Ownership comes from the account's own Steam licenses
- * (the downloader skips anything not owned), read with the stored session and kept for 12 hours.
+ * (the downloader skips anything not owned) or its GOG library, read with the stored session and kept
+ * for 12 hours.
  * The expansion's build matches the game: the tested build's or Steam's newer build's expansion
  * manifests when the game is on one of those, else what Steam's 1.7 branch serves.
  */
@@ -66,8 +70,14 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         return c.getApplicationContext().getSharedPreferences("rimverse_expansions", Context.MODE_PRIVATE);
     }
 
-    /** The expansions the signed-in account owns, as last read; empty when unknown or signed out. */
+    /** The expansions the signed-in accounts own, as last read; empty when unknown or signed out. */
     static Set<Integer> owned(Context c) {
+        Set<Integer> out = new HashSet<>(ownedOnSteam(c));
+        out.addAll(GogApi.expansions(c));
+        return out;
+    }
+
+    private static Set<Integer> ownedOnSteam(Context c) {
         if (!SteamAccount.isSignedIn(c)) return Collections.emptySet();
         SharedPreferences p = prefs(c);
         if (!String.valueOf(SteamAccount.accountName(c)).equals(p.getString("account", null))) return Collections.emptySet();
@@ -78,15 +88,35 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         return out;
     }
 
+    /** The shop was opened: what is bought there shows up here soon after, not at the next read half a day later. */
+    static void shopOpened(Context c) {
+        prefs(c).edit().putLong("shop", System.currentTimeMillis()).apply();
+    }
+
+    private static final long SHOPPING = 60L * 60 * 1000, CHECK_SHOPPING = 20L * 1000;
+
+    static final class Due {   // its own class: a unit test has no main thread for the one around it
+        /** Whether a list read at {@code last} is too old now, with the shop opened at {@code shop} (0 = never). */
+        static boolean due(long now, long last, long shop) {
+            boolean shopping = now >= shop && now - shop < SHOPPING;
+            return now < last || now - last >= (shopping ? CHECK_SHOPPING : CHECK_EVERY);
+        }
+    }
+
+    private static boolean due(Context c, long last) {
+        return Due.due(System.currentTimeMillis(), last, prefs(c).getLong("shop", 0L));
+    }
+
     /** Reads the account's expansions again when the last read is old (or from another account). */
     synchronized void checkIfDue(Context context) {
         app = context.getApplicationContext();
+        checkGogIfDue();
         if (checking || running()) return;
         SteamAccount account = SteamAccount.load(app);
         if (account == null) return;
         SharedPreferences p = prefs(app);
         boolean sameAccount = account.accountName.equals(p.getString("account", null));
-        if (sameAccount && System.currentTimeMillis() - p.getLong("checked", 0L) < CHECK_EVERY) return;
+        if (sameAccount && !due(app, p.getLong("checked", 0L))) return;
         checking = true;
         checkRun = true;
         SteamDownloadSpike s = SteamDownloadSpike.forDlc(null, null, Collections.emptyList(),
@@ -96,13 +126,32 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         new Thread(s, "rd-expansions-owned").start();
     }
 
+    private volatile boolean checkingGog;
+
+    private void checkGogIfDue() {
+        Context c = app;
+        if (checkingGog || !GogAuth.isSignedIn() || !due(c, GogApi.expansionsRead(c))) return;
+        checkingGog = true;
+        new Thread(() -> {
+            try {
+                GogApi.readExpansions(c);
+            } catch (java.io.IOException e) {
+                Log.w(TAG, "GOG's library can't be read now", e);   // the page asks again when it opens
+            }
+            checkingGog = false;
+            notifyWatcher();
+        }, "rd-expansions-gog").start();
+    }
+
     /** Downloads one owned expansion into {@code gi}. False when it cannot start (signed out, busy). */
     synchronized boolean start(Context context, GameInstance gi, int expansionApp, String name) {
         if (running() || checking || gi == null) return false;
         app = context.getApplicationContext();
         if (GameUpdate.get().running()) return false;
+        boolean gog = !ownedOnSteam(app).contains(expansionApp) && GogApi.expansions(app).contains(expansionApp);
+        if (gog && PremiumSetup.get().isRunning()) return false;   // they share a folder
         SteamAccount account = SteamAccount.load(app);
-        if (account == null) return false;
+        if (account == null && !gog) return false;
         File game = new File(gi.getGamePath());
         this.game = game;
         appId = expansionApp;
@@ -110,7 +159,7 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         error = null;
         fractions.clear();
         checkRun = false;
-        SteamDownloadSpike s = SteamDownloadSpike.forDlc(null, null,
+        Runnable s = gog ? () -> fromGog(game, expansionApp) : SteamDownloadSpike.forDlc(null, null,
                         Collections.singletonList(new SteamDownloadSpike.Dlc(expansionApp, name)),
                         SteamDownloadSpike.Version.V1_7, this)
                 .withSession(account.accountName, account.refreshToken)
@@ -123,6 +172,25 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         }
         new Thread(s, "rd-expansion-dl").start();
         return true;
+    }
+
+    /** The same from GOG: its installer, unpacked beside the game, then moved in as a whole. */
+    private void fromGog(File game, int expansionApp) {
+        String end;
+        File home = new File(com.rimdroid.AppStorage.requireSingleton().getHomePath());
+        try {
+            GogInstall.moveIn(new GogInstall(app, home, new GogInstall.Listener() {
+                @Override public void onExpansions(List<String> names) { }
+                @Override public void onProgress(float all) { show((int) (all * 100)); }
+                @Override public void onWaiting(boolean waiting) { }
+            }).expansion(expansionApp), game);
+            GogInstall.forget(home);
+            end = "Expansions added from GOG: " + name(expansionApp);
+        } catch (Throwable t) {
+            Log.w(TAG, "from GOG", t);
+            end = String.valueOf(t);
+        }
+        onDone(end);
     }
 
     /** The expansion builds that match the game: those of the known build it is on, else null (Steam's current). */
@@ -176,6 +244,10 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
             for (float f : fractions.values()) sum += f;
             p = Math.max(0, Math.min(100, Math.round(sum / fractions.size() * 100f)));
         }
+        show(p);
+    }
+
+    private void show(int p) {
         if (p != percent) {
             percent = p;
             notifyWatcher();

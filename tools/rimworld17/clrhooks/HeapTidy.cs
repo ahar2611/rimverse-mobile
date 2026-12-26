@@ -398,20 +398,27 @@ internal static class HeapTidy
     {
         GCMemoryInfo a = GC.GetGCMemoryInfo(GCKind.Any);
         TimeSpan pause = GC.GetTotalPauseDuration();
+        MemberLists lists = null;
+        string members = "";
         // A blocking collection runs on the thread that asks for it: not as a background thread, then.
         int tid = 0;
         try { tid = gettid(); setpriority(0, tid, -8); } catch { }
         try
         {
+            lists = MemberLists.Take(game);
             GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
         }
-        finally { try { if (tid != 0) setpriority(0, tid, 0); } catch { } }
+        finally
+        {
+            if (lists != null) members = lists.PutBack();
+            try { if (tid != 0) setpriority(0, tid, 0); } catch { }
+        }
         allocatedAtTidy = GC.GetTotalAllocatedBytes(false);
         GCMemoryInfo b = GC.GetGCMemoryInfo(GCKind.Any);
         string line = "tidied " + when + ": " + Mb(a.HeapSizeBytes) + " -> " + Mb(b.HeapSizeBytes) + " MB, taken from the phone "
             + Mb(a.TotalCommittedBytes) + " -> " + Mb(b.TotalCommittedBytes) + " MB, held the game "
-            + (long)(GC.GetTotalPauseDuration() - pause).TotalMilliseconds + " ms";
+            + (long)(GC.GetTotalPauseDuration() - pause).TotalMilliseconds + " ms" + members;
         Log(line);
         File(line);
     }

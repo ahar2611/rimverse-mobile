@@ -39,7 +39,11 @@ public final class GogInstallerExtractor {
 
     private GogInstallerExtractor() {}
 
-    public interface Progress { void report(String message); }
+    public interface Progress {
+        void report(String message);
+        /** How far the installer that is being unpacked has come; now and then, not for every file. */
+        default void bytes(long done, long of) { }
+    }
 
     /**
      * Cheap content sniff: is {@code file} a GOG installer, or a {@code .zip} bundling GOG
@@ -137,6 +141,11 @@ public final class GogInstallerExtractor {
             if (prefix == null)
                 throw new IOException(installer.getName() + ": no game payload found "
                         + "(expected entries under data/noarch/game/)");
+            long all = 0, done = 0, told = 0;
+            for (Enumeration<ZipArchiveEntry> e = zf.getEntries(); e.hasMoreElements(); ) {
+                ZipArchiveEntry z = e.nextElement();
+                if (z.getName().startsWith(prefix)) all += Math.max(0, z.getSize());
+            }
             Enumeration<ZipArchiveEntry> en = zf.getEntries();
             byte[] buf = new byte[1 << 16];
             while (en.hasMoreElements()) {
@@ -159,9 +168,15 @@ public final class GogInstallerExtractor {
                 try (InputStream is = zf.getInputStream(e);
                      OutputStream os = new FileOutputStream(out)) {
                     int len;
-                    while ((len = is.read(buf)) != -1) os.write(buf, 0, len);
+                    while ((len = is.read(buf)) != -1) {
+                        os.write(buf, 0, len);
+                        done += len;
+                        long now = System.nanoTime() / 1_000_000;
+                        if (now - told >= 200) { told = now; progress.bytes(done, all); }
+                    }
                 }
             }
+            progress.bytes(all, all);
         }
     }
 

@@ -439,6 +439,16 @@ final class PdUi {
         return most;
     }
 
+    /** Makes a text smaller, down to 9, until its longest word fits into this width: no word is broken in two. */
+    static void keepWords(TextView t, int width) {
+        CharSequence s = t.getText();
+        for (int i = 0; i < s.length(); i++) if (s.charAt(i) >= 0x2E80) return;   // Chinese and the like break anywhere
+        float word = longestWord(t);
+        if (width <= 0 || word <= width) return;
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                Math.max(dp(t.getContext(), 9), (float) Math.floor(t.getTextSize() * width / word)));
+    }
+
     /** A link row with a small icon before its title (Community links). */
     static LinearLayout iconLinkRow(Context c, int icon, CharSequence title, View.OnClickListener onClick) {
         return iconLinkRow(c, icon, title, null, onClick);

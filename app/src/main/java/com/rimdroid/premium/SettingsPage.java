@@ -11,6 +11,7 @@ import android.widget.TextView;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.rimdroid.BuildConfig;
+import com.rimdroid.GogAuth;
 import com.rimdroid.Haptics;
 import com.rimdroid.InstanceSettings;
 import com.rimdroid.LauncherPreferences;
@@ -549,6 +550,21 @@ final class SettingsPage {
                     .show();
         });
         PdUi.addRow(g, steam[0]);
+        // Only for those who came with GOG: it keeps the download going and brings expansions bought later.
+        if (GogAuth.isSignedIn()) {
+            LinearLayout[] gog = new LinearLayout[1];
+            gog[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_gog), c.getString(R.string.pd_set_signed_in), v -> {
+                if (!GogAuth.isSignedIn()) { host.openGogSignIn(); return; }
+                new Sheet(host, c.getString(R.string.pd_set_gog_out_title)).icon(R.drawable.ic_pd_s_logout, Sheet.TINT_WARN)
+                        .message(c.getString(R.string.pd_set_gog_out_meta))
+                        .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
+                            GogAuth.signOut();
+                            PdUi.setValue(gog[0], c.getString(R.string.pd_set_signed_out));
+                        })
+                        .show();
+            });
+            PdUi.addRow(g, gog[0]);
+        }
         // Before Play the cloud's newer saves come down; after the game this phone's go up.
         MaterialSwitch cloud = PdUi.toggle(c, CloudSync.switchedOn());
         cloud.setOnCheckedChangeListener((b, on) -> CloudSync.setSwitchedOn(on));
@@ -867,7 +883,7 @@ final class SettingsPage {
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_classic), null, v -> host.openClassic(null)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_add_copy), null, v -> host.openClassic("new_instance")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_download), null, v -> host.openClassic("download")));
-        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.startActivity(new android.content.Intent(c, GogActivity.class), Motion.zoomFromTap(host))));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.openGogSignIn()));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_cloud), null, v -> host.openClassic("cloud_saves")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_mods), null, v -> host.openClassic("mods")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_welcome), null, v -> host.openWelcomePreview()));
