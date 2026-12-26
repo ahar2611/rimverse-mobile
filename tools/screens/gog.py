@@ -505,8 +505,9 @@ class Gog(Check):
         self.shot_text("update-7-no-network")
         self.gog.rate = 1 * MB
         self.online(True)
-        self.wait_for(lambda: "Royalty" in self.app("ls files/gog_added", check=False), 120)
-        time.sleep(4)
+        # Whichever part comes next: a quick machine had Royalty in before the network went.
+        self.wait_for(lambda: ".part" in self.app("find files -path '*gog_added*' -name '*.part'", check=False), 60, 1)
+        time.sleep(3)
         self.shot("update-8-goes-on")
         have = self.app("find files -path '*gog_added*' -name '*.part' -exec stat -c '%n %s' {} ';'", check=False)
         self.fact(self.made()["game"] == "1.7.5028", "closed by force in the middle (%s): the game is as it was: %s" % (have.strip(), self.made()))
