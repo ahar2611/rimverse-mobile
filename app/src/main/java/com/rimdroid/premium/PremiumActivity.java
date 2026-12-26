@@ -399,6 +399,9 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
+            // Before Continue picks one: a save put back only after Play would be passed over, and then overwritten.
+            GameInstance home = HomeModel.homeInstance();
+            if (home != null && !InstanceShortcuts.isGameRunning(getApplicationContext())) WholeSave.putBack(SaveFiles.savesDir(home));
             HomeModel m = HomeModel.load();
             // A language picked in the game is the launcher's too; Android reopens the screens in it.
             com.rimdroid.game.GameLanguage.syncFromGame(getApplicationContext(), m.instance);
