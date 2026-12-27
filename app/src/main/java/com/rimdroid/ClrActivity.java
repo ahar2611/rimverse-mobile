@@ -311,9 +311,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private boolean resumed;
+    private volatile int surfaceTurn;   // goes up with every surface that comes or goes
 
     // The engine answers these from the game's own thread, which may be writing the save: LeaveWait.
-    private final com.rimdroid.premium.LeaveWait leaving = new com.rimdroid.premium.LeaveWait();
+    private final com.rimdroid.premium.LeaveWait leaving = new com.rimdroid.premium.LeaveWait(toGame);
     private LeaveSave leaveSave;
     private static final int ENGINE_WAIT_MS = 2000;   // as long as the engine itself waits
 
@@ -326,8 +327,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onStart() {
         super.onStart();
         inBackground(false);
-        leaving.settle();
-        if (waylithCreated) nativeLifecycle(0);
+        if (waylithCreated) leaving.returning(() -> nativeLifecycle(0));
     }
 
     @Override protected void onStop() {
@@ -338,7 +338,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     /** Out of sight, the .NET heap is tidied (clrhooks/HeapTidy.cs). */
     private static void inBackground(boolean on) {
-        try { nativeSetBackground(on); } catch (UnsatisfiedLinkError ignored) {}   // the libraries aren't loaded yet
+        toGame.send(() -> { try { nativeSetBackground(on); } catch (UnsatisfiedLinkError ignored) {} });   // the libraries aren't loaded yet
     }
     @Override public void onWindowFocusChanged(boolean focus) {
         // S7 first: the engine's own focus handling below may hold the main thread for a while.
@@ -858,14 +858,19 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 updateInputGeometry();
                 pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
-                leaving.settle();
-                if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
+                android.view.Surface now = h.getSurface();
+                int turn = ++surfaceTurn;
+                if (waylithCreated) leaving.returning(() -> {
+                    nativeInsets(0, 0, 0, 0);   // changes nothing, but is back only once .NET is free: the surface may be gone by then
+                    if (turn == surfaceTurn && now.isValid()) nativeSurfaceChanged(now, w, hh);
+                });
                 front.surface(true);
                 tellFocus();
             }
             @Override public void surfaceDestroyed(android.view.SurfaceHolder h) {
                 glfwSurface(null, 0, 0);
                 front.surface(false);
+                surfaceTurn++;
                 tellFocus();
                 if (waylithCreated) leaving.call("surface", engineWait(), () -> nativeSurfaceDestroyed());
             }
@@ -1785,9 +1790,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        leaving.settle();
         leaving.back();
-        if (waylithCreated) nativeLifecycle(1);
+        if (waylithCreated) leaving.returning(() -> nativeLifecycle(1));
         front.resumed(true);
         tellFocus();
         if (fpsText != null) { fpsLastTimeMs = 0; ui.removeCallbacks(fpsTextTick); ui.postDelayed(fpsTextTick, 1000); }
