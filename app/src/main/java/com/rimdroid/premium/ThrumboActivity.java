@@ -335,11 +335,8 @@ public class ThrumboActivity extends AppCompatActivity {
         LinearLayout actions;
         if (big) {
             // A large system font: each button starts from what its words need, or a long one ("Streicheln") gets cut.
-            actions = new LinearLayout(c);
-            actions.addView(f, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 56), 1f));
-            LinearLayout.LayoutParams plp2 = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 56), 1f);
-            plp2.setMarginStart(PdUi.dp(c, 10));
-            actions.addView(pt, plp2);
+            actions = new WordStrip(c, PdUi.dp(c, 56), PdUi.dp(c, 10), new View[] { f, pt },
+                    new TextView[] { feedText, patText }, new int[] { PdUi.dp(c, 22 + 8 + 20), PdUi.dp(c, 16 + 8 + 20) });
         } else {
             // The icon, the gap, the word, and 8 on each side.
             float feedNeeds = PdUi.dp(c, 22 + 8 + 16) + feedText.getPaint().measureText(feedText.getText().toString());

@@ -16,13 +16,16 @@ import java.util.Locale;
 /**
  * Rimverse Test only: a game that plays itself for a few minutes and writes down how it went, for phones
  * nobody can touch (docs/device-lab-tests.md; started by TestLoopActivity in src/testapp). Fed once a second by
- * ClrActivity in the game's process. The save plays at 1x, then 3x, then 3x zoomed all the way out; then
- * the game closes. Null in every other game.
+ * ClrActivity in the game's process. The save plays at 1x, then 3x, then 3x zoomed all the way out. Then
+ * another app covers it for a while and takes memory, as a messenger with its keyboard does, and the game
+ * comes back for some seconds before it closes. Null in every other game.
  */
 public final class TestRun {
     private static final String TAG = "RimverseTest";
     static final String EXTRA_SECONDS = "rimverse.test_seconds";
     static final String EXTRA_LIMIT = "rimverse.test_limit";
+    static final String EXTRA_AWAY = "rimverse.test_away", EXTRA_AWAY_MB = "rimverse.test_away_mb";
+    static final String EXTRA_ENV = "rimverse.test_env";
 
     /** What a player's fingers would do (ClrActivity's own input path). */
     public interface Hands {
@@ -31,27 +34,37 @@ public final class TestRun {
         /** Lands on the rail's speeds and slides down past the last one: 3x at any size of the screen's buttons. */
         void slideToFastest();
         void scroll(float dy);
+        /** Another app comes up over the game for so long and takes so much memory. */
+        void leave(int seconds, int mb);
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
     private static final String[] PARTS = { "1x", "3x", "3x far" };
     private static final int[] SPEEDS = { 1, 3, 3 };
+    private static final int BACK = 20;              // seconds in the game again before the run is over
+    static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
 
     private final File out;
     private final PowerManager power;
-    private final int seconds, limit;
+    private final int seconds, limit, away, awayMb;
+    private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
+    private volatile int leftAt = -1, backAt = -1;
     private final long began = System.nanoTime();
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
-    private TestRun(Context c, int seconds, int limit) {
+    private TestRun(Context c, int seconds, int limit, int away, int awayMb) {
         this.seconds = seconds;
         this.limit = limit;
+        this.away = away;
+        this.awayMb = awayMb;
         out = file(c);
         power = c.getSystemService(PowerManager.class);
         File dir = out.getParentFile();
         if (dir != null) dir.mkdirs();
+        gone = closedWhileAway(read(out));
+        if (gone) { write(GONE + "# done\n", true); return; }   // the numbers so far stay
         write("sec,part,fps,stutters,speed,memMb,swapMb,freeMb,heat\n", false);
     }
 
@@ -60,7 +73,19 @@ public final class TestRun {
 
     public static TestRun of(Context c, Intent i) {
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
-        return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900)) : null;
+        return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900),
+                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0)) : null;
+    }
+
+    /** The environment field with the lab's own part behind it, which wins. Rimverse Test only. */
+    public static String env(Intent i, String field) {
+        String more = BuildConfig.TEST_APP && i != null ? i.getStringExtra(EXTRA_ENV) : null;
+        return more == null ? field : (field == null ? "" : field + " ") + more;
+    }
+
+    /** The game went away and never came back: Android ended it, and starts it anew when it is in front again. */
+    static boolean closedWhileAway(String written) {
+        return written.contains(LEFT) && !written.contains("# back") && !written.contains(GONE);
     }
 
     /**
@@ -68,14 +93,21 @@ public final class TestRun {
      * {@code frames}/{@code stutters}: the engine's counts so far, -1 when unknown.
      */
     public boolean tick(long frames, long stutters, boolean inColony, int speed, Hands hands) {
+        if (gone) return true;
         long now = System.nanoTime();
         int sec = (int) ((now - began) / 1_000_000_000L);
         if (inColony && colonyAt < 0) {
             colonyAt = sec;
             Log.i(TAG, "colony up after " + sec + " s");
         }
+        // No ticks come while the game is away, so the first one after a gap is the return.
+        if (leftAt >= 0 && backAt < 0 && now - lastNs > 5_000_000_000L) {
+            backAt = sec;
+            write("# back after " + (sec - leftAt) + " s\n", true);
+            Log.i(TAG, "back after " + (sec - leftAt) + " s");
+        }
         int part = -1;
-        if (colonyAt >= 0 && sec >= colonyAt + SETTLE)
+        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE)
             part = Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
@@ -97,27 +129,57 @@ public final class TestRun {
         }
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
-            long[] mem = memory();
-            String line = String.format(Locale.ROOT, "%d,%s,%.1f,%d,%d,%d,%d,%d,%d", sec,
-                    colonyAt < 0 ? "start" : part < 0 ? "settle" : PARTS[part], (frames - lastFrames) / dt,
-                    lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed, mem[0], mem[1], mem[2], heat());
-            write(line + "\n", true);
-            Log.i(TAG, line);
+            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part < 0 ? "settle" : PARTS[part],
+                    (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed);
         }
         lastFrames = frames;
         lastStutters = stutters;
         lastNs = now;
-        boolean over = (colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds) || sec >= limit;
+        boolean played = colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds;
+        if (played && away > 0 && leftAt < 0 && sec < limit) {
+            leftAt = sec;
+            write(LEFT, true);
+            Log.i(TAG, "leaving for " + away + " s, " + awayMb + " MB");
+            hands.leave(away, awayMb);
+            watchAway(sec);
+            return false;
+        }
+        boolean over = leftAt < 0 ? played || sec >= limit : sec >= (backAt < 0 ? leftAt + away + 60 : backAt + BACK);
         if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");
         return over;
+    }
+
+    // The game gets no ticks while it is away, but its memory is what this part is about.
+    private void watchAway(int from) {
+        Thread t = new Thread(() -> {
+            while (backAt < 0) {
+                try { Thread.sleep(1000); } catch (InterruptedException e) { return; }
+                int sec = (int) ((System.nanoTime() - began) / 1_000_000_000L);
+                if (backAt < 0 && sec > from + 1) line(sec, "away", 0, 0, -1);
+            }
+        }, "rd-test-away");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void line(int sec, String part, double fps, long stutters, int speed) {
+        long[] mem = memory();
+        String line = String.format(Locale.ROOT, "%d,%s,%.1f,%d,%d,%d,%d,%d,%d", sec, part, fps, stutters, speed, mem[0], mem[1], mem[2], heat());
+        write(line + "\n", true);
+        Log.i(TAG, line);
+    }
+
+    private static String read(File f) {
+        try { return f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : ""; }
+        catch (Exception e) { return ""; }
     }
 
     private int heat() {
         try { return power == null ? -1 : power.getCurrentThermalStatus(); } catch (RuntimeException e) { return -1; }
     }
 
-    private void write(String s, boolean append) {
+    private synchronized void write(String s, boolean append) {
         try (FileOutputStream o = new FileOutputStream(out, append)) {
             o.write(s.getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {

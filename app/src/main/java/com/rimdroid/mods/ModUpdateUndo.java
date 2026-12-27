@@ -229,7 +229,7 @@ public final class ModUpdateUndo {
         if (!d.isDirectory() && !d.mkdirs()) return;
         try (FileOutputStream out = new FileOutputStream(new File(d, INDEX))) {
             p.store(out, "Rimverse: mods an update replaced (old copies in old/)");
-        } catch (IOException ignored) { }
+        } catch (IOException e) { android.util.Log.w("RimDroid", "writing the list of replaced mods: " + e.getClass().getSimpleName()); }
     }
 
     static void deleteRecursive(File f) {

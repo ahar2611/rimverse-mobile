@@ -113,7 +113,7 @@ public final class DeviceResults {
         private final long id = System.currentTimeMillis();
         private final Rate own = new Rate(), eased = new Rate();
         private int seconds;   // all of them, the paused ones too
-        private long lastFrames = -1, lastMs;
+        private long lastFrames = -1, lastMs, lastDrawn;
         private long stutters, lastStutters = -1;
 
         /**
@@ -178,6 +178,7 @@ public final class DeviceResults {
                 if (dt > 0.5 && dt < 3) {
                     long d = frameCount - lastFrames;
                     count((int) Math.max(0, Math.min(300, Math.round(d / dt))), d, ranAt);
+                    drawn(d);
                     if (stutterCount >= 0 && lastStutters >= 0) stutters += Math.max(0, stutterCount - lastStutters);
                     counted = true;
                 }
@@ -186,6 +187,38 @@ public final class DeviceResults {
             lastStutters = stutterCount;
             lastMs = now;
             return counted;
+        }
+
+        // What a frame takes, for AutoPreset: the seconds at the preset's own rate by half milliseconds.
+        private final int[] byWork = new int[80];
+        private int workSeconds, hotSeconds;
+
+        /**
+         * Call right after {@link #tick} with its answer. {@code ns}: what the busier of the game's and the
+         * drawing thread did since the last call, as time on the fastest core at its highest clock (-1 not known);
+         * a capped game runs at low clocks, where the plain time says nothing about what the phone could do.
+         * {@code hot}: eased off for heat now.
+         */
+        public void work(long ns, boolean counted, int ranAt, boolean hot) {
+            if (!counted || ranAt == PAUSED) return;
+            if (hot) hotSeconds++;
+            if (ns < 0 || lastDrawn <= 0 || ranAt != OWN) return;
+            byWork[(int) Math.min(byWork.length - 1, ns / lastDrawn / 500_000)]++;
+            workSeconds++;
+        }
+
+        void drawn(long frames) { lastDrawn = frames; }
+
+        /** For this phone only, never sent: minutes at the preset's own rate, what a frame took in 9 of 10 of its seconds, time spent hot. */
+        void forAutoPreset(JsonObject o) {
+            o.addProperty("ownMin", own.seconds / 60);
+            int played = own.seconds + eased.seconds;
+            o.addProperty("playedMin", played / 60);
+            if (played > 0) o.addProperty("hotPercent", hotSeconds * 100 / played);
+            if (workSeconds < 30) return;
+            int seen = 0, i = 0;
+            while (i < byWork.length - 1 && (seen += byWork[i]) < workSeconds * 0.9) i++;
+            o.addProperty("workMs", (i + 1) / 2.0);
         }
 
         // X9 stutters by screen: per screen tag the mod names (map, world, trade, window:<class>, ...),
@@ -289,11 +322,31 @@ public final class DeviceResults {
             synchronized (screens) { screensLastNs = -1; stutterSeen = -1; }
         }
 
+        // The warmest the battery got in a colony, in tenths of a degree. 0 = not known.
+        private int batteryMax;
+
+        /** Each second: the battery's temperature as Android gives it, in tenths of a degree. */
+        public void battery(int tenths, boolean counted) {
+            if (counted && tenths < 1000) batteryMax = Math.max(batteryMax, tenths);   // 100 C: not a temperature
+        }
+
+        /** What the player holds and how big the colony is: {@code colony} in the order of ClrActivity.colonyInfo. */
+        void colony(JsonObject o, int[] colony, String input) {
+            String[] names = { "colonists", "mapSize", "colonyDay", "animals", "items", "saveKb", "stepUs" };
+            for (int i = 0; i < names.length && i < colony.length; i++) {
+                boolean noneIsAnAnswer = i == 3 || i == 4;   // a colony without animals, but none without a day
+                if (colony[i] > 0 || noneIsAnAnswer && colony[i] == 0) o.addProperty(names[i], colony[i]);
+            }
+            if (batteryMax > 0) o.addProperty("batteryMaxC", Math.round(batteryMax / 10f));
+            if (input != null) o.addProperty("input", input);
+        }
+
         /**
          * Writes the record so far (overwriting the last one). Call off the UI thread.
-         * {@code colonists} / {@code mapSize} are -1 when the mod has not said.
+         * {@code colony}: what the mod said about it (ClrActivity.colonyInfo), -1 for what it has not.
+         * {@code input}: what the game was mostly played with ({@link PlayedWith}), or null.
          */
-        public void save(Context c, GameInstance gi, int colonists, int mapSize) {
+        public void save(Context c, GameInstance gi, int[] colony, String input) {
             if (seconds < 30) return;
             JsonObject o = new JsonObject();
             o.addProperty("session", id);
@@ -302,6 +355,9 @@ public final class DeviceResults {
             try {
                 rates(o, PerfPreset.effective(c));
                 o.addProperty("presetSource", PerfPreset.source(c));
+                forAutoPreset(o);
+                if (o.has("workMs")) Log.i(TAG, "a frame takes up to " + o.get("workMs") + " ms of the fastest core (9 of 10 seconds), hot "
+                        + o.get("hotPercent") + "%, " + own.seconds + " s");
             } catch (Throwable ignored) { }
             // Frames of over 100 ms per minute: the hitches a per-second frame rate averages away.
             o.addProperty("stuttersPerMin", Math.round(stutters * 600.0 / seconds) / 10.0);
@@ -313,8 +369,7 @@ public final class DeviceResults {
             if (tried != null) o.add("trial", SpeedupTrial.object(tried, can, paced, onBeat));
             if (menuSec > 0) o.addProperty("menuSec", menuSec);
             if (colonySec > 0) o.addProperty("colonySec", colonySec);
-            if (colonists > 0) o.addProperty("colonists", colonists);
-            if (mapSize > 0) o.addProperty("mapSize", mapSize);
+            colony(o, colony, input);
             if (gi != null) {
                 try {
                     File dir = new File(gi.getGamePath());
@@ -405,6 +460,7 @@ public final class DeviceResults {
                 writeSession(c, s);
                 CrashWatch.forgetEnd();
             }
+            AutoPreset.afterGame(c, s);
         }
         if (switchedOn()) {
             boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
@@ -488,6 +544,12 @@ public final class DeviceResults {
         p.edit().putInt(KEY_RATING_SKIPS, answered ? 0 : p.getInt(KEY_RATING_SKIPS, 0) + 1).apply();
     }
 
+    /** What a report says of the last game. Reports can be public: nothing of {@link #COLONY} goes in here. */
+    static final String[] IN_REPORTS = { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource", "trial" };
+
+    /** D20, D21: why a colony gets slower, and what the game is played with. Only in a game's own result. */
+    static final String[] COLONY = { "colonyDay", "animals", "items", "saveKb", "stepUs", "batteryMaxC", "input" };
+
     /**
      * The last colony session, as the report API's "session" object (Send to devs, crash, rating).
      * {@code now} adds the phone's heat and battery at this moment.
@@ -499,7 +561,7 @@ public final class DeviceResults {
             try {
                 JsonObject s = JsonParser.parseString(last).getAsJsonObject();
                 if (s.has("sessionMin")) o.add("minutes", s.get("sessionMin"));
-                for (String k : new String[] { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource", "trial" }) if (s.has(k)) o.add(k, s.get(k));
+                for (String k : IN_REPORTS) if (s.has(k)) o.add(k, s.get(k));
             } catch (Throwable ignored) { }
         }
         if (!o.has("preset")) o.addProperty("preset", PerfPreset.effective(c));   // the one that ran, else now
@@ -735,7 +797,7 @@ public final class DeviceResults {
         }
     }
 
-    /** What would be sent, phone details included: shown by "What gets shared". */
+    /** What is sent for a game, phone details included. The player reads about it on the privacy page. */
     static JsonObject payload(Context c, JsonObject session) {
         JsonObject o = new JsonObject();
         OurPhone.sign(c, o);
@@ -762,6 +824,7 @@ public final class DeviceResults {
             if (session.has(k)) o.add(k, session.get(k));
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));
+        for (String k : COLONY) if (session.has(k)) o.add(k, session.get(k));
         PlayedMods.addTo(o, session, PlayedMods.told());
         // Loading times came later too, together with the setup steps ({@link SetupReport}).
         if (PlayedMods.told())

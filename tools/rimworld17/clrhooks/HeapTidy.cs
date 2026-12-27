@@ -18,8 +18,9 @@
 // with a collection in the background instead.
 //
 // After a load it first lets go of two things nobody uses any more:
-//  - .NET's shared pool of byte buffers keeps what texture decoding borrowed (51 MB in 11 buffers). Buffers
-//    of 1 MB and more go; a later borrower simply gets a new one.
+//  - .NET's shared pool of byte buffers keeps what texture decoding borrowed (51 MB in 11 buffers), and so does
+//    every thread for itself (103 MB on a big colony). Buffers of 1 MB and more go; a later borrower simply
+//    gets a new one.
 //  - Verse.TKeySystem.treatAsList, filled and read while the defs load and emptied only by the next full
 //    load, holds the XML of every def (38 MB with its strings).
 //
@@ -30,7 +31,7 @@
 // collection in the background, which stops the game for a few milliseconds only, and the next burst reuses
 // the space. Nothing is moved and nothing is handed back at once. RIMVERSE_HEAP_SWEEP=0 turns only this off.
 //
-// The same sweep while loading, when the phone itself runs short (under a sixth of its memory free): pictures
+// The same sweep while loading, when the phone itself runs short (AwayMemory.Short): pictures
 // that are already on the graphics chip only let go of their bytes once .NET has looked twice, 320 MB of them
 // at the end of a start (Galaxy A15, 2026-12-24), and Android closed the game on a moto g04 with 4 GB while its last pictures loaded.
 //
@@ -50,16 +51,22 @@ internal static class HeapTidy
     const int PollMs = 150;
     const double MinLoadSeconds = 3;
     const double BackgroundSeconds = 5;
+    const double SaveSeconds = 10;      // how long an unanswered save on leaving is waited for
     const long BurstPerSecond = 24L << 20, BurstTotal = 96L << 20;   // play itself allocates about 1 MB a second
     const double BurstOverSeconds = 3, SweepEverySeconds = 20;
     const double ShortEverySeconds = 6; // while loading on a phone that runs short
     const long ShortNews = 48L << 20;   // and at least this much asked for since
     const long WorthIt = 64L << 20;     // in the background: only after this much was allocated since the last time
     const long FewHoles = 96L << 20;    // after a load: less than this is not worth holding the game for
+    const long QuickMs = 300;           // a phone whose clean-up after a load took longer has slow processors: see OutOfSight
+    const double SweepWaitSeconds = 20;
     const long JustDone = 256L << 20;   // and .NET's own is recent as long as no more than this was asked for since (S25: 104 MB, soon gone)
 
     [DllImport("clrhost")]
     static extern int rd_clr_in_background();
+
+    [DllImport("clrhost")]
+    static extern int rd_clr_save_pending();
 
     [DllImport("clrhost")]
     static extern void rd_clr_memory_line(string text);
@@ -74,7 +81,7 @@ internal static class HeapTidy
     static Assembly game;
     static FieldInfo currentEvent, eventQueue, whenFinished;
     static bool tidy;
-    static long allocatedAtTidy;
+    static long allocatedAtTidy, heldMs = long.MaxValue;
 
     static double loadingSince = -1;   // seconds on Run's clock, -1 when nothing loads
     static long fullIndex, allocatedAtFull;   // the last collection that held the game, as Run saw it
@@ -85,7 +92,7 @@ internal static class HeapTidy
     static long allocatedAtShort;
     static bool sweepShort;
 
-    static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
+    internal static void Log(string s) { PerfProbe.LogLine("heap: " + s); }
 
     /// <summary>From StartupHook.OnAssemblyLoad when the game's own assembly arrives.</summary>
     public static void Start(Assembly gameAssembly)
@@ -94,6 +101,7 @@ internal static class HeapTidy
         game = gameAssembly;
         tidy = Environment.GetEnvironmentVariable("RIMVERSE_HEAP_TIDY") != "0";
         sweep = tidy && Environment.GetEnvironmentVariable("RIMVERSE_HEAP_SWEEP") != "0";
+        AwayMemory.Start();
         var t = new Thread(Run) { IsBackground = true, Name = "Rimverse heap" };
         t.Start();
     }
@@ -123,6 +131,8 @@ internal static class HeapTidy
                 n++;
             }
             if (n > 0) dropped = ", " + n + " sizes of idle buffers dropped";
+            long own = DropThreadBuffers(pool, inst);
+            if (own > 0) dropped += ", " + Mb(own) + " MB of idle buffers that threads kept for themselves";
         }
         catch (Exception e) { Log("buffer pool left alone: " + e.GetType().Name); }
         try
@@ -137,6 +147,32 @@ internal static class HeapTidy
         }
         catch (Exception e) { Log("def XML left alone: " + e.GetType().Name); }
         return dropped;
+    }
+
+    // Before that shelf, every thread keeps the last buffer of each size it gave back for itself. .NET lets go of those
+    // only when full collections come 30 s apart. A big colony of five expansions (2026-12-24): 103 MB, one of them 64 MB.
+    // Clearing a place is what the pool's own Trim does, and the thread that owns it copes with an empty one at any time.
+    static long DropThreadBuffers(object pool, BindingFlags inst)
+    {
+        var threads = pool.GetType().GetField("_allTlsBuckets", inst)?.GetValue(pool) as IEnumerable;
+        if (threads == null) return 0;
+        long bytes = 0;
+        PropertyInfo key = null;
+        FieldInfo buffer = null;
+        foreach (object pair in threads)
+        {
+            key ??= pair.GetType().GetProperty("Key");
+            var places = key.GetValue(pair) as Array;   // place i: a buffer of 16 << i and when it was put there
+            for (int i = 16; places != null && i < places.Length; i++)
+            {
+                object place = places.GetValue(i);
+                buffer ??= place.GetType().GetField("Array", inst | BindingFlags.Public);
+                if (!(buffer.GetValue(place) is byte[] b)) continue;
+                bytes += b.Length;
+                places.SetValue(Activator.CreateInstance(place.GetType()), i);
+            }
+        }
+        return bytes;
     }
 
     static bool Bind()
@@ -157,11 +193,11 @@ internal static class HeapTidy
             : "tidied in the background only (the game's LongEventHandler was not understood)");
         var clock = Stopwatch.StartNew();
         double awaySince = -1, nextLine = 30;
-        bool doneAway = false, background = true;
+        bool doneAway = false, background = true, shortAway = false;
         int quiet = 0, polls = 0;
         while (true)
         {
-            Thread.Sleep(awaySince >= 0 ? 1000 : PollMs);
+            Thread.Sleep(awaySince >= 0 && doneAway ? 1000 : PollMs);
             try
             {
                 double now = clock.Elapsed.TotalSeconds;
@@ -179,20 +215,30 @@ internal static class HeapTidy
                 {
                     double took = now - loadingSince;
                     loadingSince = -1;
-                    if (took >= MinLoadSeconds) AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
+                    if (took < MinLoadSeconds) continue;
+                    AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
+                    GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
+                    if (full.Index > 0) heldMs = Held(full);
                 }
 
                 if (sweep && awaySince < 0) Sweep(now, loading);
 
-                if (!background || ++polls % 7 != 0 && awaySince < 0) continue;
+                if (!background || ++polls % 4 != 0 && awaySince < 0) continue;
                 bool away;
                 try { away = rd_clr_in_background() != 0; } catch { background = false; continue; }
                 if (!away) { awaySince = -1; doneAway = false; }
-                else if (awaySince < 0) awaySince = now;
-                else if (!doneAway && !loading && now - awaySince >= BackgroundSeconds)
+                else if (awaySince < 0) { awaySince = now; shortAway = AwayMemory.On && AwayMemory.Wanted(); }
+                else if (!doneAway && !loading && now - awaySince >= (shortAway ? AwayMemory.Seconds : BackgroundSeconds) && !Saving(now - awaySince))
                 {
                     doneAway = true;
-                    if (GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt) Tidy("in the background");
+                    bool worth = GC.GetTotalAllocatedBytes(false) - allocatedAtTidy >= WorthIt;
+                    if (!shortAway) { if (worth) OutOfSight(); continue; }
+                    string did = AwayMemory.Pictures(Away);
+                    if (worth && Away()) OutOfSight();
+                    AwayMemory.CHeap();
+                    string line = "in the background: " + did + ", " + AwayMemory.Compress(Away);
+                    Log(line);
+                    File(line);
                 }
             }
             catch (Exception e)
@@ -201,6 +247,49 @@ internal static class HeapTidy
                 return;
             }
         }
+    }
+
+    static bool Away() { return rd_clr_in_background() != 0; }
+
+    // Closing the holes holds the game, and an app out of sight only gets the slow processors: what took 1 s after a load on
+    // a moto g04 took 4 to 6 s here (2026-12-25), and who looked something up quickly came back to a frozen game. So on
+    // such a phone it is the sweep, which holds nothing. The holes stay, and what lay in them goes to
+    // compressed memory with the rest.
+    static void OutOfSight()
+    {
+        string when = "in the background" + DropLeftovers();
+        if (heldMs <= QuickMs) { Tidy(when); return; }
+        GCMemoryInfo a = GC.GetGCMemoryInfo(GCKind.Any);
+        long before = GC.GetGCMemoryInfo(GCKind.Background).Index;
+        var clock = Stopwatch.StartNew();
+        allocatedAtTidy = GC.GetTotalAllocatedBytes(false);
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false, false);
+        GCMemoryInfo b;
+        while ((b = GC.GetGCMemoryInfo(GCKind.Background)).Index == before)
+        {
+            if (!Away() || clock.Elapsed.TotalSeconds > SweepWaitSeconds) return;
+            Thread.Sleep(100);
+        }
+        string line = "swept " + when + ": " + Mb(a.HeapSizeBytes - a.FragmentedBytes) + " -> " + Mb(b.HeapSizeBytes - b.FragmentedBytes) + " MB in use, taken from the phone "
+            + Mb(b.TotalCommittedBytes) + " MB, " + clock.ElapsedMilliseconds + " ms, held the game " + Held(b) + " ms";
+        Log(line);
+        File(line);
+    }
+
+    static long Held(GCMemoryInfo g)
+    {
+        double ms = 0;
+        foreach (TimeSpan p in g.PauseDurations) ms += p.TotalMilliseconds;
+        return (long)ms;
+    }
+
+    // The save on leaving goes first: Android may end the game at any moment now, and a collection would hold it up. Without our
+    // mod nobody answers the request, so an unanswered one counts for ten seconds only.
+    static bool Saving(double away)
+    {
+        int pending = 0;
+        try { pending = rd_clr_save_pending(); } catch { }
+        return pending == 2 || pending == 1 && away < SaveSeconds;
     }
 
     // While something loads: has .NET done a full collection that held the game, and what was allocated by then?
@@ -234,11 +323,11 @@ internal static class HeapTidy
         if (longLoad && sweepIndex == 0)   // ends with a clean-up of its own, so only when the phone can't wait for it
         {
             burst = 0;
-            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !PhoneShort(out long free)) return;
+            if (now - sweptAt < ShortEverySeconds || allocated - allocatedAtShort < ShortNews || !AwayMemory.Short(out string left)) return;
             allocatedAtShort = allocated;
             StartSweep(now, 0);
             sweepShort = true;
-            Log("the phone has only " + free + " MB free while loading: sweeping");
+            Log("the phone has only " + left + " while loading: sweeping");
             return;
         }
         if (sweepIndex != 0)
@@ -247,10 +336,8 @@ internal static class HeapTidy
             if (g.Index > sweepIndex)
             {
                 sweepIndex = 0;
-                double stop = 0;
-                foreach (TimeSpan p in g.PauseDurations) stop += p.TotalMilliseconds;
                 string line = "swept after a " + (sweepShort ? "look at the phone's memory" : sweepBurst == 0 ? "load" : "burst of " + Mb(sweepBurst) + " MB") + ": " + Mb(sweepFrom) + " -> " + Mb(g.HeapSizeBytes - g.FragmentedBytes)
-                    + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + (long)stop + " ms";
+                    + " MB in use, taken from the phone " + Mb(g.TotalCommittedBytes) + " MB, stopped the game " + Held(g) + " ms";
                 Log(line);
                 File(line);
             }
@@ -274,26 +361,6 @@ internal static class HeapTidy
         sweepIndex = Math.Max(1, GC.GetGCMemoryInfo(GCKind.Background).Index);
         sweepFrom = last.HeapSizeBytes - last.FragmentedBytes;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, false, false);
-    }
-
-    // Under a sixth of the phone's memory is free, as Android counts it.
-    static bool PhoneShort(out long freeMb)
-    {
-        long total = 0, free = -1;
-        foreach (string l in System.IO.File.ReadLines("/proc/meminfo"))
-        {
-            if (l.StartsWith("MemTotal:", StringComparison.Ordinal)) total = Kb(l);
-            else if (l.StartsWith("MemAvailable:", StringComparison.Ordinal)) { free = Kb(l); break; }
-        }
-        freeMb = free >> 10;
-        return free >= 0 && free * 6 < total;
-    }
-
-    static long Kb(string line)
-    {
-        long n = 0;
-        foreach (char c in line) if (c >= '0' && c <= '9') n = n * 10 + (c - '0');
-        return n;
     }
 
     static void Tidy(string when)

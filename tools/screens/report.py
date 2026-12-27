@@ -15,15 +15,16 @@ import argparse, glob, json, os, re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-LIVE = ("-store", "-workshop")   # news and mods straight from Steam: different every day
+LIVE = ("-store", "-workshop", "-workshop-filters", "-workshop-mod", "-workshop-add", "-steam-page")   # news and mods straight from Steam: different every day
 
 
 def load(folder):
-    out = {"problems": [], "broke": [], "shots": [], "text": {}, "presses": []}
+    out = {"problems": [], "broke": [], "quiet": [], "shots": [], "text": {}, "presses": []}
     for f in sorted(glob.glob(os.path.join(folder, "result-*.json"))):
         with open(f, encoding="utf-8") as h:
             r = json.load(h)
         out["problems"] += r["problems"]
+        out["quiet"] += r.get("quiet", [])
         out["shots"] += r["shots"]
         out["presses"] += r.get("presses", [])
         if r.get("covered"):
@@ -37,10 +38,42 @@ def load(folder):
 
 
 NAMES = ("app_name", "workshop_menu")   # the same in every language
+SAME = {"da": ("(pd_dg_meta)",)}   # translated, and the words are the English ones: "Downloads over 50 MB"
 
 
 def live(label):
     return re.sub(r"-\d+$", "", label).endswith(LIVE)
+
+
+def language(label):
+    m = re.match(r"[^-]+-(.+?)-(?:up|wide)", label)
+    return m.group(1) if m else "en"
+
+
+def ours(label):
+    """The launcher's own texts in the language of a picture. On a page that shows Steam's words only these count."""
+    if label not in OURS:
+        lang = language(label)
+        folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
+        said = set()
+        for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res", folder, "strings*.xml")):
+            with open(f, encoding="utf-8") as h:
+                for t in re.findall(r"<(?:string|item)\b[^>]*>(.*?)</(?:string|item)>", h.read(), re.S):
+                    t = re.sub(r"\\(['\"@?])", r"\1", t.replace("\\n", " ")).replace("&amp;", "&").replace("&lt;", "<")
+                    said.add(t)
+        OURS[label] = said
+    return OURS[label]
+
+
+OURS = {}
+
+
+def counts(label, line):
+    """A finding that is about a text of ours: on a live page one of Steam's titles may well be cut."""
+    if not live(label):
+        return True
+    t = re.search(r'"(.*)"', line)
+    return bool(t) and t.group(1) in ours(label)
 
 
 def key(line):
@@ -108,7 +141,9 @@ def main():
     for label, lines in new["text"].items():
         known = {key(l) for l in old["text"].get(label, [])} if old else set()
         for l in lines:
-            if not live(label) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
+            if l.startswith("ENGLISH") and any(n in l for n in SAME.get(language(label), ())):
+                continue
+            if counts(label, l) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
                 text.append("%s: %s" % (label, l))
     if old:
         for label in new["shots"]:
@@ -135,10 +170,18 @@ def main():
               os.path.join(a.out, "changed-%d.jpg" % (i // 12 + 1)), 3, 620)
 
     problems, broke = new["problems"], new["broke"]
+    # One walk without Steam is Steam's doing. All of them, on machines of their own, is more likely the build's:
+    # network rules in a debug manifest once cut it off, and the check called it a day without mods.
+    tried = {t for t, cells in by_pass.items() if any(n == "workshop-add" for n, _ in cells)}
+    without = {l[:-len("-workshop-add")] for l in new["quiet"] if l.endswith("-workshop-add")}
+    if len(tried) > 2 and tried <= without:
+        problems = problems + ["Steam was reached in none of %d walks: does this build still connect?" % len(tried)]
     md = ["## Launcher screens", "", "%s looked at." % plural(len(new["shots"]), "picture", "pictures")]
     if broke:
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]
     md += ["", "### Problems", ""] + (["- " + p for p in problems] or ["None: every screen opened, nothing crashed."])
+    if new["quiet"]:
+        md += ["", "Steam didn't answer, so these show no mods: " + ", ".join(new["quiet"])]
     md += ["", "### Text that doesn't fit" + (" and did on master" if old else " (nothing to compare with yet)"), ""] + (["- `%s`" % t.replace("`", "'") for t in text] or ["Nothing new."])
     if new["presses"]:
         md += ["", "### Buttons pressed", ""] + ["- %s: %s" % (n, w or "ok") for n, w in new["presses"]]
@@ -159,6 +202,8 @@ def main():
         said.append("NOT FULLY CHECKED, the check itself broke")
     if not problems and not broke:
         said.append("%s, all open, no crash" % plural(len(new["shots"]), "picture", "pictures"))
+    if new["quiet"]:
+        said.append("Steam didn't answer on %s" % plural(len(new["quiet"]), "page", "pages"))
     wrong = sum(1 for _, w in new["presses"] if w)
     if wrong:
         said.append("%d of %d button checks failed" % (wrong, len(new["presses"])))

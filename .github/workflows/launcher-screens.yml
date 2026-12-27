@@ -148,7 +148,8 @@ jobs:
           IMAGE="system-images;android-${{ matrix.device.api }};google_apis;x86_64"
           mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | sdkmanager --licenses > /dev/null
-          sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null
+          # The download breaks off now and then ("Premature EOF"): up to three tries.
+          for i in 1 2 3; do sdkmanager --install platform-tools emulator "$IMAGE" > /dev/null && break; sleep 10; done
           echo no | avdmanager create avd -n check -k "$IMAGE" -d pixel_6 --force
           pip install --quiet --break-system-packages pillow
 
