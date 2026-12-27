@@ -246,7 +246,7 @@
     <string name="nav_gog_login">登录 GOG</string>
     <string name="gog_login_note">用你的 GOG 邮箱和密码登录。通过关联账号登录无法在应用内完成——如果你平时是这样登录的，请先设置一个 GOG 密码：gog.com → 登录 → 重置密码。</string>
     <string name="gog_disclaimer_title">说明</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile 看不到你的密码——你是在 GOG 自己的页面上输入的。访问令牌只保存在内存中，应用关闭后即消失；登录 cookie 保存在本应用的私有存储中，这样不用每次都登录，退出登录会把两者都清除。</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile 看不到你的密码——你是在 GOG 自己的页面上输入的。登录信息会加密保存在本应用的私有存储中，这样就不用每次都登录；退出登录会将其删除。</string>
     <string name="gog_login_finishing">正在完成登录…</string>
     <string name="gog_login_ok">已登录 GOG</string>
     <string name="gog_login_failed">登录失败：%1$s</string>
@@ -340,13 +340,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — 回车（确认）</item>
         <item>B — Esc（返回）</item>
-        <item>X — Tab（建筑菜单）</item>
+        <item>X — 建造（按住：命令）</item>
         <item>Y — 空格（暂停）</item>
         <item>LB — 缩小</item>
         <item>RB — 放大</item>
-        <item>Select — Esc（返回）</item>
+        <item>Select — 征召</item>
         <item>Start — Esc（返回）</item>
-        <item>L3 — Q（旋转）</item>
+        <item>L3 — 最新信件</item>
         <item>R3 — Shift（多选）</item>
     </string-array>
 
@@ -623,6 +623,20 @@
     <string name="pd_rpi_last_game">上次游戏</string>
     <string name="pd_rpi_last_game_val">帧率、内存和最后打开的界面</string>
     <string name="pd_rpi_changed">你更改过的设置</string>
+    <string name="pd_mh_title">模组历史</string>
+    <string name="pd_mh_meta">发送报告时，会附上最近两周的记录。</string>
+    <string name="pd_mh_empty">还没有记录。从现在起，你添加、移除或更新的每个模组都会按日期列在这里。</string>
+    <string name="pd_mh_added">已添加</string>
+    <string name="pd_mh_added_n">已添加</string>
+    <string name="pd_mh_removed">已移除</string>
+    <string name="pd_mh_removed_n">已移除</string>
+    <string name="pd_mh_updated">已更新</string>
+    <string name="pd_mh_updated_n">已更新</string>
+    <string name="pd_mh_on">已开启</string>
+    <string name="pd_mh_on_n">已开启</string>
+    <string name="pd_mh_off">已关闭</string>
+    <string name="pd_mh_off_n">已关闭</string>
+    <string name="pd_rpi_mod_history">最近变动的模组</string>
     <string name="pd_perf_try">试用新的加速功能</string>
     <string name="pd_perf_try_meta">每隔一局会关闭它们，方便我们对比。</string>
     <string name="pd_wd_title">建议更好的说法</string>

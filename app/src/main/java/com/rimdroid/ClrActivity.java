@@ -79,7 +79,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetSafeInsets(int left, int top, int right, int bottom);
     /** The camera hole on one side (0 left, 1 top, 2 right, 3 bottom), in buffer pixels from the top left; w 0 = none. */
     private static native void nativeSetCutoutRect(int side, int x, int y, int w, int h);
+    /** Returns once the save has begun (or the mod said there is none), not when it is written. */
     private static native void nativeBeginPauseSave(int timeoutMs);
+    private static native int nativeSavePending();
     private static native int nativeGetModBridgeVersion();
     private static native void nativeSetBattery(int percent, int charging, int thermal);
     private static native void nativeSetFrameTarget(int fps);
@@ -89,6 +91,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetExtras(int mask);
     private static native void nativeSetCover(int bits);
     private static native void nativeSetRinger(int mode);
+    private static native void nativeSetInputDevices(int bits);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
@@ -309,13 +312,34 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private boolean resumed;
+    private volatile int surfaceTurn;   // goes up with every surface that comes or goes
 
-    @Override protected void onStart() { super.onStart(); inBackground(false); if (waylithCreated) nativeLifecycle(0); }
-    @Override protected void onStop() { if (waylithCreated) nativeLifecycle(3); inBackground(true); super.onStop(); }
+    // The engine answers these from the game's own thread, which may be writing the save: LeaveWait.
+    private final com.rimdroid.premium.LeaveWait leaving = new com.rimdroid.premium.LeaveWait(toGame);
+    private LeaveSave leaveSave;
+    private static final int ENGINE_WAIT_MS = 2000;   // as long as the engine itself waits
+
+    /** While a save holds the game's thread there is no answer to wait for: only long enough that the engine has been told. */
+    private static int engineWait() {
+        try { return nativeSavePending() == 2 ? 200 : ENGINE_WAIT_MS; }
+        catch (UnsatisfiedLinkError e) { return ENGINE_WAIT_MS; }
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        inBackground(false);
+        if (waylithCreated) leaving.returning(() -> nativeLifecycle(0));
+    }
+
+    @Override protected void onStop() {
+        if (waylithCreated) leaving.call("stop", engineWait(), () -> nativeLifecycle(3));
+        inBackground(true);
+        super.onStop();
+    }
 
     /** Out of sight, the .NET heap is tidied (clrhooks/HeapTidy.cs). */
     private static void inBackground(boolean on) {
-        try { nativeSetBackground(on); } catch (UnsatisfiedLinkError ignored) {}   // the libraries aren't loaded yet
+        toGame.send(() -> { try { nativeSetBackground(on); } catch (UnsatisfiedLinkError ignored) {} });   // the libraries aren't loaded yet
     }
     @Override public void onWindowFocusChanged(boolean focus) {
         // S7 first: the engine's own focus handling below may hold the main thread for a while.
@@ -334,7 +358,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         int now = front.draws() ? 1 : 0;
         if (now == focusTold) return;
         focusTold = now;
-        nativeFocus(now == 1);
+        toGame.send(() -> nativeFocus(now == 1));
         Log.i(TAG, "engine focus " + now + (hasWindowFocus() == (now == 1) ? "" : " (the window's is " + (1 - now) + ")"));
     }
 
@@ -348,6 +372,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        playedWith.touch(e);
         // A touch that gets here means the game is what the player looks at, whatever holds the focus.
         if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && front.touch()) {
             setCover(1, false);
@@ -423,7 +448,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
-        if (waylithCreated) nativeTrimMemory(level);
+        if (waylithCreated) toGame.send(() -> nativeTrimMemory(level));
     }
 
     // The game's pointer and keys: libglfw.so up to 1.7.5005, the engine's natives from 5013.
@@ -432,11 +457,16 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static int wButtons;          // MotionEvent.BUTTON_* bits held
     private static int wMeta;             // KeyEvent.META_* of the modifier keys held
 
+    /** The way of all of these to the game: calling in from here would hold the main thread while .NET cleans up. */
+    private static final com.rimdroid.premium.InputLine toGame = new com.rimdroid.premium.InputLine(
+            () -> android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY));
+
     static void inTouch(int action, float x, float y) {
         if (!waylithCreated) { glfwTouch(action, x, y); return; }
         wx = x; wy = y;
-        nativePointer(wButtons != 0 ? 2 : 5, 0, 3, x, y, wButtons != 0 ? 1f : 0f, 0f, 0f, wButtons, wMeta,
-                android.os.SystemClock.uptimeMillis());
+        int buttons = wButtons, meta = wMeta;
+        long t = android.os.SystemClock.uptimeMillis();
+        toGame.move(() -> nativePointer(buttons != 0 ? 2 : 5, 0, 3, x, y, buttons != 0 ? 1f : 0f, 0f, 0f, buttons, meta, t));
     }
 
     /** button: 0 left, 1 right, 2 middle. */
@@ -445,13 +475,30 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         int bit = button == 0 ? 1 : button == 1 ? 2 : 4;
         wButtons = down != 0 ? wButtons | bit : wButtons & ~bit;
         wx = x; wy = y;
-        nativePointer(down != 0 ? 0 : 1, 0, 3, x, y, wButtons != 0 ? 1f : 0f, 0f, 0f, wButtons, wMeta,
-                android.os.SystemClock.uptimeMillis());
+        int buttons = wButtons, meta = wMeta;
+        long t = android.os.SystemClock.uptimeMillis();
+        toGame.button(() -> nativePointer(down != 0 ? 0 : 1, 0, 3, x, y, buttons != 0 ? 1f : 0f, 0f, 0f, buttons, meta, t));
+    }
+
+    // What the mod reads beside the touches (libclrhost) keeps its place among them.
+    private static void touchHold(int holding, float x, float y) {
+        toGame.send(() -> { try { nativeSetTouchHold(holding, x, y); } catch (UnsatisfiedLinkError ignored) {} });
+    }
+
+    private static void fingerWay(int moved, float x, float y) {
+        toGame.send(() -> { try { nativeSetFingerWay(moved, x, y); } catch (UnsatisfiedLinkError ignored) {} });
+    }
+
+    private static void pushAction(int action) {
+        toGame.send(() -> { try { nativePushAction(action); } catch (UnsatisfiedLinkError ignored) {} });
     }
 
     static void inScroll(float dx, float dy) {
         if (!waylithCreated) { glfwScroll(dx, dy); return; }
-        nativeScroll(wx, wy, dx, dy, wMeta, android.os.SystemClock.uptimeMillis());
+        float x = wx, y = wy;
+        int meta = wMeta;
+        long t = android.os.SystemClock.uptimeMillis();
+        toGame.send(() -> nativeScroll(x, y, dx, dy, meta, t));
     }
 
     /** A GLFW key code (ClrInput's tables), as before. */
@@ -461,15 +508,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (kc == 0) return;
         int meta = ClrInput.metaOf(kc);
         if (meta != 0) wMeta = pressed != 0 ? wMeta | meta : wMeta & ~meta;
-        nativeKey(pressed != 0, kc, 0, wMeta, 0, android.os.SystemClock.uptimeMillis());
+        int now = wMeta;
+        long t = android.os.SystemClock.uptimeMillis();
+        toGame.send(() -> nativeKey(pressed != 0, kc, 0, now, 0, t));
     }
 
     /** One typed character (the soft keyboard, the controls' text keys). */
     static void inChar(int codepoint) {
         if (!waylithCreated) { glfwChar(codepoint); return; }
         long t = android.os.SystemClock.uptimeMillis();
-        nativeKey(true, 0, 0, wMeta, codepoint, t);
-        nativeKey(false, 0, 0, wMeta, 0, t);
+        int meta = wMeta;
+        toGame.send(() -> {
+            nativeKey(true, 0, 0, meta, codepoint, t);
+            nativeKey(false, 0, 0, meta, 0, t);
+        });
     }
 
     /** A physical key as Android reports it, straight to the engine; false before 1.7.5013 is up. */
@@ -479,7 +531,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (a != android.view.KeyEvent.ACTION_DOWN && a != android.view.KeyEvent.ACTION_UP) return false;
         boolean down = a == android.view.KeyEvent.ACTION_DOWN;
         int uc = down ? e.getUnicodeChar(e.getMetaState()) : 0;
-        nativeKey(down, e.getKeyCode(), e.getScanCode(), e.getMetaState(), uc, e.getEventTime());
+        int code = e.getKeyCode(), scan = e.getScanCode(), meta = e.getMetaState();   // Android uses the event again
+        long t = e.getEventTime();
+        toGame.send(() -> nativeKey(down, code, scan, meta, uc, t));
         return true;
     }
 
@@ -517,6 +571,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native long stutterStarts(long[] out);
     /** Even frame pacing: out[0] 1 when the phone can time frames, -1 when not; frames timed, and those shown on the beat. */
     static native void pacing(long[] out);
+    /** The busier of the game's and the drawing thread since the last call, in ns of the fastest core at its highest clock; -1 not known. */
+    static native long frameWork();
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones, 3 nothing,
@@ -544,10 +600,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // Real-device results (D2): a frame-rate record of this session, kept whether or not the player
     // shares it (the launcher decides; nothing leaves the phone from here).
     private final com.rimdroid.premium.DeviceResults.Session session = new com.rimdroid.premium.DeviceResults.Session();
+    private final com.rimdroid.premium.PlayedWith playedWith = new com.rimdroid.premium.PlayedWith();
     // The game's memory over time and what was going on last, on disk for a report (a crash too).
     private final com.rimdroid.premium.GameTrail trail = new com.rimdroid.premium.GameTrail(System.currentTimeMillis());
     private GameInstance sessionInstance;
     private int sessionTicks;
+    private boolean workWanted;   // the phone picked the preset, and may move it (AutoPreset)
     private final long[] paceBuf = new long[3];
     private final Runnable sessionTick = new Runnable() {
         @Override public void run() {
@@ -558,7 +616,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if ((flags & MOD_FLAG_INIT) != 0) com.rimdroid.premium.MobileUiUpdate.markStarted(ClrActivity.this);
             if ((flags & MOD_FLAG_START_DONE) != 0) com.rimdroid.premium.StartMark.set(ClrActivity.this);
             boolean counted = session.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0 && hasWindowFocus(), ranAt);
+            if (workWanted) {
+                try { session.work(frameWork(), counted, ranAt, easeState == com.rimdroid.premium.PerfPreset.EASE_HOT); }
+                catch (UnsatisfiedLinkError ignored) {}
+            }
             ranAt = ranAtNow;
+            playedWith.second(counted);
+            Intent battery = lastBatteryIntent;
+            if (battery != null) session.battery(battery.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0), counted);
             screensTick(counted);
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
@@ -583,6 +648,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         @Override public void tapSpeed(int speed) {
             float y = speed == 1 ? 0.491f : speed == 2 ? 0.567f : 0.642f;
             finger(y, y, 0);
+        }
+        @Override public void tapLeft(float y) {
+            float h = getWindow().getDecorView().getHeight(), x = cutLeft + 0.094f * h;
+            long down = android.os.SystemClock.uptimeMillis();
+            touch(android.view.MotionEvent.ACTION_DOWN, down, x, y * h);
+            ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, y * h), 80);
         }
         // Ends below 3x but above the Menu button, which would open under the finger.
         @Override public void slideToFastest() { finger(0.5f, 0.72f, 10); }
@@ -609,13 +680,17 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             inTouch(2, bufferW / 2f, bufferH / 2f);
             inScroll(0, dy);
         }
+        @Override public void leave(int seconds, int mb) {
+            startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
+                    .putExtra("seconds", seconds).putExtra("mb", mb));
+        }
     };
 
     private void endTestRun() {
-        int[] info = { -1, -1 };
-        try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {}
+        int[] info = colonyInfo();
+        String input = playedWith.mostly();
         new Thread(() -> {
-            session.save(getApplicationContext(), sessionInstance, info[0], info[1]);
+            session.save(getApplicationContext(), sessionInstance, info, input);
             ui.post(() -> {
                 finish();
                 ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1500);
@@ -682,20 +757,30 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     private void saveSession() {
         if (getIntent().getBooleanExtra(EXTRA_SEARCH, false)) return;
-        int[] info = { -1, -1 };
-        if (clrHostReady) { try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {} }
+        int[] info = colonyInfo();
+        String input = playedWith.mostly();
         GameInstance gi = sessionInstance;
         android.content.Context app = getApplicationContext();
-        new Thread(() -> session.save(app, gi, info[0], info[1]), "rd-session").start();
+        new Thread(() -> session.save(app, gi, info, input), "rd-session").start();
+    }
+
+    /** What the mod said about the colony, -1 for what it has not: colonists, map size, day, animals, loose things, save KB, step time. */
+    private static int[] colonyInfo() {
+        int[] info = { -1, -1, -1, -1, -1, -1, -1 };
+        if (clrHostReady) { try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {} }
+        return info;
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = this;
         com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
+        com.rimdroid.premium.SteamPlay.follow(this);
         try {
             System.loadLibrary("clrhost");
             clrHostReady = true;
+            leaveSave = new LeaveSave(this, ClrActivity::nativeSavePending);
+            leaveSave.prepare();
         } catch (Throwable ignored) {}
         tellExtras();
         watchCalls();
@@ -731,7 +816,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         perfPreset = com.rimdroid.premium.PerfPreset.effective(this);
         perfBase = com.rimdroid.premium.PerfPreset.plan(perfPreset);
         Log.i(TAG, "phone class " + com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this))
-                + ", preset " + perfPreset + (com.rimdroid.premium.PerfPreset.autoPicked() ? " (auto)" : ""));
+                + ", preset " + perfPreset + com.rimdroid.premium.PerfPreset.autoNote(this));
+        workWanted = com.rimdroid.premium.PerfPreset.measuresWork();
         perfLow = easeOffAtStart() != com.rimdroid.premium.PerfPreset.EASE_NONE;
         com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
@@ -773,15 +859,21 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 updateInputGeometry();
                 pushSafeInsetsToNative();
                 glfwSurface(h.getSurface(), w, hh);
-                if (waylithCreated) nativeSurfaceChanged(h.getSurface(), w, hh);
+                android.view.Surface now = h.getSurface();
+                int turn = ++surfaceTurn;
+                if (waylithCreated) leaving.returning(() -> {
+                    nativeInsets(0, 0, 0, 0);   // changes nothing, but is back only once .NET is free: the surface may be gone by then
+                    if (turn == surfaceTurn && now.isValid()) nativeSurfaceChanged(now, w, hh);
+                });
                 front.surface(true);
                 tellFocus();
             }
             @Override public void surfaceDestroyed(android.view.SurfaceHolder h) {
                 glfwSurface(null, 0, 0);
                 front.surface(false);
+                surfaceTurn++;
                 tellFocus();
-                if (waylithCreated) nativeSurfaceDestroyed();
+                if (waylithCreated) leaving.call("surface", engineWait(), () -> nativeSurfaceDestroyed());
             }
         });
         TouchInput touch = new TouchInput();
@@ -846,7 +938,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         // A physical controller drives the on-screen controls' cursor and keys, as on the 1.6 engines
         // (GamepadHandler); 1.7 had no gamepad at all. Sticks and triggers come as generic motion to
         // the focused view only, so the surface takes focus.
-        gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls);
+        gamepad = new com.rimdroid.input.GamepadHandler(this, input.controls, new com.rimdroid.input.GamepadHandler.Mod() {
+            @Override public void act(int action) { try { nativePushAction(action); } catch (UnsatisfiedLinkError ignored) {} }
+            @Override public boolean back() {
+                if ((safeModFlags() & MOD_FLAG_BACK_HANDLER) == 0) return false;
+                handleBackPress();
+                return true;
+            }
+            @Override public boolean placing() { int m = placingMode() & 3; return m == 1 || m == 2; }
+        });
         surface.setFocusable(true);
         surface.setFocusableInTouchMode(true);
         // No grey focus highlight over the picture after a hardware key press (the theme says so too).
@@ -942,6 +1042,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // DOTNET_TC_CallCountingDelayMs=64 in the environment field brings the wait back.
             android.system.Os.setenv("DOTNET_TC_CallCountingDelayMs", "0", true);
             android.system.Os.setenv("DOTNET_TC_CallCountThreshold", "64", true);
+            // The parsers the game writes for its XML files (some 760, "ParseAnd...") are used only while
+            // loading: compiled quickly instead of with full optimization (tools/dotnet-runtime, patch 0005).
+            android.system.Os.setenv("DOTNET_QuickDynamicMethods", "ParseAnd", true);
+            // Which small methods the mods change: our mod writes them down when loading is over, and the start hook keeps
+            // .NET from building those into other code (tools/rimworld17/clrhooks/SmallMethods.cs). In the cache folder,
+            // without it one start is a little longer. RIMVERSE_SMALL_METHODS=0 in the environment field turns it off.
+            android.system.Os.setenv("RIMVERSE_SMALL_METHODS", new java.io.File(getCacheDir(), "small-methods.txt").getPath(), true);
+            // Harmony gets ready while the engine starts, when the mods are the same as last time (EarlyHarmony.cs): its
+            // file and the mod list of the last start are kept here, one note per folder with a mod list (a light start
+            // has its own). 0 turns it off.
+            android.system.Os.setenv("RIMVERSE_EARLY_HARMONY", new File(getCacheDir(), "early-harmony-"
+                    + Integer.toHexString(gi.getConfigDataDir().getPath().hashCode()) + ".txt").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
@@ -954,7 +1066,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // the runtime, and RIMVERSE_* entries the startup hook (RIMVERSE_PREJIT=1, RIMVERSE_PROBE=0;
             // tools/rimworld17/clrhooks/PerfProbe.cs). Nothing else from that field is applied here.
             try {
-                String raw = gi.settings().getEnvVars();
+                String raw = com.rimdroid.premium.TestRun.env(getIntent(), gi.settings().getEnvVars());
                 if (raw != null) for (String token : raw.trim().split("\\s+")) {
                     int eq = token.indexOf('=');
                     boolean runtime = token.startsWith("DOTNET_") && eq > 7;
@@ -966,6 +1078,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             } catch (Exception e) {
                 Log.w(TAG, "runtime settings from the environment field not applied: " + e);
             }
+            com.rimdroid.premium.KeptProfile.apply(this);
             // Harmony's MonoMod drops a native helper into /tmp, which Android does not have
             // (mkstemp: permission denied, every patch failed); librdglibc swaps the helper there.
             File monomodDrop = new File(getCacheDir(), "monomod");
@@ -1079,6 +1192,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     // A physical keyboard (and the soft keyboard's key events): keys and the characters they type.
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        playedWith.key(e);
         if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
@@ -1112,10 +1226,30 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private boolean lastPadConnected;
     private final android.hardware.input.InputManager.InputDeviceListener padListener =
             new android.hardware.input.InputManager.InputDeviceListener() {
-                @Override public void onInputDeviceAdded(int id)   { refreshGamepadControls(); }
-                @Override public void onInputDeviceRemoved(int id) { refreshGamepadControls(); }
-                @Override public void onInputDeviceChanged(int id) { refreshGamepadControls(); }
+                @Override public void onInputDeviceAdded(int id)   { devicesChanged(); }
+                @Override public void onInputDeviceRemoved(int id) { devicesChanged(); }
+                @Override public void onInputDeviceChanged(int id) { devicesChanged(); }
             };
+
+    private void devicesChanged() {
+        refreshGamepadControls();
+        tellDevices();
+    }
+
+    private int devices = -1;
+
+    /** What is attached, for the game's settings that need a mouse or a keyboard (rd_clr_get_input_devices). */
+    private void tellDevices() {
+        int now = com.rimdroid.input.AttachedDevices.now();
+        if (now == devices || !clrHostReady) return;
+        devices = now;
+        try {
+            nativeSetInputDevices(now);
+            Log.i(TAG, "attached: " + now + " (1 mouse, 2 keyboard, 4 controller)");
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "attached: bridge has no nativeSetInputDevices", e);
+        }
+    }
 
     private void refreshGamepadControls() {
         boolean pad = com.rimdroid.input.GamepadHandler.hasConnectedGamepad();
@@ -1372,7 +1506,20 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState();
         Log.i(TAG, line);
         memoryFileLine(line);
+        // Rimverse Test only: once a minute also what that memory is made of. On a thread of its own, it takes a while.
+        if (BuildConfig.TEST_APP && (memoryMaps++ & 1) == 1) {
+            Thread t = new Thread(() -> {
+                String map = com.rimdroid.premium.MemoryMap.read();
+                if (map == null) return;
+                Log.i(TAG, map);
+                memoryFileLine(map);
+            }, "memory map");
+            t.setPriority(Thread.MIN_PRIORITY);
+            t.start();
+        }
     }
+
+    private int memoryMaps;
 
     // Some makers' memory managers end the largest app when the phone's swap runs low, with RAM still free
     // (three such kills on a nubia NX711J, Dec 22 2026, are a possible case). So the line also says how much swap
@@ -1574,6 +1721,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private boolean startCoverUp() { return startCover != null && startCover.up(); }
 
     @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        playedWith.motion(e);
         return startCoverUp() || super.dispatchGenericMotionEvent(e);
     }
 
@@ -1658,7 +1806,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
-        if (waylithCreated) nativeLifecycle(1);
+        leaving.back();
+        if (waylithCreated) leaving.returning(() -> nativeLifecycle(1));
         front.resumed(true);
         tellFocus();
         if (fpsText != null) { fpsLastTimeMs = 0; ui.removeCallbacks(fpsTextTick); ui.postDelayed(fpsTextTick, 1000); }
@@ -1671,7 +1820,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.post(textFieldWatch);
         inputManager = (android.hardware.input.InputManager) getSystemService(INPUT_SERVICE);
         if (inputManager != null) inputManager.registerInputDeviceListener(padListener, null);
-        refreshGamepadControls();
+        devicesChanged();
         startBatteryWatch();
         ui.removeCallbacks(sessionTick);
         ui.post(sessionTick);
@@ -1679,20 +1828,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override protected void onPause() {
         resumed = false;
-        int flags = safeModFlags();
-        // The leave signal: the mod saves (background autosave) and/or pauses (resume paused); it skips what is off.
-        if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
-            // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
-            // out its time and only happen on return. Let it run for the save, then unfocus again.
-            boolean unfocused = focusTold != 1;
-            if (unfocused) nativeFocus(true);
-            try { nativeBeginPauseSave(2500); } catch (UnsatisfiedLinkError ignored) {}
-            if (unfocused) nativeFocus(false);
-        }
-        if (waylithCreated) nativeLifecycle(2);
-        front.resumed(false);
-        tellFocus();
         super.onPause();
+        // Our own part first: if Android closes the game during the save, it still counts as left.
         if (gamepad != null) gamepad.stop();
         android.view.Choreographer.getInstance().removeFrameCallback(cursorWarp);
         if (inputManager != null) inputManager.unregisterInputDeviceListener(padListener);
@@ -1704,10 +1841,28 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.removeCallbacks(sessionTick);
         session.pause();
         trail.pause();
+        front.resumed(false);
         trail.front(front.json(), front.news());
         trailTick();
         loads.paused();
         saveSession();
+
+        int flags = safeModFlags();
+        // The leave signal: the mod saves (background autosave) and/or pauses (resume paused); it skips what is off.
+        if (waylithCreated && (flags & (MOD_FLAG_AUTOSAVE | MOD_FLAG_PAUSE_ON_LEAVE)) != 0 && (flags & MOD_FLAG_IN_GAME) != 0) {
+            // A pop-up or split-screen window that lost focus runs no frames, so the save would wait
+            // out its time and only happen on return. Let it run for the save, then unfocus again.
+            boolean unfocused = focusTold != 1;
+            if (unfocused) toGame.send(() -> nativeFocus(true));
+            long t0 = leaving.now();
+            try { nativeBeginPauseSave(leaving.share(ENGINE_WAIT_MS)); } catch (UnsatisfiedLinkError ignored) {}
+            leaving.spent(t0);
+            if (leaveSave != null) leaveSave.hold();
+            if (unfocused) toGame.send(() -> nativeFocus(false));
+        }
+        toGame.settle(100);   // the last touch and the focus come before the pause
+        if (waylithCreated) leaving.call("pause", engineWait(), () -> nativeLifecycle(2));
+        tellFocus();
     }
 
     @Override protected void onDestroy() {
@@ -1724,6 +1879,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             try { unregisterReceiver(ringerReceiver); } catch (Throwable ignored) {}
             ringerWatched = false;
         }
+        if (leaveSave != null) leaveSave.close();
+        leaving.settle();   // a stop still under way must not come in after the end
+        if (!toGame.settle(100)) toGame.drop();
         if (waylithCreated) nativeDestroy(isFinishing());
         if (current == this) current = null;
         super.onDestroy();
@@ -1861,14 +2019,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             }
             if ((flags & MOD_FLAG_RADIAL_MENU) != 0) {
                 radialHolding = true;
-                try { nativeSetTouchHold(1, gx(downX), gy(downY)); } catch (UnsatisfiedLinkError ignored) {}
+                touchHold(1, gx(downX), gy(downY));
                 float rx = gx(downX), ry = gy(downY);
                 inMouse(1, 1, rx, ry);
                 ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
             } else {
                 // 2 tells the mod the long press has fired (it shows what is under the finger).
                 longHeld = true;
-                try { nativeSetTouchHold(2, gx(downX), gy(downY)); } catch (UnsatisfiedLinkError ignored) {}
+                touchHold(2, gx(downX), gy(downY));
             }
         };
 
@@ -1938,13 +2096,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private void tellLift() {
             if (!liftUntold) return;
             liftUntold = false;
-            try { nativeSetTouchHold(0, gx(lastX), gy(lastY)); } catch (UnsatisfiedLinkError ignored) {}
+            touchHold(0, gx(lastX), gy(lastY));
         }
 
         /** The finger is on its way, and here now: told before the press goes out. */
         private void fingerAt(float x, float y) {
             onItsWay = true;
-            try { nativeSetFingerWay(1, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+            fingerWay(1, gx(x), gy(y));
         }
 
         /** The drag of a finger that may pan: its button once the game knows what lies under it. */
@@ -2076,14 +2234,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     if (placeMode != 1) { hasPreview = false; previewCell = -1; }
                     downX = x; downY = y;                     // the clicks carry the finger's position
                     onItsWay = false;
-                    try { nativeSetFingerWay(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                    fingerWay(0, gx(x), gy(y));
                     downMs = android.os.SystemClock.uptimeMillis();
                     // Always move the game's pointer immediately on finger down so hover state updates
                     // before ACTION_UP (Waylith/ImGui widgets ignore clicks if hover + down + up share 1 frame).
                     if (placeMode != 1 || !isEdgeTap(x, y)) pointerTo(x, y);
                     expectGame();
                     // The mod sees a hold from the first touch (R2 hold-to-confirm), not only after the long press.
-                    try { nativeSetTouchHold(1, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                    touchHold(1, gx(x), gy(y));
                     ui.postDelayed(longPress, LONG_PRESS_MS);
                     break;
                 case android.view.MotionEvent.ACTION_POINTER_DOWN:
@@ -2093,7 +2251,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     // The ghost follows the pointer to the gesture's middle: forget where it was left.
                     hasPreview = false; previewCell = -1;
                     // A second finger is a gesture, not a hold.
-                    try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                    touchHold(0, gx(x), gy(y));
                     pending = false;
                     release(x, y);
                     endTwoPan();
@@ -2136,7 +2294,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     }
                     if (radialHolding) {
                         pointerTo(x, y);
-                        try { nativeSetTouchHold(1, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                        touchHold(1, gx(x), gy(y));
                         break;
                     }
                     if (rightClicked) break;
@@ -2179,7 +2337,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                             && (android.os.SystemClock.uptimeMillis() - twoTapDownMs) <= 280) {
                         twoTapFired = true;
                         if ((safeModFlags() & (MOD_FLAG_INIT | MOD_FLAG_IN_GAME)) == (MOD_FLAG_INIT | MOD_FLAG_IN_GAME)) {
-                            try { nativePushAction(ACTION_TWO_FINGER_PAUSE); triggerHaptic(0); } catch (UnsatisfiedLinkError ignored) {}
+                            pushAction(ACTION_TWO_FINGER_PAUSE); triggerHaptic(0);
                         }
                     }
                     endTwoPan();
@@ -2190,7 +2348,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     if (radialHolding) {
                         radialHolding = false;
                         pointerTo(x, y);
-                        try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                        touchHold(0, gx(x), gy(y));
                         pending = false; pressed = false; gesture = false; rightClicked = false;
                         placeMode = 0; hovering = false;
                         break;
@@ -2209,14 +2367,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                             inMouse(1, 1, rx, ry);
                             ui.postDelayed(() -> inMouse(1, 0, rx, ry), 40);
                         }
-                        try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                        touchHold(0, gx(x), gy(y));
                         endTwoPan();
                         pending = false; pressed &= flicked; gesture = false; rightClicked = false;
                         placeMode = 0; hovering = false;
                         break;
                     }
                     liftUntold = heldBack && !pressed && !gameSaw() && e.getActionMasked() == android.view.MotionEvent.ACTION_UP;
-                    if (!liftUntold) try { nativeSetTouchHold(0, gx(x), gy(y)); } catch (UnsatisfiedLinkError ignored) {}
+                    if (!liftUntold) touchHold(0, gx(x), gy(y));
                     if (!gesture && !rightClicked) {
                         if (hovering) {
                             latchPreviewCell();               // the ghost stays where the finger left it

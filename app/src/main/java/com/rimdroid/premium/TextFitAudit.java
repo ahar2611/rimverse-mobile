@@ -53,6 +53,7 @@ import java.util.Map;
  * [--es open ThrumboActivity] [--es press pd_wb_filters] [--ei scroll 1 [--ez side true]] ; tools/textfit/tour.py
  * runs it for every language. open hands every extra on to the screen it opens. press taps what shows the text
  * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
+ * --es ask STEAM (or GOG) shows the question about save sync, which only a real sign-in brings up.
  * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
@@ -92,7 +93,7 @@ public final class TextFitAudit {
     private static void handle(Application app, Intent i) {
         String label = i.getStringExtra("label");
         String page = i.getStringExtra("page");
-        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start");
+        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start"), ask = i.getStringExtra("ask");
         int scroll = i.getIntExtra("scroll", -1);
         boolean side = i.getBooleanExtra("side", false);
         Handler h = new Handler(Looper.getMainLooper());
@@ -110,6 +111,7 @@ public final class TextFitAudit {
         h.postDelayed(() -> {
             Activity now = top.get();
             if (now == null) return;
+            if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
             if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
             if (start != null) {
                 if (picture != null) picture.drop();
