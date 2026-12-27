@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Inicia sessió a GOG</string>
     <string name="gog_login_note">Inicia sessió amb el correu i la contrasenya de GOG. L\'inici de sessió amb un compte vinculat no es completa dins d\'una aplicació; si és així com entres normalment, primer crea una contrasenya de GOG: gog.com → Inicia sessió → Restableix la contrasenya.</string>
     <string name="gog_disclaimer_title">Avís</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile no veu mai la teva contrasenya: l\'escrius a la pàgina de GOG. El testimoni d\'accés només es guarda a la memòria i desapareix quan es tanca l\'aplicació; les galetes d\'inici de sessió es queden a l\'emmagatzematge privat d\'aquesta aplicació perquè no te la demani cada vegada, i tancar la sessió esborra totes dues coses.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile no veu mai la teva contrasenya: l\'escrius a la pàgina de GOG. L\'inici de sessió es desa xifrat a l\'emmagatzematge privat d\'aquesta aplicació, així no t\'ho demana cada vegada, i tancar la sessió l\'esborra.</string>
     <string name="gog_login_finishing">Completant l\'inici de sessió…</string>
     <string name="gog_login_ok">Sessió iniciada a GOG</string>
     <string name="gog_login_failed">L\'inici de sessió ha fallat: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Retorn (acceptar)</item>
         <item>B — Escapada (enrere)</item>
-        <item>X — Tab (menú d\'arquitecte)</item>
+        <item>X — Obres (mantén: ordres)</item>
         <item>Y — Espai (pausa)</item>
         <item>LB — Allunya</item>
         <item>RB — Apropa</item>
-        <item>Select — Escapada (enrere)</item>
+        <item>Select — Recluta</item>
         <item>Start — Escapada (enrere)</item>
-        <item>L3 — Q (girar)</item>
+        <item>L3 — Carta més nova</item>
         <item>R3 — Majúscules (selecció múltiple)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -570,10 +570,11 @@
     <string name="pd_gu_pill_beta">Beta del joc a punt</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">La build més nova de Steam, encara no provada amb Rimverse. La reps abans perquè tens activat Rep les actualitzacions beta. Uns quants centenars de MB, més amb expansions.</string>
+    <string name="pd_gu_meta_beta_gog">La build més nova de GOG, encara no provada amb Rimverse. La reps abans perquè tens activat Rep les actualitzacions beta. Uns quants centenars de MB, més amb expansions.</string>
     <string name="pd_gu_beta_note">Si alguna cosa es trenca, informa-ne des de la Configuració. La resta de gent es queda a la %1$s fins que els jugadors de la beta confirmin aquesta.</string>
     <string name="pd_gu_pill_progress">Actualitzant RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Posant RimWorld al seu lloc</string>
-    <string name="pd_gu_pill_failed">L\'actualització del joc s\'ha aturat</string>
+    <string name="pd_gu_pill_failed">L\'actualització s\'ha aturat</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Provat amb Rimverse. Uns quants centenars de MB per baixar, més amb expansions.</string>
     <string name="pd_gu_have">Ara tens la %1$s.</string>
@@ -619,15 +620,27 @@
     <string name="pd_c_title">Colònies</string>
     <string name="pd_c_synced">sincronitzat %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (còpia de Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (còpia de GOG)</string>
     <string name="pd_c_kept_phone">%1$s (còpia d\'aquest telèfon)</string>
     <string name="pd_c_kept_mods">%1$s (abans de canviar mods)</string>
     <string name="pd_cloud_pulling">Obtenint les teves últimes partides de Steam Cloud…</string>
     <string name="pd_cloud_rejected">Torna a iniciar sessió a Steam per mantenir les partides sincronitzades</string>
+    <string name="pd_cloud_gog_rejected">Torna a iniciar sessió a GOG per mantenir les partides sincronitzades</string>
+    <string name="pd_cloud_gog_pushed">Partides enviades a GOG</string>
+    <string name="pd_sync_ask_title">Vols jugar també aquí les teves colònies del PC?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud manté les teves partides iguals al PC i en aquest telèfon. Si una partida ha canviat a tots dos, la més antiga va a Còpies de seguretat.</string>
+    <string name="pd_sync_ask_gog">Les partides al núvol de GOG mantenen les teves partides iguals al PC i en aquest telèfon. Si una partida ha canviat a tots dos, la més antiga va a Còpies de seguretat.</string>
+    <string name="pd_sync_ask_yes">Sincronitza</string>
+    <string name="pd_cloud_gog_pulling">Obtenint les teves últimes partides de GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d partida enviada a Steam Cloud</item>
         <item quantity="other">%d partides enviades a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronitza les partides amb Steam Cloud</string>
+    <string name="pd_set_play_time">Compta el temps de joc a Steam</string>
+    <string name="pd_set_play_time_meta">Els amics et veuen en línia i jugant, encara que siguis invisible al PC</string>
+    <string name="pd_set_play_time_sign_in">Inicia la sessió a Steam per comptar-lo</string>
+    <string name="pd_set_gog_sync">Sincronitza les partides amb GOG</string>
     <string name="pd_set_backup">Fes còpia de les partides amb el telèfon</string>
     <string name="pd_set_backup_meta">Les teves partides i la configuració van a la còpia de seguretat del telèfon, així un telèfon nou recupera les teves colònies. Sense dades del compte.</string>
     <string name="pd_set_backup_just_now">ara mateix</string>
@@ -776,10 +789,13 @@
     <string name="pd_c_delete_meta">Es mou a Còpies de seguretat, així la pots recuperar més endavant.</string>
     <string name="pd_c_deleted">Moguda a Còpies de seguretat</string>
     <string name="pd_c_delete_cloud_meta">Es mou a Còpies de seguretat en aquest telèfon. Si l\'elimines de tot arreu, també s\'esborra de Steam Cloud i el teu PC no la recuperarà.</string>
+    <string name="pd_c_delete_gog_meta">Es mou a Còpies de seguretat en aquest telèfon. Si l\'elimines de tot arreu, també s\'esborra de GOG i el teu PC no la recuperarà.</string>
     <string name="pd_c_delete_here">Només en aquest telèfon</string>
     <string name="pd_c_delete_everywhere">Elimina-la de tot arreu</string>
     <string name="pd_c_deleted_everywhere">Eliminada d\'aquí i de Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Eliminada d\'aquí i de GOG</string>
     <string name="pd_c_cloud_delete_failed">Moguda a Còpies de seguretat. No s\'ha pogut esborrar de Steam Cloud, així que pot tornar.</string>
+    <string name="pd_c_gog_delete_failed">Moguda a Còpies de seguretat. No s\'ha pogut esborrar de GOG, així que pot tornar.</string>
     <string name="pd_c_backed_up">Còpia feta</string>
     <string name="pd_c_no_backups">Encara no hi ha còpies de seguretat</string>
     <string name="pd_c_restored">Restaurada com a %1$s</string>
@@ -984,7 +1000,7 @@
     <string name="pd_perf_battery_head">Més temps de joc per càrrega</string>
     <string name="pd_perf_auto_head">Triat per a aquest telèfon</string>
     <string name="pd_perf_send">Envia als desenvolupadors</string>
-    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon, configuració canviada i registre del joc. Només els desenvolupadors ho veuen. Mantén premut per copiar-ho</string>
+    <string name="pd_perf_send_meta">Telèfon, fotogrames per segon, registre del joc, configuració i mods canviats. Només els desenvolupadors ho veuen. Mantén premut per copiar-ho</string>
     <string name="pd_perf_sending">Enviant…</string>
     <string name="pd_perf_sent">Enviat. Gràcies!</string>
     <string name="pd_perf_queued">Sense connexió. S\'enviarà quan tornis a estar en línia</string>
@@ -1123,16 +1139,26 @@
     <string name="pd_gog_opening">Obrint GOG…</string>
     <string name="pd_gog_offline">No s\'ha pogut contactar amb GOG. Comprova la connexió, torna enrere i prova-ho de nou.</string>
     <string name="pd_gog_private">Escrius la contrasenya a la pàgina de GOG; Rimverse no la veu mai.</string>
-    <string name="pd_gog_check">Torna a comprovar</string>
-    <string name="pd_gog_none">No hi ha RimWorld en aquest compte de GOG.</string>
-    <string name="pd_gog_game">El joc · %1$s</string>
-    <string name="pd_gog_expansion">Expansió · %1$s</string>
-    <string name="pd_gog_get">Obtén</string>
-    <string name="pd_gog_waiting">Esperant</string>
-    <string name="pd_gog_install">Instal·la</string>
-    <string name="pd_gog_add">Afegeix al joc</string>
-    <string name="pd_gog_needs_files">Els fitxers de GOG van a la carpeta Download, perquè els puguis conservar. Permet l\'accés a tots els fitxers i torna a tocar Obtén.</string>
-    <string name="pd_gog_dropped">La connexió s\'ha tallat. Toca Obtén per continuar on s\'havia aturat.</string>
+    <string name="pd_w_gog">Continua amb GOG</string>
+    <string name="pd_gog_note_auto">Inicia sessió una sola vegada. RimWorld i les teves expansions es baixen soles.</string>
+    <string name="pd_gog_other">Google, Discord o un altre compte</string>
+    <string name="pd_gog_browser">El teu compte de GOG està enllaçat amb Google, Discord, Steam o Xbox? Llavors inicia sessió a la pàgina de GOG al navegador. Després la pàgina pot quedar buida: toca «Torna a Rimverse» a baix.</string>
+    <string name="pd_gog_open_browser">Obre el navegador</string>
+    <string name="pd_gog_tab_back">Torna a Rimverse</string>
+    <string name="pd_gog_early_title">Encara no has iniciat sessió</string>
+    <string name="pd_gog_early">Primer acaba d\'iniciar sessió a la pàgina de GOG i després toca «Torna a Rimverse».</string>
+    <string name="pd_gog_refused">GOG no ha acceptat l\'inici de sessió. Torna-ho a provar.</string>
+    <string name="pd_gog_none_title">Aquí no hi ha RimWorld</string>
+    <string name="pd_gog_none_meta">Aquest compte de GOG no té RimWorld. Inicia sessió amb el compte amb què el vas comprar.</string>
+    <string name="pd_gog_other_account">Fes servir un altre compte</string>
+    <string name="pd_gog_wait">S\'espera la connexió</string>
+    <string name="pd_gog_expired">La sessió de GOG ha caducat. Torna a iniciar sessió i la baixada continuarà on es va aturar.</string>
+    <string name="pd_gog_stopped">Comprova la connexió i torna-ho a provar. La baixada continua on es va aturar.</string>
+    <string name="pd_set_gog">Compte de GOG</string>
+    <string name="pd_set_gog_out_title">Vols tancar la sessió de GOG?</string>
+    <string name="pd_set_gog_out_meta">El joc i les expansions es queden en aquest telèfon.</string>
+    <string name="pd_s_gog_meta">Baixa les expansions que hi has comprat</string>
+    <string name="pd_s_get_gog">A GOG</string>
     <string name="pd_s_retry">Torna-ho a provar</string>
     <string name="pd_s_done">A punt</string>
     <string name="pd_s_title">Botiga</string>
@@ -1315,6 +1341,9 @@
     <string name="pd_load_title">El joc no ha pogut acabar de carregar</string>
     <string name="pd_load_meta">Probablement un dels teus mods té un error que el joc no pot superar. Inicia una vegada només amb els mods bàsics. Després torna la teva llista de mods.</string>
     <string name="pd_load_core_meta">No hi havia cap dels teus mods activat, així que pot ser que un fitxer del joc estigui malmès. Reinstal·lar el joc ho pot arreglar.</string>
+    <string name="pd_need_one">%1$s necessita %2$s, que no està activat. Probablement és per això.</string>
+    <string name="pd_need_many">Alguns dels teus mods en necessiten d\'altres que no estan activats: %1$s. Probablement és per això.</string>
+    <string name="pd_need_on">Activa i juga</string>
     <string name="pd_light_start">Inici lleuger</string>
     <string name="pd_light_meta">S\'ha aturat dues vegades abans d\'estar a punt. Un inici lleuger fa servir només els mods bàsics i imatges més petites, només aquesta vegada. Després torna la teva llista de mods.</string>
     <string name="pd_light_mods_meta">L\'inici lleuger funciona, però amb els teus mods s\'ha tornat a aturar dues vegades. La llista de mods és massa per a aquest telèfon, o un dels mods espatlla el joc.</string>
@@ -1376,13 +1405,17 @@
     <string name="pd_set_share_results">Comparteix com funciona el joc</string>
     <string name="pd_set_share_results_meta">Model del telèfon, fotogrames per segon, ús de memòria, fallades, temps de joc, mods del Workshop, temps de càrrega i passos de la configuració. Sense noms.</string>
     <string name="pd_dr_ask_title">Vols compartir com funciona al teu telèfon?</string>
-    <string name="pd_dr_ask_meta">Ens ajuda, a nosaltres i a altres jugadors, a saber quins telèfons mouen bé el joc. Després d\'una partida, comparteix el model, el xip, la memòria i la versió d\'Android d\'aquest telèfon, i com ha anat el joc: fotogrames per segon, ús de memòria, temps de joc, fallades, mida de la colònia i quins mods del Workshop estaven activats. També comparteix els temps de càrrega i els passos de la configuració d\'un joc, amb el que ha trigat cada un i els errors. Sense noms ni comptes. Ho pots desactivar a la Configuració.</string>
+    <string name="pd_dr_ask_meta">Ens ajuda, a nosaltres i a altres jugadors, a saber quins telèfons mouen bé el joc. Després d\'una partida, comparteix el model, el xip, la memòria i la versió d\'Android d\'aquest telèfon, i com ha anat el joc: fotogrames per segon, ús de memòria, temps de joc, fallades, mida de la colònia, temperatura de la bateria, amb què jugues i quins mods del Workshop estaven activats. També comparteix els temps de càrrega i els passos de la configuració d\'un joc, amb el que ha trigat cada un i els errors. Sense noms ni comptes. Ho pots desactivar a la Configuració.</string>
     <string name="pd_dr_ask_yes">Comparteix</string>
     <string name="pd_slow_title">Va lent? Prova el mode Bateria</string>
     <string name="pd_slow_meta">La teva última partida va fer una mitjana de %1$d fps i va baixar fins a %2$d. El mode Bateria limita el joc a 30 fps i suavitza els efectes de vidre, cosa que el fa més estable a la majoria de telèfons. Ho pots canviar quan vulguis a Configuració, a Rendiment.</string>
     <string name="pd_slow_meta_avg">La teva última partida va fer una mitjana de %1$d fps. El mode Bateria limita el joc a 30 fps i suavitza els efectes de vidre, cosa que el fa més estable a la majoria de telèfons. Ho pots canviar quan vulguis a Configuració, a Rendiment.</string>
     <string name="pd_slow_yes">Canvia a Bateria</string>
     <string name="pd_slow_done">El mode Bateria s\'activa a partir de la pròxima partida</string>
+    <string name="pd_faster_title">El teu telèfon pot donar més</string>
+    <string name="pd_faster_meta">La teva última partida s\'ha mantingut a 30 fps sense esforç. El mode Equilibrat arriba a 60 fps, amb un moviment més fluid, i gasta més bateria. Si el telèfon no pot seguir el ritme, el joc torna sol a Bateria.</string>
+    <string name="pd_faster_yes">Canvia a Equilibrat</string>
+    <string name="pd_faster_done">El mode Equilibrat s\'activa a partir de la pròxima partida</string>
     <string name="pd_bw_title">Et donem la benvinguda a la beta!</string>
     <string name="pd_bw_meta">Les teves partides ens ajuden a fer que Rimverse vagi fluid a tots els telèfons. Compartir com funciona està activat.</string>
     <string name="pd_bw_game">Com funciona</string>
@@ -1416,8 +1449,11 @@
     <string name="pd_stop_small_meta">Pots fer-ho tot més gran a la configuració de Mobile UI: Aspecte > Mida de la interfície.</string>
     <string name="pd_stop_lost_meta">Què buscaves? Una o dues frases ajuden molt.</string>
     <string name="pd_crash_send">Envia què ha passat</string>
-    <string name="pd_crash_send_meta">El registre del joc, els detalls de la fallada i la configuració canviada van al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_crash_send_meta">El registre del joc, els detalls de la fallada, la configuració i els mods canviats van al nostre Discord; els registres complets, només als desenvolupadors</string>
+    <string name="pd_crash_send_meta_app">Els detalls de la fallada, la configuració i els mods canviats van al nostre Discord; els registres complets, només als desenvolupadors</string>
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>
+    <string name="pd_page_broke">Aquesta pàgina no s\'ha pogut obrir</string>
+    <string name="pd_page_broke_meta">La resta de l\'app continua funcionant.</string>
     <string name="pd_set_phone_votes">Vots de telèfons als mods</string>
     <string name="pd_set_app_shortcuts">Dreceres de la icona de l\'aplicació</string>
     <string name="pd_sc_continue">Continua</string>
@@ -1605,7 +1641,27 @@
     <string name="pd_s_version">Versió %1$s</string>
     <string name="pd_s_version_old">Feta per a %1$s. Torna-la a afegir des d\'un ZIP per a %2$s</string>
     <string name="pd_mm_meta">La llista de mods d\'una partida els ha activat. El joc se\'ls salta fins que siguin aquí.</string>
-    <string name="pd_mm_more">%1$s i %2$d més</string>
+    <string name="pd_mp_title">Perfils de mods</string>
+    <string name="pd_mp_meta">Cada perfil recorda quins mods i expansions estan activats i el seu ordre. Les teves carpetes es queden com estan.</string>
+    <string name="pd_mp_one">Perfil de mods</string>
+    <string name="pd_mp_changed">canviat</string>
+    <string name="pd_mp_order">ordre canviat</string>
+    <string name="pd_mp_unsaved">Sense desar</string>
+    <string name="pd_mp_save_new">Desa com a perfil de mods nou</string>
+    <string name="pd_mp_new">Perfil de mods nou</string>
+    <string name="pd_mp_rename">Canvia el nom del perfil de mods</string>
+    <string name="pd_mp_name_hint">Nom del perfil de mods</string>
+    <string name="pd_mp_name_meta">Desa els mods que ara estan activats, en el seu ordre.</string>
+    <string name="pd_mp_default">Perfil de mods %1$d</string>
+    <string name="pd_mp_ask">Vols desar els canvis a «%1$s»?</string>
+    <string name="pd_mp_ask_meta">Els seus mods o el seu ordre han canviat des que el vas desar.</string>
+    <string name="pd_mp_dont_save">No desis</string>
+    <string name="pd_mp_switched">Ara fas servir «%1$s»</string>
+    <string name="pd_mp_delete">Elimina el perfil de mods</string>
+    <string name="pd_mp_delete_title">Vols eliminar «%1$s»?</string>
+    <string name="pd_mp_delete_meta">Només s\'elimina el perfil. Els teus mods es queden com estan.</string>
+    <string name="pd_mp_missing_meta">Aquest perfil de mods els té activats. El joc se\'ls salta fins que siguin aquí.</string>
+    <string name="pd_mm_more">%1$s i\u00A0%2$d\u00A0més</string>
     <string name="pd_mm_dlc">%1$s (expansió)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Baixa\'l</item>
@@ -1738,6 +1794,7 @@
     <string name="pd_th_mood_content">Content</string>
     <string name="pd_th_mood_missed">T\'ha trobat a faltar</string>
     <string name="pd_th_news_sync">Partides sincronitzades amb Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Partides sincronitzades amb GOG</string>
     <string name="pd_th_news_update">Actualització a punt</string>
     <string name="pd_th_news_day">%1$s: ha arribat al dia %2$d</string>
     <string name="pd_th_hi_nap">Zzz… ah, hola. Només descansava la banya.</string>
@@ -1815,6 +1872,20 @@
     <string name="pd_rpi_last_game">Última partida</string>
     <string name="pd_rpi_last_game_val">Fotogrames per segon, memòria i les últimes pantalles</string>
     <string name="pd_rpi_changed">Configuració que has canviat</string>
+    <string name="pd_mh_title">Historial de mods</string>
+    <string name="pd_mh_meta">Quan envies un informe, també hi van les dues últimes setmanes.</string>
+    <string name="pd_mh_empty">Encara no hi ha res. A partir d\'ara, cada mod que afegeixis, eliminis o actualitzis apareixerà aquí amb el seu dia.</string>
+    <string name="pd_mh_added">Afegit</string>
+    <string name="pd_mh_added_n">Afegits</string>
+    <string name="pd_mh_removed">Eliminat</string>
+    <string name="pd_mh_removed_n">Eliminats</string>
+    <string name="pd_mh_updated">Actualitzat</string>
+    <string name="pd_mh_updated_n">Actualitzats</string>
+    <string name="pd_mh_on">Activat</string>
+    <string name="pd_mh_on_n">Activats</string>
+    <string name="pd_mh_off">Desactivat</string>
+    <string name="pd_mh_off_n">Desactivats</string>
+    <string name="pd_rpi_mod_history">Mods canviats fa poc</string>
     <string name="pd_perf_try">Prova millores de velocitat noves</string>
     <string name="pd_perf_try_meta">Una partida sí i una no van sense, per poder comparar.</string>
     <string name="pd_wd_title">Suggereix una paraula millor</string>

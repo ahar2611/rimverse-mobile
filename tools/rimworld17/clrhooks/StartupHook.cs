@@ -11,6 +11,7 @@
 //  - WaylithClr.IsolatedLoadsResolveByName / LaxAssemblyBinding: a mod assembly loaded from bytes
 //    sits in a load context of its own and does not see other mods' assemblies; a reference is
 //    answered with an already loaded assembly of the same simple name, whatever its version.
+//  - Harmony looks through every library for each patch it finds again; see HarmonyLookups.cs.
 //  - WaylithClr.LaxPrivateFieldNames: see LaxFieldNames.cs (Harmony's field lookups).
 //  - DynamicMethods made with Mono-era attributes (Private | Static): see LaxDynamicMethods.cs.
 //  - WaylithClr.LaxCallvirt: a transpiler's callvirt on a static method runs as a call; see LaxCallvirt.cs.
@@ -26,6 +27,8 @@
 //    SkipGpuBenchmark.cs.
 //  - The menu's big picture is drawn while the game loads, not before; see LateMenuPicture.cs.
 //  - A loading that a mod broke ends on a card of the launcher instead of a dead main menu; see LoadWatch.cs.
+//  - WaylithClr.JitNoInlinePatchableIntoDynamicMethods: small methods that mods change are never built
+//    into other code; see SmallMethods.cs.
 //  - Not a WaylithClr switch: PerfProbe.cs logs frame hitches with the GC and JIT work around them.
 using System;
 using System.Collections.Generic;
@@ -53,6 +56,7 @@ internal static class StartupHook
     public static void Initialize()
     {
         redirects = ParseRedirects(ReadRedirects());
+        SmallMethods.Start(Log);
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
         foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) TryBindPlacing(a);
@@ -344,6 +348,7 @@ internal static class StartupHook
         Assembly a = args.LoadedAssembly;
         if (a.IsDynamic) return;
         string name = a.GetName().Name;
+        try { SmallMethods.Loaded(a, name); } catch { }
         if (!placingBound && (name == "RimWorld" || name == "Assembly-CSharp")) TryBindPlacing(a);
         if (name == "Assembly-CSharp")
         {
@@ -367,6 +372,7 @@ internal static class StartupHook
         // WaylithClr.LaxPrivateFieldNames: Harmony finds framework fields by their Mono names too.
         if (name == "0Harmony")
         {
+            RimDroidHarmonyLookups.Install(a, Log);
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidLaxDynamicMethods.Install(a, Log);
             RimDroidLaxCallvirt.Install(a, Log);

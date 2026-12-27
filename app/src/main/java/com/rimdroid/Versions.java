@@ -22,6 +22,13 @@ public final class Versions {
         return 0;
     }
 
+    /** Both 1.7, whatever comes after it: a game is never offered the next one's builds. */
+    public static boolean sameMajor(String a, String b) {
+        if (a == null || b == null) return false;
+        String[] x = a.split("\\."), y = b.split("\\.");
+        return x.length >= 2 && y.length >= 2 && x[0].equals(y[0]) && x[1].equals(y[1]);
+    }
+
     private static long num(String s) {
         try { return Long.parseLong(s.replaceAll("[^0-9].*$", "")); } catch (Exception e) { return 0; }
     }

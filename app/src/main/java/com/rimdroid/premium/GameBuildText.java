@@ -37,9 +37,11 @@ final class GameBuildText {
     /**
      * Settings, under the installed version: "Up to date · tested with Rimverse", "1.7.5030 ready ·
      * tested with Rimverse", "1.7.5031 beta ready · not tested yet", "Up to date · Steam's 1.7.5031 not
-     * tested yet", or for a game newer than the tested one "Newer than the tested 1.7.5028".
+     * tested yet", or for a game newer than the tested one "Newer than the tested 1.7.5028". What Steam has is no
+     * matter for a game that is updated from GOG.
      */
-    static String settingsState(Context c, GameBuilds.Snapshot s, String installed, GameBuilds.Build offered) {
+    static String settingsState(Context c, GameBuilds.Snapshot s, String installed, GameBuilds.Build offered,
+                                      boolean gog) {
         if (offered != null) {
             boolean beta = offered != s.tested;
             return c.getString(beta ? R.string.pd_gb_state_beta : R.string.pd_gb_state_ready, name(c, offered));
@@ -47,7 +49,7 @@ final class GameBuildText {
         if (installed == null) return c.getString(R.string.pd_gb_tested, name(c, s.tested));
         if (s.tested.version != null && GameBuilds.compare(installed, s.tested.version) > 0)
             return c.getString(R.string.pd_gb_state_newer, s.tested.version);
-        boolean steamAhead = s.steam != null && s.steam.build > s.tested.build;
+        boolean steamAhead = !gog && s.steam != null && s.steam.build > s.tested.build;
         return steamAhead
                 ? c.getString(R.string.pd_gb_state_steam_ahead, s.steam.version != null ? s.steam.version : c.getString(R.string.pd_gb_build, s.steam.build))
                 : c.getString(R.string.pd_gb_state_current);

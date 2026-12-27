@@ -232,17 +232,18 @@ public class CloudSavesFragment extends Fragment {
     /** Copy one downloaded save into place. Passing {@code state} records that this name now holds
      *  exactly what the cloud holds — the fact a later deletion here is judged against. */
     private void copyInto(File src, File dest, int[] tally, com.rimdroid.CloudSyncState state) {
-        try (java.io.FileInputStream in = new java.io.FileInputStream(src);
-             java.io.FileOutputStream out = new java.io.FileOutputStream(dest)) {
-            byte[] buf = new byte[1 << 16];
-            int n;
-            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-            dest.setLastModified(src.lastModified());   // keep the cloud's date, for later comparisons
+        // Under another name first: on a full disk the save that is there stays whole.
+        File part = new File(dest.getPath() + ".rdtmp");
+        try {
+            java.nio.file.Files.copy(src.toPath(), part.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            part.setLastModified(src.lastModified());   // keep the cloud's date, for later comparisons
+            if (!part.renameTo(dest)) throw new java.io.IOException("can't be put in place");
             tally[0]++;
             appendLog(getString(R.string.cloud_saves_log_placed, dest.getName()));
             if (state != null) state.remember(dest.getName(), SteamCloudSpike.sha1Hex(dest));
             src.delete();
         } catch (Throwable t) {
+            part.delete();
             appendLog("FAILED " + dest.getName() + ": " + t);
         }
     }

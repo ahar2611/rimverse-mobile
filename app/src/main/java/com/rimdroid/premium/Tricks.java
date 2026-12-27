@@ -48,6 +48,17 @@ public final class Tricks {
     /** Closing the .NET heap's holes after loads and in the background (clrhooks/HeapTidy.cs). */
     public static final String HEAP_TIDY = "heaptidy";
 
+    /** Giving memory back while the player is in another app (clrhooks/AwayMemory.cs). */
+    public static final String AWAY_MEMORY = "awaymemory";
+
+    /** .NET's lists of every type's members, let go after a load (clrhooks/MemberLists.cs). */
+    public static final String MEMBER_LISTS = "memberlists";
+
+    /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
+
+    /** The preset moved down, or Balanced suggested, by how this phone's games ran ({@link AutoPreset}). */
+    public static final String AUTO_PRESET = "autopreset";
+
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
     static {
@@ -59,6 +70,9 @@ public final class Tricks {
         ENV.put(SOUNDS, "RIMVERSE_MAPPED_SOUNDS");
         ENV.put(POOLS, "RIMVERSE_POOL_GROW");
         ENV.put(HEAP_TIDY, "RIMVERSE_HEAP_TIDY");
+        ENV.put(AWAY_MEMORY, "RIMVERSE_AWAY_MEMORY");
+        ENV.put(MEMBER_LISTS, "RIMVERSE_MEMBER_LISTS");
+        ENV.put(AUTO_PRESET, "RIMVERSE_AUTO_PRESET");   // read by nobody: the launcher asks isOff
     }
 
     private Tricks() {}

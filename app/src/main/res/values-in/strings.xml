@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Masuk ke GOG</string>
     <string name="gog_login_note">Masuk dengan email dan kata sandi GOG kamu. Masuk lewat akun tertaut tidak bisa diselesaikan di dalam aplikasi. Kalau biasanya kamu masuk dengan cara itu, buat dulu kata sandi GOG: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Penafian</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile tidak pernah melihat kata sandimu; kamu mengetiknya di halaman GOG sendiri. Token akses hanya ada di memori dan hilang saat aplikasi ditutup; cookie masuk tetap di penyimpanan pribadi aplikasi ini supaya kamu tidak ditanya setiap kali, dan keluar akan menghapus keduanya.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile tidak pernah melihat kata sandimu; kamu mengetiknya di halaman GOG sendiri. Sesi masukmu disimpan terenkripsi di penyimpanan pribadi aplikasi ini supaya kamu tidak ditanya setiap kali, dan keluar akan menghapusnya.</string>
     <string name="gog_login_finishing">Menyelesaikan proses masuk…</string>
     <string name="gog_login_ok">Sudah masuk ke GOG</string>
     <string name="gog_login_failed">Gagal masuk: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (terima)</item>
         <item>B — Escape (kembali)</item>
-        <item>X — Tab (menu arsitek)</item>
+        <item>X — Bangun (tahan: perintah)</item>
         <item>Y — Spasi (jeda)</item>
         <item>LB — Perkecil</item>
         <item>RB — Perbesar</item>
-        <item>Select — Escape (kembali)</item>
+        <item>Select — Siaga</item>
         <item>Start — Escape (kembali)</item>
-        <item>L3 — Q (putar)</item>
+        <item>L3 — Surat terbaru</item>
         <item>R3 — Shift (pilih banyak)</item>
     </string-array>
     <string name="engine_label">Mesin</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta game siap</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Build terbaru dari Steam, belum diuji dengan Rimverse. Kamu mendapatkannya lebih dulu karena Dapatkan pembaruan beta aktif. Beberapa ratus MB, lebih banyak dengan ekspansi.</string>
+    <string name="pd_gu_meta_beta_gog">Build terbaru dari GOG, belum diuji dengan Rimverse. Kamu mendapatkannya lebih dulu karena Dapatkan pembaruan beta aktif. Beberapa ratus MB, lebih banyak dengan ekspansi.</string>
     <string name="pd_gu_beta_note">Kalau ada yang rusak, laporkan lewat Setelan. Yang lain tetap di %1$s sampai pemain beta memastikan versi ini aman.</string>
     <string name="pd_gu_pill_progress">Memperbarui RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Memasang RimWorld</string>
@@ -638,6 +639,7 @@
     <string name="pd_c_title">Koloni</string>
     <string name="pd_c_synced">tersinkron %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (salinan Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (salinan GOG)</string>
     <string name="pd_c_kept_phone">%1$s (salinan ponsel ini)</string>
     <string name="pd_c_kept_mods">%1$s (sebelum mod berubah)</string>
     <string name="pd_start_saves">Mengambil simpananmu</string>
@@ -651,10 +653,21 @@
     <string name="pd_start_very_first">Pertama kali, ini bisa memakan waktu beberapa menit.</string>
     <string name="pd_cloud_pulling">Mengambil simpanan terbarumu dari Steam Cloud…</string>
     <string name="pd_cloud_rejected">Masuk ke Steam lagi supaya simpananmu tetap tersinkron</string>
+    <string name="pd_cloud_gog_rejected">Masuk ke GOG lagi supaya simpananmu tetap tersinkron</string>
+    <string name="pd_cloud_gog_pushed">Simpanan dikirim ke GOG</string>
+    <string name="pd_sync_ask_title">Mainkan koloni PC-mu di sini juga?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
+    <string name="pd_sync_ask_gog">Simpanan cloud GOG menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
+    <string name="pd_sync_ask_yes">Sinkronkan</string>
+    <string name="pd_cloud_gog_pulling">Mengambil simpanan terbarumu dari GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sinkronkan simpanan dengan Steam Cloud</string>
+    <string name="pd_set_play_time">Hitung waktu bermain di Steam</string>
+    <string name="pd_set_play_time_meta">Teman melihat kamu online dan sedang bermain, meski kamu tak terlihat di PC</string>
+    <string name="pd_set_play_time_sign_in">Masuk ke Steam agar terhitung</string>
+    <string name="pd_set_gog_sync">Sinkronkan simpanan dengan GOG</string>
     <string name="pd_set_backup">Cadangkan simpanan bersama ponselmu</string>
     <string name="pd_set_backup_meta">Simpanan dan setelanmu ikut dalam cadangan ponsel, jadi kolonimu kembali di ponsel baru. Tanpa data akun.</string>
     <string name="pd_set_backup_just_now">baru saja</string>
@@ -793,10 +806,13 @@
     <string name="pd_c_delete_meta">Simpanan pindah ke Cadangan, jadi nanti bisa kamu kembalikan.</string>
     <string name="pd_c_deleted">Dipindahkan ke Cadangan</string>
     <string name="pd_c_delete_cloud_meta">Simpanan pindah ke Cadangan di ponsel ini. Menghapusnya di semua tempat juga menghapusnya dari Steam Cloud, jadi PC kamu tidak akan mendapatkannya lagi.</string>
+    <string name="pd_c_delete_gog_meta">Simpanan pindah ke Cadangan di ponsel ini. Menghapusnya di semua tempat juga menghapusnya dari GOG, jadi PC kamu tidak akan mendapatkannya lagi.</string>
     <string name="pd_c_delete_here">Hanya di ponsel ini</string>
     <string name="pd_c_delete_everywhere">Hapus di semua tempat</string>
     <string name="pd_c_deleted_everywhere">Dihapus di sini dan dari Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Dihapus di sini dan dari GOG</string>
     <string name="pd_c_cloud_delete_failed">Dipindahkan ke Cadangan. Simpanan tidak bisa dihapus dari Steam Cloud, jadi mungkin muncul lagi.</string>
+    <string name="pd_c_gog_delete_failed">Dipindahkan ke Cadangan. Simpanan tidak bisa dihapus dari GOG, jadi mungkin muncul lagi.</string>
     <string name="pd_c_backed_up">Dicadangkan</string>
     <string name="pd_c_no_backups">Belum ada cadangan</string>
     <string name="pd_c_restored">Dipulihkan sebagai %1$s</string>
@@ -993,7 +1009,7 @@
     <string name="pd_perf_battery_head">Waktu main terlama per pengisian daya</string>
     <string name="pd_perf_auto_head">Dipilih untuk ponsel ini</string>
     <string name="pd_perf_send">Kirim ke pengembang</string>
-    <string name="pd_perf_send_meta">Ponsel, frame rate, setelan yang diubah, dan log game. Hanya pengembang yang melihatnya. Tahan untuk menyalin saja</string>
+    <string name="pd_perf_send_meta">Ponsel, frame rate, log game, serta setelan dan mod yang diubah. Hanya pengembang yang melihatnya. Tahan untuk menyalin saja</string>
     <string name="pd_perf_sending">Mengirim…</string>
     <string name="pd_perf_sent">Terkirim. Terima kasih!</string>
     <string name="pd_perf_queued">Tidak ada koneksi. Akan dikirim saat kamu online lagi</string>
@@ -1129,16 +1145,26 @@
     <string name="pd_gog_opening">Membuka GOG…</string>
     <string name="pd_gog_offline">GOG tidak bisa dihubungi. Periksa koneksimu, lalu kembali dan coba lagi.</string>
     <string name="pd_gog_private">Kamu mengetik kata sandi di halaman GOG sendiri; Rimverse tidak pernah melihatnya.</string>
-    <string name="pd_gog_check">Periksa lagi</string>
-    <string name="pd_gog_none">Tidak ada RimWorld di akun GOG ini.</string>
-    <string name="pd_gog_game">Game · %1$s</string>
-    <string name="pd_gog_expansion">Ekspansi · %1$s</string>
-    <string name="pd_gog_get">Ambil</string>
-    <string name="pd_gog_waiting">Menunggu</string>
-    <string name="pd_gog_install">Pasang</string>
-    <string name="pd_gog_add">Tambahkan ke game</string>
-    <string name="pd_gog_needs_files">File GOG masuk ke folder Download, jadi kamu bisa menyimpannya. Izinkan akses ke semua file, lalu ketuk Ambil lagi.</string>
-    <string name="pd_gog_dropped">Koneksi terputus. Ketuk Ambil untuk melanjutkan dari tempat berhentinya.</string>
+    <string name="pd_w_gog">Lanjut dengan GOG</string>
+    <string name="pd_gog_note_auto">Masuk sekali saja. RimWorld dan ekspansimu lalu terunduh sendiri.</string>
+    <string name="pd_gog_other">Google, Discord, atau akun lain</string>
+    <string name="pd_gog_browser">Akun GOG kamu tertaut ke Google, Discord, Steam, atau Xbox? Kalau begitu, masuk di halaman GOG lewat browsermu. Setelah itu halamannya bisa kosong: ketuk “Kembali ke Rimverse” di bawah.</string>
+    <string name="pd_gog_open_browser">Buka browser</string>
+    <string name="pd_gog_tab_back">Kembali ke Rimverse</string>
+    <string name="pd_gog_early_title">Belum masuk</string>
+    <string name="pd_gog_early">Selesaikan dulu proses masuk di halaman GOG, lalu ketuk “Kembali ke Rimverse”.</string>
+    <string name="pd_gog_refused">GOG tidak menerima proses masuk ini. Coba lagi.</string>
+    <string name="pd_gog_none_title">Tidak ada RimWorld di sini</string>
+    <string name="pd_gog_none_meta">Akun GOG ini tidak punya RimWorld. Masuk dengan akun yang kamu pakai untuk membelinya.</string>
+    <string name="pd_gog_other_account">Pakai akun lain</string>
+    <string name="pd_gog_wait">Menunggu koneksi</string>
+    <string name="pd_gog_expired">Sesi GOG kamu kedaluwarsa. Masuk lagi, dan unduhan lanjut dari tempat terakhir.</string>
+    <string name="pd_gog_stopped">Periksa koneksimu dan coba lagi. Unduhan lanjut dari tempat terakhir.</string>
+    <string name="pd_set_gog">Akun GOG</string>
+    <string name="pd_set_gog_out_title">Keluar dari GOG?</string>
+    <string name="pd_set_gog_out_meta">Game dan ekspansimu tetap ada di ponsel ini.</string>
+    <string name="pd_s_gog_meta">Unduh ekspansi yang kamu beli di sana</string>
+    <string name="pd_s_get_gog">Di GOG</string>
     <string name="pd_s_retry">Coba lagi</string>
     <string name="pd_s_done">Siap</string>
     <string name="pd_s_title">Toko</string>
@@ -1318,6 +1344,9 @@
     <string name="pd_load_title">Game tidak selesai memuat</string>
     <string name="pd_load_meta">Salah satu modmu mungkin punya kesalahan yang tidak bisa dilewati game. Mulai sekali hanya dengan mod inti. Daftar modmu kembali setelahnya.</string>
     <string name="pd_load_core_meta">Tidak ada modmu yang aktif, jadi mungkin salah satu file game rusak. Memasang ulang game bisa memperbaikinya.</string>
+    <string name="pd_need_one">%1$s membutuhkan %2$s, yang tidak aktif. Mungkin itu penyebabnya.</string>
+    <string name="pd_need_many">Beberapa modmu membutuhkan mod lain yang tidak aktif: %1$s. Mungkin itu penyebabnya.</string>
+    <string name="pd_need_on">Aktifkan dan main</string>
     <string name="pd_light_start">Mulai ringan</string>
     <string name="pd_light_meta">Game dua kali berhenti sebelum siap. Mulai ringan hanya memakai mod inti dan gambar lebih kecil, kali ini saja. Daftar modmu kembali setelahnya.</string>
     <string name="pd_light_mods_meta">Mulai ringan berhasil, tapi dengan modmu sendiri game berhenti dua kali lagi. Daftar modnya terlalu berat untuk ponsel ini, atau salah satu mod merusak game.</string>
@@ -1379,13 +1408,17 @@
     <string name="pd_set_share_results">Bagikan bagaimana game berjalan</string>
     <string name="pd_set_share_results_meta">Model ponsel, frame rate, pemakaian memori, crash, waktu bermain, mod Workshop, waktu memuat, dan langkah penyiapan. Tanpa nama.</string>
     <string name="pd_dr_ask_title">Bagikan bagaimana game berjalan di ponselmu?</string>
-    <string name="pd_dr_ask_meta">Ini membantu kami dan pemain lain mengetahui ponsel mana yang menjalankan game dengan baik. Setelah bermain, yang dibagikan adalah model, chip, memori, dan versi Android ponsel ini, serta bagaimana game berjalan: frame rate, pemakaian memori, waktu bermain, crash, ukuran koloni, dan mod Workshop yang aktif. Dibagikan juga waktu memuat dan langkah-langkah menyiapkan game, dengan lama setiap langkah dan kesalahannya. Tanpa nama atau akun. Kamu bisa mematikannya di Setelan.</string>
+    <string name="pd_dr_ask_meta">Ini membantu kami dan pemain lain mengetahui ponsel mana yang menjalankan game dengan baik. Setelah bermain, yang dibagikan adalah model, chip, memori, dan versi Android ponsel ini, serta bagaimana game berjalan: frame rate, pemakaian memori, waktu bermain, crash, ukuran koloni, suhu baterai, cara kamu mengendalikan game, dan mod Workshop yang aktif. Dibagikan juga waktu memuat dan langkah-langkah menyiapkan game, dengan lama setiap langkah dan kesalahannya. Tanpa nama atau akun. Kamu bisa mematikannya di Setelan.</string>
     <string name="pd_dr_ask_yes">Bagikan</string>
     <string name="pd_slow_title">Terasa lambat? Coba mode Hemat baterai</string>
     <string name="pd_slow_meta">Game terakhirmu rata-rata %1$d fps dan turun sampai %2$d. Mode Hemat baterai membatasi game di 30 fps dan mengurangi efek kaca, sehingga lebih stabil di kebanyakan ponsel. Kamu bisa mengubahnya kapan saja di Setelan, bagian Performa.</string>
     <string name="pd_slow_meta_avg">Game terakhirmu rata-rata %1$d fps. Mode Hemat baterai membatasi game di 30 fps dan mengurangi efek kaca, sehingga lebih stabil di kebanyakan ponsel. Kamu bisa mengubahnya kapan saja di Setelan, bagian Performa.</string>
     <string name="pd_slow_yes">Ganti ke Hemat baterai</string>
     <string name="pd_slow_done">Mode Hemat baterai aktif mulai dari game berikutnya</string>
+    <string name="pd_faster_title">Ponselmu bisa lebih dari ini</string>
+    <string name="pd_faster_meta">Game terakhirmu bertahan di 30 fps dengan mudah. Seimbang bisa sampai 60 fps sehingga lebih mulus, dan memakai lebih banyak baterai. Kalau ponselmu tidak sanggup, game kembali sendiri ke Hemat baterai.</string>
+    <string name="pd_faster_yes">Ganti ke Seimbang</string>
+    <string name="pd_faster_done">Mode Seimbang aktif mulai dari game berikutnya</string>
     <string name="pd_bw_title">Selamat datang di beta!</string>
     <string name="pd_bw_meta">Permainanmu membantu kami membuat Rimverse mulus di setiap ponsel. Berbagi info tentang jalannya game sudah aktif.</string>
     <string name="pd_bw_game">Jalannya game</string>
@@ -1419,8 +1452,11 @@
     <string name="pd_stop_small_meta">Kamu bisa memperbesar semuanya di setelan Mobile UI: Penampilan > Ukuran antarmuka.</string>
     <string name="pd_stop_lost_meta">Apa yang kamu cari? Satu atau dua kalimat sangat membantu.</string>
     <string name="pd_crash_send">Kirim apa yang terjadi</string>
-    <string name="pd_crash_send_meta">Log game, rincian crash, dan setelan yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
+    <string name="pd_crash_send_meta">Log game, rincian crash, serta setelan dan mod yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
+    <string name="pd_crash_send_meta_app">Rincian crash serta setelan dan mod yang diubah masuk ke Discord kami, log lengkap hanya untuk pengembang</string>
     <string name="pd_crash_sent">Crash terkirim. Terima kasih!</string>
+    <string name="pd_page_broke">Halaman ini tidak bisa dibuka</string>
+    <string name="pd_page_broke_meta">Bagian lain aplikasi tetap berfungsi.</string>
     <string name="pd_set_phone_votes">Suara ponsel untuk mod</string>
     <string name="pd_set_app_shortcuts">Pintasan ikon aplikasi</string>
     <string name="pd_sc_continue">Lanjutkan</string>
@@ -1602,7 +1638,27 @@
     <string name="pd_s_version">Versi %1$s</string>
     <string name="pd_s_version_old">Dibuat untuk %1$s. Tambahkan lagi dari ZIP untuk %2$s</string>
     <string name="pd_mm_meta">Daftar mod dari sebuah simpanan mengaktifkannya. Game melewatinya sampai modnya ada di sini.</string>
-    <string name="pd_mm_more">%1$s dan %2$d lainnya</string>
+    <string name="pd_mp_title">Preset mod</string>
+    <string name="pd_mp_meta">Tiap preset mengingat mod dan ekspansi mana yang aktif, beserta urutannya. Foldermu tetap seperti semula.</string>
+    <string name="pd_mp_one">Preset mod</string>
+    <string name="pd_mp_changed">berubah</string>
+    <string name="pd_mp_order">urutan berubah</string>
+    <string name="pd_mp_unsaved">Belum disimpan</string>
+    <string name="pd_mp_save_new">Simpan sebagai preset mod baru</string>
+    <string name="pd_mp_new">Preset mod baru</string>
+    <string name="pd_mp_rename">Ganti nama preset mod</string>
+    <string name="pd_mp_name_hint">Nama preset mod</string>
+    <string name="pd_mp_name_meta">Ini menyimpan mod yang sedang aktif, sesuai urutannya.</string>
+    <string name="pd_mp_default">Preset mod %1$d</string>
+    <string name="pd_mp_ask">Simpan perubahan ke \"%1$s\"?</string>
+    <string name="pd_mp_ask_meta">Mod atau urutannya berubah sejak kamu menyimpannya.</string>
+    <string name="pd_mp_dont_save">Jangan simpan</string>
+    <string name="pd_mp_switched">Beralih ke \"%1$s\"</string>
+    <string name="pd_mp_delete">Hapus preset mod</string>
+    <string name="pd_mp_delete_title">Hapus \"%1$s\"?</string>
+    <string name="pd_mp_delete_meta">Hanya presetnya yang dihapus. Modmu tetap seperti semula.</string>
+    <string name="pd_mp_missing_meta">Preset mod ini mengaktifkannya. Game melewatinya sampai modnya ada di sini.</string>
+    <string name="pd_mm_more">%1$s dan\u00A0%2$d\u00A0lainnya</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="other">Unduh %1$d mod</item>
@@ -1725,6 +1781,7 @@
     <string name="pd_th_mood_content">Puas</string>
     <string name="pd_th_mood_missed">Kangen kamu</string>
     <string name="pd_th_news_sync">Simpanan tersinkron dengan Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Simpanan tersinkron dengan GOG</string>
     <string name="pd_th_news_update">Pembaruan siap</string>
     <string name="pd_th_news_day">%1$s mencapai hari ke-%2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, hai. Cuma mengistirahatkan tandukku.</string>
@@ -1770,6 +1827,20 @@
     <string name="pd_rpi_last_game">Game terakhir</string>
     <string name="pd_rpi_last_game_val">Frame rate, memori, dan layar terakhir</string>
     <string name="pd_rpi_changed">Setelan yang kamu ubah</string>
+    <string name="pd_mh_title">Riwayat mod</string>
+    <string name="pd_mh_meta">Saat kamu mengirim laporan, dua minggu terakhir ikut terkirim.</string>
+    <string name="pd_mh_empty">Belum ada apa-apa. Mulai sekarang, setiap mod yang kamu tambahkan, hapus, atau perbarui tercatat di sini beserta harinya.</string>
+    <string name="pd_mh_added">Ditambahkan</string>
+    <string name="pd_mh_added_n">Ditambahkan</string>
+    <string name="pd_mh_removed">Dihapus</string>
+    <string name="pd_mh_removed_n">Dihapus</string>
+    <string name="pd_mh_updated">Diperbarui</string>
+    <string name="pd_mh_updated_n">Diperbarui</string>
+    <string name="pd_mh_on">Diaktifkan</string>
+    <string name="pd_mh_on_n">Diaktifkan</string>
+    <string name="pd_mh_off">Dinonaktifkan</string>
+    <string name="pd_mh_off_n">Dinonaktifkan</string>
+    <string name="pd_rpi_mod_history">Mod yang baru saja berubah</string>
     <string name="pd_perf_try">Coba percepatan baru</string>
     <string name="pd_perf_try_meta">Setiap game kedua berjalan tanpanya, supaya kami bisa membandingkan.</string>
     <string name="pd_wd_title">Usulkan kata yang lebih baik</string>

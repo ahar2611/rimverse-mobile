@@ -246,7 +246,7 @@
     <string name="nav_gog_login">GOG にサインイン</string>
     <string name="gog_login_note">GOG のメールアドレスとパスワードでサインインしてください。連携アカウントでのサインインはアプリ内では完了しません — 普段そうしている場合は、先に GOG のパスワードを設定してください: gog.com → サインイン → パスワードのリセット。</string>
     <string name="gog_disclaimer_title">注意事項</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile がパスワードを見ることはありません — GOG 自身のページで入力します。アクセストークンはメモリ内にだけ保持され、アプリを閉じると消えます。サインイン用の Cookie は毎回聞かれないようこのアプリの非公開ストレージに残り、サインアウトすると両方消去されます。</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile がパスワードを見ることはありません — GOG 自身のページで入力します。サインインは毎回聞かれないよう、暗号化してこのアプリの非公開ストレージに保存され、サインアウトすると削除されます。</string>
     <string name="gog_login_finishing">サインインを完了中…</string>
     <string name="gog_login_ok">GOG にサインインしました</string>
     <string name="gog_login_failed">サインインに失敗しました: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (決定)</item>
         <item>B — Esc (戻る)</item>
-        <item>X — Tab (建築メニュー)</item>
+        <item>X — 建築 (長押し: 命令)</item>
         <item>Y — Space (一時停止)</item>
         <item>LB — ズームアウト</item>
         <item>RB — ズームイン</item>
-        <item>Select — Esc (戻る)</item>
+        <item>Select — 徴兵</item>
         <item>Start — Esc (戻る)</item>
-        <item>L3 — Q (回転)</item>
+        <item>L3 — 最新の手紙</item>
         <item>R3 — Shift (複数選択)</item>
     </string-array>
     <string name="engine_label">エンジン</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">ゲームのベータの準備完了</string>
     <string name="pd_gu_title_beta">RimWorld %1$s ベータ</string>
     <string name="pd_gu_meta_beta">Steam の最新ビルドで、まだ Rimverse ではテストしていません。「ベータ版の更新を受け取る」がオンなので先行して届きます。数百 MB、拡張版があればさらに増えます。</string>
+    <string name="pd_gu_meta_beta_gog">GOG の最新ビルドで、まだ Rimverse ではテストしていません。「ベータ版の更新を受け取る」がオンなので先行して届きます。数百 MB、拡張版があればさらに増えます。</string>
     <string name="pd_gu_beta_note">問題が起きたら設定から報告してください。他のプレイヤーは、ベータ参加者がこのビルドを確認するまで %1$s のままです。</string>
     <string name="pd_gu_pill_progress">RimWorld を更新中 · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld を配置中</string>
@@ -618,14 +619,26 @@
     <string name="pd_c_title">コロニー</string>
     <string name="pd_c_synced">%1$s に同期</string>
     <string name="pd_c_kept_cloud">%1$s (Steam クラウドのコピー)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG のコピー)</string>
     <string name="pd_c_kept_phone">%1$s (このスマホのコピー)</string>
     <string name="pd_c_kept_mods">%1$s (Mod 変更前)</string>
     <string name="pd_cloud_pulling">Steam クラウドから最新のセーブを取得中…</string>
     <string name="pd_cloud_rejected">セーブの同期を続けるには、Steam にもう一度サインインしてください</string>
+    <string name="pd_cloud_gog_rejected">セーブの同期を続けるには、GOG にもう一度サインインしてください</string>
+    <string name="pd_cloud_gog_pushed">セーブを GOG に送信しました</string>
+    <string name="pd_sync_ask_title">PC のコロニーをここでもプレイしますか？</string>
+    <string name="pd_sync_ask_steam">Steam クラウドが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
+    <string name="pd_sync_ask_gog">GOG のクラウドセーブが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
+    <string name="pd_sync_ask_yes">同期する</string>
+    <string name="pd_cloud_gog_pulling">GOG から最新のセーブを取得中…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d 件のセーブを Steam クラウドに送信しました</item>
     </plurals>
     <string name="pd_set_cloud_sync">Steam クラウドとセーブを同期</string>
+    <string name="pd_set_play_time">Steam にプレイ時間を記録</string>
+    <string name="pd_set_play_time_meta">PCでオフライン表示にしていても、フレンドにはオンラインでプレイ中と表示されます</string>
+    <string name="pd_set_play_time_sign_in">記録するには Steam にサインインしてください</string>
+    <string name="pd_set_gog_sync">GOG とセーブを同期</string>
     <string name="pd_set_backup">スマホのバックアップにセーブを含める</string>
     <string name="pd_set_backup_meta">セーブと設定がスマホのバックアップに含まれるので、新しいスマホでもコロニーが戻ります。アカウント情報は含みません。</string>
     <string name="pd_set_backup_just_now">たった今</string>
@@ -763,10 +776,13 @@
     <string name="pd_c_delete_meta">バックアップに移動するので、後で戻せます。</string>
     <string name="pd_c_deleted">バックアップに移動しました</string>
     <string name="pd_c_delete_cloud_meta">このスマホのバックアップに移動します。すべてから削除すると Steam クラウドからも消えるので、PC に戻ってくることはありません。</string>
+    <string name="pd_c_delete_gog_meta">このスマホのバックアップに移動します。すべてから削除すると GOG からも消えるので、PC に戻ってくることはありません。</string>
     <string name="pd_c_delete_here">このスマホだけ</string>
     <string name="pd_c_delete_everywhere">すべてから削除</string>
     <string name="pd_c_deleted_everywhere">ここと Steam クラウドから削除しました</string>
+    <string name="pd_c_deleted_gog">ここと GOG から削除しました</string>
     <string name="pd_c_cloud_delete_failed">バックアップに移動しました。Steam クラウドからは削除できなかったので、また戻ってくることがあります。</string>
+    <string name="pd_c_gog_delete_failed">バックアップに移動しました。GOG からは削除できなかったので、また戻ってくることがあります。</string>
     <string name="pd_c_backed_up">バックアップしました</string>
     <string name="pd_c_no_backups">まだバックアップがありません</string>
     <string name="pd_c_restored">%1$s として復元しました</string>
@@ -963,7 +979,7 @@
     <string name="pd_perf_battery_head">1 回の充電で最も長く遊べる</string>
     <string name="pd_perf_auto_head">このスマホ向けに選択</string>
     <string name="pd_perf_send">開発者に送信</string>
-    <string name="pd_perf_send_meta">スマホ、フレームレート、変更した設定、ゲームのログ。見られるのは開発者だけです。長押しでコピー</string>
+    <string name="pd_perf_send_meta">スマホ、フレームレート、変更した設定と Mod、ゲームのログ。見られるのは開発者だけです。長押しでコピー</string>
     <string name="pd_perf_sending">送信中…</string>
     <string name="pd_perf_sent">送信しました。ありがとう!</string>
     <string name="pd_perf_queued">接続がありません。オンラインに戻ったら送信します</string>
@@ -1099,16 +1115,26 @@
     <string name="pd_gog_opening">GOG を開いています…</string>
     <string name="pd_gog_offline">GOG に接続できませんでした。接続を確認してから、戻ってもう一度お試しください。</string>
     <string name="pd_gog_private">パスワードは GOG 自身のページで入力します。Rimverse が見ることはありません。</string>
-    <string name="pd_gog_check">もう一度確認</string>
-    <string name="pd_gog_none">この GOG アカウントに RimWorld はありません。</string>
-    <string name="pd_gog_game">ゲーム本体 · %1$s</string>
-    <string name="pd_gog_expansion">拡張版 · %1$s</string>
-    <string name="pd_gog_get">入手</string>
-    <string name="pd_gog_waiting">待機中</string>
-    <string name="pd_gog_install">インストール</string>
-    <string name="pd_gog_add">ゲームに追加</string>
-    <string name="pd_gog_needs_files">GOG のファイルは保管できるよう Download フォルダーに保存されます。すべてのファイルへのアクセスを許可してから、もう一度「入手」をタップしてください。</string>
-    <string name="pd_gog_dropped">接続が切れました。「入手」をタップすると止まったところから続けます。</string>
+    <string name="pd_w_gog">GOG で続ける</string>
+    <string name="pd_gog_note_auto">一度サインインすれば、RimWorld と拡張パックが自動でダウンロードされます。</string>
+    <string name="pd_gog_other">Google、Discord などのアカウント</string>
+    <string name="pd_gog_browser">GOG アカウントを Google、Discord、Steam、Xbox と連携していますか? その場合はブラウザーで GOG のページからサインインしてください。その後ページが空白のままになることがあります。下の「Rimverse に戻る」をタップしてください。</string>
+    <string name="pd_gog_open_browser">ブラウザーを開く</string>
+    <string name="pd_gog_tab_back">Rimverse に戻る</string>
+    <string name="pd_gog_early_title">まだサインインしていません</string>
+    <string name="pd_gog_early">先に GOG のページでサインインを済ませてから、「Rimverse に戻る」をタップしてください。</string>
+    <string name="pd_gog_refused">GOG がサインインを受け付けませんでした。もう一度お試しください。</string>
+    <string name="pd_gog_none_title">RimWorld がありません</string>
+    <string name="pd_gog_none_meta">この GOG アカウントには RimWorld がありません。購入したアカウントでサインインしてください。</string>
+    <string name="pd_gog_other_account">別のアカウントを使う</string>
+    <string name="pd_gog_wait">接続を待っています</string>
+    <string name="pd_gog_expired">GOG のサインインの期限が切れました。もう一度サインインすると、ダウンロードは止まったところから続きます。</string>
+    <string name="pd_gog_stopped">接続を確認して、もう一度お試しください。ダウンロードは止まったところから続きます。</string>
+    <string name="pd_set_gog">GOG アカウント</string>
+    <string name="pd_set_gog_out_title">GOG からサインアウトしますか?</string>
+    <string name="pd_set_gog_out_meta">ゲームと拡張パックはこのスマホに残ります。</string>
+    <string name="pd_s_gog_meta">GOG で購入した拡張パックをダウンロード</string>
+    <string name="pd_s_get_gog">GOG で見る</string>
     <string name="pd_s_retry">再試行</string>
     <string name="pd_s_done">準備完了</string>
     <string name="pd_s_title">ストア</string>
@@ -1288,6 +1314,9 @@
     <string name="pd_load_title">ゲームの読み込みを最後まで終えられませんでした</string>
     <string name="pd_load_meta">おそらく、どれかの Mod にゲームが先に進めないエラーがあります。一度だけ基本の Mod のみで起動してください。そのあと自分の Mod リストに戻ります。</string>
     <string name="pd_load_core_meta">自分の Mod はどれもオンではなかったので、ゲーム本体のファイルが壊れているかもしれません。ゲームを再インストールすると直ることがあります。</string>
+    <string name="pd_need_one">%1$s には %2$s が必要ですが、オンになっていません。おそらくそれが原因です。</string>
+    <string name="pd_need_many">オンになっていない Mod を必要とする Mod があります: %1$s。おそらくそれが原因です。</string>
+    <string name="pd_need_on">オンにしてプレイ</string>
     <string name="pd_light_start">軽く起動する</string>
     <string name="pd_light_meta">準備ができる前に 2 回止まりました。軽い起動では、今回だけ基本の Mod と小さめの画像だけを使います。そのあと自分の Mod リストに戻ります。</string>
     <string name="pd_light_mods_meta">軽い起動はできますが、自分の Mod ではまた 2 回止まりました。Mod リストがこのスマホには重すぎるか、どれかの Mod がゲームを壊しています。</string>
@@ -1349,13 +1378,17 @@
     <string name="pd_set_share_results">ゲームの動作状況を共有</string>
     <string name="pd_set_share_results_meta">機種、フレームレート、メモリ使用量、クラッシュ、プレイ時間、Workshop の Mod、読み込み時間、セットアップの手順。名前は含みません。</string>
     <string name="pd_dr_ask_title">このスマホでの動作状況を共有しますか?</string>
-    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、オンだった Workshop の Mod）を共有します。読み込み時間と、ゲームのセットアップの各手順にかかった時間やエラーも共有します。名前やアカウントは含みません。設定でオフにできます。</string>
+    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、バッテリーの温度、操作方法、オンだった Workshop の Mod）を共有します。読み込み時間と、ゲームのセットアップの各手順にかかった時間やエラーも共有します。名前やアカウントは含みません。設定でオフにできます。</string>
     <string name="pd_dr_ask_yes">共有する</string>
     <string name="pd_slow_title">動きが重い?バッテリーモードを試してください</string>
     <string name="pd_slow_meta">前回のプレイは平均 %1$d fps で、%2$d まで落ちました。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
     <string name="pd_slow_meta_avg">前回のプレイは平均 %1$d fps でした。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
     <string name="pd_slow_yes">バッテリーに切り替える</string>
     <string name="pd_slow_done">次のプレイからバッテリーモードがオンです</string>
+    <string name="pd_faster_title">このスマホならもっと動かせます</string>
+    <string name="pd_faster_meta">前回のプレイは余裕をもって 30 fps を保ちました。バランスは最大 60 fps でよりなめらかに動き、バッテリーの消費は増えます。スマホが追いつかないときは、自動でバッテリーに戻ります。</string>
+    <string name="pd_faster_yes">バランスに切り替える</string>
+    <string name="pd_faster_done">次のプレイからバランスがオンです</string>
     <string name="pd_bw_title">ベータへようこそ!</string>
     <string name="pd_bw_meta">あなたのプレイが、どのスマホでも Rimverse をなめらかにする助けになります。動作状況の共有はオンです。</string>
     <string name="pd_bw_game">動作状況</string>
@@ -1389,8 +1422,11 @@
     <string name="pd_stop_small_meta">Mobile UI の設定で全体を大きくできます: 外観 > UIサイズ。</string>
     <string name="pd_stop_lost_meta">何を探していましたか？1、2 行でも大いに役立ちます。</string>
     <string name="pd_crash_send">何が起きたかを送信</string>
-    <string name="pd_crash_send_meta">ゲームのログ、クラッシュの詳細、変更した設定は Discord に公開され、完全なログは開発者だけに届きます</string>
+    <string name="pd_crash_send_meta">ゲームのログ、クラッシュの詳細、変更した設定と Mod は Discord に公開され、完全なログは開発者だけに届きます</string>
+    <string name="pd_crash_send_meta_app">クラッシュの詳細、変更した設定と Mod は Discord に公開され、完全なログは開発者だけに届きます</string>
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
+    <string name="pd_page_broke">このページを開けませんでした</string>
+    <string name="pd_page_broke_meta">アプリのほかの部分は使えます。</string>
     <string name="pd_set_phone_votes">Mod のスマホ評価</string>
     <string name="pd_set_app_shortcuts">アプリアイコンのショートカット</string>
     <string name="pd_sc_continue">続ける</string>
@@ -1566,7 +1602,27 @@
     <string name="pd_s_version">バージョン %1$s</string>
     <string name="pd_s_version_old">%1$s 向けです。%2$s 向けの ZIP からもう一度追加してください</string>
     <string name="pd_mm_meta">セーブの Mod リストでオンになりました。ここに入るまでゲームはそれらを飛ばします。</string>
-    <string name="pd_mm_more">%1$s ほか %2$d 個</string>
+    <string name="pd_mp_title">Mod プリセット</string>
+    <string name="pd_mp_meta">オンになっている Mod と拡張版、その順番を覚えます。フォルダーはそのままです。</string>
+    <string name="pd_mp_one">Mod プリセット</string>
+    <string name="pd_mp_changed">変更あり</string>
+    <string name="pd_mp_order">順番の変更あり</string>
+    <string name="pd_mp_unsaved">未保存</string>
+    <string name="pd_mp_save_new">新しい Mod プリセットとして保存</string>
+    <string name="pd_mp_new">新しい Mod プリセット</string>
+    <string name="pd_mp_rename">Mod プリセットの名前を変更</string>
+    <string name="pd_mp_name_hint">Mod プリセットの名前</string>
+    <string name="pd_mp_name_meta">今オンになっている Mod を、その順番のまま保存します。</string>
+    <string name="pd_mp_default">Mod プリセット %1$d</string>
+    <string name="pd_mp_ask">「%1$s」に変更を保存しますか?</string>
+    <string name="pd_mp_ask_meta">保存したあとで、Mod またはその順番が変わりました。</string>
+    <string name="pd_mp_dont_save">保存しない</string>
+    <string name="pd_mp_switched">「%1$s」に切り替えました</string>
+    <string name="pd_mp_delete">Mod プリセットを削除</string>
+    <string name="pd_mp_delete_title">「%1$s」を削除しますか?</string>
+    <string name="pd_mp_delete_meta">消えるのは Mod プリセットだけです。Mod はそのまま残ります。</string>
+    <string name="pd_mp_missing_meta">この Mod プリセットではオンになっています。ここに入るまでゲームはそれらを飛ばします。</string>
+    <string name="pd_mm_more">%1$s ほか\u00A0%2$d\u00A0個</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="other">%1$d 個の Mod をダウンロード</item>
@@ -1689,6 +1745,7 @@
     <string name="pd_th_mood_content">まんぞく</string>
     <string name="pd_th_mood_missed">さみしかった</string>
     <string name="pd_th_news_sync">セーブを Steam クラウドと同期しました</string>
+    <string name="pd_th_news_sync_gog">セーブを GOG と同期しました</string>
     <string name="pd_th_news_update">更新の準備完了</string>
     <string name="pd_th_news_day">%1$s が %2$d 日目を迎えました</string>
     <string name="pd_th_hi_nap">zzz… あ、やあ。ちょっと角を休めてたんだ。</string>
@@ -1766,6 +1823,20 @@
     <string name="pd_rpi_last_game">前回のゲーム</string>
     <string name="pd_rpi_last_game_val">フレームレート、メモリ、直前の画面</string>
     <string name="pd_rpi_changed">変更した設定</string>
+    <string name="pd_mh_title">Mod の履歴</string>
+    <string name="pd_mh_meta">レポートを送ると、直近 2 週間分も一緒に送られます。</string>
+    <string name="pd_mh_empty">まだ何もありません。これから追加、削除、更新した Mod が、日付ごとにここに並びます。</string>
+    <string name="pd_mh_added">追加</string>
+    <string name="pd_mh_added_n">追加</string>
+    <string name="pd_mh_removed">削除</string>
+    <string name="pd_mh_removed_n">削除</string>
+    <string name="pd_mh_updated">更新</string>
+    <string name="pd_mh_updated_n">更新</string>
+    <string name="pd_mh_on">オンに変更</string>
+    <string name="pd_mh_on_n">オンに変更</string>
+    <string name="pd_mh_off">オフに変更</string>
+    <string name="pd_mh_off_n">オフに変更</string>
+    <string name="pd_rpi_mod_history">最近変わった Mod</string>
     <string name="pd_perf_try">新しい高速化を試す</string>
     <string name="pd_perf_try_meta">比べられるように、1回おきにオフで動きます。</string>
     <string name="pd_wd_title">もっといい言葉を提案</string>
