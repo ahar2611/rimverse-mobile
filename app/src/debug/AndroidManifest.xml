@@ -4,7 +4,7 @@
      during the RimWorld 1.6 X11/Vulkan bring-up. Release builds keep it unexported. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <application>
+    <application android:networkSecurityConfig="@xml/debug_network">
         <activity
             android:name=".GameActivity"
             android:exported="true"

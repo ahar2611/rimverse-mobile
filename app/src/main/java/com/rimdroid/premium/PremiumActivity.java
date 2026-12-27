@@ -30,8 +30,11 @@ import com.rimdroid.R;
 import com.rimdroid.game.DotnetEngine;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.game.SafeStart;
+import com.rimdroid.mods.ModList;
+import com.rimdroid.mods.UnmetNeeds;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * The premium launcher's Home: the colony to continue, over the picked world's planet, and one Play button
@@ -383,6 +386,7 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(this::askSaveSync, 1000);
             ui.postDelayed(this::offerNewCopy, 1100);
             ui.postDelayed(() -> askPlayedMods(false), 1200);
             ui.postDelayed(this::offerLanguagePack, 1300);
@@ -399,6 +403,9 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
+            // Before Continue picks one: a save put back only after Play would be passed over, and then overwritten.
+            GameInstance home = HomeModel.homeInstance();
+            if (home != null && !InstanceShortcuts.isGameRunning(getApplicationContext())) WholeSave.putBack(SaveFiles.savesDir(home));
             HomeModel m = HomeModel.load();
             // A language picked in the game is the launcher's too; Android reopens the screens in it.
             com.rimdroid.game.GameLanguage.syncFromGame(getApplicationContext(), m.instance);
@@ -417,6 +424,8 @@ public class PremiumActivity extends AppCompatActivity {
                 else showPage(page);
                 liftBlack();
                 pushAfterGame();
+                firstSync();
+                updateAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
                     if (updates != null && AppUpdate.known() != null) updates.openSheet();
@@ -606,6 +615,7 @@ public class PremiumActivity extends AppCompatActivity {
         boolean moving = !target.equals(page) && hasWindowFocus();
         boolean wasHome = PAGE_HOME.equals(page);
         page = target;
+        LauncherCrash.page = target;
         selectNav(moving);
         boolean home = PAGE_HOME.equals(target);
         int homeVis = home ? View.VISIBLE : View.GONE;
@@ -640,16 +650,55 @@ public class PremiumActivity extends AppCompatActivity {
             return;
         }
         View content;
-        switch (target) {
-            case PAGE_COLONIES: colonies = new ColoniesPage(this); content = colonies.build(); break;
-            case PAGE_MODS: mods = new ModsPage(this); content = mods.build(); break;
-            case PAGE_STORE: content = new StorePage(this).build(); break;
-            case PAGE_STORAGE: content = new StoragePage(this).build(); break;
-            default: content = new SettingsPage(this).build(); break;
+        try {
+            LauncherCrash.pretend(this, target);
+            switch (target) {
+                case PAGE_COLONIES: colonies = new ColoniesPage(this); content = colonies.build(); break;
+                case PAGE_MODS: mods = new ModsPage(this); content = mods.build(); break;
+                case PAGE_STORE: content = new StorePage(this).build(); break;
+                case PAGE_STORAGE: content = new StoragePage(this).build(); break;
+                default: content = new SettingsPage(this).build(); break;
+            }
+        } catch (RuntimeException | Error e) {   // one page's fault never closes the app
+            content = brokenPage(e);
         }
         holder.addView(content, new android.widget.FrameLayout.LayoutParams(-1, -1));
         holder.setVisibility(View.VISIBLE);
         arrive(content, moving);
+    }
+
+    private static String pageOffered;
+
+    /** What stands in for a page that failed, with the offer to send why. */
+    private View brokenPage(Throwable why) {
+        colonies = null;
+        mods = null;
+        android.util.Log.e("RimDroid/LauncherCrash", "the page " + page + " failed", why);
+        LauncherCrash crash = LauncherCrash.of(why);
+        // Offered once: "Try again" and coming back to the app build the page again.
+        if (!crash.summary.equals(pageOffered)) {
+            pageOffered = crash.summary;
+            ui.post(() -> { if (!isFinishing()) showLauncherCrash(crash, instance()); });
+        }
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER);
+        TextView t = PdUi.text(this, getString(R.string.pd_page_broke), 16, 700, PdUi.TEXT);
+        t.setGravity(android.view.Gravity.CENTER);
+        box.addView(t);
+        TextView again = PdUi.ghostButton(this, getString(R.string.pd_s_retry), v -> showPage(page));
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-2, dp(44));
+        lp.topMargin = dp(16);
+        box.addView(again, lp);
+        return box;
+    }
+
+    /** The Mods page failed after it was built (its list is read and shown a moment later): the same stand-in. */
+    void pageFailed(ModsPage failed, Throwable why) {
+        if (isFinishing() || mods != failed) return;   // the player is on another page by now
+        android.widget.FrameLayout holder = findViewById(R.id.pd_page);
+        holder.removeAllViews();
+        holder.addView(brokenPage(why), new android.widget.FrameLayout.LayoutParams(-1, -1));
     }
 
     // ---- what the pages use ----
@@ -770,6 +819,31 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                     r -> { if (r.getResultCode() == RESULT_FIRST_USER) reportProblem(); });
 
+    /** What the player was about to do when the sign-in turned out to be missing. */
+    private Runnable afterGog;
+
+    /** GOG's sign-in page from here (Store, Settings): the page it was opened from shows what is new after it. */
+    private final androidx.activity.result.ActivityResultLauncher<Intent> gogPage =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), r -> {
+                Runnable then = afterGog;
+                afterGog = null;
+                if (r.getResultCode() != RESULT_OK) return;
+                say(getString(R.string.gog_login_ok), Haptics.SUCCESS);
+                showPage(page);
+                if (then != null) new Thread(() -> {
+                    com.rimdroid.GogApi.readNewest(this);   // signing out forgot it, and it says what there is to do
+                    runOnUiThread(() -> { if (!isDestroyed()) then.run(); });
+                }, "rd-gog-newest").start();
+            });
+
+    void openGogSignIn() { openGogSignIn(null); }
+
+    /** {@code then} goes on once they are signed in. */
+    void openGogSignIn(Runnable then) {
+        afterGog = then;
+        gogPage.launch(new Intent(this, GogActivity.class));
+    }
+
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
     void openReportForm(String area) { openReportForm(area, null); }
 
@@ -839,9 +913,13 @@ public class PremiumActivity extends AppCompatActivity {
 
     void repairGame() {
         if (InstanceShortcuts.isGameRunning(this)) { say(getString(R.string.pd_gu_close_game), Haptics.WARNING); return; }
-        if (!SteamAccount.isSignedIn(this)) { say(getString(R.string.pd_gu_signed_out), Haptics.WARNING); return; }
-        // About 1 GB comes down before anything is replaced: say so now, not halfway through.
         GameInstance gi = homeInstance();
+        if (GameUpdate.needsGog(this, gi)) { openGogSignIn(this::repairGame); return; }
+        if (!SteamAccount.isSignedIn(this) && !GameUpdate.fromGog(this, gi)) {
+            say(getString(R.string.pd_gu_signed_out), Haptics.WARNING);
+            return;
+        }
+        // About 1 GB comes down before anything is replaced: say so now, not halfway through.
         long free = gi == null ? -1 : new File(gi.getGamePath()).getUsableSpace();
         if (free >= 0 && free < REPAIR_ROOM) {
             say(getString(R.string.pd_gu_no_room, android.text.format.Formatter.formatShortFileSize(this, free)), Haptics.WARNING);
@@ -854,7 +932,7 @@ public class PremiumActivity extends AppCompatActivity {
                 say(getString(R.string.pd_gu_notif));
             } else {
                 // No build list yet (offline since install) or the sign-in can't be read: never silent.
-                say(getString(R.string.pd_gu_cant_start), Haptics.ERROR);
+                say(getString(GameUpdate.fromGog(this, gi) ? R.string.pd_gog_offline : R.string.pd_gu_cant_start), Haptics.ERROR);
             }
         });
     }
@@ -899,7 +977,7 @@ public class PremiumActivity extends AppCompatActivity {
             File dest = null;
             try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
                 if (in != null) dest = SaveFiles.importFrom(gi, in, name);
-            } catch (Exception ignored) { }
+            } catch (Exception e) { android.util.Log.w("RimDroid", "importing a save: " + e.getClass().getSimpleName()); }
             File done = dest;
             ui.post(() -> {
                 say(getString(done != null ? R.string.pd_c_imported : R.string.pd_c_failed),
@@ -929,7 +1007,7 @@ public class PremiumActivity extends AppCompatActivity {
             try (java.io.InputStream in = new java.io.FileInputStream(src);
                  java.io.OutputStream out = com.rimdroid.UriFiles.openReplace(getContentResolver(), uri)) {
                 if (out != null) { SaveFiles.pipe(in, out); ok = true; }
-            } catch (Exception ignored) { }
+            } catch (Exception e) { android.util.Log.w("RimDroid", "exporting a save: " + e.getClass().getSimpleName()); }
             boolean done = ok;
             ui.post(() -> say(getString(done ? R.string.pd_c_exported : R.string.pd_c_failed),
                     done ? Haptics.SUCCESS : Haptics.ERROR));
@@ -1070,16 +1148,28 @@ public class PremiumActivity extends AppCompatActivity {
         int bottom = info.getBottom();
         int widthSpec = View.MeasureSpec.makeMeasureSpec(info.getWidth(), View.MeasureSpec.EXACTLY);
         int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-        float size = sp;
         for (int lines = 2; lines >= 1; lines--) {
             title.setMaxLines(lines);
-            for (size = sp; size >= 26; size -= 2) {
+            for (float size = sp; size >= 26; size -= 2) {
                 title.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
                 info.measure(widthSpec, heightSpec);
-                if (bottom - info.getMeasuredHeight() >= clear) return;
+                if (bottom - info.getMeasuredHeight() < clear) continue;
+                if (lines == 1) oneLine(title, size);
+                return;
             }
         }
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        oneLine(title, 26);
+    }
+
+    /** On its one line the title gets smaller before it loses its end. */
+    private static void oneLine(TextView title, float sp) {
+        int avail = title.getWidth() - title.getPaddingLeft() - title.getPaddingRight();
+        String text = title.getText().toString();
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        while (sp > 16 && title.getPaint().measureText(text) > avail) {
+            sp -= 2;
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        }
     }
 
     private static StringBuilder sep(StringBuilder sb) {
@@ -1321,7 +1411,12 @@ public class PremiumActivity extends AppCompatActivity {
             startActivity(i);
             return;
         }
+        if (!GameUpdate.get().gameMayStart()) {   // a RimWorld update goes in right now
+            say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+            return;
+        }
         launching = true;
+        int turn = CloudSync.gameStarts();   // the sync after the last game ends now, if it still runs
         boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
         // Play turns into the start's progress pill; the game's cover carries on from it.
         morph = PlayMorph.start(this, cloud);
@@ -1331,16 +1426,19 @@ public class PremiumActivity extends AppCompatActivity {
         if (cloud) {
             // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
             // for them (SavesGate) before it first reads the saves folder, under the start cover.
-            // If Steam stops answering for 15 s (or after 3 minutes in all), play what is here.
-            SavesGate.open(app);
+            // If a cloud stops answering for 15 s (or after 85 s in all), play what is here: the mod waits up to
+            // 90 s. A save put in place after that would lie under a colony that is already being played from
+            // the old one, and the next save would go over it. The sync after the game brings the rest.
+            int gate = SavesGate.open(app);
+            if (!InstanceShortcuts.isGameRunning(app)) WholeSave.putBack(SaveFiles.savesDir(gi));
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {
                 try {
-                    CloudSync.Result r = CloudSync.pull(app, gi, 15_000, 180_000);
-                    if (r.rejected) ui.post(() -> say(getString(R.string.pd_cloud_rejected), Haptics.WARNING));
+                    CloudSync.Result r = CloudSync.pull(app, gi, turn, 15_000, 85_000);
+                    if (r.rejected || r.gogRejected) ui.post(() -> say(getString(r.rejected ? R.string.pd_cloud_rejected : R.string.pd_cloud_gog_rejected), Haptics.WARNING));
                 } finally {
-                    SavesGate.close(app);
+                    SavesGate.close(app, gate);
                 }
             }, "rd-cloud-pull");
             pull.start();
@@ -1365,6 +1463,7 @@ public class PremiumActivity extends AppCompatActivity {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                 try { if (cloudSaves != null) cloudSaves.join(); } catch (InterruptedException e) { return; }
                 SaveBeforeMods.starting(app, gi);
+                ModHistory.look(gi);
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
@@ -1384,6 +1483,14 @@ public class PremiumActivity extends AppCompatActivity {
                 // happens unseen, and the game's cover comes up out of the black (StartCover).
                 dipToBlack(() -> {
                     if (isFinishing()) return;
+                    // Asked again: away and back since the tap, or a long wait, may have let an update in.
+                    if (!GameUpdate.get().gameMayStart()) {
+                        launching = false;
+                        if (morph != null) { morph.undo(); morph = null; }
+                        liftBlack();
+                        say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+                        return;
+                    }
                     CrashWatch.started(app, gi);
                     fromGame = true;
                     startActivity(game);
@@ -1518,6 +1625,11 @@ public class PremiumActivity extends AppCompatActivity {
             int next = DeviceResults.afterGame(app, gi);
             if (next == DeviceResults.NOTHING && DeviceResults.whyLeft()) next = DeviceResults.ASK_WHY_LEFT;
             if (crash == null || gi == null || !crash.instance.equals(gi.getName())) {
+                LauncherCrash own = LauncherCrash.waiting(app);
+                if (own != null) {
+                    onLiveScreen(a -> a.showLauncherCrash(own, gi));
+                    return;
+                }
                 if (gi != null && CrashWatch.takeLightTell()) {
                     onLiveScreen(a -> a.lightWorked(gi));
                     return;
@@ -1527,11 +1639,13 @@ public class PremiumActivity extends AppCompatActivity {
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
                 else if (next == DeviceResults.ASK_WHY_LEFT) onLiveScreen(a -> a.askWhyLeft(gi));
+                else if (AutoPreset.offerDue(app)) onLiveScreen(PremiumActivity::suggestBalanced);
                 else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
-            onLiveScreen(a -> a.showCrashSheet(crash, autosave, gi));
+            List<UnmetNeeds.Need> needs = crash.cause == CrashWatch.Cause.LOADING ? CrashWatch.needs(gi) : java.util.Collections.emptyList();
+            onLiveScreen(a -> a.showCrashSheet(crash, autosave, gi, needs));
         }, "rd-crash-check").start();
     }
 
@@ -1675,8 +1789,42 @@ public class PremiumActivity extends AppCompatActivity {
                     // What waited for this goes now, if sharing stayed on: a result, the steps of the setup.
                     SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
+                    ui.postDelayed(this::askSaveSync, 700);
                 })
                 .show();
+    }
+
+    /** Just signed in to Steam or GOG: keep the saves the same as on the PC? Once, on whichever page is open. */
+    private void askSaveSync() {
+        SaveSyncAsk.Cloud cloud = quiet() ? SaveSyncAsk.next(this) : null;
+        if (cloud == null) return;   // nothing to ask, or next time
+        SaveSyncAsk.show(this, cloud, () -> {
+            if (PAGE_SETTINGS.equals(page)) showPageKeepingScroll();   // its switch is on now
+            firstSync();
+        });
+    }
+
+    /** They said yes to that: the PC's colonies come now and not only with the first Play. */
+    private void firstSync() {
+        SaveSyncAsk.Cloud cloud = SaveSyncAsk.first();
+        GameInstance gi = model == null ? null : model.instance;
+        if (cloud == null || gi == null || !gi.isInstalled() || isFinishing() || launching
+                || InstanceShortcuts.isGameRunning(this) || !CloudSync.enabled(this)) return;   // next time
+        SaveSyncAsk.firstDone();
+        say(getString(cloud == SaveSyncAsk.Cloud.STEAM ? R.string.pd_cloud_pulling : R.string.pd_cloud_gog_pulling));
+        android.content.Context app = getApplicationContext();
+        int turn = CloudSync.turn();   // a game that starts meanwhile ends this one and brings them itself
+        new Thread(() -> {
+            CloudSync.Result r = CloudSync.pull(app, gi, turn, 30_000, 15 * 60_000);
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
+                if (r.moved == 0 && r.removed == 0) return;
+                refreshHome();   // the newest colony may be the PC's
+                if (PAGE_COLONIES.equals(page)) showPage(page);
+            });
+        }, "rd-cloud-first").start();
     }
 
     /**
@@ -1719,6 +1867,22 @@ public class PremiumActivity extends AppCompatActivity {
         DeviceResults.slowTipShown(false);   // shown: not again for this game, even if the sheet is just closed
     }
 
+    /** The last game on Battery was easy for this phone (AutoPreset.offerDue): one tap goes up to Balanced. */
+    private void suggestBalanced() {
+        if (!PAGE_HOME.equals(page) || !quiet() || !AutoPreset.offerDue(this)) return;   // still due next time
+        boolean[] taken = { false };
+        new Sheet(this, getString(R.string.pd_faster_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_faster_meta))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .confirm(getString(R.string.pd_faster_yes), false, () -> {
+                    taken[0] = true;
+                    AutoPreset.offerTaken(this);
+                    say(getString(R.string.pd_faster_done), Haptics.SUCCESS);
+                })
+                .onClose(() -> AutoPreset.offerClosed(taken[0]))
+                .show();
+    }
+
     /**
      * After every 3 games of 5+ minutes: share how the game runs on this phone (D2)? Share (or the
      * Settings switch) ends the asking; Not now or closing the sheet asks again 3 games later.
@@ -1739,13 +1903,15 @@ public class PremiumActivity extends AppCompatActivity {
 
     private boolean crashSheet;
 
-    private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed) {
+    /** {@code needs}: after a start that could not finish loading, what the mods need and don't have. */
+    private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed, List<UnmetNeeds.Need> needs) {
         // Every rebuilt screen looks for a crash: one sheet on this one, and none after it was closed.
         if (crashSheet || CrashWatch.open() == null) return;
         crashSheet = true;
         // L16: a game the phone closed for memory says so, or players blame a mod for it.
         StringBuilder why = new StringBuilder();
-        for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
+        if (needs.isEmpty()) for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
+        else why.append(needsText(needs));
         Sheet sh = new Sheet(this, getString(crash.title())).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(why)
                 .wide()   // sideways a narrow card with large text was all message, the rows out of sight
@@ -1753,7 +1919,10 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
         boolean usual = crash.step == FailedStarts.Step.USUAL;
-        if (crash.cause == CrashWatch.Cause.LOADING) {
+        if (!needs.isEmpty()) {
+            offerNeeds(sh, crashed, needs, noMods);
+            offerSearch(sh, crashed);
+        } else if (crash.cause == CrashWatch.Cause.LOADING) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);   // the autosave needs the same mods to load
             offerSearch(sh, crashed);
         } else if (crash.cause == CrashWatch.Cause.LOADING_CORE) {
@@ -1810,19 +1979,104 @@ public class PremiumActivity extends AppCompatActivity {
             if (!send.isChecked() || gi == null) return;
             com.google.gson.JsonObject extra = new com.google.gson.JsonObject();
             extra.add("crash", CrashWatch.crashObject());
-            new Thread(() -> {
-                ReportSender.Outcome o = ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra);
-                // Said once the bot has it (or it waits for the network), on whichever screen is up.
-                if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
-                boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
-                onLiveScreen(a -> {
-                    if (sent) a.say(a.getString(R.string.pd_crash_sent)
-                            + (o.code != null ? "\n" + a.getString(R.string.pd_rb_code, o.code) : ""), Haptics.SUCCESS);
-                    else a.say(a.getString(R.string.pd_perf_queued));
-                });
-            }, "rd-crash-send").start();
+            new Thread(() -> crashSent(ReportSender.quick(app, gi, ReportSender.KIND_CRASH, extra)), "rd-crash-send").start();
         });
         sh.show();
+    }
+
+    /** Said once the bot has it (or it waits for the network), on whichever screen is up. */
+    private static void crashSent(ReportSender.Outcome o) {
+        if (o == null || o.kind == ReportSender.Outcome.Kind.REFUSED) return;
+        boolean sent = o.kind == ReportSender.Outcome.Kind.SENT;
+        onLiveScreen(a -> {
+            if (sent) a.say(a.getString(R.string.pd_crash_sent)
+                    + (o.code != null ? "\n" + a.getString(R.string.pd_rb_code, o.code) : ""), Haptics.SUCCESS);
+            else a.say(a.getString(R.string.pd_perf_queued));
+        });
+    }
+
+    /** The launcher itself crashed last time (not a game): the same card and switch, with nothing to restore. */
+    private void showLauncherCrash(LauncherCrash crash, GameInstance gi) {
+        if (crashSheet || !crash.open(this)) return;
+        crashSheet = true;
+        com.google.android.material.materialswitch.MaterialSwitch send = PdUi.toggle(this, LauncherCrash.sends());
+        send.setOnCheckedChangeListener((b, on) -> LauncherCrash.setSends(on));
+        android.widget.LinearLayout row = PdUi.row(this, getString(R.string.pd_crash_send), getString(R.string.pd_crash_send_meta_app), send);
+        row.setOnClickListener(v -> send.toggle());
+        android.content.Context app = getApplicationContext();
+        // After one page only, the app is still there: say so.
+        new Sheet(this, getString(crash.caught ? R.string.pd_page_broke : R.string.pd_crash_title))
+                .icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
+                .message(crash.caught ? getString(R.string.pd_page_broke_meta) : null)
+                .wide()
+                .content(row)
+                .ok(getString(R.string.pd_x_close), null)
+                .onClose(() -> {
+                    crashSheet = false;
+                    crash.answered(app);
+                    if (send.isChecked())
+                        new Thread(() -> crashSent(ReportSender.launcherCrash(app, gi, crash)), "rd-crash-send").start();
+                })
+                .show();
+    }
+
+    /** "This add-on needs that mod, which isn't on." With several needed mods: their names. */
+    private String needsText(List<UnmetNeeds.Need> needs) {
+        int n = needs.size(), shown = Math.min(3, n);
+        if (n == 1) return getString(R.string.pd_need_one, needs.get(0).by.name, needs.get(0).name());
+        List<String> names = new java.util.ArrayList<>();
+        for (UnmetNeeds.Need x : needs.subList(0, shown)) names.add(x.name());
+        String line = String.join(", ", names);
+        return getString(R.string.pd_need_many, n > shown ? getString(R.string.pd_mm_more, line, n - shown) : line);
+    }
+
+    /**
+     * The crash card's way to a mod that another one needs: on again and into the game when all are on the phone,
+     * else what is off goes on and the rest comes from the Workshop (one: its page there, which also says
+     * whether it is made for this RimWorld). The game's own expansions are bought, so for those only the Store helps.
+     */
+    private void offerNeeds(Sheet sh, GameInstance gi, List<UnmetNeeds.Need> needs, Runnable noMods) {
+        List<ModList.Mod> off = new java.util.ArrayList<>();
+        java.util.Map<Long, String> get = new java.util.LinkedHashMap<>();
+        String look = null;   // the first one whose add-on doesn't say where to get it
+        for (UnmetNeeds.Need x : needs) {
+            if (x.off != null) off.add(x.off);
+            else if (x.workshopId() > 0) get.put(x.workshopId(), x.name());
+            else if (look == null && !x.expansion()) look = x.name();
+        }
+        File dir = new File(gi.getGamePath());
+        String core = getString(R.string.pd_crash_no_mods), search = look;
+        if (off.size() == needs.size()) {
+            sh.item(R.drawable.ic_pd_s_puzzle, core, noMods);
+            sh.confirm(getString(R.string.pd_need_on), false, () -> switchOn(dir, off, () -> play(null, false)));
+        } else if (!get.isEmpty() || look != null) {
+            int n = get.size();
+            sh.item(R.drawable.ic_pd_s_puzzle, core, noMods);
+            sh.confirm(getResources().getQuantityString(n > 1 ? R.plurals.pd_mm_download : R.plurals.pd_mm_find, Math.max(1, n), Math.max(1, n)), false, () -> {
+                if (!off.isEmpty()) switchOn(dir, off, null);
+                if (n == 0) WorkshopBrowser.openSearch(this, gi, search);
+                else if (n == 1) WorkshopBrowser.open(this, gi, "https://steamcommunity.com/sharedfiles/filedetails/?id=" + get.keySet().iterator().next());
+                else DataGuard.check(this, -1, () -> {
+                    WorkshopDownload.get().add(getApplicationContext(), gi, get);
+                    if (!isFinishing()) WorkshopBrowser.open(this, gi, null);   // how far along, and what came of it
+                });
+            });
+        } else {
+            sh.item(R.drawable.ic_pd_store_line, getString(R.string.pd_s_title), () -> showPage(PAGE_STORE));
+            sh.confirm(core, false, noMods);
+        }
+    }
+
+    /** Switches these mods on in the game's list, in their places; {@code then} runs once that worked. */
+    private void switchOn(File dir, List<ModList.Mod> mods, Runnable then) {
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            boolean ok = ModsPage.writeOn(app, dir, mods);
+            runOnUiThread(() -> {
+                if (!ok) say(getString(R.string.pd_m_failed), Haptics.ERROR);
+                else if (then != null && !isFinishing()) then.run();
+            });
+        }, "rd-need-on").start();
     }
 
     /** "Find the mod" (L17) as a row of the crash card, with at least two mods to choose between. */
@@ -1841,7 +2095,7 @@ public class PremiumActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** The instance whose saves go up to Steam Cloud once its game has closed. */
+    /** The instance whose saves go up to the cloud once its game has closed. */
     private static final String KEY_PUSH_PENDING = "pd_cloud_push_pending";
 
     /** After a game: send its newer saves up, quietly, once the game has really closed. */
@@ -1852,17 +2106,36 @@ public class PremiumActivity extends AppCompatActivity {
         sp.edit().remove(KEY_PUSH_PENDING).apply();
         GameInstance gi = model == null ? null : model.instance;
         if (gi == null || !name.equals(gi.getName())) return;
+        int turn = CloudSync.turn();
         new Thread(() -> {
-            // Runs as long as saves keep moving; gives up after 30 s without progress.
-            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, 30_000, 15 * 60_000);
+            // Runs as long as saves keep moving; gives up after 30 s without progress, or when a game starts.
+            CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, turn, 30_000, 15 * 60_000);
+            if (r.stopped && !sp.contains(KEY_PUSH_PENDING)) sp.edit().putString(KEY_PUSH_PENDING, name).apply();
             ui.post(() -> {
                 if (isFinishing()) return;
                 if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
+                else if (r.gog > 0) say(getString(R.string.pd_cloud_gog_pushed), Haptics.SUCCESS);
                 else if (r.moved > 0) say(getResources().getQuantityString(R.plurals.pd_cloud_pushed, r.moved, r.moved), Haptics.SUCCESS);
                 if (r.removed > 0) refreshHome();   // saves deleted elsewhere left: Home's colony may change
                 if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
             });
         }, "rd-cloud-push").start();
+    }
+
+    private boolean updateWaits;
+
+    /** A RimWorld update that is here goes in now, or as soon as the game that just closed is gone. */
+    void updateAfterGame() {
+        if (!updateWaits) updateAfterGame(10);
+    }
+
+    private void updateAfterGame(int tries) {
+        updateWaits = false;
+        if (isFinishing() || launching || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                || GameUpdate.get().installReady(this) || tries == 0) return;
+        updateWaits = true;   // the game's process can take a moment to go away
+        ui.postDelayed(() -> updateAfterGame(tries - 1), 1000);
     }
 
     void openClassic(String screen) {

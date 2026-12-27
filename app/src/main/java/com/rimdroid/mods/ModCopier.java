@@ -83,6 +83,7 @@ public final class ModCopier {
                 have.add(mod.packageId);
             } catch (IOException e) {
                 result.failed.add(mod.name);
+                android.util.Log.w("RimDroid", "copying a mod: " + e.getClass().getSimpleName());
                 try { deleteTree(tmp.toPath()); } catch (IOException ignored) { }
             }
         }

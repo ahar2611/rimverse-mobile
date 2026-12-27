@@ -22,6 +22,12 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".premium.TestAwayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:process=":away"
+            android:screenOrientation="sensorLandscape" />
+        <activity
             android:name=".premium.ModListLinkActivity"
             tools:node="remove" />
     </application>

@@ -607,7 +607,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         empty.addView(emptyMeta);
         // Shown only when Steam couldn't be reached: one tap starts the search again.
         emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> reload());
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(dp(180), dp(48));   // as in WorkshopActivity
+        emptyRetry.setMinWidth(dp(180));   // wider where the words are longer
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, dp(48));
         rlp.topMargin = dp(18);
         empty.addView(emptyRetry, rlp);
         emptyRetry.setVisibility(View.GONE);
@@ -1257,7 +1258,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         TextView meta = PdUi.lines(PdUi.text(this, "", 12.5f, 500, PdUi.MUTED), 2);
         meta.setPadding(0, dp(3), 0, 0);
         words.addView(meta);
-        TextView phone = PdUi.lines(PdUi.text(this, "", 12, 600, PdUi.FAINT), 2);
+        // Three lines: a row leaves little room beside its picture on a small phone with large text.
+        TextView phone = PdUi.lines(PdUi.text(this, "", 12, 600, PdUi.FAINT), 3);
         phone.setPadding(0, dp(2), 0, 0);
         words.addView(phone);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));

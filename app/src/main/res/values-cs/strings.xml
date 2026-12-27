@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Přihlásit se do GOG</string>
     <string name="gog_login_note">Přihlas se e-mailem a heslem GOG. Přihlášení přes propojený účet se uvnitř aplikace nedokončí — pokud se tak normálně přihlašuješ, nastav si nejdřív heslo GOG: gog.com → Přihlásit se → Obnovení hesla.</string>
     <string name="gog_disclaimer_title">Upozornění</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile tvoje heslo nikdy nevidí: píšeš ho na vlastní stránce GOG. Přístupový token je jen v paměti a zmizí, když se aplikace zavře; přihlašovací cookies zůstávají v soukromém úložišti této aplikace, aby se tě to neptalo pokaždé, a odhlášení vymaže obojí.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile tvoje heslo nikdy nevidí: píšeš ho na vlastní stránce GOG. Přihlášení je uložené zašifrovaně v soukromém úložišti této aplikace, takže se tě neptá pokaždé, a odhlášení ho smaže.</string>
     <string name="gog_login_finishing">Dokončování přihlášení…</string>
     <string name="gog_login_ok">Přihlášeno do GOG</string>
     <string name="gog_login_failed">Přihlášení se nezdařilo: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (potvrdit)</item>
         <item>B — Escape (zpět)</item>
-        <item>X — Tab (menu stavby)</item>
+        <item>X — Stavba (podržet: rozkazy)</item>
         <item>Y — Space (pauza)</item>
         <item>LB — Oddálit</item>
         <item>RB — Přiblížit</item>
-        <item>Select — Escape (zpět)</item>
+        <item>Select — Do boje</item>
         <item>Start — Escape (zpět)</item>
-        <item>L3 — Q (otočit)</item>
+        <item>L3 — Nejnovější dopis</item>
         <item>R3 — Shift (výběr více)</item>
     </string-array>
     <string name="engine_label">Engine</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Beta hry připravena</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Nejnovější build ze Steamu, zatím netestovaný s Rimverse. Dostáváš ho dřív než ostatní, protože máš zapnuté Beta aktualizace. Pár set MB, s rozšířeními víc.</string>
+    <string name="pd_gu_meta_beta_gog">Nejnovější build z GOG, zatím netestovaný s Rimverse. Dostáváš ho dřív než ostatní, protože máš zapnuté Beta aktualizace. Pár set MB, s rozšířeními víc.</string>
     <string name="pd_gu_beta_note">Když se něco rozbije, nahlas to z Nastavení. Všichni ostatní zůstanou na %1$s, dokud beta hráči tento build nepotvrdí.</string>
     <string name="pd_gu_pill_progress">Aktualizace RimWorldu · %1$d%%</string>
     <string name="pd_gu_pill_installing">Instalace RimWorldu</string>
@@ -621,10 +622,18 @@
     <string name="pd_c_title">Kolonie</string>
     <string name="pd_c_synced">synchronizováno %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopie ze Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kopie z GOG)</string>
     <string name="pd_c_kept_phone">%1$s (kopie z tohoto telefonu)</string>
-    <string name="pd_c_kept_mods">%1$s (před změnou modů)</string>
+    <string name="pd_c_kept_mods">%1$s (před změnou módů)</string>
     <string name="pd_cloud_pulling">Stahujeme tvoje nejnovější uložené hry ze Steam Cloud…</string>
     <string name="pd_cloud_rejected">Přihlas se znovu do Steamu, aby se uložené hry dál synchronizovaly</string>
+    <string name="pd_cloud_gog_rejected">Přihlas se znovu do GOG, aby se uložené hry dál synchronizovaly</string>
+    <string name="pd_cloud_gog_pushed">Uložené hry odeslány do GOG</string>
+    <string name="pd_sync_ask_title">Hrát tvoje kolonie z PC i tady?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud udržuje uložené hry stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
+    <string name="pd_sync_ask_gog">Cloudové ukládání GOG udržuje uložené hry stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
+    <string name="pd_sync_ask_yes">Synchronizovat</string>
+    <string name="pd_cloud_gog_pulling">Stahujeme tvoje nejnovější uložené hry z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odeslána do Steam Cloud</item>
         <item quantity="few">%d uložené hry odeslány do Steam Cloud</item>
@@ -632,6 +641,10 @@
         <item quantity="other">%d uložených her odesláno do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizovat uložené hry se Steam Cloud</string>
+    <string name="pd_set_play_time">Počítat herní dobu ve Steamu</string>
+    <string name="pd_set_play_time_meta">Přátelé uvidí, že jsi online a hraješ, i když máš na PC stav „Neviditelný“</string>
+    <string name="pd_set_play_time_sign_in">Aby se počítala, přihlas se do Steamu</string>
+    <string name="pd_set_gog_sync">Synchronizovat uložené hry s GOG</string>
     <string name="pd_set_backup">Zálohovat uložené hry s telefonem</string>
     <string name="pd_set_backup_meta">Tvoje uložené hry a nastavení jdou do zálohy telefonu, takže nový telefon ti vrátí tvoje kolonie. Žádné údaje o účtu.</string>
     <string name="pd_set_backup_just_now">právě teď</string>
@@ -802,10 +815,13 @@
     <string name="pd_c_delete_meta">Přesune se do Záloh, takže ji můžeš později vrátit.</string>
     <string name="pd_c_deleted">Přesunuto do Záloh</string>
     <string name="pd_c_delete_cloud_meta">Přesune se do Záloh v tomto telefonu. Smazání všude ji odstraní i ze Steam Cloud, takže ji tvůj PC nevrátí.</string>
+    <string name="pd_c_delete_gog_meta">Přesune se do Záloh v tomto telefonu. Smazání všude ji odstraní i z GOG, takže ji tvůj PC nevrátí.</string>
     <string name="pd_c_delete_here">Jen v tomto telefonu</string>
     <string name="pd_c_delete_everywhere">Smazat všude</string>
     <string name="pd_c_deleted_everywhere">Smazáno tady i ze Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Smazáno tady i z GOG</string>
     <string name="pd_c_cloud_delete_failed">Přesunuto do Záloh. Ze Steam Cloud ji nešlo odstranit, takže se může vrátit.</string>
+    <string name="pd_c_gog_delete_failed">Přesunuto do Záloh. Z GOG ji nešlo odstranit, takže se může vrátit.</string>
     <string name="pd_c_backed_up">Zálohováno</string>
     <string name="pd_c_no_backups">Zatím žádné zálohy</string>
     <string name="pd_c_restored">Obnoveno jako %1$s</string>
@@ -913,7 +929,7 @@
         <item quantity="many">Pořadí načítání: %d módu na špatném místě</item>
         <item quantity="other">Pořadí načítání: %d módů na špatném místě</item>
     </plurals>
-    <string name="pd_lo_meta">Hra načítá mody shora dolů. Rimverse je řadí podle pravidel jejich autorů a podle pravidel, která sdílejí hráči.</string>
+    <string name="pd_lo_meta">Hra načítá módy shora dolů. Rimverse je řadí podle pravidel jejich autorů a podle pravidel, která sdílejí hráči.</string>
     <string name="pd_lo_then">Po seřazení</string>
     <string name="pd_lo_game">RimWorld a tvá rozšíření</string>
     <string name="pd_lo_free">Bez pravidla, zůstává na místě</string>
@@ -1026,7 +1042,7 @@
     <string name="pd_perf_battery_head">Nejdelší hraní na jedno nabití</string>
     <string name="pd_perf_auto_head">Zvoleno pro tento telefon</string>
     <string name="pd_perf_send">Poslat vývojářům</string>
-    <string name="pd_perf_send_meta">Telefon, snímková frekvence, změněná nastavení a protokol hry. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
+    <string name="pd_perf_send_meta">Telefon, snímková frekvence, protokol hry, změněná nastavení a módy. Vidí je jen vývojáři. Podrž, pokud chceš místo toho kopírovat</string>
     <string name="pd_perf_sending">Odesílání…</string>
     <string name="pd_perf_sent">Odesláno. Děkujeme!</string>
     <string name="pd_perf_queued">Žádné připojení. Odešle se, až budeš zase online</string>
@@ -1171,16 +1187,26 @@
     <string name="pd_gog_opening">Otevíráme GOG…</string>
     <string name="pd_gog_offline">Nešlo se spojit s GOG. Zkontroluj připojení, vrať se a zkus to znovu.</string>
     <string name="pd_gog_private">Heslo píšeš na vlastní stránce GOG; Rimverse ho nikdy nevidí.</string>
-    <string name="pd_gog_check">Zkontrolovat znovu</string>
-    <string name="pd_gog_none">V tomto účtu GOG není RimWorld.</string>
-    <string name="pd_gog_game">Hra · %1$s</string>
-    <string name="pd_gog_expansion">Rozšíření · %1$s</string>
-    <string name="pd_gog_get">Získat</string>
-    <string name="pd_gog_waiting">Čeká se</string>
-    <string name="pd_gog_install">Nainstalovat</string>
-    <string name="pd_gog_add">Přidat do hry</string>
-    <string name="pd_gog_needs_files">Soubory GOG jdou do tvé složky Download, takže si je můžeš nechat. Povol přístup ke všem souborům a pak znovu klepni na Získat.</string>
-    <string name="pd_gog_dropped">Spojení spadlo. Klepni na Získat a bude se pokračovat tam, kde to skončilo.</string>
+    <string name="pd_w_gog">Pokračovat přes GOG</string>
+    <string name="pd_gog_note_auto">Přihlas se jednou. RimWorld i tvoje rozšíření se pak stáhnou samy.</string>
+    <string name="pd_gog_other">Google, Discord nebo jiný účet</string>
+    <string name="pd_gog_browser">Máš účet GOG propojený s Googlem, Discordem, Steamem nebo Xboxem? Pak se přihlas na stránce GOG ve svém prohlížeči. Stránka potom může zůstat prázdná: klepni dole na „Zpět do Rimverse“.</string>
+    <string name="pd_gog_open_browser">Otevřít prohlížeč</string>
+    <string name="pd_gog_tab_back">Zpět do Rimverse</string>
+    <string name="pd_gog_early_title">Ještě nejsi přihlášený</string>
+    <string name="pd_gog_early">Nejdřív dokonči přihlášení na stránce GOG a pak klepni na „Zpět do Rimverse“.</string>
+    <string name="pd_gog_refused">GOG přihlášení nepřijal. Zkus to znovu.</string>
+    <string name="pd_gog_none_title">RimWorld tu není</string>
+    <string name="pd_gog_none_meta">Tento účet GOG nemá RimWorld. Přihlas se tím, na kterém jsi ho koupil.</string>
+    <string name="pd_gog_other_account">Použít jiný účet</string>
+    <string name="pd_gog_wait">Čeká se na připojení</string>
+    <string name="pd_gog_expired">Přihlášení do GOG vypršelo. Přihlas se znovu a stahování bude pokračovat tam, kde skončilo.</string>
+    <string name="pd_gog_stopped">Zkontroluj připojení a zkus to znovu. Stahování pokračuje tam, kde skončilo.</string>
+    <string name="pd_set_gog">Účet GOG</string>
+    <string name="pd_set_gog_out_title">Odhlásit se z GOG?</string>
+    <string name="pd_set_gog_out_meta">Hra i rozšíření zůstanou v tomto telefonu.</string>
+    <string name="pd_s_gog_meta">Stáhni si rozšíření, která sis tam koupil</string>
+    <string name="pd_s_get_gog">Na GOG</string>
     <string name="pd_s_retry">Zkusit znovu</string>
     <string name="pd_s_done">Připraveno</string>
     <string name="pd_s_title">Obchod</string>
@@ -1369,6 +1395,9 @@
     <string name="pd_load_title">Hra se nedokázala načíst do konce</string>
     <string name="pd_load_meta">Některý z tvých módů má nejspíš chybu, přes kterou se hra nedostane. Spusť ji jednou jen se základními módy. Tvůj seznam módů se pak vrátí.</string>
     <string name="pd_load_core_meta">Žádný z tvých módů nebyl zapnutý, takže může být poškozený některý soubor samotné hry. Přeinstalování hry to může spravit.</string>
+    <string name="pd_need_one">%1$s potřebuje %2$s, ale ten není zapnutý. Nejspíš je to tím.</string>
+    <string name="pd_need_many">Některé z tvých módů potřebují jiné, které nejsou zapnuté: %1$s. Nejspíš je to tím.</string>
+    <string name="pd_need_on">Zapnout a hrát</string>
     <string name="pd_light_start">Spustit odlehčeně</string>
     <string name="pd_light_meta">Dvakrát se zastavila, než byla připravená. Odlehčené spuštění použije jen základní módy a menší obrázky, jen pro tentokrát. Tvůj seznam módů se pak vrátí.</string>
     <string name="pd_light_mods_meta">Odlehčené spuštění funguje, ale s tvými módy se hra zase dvakrát zastavila. Seznam módů je na tento telefon příliš velký, nebo některý mód hru rozbíjí.</string>
@@ -1430,13 +1459,17 @@
     <string name="pd_set_share_results">Sdílet, jak hra běží</string>
     <string name="pd_set_share_results_meta">Model telefonu, snímková frekvence, využití paměti, pády, doba hraní, módy z Workshopu, doby načítání a kroky nastavení. Žádná jména.</string>
     <string name="pd_dr_ask_title">Sdílet, jak hra běží na tvém telefonu?</string>
-    <string name="pd_dr_ask_meta">Pomáhá to nám i ostatním hráčům vědět, na kterých telefonech hra běží dobře. Po hře se sdílí model tohoto telefonu, čip, paměť a verze Androidu a to, jak hra běžela: snímková frekvence, využití paměti, doba hraní, pády, velikost kolonie a které módy z Workshopu byly zapnuté. Sdílí se i doby načítání a kroky nastavení hry: jak dlouho každý trval a chyby. Žádná jména ani účty. Vypnout to můžeš v Nastavení.</string>
+    <string name="pd_dr_ask_meta">Pomáhá to nám i ostatním hráčům vědět, na kterých telefonech hra běží dobře. Po hře se sdílí model tohoto telefonu, čip, paměť a verze Androidu a to, jak hra běžela: snímková frekvence, využití paměti, doba hraní, pády, velikost kolonie, teplota baterie, čím hru ovládáš a které módy z Workshopu byly zapnuté. Sdílí se i doby načítání a kroky nastavení hry: jak dlouho každý trval a chyby. Žádná jména ani účty. Vypnout to můžeš v Nastavení.</string>
     <string name="pd_dr_ask_yes">Sdílet</string>
     <string name="pd_slow_title">Běží to pomalu? Zkus režim Baterie</string>
     <string name="pd_slow_meta">Tvoje poslední hra měla průměrně %1$d fps a klesala na %2$d. Režim Baterie omezí hru na 30 fps a ztlumí skleněné efekty, což ji na většině telefonů udrží stabilnější. Změnit to můžeš kdykoli v Nastavení, v části Výkon.</string>
     <string name="pd_slow_meta_avg">Tvoje poslední hra měla průměrně %1$d fps. Režim Baterie omezí hru na 30 fps a ztlumí skleněné efekty, což ji na většině telefonů udrží stabilnější. Změnit to můžeš kdykoli v Nastavení, v části Výkon.</string>
     <string name="pd_slow_yes">Přepnout na Baterii</string>
     <string name="pd_slow_done">Režim Baterie platí od příští hry</string>
+    <string name="pd_faster_title">Tvůj telefon zvládne víc</string>
+    <string name="pd_faster_meta">Tvoje poslední hra držela 30 fps bez námahy. Režim Vyvážený jde až na 60 fps, takže je hra plynulejší, a bere víc baterie. Když to telefon nebude stíhat, hra se sama vrátí na Baterii.</string>
+    <string name="pd_faster_yes">Přepnout na Vyvážený</string>
+    <string name="pd_faster_done">Režim Vyvážený platí od příští hry</string>
     <string name="pd_bw_title">Vítej v betě!</string>
     <string name="pd_bw_meta">Tvoje hry nám pomáhají udělat Rimverse plynulý na každém telefonu. Sdílení toho, jak hra běží, je zapnuté.</string>
     <string name="pd_bw_game">Jak hra běží</string>
@@ -1470,8 +1503,11 @@
     <string name="pd_stop_small_meta">Všechno můžeš zvětšit v nastavení Mobile UI: Vzhled > Velikost UI.</string>
     <string name="pd_stop_lost_meta">Co se nedalo najít? Řádek nebo dva hodně pomůžou.</string>
     <string name="pd_crash_send">Poslat, co se stalo</string>
-    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o pádu a změněná nastavení jdou na náš Discord, úplné protokoly jen vývojářům</string>
+    <string name="pd_crash_send_meta">Protokol hry, podrobnosti o pádu, změněná nastavení a módy jdou na náš Discord, úplné protokoly jen vývojářům</string>
+    <string name="pd_crash_send_meta_app">Podrobnosti o pádu, změněná nastavení a módy jdou na náš Discord, úplné protokoly jen vývojářům</string>
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
+    <string name="pd_page_broke">Tuto stránku se nepodařilo otevřít</string>
+    <string name="pd_page_broke_meta">Zbytek aplikace funguje dál.</string>
     <string name="pd_set_phone_votes">Hlasy telefonů u módů</string>
     <string name="pd_set_app_shortcuts">Zkratky ikony aplikace</string>
     <string name="pd_sc_continue">Pokračovat</string>
@@ -1577,8 +1613,8 @@
     <string name="pd_ms_undone">Zpátky ke starým verzím</string>
     <string name="pd_ms_failed">Přepnutí se nepovedlo. Nic se nezměnilo.</string>
     <string name="pd_mv_title_one">%1$s je jen pro RimWorld %2$s</string>
-    <string name="pd_mv_title_many">Mody, které nejsou pro RimWorld %2$s: %1$d</string>
-    <string name="pd_mv_meta">Hraješ RimWorld %1$s. Mod pro jinou verzi může rozbít nabídky nebo zabránit startu nové kolonie. Některé přesto fungují.</string>
+    <string name="pd_mv_title_many">Módy, které nejsou pro RimWorld %2$s: %1$d</string>
+    <string name="pd_mv_meta">Hraješ RimWorld %1$s. Mód pro jinou verzi může rozbít nabídky nebo zabránit startu nové kolonie. Některé přesto fungují.</string>
     <string name="pd_mv_newer">Pro RimWorld %1$s: %2$s</string>
     <string name="pd_mv_found">Existuje jeden pro RimWorld %1$s</string>
     <string name="pd_mv_use_one">Použít ten pro RimWorld %1$s</string>
@@ -1683,7 +1719,27 @@
     <string name="pd_s_version">Verze %1$s</string>
     <string name="pd_s_version_old">Pro %1$s. Přidej ho znovu ze ZIP pro %2$s</string>
     <string name="pd_mm_meta">Zapnul je seznam módů uložené hry. Hra je přeskakuje, dokud tu nejsou.</string>
-    <string name="pd_mm_more">%1$s a %2$d dalších</string>
+    <string name="pd_mp_title">Předvolby módů</string>
+    <string name="pd_mp_meta">Každá si pamatuje, které módy a rozšíření jsou zapnuté a v jakém pořadí. Tvé složky zůstanou, jak jsou.</string>
+    <string name="pd_mp_one">Předvolba módů</string>
+    <string name="pd_mp_changed">změněno</string>
+    <string name="pd_mp_order">změněné pořadí</string>
+    <string name="pd_mp_unsaved">Neuloženo</string>
+    <string name="pd_mp_save_new">Uložit jako novou předvolbu módů</string>
+    <string name="pd_mp_new">Nová předvolba módů</string>
+    <string name="pd_mp_rename">Přejmenovat předvolbu módů</string>
+    <string name="pd_mp_name_hint">Název předvolby módů</string>
+    <string name="pd_mp_name_meta">Uloží módy, které jsou teď zapnuté, v jejich pořadí.</string>
+    <string name="pd_mp_default">Předvolba módů %1$d</string>
+    <string name="pd_mp_ask">Uložit změny do „%1$s“?</string>
+    <string name="pd_mp_ask_meta">Její módy nebo jejich pořadí se od uložení změnily.</string>
+    <string name="pd_mp_dont_save">Neukládat</string>
+    <string name="pd_mp_switched">Přepnuto na „%1$s“</string>
+    <string name="pd_mp_delete">Smazat předvolbu módů</string>
+    <string name="pd_mp_delete_title">Smazat „%1$s“?</string>
+    <string name="pd_mp_delete_meta">Smaže se jen předvolba. Tvé módy zůstanou, jak jsou.</string>
+    <string name="pd_mp_missing_meta">Tato předvolba módů je má zapnuté. Hra je přeskakuje, dokud tu nejsou.</string>
+    <string name="pd_mm_more">%1$s a\u00A0%2$d\u00A0dalších</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Stáhnout ho</item>
@@ -1836,6 +1892,7 @@
     <string name="pd_th_mood_content">Spokojený</string>
     <string name="pd_th_mood_missed">Stýskalo se mu</string>
     <string name="pd_th_news_sync">Uložené hry synchronizovány se Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Uložené hry synchronizovány s GOG</string>
     <string name="pd_th_news_update">Aktualizace připravena</string>
     <string name="pd_th_news_day">%1$s: den %2$d</string>
     <string name="pd_th_hi_nap">Chrr… á, ahoj. Jen si odpočívám roh.</string>
@@ -1913,6 +1970,20 @@
     <string name="pd_rpi_last_game">Poslední hra</string>
     <string name="pd_rpi_last_game_val">Snímková frekvence, paměť a poslední obrazovky</string>
     <string name="pd_rpi_changed">Změněná nastavení</string>
+    <string name="pd_mh_title">Historie módů</string>
+    <string name="pd_mh_meta">Když pošleš hlášení, jdou s ním i poslední dva týdny.</string>
+    <string name="pd_mh_empty">Zatím nic. Od teď tu uvidíš každý mód, který přidáš, odebereš nebo aktualizuješ, i s datem.</string>
+    <string name="pd_mh_added">Přidáno</string>
+    <string name="pd_mh_added_n">Přidáno</string>
+    <string name="pd_mh_removed">Odebráno</string>
+    <string name="pd_mh_removed_n">Odebráno</string>
+    <string name="pd_mh_updated">Aktualizováno</string>
+    <string name="pd_mh_updated_n">Aktualizováno</string>
+    <string name="pd_mh_on">Zapnuto</string>
+    <string name="pd_mh_on_n">Zapnuto</string>
+    <string name="pd_mh_off">Vypnuto</string>
+    <string name="pd_mh_off_n">Vypnuto</string>
+    <string name="pd_rpi_mod_history">Nedávno změněné módy</string>
     <string name="pd_perf_try">Zkoušet nová zrychlení</string>
     <string name="pd_perf_try_meta">Každá druhá hra běží bez nich, abychom mohli srovnávat.</string>
     <string name="pd_wd_title">Navrhni lepší slovo</string>
