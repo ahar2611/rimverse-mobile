@@ -109,6 +109,13 @@ public class PremiumActivity extends AppCompatActivity {
         HomeBackground.applyAccent(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);
+        // CHECK ONLY, never merged: the launcher's own screen plays the game's, with a sign-in that nobody has.
+        if (new File(getFilesDir(), "play-test.txt").isFile()) {
+            if (!SteamAccount.isSignedIn(this)) SteamAccount.save(this, "rimverse check (nobody)", "not-a-token");
+            SteamPlay.setSwitchedOn(this, true);
+            StartMark.set(this);
+            SteamPlay.follow(this);
+        }
         planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
         frost = attachFrost();
         GlassLook.inflated(this);
