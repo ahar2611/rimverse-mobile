@@ -17,7 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "late35", script: gog, run: "52033036511", steps: "asklate", api: "35" }
+          - { part: "dev35", script: devices, run: "52036043001", steps: "all", api: "35" }
+          - { part: "dev33", script: devices, run: "52036043001", steps: "all", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
