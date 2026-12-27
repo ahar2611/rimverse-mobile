@@ -102,6 +102,7 @@ class Play(Check):
         self.fact(b is not None, "the row is in Settings")
         there = [t for t, _ in self.nodes()]
         self.fact("Sign in to Steam to count it" in there, "it asks for a new sign-in")
+        self.fact("Not signed in" in there and "Signed in" not in there, "the account's row says so too")
         self.shot("row-on")
         if b:
             self.sh("input tap 900 %d" % ((b[1] + b[3]) // 2))
