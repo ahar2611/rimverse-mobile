@@ -337,6 +337,7 @@ public final class CrashWatch {
         }
         boolean loading = LoadFailure.REASON.equals(reason);
         boolean crashed = pretend != null ? !"FINE".equals(reason) : loading || isCrash(end);
+        if (crashed && !Cause.of(reason).memory()) KeptProfile.forget(c);
         if (run == Run.SEARCH) {
             FindMod.ended(crashed, Cause.of(reason).memory());
             return null;

@@ -154,6 +154,36 @@ int main(int argc, char** argv) {
     for (Up& u : ups) leave(a, u.m), vmaDestroyBuffer(a, u.b, u.m);
     ups.clear();
     unsigned empty = taken("loaded");
+    // The planet is opened, buttons and drawings of the map are made in between, and it is closed again: only what belongs to it may
+    // have been in its blocks, and all of them go back.
+    auto drawing = [&](VkDeviceSize size, std::vector<Up>& to) {
+        VkBufferCreateInfo b = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+        b.size = size;
+        b.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT | (to.size() % 2 ? VK_BUFFER_USAGE_INDEX_BUFFER_BIT : VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+        VmaAllocationCreateInfo c = {};
+        c.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+        c.priority = 1;
+        c.pool = pool;
+        Up u;
+        VmaAllocationInfo info;
+        OK(vmaCreateBuffer(a, &b, Game(c), &u.b, &u.m, &info));
+        place(info);
+        to.push_back(u);
+    };
+    std::vector<Up> planet, rest;
+    auto blocks = [&] { VmaTotalStatistics st; vmaCalculateStatistics(a, &st); return st.total.statistics.blockBytes; };
+    for (int i = 0; i < 600; i++) drawing(2000 + rand() % 200000, rest);
+    rd_vma_empty();                                     // the empty upload block, so that it doesn't count below
+    VkDeviceSize before = blocks();
+    rd_vma_apart(1);
+    for (int i = 0; i < 700; i++) drawing(16384 + rand() % 160000, planet), drawing(500 + rand() % 9000, rest);
+    rd_vma_apart(0);
+    taken("planet open");
+    for (Up& u : planet) leave(a, u.m), vmaDestroyBuffer(a, u.b, u.m);
+    rd_vma_empty();
+    taken("planet closed");
+    if (smallBlocks()) NEED(blocks() <= before + (16u << 20));   // the buttons may have needed one
+    for (Up& u : rest) leave(a, u.m), vmaDestroyBuffer(a, u.b, u.m);
     for (auto& p : pics) leave(a, p.second), vmaDestroyImage(a, p.first, p.second);
     taken("all gone");
     vmaDestroyPool(a, pool);
