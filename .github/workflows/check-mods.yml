@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "need-rest", script: need, run: "52066822467", steps: "rest", api: "35" }
+          - { part: "need-rest", script: need, run: "52066822467", steps: "looks=rest", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

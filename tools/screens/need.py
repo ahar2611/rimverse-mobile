@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off check: the card after a start that could not finish loading names the mod that another one needs (PR "crash-names-need").
 
---steps: do | rest                 each case once, with its button
+--steps: do | looks=rest           each case once, with its button
          looks=<lang:way:font,..>  the card with one and with several needed mods
 """
 import os
@@ -115,6 +115,9 @@ class Need(History):
         self.close()
         self.crashes("do")
 
+    def looks(self, what):
+        self.rest() if what == "rest" else self.pictures(what)
+
     def pref(self, name):
         m = re.search(r'name="%s"(?: value="([^"]*)"|>([^<]*)<)' % re.escape(name), self.app("cat " + PREFS, check=False))
         return (m[1] or m[2]) if m else None
@@ -134,7 +137,7 @@ class Need(History):
         self.diag = t.split("Device   :")[0][-900:]
         self.app("rm -rf files/report-queue/*", check=False)
 
-    def looks(self, what):
+    def pictures(self, what):
         for spec in what.split(","):
             lang, way, font = spec.split(":")
             t = "%s-%s-%s" % (lang, way, font)
