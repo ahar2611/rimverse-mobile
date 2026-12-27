@@ -531,6 +531,7 @@ final class SettingsPage {
     }
 
     private void addAccount(LinearLayout col) {
+        SteamPlay.dropRefused(c);
         LinearLayout g = PdUi.group(c);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
             if (!SteamAccount.isSignedIn(c)) {

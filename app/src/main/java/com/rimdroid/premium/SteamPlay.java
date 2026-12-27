@@ -53,6 +53,12 @@ public final class SteamPlay implements Application.ActivityLifecycleCallbacks, 
     /** Steam didn't take this sign-in any more. Another one gets its own chance. */
     static void refused(Context c, String session) { prefs(c).edit().putString(KEY_REFUSED, session).commit(); }
 
+    /** For the launcher: signs out of what Steam has refused, as downloads and save sync do, so Settings asks for a new one. */
+    static void dropRefused(Context c) {
+        String session = SteamAccount.session(c);
+        if (session != null && session.equals(prefs(c).getString(KEY_REFUSED, null))) SteamAccount.signOut(c);
+    }
+
     /** The switch is on, but Steam wants a new sign-in first. */
     static boolean needsSignIn(Context c) {
         if (!switchedOn(c)) return false;
