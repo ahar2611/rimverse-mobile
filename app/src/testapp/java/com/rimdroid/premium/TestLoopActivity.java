@@ -59,6 +59,8 @@ public final class TestLoopActivity extends Activity {
     private static final String HUD_FILE = "test-hud.txt";
     /** How long each start plays in the colony. */
     private static final int[] PLAY_SECONDS = { 180, 60 };
+    /** In the game's folder, from either zip: other lengths, one number a line. One line only: no second start. */
+    private static final String PLAY_FILE = "test-play.txt";
     /** After that another app is open for so long, and takes so much memory. */
     private static final int AWAY_SECONDS = 40, AWAY_MB = 400;
     /** In the game's folder, from either zip: line 1 is the first start's environment, line 2 the second's. */
@@ -172,7 +174,7 @@ public final class TestLoopActivity extends Activity {
         say("Start " + start + ": opening " + save);
         Intent i = DotnetEngine.launchIntent(this, gi)
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
-                .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS[start - 1])
+                .putExtra(TestRun.EXTRA_SECONDS, playSeconds(new File(gi.getGamePath(), PLAY_FILE), start))
                 .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY, AWAY_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
@@ -193,6 +195,13 @@ public final class TestLoopActivity extends Activity {
         ui.post(() -> startActivity(i));
     }
 
+    /** 0: there is no such start. */
+    private static int playSeconds(File f, int start) throws IOException {
+        if (!f.isFile()) return PLAY_SECONDS[start - 1];
+        List<String> lines = Files.readAllLines(f.toPath());
+        return lines.size() < start ? 0 : Integer.parseInt(lines.get(start - 1).trim());
+    }
+
     /** The game closed: once more after a first start that reached the colony, else the results. */
     private void gameOver() {
         if (busy || handedBack) return;
@@ -203,12 +212,13 @@ public final class TestLoopActivity extends Activity {
             try {
                 String[] mark = new String(Files.readAllBytes(started().toPath()), StandardCharsets.UTF_8).split("\n", 3);
                 check = Integer.parseInt(mark[1]);
-                if (mark[0].equals("1") && reachedColony()) {
+                GameInstance gi = new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME);
+                if (mark[0].equals("1") && reachedColony() && playSeconds(new File(gi.getGamePath(), PLAY_FILE), 2) > 0) {
                     String first = written();
                     Files.write(firstStart().toPath(), first.getBytes(StandardCharsets.UTF_8));
                     toLog(1, first);
                     // The same save again, not one the first start may have saved by itself.
-                    open(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME), mark[2], 2, check);
+                    open(gi, mark[2], 2, check);
                     ui.post(() -> busy = false);
                     return;
                 }

@@ -154,7 +154,7 @@ public final class TestRun {
                 write("# held: this touch took " + ms + " ms, " + (now - lastNs) / 1_000_000 + " ms since the last second\n", true);
             // Not in a colony's first seconds: the buttons aren't there yet. Once a tap has worked, the next standstill is for
             // going out and back: both in one would only ever be the tap.
-            if (colonyAt >= 0 && leftAt < 0 && sec >= colonyAt + 10) {
+            if (colonyAt >= 0 && leftAt < 0 && sec >= colonyAt + 20) {
                 if (heldTapWorked && !tripDone && heldTapAt < 0) tripWhileHeld(sec, frames, hands);
                 else tapWhileHeld(sec, frames, speed, hands);
             }
@@ -178,7 +178,7 @@ public final class TestRun {
                 Log.i(TAG, "slide to 3x");
                 hands.slideToFastest();
             }
-            if (part == 2 && (speed == 3 || slid && sec - lastPress >= 6) && scrolls < 12) { scrolls++; hands.scroll(-3f); }
+            if (part == 2 && (speed == 3 || slid && sec - lastPress >= 6) && scrolls < 12 && heldTapAt < 0) { scrolls++; hands.scroll(-3f); }   // the pointer stays on a tap that waits
         }
         if (opens && leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds
                 && opened < OPENS.length && (opened == 0 || sec >= openAt + OPENS_FOR[opened - 1])) {
