@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Kayıtlarını eşitli tutmak için Steam\'e yeniden giriş yap</string>
     <string name="pd_cloud_gog_rejected">Kayıtlarını eşitli tutmak için GOG\'a yeniden giriş yap</string>
     <string name="pd_cloud_gog_pushed">Kayıtlar GOG\'a gönderildi</string>
+    <string name="pd_sync_ask_title">PC\'deki kolonilerini burada da oynamak ister misin?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud, kayıtlarını PC\'nde ve bu telefonda aynı tutar. Bir kayıt ikisinde de değiştiyse eski olan Yedekler\'e gider.</string>
+    <string name="pd_sync_ask_gog">GOG\'un bulut kayıtları, kayıtlarını PC\'nde ve bu telefonda aynı tutar. Bir kayıt ikisinde de değiştiyse eski olan Yedekler\'e gider.</string>
+    <string name="pd_sync_ask_yes">Eşitle</string>
+    <string name="pd_cloud_gog_pulling">En son kayıtların GOG\'dan alınıyor…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d kayıt Steam Cloud\'a gönderildi</item>
         <item quantity="other">%d kayıt Steam Cloud\'a gönderildi</item>

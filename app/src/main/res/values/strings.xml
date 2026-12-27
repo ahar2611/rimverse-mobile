@@ -713,6 +713,11 @@ In the cloud: %2$s
     <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
     <string name="pd_cloud_gog_rejected">Sign in to GOG again to keep your saves in sync</string>
     <string name="pd_cloud_gog_pushed">Saves sent to GOG</string>
+    <string name="pd_sync_ask_title">Play your PC colonies here too?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud keeps your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
+    <string name="pd_sync_ask_gog">GOG\'s cloud saves keep your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
+    <string name="pd_sync_ask_yes">Sync saves</string>
+    <string name="pd_cloud_gog_pulling">Getting your latest saves from GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d save sent to Steam Cloud</item>
         <item quantity="other">%d saves sent to Steam Cloud</item>

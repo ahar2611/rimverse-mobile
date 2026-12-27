@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Log opnieuw in bij Steam om je opslagen gesynchroniseerd te houden</string>
     <string name="pd_cloud_gog_rejected">Log opnieuw in bij GOG om je opslagen gesynchroniseerd te houden</string>
     <string name="pd_cloud_gog_pushed">Opslagen naar GOG gestuurd</string>
+    <string name="pd_sync_ask_title">Je pc-kolonies ook hier spelen?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud houdt je opslagen gelijk op je pc en deze telefoon. Is een opslag op allebei veranderd, dan gaat de oudste naar Back-ups.</string>
+    <string name="pd_sync_ask_gog">De cloudopslag van GOG houdt je opslagen gelijk op je pc en deze telefoon. Is een opslag op allebei veranderd, dan gaat de oudste naar Back-ups.</string>
+    <string name="pd_sync_ask_yes">Synchroniseren</string>
+    <string name="pd_cloud_gog_pulling">Je nieuwste opslagen ophalen van GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d opslag naar Steam Cloud gestuurd</item>
         <item quantity="other">%d opslagen naar Steam Cloud gestuurd</item>

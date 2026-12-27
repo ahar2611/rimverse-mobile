@@ -629,6 +629,11 @@
     <string name="pd_cloud_rejected">Zaloguj się ponownie do Steam, aby zapisy były zsynchronizowane</string>
     <string name="pd_cloud_gog_rejected">Zaloguj się ponownie do GOG, aby zapisy były zsynchronizowane</string>
     <string name="pd_cloud_gog_pushed">Zapisy wysłane do GOG</string>
+    <string name="pd_sync_ask_title">Grać tu też w kolonie z PC?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud utrzymuje takie same zapisy na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
+    <string name="pd_sync_ask_gog">Zapisy w chmurze GOG utrzymują takie same zapisy na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
+    <string name="pd_sync_ask_yes">Synchronizuj</string>
+    <string name="pd_cloud_gog_pulling">Pobieram twoje najnowsze zapisy z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d zapis wysłany do Steam Cloud</item>
         <item quantity="few">%d zapisy wysłane do Steam Cloud</item>

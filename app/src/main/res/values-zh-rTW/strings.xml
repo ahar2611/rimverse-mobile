@@ -656,6 +656,11 @@
     <string name="pd_cloud_rejected">請重新登入 Steam，以保持存檔同步</string>
     <string name="pd_cloud_gog_rejected">請重新登入 GOG，以保持存檔同步</string>
     <string name="pd_cloud_gog_pushed">存檔已傳送到 GOG</string>
+    <string name="pd_sync_ask_title">在這裡也玩你電腦上的殖民地？</string>
+    <string name="pd_sync_ask_steam">Steam 雲會讓電腦和這支手機上的存檔保持一致。如果同一個存檔在兩邊都有改動，較舊的會放進備份。</string>
+    <string name="pd_sync_ask_gog">GOG 雲端存檔會讓電腦和這支手機上的存檔保持一致。如果同一個存檔在兩邊都有改動，較舊的會放進備份。</string>
+    <string name="pd_sync_ask_yes">同步存檔</string>
+    <string name="pd_cloud_gog_pulling">正在從 GOG 取得最新存檔…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">已將 %d 個存檔上傳到 Steam 雲</item>
     </plurals>

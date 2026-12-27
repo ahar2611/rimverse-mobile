@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Συνδέσου ξανά στο Steam για να μένουν οι αποθηκεύσεις σου συγχρονισμένες</string>
     <string name="pd_cloud_gog_rejected">Συνδέσου ξανά στο GOG για να μένουν οι αποθηκεύσεις σου συγχρονισμένες</string>
     <string name="pd_cloud_gog_pushed">Οι αποθηκεύσεις στάλθηκαν στο GOG</string>
+    <string name="pd_sync_ask_title">Θες να παίζεις κι εδώ τις αποικίες του PC σου;</string>
+    <string name="pd_sync_ask_steam">Το Steam Cloud κρατά τις αποθηκεύσεις σου ίδιες στο PC και σε αυτό το κινητό. Αν μια αποθήκευση άλλαξε και στα δύο, η παλιότερη πάει στα Αντίγραφα ασφαλείας.</string>
+    <string name="pd_sync_ask_gog">Οι αποθηκεύσεις cloud του GOG κρατούν τις αποθηκεύσεις σου ίδιες στο PC και σε αυτό το κινητό. Αν μια αποθήκευση άλλαξε και στα δύο, η παλιότερη πάει στα Αντίγραφα ασφαλείας.</string>
+    <string name="pd_sync_ask_yes">Συγχρονισμός</string>
+    <string name="pd_cloud_gog_pulling">Λήψη των τελευταίων αποθηκεύσεών σου από το GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d αποθήκευση στάλθηκε στο Steam Cloud</item>
         <item quantity="other">%d αποθηκεύσεις στάλθηκαν στο Steam Cloud</item>

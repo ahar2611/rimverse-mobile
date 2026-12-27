@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Melde dich erneut bei Steam an, damit deine Spielstände synchron bleiben</string>
     <string name="pd_cloud_gog_rejected">Melde dich erneut bei GOG an, damit deine Spielstände synchron bleiben</string>
     <string name="pd_cloud_gog_pushed">Spielstände an GOG gesendet</string>
+    <string name="pd_sync_ask_title">Deine PC-Kolonien auch hier spielen?</string>
+    <string name="pd_sync_ask_steam">Die Steam Cloud hält deine Spielstände auf PC und Handy gleich. Hat sich ein Spielstand auf beiden geändert, kommt der ältere in die Sicherungen.</string>
+    <string name="pd_sync_ask_gog">Die Cloud-Spielstände von GOG halten deine Spielstände auf PC und Handy gleich. Hat sich ein Spielstand auf beiden geändert, kommt der ältere in die Sicherungen.</string>
+    <string name="pd_sync_ask_yes">Synchronisieren</string>
+    <string name="pd_cloud_gog_pulling">Deine neuesten Spielstände werden von GOG geholt…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d Spielstand an die Steam Cloud gesendet</item>
         <item quantity="other">%d Spielstände an die Steam Cloud gesendet</item>

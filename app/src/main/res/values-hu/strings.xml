@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Jelentkezz be újra a Steambe, hogy a mentéseid szinkronban maradjanak</string>
     <string name="pd_cloud_gog_rejected">Jelentkezz be újra a GOG-ba, hogy a mentéseid szinkronban maradjanak</string>
     <string name="pd_cloud_gog_pushed">Mentések elküldve a GOG-ba</string>
+    <string name="pd_sync_ask_title">Itt is játszanál a PC-s kolóniáiddal?</string>
+    <string name="pd_sync_ask_steam">A Steam Cloud egyformán tartja a mentéseidet a PC-den és ezen a telefonon. Ha egy mentés mindkettőn változott, a régebbi a Biztonsági mentések közé kerül.</string>
+    <string name="pd_sync_ask_gog">A GOG felhőmentései egyformán tartják a mentéseidet a PC-den és ezen a telefonon. Ha egy mentés mindkettőn változott, a régebbi a Biztonsági mentések közé kerül.</string>
+    <string name="pd_sync_ask_yes">Szinkronizálás</string>
+    <string name="pd_cloud_gog_pulling">A legújabb mentéseid lekérése a GOG-ról…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d mentés elküldve a Steam Cloudba</item>
         <item quantity="other">%d mentés elküldve a Steam Cloudba</item>

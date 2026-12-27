@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Accedi di nuovo a Steam per tenere sincronizzati i salvataggi</string>
     <string name="pd_cloud_gog_rejected">Accedi di nuovo a GOG per tenere sincronizzati i salvataggi</string>
     <string name="pd_cloud_gog_pushed">Salvataggi inviati a GOG</string>
+    <string name="pd_sync_ask_title">Vuoi giocare anche qui le colonie del tuo PC?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud mantiene uguali i salvataggi sul PC e su questo telefono. Se un salvataggio è cambiato su entrambi, il più vecchio va nei Backup.</string>
+    <string name="pd_sync_ask_gog">I salvataggi cloud di GOG mantengono uguali i salvataggi sul PC e su questo telefono. Se un salvataggio è cambiato su entrambi, il più vecchio va nei Backup.</string>
+    <string name="pd_sync_ask_yes">Sincronizza</string>
+    <string name="pd_cloud_gog_pulling">Recupero dei tuoi ultimi salvataggi da GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvataggio inviato a Steam Cloud</item>
         <item quantity="other">%d salvataggi inviati a Steam Cloud</item>

@@ -318,6 +318,7 @@ public class GogActivity extends AppCompatActivity {
                 if (isDestroyed()) return;
                 busy = false;
                 if (e == null) {
+                    SaveSyncAsk.signedIn(SaveSyncAsk.Cloud.GOG);
                     Haptics.play(status, Haptics.SUCCESS);
                     done();
                     return;

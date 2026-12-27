@@ -655,6 +655,11 @@
     <string name="pd_cloud_rejected">Masuk ke Steam lagi supaya simpananmu tetap tersinkron</string>
     <string name="pd_cloud_gog_rejected">Masuk ke GOG lagi supaya simpananmu tetap tersinkron</string>
     <string name="pd_cloud_gog_pushed">Simpanan dikirim ke GOG</string>
+    <string name="pd_sync_ask_title">Mainkan koloni PC-mu di sini juga?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
+    <string name="pd_sync_ask_gog">Simpanan cloud GOG menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
+    <string name="pd_sync_ask_yes">Sinkronkan</string>
+    <string name="pd_cloud_gog_pulling">Mengambil simpanan terbarumu dari GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>
     </plurals>
