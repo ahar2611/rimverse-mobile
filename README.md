@@ -79,6 +79,7 @@ Third-party work it relies on:
 - [apomelov](https://github.com/apomelov): multi-zip installs, "Install missing" and smarter Workshop updates
 - [Zomdroid](https://github.com/udarmolota/zomdroid) (MIT): gamepad remapper and on-screen controls editor
 - [Inter](https://rsms.me/inter/) (OFL-1.1) and [Keyline icons](LICENSES/Keyline-Icons-MIT.txt) (MIT)
+- [Use This Instead](https://steamcommunity.com/sharedfiles/filedetails/?id=3396308787) by Mlie ([MIT](LICENSES/Use-This-Instead-MIT.txt)): the list of mods that replace older ones
 
 Full licence texts are in [LICENSES/](LICENSES/) and [NOTICE](NOTICE).
 

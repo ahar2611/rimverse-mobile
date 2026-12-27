@@ -24,10 +24,11 @@
     <string name="pd_gu_pill_beta">Есть бета игры</string>
     <string name="pd_gu_title_beta">Бета RimWorld %1$s</string>
     <string name="pd_gu_meta_beta">Новейшая сборка из Steam, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
+    <string name="pd_gu_meta_beta_gog">Новейшая сборка из GOG, с Rimverse ещё не проверена. Ты получаешь её первым, потому что включено «Получать бета-обновления». Несколько сотен МБ, с дополнениями больше.</string>
     <string name="pd_gu_beta_note">Если что-то сломается, сообщи об этом из Настроек. Остальные остаются на %1$s, пока бета-игроки не подтвердят эту версию.</string>
     <string name="pd_gu_pill_progress">Обновляем RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Устанавливаем RimWorld</string>
-    <string name="pd_gu_pill_failed">Обновление игры остановилось</string>
+    <string name="pd_gu_pill_failed">Обновление остановилось</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Проверена с Rimverse. Скачать нужно несколько сотен МБ, с дополнениями больше.</string>
     <string name="pd_gu_have">Сейчас у тебя %1$s.</string>
@@ -75,10 +76,18 @@
     <string name="pd_c_title">Колонии</string>
     <string name="pd_c_synced">синхронизировано %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (копия из Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (копия из GOG)</string>
     <string name="pd_c_kept_phone">%1$s (копия с этого телефона)</string>
     <string name="pd_c_kept_mods">%1$s (до смены модов)</string>
     <string name="pd_cloud_pulling">Забираем последние сохранения из Steam Cloud…</string>
     <string name="pd_cloud_rejected">Войди в Steam ещё раз, чтобы сохранения синхронизировались</string>
+    <string name="pd_cloud_gog_rejected">Войди в GOG ещё раз, чтобы сохранения синхронизировались</string>
+    <string name="pd_cloud_gog_pushed">Сохранения отправлены в GOG</string>
+    <string name="pd_sync_ask_title">Играть здесь и в колонии с ПК?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud держит сохранения одинаковыми на ПК и на этом телефоне. Если сохранение изменилось и там и тут, более старое уйдёт в резервные копии.</string>
+    <string name="pd_sync_ask_gog">Облачные сохранения GOG держат сохранения одинаковыми на ПК и на этом телефоне. Если сохранение изменилось и там и тут, более старое уйдёт в резервные копии.</string>
+    <string name="pd_sync_ask_yes">Синхронизировать</string>
+    <string name="pd_cloud_gog_pulling">Забираем последние сохранения из GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d сохранение отправлено в Steam Cloud</item>
         <item quantity="few">%d сохранения отправлены в Steam Cloud</item>
@@ -86,6 +95,10 @@
         <item quantity="other">%d сохранения отправлено в Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Синхронизировать сохранения со Steam Cloud</string>
+    <string name="pd_set_play_time">Считать время игры в Steam</string>
+    <string name="pd_set_play_time_meta">Друзья видят, что ты в сети и играешь, даже если на ПК стоит «Невидимка»</string>
+    <string name="pd_set_play_time_sign_in">Войди в Steam, чтобы время считалось</string>
+    <string name="pd_set_gog_sync">Синхронизировать сохранения с GOG</string>
     <string name="pd_set_backup">Резервная копия сохранений телефоном</string>
     <string name="pd_set_backup_meta">Сохранения и настройки попадают в резервную копию телефона, и новый телефон вернёт твои колонии. Без данных аккаунта.</string>
     <string name="pd_set_backup_just_now">только что</string>
@@ -256,10 +269,13 @@
     <string name="pd_c_delete_meta">Оно уйдёт в Резервные копии, и его можно будет вернуть.</string>
     <string name="pd_c_deleted">Перемещено в Резервные копии</string>
     <string name="pd_c_delete_cloud_meta">На этом телефоне оно уйдёт в Резервные копии. Удаление везде убирает его и из Steam Cloud, так что ПК его не вернёт.</string>
+    <string name="pd_c_delete_gog_meta">На этом телефоне оно уйдёт в Резервные копии. Удаление везде убирает его и из GOG, так что ПК его не вернёт.</string>
     <string name="pd_c_delete_here">Только на этом телефоне</string>
     <string name="pd_c_delete_everywhere">Удалить везде</string>
     <string name="pd_c_deleted_everywhere">Удалено здесь и из Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Удалено здесь и из GOG</string>
     <string name="pd_c_cloud_delete_failed">Перемещено в Резервные копии. Из Steam Cloud удалить не вышло, поэтому оно может вернуться.</string>
+    <string name="pd_c_gog_delete_failed">Перемещено в Резервные копии. Из GOG удалить не вышло, поэтому оно может вернуться.</string>
     <string name="pd_c_backed_up">Копия сделана</string>
     <string name="pd_c_no_backups">Пока нет копий</string>
     <string name="pd_c_restored">Восстановлено как %1$s</string>
@@ -361,6 +377,29 @@
         <item quantity="many">%d модов включено · порядок загрузки отсортирован, конфликтов нет</item>
         <item quantity="other">%d мода включено · порядок загрузки отсортирован, конфликтов нет</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Порядок загрузки: %d мод не на месте</item>
+        <item quantity="few">Порядок загрузки: %d мода не на месте</item>
+        <item quantity="many">Порядок загрузки: %d модов не на месте</item>
+        <item quantity="other">Порядок загрузки: %d мода не на месте</item>
+    </plurals>
+    <string name="pd_lo_meta">Игра загружает моды сверху вниз. Rimverse сортирует их по правилам авторов и по правилам, которыми делятся игроки.</string>
+    <string name="pd_lo_then">После сортировки</string>
+    <string name="pd_lo_game">RimWorld и ваши дополнения</string>
+    <string name="pd_lo_free">Правила нет, остаётся на месте</string>
+    <string name="pd_lo_late">Как можно позже</string>
+    <string name="pd_lo_early">Как можно раньше</string>
+    <string name="pd_lo_after">После %1$s</string>
+    <string name="pd_lo_before">Перед %1$s</string>
+    <string name="pd_lo_needs">нужен этому моду</string>
+    <string name="pd_lo_needed">тому моду нужен этот</string>
+    <string name="pd_lo_author">так просит автор</string>
+    <string name="pd_lo_other_author">так просит автор того мода</string>
+    <string name="pd_lo_players">правило от игроков</string>
+    <string name="pd_lo_pair">%1$s перед %2$s</string>
+    <string name="pd_lo_left_out">Не учтены: другое правило говорит обратное</string>
+    <string name="pd_lo_sort">Сортировать</string>
+    <string name="pd_lo_done">Порядок загрузки отсортирован</string>
     <string name="pd_m_none_on">Все моды выключены</string>
     <string name="pd_m_missing">Не хватает: %1$s</string>
     <string name="pd_m_incompatible">Не работают вместе: %1$s</string>

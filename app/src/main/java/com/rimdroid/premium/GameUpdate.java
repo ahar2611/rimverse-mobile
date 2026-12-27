@@ -12,10 +12,16 @@ import android.util.Log;
 
 import com.rimdroid.DownloadKeepAliveService;
 import com.rimdroid.GameBuilds;
+import com.rimdroid.GogApi;
+import com.rimdroid.GogAuth;
+import com.rimdroid.GogGame;
+import com.rimdroid.GogInstall;
 import com.rimdroid.InstallerService;
+import com.rimdroid.InstanceShortcuts;
 import com.rimdroid.InstanceUpdater;
 import com.rimdroid.R;
 import com.rimdroid.SteamDownloadSpike;
+import com.rimdroid.Versions;
 import com.rimdroid.game.GameInstance;
 
 import java.io.File;
@@ -26,7 +32,8 @@ import java.util.concurrent.CompletableFuture;
 /**
  * A newer tested RimWorld build into the game the player has (the "Game update ready" pill on Home).
  * The build comes from GameBuilds (the build we tested, never Steam's untested newest), together
- * with the matching expansions, through the stored Steam session, into the app's own storage. Then
+ * with the matching expansions, through the stored Steam session, into the app's own storage. A game
+ * from GOG is updated from there, with GOG's newest build once that is the tested one. Then
  * InstanceUpdater swaps only the game's files: Mods/, the saves and settings stay where they are (the
  * saves are copied aside first, and a failed swap is undone). One run at a time; it outlives the
  * screen like setup does. {@link #start} with {@code repair} puts the tested build back over the same
@@ -38,7 +45,8 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
 
     public static GameUpdate get() { return INSTANCE; }
 
-    public enum State { IDLE, DOWNLOADING, INSTALLING, DONE, FAILED }
+    /** READY: the download is there and waits until the game is closed. */
+    public enum State { IDLE, DOWNLOADING, READY, INSTALLING, DONE, FAILED }
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private Context app;
@@ -66,7 +74,7 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     public long etaMillis() { return etaMillis; }
     public String error() { return error; }
     public String target() { return target; }
-    public boolean running() { return state == State.DOWNLOADING || state == State.INSTALLING; }
+    public boolean running() { return state == State.DOWNLOADING || state == State.READY || state == State.INSTALLING; }
 
     /** Home's pill and sheet listen here (one at a time); called on the main thread. */
     void listen(Runnable r) { watcher = r; }
@@ -86,11 +94,26 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         if (installed == null || !InstanceUpdater.canUpdate(dir)) return null;
         GameBuilds.Snapshot s = GameBuilds.cached(c);
         GameBuilds.Build tested = s.tested;
+        if (fromGog(c, gi))
+            return GogGame.offer(GogApi.newest(c), installed, tested.version, AppUpdate.beta()) ? gogs(c, tested) : null;
         GameBuilds.Build steam = s.steam;
-        if (AppUpdate.beta() && isBeta(s) && (steam.version == null || sameMajor(installed, steam.version))
+        if (AppUpdate.beta() && isBeta(s) && (steam.version == null || Versions.sameMajor(installed, steam.version))
                 && installedBuild(c, gi, installed, s) < steam.build) return steam;
-        if (tested.version == null || !sameMajor(installed, tested.version)) return null;
+        if (!Versions.sameMajor(installed, tested.version)) return null;
         return GameBuilds.compare(tested.version, installed) > 0 ? tested : null;
+    }
+
+    /** What "Reinstall" puts back: the tested build, or what GOG hands out. Null while that isn't known. */
+    static GameBuilds.Build reinstalls(Context c, GameInstance gi) {
+        GameBuilds.Build tested = GameBuilds.cached(c).tested;
+        if (!fromGog(c, gi)) return tested;
+        String installed = GameBuilds.installedVersion(new File(gi.getGamePath())), newest = GogApi.newest(c);
+        return newest == null || installed != null && !Versions.sameMajor(installed, newest) ? null : gogs(c, tested);
+    }
+
+    private static GameBuilds.Build gogs(Context c, GameBuilds.Build tested) {
+        String newest = GogApi.newest(c);
+        return newest.equals(tested.version) ? tested : GameBuilds.Build.named(newest);
     }
 
     /** Steam has a newer build than the tested one, with everything needed to download it. */
@@ -115,15 +138,29 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         return c.getApplicationContext().getSharedPreferences("rimverse_game_update", Context.MODE_PRIVATE);
     }
 
-    /** The build going in is Steam's untested one (a beta player's update). */
+    /** Where the setup got this game copy from. */
+    static void cameFrom(Context c, String instance, boolean gog) {
+        prefs(c).edit().putBoolean("gog_" + instance, gog).apply();
+    }
+
+    private static boolean cameFromGog(Context c, GameInstance gi) {
+        return gi != null && prefs(c).getBoolean("gog_" + gi.getName(), false);
+    }
+
+    /** GOG brings this copy's updates: it came from there, or GOG is the only place the player is signed in. */
+    static boolean fromGog(Context c, GameInstance gi) {
+        return gi != null && GogAuth.isSignedIn() && (cameFromGog(c, gi) || !SteamAccount.isSignedIn(c));
+    }
+
+    /** Signed out of GOG since, and it is GOG's page that is missing for the update, not Steam's. */
+    static boolean needsGog(Context c, GameInstance gi) {
+        return cameFromGog(c, gi) && !GogAuth.isSignedIn() && !SteamAccount.isSignedIn(c);
+    }
+
+    /** The build going in is an untested one (a beta player's update). */
     public boolean beta() { return beta; }
     private volatile boolean beta;
     private volatile long targetBuild;
-
-    private static boolean sameMajor(String a, String b) {
-        String[] x = a.split("\\."), y = b.split("\\.");
-        return x.length >= 2 && y.length >= 2 && x[0].equals(y[0]) && x[1].equals(y[1]);
-    }
 
     /** Downloads the tested build and puts it into {@code gi}. False when it cannot start (signed out). */
     synchronized boolean start(Context context, GameInstance gi, boolean repair) {
@@ -131,9 +168,10 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         if (ExpansionDownload.get().running()) return false;   // one download into the game at a time
         app = context.getApplicationContext();
         SteamAccount account = SteamAccount.load(app);
-        if (account == null || gi == null) return false;
+        gog = fromGog(app, gi);
+        if (gi == null || account == null && !gog) return false;
         GameBuilds.Snapshot list = GameBuilds.cached(app);
-        GameBuilds.Build build = repair ? list.tested : offered(app, gi);
+        GameBuilds.Build build = repair ? reinstalls(app, gi) : offered(app, gi);
         if (build == null) return false;
         instance = gi.getName();
         // Expansions with no version yet get the game's current one, so one this update leaves
@@ -147,13 +185,16 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         target = build.version != null ? build.version : app.getString(R.string.pd_gb_build, build.build);
         targetBuild = build.build;
         error = null;
+        noRoom = -1;
+        waiting = false;
         percent = 0;
         etaMillis = -1;
         percentStartAt = 0;
         gameFraction = 0f;
         expansionFractions.clear();
         expansionCount = 0;
-        active = new SteamDownloadSpike(null, null, 0L, false, SteamDownloadSpike.Version.V1_7, this)
+        forgetReady();
+        active = gog ? null : new SteamDownloadSpike(null, null, 0L, false, SteamDownloadSpike.Version.V1_7, this)
                 .withSession(account.accountName, account.refreshToken)
                 .directInstall(true)
                 .pinned(build);
@@ -163,9 +204,37 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         } catch (RuntimeException e) {
             Log.w(TAG, "keep-alive refused", e);
         }
-        new Thread(active, "rd-game-update").start();
+        new Thread(gog ? this::bringFromGog : active, "rd-game-update").start();
         return true;
     }
+
+    /** The whole game with its expansions, unpacked beside the installed one; what stopped halfway goes on there. */
+    private void bringFromGog() {
+        try {
+            onGameFolder(new GogInstall(app, gogFolder(), new GogInstall.Listener() {
+                @Override public void onExpansions(java.util.List<String> names) { }
+                @Override public void onProgress(float all) { show(Math.round(all * 100f)); }
+                @Override public void onWaiting(boolean now) { waiting = now; notifyWatchers(); }
+            }).game());
+        } catch (Throwable t) {
+            Log.w(TAG, "from GOG", t);
+            if (t instanceof GogInstall.NoRoom) noRoom = ((GogInstall.NoRoom) t).free;
+            DownloadKeepAliveService.stop(app);
+            fail(String.valueOf(t));
+        }
+    }
+
+    private static File gogFolder() {
+        return GogInstall.added(new File(com.rimdroid.AppStorage.requireSingleton().getHomePath()));
+    }
+
+    private volatile boolean gog;
+    /** The room there was when it stopped because that was too little, else -1. */
+    public long noRoom() { return noRoom; }
+    private volatile long noRoom = -1;
+    /** The download stands still until there is a connection again, then goes on by itself. */
+    public boolean waiting() { return waiting && state == State.DOWNLOADING; }
+    private volatile boolean waiting;
 
     /** Back to idle after the player has seen how it ended. */
     synchronized void reset() {
@@ -209,6 +278,10 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
             float overall = n == 0 ? gameFraction : 0.6f * gameFraction + 0.4f * sum / n;
             total = Math.round(overall * 100f);
         }
+        show(total);
+    }
+
+    private void show(int total) {
         long now = SystemClock.elapsedRealtime();
         int p = Math.max(0, Math.min(100, total));
         if (percentStartAt == 0 || p < percentStart) { percentStartAt = now; percentStart = p; }
@@ -226,53 +299,130 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
 
     @Override
     public void onGameFolder(File dir) {
-        set(State.INSTALLING);
-        listenForInstall();
-        InstallerService.startUpdateInstance(app, dir.getAbsolutePath(), instance);
+        // Kept on the phone too: the launcher may be closed behind the game before it can go in.
+        prefs(app).edit().putString("ready", dir.getAbsolutePath()).putString("ready_instance", instance)
+                .putString("ready_target", target).putLong("ready_build", targetBuild)
+                .putBoolean("ready_beta", beta).putBoolean("ready_gog", gog).apply();
+        if (install(dir)) return;
+        Log.i(TAG, "downloaded; it goes in once the game is closed");
+        DownloadKeepAliveService.stop(app);
+        set(State.READY);
+    }
+
+    // ---- never under the game ----
+
+    private final InstallGate gate = new InstallGate();
+
+    /** Every start of the game asks first. False while its files are being replaced. */
+    public boolean gameMayStart() { return gate.gameMayStart(SystemClock.elapsedRealtime()); }
+
+    /** False while a game is open or starts, or when Android lets no service start now: the download stays for later. */
+    private boolean install(File dir) {
+        if (!gate.installMayStart(InstanceShortcuts.isGameRunning(app), SystemClock.elapsedRealtime())) return false;
+        State before = state;
+        state = State.INSTALLING;   // before the installer can report anything
+        BroadcastReceiver end = listenForInstall();
+        try {
+            InstallerService.startUpdateInstance(app, dir.getAbsolutePath(), instance);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "the install can't start now", e);
+            main.post(() -> { try { app.unregisterReceiver(end); } catch (IllegalArgumentException ignored) { } });
+            state = before;
+            gate.installed();
+            return false;
+        }
+        forgetReady();
+        notifyWatchers();
+        return true;
+    }
+
+    private void forgetReady() { prefs(app).edit().remove("ready").apply(); }
+
+    /**
+     * Back in the launcher: a download that waited for the game to close goes in now, also one from before the
+     * launcher was closed. False while it still has to wait.
+     */
+    synchronized boolean installReady(Context context) {
+        gate.backFromGame();
+        if (state != State.IDLE && state != State.READY) return true;
+        app = context.getApplicationContext();
+        android.content.SharedPreferences p = prefs(app);
+        String path = p.getString("ready", null), name = p.getString("ready_instance", null);
+        if (path == null || name == null) return true;
+        File dir = new File(path), game = com.rimdroid.AppStorage.requireSingleton().getInstanceDir(name);
+        if (!InstanceUpdater.canUpdate(dir) || !InstanceUpdater.canUpdate(game)) {   // cleared away meanwhile
+            forgetReady();
+            set(State.IDLE);
+            return true;
+        }
+        if (state == State.IDLE) {
+            instance = name;
+            target = p.getString("ready_target", "");
+            targetBuild = p.getLong("ready_build", 0L);
+            beta = p.getBoolean("ready_beta", false);
+            gog = p.getBoolean("ready_gog", false);
+            expansionsBefore = ExpansionVersions.snapshot(new File(game, "Data"));
+            error = null;
+            noRoom = -1;
+            percent = 100;
+        }
+        if (install(dir)) return true;
+        if (state != State.READY) set(State.READY);
+        return false;
     }
 
     @Override
     public void onDone(String message) {
         active = null;
-        if (state == State.INSTALLING) return;   // the installer reports the end
+        if (state == State.INSTALLING || state == State.READY) return;   // the installer reports the end
         if (app != null) DownloadKeepAliveService.stop(app);
         fail(message);
     }
 
-    private void listenForInstall() {
-        main.post(() -> {
-            BroadcastReceiver r = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context c, Intent i) {
-                    boolean ok = InstallerService.BROADCAST_DONE.equals(i.getAction())
-                            && i.getBooleanExtra(InstallerService.EXTRA_SUCCESS, false);
-                    try { app.unregisterReceiver(this); } catch (Exception ignored) { }
-                    DownloadKeepAliveService.stop(app);
-                    if (ok) {
-                        // The previous build is not kept: it is a gigabyte, and this build was tested.
-                        InstanceUpdater.deleteBackup(instance);
-                        // Which Steam build this copy is on now (Version.txt names only the version).
-                        String now = GameBuilds.installedVersion(
-                                com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance));
-                        File dataNow = new File(com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance), "Data");
-                        ExpansionVersions.markChanged(dataNow, expansionsBefore, now);
-                        prefs(app).edit().putString("version_" + instance, now)
-                                .putLong("build_" + instance, targetBuild).apply();
-                        com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
-                        set(State.DONE);
-                        if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
-                                app.getString(R.string.pd_gu_done_notice, target), app.getString(R.string.pd_dl_tap_to_play));
-                    } else {
-                        fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
+    private BroadcastReceiver listenForInstall() {
+        BroadcastReceiver r = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                boolean ok = InstallerService.BROADCAST_DONE.equals(i.getAction())
+                        && i.getBooleanExtra(InstallerService.EXTRA_SUCCESS, false);
+                try { app.unregisterReceiver(this); } catch (Exception ignored) { }
+                DownloadKeepAliveService.stop(app);
+                if (ok) {
+                    // The previous build is not kept: it is a gigabyte, and this build was tested.
+                    InstanceUpdater.deleteBackup(instance);
+                    // Which Steam build this copy is on now (Version.txt names only the version).
+                    String now = GameBuilds.installedVersion(
+                            com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance));
+                    File dataNow = new File(com.rimdroid.AppStorage.requireSingleton().getInstanceDir(instance), "Data");
+                    ExpansionVersions.markChanged(dataNow, expansionsBefore, now);
+                    // GOG may have had a newer one by the time it came: then it isn't the build with this number.
+                    boolean numbered = targetBuild != 0L && (!gog || target.equals(now));
+                    android.content.SharedPreferences.Editor e = prefs(app).edit();
+                    if (numbered) e.putString("version_" + instance, now).putLong("build_" + instance, targetBuild);
+                    else e.remove("version_" + instance).remove("build_" + instance);   // known by its version alone
+                    e.apply();
+                    if (gog) {
+                        cameFrom(app, instance, true);
+                        if (now != null) target = now;
+                        new Thread(() -> GogInstall.forget(gogFolder()), "rd-gog-tidy").start();
                     }
+                    com.rimdroid.game.GameInstanceManager.requireSingleton().reload();
+                    set(State.DONE);
+                    if (SettingsPage.readyNotices()) DownloadKeepAliveService.ready(app,
+                            app.getString(R.string.pd_gu_done_notice, target), app.getString(R.string.pd_dl_tap_to_play));
+                } else {
+                    fail(i.getStringExtra(InstallerService.EXTRA_MESSAGE));
                 }
-            };
+            }
+        };
+        main.post(() -> {
             IntentFilter f = new IntentFilter();
             f.addAction(InstallerService.BROADCAST_DONE);
             f.addAction(InstallerService.BROADCAST_ERROR);
             if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
             else app.registerReceiver(r, f);
         });
+        return r;
     }
 
     private void fail(String message) {
@@ -283,6 +433,7 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
 
     private void set(State s) {
         state = s;
+        if (s == State.DONE || s == State.FAILED) gate.installed();
         notifyWatchers();
     }
 

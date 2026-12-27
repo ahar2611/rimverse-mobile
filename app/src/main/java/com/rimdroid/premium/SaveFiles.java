@@ -298,12 +298,12 @@ final class SaveFiles {
     }
 
     /** Where a sync's kept copy came from: shown in Backups, and such copies are never pruned. */
-    static final String FROM_PHONE = "phone", FROM_CLOUD = "Steam Cloud";
+    static final String FROM_PHONE = "phone", FROM_CLOUD = "Steam Cloud", FROM_GOG = "GOG";
     /** A copy made before the mods changed ({@link SaveBeforeMods}, which keeps its own few). */
     static final String FROM_MODS = "mods";
 
     /**
-     * Steam Cloud sync: the version that lost (this phone's or the cloud's) goes into the backups
+     * Cloud sync: the version that lost (this phone's or the cloud's) goes into the backups
      * under "name · from · date", where the automatic clean-up never removes it. Null on failure.
      */
     static File keepCopy(GameInstance gi, File save, String baseName, String from) {
@@ -340,11 +340,12 @@ final class SaveFiles {
         return false;
     }
 
-    /** "phone" or "Steam Cloud" for a copy that {@link #keepCopy} made, "mods" for one of {@link SaveBeforeMods}, else null. */
+    /** "phone", "Steam Cloud" or "GOG" for a copy that {@link #keepCopy} made, "mods" for one of {@link SaveBeforeMods}, else null. */
     static String keptFrom(File backup) {
         String n = backup.getName();
         if (n.contains(" · " + FROM_PHONE + " · ")) return FROM_PHONE;
         if (n.contains(" · " + FROM_CLOUD + " · ")) return FROM_CLOUD;
+        if (n.contains(" · " + FROM_GOG + " · ")) return FROM_GOG;
         if (n.contains(" · " + FROM_MODS + " · ")) return FROM_MODS;
         return null;
     }
@@ -419,7 +420,7 @@ final class SaveFiles {
      * never the one just made.
      */
     private static void prune(File dir, File justMade) {
-        // Copies kept by Steam Cloud sync are never cleaned up: they may be the only one of a version.
+        // Copies kept by cloud sync are never cleaned up: they may be the only one of a version.
         File[] fs = dir.listFiles((d, n) -> n.endsWith(".rws") && keptFrom(new File(d, n)) == null);
         if (fs == null || fs.length <= KEEP_BACKUPS) return;
         java.util.Map<File, Long> made = new java.util.HashMap<>();

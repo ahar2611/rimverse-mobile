@@ -16,23 +16,28 @@ public final class SavesGate {
     /** A gate older than this is left over from a launcher that was stopped: ignored. */
     private static final long STALE_MS = 5 * 60_000;
 
+    /** The start that opened it last: a pull that ends late must not take the next start's gate away. */
+    private static int last;
+
     private SavesGate() {}
 
     public static File file(Context c) {
         return new File(c.getFilesDir(), "shared/saves-gate");
     }
 
-    static void open(Context c) {
+    /** The answer goes to {@link #close}. */
+    static synchronized int open(Context c) {
         File f = file(c);
         File dir = f.getParentFile();
         if (dir != null && !dir.isDirectory()) dir.mkdirs();
         try (FileOutputStream out = new FileOutputStream(f)) {
             out.write(Long.toString(System.currentTimeMillis()).getBytes());
-        } catch (Throwable ignored) {}
+        } catch (Throwable e) { android.util.Log.w("RimDroid", "opening the way to the saves: " + e.getClass().getSimpleName()); }
+        return ++last;
     }
 
-    static void close(Context c) {
-        file(c).delete();
+    static synchronized void close(Context c, int opened) {
+        if (opened == last) file(c).delete();
     }
 
     /** Saves are still coming down, and the launcher that brings them is still running. */
@@ -40,7 +45,11 @@ public final class SavesGate {
         File f = file(c);
         if (!f.isFile()) return false;
         if (System.currentTimeMillis() - f.lastModified() > STALE_MS) return false;
-        return launcherRunning(c);
+        if (launcherRunning(c)) return true;
+        // Android closed it for its memory while the game loads (seen on a 4 GB phone): nobody else takes
+        // the file away any more, and the mod would stand still for 90 seconds waiting for it.
+        f.delete();
+        return false;
     }
 
     private static boolean launcherRunning(Context c) {
