@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synka sparfiler med Steam Cloud</string>
     <string name="pd_set_play_time">Räkna speltid i Steam</string>
-    <string name="pd_set_play_time_meta">Vänner kan se att du spelar</string>
+    <string name="pd_set_play_time_meta">Vänner ser dig online och i spel, även om du är osynlig på datorn</string>
     <string name="pd_set_play_time_sign_in">Logga in på Steam för att räkna den</string>
     <string name="pd_set_gog_sync">Synka sparfiler med GOG</string>
     <string name="pd_set_backup">Säkerhetskopiera sparfiler med telefonen</string>

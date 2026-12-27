@@ -636,7 +636,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Steam 클라우드와 저장 파일 동기화</string>
     <string name="pd_set_play_time">Steam에 플레이 시간 기록</string>
-    <string name="pd_set_play_time_meta">게임 중인 것이 친구에게 보일 수 있어요</string>
+    <string name="pd_set_play_time_meta">PC에서 오프라인으로 표시해 두어도 친구에게는 온라인, 게임 중으로 보여요</string>
     <string name="pd_set_play_time_sign_in">기록하려면 Steam에 로그인하세요</string>
     <string name="pd_set_gog_sync">GOG와 저장 파일 동기화</string>
     <string name="pd_set_backup">휴대폰 백업에 저장 파일 포함</string>

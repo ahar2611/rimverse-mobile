@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synkronoi tallennukset Steam Cloudiin</string>
     <string name="pd_set_play_time">Laske peliaika Steamissa</string>
-    <string name="pd_set_play_time_meta">Kaverit saattavat nähdä, että pelaat</string>
+    <string name="pd_set_play_time_meta">Kaverit näkevät sinut paikalla ja pelaamassa, vaikka olisit PC:llä näkymätön</string>
     <string name="pd_set_play_time_sign_in">Kirjaudu Steamiin, jotta aika lasketaan</string>
     <string name="pd_set_gog_sync">Synkronoi tallennukset GOG:iin</string>
     <string name="pd_set_backup">Varmuuskopioi tallennukset puhelimen mukana</string>

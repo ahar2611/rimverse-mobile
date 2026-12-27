@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Συγχρονισμός αποθηκεύσεων με το Steam Cloud</string>
     <string name="pd_set_play_time">Μέτρηση χρόνου παιχνιδιού στο Steam</string>
-    <string name="pd_set_play_time_meta">Οι φίλοι σου ίσως βλέπουν ότι παίζεις</string>
+    <string name="pd_set_play_time_meta">Οι φίλοι σου σε βλέπουν online και να παίζεις, ακόμη κι αν στον υπολογιστή έχεις κατάσταση «Αόρατος»</string>
     <string name="pd_set_play_time_sign_in">Συνδέσου στο Steam για να μετράει</string>
     <string name="pd_set_gog_sync">Συγχρονισμός αποθηκεύσεων με το GOG</string>
     <string name="pd_set_backup">Αντίγραφο αποθηκεύσεων μαζί με το κινητό</string>

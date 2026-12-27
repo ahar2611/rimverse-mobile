@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser gemte spil med Steam Cloud</string>
     <string name="pd_set_play_time">Tæl spilletid i Steam</string>
-    <string name="pd_set_play_time_meta">Venner kan muligvis se, at du spiller</string>
+    <string name="pd_set_play_time_meta">Venner ser dig online og i spil, også selvom du er usynlig på din pc</string>
     <string name="pd_set_play_time_sign_in">Log ind på Steam for at tælle den</string>
     <string name="pd_set_gog_sync">Synkroniser gemte spil med GOG</string>
     <string name="pd_set_backup">Sikkerhedskopiér gemte spil med telefonen</string>

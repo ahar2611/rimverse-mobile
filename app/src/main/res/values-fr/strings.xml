@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synchroniser les sauvegardes avec Steam Cloud</string>
     <string name="pd_set_play_time">Compter le temps de jeu dans Steam</string>
-    <string name="pd_set_play_time_meta">Tes amis pourront voir que tu joues</string>
+    <string name="pd_set_play_time_meta">Tes amis te voient en ligne et en jeu, même si tu es invisible sur ton PC</string>
     <string name="pd_set_play_time_sign_in">Connecte-toi à Steam pour le compter</string>
     <string name="pd_set_gog_sync">Synchroniser les sauvegardes avec GOG</string>
     <string name="pd_set_backup">Sauvegarder avec ton téléphone</string>

@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Opslagen synchroniseren met Steam Cloud</string>
     <string name="pd_set_play_time">Speeltijd meetellen in Steam</string>
-    <string name="pd_set_play_time_meta">Vrienden kunnen misschien zien dat je speelt</string>
+    <string name="pd_set_play_time_meta">Vrienden zien je online en in het spel, ook als je op je pc onzichtbaar bent</string>
     <string name="pd_set_play_time_sign_in">Log in bij Steam om die mee te tellen</string>
     <string name="pd_set_gog_sync">Opslagen synchroniseren met GOG</string>
     <string name="pd_set_backup">Opslagen back-uppen met je telefoon</string>

@@ -642,7 +642,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizuj zapisy ze Steam Cloud</string>
     <string name="pd_set_play_time">Licz czas gry na Steam</string>
-    <string name="pd_set_play_time_meta">Znajomi mogą zobaczyć, że grasz</string>
+    <string name="pd_set_play_time_meta">Znajomi widzą, że jesteś online i grasz, nawet jeśli na PC masz status „niewidoczny”</string>
     <string name="pd_set_play_time_sign_in">Zaloguj się do Steam, aby go liczyć</string>
     <string name="pd_set_gog_sync">Synchronizuj zapisy z GOG</string>
     <string name="pd_set_backup">Twórz kopię zapisów z telefonem</string>
