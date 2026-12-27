@@ -475,7 +475,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         wx = x; wy = y;
         int buttons = wButtons, meta = wMeta;
         long t = android.os.SystemClock.uptimeMillis();
-        toGame.send(() -> nativePointer(down != 0 ? 0 : 1, 0, 3, x, y, buttons != 0 ? 1f : 0f, 0f, 0f, buttons, meta, t));
+        toGame.button(() -> nativePointer(down != 0 ? 0 : 1, 0, 3, x, y, buttons != 0 ? 1f : 0f, 0f, 0f, buttons, meta, t));
     }
 
     // What the mod reads beside the touches (libclrhost) keeps its place among them.

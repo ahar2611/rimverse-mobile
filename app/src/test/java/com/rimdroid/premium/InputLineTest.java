@@ -80,4 +80,51 @@ public class InputLineTest {
         assertTrue(line.settle(5000));
         assertEquals(List.of("first"), game);
     }
+
+    /** A tap made while .NET is held: the game has to see the press before the lift, or it is no click. */
+    @Test public void aTapThatWaitedIsStillAClick() throws InterruptedException {
+        List<Long> when = Collections.synchronizedList(new ArrayList<>());
+        InputLine line = new InputLine(() -> { });
+        line.send(held("first"));
+        for (int tap = 0; tap < 2; tap++) {
+            line.button(() -> { game.add("down"); when.add(System.nanoTime()); });
+            Thread.sleep(45);
+            line.button(() -> { game.add("up"); when.add(System.nanoTime()); });
+            Thread.sleep(10);
+        }
+        cleaned.countDown();
+        assertTrue(line.settle(5000));
+        assertEquals(List.of("first", "down", "up", "down", "up"), game);
+        assertTrue("lift after " + (when.get(1) - when.get(0)), when.get(1) - when.get(0) >= InputLine.APART_NS);
+        assertTrue("next press after " + (when.get(2) - when.get(1)), when.get(2) - when.get(1) >= 10_000_000L);
+        assertTrue("next lift after " + (when.get(3) - when.get(2)), when.get(3) - when.get(2) >= InputLine.APART_NS);
+        assertTrue("together " + (when.get(3) - when.get(0)), when.get(3) - when.get(0) < 1_000_000_000L);
+    }
+
+    @Test public void nothingWaitsInNormalPlay() throws InterruptedException {
+        InputLine line = new InputLine(() -> { });
+        long[] late = {0};
+        for (int i = 0; i < 30; i++) {
+            long t = System.nanoTime();
+            Runnable look = () -> late[0] = Math.max(late[0], System.nanoTime() - t);
+            if (i % 3 == 1) line.move(look); else line.button(look);
+            Thread.sleep(8);
+        }
+        assertTrue(line.settle(5000));
+        assertTrue("late by " + late[0], late[0] < InputLine.APART_NS);
+    }
+
+    @Test public void aClosingGameDoesntGetTheLiftThatStillWaits() throws InterruptedException {
+        InputLine line = new InputLine(() -> { });
+        line.send(held("first"));
+        line.button(tell("down"));
+        Thread.sleep(45);
+        line.button(tell("up"));
+        cleaned.countDown();
+        while (game.size() < 2) Thread.sleep(1);
+        line.drop();
+        assertTrue(line.settle(1000));
+        Thread.sleep(60);
+        assertEquals(List.of("first", "down"), game);
+    }
 }
