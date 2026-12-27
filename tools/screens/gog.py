@@ -501,9 +501,12 @@ class Gog(Check):
         self.fact(not self.question(5), "no: Home doesn't ask again")
         self.crashes("no")
 
+        self.asklate()
+
+    def asklate(self):
         # 3. The game was there before the question was answered: Home asks, after the welcome to the beta.
         self.fresh()
-        self.prefs(pd_beta_welcome_shown=None)
+        self.prefs(pd_beta_welcome_shown=None, pd_share_device_results=None)   # sharing switched off = no welcome
         self.start(wait=6)
         self.tap(self.w("pd_w_gog"))
         self.gog.rate = 0
