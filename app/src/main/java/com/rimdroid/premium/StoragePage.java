@@ -204,13 +204,14 @@ final class StoragePage {
         note.setPadding(PdUi.dp(c, 8), PdUi.dp(c, 8), PdUi.dp(c, 8), 0);
         actions.addView(note);
 
-        // For everyone (Lanney, Dec 13): broken game files get the tested build back, saves and mods kept.
+        // For everyone (Lanney, Dec 13): broken game files are put back, saves and mods kept.
         if (host.instance() != null) {
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
             slp.topMargin = PdUi.dp(c, 14);
             actions.addView(PdUi.section(c, c.getString(R.string.pd_st_fix)), slp);
             LinearLayout fg = PdUi.group(c);
-            String build = GameBuildText.name(c, com.rimdroid.GameBuilds.cached(c).tested);
+            com.rimdroid.GameBuilds.Build back = GameUpdate.reinstalls(c, host.instance());
+            String build = GameBuildText.name(c, back != null ? back : com.rimdroid.GameBuilds.cached(c).tested);
             TextView reinstall = button(R.string.pd_st_reinstall, v -> askReinstall(build));
             PdUi.addRow(fg, PdUi.row(c, c.getString(R.string.pd_dev_repair), c.getString(R.string.pd_dev_repair_meta, build), reinstall));
             actions.addView(fg, new LinearLayout.LayoutParams(-1, -2));

@@ -44,6 +44,12 @@ public final class ReportSummary {
         Rule(String regex, String finding) { pattern = Pattern.compile(regex); this.finding = finding; }
     }
 
+    private static final String WRONG_CODE =
+            "A mod's code does not fit this game version (assembly load / missing method): check the mod versions.";
+    /** The same error, when an add-on's own mod isn't there: its code asks for that mod's. */
+    private static final String CODE_OF_MISSING_MOD =
+            "A mod's code could not be loaded (assembly load / missing method): most likely because of the missing mod above.";
+
     /** Signatures in the logs and what each means. Add a rule whenever a report is worked out by hand. */
     private static final Rule[] LOG_RULES = {
             new Rule("No windowing backend could start",
@@ -52,8 +58,7 @@ public final class ReportSummary {
                     "The Vulkan driver crashed (device lost): try another driver or renderer in the instance settings."),
             new Rule("OutOfMemoryException|OutOfMemoryError|Out of memory",
                     "The game ran out of memory: fewer texture-heavy mods, texture compression Low or Ultra low."),
-            new Rule("ReflectionTypeLoadException|Could not load file or assembly|TypeLoadException|MissingMethodException",
-                    "A mod's code does not fit this game version (assembly load / missing method): check the mod versions."),
+            new Rule("ReflectionTypeLoadException|Could not load file or assembly|TypeLoadException|MissingMethodException", WRONG_CODE),
             new Rule("HarmonyLib[^\\n]*Exception|Harmony[^\\n]*[Pp]atch[^\\n]*(failed|error)|Exception from patch",
                     "A mod's Harmony patch failed: the mod named next to it in Player.log is the first suspect."),
             new Rule("XML error|Error in Xml|XmlException",
@@ -139,6 +144,7 @@ public final class ReportSummary {
               .append(com.rimdroid.premium.PerfPreset.autoNote(com.rimdroid.RimDroidApplication.APP)).append('\n');
         } catch (RuntimeException ignored) { }
         sb.append("Changed  : ").append(com.rimdroid.premium.ChangedSettings.line(com.rimdroid.RimDroidApplication.APP, gi)).append('\n');
+        sb.append("Mod log  : ").append(com.rimdroid.premium.ModHistory.line(gi)).append('\n');
         String env = s.getEnvVars();
         if (env != null && !env.trim().isEmpty()) sb.append("Env vars : ").append(env.trim()).append('\n');
         List<String> listed = com.rimdroid.mods.ModList.activeOrder(gamePath);   // raw list: counted against the loaded one below
@@ -218,8 +224,11 @@ public final class ReportSummary {
                     findings.add("DLC " + folder + " is active but not in the game folder (Data/" + folder
                             + "): add it to the instance or turn it off, or the world loads grey.");
             }
+            String needs = com.rimdroid.premium.CrashWatch.needsLine(gi);
+            if (needs != null) findings.add(needs);
             String text = logText(gi, gamePath);
-            for (Rule rule : LOG_RULES) if (rule.pattern.matcher(text).find()) findings.add(rule.finding);
+            for (Rule rule : LOG_RULES) if (rule.pattern.matcher(text).find())
+                findings.add(needs != null && rule.finding.equals(WRONG_CODE) ? CODE_OF_MISSING_MOD : rule.finding);
         }
         if (findings.isEmpty()) return "Diagnosis: nothing known found\n";
         StringBuilder sb = new StringBuilder("Diagnosis:\n");

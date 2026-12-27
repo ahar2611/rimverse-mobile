@@ -130,6 +130,7 @@ static int g_safe_left = 0, g_safe_top = 0, g_safe_right = 0, g_safe_bottom = 0;
 // pixels from the top left; w or h 0 = no cutout on that side.
 static int g_cutout[4][4];
 static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
+static uint64_t g_saves_begun = 0;   // saves the mod said it begins (rd_clr_set_game_state)
 
 // Bridge version handshake (B1). The app's side: 2 = haptic kinds 3-6, battery/thermal, share;
 // 3 = haptic kinds 7-14 (Select, Success, Error, Warning, Light, Medium, Heavy, Soft);
@@ -143,7 +144,8 @@ static uint64_t g_save_gen = 0, g_save_ack_gen = 0;
 // 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
 // (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
-// before a crash, and rd_clr_get_finger_way, which way a drag goes; the mod finds them by their symbols.)
+// before a crash, rd_clr_get_finger_way, which way a drag goes, rd_clr_set_colony_load, how much there is
+// to work out in a colony, and rd_clr_get_input_devices, what is attached; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -151,6 +153,9 @@ static int g_mod_bridge_version = 1;
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
 // Colony size for real-device results (D2), set by the mod when a colony loads or grows.
 static int g_colonists = -1, g_map_size = -1;
+// What makes a colony heavy (D20), set by the mod: its day, animals, loose things, the save's size in KB and
+// what one step of the game takes in microseconds. -1 = not known.
+static int g_colony_load[5] = { -1, -1, -1, -1, -1 };
 // What the game is doing, for "just before a crash" in reports: the speed (0 paused, 1-4 as TimeSpeed,
 // -1 no map) and 1 while a save is being written. -2 / -1 = an older mod that doesn't say.
 static int g_game_speed = -2, g_saving = -1;
@@ -177,6 +182,9 @@ static int g_extras = -1;
 // A8 (bridge 13): the phone's ringer mode as Android names it: 0 silent, 1 vibrate, 2 normal.
 // -1 = not told yet (treat as normal). Kept current by ClrActivity (RINGER_MODE_CHANGED_ACTION).
 static int g_ringer = -1;
+// The real mouse or touchpad (1), keyboard with letters (2) and controller (4) attached right now, for
+// the game's settings that need one. -1 = not told yet. Kept current by ClrActivity (AttachedDevices).
+static int g_input_devices = -1;
 // X9 stutters by screen: the screens the mod has named (rd_clr_set_screen_tag), with when each began
 // (CLOCK_MONOTONIC ns), the last SCREEN_RING of them; entry n sits at n % SCREEN_RING. ClrActivity reads
 // the new ones once a second and matches them to the stutter start times (libglfw's stutterStarts).
@@ -344,6 +352,18 @@ __attribute__((visibility("default"))) void rd_clr_set_colony_info(int colonists
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// D20: the colony's day, the animals and the loose things on the player's home maps, the size of its save file
+// and the average time of one game step so far (-1 = not known, each on its own). Cheap; about once a minute.
+__attribute__((visibility("default"))) void rd_clr_set_colony_load(int day, int animals, int items, int save_kb, int step_us) {
+    pthread_mutex_lock(&g_bridge_lock);
+    g_colony_load[0] = day;
+    g_colony_load[1] = animals;
+    g_colony_load[2] = items;
+    g_colony_load[3] = save_kb;
+    g_colony_load[4] = step_us;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 // 1 while the app is out of sight (between the activity's onStop and onStart). HeapTidy.cs asks.
 static atomic_int g_in_background;
 __attribute__((visibility("default"))) int rd_clr_in_background(void) { return atomic_load(&g_in_background); }
@@ -375,6 +395,7 @@ __attribute__((visibility("default"))) void rd_clr_memory_line(const char* text)
 __attribute__((visibility("default"))) void rd_clr_set_game_state(int speed, int saving) {
     pthread_mutex_lock(&g_bridge_lock);
     g_game_speed = speed < 0 ? -1 : speed > 4 ? 4 : speed;
+    if (saving && g_saving != 1) { g_saves_begun++; pthread_cond_broadcast(&g_save_cond); }
     g_saving = saving ? 1 : 0;
     pthread_mutex_unlock(&g_bridge_lock);
 }
@@ -510,6 +531,21 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetRinger(JNIEnv* env
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// See g_input_devices. A plain read, fine to poll every frame.
+__attribute__((visibility("default"))) int rd_clr_get_input_devices(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_input_devices;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetInputDevices(JNIEnv* env, jclass clazz, jint bits) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_input_devices = (int)bits & 7;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCover(JNIEnv* env, jclass clazz, jint bits) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
@@ -525,13 +561,15 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetFrameTarget(JNIEnv
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// Colonists and map size, and in an array of seven also the colony's day, animals, loose things, save size and step time.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetColonyInfo(JNIEnv* env, jclass clazz, jintArray out) {
     (void)clazz;
-    if (!out || (*env)->GetArrayLength(env, out) < 2) return;
+    jsize n = out ? (*env)->GetArrayLength(env, out) : 0;
+    if (n < 2) return;
     pthread_mutex_lock(&g_bridge_lock);
-    jint v[2] = { g_colonists, g_map_size };
+    jint v[7] = { g_colonists, g_map_size, g_colony_load[0], g_colony_load[1], g_colony_load[2], g_colony_load[3], g_colony_load[4] };
     pthread_mutex_unlock(&g_bridge_lock);
-    (*env)->SetIntArrayRegion(env, out, 0, 2, v);
+    (*env)->SetIntArrayRegion(env, out, 0, n < 7 ? 2 : 7, v);
 }
 
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetGameState(JNIEnv* env, jclass clazz, jintArray out) {
@@ -706,10 +744,19 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCutoutRect(JNIEnv*
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// rd_clr_save_pending for the launcher's side.
+JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeSavePending(JNIEnv* env, jclass clazz) {
+    (void)env; (void)clazz;
+    return rd_clr_save_pending();
+}
+
+// Asks the mod for the save on leaving and waits until it has begun, or was answered without one. Not
+// for its end: the engine runs no frames once it is told to pause, so the save has to come first, but
+// from its first moment on it holds the game's thread and whatever the engine is told waits behind it.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv* env, jclass clazz, jint timeoutMs) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
-    uint64_t target = ++g_save_gen;
+    uint64_t target = ++g_save_gen, begun = g_saves_begun;
     push_action_locked(2);   // ACTION_AUTOSAVE
     if (timeoutMs > 0) {
         struct timespec ts;
@@ -717,7 +764,7 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv
         ts.tv_sec += timeoutMs / 1000;
         ts.tv_nsec += (long)(timeoutMs % 1000) * 1000000L;
         if (ts.tv_nsec >= 1000000000L) { ts.tv_sec += 1; ts.tv_nsec -= 1000000000L; }
-        while (g_save_ack_gen < target) {
+        while (g_save_ack_gen < target && g_saves_begun == begun) {
             int rc = pthread_cond_timedwait(&g_save_cond, &g_bridge_lock, &ts);
             if (rc == ETIMEDOUT) break;
         }

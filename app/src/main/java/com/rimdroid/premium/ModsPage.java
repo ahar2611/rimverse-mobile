@@ -18,6 +18,7 @@ import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.CommunityRules;
 import com.rimdroid.mods.ModFolders;
 import com.rimdroid.mods.ModList;
+import com.rimdroid.mods.ModPresets;
 import com.rimdroid.mods.ModSorter;
 import com.rimdroid.mods.ModUpdateUndo;
 import com.rimdroid.mods.ModUpdates;
@@ -110,6 +111,10 @@ final class ModsPage {
     private float downX, downY;
     /** Load-order writes for many mods at once, one after another (a quick Undo lands after the change). */
     private static final java.util.concurrent.ExecutorService WRITES = java.util.concurrent.Executors.newSingleThreadExecutor();
+    /** How many changes {@link #write} was asked for, so only the last of several shows the list again. */
+    private static final java.util.concurrent.atomic.AtomicInteger ASKED = new java.util.concurrent.atomic.AtomicInteger();
+    /** The mod preset that is on, above everything else in the list. */
+    private PresetLine preset;
     /** The Built in card (Core + Extras) and its heading; hidden while a search is typed. */
     private LinearLayout builtWrap, builtCard, yourHead;
     private TextView builtCount, yourCount;
@@ -183,6 +188,10 @@ final class ModsPage {
         // Built in (Core + Extras, folded into one row) on top, then the player's own mods.
         LinearLayout column = new LinearLayout(c);
         column.setOrientation(LinearLayout.VERTICAL);
+        preset = new PresetLine(host, this);
+        LinearLayout.LayoutParams prl = new LinearLayout.LayoutParams(-1, -2);
+        prl.bottomMargin = PdUi.dp(c, 10);
+        column.addView(preset.view(), prl);
         builtWrap = new LinearLayout(c);
         builtWrap.setOrientation(LinearLayout.VERTICAL);
         builtCount = PdUi.text(c, "", 12, 500, PdUi.MUTED);
@@ -393,6 +402,7 @@ final class ModsPage {
         boolean updating;
         /** "Find the mod" (L17) has begun and waits for the player. */
         boolean searching;
+        PresetLine.Read presets;
     }
 
     void refresh() {
@@ -411,6 +421,7 @@ final class ModsPage {
                 return;
             }
             host.runOnUiThread(() -> show(s));
+            ModHistory.look(gi, s.byId);
             try {
                 lookFurther(app, gi, s);
             } catch (RuntimeException | Error e) {   // the list is there, only what is newer about it isn't
@@ -482,6 +493,8 @@ final class ModsPage {
         if (s.editable && s.order != null)
             s.missing = MissingMods.find(SaveFiles.savesDir(gi), s.order, s.byId,
                     WorkshopLookup.known(app, s.notes == null ? null : s.notes.workshopByPackage));
+        s.presets = new PresetLine.Read(s.dir, CrashWatch.ownOrder(gi), s.byId, s.editable);
+        s.missing = s.presets.named(s.missing);
         if (s.editable) s.offers = ModSwitch.offers(s.mods, s.order, s.notes);
         s.game = ModList.gameVersion(s.dir);
         s.updating = WorkshopDownload.get().updating();
@@ -613,6 +626,7 @@ final class ModsPage {
         for (ModSwitch.Pending p : waiting) { entries.add(pendingEntry(p)); on++; own++; }
         picked.retainAll(present);
         fillBuiltIn(s, coreRows);
+        preset.show(s.presets);
         yourCount.setText(own > 0 ? c.getString(R.string.pd_m_on, own) : "");
         searchBox.setVisibility(entries.size() > SEARCH_FROM || !filter.isEmpty() ? View.VISIBLE : View.GONE);
         layoutList();
@@ -685,6 +699,7 @@ final class ModsPage {
         folderBox.removeAllViews();
         boolean searching = !filter.isEmpty();
         boolean narrowed = searching || !CHIP_ALL.equals(chip);
+        preset.searching(searching);
         List<ModFolders.Folder> fs = folders.folders();
         if (folderLayout) {
             boolean known = PICK_BUILT.equals(landPick) || PICK_LOOSE.equals(landPick) || folders.find(landPick) != null;
@@ -1030,7 +1045,7 @@ final class ModsPage {
         add.setPadding(PdUi.dp(c, 12), 0, PdUi.dp(c, 8), 0);
         add.setBackground(PdUi.pressable(c, new android.graphics.drawable.ColorDrawable(0), 14));
         add.setClickable(true);
-        add.setOnClickListener(v -> nameSheet(null, name -> { ModFolders.Folder f = folders.add(name); landPick = f.id; saveFolders(); layoutList(); }));
+        add.setOnClickListener(v -> folderName(null, name -> { ModFolders.Folder f = folders.add(name); landPick = f.id; saveFolders(); layoutList(); }));
         navCol.addView(add, new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -1143,6 +1158,12 @@ final class ModsPage {
         offerCard.setVisibility(View.VISIBLE);
     }
 
+    /** Where they come from: the mod preset that is on, or else a save's own list. */
+    private static int missingMeta(State s) {
+        for (MissingMods.Entry e : s.missing) if (!s.presets.brought(e.packageId)) return R.string.pd_mm_meta;
+        return R.string.pd_mp_missing_meta;
+    }
+
     /** Mods that are on but not on the phone: Download the Workshop ones, or take them all off the list. */
     private void fillMissing(State s, int h) {
         int n = s.missing.size();
@@ -1161,7 +1182,7 @@ final class ModsPage {
             return;
         }
         offerCard.addView(PdUi.text(c, missingTitle(s), 16, 700, PdUi.TEXT));
-        TextView meta = PdUi.text(c, c.getString(R.string.pd_mm_meta), 13, 400, PdUi.MUTED);
+        TextView meta = PdUi.text(c, c.getString(missingMeta(s)), 13, 400, PdUi.MUTED);
         meta.setPadding(0, PdUi.dp(c, 4), 0, 0);
         offerCard.addView(meta);
         if (n > 1) {
@@ -1346,7 +1367,7 @@ final class ModsPage {
      */
     private boolean askOtherVersion(State s, List<ModList.Mod> wanted, java.util.function.Consumer<List<ModList.Mod>> turnOn) {
         List<ModList.Mod> all = new ArrayList<>(wanted);
-        for (ModList.Mod m : wanted) for (String dep : requirements(m, s.byId)) {
+        for (ModList.Mod m : wanted) for (String dep : requirements(m, s.byId, s.active)) {
             ModList.Mod d = s.byId.get(dep);
             if (d != null && !all.contains(d)) all.add(d);
         }
@@ -1355,12 +1376,12 @@ final class ModsPage {
         if (items.isEmpty()) return false;
         // The others, without the ones that need a mod from the list.
         List<ModList.Mod> rest = new ArrayList<>(wanted);
-        for (ModVersions.Item i : items) rest.removeIf(m -> m == i.mod || requirements(m, s.byId).contains(i.mod.packageId));
+        for (ModVersions.Item i : items) rest.removeIf(m -> m == i.mod || requirements(m, s.byId, s.active).contains(i.mod.packageId));
         List<ModSwitch.Offer> newer = newerOffers(items);
         // With the newer ones in place: also the mods that only needed one of those.
         List<ModList.Mod> also = new ArrayList<>(wanted);
         for (ModVersions.Item i : items) also.removeIf(m -> m == i.mod
-                || i.newer == null && requirements(m, s.byId).contains(i.mod.packageId));
+                || i.newer == null && requirements(m, s.byId, s.active).contains(i.mod.packageId));
         Sheet sheet = otherVersionBase(s, items);
         if (!newer.isEmpty()) sheet.item(R.drawable.ic_pd_s_download, useNewerLabel(s, newer.size()), () -> doSwitch(s, newer, also));
         if (!rest.isEmpty()) sheet.item(R.drawable.ic_pd_s_check, c.getString(R.string.pd_mv_on_others), () -> turnOn.accept(rest));
@@ -1443,7 +1464,7 @@ final class ModsPage {
     /** Portrait: the missing mods' names and the three ways out, in a sheet. */
     private void missingSheet(State s, Map<Long, String> get, boolean busy, List<MissingMods.Entry> look) {
         int n = s.missing.size();
-        StringBuilder msg = new StringBuilder(c.getString(R.string.pd_mm_meta));
+        StringBuilder msg = new StringBuilder(c.getString(missingMeta(s)));
         if (n > 1) {
             List<String> names = new ArrayList<>();
             for (int i = 0; i < Math.min(n, MISSING_NAMES_SHEET); i++) names.add(missingName(s.missing.get(i)));
@@ -2026,37 +2047,70 @@ final class ModsPage {
     private void toggle(State s, ModList.Mod m, boolean on) {
         if (!s.editable) return;
         Context app = c.getApplicationContext();
-        new Thread(() -> {
-            boolean ok = true;
-            List<String> order = ModList.activeOrder(s.dir);
-            if (order != null) {
-                order.remove(m.packageId);
-                if (on) {
-                    order.add(m.packageId);
-                    for (String dep : requirements(m, s.byId)) if (!order.contains(dep)) order.add(dep);
-                }
-                ModSorter.Result r = ModSorter.sort(order, s.byId, CommunityRules.load(app));
-                ok = ModList.writeOrder(s.dir, r.order);
-            } else ok = false;
-            boolean done = ok;
-            GameInstance gi = host.instance();
-            State next = gi == null ? s : load(app, gi);
+        write(dir -> {
+            List<String> order = ModList.activeOrder(dir);
+            if (order == null) return false;
+            order.remove(m.packageId);
+            if (on) {
+                order.add(m.packageId);
+                for (String dep : requirements(m, s.byId, order)) if (!order.contains(dep)) order.add(dep);
+            }
+            return ModList.writeOrder(dir, sorted(app, dir, order, s.byId));
+        }, null);
+    }
+
+    interface Work { boolean run(File dir); }
+
+    /**
+     * One change to the list, off the main thread and after every earlier one, with the player's own list back in
+     * place (a test game has it aside). The page then shows what is there now; {@code done} runs if it worked.
+     */
+    void write(Work work, Runnable done) {
+        GameInstance gi = host.instance();
+        if (gi == null) return;
+        Context app = c.getApplicationContext();
+        int mine = ASKED.incrementAndGet();
+        WRITES.execute(() -> {
+            boolean running = InstanceShortcuts.isGameRunning(app), ok = false;
+            if (!running) {
+                CrashWatch.restoreMods(gi);
+                ok = work.run(new File(gi.getGamePath()));
+            }
+            boolean worked = ok;
+            // Several switches in a row: the last one shows them all, or a switch would jump back for a moment.
+            State next = ASKED.get() == mine ? load(app, gi) : null;
             host.runOnUiThread(() -> {
-                if (!done) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
-                fill(next);
+                if (host.isFinishing()) return;
+                if (next != null && ASKED.get() == mine) fill(next);
+                if (running) host.say(c.getString(R.string.pd_m_running), Haptics.WARNING);
+                else if (!worked) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
+                else if (done != null) done.run();
             });
-        }, "rd-mod-toggle").start();
+        });
+    }
+
+    /** After every change asked for so far, off the main thread; the page stays as it is. */
+    void later(java.util.function.Consumer<GameInstance> work) {
+        GameInstance gi = host.instance();
+        if (gi != null) WRITES.execute(() -> work.accept(gi));
+    }
+
+    /** By the rules, or exactly as in the mod preset that is on when these are its mods again (a switch flipped back). */
+    private static List<String> sorted(Context app, File dir, List<String> order, Map<String, ModList.Mod> byId) {
+        Map<String, CommunityRules.Rule> rules = CommunityRules.load(app);
+        List<String> sorted = ModSorter.sort(order, byId, rules).order, own = ModPresets.load(dir).again(sorted);
+        return own == sorted || !ModSorter.sort(own, byId, rules).movers.isEmpty() ? sorted : own;
     }
 
     /** The installed mods this one needs, and what they need in turn. */
-    private static List<String> requirements(ModList.Mod m, Map<String, ModList.Mod> byId) {
+    private static List<String> requirements(ModList.Mod m, Map<String, ModList.Mod> byId, java.util.Collection<String> on) {
         List<String> out = new ArrayList<>();
         List<ModList.Mod> todo = new ArrayList<>();
         todo.add(m);
         while (!todo.isEmpty()) {
             ModList.Mod cur = todo.remove(0);
             for (ModList.Dependency d : cur.dependencies) {
-                String id = d.packageId.toLowerCase(Locale.ROOT);
+                String id = d.among(on) != null ? d.among(on) : d.among(byId.keySet());
                 ModList.Mod dep = byId.get(id);
                 if (dep == null || out.contains(id) || dep.official) continue;
                 out.add(id);
@@ -2131,19 +2185,13 @@ final class ModsPage {
     /** Sorts the list as it stands now, with a way back. */
     private void sortNow(State s) {
         Context app = c.getApplicationContext();
-        WRITES.execute(() -> {
-            List<String> order = ModList.activeOrder(s.dir);
-            boolean ok = order != null
-                    && ModList.writeOrder(s.dir, ModSorter.sort(order, s.byId, CommunityRules.load(app)).order);
-            GameInstance gi = host.instance();
-            State next = gi == null ? null : load(app, gi);
-            host.runOnUiThread(() -> {
-                if (host.isFinishing()) return;
-                if (next != null) fill(next);
-                if (!ok) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
-                else showUndo(c.getString(R.string.pd_lo_done), () -> putOrderBack(s.dir, order), null);
-            });
-        });
+        List<String> before = new ArrayList<>();
+        write(dir -> {
+            List<String> order = ModList.activeOrder(dir);
+            if (order == null) return false;
+            before.addAll(order);
+            return ModList.writeOrder(dir, ModSorter.sort(order, s.byId, CommunityRules.load(app)).order);
+        }, () -> showUndo(c.getString(R.string.pd_lo_done), () -> putOrderBack(before), null));
     }
 
     private void showActions(View anchor, State s, ModList.Mod m) {
@@ -2322,15 +2370,15 @@ final class ModsPage {
     private void setMany(List<ModList.Mod> mods, boolean on) { setMany(mods, on, true); }
 
     /** Turns {@code mods} on beside a switch, off the main thread. */
-    private static void writeOn(Context app, File dir, List<ModList.Mod> mods) {
+    static boolean writeOn(Context app, File dir, List<ModList.Mod> mods) {
         List<String> order = ModList.activeOrder(dir);
-        if (order == null) return;
+        if (order == null) return false;
         Map<String, ModList.Mod> byId = ModList.byId(ModList.installed(dir));
         for (ModList.Mod m : mods) {
             if (!order.contains(m.packageId)) order.add(m.packageId);
-            for (String dep : requirements(m, byId)) if (!order.contains(dep)) order.add(dep);
+            for (String dep : requirements(m, byId, order)) if (!order.contains(dep)) order.add(dep);
         }
-        ModList.writeOrder(dir, ModSorter.sort(order, byId, CommunityRules.load(app)).order);
+        return ModList.writeOrder(dir, sorted(app, dir, order, byId));
     }
 
     /** {@code ask}: say first which of them aren't made for this RimWorld (ModVersions). */
@@ -2351,48 +2399,26 @@ final class ModsPage {
         // The switches show what is really on while the sheet asks.
         if (on && ask && askOtherVersion(s, todo, picked -> setMany(picked, true, false))) { fill(s); return; }
         Context app = c.getApplicationContext();
-        new Thread(() -> {
-            List<String> order = ModList.activeOrder(s.dir);
-            List<String> before = order == null ? null : new ArrayList<>(order);
-            boolean ok = order != null;
-            int changed = 0;
-            if (ok) {
-                for (ModList.Mod m : todo) {
-                    if (on) {
-                        if (!order.contains(m.packageId)) { order.add(m.packageId); changed++; }
-                        for (String dep : requirements(m, s.byId)) if (!order.contains(dep)) order.add(dep);
-                    } else if (order.removeAll(Collections.singleton(m.packageId))) changed++;
-                }
-                ModSorter.Result r = ModSorter.sort(order, s.byId, CommunityRules.load(app));
-                ok = ModList.writeOrder(s.dir, r.order);
+        List<String> before = new ArrayList<>();
+        int[] changed = new int[1];
+        write(dir -> {
+            List<String> order = ModList.activeOrder(dir);
+            if (order == null) return false;
+            before.addAll(order);
+            for (ModList.Mod m : todo) {
+                if (on) {
+                    if (!order.contains(m.packageId)) { order.add(m.packageId); changed[0]++; }
+                    for (String dep : requirements(m, s.byId, order)) if (!order.contains(dep)) order.add(dep);
+                } else if (order.removeAll(Collections.singleton(m.packageId))) changed[0]++;
             }
-            boolean done = ok;
-            int n = changed;
-            GameInstance gi = host.instance();
-            State next = gi == null ? s : load(app, gi);
-            host.runOnUiThread(() -> {
-                if (host.isFinishing()) return;
-                fill(next);
-                if (!done) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
-                else if (!on && n >= 2 && before != null)
-                    showUndo(c.getResources().getQuantityString(R.plurals.pd_mf_turned_off, n, n), () -> putOrderBack(s.dir, before), null);
-            });
-        }, "rd-mods-many").start();
-    }
-
-    private void putOrderBack(File dir, List<String> order) {
-        Context app = c.getApplicationContext();
-        WRITES.execute(() -> {
-            boolean ok = ModList.writeOrder(dir, order);
-            GameInstance gi = host.instance();
-            State next = gi == null ? null : load(app, gi);
-            host.runOnUiThread(() -> {
-                if (host.isFinishing()) return;
-                if (!ok) host.say(c.getString(R.string.pd_m_failed), Haptics.ERROR);
-                if (next != null) fill(next);
-            });
+            return ModList.writeOrder(dir, sorted(app, dir, order, s.byId));
+        }, () -> {
+            int n = changed[0];
+            if (!on && n >= 2) showUndo(c.getResources().getQuantityString(R.plurals.pd_mf_turned_off, n, n), () -> putOrderBack(before), null);
         });
     }
+
+    private void putOrderBack(List<String> order) { write(dir -> ModList.writeOrder(dir, order), null); }
 
     /** Asks once, with the names; the mods leave the list at once and their files go when Undo fades. */
     private void deleteMany(List<ModList.Mod> mods) {
@@ -2466,7 +2492,7 @@ final class ModsPage {
         int n = gone.size();
         showUndo(c.getResources().getQuantityString(R.plurals.pd_mf_deleted, n, n), () -> {
             hidden.removeAll(ids);
-            if (before != null) putOrderBack(dir, before);
+            if (before != null) putOrderBack(before);
             else refresh();
         }, () -> WRITES.execute(() -> {
             boolean ok = true;
@@ -2491,7 +2517,7 @@ final class ModsPage {
     private Undo undo;
 
     /** "2 mods deleted · Undo" for 8 seconds; then {@code commit} runs (or at once when the page goes). */
-    private void showUndo(CharSequence text, Runnable back, Runnable commit) {
+    void showUndo(CharSequence text, Runnable back, Runnable commit) {
         finishUndo();
         android.widget.FrameLayout content = host.findViewById(R.id.pd_content);
         if (content == null) { if (commit != null) commit.run(); return; }
@@ -2600,7 +2626,7 @@ final class ModsPage {
         }
         if (!folders.isEmpty() && !"".equals(now)) sheet.item(R.drawable.ic_pd_s_folder, c.getString(R.string.pd_mf_not_in_folder), () -> moveTo(ids, null));
         sheet.item(R.drawable.ic_pd_plus, c.getString(R.string.pd_mf_new_folder),
-                () -> nameSheet(null, name -> { ModFolders.Folder f = folders.add(name); moveTo(ids, f.id); }));
+                () -> folderName(null, name -> { ModFolders.Folder f = folders.add(name); moveTo(ids, f.id); }));
         sheet.show();
     }
 
@@ -2617,8 +2643,15 @@ final class ModsPage {
 
     interface Named { void name(String name); }
 
-    /** A name for a new folder (or a new name for one): a field, Cancel and Create / Save. */
-    private void nameSheet(ModFolders.Folder f, Named done) {
+    /** A name for a new folder, or a new name for one. */
+    private void folderName(ModFolders.Folder f, Named done) {
+        nameSheet(new Sheet(host, c.getString(f == null ? R.string.pd_mf_new_folder : R.string.pd_mf_rename))
+                .icon(R.drawable.ic_pd_s_folder, Sheet.TINT_AMBER), R.string.pd_mf_name_hint, f == null ? "" : f.name,
+                f == null ? R.string.pd_mf_create : R.string.pd_mf_save, done);
+    }
+
+    /** Puts a field for a name on {@code sheet}, with Cancel and {@code ok}, and shows it. */
+    android.widget.EditText nameSheet(Sheet sheet, int hint, String text, int ok, Named done) {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
@@ -2626,7 +2659,7 @@ final class ModsPage {
         box.setBackground(GlassLook.of(c, PdUi.BUTTON_RADIUS));
         android.widget.EditText field = new android.widget.EditText(c);
         field.setBackground(null);
-        field.setHint(R.string.pd_mf_name_hint);
+        field.setHint(hint);
         field.setHintTextColor(PdUi.FAINT);
         field.setTextColor(PdUi.TEXT);
         field.setTextSize(16);
@@ -2635,18 +2668,15 @@ final class ModsPage {
         field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
         field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        if (f != null) { field.setText(f.name); field.setSelection(f.name.length()); }
+        field.setText(text);
+        field.setSelection(field.length());
         box.addView(field, new LinearLayout.LayoutParams(-1, PdUi.dp(c, 52)));
         Runnable go = () -> {
             String name = field.getText().toString().trim();
             if (name.isEmpty()) return;
             done.name(name);
         };
-        Sheet sheet = new Sheet(host, c.getString(f == null ? R.string.pd_mf_new_folder : R.string.pd_mf_rename))
-                .icon(R.drawable.ic_pd_s_folder, Sheet.TINT_AMBER)
-                .typing()
-                .content(box)
-                .confirm(c.getString(f == null ? R.string.pd_mf_create : R.string.pd_mf_save), false, go);
+        sheet.typing().content(box).confirm(c.getString(ok), false, go);
         field.setOnEditorActionListener((v, action, ev) -> {
             if (action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
             sheet.dismiss();
@@ -2660,13 +2690,14 @@ final class ModsPage {
                     (android.view.inputmethod.InputMethodManager) c.getSystemService(Context.INPUT_METHOD_SERVICE);
             if (im != null) im.showSoftInput(field, 0);
         }, 250);
+        return field;
     }
 
     /** A folder's long-press: Rename, Colour, Remove folder (its mods go to Not in a folder). */
     private void folderMenu(ModFolders.Folder f) {
         new Sheet(host, f.name)
                 .item(R.drawable.ic_pd_s_edit, c.getString(R.string.pd_mf_rename),
-                        () -> nameSheet(f, name -> { f.name = name; foldersChanged(); }))
+                        () -> folderName(f, name -> { f.name = name; foldersChanged(); }))
                 .item(R.drawable.ic_pd_s_palette, c.getString(R.string.pd_mf_color), () -> colorSheet(f))
                 .danger(R.drawable.ic_pd_s_trash, c.getString(R.string.pd_mf_remove_folder), () ->
                         new Sheet(host, c.getString(R.string.pd_mf_remove_folder_title, f.name))
@@ -2891,10 +2922,12 @@ final class ModsPage {
     private void listMenu() {
         GameInstance gi = host.instance();
         Sheet sh = new Sheet(host, c.getString(R.string.pd_ml_menu_title));
+        if (last != null && last.editable) sh.item(R.drawable.ic_pd_s_list, c.getString(R.string.pd_mp_save_new), () -> preset.saveNew());
         if (gi != null && FindMod.possible(gi))
             sh.item(R.drawable.ic_pd_search, c.getString(R.string.pd_find_title), () -> FindMod.open(host, gi));
         if (last != null && last.sorted != null)
             sh.item(R.drawable.ic_pd_s_order, c.getString(R.string.mods_sort_title), this::showOrder);
+        if (gi != null) sh.item(R.drawable.ic_pd_s_restore, c.getString(R.string.pd_mh_title), () -> ModHistorySheet.open(host, gi));
         sh.item(R.drawable.ic_pd_s_share, c.getString(R.string.pd_ml_share), this::shareList)
                 // A mod or an expansion the player has as a ZIP (from GOG, a PC, a friend): the install page.
                 .item(R.drawable.ic_pd_s_archive, c.getString(R.string.pd_m_add_file), this::addFromFile)
@@ -2911,12 +2944,17 @@ final class ModsPage {
 
     /** The mods that are on, as a link, through Android's share sheet. */
     private void shareList() {
+        shareList((dir, byId) -> ModListLink.fromLoaded(ModList.loadedOrder(ModList.activeOrder(dir), byId), byId));
+    }
+
+    interface Listed { List<ModListLink.Entry> of(File dir, Map<String, ModList.Mod> byId); }
+
+    void shareList(Listed what) {
         GameInstance gi = host.instance();
         if (gi == null) return;
         File dir = new File(gi.getGamePath());
         new Thread(() -> {
-            Map<String, ModList.Mod> byId = ModList.byId(ModList.installed(dir));
-            List<ModListLink.Entry> list = ModListLink.fromLoaded(ModList.loadedOrder(ModList.activeOrder(dir), byId), byId);
+            List<ModListLink.Entry> list = what.of(dir, ModList.byId(ModList.installed(dir)));
             host.runOnUiThread(() -> {
                 if (host.isFinishing()) return;
                 if (list.isEmpty()) { host.say(c.getString(R.string.pd_ml_share_none), Haptics.WARNING); return; }

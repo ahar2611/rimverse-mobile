@@ -5,6 +5,7 @@ import static com.rimdroid.premium.AutoPreset.LIST;
 import static com.rimdroid.premium.AutoPreset.UP;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import com.google.gson.JsonObject;
 
@@ -24,27 +25,33 @@ public class AutoPresetTest {
         return g;
     }
 
-    private static int mid(int step, AutoPreset.Game g) { return AutoPreset.next(false, 8, step, 0, NOW, g); }
+    private static int mid(int step, AutoPreset.Game g) { return AutoPreset.next(false, step, g); }
 
-    @Test public void easyBatteryGameMovesUp() {
-        assertEquals("balanced", AutoPreset.preset(false, UP));
-        assertEquals(UP, mid(LIST, game("Battery", 5, 29.6, 5)));
+    private static boolean suggests(int gb, long askedAt, AutoPreset.Game g) { return AutoPreset.easy(false, gb, LIST, askedAt, NOW, g); }
+
+    private static boolean suggests(AutoPreset.Game g) { return suggests(8, 0, g); }
+
+    @Test public void easyBatteryGameSuggestsBalancedAndNeverMovesUpItself() {
+        AutoPreset.Game g = game("Battery", 5, 29.6, 5);
+        assertTrue(suggests(g));
+        assertEquals(LIST, mid(LIST, g));
+        assertEquals("balanced", AutoPreset.preset(false, UP));   // after a yes
+        assertFalse("on Balanced already", AutoPreset.easy(false, 8, UP, 0, NOW, g));
     }
 
-    @Test public void staysWhenShortSlowHeavyHotOrUnknown() {
-        assertEquals(LIST, mid(LIST, game("Battery", 4, 29.6, 5)));
-        assertEquals(LIST, mid(LIST, game("Battery", 9, 28, 5)));
-        assertEquals(LIST, mid(LIST, game("Battery", 9, 29.6, 8.5)));
-        assertEquals(LIST, mid(LIST, game("Battery", 9, 29.6, -1)));
+    @Test public void silentWhenShortSlowHeavyHotOrUnknown() {
+        assertFalse(suggests(game("Battery", 4, 29.6, 5)));
+        assertFalse(suggests(game("Battery", 9, 28, 5)));
+        assertFalse(suggests(game("Battery", 9, 29.6, 8.5)));
+        assertFalse(suggests(game("Battery", 9, 29.6, -1)));
         AutoPreset.Game hot = game("Battery", 9, 29.6, 5);
         hot.hotPercent = 3;
-        assertEquals(LIST, mid(LIST, hot));
+        assertFalse(suggests(hot));
     }
 
-    @Test public void neverUpWith4GbOrUnknownMemory() {
-        for (int gb : new int[] { -1, 3, 4 })
-            assertEquals(LIST, AutoPreset.next(false, gb, LIST, 0, NOW, game("Battery", 9, 29.6, 5)));
-        assertEquals(UP, AutoPreset.next(false, 6, LIST, 0, NOW, game("Battery", 9, 29.6, 5)));
+    @Test public void neverWith4GbOrUnknownMemory() {
+        for (int gb : new int[] { -1, 3, 4 }) assertFalse(suggests(gb, 0, game("Battery", 9, 29.6, 5)));
+        assertTrue(suggests(6, 0, game("Battery", 9, 29.6, 5)));
     }
 
     @Test public void backWhenItCantKeepUp() {
@@ -71,32 +78,35 @@ public class AutoPresetTest {
         g.crashed = true;
         assertEquals(LIST, mid(UP, g));
         assertEquals(LIST, mid(LIST, g));
-        assertEquals(LIST, AutoPreset.next(true, 12, LIST, 0, NOW, g));
+        assertEquals(LIST, AutoPreset.next(true, LIST, g));
     }
 
-    @Test public void aCrashedBatteryGameDoesntMoveUp() {
+    @Test public void aCrashedBatteryGameSuggestsNothing() {
         AutoPreset.Game g = game("Battery", 9, 29.6, 5);
         g.crashed = true;
         assertEquals(LIST, mid(LIST, g));
+        assertFalse(suggests(g));
     }
 
-    @Test public void waits30DaysAfterGivingUp() {
+    @Test public void silentFor30DaysAfterGivingUpOrANo() {
         AutoPreset.Game g = game("Battery", 9, 29.6, 5);
-        assertEquals(LIST, AutoPreset.next(false, 8, LIST, NOW - 29 * DAY, NOW, g));
-        assertEquals(UP, AutoPreset.next(false, 8, LIST, NOW - 30 * DAY, NOW, g));
+        assertFalse(suggests(8, NOW - 29 * DAY, g));
+        assertTrue(suggests(8, NOW - 30 * DAY, g));
     }
 
-    @Test public void flagshipThatRanSlowGoesDownAndComesBack() {
+    @Test public void flagshipThatRanSlowGoesDownAndIsAskedLater() {
         assertEquals("balanced", AutoPreset.preset(true, LIST));
         assertEquals("battery", AutoPreset.preset(true, DOWN));
-        assertEquals(DOWN, AutoPreset.next(true, 12, LIST, 0, NOW, game("Balanced", 9, 27, 20)));
-        assertEquals(LIST, AutoPreset.next(true, 12, LIST, 0, NOW, game("Balanced", 9, 48, 14)));
-        assertEquals(DOWN, AutoPreset.next(true, 12, DOWN, NOW - DAY, NOW, game("Battery", 9, 29.7, 5)));
-        assertEquals(LIST, AutoPreset.next(true, 12, DOWN, NOW - 31 * DAY, NOW, game("Battery", 9, 29.7, 5)));
+        assertEquals(DOWN, AutoPreset.next(true, LIST, game("Balanced", 9, 27, 20)));
+        assertEquals(LIST, AutoPreset.next(true, LIST, game("Balanced", 9, 48, 14)));
+        AutoPreset.Game easy = game("Battery", 9, 29.7, 5);
+        assertEquals(DOWN, AutoPreset.next(true, DOWN, easy));
+        assertFalse(AutoPreset.easy(true, 12, DOWN, NOW - DAY, NOW, easy));
+        assertTrue(AutoPreset.easy(true, 12, DOWN, NOW - 31 * DAY, NOW, easy));
     }
 
     @Test public void easedOffOrPausedGameSaysNothing() {
-        assertEquals(LIST, AutoPreset.next(true, 12, LIST, 0, NOW, game("Battery", 9, 20, 5)));
+        assertEquals(LIST, AutoPreset.next(true, LIST, game("Battery", 9, 20, 5)));
         AutoPreset.Game paused = game("Battery", 0, -1, -1);
         assertEquals(LIST, mid(LIST, paused));
     }

@@ -148,7 +148,7 @@ public class LauncherFragment extends Fragment {
                 try {
                     startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                             android.net.Uri.parse(item.link)));
-                } catch (Exception ignored) {}   // no browser
+                } catch (Exception e) { Log.w(TAG, "opening a link: " + e.getClass().getSimpleName()); }   // no browser
             });
             android.widget.ImageView image = card.findViewById(R.id.iv_news_image);
             new Thread(() -> {
@@ -547,7 +547,12 @@ public class LauncherFragment extends Fragment {
                 appendLog("RimWorld 1.7 needs the .NET engine, which is not in this build of RimDroid.");
                 return;
             }
+            if (!com.rimdroid.premium.GameUpdate.get().gameMayStart()) {
+                appendLog(getString(R.string.pd_gu_pill_installing));
+                return;
+            }
             appendLog("Starting RimWorld 1.7 on .NET (experimental)...");
+            com.rimdroid.premium.CloudSync.gameStarts();   // a sync that still runs must not change the saves under it
             requireContext().startActivity(com.rimdroid.game.DotnetEngine.launchIntent(requireContext(), gi));
             return;
         }

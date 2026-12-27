@@ -165,7 +165,10 @@ final class ReportSender {
             session.addProperty("background", CrashWatch.crashBackground());
         report.add("session", session);
         // What a person sends says what they changed; an answer to "How did it run?" doesn't.
-        if (!KIND_RATING.equals(kind)) ChangedSettings.addTo(report, c, gi);
+        if (!KIND_RATING.equals(kind)) {
+            ChangedSettings.addTo(report, c, gi);
+            ModHistory.addTo(report, gi);
+        }
         File trace = KIND_CRASH.equals(kind) ? CrashWatch.traceFile(c) : null;
         File dir = build(c, gi, report, !KIND_RATING.equals(kind), null, trace);
         if (trace != null) trace.delete();
@@ -184,6 +187,7 @@ final class ReportSender {
         report.add("crash", crash.json());
         report.add("info", info(c, gi));
         ChangedSettings.addTo(report, c, gi);
+        ModHistory.addTo(report, gi);
         File trace = crash.trace(c);
         File dir = build(c, gi, report, true, null, trace);
         if (trace != null) trace.delete();
@@ -233,7 +237,7 @@ final class ReportSender {
                 if (shot != null) write(new File(dir, "screenshot.jpg"), shot);
             }
             if (trace != null && trace.isFile() && trace.length() <= TRACE_MAX)
-                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable ignored) { }
+                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable e) { Log.w(TAG, "adding Android's trace: " + e.getClass().getSimpleName()); }
             if (withLog && gi != null) {
                 long used = 0;
                 File[] parts = dir.listFiles();
