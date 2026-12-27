@@ -17,8 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "dev35", script: devices, run: "52036043001", steps: "all", api: "35" }
-          - { part: "dev33", script: devices, run: "52036043001", steps: "all", api: "33" }
+          - { part: "need-do", script: need, run: "52066822467", steps: "do", api: "35" }
+          - { part: "need-l1", script: need, run: "52066822467", steps: "looks=ca:up:1.0,de:up:1.0,et:up:1.0,hu:up:1.0,ja:up:1.0,nl:up:1.0,ro:up:1.0,sv:up:1.0,zh-CN:up:1.0,en:up:1.3,de:wide:1.3", api: "35" }
+          - { part: "need-l2", script: need, run: "52066822467", steps: "looks=cs:up:1.0,el:up:1.0,fi:up:1.0,id:up:1.0,ko:up:1.0,pl:up:1.0,ru:up:1.0,tr:up:1.0,zh-TW:up:1.0,de:up:1.3,ru:wide:1.0", api: "35" }
+          - { part: "need-l3", script: need, run: "52066822467", steps: "looks=da:up:1.0,es:up:1.0,fr:up:1.0,it:up:1.0,nb:up:1.0,pt:up:1.0,sk:up:1.0,uk:up:1.0,en:up:1.0,en:wide:1.0,ja:wide:1.3", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
