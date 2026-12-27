@@ -47,7 +47,8 @@ public final class SteamPlay implements Application.ActivityLifecycleCallbacks, 
 
     static void setSwitchedOn(Context c, boolean on) { prefs(c).edit().putBoolean(KEY_ON, on).apply(); }
 
-    static boolean isOn(Context c) { return switchedOn(c) && SteamAccount.session(c) != null; }
+    /** Not with a sign-in that Steam has refused: asking again at every game would only make it suspicious. */
+    static boolean isOn(Context c) { return switchedOn(c) && !needsSignIn(c); }
 
     /** Steam didn't take this sign-in any more. Another one gets its own chance. */
     static void refused(Context c, String session) { prefs(c).edit().putString(KEY_REFUSED, session).commit(); }
