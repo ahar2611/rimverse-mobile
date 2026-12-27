@@ -146,7 +146,9 @@ public final class TestRun {
         }
         if (holds) {
             long at = System.nanoTime();
-            hands.scroll(0f);
+            // It also puts the pointer in the middle of the screen. Not after a tap that still waits: at one picture a second
+            // the game sees the lift and that way in one picture, and the button isn't let go where it was pressed.
+            if (heldTapAt < 0) hands.scroll(0f);
             long ms = (System.nanoTime() - at) / 1_000_000;
             if (ms >= 200 || now - lastNs > 1_500_000_000L && lastNs != 0)
                 write("# held: this touch took " + ms + " ms, " + (now - lastNs) / 1_000_000 + " ms since the last second\n", true);
