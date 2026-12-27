@@ -383,6 +383,7 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(this::askSaveSync, 1000);
             ui.postDelayed(this::offerNewCopy, 1100);
             ui.postDelayed(() -> askPlayedMods(false), 1200);
             ui.postDelayed(this::offerLanguagePack, 1300);
@@ -420,6 +421,7 @@ public class PremiumActivity extends AppCompatActivity {
                 else showPage(page);
                 liftBlack();
                 pushAfterGame();
+                firstSync();
                 updateAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
@@ -1783,8 +1785,42 @@ public class PremiumActivity extends AppCompatActivity {
                     // What waited for this goes now, if sharing stayed on: a result, the steps of the setup.
                     SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
+                    ui.postDelayed(this::askSaveSync, 700);
                 })
                 .show();
+    }
+
+    /** Just signed in to Steam or GOG: keep the saves the same as on the PC? Once, on whichever page is open. */
+    private void askSaveSync() {
+        SaveSyncAsk.Cloud cloud = quiet() ? SaveSyncAsk.next(this) : null;
+        if (cloud == null) return;   // nothing to ask, or next time
+        SaveSyncAsk.show(this, cloud, () -> {
+            if (PAGE_SETTINGS.equals(page)) showPageKeepingScroll();   // its switch is on now
+            firstSync();
+        });
+    }
+
+    /** They said yes to that: the PC's colonies come now and not only with the first Play. */
+    private void firstSync() {
+        SaveSyncAsk.Cloud cloud = SaveSyncAsk.first();
+        GameInstance gi = model == null ? null : model.instance;
+        if (cloud == null || gi == null || !gi.isInstalled() || isFinishing() || launching
+                || InstanceShortcuts.isGameRunning(this) || !CloudSync.enabled(this)) return;   // next time
+        SaveSyncAsk.firstDone();
+        say(getString(cloud == SaveSyncAsk.Cloud.STEAM ? R.string.pd_cloud_pulling : R.string.pd_cloud_gog_pulling));
+        android.content.Context app = getApplicationContext();
+        int turn = CloudSync.turn();   // a game that starts meanwhile ends this one and brings them itself
+        new Thread(() -> {
+            CloudSync.Result r = CloudSync.pull(app, gi, turn, 30_000, 15 * 60_000);
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
+                if (r.moved == 0 && r.removed == 0) return;
+                refreshHome();   // the newest colony may be the PC's
+                if (PAGE_COLONIES.equals(page)) showPage(page);
+            });
+        }, "rd-cloud-first").start();
     }
 
     /**

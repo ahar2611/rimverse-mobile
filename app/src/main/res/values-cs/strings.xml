@@ -629,6 +629,11 @@
     <string name="pd_cloud_rejected">Přihlas se znovu do Steamu, aby se uložené hry dál synchronizovaly</string>
     <string name="pd_cloud_gog_rejected">Přihlas se znovu do GOG, aby se uložené hry dál synchronizovaly</string>
     <string name="pd_cloud_gog_pushed">Uložené hry odeslány do GOG</string>
+    <string name="pd_sync_ask_title">Hrát tvoje kolonie z PC i tady?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud udržuje uložené hry stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
+    <string name="pd_sync_ask_gog">Cloudové ukládání GOG udržuje uložené hry stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
+    <string name="pd_sync_ask_yes">Synchronizovat</string>
+    <string name="pd_cloud_gog_pulling">Stahujeme tvoje nejnovější uložené hry z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odeslána do Steam Cloud</item>
         <item quantity="few">%d uložené hry odeslány do Steam Cloud</item>

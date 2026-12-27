@@ -629,6 +629,11 @@
     <string name="pd_cloud_rejected">Увійди в Steam ще раз, щоб збереження й далі синхронізувалися</string>
     <string name="pd_cloud_gog_rejected">Увійди в GOG ще раз, щоб збереження й далі синхронізувалися</string>
     <string name="pd_cloud_gog_pushed">Збереження надіслано в GOG</string>
+    <string name="pd_sync_ask_title">Грати тут і в колонії з ПК?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud тримає збереження однаковими на ПК і на цьому телефоні. Якщо збереження змінилося і там, і тут, старіше піде в резервні копії.</string>
+    <string name="pd_sync_ask_gog">Хмарні збереження GOG тримають збереження однаковими на ПК і на цьому телефоні. Якщо збереження змінилося і там, і тут, старіше піде в резервні копії.</string>
+    <string name="pd_sync_ask_yes">Синхронізувати</string>
+    <string name="pd_cloud_gog_pulling">Отримуємо твої останні збереження з GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d збереження надіслано в Steam Cloud</item>
         <item quantity="few">%d збереження надіслано в Steam Cloud</item>

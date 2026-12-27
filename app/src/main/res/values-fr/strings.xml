@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Reconnecte-toi à Steam pour garder tes sauvegardes synchronisées</string>
     <string name="pd_cloud_gog_rejected">Reconnecte-toi à GOG pour garder tes sauvegardes synchronisées</string>
     <string name="pd_cloud_gog_pushed">Sauvegardes envoyées à GOG</string>
+    <string name="pd_sync_ask_title">Jouer aussi ici à tes colonies du PC ?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud garde tes sauvegardes identiques sur ton PC et ce téléphone. Si une sauvegarde a changé sur les deux, la plus ancienne va dans Copies de secours.</string>
+    <string name="pd_sync_ask_gog">Les sauvegardes cloud de GOG gardent tes sauvegardes identiques sur ton PC et ce téléphone. Si une sauvegarde a changé sur les deux, la plus ancienne va dans Copies de secours.</string>
+    <string name="pd_sync_ask_yes">Synchroniser</string>
+    <string name="pd_cloud_gog_pulling">Récupération de tes dernières sauvegardes depuis GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d sauvegarde envoyée sur Steam Cloud</item>
         <item quantity="other">%d sauvegardes envoyées sur Steam Cloud</item>

@@ -626,6 +626,11 @@
     <string name="pd_cloud_rejected">저장 파일 동기화를 유지하려면 Steam에 다시 로그인하세요</string>
     <string name="pd_cloud_gog_rejected">저장 파일 동기화를 유지하려면 GOG에 다시 로그인하세요</string>
     <string name="pd_cloud_gog_pushed">저장 파일을 GOG로 보냈어요</string>
+    <string name="pd_sync_ask_title">PC의 정착지를 여기서도 플레이할까요?</string>
+    <string name="pd_sync_ask_steam">Steam 클라우드가 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
+    <string name="pd_sync_ask_gog">GOG 클라우드 저장이 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
+    <string name="pd_sync_ask_yes">동기화</string>
+    <string name="pd_cloud_gog_pulling">GOG에서 최신 저장 파일을 가져오는 중…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">저장 파일 %d개를 Steam 클라우드로 보냈어요</item>
     </plurals>

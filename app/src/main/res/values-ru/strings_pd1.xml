@@ -83,6 +83,11 @@
     <string name="pd_cloud_rejected">Войди в Steam ещё раз, чтобы сохранения синхронизировались</string>
     <string name="pd_cloud_gog_rejected">Войди в GOG ещё раз, чтобы сохранения синхронизировались</string>
     <string name="pd_cloud_gog_pushed">Сохранения отправлены в GOG</string>
+    <string name="pd_sync_ask_title">Играть здесь и в колонии с ПК?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud держит сохранения одинаковыми на ПК и на этом телефоне. Если сохранение изменилось и там и тут, более старое уйдёт в резервные копии.</string>
+    <string name="pd_sync_ask_gog">Облачные сохранения GOG держат сохранения одинаковыми на ПК и на этом телефоне. Если сохранение изменилось и там и тут, более старое уйдёт в резервные копии.</string>
+    <string name="pd_sync_ask_yes">Синхронизировать</string>
+    <string name="pd_cloud_gog_pulling">Забираем последние сохранения из GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d сохранение отправлено в Steam Cloud</item>
         <item quantity="few">%d сохранения отправлены в Steam Cloud</item>

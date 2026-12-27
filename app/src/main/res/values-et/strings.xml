@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti Steami sisse</string>
     <string name="pd_cloud_gog_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti GOG-i sisse</string>
     <string name="pd_cloud_gog_pushed">Salvestused saadetud GOG-i</string>
+    <string name="pd_sync_ask_title">Kas mängida oma arvuti kolooniaid ka siin?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud hoiab su salvestused arvutis ja selles telefonis ühesugused. Kui salvestus on mõlemas muutunud, läheb vanem varukoopiatesse.</string>
+    <string name="pd_sync_ask_gog">GOG-i pilvesalvestused hoiavad su salvestused arvutis ja selles telefonis ühesugused. Kui salvestus on mõlemas muutunud, läheb vanem varukoopiatesse.</string>
+    <string name="pd_sync_ask_yes">Sünkrooni</string>
+    <string name="pd_cloud_gog_pulling">Toon su viimased salvestused GOG-ist…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvestus saadeti Steam Cloudi</item>
         <item quantity="other">%d salvestust saadeti Steam Cloudi</item>

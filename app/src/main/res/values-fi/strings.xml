@@ -627,6 +627,11 @@
     <string name="pd_cloud_rejected">Kirjaudu Steamiin uudelleen pitääksesi tallennuksesi synkronoituina</string>
     <string name="pd_cloud_gog_rejected">Kirjaudu GOG:iin uudelleen pitääksesi tallennuksesi synkronoituina</string>
     <string name="pd_cloud_gog_pushed">Tallennukset lähetetty GOG:iin</string>
+    <string name="pd_sync_ask_title">Pelaatko PC:n siirtokuntiasi täälläkin?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
+    <string name="pd_sync_ask_gog">GOG:n pilvitallennus pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
+    <string name="pd_sync_ask_yes">Synkronoi</string>
+    <string name="pd_cloud_gog_pulling">Haetaan uusimmat tallennuksesi GOG:sta…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d tallennus lähetetty Steam Cloudiin</item>
         <item quantity="other">%d tallennusta lähetetty Steam Cloudiin</item>
