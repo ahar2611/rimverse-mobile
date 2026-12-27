@@ -98,23 +98,32 @@ struct Asked : VmaAllocationCreateInfo {
 // pictures, which stay, side by side with the upload buffers they come from, one for each level of a picture
 // and gone a moment later. After a load 180 to 310 MB stayed taken and empty for good: 1050 MB for 841 on a
 // Galaxy A15, 1204 for 968 on a moto g04 with 4 GB, where Android closed the game while loading (Test Lab,
-// 2026-12-23/24). Hence blocks of 16 MB, with memory of its own for whatever is over half of that, and upload
+// 2026-12-23/24). Hence smaller blocks, with memory of its own for whatever is over half of one, and upload
 // buffers in blocks of their own, which are empty and given back when the load is over.
 //
 // The same for the drawings of the planet: our mod takes them off the chip a while after the planet was closed, and says with
 // rd_vma_apart when what is made belongs to it. 66 MB of them lay between the drawings of the map, and not one block could go
 // back (2026-12-26). VMA keeps the last block of every pool even when it is empty, so once they are gone the mod also has
 // the empty pools given up (rd_vma_empty). The next buffer makes a new one.
-// RIMVERSE_GPU_BLOCKS=0 is the old way.
+//
+// Blocks of 16 MB still left 150 MB taken and empty for a whole evening on an OPPO with 4 GB: 456 MB for 306, and
+// Android can't swap such memory out (a player's report, 2026-12-27). Everything a start and a new colony asked for,
+// played back with other sizes: 58 MB empty on average with blocks of 16 MB, 20 with 8, 9 with 4,
+// 5 with 2. The driver has to hand out more often then, 400 times instead of 60 with 4 MB.
+// RIMVERSE_GPU_BLOCKS=N is blocks of N MB, 0 the engine's own way.
 
 namespace {
 
-bool smallBlocks() {
-    static const bool on = [] { const char* e = getenv("RIMVERSE_GPU_BLOCKS"); return !(e && e[0] == '0'); }();
-    return on;
-}
+// Read when the engine loads this library, which is after the launcher has set the variables.
+const VkDeviceSize BLOCK = [] {
+    const char* e = getenv("RIMVERSE_GPU_BLOCKS");
+    const long mb = e && *e >= '0' && *e <= '9' ? strtol(e, nullptr, 10) : 4;
+    return (VkDeviceSize)std::min(mb, 64l) << 20;
+}();
+const VkDeviceSize UPLOAD_MAX = BLOCK / 2;
 
-const VkDeviceSize BLOCK = 16ull << 20, UPLOAD_MAX = 8ull << 20;
+bool smallBlocks() { return BLOCK != 0; }
+
 PFN_vkGetDeviceMemoryCommitment g_commitment;   // how much of an on-demand piece of memory the driver has taken
 
 struct UploadPool { VmaAllocator allocator; VmaAllocationCreateInfo wanted; VkBufferUsageFlags usage; VmaPool pool; };

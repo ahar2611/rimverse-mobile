@@ -11,6 +11,7 @@ import com.rimdroid.LauncherPreferences;
 import com.rimdroid.R;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.ModList;
+import com.rimdroid.mods.UnmetNeeds;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ import java.util.List;
  * test games of "Find the mod" (L17, {@link FindMod}) keep the list aside in the same way, and no crash card,
  * no count and no report comes from them.
  */
-final class CrashWatch {
+public final class CrashWatch {
     private static final String TAG = "RimDroid/CrashWatch";
 
     private static final String KEY_ON = "pd_crash_recovery";
@@ -42,6 +43,7 @@ final class CrashWatch {
     private static final String KEY_STARTS = "pd_failed_starts";
     private static final String KEY_RUN_APP = "pd_run_app";           // the app version it started in
     private static final String KEY_RUN_MODS = "pd_run_mods";         // the mods it started with, in order
+    private static final String KEY_RUN_IN = "pd_run_instance";       // the game copy it started
     private static final String KEY_RUN = "pd_run";                   // a Run's name
     private static final String KEY_NO_MENU = "pd_no_menu";           // the player's own list stopped before the menu: what it was, as FailedStarts.of
     private static final String KEY_LIGHT_PICTURES = "pd_light_pictures";   // the picture size before it, "instance\nsize"
@@ -172,7 +174,7 @@ final class CrashWatch {
         SharedPreferences p = prefs();
         File dir = new File(gi.getGamePath());
         String now = String.join("\n", order(dir));
-        SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN, run.name())
+        SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN_IN, gi.getName()).putString(KEY_RUN, run.name())
                 .putString(KEY_RUN_APP, DeviceResults.appVersion());
         if (run != Run.SEARCH) {
             FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
@@ -240,6 +242,20 @@ final class CrashWatch {
     static List<String> crashMods() {
         String m = prefs().getString(KEY_CRASH_MODS, null);
         return m == null ? null : java.util.Arrays.asList(m.split("\n"));
+    }
+
+    /** What the player's own list needs and doesn't have. Reads every mod's About.xml: off the main thread. */
+    static List<UnmetNeeds.Need> needs(GameInstance gi) { return needs(gi, ownOrder(gi)); }
+
+    private static List<UnmetNeeds.Need> needs(GameInstance gi, List<String> order) {
+        return UnmetNeeds.of(order, ModList.byId(ModList.installed(new File(gi.getGamePath()))));
+    }
+
+    /** For a report's diagnosis: what the last game's mods needed and didn't have, as its logs come from that game. Null: nothing. */
+    public static String needsLine(GameInstance gi) {
+        SharedPreferences p = prefs();
+        String ran = gi.getName().equals(p.getString(KEY_RUN_IN, null)) ? p.getString(KEY_RUN_MODS, "") : "";
+        return UnmetNeeds.finding(needs(gi, ran.isEmpty() ? ownOrder(gi) : java.util.Arrays.asList(ran.split("\n"))));
     }
 
     /** Play: the game is about to start. */
@@ -640,7 +656,7 @@ final class CrashWatch {
             for (File f : files) {
                 String n = f.getName();
                 if (!f.isFile() || !n.endsWith(".rws") || !n.toLowerCase(java.util.Locale.ROOT).startsWith("autosave")) continue;
-                if (best == null || f.lastModified() > best.lastModified()) best = f;
+                if ((best == null || f.lastModified() > best.lastModified()) && WholeSave.is(f)) best = f;
             }
         }
         return best == null ? null : best.getName().substring(0, best.getName().length() - 4);

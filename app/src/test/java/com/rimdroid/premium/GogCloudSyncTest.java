@@ -112,6 +112,17 @@ public class GogCloudSyncTest {
         assertEquals(sent, gog.sent);
     }
 
+    @Test public void aSaveThatBrokeOffStaysHere() throws Exception {
+        here("Half.rws", "<savegame><meta>", T);
+        here("Whole.rws", "<savegame></savegame>", T);
+        CloudSync.Result r = both();
+        assertTrue(r.ran);
+        assertEquals(1, r.moved);
+        assertNull(gog.text("Half.rws"));
+        assertEquals("<savegame></savegame>", gog.text("Whole.rws"));
+        assertEquals("<savegame><meta>", here("Half.rws"));
+    }
+
     @Test public void playedOnBothSidesKeepsBothVersions() throws Exception {
         gog.put("A.rws", "one", T);
         both();
@@ -139,6 +150,39 @@ public class GogCloudSyncTest {
         assertTrue(r.unsafe);
         assertEquals("pc", gog.text("A.rws"));
         assertEquals("phone", here("A.rws"));
+    }
+
+    /** Wherever it is when a game starts: the saves here are all as before or all through, and none is lost up there. */
+    @Test public void aGameThatStartsStopsItBetweenTwoWholeStates() throws Exception {
+        int stoppedPulls = 0, stoppedPushes = 0;
+        for (int n = 0; n < 40; n++) {
+            gog.close();
+            gog = new GogCloudForTests();
+            for (File dir : new File[]{saves, records, kept}) if (dir.isDirectory()) for (File f : dir.listFiles()) assertTrue(f.delete());
+            gog.put("A.rws", "one", T);
+            gog.put("B.rws", "one", T);
+            both();
+            gog.put("A.rws", "pc", T + HOUR);
+            here("B.rws", "phone", T + HOUR);
+            java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+            int after = n;
+            gog.over = () -> asked.getAndIncrement() >= after;
+            try {
+                both();
+            } catch (IOException e) {
+                if ("one".equals(here("A.rws"))) stoppedPulls++;
+                else stoppedPushes++;
+            }
+            assertTrue(Arrays.asList("one", "pc").contains(here("A.rws")));
+            assertEquals("pc", gog.text("A.rws"));
+            assertEquals("phone", here("B.rws"));
+            assertTrue(Arrays.asList("one", "phone").contains(gog.text("B.rws")));
+            gog.over = () -> false;   // the sync after that game does the rest
+            both();
+            assertEquals("pc", here("A.rws"));
+            assertEquals("phone", gog.text("B.rws"));
+        }
+        assertTrue(stoppedPulls > 0 && stoppedPushes > 0);
     }
 
     @Test public void deletedOnThePcGoesToTheBackups() throws Exception {

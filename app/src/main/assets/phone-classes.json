@@ -1,6 +1,6 @@
 {
- "version": 1,
- "date": "2026-12-19",
+ "version": 2,
+ "date": "2026-12-26",
  "about": "Starting phone class per chip for Rimverse Mobile. The app matches Build.SOC_MODEL against soc and uses class; memory still decides first (6 GB or less is low, high needs 8 GB). Chips not listed use the app's built-in rules.",
  "scores": {
   "cpu": "Geekbench 5 single-core, Notebookcheck average",
@@ -97,7 +97,8 @@
   },
   {
    "soc": [
-    "SM8550"
+    "SM8550",
+    "QCS8550"
    ],
    "name": "Snapdragon 8 Gen 2",
    "gpuName": "Adreno 740",
@@ -188,7 +189,8 @@
    "cpu": 1134,
    "gpu": 191,
    "byScore": "mid",
-   "class": "mid",
+   "class": "high",
+   "why": "Dec 26: faster than MT6897 in both scores, see there",
    "src": "Notebookcheck"
   },
   {
@@ -554,7 +556,8 @@
    "gpu": 188,
    "noBc": true,
    "byScore": "mid",
-   "class": "mid",
+   "class": "high",
+   "why": "Dec 26: faster than MT6897 in both scores, see there",
    "src": "Notebookcheck"
   },
   {
@@ -567,7 +570,8 @@
    "gpu": 163,
    "noBc": true,
    "byScore": "mid",
-   "class": "mid",
+   "class": "high",
+   "why": "Dec 26: 5 phones, the 3 whose player picked a faster preset ran at 46 to 87 fps",
    "src": "Notebookcheck"
   },
   {
@@ -777,6 +781,19 @@
    "byScore": "low",
    "class": "low",
    "src": "Notebookcheck (PowerVR)"
+  },
+  {
+   "soc": [
+    "MT8766"
+   ],
+   "name": "MT8766 (tablets)",
+   "gpuName": "PowerVR GE8300",
+   "cpu": 160,
+   "gpu": 5,
+   "noBc": true,
+   "byScore": "low",
+   "class": "low",
+   "src": "Notebookcheck (est, PowerVR)"
   },
   {
    "soc": [

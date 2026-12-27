@@ -29,6 +29,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.InflaterInputStream;
@@ -68,18 +69,23 @@ public final class GogCloud {
     private final Passes passes;
     private final int idleMs;
     private final long until;
+    private final BooleanSupplier over;
     private Pass pass;
 
-    /** @param maxMs after so long it gives up, whatever is under way */
-    GogCloud(String host, Passes passes, long idleMs, long maxMs) {
+    /**
+     * @param maxMs after so long it gives up, whatever is under way
+     * @param over  asked all the time: once it says yes, the same
+     */
+    GogCloud(String host, Passes passes, long idleMs, long maxMs, BooleanSupplier over) {
         this.host = host;
         this.passes = passes;
         this.idleMs = (int) idleMs;
         until = System.nanoTime() + maxMs * 1_000_000L;
+        this.over = over;
     }
 
-    public static GogCloud open(Context c, long idleMs, long maxMs) {
-        return new GogCloud(GogHosts.cloud(), anew -> pass(c.getApplicationContext(), anew), idleMs, maxMs);
+    public static GogCloud open(Context c, long idleMs, long maxMs, BooleanSupplier over) {
+        return new GogCloud(GogHosts.cloud(), anew -> pass(c.getApplicationContext(), anew), idleMs, maxMs, over);
     }
 
     /** The account's number, which is part of every address. */
@@ -235,7 +241,9 @@ public final class GogCloud {
         }
     }
 
-    private void inTime() throws IOException {
+    /** Also asked before anything is changed on the phone. */
+    public void inTime() throws IOException {
+        if (over.getAsBoolean()) throw new IOException("a game starts");
         if (System.nanoTime() > until) throw new IOException("GOG's cloud took too long");
     }
 

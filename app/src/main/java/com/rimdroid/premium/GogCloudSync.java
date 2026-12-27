@@ -81,6 +81,7 @@ final class GogCloudSync {
                 for (String name : gone) { agreed.forget(name); seen.forget(name); }
                 gone.clear();
             }
+            cloud.inTime();
             if (!CloudMerge.merge(saves, temp, gone, same, agreed, keeper, r)) throw new IOException("no saves folder");
             for (String name : gone) seen.forget(name);
             // GOG's hash counts only for content that both sides hold now.
@@ -103,6 +104,10 @@ final class GogCloudSync {
         for (GogCloud.Save s : cloud.list()) now.put(s.name, s.hash);
         int failed = 0;
         for (File f : here) {
+            if (!WholeSave.is(f)) {
+                Log.w(TAG, "GOG push: " + f.getName() + " was never written to its end; it stays here");
+                continue;
+            }
             String name = f.getName(), mine = CloudMerge.sha1(f), theirs = now.get(name);
             if (mine == null) { failed++; continue; }
             if (theirs != null && agreed.matches(name, mine) && seen.matches(name, theirs)) continue;

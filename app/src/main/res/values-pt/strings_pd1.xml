@@ -26,7 +26,7 @@
     <string name="pd_gu_meta_beta">A build mais nova da Steam, ainda não testada com o Rimverse. Você recebe primeiro porque Receber atualizações beta está ligado. Algumas centenas de MB, mais com expansões.</string>
     <string name="pd_gu_meta_beta_gog">A build mais nova da GOG, ainda não testada com o Rimverse. Você recebe primeiro porque Receber atualizações beta está ligado. Algumas centenas de MB, mais com expansões.</string>
     <string name="pd_gu_beta_note">Se algo quebrar, avise pelas Configurações. Todos os outros ficam na %1$s até os jogadores beta confirmarem esta.</string>
-    <string name="pd_gu_pill_progress">Atualizando o RimWorld · %1$d%%</string>
+    <string name="pd_gu_pill_progress">Atualizando RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Instalando o RimWorld</string>
     <string name="pd_gu_pill_failed">A atualização do jogo parou</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
@@ -81,11 +81,19 @@
     <string name="pd_cloud_rejected">Entre na Steam de novo para manter seus jogos salvos sincronizados</string>
     <string name="pd_cloud_gog_rejected">Entre na GOG de novo para manter seus jogos salvos sincronizados</string>
     <string name="pd_cloud_gog_pushed">Jogos salvos enviados à GOG</string>
+    <string name="pd_sync_ask_title">Jogar suas colônias do PC aqui também?</string>
+    <string name="pd_sync_ask_steam">A Steam Cloud mantém seus jogos salvos iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
+    <string name="pd_sync_ask_gog">Os jogos salvos na nuvem da GOG ficam iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
+    <string name="pd_sync_ask_yes">Sincronizar</string>
+    <string name="pd_cloud_gog_pulling">Trazendo seus últimos jogos salvos da GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d jogo salvo enviado para a Steam Cloud</item>
         <item quantity="other">%d jogos salvos enviados para a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizar jogos salvos com a Steam Cloud</string>
+    <string name="pd_set_play_time">Contar o tempo de jogo na Steam</string>
+    <string name="pd_set_play_time_meta">Seus amigos veem você online e jogando, mesmo que esteja invisível no PC</string>
+    <string name="pd_set_play_time_sign_in">Entre na Steam para contar</string>
     <string name="pd_set_gog_sync">Sincronizar jogos salvos com a GOG</string>
     <string name="pd_set_backup">Fazer backup dos jogos salvos com o celular</string>
     <string name="pd_set_backup_meta">Seus jogos salvos e configurações entram no backup do celular, então um celular novo recebe suas colônias de volta. Sem dados da conta.</string>

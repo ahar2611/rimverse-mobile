@@ -44,20 +44,43 @@ public final class SteamAccount {
     public static synchronized SteamAccount load(Context context) {
         if (TestApp.ON) return null;
         SharedPreferences p = prefs(context);
-        String name = p.getString(K_NAME, null);
-        String token = p.getString(K_TOKEN, null);
-        String iv = p.getString(K_IV, null);
-        if (name == null || token == null || iv == null) return null;
         try {
-            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)));
-            String plain = new String(c.doFinal(Base64.decode(token, Base64.NO_WRAP)), StandardCharsets.UTF_8);
-            return new SteamAccount(name, plain);
+            return read(p);
         } catch (Throwable t) {
             Log.w(TAG, "stored session unreadable, signing out", t);
             signOut(context);
             return null;
         }
+    }
+
+    /** The same from another process than the launcher's: read anew from the file, and nothing is ever changed. */
+    @SuppressWarnings("deprecation")
+    static SteamAccount peek(Context context) {
+        if (TestApp.ON) return null;
+        try {
+            return read(context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS));
+        } catch (Throwable t) {
+            Log.w(TAG, "stored session unreadable: " + t.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /** Which sign-in this is, or null when signed out: it changes with every new one and says nothing about it. */
+    @SuppressWarnings("deprecation")
+    static String session(Context context) {
+        return TestApp.ON ? null
+                : context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS).getString(K_IV, null);
+    }
+
+    private static SteamAccount read(SharedPreferences p) throws Exception {
+        String name = p.getString(K_NAME, null);
+        String token = p.getString(K_TOKEN, null);
+        String iv = p.getString(K_IV, null);
+        if (name == null || token == null || iv == null) return null;
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)));
+        String plain = new String(c.doFinal(Base64.decode(token, Base64.NO_WRAP)), StandardCharsets.UTF_8);
+        return new SteamAccount(name, plain);
     }
 
     public static boolean isSignedIn(Context context) {

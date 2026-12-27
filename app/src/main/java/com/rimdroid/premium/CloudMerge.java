@@ -147,6 +147,8 @@ final class CloudMerge {
                 java.nio.file.Files.copy(from.toPath(), tmp.toPath());
                 ok = true;
             } catch (Exception e) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();   // cut off, on a full disk
                 return false;
             }
         }
