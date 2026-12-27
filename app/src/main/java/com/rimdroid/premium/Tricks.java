@@ -55,6 +55,8 @@ public final class Tricks {
     public static final String MEMBER_LISTS = "memberlists";
 
     /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
+
+    /** The preset moved down, or Balanced suggested, by how this phone's games ran ({@link AutoPreset}). */
     public static final String AUTO_PRESET = "autopreset";
 
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */

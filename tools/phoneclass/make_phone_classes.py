@@ -28,8 +28,8 @@ Usage: python3 make_phone_classes.py [out.json]   (default: app/src/main/assets/
 """
 import json, os, sys
 
-VERSION = 1
-DATE = "2026-12-19"
+VERSION = 2
+DATE = "2026-12-26"
 
 HIGH_CPU, HIGH_GPU = 1300, 140   # 8+ Gen 1 is the slowest chip that still counts as high
 LOW_CPU, LOW_GPU = 700, 40       # below either: low (Snapdragon 695 / 4 Gen 1 / Helio G99 class)
@@ -45,7 +45,7 @@ CHIPS = [
     (["SM8735"], "Snapdragon 8s Gen 4", "Adreno 825", 1574, 254, False, ""),
     (["SM8650"], "Snapdragon 8 Gen 3", "Adreno 750", 1676, 248, False, ""),
     (["SM8635"], "Snapdragon 8s Gen 3", "Adreno 735", 1449, 176, False, ""),
-    (["SM8550"], "Snapdragon 8 Gen 2", "Adreno 740", 1489, 213, False, ""),
+    (["SM8550", "QCS8550"], "Snapdragon 8 Gen 2", "Adreno 740", 1489, 213, False, ""),
     (["SM8475"], "Snapdragon 8+ Gen 1", "Adreno 730", 1321, 143, False, ""),
     (["SM8450"], "Snapdragon 8 Gen 1", "Adreno 730", 1236, 143, False, ""),
     (["SM8350"], "Snapdragon 888 / 888+", "Adreno 660", 1129, 95, False, ""),
@@ -101,6 +101,7 @@ CHIPS = [
     (["MT6785"], "Helio G90T / G95", "Mali-G76 MC4", 510, 30, True, ""),
     (["MT6769"], "Helio G70 / G80 / G85 / G88", "Mali-G52 MC2", 365, 15, True, ""),
     (["MT6765"], "Helio G35 / G37 / P35", "PowerVR GE8320", 170, 7, True, "PowerVR"),
+    (["MT8766"], "MT8766 (tablets)", "PowerVR GE8300", 160, 5, True, "est, PowerVR"),
     # ---- Samsung Exynos ----
     (["S5E9965"], "Exynos 2600", "Xclipse 960", 2139, 333, False, ""),
     (["S5E9955"], "Exynos 2500", "Xclipse 950", 1687, 268, False, ""),
@@ -121,8 +122,13 @@ CHIPS = [
     (["LAGA", "TENSOR G5"], "Tensor G5", "IMG DXT-48-1536", 1633, 183, True, "PowerVR"),
 ]
 
-# Weekly changes from real runs: soc id -> (class, why). Empty until beta runs come in.
-OVERRIDES = {}
+# Weekly changes from real runs: soc id -> (class, why). Helio G99 stays low: 46 to 57 fps on 4 phones is
+# too close, and the app moves a phone up by its own games anyway (AutoPreset, from the beta after 6).
+OVERRIDES = {
+    "MT6897": ("high", "Dec 26: 5 phones, the 3 whose player picked a faster preset ran at 46 to 87 fps"),
+    "MT6899": ("high", "Dec 26: faster than MT6897 in both scores, see there"),
+    "SM7675": ("high", "Dec 26: faster than MT6897 in both scores, see there"),
+}
 
 
 # Speedups turned off through the list (X10). Names = premium/Tricks.java; the app ignores others.

@@ -270,7 +270,7 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
             Log.i(TAG, message);
             File g = game;
             if (g != null) ExpansionVersions.mark(new File(g, "Data"), name(appId), GameBuilds.installedVersion(g));
-            try { com.rimdroid.game.GameInstanceManager.requireSingleton().reload(); } catch (Throwable ignored) { }
+            try { com.rimdroid.game.GameInstanceManager.requireSingleton().reload(); } catch (Throwable e) { Log.w(TAG, "reading the game copies again: " + e.getClass().getSimpleName()); }
             set(State.DONE);
             if (c != null && SettingsPage.readyNotices()) DownloadKeepAliveService.ready(c,
                     c.getString(R.string.pd_s_dl_done, name(appId)), c.getString(R.string.pd_dl_tap_to_play));

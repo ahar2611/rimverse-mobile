@@ -144,7 +144,8 @@ static uint64_t g_saves_begun = 0;   // saves the mod said it begins (rd_clr_set
 // 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
 // (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
-// before a crash, and rd_clr_get_finger_way, which way a drag goes; the mod finds them by their symbols.)
+// before a crash, rd_clr_get_finger_way, which way a drag goes, rd_clr_set_colony_load, how much there is
+// to work out in a colony, and rd_clr_get_input_devices, what is attached; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -152,6 +153,9 @@ static int g_mod_bridge_version = 1;
 static int g_battery_pct = -1, g_battery_charging = 0, g_thermal = -1;
 // Colony size for real-device results (D2), set by the mod when a colony loads or grows.
 static int g_colonists = -1, g_map_size = -1;
+// What makes a colony heavy (D20), set by the mod: its day, animals, loose things, the save's size in KB and
+// what one step of the game takes in microseconds. -1 = not known.
+static int g_colony_load[5] = { -1, -1, -1, -1, -1 };
 // What the game is doing, for "just before a crash" in reports: the speed (0 paused, 1-4 as TimeSpeed,
 // -1 no map) and 1 while a save is being written. -2 / -1 = an older mod that doesn't say.
 static int g_game_speed = -2, g_saving = -1;
@@ -178,6 +182,9 @@ static int g_extras = -1;
 // A8 (bridge 13): the phone's ringer mode as Android names it: 0 silent, 1 vibrate, 2 normal.
 // -1 = not told yet (treat as normal). Kept current by ClrActivity (RINGER_MODE_CHANGED_ACTION).
 static int g_ringer = -1;
+// The real mouse or touchpad (1), keyboard with letters (2) and controller (4) attached right now, for
+// the game's settings that need one. -1 = not told yet. Kept current by ClrActivity (AttachedDevices).
+static int g_input_devices = -1;
 // X9 stutters by screen: the screens the mod has named (rd_clr_set_screen_tag), with when each began
 // (CLOCK_MONOTONIC ns), the last SCREEN_RING of them; entry n sits at n % SCREEN_RING. ClrActivity reads
 // the new ones once a second and matches them to the stutter start times (libglfw's stutterStarts).
@@ -345,6 +352,18 @@ __attribute__((visibility("default"))) void rd_clr_set_colony_info(int colonists
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// D20: the colony's day, the animals and the loose things on the player's home maps, the size of its save file
+// and the average time of one game step so far (-1 = not known, each on its own). Cheap; about once a minute.
+__attribute__((visibility("default"))) void rd_clr_set_colony_load(int day, int animals, int items, int save_kb, int step_us) {
+    pthread_mutex_lock(&g_bridge_lock);
+    g_colony_load[0] = day;
+    g_colony_load[1] = animals;
+    g_colony_load[2] = items;
+    g_colony_load[3] = save_kb;
+    g_colony_load[4] = step_us;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 // 1 while the app is out of sight (between the activity's onStop and onStart). HeapTidy.cs asks.
 static atomic_int g_in_background;
 __attribute__((visibility("default"))) int rd_clr_in_background(void) { return atomic_load(&g_in_background); }
@@ -361,6 +380,11 @@ __attribute__((visibility("default"))) int rd_clr_save_pending(void) {
     pthread_mutex_unlock(&g_bridge_lock);
     return v;
 }
+
+// 1 while the phone runs short of memory: .NET hands back what its next collections empty instead of keeping it a while
+// (HeapTidy.cs, only our own build of it can). -1 when it can't.
+static void (*g_hand_back)(int);
+__attribute__((visibility("default"))) int rd_clr_hand_back(int on) { if (!g_hand_back) return -1; g_hand_back(on); return on; }
 
 // A line for $HOME/memory.log from managed code (rd_memfile.h).
 __attribute__((visibility("default"))) void rd_clr_memory_line(const char* text) { if (text) rd_memfile_line("%s", text); }
@@ -507,6 +531,21 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetRinger(JNIEnv* env
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// See g_input_devices. A plain read, fine to poll every frame.
+__attribute__((visibility("default"))) int rd_clr_get_input_devices(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_input_devices;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetInputDevices(JNIEnv* env, jclass clazz, jint bits) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_input_devices = (int)bits & 7;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetCover(JNIEnv* env, jclass clazz, jint bits) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
@@ -522,13 +561,15 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetFrameTarget(JNIEnv
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// Colonists and map size, and in an array of seven also the colony's day, animals, loose things, save size and step time.
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetColonyInfo(JNIEnv* env, jclass clazz, jintArray out) {
     (void)clazz;
-    if (!out || (*env)->GetArrayLength(env, out) < 2) return;
+    jsize n = out ? (*env)->GetArrayLength(env, out) : 0;
+    if (n < 2) return;
     pthread_mutex_lock(&g_bridge_lock);
-    jint v[2] = { g_colonists, g_map_size };
+    jint v[7] = { g_colonists, g_map_size, g_colony_load[0], g_colony_load[1], g_colony_load[2], g_colony_load[3], g_colony_load[4] };
     pthread_mutex_unlock(&g_bridge_lock);
-    (*env)->SetIntArrayRegion(env, out, 0, 2, v);
+    (*env)->SetIntArrayRegion(env, out, 0, n < 7 ? 2 : 7, v);
 }
 
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeGetGameState(JNIEnv* env, jclass clazz, jintArray out) {
@@ -764,6 +805,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     coreclr_initialize_fn init = (coreclr_initialize_fn)dlsym(lib, "coreclr_initialize");
     coreclr_execute_assembly_fn exec = (coreclr_execute_assembly_fn)dlsym(lib, "coreclr_execute_assembly");
     coreclr_set_error_writer_fn set_writer = (coreclr_set_error_writer_fn)dlsym(lib, "coreclr_set_error_writer");
+    g_hand_back = (void (*)(int))dlsym(lib, "rimverse_gc_hand_back");
     if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
 

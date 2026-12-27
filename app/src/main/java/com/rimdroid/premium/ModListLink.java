@@ -214,9 +214,8 @@ final class ModListLink {
             String id = m.packageId.toLowerCase(Locale.ROOT);
             if (!shared.contains(id)) shared.add(id);
             for (ModList.Dependency d : m.dependencies) {
-                String dep = d.packageId.toLowerCase(Locale.ROOT);
-                ModList.Mod dm = byId.get(dep);
-                if (dm != null && !dm.official && !shared.contains(dep) && !current.contains(dep)) shared.add(dep);
+                String dep = d.among(byId.keySet());
+                if (dep != null && !byId.get(dep).official && d.among(shared) == null && d.among(current) == null) shared.add(dep);
             }
         }
         List<String> order = order(current, shared, byId);
