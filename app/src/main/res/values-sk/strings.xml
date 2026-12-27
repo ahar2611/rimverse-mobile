@@ -1448,7 +1448,7 @@
     <string name="pd_set_share_results">Zdieľať, ako hra beží</string>
     <string name="pd_set_share_results_meta">Model telefónu, snímková frekvencia, využitie pamäte, pády, čas hrania, módy z Workshopu, časy načítania a kroky nastavenia. Žiadne mená.</string>
     <string name="pd_dr_ask_title">Zdieľať, ako hra beží na tvojom telefóne?</string>
-    <string name="pd_dr_ask_meta">Pomáha to nám aj ostatným hráčom vedieť, na ktorých telefónoch hra beží dobre. Po hre sa zdieľa model tohto telefónu, čip, pamäť a verzia Androidu a to, ako hra bežala: snímková frekvencia, využitie pamäte, čas hrania, pády, veľkosť kolónie a ktoré módy z Workshopu boli zapnuté. Zdieľajú sa aj časy načítania a kroky nastavenia hry: ako dlho každý trval a chyby. Žiadne mená ani účty. Vypnúť to môžeš v Nastaveniach.</string>
+    <string name="pd_dr_ask_meta">Pomáha to nám aj ostatným hráčom vedieť, na ktorých telefónoch hra beží dobre. Po hre sa zdieľa model tohto telefónu, čip, pamäť a verzia Androidu a to, ako hra bežala: snímková frekvencia, využitie pamäte, čas hrania, pády, veľkosť kolónie, teplota batérie, čím hru ovládaš a ktoré módy z Workshopu boli zapnuté. Zdieľajú sa aj časy načítania a kroky nastavenia hry: ako dlho každý trval a chyby. Žiadne mená ani účty. Vypnúť to môžeš v Nastaveniach.</string>
     <string name="pd_dr_ask_yes">Zdieľať</string>
     <string name="pd_slow_title">Beží to pomaly? Skús režim Batéria</string>
     <string name="pd_slow_meta">Tvoja posledná hra mala priemerne %1$d fps a klesala na %2$d. Režim Batéria obmedzí hru na 30 fps a stlmí sklenené efekty, čo ju na väčšine telefónov udrží stabilnejšiu. Zmeniť to môžeš kedykoľvek v Nastaveniach, v časti Výkon.</string>

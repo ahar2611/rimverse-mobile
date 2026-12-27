@@ -1397,7 +1397,7 @@
     <string name="pd_set_share_results">分享遊戲執行情況</string>
     <string name="pd_set_share_results_meta">手機型號、幀率、記憶體用量、崩潰、遊戲時長、工作坊模組、載入時間和安裝步驟。不含名字。</string>
     <string name="pd_dr_ask_title">分享遊戲在你手機上的執行情況？</string>
-    <string name="pd_dr_ask_meta">這能幫助我們和其他玩家瞭解哪些手機能流暢執行遊戲。遊戲結束後，會分享這台手機的型號、晶片、記憶體和 Android 版本，以及遊戲的執行情況：幀率、記憶體用量、遊戲時長、崩潰、殖民地規模以及啟用了哪些工作坊模組。還會分享載入時間，以及安裝遊戲時每個步驟的用時和錯誤。不含名字或帳號。你可以在設定中關閉。</string>
+    <string name="pd_dr_ask_meta">這能幫助我們和其他玩家瞭解哪些手機能流暢執行遊戲。遊戲結束後，會分享這台手機的型號、晶片、記憶體和 Android 版本，以及遊戲的執行情況：幀率、記憶體用量、遊戲時長、崩潰、殖民地規模、電池溫度、操作方式以及啟用了哪些工作坊模組。還會分享載入時間，以及安裝遊戲時每個步驟的用時和錯誤。不含名字或帳號。你可以在設定中關閉。</string>
     <string name="pd_dr_ask_yes">分享</string>
     <string name="pd_slow_title">執行卡頓？試試省電模式</string>
     <string name="pd_slow_meta">你上一局平均 %1$d fps，最低降到 %2$d。省電模式會把遊戲限制在 30 fps，並減弱玻璃效果，在大多數手機上更穩定。你隨時可以在設定的「效能」中更改。</string>
