@@ -316,9 +316,14 @@ final class WorkshopApi {
     private void touch() {
         lastUse = System.currentTimeMillis();
         idleCloser.removeCallbacksAndMessages(null);
-        idleCloser.postDelayed(() -> {
+        // Not on the main thread: a call that is connecting right now holds the lock for as long as that takes.
+        idleCloser.postDelayed(() -> new Thread(this::closeIfIdle, "rd-ws-idle").start(), IDLE_CLOSE_MS);
+    }
+
+    private void closeIfIdle() {
+        synchronized (lock) {
             if (System.currentTimeMillis() - lastUse >= IDLE_CLOSE_MS - 1000) close();
-        }, IDLE_CLOSE_MS);
+        }
     }
 
     private final android.os.Handler idleCloser = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -335,10 +340,6 @@ final class WorkshopApi {
             closing = true;
             lock.notifyAll();
         }
-        if (c != null) {
-            new Thread(() -> {
-                try { c.disconnect(); } catch (Throwable ignored) {}
-            }, "rd-ws-close").start();
-        }
+        com.rimdroid.SteamClients.hangUp(c);
     }
 }

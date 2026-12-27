@@ -28,6 +28,21 @@ public final class SteamClients {
         return new SteamClient();
     }
 
+    /**
+     * Ends a connection without making the caller wait. JavaSteam's disconnect() needs a lock that connect()
+     * holds while it looks up each of Steam's servers by name, many seconds on a slow network: a tap on Stop
+     * at that moment froze the app (player report, Dec 27). A connect() still under way ends first, then this
+     * hangs up on it.
+     */
+    public static void hangUp(SteamClient client) {
+        if (client == null) return;
+        Thread t = new Thread(() -> {
+            try { client.disconnect(); } catch (Throwable e) { Log.w(TAG, "hanging up on Steam: " + e); }
+        }, "steam-hang-up");
+        t.setDaemon(true);
+        t.start();
+    }
+
     /** The full provider in the place of Android's, once per process. */
     static synchronized void prepare() {
         if (ready) return;
