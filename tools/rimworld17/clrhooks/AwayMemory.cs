@@ -59,6 +59,14 @@ internal static class AwayMemory
         return m.Total > 0 && (m.Available * 3 < m.Total || m.SwapTotal > 0 && (m.Available + m.SwapFree) * 3 < m.Total * 2);
     }
 
+    /// <summary>How much of the phone's memory is left together with the compressed memory, in percent of the first.</summary>
+    public static int Left(out string left)
+    {
+        Read(out Memory m);
+        left = m.Available + " MB free and " + m.SwapFree + " MB of compressed memory left";
+        return m.Total == 0 ? 100 : (int)((m.Available + m.SwapFree) * 100 / m.Total);
+    }
+
     struct Memory { public long Total, Available, SwapTotal, SwapFree; }
 
     // Megabytes.
@@ -87,23 +95,43 @@ internal static class AwayMemory
     /// seconds at most. Returns what to write down.</summary>
     public static string Pictures(Func<bool> away)
     {
-        const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        Type app = Find("Waylith.EngineApplication"), residency = Find("Waylith.Rendering.TextureResidency");
-        MethodInfo offload = residency?.GetMethod("Offload", any, null, new[] { typeof(long), typeof(bool), typeof(bool) }, null);
-        MethodInfo run = app?.GetMethod("InvokeOnApplicationThread", any, null, new[] { typeof(Action) }, null);
-        object it = app?.GetProperty("Instance", any)?.GetValue(null);
-        if (offload == null || offload.ReturnType != typeof(long) || run == null || it == null) return "pictures not understood";
-        long bytes = -1;
+        string did = "pictures: the game didn't answer";
         using var done = new ManualResetEventSlim();
-        run.Invoke(it, new object[] { (Action)(() =>
+        // Only out of sight: back in the game a waiting call must not empty what is on the screen.
+        bool asked = OnMain(() =>
         {
-            // Only out of sight: back in the game a waiting call must not empty what is on the screen.
-            try { if (away()) bytes = (long)offload.Invoke(null, new object[] { long.MaxValue, true, true }); }
+            string now = "pictures stay";
+            try { if (away()) now = "pictures " + (Offload(true) >> 20) + " MB"; }
             catch (Exception e) { HeapTidy.Log("pictures stay: " + (e.InnerException ?? e).Message); }
-            finally { try { done.Set(); } catch (ObjectDisposedException) { } }
-        }) });
-        return !done.Wait(2000) ? "pictures: the game didn't answer" : bytes < 0 ? "pictures stay" : "pictures " + (bytes >> 20) + " MB";
+            finally { did = now; try { done.Set(); } catch (ObjectDisposedException) { } }
+        });
+        if (!asked) return "pictures not understood";
+        done.Wait(2000);
+        return did;
     }
+
+    static MethodInfo offload, run;
+    static PropertyInfo app;
+
+    /// <summary>Has the game's main thread do something between two of its frames. False when we don't understand this game.</summary>
+    public static bool OnMain(Action what)
+    {
+        if (run == null)
+        {
+            const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            Type type = Find("Waylith.EngineApplication");
+            offload = Find("Waylith.Rendering.TextureResidency")?.GetMethod("Offload", any, null, new[] { typeof(long), typeof(bool), typeof(bool) }, null);
+            app = type?.GetProperty("Instance", any);
+            if (offload?.ReturnType == typeof(long)) run = type?.GetMethod("InvokeOnApplicationThread", any, null, new[] { typeof(Action) }, null);
+        }
+        object it = run == null ? null : app?.GetValue(null);
+        if (it == null) return false;
+        run.Invoke(it, new object[] { what });
+        return true;
+    }
+
+    /// <summary>Lets go of the pictures the engine can load again, also of those it has just drawn if "used". Only from OnMain. Bytes.</summary>
+    public static long Offload(bool used) { return (long)offload.Invoke(null, new object[] { long.MaxValue, true, used }); }
 
     static Type Find(string name)
     {
