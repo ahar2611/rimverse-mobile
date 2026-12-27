@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "old", script: slowstop, run: "52079694630", steps: "open:818773962,stop:818773962,stop:735106432,add:735106432", api: "35", slow: "1.5" }
-          - { part: "stop1", script: slowstop, run: "52155191213", steps: "open:818773962,stop:818773962,stop:735106432,add:735106432", api: "35", slow: "1.5" }
-          - { part: "steam1", script: slowstop, run: "52153631722", steps: "open:818773962,stop:818773962,stop:735106432,add:735106432", api: "35", slow: "1.5" }
+          - { part: "old", script: slowstop, run: "52079694630", steps: "stop:818773962,stop:735106432", api: "35", slow: "1.5" }
+          - { part: "stop1", script: slowstop, run: "52155191213", steps: "stop:818773962,stop:735106432", api: "35", slow: "1.5" }
+          - { part: "steam1", script: slowstop, run: "52153631722", steps: "stop:818773962,stop:735106432", api: "35", slow: "1.5" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

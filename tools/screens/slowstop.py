@@ -22,6 +22,9 @@ class Slow(Mods):
             self.shot(tag + "-noadd")
             self.problem(tag, "no button to add it: %s" % [t for t, _ in self.nodes() if t])
             return
+        time.sleep(0.5)
+        self.sh("input keyevent 4")     # Stop is on the list, under the mod's page
+        time.sleep(1)
         at = None
         for _ in range(12):
             at = [b for t, b in self.nodes() if t == "Stop"]
@@ -44,7 +47,7 @@ class Slow(Mods):
         self.fact("%s: stood still: %s" % (tag, [m for m in re.findall(r"Skipped (\d+) frames", said) if int(m) > 60]))
         self.fact("%s: same process: %s" % (tag, pid == self.sh("pidof " + PKG, check=False).strip()))
         self.fact("%s: log: %s" % (tag, re.findall(r"RimDroid/AnonMod\s*: (.*)", said)[-6:]))
-        self.fact("%s: on the screen: %s" % (tag, [t for t, _ in self.nodes() if t][:12]))
+        self.fact("%s: on the screen: %s | %s" % (tag, [t for t, _ in self.nodes() if t][:8], [m for m in self.installed() if wid in m]))
         if "am_anr" in said:
             self.fact("%s: ANR" % tag)
 
