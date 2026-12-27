@@ -252,6 +252,9 @@ internal static class HeapTidy
                     AfterLoad(now, "after a load of " + took.ToString("0") + " s" + DropLeftovers());
                     GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
                     if (full.Index > 0) heldMs = Held(full);
+                    string gave = AwayMemory.CHeapAfterLoad();
+                    Log(gave);
+                    File(gave);
                 }
 
                 if (sweep && awaySince < 0) Sweep(now, loading);
