@@ -152,9 +152,11 @@ public final class TestRun {
             long ms = (System.nanoTime() - at) / 1_000_000;
             if (ms >= 200 || now - lastNs > 1_500_000_000L && lastNs != 0)
                 write("# held: this touch took " + ms + " ms, " + (now - lastNs) / 1_000_000 + " ms since the last second\n", true);
-            if (colonyAt >= 0 && leftAt < 0) {
-                tapWhileHeld(sec, frames, speed, hands);
-                if (heldTapWorked && !tripDone) tripWhileHeld(sec, frames, hands);
+            // Not in a colony's first seconds: the buttons aren't there yet. Once a tap has worked, the next standstill is for
+            // going out and back: both in one would only ever be the tap.
+            if (colonyAt >= 0 && leftAt < 0 && sec >= colonyAt + 10) {
+                if (heldTapWorked && !tripDone && heldTapAt < 0) tripWhileHeld(sec, frames, hands);
+                else tapWhileHeld(sec, frames, speed, hands);
             }
         }
         int part = -1;
