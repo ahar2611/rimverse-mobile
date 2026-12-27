@@ -174,7 +174,8 @@ public final class DotnetEngine {
         patchGame(game, checked, gpuEncoder);
         patchMods(game, checked);
         checked.save();
-        Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms");
+        Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms; new mods' pictures: the "
+                + (gpuEncoder ? "GPU" : "CPU") + " compresses them");
         File[] gameFiles = game.listFiles();
         // Precompiled copies (PrecompiledGame, a test switch): each used only while it matches the
         // file it was compiled from, which the patchers above have just brought up to date.
