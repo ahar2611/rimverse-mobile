@@ -127,4 +127,16 @@ public class InputLineTest {
         Thread.sleep(60);
         assertEquals(List.of("first", "down"), game);
     }
+
+    @Test public void aMarkDoesntWaitForWhatCameLater() {
+        InputLine line = new InputLine(() -> { });
+        line.send(() -> { });
+        long mark = line.mark();
+        java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+        line.send(() -> { try { gate.await(); } catch (InterruptedException ignored) { } });
+        assertTrue(line.reached(mark, 5000));
+        assertFalse(line.settle(50));
+        gate.countDown();
+        assertTrue(line.settle(5000));
+    }
 }

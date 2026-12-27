@@ -14,6 +14,12 @@ import java.util.List;
  * the main thread. It has reached the engine's queue by then, which it does as its first step, and the
  * calls are begun one after the other, so the engine still hears of them in their order. Used from the
  * main thread only.
+ *
+ * <p>The return ({@link #returning}) is no wait at all: the engine takes it in .NET code, and while that
+ * cleans up its memory whoever calls waits, nine seconds on that phone. So it goes the touches' way
+ * ({@link InputLine}), in order with them and the focus. Each side waits for the other on its own
+ * thread: a pause for the return before it, a return for the pause before it. Otherwise a pause could
+ * come in after the resume, and the game would stand still in front of the player.
  */
 public final class LeaveWait {
     /** All waits of one leaving together. */
@@ -21,15 +27,21 @@ public final class LeaveWait {
     /** What a call always gets, so that it has reached the engine's queue before the next one begins. */
     static final long STEP_MS = 100;
 
+    /** How long the two wait for each other, longer than any clean-up seen. */
+    static final long ORDER_MS = 20_000;
+    /** What the main thread gives the return: it is there at once in normal play. */
+    static final long BACK_MS = 100;
+
     /** The clock and the waiting, so that a test needs neither. */
     interface Time { long nowMs(); }
 
     private final Time time;
     private long left = ALLOWANCE_MS;
     private final List<Thread> open = new ArrayList<>();
+    private final InputLine line;
 
-    public LeaveWait() { this(() -> System.nanoTime() / 1_000_000L); }
-    LeaveWait(Time time) { this.time = time; }
+    public LeaveWait(InputLine line) { this(line, () -> System.nanoTime() / 1_000_000L); }
+    LeaveWait(InputLine line, Time time) { this.line = line; this.time = time; }
 
     /** The player is back: the next leaving has the whole allowance again. */
     public void back() { left = ALLOWANCE_MS; }
@@ -45,7 +57,8 @@ public final class LeaveWait {
     /** Runs a call into the engine and waits for it, at most its share. True = it is done. */
     public boolean call(String name, int wanted, Runnable call) {
         long t0 = time.nowMs();
-        Thread t = new Thread(call, "leave-" + name);
+        long returned = line.mark();
+        Thread t = new Thread(() -> { line.reached(returned, ORDER_MS); call.run(); }, "leave-" + name);
         t.setDaemon(true);
         t.start();
         join(t, share(wanted));
@@ -56,10 +69,15 @@ public final class LeaveWait {
         return false;
     }
 
-    /**
-     * Before the engine hears of the return: the calls still under way have had their step, but a phone
-     * this slow may not have run them yet, and a pause that comes after the resume would stay.
-     */
+    /** A part of the player's return (start, surface, resume), after every leaving call still under way. */
+    public void returning(Runnable call) {
+        open.removeIf(o -> !o.isAlive());
+        List<Thread> before = new ArrayList<>(open);
+        line.send(() -> { for (Thread t : before) join(t, ORDER_MS); call.run(); });
+        line.settle(BACK_MS);
+    }
+
+    /** Before the game ends: the calls still under way have had their step, but may not have run yet. */
     public void settle() {
         for (Thread t : open) join(t, STEP_MS);
         open.removeIf(o -> !o.isAlive());

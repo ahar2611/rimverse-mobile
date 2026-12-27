@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 public class LeaveWaitTest {
+    private final InputLine line = new InputLine(() -> { });
+
     /** A call into an engine whose thread is busy: it is told at once and answers when the save is done. */
     private static Runnable busy(List<String> told, String name, CountDownLatch saved) {
         return () -> {
@@ -21,7 +23,7 @@ public class LeaveWaitTest {
     }
 
     @Test public void aLongSaveNeverHoldsTheMainThreadForFiveSeconds() {
-        LeaveWait w = new LeaveWait();
+        LeaveWait w = new LeaveWait(line);
         List<String> told = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch saved = new CountDownLatch(1);
         long t0 = System.nanoTime();
@@ -36,7 +38,7 @@ public class LeaveWaitTest {
     }
 
     @Test public void anAnswerEndsTheWait() {
-        LeaveWait w = new LeaveWait();
+        LeaveWait w = new LeaveWait(line);
         long t0 = System.nanoTime();
         assertTrue(w.call("pause", 2000, () -> { }));
         assertTrue((System.nanoTime() - t0) / 1_000_000L < 1000);
@@ -44,7 +46,7 @@ public class LeaveWaitTest {
 
     @Test public void theWaitsShareOneAllowance() {
         long[] now = {0};
-        LeaveWait w = new LeaveWait(() -> now[0]);
+        LeaveWait w = new LeaveWait(line, () -> now[0]);
         assertEquals(2000, w.share(2000));
         long t0 = w.now();
         now[0] += 1800;   // the save took that long to begin
@@ -58,7 +60,7 @@ public class LeaveWaitTest {
     }
 
     @Test public void theReturnWaitsForNoCallForLong() {
-        LeaveWait w = new LeaveWait();
+        LeaveWait w = new LeaveWait(line);
         CountDownLatch saved = new CountDownLatch(1);
         List<String> told = Collections.synchronizedList(new ArrayList<>());
         w.call("pause", 100, busy(told, "pause", saved));
@@ -66,5 +68,54 @@ public class LeaveWaitTest {
         w.settle();
         assertTrue((System.nanoTime() - t0) / 1_000_000L < 1000);
         saved.countDown();
+    }
+
+    /** .NET while it cleans up: nobody gets in before the gate opens, and then in any order. */
+    private static Runnable held(List<String> told, String name, CountDownLatch gate) {
+        return () -> {
+            try { gate.await(); } catch (InterruptedException ignored) { }
+            told.add(name);
+        };
+    }
+
+    @Test public void theReturnNeverHoldsTheMainThread() {
+        LeaveWait w = new LeaveWait(line);
+        List<String> told = Collections.synchronizedList(new ArrayList<>());
+        CountDownLatch gate = new CountDownLatch(1);
+        long t0 = System.nanoTime();
+        w.returning(held(told, "start", gate));
+        w.returning(held(told, "surface", gate));
+        w.returning(held(told, "resume", gate));
+        long ms = (System.nanoTime() - t0) / 1_000_000L;
+        assertTrue("held for " + ms + " ms", ms < 1000);
+        assertTrue(told.isEmpty());
+        gate.countDown();
+        assertTrue(line.settle(5000));
+        assertEquals(java.util.Arrays.asList("start", "surface", "resume"), told);
+    }
+
+    @Test public void aPauseNeverComesAfterItsReturn() {
+        for (int i = 0; i < 20; i++) {
+            LeaveWait w = new LeaveWait(line);
+            List<String> told = Collections.synchronizedList(new ArrayList<>());
+            CountDownLatch gate = new CountDownLatch(1);
+            w.call("pause", 100, held(told, "pause", gate));
+            w.returning(held(told, "resume", gate));
+            w.call("pause", 100, held(told, "pause again", gate));
+            w.returning(held(told, "resume again", gate));
+            line.send(held(told, "touch", gate));
+            assertTrue(told.isEmpty());
+            gate.countDown();
+            assertTrue(line.settle(5000));
+            assertEquals(java.util.Arrays.asList("pause", "resume", "pause again", "resume again", "touch"), told);
+        }
+    }
+
+    @Test public void theReturnIsThereAtOnceInNormalPlay() {
+        LeaveWait w = new LeaveWait(line);
+        List<String> told = Collections.synchronizedList(new ArrayList<>());
+        assertTrue(w.call("pause", 2000, () -> told.add("pause")));
+        w.returning(() -> told.add("resume"));
+        assertEquals(java.util.Arrays.asList("pause", "resume"), told);
     }
 }

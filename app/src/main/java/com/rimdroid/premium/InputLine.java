@@ -29,13 +29,15 @@ public final class InputLine {
         final Runnable what;
         final int kind;
         final long at = System.nanoTime();
-        Entry(Runnable what, int kind) { this.what = what; this.kind = kind; }
+        final long number;
+        Entry(Runnable what, int kind, long number) { this.what = what; this.kind = kind; this.number = number; }
     }
 
     private final ArrayDeque<Entry> waiting = new ArrayDeque<>();
     private final Runnable begin;
     private Thread thread;
-    private boolean busy;
+    private Entry busy;         // on its way right now
+    private long count;
     private Entry button;       // the last press or lift that reached the game
     private long buttonAt;      // and when it did
 
@@ -52,7 +54,7 @@ public final class InputLine {
 
     private synchronized void add(Runnable what, int kind) {
         if (kind == MOVE && waiting.size() >= MANY) dropOldestMove();
-        waiting.add(new Entry(what, kind));
+        waiting.add(new Entry(what, kind, ++count));
         if (thread == null) {
             thread = new Thread(this::run, "Rimverse touches");
             thread.setDaemon(true);
@@ -67,9 +69,15 @@ public final class InputLine {
     }
 
     /** Waits until all of it has reached the game, at most {@code ms}. True = it has. */
-    public synchronized boolean settle(long ms) {
+    public synchronized boolean settle(long ms) { return reached(count, ms); }
+
+    /** The newest one in the line now, for {@link #reached}. */
+    public synchronized long mark() { return count; }
+
+    /** Waits until everything up to that mark has reached the game, whatever came in since. */
+    public synchronized boolean reached(long mark, long ms) {
         long until = System.nanoTime() + ms * 1_000_000L;
-        while (busy || !waiting.isEmpty()) {
+        while (busy != null && busy.number <= mark || !waiting.isEmpty() && waiting.peek().number <= mark) {
             long left = (until - System.nanoTime()) / 1_000_000L;
             if (left <= 0) return false;
             try { wait(left); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return false; }
@@ -93,7 +101,7 @@ public final class InputLine {
         while (true) {
             Entry next;
             synchronized (this) {
-                busy = false;
+                busy = null;
                 notifyAll();
                 try {
                     while (true) {
@@ -105,7 +113,7 @@ public final class InputLine {
                     }
                 } catch (InterruptedException e) { return; }
                 waiting.poll();
-                busy = true;
+                busy = next;
             }
             next.what.run();
             if (next.kind == BUTTON) { button = next; buttonAt = System.nanoTime(); }
