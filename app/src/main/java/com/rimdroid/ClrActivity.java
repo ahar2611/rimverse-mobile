@@ -683,6 +683,22 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
                     .putExtra("seconds", seconds).putExtra("mb", mb));
         }
+        private volatile long hold;
+        @Override public long longestHold() { return hold; }
+        @Override public void watchMain() {
+            hold = 0;
+            Thread t = new Thread(() -> {
+                for (int i = 0; i < 300; i++) {
+                    long t0 = System.nanoTime();
+                    java.util.concurrent.CountDownLatch taken = new java.util.concurrent.CountDownLatch(1);
+                    ui.post(taken::countDown);
+                    try { taken.await(); Thread.sleep(100); } catch (InterruptedException e) { return; }
+                    hold = Math.max(hold, (System.nanoTime() - t0) / 1_000_000 - 100);
+                }
+            }, "rd-test-main");
+            t.setDaemon(true);
+            t.start();
+        }
     };
 
     private void endTestRun() {

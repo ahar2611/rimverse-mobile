@@ -40,6 +40,9 @@ public final class TestRun {
         void tapLeft(float y);
         /** Another app comes up over the game for so long and takes so much memory. */
         void leave(int seconds, int mb);
+        /** From now on: how long Android's main thread was held at the longest, in ms. */
+        default void watchMain() { }
+        default long longestHold() { return -1; }
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
@@ -66,6 +69,8 @@ public final class TestRun {
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
     private int heldTapAt = -1, heldFrom, heldGoing; // a tap made while .NET stood still, the speed then, and how many seconds the game has gone on since
+    private int tripAt = -1, tripGoing;              // out of the game and back within one standstill of .NET, and the seconds the game has gone on since
+    private boolean heldTapWorked, tripDone;
     private boolean holds;                           // RIMVERSE_TEST_HOLD: .NET stands still once a minute, and a finger has to reach the game each second anyway
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
@@ -145,7 +150,10 @@ public final class TestRun {
             long ms = (System.nanoTime() - at) / 1_000_000;
             if (ms >= 200 || now - lastNs > 1_500_000_000L && lastNs != 0)
                 write("# held: this touch took " + ms + " ms, " + (now - lastNs) / 1_000_000 + " ms since the last second\n", true);
-            if (colonyAt >= 0 && leftAt < 0) tapWhileHeld(sec, frames, speed, hands);
+            if (colonyAt >= 0 && leftAt < 0) {
+                tapWhileHeld(sec, frames, speed, hands);
+                if (heldTapWorked && !tripDone) tripWhileHeld(sec, frames, hands);
+            }
         }
         int part = -1;
         if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))
@@ -212,9 +220,27 @@ public final class TestRun {
         else if (speed != heldFrom) {
             said("a tap made while the game stood still works: the speed went from " + heldFrom + " to " + speed + " within " + (sec - heldTapAt) + " s");
             heldTapAt = -1;
+            heldTapWorked = true;
         } else if (frames != lastFrames && ++heldGoing >= 4) {
             said("PROBLEM: a tap made while the game stood still did nothing, the speed is still " + speed);
             heldTapAt = -1;
+        }
+    }
+
+    /** Out of the game and back in a second while it stands still: it has to go on after that, and Android must never wait. */
+    private void tripWhileHeld(int sec, long frames, Hands hands) {
+        if (tripAt < 0) {
+            if (lastFrames < 0 || frames != lastFrames || heldTapAt >= 0 || sec - lastPress < 3) return;
+            tripAt = sec;
+            Log.i(TAG, "out and back while the game stands still");
+            hands.watchMain();
+            hands.leave(1, 0);
+        } else if (frames != lastFrames && ++tripGoing >= 5) {
+            tripDone = true;
+            said("out and back while the game stood still works: it goes on, " + (sec - tripAt) + " s later, and Android waited " + hands.longestHold() + " ms at the longest");
+        } else if (sec - tripAt > 40) {
+            tripDone = true;
+            said("PROBLEM: out and back while the game stood still, and it doesn't go on; Android waited " + hands.longestHold() + " ms at the longest");
         }
     }
 
