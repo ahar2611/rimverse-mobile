@@ -6,6 +6,7 @@ import java.security.Provider;
 import java.security.Security;
 
 import in.dragonbra.javasteam.steam.steamclient.SteamClient;
+import in.dragonbra.javasteam.steam.steamclient.configuration.SteamConfiguration;
 
 /**
  * The one place that makes a connection object of the Steam library (JavaSteam).
@@ -19,13 +20,14 @@ import in.dragonbra.javasteam.steam.steamclient.SteamClient;
 public final class SteamClients {
     private static final String TAG = "RimDroid";
     private static boolean ready;
+    private static final SteamServers SERVERS = new SteamServers();
 
     private SteamClients() { }
 
     /** A new, unconnected client. Call it from a background thread. */
     public static SteamClient create() {
         prepare();
-        return new SteamClient();
+        return new SteamClient(SteamConfiguration.create(b -> b.withServerListProvider(SERVERS)));
     }
 
     /**
