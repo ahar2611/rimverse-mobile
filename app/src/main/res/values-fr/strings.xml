@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Le jeu n\'a pas pu finir de charger</string>
     <string name="pd_load_meta">L\'un de tes mods a probablement une erreur que le jeu ne peut pas surmonter. Lance une fois avec seulement les mods de base. Ta propre liste de mods revient ensuite.</string>
     <string name="pd_load_core_meta">Aucun de tes mods n\'était activé, donc un fichier du jeu lui-même est peut-être endommagé. Réinstaller le jeu peut régler ça.</string>
+    <string name="pd_need_one">%1$s a besoin de %2$s, qui n\'est pas activé. C\'est probablement la cause.</string>
+    <string name="pd_need_many">Certains de tes mods ont besoin d\'autres mods qui ne sont pas activés : %1$s. C\'est probablement la cause.</string>
+    <string name="pd_need_on">Activer et jouer</string>
     <string name="pd_light_start">Démarrage léger</string>
     <string name="pd_light_meta">Il s\'est arrêté deux fois avant d\'être prêt. Un démarrage léger n\'utilise que les mods de base et des images plus petites, juste pour cette fois. Ta propre liste de mods revient ensuite.</string>
     <string name="pd_light_mods_meta">Le démarrage léger fonctionne, mais avec tes mods il s\'est encore arrêté deux fois. La liste de mods est trop lourde pour ce téléphone, ou l\'un des mods casse le jeu.</string>

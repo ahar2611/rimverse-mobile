@@ -1344,6 +1344,9 @@
     <string name="pd_load_title">Game tidak selesai memuat</string>
     <string name="pd_load_meta">Salah satu modmu mungkin punya kesalahan yang tidak bisa dilewati game. Mulai sekali hanya dengan mod inti. Daftar modmu kembali setelahnya.</string>
     <string name="pd_load_core_meta">Tidak ada modmu yang aktif, jadi mungkin salah satu file game rusak. Memasang ulang game bisa memperbaikinya.</string>
+    <string name="pd_need_one">%1$s membutuhkan %2$s, yang tidak aktif. Mungkin itu penyebabnya.</string>
+    <string name="pd_need_many">Beberapa modmu membutuhkan mod lain yang tidak aktif: %1$s. Mungkin itu penyebabnya.</string>
+    <string name="pd_need_on">Aktifkan dan main</string>
     <string name="pd_light_start">Mulai ringan</string>
     <string name="pd_light_meta">Game dua kali berhenti sebelum siap. Mulai ringan hanya memakai mod inti dan gambar lebih kecil, kali ini saja. Daftar modmu kembali setelahnya.</string>
     <string name="pd_light_mods_meta">Mulai ringan berhasil, tapi dengan modmu sendiri game berhenti dua kali lagi. Daftar modnya terlalu berat untuk ponsel ini, atau salah satu mod merusak game.</string>

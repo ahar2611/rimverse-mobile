@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Mäng ei saanud lõpuni laaditud</string>
     <string name="pd_load_meta">Tõenäoliselt on ühes sinu modidest viga, millest mäng mööda ei pääse. Käivita üks kord ainult põhimodidega. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_load_core_meta">Ükski sinu modidest polnud sees, seega võib mõni mängu enda fail olla rikutud. Mängu uuesti paigaldamine võib selle parandada.</string>
+    <string name="pd_need_one">%1$s vajab modi %2$s, mis pole sees. Tõenäoliselt on asi selles.</string>
+    <string name="pd_need_many">Mõned sinu modid vajavad teisi, mis pole sees: %1$s. Tõenäoliselt on asi selles.</string>
+    <string name="pd_need_on">Lülita sisse ja mängi</string>
     <string name="pd_light_start">Käivita kergelt</string>
     <string name="pd_light_meta">See peatus kaks korda, enne kui valmis sai. Kerge käivitus kasutab ainult põhimode ja väiksemaid pilte, ainult seekord. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_light_mods_meta">Kerge käivitus töötab, aga sinu enda modidega peatus mäng jälle kaks korda. Modide loend on selle telefoni jaoks liiga suur või lõhub üks modidest mängu.</string>

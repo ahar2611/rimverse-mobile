@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Spelet kunde inte laddas färdigt</string>
     <string name="pd_load_meta">En av dina moddar har troligen ett fel som spelet inte kommer förbi. Starta en gång med bara kärnmoddar. Din egen moddlista kommer tillbaka efteråt.</string>
     <string name="pd_load_core_meta">Ingen av dina moddar var på, så en av spelets egna filer kan vara skadad. Att installera om spelet kan lösa det.</string>
+    <string name="pd_need_one">%1$s behöver %2$s, som inte är på. Det är troligen därför.</string>
+    <string name="pd_need_many">Några av dina moddar behöver andra som inte är på: %1$s. Det är troligen därför.</string>
+    <string name="pd_need_on">Slå på och spela</string>
     <string name="pd_light_start">Starta lätt</string>
     <string name="pd_light_meta">Det stannade två gånger innan det var klart. En lätt start använder bara kärnmoddar och mindre bilder, bara den här gången. Din egen moddlista kommer tillbaka efteråt.</string>
     <string name="pd_light_mods_meta">En lätt start fungerar, men med dina egna moddar stannade det två gånger igen. Moddlistan är för mycket för den här telefonen, eller så förstör en av moddarna spelet.</string>
