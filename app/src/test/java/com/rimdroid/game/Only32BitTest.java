@@ -7,7 +7,7 @@ import org.junit.Test;
 /** Which mod DLLs lose their "32-bit only" mark (DotnetEngine.only32BitFlags), and which get another processor's (DotnetEngine.machine). */
 public class Only32BitTest {
     /** The headers of a small .NET DLL: CLI header at file offset 0x208, its flags at 0x218. */
-    private static byte[] dll(int machine, int magic, int flags) {
+    static byte[] dll(int machine, int magic, int flags) {
         byte[] b = new byte[4096];
         b[0] = 'M'; b[1] = 'Z';
         put(b, 0x3c, 0x80);
