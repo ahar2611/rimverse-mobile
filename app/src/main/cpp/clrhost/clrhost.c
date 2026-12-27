@@ -381,10 +381,16 @@ __attribute__((visibility("default"))) int rd_clr_save_pending(void) {
     return v;
 }
 
+// Asks .NET to write down what it measured about the game's code, for the next start (KeptProfile.cs). The number of
+// methods in the file, 0 when too few are new, -1 when this .NET can't: only our own build of it can (tools/dotnet-runtime).
+static int (*g_keep_profile)(int);
+__attribute__((visibility("default"))) int rd_clr_keep_profile(int at_least) { return g_keep_profile ? g_keep_profile(at_least) : -1; }
+
 // 1 while the phone runs short of memory: .NET hands back what its next collections empty instead of keeping it a while
 // (HeapTidy.cs, only our own build of it can). -1 when it can't.
 static void (*g_hand_back)(int);
 __attribute__((visibility("default"))) int rd_clr_hand_back(int on) { if (!g_hand_back) return -1; g_hand_back(on); return on; }
+
 
 // A line for $HOME/memory.log from managed code (rd_memfile.h).
 __attribute__((visibility("default"))) void rd_clr_memory_line(const char* text) { if (text) rd_memfile_line("%s", text); }
@@ -808,6 +814,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     g_hand_back = (void (*)(int))dlsym(lib, "rimverse_gc_hand_back");
     if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
+    g_keep_profile = (int (*)(int))dlsym(lib, "rimverse_pgo_keep");
 
     void* host = NULL;
     unsigned int domain = 0;
