@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rimverse Test only (-PtestApp=true), on top of the main manifest for both build types: GameActivity can be
      started from adb as in src/debug, a device lab can start a run by itself (TestLoopActivity), the real app
-     keeps the shared mod-list links, and nothing goes into the phone's backup. -->
+     keeps the shared mod-list links, and nothing goes into the phone's backup.
+     Not a game for Android here: on a new Motorola the "Welcome to Gametime" window opens over every game each time it
+     comes to the front, until somebody presses its button, and a lab has nobody. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="false"
-        tools:replace="android:allowBackup">
+        android:appCategory="productivity"
+        tools:replace="android:allowBackup,android:appCategory">
         <activity
             android:name=".GameActivity"
             android:exported="true"
