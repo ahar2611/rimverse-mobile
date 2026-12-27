@@ -65,6 +65,7 @@ public final class TestRun {
     private final long began = System.nanoTime();
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
+    private int heldTapAt = -1, heldFrom, heldGoing; // a tap made while .NET stood still, the speed then, and how many seconds the game has gone on since
     private boolean holds;                           // RIMVERSE_TEST_HOLD: .NET stands still once a minute, and a finger has to reach the game each second anyway
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
@@ -144,6 +145,7 @@ public final class TestRun {
             long ms = (System.nanoTime() - at) / 1_000_000;
             if (ms >= 200 || now - lastNs > 1_500_000_000L && lastNs != 0)
                 write("# held: this touch took " + ms + " ms, " + (now - lastNs) / 1_000_000 + " ms since the last second\n", true);
+            if (colonyAt >= 0 && leftAt < 0) tapWhileHeld(sec, frames, speed, hands);
         }
         int part = -1;
         if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))
@@ -195,6 +197,25 @@ public final class TestRun {
         if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");
         return over;
+    }
+
+    /** A finger taps another speed while the game stands still: once it goes on, that has to have been a click. */
+    private void tapWhileHeld(int sec, long frames, int speed, Hands hands) {
+        if (heldTapAt < 0) {
+            if (speed <= 0 || lastFrames < 0 || frames != lastFrames || sec - lastPress < 10) return;
+            heldTapAt = sec;
+            heldFrom = speed;
+            heldGoing = 0;
+            Log.i(TAG, "tap while the game stands still, the speed is " + speed);
+            hands.tapSpeed(speed == 1 ? 3 : 1);
+        } else if (lastPress > heldTapAt) heldTapAt = -1;   // our own tap came between
+        else if (speed != heldFrom) {
+            said("a tap made while the game stood still works: the speed went from " + heldFrom + " to " + speed + " within " + (sec - heldTapAt) + " s");
+            heldTapAt = -1;
+        } else if (frames != lastFrames && ++heldGoing >= 4) {
+            said("PROBLEM: a tap made while the game stood still did nothing, the speed is still " + speed);
+            heldTapAt = -1;
+        }
     }
 
     /** Do touches still reach the game after coming back? It pauses itself when it comes back, so a finger on 1x has to start it. */
