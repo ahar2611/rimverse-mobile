@@ -54,6 +54,10 @@ public final class Tricks {
     /** .NET's lists of every type's members, let go after a load (clrhooks/MemberLists.cs). */
     public static final String MEMBER_LISTS = "memberlists";
 
+    /** Letting go of pictures nobody sees while the phone runs short, behind loading screens and in play (clrhooks/RoomGuard.cs). */
+    public static final String ROOM_GUARD = "roomguard";
+
+
     /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
 
     /** The preset moved down, or Balanced suggested, by how this phone's games ran ({@link AutoPreset}). */
@@ -72,6 +76,7 @@ public final class Tricks {
         ENV.put(HEAP_TIDY, "RIMVERSE_HEAP_TIDY");
         ENV.put(AWAY_MEMORY, "RIMVERSE_AWAY_MEMORY");
         ENV.put(MEMBER_LISTS, "RIMVERSE_MEMBER_LISTS");
+        ENV.put(ROOM_GUARD, "RIMVERSE_ROOM_GUARD");
         ENV.put(AUTO_PRESET, "RIMVERSE_AUTO_PRESET");   // read by nobody: the launcher asks isOff
     }
 
