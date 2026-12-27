@@ -38,17 +38,22 @@ def load(folder):
 
 
 NAMES = ("app_name", "workshop_menu")   # the same in every language
+SAME = {"da": ("(pd_dg_meta)",)}   # translated, and the words are the English ones: "Downloads over 50 MB"
 
 
 def live(label):
     return re.sub(r"-\d+$", "", label).endswith(LIVE)
 
 
+def language(label):
+    m = re.match(r"[^-]+-(.+?)-(?:up|wide)", label)
+    return m.group(1) if m else "en"
+
+
 def ours(label):
     """The launcher's own texts in the language of a picture. On a page that shows Steam's words only these count."""
     if label not in OURS:
-        lang = re.match(r"[^-]+-(.+?)-(?:up|wide)", label)
-        lang = lang.group(1) if lang else "en"
+        lang = language(label)
         folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
         said = set()
         for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res", folder, "strings*.xml")):
@@ -136,6 +141,8 @@ def main():
     for label, lines in new["text"].items():
         known = {key(l) for l in old["text"].get(label, [])} if old else set()
         for l in lines:
+            if l.startswith("ENGLISH") and any(n in l for n in SAME.get(language(label), ())):
+                continue
             if counts(label, l) and not any(n in l for n in NAMES) and not l.startswith("ROW") and key(l) not in known:
                 text.append("%s: %s" % (label, l))
     if old:
@@ -163,6 +170,12 @@ def main():
               os.path.join(a.out, "changed-%d.jpg" % (i // 12 + 1)), 3, 620)
 
     problems, broke = new["problems"], new["broke"]
+    # One walk without Steam is Steam's doing. All of them, on machines of their own, is more likely the build's:
+    # network rules in a debug manifest once cut it off, and the check called it a day without mods.
+    tried = {t for t, cells in by_pass.items() if any(n == "workshop-add" for n, _ in cells)}
+    without = {l[:-len("-workshop-add")] for l in new["quiet"] if l.endswith("-workshop-add")}
+    if len(tried) > 2 and tried <= without:
+        problems = problems + ["Steam was reached in none of %d walks: does this build still connect?" % len(tried)]
     md = ["## Launcher screens", "", "%s looked at." % plural(len(new["shots"]), "picture", "pictures")]
     if broke:
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]

@@ -88,6 +88,9 @@ public class RimDroidApplication extends Application {
                 ex.printStackTrace(w);
                 w.println();
             } catch (Throwable ignored) { /* never make crash-logging itself crash */ }
+            // The launcher's own process: offered as a report at the next start (a game's end is CrashWatch's).
+            if (getPackageName().equals(getProcessName()))
+                com.rimdroid.premium.LauncherCrash.keep(getFilesDir(), thread.getName(), ex);
             Log.e("RimDroid", "Uncaught exception on thread '" + thread.getName() + "'", ex);
             if (prev != null) prev.uncaughtException(thread, ex);   // keep default crash behaviour
         });

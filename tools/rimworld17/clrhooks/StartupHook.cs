@@ -26,6 +26,8 @@
 //  - The engine's graphics benchmark, which slow phones repeat at every start, is left out; see
 //    SkipGpuBenchmark.cs.
 //  - A loading that a mod broke ends on a card of the launcher instead of a dead main menu; see LoadWatch.cs.
+//  - WaylithClr.JitNoInlinePatchableIntoDynamicMethods: small methods that mods change are never built
+//    into other code; see SmallMethods.cs.
 //  - Not a WaylithClr switch: PerfProbe.cs logs frame hitches with the GC and JIT work around them.
 using System;
 using System.Collections.Generic;
@@ -53,6 +55,7 @@ internal static class StartupHook
     public static void Initialize()
     {
         redirects = ParseRedirects(ReadRedirects());
+        SmallMethods.Start(Log);
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
         foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) TryBindPlacing(a);
@@ -344,6 +347,7 @@ internal static class StartupHook
         Assembly a = args.LoadedAssembly;
         if (a.IsDynamic) return;
         string name = a.GetName().Name;
+        try { SmallMethods.Loaded(a, name); } catch { }
         if (!placingBound && (name == "RimWorld" || name == "Assembly-CSharp")) TryBindPlacing(a);
         if (name == "Assembly-CSharp")
         {
