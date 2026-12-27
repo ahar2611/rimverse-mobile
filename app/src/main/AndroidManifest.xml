@@ -354,6 +354,14 @@
             android:exported="false"
             android:process=":fmoddec" />
 
+        <!-- "Count play time in Steam": tells Steam that RimWorld is being played while the game's screen is in
+             front. A process of its own, so that nothing in the Steam library can take the game down with it,
+             and Android closes this one before the game when memory runs short. -->
+        <service
+            android:name=".premium.SteamPlayService"
+            android:exported="false"
+            android:process=":steam" />
+
         <provider
             android:name=".AppStorageProvider"
             android:authorities="${applicationId}.STORAGE_PROVIDER_AUTHORITY"

@@ -31,11 +31,12 @@ public final class DependencyClosure {
             ModList.Mod m = installed.get(todo.poll());
             if (m == null) continue;
             for (ModList.Dependency d : m.dependencies) {
-                if (on.contains(d.packageId)) continue;
-                if (installed.containsKey(d.packageId)) {
-                    on.add(d.packageId);
-                    r.enable.add(d.packageId);
-                    todo.add(d.packageId);
+                if (d.among(on) != null) continue;
+                String here = d.among(installed.keySet());
+                if (here != null) {
+                    on.add(here);
+                    r.enable.add(here);
+                    todo.add(here);
                 } else if (seenMissing.add(d.packageId)) {
                     r.missing.add(d);
                 }

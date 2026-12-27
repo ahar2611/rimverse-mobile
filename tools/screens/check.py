@@ -31,6 +31,9 @@ FROM_STEAM = ("workshop", "workshop-mod", "steam-page")   # these load from Stea
 # page, how it opens, the screen that must then be in front, screenfuls to photograph
 PAGES = [
     ("home", ["--es", "page", "home"], "PremiumActivity", 1),
+    # The question after a sign-in, which nobody does here.
+    ("sync-steam", ["--es", "ask", "STEAM"], "PremiumActivity", 1),
+    ("sync-gog", ["--es", "ask", "GOG"], "PremiumActivity", 1),
     ("colonies", ["--es", "page", "colonies"], "PremiumActivity", 3),
     ("mods", ["--es", "page", "mods"], "PremiumActivity", 4),
     ("store", ["--es", "page", "store"], "PremiumActivity", 4),
@@ -338,13 +341,14 @@ class Check:
             label = "%s-%s" % (tag, page)
             if "start" in extras and not self.wide:
                 continue
+            sheet = "press" in extras or "ask" in extras
             if self.audit(label, extras, expect, page):
-                if page in FROM_STEAM or "press" in extras or "start" in extras:   # the texts once more when all of it is there
+                if page in FROM_STEAM or sheet or "start" in extras:   # the texts once more when all of it is there
                     time.sleep(8 if page in FROM_STEAM else 3)
                     self.audit(label, [], expect, page)
                 else:
                     time.sleep(3 if page == "store" else 0.5)
-                if "press" not in extras:
+                if not sheet:
                     self.uncover(label)
                 elif not self.sheets():
                     if self.says_offline(lang):
@@ -361,7 +365,7 @@ class Check:
                         break
                 if self.wide and page == "settings":
                     self.right_side(label)
-            if expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
+            if "ask" in extras or expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
                 self.back_home()
             self.crashes(label)
 
@@ -379,6 +383,9 @@ class Check:
                 self.start(wait=8)
             self.stop()
             self.stand_in()
+            # The switch for hours in Steam shows only with a sign-in, or while it is on.
+            self.app("mkdir -p shared_prefs; cat > shared_prefs/steam_play.xml",
+                     stdin=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <boolean name=\"on\" value=\"true\" />\n</map>\n")
             self.prefs(pd_beta_welcome_shown=None)
             self.one_screen(tag, "beta-welcome", wait=8)
             self.prefs(pd_beta_welcome_shown=True)   # the next one-time sheet comes by itself
