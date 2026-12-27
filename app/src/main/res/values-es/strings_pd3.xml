@@ -75,6 +75,9 @@
     <string name="pd_load_title">El juego no pudo terminar de cargar</string>
     <string name="pd_load_meta">Probablemente uno de tus mods tiene un error que el juego no puede superar. Inicia una vez solo con los mods básicos. Después vuelve tu propia lista de mods.</string>
     <string name="pd_load_core_meta">Ninguno de tus mods estaba activado, así que puede que un archivo del propio juego esté dañado. Reinstalar el juego puede arreglarlo.</string>
+    <string name="pd_need_one">%1$s necesita %2$s, que no está activo. Probablemente sea por eso.</string>
+    <string name="pd_need_many">Algunos de tus mods necesitan otros que no están activos: %1$s. Probablemente sea por eso.</string>
+    <string name="pd_need_on">Activar y jugar</string>
     <string name="pd_light_start">Inicio ligero</string>
     <string name="pd_light_meta">Se detuvo dos veces antes de estar listo. Un inicio ligero usa solo los mods básicos e imágenes más pequeñas, solo por esta vez. Después vuelve tu propia lista de mods.</string>
     <string name="pd_light_mods_meta">El inicio ligero funciona, pero con tus mods se detuvo otra vez dos veces. La lista de mods es demasiado para este teléfono, o uno de los mods rompe el juego.</string>
@@ -136,13 +139,17 @@
     <string name="pd_set_share_results">Compartir cómo funciona el juego</string>
     <string name="pd_set_share_results_meta">Modelo del teléfono, FPS, uso de memoria, cierres, tiempo de juego, mods del Workshop, tiempos de carga y pasos de la configuración. Sin nombres.</string>
     <string name="pd_dr_ask_title">¿Compartir cómo funciona en tu teléfono?</string>
-    <string name="pd_dr_ask_meta">Nos ayuda a nosotros y a otros jugadores a saber qué teléfonos mueven bien el juego. Tras una partida comparte el modelo, el chip, la memoria y la versión de Android de este teléfono, y cómo fue el juego: FPS, uso de memoria, tiempo de juego, cierres, tamaño de la colonia y qué mods del Workshop estaban activados. También comparte los tiempos de carga y los pasos al configurar un juego, con lo que tardó cada uno y los errores. Sin nombres ni cuentas. Puedes desactivarlo en Ajustes.</string>
+    <string name="pd_dr_ask_meta">Nos ayuda a nosotros y a otros jugadores a saber qué teléfonos mueven bien el juego. Tras una partida comparte el modelo, el chip, la memoria y la versión de Android de este teléfono, y cómo fue el juego: FPS, uso de memoria, tiempo de juego, cierres, tamaño de la colonia, temperatura de la batería, con qué juegas y qué mods del Workshop estaban activados. También comparte los tiempos de carga y los pasos al configurar un juego, con lo que tardó cada uno y los errores. Sin nombres ni cuentas. Puedes desactivarlo en Ajustes.</string>
     <string name="pd_dr_ask_yes">Compartir</string>
     <string name="pd_slow_title">¿Va lento? Prueba el modo Batería</string>
     <string name="pd_slow_meta">Tu última partida promedió %1$d FPS y bajó a %2$d. El modo Batería limita el juego a 30 FPS y suaviza los efectos de cristal, lo que lo hace más estable en la mayoría de teléfonos. Puedes cambiarlo cuando quieras en Ajustes, en Rendimiento.</string>
     <string name="pd_slow_meta_avg">Tu última partida promedió %1$d FPS. El modo Batería limita el juego a 30 FPS y suaviza los efectos de cristal, lo que lo hace más estable en la mayoría de teléfonos. Puedes cambiarlo cuando quieras en Ajustes, en Rendimiento.</string>
     <string name="pd_slow_yes">Cambiar a Batería</string>
     <string name="pd_slow_done">El modo Batería se activa desde tu próxima partida</string>
+    <string name="pd_faster_title">Tu teléfono puede con más</string>
+    <string name="pd_faster_meta">Tu última partida mantuvo 30 FPS sin esfuerzo. El modo Equilibrado llega a 60 FPS, se mueve más fluido y gasta más batería. Si tu teléfono no puede seguir el ritmo, el juego vuelve solo a Batería.</string>
+    <string name="pd_faster_yes">Cambiar a Equilibrado</string>
+    <string name="pd_faster_done">El modo Equilibrado se activa desde tu próxima partida</string>
     <string name="pd_bw_title">¡Bienvenido a la beta!</string>
     <string name="pd_bw_meta">Tus partidas nos ayudan a que Rimverse vaya fluido en todos los teléfonos. Compartir cómo funciona está activado.</string>
     <string name="pd_bw_game">Cómo funciona</string>
@@ -176,8 +183,11 @@
     <string name="pd_stop_small_meta">Puedes hacerlo todo más grande en los ajustes de Mobile UI: Aspecto > Tamaño de la interfaz.</string>
     <string name="pd_stop_lost_meta">¿Qué buscabas? Una o dos líneas ayudan mucho.</string>
     <string name="pd_crash_send">Enviar lo que pasó</string>
-    <string name="pd_crash_send_meta">El registro del juego y los detalles del cierre van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
+    <string name="pd_crash_send_meta">El registro del juego, los detalles del cierre, los ajustes y mods cambiados van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
+    <string name="pd_crash_send_meta_app">Los detalles del cierre, los ajustes y mods cambiados van a nuestro Discord; los registros completos, solo a los desarrolladores</string>
     <string name="pd_crash_sent">Cierre enviado. ¡Gracias!</string>
+    <string name="pd_page_broke">No se pudo abrir esta página</string>
+    <string name="pd_page_broke_meta">El resto de la app sigue funcionando.</string>
     <string name="pd_set_phone_votes">Votos de teléfonos en los mods</string>
     <string name="pd_set_app_shortcuts">Accesos directos del icono</string>
     <string name="pd_sc_continue">Continuar</string>
@@ -248,6 +258,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Versión actualizada de %1$s</string>
     <string name="pd_ms_offer_meta">Los mismos mods, que siguen recibiendo actualizaciones</string>
+    <string name="pd_ms_switch">Cambiar</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Cambiar</item>
         <item quantity="other">Cambiar %1$d mods</item>
@@ -263,6 +274,7 @@
         <item quantity="one">Se cambió %1$s</item>
         <item quantity="other">Se cambiaron %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Se cambió %1$s</string>
     <string name="pd_ms_undo">Deshacer</string>
     <string name="pd_ms_downloading">Descargando · %1$d%%</string>
     <string name="pd_ms_waiting">Esperando para descargar</string>
@@ -270,6 +282,19 @@
     <string name="pd_ms_put_back">No se pudo obtener la versión mantenida, así que %1$s vuelve a estar activo</string>
     <string name="pd_ms_undone">De vuelta a las versiones viejas</string>
     <string name="pd_ms_failed">No se pudo cambiar. No se modificó nada.</string>
+    <string name="pd_mv_title_one">%1$s es solo para RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods no están hechos para RimWorld %2$s</string>
+    <string name="pd_mv_meta">Juegas a RimWorld %1$s. Un mod para otra versión puede romper menús o impedir que empiece una colonia nueva. Algunos funcionan igual.</string>
+    <string name="pd_mv_newer">Para RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Hay uno para RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Usar el de RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Usar los de RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Activar de todos modos</string>
+    <string name="pd_mv_on_others">Activar solo los demás</string>
+    <string name="pd_mv_off_one">Desactivarlo</string>
+    <string name="pd_mv_off_many">Desactivarlos</string>
+    <string name="pd_mv_keep_many">Dejarlos activados</string>
+    <string name="pd_mv_added">No hechos para RimWorld %1$s: %2$s. Si algo falla, empieza por ellos.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">%1$d actualización de mod</item>
         <item quantity="other">%1$d actualizaciones de mods</item>
@@ -290,6 +315,7 @@
         <item quantity="one">%1$s actualizado</item>
         <item quantity="other">%1$s mods actualizados</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s actualizado</string>
     <string name="pd_mu_undo_meta">Las versiones anteriores se guardan 3 días</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">¿Volver a la versión anterior?</item>
@@ -307,6 +333,7 @@
         <item quantity="one">%1$s está activo pero no está en este teléfono</item>
         <item quantity="other">%1$s mods están activos pero no están en este teléfono</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s está activo pero no está en este teléfono</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod activo pero ausente</item>
         <item quantity="other">%1$d mods activos pero ausentes</item>
@@ -348,7 +375,27 @@
     <string name="pd_s_version">Versión %1$s</string>
     <string name="pd_s_version_old">Hecha para %1$s. Vuelve a añadirla desde un ZIP para %2$s</string>
     <string name="pd_mm_meta">La lista de mods de una partida los activó. El juego los salta hasta que estén aquí.</string>
-    <string name="pd_mm_more">%1$s y %2$d más</string>
+    <string name="pd_mp_title">Perfiles de mods</string>
+    <string name="pd_mp_meta">Cada uno recuerda qué mods y expansiones están activos y en qué orden. Tus carpetas se quedan como están.</string>
+    <string name="pd_mp_one">Perfil de mods</string>
+    <string name="pd_mp_changed">cambiado</string>
+    <string name="pd_mp_order">orden cambiado</string>
+    <string name="pd_mp_unsaved">Sin guardar</string>
+    <string name="pd_mp_save_new">Guardar como nuevo perfil de mods</string>
+    <string name="pd_mp_new">Nuevo perfil de mods</string>
+    <string name="pd_mp_rename">Renombrar perfil de mods</string>
+    <string name="pd_mp_name_hint">Nombre del perfil de mods</string>
+    <string name="pd_mp_name_meta">Guarda los mods que están activos ahora, en su orden.</string>
+    <string name="pd_mp_default">Perfil de mods %1$d</string>
+    <string name="pd_mp_ask">¿Guardar los cambios en «%1$s»?</string>
+    <string name="pd_mp_ask_meta">Sus mods o su orden cambiaron desde que lo guardaste.</string>
+    <string name="pd_mp_dont_save">No guardar</string>
+    <string name="pd_mp_switched">Ahora usas «%1$s»</string>
+    <string name="pd_mp_delete">Borrar perfil de mods</string>
+    <string name="pd_mp_delete_title">¿Borrar «%1$s»?</string>
+    <string name="pd_mp_delete_meta">Solo se borra el perfil. Tus mods se quedan como están.</string>
+    <string name="pd_mp_missing_meta">Este perfil de mods los tiene activos. El juego los salta hasta que estén aquí.</string>
+    <string name="pd_mm_more">%1$s y\u00A0%2$d\u00A0más</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Descargarlo</item>

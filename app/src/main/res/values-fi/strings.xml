@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Kirjaudu GOG:iin</string>
     <string name="gog_login_note">Kirjaudu GOG-sähköpostillasi ja -salasanallasi. Kirjautuminen linkitetyn tilin kautta ei onnistu sovelluksen sisällä. Jos kirjaudut yleensä niin, aseta ensin GOG-salasana: gog.com → Kirjaudu → Salasanan palautus.</string>
     <string name="gog_disclaimer_title">Vastuuvapauslauseke</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile ei koskaan näe salasanaasi: kirjoitat sen GOG:n omalle sivulle. Käyttöoikeustunnus pidetään vain muistissa ja katoaa, kun sovellus suljetaan; kirjautumisevästeet jäävät tämän sovelluksen yksityiseen tallennustilaan, jotta sinulta ei kysytä joka kerta, ja uloskirjautuminen poistaa molemmat.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile ei koskaan näe salasanaasi: kirjoitat sen GOG:n omalle sivulle. Kirjautumisesi säilyy salattuna tämän sovelluksen yksityisessä tallennustilassa, jotta sitä ei kysytä joka kerta, ja uloskirjautuminen poistaa sen.</string>
     <string name="gog_login_finishing">Viimeistellään kirjautumista…</string>
     <string name="gog_login_ok">Kirjauduttu GOG:iin</string>
     <string name="gog_login_failed">Kirjautuminen epäonnistui: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (hyväksy)</item>
         <item>B — Escape (takaisin)</item>
-        <item>X — Tab (rakennusvalikko)</item>
+        <item>X — Rakenna (pidä: käskyt)</item>
         <item>Y — Välilyönti (tauko)</item>
         <item>LB — Loitonna</item>
         <item>RB — Lähennä</item>
-        <item>Select — Escape (takaisin)</item>
+        <item>Select — Kutsu taisteluun</item>
         <item>Start — Escape (takaisin)</item>
-        <item>L3 — Q (kierrä)</item>
+        <item>L3 — Uusin kirje</item>
         <item>R3 — Shift (monivalinta)</item>
     </string-array>
     <string name="engine_label">Moottori</string>
@@ -570,9 +570,10 @@
     <string name="pd_gu_pill_beta">Pelin beta valmis</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steamin uusin versio, ei vielä testattu Rimversen kanssa. Saat sen ensimmäisten joukossa, koska Beta-päivitykset on päällä. Muutama sata Mt, enemmän laajennusten kanssa.</string>
+    <string name="pd_gu_meta_beta_gog">GOG:n uusin versio, ei vielä testattu Rimversen kanssa. Saat sen ensimmäisten joukossa, koska Beta-päivitykset on päällä. Muutama sata Mt, enemmän laajennusten kanssa.</string>
     <string name="pd_gu_beta_note">Jos jokin menee rikki, ilmoita siitä asetuksista. Kaikki muut pysyvät versiossa %1$s, kunnes betapelaajat vahvistavat tämän.</string>
     <string name="pd_gu_pill_progress">Päivitetään RimWorldia · %1$d%%</string>
-    <string name="pd_gu_pill_installing">RimWorldia asetetaan paikoilleen</string>
+    <string name="pd_gu_pill_installing">Asennetaan RimWorldia</string>
     <string name="pd_gu_pill_failed">Pelipäivitys pysähtyi</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
     <string name="pd_gu_meta">Testattu Rimversen kanssa. Muutama sata Mt ladattavaa, enemmän laajennusten kanssa.</string>
@@ -619,15 +620,27 @@
     <string name="pd_c_title">Siirtokunnat</string>
     <string name="pd_c_synced">synkronoitu %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudin kopio)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG-kopio)</string>
     <string name="pd_c_kept_phone">%1$s (tämän puhelimen kopio)</string>
     <string name="pd_c_kept_mods">%1$s (ennen modien muutosta)</string>
     <string name="pd_cloud_pulling">Haetaan uusimmat tallennuksesi Steam Cloudista…</string>
     <string name="pd_cloud_rejected">Kirjaudu Steamiin uudelleen pitääksesi tallennuksesi synkronoituina</string>
+    <string name="pd_cloud_gog_rejected">Kirjaudu GOG:iin uudelleen pitääksesi tallennuksesi synkronoituina</string>
+    <string name="pd_cloud_gog_pushed">Tallennukset lähetetty GOG:iin</string>
+    <string name="pd_sync_ask_title">Pelaatko PC:n siirtokuntiasi täälläkin?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
+    <string name="pd_sync_ask_gog">GOG:n pilvitallennus pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
+    <string name="pd_sync_ask_yes">Synkronoi</string>
+    <string name="pd_cloud_gog_pulling">Haetaan uusimmat tallennuksesi GOG:sta…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d tallennus lähetetty Steam Cloudiin</item>
         <item quantity="other">%d tallennusta lähetetty Steam Cloudiin</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkronoi tallennukset Steam Cloudiin</string>
+    <string name="pd_set_play_time">Laske peliaika Steamissa</string>
+    <string name="pd_set_play_time_meta">Kaverit näkevät sinut paikalla ja pelaamassa, vaikka olisit PC:llä näkymätön</string>
+    <string name="pd_set_play_time_sign_in">Kirjaudu Steamiin, jotta aika lasketaan</string>
+    <string name="pd_set_gog_sync">Synkronoi tallennukset GOG:iin</string>
     <string name="pd_set_backup">Varmuuskopioi tallennukset puhelimen mukana</string>
     <string name="pd_set_backup_meta">Tallennuksesi ja asetuksesi menevät puhelimesi varmuuskopioon, joten uusi puhelin saa siirtokuntasi takaisin. Ei tilitietoja.</string>
     <string name="pd_set_backup_just_now">juuri nyt</string>
@@ -776,10 +789,13 @@
     <string name="pd_c_delete_meta">Se siirtyy varmuuskopioihin, joten voit palauttaa sen myöhemmin.</string>
     <string name="pd_c_deleted">Siirretty varmuuskopioihin</string>
     <string name="pd_c_delete_cloud_meta">Se siirtyy tämän puhelimen varmuuskopioihin. Poistaminen kaikkialta poistaa sen myös Steam Cloudista, joten PC:si ei saa sitä takaisin.</string>
+    <string name="pd_c_delete_gog_meta">Se siirtyy tämän puhelimen varmuuskopioihin. Poistaminen kaikkialta poistaa sen myös GOG:ista, joten PC:si ei saa sitä takaisin.</string>
     <string name="pd_c_delete_here">Vain tästä puhelimesta</string>
     <string name="pd_c_delete_everywhere">Poista kaikkialta</string>
     <string name="pd_c_deleted_everywhere">Poistettu täältä ja Steam Cloudista</string>
+    <string name="pd_c_deleted_gog">Poistettu täältä ja GOG:ista</string>
     <string name="pd_c_cloud_delete_failed">Siirretty varmuuskopioihin. Sitä ei voitu poistaa Steam Cloudista, joten se voi palata.</string>
+    <string name="pd_c_gog_delete_failed">Siirretty varmuuskopioihin. Sitä ei voitu poistaa GOG:ista, joten se voi palata.</string>
     <string name="pd_c_backed_up">Varmuuskopioitu</string>
     <string name="pd_c_no_backups">Ei vielä varmuuskopioita</string>
     <string name="pd_c_restored">Palautettu nimellä %1$s</string>
@@ -879,6 +895,27 @@
         <item quantity="one">%d modi päällä · latausjärjestys lajiteltu, ei ristiriitoja</item>
         <item quantity="other">%d modia päällä · latausjärjestys lajiteltu, ei ristiriitoja</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Latausjärjestys: %d modi väärässä paikassa</item>
+        <item quantity="other">Latausjärjestys: %d modia väärässä paikassa</item>
+    </plurals>
+    <string name="pd_lo_meta">Peli lataa modit ylhäältä alas. Rimverse lajittelee ne tekijöiden sääntöjen ja pelaajien jakamien sääntöjen mukaan.</string>
+    <string name="pd_lo_then">Lajittelun jälkeen</string>
+    <string name="pd_lo_game">RimWorld ja laajennuksesi</string>
+    <string name="pd_lo_free">Ei sääntöä, pysyy paikallaan</string>
+    <string name="pd_lo_late">Mahdollisimman myöhään</string>
+    <string name="pd_lo_early">Mahdollisimman aikaisin</string>
+    <string name="pd_lo_after">Tämän jälkeen: %1$s</string>
+    <string name="pd_lo_before">Ennen tätä: %1$s</string>
+    <string name="pd_lo_needs">tarvitsee sitä</string>
+    <string name="pd_lo_needed">se tarvitsee tätä modia</string>
+    <string name="pd_lo_author">tekijä pyytää sitä</string>
+    <string name="pd_lo_other_author">toisen modin tekijä pyytää sitä</string>
+    <string name="pd_lo_players">pelaajien jakama sääntö</string>
+    <string name="pd_lo_pair">%1$s ennen modia %2$s</string>
+    <string name="pd_lo_left_out">Jätetty pois, toinen sääntö sanoo päinvastoin</string>
+    <string name="pd_lo_sort">Lajittele nyt</string>
+    <string name="pd_lo_done">Latausjärjestys lajiteltu</string>
     <string name="pd_m_none_on">Kaikki modit ovat pois päältä</string>
     <string name="pd_m_missing">Puuttuu: %1$s</string>
     <string name="pd_m_incompatible">Eivät toimi yhdessä: %1$s</string>
@@ -963,7 +1000,7 @@
     <string name="pd_perf_battery_head">Pisin peliaika yhdellä latauksella</string>
     <string name="pd_perf_auto_head">Valittu tälle puhelimelle</string>
     <string name="pd_perf_send">Lähetä kehittäjille</string>
-    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys ja pelin loki. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
+    <string name="pd_perf_send_meta">Puhelin, ruudunpäivitys, pelin loki, muutetut asetukset ja modit. Vain kehittäjät näkevät ne. Pidä painettuna kopioidaksesi</string>
     <string name="pd_perf_sending">Lähetetään…</string>
     <string name="pd_perf_sent">Lähetetty. Kiitos!</string>
     <string name="pd_perf_queued">Ei yhteyttä. Se lähtee, kun olet taas verkossa</string>
@@ -1046,7 +1083,7 @@
     <string name="pd_w_title">Siirtokuntasi,\nmissä tahansa.</string>
     <string name="pd_w_meta">Kirjaudu tuodaksesi pelisi, laajennuksesi ja tallennuksesi.</string>
     <string name="pd_w_scan_title">Skannaa Steamilla</string>
-    <string name="pd_w_scan_meta">Steam-sovelluksesta toisella laitteella</string>
+    <string name="pd_w_scan_meta">Toisen laitteen Steamista</string>
     <string name="pd_w_continue">Jatka Steamilla</string>
     <string name="pd_w_other">Muita kirjautumistapoja</string>
     <string name="pd_w_account">Steam-tilin nimi</string>
@@ -1102,16 +1139,26 @@
     <string name="pd_gog_opening">Avataan GOG…</string>
     <string name="pd_gog_offline">GOG:iin ei saatu yhteyttä. Tarkista yhteys, palaa takaisin ja yritä uudelleen.</string>
     <string name="pd_gog_private">Kirjoitat salasanasi GOG:n omalle sivulle; Rimverse ei koskaan näe sitä.</string>
-    <string name="pd_gog_check">Tarkista uudelleen</string>
-    <string name="pd_gog_none">Tällä GOG-tilillä ei ole RimWorldia.</string>
-    <string name="pd_gog_game">Peli · %1$s</string>
-    <string name="pd_gog_expansion">Laajennus · %1$s</string>
-    <string name="pd_gog_get">Hae</string>
-    <string name="pd_gog_waiting">Odottaa</string>
-    <string name="pd_gog_install">Asenna</string>
-    <string name="pd_gog_add">Lisää peliin</string>
-    <string name="pd_gog_needs_files">GOG-tiedostot menevät Download-kansioosi, jotta voit säilyttää ne. Salli pääsy kaikkiin tiedostoihin ja napauta sitten Hae uudelleen.</string>
-    <string name="pd_gog_dropped">Yhteys katkesi. Napauta Hae jatkaaksesi siitä, mihin jäätiin.</string>
+    <string name="pd_w_gog">Jatka GOG:lla</string>
+    <string name="pd_gog_note_auto">Kirjaudu kerran. RimWorld ja laajennuksesi latautuvat sitten itsestään.</string>
+    <string name="pd_gog_other">Google, Discord tai muu tili</string>
+    <string name="pd_gog_browser">Onko GOG-tilisi yhdistetty Googleen, Discordiin, Steamiin tai Xboxiin? Kirjaudu silloin GOG:n sivulla selaimessasi. Sivu voi jäädä sen jälkeen tyhjäksi: napauta alhaalta ”Takaisin Rimverseen”.</string>
+    <string name="pd_gog_open_browser">Avaa selain</string>
+    <string name="pd_gog_tab_back">Takaisin Rimverseen</string>
+    <string name="pd_gog_early_title">Et ole vielä kirjautunut</string>
+    <string name="pd_gog_early">Kirjaudu ensin loppuun GOG:n sivulla ja napauta sitten ”Takaisin Rimverseen”.</string>
+    <string name="pd_gog_refused">GOG ei hyväksynyt kirjautumista. Yritä uudelleen.</string>
+    <string name="pd_gog_none_title">RimWorldia ei löytynyt</string>
+    <string name="pd_gog_none_meta">Tällä GOG-tilillä ei ole RimWorldia. Kirjaudu sillä tilillä, jolla ostit sen.</string>
+    <string name="pd_gog_other_account">Käytä toista tiliä</string>
+    <string name="pd_gog_wait">Odotetaan yhteyttä</string>
+    <string name="pd_gog_expired">GOG-kirjautumisesi vanheni. Kirjaudu uudelleen, niin lataus jatkuu siitä, mihin se jäi.</string>
+    <string name="pd_gog_stopped">Tarkista yhteys ja yritä uudelleen. Lataus jatkuu siitä, mihin se jäi.</string>
+    <string name="pd_set_gog">GOG-tili</string>
+    <string name="pd_set_gog_out_title">Kirjaudutaanko ulos GOG:sta?</string>
+    <string name="pd_set_gog_out_meta">Peli ja laajennukset jäävät tähän puhelimeen.</string>
+    <string name="pd_s_gog_meta">Lataa sieltä ostamasi laajennukset</string>
+    <string name="pd_s_get_gog">GOG:ssa</string>
     <string name="pd_s_retry">Yritä uudelleen</string>
     <string name="pd_s_done">Valmis</string>
     <string name="pd_s_title">Kauppa</string>
@@ -1294,6 +1341,9 @@
     <string name="pd_load_title">Peli ei pystynyt latautumaan loppuun</string>
     <string name="pd_load_meta">Jossakin modeistasi on todennäköisesti virhe, jonka yli peli ei pääse. Käynnistä kerran vain perusmodeilla. Oma modilistasi palaa sen jälkeen.</string>
     <string name="pd_load_core_meta">Yksikään modeistasi ei ollut päällä, joten jokin pelin omista tiedostoista voi olla vioittunut. Pelin asentaminen uudelleen voi korjata sen.</string>
+    <string name="pd_need_one">%1$s tarvitsee modin %2$s, joka ei ole päällä. Se on todennäköisesti syy.</string>
+    <string name="pd_need_many">Jotkin modeistasi tarvitsevat muita, jotka eivät ole päällä: %1$s. Se on todennäköisesti syy.</string>
+    <string name="pd_need_on">Kytke päälle ja pelaa</string>
     <string name="pd_light_start">Käynnistä kevyenä</string>
     <string name="pd_light_meta">Se pysähtyi kahdesti ennen kuin oli valmis. Kevyt käynnistys käyttää vain perusmodeja ja pienempiä kuvia, vain tämän kerran. Oma modilistasi palaa sen jälkeen.</string>
     <string name="pd_light_mods_meta">Kevyt käynnistys toimii, mutta omilla modeillasi peli pysähtyi taas kahdesti. Modilista on liikaa tälle puhelimelle, tai jokin modeista rikkoo pelin.</string>
@@ -1355,13 +1405,17 @@
     <string name="pd_set_share_results">Jaa, miten peli toimii</string>
     <string name="pd_set_share_results_meta">Puhelimen malli, ruudunpäivitys, muistin käyttö, kaatumiset, peliaika, Workshop-modit, latausajat ja käyttöönoton vaiheet. Ei nimiä.</string>
     <string name="pd_dr_ask_title">Jaetaanko, miten peli toimii puhelimessasi?</string>
-    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko ja päällä olleet Workshop-modit. Se jakaa myös latausajat ja pelin käyttöönoton vaiheet: kauanko kukin kesti ja virheet. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
+    <string name="pd_dr_ask_meta">Se auttaa meitä ja muita pelaajia tietämään, millä puhelimilla peli toimii hyvin. Pelin jälkeen se jakaa tämän puhelimen mallin, piirin, muistin ja Android-version sekä sen, miten peli toimi: ruudunpäivitys, muistin käyttö, peliaika, kaatumiset, siirtokunnan koko, akun lämpötila, millä pelaat ja päällä olleet Workshop-modit. Se jakaa myös latausajat ja pelin käyttöönoton vaiheet: kauanko kukin kesti ja virheet. Ei nimiä eikä tilejä. Voit poistaa sen käytöstä asetuksista.</string>
     <string name="pd_dr_ask_yes">Jaa</string>
     <string name="pd_slow_title">Toimiiko hitaasti? Kokeile Akku-tilaa</string>
     <string name="pd_slow_meta">Viime pelisi keskiarvo oli %1$d fps ja alin %2$d. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
     <string name="pd_slow_meta_avg">Viime pelisi keskiarvo oli %1$d fps. Akku-tila rajoittaa pelin 30 fps:ään ja rauhoittaa lasiefektejä, mikä pitää sen vakaampana useimmissa puhelimissa. Voit muuttaa sitä milloin tahansa asetuksista kohdasta Suorituskyky.</string>
     <string name="pd_slow_yes">Vaihda Akku-tilaan</string>
     <string name="pd_slow_done">Akku-tila on päällä seuraavasta pelistä alkaen</string>
+    <string name="pd_faster_title">Puhelimesi pystyy parempaan</string>
+    <string name="pd_faster_meta">Viime pelisi pysyi helposti 30 fps:ssä. Tasapainoinen nousee 60 fps:ään, joten peli on sulavampi, mutta kuluttaa enemmän akkua. Jos puhelin ei pysy mukana, peli palaa itse Akku-tilaan.</string>
+    <string name="pd_faster_yes">Vaihda Tasapainoiseen</string>
+    <string name="pd_faster_done">Tasapainoinen on päällä seuraavasta pelistä alkaen</string>
     <string name="pd_bw_title">Tervetuloa betaan!</string>
     <string name="pd_bw_meta">Pelisi auttavat meitä tekemään Rimversesta sulavan joka puhelimella. Toimivuuden jakaminen on päällä.</string>
     <string name="pd_bw_game">Miten peli toimii</string>
@@ -1395,8 +1449,11 @@
     <string name="pd_stop_small_meta">Voit suurentaa kaikkea Mobile UI -asetuksista: Ulkoasu > UI:n koko.</string>
     <string name="pd_stop_lost_meta">Mitä etsit? Rivi tai kaksi auttaa paljon.</string>
     <string name="pd_crash_send">Lähetä, mitä tapahtui</string>
-    <string name="pd_crash_send_meta">Pelin loki ja kaatumisen tiedot menevät Discordiimme, täydet lokit vain kehittäjille</string>
+    <string name="pd_crash_send_meta">Pelin loki, kaatumisen tiedot, muutetut asetukset ja modit menevät Discordiimme, täydet lokit vain kehittäjille</string>
+    <string name="pd_crash_send_meta_app">Kaatumisen tiedot, muutetut asetukset ja modit menevät Discordiimme, täydet lokit vain kehittäjille</string>
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
+    <string name="pd_page_broke">Tätä sivua ei voitu avata</string>
+    <string name="pd_page_broke_meta">Muu sovellus toimii yhä.</string>
     <string name="pd_set_phone_votes">Puhelinäänet modeista</string>
     <string name="pd_set_app_shortcuts">Sovelluskuvakkeen pikakuvakkeet</string>
     <string name="pd_sc_continue">Jatka</string>
@@ -1467,6 +1524,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Päivitetty versio: %1$s</string>
     <string name="pd_ms_offer_meta">Samat modit, saavat yhä päivityksiä</string>
+    <string name="pd_ms_switch">Vaihda</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Vaihda</item>
         <item quantity="other">Vaihda %1$d modia</item>
@@ -1482,6 +1540,7 @@
         <item quantity="one">Vaihdettu: %1$s</item>
         <item quantity="other">%1$s modia vaihdettu</item>
     </plurals>
+    <string name="pd_ms_switched_one">Vaihdettu: %1$s</string>
     <string name="pd_ms_undo">Kumoa</string>
     <string name="pd_ms_downloading">Ladataan · %1$d%%</string>
     <string name="pd_ms_waiting">Odottaa latausta</string>
@@ -1489,6 +1548,19 @@
     <string name="pd_ms_put_back">Ylläpidettyä versiota ei saatu, joten %1$s on taas päällä</string>
     <string name="pd_ms_undone">Palattu vanhoihin versioihin</string>
     <string name="pd_ms_failed">Vaihto ei onnistunut. Mitään ei muutettu.</string>
+    <string name="pd_mv_title_one">%1$s on vain RimWorld %2$s -versiolle</string>
+    <string name="pd_mv_title_many">%1$d modia ei ole tehty RimWorld %2$s -versiolle</string>
+    <string name="pd_mv_meta">Pelaat RimWorld %1$s -versiota. Toisen version modi voi rikkoa valikoita tai estää uutta siirtokuntaa alkamasta. Jotkin toimivat silti.</string>
+    <string name="pd_mv_newer">RimWorld %1$s -versiolle: %2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s -versiolle on oma</string>
+    <string name="pd_mv_use_one">Käytä RimWorld %1$s -versiolle tehtyä</string>
+    <string name="pd_mv_use_many">Käytä RimWorld %1$s -versiolle tehtyjä</string>
+    <string name="pd_mv_on_anyway">Kytke silti päälle</string>
+    <string name="pd_mv_on_others">Kytke päälle vain muut</string>
+    <string name="pd_mv_off_one">Kytke se pois</string>
+    <string name="pd_mv_off_many">Kytke ne pois</string>
+    <string name="pd_mv_keep_many">Pidä ne päällä</string>
+    <string name="pd_mv_added">Ei tehty RimWorld %1$s -versiolle: %2$s. Jos jokin menee rikki, aloita näistä.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Päivitys: %1$s</item>
         <item quantity="other">%1$d modipäivitystä</item>
@@ -1509,6 +1581,7 @@
         <item quantity="one">Päivitetty: %1$s</item>
         <item quantity="other">%1$s modia päivitetty</item>
     </plurals>
+    <string name="pd_mu_updated_one">Päivitetty: %1$s</string>
     <string name="pd_mu_undo_meta">Aiemmat versiot säilytetään 3 päivää</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Palataanko aiempaan versioon?</item>
@@ -1526,6 +1599,7 @@
         <item quantity="one">%1$s on päällä, mutta ei tässä puhelimessa</item>
         <item quantity="other">%1$s modia on päällä, mutta ei tässä puhelimessa</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s on päällä, mutta ei tässä puhelimessa</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d modi päällä, mutta puuttuu</item>
         <item quantity="other">%1$d modia päällä, mutta puuttuu</item>
@@ -1567,7 +1641,27 @@
     <string name="pd_s_version">Versio %1$s</string>
     <string name="pd_s_version_old">Tehty versiolle %1$s. Lisää se uudelleen ZIP-tiedostosta versiolle %2$s</string>
     <string name="pd_mm_meta">Tallennuksen modiluettelo kytki ne päälle. Peli ohittaa ne, kunnes ne ovat täällä.</string>
-    <string name="pd_mm_more">%1$s ja %2$d muuta</string>
+    <string name="pd_mp_title">Modien esiasetukset</string>
+    <string name="pd_mp_meta">Jokainen muistaa, mitkä modit ja laajennukset ovat päällä ja missä järjestyksessä. Kansiosi pysyvät ennallaan.</string>
+    <string name="pd_mp_one">Modien esiasetus</string>
+    <string name="pd_mp_changed">muutettu</string>
+    <string name="pd_mp_order">järjestys muutettu</string>
+    <string name="pd_mp_unsaved">Ei tallennettu</string>
+    <string name="pd_mp_save_new">Tallenna uutena modien esiasetuksena</string>
+    <string name="pd_mp_new">Uusi modien esiasetus</string>
+    <string name="pd_mp_rename">Nimeä modien esiasetus uudelleen</string>
+    <string name="pd_mp_name_hint">Modien esiasetuksen nimi</string>
+    <string name="pd_mp_name_meta">Se tallentaa nyt päällä olevat modit järjestyksessään.</string>
+    <string name="pd_mp_default">Modien esiasetus %1$d</string>
+    <string name="pd_mp_ask">Tallennetaanko muutokset kohteeseen ”%1$s”?</string>
+    <string name="pd_mp_ask_meta">Sen modit tai niiden järjestys ovat muuttuneet tallennuksen jälkeen.</string>
+    <string name="pd_mp_dont_save">Älä tallenna</string>
+    <string name="pd_mp_switched">Käytössä nyt ”%1$s”</string>
+    <string name="pd_mp_delete">Poista modien esiasetus</string>
+    <string name="pd_mp_delete_title">Poistetaanko ”%1$s”?</string>
+    <string name="pd_mp_delete_meta">Vain esiasetus poistuu. Modisi pysyvät ennallaan.</string>
+    <string name="pd_mp_missing_meta">Tässä modien esiasetuksessa ne ovat päällä. Peli ohittaa ne, kunnes ne ovat täällä.</string>
+    <string name="pd_mm_more">%1$s ja\u00A0%2$d\u00A0muuta</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Lataa se</item>
@@ -1700,6 +1794,7 @@
     <string name="pd_th_mood_content">Tyytyväinen</string>
     <string name="pd_th_mood_missed">Kaipasi sinua</string>
     <string name="pd_th_news_sync">Tallennukset synkronoitu Steam Cloudiin</string>
+    <string name="pd_th_news_sync_gog">Tallennukset synkronoitu GOG:iin</string>
     <string name="pd_th_news_update">Päivitys valmis</string>
     <string name="pd_th_news_day">%1$s saavutti päivän %2$d</string>
     <string name="pd_th_hi_nap">Zzz… ai, hei. Lepuutan vain sarveani.</string>
@@ -1756,6 +1851,10 @@
     <string name="pd_start_step_files">Ladataan pelitiedostoja</string>
     <string name="pd_start_step_mods">Ladataan modeja</string>
     <string name="pd_start_step_last">Melkein valmista</string>
+    <string name="pd_start_left_minutes">Noin %1$d minuuttia jäljellä</string>
+    <string name="pd_start_left_minute">Noin minuutti jäljellä</string>
+    <string name="pd_start_first">Ensimmäinen käynnistys kestää kauemmin, seuraavat ovat nopeampia.</string>
+    <string name="pd_start_very_first">Ensimmäisellä kerralla tämä voi kestää muutaman minuutin.</string>
     <string name="pd_rp_privacy">Näin raportteja käsitellään: Tietosuoja  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s ei toimi täällä</string>
@@ -1772,6 +1871,21 @@
     <string name="pd_rb_wont_fix">Ei korjata</string>
     <string name="pd_rpi_last_game">Viimeisin peli</string>
     <string name="pd_rpi_last_game_val">Ruudunpäivitys, muisti ja viimeiset näkymät</string>
+    <string name="pd_rpi_changed">Muuttamasi asetukset</string>
+    <string name="pd_mh_title">Modihistoria</string>
+    <string name="pd_mh_meta">Kun lähetät raportin, viimeiset kaksi viikkoa menevät mukana.</string>
+    <string name="pd_mh_empty">Ei vielä mitään. Tästä lähtien jokainen modi, jonka lisäät, poistat tai päivität, näkyy täällä päivän kanssa.</string>
+    <string name="pd_mh_added">Lisätty</string>
+    <string name="pd_mh_added_n">Lisätty</string>
+    <string name="pd_mh_removed">Poistettu</string>
+    <string name="pd_mh_removed_n">Poistettu</string>
+    <string name="pd_mh_updated">Päivitetty</string>
+    <string name="pd_mh_updated_n">Päivitetty</string>
+    <string name="pd_mh_on">Otettu käyttöön</string>
+    <string name="pd_mh_on_n">Otettu käyttöön</string>
+    <string name="pd_mh_off">Poistettu käytöstä</string>
+    <string name="pd_mh_off_n">Poistettu käytöstä</string>
+    <string name="pd_rpi_mod_history">Äskettäin muutetut modit</string>
     <string name="pd_perf_try">Kokeile uusia nopeutuksia</string>
     <string name="pd_perf_try_meta">Joka toinen peli toimii ilman niitä, jotta voimme vertailla.</string>
     <string name="pd_wd_title">Ehdota parempaa sanaa</string>

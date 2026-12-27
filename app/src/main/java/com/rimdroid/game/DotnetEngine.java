@@ -231,22 +231,24 @@ public final class DotnetEngine {
         }
     }
 
-    /** An IL-only PE32+ assembly marked AMD64 becomes ARM64 (same length, header only). */
+    private static final int AMD64 = 0x8664, ARM64 = 0xAA64;
+
+    /** An IL-only PE32+ assembly marked for the other processor (a few mods are built on ARM computers) gets this one's mark (same length, header only). */
     private static void retargetX64(File f, boolean backup) {
-        if (X64) return;   // x86_64 runtime: AMD64 is the right mark
         try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw")) {
             if (raf.length() < 512) return;
             byte[] head = new byte[4096];
             raf.readFully(head, 0, (int) Math.min(head.length, raf.length()));
-            int machine = x64Machine(head);
+            int machine = machine(head, X64 ? ARM64 : AMD64);
             if (machine < 0) return;
             if (backup) {
                 File orig = new File(f.getPath() + ".rdorig");
                 if (!orig.exists()) java.nio.file.Files.copy(f.toPath(), orig.toPath());
             }
             raf.seek(machine);
-            raf.write(new byte[] { (byte) 0x64, (byte) 0xAA });        // IMAGE_FILE_MACHINE_ARM64
-            Log.i(TAG, "retargeted " + f.getPath() + " x64 -> arm64 (IL only)");
+            int here = X64 ? AMD64 : ARM64;
+            raf.write(new byte[] { (byte) here, (byte) (here >> 8) });
+            Log.i(TAG, "retargeted " + f.getPath() + (X64 ? " arm64 -> x64" : " x64 -> arm64") + " (IL only)");
         } catch (IOException e) {
             Log.w(TAG, "cannot retarget " + f.getName() + ": " + e);
         }
@@ -255,7 +257,7 @@ public final class DotnetEngine {
     /** {@link #retargetX64(File, boolean)} on an assembly in memory; false if it needs none. */
     static boolean retargetX64(byte[] b) {
         if (X64) return false;
-        int machine = x64Machine(b);
+        int machine = machine(b, AMD64);
         if (machine < 0) return false;
         b[machine] = (byte) 0x64;
         b[machine + 1] = (byte) 0xAA;
@@ -293,12 +295,12 @@ public final class DotnetEngine {
         return cli + 16;
     }
 
-    /** Where the machine field of an IL-only AMD64 PE32+ assembly is, or -1 if it is not one. */
-    private static int x64Machine(byte[] head) {
+    /** Where the machine field of an IL-only PE32+ assembly for that processor is, or -1 if it is not one. */
+    static int machine(byte[] head, int processor) {
         if (head.length < 512 || head[0] != 'M' || head[1] != 'Z') return -1;
         int pe = le32(head, 0x3c);
         if (pe < 0 || pe + 24 + 240 > head.length) return -1;
-        if (le16(head, pe + 4) != 0x8664) return -1;                // AMD64 only
+        if (le16(head, pe + 4) != processor) return -1;
         int opt = pe + 24;
         if (le16(head, opt) != 0x20b) return -1;                    // PE32+
         int cliRva = le32(head, opt + 112 + 14 * 8);

@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Logi GOG-i sisse</string>
     <string name="gog_login_note">Logi sisse oma GOG-i e-posti ja parooliga. Lingitud kontoga sisselogimine ei lõpe rakenduse sees; kui logid tavaliselt nii sisse, määra kõigepealt GOG-i parool: gog.com → Logi sisse → Parooli lähtestamine.</string>
     <string name="gog_disclaimer_title">Lahtiütlus</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile ei näe kunagi su parooli: sisestad selle GOG-i enda lehel. Juurdepääsuluba hoitakse ainult mälus ja see kaob, kui rakendus sulgub; sisselogimisküpsised jäävad selle rakenduse privaatsesse salvestusruumi, et sinult ei küsitaks iga kord, ja väljalogimine kustutab mõlemad.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile ei näe kunagi su parooli: sisestad selle GOG-i enda lehel. Sinu sisselogimine hoitakse krüptituna selle rakenduse privaatses mälus, et sult iga kord ei küsitaks, ja väljalogimine kustutab selle.</string>
     <string name="gog_login_finishing">Lõpetan sisselogimist…</string>
     <string name="gog_login_ok">GOG-i sisse logitud</string>
     <string name="gog_login_failed">Sisselogimine ebaõnnestus: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (kinnita)</item>
         <item>B — Escape (tagasi)</item>
-        <item>X — Tab (ehitusmenüü)</item>
+        <item>X — Ehita (hoia: käsud)</item>
         <item>Y — Tühik (paus)</item>
         <item>LB — Suumi välja</item>
         <item>RB — Suumi sisse</item>
-        <item>Select — Escape (tagasi)</item>
+        <item>Select — Mobiliseeri</item>
         <item>Start — Escape (tagasi)</item>
-        <item>L3 — Q (pööra)</item>
+        <item>L3 — Uusim kiri</item>
         <item>R3 — Shift (mitmikvalik)</item>
     </string-array>
     <string name="engine_label">Mootor</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Mängu beeta valmis</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beeta</string>
     <string name="pd_gu_meta_beta">Steami uusim build, Rimverse\'iga veel testimata. Saad selle esimesena, sest Beetauuendused on sees. Paarsada MB, laiendustega rohkem.</string>
+    <string name="pd_gu_meta_beta_gog">GOG-i uusim build, Rimverse\'iga veel testimata. Saad selle esimesena, sest Beetauuendused on sees. Paarsada MB, laiendustega rohkem.</string>
     <string name="pd_gu_beta_note">Kui midagi läheb katki, teata sellest seadetes. Kõik teised jäävad versioonile %1$s, kuni beetamängijad selle kinnitavad.</string>
     <string name="pd_gu_pill_progress">Uuendan RimWorldi · %1$d%%</string>
     <string name="pd_gu_pill_installing">Panen RimWorldi paika</string>
@@ -619,15 +620,27 @@
     <string name="pd_c_title">Kolooniad</string>
     <string name="pd_c_synced">sünkroonitud %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloudi koopia)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG-i koopia)</string>
     <string name="pd_c_kept_phone">%1$s (selle telefoni koopia)</string>
     <string name="pd_c_kept_mods">%1$s (enne modide muutmist)</string>
     <string name="pd_cloud_pulling">Toon su viimased salvestused Steam Cloudist…</string>
     <string name="pd_cloud_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti Steami sisse</string>
+    <string name="pd_cloud_gog_rejected">Salvestuste sünkroonis hoidmiseks logi uuesti GOG-i sisse</string>
+    <string name="pd_cloud_gog_pushed">Salvestused saadetud GOG-i</string>
+    <string name="pd_sync_ask_title">Kas mängida oma arvuti kolooniaid ka siin?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud hoiab su salvestused arvutis ja selles telefonis ühesugused. Kui salvestus on mõlemas muutunud, läheb vanem varukoopiatesse.</string>
+    <string name="pd_sync_ask_gog">GOG-i pilvesalvestused hoiavad su salvestused arvutis ja selles telefonis ühesugused. Kui salvestus on mõlemas muutunud, läheb vanem varukoopiatesse.</string>
+    <string name="pd_sync_ask_yes">Sünkrooni</string>
+    <string name="pd_cloud_gog_pulling">Toon su viimased salvestused GOG-ist…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvestus saadeti Steam Cloudi</item>
         <item quantity="other">%d salvestust saadeti Steam Cloudi</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sünkrooni salvestused Steam Cloudiga</string>
+    <string name="pd_set_play_time">Loe mänguaega Steamis</string>
+    <string name="pd_set_play_time_meta">Sõbrad näevad, et oled võrgus ja mängid, isegi kui oled arvutis nähtamatu</string>
+    <string name="pd_set_play_time_sign_in">Selle lugemiseks logi Steami sisse</string>
+    <string name="pd_set_gog_sync">Sünkrooni salvestused GOG-iga</string>
     <string name="pd_set_backup">Varunda salvestused telefoniga</string>
     <string name="pd_set_backup_meta">Su salvestused ja seaded lähevad telefoni varukoopiasse, nii et uus telefon saab su kolooniad tagasi. Kontoandmeid ei kaasata.</string>
     <string name="pd_set_backup_just_now">just praegu</string>
@@ -776,10 +789,13 @@
     <string name="pd_c_delete_meta">See liigub varukoopiate hulka, nii et saad selle hiljem tagasi tuua.</string>
     <string name="pd_c_deleted">Viidud varukoopiate hulka</string>
     <string name="pd_c_delete_cloud_meta">See liigub selles telefonis varukoopiate hulka. Kõikjalt kustutamine eemaldab selle ka Steam Cloudist, nii et su arvuti seda tagasi ei saa.</string>
+    <string name="pd_c_delete_gog_meta">See liigub selles telefonis varukoopiate hulka. Kõikjalt kustutamine eemaldab selle ka GOG-ist, nii et su arvuti seda tagasi ei saa.</string>
     <string name="pd_c_delete_here">Ainult selles telefonis</string>
     <string name="pd_c_delete_everywhere">Kustuta kõikjalt</string>
     <string name="pd_c_deleted_everywhere">Kustutatud siit ja Steam Cloudist</string>
+    <string name="pd_c_deleted_gog">Kustutatud siit ja GOG-ist</string>
     <string name="pd_c_cloud_delete_failed">Viidud varukoopiate hulka. Steam Cloudist ei õnnestunud seda eemaldada, nii et see võib tagasi tulla.</string>
+    <string name="pd_c_gog_delete_failed">Viidud varukoopiate hulka. GOG-ist ei õnnestunud seda eemaldada, nii et see võib tagasi tulla.</string>
     <string name="pd_c_backed_up">Varundatud</string>
     <string name="pd_c_no_backups">Varukoopiaid veel pole</string>
     <string name="pd_c_restored">Taastatud nimega %1$s</string>
@@ -879,6 +895,27 @@
         <item quantity="one">%d mod sees · laadimisjärjekord sorditud, konflikte pole</item>
         <item quantity="other">%d modi sees · laadimisjärjekord sorditud, konflikte pole</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Laadimisjärjekord: %d mod on vales kohas</item>
+        <item quantity="other">Laadimisjärjekord: %d modi on vales kohas</item>
+    </plurals>
+    <string name="pd_lo_meta">Mäng laadib modid ülalt alla. Rimverse järjestab need autorite reeglite ja mängijate jagatud reeglite järgi.</string>
+    <string name="pd_lo_then">Pärast järjestamist</string>
+    <string name="pd_lo_game">RimWorld ja sinu laiendused</string>
+    <string name="pd_lo_free">Reeglit pole, jääb oma kohale</string>
+    <string name="pd_lo_late">Nii hilja kui võimalik</string>
+    <string name="pd_lo_early">Nii vara kui võimalik</string>
+    <string name="pd_lo_after">Pärast: %1$s</string>
+    <string name="pd_lo_before">Enne: %1$s</string>
+    <string name="pd_lo_needs">vajab seda</string>
+    <string name="pd_lo_needed">see vajab käesolevat modi</string>
+    <string name="pd_lo_author">selle autor soovib nii</string>
+    <string name="pd_lo_other_author">teise modi autor soovib nii</string>
+    <string name="pd_lo_players">mängijate jagatud reegel</string>
+    <string name="pd_lo_pair">%1$s enne modi %2$s</string>
+    <string name="pd_lo_left_out">Välja jäetud, teine reegel ütleb vastupidist</string>
+    <string name="pd_lo_sort">Järjesta kohe</string>
+    <string name="pd_lo_done">Laadimisjärjekord on järjestatud</string>
     <string name="pd_m_none_on">Kõik modid on väljas</string>
     <string name="pd_m_missing">Puudu: %1$s</string>
     <string name="pd_m_incompatible">Ei tööta koos: %1$s</string>
@@ -963,7 +1000,7 @@
     <string name="pd_perf_battery_head">Kõige kauem mängu ühe laadimisega</string>
     <string name="pd_perf_auto_head">Valitud sellele telefonile</string>
     <string name="pd_perf_send">Saada arendajatele</string>
-    <string name="pd_perf_send_meta">Telefon, kaadrisagedus ja mängu logi. Neid näevad ainult arendajad. Kopeerimiseks hoia all</string>
+    <string name="pd_perf_send_meta">Telefon, kaadrisagedus, mängu logi, muudetud seaded ja modid. Neid näevad ainult arendajad. Kopeerimiseks hoia all</string>
     <string name="pd_perf_sending">Saadan…</string>
     <string name="pd_perf_sent">Saadetud. Aitäh!</string>
     <string name="pd_perf_queued">Ühendust pole. Saadetakse, kui oled jälle võrgus</string>
@@ -1102,16 +1139,26 @@
     <string name="pd_gog_opening">Avan GOG-i…</string>
     <string name="pd_gog_offline">GOG-iga ei saadud ühendust. Kontrolli ühendust, mine tagasi ja proovi uuesti.</string>
     <string name="pd_gog_private">Sisestad parooli GOG-i enda lehel; Rimverse ei näe seda kunagi.</string>
-    <string name="pd_gog_check">Kontrolli uuesti</string>
-    <string name="pd_gog_none">Sellel GOG-i kontol pole RimWorldi.</string>
-    <string name="pd_gog_game">Mäng · %1$s</string>
-    <string name="pd_gog_expansion">Laiendus · %1$s</string>
-    <string name="pd_gog_get">Hangi</string>
-    <string name="pd_gog_waiting">Ootan</string>
-    <string name="pd_gog_install">Paigalda</string>
-    <string name="pd_gog_add">Lisa mängu</string>
-    <string name="pd_gog_needs_files">GOG-i failid lähevad sinu kausta Download, et saaksid need alles hoida. Luba juurdepääs kõigile failidele ja puuduta uuesti Hangi.</string>
-    <string name="pd_gog_dropped">Ühendus katkes. Puuduta Hangi, et jätkata sealt, kus pooleli jäi.</string>
+    <string name="pd_w_gog">Jätka GOG-iga</string>
+    <string name="pd_gog_note_auto">Logi sisse üks kord. RimWorld ja sinu lisad laaditakse siis ise alla.</string>
+    <string name="pd_gog_other">Google, Discord või muu konto</string>
+    <string name="pd_gog_browser">Kas sinu GOG-i konto on seotud Google\'i, Discordi, Steami või Xboxiga? Siis logi sisse GOG-i lehel oma brauseris. Leht võib pärast tühjaks jääda: puuduta all nuppu „Tagasi Rimverse\'i“.</string>
+    <string name="pd_gog_open_browser">Ava brauser</string>
+    <string name="pd_gog_tab_back">Tagasi Rimverse\'i</string>
+    <string name="pd_gog_early_title">Pole veel sisse logitud</string>
+    <string name="pd_gog_early">Lõpeta kõigepealt sisselogimine GOG-i lehel, siis puuduta „Tagasi Rimverse\'i“.</string>
+    <string name="pd_gog_refused">GOG ei võtnud sisselogimist vastu. Proovi uuesti.</string>
+    <string name="pd_gog_none_title">Siin pole RimWorldi</string>
+    <string name="pd_gog_none_meta">Sellel GOG-i kontol pole RimWorldi. Logi sisse kontoga, millega sa selle ostsid.</string>
+    <string name="pd_gog_other_account">Kasuta teist kontot</string>
+    <string name="pd_gog_wait">Ühenduse ootel</string>
+    <string name="pd_gog_expired">Su GOG-i sisselogimine aegus. Logi uuesti sisse ja allalaadimine jätkub sealt, kus see pooleli jäi.</string>
+    <string name="pd_gog_stopped">Kontrolli ühendust ja proovi uuesti. Allalaadimine jätkub sealt, kus see pooleli jäi.</string>
+    <string name="pd_set_gog">GOG-i konto</string>
+    <string name="pd_set_gog_out_title">Kas logida GOG-ist välja?</string>
+    <string name="pd_set_gog_out_meta">Mäng ja lisad jäävad sellesse telefoni.</string>
+    <string name="pd_s_gog_meta">Laadi alla sealt ostetud lisad</string>
+    <string name="pd_s_get_gog">GOG-is</string>
     <string name="pd_s_retry">Proovi uuesti</string>
     <string name="pd_s_done">Valmis</string>
     <string name="pd_s_title">Pood</string>
@@ -1294,6 +1341,9 @@
     <string name="pd_load_title">Mäng ei saanud lõpuni laaditud</string>
     <string name="pd_load_meta">Tõenäoliselt on ühes sinu modidest viga, millest mäng mööda ei pääse. Käivita üks kord ainult põhimodidega. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_load_core_meta">Ükski sinu modidest polnud sees, seega võib mõni mängu enda fail olla rikutud. Mängu uuesti paigaldamine võib selle parandada.</string>
+    <string name="pd_need_one">%1$s vajab modi %2$s, mis pole sees. Tõenäoliselt on asi selles.</string>
+    <string name="pd_need_many">Mõned sinu modid vajavad teisi, mis pole sees: %1$s. Tõenäoliselt on asi selles.</string>
+    <string name="pd_need_on">Lülita sisse ja mängi</string>
     <string name="pd_light_start">Käivita kergelt</string>
     <string name="pd_light_meta">See peatus kaks korda, enne kui valmis sai. Kerge käivitus kasutab ainult põhimode ja väiksemaid pilte, ainult seekord. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_light_mods_meta">Kerge käivitus töötab, aga sinu enda modidega peatus mäng jälle kaks korda. Modide loend on selle telefoni jaoks liiga suur või lõhub üks modidest mängu.</string>
@@ -1355,13 +1405,17 @@
     <string name="pd_set_share_results">Jaga, kuidas mäng töötab</string>
     <string name="pd_set_share_results_meta">Telefoni mudel, kaadrisagedus, mälukasutus, kokkujooksmised, mänguaeg, Workshopi modid, laadimisajad ja seadistamise sammud. Nimesid mitte.</string>
     <string name="pd_dr_ask_title">Kas jagada, kuidas see su telefonis töötab?</string>
-    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus ja see, millised Workshopi modid olid sees. Jagatakse ka laadimisaegu ja mängu seadistamise samme: kui kaua igaüks kestis ja vead. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
+    <string name="pd_dr_ask_meta">See aitab meil ja teistel mängijatel teada, millised telefonid mängu hästi käitavad. Pärast mängu jagatakse selle telefoni mudelit, kiipi, mälu ja Androidi versiooni ning seda, kuidas mäng töötas: kaadrisagedus, mälukasutus, mänguaeg, kokkujooksmised, koloonia suurus, aku temperatuur, millega sa mängid, ja see, millised Workshopi modid olid sees. Jagatakse ka laadimisaegu ja mängu seadistamise samme: kui kaua igaüks kestis ja vead. Nimesid ega kontosid mitte. Saad selle seadetes välja lülitada.</string>
     <string name="pd_dr_ask_yes">Jaga</string>
     <string name="pd_slow_title">Töötab aeglaselt? Proovi Aku režiimi</string>
     <string name="pd_slow_meta">Su viimase mängu keskmine oli %1$d fps ja langes kuni %2$d-ni. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
     <string name="pd_slow_meta_avg">Su viimase mängu keskmine oli %1$d fps. Aku režiim piirab mängu 30 fps-ile ja rahustab klaasiefekte, mis hoiab selle enamikus telefonides stabiilsemana. Saad seda igal ajal muuta menüüs Seaded, Jõudlus all.</string>
     <string name="pd_slow_yes">Lülitu Aku peale</string>
     <string name="pd_slow_done">Aku režiim on sees alates järgmisest mängust</string>
+    <string name="pd_faster_title">Su telefon suudab rohkem</string>
+    <string name="pd_faster_meta">Su viimane mäng püsis kergesti 30 fps juures. Tasakaalus läheb kuni 60 fps-ini, mäng on sujuvam ja kulutab rohkem akut. Kui telefon ei jõua järele, läheb mäng ise tagasi Aku režiimile.</string>
+    <string name="pd_faster_yes">Lülitu Tasakaalus peale</string>
+    <string name="pd_faster_done">Tasakaalus on sees alates järgmisest mängust</string>
     <string name="pd_bw_title">Tere tulemast beetasse!</string>
     <string name="pd_bw_meta">Su mängud aitavad meil teha Rimverse\'i sujuvaks igas telefonis. Töötamise jagamine on sees.</string>
     <string name="pd_bw_game">Kuidas see töötab</string>
@@ -1395,8 +1449,11 @@
     <string name="pd_stop_small_meta">Saad kõik suuremaks teha Mobile UI seadetes: Välimus > Liidese suurus.</string>
     <string name="pd_stop_lost_meta">Mida sa otsisid? Rida või paar aitab palju.</string>
     <string name="pd_crash_send">Saada, mis juhtus</string>
-    <string name="pd_crash_send_meta">Mängu logi ja kokkujooksmise üksikasjad lähevad meie Discordi, täielikud logid ainult arendajatele</string>
+    <string name="pd_crash_send_meta">Mängu logi, kokkujooksmise üksikasjad, muudetud seaded ja modid lähevad meie Discordi, täielikud logid ainult arendajatele</string>
+    <string name="pd_crash_send_meta_app">Kokkujooksmise üksikasjad, muudetud seaded ja modid lähevad meie Discordi, täielikud logid ainult arendajatele</string>
     <string name="pd_crash_sent">Kokkujooksmine saadetud. Aitäh!</string>
+    <string name="pd_page_broke">Seda lehte ei saanud avada</string>
+    <string name="pd_page_broke_meta">Ülejäänud rakendus töötab edasi.</string>
     <string name="pd_set_phone_votes">Telefonide hääled modidel</string>
     <string name="pd_set_app_shortcuts">Rakenduse ikooni otseteed</string>
     <string name="pd_sc_continue">Jätka</string>
@@ -1467,6 +1524,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Uuendatud versioon: %1$s</string>
     <string name="pd_ms_offer_meta">Samad modid, saavad endiselt uuendusi</string>
+    <string name="pd_ms_switch">Vaheta</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Vaheta</item>
         <item quantity="other">Vaheta %1$d modi</item>
@@ -1482,6 +1540,7 @@
         <item quantity="one">Vahetatud: %1$s</item>
         <item quantity="other">%1$s modi vahetatud</item>
     </plurals>
+    <string name="pd_ms_switched_one">Vahetatud: %1$s</string>
     <string name="pd_ms_undo">Võta tagasi</string>
     <string name="pd_ms_downloading">Laadin alla · %1$d%%</string>
     <string name="pd_ms_waiting">Ootab allalaadimist</string>
@@ -1489,6 +1548,19 @@
     <string name="pd_ms_put_back">Hooldatud versiooni ei õnnestunud hankida, seega on %1$s jälle sees</string>
     <string name="pd_ms_undone">Tagasi vanade versioonide juures</string>
     <string name="pd_ms_failed">Vahetamine ebaõnnestus. Midagi ei muudetud.</string>
+    <string name="pd_mv_title_one">%1$s on ainult RimWorld %2$s jaoks</string>
+    <string name="pd_mv_title_many">%1$d modi pole tehtud RimWorld %2$s jaoks</string>
+    <string name="pd_mv_meta">Sa mängid RimWorld %1$s. Teise versiooni modi võib menüüd katki teha või takistada uue koloonia algust. Mõned töötavad ikkagi.</string>
+    <string name="pd_mv_newer">RimWorld %1$s jaoks: %2$s</string>
+    <string name="pd_mv_found">RimWorld %1$s jaoks on üks olemas</string>
+    <string name="pd_mv_use_one">Kasuta RimWorld %1$s oma</string>
+    <string name="pd_mv_use_many">Kasuta RimWorld %1$s omi</string>
+    <string name="pd_mv_on_anyway">Lülita ikkagi sisse</string>
+    <string name="pd_mv_on_others">Lülita sisse ainult teised</string>
+    <string name="pd_mv_off_one">Lülita see välja</string>
+    <string name="pd_mv_off_many">Lülita need välja</string>
+    <string name="pd_mv_keep_many">Jäta need sisse</string>
+    <string name="pd_mv_added">Pole RimWorld %1$s jaoks: %2$s. Kui midagi läheb katki, alusta neist.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Uuendus: %1$s</item>
         <item quantity="other">%1$d modi uuendust</item>
@@ -1509,6 +1581,7 @@
         <item quantity="one">Uuendatud: %1$s</item>
         <item quantity="other">%1$s modi uuendatud</item>
     </plurals>
+    <string name="pd_mu_updated_one">Uuendatud: %1$s</string>
     <string name="pd_mu_undo_meta">Varasemad versioonid hoitakse alles 3 päeva</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Kas minna tagasi varasema versiooni juurde?</item>
@@ -1526,6 +1599,7 @@
         <item quantity="one">%1$s on sees, aga pole selles telefonis</item>
         <item quantity="other">%1$s modi on sees, aga pole selles telefonis</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s on sees, aga pole selles telefonis</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod sees, aga puudu</item>
         <item quantity="other">%1$d modi sees, aga puudu</item>
@@ -1567,7 +1641,27 @@
     <string name="pd_s_version">Versioon %1$s</string>
     <string name="pd_s_version_old">Tehtud versioonile %1$s. Lisa see uuesti ZIP-ist versiooni %2$s jaoks</string>
     <string name="pd_mm_meta">Ühe salvestuse modide nimekiri lülitas need sisse. Mäng jätab need vahele, kuni need siin on.</string>
-    <string name="pd_mm_more">%1$s ja veel %2$d</string>
+    <string name="pd_mp_title">Modide eelseaded</string>
+    <string name="pd_mp_meta">Igaüks jätab meelde, millised modid ja laiendused on sees ja mis järjekorras. Sinu kaustad jäävad nii, nagu on.</string>
+    <string name="pd_mp_one">Modide eelseade</string>
+    <string name="pd_mp_changed">muudetud</string>
+    <string name="pd_mp_order">järjekord muudetud</string>
+    <string name="pd_mp_unsaved">Salvestamata</string>
+    <string name="pd_mp_save_new">Salvesta uue modide eelseadena</string>
+    <string name="pd_mp_new">Uus modide eelseade</string>
+    <string name="pd_mp_rename">Nimeta modide eelseade ümber</string>
+    <string name="pd_mp_name_hint">Modide eelseade nimi</string>
+    <string name="pd_mp_name_meta">See salvestab praegu sees olevad modid nende järjekorras.</string>
+    <string name="pd_mp_default">Modide eelseade %1$d</string>
+    <string name="pd_mp_ask">Kas salvestada muudatused eelseadesse „%1$s“?</string>
+    <string name="pd_mp_ask_meta">Selle modid või nende järjekord on pärast salvestamist muutunud.</string>
+    <string name="pd_mp_dont_save">Ära salvesta</string>
+    <string name="pd_mp_switched">Nüüd on kasutusel „%1$s“</string>
+    <string name="pd_mp_delete">Kustuta modide eelseade</string>
+    <string name="pd_mp_delete_title">Kas kustutada „%1$s“?</string>
+    <string name="pd_mp_delete_meta">Kustub ainult eelseade. Sinu modid jäävad nii, nagu on.</string>
+    <string name="pd_mp_missing_meta">Selles modide eelseades on need sees. Mäng jätab need vahele, kuni need siin on.</string>
+    <string name="pd_mm_more">%1$s ja veel\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (laiendus)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Laadi see alla</item>
@@ -1700,6 +1794,7 @@
     <string name="pd_th_mood_content">Rahul</string>
     <string name="pd_th_mood_missed">Igatses sind</string>
     <string name="pd_th_news_sync">Salvestused sünkroonitud Steam Cloudiga</string>
+    <string name="pd_th_news_sync_gog">Salvestused sünkroonitud GOG-iga</string>
     <string name="pd_th_news_update">Uuendus valmis</string>
     <string name="pd_th_news_day">%1$s jõudis päeva %2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, tere. Puhkasin lihtsalt oma sarve.</string>
@@ -1756,6 +1851,10 @@
     <string name="pd_start_step_files">Laadin mängufaile</string>
     <string name="pd_start_step_mods">Laadin mode</string>
     <string name="pd_start_step_last">Peaaegu valmis</string>
+    <string name="pd_start_left_minutes">Umbes %1$d minutit jäänud</string>
+    <string name="pd_start_left_minute">Umbes minut jäänud</string>
+    <string name="pd_start_first">Esimene käivitus võtab kauem, järgmised on kiiremad.</string>
+    <string name="pd_start_very_first">Esimesel korral võib see võtta mõne minuti.</string>
     <string name="pd_rp_privacy">Kuidas raporteid käsitletakse: Privaatsus  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s siin ei käivitu</string>
@@ -1772,6 +1871,21 @@
     <string name="pd_rb_wont_fix">Seda ei parandata</string>
     <string name="pd_rpi_last_game">Viimane mäng</string>
     <string name="pd_rpi_last_game_val">Kaadrisagedus, mälu ja viimased ekraanid</string>
+    <string name="pd_rpi_changed">Sinu muudetud seaded</string>
+    <string name="pd_mh_title">Modide ajalugu</string>
+    <string name="pd_mh_meta">Kui saadad teate, lähevad kaasa ka viimased kaks nädalat.</string>
+    <string name="pd_mh_empty">Veel pole midagi. Nüüdsest on siin koos päevaga iga mod, mille lisad, eemaldad või uuendad.</string>
+    <string name="pd_mh_added">Lisatud</string>
+    <string name="pd_mh_added_n">Lisatud</string>
+    <string name="pd_mh_removed">Eemaldatud</string>
+    <string name="pd_mh_removed_n">Eemaldatud</string>
+    <string name="pd_mh_updated">Uuendatud</string>
+    <string name="pd_mh_updated_n">Uuendatud</string>
+    <string name="pd_mh_on">Sisse lülitatud</string>
+    <string name="pd_mh_on_n">Sisse lülitatud</string>
+    <string name="pd_mh_off">Välja lülitatud</string>
+    <string name="pd_mh_off_n">Välja lülitatud</string>
+    <string name="pd_rpi_mod_history">Hiljuti muudetud modid</string>
     <string name="pd_perf_try">Proovi uusi kiirendusi</string>
     <string name="pd_perf_try_meta">Iga teine mäng töötab ilma nendeta, et saaksime võrrelda.</string>
     <string name="pd_wd_title">Paku parem sõna</string>

@@ -62,7 +62,7 @@ public class SteamSpike implements Runnable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = new SteamClient();
+            steamClient = SteamClients.create();
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 

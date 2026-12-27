@@ -154,7 +154,7 @@ public final class DeviceClass {
         sb.append(" · Android ").append(android.os.Build.VERSION.RELEASE);
         sb.append(" · class ").append(name(get(c))).append(" (").append(source()).append(')');
         String preset = PerfPreset.effective(c);
-        sb.append(" · ").append(preset).append(PerfPreset.autoPicked() ? " (auto)" : "");
+        sb.append(" · ").append(preset).append(PerfPreset.autoNote(c));
         java.util.Set<String> off = Tricks.off(c);
         if (!off.isEmpty()) sb.append(" · off by list: ").append(String.join(", ", off));
         try {

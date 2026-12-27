@@ -10,6 +10,13 @@
 // Players read the red line as the cause of whatever went wrong. A prefix on the game's
 // PrepatcherCompat.Report turns that one line into a plain message saying so; every other line of
 // the game's injection log is left as it was.
+//
+// The same for "free patches" (Dec 24), changes of the game's own code before the start, which only the
+// PC game's .NET can make:
+//     ERROR [PrepatcherCompat] Free patches: 2 free patches found but not running WaylithCLR.
+// Of 500 mods looked at, one has any: Vanilla Skills Expanded, for how its passions go into a save. Our mod
+// does that part (RimWorldMobileUI.V2.MobileSkillsExpanded). When it is there and nobody else has a
+// free patch, the line is a plain message as well.
 using System;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -85,20 +92,64 @@ public static class RimDroidQuietFieldInjection
     {
         if (text == null) return true;
         Match m = TurnedOff.Match(text);
-        if (!m.Success) return true;
+        if (!m.Success) return !(NotRun.IsMatch(text) && Covered() && Say(
+            "Free patches: Vanilla Skills Expanded changes how passions are saved. Rimverse Mobile does that here, so they are kept as on a PC."));
+        return !Say(
+            "Field injection: " + m.Groups[1].Value + " injected field(s) requested. Rimverse Mobile's launcher "
+            + "gave their accessors bodies before the game started (this runtime has no field injection), "
+            + "so they work as usual.");
+    }
+
+    static readonly Regex NotRun = new Regex(@"^\[PrepatcherCompat\] Free patches: \d+ free patches found but not running");
+
+    /// Every mod with a free patch is one that our mod stands in for.
+    static bool Covered()
+    {
+        bool ours = false, theirs = false;
+        foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (a.IsDynamic) continue;
+            string name = a.GetName().Name;
+            if (name == "RimWorldMobileUI") ours |= a.GetType("RimWorldMobileUI.V2.MobileSkillsExpanded", false) != null;
+            else if (name == "VSE") theirs = true;
+            else if (HasFreePatch(a)) return false;
+        }
+        return ours && theirs;
+    }
+
+    /// As the game looks for them: static methods of static classes that wear the attribute.
+    static bool HasFreePatch(Assembly a)
+    {
+        bool knows = a.GetName().Name == "RimWorldWaylith.PrepatcherCompat";
+        if (knows) return false;   // where the attribute itself lives
+        foreach (AssemblyName r in a.GetReferencedAssemblies())
+            if (r.Name == "0PrepatcherAPI" || r.Name == "0Prepatcher" || r.Name == "RimWorldWaylith.PrepatcherCompat") knows = true;
+        if (!knows) return false;
+        Type[] types;
+        try { types = a.GetTypes(); }
+        catch (ReflectionTypeLoadException e) { types = e.Types; }
+        foreach (Type t in types)
+        {
+            if (t == null || !t.IsAbstract || !t.IsSealed) continue;
+            foreach (MethodInfo m in t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                foreach (CustomAttributeData d in m.GetCustomAttributesData())
+                    if (d.AttributeType.Name.StartsWith("FreePatch", StringComparison.Ordinal)) return true;
+        }
+        return false;
+    }
+
+    /// False (and nothing said) if it couldn't: rather the game's own line than none.
+    static bool Say(string text)
+    {
         try
         {
-            logMessage.Invoke(null, new object[] {
-                "Field injection: " + m.Groups[1].Value + " injected field(s) requested. Rimverse Mobile's launcher "
-                + "gave their accessors bodies before the game started (this runtime has no field injection), "
-                + "so they work as usual."
-            });
-            log(4, "field injection note: the game's 'turned off' error was logged as a message");
-            return false;
+            logMessage.Invoke(null, new object[] { text });
+            log(4, "field injection note: a red line of the game was logged as a message");
+            return true;
         }
         catch
         {
-            return true;   // say nothing new rather than lose the game's line
+            return false;
         }
     }
 }

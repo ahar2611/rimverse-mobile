@@ -55,6 +55,9 @@ final class WorkshopDownload {
         final List<String> failed = new ArrayList<>();
         /** Mods of a collection that were already there in Steam's newest version: not downloaded again. */
         final List<String> current = new ArrayList<>();
+        /** Of the added ones, those made for another RimWorld version (ModVersions), and the game's own. */
+        final List<String> otherVersion = new ArrayList<>();
+        String game = "";
         boolean cancelled;
         /** Installed, but the game was running or the list could not be written: not switched on. */
         boolean notSwitchedOn;
@@ -275,6 +278,7 @@ final class WorkshopDownload {
                     try { ModListLink.settle(app, new File(gi.getGamePath())); }
                     catch (Throwable t) { Log.w(TAG, "shared list not settled", t); }
                 }
+                ModHistory.look(gi);
                 int got = r.added.size() + r.updated.size();
                 if (got > 0 && !r.cancelled && SettingsPage.readyNotices()) {
                     com.rimdroid.DownloadKeepAliveService.ready(app, app.getString(com.rimdroid.R.string.pd_dl_mods_ready),
@@ -388,6 +392,11 @@ final class WorkshopDownload {
             }
         }
         if (fresh.isEmpty()) return;
+        r.game = ModList.gameVersion(dir);
+        List<ModList.Mod> added = new ArrayList<>();
+        for (String id : fresh) if (byId.get(id) != null) added.add(byId.get(id));
+        for (ModVersions.Item i : ModVersions.among(app, added, r.game, ModNotes.load(app),
+                PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : null)) r.otherVersion.add(i.mod.name);
         if (InstanceShortcuts.isGameRunning(app)) { r.notSwitchedOn = true; return; }
         ModList.ensureConfig(dir);
         List<String> order = ModList.activeOrder(dir);
@@ -397,9 +406,8 @@ final class WorkshopDownload {
             ModList.Mod m = byId.get(id);
             if (m == null) continue;
             for (ModList.Dependency d : m.dependencies) {
-                String dep = d.packageId.toLowerCase(Locale.ROOT);
-                ModList.Mod dm = byId.get(dep);
-                if (dm != null && !dm.official && !order.contains(dep)) order.add(dep);
+                String dep = d.among(byId.keySet());
+                if (dep != null && !byId.get(dep).official && d.among(order) == null) order.add(dep);
             }
         }
         ModSorter.Result sorted = ModSorter.sort(order, byId, CommunityRules.load(app));

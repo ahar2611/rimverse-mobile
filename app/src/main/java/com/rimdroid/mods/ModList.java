@@ -42,10 +42,19 @@ public final class ModList {
     /** A required mod as About.xml names it (modDependencies). */
     public static final class Dependency {
         public final String packageId, displayName, workshopId;   // workshopId "" when not given
+        /** Other mods that do as well (alternativePackageIds), such as a maintained copy of an old one. */
+        public final List<String> alternatives = new ArrayList<>();
         Dependency(String packageId, String displayName, String workshopId) {
             this.packageId = packageId;
             this.displayName = displayName;
             this.workshopId = workshopId;
+        }
+
+        /** As the game asks: the mod itself when it is among these, else one that stands in for it, else null. */
+        public String among(java.util.Collection<String> ids) {
+            if (ids.contains(packageId)) return packageId;
+            for (String a : alternatives) if (ids.contains(a)) return a;
+            return null;
         }
     }
 
@@ -364,6 +373,17 @@ public final class ModList {
         return mods;
     }
 
+    /** The lower-case packageId in a mod folder's About.xml, "" when there is none. */
+    public static String idOf(File folder) {
+        File about = new File(folder, "About/About.xml");
+        if (!about.isFile()) return "";
+        try {
+            return text(factory().newDocumentBuilder().parse(about).getDocumentElement(), "packageId").toLowerCase(Locale.ROOT);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static void scan(File dir, boolean official, String version, List<Mod> out) {
         File[] folders = dir.listFiles();
         if (folders == null) return;
@@ -390,7 +410,10 @@ public final class ModList {
                 for (Element li : versioned(root, "modDependencies", v)) {
                     String dep = text(li, "packageId").toLowerCase(Locale.ROOT);
                     if (dep.isEmpty()) continue;
-                    mod.dependencies.add(new Dependency(dep, text(li, "displayName"), workshopId(text(li, "steamWorkshopUrl"))));
+                    Dependency d = new Dependency(dep, text(li, "displayName"), workshopId(text(li, "steamWorkshopUrl")));
+                    Element others = child(li, "alternativePackageIds");
+                    if (others != null) for (Element a : children(others, "li")) d.alternatives.add(a.getTextContent().trim().toLowerCase(Locale.ROOT));
+                    mod.dependencies.add(d);
                 }
                 out.add(mod);
             } catch (Exception e) {

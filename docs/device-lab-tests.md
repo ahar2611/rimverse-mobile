@@ -54,6 +54,9 @@ The newest save by its date in the zip is the one that opens. Its `<meta>` has t
 mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
 the folders in Mods.
 
+For a video that shows its own numbers put a file `test-hud.txt` at the top of any zip: `fps` is the counter
+players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
+
 ## Up to three checks in one run
 
 A check takes 10 to 13 of the 45 minutes, and Test Lab counts runs, not minutes. So one run can do three: put more

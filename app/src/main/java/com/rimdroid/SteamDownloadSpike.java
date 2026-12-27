@@ -363,7 +363,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
             // Default client (same as the proven Milestone-0 auth spike). Depot CDN chunks are
             // downloaded by DepotDownloader's own ktor client, so no custom HTTP config is needed.
-            steamClient = new SteamClient();
+            steamClient = SteamClients.create();
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 

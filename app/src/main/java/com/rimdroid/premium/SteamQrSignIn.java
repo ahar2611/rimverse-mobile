@@ -55,7 +55,7 @@ public final class SteamQrSignIn implements Runnable {
     @Override
     public void run() {
         try {
-            client = new SteamClient();
+            client = com.rimdroid.SteamClients.create();
             CallbackManager manager = new CallbackManager(client);
             manager.subscribe(ConnectedCallback.class, cb -> onConnected());
             manager.subscribe(DisconnectedCallback.class, cb -> {

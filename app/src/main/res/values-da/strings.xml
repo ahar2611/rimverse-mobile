@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Log ind på GOG</string>
     <string name="gog_login_note">Log ind med din e-mailadresse og adgangskode til GOG. Login via en tilknyttet konto kan ikke gennemføres inde i en app. Hvis det er sådan, du normalt logger ind, så opret først en GOG-adgangskode: gog.com → Log ind → Nulstil adgangskode.</string>
     <string name="gog_disclaimer_title">Ansvarsfraskrivelse</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile ser aldrig din adgangskode, du skriver den på GOG\'s egen side. Adgangstokenet ligger kun i hukommelsen og forsvinder, når appen lukkes; login-cookies bliver i appens private lager, så du ikke bliver spurgt hver gang, og log ud fjerner begge.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile ser aldrig din adgangskode, du skriver den på GOG\'s egen side. Dit login gemmes krypteret i denne apps private lager, så du ikke bliver spurgt hver gang, og når du logger ud, slettes det.</string>
     <string name="gog_login_finishing">Gennemfører login…</string>
     <string name="gog_login_ok">Logget ind på GOG</string>
     <string name="gog_login_failed">Login mislykkedes: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bekræft)</item>
         <item>B — Escape (tilbage)</item>
-        <item>X — Tab (byggemenu)</item>
+        <item>X — Byg (hold: ordrer)</item>
         <item>Y — Mellemrum (pause)</item>
         <item>LB — Zoom ud</item>
         <item>RB — Zoom ind</item>
-        <item>Select — Escape (tilbage)</item>
+        <item>Select — Indkald</item>
         <item>Start — Escape (tilbage)</item>
-        <item>L3 — Q (rotér)</item>
+        <item>L3 — Nyeste brev</item>
         <item>R3 — Shift (vælg flere)</item>
     </string-array>
     <string name="engine_label">Motor</string>
@@ -570,6 +570,7 @@
     <string name="pd_gu_pill_beta">Spilbeta klar</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steams nyeste version, ikke testet med Rimverse endnu. Du får den først, fordi Hent betaopdateringer er slået til. Nogle hundrede MB, mere med udvidelser.</string>
+    <string name="pd_gu_meta_beta_gog">GOG\'s nyeste version, ikke testet med Rimverse endnu. Du får den først, fordi Hent betaopdateringer er slået til. Nogle hundrede MB, mere med udvidelser.</string>
     <string name="pd_gu_beta_note">Hvis noget går i stykker, så rapportér det fra Indstillinger. Alle andre bliver på %1$s, indtil betaspillerne bekræfter denne.</string>
     <string name="pd_gu_pill_progress">Opdaterer RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Sætter RimWorld på plads</string>
@@ -619,15 +620,27 @@
     <string name="pd_c_title">Kolonier</string>
     <string name="pd_c_synced">synkroniseret %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (kopi fra Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (kopi fra GOG)</string>
     <string name="pd_c_kept_phone">%1$s (telefonens kopi)</string>
     <string name="pd_c_kept_mods">%1$s (før mods blev ændret)</string>
     <string name="pd_cloud_pulling">Henter dine nyeste gemte spil fra Steam Cloud…</string>
     <string name="pd_cloud_rejected">Log ind på Steam igen for at holde dine gemte spil synkroniseret</string>
+    <string name="pd_cloud_gog_rejected">Log ind på GOG igen for at holde dine gemte spil synkroniseret</string>
+    <string name="pd_cloud_gog_pushed">Gemte spil sendt til GOG</string>
+    <string name="pd_sync_ask_title">Vil du også spille dine pc-kolonier her?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud holder dine gemte spil ens på din pc og denne telefon. Hvis et gemt spil er ændret begge steder, kommer det ældste i Sikkerhedskopier.</string>
+    <string name="pd_sync_ask_gog">GOG\'s gemte spil i skyen holder dine gemte spil ens på din pc og denne telefon. Hvis et gemt spil er ændret begge steder, kommer det ældste i Sikkerhedskopier.</string>
+    <string name="pd_sync_ask_yes">Synkroniser</string>
+    <string name="pd_cloud_gog_pulling">Henter dine nyeste gemte spil fra GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d gemt spil sendt til Steam Cloud</item>
         <item quantity="other">%d gemte spil sendt til Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser gemte spil med Steam Cloud</string>
+    <string name="pd_set_play_time">Tæl spilletid i Steam</string>
+    <string name="pd_set_play_time_meta">Venner ser dig online og i spil, også selvom du er usynlig på din pc</string>
+    <string name="pd_set_play_time_sign_in">Log ind på Steam for at tælle den</string>
+    <string name="pd_set_gog_sync">Synkroniser gemte spil med GOG</string>
     <string name="pd_set_backup">Sikkerhedskopiér gemte spil med telefonen</string>
     <string name="pd_set_backup_meta">Dine gemte spil og indstillinger kommer med i telefonens sikkerhedskopi, så en ny telefon får dine kolonier tilbage. Ingen kontooplysninger.</string>
     <string name="pd_set_backup_just_now">lige nu</string>
@@ -776,10 +789,13 @@
     <string name="pd_c_delete_meta">Den flyttes til Sikkerhedskopier, så du kan hente den tilbage senere.</string>
     <string name="pd_c_deleted">Flyttet til Sikkerhedskopier</string>
     <string name="pd_c_delete_cloud_meta">Den flyttes til Sikkerhedskopier på denne telefon. Slet overalt fjerner den også fra Steam Cloud, så din pc ikke får den tilbage.</string>
+    <string name="pd_c_delete_gog_meta">Den flyttes til Sikkerhedskopier på denne telefon. Slet overalt fjerner den også fra GOG, så din pc ikke får den tilbage.</string>
     <string name="pd_c_delete_here">Kun på denne telefon</string>
     <string name="pd_c_delete_everywhere">Slet overalt</string>
     <string name="pd_c_deleted_everywhere">Slettet her og fra Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Slettet her og fra GOG</string>
     <string name="pd_c_cloud_delete_failed">Flyttet til Sikkerhedskopier. Den kunne ikke fjernes fra Steam Cloud, så den kan komme tilbage.</string>
+    <string name="pd_c_gog_delete_failed">Flyttet til Sikkerhedskopier. Den kunne ikke fjernes fra GOG, så den kan komme tilbage.</string>
     <string name="pd_c_backed_up">Sikkerhedskopieret</string>
     <string name="pd_c_no_backups">Ingen sikkerhedskopier endnu</string>
     <string name="pd_c_restored">Gendannet som %1$s</string>
@@ -879,6 +895,27 @@
         <item quantity="one">%d mod slået til · indlæsningsrækkefølge sorteret, ingen konflikter</item>
         <item quantity="other">%d mods slået til · indlæsningsrækkefølge sorteret, ingen konflikter</item>
     </plurals>
+    <plurals name="pd_lo_out">
+        <item quantity="one">Indlæsningsrækkefølge: %d mod står forkert</item>
+        <item quantity="other">Indlæsningsrækkefølge: %d mods står forkert</item>
+    </plurals>
+    <string name="pd_lo_meta">Spillet indlæser dine mods oppefra og ned. Rimverse sorterer dem efter deres udvikleres regler og regler, som spillere deler.</string>
+    <string name="pd_lo_then">Efter sortering</string>
+    <string name="pd_lo_game">RimWorld og dine udvidelser</string>
+    <string name="pd_lo_free">Ingen regel, beholder sin plads</string>
+    <string name="pd_lo_late">Så sent som muligt</string>
+    <string name="pd_lo_early">Så tidligt som muligt</string>
+    <string name="pd_lo_after">Efter %1$s</string>
+    <string name="pd_lo_before">Før %1$s</string>
+    <string name="pd_lo_needs">har brug for det</string>
+    <string name="pd_lo_needed">det har brug for dette mod</string>
+    <string name="pd_lo_author">udvikleren beder om det</string>
+    <string name="pd_lo_other_author">det andet mods udvikler beder om det</string>
+    <string name="pd_lo_players">en regel, som spillere deler</string>
+    <string name="pd_lo_pair">%1$s før %2$s</string>
+    <string name="pd_lo_left_out">Udeladt, en anden regel siger det modsatte</string>
+    <string name="pd_lo_sort">Sortér nu</string>
+    <string name="pd_lo_done">Indlæsningsrækkefølgen er sorteret</string>
     <string name="pd_m_none_on">Alle mods er slået fra</string>
     <string name="pd_m_missing">Mangler: %1$s</string>
     <string name="pd_m_incompatible">Virker ikke sammen: %1$s</string>
@@ -963,7 +1000,7 @@
     <string name="pd_perf_battery_head">Længst spilletid pr. opladning</string>
     <string name="pd_perf_auto_head">Valgt til denne telefon</string>
     <string name="pd_perf_send">Send til udviklerne</string>
-    <string name="pd_perf_send_meta">Telefon, billedhastighed og spillog. Kun udviklerne ser dem. Hold nede for at kopiere i stedet</string>
+    <string name="pd_perf_send_meta">Telefon, billedhastighed, spillog, ændrede indstillinger og mods. Kun udviklerne ser dem. Hold nede for at kopiere i stedet</string>
     <string name="pd_perf_sending">Sender…</string>
     <string name="pd_perf_sent">Sendt. Tak!</string>
     <string name="pd_perf_queued">Ingen forbindelse. Det sendes, når du er online igen</string>
@@ -1102,16 +1139,26 @@
     <string name="pd_gog_opening">Åbner GOG…</string>
     <string name="pd_gog_offline">Kunne ikke nå GOG. Tjek din forbindelse, gå så tilbage, og prøv igen.</string>
     <string name="pd_gog_private">Du skriver din adgangskode på GOG\'s egen side; Rimverse ser den aldrig.</string>
-    <string name="pd_gog_check">Tjek igen</string>
-    <string name="pd_gog_none">Ingen RimWorld på denne GOG-konto.</string>
-    <string name="pd_gog_game">Spillet · %1$s</string>
-    <string name="pd_gog_expansion">Udvidelse · %1$s</string>
-    <string name="pd_gog_get">Hent</string>
-    <string name="pd_gog_waiting">Venter</string>
-    <string name="pd_gog_install">Installer</string>
-    <string name="pd_gog_add">Føj til spillet</string>
-    <string name="pd_gog_needs_files">GOG-filer havner i din Download-mappe, så du kan beholde dem. Giv adgang til alle filer, og tryk så på Hent igen.</string>
-    <string name="pd_gog_dropped">Forbindelsen blev afbrudt. Tryk på Hent for at fortsætte, hvor det stoppede.</string>
+    <string name="pd_w_gog">Fortsæt med GOG</string>
+    <string name="pd_gog_note_auto">Log ind én gang. RimWorld og dine udvidelser downloades så af sig selv.</string>
+    <string name="pd_gog_other">Google, Discord eller en anden konto</string>
+    <string name="pd_gog_browser">Er din GOG-konto knyttet til Google, Discord, Steam eller Xbox? Så log ind på GOG\'s side i din browser. Siden kan være tom bagefter: tryk på »Tilbage til Rimverse« nederst.</string>
+    <string name="pd_gog_open_browser">Åbn browseren</string>
+    <string name="pd_gog_tab_back">Tilbage til Rimverse</string>
+    <string name="pd_gog_early_title">Ikke logget ind endnu</string>
+    <string name="pd_gog_early">Log først helt ind på GOG\'s side, og tryk så på »Tilbage til Rimverse«.</string>
+    <string name="pd_gog_refused">GOG godtog ikke dit login. Prøv igen.</string>
+    <string name="pd_gog_none_title">Intet RimWorld her</string>
+    <string name="pd_gog_none_meta">Denne GOG-konto har ikke RimWorld. Log ind med den, du købte det med.</string>
+    <string name="pd_gog_other_account">Brug en anden konto</string>
+    <string name="pd_gog_wait">Venter på forbindelse</string>
+    <string name="pd_gog_expired">Dit GOG-login er udløbet. Log ind igen, så fortsætter downloaden, hvor den stoppede.</string>
+    <string name="pd_gog_stopped">Tjek din forbindelse, og prøv igen. Downloaden fortsætter, hvor den stoppede.</string>
+    <string name="pd_set_gog">GOG-konto</string>
+    <string name="pd_set_gog_out_title">Log ud af GOG?</string>
+    <string name="pd_set_gog_out_meta">Spillet og udvidelserne bliver på denne telefon.</string>
+    <string name="pd_s_gog_meta">Download de udvidelser, du har købt der</string>
+    <string name="pd_s_get_gog">På GOG</string>
     <string name="pd_s_retry">Prøv igen</string>
     <string name="pd_s_done">Klar</string>
     <string name="pd_s_title">Butik</string>
@@ -1294,6 +1341,9 @@
     <string name="pd_load_title">Spillet kunne ikke indlæses færdigt</string>
     <string name="pd_load_meta">Et af dine mods har sandsynligvis en fejl, som spillet ikke kan komme forbi. Start én gang med kun kernemods. Din egen modliste kommer tilbage bagefter.</string>
     <string name="pd_load_core_meta">Ingen af dine mods var slået til, så en af spillets egne filer kan være beskadiget. Det kan hjælpe at geninstallere spillet.</string>
+    <string name="pd_need_one">%1$s kræver %2$s, som ikke er slået til. Det er sandsynligvis derfor.</string>
+    <string name="pd_need_many">Nogle af dine mods kræver andre, som ikke er slået til: %1$s. Det er sandsynligvis derfor.</string>
+    <string name="pd_need_on">Slå til og spil</string>
     <string name="pd_light_start">Start det let</string>
     <string name="pd_light_meta">Det stoppede to gange, før det var klar. En let start bruger kun kernemods og mindre billeder, kun denne ene gang. Din egen modliste kommer tilbage bagefter.</string>
     <string name="pd_light_mods_meta">En let start virker, men med dine egne mods stoppede det to gange igen. Modlisten er for meget for denne telefon, eller en af modsene ødelægger spillet.</string>
@@ -1355,13 +1405,17 @@
     <string name="pd_set_share_results">Del, hvordan spillet kører</string>
     <string name="pd_set_share_results_meta">Telefonmodel, billedhastighed, hukommelsesforbrug, nedbrud, spilletid, Workshop-mods, indlæsningstider og trin i opsætningen. Ingen navne.</string>
     <string name="pd_dr_ask_title">Del, hvordan det kører på din telefon?</string>
-    <string name="pd_dr_ask_meta">Det hjælper os og andre spillere med at vide, hvilke telefoner der kører spillet godt. Efter et spil deles denne telefons model, chip, hukommelse og Android-version, og hvordan spillet kørte: billedhastighed, hukommelsesforbrug, spilletid, nedbrud, koloniens størrelse, og hvilke Workshop-mods der var slået til. Der deles også indlæsningstider og trinnene, når et spil sættes op, med hvor lang tid hvert tog, og fejl. Ingen navne eller konti. Du kan slå det fra i Indstillinger.</string>
+    <string name="pd_dr_ask_meta">Det hjælper os og andre spillere med at vide, hvilke telefoner der kører spillet godt. Efter et spil deles denne telefons model, chip, hukommelse og Android-version, og hvordan spillet kørte: billedhastighed, hukommelsesforbrug, spilletid, nedbrud, koloniens størrelse, batteriets temperatur, hvad du spiller med, og hvilke Workshop-mods der var slået til. Der deles også indlæsningstider og trinnene, når et spil sættes op, med hvor lang tid hvert tog, og fejl. Ingen navne eller konti. Du kan slå det fra i Indstillinger.</string>
     <string name="pd_dr_ask_yes">Del</string>
     <string name="pd_slow_title">Kører det langsomt? Prøv Batteri-tilstand</string>
     <string name="pd_slow_meta">Dit seneste spil kørte i gennemsnit %1$d fps og faldt til %2$d. Batteri-tilstand begrænser spillet til 30 fps og dæmper glaseffekterne, hvilket holder det mere stabilt på de fleste telefoner. Du kan ændre det når som helst i Indstillinger under Ydeevne.</string>
     <string name="pd_slow_meta_avg">Dit seneste spil kørte i gennemsnit %1$d fps. Batteri-tilstand begrænser spillet til 30 fps og dæmper glaseffekterne, hvilket holder det mere stabilt på de fleste telefoner. Du kan ændre det når som helst i Indstillinger under Ydeevne.</string>
     <string name="pd_slow_yes">Skift til Batteri</string>
     <string name="pd_slow_done">Batteri-tilstand er slået til fra dit næste spil</string>
+    <string name="pd_faster_title">Din telefon kan mere</string>
+    <string name="pd_faster_meta">Dit seneste spil holdt nemt 30 fps. Balanceret går op til 60 fps, så spillet er mere flydende, og bruger mere batteri. Hvis telefonen ikke kan følge med, går spillet selv tilbage til Batteri.</string>
+    <string name="pd_faster_yes">Skift til Balanceret</string>
+    <string name="pd_faster_done">Balanceret er slået til fra dit næste spil</string>
     <string name="pd_bw_title">Velkommen til betaen!</string>
     <string name="pd_bw_meta">Dine spil hjælper os med at gøre Rimverse glat på alle telefoner. Deling af, hvordan det kører, er slået til.</string>
     <string name="pd_bw_game">Hvordan det kører</string>
@@ -1395,8 +1449,11 @@
     <string name="pd_stop_small_meta">Du kan gøre alting større i Mobile UI-indstillingerne: Udseende > UI-størrelse.</string>
     <string name="pd_stop_lost_meta">Hvad ledte du efter? En linje eller to hjælper meget.</string>
     <string name="pd_crash_send">Send, hvad der skete</string>
-    <string name="pd_crash_send_meta">Spilloggen og nedbrudsdetaljerne kommer på vores Discord, de fulde logge kun til udviklerne</string>
+    <string name="pd_crash_send_meta">Spilloggen, nedbrudsdetaljerne, ændrede indstillinger og mods kommer på vores Discord, de fulde logge kun til udviklerne</string>
+    <string name="pd_crash_send_meta_app">Nedbrudsdetaljerne, ændrede indstillinger og mods kommer på vores Discord, de fulde logge kun til udviklerne</string>
     <string name="pd_crash_sent">Nedbruddet er sendt. Tak!</string>
+    <string name="pd_page_broke">Siden kunne ikke åbnes</string>
+    <string name="pd_page_broke_meta">Resten af appen virker stadig.</string>
     <string name="pd_set_phone_votes">Telefonstemmer på mods</string>
     <string name="pd_set_app_shortcuts">Genveje på appikonet</string>
     <string name="pd_sc_continue">Fortsæt</string>
@@ -1467,6 +1524,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Opdateret version til %1$s</string>
     <string name="pd_ms_offer_meta">De samme mods, som stadig får opdateringer</string>
+    <string name="pd_ms_switch">Skift</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Skift</item>
         <item quantity="other">Skift %1$d mods</item>
@@ -1482,6 +1540,7 @@
         <item quantity="one">Skiftede %1$s</item>
         <item quantity="other">Skiftede %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Skiftede %1$s</string>
     <string name="pd_ms_undo">Fortryd</string>
     <string name="pd_ms_downloading">Downloader · %1$d%%</string>
     <string name="pd_ms_waiting">Venter på download</string>
@@ -1489,6 +1548,19 @@
     <string name="pd_ms_put_back">Kunne ikke hente den vedligeholdte version, så %1$s er slået til igen</string>
     <string name="pd_ms_undone">Tilbage til de gamle versioner</string>
     <string name="pd_ms_failed">Kunne ikke skifte. Intet blev ændret.</string>
+    <string name="pd_mv_title_one">%1$s er kun til RimWorld %2$s</string>
+    <string name="pd_mv_title_many">%1$d mods er ikke lavet til RimWorld %2$s</string>
+    <string name="pd_mv_meta">Du spiller RimWorld %1$s. Et mod til en anden version kan ødelægge menuer eller forhindre en ny koloni i at starte. Nogle virker alligevel.</string>
+    <string name="pd_mv_newer">Til RimWorld %1$s: %2$s</string>
+    <string name="pd_mv_found">Der findes et til RimWorld %1$s</string>
+    <string name="pd_mv_use_one">Brug det til RimWorld %1$s</string>
+    <string name="pd_mv_use_many">Brug dem til RimWorld %1$s</string>
+    <string name="pd_mv_on_anyway">Slå til alligevel</string>
+    <string name="pd_mv_on_others">Slå kun de andre til</string>
+    <string name="pd_mv_off_one">Slå det fra</string>
+    <string name="pd_mv_off_many">Slå dem fra</string>
+    <string name="pd_mv_keep_many">Behold dem slået til</string>
+    <string name="pd_mv_added">Ikke lavet til RimWorld %1$s: %2$s. Hvis noget går i stykker, så start med disse.</string>
     <plurals name="pd_mu_title">
         <item quantity="one">Opdatering til %1$s</item>
         <item quantity="other">%1$d mods at opdatere</item>
@@ -1509,6 +1581,7 @@
         <item quantity="one">Opdaterede %1$s</item>
         <item quantity="other">Opdaterede %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Opdaterede %1$s</string>
     <string name="pd_mu_undo_meta">De tidligere versioner beholdes i 3 dage</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Gå tilbage til den tidligere version?</item>
@@ -1526,6 +1599,7 @@
         <item quantity="one">%1$s er slået til, men ikke på denne telefon</item>
         <item quantity="other">%1$s mods er slået til, men ikke på denne telefon</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s er slået til, men ikke på denne telefon</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod slået til, men mangler</item>
         <item quantity="other">%1$d mods slået til, men mangler</item>
@@ -1567,7 +1641,27 @@
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Lavet til %1$s. Tilføj den igen fra en ZIP til %2$s</string>
     <string name="pd_mm_meta">Modlisten i et gemt spil slog dem til. Spillet springer dem over, indtil de er her.</string>
-    <string name="pd_mm_more">%1$s og %2$d mere</string>
+    <string name="pd_mp_title">Mod-forudindstillinger</string>
+    <string name="pd_mp_meta">Hver af dem husker, hvilke mods og udvidelser der er slået til, og deres rækkefølge. Dine mapper bliver, som de er.</string>
+    <string name="pd_mp_one">Mod-forudindstilling</string>
+    <string name="pd_mp_changed">ændret</string>
+    <string name="pd_mp_order">rækkefølge ændret</string>
+    <string name="pd_mp_unsaved">Ikke gemt</string>
+    <string name="pd_mp_save_new">Gem som ny mod-forudindstilling</string>
+    <string name="pd_mp_new">Ny mod-forudindstilling</string>
+    <string name="pd_mp_rename">Omdøb mod-forudindstilling</string>
+    <string name="pd_mp_name_hint">Navn på mod-forudindstilling</string>
+    <string name="pd_mp_name_meta">Den gemmer de mods, der er slået til nu, i deres rækkefølge.</string>
+    <string name="pd_mp_default">Mod-forudindstilling %1$d</string>
+    <string name="pd_mp_ask">Gem ændringer i \"%1$s\"?</string>
+    <string name="pd_mp_ask_meta">Dens mods eller deres rækkefølge er ændret, siden du gemte den.</string>
+    <string name="pd_mp_dont_save">Gem ikke</string>
+    <string name="pd_mp_switched">Skiftet til \"%1$s\"</string>
+    <string name="pd_mp_delete">Slet mod-forudindstilling</string>
+    <string name="pd_mp_delete_title">Slet \"%1$s\"?</string>
+    <string name="pd_mp_delete_meta">Kun forudindstillingen slettes. Dine mods bliver, som de er.</string>
+    <string name="pd_mp_missing_meta">Denne mod-forudindstilling har dem slået til. Spillet springer dem over, indtil de er her.</string>
+    <string name="pd_mm_more">%1$s og\u00A0%2$d\u00A0mere</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Download det</item>
@@ -1700,6 +1794,7 @@
     <string name="pd_th_mood_content">Tilfreds</string>
     <string name="pd_th_mood_missed">Har savnet dig</string>
     <string name="pd_th_news_sync">Gemte spil synkroniseret med Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Gemte spil synkroniseret med GOG</string>
     <string name="pd_th_news_update">Opdatering klar</string>
     <string name="pd_th_news_day">%1$s nåede dag %2$d</string>
     <string name="pd_th_hi_nap">Zzz… åh, hej. Hviler bare mit horn.</string>
@@ -1756,6 +1851,10 @@
     <string name="pd_start_step_files">Indlæser spilfiler</string>
     <string name="pd_start_step_mods">Indlæser mods</string>
     <string name="pd_start_step_last">Næsten klar</string>
+    <string name="pd_start_left_minutes">Cirka %1$d minutter tilbage</string>
+    <string name="pd_start_left_minute">Cirka et minut tilbage</string>
+    <string name="pd_start_first">Den første start tager længere tid, de næste går hurtigere.</string>
+    <string name="pd_start_very_first">Det kan tage et par minutter første gang.</string>
     <string name="pd_rp_privacy">Sådan håndteres rapporter: Privatliv  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s kan ikke køre her</string>
@@ -1772,6 +1871,21 @@
     <string name="pd_rb_wont_fix">Bliver ikke rettet</string>
     <string name="pd_rpi_last_game">Seneste spil</string>
     <string name="pd_rpi_last_game_val">Billedhastighed, hukommelse og de seneste skærme</string>
+    <string name="pd_rpi_changed">Indstillinger, du har ændret</string>
+    <string name="pd_mh_title">Modhistorik</string>
+    <string name="pd_mh_meta">Når du sender en rapport, følger de sidste to uger med.</string>
+    <string name="pd_mh_empty">Intet endnu. Fra nu af står hver mod, du tilføjer, fjerner eller opdaterer, her med sin dag.</string>
+    <string name="pd_mh_added">Tilføjet</string>
+    <string name="pd_mh_added_n">Tilføjet</string>
+    <string name="pd_mh_removed">Fjernet</string>
+    <string name="pd_mh_removed_n">Fjernet</string>
+    <string name="pd_mh_updated">Opdateret</string>
+    <string name="pd_mh_updated_n">Opdateret</string>
+    <string name="pd_mh_on">Slået til</string>
+    <string name="pd_mh_on_n">Slået til</string>
+    <string name="pd_mh_off">Slået fra</string>
+    <string name="pd_mh_off_n">Slået fra</string>
+    <string name="pd_rpi_mod_history">Mods ændret for nylig</string>
     <string name="pd_perf_try">Prøv nye hastighedsforbedringer</string>
     <string name="pd_perf_try_meta">Hvert andet spil kører uden dem, så vi kan sammenligne.</string>
     <string name="pd_wd_title">Foreslå et bedre ord</string>
