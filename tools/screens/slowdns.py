@@ -6,13 +6,35 @@ s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 s.bind(("127.0.0.1", port))
 
 
+def name(a, i):
+    while a[i]:
+        if a[i] >= 192:
+            return i + 2
+        i += a[i] + 1
+    return i + 1
+
+
+def fresh(a):
+    """The answer with a lifetime of 0 s, so that nobody keeps it."""
+    a, i = bytearray(a), 12
+    for _ in range(int.from_bytes(a[4:6], "big")):
+        i = name(a, i) + 4
+    for _ in range(sum(int.from_bytes(a[k:k + 2], "big") for k in (6, 8, 10))):
+        i = name(a, i)
+        kind, size = int.from_bytes(a[i:i + 2], "big"), int.from_bytes(a[i + 8:i + 10], "big")
+        if kind != 41:
+            a[i + 4:i + 8] = bytes(4)
+        i += 10 + size
+    return bytes(a)
+
+
 def one(q, who):
     began = time.time()
     u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     u.settimeout(8)
     try:
         u.sendto(q, ("127.0.0.53", 53))
-        a = u.recv(4096)
+        a = fresh(u.recv(4096))
         time.sleep(max(0, wait - (time.time() - began)))
         s.sendto(a, who)
     except OSError as e:

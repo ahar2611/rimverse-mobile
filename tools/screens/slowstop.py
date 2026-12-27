@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One-off check: mod downloads while the names of Steam's servers answer slowly.
 --steps:  add:<workshop id>   from the tap to the mod in the folder
+          open:<workshop id>  until the mod's page is there
           stop:<workshop id>  Stop three seconds after the start, then two more taps: does the app still answer?"""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,6 +48,15 @@ class Slow(Mods):
         if "am_anr" in said:
             self.fact("%s: ANR" % tag)
 
+    def opens(self, wid, tag):
+        self.stop()
+        began = time.time()
+        self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item %s" % wid, wait=0)
+        while time.time() - began < 90 and not [t for t, _ in self.nodes() if t in ("Add to my mods", "In your mods", "Try again")]:
+            pass
+        self.fact("%s: page there after %.0f s: %s" % (tag, time.time() - began, [t for t, _ in self.nodes() if t][:4]))
+        self.shot(tag)
+
     def run(self):
         self.prepare()
         self.look("m", "en", "up", "1.0")
@@ -64,7 +74,7 @@ class Slow(Mods):
             what, _, arg = step.partition(":")
             tag = "%s-%d-%s" % (self.a.part, i + 1, what)
             self.fact("== " + step)
-            (self.halt if what == "stop" else self.add)(arg, tag)
+            {"stop": self.halt, "open": self.opens, "add": self.add}[what](arg, tag)
 
 
 ap = argparse.ArgumentParser()
