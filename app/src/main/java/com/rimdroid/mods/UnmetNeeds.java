@@ -79,7 +79,7 @@ public final class UnmetNeeds {
         for (int i = 0; i < n; i++) {
             Need x = needs.get(i);
             sb.append(i == 0 ? "" : "; ").append(x.by.name).append(" needs ").append(x.name())
-                    .append(" (").append(x.what.packageId).append("), which is ").append(x.off != null ? "off" : "not installed");
+                    .append(" (").append(x.off != null ? x.off.packageId : x.what.packageId).append("), which is ").append(x.off != null ? "off" : "not installed");
         }
         if (needs.size() > n) sb.append("; and ").append(needs.size() - n).append(" more");
         return sb.append(". That alone can stop the loading: add what is missing first, or switch off what needs it.").toString();

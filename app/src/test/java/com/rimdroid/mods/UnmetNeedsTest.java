@@ -64,6 +64,7 @@ public class UnmetNeedsTest {
         ModList.Mod kept = mod("kept");
         assertTrue(needs("kept", "a").isEmpty());
         assertSame(kept, needs("a").get(0).off);
+        assertTrue(UnmetNeeds.finding(needs("a")).contains("(kept), which is off"));
         assertTrue(DependencyClosure.of(Arrays.asList("kept", "a"), installed).missing.isEmpty());
         assertEquals(Arrays.asList("kept"), DependencyClosure.of(Arrays.asList("a"), installed).enable);
         assertTrue(DependencyKernel.of(Arrays.asList("kept", "a"), installed).dropped.isEmpty());
@@ -72,12 +73,12 @@ public class UnmetNeedsTest {
 
     @Test public void whereToGetIt() {
         ModList.Mod a = mod("a");
-        a.dependencies.add(new ModList.Dependency("magic", "A Magic Mod", "1201382956"));
+        a.dependencies.add(new ModList.Dependency("magic", "Moss Lamps", "1234567890"));
         a.dependencies.add(new ModList.Dependency("ludeon.rimworld.royalty", "Royalty", "123"));
         a.dependencies.add(new ModList.Dependency("x", "", "not a number"));
         List<UnmetNeeds.Need> n = needs("a");
-        assertEquals(Arrays.asList("a>A Magic Mod", "a>Royalty", "a>x"), names(n));
-        assertEquals(1201382956L, n.get(0).workshopId());
+        assertEquals(Arrays.asList("a>Moss Lamps", "a>Royalty", "a>x"), names(n));
+        assertEquals(1234567890L, n.get(0).workshopId());
         assertTrue(n.get(1).expansion());
         assertEquals(0, n.get(1).workshopId());   // an expansion is never a Workshop download
         assertEquals(0, n.get(2).workshopId());
