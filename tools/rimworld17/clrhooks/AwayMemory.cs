@@ -119,6 +119,22 @@ internal static class AwayMemory
         try { if (mallopt(PurgeAll, 0) == 0) mallopt(Purge, 0); } catch { }
     }
 
+    /// <summary>What a load asked for outside .NET and let go again (drawings on their way to the graphics chip, .NET's
+    /// compiler) stays with the game until the C library hands it back. Eight loads of one save in a row kept 130 MB of it
+    /// on a computer. The game goes on meanwhile.</summary>
+    public static string CHeapAfterLoad()
+    {
+        long before = Resident();
+        var clock = Stopwatch.StartNew();
+        CHeap();
+        return "after a load the C heap gave back " + Math.Max(0, before - Resident() >> 20) + " MB in " + clock.ElapsedMilliseconds + " ms";
+    }
+
+    static long Resident()
+    {
+        try { return long.Parse(System.IO.File.ReadAllText("/proc/self/statm").Split(' ')[1]) * Environment.SystemPageSize; } catch { return 0; }
+    }
+
     // ---- 3. compressed memory ----
 
     /// <summary>Offers the game's own memory to the phone's compressed memory until two fifths of the phone are

@@ -30,8 +30,11 @@ import com.rimdroid.R;
 import com.rimdroid.game.DotnetEngine;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.game.SafeStart;
+import com.rimdroid.mods.ModList;
+import com.rimdroid.mods.UnmetNeeds;
 
 import java.io.File;
+import java.util.List;
 
 /**
  * The premium launcher's Home: the colony to continue, over the picked world's planet, and one Play button
@@ -1641,7 +1644,8 @@ public class PremiumActivity extends AppCompatActivity {
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
-            onLiveScreen(a -> a.showCrashSheet(crash, autosave, gi));
+            List<UnmetNeeds.Need> needs = crash.cause == CrashWatch.Cause.LOADING ? CrashWatch.needs(gi) : java.util.Collections.emptyList();
+            onLiveScreen(a -> a.showCrashSheet(crash, autosave, gi, needs));
         }, "rd-crash-check").start();
     }
 
@@ -1899,13 +1903,15 @@ public class PremiumActivity extends AppCompatActivity {
 
     private boolean crashSheet;
 
-    private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed) {
+    /** {@code needs}: after a start that could not finish loading, what the mods need and don't have. */
+    private void showCrashSheet(CrashWatch.Crash crash, String autosave, GameInstance crashed, List<UnmetNeeds.Need> needs) {
         // Every rebuilt screen looks for a crash: one sheet on this one, and none after it was closed.
         if (crashSheet || CrashWatch.open() == null) return;
         crashSheet = true;
         // L16: a game the phone closed for memory says so, or players blame a mod for it.
         StringBuilder why = new StringBuilder();
-        for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
+        if (needs.isEmpty()) for (int line : crash.lines(autosave != null)) why.append(why.length() > 0 ? "\n" : "").append(getString(line));
+        else why.append(needsText(needs));
         Sheet sh = new Sheet(this, getString(crash.title())).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_WARN)
                 .message(why)
                 .wide()   // sideways a narrow card with large text was all message, the rows out of sight
@@ -1913,7 +1919,10 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable restore = () -> play(autosave, false);
         Runnable noMods = () -> play(null, true);
         boolean usual = crash.step == FailedStarts.Step.USUAL;
-        if (crash.cause == CrashWatch.Cause.LOADING) {
+        if (!needs.isEmpty()) {
+            offerNeeds(sh, crashed, needs, noMods);
+            offerSearch(sh, crashed);
+        } else if (crash.cause == CrashWatch.Cause.LOADING) {
             sh.confirm(getString(R.string.pd_crash_no_mods), false, noMods);   // the autosave needs the same mods to load
             offerSearch(sh, crashed);
         } else if (crash.cause == CrashWatch.Cause.LOADING_CORE) {
@@ -2009,6 +2018,65 @@ public class PremiumActivity extends AppCompatActivity {
                         new Thread(() -> crashSent(ReportSender.launcherCrash(app, gi, crash)), "rd-crash-send").start();
                 })
                 .show();
+    }
+
+    /** "This add-on needs that mod, which isn't on." With several needed mods: their names. */
+    private String needsText(List<UnmetNeeds.Need> needs) {
+        int n = needs.size(), shown = Math.min(3, n);
+        if (n == 1) return getString(R.string.pd_need_one, needs.get(0).by.name, needs.get(0).name());
+        List<String> names = new java.util.ArrayList<>();
+        for (UnmetNeeds.Need x : needs.subList(0, shown)) names.add(x.name());
+        String line = String.join(", ", names);
+        return getString(R.string.pd_need_many, n > shown ? getString(R.string.pd_mm_more, line, n - shown) : line);
+    }
+
+    /**
+     * The crash card's way to a mod that another one needs: on again and into the game when all are on the phone,
+     * else what is off goes on and the rest comes from the Workshop (one: its page there, which also says
+     * whether it is made for this RimWorld). The game's own expansions are bought, so for those only the Store helps.
+     */
+    private void offerNeeds(Sheet sh, GameInstance gi, List<UnmetNeeds.Need> needs, Runnable noMods) {
+        List<ModList.Mod> off = new java.util.ArrayList<>();
+        java.util.Map<Long, String> get = new java.util.LinkedHashMap<>();
+        String look = null;   // the first one whose add-on doesn't say where to get it
+        for (UnmetNeeds.Need x : needs) {
+            if (x.off != null) off.add(x.off);
+            else if (x.workshopId() > 0) get.put(x.workshopId(), x.name());
+            else if (look == null && !x.expansion()) look = x.name();
+        }
+        File dir = new File(gi.getGamePath());
+        String core = getString(R.string.pd_crash_no_mods), search = look;
+        if (off.size() == needs.size()) {
+            sh.item(R.drawable.ic_pd_s_puzzle, core, noMods);
+            sh.confirm(getString(R.string.pd_need_on), false, () -> switchOn(dir, off, () -> play(null, false)));
+        } else if (!get.isEmpty() || look != null) {
+            int n = get.size();
+            sh.item(R.drawable.ic_pd_s_puzzle, core, noMods);
+            sh.confirm(getResources().getQuantityString(n > 1 ? R.plurals.pd_mm_download : R.plurals.pd_mm_find, Math.max(1, n), Math.max(1, n)), false, () -> {
+                if (!off.isEmpty()) switchOn(dir, off, null);
+                if (n == 0) WorkshopBrowser.openSearch(this, gi, search);
+                else if (n == 1) WorkshopBrowser.open(this, gi, "https://steamcommunity.com/sharedfiles/filedetails/?id=" + get.keySet().iterator().next());
+                else DataGuard.check(this, -1, () -> {
+                    WorkshopDownload.get().add(getApplicationContext(), gi, get);
+                    if (!isFinishing()) WorkshopBrowser.open(this, gi, null);   // how far along, and what came of it
+                });
+            });
+        } else {
+            sh.item(R.drawable.ic_pd_store_line, getString(R.string.pd_s_title), () -> showPage(PAGE_STORE));
+            sh.confirm(core, false, noMods);
+        }
+    }
+
+    /** Switches these mods on in the game's list, in their places; {@code then} runs once that worked. */
+    private void switchOn(File dir, List<ModList.Mod> mods, Runnable then) {
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            boolean ok = ModsPage.writeOn(app, dir, mods);
+            runOnUiThread(() -> {
+                if (!ok) say(getString(R.string.pd_m_failed), Haptics.ERROR);
+                else if (then != null && !isFinishing()) then.run();
+            });
+        }, "rd-need-on").start();
     }
 
     /** "Find the mod" (L17) as a row of the crash card, with at least two mods to choose between. */

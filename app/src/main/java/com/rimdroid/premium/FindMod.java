@@ -154,7 +154,7 @@ final class FindMod {
         Map<String, List<String>> needs = new HashMap<>();
         for (String id : own) {
             List<String> n = new ArrayList<>();
-            for (ModList.Dependency d : mods.get(id).dependencies) n.add(d.packageId);
+            for (ModList.Dependency d : mods.get(id).dependencies) n.add(d.among(own) != null ? d.among(own) : d.packageId);
             needs.put(id, n);
         }
         return ModSearch.start(own, needs, suspect(gi, own, mods), CrashWatch.stopsBeforeMenu(gi));

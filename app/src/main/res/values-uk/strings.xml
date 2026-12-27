@@ -642,7 +642,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Синхронізувати збереження зі Steam Cloud</string>
     <string name="pd_set_play_time">Рахувати час гри у Steam</string>
-    <string name="pd_set_play_time_meta">Друзі можуть бачити, що ти граєш</string>
+    <string name="pd_set_play_time_meta">Друзі бачать, що ти в мережі й граєш, навіть якщо на ПК стоїть «Невидимий»</string>
     <string name="pd_set_play_time_sign_in">Увійди в Steam, щоб час рахувався</string>
     <string name="pd_set_gog_sync">Синхронізувати збереження з GOG</string>
     <string name="pd_set_backup">Резервувати збереження з телефоном</string>
@@ -1395,6 +1395,9 @@
     <string name="pd_load_title">Гра не змогла завантажитися до кінця</string>
     <string name="pd_load_meta">Імовірно, в одному з твоїх модів є помилка, яку гра не може обійти. Запусти один раз лише з основними модами. Потім твій список модів повернеться.</string>
     <string name="pd_load_core_meta">Жоден із твоїх модів не був увімкнений, тож, можливо, пошкоджений файл самої гри. Перевстановлення гри може це виправити.</string>
+    <string name="pd_need_one">Моду %1$s потрібен %2$s, але він не ввімкнений. Імовірно, річ у цьому.</string>
+    <string name="pd_need_many">Деяким твоїм модам потрібні інші, які не ввімкнені: %1$s. Імовірно, річ у цьому.</string>
+    <string name="pd_need_on">Увімкнути й грати</string>
     <string name="pd_light_start">Легкий запуск</string>
     <string name="pd_light_meta">Гра двічі зупинилася, не встигнувши завантажитися. Легкий запуск використовує лише основні моди та менші зображення, лише цього разу. Потім твій список модів повернеться.</string>
     <string name="pd_light_mods_meta">Легкий запуск працює, але з твоїми модами гра знову зупинилася двічі. Список модів завеликий для цього телефона, або один із модів ламає гру.</string>
@@ -1716,6 +1719,26 @@
     <string name="pd_s_version">Версія %1$s</string>
     <string name="pd_s_version_old">Для %1$s. Додай його знову з ZIP для %2$s</string>
     <string name="pd_mm_meta">Їх увімкнув список модів збереження. Гра пропускає їх, доки їх тут немає.</string>
+    <string name="pd_mp_title">Пресети модів</string>
+    <string name="pd_mp_meta">Кожен пам\'ятає, які моди й доповнення увімкнені та в якому порядку. Твої папки залишаються як є.</string>
+    <string name="pd_mp_one">Пресет модів</string>
+    <string name="pd_mp_changed">змінено</string>
+    <string name="pd_mp_order">порядок змінено</string>
+    <string name="pd_mp_unsaved">Не збережено</string>
+    <string name="pd_mp_save_new">Зберегти як новий пресет модів</string>
+    <string name="pd_mp_new">Новий пресет модів</string>
+    <string name="pd_mp_rename">Перейменувати пресет модів</string>
+    <string name="pd_mp_name_hint">Назва пресету модів</string>
+    <string name="pd_mp_name_meta">Зберігає моди, які зараз увімкнені, у їхньому порядку.</string>
+    <string name="pd_mp_default">Пресет модів %1$d</string>
+    <string name="pd_mp_ask">Зберегти зміни в «%1$s»?</string>
+    <string name="pd_mp_ask_meta">Його моди або їхній порядок змінилися після збереження.</string>
+    <string name="pd_mp_dont_save">Не зберігати</string>
+    <string name="pd_mp_switched">Увімкнено пресет «%1$s»</string>
+    <string name="pd_mp_delete">Видалити пресет модів</string>
+    <string name="pd_mp_delete_title">Видалити «%1$s»?</string>
+    <string name="pd_mp_delete_meta">Зникне лише пресет. Твої моди залишаться як є.</string>
+    <string name="pd_mp_missing_meta">У цьому пресеті модів вони увімкнені. Гра пропускає їх, доки їх тут немає.</string>
     <string name="pd_mm_more">%1$s і ще\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">

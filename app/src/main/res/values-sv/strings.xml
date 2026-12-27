@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synka sparfiler med Steam Cloud</string>
     <string name="pd_set_play_time">Räkna speltid i Steam</string>
-    <string name="pd_set_play_time_meta">Vänner kan se att du spelar</string>
+    <string name="pd_set_play_time_meta">Vänner ser dig online och i spel, även om du är osynlig på datorn</string>
     <string name="pd_set_play_time_sign_in">Logga in på Steam för att räkna den</string>
     <string name="pd_set_gog_sync">Synka sparfiler med GOG</string>
     <string name="pd_set_backup">Säkerhetskopiera sparfiler med telefonen</string>
@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Spelet kunde inte laddas färdigt</string>
     <string name="pd_load_meta">En av dina moddar har troligen ett fel som spelet inte kommer förbi. Starta en gång med bara kärnmoddar. Din egen moddlista kommer tillbaka efteråt.</string>
     <string name="pd_load_core_meta">Ingen av dina moddar var på, så en av spelets egna filer kan vara skadad. Att installera om spelet kan lösa det.</string>
+    <string name="pd_need_one">%1$s behöver %2$s, som inte är på. Det är troligen därför.</string>
+    <string name="pd_need_many">Några av dina moddar behöver andra som inte är på: %1$s. Det är troligen därför.</string>
+    <string name="pd_need_on">Slå på och spela</string>
     <string name="pd_light_start">Starta lätt</string>
     <string name="pd_light_meta">Det stannade två gånger innan det var klart. En lätt start använder bara kärnmoddar och mindre bilder, bara den här gången. Din egen moddlista kommer tillbaka efteråt.</string>
     <string name="pd_light_mods_meta">En lätt start fungerar, men med dina egna moddar stannade det två gånger igen. Moddlistan är för mycket för den här telefonen, eller så förstör en av moddarna spelet.</string>
@@ -1638,6 +1641,26 @@
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Gjord för %1$s. Lägg till den igen från en ZIP för %2$s</string>
     <string name="pd_mm_meta">En sparfils moddlista slog på dem. Spelet hoppar över dem tills de finns här.</string>
+    <string name="pd_mp_title">Moddförval</string>
+    <string name="pd_mp_meta">Varje förval minns vilka moddar och expansioner som är på, och deras ordning. Dina mappar förblir som de är.</string>
+    <string name="pd_mp_one">Moddförval</string>
+    <string name="pd_mp_changed">ändrat</string>
+    <string name="pd_mp_order">ordningen ändrad</string>
+    <string name="pd_mp_unsaved">Inte sparat</string>
+    <string name="pd_mp_save_new">Spara som nytt moddförval</string>
+    <string name="pd_mp_new">Nytt moddförval</string>
+    <string name="pd_mp_rename">Byt namn på moddförvalet</string>
+    <string name="pd_mp_name_hint">Moddförvalets namn</string>
+    <string name="pd_mp_name_meta">Det sparar moddarna som är på nu, i deras ordning.</string>
+    <string name="pd_mp_default">Moddförval %1$d</string>
+    <string name="pd_mp_ask">Spara ändringarna i ”%1$s”?</string>
+    <string name="pd_mp_ask_meta">Dess moddar eller deras ordning har ändrats sedan du sparade det.</string>
+    <string name="pd_mp_dont_save">Spara inte</string>
+    <string name="pd_mp_switched">Bytte till ”%1$s”</string>
+    <string name="pd_mp_delete">Radera moddförvalet</string>
+    <string name="pd_mp_delete_title">Radera ”%1$s”?</string>
+    <string name="pd_mp_delete_meta">Bara förvalet raderas. Dina moddar förblir som de är.</string>
+    <string name="pd_mp_missing_meta">Det här moddförvalet har dem på. Spelet hoppar över dem tills de finns här.</string>
     <string name="pd_mm_more">%1$s och\u00A0%2$d\u00A0till</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">

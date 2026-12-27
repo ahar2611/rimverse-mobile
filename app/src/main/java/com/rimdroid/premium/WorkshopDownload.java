@@ -406,9 +406,8 @@ final class WorkshopDownload {
             ModList.Mod m = byId.get(id);
             if (m == null) continue;
             for (ModList.Dependency d : m.dependencies) {
-                String dep = d.packageId.toLowerCase(Locale.ROOT);
-                ModList.Mod dm = byId.get(dep);
-                if (dm != null && !dm.official && !order.contains(dep)) order.add(dep);
+                String dep = d.among(byId.keySet());
+                if (dep != null && !byId.get(dep).official && d.among(order) == null) order.add(dep);
             }
         }
         ModSorter.Result sorted = ModSorter.sort(order, byId, CommunityRules.load(app));
