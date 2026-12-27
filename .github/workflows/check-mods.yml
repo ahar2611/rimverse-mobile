@@ -17,8 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "presets-do", script: presets, run: "52079694630", steps: "do", api: "35" }
-          - { part: "presets-more", script: presets, run: "52079694630", steps: "looks=more", api: "35" }
+          - { part: "old-slow", script: slowstop, run: "52079694630", steps: "add:735106432,stop:818773962", api: "35", slow: "1.5" }
+          - { part: "new-slow", script: slowstop, run: "52153631722", steps: "add:735106432,stop:818773962", api: "35", slow: "1.5" }
+          - { part: "old-fast", script: slowstop, run: "52079694630", steps: "add:735106432,add:818773962", api: "35", slow: "" }
+          - { part: "new-fast", script: slowstop, run: "52153631722", steps: "add:735106432,add:818773962", api: "35", slow: "" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -62,7 +64,8 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
-          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamserver.net steamcontent.com akamaihd.net gstatic.com www.google.com ${{ matrix.script == 'lpack' && 'github.com githubusercontent.com' || '' }}; do echo --server=/$h/127.0.0.53; done)
+          if [ -n "${{ matrix.slow }}" ]; then nohup setsid python3 tools/screens/slowdns.py 5399 "${{ matrix.slow }}" > /tmp/slowdns.log 2>&1 < /dev/null & sleep 1; fi
+          sudo dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamcontent.com akamaihd.net gstatic.com www.google.com ${{ matrix.script == 'lpack' && 'github.com githubusercontent.com' || '' }}; do echo --server=/$h/127.0.0.53; done) --server=/steamserver.net/${{ matrix.slow && '127.0.0.1#5399' || '127.0.0.53' }}
       - name: Start it
         timeout-minutes: 4
         run: |
