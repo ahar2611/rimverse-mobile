@@ -24,6 +24,9 @@ The app needs Android 13, so it can use the fast way:
   `coreclr_initialize -> 0x8007054f` and a black screen, very likely what two reports from Xiaomi phones show. Now the
   thread goes on without. Microsoft fixed the same for .NET 11
   ([dotnet/runtime#125361](https://github.com/dotnet/runtime/pull/125361)), not for .NET 10.
+- `patches/0006`: big blocks that a collection emptied go back to the phone at the next one, instead of being kept for the
+  next need, while the app says that the phone runs short (`rimverse_gc_hand_back`, called by `clrhooks/HeapTidy.cs`).
+  .NET does that by itself only when 90% of the memory is in use, which a phone with 4 GB never says: it swaps instead.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
