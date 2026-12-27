@@ -91,7 +91,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     private File compareDir;                              // pull: existing Saves/, to skip identical files
     private final SteamDownloadSpike.Listener listener;   // same shape → same UI wiring
 
-    private SteamClient steamClient;
+    private volatile SteamClient steamClient;
     private CallbackManager manager;
     private SteamUser steamUser;
 
@@ -228,7 +228,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         cancelled = true;
         running = false;
         enumerationCompleted = true;   // stop the disconnect handler from reconnecting
-        try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+        SteamClients.hangUp(steamClient);
         done("Cancelled.");
     }
 
@@ -246,6 +246,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
 
             if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
             running = true;
+            if (cancelled) { running = false; return; }   // while the client was made
             progress("Connecting to Steam...");
             steamClient.connect();
             while (running) {

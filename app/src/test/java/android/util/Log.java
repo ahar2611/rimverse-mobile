@@ -13,4 +13,7 @@ public final class Log {
     public static int w(String tag, String m, Throwable t) { return 0; }
     public static int e(String tag, String m) { return 0; }
     public static int e(String tag, String m, Throwable t) { return 0; }
+    /** OkHttp asks as soon as it is loaded. */
+    public static boolean isLoggable(String tag, int level) { return false; }
+    public static int println(int level, String tag, String message) { return 0; }
 }
