@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Sünkrooni salvestused Steam Cloudiga</string>
     <string name="pd_set_play_time">Loe mänguaega Steamis</string>
-    <string name="pd_set_play_time_meta">Sõbrad võivad näha, et mängid</string>
+    <string name="pd_set_play_time_meta">Sõbrad näevad, et oled võrgus ja mängid, isegi kui oled arvutis nähtamatu</string>
     <string name="pd_set_play_time_sign_in">Selle lugemiseks logi Steami sisse</string>
     <string name="pd_set_gog_sync">Sünkrooni salvestused GOG-iga</string>
     <string name="pd_set_backup">Varunda salvestused telefoniga</string>
@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Mäng ei saanud lõpuni laaditud</string>
     <string name="pd_load_meta">Tõenäoliselt on ühes sinu modidest viga, millest mäng mööda ei pääse. Käivita üks kord ainult põhimodidega. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_load_core_meta">Ükski sinu modidest polnud sees, seega võib mõni mängu enda fail olla rikutud. Mängu uuesti paigaldamine võib selle parandada.</string>
+    <string name="pd_need_one">%1$s vajab modi %2$s, mis pole sees. Tõenäoliselt on asi selles.</string>
+    <string name="pd_need_many">Mõned sinu modid vajavad teisi, mis pole sees: %1$s. Tõenäoliselt on asi selles.</string>
+    <string name="pd_need_on">Lülita sisse ja mängi</string>
     <string name="pd_light_start">Käivita kergelt</string>
     <string name="pd_light_meta">See peatus kaks korda, enne kui valmis sai. Kerge käivitus kasutab ainult põhimode ja väiksemaid pilte, ainult seekord. Sinu enda modide loend tuleb pärast tagasi.</string>
     <string name="pd_light_mods_meta">Kerge käivitus töötab, aga sinu enda modidega peatus mäng jälle kaks korda. Modide loend on selle telefoni jaoks liiga suur või lõhub üks modidest mängu.</string>
@@ -1638,6 +1641,26 @@
     <string name="pd_s_version">Versioon %1$s</string>
     <string name="pd_s_version_old">Tehtud versioonile %1$s. Lisa see uuesti ZIP-ist versiooni %2$s jaoks</string>
     <string name="pd_mm_meta">Ühe salvestuse modide nimekiri lülitas need sisse. Mäng jätab need vahele, kuni need siin on.</string>
+    <string name="pd_mp_title">Modide eelseaded</string>
+    <string name="pd_mp_meta">Igaüks jätab meelde, millised modid ja laiendused on sees ja mis järjekorras. Sinu kaustad jäävad nii, nagu on.</string>
+    <string name="pd_mp_one">Modide eelseade</string>
+    <string name="pd_mp_changed">muudetud</string>
+    <string name="pd_mp_order">järjekord muudetud</string>
+    <string name="pd_mp_unsaved">Salvestamata</string>
+    <string name="pd_mp_save_new">Salvesta uue modide eelseadena</string>
+    <string name="pd_mp_new">Uus modide eelseade</string>
+    <string name="pd_mp_rename">Nimeta modide eelseade ümber</string>
+    <string name="pd_mp_name_hint">Modide eelseade nimi</string>
+    <string name="pd_mp_name_meta">See salvestab praegu sees olevad modid nende järjekorras.</string>
+    <string name="pd_mp_default">Modide eelseade %1$d</string>
+    <string name="pd_mp_ask">Kas salvestada muudatused eelseadesse „%1$s“?</string>
+    <string name="pd_mp_ask_meta">Selle modid või nende järjekord on pärast salvestamist muutunud.</string>
+    <string name="pd_mp_dont_save">Ära salvesta</string>
+    <string name="pd_mp_switched">Nüüd on kasutusel „%1$s“</string>
+    <string name="pd_mp_delete">Kustuta modide eelseade</string>
+    <string name="pd_mp_delete_title">Kas kustutada „%1$s“?</string>
+    <string name="pd_mp_delete_meta">Kustub ainult eelseade. Sinu modid jäävad nii, nagu on.</string>
+    <string name="pd_mp_missing_meta">Selles modide eelseades on need sees. Mäng jätab need vahele, kuni need siin on.</string>
     <string name="pd_mm_more">%1$s ja veel\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (laiendus)</string>
     <plurals name="pd_mm_download">

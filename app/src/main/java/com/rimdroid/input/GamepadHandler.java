@@ -322,16 +322,17 @@ public class GamepadHandler {
         for (int id : InputDevice.getDeviceIds()) {
             try {
                 InputDevice device = InputDevice.getDevice(id);
-                if (device == null || device.isVirtual()) continue;
-                int sources = device.getSources();
-                boolean gamepad =
-                       (sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
-                    || (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
-                boolean hasMotion = device.getMotionRanges() != null
-                        && !device.getMotionRanges().isEmpty();
-                if (gamepad && hasMotion) return true;
+                if (device != null && !device.isVirtual() && isController(device)) return true;
             } catch (Throwable ignored) {}
         }
         return false;
+    }
+
+    static boolean isController(InputDevice device) {
+        int sources = device.getSources();
+        boolean gamepad =
+               (sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+            || (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+        return gamepad && device.getMotionRanges() != null && !device.getMotionRanges().isEmpty();
     }
 }

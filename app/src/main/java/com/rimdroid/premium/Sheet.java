@@ -303,7 +303,7 @@ final class Sheet {
             l.setEllipsize(android.text.TextUtils.TruncateAt.END);
             row.addView(l, new LinearLayout.LayoutParams(0, -2, 1f));
             if (choice) {
-                View mark = radio(checked.get(i));
+                View mark = radio(a, checked.get(i));
                 LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(dp(24), dp(24));
                 ml.setMarginStart(dp(12));
                 row.addView(mark, ml);
@@ -764,7 +764,7 @@ final class Sheet {
     }
 
     /** The round check of a choice: filled cream with a dark tick when picked, an empty ring when not. */
-    private View radio(boolean on) {
+    static View radio(Activity a, boolean on) {
         ImageView v = new ImageView(a);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         GradientDrawable g = new GradientDrawable();
@@ -773,10 +773,10 @@ final class Sheet {
             g.setColor(CREAM);
             v.setImageResource(R.drawable.ic_pd_s_check);
             v.setColorFilter(PdUi.ON_PRIMARY);
-            v.setPadding(dp(5), dp(5), dp(5), dp(5));
+            v.setPadding(PdUi.dp(a, 5), PdUi.dp(a, 5), PdUi.dp(a, 5), PdUi.dp(a, 5));
         } else {
             g.setColor(0);
-            g.setStroke(Math.max(2, dp(1.5f)), RING);
+            g.setStroke(Math.max(2, PdUi.dp(a, 1.5f)), RING);
         }
         v.setBackground(g);
         return v;
