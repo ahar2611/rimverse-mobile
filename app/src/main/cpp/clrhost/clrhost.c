@@ -144,8 +144,8 @@ static uint64_t g_saves_begun = 0;   // saves the mod said it begins (rd_clr_set
 // 12 = rd_clr_get_cutout_rect (the camera hole's own rect per side, for the 12 dp gap from the notch);
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
 // (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
-// before a crash, rd_clr_get_finger_way, which way a drag goes, and rd_clr_set_colony_load, how much there is
-// to work out in a colony; the mod finds them by their symbols.)
+// before a crash, rd_clr_get_finger_way, which way a drag goes, rd_clr_set_colony_load, how much there is
+// to work out in a colony, and rd_clr_get_input_devices, what is attached; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -182,6 +182,9 @@ static int g_extras = -1;
 // A8 (bridge 13): the phone's ringer mode as Android names it: 0 silent, 1 vibrate, 2 normal.
 // -1 = not told yet (treat as normal). Kept current by ClrActivity (RINGER_MODE_CHANGED_ACTION).
 static int g_ringer = -1;
+// The real mouse or touchpad (1), keyboard with letters (2) and controller (4) attached right now, for
+// the game's settings that need one. -1 = not told yet. Kept current by ClrActivity (AttachedDevices).
+static int g_input_devices = -1;
 // X9 stutters by screen: the screens the mod has named (rd_clr_set_screen_tag), with when each began
 // (CLOCK_MONOTONIC ns), the last SCREEN_RING of them; entry n sits at n % SCREEN_RING. ClrActivity reads
 // the new ones once a second and matches them to the stutter start times (libglfw's stutterStarts).
@@ -530,6 +533,21 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetRinger(JNIEnv* env
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
     g_ringer = mode < 0 || mode > 2 ? -1 : (int)mode;
+    pthread_mutex_unlock(&g_bridge_lock);
+}
+
+// See g_input_devices. A plain read, fine to poll every frame.
+__attribute__((visibility("default"))) int rd_clr_get_input_devices(void) {
+    pthread_mutex_lock(&g_bridge_lock);
+    int v = g_input_devices;
+    pthread_mutex_unlock(&g_bridge_lock);
+    return v;
+}
+
+JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetInputDevices(JNIEnv* env, jclass clazz, jint bits) {
+    (void)env; (void)clazz;
+    pthread_mutex_lock(&g_bridge_lock);
+    g_input_devices = (int)bits & 7;
     pthread_mutex_unlock(&g_bridge_lock);
 }
 

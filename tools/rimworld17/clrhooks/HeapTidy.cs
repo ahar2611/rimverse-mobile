@@ -284,6 +284,9 @@ internal static class HeapTidy
                     GCMemoryInfo full = GC.GetGCMemoryInfo(GCKind.FullBlocking);   // ours, or .NET's own just before
                     if (full.Index > 0) heldMs = Held(full);
                     RoomGuard.Loaded();
+                    string gave = AwayMemory.CHeapAfterLoad();
+                    Log(gave);
+                    File(gave);
                 }
 
                 if (sweep && awaySince < 0) Sweep(now, loading);

@@ -91,6 +91,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetExtras(int mask);
     private static native void nativeSetCover(int bits);
     private static native void nativeSetRinger(int mode);
+    private static native void nativeSetInputDevices(int bits);
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);
@@ -1246,10 +1247,30 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private boolean lastPadConnected;
     private final android.hardware.input.InputManager.InputDeviceListener padListener =
             new android.hardware.input.InputManager.InputDeviceListener() {
-                @Override public void onInputDeviceAdded(int id)   { refreshGamepadControls(); }
-                @Override public void onInputDeviceRemoved(int id) { refreshGamepadControls(); }
-                @Override public void onInputDeviceChanged(int id) { refreshGamepadControls(); }
+                @Override public void onInputDeviceAdded(int id)   { devicesChanged(); }
+                @Override public void onInputDeviceRemoved(int id) { devicesChanged(); }
+                @Override public void onInputDeviceChanged(int id) { devicesChanged(); }
             };
+
+    private void devicesChanged() {
+        refreshGamepadControls();
+        tellDevices();
+    }
+
+    private int devices = -1;
+
+    /** What is attached, for the game's settings that need a mouse or a keyboard (rd_clr_get_input_devices). */
+    private void tellDevices() {
+        int now = com.rimdroid.input.AttachedDevices.now();
+        if (now == devices || !clrHostReady) return;
+        devices = now;
+        try {
+            nativeSetInputDevices(now);
+            Log.i(TAG, "attached: " + now + " (1 mouse, 2 keyboard, 4 controller)");
+        } catch (UnsatisfiedLinkError e) {
+            Log.w(TAG, "attached: bridge has no nativeSetInputDevices", e);
+        }
+    }
 
     private void refreshGamepadControls() {
         boolean pad = com.rimdroid.input.GamepadHandler.hasConnectedGamepad();
@@ -1820,7 +1841,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         ui.post(textFieldWatch);
         inputManager = (android.hardware.input.InputManager) getSystemService(INPUT_SERVICE);
         if (inputManager != null) inputManager.registerInputDeviceListener(padListener, null);
-        refreshGamepadControls();
+        devicesChanged();
         startBatteryWatch();
         ui.removeCallbacks(sessionTick);
         ui.post(sessionTick);
