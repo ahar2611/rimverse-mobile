@@ -1347,7 +1347,7 @@ final class ModsPage {
      */
     private boolean askOtherVersion(State s, List<ModList.Mod> wanted, java.util.function.Consumer<List<ModList.Mod>> turnOn) {
         List<ModList.Mod> all = new ArrayList<>(wanted);
-        for (ModList.Mod m : wanted) for (String dep : requirements(m, s.byId)) {
+        for (ModList.Mod m : wanted) for (String dep : requirements(m, s.byId, s.active)) {
             ModList.Mod d = s.byId.get(dep);
             if (d != null && !all.contains(d)) all.add(d);
         }
@@ -1356,12 +1356,12 @@ final class ModsPage {
         if (items.isEmpty()) return false;
         // The others, without the ones that need a mod from the list.
         List<ModList.Mod> rest = new ArrayList<>(wanted);
-        for (ModVersions.Item i : items) rest.removeIf(m -> m == i.mod || requirements(m, s.byId).contains(i.mod.packageId));
+        for (ModVersions.Item i : items) rest.removeIf(m -> m == i.mod || requirements(m, s.byId, s.active).contains(i.mod.packageId));
         List<ModSwitch.Offer> newer = newerOffers(items);
         // With the newer ones in place: also the mods that only needed one of those.
         List<ModList.Mod> also = new ArrayList<>(wanted);
         for (ModVersions.Item i : items) also.removeIf(m -> m == i.mod
-                || i.newer == null && requirements(m, s.byId).contains(i.mod.packageId));
+                || i.newer == null && requirements(m, s.byId, s.active).contains(i.mod.packageId));
         Sheet sheet = otherVersionBase(s, items);
         if (!newer.isEmpty()) sheet.item(R.drawable.ic_pd_s_download, useNewerLabel(s, newer.size()), () -> doSwitch(s, newer, also));
         if (!rest.isEmpty()) sheet.item(R.drawable.ic_pd_s_check, c.getString(R.string.pd_mv_on_others), () -> turnOn.accept(rest));
@@ -2034,7 +2034,7 @@ final class ModsPage {
                 order.remove(m.packageId);
                 if (on) {
                     order.add(m.packageId);
-                    for (String dep : requirements(m, s.byId)) if (!order.contains(dep)) order.add(dep);
+                    for (String dep : requirements(m, s.byId, order)) if (!order.contains(dep)) order.add(dep);
                 }
                 ModSorter.Result r = ModSorter.sort(order, s.byId, CommunityRules.load(app));
                 ok = ModList.writeOrder(s.dir, r.order);
@@ -2050,14 +2050,14 @@ final class ModsPage {
     }
 
     /** The installed mods this one needs, and what they need in turn. */
-    private static List<String> requirements(ModList.Mod m, Map<String, ModList.Mod> byId) {
+    private static List<String> requirements(ModList.Mod m, Map<String, ModList.Mod> byId, java.util.Collection<String> on) {
         List<String> out = new ArrayList<>();
         List<ModList.Mod> todo = new ArrayList<>();
         todo.add(m);
         while (!todo.isEmpty()) {
             ModList.Mod cur = todo.remove(0);
             for (ModList.Dependency d : cur.dependencies) {
-                String id = d.packageId.toLowerCase(Locale.ROOT);
+                String id = d.among(on) != null ? d.among(on) : d.among(byId.keySet());
                 ModList.Mod dep = byId.get(id);
                 if (dep == null || out.contains(id) || dep.official) continue;
                 out.add(id);
@@ -2323,15 +2323,15 @@ final class ModsPage {
     private void setMany(List<ModList.Mod> mods, boolean on) { setMany(mods, on, true); }
 
     /** Turns {@code mods} on beside a switch, off the main thread. */
-    private static void writeOn(Context app, File dir, List<ModList.Mod> mods) {
+    static boolean writeOn(Context app, File dir, List<ModList.Mod> mods) {
         List<String> order = ModList.activeOrder(dir);
-        if (order == null) return;
+        if (order == null) return false;
         Map<String, ModList.Mod> byId = ModList.byId(ModList.installed(dir));
         for (ModList.Mod m : mods) {
             if (!order.contains(m.packageId)) order.add(m.packageId);
-            for (String dep : requirements(m, byId)) if (!order.contains(dep)) order.add(dep);
+            for (String dep : requirements(m, byId, order)) if (!order.contains(dep)) order.add(dep);
         }
-        ModList.writeOrder(dir, ModSorter.sort(order, byId, CommunityRules.load(app)).order);
+        return ModList.writeOrder(dir, ModSorter.sort(order, byId, CommunityRules.load(app)).order);
     }
 
     /** {@code ask}: say first which of them aren't made for this RimWorld (ModVersions). */
@@ -2361,7 +2361,7 @@ final class ModsPage {
                 for (ModList.Mod m : todo) {
                     if (on) {
                         if (!order.contains(m.packageId)) { order.add(m.packageId); changed++; }
-                        for (String dep : requirements(m, s.byId)) if (!order.contains(dep)) order.add(dep);
+                        for (String dep : requirements(m, s.byId, order)) if (!order.contains(dep)) order.add(dep);
                     } else if (order.removeAll(Collections.singleton(m.packageId))) changed++;
                 }
                 ModSorter.Result r = ModSorter.sort(order, s.byId, CommunityRules.load(app));

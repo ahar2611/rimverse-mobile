@@ -1395,6 +1395,9 @@
     <string name="pd_load_title">Gra nie zdołała wczytać się do końca</string>
     <string name="pd_load_meta">Prawdopodobnie jeden z twoich modów ma błąd, którego gra nie potrafi ominąć. Uruchom raz tylko z podstawowymi modami. Potem wraca twoja lista modów.</string>
     <string name="pd_load_core_meta">Żaden z twoich modów nie był włączony, więc któryś plik samej gry może być uszkodzony. Ponowna instalacja gry może to naprawić.</string>
+    <string name="pd_need_one">%1$s wymaga %2$s, a ten mod nie jest włączony. Prawdopodobnie to przez to.</string>
+    <string name="pd_need_many">Niektóre z twoich modów wymagają innych, które nie są włączone: %1$s. Prawdopodobnie to przez to.</string>
+    <string name="pd_need_on">Włącz i graj</string>
     <string name="pd_light_start">Lekki start</string>
     <string name="pd_light_meta">Gra zatrzymała się dwa razy, zanim była gotowa. Lekki start używa tylko podstawowych modów i mniejszych obrazków, tylko ten jeden raz. Potem wraca twoja lista modów.</string>
     <string name="pd_light_mods_meta">Lekki start działa, ale z twoimi modami gra znów zatrzymała się dwa razy. Lista modów to za dużo dla tego telefonu albo któryś mod psuje grę.</string>

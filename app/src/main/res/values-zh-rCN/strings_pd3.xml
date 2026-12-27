@@ -72,6 +72,9 @@
     <string name="pd_load_title">游戏没能完成加载</string>
     <string name="pd_load_meta">很可能是你的某个模组有错误，让游戏无法继续。请只用核心模组启动一次。之后会恢复你自己的模组列表。</string>
     <string name="pd_load_core_meta">你的模组都没有启用，所以可能是游戏自身的文件损坏了。重新安装游戏或许能解决。</string>
+    <string name="pd_need_one">%1$s 需要 %2$s，但它没有启用。很可能就是这个原因。</string>
+    <string name="pd_need_many">你的一些模组需要其他没有启用的模组：%1$s。很可能就是这个原因。</string>
+    <string name="pd_need_on">启用并开始游戏</string>
     <string name="pd_light_start">轻量启动</string>
     <string name="pd_light_meta">游戏还没准备好就停了两次。轻量启动只使用核心模组和较小的图片，仅此一次。之后会恢复你自己的模组列表。</string>
     <string name="pd_light_mods_meta">轻量启动可以运行，但用你自己的模组又停了两次。模组列表对这部手机来说太重，或者其中一个模组让游戏出错。</string>

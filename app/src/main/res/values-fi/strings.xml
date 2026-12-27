@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Peli ei pystynyt latautumaan loppuun</string>
     <string name="pd_load_meta">Jossakin modeistasi on todennäköisesti virhe, jonka yli peli ei pääse. Käynnistä kerran vain perusmodeilla. Oma modilistasi palaa sen jälkeen.</string>
     <string name="pd_load_core_meta">Yksikään modeistasi ei ollut päällä, joten jokin pelin omista tiedostoista voi olla vioittunut. Pelin asentaminen uudelleen voi korjata sen.</string>
+    <string name="pd_need_one">%1$s tarvitsee modin %2$s, joka ei ole päällä. Se on todennäköisesti syy.</string>
+    <string name="pd_need_many">Jotkin modeistasi tarvitsevat muita, jotka eivät ole päällä: %1$s. Se on todennäköisesti syy.</string>
+    <string name="pd_need_on">Kytke päälle ja pelaa</string>
     <string name="pd_light_start">Käynnistä kevyenä</string>
     <string name="pd_light_meta">Se pysähtyi kahdesti ennen kuin oli valmis. Kevyt käynnistys käyttää vain perusmodeja ja pienempiä kuvia, vain tämän kerran. Oma modilistasi palaa sen jälkeen.</string>
     <string name="pd_light_mods_meta">Kevyt käynnistys toimii, mutta omilla modeillasi peli pysähtyi taas kahdesti. Modilista on liikaa tälle puhelimelle, tai jokin modeista rikkoo pelin.</string>

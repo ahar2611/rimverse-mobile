@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">El joc no ha pogut acabar de carregar</string>
     <string name="pd_load_meta">Probablement un dels teus mods té un error que el joc no pot superar. Inicia una vegada només amb els mods bàsics. Després torna la teva llista de mods.</string>
     <string name="pd_load_core_meta">No hi havia cap dels teus mods activat, així que pot ser que un fitxer del joc estigui malmès. Reinstal·lar el joc ho pot arreglar.</string>
+    <string name="pd_need_one">%1$s necessita %2$s, que no està activat. Probablement és per això.</string>
+    <string name="pd_need_many">Alguns dels teus mods en necessiten d\'altres que no estan activats: %1$s. Probablement és per això.</string>
+    <string name="pd_need_on">Activa i juga</string>
     <string name="pd_light_start">Inici lleuger</string>
     <string name="pd_light_meta">S\'ha aturat dues vegades abans d\'estar a punt. Un inici lleuger fa servir només els mods bàsics i imatges més petites, només aquesta vegada. Després torna la teva llista de mods.</string>
     <string name="pd_light_mods_meta">L\'inici lleuger funciona, però amb els teus mods s\'ha tornat a aturar dues vegades. La llista de mods és massa per a aquest telèfon, o un dels mods espatlla el joc.</string>
