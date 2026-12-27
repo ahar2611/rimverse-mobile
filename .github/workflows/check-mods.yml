@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "old", script: slowstop, run: "52079694630", steps: "stop:818773962,stop:735106432", api: "35", slow: "1.5" }
-          - { part: "stop1", script: slowstop, run: "52155191213", steps: "stop:818773962,stop:735106432", api: "35", slow: "1.5" }
-          - { part: "steam1", script: slowstop, run: "52153631722", steps: "stop:818773962,stop:735106432", api: "35", slow: "1.5" }
+          - { part: "old", script: slowstop, run: "52079694630", steps: "open:818773962:0,open:818773962:0.1,open:818773962:0.3,open:818773962:1,stop:818773962", api: "35", slow: "1.5" }
+          - { part: "stop1", script: slowstop, run: "52155191213", steps: "open:818773962:0,open:818773962:0.1,open:818773962:0.3,open:818773962:1,stop:818773962", api: "35", slow: "1.5" }
+          - { part: "steam1", script: slowstop, run: "52153631722", steps: "open:818773962:0,open:818773962:0.1,open:818773962:0.3,open:818773962:1,stop:818773962", api: "35", slow: "1.5" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
-          if [ -n "${{ matrix.slow }}" ]; then nohup setsid python3 tools/screens/slowdns.py 5399 "${{ matrix.slow }}" > /tmp/slowdns.log 2>&1 < /dev/null & sleep 1; fi
+          if [ -n "${{ matrix.slow }}" ]; then echo 0 > /tmp/slow; nohup setsid python3 tools/screens/slowdns.py 5399 > /tmp/slowdns.log 2>&1 < /dev/null & sleep 1; fi
           sudo dnsmasq --cache-size=0 --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamcontent.com akamaihd.net gstatic.com www.google.com ${{ matrix.script == 'lpack' && 'github.com githubusercontent.com' || '' }}; do echo --server=/$h/127.0.0.53; done) --server=/steamserver.net/${{ matrix.slow && '127.0.0.1#5399' || '127.0.0.53' }}
       - name: Start it
         timeout-minutes: 4

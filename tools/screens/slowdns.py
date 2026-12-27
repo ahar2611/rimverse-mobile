@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""A slow name server: slowdns.py PORT SECONDS. Passes every question on to the machine's own one and holds the answer back."""
+"""A slow name server: slowdns.py PORT. Passes every question on to the machine's own one and holds the answer back,
+as many seconds as /tmp/slow says at that moment."""
 import socket, sys, threading, time
-port, wait = int(sys.argv[1]), float(sys.argv[2])
+port = int(sys.argv[1])
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 s.bind(("127.0.0.1", port))
 
@@ -15,7 +16,7 @@ def name(a, i):
 
 
 def fresh(a):
-    """The answer with a lifetime of 0 s, so that nobody keeps it."""
+    """The answer with a lifetime of one minute."""
     a, i = bytearray(a), 12
     for _ in range(int.from_bytes(a[4:6], "big")):
         i = name(a, i) + 4
@@ -23,13 +24,13 @@ def fresh(a):
         i = name(a, i)
         kind, size = int.from_bytes(a[i:i + 2], "big"), int.from_bytes(a[i + 8:i + 10], "big")
         if kind != 41:
-            a[i + 4:i + 8] = bytes(4)
+            a[i + 4:i + 8] = bytes((0, 0, 0, 60))
         i += 10 + size
     return bytes(a)
 
 
 def one(q, who):
-    began = time.time()
+    began, wait = time.time(), float(open("/tmp/slow").read() or 0)
     u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     u.settimeout(8)
     try:
