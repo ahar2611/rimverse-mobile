@@ -90,6 +90,9 @@
         <item quantity="other">%d сохранения отправлено в Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Синхронизировать сохранения со Steam Cloud</string>
+    <string name="pd_set_play_time">Считать время игры в Steam</string>
+    <string name="pd_set_play_time_meta">Друзья могут видеть, что вы играете</string>
+    <string name="pd_set_play_time_sign_in">Войдите в Steam, чтобы время считалось</string>
     <string name="pd_set_gog_sync">Синхронизировать сохранения с GOG</string>
     <string name="pd_set_backup">Резервная копия сохранений телефоном</string>
     <string name="pd_set_backup_meta">Сохранения и настройки попадают в резервную копию телефона, и новый телефон вернёт твои колонии. Без данных аккаунта.</string>

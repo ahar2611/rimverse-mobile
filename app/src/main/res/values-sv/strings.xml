@@ -632,6 +632,9 @@
         <item quantity="other">%d sparfiler skickade till Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synka sparfiler med Steam Cloud</string>
+    <string name="pd_set_play_time">Räkna speltid i Steam</string>
+    <string name="pd_set_play_time_meta">Vänner kan se att du spelar</string>
+    <string name="pd_set_play_time_sign_in">Logga in på Steam för att räkna den</string>
     <string name="pd_set_gog_sync">Synka sparfiler med GOG</string>
     <string name="pd_set_backup">Säkerhetskopiera sparfiler med telefonen</string>
     <string name="pd_set_backup_meta">Dina sparfiler och inställningar hamnar i telefonens säkerhetskopia, så att en ny telefon får tillbaka dina kolonier. Inga kontouppgifter.</string>

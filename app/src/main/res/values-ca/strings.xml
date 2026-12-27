@@ -632,6 +632,9 @@
         <item quantity="other">%d partides enviades a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronitza les partides amb Steam Cloud</string>
+    <string name="pd_set_play_time">Compta el temps de joc a Steam</string>
+    <string name="pd_set_play_time_meta">Els amics poden veure que estàs jugant</string>
+    <string name="pd_set_play_time_sign_in">Inicia la sessió a Steam per comptar-lo</string>
     <string name="pd_set_gog_sync">Sincronitza les partides amb GOG</string>
     <string name="pd_set_backup">Fes còpia de les partides amb el telèfon</string>
     <string name="pd_set_backup_meta">Les teves partides i la configuració van a la còpia de seguretat del telèfon, així un telèfon nou recupera les teves colònies. Sense dades del compte.</string>

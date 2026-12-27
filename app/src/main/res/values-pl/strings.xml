@@ -636,6 +636,9 @@
         <item quantity="other">%d zapisów wysłanych do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizuj zapisy ze Steam Cloud</string>
+    <string name="pd_set_play_time">Licz czas gry na Steam</string>
+    <string name="pd_set_play_time_meta">Znajomi mogą zobaczyć, że grasz</string>
+    <string name="pd_set_play_time_sign_in">Zaloguj się do Steam, aby go liczyć</string>
     <string name="pd_set_gog_sync">Synchronizuj zapisy z GOG</string>
     <string name="pd_set_backup">Twórz kopię zapisów z telefonem</string>
     <string name="pd_set_backup_meta">Twoje zapisy i ustawienia trafiają do kopii zapasowej telefonu, więc nowy telefon odzyska twoje kolonie. Bez danych konta.</string>

@@ -532,12 +532,9 @@ final class SettingsPage {
 
     private void addAccount(LinearLayout col) {
         LinearLayout g = PdUi.group(c);
-        LinearLayout[] steam = new LinearLayout[1];
-        steam[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
             if (!SteamAccount.isSignedIn(c)) {
-                // Sign in only (the game is already here): it keeps saves in step with Steam Cloud.
-                host.startActivity(new android.content.Intent(host, WelcomeActivity.class)
-                        .putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
+                signInToSteam();
                 return;
             }
             String name = SteamAccount.accountName(c);
@@ -545,11 +542,11 @@ final class SettingsPage {
                     .message(name == null ? null : c.getString(R.string.pd_set_sign_out_meta, name))
                     .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
                         SteamAccount.signOut(c);
-                        PdUi.setValue(steam[0], steamLabel());
+                        SteamPlay.setSwitchedOn(c, false);
+                        host.showPageKeepingScroll();
                     })
                     .show();
-        });
-        PdUi.addRow(g, steam[0]);
+        }));
         // Only for those who came with GOG: it keeps the download going and brings expansions bought later.
         // It also stays when GOG ended the sign-in while saves were kept in sync: this is where to sign in again.
         if (GogAuth.isSignedIn() || CloudSync.gogSwitchedOn()) {
@@ -581,6 +578,20 @@ final class SettingsPage {
         LinearLayout cr = PdUi.row(c, c.getString(R.string.pd_set_cloud_sync), null, cloud);
         cr.setOnClickListener(v -> cloud.toggle());
         PdUi.addRow(g, cr);
+        // Hours in Steam, like on the PC (SteamPlay). Off at first: Steam tells friends too, as their status allows.
+        // Only with a Steam sign-in, or while it is on: then this is where to sign in again.
+        if (SteamAccount.isSignedIn(c) || SteamPlay.switchedOn(c)) {
+            MaterialSwitch hours = PdUi.toggle(c, SteamPlay.switchedOn(c));
+            LinearLayout hr = PdUi.row(c, c.getString(R.string.pd_set_play_time), playTimeLine(), hours);
+            hours.setOnCheckedChangeListener((b, on) -> {
+                SteamPlay.setSwitchedOn(c, on);
+                TextView sub = hr.findViewWithTag("subtitle");
+                if (sub != null) sub.setText(playTimeLine());
+                if (on && SteamPlay.needsSignIn(c)) signInToSteam();
+            });
+            hr.setOnClickListener(v -> hours.toggle());
+            PdUi.addRow(g, hr);
+        }
         // The phone's own backup (Google account, and moving to a new phone): saves and settings only.
         MaterialSwitch backup = PdUi.toggle(c, BackupSwitch.switchedOn(c));
         LinearLayout bkr = PdUi.row(c, c.getString(R.string.pd_set_backup), BackupSwitch.line(c), backup);
@@ -954,6 +965,16 @@ final class SettingsPage {
             case LauncherPreferences.HUD_FULL: return c.getString(R.string.pd_set_hud_full);
             default: return c.getString(R.string.pd_set_hud_off);
         }
+    }
+
+    /** Sign in only (the game is already here): for saves in step with Steam Cloud, and hours in Steam. */
+    private void signInToSteam() {
+        host.startActivity(new android.content.Intent(host, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
+    }
+
+    /** What the switch for hours in Steam says below its name: what is missing, or who may see it. */
+    private String playTimeLine() {
+        return c.getString(SteamPlay.needsSignIn(c) ? R.string.pd_set_play_time_sign_in : R.string.pd_set_play_time_meta);
     }
 
     private String steamLabel() {

@@ -632,6 +632,9 @@
         <item quantity="other">%d gemte spil sendt til Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser gemte spil med Steam Cloud</string>
+    <string name="pd_set_play_time">Tæl spilletid i Steam</string>
+    <string name="pd_set_play_time_meta">Venner kan muligvis se, at du spiller</string>
+    <string name="pd_set_play_time_sign_in">Log ind på Steam for at tælle den</string>
     <string name="pd_set_gog_sync">Synkroniser gemte spil med GOG</string>
     <string name="pd_set_backup">Sikkerhedskopiér gemte spil med telefonen</string>
     <string name="pd_set_backup_meta">Dine gemte spil og indstillinger kommer med i telefonens sikkerhedskopi, så en ny telefon får dine kolonier tilbage. Ingen kontooplysninger.</string>

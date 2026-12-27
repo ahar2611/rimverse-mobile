@@ -739,6 +739,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         super.onCreate(savedInstanceState);
         current = this;
         com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
+        com.rimdroid.premium.SteamPlay.follow(this);
         try {
             System.loadLibrary("clrhost");
             clrHostReady = true;

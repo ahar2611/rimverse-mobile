@@ -38,6 +38,9 @@ public final class StartMark {
         } catch (IOException e) { android.util.Log.w("RimDroid", "marking the start as done: " + e.getClass().getSimpleName()); }   // then only the time counts against this start
     }
 
+    /** In the game's process: the start is over, one way or the other. */
+    static boolean done() { return done; }
+
     static boolean reached(Context c) { return file(c).isFile() && !failed(c).isFile(); }
 
     /** From the game, just before it closes itself: its loading ended in this error ("" when it didn't say one). */

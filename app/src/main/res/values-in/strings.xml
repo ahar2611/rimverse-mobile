@@ -659,6 +659,9 @@
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sinkronkan simpanan dengan Steam Cloud</string>
+    <string name="pd_set_play_time">Hitung waktu bermain di Steam</string>
+    <string name="pd_set_play_time_meta">Teman mungkin melihat kamu sedang bermain</string>
+    <string name="pd_set_play_time_sign_in">Masuk ke Steam agar terhitung</string>
     <string name="pd_set_gog_sync">Sinkronkan simpanan dengan GOG</string>
     <string name="pd_set_backup">Cadangkan simpanan bersama ponselmu</string>
     <string name="pd_set_backup_meta">Simpanan dan setelanmu ikut dalam cadangan ponsel, jadi kolonimu kembali di ponsel baru. Tanpa data akun.</string>
