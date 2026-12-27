@@ -151,7 +151,7 @@ final class PresetLine {
         return host.getString(r.change == Change.ORDER ? R.string.pd_mp_order : R.string.pd_mp_changed);
     }
 
-    /** The end of the line in amber, when something waits to be saved. */
+    /** The end of the line in the theme's colour, when something waits to be saved. */
     private static CharSequence tinted(String all, String part) {
         int at = part == null ? -1 : all.lastIndexOf(part);
         if (at < 0) return all;
@@ -195,7 +195,7 @@ final class PresetLine {
             sheet[0].dismiss();
             saveNew();
         }));
-        add.setLayoutParams(new LinearLayout.LayoutParams(-1, PdUi.dp(host, 52)));
+        add.setMinHeight(PdUi.dp(host, 52));   // the sheet gives its last line only the height it asks for
         sheet[0] = sheet(R.string.pd_mp_title).message(host.getString(R.string.pd_mp_meta)).content(rows).footer(add);
         sheet[0].show();
     }
