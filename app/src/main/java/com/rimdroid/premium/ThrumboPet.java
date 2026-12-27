@@ -131,7 +131,7 @@ final class ThrumboPet {
     static List<News> news(Context c, HomeModel m) {
         List<News> out = new ArrayList<>();
         if (m != null && m.instance != null && CloudSync.isOn(c) && CloudSync.lastSync(m.instance) > 0)
-            out.add(new News(SYNC, c.getString(R.string.pd_th_news_sync)));
+            out.add(new News(SYNC, c.getString(CloudSync.gog(c) ? R.string.pd_th_news_sync_gog : R.string.pd_th_news_sync)));
         if (AppUpdate.switchedOn() && AppUpdate.known() != null)
             out.add(new News(UPDATE, c.getString(R.string.pd_th_news_update)));
         DiscordNews.Post post = DiscordNews.latest(c);
