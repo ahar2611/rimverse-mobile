@@ -109,8 +109,8 @@ class Presets(History):
         self.top(); self.shot("4-line"); self.now("4 saved"); self.fact("4: file %s" % self.sets())
 
         self.fact("== to Main without a question, and Undo")
-        self.open("5"); self.shot("5-sheet"); self.press("5", "Main"); self.shot("5-switched"); self.now("5 Main")
-        self.press("5", "Undo"); time.sleep(2); self.now("5 undone")
+        self.open("5"); self.shot("5-sheet"); self.press("5", "Main"); self.press("5", "Undo"); time.sleep(2); self.now("5 undone")
+        self.fact("5: file %s" % self.sets())
 
         self.fact("== with changes: Don't save, then Save")
         self.flip("6", "Moss Lamps"); self.open("6"); self.press("6", "Main"); time.sleep(1); self.shot("6-asks")
@@ -181,8 +181,7 @@ class Presets(History):
         self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
         self.open("5"); self.more("5", "Medieval run 2"); self.press("5", "Delete mod preset"); time.sleep(1); self.shot("5-delete")
         self.press("5", "Delete"); time.sleep(2); self.top(); self.shot("5-unsaved"); self.now("5 deleted"); self.fact("5: file %s" % self.sets())
-        self.open("5"); self.shot("5-unsaved-sheet"); self.press("5", "Main"); time.sleep(2); self.now("5 Main")
-        self.press("5", "Undo"); time.sleep(2); self.now("5 undone")
+        self.open("5"); self.shot("5-unsaved-sheet"); self.press("5", "Main"); self.press("5", "Undo"); time.sleep(2); self.now("5 undone")
         self.crashes("5")
 
         self.fact("== folders stay as they are")
@@ -196,7 +195,7 @@ class Presets(History):
     def search(self, tag):
         """The line steps aside while something is typed (the field is there from a longer list on)."""
         self.stop()
-        self.files({"Mods/Setmore%d/About/About.xml" % n: about("Extra number %d" % n, "check.more%d" % n) for n in range(9)})
+        self.files({"Mods/Setmore%d/About/About.xml" % n: about("Extra number %d" % n, "check.more%d" % n) for n in range(16)})
         self.page(tag + "-long"); self.shot(tag + "-long")
         f = [n for n in self.full() if n.get("class") == "android.widget.EditText"]
         if not f:
