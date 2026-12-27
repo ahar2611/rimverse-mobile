@@ -636,7 +636,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Steam クラウドとセーブを同期</string>
     <string name="pd_set_play_time">Steam にプレイ時間を記録</string>
-    <string name="pd_set_play_time_meta">プレイ中だとフレンドに表示されることがあります</string>
+    <string name="pd_set_play_time_meta">PCでオフライン表示にしていても、フレンドにはオンラインでプレイ中と表示されます</string>
     <string name="pd_set_play_time_sign_in">記録するには Steam にサインインしてください</string>
     <string name="pd_set_gog_sync">GOG とセーブを同期</string>
     <string name="pd_set_backup">スマホのバックアップにセーブを含める</string>
@@ -1314,6 +1314,9 @@
     <string name="pd_load_title">ゲームの読み込みを最後まで終えられませんでした</string>
     <string name="pd_load_meta">おそらく、どれかの Mod にゲームが先に進めないエラーがあります。一度だけ基本の Mod のみで起動してください。そのあと自分の Mod リストに戻ります。</string>
     <string name="pd_load_core_meta">自分の Mod はどれもオンではなかったので、ゲーム本体のファイルが壊れているかもしれません。ゲームを再インストールすると直ることがあります。</string>
+    <string name="pd_need_one">%1$s には %2$s が必要ですが、オンになっていません。おそらくそれが原因です。</string>
+    <string name="pd_need_many">オンになっていない Mod を必要とする Mod があります: %1$s。おそらくそれが原因です。</string>
+    <string name="pd_need_on">オンにしてプレイ</string>
     <string name="pd_light_start">軽く起動する</string>
     <string name="pd_light_meta">準備ができる前に 2 回止まりました。軽い起動では、今回だけ基本の Mod と小さめの画像だけを使います。そのあと自分の Mod リストに戻ります。</string>
     <string name="pd_light_mods_meta">軽い起動はできますが、自分の Mod ではまた 2 回止まりました。Mod リストがこのスマホには重すぎるか、どれかの Mod がゲームを壊しています。</string>
@@ -1599,6 +1602,26 @@
     <string name="pd_s_version">バージョン %1$s</string>
     <string name="pd_s_version_old">%1$s 向けです。%2$s 向けの ZIP からもう一度追加してください</string>
     <string name="pd_mm_meta">セーブの Mod リストでオンになりました。ここに入るまでゲームはそれらを飛ばします。</string>
+    <string name="pd_mp_title">Mod プリセット</string>
+    <string name="pd_mp_meta">オンになっている Mod と拡張版、その順番を覚えます。フォルダーはそのままです。</string>
+    <string name="pd_mp_one">Mod プリセット</string>
+    <string name="pd_mp_changed">変更あり</string>
+    <string name="pd_mp_order">順番の変更あり</string>
+    <string name="pd_mp_unsaved">未保存</string>
+    <string name="pd_mp_save_new">新しい Mod プリセットとして保存</string>
+    <string name="pd_mp_new">新しい Mod プリセット</string>
+    <string name="pd_mp_rename">Mod プリセットの名前を変更</string>
+    <string name="pd_mp_name_hint">Mod プリセットの名前</string>
+    <string name="pd_mp_name_meta">今オンになっている Mod を、その順番のまま保存します。</string>
+    <string name="pd_mp_default">Mod プリセット %1$d</string>
+    <string name="pd_mp_ask">「%1$s」に変更を保存しますか?</string>
+    <string name="pd_mp_ask_meta">保存したあとで、Mod またはその順番が変わりました。</string>
+    <string name="pd_mp_dont_save">保存しない</string>
+    <string name="pd_mp_switched">「%1$s」に切り替えました</string>
+    <string name="pd_mp_delete">Mod プリセットを削除</string>
+    <string name="pd_mp_delete_title">「%1$s」を削除しますか?</string>
+    <string name="pd_mp_delete_meta">消えるのは Mod プリセットだけです。Mod はそのまま残ります。</string>
+    <string name="pd_mp_missing_meta">この Mod プリセットではオンになっています。ここに入るまでゲームはそれらを飛ばします。</string>
     <string name="pd_mm_more">%1$s ほか\u00A0%2$d\u00A0個</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">

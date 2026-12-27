@@ -642,7 +642,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizuj zapisy ze Steam Cloud</string>
     <string name="pd_set_play_time">Licz czas gry na Steam</string>
-    <string name="pd_set_play_time_meta">Znajomi mogą zobaczyć, że grasz</string>
+    <string name="pd_set_play_time_meta">Znajomi widzą, że jesteś online i grasz, nawet jeśli na PC masz status „niewidoczny”</string>
     <string name="pd_set_play_time_sign_in">Zaloguj się do Steam, aby go liczyć</string>
     <string name="pd_set_gog_sync">Synchronizuj zapisy z GOG</string>
     <string name="pd_set_backup">Twórz kopię zapisów z telefonem</string>
@@ -1395,6 +1395,9 @@
     <string name="pd_load_title">Gra nie zdołała wczytać się do końca</string>
     <string name="pd_load_meta">Prawdopodobnie jeden z twoich modów ma błąd, którego gra nie potrafi ominąć. Uruchom raz tylko z podstawowymi modami. Potem wraca twoja lista modów.</string>
     <string name="pd_load_core_meta">Żaden z twoich modów nie był włączony, więc któryś plik samej gry może być uszkodzony. Ponowna instalacja gry może to naprawić.</string>
+    <string name="pd_need_one">%1$s wymaga %2$s, a ten mod nie jest włączony. Prawdopodobnie to przez to.</string>
+    <string name="pd_need_many">Niektóre z twoich modów wymagają innych, które nie są włączone: %1$s. Prawdopodobnie to przez to.</string>
+    <string name="pd_need_on">Włącz i graj</string>
     <string name="pd_light_start">Lekki start</string>
     <string name="pd_light_meta">Gra zatrzymała się dwa razy, zanim była gotowa. Lekki start używa tylko podstawowych modów i mniejszych obrazków, tylko ten jeden raz. Potem wraca twoja lista modów.</string>
     <string name="pd_light_mods_meta">Lekki start działa, ale z twoimi modami gra znów zatrzymała się dwa razy. Lista modów to za dużo dla tego telefonu albo któryś mod psuje grę.</string>
@@ -1716,6 +1719,26 @@
     <string name="pd_s_version">Wersja %1$s</string>
     <string name="pd_s_version_old">Do %1$s. Dodaj go ponownie z pliku ZIP dla %2$s</string>
     <string name="pd_mm_meta">Lista modów z zapisu je włączyła. Gra je pomija, dopóki ich tu nie będzie.</string>
+    <string name="pd_mp_title">Profile modów</string>
+    <string name="pd_mp_meta">Każdy pamięta, które mody i dodatki są włączone, oraz ich kolejność. Twoje foldery zostają bez zmian.</string>
+    <string name="pd_mp_one">Profil modów</string>
+    <string name="pd_mp_changed">zmieniony</string>
+    <string name="pd_mp_order">zmieniona kolejność</string>
+    <string name="pd_mp_unsaved">Nie zapisano</string>
+    <string name="pd_mp_save_new">Zapisz jako nowy profil modów</string>
+    <string name="pd_mp_new">Nowy profil modów</string>
+    <string name="pd_mp_rename">Zmień nazwę profilu modów</string>
+    <string name="pd_mp_name_hint">Nazwa profilu modów</string>
+    <string name="pd_mp_name_meta">Zapisuje mody, które są teraz włączone, w ich kolejności.</string>
+    <string name="pd_mp_default">Profil modów %1$d</string>
+    <string name="pd_mp_ask">Zapisać zmiany w „%1$s”?</string>
+    <string name="pd_mp_ask_meta">Jego mody lub ich kolejność zmieniły się od ostatniego zapisu.</string>
+    <string name="pd_mp_dont_save">Nie zapisuj</string>
+    <string name="pd_mp_switched">Przełączono na „%1$s”</string>
+    <string name="pd_mp_delete">Usuń profil modów</string>
+    <string name="pd_mp_delete_title">Usunąć „%1$s”?</string>
+    <string name="pd_mp_delete_meta">Zniknie tylko profil. Twoje mody zostają bez zmian.</string>
+    <string name="pd_mp_missing_meta">Ten profil modów ma je włączone. Gra je pomija, dopóki ich tu nie będzie.</string>
     <string name="pd_mm_more">%1$s i jeszcze\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">

@@ -19,8 +19,10 @@ import java.util.concurrent.CompletableFuture;
 import in.dragonbra.javasteam.base.ClientMsgProtobuf;
 import in.dragonbra.javasteam.enums.EMsg;
 import in.dragonbra.javasteam.enums.EOSType;
+import in.dragonbra.javasteam.enums.EPersonaState;
 import in.dragonbra.javasteam.enums.EResult;
 import in.dragonbra.javasteam.protobufs.steamclient.SteammessagesClientserver.CMsgClientGamesPlayed;
+import in.dragonbra.javasteam.protobufs.steamclient.SteammessagesClientserverFriends.CMsgClientChangeStatus;
 import in.dragonbra.javasteam.steam.handlers.steamapps.SteamApps;
 import in.dragonbra.javasteam.steam.handlers.steamapps.callback.AppOwnershipTicketCallback;
 import in.dragonbra.javasteam.steam.handlers.steamuser.LogOnDetails;
@@ -35,8 +37,11 @@ import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
 
 /**
  * Tells Steam that RimWorld is being played, for as long as the game's screen holds on to it ({@link SteamPlay}).
- * It runs in a process of its own (":steam"). What to do when is {@link PlayTime}'s business. Whether the player's
- * friends see them is up to their own Steam status: nothing here changes it.
+ * It runs in a process of its own (":steam"). What to do when is {@link PlayTime}'s business.
+ *
+ * <p>Meanwhile the player's friends see them online and in RimWorld, as from a PC. A sign-on alone counts the hours
+ * but looks offline. Steam shows whoever is online on any device, so this can also show somebody who set their PC to
+ * invisible: the switch in Settings says so.
  */
 public final class SteamPlayService extends Service {
     private static final String TAG = "RimDroid/SteamPlay";
@@ -129,8 +134,9 @@ public final class SteamPlayService extends Service {
                     connect();
                     break;
                 case TELL:
+                    show(true);
                     tell(true);
-                    Log.i(TAG, "Steam counts from here");
+                    Log.i(TAG, "Steam counts from here, and friends see it");
                     break;
                 case HANG_UP:
                     drop();
@@ -160,7 +166,10 @@ public final class SteamPlayService extends Service {
             manager.subscribe(LoggedOnCallback.class, cb -> { if (client == me) signedOn(cb.getResult()); });
             manager.subscribe(PlayingSessionStateCallback.class, cb -> {
                 if (client != me) return;
-                if (cb.isPlayingBlocked()) Log.i(TAG, "another device plays: nothing is counted here");
+                if (cb.isPlayingBlocked()) {
+                    Log.i(TAG, "another device plays: nothing is counted here");
+                    if (plan.told()) show(false);   // what friends see is that device's business now
+                }
                 plan.playing(now(), cb.isPlayingBlocked());
             });
             manager.subscribe(LoggedOffCallback.class, cb -> { if (client == me) signedOff(cb.getResult()); });
@@ -212,6 +221,17 @@ public final class SteamPlayService extends Service {
             else plan.lost(now());
         }
 
+        /**
+         * Friends see the player online, or this phone doesn't count for that. It isn't marked as the player's own
+         * choice of a status (as the library's setPersonaState does), because they never picked one here.
+         */
+        private void show(boolean online) {
+            ClientMsgProtobuf<CMsgClientChangeStatus.Builder> m =
+                    new ClientMsgProtobuf<>(CMsgClientChangeStatus.class, EMsg.ClientChangeStatus);
+            m.getBody().setPersonaState((online ? EPersonaState.Online : EPersonaState.Offline).code());
+            client.send(m);
+        }
+
         /** RimWorld is being played, or nothing is. */
         private void tell(boolean playing) {
             ClientMsgProtobuf<CMsgClientGamesPlayed.Builder> m =
@@ -228,7 +248,10 @@ public final class SteamPlayService extends Service {
             if (me == null) return;
             try {
                 boolean told = plan.told();
-                if (told) tell(false);
+                if (told) {
+                    tell(false);
+                    show(false);
+                }
                 SteamUser user = me.getHandler(SteamUser.class);
                 if (user != null && me.isConnected()) user.logOff();
                 long until = now() + GOODBYE_MS;

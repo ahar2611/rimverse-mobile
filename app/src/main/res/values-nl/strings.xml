@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Opslagen synchroniseren met Steam Cloud</string>
     <string name="pd_set_play_time">Speeltijd meetellen in Steam</string>
-    <string name="pd_set_play_time_meta">Vrienden kunnen misschien zien dat je speelt</string>
+    <string name="pd_set_play_time_meta">Vrienden zien je online en in het spel, ook als je op je pc onzichtbaar bent</string>
     <string name="pd_set_play_time_sign_in">Log in bij Steam om die mee te tellen</string>
     <string name="pd_set_gog_sync">Opslagen synchroniseren met GOG</string>
     <string name="pd_set_backup">Opslagen back-uppen met je telefoon</string>
@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Het laden van het spel is niet gelukt</string>
     <string name="pd_load_meta">Een van je mods heeft waarschijnlijk een fout waar het spel niet voorbij komt. Start één keer met alleen de kernmods. Daarna komt je eigen modlijst terug.</string>
     <string name="pd_load_core_meta">Geen van je mods stond aan, dus misschien is een bestand van het spel zelf beschadigd. Het spel opnieuw installeren kan dat oplossen.</string>
+    <string name="pd_need_one">%1$s heeft %2$s nodig, maar die staat niet aan. Waarschijnlijk komt het daardoor.</string>
+    <string name="pd_need_many">Sommige van je mods hebben andere nodig die niet aan staan: %1$s. Waarschijnlijk komt het daardoor.</string>
+    <string name="pd_need_on">Aanzetten en spelen</string>
     <string name="pd_light_start">Licht starten</string>
     <string name="pd_light_meta">Het stopte twee keer voordat het klaar was. Een lichte start gebruikt alleen de kernmods en kleinere afbeeldingen, alleen deze ene keer. Daarna komt je eigen modlijst terug.</string>
     <string name="pd_light_mods_meta">Een lichte start werkt, maar met je eigen mods stopte het weer twee keer. De modlijst is te veel voor deze telefoon, of een van de mods maakt het spel kapot.</string>
@@ -1638,6 +1641,26 @@
     <string name="pd_s_version">Versie %1$s</string>
     <string name="pd_s_version_old">Gemaakt voor %1$s. Voeg hem opnieuw toe uit een ZIP voor %2$s</string>
     <string name="pd_mm_meta">De modlijst van een opslag heeft ze aangezet. Het spel slaat ze over tot ze hier zijn.</string>
+    <string name="pd_mp_title">Mod-voorinstellingen</string>
+    <string name="pd_mp_meta">Elke onthoudt welke mods en uitbreidingen aan staan, en hun volgorde. Je mappen blijven zoals ze zijn.</string>
+    <string name="pd_mp_one">Mod-voorinstelling</string>
+    <string name="pd_mp_changed">gewijzigd</string>
+    <string name="pd_mp_order">volgorde gewijzigd</string>
+    <string name="pd_mp_unsaved">Niet opgeslagen</string>
+    <string name="pd_mp_save_new">Opslaan als nieuwe mod-voorinstelling</string>
+    <string name="pd_mp_new">Nieuwe mod-voorinstelling</string>
+    <string name="pd_mp_rename">Naam van mod-voorinstelling wijzigen</string>
+    <string name="pd_mp_name_hint">Naam van de mod-voorinstelling</string>
+    <string name="pd_mp_name_meta">Hij bewaart de mods die nu aan staan, in hun volgorde.</string>
+    <string name="pd_mp_default">Mod-voorinstelling %1$d</string>
+    <string name="pd_mp_ask">Wijzigingen opslaan in ‘%1$s’?</string>
+    <string name="pd_mp_ask_meta">De mods of hun volgorde zijn veranderd sinds je hem opsloeg.</string>
+    <string name="pd_mp_dont_save">Niet opslaan</string>
+    <string name="pd_mp_switched">Overgeschakeld naar ‘%1$s’</string>
+    <string name="pd_mp_delete">Mod-voorinstelling verwijderen</string>
+    <string name="pd_mp_delete_title">‘%1$s’ verwijderen?</string>
+    <string name="pd_mp_delete_meta">Alleen de voorinstelling verdwijnt. Je mods blijven zoals ze zijn.</string>
+    <string name="pd_mp_missing_meta">Deze mod-voorinstelling heeft ze aan staan. Het spel slaat ze over tot ze hier zijn.</string>
     <string name="pd_mm_more">%1$s en nog\u00A0%2$d</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
