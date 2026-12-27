@@ -109,6 +109,24 @@ public class PremiumActivity extends AppCompatActivity {
         HomeBackground.applyAccent(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);
+        // CHECK ONLY, never merged: says what is attached, through the bridge and back.
+        if (new File(getFilesDir(), "devices-test.txt").isFile()) {
+            android.hardware.input.InputManager im = getSystemService(android.hardware.input.InputManager.class);
+            Runnable say = () -> {
+                for (int id : android.view.InputDevice.getDeviceIds()) {
+                    android.view.InputDevice d = android.view.InputDevice.getDevice(id);
+                    if (d != null) android.util.Log.i("RimDroid/Attached", "has " + d.getName() + " | id " + id + " | sources " + Integer.toHexString(d.getSources())
+                            + " | keyboard " + d.getKeyboardType() + " | external " + d.isExternal() + " | " + d.getVendorId() + ":" + d.getProductId());
+                }
+                android.util.Log.i("RimDroid/Attached", "= " + com.rimdroid.ClrActivity.bridgeCheck());
+            };
+            im.registerInputDeviceListener(new android.hardware.input.InputManager.InputDeviceListener() {
+                @Override public void onInputDeviceAdded(int id) { say.run(); }
+                @Override public void onInputDeviceRemoved(int id) { say.run(); }
+                @Override public void onInputDeviceChanged(int id) { say.run(); }
+            }, null);
+            say.run();
+        }
         planet = PlanetMotion.attach(findViewById(R.id.pd_root), findViewById(R.id.pd_hero));
         frost = attachFrost();
         GlassLook.inflated(this);

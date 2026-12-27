@@ -92,6 +92,17 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private static native void nativeSetCover(int bits);
     private static native void nativeSetRinger(int mode);
     private static native void nativeSetInputDevices(int bits);
+    private static native int nativeCheckInputDevices();
+    /** CHECK ONLY, never merged. */
+    public static String bridgeCheck() {
+        int now = com.rimdroid.input.AttachedDevices.now();
+        try {
+            System.loadLibrary("clrhost");
+            int before = nativeCheckInputDevices();
+            nativeSetInputDevices(now);
+            return now + " bridge " + nativeCheckInputDevices() + " before " + before;
+        } catch (Throwable t) { return now + " no bridge: " + t; }
+    }
     private static native void nativeSetAnimatorScale(int x100);
     /** Colonists and map size the mod last reported (rd_clr_set_colony_info), -1 when unknown. */
     private static native void nativeGetColonyInfo(int[] out);

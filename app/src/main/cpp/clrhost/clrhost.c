@@ -534,6 +534,11 @@ __attribute__((visibility("default"))) int rd_clr_get_input_devices(void) {
     return v;
 }
 
+JNIEXPORT jint JNICALL Java_com_rimdroid_ClrActivity_nativeCheckInputDevices(JNIEnv* env, jclass clazz) {
+    (void)env; (void)clazz;
+    return rd_clr_get_input_devices();
+}
+
 JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeSetInputDevices(JNIEnv* env, jclass clazz, jint bits) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_bridge_lock);
