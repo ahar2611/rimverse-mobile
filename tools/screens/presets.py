@@ -109,7 +109,7 @@ class Presets(History):
         self.top(); self.shot("4-line"); self.now("4 saved"); self.fact("4: file %s" % self.sets())
 
         self.fact("== to Main without a question, and Undo")
-        self.open("5"); self.shot("5-sheet"); self.press("5", "Main"); self.press("5", "Undo"); time.sleep(2); self.now("5 undone")
+        self.open("5"); self.shot("5-sheet"); self.press("5", "Main"); self.press("5", "↶  Undo"); time.sleep(2); self.now("5 undone")
         self.fact("5: file %s" % self.sets())
 
         self.fact("== with changes: Don't save, then Save")
@@ -181,7 +181,7 @@ class Presets(History):
         self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
         self.open("5"); self.more("5", "Medieval run 2"); self.press("5", "Delete mod preset"); time.sleep(1); self.shot("5-delete")
         self.press("5", "Delete"); time.sleep(2); self.top(); self.shot("5-unsaved"); self.now("5 deleted"); self.fact("5: file %s" % self.sets())
-        self.open("5"); self.shot("5-unsaved-sheet"); self.press("5", "Main"); self.press("5", "Undo"); time.sleep(2); self.now("5 undone")
+        self.open("5"); self.shot("5-unsaved-sheet"); self.press("5", "Main"); self.press("5", "↶  Undo"); time.sleep(2); self.now("5 undone")
         self.crashes("5")
 
         self.fact("== folders stay as they are")
