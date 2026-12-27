@@ -1011,6 +1011,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // happens when Java loads it. Loaded by .NET alone it crashed on the first hash (null JavaVM).
             System.loadLibrary("System.Security.Cryptography.Native.Android");
             DotnetEngine.setGpuBc(getIntent().getIntExtra(DotnetEngine.EXTRA_GPU_BC, -1));
+            DotnetEngine.testGpu = com.rimdroid.BuildConfig.TEST_APP && (" " + com.rimdroid.premium.TestRun.env(getIntent(), gi.settings().getEnvVars()) + " ").contains(" RIMVERSE_CHIP_PRESSES=1 ");
             List<String[]> props = DotnetEngine.propertiesFor(this, gi);
             String[] keys = new String[props.size()], values = new String[props.size()];
             for (int i = 0; i < props.size(); i++) { keys[i] = props.get(i)[0]; values[i] = props.get(i)[1]; }

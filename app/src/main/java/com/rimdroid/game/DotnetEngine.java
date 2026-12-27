@@ -65,6 +65,9 @@ public final class DotnetEngine {
         return r.contains("mali") || r.contains("immortalis") || r.contains("powervr");
     }
 
+    /** Test builds: the GPU does it anyway (RIMVERSE_CHIP_PRESSES=1), to see what the change is worth. */
+    public static volatile boolean testGpu;
+
     /**
      * Who compresses the pictures of new mods: the GPU, or the CPU. The engine hands them all to the
      * GPU at once, in jobs of up to 65,536 blocks (a million points). Qualcomm's driver ends a job after
@@ -168,7 +171,7 @@ public final class DotnetEngine {
         int gameCount = 0;
         long from = android.os.SystemClock.uptimeMillis();
         long apk = apkStamp(context);
-        boolean converted = bcConversion(gi), gpuEncoder = gpuCompresses(converted, com.rimdroid.premium.DeviceClass.get(context));
+        boolean converted = bcConversion(gi), gpuEncoder = !converted && testGpu || gpuCompresses(converted, com.rimdroid.premium.DeviceClass.get(context));
         CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
                 apk == 0 ? null : "1 " + apk + " bc" + converted + " gpu" + gpuEncoder, CheckedFiles.DISK);
         patchGame(game, checked, gpuEncoder);
