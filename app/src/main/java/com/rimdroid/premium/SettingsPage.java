@@ -579,7 +579,7 @@ final class SettingsPage {
         LinearLayout cr = PdUi.row(c, c.getString(R.string.pd_set_cloud_sync), null, cloud);
         cr.setOnClickListener(v -> cloud.toggle());
         PdUi.addRow(g, cr);
-        // Hours in Steam, like on the PC (SteamPlay). Off at first: Steam tells friends too, as their status allows.
+        // Hours in Steam, like on the PC (SteamPlay). Off at first: friends see the player online and in RimWorld too.
         // Only with a Steam sign-in, or while it is on: then this is where to sign in again.
         if (SteamAccount.isSignedIn(c) || SteamPlay.switchedOn(c)) {
             MaterialSwitch hours = PdUi.toggle(c, SteamPlay.switchedOn(c));

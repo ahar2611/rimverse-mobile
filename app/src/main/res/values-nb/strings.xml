@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser lagrede spill med Steam Cloud</string>
     <string name="pd_set_play_time">Tell spilletid i Steam</string>
-    <string name="pd_set_play_time_meta">Venner kan kanskje se at du spiller</string>
+    <string name="pd_set_play_time_meta">Venner ser deg pålogget og i spill, også når du er usynlig på PC-en</string>
     <string name="pd_set_play_time_sign_in">Logg inn på Steam for å telle den</string>
     <string name="pd_set_gog_sync">Synkroniser lagrede spill med GOG</string>
     <string name="pd_set_backup">Sikkerhetskopier lagrede spill med telefonen</string>
@@ -1341,6 +1341,9 @@
     <string name="pd_load_title">Spillet klarte ikke å laste ferdig</string>
     <string name="pd_load_meta">En av modene dine har sannsynligvis en feil som spillet ikke kommer forbi. Start én gang med bare kjernemoder. Din egen modliste kommer tilbake etterpå.</string>
     <string name="pd_load_core_meta">Ingen av modene dine var på, så en av spillets egne filer kan være skadet. Å installere spillet på nytt kan ordne det.</string>
+    <string name="pd_need_one">%1$s trenger %2$s, som ikke er på. Det er sannsynligvis derfor.</string>
+    <string name="pd_need_many">Noen av modene dine trenger andre som ikke er på: %1$s. Det er sannsynligvis derfor.</string>
+    <string name="pd_need_on">Slå på og spill</string>
     <string name="pd_light_start">Start det lett</string>
     <string name="pd_light_meta">Det stoppet to ganger før det var klart. En lett start bruker bare kjernemoder og mindre bilder, bare denne ene gangen. Din egen modliste kommer tilbake etterpå.</string>
     <string name="pd_light_mods_meta">En lett start fungerer, men med dine egne moder stoppet det to ganger igjen. Modlisten er for mye for denne telefonen, eller en av modene ødelegger spillet.</string>
@@ -1638,6 +1641,26 @@
     <string name="pd_s_version">Versjon %1$s</string>
     <string name="pd_s_version_old">Laget for %1$s. Legg den til igjen fra en ZIP for %2$s</string>
     <string name="pd_mm_meta">Modlisten i et lagret spill slo dem på. Spillet hopper over dem til de er her.</string>
+    <string name="pd_mp_title">Mod-forhåndsvalg</string>
+    <string name="pd_mp_meta">Hvert av dem husker hvilke moder og utvidelser som er på, og rekkefølgen. Mappene dine blir som de er.</string>
+    <string name="pd_mp_one">Mod-forhåndsvalg</string>
+    <string name="pd_mp_changed">endret</string>
+    <string name="pd_mp_order">rekkefølge endret</string>
+    <string name="pd_mp_unsaved">Ikke lagret</string>
+    <string name="pd_mp_save_new">Lagre som nytt mod-forhåndsvalg</string>
+    <string name="pd_mp_new">Nytt mod-forhåndsvalg</string>
+    <string name="pd_mp_rename">Gi mod-forhåndsvalget nytt navn</string>
+    <string name="pd_mp_name_hint">Navn på mod-forhåndsvalg</string>
+    <string name="pd_mp_name_meta">Det lagrer modene som er på nå, i rekkefølgen sin.</string>
+    <string name="pd_mp_default">Mod-forhåndsvalg %1$d</string>
+    <string name="pd_mp_ask">Lagre endringene i «%1$s»?</string>
+    <string name="pd_mp_ask_meta">Modene eller rekkefølgen er endret siden du lagret det.</string>
+    <string name="pd_mp_dont_save">Ikke lagre</string>
+    <string name="pd_mp_switched">Byttet til «%1$s»</string>
+    <string name="pd_mp_delete">Slett mod-forhåndsvalget</string>
+    <string name="pd_mp_delete_title">Slette «%1$s»?</string>
+    <string name="pd_mp_delete_meta">Bare forhåndsvalget slettes. Modene dine blir som de er.</string>
+    <string name="pd_mp_missing_meta">Dette mod-forhåndsvalget har dem på. Spillet hopper over dem til de er her.</string>
     <string name="pd_mm_more">%1$s og\u00A0%2$d\u00A0til</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
