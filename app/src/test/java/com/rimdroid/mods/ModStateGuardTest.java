@@ -56,6 +56,7 @@ public class ModStateGuardTest {
             "mods/ModList.java", "mods/ModCopier.java",
             "premium/ModsPage.java", "premium/ModSwitch.java", "premium/CrashWatch.java",
             "premium/WorkshopDownload.java", "premium/LanguagePack.java", "premium/ModNotes.java", "premium/ModListLink.java",
+            "premium/PresetLine.java",
             "fragments/ModsFragment.java", "fragments/DownloadFragment.java"));
 
     @Test public void onlyListWritersReadTheRawModsConfigList() throws IOException {
