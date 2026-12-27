@@ -118,7 +118,10 @@ public final class CloudSync {
     /** GOG's own switch: off until the player turns it on. */
     static boolean gogSwitchedOn() { return prefs().getBoolean(KEY_GOG, false); }
 
-    static void setGogSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_GOG, on).apply(); }
+    static void setGogSwitchedOn(boolean on) {
+        prefs().edit().putBoolean(KEY_GOG, on).apply();
+        SaveSyncAsk.answered(SaveSyncAsk.Cloud.GOG);
+    }
 
     /**
      * Sync starts OFF on a new install (Lanney, Dec 16). It used to start on, so an install that
@@ -139,6 +142,7 @@ public final class CloudSync {
 
     static void setSwitchedOn(boolean on) {
         LauncherPreferences.requireSingleton().getSharedPrefs().edit().putBoolean(KEY_ON, on).apply();
+        SaveSyncAsk.answered(SaveSyncAsk.Cloud.STEAM);
     }
 
     /** When this instance last finished a sync with a cloud, or 0. */
@@ -275,6 +279,7 @@ public final class CloudSync {
                 try {
                     // It may have waited for the pull of a game that is open by now.
                     playing = InstanceShortcuts.isGameRunning(context);
+                    if (!playing) WholeSave.putBack(SaveFiles.savesDir(gi));
                     if (!playing && steam(context)) r.add(syncSteam(context, gi, turn, idleMs, maxMs));
                     if (!playing && gog(context) && !TURN.over(turn)) r.add(gog(context, gi, turn, idleMs, maxMs, true));
                 } finally {

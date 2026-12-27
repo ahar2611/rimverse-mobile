@@ -483,7 +483,25 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             }
             default:
                 show(Mode.SETUP);
+                if (!askPosted) {
+                    askPosted = true;
+                    ui.postDelayed(this::askSaveSync, 1500);
+                }
         }
+    }
+
+    private boolean askPosted;
+
+    /** Signed in and the game is on its way: there is nothing to do but wait, so the question about saves comes now. */
+    private void askSaveSync() {
+        askPosted = false;
+        PremiumSetup.Phase p = PremiumSetup.get().phase();
+        // Without the focus something else is open (the question about mobile data, Android's about notifications):
+        // the download's next step tries again, and Home asks if it never fits here.
+        if (preview || isFinishing() || !hasWindowFocus()
+                || p != PremiumSetup.Phase.DOWNLOADING && p != PremiumSetup.Phase.INSTALLING) return;
+        SaveSyncAsk.Cloud cloud = SaveSyncAsk.next(this);
+        if (cloud != null) SaveSyncAsk.show(this, cloud, null);
     }
 
     /** What to tell the player on the sign-in form for a failed sign-in; 0 = not a sign-in problem. */
@@ -683,6 +701,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             @Override
             public void onSignedIn(String accountName, String refreshToken) {
                 SteamAccount.save(getApplicationContext(), accountName, refreshToken);
+                SaveSyncAsk.signedIn(SaveSyncAsk.Cloud.STEAM);
                 ui.post(() -> {
                     Haptics.play(WelcomeActivity.this, Haptics.SUCCESS);
                     qr = null;
