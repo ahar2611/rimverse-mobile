@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser lagrede spill med Steam Cloud</string>
     <string name="pd_set_play_time">Tell spilletid i Steam</string>
-    <string name="pd_set_play_time_meta">Venner kan kanskje se at du spiller</string>
+    <string name="pd_set_play_time_meta">Venner ser deg pålogget og i spill, også når du er usynlig på PC-en</string>
     <string name="pd_set_play_time_sign_in">Logg inn på Steam for å telle den</string>
     <string name="pd_set_gog_sync">Synkroniser lagrede spill med GOG</string>
     <string name="pd_set_backup">Sikkerhetskopier lagrede spill med telefonen</string>

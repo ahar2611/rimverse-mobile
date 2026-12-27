@@ -640,7 +640,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizează salvările cu Steam Cloud</string>
     <string name="pd_set_play_time">Contorizează timpul de joc în Steam</string>
-    <string name="pd_set_play_time_meta">Prietenii pot vedea că joci</string>
+    <string name="pd_set_play_time_meta">Prietenii te văd online și în joc, chiar dacă pe PC ai starea „Invizibil”</string>
     <string name="pd_set_play_time_sign_in">Conectează-te la Steam ca să fie contorizat</string>
     <string name="pd_set_gog_sync">Sincronizează salvările cu GOG</string>
     <string name="pd_set_backup">Copie de rezervă a salvărilor cu telefonul</string>

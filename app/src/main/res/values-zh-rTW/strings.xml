@@ -666,7 +666,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">與 Steam 雲同步存檔</string>
     <string name="pd_set_play_time">在 Steam 中計入遊戲時長</string>
-    <string name="pd_set_play_time_meta">好友可能會看到你正在玩</string>
+    <string name="pd_set_play_time_meta">即使你在電腦上隱身，好友也會看到你在線並正在玩</string>
     <string name="pd_set_play_time_sign_in">登入 Steam 後才會計入</string>
     <string name="pd_set_gog_sync">與 GOG 同步存檔</string>
     <string name="pd_set_backup">用手機備份存檔</string>

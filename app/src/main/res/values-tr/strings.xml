@@ -638,7 +638,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Kayıtları Steam Cloud ile eşitle</string>
     <string name="pd_set_play_time">Oyun süresini Steam\'de say</string>
-    <string name="pd_set_play_time_meta">Arkadaşların oynadığını görebilir</string>
+    <string name="pd_set_play_time_meta">PC\'de görünmez olsan bile arkadaşların seni çevrimiçi ve oyunda görür</string>
     <string name="pd_set_play_time_sign_in">Sayılması için Steam\'e giriş yap</string>
     <string name="pd_set_gog_sync">Kayıtları GOG ile eşitle</string>
     <string name="pd_set_backup">Kayıtları telefonunla yedekle</string>

@@ -642,7 +642,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizovat uložené hry se Steam Cloud</string>
     <string name="pd_set_play_time">Počítat herní dobu ve Steamu</string>
-    <string name="pd_set_play_time_meta">Přátelé mohou vidět, že hraješ</string>
+    <string name="pd_set_play_time_meta">Přátelé uvidí, že jsi online a hraješ, i když máš na PC stav „Neviditelný“</string>
     <string name="pd_set_play_time_sign_in">Aby se počítala, přihlas se do Steamu</string>
     <string name="pd_set_gog_sync">Synchronizovat uložené hry s GOG</string>
     <string name="pd_set_backup">Zálohovat uložené hry s telefonem</string>

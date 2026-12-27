@@ -642,7 +642,7 @@
     </plurals>
     <string name="pd_set_cloud_sync">Синхронізувати збереження зі Steam Cloud</string>
     <string name="pd_set_play_time">Рахувати час гри у Steam</string>
-    <string name="pd_set_play_time_meta">Друзі можуть бачити, що ти граєш</string>
+    <string name="pd_set_play_time_meta">Друзі бачать, що ти в мережі й граєш, навіть якщо на ПК стоїть «Невидимий»</string>
     <string name="pd_set_play_time_sign_in">Увійди в Steam, щоб час рахувався</string>
     <string name="pd_set_gog_sync">Синхронізувати збереження з GOG</string>
     <string name="pd_set_backup">Резервувати збереження з телефоном</string>

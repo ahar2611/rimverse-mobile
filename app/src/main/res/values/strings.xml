@@ -724,7 +724,7 @@ In the cloud: %2$s
     </plurals>
     <string name="pd_set_cloud_sync">Sync saves with Steam Cloud</string>
     <string name="pd_set_play_time">Count play time in Steam</string>
-    <string name="pd_set_play_time_meta">Friends may see that you\'re playing</string>
+    <string name="pd_set_play_time_meta">Friends see you online and playing, even if you\'re invisible on your PC</string>
     <string name="pd_set_play_time_sign_in">Sign in to Steam to count it</string>
     <string name="pd_set_gog_sync">Sync saves with GOG</string>
     <string name="pd_set_backup">Back up saves with your phone</string>
