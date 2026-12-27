@@ -640,7 +640,7 @@ final class CrashWatch {
             for (File f : files) {
                 String n = f.getName();
                 if (!f.isFile() || !n.endsWith(".rws") || !n.toLowerCase(java.util.Locale.ROOT).startsWith("autosave")) continue;
-                if (best == null || f.lastModified() > best.lastModified()) best = f;
+                if ((best == null || f.lastModified() > best.lastModified()) && WholeSave.is(f)) best = f;
             }
         }
         return best == null ? null : best.getName().substring(0, best.getName().length() - 4);

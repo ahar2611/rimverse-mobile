@@ -330,7 +330,10 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
 
     @Override
     public void onSignedIn(String accountName, String refreshToken) {
-        if (app != null) SteamAccount.save(app, accountName, refreshToken);
+        if (app != null) {
+            SteamAccount.save(app, accountName, refreshToken);
+            SaveSyncAsk.signedIn(SaveSyncAsk.Cloud.STEAM);
+        }
         if (!signInOnly) set(Phase.DOWNLOADING);
     }
 

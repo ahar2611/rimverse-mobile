@@ -371,6 +371,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        playedWith.touch(e);
         // A touch that gets here means the game is what the player looks at, whatever holds the focus.
         if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && front.touch()) {
             setCover(1, false);
@@ -598,6 +599,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // Real-device results (D2): a frame-rate record of this session, kept whether or not the player
     // shares it (the launcher decides; nothing leaves the phone from here).
     private final com.rimdroid.premium.DeviceResults.Session session = new com.rimdroid.premium.DeviceResults.Session();
+    private final com.rimdroid.premium.PlayedWith playedWith = new com.rimdroid.premium.PlayedWith();
     // The game's memory over time and what was going on last, on disk for a report (a crash too).
     private final com.rimdroid.premium.GameTrail trail = new com.rimdroid.premium.GameTrail(System.currentTimeMillis());
     private GameInstance sessionInstance;
@@ -618,6 +620,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 catch (UnsatisfiedLinkError ignored) {}
             }
             ranAt = ranAtNow;
+            playedWith.second(counted);
+            Intent battery = lastBatteryIntent;
+            if (battery != null) session.battery(battery.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0), counted);
             screensTick(counted);
             try { pacing(paceBuf); session.pacing(paceBuf[0], paceBuf[1], paceBuf[2], counted); } catch (UnsatisfiedLinkError ignored) {}
             loadTick(flags);
@@ -675,10 +680,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     };
 
     private void endTestRun() {
-        int[] info = { -1, -1 };
-        try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {}
+        int[] info = colonyInfo();
+        String input = playedWith.mostly();
         new Thread(() -> {
-            session.save(getApplicationContext(), sessionInstance, info[0], info[1]);
+            session.save(getApplicationContext(), sessionInstance, info, input);
             ui.post(() -> {
                 finish();
                 ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1500);
@@ -745,17 +750,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     private void saveSession() {
         if (getIntent().getBooleanExtra(EXTRA_SEARCH, false)) return;
-        int[] info = { -1, -1 };
-        if (clrHostReady) { try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {} }
+        int[] info = colonyInfo();
+        String input = playedWith.mostly();
         GameInstance gi = sessionInstance;
         android.content.Context app = getApplicationContext();
-        new Thread(() -> session.save(app, gi, info[0], info[1]), "rd-session").start();
+        new Thread(() -> session.save(app, gi, info, input), "rd-session").start();
+    }
+
+    /** What the mod said about the colony, -1 for what it has not: colonists, map size, day, animals, loose things, save KB, step time. */
+    private static int[] colonyInfo() {
+        int[] info = { -1, -1, -1, -1, -1, -1, -1 };
+        if (clrHostReady) { try { nativeGetColonyInfo(info); } catch (UnsatisfiedLinkError ignored) {} }
+        return info;
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = this;
         com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
+        com.rimdroid.premium.SteamPlay.follow(this);
         try {
             System.loadLibrary("clrhost");
             clrHostReady = true;
@@ -1154,6 +1167,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     // A physical keyboard (and the soft keyboard's key events): keys and the characters they type.
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        playedWith.key(e);
         if (e.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
@@ -1662,6 +1676,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     private boolean startCoverUp() { return startCover != null && startCover.up(); }
 
     @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        playedWith.motion(e);
         return startCoverUp() || super.dispatchGenericMotionEvent(e);
     }
 

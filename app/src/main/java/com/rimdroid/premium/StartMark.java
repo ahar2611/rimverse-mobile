@@ -35,8 +35,11 @@ public final class StartMark {
         try {
             //noinspection ResultOfMethodCallIgnored
             file(c).createNewFile();
-        } catch (IOException ignored) { }   // then only the time counts against this start
+        } catch (IOException e) { android.util.Log.w("RimDroid", "marking the start as done: " + e.getClass().getSimpleName()); }   // then only the time counts against this start
     }
+
+    /** In the game's process: the start is over, one way or the other. */
+    static boolean done() { return done; }
 
     static boolean reached(Context c) { return file(c).isFile() && !failed(c).isFile(); }
 
@@ -45,7 +48,7 @@ public final class StartMark {
         done = true;
         try {
             java.nio.file.Files.write(failed(c).toPath(), (error == null ? "" : error).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        } catch (IOException ignored) { }   // then it counts as any crash
+        } catch (IOException e) { android.util.Log.w("RimDroid", "marking the failed loading: " + e.getClass().getSimpleName()); }   // then it counts as any crash
     }
 
     /** That error, or null when the last game wasn't one that failed to load. */
