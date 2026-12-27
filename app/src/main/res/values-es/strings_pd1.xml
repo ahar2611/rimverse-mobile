@@ -81,6 +81,11 @@
     <string name="pd_cloud_rejected">Vuelve a iniciar sesión en Steam para mantener tus partidas sincronizadas</string>
     <string name="pd_cloud_gog_rejected">Vuelve a iniciar sesión en GOG para mantener tus partidas sincronizadas</string>
     <string name="pd_cloud_gog_pushed">Partidas enviadas a GOG</string>
+    <string name="pd_sync_ask_title">¿Jugar aquí también tus colonias del PC?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud mantiene tus partidas iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
+    <string name="pd_sync_ask_gog">Las partidas en la nube de GOG mantienen tus partidas iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
+    <string name="pd_sync_ask_yes">Sincronizar</string>
+    <string name="pd_cloud_gog_pulling">Trayendo tus últimas partidas de GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d partida enviada a Steam Cloud</item>
         <item quantity="other">%d partidas enviadas a Steam Cloud</item>

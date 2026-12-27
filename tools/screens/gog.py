@@ -454,6 +454,75 @@ class Gog(Check):
         self.fact(bool(ok) and all(v == version for k, v in made.items() if k != "Zipped"), "%s: everything is %s: %s" % (tag, version, made))
         self.crashes(tag)
 
+    # ---- "Play your PC colonies here too?" after a sign-in (PR 328) ----
+
+    def sync_prefs(self):
+        xml = self.app("cat " + PREFS, check=False)
+        return {k: v for k, v in re.findall(r'<\w+ name="(pd_sync_\w+|pd_cloud_sync\w*)"(?: value="([^"]*)")?', xml)}
+
+    def question(self, seconds):
+        return bool(self.wait_for(lambda: self.sees(self.w("pd_sync_ask_title")), seconds))
+
+    def asksync(self):
+        # 1. While the game downloads; yes; then Home.
+        self.fresh()
+        self.gog.rate = 3 * MB
+        self.sign_in("all")
+        self.fact(self.question(60) and not self.at_home(), "yes: asked while the game downloads")
+        self.shot_text("ask-1-downloading")
+        self.sh("wm size 2340x1080"); time.sleep(5)
+        self.fact(self.question(30), "yes: the screen turned, and the question is there again")
+        self.sh("wm size 1080x2340"); time.sleep(5)
+        self.fact(self.question(30), "yes: turned back, still not answered: %s" % self.sync_prefs())
+        self.tap(self.w("pd_sync_ask_yes"), wait=3)
+        self.fact(self.sync_prefs().get("pd_cloud_sync_gog") == "true", "yes: the switch is on: %s" % self.sync_prefs())
+        time.sleep(8)
+        self.fact(not self.question(3), "yes: not asked again during the download")
+        self.shot("ask-2-goes-on")
+        self.gog.rate = 0
+        self.wait_done("yes", list(fakegog.DLC.values()))
+        time.sleep(4)
+        self.fact("pd_sync_first" not in self.sync_prefs(), "yes: Home fetches the saves once: %s" % self.sync_prefs())
+        self.shot_text("ask-3-home")
+        self.stop(); self.start(wait=8)
+        self.fact(not self.question(3), "yes: opened again: no question")
+        self.crashes("yes")
+
+        # 2. Not now, for good.
+        self.fresh()
+        self.gog.rate = 3 * MB
+        self.sign_in("all")
+        self.fact(self.question(60), "no: asked")
+        self.tap(self.w("pd_crash_not_now"), wait=3)
+        p = self.sync_prefs()
+        self.fact(p.get("pd_cloud_sync_gog") != "true" and p.get("pd_sync_answered_GOG") == "true", "no: stays off, answered: %s" % p)
+        self.gog.rate = 0
+        self.wait_done("no", list(fakegog.DLC.values()))
+        self.fact(not self.question(5), "no: Home doesn't ask again")
+        self.crashes("no")
+
+        # 3. The game was there before the question was answered: Home asks, after the welcome to the beta.
+        self.fresh()
+        self.prefs(pd_beta_welcome_shown=None)
+        self.start(wait=6)
+        self.tap(self.w("pd_w_gog"))
+        self.gog.rate = 0
+        self.gog.rate = 12 * MB
+        self.sign_in("all")
+        self.question(60)
+        self.wait_done("late", list(fakegog.DLC.values()))
+        self.shot_text("ask-4-home-first")
+        self.tap(self.w("pd_bw_yes"), wait=3)
+        self.fact(self.question(10), "late: Home asks once the welcome is closed")
+        self.shot_text("ask-5-home")
+        self.tap(self.w("pd_sync_ask_yes"), wait=1)
+        self.shot_text("ask-6-fetching")
+        time.sleep(3)
+        self.fact("pd_sync_first" not in self.sync_prefs() and self.sync_prefs().get("pd_cloud_sync_gog") == "true", "late: on, and the saves are fetched at once: %s" % self.sync_prefs())
+        log = self.sh("logcat -d -v time | grep -i 'CloudSync\\|GogCloud'", check=False)
+        self.facts += ["     log " + l[:200] for l in log.split("\n")[-8:]]
+        self.crashes("late")
+
     def update(self):
         self.gog.release("1.7.5028 rev893")
         self.fresh()

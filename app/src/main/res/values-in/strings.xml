@@ -655,6 +655,11 @@
     <string name="pd_cloud_rejected">Masuk ke Steam lagi supaya simpananmu tetap tersinkron</string>
     <string name="pd_cloud_gog_rejected">Masuk ke GOG lagi supaya simpananmu tetap tersinkron</string>
     <string name="pd_cloud_gog_pushed">Simpanan dikirim ke GOG</string>
+    <string name="pd_sync_ask_title">Mainkan koloni PC-mu di sini juga?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
+    <string name="pd_sync_ask_gog">Simpanan cloud GOG menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
+    <string name="pd_sync_ask_yes">Sinkronkan</string>
+    <string name="pd_cloud_gog_pulling">Mengambil simpanan terbarumu dari GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>
     </plurals>
@@ -1397,13 +1402,17 @@
     <string name="pd_set_share_results">Bagikan bagaimana game berjalan</string>
     <string name="pd_set_share_results_meta">Model ponsel, frame rate, pemakaian memori, crash, waktu bermain, mod Workshop, waktu memuat, dan langkah penyiapan. Tanpa nama.</string>
     <string name="pd_dr_ask_title">Bagikan bagaimana game berjalan di ponselmu?</string>
-    <string name="pd_dr_ask_meta">Ini membantu kami dan pemain lain mengetahui ponsel mana yang menjalankan game dengan baik. Setelah bermain, yang dibagikan adalah model, chip, memori, dan versi Android ponsel ini, serta bagaimana game berjalan: frame rate, pemakaian memori, waktu bermain, crash, ukuran koloni, dan mod Workshop yang aktif. Dibagikan juga waktu memuat dan langkah-langkah menyiapkan game, dengan lama setiap langkah dan kesalahannya. Tanpa nama atau akun. Kamu bisa mematikannya di Setelan.</string>
+    <string name="pd_dr_ask_meta">Ini membantu kami dan pemain lain mengetahui ponsel mana yang menjalankan game dengan baik. Setelah bermain, yang dibagikan adalah model, chip, memori, dan versi Android ponsel ini, serta bagaimana game berjalan: frame rate, pemakaian memori, waktu bermain, crash, ukuran koloni, suhu baterai, cara kamu mengendalikan game, dan mod Workshop yang aktif. Dibagikan juga waktu memuat dan langkah-langkah menyiapkan game, dengan lama setiap langkah dan kesalahannya. Tanpa nama atau akun. Kamu bisa mematikannya di Setelan.</string>
     <string name="pd_dr_ask_yes">Bagikan</string>
     <string name="pd_slow_title">Terasa lambat? Coba mode Hemat baterai</string>
     <string name="pd_slow_meta">Game terakhirmu rata-rata %1$d fps dan turun sampai %2$d. Mode Hemat baterai membatasi game di 30 fps dan mengurangi efek kaca, sehingga lebih stabil di kebanyakan ponsel. Kamu bisa mengubahnya kapan saja di Setelan, bagian Performa.</string>
     <string name="pd_slow_meta_avg">Game terakhirmu rata-rata %1$d fps. Mode Hemat baterai membatasi game di 30 fps dan mengurangi efek kaca, sehingga lebih stabil di kebanyakan ponsel. Kamu bisa mengubahnya kapan saja di Setelan, bagian Performa.</string>
     <string name="pd_slow_yes">Ganti ke Hemat baterai</string>
     <string name="pd_slow_done">Mode Hemat baterai aktif mulai dari game berikutnya</string>
+    <string name="pd_faster_title">Ponselmu bisa lebih dari ini</string>
+    <string name="pd_faster_meta">Game terakhirmu bertahan di 30 fps dengan mudah. Seimbang bisa sampai 60 fps sehingga lebih mulus, dan memakai lebih banyak baterai. Kalau ponselmu tidak sanggup, game kembali sendiri ke Hemat baterai.</string>
+    <string name="pd_faster_yes">Ganti ke Seimbang</string>
+    <string name="pd_faster_done">Mode Seimbang aktif mulai dari game berikutnya</string>
     <string name="pd_bw_title">Selamat datang di beta!</string>
     <string name="pd_bw_meta">Permainanmu membantu kami membuat Rimverse mulus di setiap ponsel. Berbagi info tentang jalannya game sudah aktif.</string>
     <string name="pd_bw_game">Jalannya game</string>

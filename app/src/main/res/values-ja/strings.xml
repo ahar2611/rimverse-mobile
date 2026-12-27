@@ -626,6 +626,11 @@
     <string name="pd_cloud_rejected">セーブの同期を続けるには、Steam にもう一度サインインしてください</string>
     <string name="pd_cloud_gog_rejected">セーブの同期を続けるには、GOG にもう一度サインインしてください</string>
     <string name="pd_cloud_gog_pushed">セーブを GOG に送信しました</string>
+    <string name="pd_sync_ask_title">PC のコロニーをここでもプレイしますか？</string>
+    <string name="pd_sync_ask_steam">Steam クラウドが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
+    <string name="pd_sync_ask_gog">GOG のクラウドセーブが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
+    <string name="pd_sync_ask_yes">同期する</string>
+    <string name="pd_cloud_gog_pulling">GOG から最新のセーブを取得中…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d 件のセーブを Steam クラウドに送信しました</item>
     </plurals>
@@ -1367,13 +1372,17 @@
     <string name="pd_set_share_results">ゲームの動作状況を共有</string>
     <string name="pd_set_share_results_meta">機種、フレームレート、メモリ使用量、クラッシュ、プレイ時間、Workshop の Mod、読み込み時間、セットアップの手順。名前は含みません。</string>
     <string name="pd_dr_ask_title">このスマホでの動作状況を共有しますか?</string>
-    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、オンだった Workshop の Mod）を共有します。読み込み時間と、ゲームのセットアップの各手順にかかった時間やエラーも共有します。名前やアカウントは含みません。設定でオフにできます。</string>
+    <string name="pd_dr_ask_meta">どのスマホでゲームが快適に動くかを、私たちや他のプレイヤーが知る助けになります。プレイの後、このスマホの機種、チップ、メモリ、Android のバージョンと、ゲームの動作状況（フレームレート、メモリ使用量、プレイ時間、クラッシュ、コロニーの規模、バッテリーの温度、操作方法、オンだった Workshop の Mod）を共有します。読み込み時間と、ゲームのセットアップの各手順にかかった時間やエラーも共有します。名前やアカウントは含みません。設定でオフにできます。</string>
     <string name="pd_dr_ask_yes">共有する</string>
     <string name="pd_slow_title">動きが重い?バッテリーモードを試してください</string>
     <string name="pd_slow_meta">前回のプレイは平均 %1$d fps で、%2$d まで落ちました。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
     <string name="pd_slow_meta_avg">前回のプレイは平均 %1$d fps でした。バッテリーモードはゲームを 30 fps に抑え、ガラス効果を控えめにするので、ほとんどのスマホで安定します。設定のパフォーマンスでいつでも変えられます。</string>
     <string name="pd_slow_yes">バッテリーに切り替える</string>
     <string name="pd_slow_done">次のプレイからバッテリーモードがオンです</string>
+    <string name="pd_faster_title">このスマホならもっと動かせます</string>
+    <string name="pd_faster_meta">前回のプレイは余裕をもって 30 fps を保ちました。バランスは最大 60 fps でよりなめらかに動き、バッテリーの消費は増えます。スマホが追いつかないときは、自動でバッテリーに戻ります。</string>
+    <string name="pd_faster_yes">バランスに切り替える</string>
+    <string name="pd_faster_done">次のプレイからバランスがオンです</string>
     <string name="pd_bw_title">ベータへようこそ!</string>
     <string name="pd_bw_meta">あなたのプレイが、どのスマホでも Rimverse をなめらかにする助けになります。動作状況の共有はオンです。</string>
     <string name="pd_bw_game">動作状況</string>
