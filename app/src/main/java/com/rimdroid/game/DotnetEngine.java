@@ -65,6 +65,22 @@ public final class DotnetEngine {
         return r.contains("mali") || r.contains("immortalis") || r.contains("powervr");
     }
 
+    /**
+     * Who compresses the pictures of new mods: the GPU, or the CPU. The engine hands them all to the
+     * GPU at once, in jobs of up to 65,536 blocks (a million points). Qualcomm's driver ends a job after
+     * two seconds and takes the GPU away from the app (kgsl's drawobj_timeout). Most likely that is what
+     * closed the game four times on an OPPO CPH2641 (Adreno 610), always on the first start after the
+     * mods changed: 160 to 240 batches came back empty, then the device was lost (Dec 26 and 27).
+     * So the CPU does it, as it always has on GPUs without BC, and only strong phones use the GPU.
+     * Middling ones are left out as a precaution, none of them has reported it. It needs less memory
+     * too: 63 mods, first start, highest 1,148 instead of 1,256 MB (cloud, Dec 27). What it costs in
+     * time on a phone isn't measured yet. Pictures lost that way don't stay lost: the next start of
+     * the same phone had them compressed.
+     */
+    static boolean gpuCompresses(boolean converted, int phoneClass) {
+        return !converted && phoneClass == com.rimdroid.premium.DeviceClass.HIGH;
+    }
+
     /** The instance holds RimWorld 1.7 (Waylith): RimWorld.dll + its runtimeconfig, no Unity data. */
     public static boolean isWaylith(GameInstance gi) {
         File root = new File(gi.getGamePath());
@@ -152,9 +168,10 @@ public final class DotnetEngine {
         int gameCount = 0;
         long from = android.os.SystemClock.uptimeMillis();
         long apk = apkStamp(context);
+        boolean converted = bcConversion(gi), gpuEncoder = gpuCompresses(converted, com.rimdroid.premium.DeviceClass.get(context));
         CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
-                apk == 0 ? null : "1 " + apk + " bc" + bcConversion(gi), CheckedFiles.DISK);
-        patchGame(game, checked, !bcConversion(gi));
+                apk == 0 ? null : "1 " + apk + " bc" + converted + " gpu" + gpuEncoder, CheckedFiles.DISK);
+        patchGame(game, checked, gpuEncoder);
         patchMods(game, checked);
         checked.save();
         Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms");
