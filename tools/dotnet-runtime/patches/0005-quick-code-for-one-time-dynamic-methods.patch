@@ -1,0 +1,59 @@
+Compile the code a program writes for one use quickly
+
+A DynamicMethod never takes part in tiered compilation: .NET compiles it once, with full optimization, also when it
+runs a handful of times. RimWorld's XML loader writes a parser of its own for every type it loads, about 760 of them
+("ParseAnd..."), all on the loading thread and each used only while loading. DOTNET_QuickDynamicMethods=<prefix> names
+dynamic methods that get minimal optimization instead. Without the setting nothing changes.
+
+diff --git a/src/coreclr/vm/jitinterface.cpp b/src/coreclr/vm/jitinterface.cpp
+--- a/src/coreclr/vm/jitinterface.cpp
++++ b/src/coreclr/vm/jitinterface.cpp
+@@ -10610,6 +10610,38 @@ bool CEEInfo::logMsg(unsigned level, const char* fmt, va_list args)
+     return result;
+ }
+ 
++/*********************************************************************/
++// Methods made with DynamicMethod are always optimized and never compiled again, also when they run only a few times.
++// DOTNET_QuickDynamicMethods=<prefix> names the ones that are not worth it: they get minimal optimization.
++static bool IsQuickDynamicMethod(MethodDesc* ftn)
++{
++    STANDARD_VM_CONTRACT;
++
++    static Volatile<LPCUTF8> s_prefix = NULL;    // "" when there is none
++    LPCUTF8 prefix = s_prefix;
++    if (prefix == NULL)
++    {
++        prefix = "";
++        static const CLRConfig::ConfigStringInfo s_setting{W("QuickDynamicMethods"), CLRConfig::LookupOptions::Default};
++        CLRConfigStringHolder value(CLRConfig::GetConfigValue(s_setting));
++        if (value != NULL)
++        {
++            MAKE_UTF8PTR_FROMWIDE_NOTHROW(utf8, value);
++            if (utf8 != NULL)
++            {
++                size_t size = strlen(utf8) + 1;
++                char* copy = new (nothrow) char[size];
++                if (copy != NULL) { memcpy(copy, utf8, size); prefix = copy; }
++            }
++        }
++        s_prefix = prefix;
++    }
++    if (*prefix == 0 || !ftn->IsLCGMethod())
++        return false;
++    LPCUTF8 name = ftn->AsDynamicMethodDesc()->GetMethodName();
++    return name != NULL && strncmp(name, prefix, strlen(prefix)) == 0;
++}
++
+ /*********************************************************************/
+ static CORJIT_FLAGS GetCompileFlags(PrepareCodeConfig* prepareConfig, MethodDesc* ftn, CORINFO_METHOD_INFO* methodInfo)
+ {
+@@ -10655,6 +10687,9 @@ static CORJIT_FLAGS GetCompileFlags(PrepareCodeConfig* prepareConfig, MethodDesc
+         flags.Set(CORJIT_FLAGS::CORJIT_FLAG_FROZEN_ALLOC_ALLOWED);
+     }
+ 
++    if (IsQuickDynamicMethod(ftn))
++        flags.Set(CORJIT_FLAGS::CORJIT_FLAG_MIN_OPT);
++
+     // Set optimization flags
+     if (!flags.IsSet(CORJIT_FLAGS::CORJIT_FLAG_MIN_OPT))
+     {

@@ -1042,6 +1042,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // DOTNET_TC_CallCountingDelayMs=64 in the environment field brings the wait back.
             android.system.Os.setenv("DOTNET_TC_CallCountingDelayMs", "0", true);
             android.system.Os.setenv("DOTNET_TC_CallCountThreshold", "64", true);
+            // The parsers the game writes for its XML files (some 760, "ParseAnd...") are used only while
+            // loading: compiled quickly instead of with full optimization (tools/dotnet-runtime, patch 0005).
+            android.system.Os.setenv("DOTNET_QuickDynamicMethods", "ParseAnd", true);
             // Which small methods the mods change: our mod writes them down when loading is over, and the start hook keeps
             // .NET from building those into other code (tools/rimworld17/clrhooks/SmallMethods.cs). In the cache folder,
             // without it one start is a little longer. RIMVERSE_SMALL_METHODS=0 in the environment field turns it off.
