@@ -80,10 +80,18 @@
     <string name="pd_cloud_rejected">请重新登录 Steam，以保持存档同步</string>
     <string name="pd_cloud_gog_rejected">请重新登录 GOG，以保持存档同步</string>
     <string name="pd_cloud_gog_pushed">存档已发送到 GOG</string>
+    <string name="pd_sync_ask_title">在这里也玩你电脑上的殖民地？</string>
+    <string name="pd_sync_ask_steam">Steam 云会让电脑和这部手机上的存档保持一致。如果同一个存档在两边都有改动，较旧的会放进备份。</string>
+    <string name="pd_sync_ask_gog">GOG 云存档会让电脑和这部手机上的存档保持一致。如果同一个存档在两边都有改动，较旧的会放进备份。</string>
+    <string name="pd_sync_ask_yes">同步存档</string>
+    <string name="pd_cloud_gog_pulling">正在从 GOG 获取最新存档…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">已将 %d 个存档上传到 Steam 云</item>
     </plurals>
     <string name="pd_set_cloud_sync">与 Steam 云同步存档</string>
+    <string name="pd_set_play_time">在 Steam 中计入游戏时长</string>
+    <string name="pd_set_play_time_meta">好友可能会看到你正在玩</string>
+    <string name="pd_set_play_time_sign_in">登录 Steam 后才会计入</string>
     <string name="pd_set_gog_sync">与 GOG 同步存档</string>
     <string name="pd_set_backup">用手机备份存档</string>
     <string name="pd_set_backup_meta">你的存档和设置会进入手机备份，换新手机时殖民地也能找回。不包含账号信息。</string>

@@ -81,11 +81,19 @@
     <string name="pd_cloud_rejected">Entre na Steam de novo para manter seus jogos salvos sincronizados</string>
     <string name="pd_cloud_gog_rejected">Entre na GOG de novo para manter seus jogos salvos sincronizados</string>
     <string name="pd_cloud_gog_pushed">Jogos salvos enviados à GOG</string>
+    <string name="pd_sync_ask_title">Jogar suas colônias do PC aqui também?</string>
+    <string name="pd_sync_ask_steam">A Steam Cloud mantém seus jogos salvos iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
+    <string name="pd_sync_ask_gog">Os jogos salvos na nuvem da GOG ficam iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
+    <string name="pd_sync_ask_yes">Sincronizar</string>
+    <string name="pd_cloud_gog_pulling">Trazendo seus últimos jogos salvos da GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d jogo salvo enviado para a Steam Cloud</item>
         <item quantity="other">%d jogos salvos enviados para a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizar jogos salvos com a Steam Cloud</string>
+    <string name="pd_set_play_time">Contar o tempo de jogo na Steam</string>
+    <string name="pd_set_play_time_meta">Seus amigos podem ver que você está jogando</string>
+    <string name="pd_set_play_time_sign_in">Entre na Steam para contar</string>
     <string name="pd_set_gog_sync">Sincronizar jogos salvos com a GOG</string>
     <string name="pd_set_backup">Fazer backup dos jogos salvos com o celular</string>
     <string name="pd_set_backup_meta">Seus jogos salvos e configurações entram no backup do celular, então um celular novo recebe suas colônias de volta. Sem dados da conta.</string>

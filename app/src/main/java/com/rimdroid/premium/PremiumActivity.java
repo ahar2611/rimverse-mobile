@@ -383,6 +383,7 @@ public class PremiumActivity extends AppCompatActivity {
         Runnable show = () -> {
             ui.postDelayed(this::sayModsSwitchedOff, 600);
             ui.postDelayed(this::betaWelcome, 900);
+            ui.postDelayed(this::askSaveSync, 1000);
             ui.postDelayed(this::offerNewCopy, 1100);
             ui.postDelayed(() -> askPlayedMods(false), 1200);
             ui.postDelayed(this::offerLanguagePack, 1300);
@@ -399,6 +400,9 @@ public class PremiumActivity extends AppCompatActivity {
         new Thread(() -> {
             // Saves that came back with a new phone's backup move in once there is a game for them.
             int restored = RestoredSaves.waiting(this) ? RestoredSaves.adopt(this, HomeModel.homeInstance()) : 0;
+            // Before Continue picks one: a save put back only after Play would be passed over, and then overwritten.
+            GameInstance home = HomeModel.homeInstance();
+            if (home != null && !InstanceShortcuts.isGameRunning(getApplicationContext())) WholeSave.putBack(SaveFiles.savesDir(home));
             HomeModel m = HomeModel.load();
             // A language picked in the game is the launcher's too; Android reopens the screens in it.
             com.rimdroid.game.GameLanguage.syncFromGame(getApplicationContext(), m.instance);
@@ -417,6 +421,8 @@ public class PremiumActivity extends AppCompatActivity {
                 else showPage(page);
                 liftBlack();
                 pushAfterGame();
+                firstSync();
+                updateAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
                     if (updates != null && AppUpdate.known() != null) updates.openSheet();
@@ -968,7 +974,7 @@ public class PremiumActivity extends AppCompatActivity {
             File dest = null;
             try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
                 if (in != null) dest = SaveFiles.importFrom(gi, in, name);
-            } catch (Exception ignored) { }
+            } catch (Exception e) { android.util.Log.w("RimDroid", "importing a save: " + e.getClass().getSimpleName()); }
             File done = dest;
             ui.post(() -> {
                 say(getString(done != null ? R.string.pd_c_imported : R.string.pd_c_failed),
@@ -998,7 +1004,7 @@ public class PremiumActivity extends AppCompatActivity {
             try (java.io.InputStream in = new java.io.FileInputStream(src);
                  java.io.OutputStream out = com.rimdroid.UriFiles.openReplace(getContentResolver(), uri)) {
                 if (out != null) { SaveFiles.pipe(in, out); ok = true; }
-            } catch (Exception ignored) { }
+            } catch (Exception e) { android.util.Log.w("RimDroid", "exporting a save: " + e.getClass().getSimpleName()); }
             boolean done = ok;
             ui.post(() -> say(getString(done ? R.string.pd_c_exported : R.string.pd_c_failed),
                     done ? Haptics.SUCCESS : Haptics.ERROR));
@@ -1402,6 +1408,10 @@ public class PremiumActivity extends AppCompatActivity {
             startActivity(i);
             return;
         }
+        if (!GameUpdate.get().gameMayStart()) {   // a RimWorld update goes in right now
+            say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+            return;
+        }
         launching = true;
         int turn = CloudSync.gameStarts();   // the sync after the last game ends now, if it still runs
         boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
@@ -1417,6 +1427,7 @@ public class PremiumActivity extends AppCompatActivity {
             // 90 s. A save put in place after that would lie under a colony that is already being played from
             // the old one, and the next save would go over it. The sync after the game brings the rest.
             int gate = SavesGate.open(app);
+            if (!InstanceShortcuts.isGameRunning(app)) WholeSave.putBack(SaveFiles.savesDir(gi));
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
                     .putString(KEY_PUSH_PENDING, gi.getName()).apply();
             pull = new Thread(() -> {
@@ -1469,6 +1480,14 @@ public class PremiumActivity extends AppCompatActivity {
                 // happens unseen, and the game's cover comes up out of the black (StartCover).
                 dipToBlack(() -> {
                     if (isFinishing()) return;
+                    // Asked again: away and back since the tap, or a long wait, may have let an update in.
+                    if (!GameUpdate.get().gameMayStart()) {
+                        launching = false;
+                        if (morph != null) { morph.undo(); morph = null; }
+                        liftBlack();
+                        say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+                        return;
+                    }
                     CrashWatch.started(app, gi);
                     fromGame = true;
                     startActivity(game);
@@ -1617,6 +1636,7 @@ public class PremiumActivity extends AppCompatActivity {
                 else if (slow != null) onLiveScreen(a -> a.slowTip(slow[0], slow[1]));
                 else if (next == DeviceResults.ASK_RATING) onLiveScreen(a -> a.askRating(gi));
                 else if (next == DeviceResults.ASK_WHY_LEFT) onLiveScreen(a -> a.askWhyLeft(gi));
+                else if (AutoPreset.offerDue(app)) onLiveScreen(PremiumActivity::suggestBalanced);
                 else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
                 return;
             }
@@ -1765,8 +1785,42 @@ public class PremiumActivity extends AppCompatActivity {
                     // What waited for this goes now, if sharing stayed on: a result, the steps of the setup.
                     SetupReport.flush(app);
                     new Thread(() -> DeviceResults.flush(app), "rd-device-results").start();
+                    ui.postDelayed(this::askSaveSync, 700);
                 })
                 .show();
+    }
+
+    /** Just signed in to Steam or GOG: keep the saves the same as on the PC? Once, on whichever page is open. */
+    private void askSaveSync() {
+        SaveSyncAsk.Cloud cloud = quiet() ? SaveSyncAsk.next(this) : null;
+        if (cloud == null) return;   // nothing to ask, or next time
+        SaveSyncAsk.show(this, cloud, () -> {
+            if (PAGE_SETTINGS.equals(page)) showPageKeepingScroll();   // its switch is on now
+            firstSync();
+        });
+    }
+
+    /** They said yes to that: the PC's colonies come now and not only with the first Play. */
+    private void firstSync() {
+        SaveSyncAsk.Cloud cloud = SaveSyncAsk.first();
+        GameInstance gi = model == null ? null : model.instance;
+        if (cloud == null || gi == null || !gi.isInstalled() || isFinishing() || launching
+                || InstanceShortcuts.isGameRunning(this) || !CloudSync.enabled(this)) return;   // next time
+        SaveSyncAsk.firstDone();
+        say(getString(cloud == SaveSyncAsk.Cloud.STEAM ? R.string.pd_cloud_pulling : R.string.pd_cloud_gog_pulling));
+        android.content.Context app = getApplicationContext();
+        int turn = CloudSync.turn();   // a game that starts meanwhile ends this one and brings them itself
+        new Thread(() -> {
+            CloudSync.Result r = CloudSync.pull(app, gi, turn, 30_000, 15 * 60_000);
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
+                else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
+                if (r.moved == 0 && r.removed == 0) return;
+                refreshHome();   // the newest colony may be the PC's
+                if (PAGE_COLONIES.equals(page)) showPage(page);
+            });
+        }, "rd-cloud-first").start();
     }
 
     /**
@@ -1807,6 +1861,22 @@ public class PremiumActivity extends AppCompatActivity {
                 })
                 .show();
         DeviceResults.slowTipShown(false);   // shown: not again for this game, even if the sheet is just closed
+    }
+
+    /** The last game on Battery was easy for this phone (AutoPreset.offerDue): one tap goes up to Balanced. */
+    private void suggestBalanced() {
+        if (!PAGE_HOME.equals(page) || !quiet() || !AutoPreset.offerDue(this)) return;   // still due next time
+        boolean[] taken = { false };
+        new Sheet(this, getString(R.string.pd_faster_title)).icon(R.drawable.ic_pd_s_pulse, Sheet.TINT_INFO)
+                .message(getString(R.string.pd_faster_meta))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .confirm(getString(R.string.pd_faster_yes), false, () -> {
+                    taken[0] = true;
+                    AutoPreset.offerTaken(this);
+                    say(getString(R.string.pd_faster_done), Haptics.SUCCESS);
+                })
+                .onClose(() -> AutoPreset.offerClosed(taken[0]))
+                .show();
     }
 
     /**
@@ -1983,6 +2053,21 @@ public class PremiumActivity extends AppCompatActivity {
                 if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
             });
         }, "rd-cloud-push").start();
+    }
+
+    private boolean updateWaits;
+
+    /** A RimWorld update that is here goes in now, or as soon as the game that just closed is gone. */
+    void updateAfterGame() {
+        if (!updateWaits) updateAfterGame(10);
+    }
+
+    private void updateAfterGame(int tries) {
+        updateWaits = false;
+        if (isFinishing() || launching || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                || GameUpdate.get().installReady(this) || tries == 0) return;
+        updateWaits = true;   // the game's process can take a moment to go away
+        ui.postDelayed(() -> updateAfterGame(tries - 1), 1000);
     }
 
     void openClassic(String screen) {

@@ -57,7 +57,7 @@ public final class Tricks {
     /** Letting go of pictures nobody sees while the phone runs short, behind loading screens and in play (clrhooks/RoomGuard.cs). */
     public static final String ROOM_GUARD = "roomguard";
 
-    /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
+    /** The preset moved down, or Balanced suggested, by how this phone's games ran ({@link AutoPreset}). */
     public static final String AUTO_PRESET = "autopreset";
 
     /** What .NET measured about the game's code, kept for the next start ({@link KeptProfile}). */

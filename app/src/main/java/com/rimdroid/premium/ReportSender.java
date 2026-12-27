@@ -237,7 +237,7 @@ final class ReportSender {
                 if (shot != null) write(new File(dir, "screenshot.jpg"), shot);
             }
             if (trace != null && trace.isFile() && trace.length() <= TRACE_MAX)
-                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable ignored) { }
+                try { Files.copy(trace.toPath(), new File(dir, "trace.gz").toPath()); } catch (Throwable e) { Log.w(TAG, "adding Android's trace: " + e.getClass().getSimpleName()); }
             if (withLog && gi != null) {
                 long used = 0;
                 File[] parts = dir.listFiles();

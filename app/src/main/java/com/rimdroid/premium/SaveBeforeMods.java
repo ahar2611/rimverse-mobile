@@ -132,7 +132,7 @@ final class SaveBeforeMods {
         File[] fs = saves.listFiles((d, n) -> n.endsWith(".rws"));
         File best = null;
         if (fs != null) for (File f : fs)
-            if (f.length() > 0 && (best == null || f.lastModified() > best.lastModified())) best = f;
+            if ((best == null || f.lastModified() > best.lastModified()) && WholeSave.is(f)) best = f;
         return best;
     }
 

@@ -104,6 +104,10 @@ final class GogCloudSync {
         for (GogCloud.Save s : cloud.list()) now.put(s.name, s.hash);
         int failed = 0;
         for (File f : here) {
+            if (!WholeSave.is(f)) {
+                Log.w(TAG, "GOG push: " + f.getName() + " was never written to its end; it stays here");
+                continue;
+            }
             String name = f.getName(), mine = CloudMerge.sha1(f), theirs = now.get(name);
             if (mine == null) { failed++; continue; }
             if (theirs != null && agreed.matches(name, mine) && seen.matches(name, theirs)) continue;

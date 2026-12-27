@@ -626,10 +626,18 @@
     <string name="pd_cloud_rejected">저장 파일 동기화를 유지하려면 Steam에 다시 로그인하세요</string>
     <string name="pd_cloud_gog_rejected">저장 파일 동기화를 유지하려면 GOG에 다시 로그인하세요</string>
     <string name="pd_cloud_gog_pushed">저장 파일을 GOG로 보냈어요</string>
+    <string name="pd_sync_ask_title">PC의 정착지를 여기서도 플레이할까요?</string>
+    <string name="pd_sync_ask_steam">Steam 클라우드가 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
+    <string name="pd_sync_ask_gog">GOG 클라우드 저장이 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
+    <string name="pd_sync_ask_yes">동기화</string>
+    <string name="pd_cloud_gog_pulling">GOG에서 최신 저장 파일을 가져오는 중…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">저장 파일 %d개를 Steam 클라우드로 보냈어요</item>
     </plurals>
     <string name="pd_set_cloud_sync">Steam 클라우드와 저장 파일 동기화</string>
+    <string name="pd_set_play_time">Steam에 플레이 시간 기록</string>
+    <string name="pd_set_play_time_meta">게임 중인 것이 친구에게 보일 수 있어요</string>
+    <string name="pd_set_play_time_sign_in">기록하려면 Steam에 로그인하세요</string>
     <string name="pd_set_gog_sync">GOG와 저장 파일 동기화</string>
     <string name="pd_set_backup">휴대폰 백업에 저장 파일 포함</string>
     <string name="pd_set_backup_meta">저장 파일과 설정이 휴대폰 백업에 들어가서, 새 휴대폰에서도 정착지가 돌아와요. 계정 정보는 포함되지 않아요.</string>
@@ -1367,13 +1375,17 @@
     <string name="pd_set_share_results">게임 실행 상태 공유</string>
     <string name="pd_set_share_results_meta">휴대폰 모델, 프레임, 메모리 사용량, 멈춤, 플레이 시간, 창작마당 모드, 로딩 시간, 설정 단계. 이름은 없어요.</string>
     <string name="pd_dr_ask_title">이 휴대폰에서 어떻게 돌아가는지 공유할까요?</string>
-    <string name="pd_dr_ask_meta">어떤 휴대폰에서 게임이 잘 돌아가는지 우리와 다른 플레이어가 아는 데 도움이 돼요. 플레이한 뒤 이 휴대폰의 모델, 칩, 메모리, Android 버전과 게임 상태(프레임, 메모리 사용량, 플레이 시간, 멈춤, 정착지 크기, 켜져 있던 창작마당 모드)를 공유해요. 로딩 시간과 게임을 설정할 때의 각 단계(걸린 시간, 오류)도 공유해요. 이름이나 계정은 없어요. 설정에서 끌 수 있어요.</string>
+    <string name="pd_dr_ask_meta">어떤 휴대폰에서 게임이 잘 돌아가는지 우리와 다른 플레이어가 아는 데 도움이 돼요. 플레이한 뒤 이 휴대폰의 모델, 칩, 메모리, Android 버전과 게임 상태(프레임, 메모리 사용량, 플레이 시간, 멈춤, 정착지 크기, 배터리 온도, 조작 방식, 켜져 있던 창작마당 모드)를 공유해요. 로딩 시간과 게임을 설정할 때의 각 단계(걸린 시간, 오류)도 공유해요. 이름이나 계정은 없어요. 설정에서 끌 수 있어요.</string>
     <string name="pd_dr_ask_yes">공유</string>
     <string name="pd_slow_title">느린가요? 배터리 모드를 써 보세요</string>
     <string name="pd_slow_meta">지난 플레이는 평균 %1$d fps였고 %2$d까지 떨어졌어요. 배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
     <string name="pd_slow_meta_avg">지난 플레이는 평균 %1$d fps였어요. 배터리 모드는 게임을 30 fps로 제한하고 유리 효과를 줄여서 대부분의 휴대폰에서 더 안정적이에요. 설정의 성능에서 언제든 바꿀 수 있어요.</string>
     <string name="pd_slow_yes">배터리로 바꾸기</string>
     <string name="pd_slow_done">다음 플레이부터 배터리 모드가 켜져요</string>
+    <string name="pd_faster_title">이 휴대폰은 더 잘 돌릴 수 있어요</string>
+    <string name="pd_faster_meta">지난 플레이는 30 fps를 여유 있게 유지했어요. 균형은 최대 60 fps로 더 부드럽게 움직이고 배터리를 더 써요. 휴대폰이 따라가지 못하면 게임이 알아서 배터리로 돌아가요.</string>
+    <string name="pd_faster_yes">균형으로 바꾸기</string>
+    <string name="pd_faster_done">다음 플레이부터 균형 모드가 켜져요</string>
     <string name="pd_bw_title">베타에 오신 걸 환영해요!</string>
     <string name="pd_bw_meta">당신의 플레이가 모든 휴대폰에서 Rimverse를 부드럽게 만드는 데 도움이 돼요. 실행 상태 공유가 켜져 있어요.</string>
     <string name="pd_bw_game">실행 상태</string>
