@@ -67,6 +67,7 @@
     <string name="pd_th_mood_content">Contente</string>
     <string name="pd_th_mood_missed">Sentiu sua falta</string>
     <string name="pd_th_news_sync">Jogos salvos sincronizados com o Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Jogos salvos sincronizados com a GOG</string>
     <string name="pd_th_news_update">Atualização pronta</string>
     <string name="pd_th_news_day">%1$s chegou ao dia %2$d</string>
     <string name="pd_th_hi_nap">Zzz… ah, oi. Só descansando o chifre.</string>

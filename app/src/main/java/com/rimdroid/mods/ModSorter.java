@@ -207,8 +207,8 @@ public final class ModSorter {
             ModList.Mod m = installed.get(id);
             if (m == null) continue;
             for (ModList.Dependency d : m.dependencies) {
-                if (active.contains(d.packageId)) continue;
-                ModList.Mod dep = installed.get(d.packageId);
+                if (d.among(active) != null) continue;
+                ModList.Mod dep = installed.get(d.among(installed.keySet()));
                 if (dep == null) { if (seenMissing.add(d.packageId)) r.missing.add(d); }
                 else if (seenInactive.add(d.packageId)) r.inactive.add(dep);
             }

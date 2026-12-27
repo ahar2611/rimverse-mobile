@@ -73,7 +73,23 @@ final class Sheet {
 
     /** The message once shown, so a sheet can correct it when what it counts changes (null before). */
     TextView messageView() { return messageView; }
-    private TextView messageView;
+    private TextView titleView, messageView;
+    private ImageView chip;
+
+    /** Title, message and the chip's colour of a sheet that is open: what it is about has turned (an update that stopped). */
+    void turn(CharSequence title, CharSequence message, int tint) {
+        if (titleView != null) titleView.setText(title);
+        if (messageView != null) messageView.setText(message);
+        if (chip != null) paintChip(tint);
+    }
+
+    private void paintChip(int tint) {
+        int c = tint == TINT_AMBER ? PdUi.AMBER : tint;
+        GradientDrawable g = PdUi.rounded(withAlpha(c, 0.14f), 0, a, 12);
+        g.setStroke(dp(1), withAlpha(c, 0.30f));
+        chip.setBackground(g);
+        chip.setColorFilter(c);
+    }
 
     /** The chip beside the title: what the sheet is about, in one of the TINT_ colours. */
     Sheet icon(int res, int tint) { this.headIcon = res; this.headTint = tint; return this; }
@@ -91,6 +107,10 @@ final class Sheet {
     /** Own content under the rows instead: a list that can get long never pushes them out of sight. */
     Sheet contentBelow(View v) { this.content = v; this.below = true; return this; }
     private boolean below;
+
+    /** Own content under what scrolls, where a question has its buttons: it stays in sight. */
+    Sheet footer(View v) { this.footer = v; return this; }
+    private View footer;
 
     /** Runs once when the sheet goes away, however it was closed (after any button's own action). */
     Sheet onClose(Runnable r) { this.onClose = r; return this; }
@@ -206,19 +226,15 @@ final class Sheet {
         // under the title.
         boolean longMessage = message != null && (length(message) > 220 || lines(message) > 4);
         int icon = headIcon != 0 ? headIcon : confirmDanger ? R.drawable.ic_pd_s_alert : 0;
-        int tint = headIcon != 0 ? (headTint == TINT_AMBER ? PdUi.AMBER : headTint) : TINT_WARN;
         if (title != null || (message != null && !longMessage)) {
             LinearLayout head = new LinearLayout(a);
             head.setOrientation(LinearLayout.HORIZONTAL);
             head.setGravity(Gravity.CENTER_VERTICAL);
             head.setPadding(dp(4), 0, dp(4), 0);
             if (icon != 0) {
-                ImageView chip = new ImageView(a);
-                GradientDrawable g = PdUi.rounded(withAlpha(tint, 0.14f), 0, a, 12);
-                g.setStroke(dp(1), withAlpha(tint, 0.30f));
-                chip.setBackground(g);
+                chip = new ImageView(a);
+                paintChip(headIcon != 0 ? headTint : TINT_WARN);
                 chip.setImageResource(icon);
-                chip.setColorFilter(tint);
                 chip.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                 chip.setPadding(dp(10), dp(10), dp(10), dp(10));
                 chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -232,6 +248,7 @@ final class Sheet {
                 TextView t = PdUi.text(a, title, 18, 700, PdUi.TEXT);
                 t.setMaxLines(3);
                 t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                titleView = t;
                 words.addView(t);
             }
             if (message != null && !longMessage) {
@@ -286,7 +303,7 @@ final class Sheet {
             l.setEllipsize(android.text.TextUtils.TruncateAt.END);
             row.addView(l, new LinearLayout.LayoutParams(0, -2, 1f));
             if (choice) {
-                View mark = radio(checked.get(i));
+                View mark = radio(a, checked.get(i));
                 LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(dp(24), dp(24));
                 ml.setMarginStart(dp(12));
                 row.addView(mark, ml);
@@ -338,6 +355,12 @@ final class Sheet {
             int max = room(a, tall);
             // Weighted: with little room (the keyboard is up) this part gives way, never the buttons.
             card.addView(new MaxHeight(a, sv, max), new LinearLayout.LayoutParams(-1, -2, 1f));
+        }
+
+        if (footer != null) {
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, -2);
+            fl.topMargin = card.getChildCount() > 1 || headed ? dp(14) : 0;
+            card.addView(footer, fl);
         }
 
         int screen = a.getResources().getDisplayMetrics().widthPixels;
@@ -741,7 +764,7 @@ final class Sheet {
     }
 
     /** The round check of a choice: filled cream with a dark tick when picked, an empty ring when not. */
-    private View radio(boolean on) {
+    static View radio(Activity a, boolean on) {
         ImageView v = new ImageView(a);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         GradientDrawable g = new GradientDrawable();
@@ -750,10 +773,10 @@ final class Sheet {
             g.setColor(CREAM);
             v.setImageResource(R.drawable.ic_pd_s_check);
             v.setColorFilter(PdUi.ON_PRIMARY);
-            v.setPadding(dp(5), dp(5), dp(5), dp(5));
+            v.setPadding(PdUi.dp(a, 5), PdUi.dp(a, 5), PdUi.dp(a, 5), PdUi.dp(a, 5));
         } else {
             g.setColor(0);
-            g.setStroke(Math.max(2, dp(1.5f)), RING);
+            g.setStroke(Math.max(2, PdUi.dp(a, 1.5f)), RING);
         }
         v.setBackground(g);
         return v;
