@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off check: the card after a start that could not finish loading names the mod that another one needs (PR "crash-names-need").
 
---steps: do                        each case once, with its button
+--steps: do | rest                 each case once, with its button
          looks=<lang:way:font,..>  the card with one and with several needed mods
 """
 import os
@@ -65,6 +65,10 @@ class Need(History):
         self.card("1-later"); self.says("1 with it on")   # nothing is needed now: the usual card
         self.close()
 
+        self.crashes("do")
+
+    def rest(self):
+        hugs = ("unlimitedhugs.hugslib", "HugsLib", "818773962", ())
         self.fact("== on the phone, but off")
         self.case(["pack"], pack=(LONG, [("check.arts", "x", "", ())]), arts=("Arcane Arts", [("check.lib", "y", "", ())]), lib=("Arcane Library", []))
         self.card("2-card"); self.says("2")
@@ -110,6 +114,10 @@ class Need(History):
         self.press("7", "Not now"); self.queued("7 report"); self.fact("7 diagnosis: %s" % self.diag)
         self.close()
         self.crashes("do")
+
+    def pref(self, name):
+        m = re.search(r'name="%s"(?: value="([^"]*)"|>([^<]*)<)' % re.escape(name), self.app("cat " + PREFS, check=False))
+        return (m[1] or m[2]) if m else None
 
     def queued(self, label):
         self.diag = None
