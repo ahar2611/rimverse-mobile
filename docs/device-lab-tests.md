@@ -57,6 +57,20 @@ the folders in Mods.
 For a video that shows its own numbers put a file `test-hud.txt` at the top of either zip: `fps` is the counter
 players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
 
+## Up to three checks in one run
+
+A check takes 10 to 13 of the 45 minutes, and Test Lab counts runs, not minutes. So one run can do three: put more
+extra zips next to the first, `/data/local/tmp/rimverse-extra-2.zip` and `rimverse-extra-3.zip`, and give the run
+`--timeout 45m`. Each check has its two starts and begins like a new install: the app's files, caches and settings from
+before the first check come back (`FreshApp`), the game is unpacked again, and the phone rests 45 seconds, or up to 4
+minutes while it says it is hot. A number that is missing below the highest one is a check of the game alone. All
+checks use the same app and the same phone.
+
+The results are `lab-result.txt`, `lab-result-2.txt` and `lab-result-3.txt`; in the log each begins at `Check N of M`.
+A check that may not fit into the time left doesn't begin, and the log says so (`PROBLEM: no time left for check N`).
+Android's own memory of files read before is still there in the second check, so compare a first start's loading time
+only with others in the same place.
+
 The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
 last one (it lands on 3x whatever the size of the buttons, but needs a few frames a second). The game's keys 1
 to 3 do nothing there. Look at the video to see that 3x is lit before trusting the 3x numbers.
