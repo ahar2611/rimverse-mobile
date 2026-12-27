@@ -246,7 +246,7 @@
     <string name="nav_gog_login">Bei GOG anmelden</string>
     <string name="gog_login_note">Melde dich mit deiner GOG-E-Mail und deinem Passwort an. Die Anmeldung über ein verknüpftes Konto funktioniert in einer App nicht – wenn du dich normalerweise so anmeldest, lege zuerst ein GOG-Passwort fest: gog.com → Anmelden → Passwort zurücksetzen.</string>
     <string name="gog_disclaimer_title">Hinweis</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile sieht dein Passwort nie – du tippst es auf der eigenen Seite von GOG ein. Der Zugriffstoken liegt nur im Arbeitsspeicher und ist weg, wenn die App schließt; die Anmelde-Cookies bleiben im privaten Speicher dieser App, damit du nicht jedes Mal gefragt wirst, und Abmelden löscht beides.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile sieht dein Passwort nie – du tippst es auf der eigenen Seite von GOG ein. Deine Anmeldung liegt verschlüsselt im privaten Speicher dieser App, damit du nicht jedes Mal gefragt wirst, und Abmelden löscht sie.</string>
     <string name="gog_login_finishing">Anmeldung wird abgeschlossen…</string>
     <string name="gog_login_ok">Bei GOG angemeldet</string>
     <string name="gog_login_failed">Anmeldung fehlgeschlagen: %1$s</string>
@@ -336,13 +336,13 @@
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (bestätigen)</item>
         <item>B — Escape (zurück)</item>
-        <item>X — Tab (Architektenmenü)</item>
+        <item>X — Bauen (halten: Befehle)</item>
         <item>Y — Leertaste (Pause)</item>
         <item>LB — Herauszoomen</item>
         <item>RB — Hineinzoomen</item>
-        <item>Select — Escape (zurück)</item>
+        <item>Select — Kampfmodus</item>
         <item>Start — Escape (zurück)</item>
-        <item>L3 — Q (drehen)</item>
+        <item>L3 — Neuester Brief</item>
         <item>R3 — Umschalt (Mehrfachauswahl)</item>
     </string-array>
     <string name="engine_label">Engine</string>
@@ -570,8 +570,9 @@
     <string name="pd_gu_pill_beta">Spiel-Beta bereit</string>
     <string name="pd_gu_title_beta">RimWorld %1$s Beta</string>
     <string name="pd_gu_meta_beta">Der neueste Build von Steam, noch nicht mit Rimverse getestet. Du bekommst ihn zuerst, weil Beta-Updates an ist. Einige hundert MB, mehr mit Erweiterungen.</string>
+    <string name="pd_gu_meta_beta_gog">Der neueste Build von GOG, noch nicht mit Rimverse getestet. Du bekommst ihn zuerst, weil Beta-Updates an ist. Einige hundert MB, mehr mit Erweiterungen.</string>
     <string name="pd_gu_beta_note">Wenn etwas kaputtgeht, melde es in den Einstellungen. Alle anderen bleiben auf %1$s, bis Beta-Spieler diesen bestätigen.</string>
-    <string name="pd_gu_pill_progress">RimWorld wird aktualisiert · %1$d%%</string>
+    <string name="pd_gu_pill_progress">RimWorld-Update · %1$d%%</string>
     <string name="pd_gu_pill_installing">RimWorld wird eingespielt</string>
     <string name="pd_gu_pill_failed">Spielupdate gestoppt</string>
     <string name="pd_gu_title">RimWorld %1$s</string>
@@ -619,15 +620,27 @@
     <string name="pd_c_title">Kolonien</string>
     <string name="pd_c_synced">synchronisiert %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Kopie aus der Steam Cloud)</string>
+    <string name="pd_c_kept_gog">%1$s (Kopie aus GOG)</string>
     <string name="pd_c_kept_phone">%1$s (Kopie von diesem Handy)</string>
     <string name="pd_c_kept_mods">%1$s (vor der Mod-Änderung)</string>
     <string name="pd_cloud_pulling">Deine neuesten Spielstände werden aus der Steam Cloud geholt…</string>
     <string name="pd_cloud_rejected">Melde dich erneut bei Steam an, damit deine Spielstände synchron bleiben</string>
+    <string name="pd_cloud_gog_rejected">Melde dich erneut bei GOG an, damit deine Spielstände synchron bleiben</string>
+    <string name="pd_cloud_gog_pushed">Spielstände an GOG gesendet</string>
+    <string name="pd_sync_ask_title">Deine PC-Kolonien auch hier spielen?</string>
+    <string name="pd_sync_ask_steam">Die Steam Cloud hält deine Spielstände auf PC und Handy gleich. Hat sich ein Spielstand auf beiden geändert, kommt der ältere in die Sicherungen.</string>
+    <string name="pd_sync_ask_gog">Die Cloud-Spielstände von GOG halten deine Spielstände auf PC und Handy gleich. Hat sich ein Spielstand auf beiden geändert, kommt der ältere in die Sicherungen.</string>
+    <string name="pd_sync_ask_yes">Synchronisieren</string>
+    <string name="pd_cloud_gog_pulling">Deine neuesten Spielstände werden von GOG geholt…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d Spielstand an die Steam Cloud gesendet</item>
         <item quantity="other">%d Spielstände an die Steam Cloud gesendet</item>
     </plurals>
     <string name="pd_set_cloud_sync">Spielstände mit der Steam Cloud synchronisieren</string>
+    <string name="pd_set_play_time">Spielzeit in Steam zählen</string>
+    <string name="pd_set_play_time_meta">Freunde sehen dich online und im Spiel, auch wenn du am PC unsichtbar bist</string>
+    <string name="pd_set_play_time_sign_in">Melde dich bei Steam an, damit sie zählt</string>
+    <string name="pd_set_gog_sync">Spielstände mit GOG synchronisieren</string>
     <string name="pd_set_backup">Spielstände mit dem Handy sichern</string>
     <string name="pd_set_backup_meta">Deine Spielstände und Einstellungen kommen ins Backup deines Handys, sodass ein neues Handy deine Kolonien zurückbekommt. Keine Kontodaten.</string>
     <string name="pd_set_backup_just_now">gerade eben</string>
@@ -776,10 +789,13 @@
     <string name="pd_c_delete_meta">Er wandert in die Sicherungen, du kannst ihn also später zurückholen.</string>
     <string name="pd_c_deleted">In die Sicherungen verschoben</string>
     <string name="pd_c_delete_cloud_meta">Er wandert auf diesem Handy in die Sicherungen. Überall löschen entfernt ihn auch aus der Steam Cloud, sodass dein PC ihn nicht zurückbekommt.</string>
+    <string name="pd_c_delete_gog_meta">Er wandert auf diesem Handy in die Sicherungen. Überall löschen entfernt ihn auch aus GOG, sodass dein PC ihn nicht zurückbekommt.</string>
     <string name="pd_c_delete_here">Nur auf diesem Handy</string>
     <string name="pd_c_delete_everywhere">Überall löschen</string>
     <string name="pd_c_deleted_everywhere">Hier und aus der Steam Cloud gelöscht</string>
+    <string name="pd_c_deleted_gog">Hier und aus GOG gelöscht</string>
     <string name="pd_c_cloud_delete_failed">In die Sicherungen verschoben. Aus der Steam Cloud konnte er nicht entfernt werden, er kommt also eventuell zurück.</string>
+    <string name="pd_c_gog_delete_failed">In die Sicherungen verschoben. Aus GOG konnte er nicht entfernt werden, er kommt also eventuell zurück.</string>
     <string name="pd_c_backed_up">Gesichert</string>
     <string name="pd_c_no_backups">Noch keine Sicherungen</string>
     <string name="pd_c_restored">Wiederhergestellt als %1$s</string>
@@ -984,7 +1000,7 @@
     <string name="pd_perf_battery_head">Am längsten spielen mit einer Ladung</string>
     <string name="pd_perf_auto_head">Für dieses Handy gewählt</string>
     <string name="pd_perf_send">An die Entwickler senden</string>
-    <string name="pd_perf_send_meta">Handy, Bildrate und Spielprotokoll. Nur die Entwickler sehen sie. Halten, um stattdessen zu kopieren</string>
+    <string name="pd_perf_send_meta">Handy, Bildrate, Spielprotokoll, geänderte Einstellungen und Mods. Nur die Entwickler sehen sie. Halten, um stattdessen zu kopieren</string>
     <string name="pd_perf_sending">Wird gesendet…</string>
     <string name="pd_perf_sent">Gesendet. Danke!</string>
     <string name="pd_perf_queued">Keine Verbindung. Es wird gesendet, sobald du wieder online bist</string>
@@ -1123,16 +1139,26 @@
     <string name="pd_gog_opening">GOG wird geöffnet…</string>
     <string name="pd_gog_offline">GOG war nicht erreichbar. Prüfe deine Verbindung, geh dann zurück und versuch es noch mal.</string>
     <string name="pd_gog_private">Du gibst dein Passwort auf der eigenen Seite von GOG ein; Rimverse sieht es nie.</string>
-    <string name="pd_gog_check">Erneut prüfen</string>
-    <string name="pd_gog_none">Kein RimWorld in diesem GOG-Konto.</string>
-    <string name="pd_gog_game">Das Spiel · %1$s</string>
-    <string name="pd_gog_expansion">Erweiterung · %1$s</string>
-    <string name="pd_gog_get">Holen</string>
-    <string name="pd_gog_waiting">Wartet</string>
-    <string name="pd_gog_install">Installieren</string>
-    <string name="pd_gog_add">Zum Spiel hinzufügen</string>
-    <string name="pd_gog_needs_files">GOG-Dateien landen in deinem Download-Ordner, damit du sie behalten kannst. Erlaube den Zugriff auf alle Dateien und tippe dann noch mal auf Holen.</string>
-    <string name="pd_gog_dropped">Die Verbindung ist abgebrochen. Tippe auf Holen, um dort weiterzumachen, wo es aufgehört hat.</string>
+    <string name="pd_w_gog">Mit GOG fortfahren</string>
+    <string name="pd_gog_note_auto">Melde dich einmal an. RimWorld und deine Erweiterungen werden dann von selbst heruntergeladen.</string>
+    <string name="pd_gog_other">Google, Discord oder ein anderes Konto</string>
+    <string name="pd_gog_browser">Ist dein GOG-Konto mit Google, Discord, Steam oder Xbox verknüpft? Dann melde dich auf der Seite von GOG in deinem Browser an. Die Seite kann danach leer bleiben: Tippe unten auf „Zurück zu Rimverse“.</string>
+    <string name="pd_gog_open_browser">Browser öffnen</string>
+    <string name="pd_gog_tab_back">Zurück zu Rimverse</string>
+    <string name="pd_gog_early_title">Noch nicht angemeldet</string>
+    <string name="pd_gog_early">Schließe zuerst die Anmeldung auf der Seite von GOG ab und tippe dann auf „Zurück zu Rimverse“.</string>
+    <string name="pd_gog_refused">GOG hat die Anmeldung nicht angenommen. Versuch es noch mal.</string>
+    <string name="pd_gog_none_title">Kein RimWorld gefunden</string>
+    <string name="pd_gog_none_meta">Dieses GOG-Konto hat kein RimWorld. Melde dich mit dem an, mit dem du es gekauft hast.</string>
+    <string name="pd_gog_other_account">Anderes Konto verwenden</string>
+    <string name="pd_gog_wait">Warten auf eine Verbindung</string>
+    <string name="pd_gog_expired">Deine GOG-Anmeldung ist abgelaufen. Melde dich erneut an, dann geht der Download dort weiter, wo er aufgehört hat.</string>
+    <string name="pd_gog_stopped">Prüfe deine Verbindung und versuch es noch mal. Der Download geht dort weiter, wo er aufgehört hat.</string>
+    <string name="pd_set_gog">GOG-Konto</string>
+    <string name="pd_set_gog_out_title">Von GOG abmelden?</string>
+    <string name="pd_set_gog_out_meta">Dein Spiel und deine Erweiterungen bleiben auf diesem Handy.</string>
+    <string name="pd_s_gog_meta">Lade die Erweiterungen herunter, die du dort gekauft hast</string>
+    <string name="pd_s_get_gog">Auf GOG</string>
     <string name="pd_s_retry">Erneut versuchen</string>
     <string name="pd_s_done">Bereit</string>
     <string name="pd_s_title">Store</string>
@@ -1315,6 +1341,9 @@
     <string name="pd_load_title">Das Spiel konnte nicht fertig laden</string>
     <string name="pd_load_meta">Wahrscheinlich hat eine deiner Mods einen Fehler, an dem das Spiel nicht vorbeikommt. Starte einmal nur mit den Kern-Mods. Deine eigene Mod-Liste kommt danach zurück.</string>
     <string name="pd_load_core_meta">Keine deiner Mods war an, also ist vielleicht eine Datei des Spiels selbst beschädigt. Das Spiel neu zu installieren kann das beheben.</string>
+    <string name="pd_need_one">%1$s braucht %2$s, und das ist nicht an. Wahrscheinlich liegt es daran.</string>
+    <string name="pd_need_many">Einige deiner Mods brauchen andere, die nicht an sind: %1$s. Wahrscheinlich liegt es daran.</string>
+    <string name="pd_need_on">Einschalten und spielen</string>
     <string name="pd_light_start">Leicht starten</string>
     <string name="pd_light_meta">Es ist zweimal stehen geblieben, bevor es bereit war. Ein leichter Start nutzt nur die Kern-Mods und kleinere Bilder, nur dieses eine Mal. Deine eigene Mod-Liste kommt danach zurück.</string>
     <string name="pd_light_mods_meta">Der leichte Start klappt, aber mit deinen eigenen Mods ist es wieder zweimal stehen geblieben. Die Mod-Liste ist zu viel für dieses Handy, oder eine der Mods macht das Spiel kaputt.</string>
@@ -1376,13 +1405,17 @@
     <string name="pd_set_share_results">Teilen, wie das Spiel läuft</string>
     <string name="pd_set_share_results_meta">Handymodell, Bildrate, Speicherverbrauch, Abstürze, Spielzeit, Workshop-Mods, Ladezeiten und Einrichtungsschritte. Keine Namen.</string>
     <string name="pd_dr_ask_title">Teilen, wie es auf deinem Handy läuft?</string>
-    <string name="pd_dr_ask_meta">Das hilft uns und anderen Spielern zu wissen, auf welchen Handys das Spiel gut läuft. Nach einem Spiel teilt es Modell, Chip, Speicher und Android-Version dieses Handys und wie das Spiel lief: Bildrate, Speicherverbrauch, Spielzeit, Abstürze, Koloniegröße und welche Workshop-Mods an waren. Dazu kommen Ladezeiten und die Schritte beim Einrichten eines Spiels: wie lange jeder dauerte und Fehler. Keine Namen oder Konten. Du kannst es in den Einstellungen ausschalten.</string>
+    <string name="pd_dr_ask_meta">Das hilft uns und anderen Spielern zu wissen, auf welchen Handys das Spiel gut läuft. Nach einem Spiel teilt es Modell, Chip, Speicher und Android-Version dieses Handys und wie das Spiel lief: Bildrate, Speicherverbrauch, Spielzeit, Abstürze, Koloniegröße, Akkutemperatur, womit du spielst und welche Workshop-Mods an waren. Dazu kommen Ladezeiten und die Schritte beim Einrichten eines Spiels: wie lange jeder dauerte und Fehler. Keine Namen oder Konten. Du kannst es in den Einstellungen ausschalten.</string>
     <string name="pd_dr_ask_yes">Teilen</string>
     <string name="pd_slow_title">Läuft es langsam? Probier den Akku-Modus</string>
     <string name="pd_slow_meta">Dein letztes Spiel lag im Schnitt bei %1$d fps und fiel bis auf %2$d. Der Akku-Modus begrenzt das Spiel auf 30 fps und beruhigt die Glaseffekte, das hält es auf den meisten Handys stabiler. Du kannst es jederzeit in den Einstellungen unter Leistung ändern.</string>
     <string name="pd_slow_meta_avg">Dein letztes Spiel lag im Schnitt bei %1$d fps. Der Akku-Modus begrenzt das Spiel auf 30 fps und beruhigt die Glaseffekte, das hält es auf den meisten Handys stabiler. Du kannst es jederzeit in den Einstellungen unter Leistung ändern.</string>
     <string name="pd_slow_yes">Zu Akku wechseln</string>
     <string name="pd_slow_done">Akku-Modus ist ab deinem nächsten Spiel an</string>
+    <string name="pd_faster_title">Dein Handy kann mehr</string>
+    <string name="pd_faster_meta">Dein letztes Spiel hielt 30 fps mühelos. Ausgewogen geht bis 60 fps, läuft flüssiger und braucht mehr Akku. Kommt dein Handy nicht mit, geht das Spiel von selbst zurück auf Akku.</string>
+    <string name="pd_faster_yes">Zu Ausgewogen wechseln</string>
+    <string name="pd_faster_done">Ausgewogen ist ab deinem nächsten Spiel an</string>
     <string name="pd_bw_title">Willkommen in der Beta!</string>
     <string name="pd_bw_meta">Deine Spiele helfen uns, Rimverse auf jedem Handy flüssig zu machen. Das Teilen, wie es läuft, ist an.</string>
     <string name="pd_bw_game">Wie es läuft</string>
@@ -1416,8 +1449,11 @@
     <string name="pd_stop_small_meta">Du kannst alles größer machen, in den Mobile-UI-Einstellungen: Aussehen > UI-Größe.</string>
     <string name="pd_stop_lost_meta">Was hast du gesucht? Ein, zwei Sätze helfen sehr.</string>
     <string name="pd_crash_send">Senden, was passiert ist</string>
-    <string name="pd_crash_send_meta">Das Spielprotokoll und die Absturzdetails kommen auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern</string>
+    <string name="pd_crash_send_meta">Das Spielprotokoll, die Absturzdetails, geänderte Einstellungen und Mods kommen auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern</string>
+    <string name="pd_crash_send_meta_app">Die Absturzdetails, geänderte Einstellungen und Mods kommen auf unser Discord, die vollständigen Protokolle nur zu den Entwicklern</string>
     <string name="pd_crash_sent">Absturz gesendet. Danke!</string>
+    <string name="pd_page_broke">Diese Seite ließ sich nicht öffnen</string>
+    <string name="pd_page_broke_meta">Der Rest der App funktioniert weiter.</string>
     <string name="pd_set_phone_votes">Handy-Bewertungen bei Mods</string>
     <string name="pd_set_app_shortcuts">Verknüpfungen am App-Symbol</string>
     <string name="pd_sc_continue">Weiterspielen</string>
@@ -1488,6 +1524,7 @@
     </plurals>
     <string name="pd_ms_offer_title_one">Aktualisierte Version für %1$s</string>
     <string name="pd_ms_offer_meta">Dieselben Mods, die noch Updates bekommen</string>
+    <string name="pd_ms_switch">Wechseln</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Wechseln</item>
         <item quantity="other">%1$d Mods wechseln</item>
@@ -1503,6 +1540,7 @@
         <item quantity="one">%1$s gewechselt</item>
         <item quantity="other">%1$s Mods gewechselt</item>
     </plurals>
+    <string name="pd_ms_switched_one">%1$s gewechselt</string>
     <string name="pd_ms_undo">Rückgängig</string>
     <string name="pd_ms_downloading">Wird geladen · %1$d%%</string>
     <string name="pd_ms_waiting">Wartet auf Download</string>
@@ -1543,6 +1581,7 @@
         <item quantity="one">%1$s aktualisiert</item>
         <item quantity="other">%1$s Mods aktualisiert</item>
     </plurals>
+    <string name="pd_mu_updated_one">%1$s aktualisiert</string>
     <string name="pd_mu_undo_meta">Die früheren Versionen werden 3 Tage lang aufbewahrt</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Zur früheren Version zurück?</item>
@@ -1560,6 +1599,7 @@
         <item quantity="one">%1$s ist an, aber nicht auf diesem Handy</item>
         <item quantity="other">%1$s Mods sind an, aber nicht auf diesem Handy</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s ist an, aber nicht auf diesem Handy</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d Mod an, aber fehlt</item>
         <item quantity="other">%1$d Mods an, aber fehlen</item>
@@ -1601,7 +1641,27 @@
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Für %1$s gemacht. Füge sie für %2$s erneut aus einer ZIP hinzu</string>
     <string name="pd_mm_meta">Die Modliste eines Spielstands hat sie eingeschaltet. Das Spiel überspringt sie, bis sie da sind.</string>
-    <string name="pd_mm_more">%1$s und %2$d weitere</string>
+    <string name="pd_mp_title">Mod-Presets</string>
+    <string name="pd_mp_meta">Jedes merkt sich, welche Mods und Erweiterungen an sind, und ihre Reihenfolge. Deine Ordner bleiben, wie sie sind.</string>
+    <string name="pd_mp_one">Mod-Preset</string>
+    <string name="pd_mp_changed">geändert</string>
+    <string name="pd_mp_order">Reihenfolge geändert</string>
+    <string name="pd_mp_unsaved">Nicht gespeichert</string>
+    <string name="pd_mp_save_new">Als neues Mod-Preset speichern</string>
+    <string name="pd_mp_new">Neues Mod-Preset</string>
+    <string name="pd_mp_rename">Mod-Preset umbenennen</string>
+    <string name="pd_mp_name_hint">Name des Mod-Presets</string>
+    <string name="pd_mp_name_meta">Es speichert die Mods, die jetzt an sind, in ihrer Reihenfolge.</string>
+    <string name="pd_mp_default">Mod-Preset %1$d</string>
+    <string name="pd_mp_ask">Änderungen in „%1$s“ speichern?</string>
+    <string name="pd_mp_ask_meta">Seine Mods oder ihre Reihenfolge haben sich seit dem Speichern geändert.</string>
+    <string name="pd_mp_dont_save">Nicht speichern</string>
+    <string name="pd_mp_switched">Gewechselt zu „%1$s“</string>
+    <string name="pd_mp_delete">Mod-Preset löschen</string>
+    <string name="pd_mp_delete_title">„%1$s“ löschen?</string>
+    <string name="pd_mp_delete_meta">Nur das Mod-Preset wird gelöscht. Deine Mods bleiben, wie sie sind.</string>
+    <string name="pd_mp_missing_meta">Dieses Mod-Preset hat sie eingeschaltet. Das Spiel überspringt sie, bis sie da sind.</string>
+    <string name="pd_mm_more">%1$s und\u00A0%2$d\u00A0weitere</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">%1$d Mod herunterladen</item>
@@ -1734,6 +1794,7 @@
     <string name="pd_th_mood_content">Zufrieden</string>
     <string name="pd_th_mood_missed">Hat dich vermisst</string>
     <string name="pd_th_news_sync">Spielstände mit der Steam Cloud synchronisiert</string>
+    <string name="pd_th_news_sync_gog">Spielstände mit GOG synchronisiert</string>
     <string name="pd_th_news_update">Update bereit</string>
     <string name="pd_th_news_day">%1$s hat Tag %2$d erreicht</string>
     <string name="pd_th_hi_nap">Zzz… oh, hallo. Ich ruhe nur mein Horn aus.</string>
@@ -1790,6 +1851,10 @@
     <string name="pd_start_step_files">Spieldateien werden geladen</string>
     <string name="pd_start_step_mods">Mods werden geladen</string>
     <string name="pd_start_step_last">Fast geschafft</string>
+    <string name="pd_start_left_minutes">Noch etwa %1$d Minuten</string>
+    <string name="pd_start_left_minute">Noch etwa eine Minute</string>
+    <string name="pd_start_first">Der erste Start dauert länger, die nächsten gehen schneller.</string>
+    <string name="pd_start_very_first">Beim ersten Mal kann das ein paar Minuten dauern.</string>
     <string name="pd_rp_privacy">So werden Berichte behandelt: Datenschutz  ›</string>
     <!-- RimWorld 1.6 or older copy (Dec 21). -->
     <string name="pd_old_game_title">RimWorld %1$s läuft hier nicht</string>
@@ -1806,6 +1871,21 @@
     <string name="pd_rb_wont_fix">Wird nicht behoben</string>
     <string name="pd_rpi_last_game">Letztes Spiel</string>
     <string name="pd_rpi_last_game_val">Bildrate, Speicher und die letzten Bildschirme</string>
+    <string name="pd_rpi_changed">Von dir geänderte Einstellungen</string>
+    <string name="pd_mh_title">Mod-Verlauf</string>
+    <string name="pd_mh_meta">Wenn du einen Bericht sendest, gehen die letzten zwei Wochen mit.</string>
+    <string name="pd_mh_empty">Noch nichts. Ab jetzt steht hier jeder Mod, den du hinzufügst, entfernst oder aktualisierst, mit seinem Tag.</string>
+    <string name="pd_mh_added">Hinzugefügt</string>
+    <string name="pd_mh_added_n">Hinzugefügt</string>
+    <string name="pd_mh_removed">Entfernt</string>
+    <string name="pd_mh_removed_n">Entfernt</string>
+    <string name="pd_mh_updated">Aktualisiert</string>
+    <string name="pd_mh_updated_n">Aktualisiert</string>
+    <string name="pd_mh_on">Eingeschaltet</string>
+    <string name="pd_mh_on_n">Eingeschaltet</string>
+    <string name="pd_mh_off">Ausgeschaltet</string>
+    <string name="pd_mh_off_n">Ausgeschaltet</string>
+    <string name="pd_rpi_mod_history">Zuletzt geänderte Mods</string>
     <string name="pd_perf_try">Neue Beschleunigungen testen</string>
     <string name="pd_perf_try_meta">Jedes zweite Spiel läuft ohne sie, damit wir vergleichen können.</string>
     <string name="pd_wd_title">Besseres Wort vorschlagen</string>

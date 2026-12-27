@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Rimverse Mobile</string>
     <!-- Under the icon on the home screen: short, so it never gets cut. -->
     <string name="app_short_name">Rimverse</string>
@@ -274,7 +274,7 @@ In the cloud: %2$s
     <string name="nav_gog_login">Sign in to GOG</string>
     <string name="gog_login_note">Sign in with your GOG e-mail and password. Signing in through a linked account does not complete inside an app — if that is how you normally log in, set a GOG password first: gog.com → Sign in → Password reset.</string>
     <string name="gog_disclaimer_title">Disclaimer</string>
-    <string name="gog_disclaimer_text">Rimverse Mobile never sees your password — you type it on GOG\'s own page. The access token is kept in memory only and is gone when the app closes; the sign-in cookies stay in this app\'s private storage so you are not asked every time, and signing out clears both.</string>
+    <string name="gog_disclaimer_text">Rimverse Mobile never sees your password — you type it on GOG\'s own page. Your sign-in is kept encrypted in this app\'s private storage, so you are not asked every time, and signing out deletes it.</string>
     <string name="gog_login_finishing">Completing sign-in…</string>
     <string name="gog_login_ok">Signed in to GOG</string>
     <string name="gog_login_failed">Sign-in failed: %1$s</string>
@@ -369,13 +369,13 @@ In the cloud: %2$s
     <string-array name="gamepad_mapper_labels">
         <item>A — Enter (accept)</item>
         <item>B — Escape (back)</item>
-        <item>X — Tab (architect menu)</item>
+        <item>X — Build (hold: orders)</item>
         <item>Y — Space (pause)</item>
         <item>LB — Zoom out</item>
         <item>RB — Zoom in</item>
-        <item>Select — Escape (back)</item>
+        <item>Select — Draft</item>
         <item>Start — Escape (back)</item>
-        <item>L3 — Q (rotate)</item>
+        <item>L3 — Newest letter</item>
         <item>R3 — Shift (multi-select)</item>
     </string-array>
 
@@ -622,6 +622,7 @@ In the cloud: %2$s
     <string name="pd_gu_pill_beta">Game beta ready</string>
     <string name="pd_gu_title_beta">RimWorld %1$s beta</string>
     <string name="pd_gu_meta_beta">Steam\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
+    <string name="pd_gu_meta_beta_gog">GOG\'s newest build, not tested with Rimverse yet. You get it first because Get beta updates is on. A few hundred MB, more with expansions.</string>
     <string name="pd_gu_beta_note">If something breaks, report it from Settings. Everyone else stays on %1$s until beta players confirm this one.</string>
     <string name="pd_gu_pill_progress">Updating RimWorld · %1$d%%</string>
     <string name="pd_gu_pill_installing">Putting RimWorld in place</string>
@@ -695,6 +696,7 @@ In the cloud: %2$s
     <string name="pd_c_title">Colonies</string>
     <string name="pd_c_synced">synced %1$s</string>
     <string name="pd_c_kept_cloud">%1$s (Steam Cloud copy)</string>
+    <string name="pd_c_kept_gog">%1$s (GOG copy)</string>
     <string name="pd_c_kept_phone">%1$s (this phone\'s copy)</string>
     <string name="pd_c_kept_mods">%1$s (before mods changed)</string>
     <!-- The start, from Play to the game's menu (English only, like the mod's own text). -->
@@ -703,13 +705,28 @@ In the cloud: %2$s
     <string name="pd_start_step_files">Loading game files</string>
     <string name="pd_start_step_mods">Loading mods</string>
     <string name="pd_start_step_last">Almost there</string>
+    <string name="pd_start_left_minutes">About %1$d minutes left</string>
+    <string name="pd_start_left_minute">About a minute left</string>
+    <string name="pd_start_first">The first start takes longer, the next ones are quicker.</string>
+    <string name="pd_start_very_first">This can take a few minutes the first time.</string>
     <string name="pd_cloud_pulling">Getting your latest saves from Steam Cloud…</string>
     <string name="pd_cloud_rejected">Sign in to Steam again to keep your saves in sync</string>
+    <string name="pd_cloud_gog_rejected">Sign in to GOG again to keep your saves in sync</string>
+    <string name="pd_cloud_gog_pushed">Saves sent to GOG</string>
+    <string name="pd_sync_ask_title">Play your PC colonies here too?</string>
+    <string name="pd_sync_ask_steam">Steam Cloud keeps your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
+    <string name="pd_sync_ask_gog">GOG\'s cloud saves keep your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
+    <string name="pd_sync_ask_yes">Sync saves</string>
+    <string name="pd_cloud_gog_pulling">Getting your latest saves from GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d save sent to Steam Cloud</item>
         <item quantity="other">%d saves sent to Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sync saves with Steam Cloud</string>
+    <string name="pd_set_play_time">Count play time in Steam</string>
+    <string name="pd_set_play_time_meta">Friends see you online and playing, even if you\'re invisible on your PC</string>
+    <string name="pd_set_play_time_sign_in">Sign in to Steam to count it</string>
+    <string name="pd_set_gog_sync">Sync saves with GOG</string>
     <string name="pd_set_backup">Back up saves with your phone</string>
     <string name="pd_set_backup_meta">Your saves and settings go into your phone\'s backup, so a new phone gets your colonies back. No account details.</string>
     <string name="pd_set_backup_just_now">just now</string>
@@ -861,10 +878,13 @@ In the cloud: %2$s
     <string name="pd_c_delete_meta">It moves to Backups, so you can bring it back later.</string>
     <string name="pd_c_deleted">Moved to Backups</string>
     <string name="pd_c_delete_cloud_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from Steam Cloud, so your PC won\'t get it back.</string>
+    <string name="pd_c_delete_gog_meta">It moves to Backups on this phone. Deleting it everywhere also removes it from GOG, so your PC won\'t get it back.</string>
     <string name="pd_c_delete_here">Only on this phone</string>
     <string name="pd_c_delete_everywhere">Delete everywhere</string>
     <string name="pd_c_deleted_everywhere">Deleted here and from Steam Cloud</string>
+    <string name="pd_c_deleted_gog">Deleted here and from GOG</string>
     <string name="pd_c_cloud_delete_failed">Moved to Backups. It couldn\'t be removed from Steam Cloud, so it may come back.</string>
+    <string name="pd_c_gog_delete_failed">Moved to Backups. It couldn\'t be removed from GOG, so it may come back.</string>
     <string name="pd_c_backed_up">Backed up</string>
     <string name="pd_c_no_backups">No backups yet</string>
     <string name="pd_c_restored">Restored as %1$s</string>
@@ -1071,7 +1091,7 @@ In the cloud: %2$s
     <string name="pd_perf_battery_head">Longest play on a charge</string>
     <string name="pd_perf_auto_head">Picked for this phone</string>
     <string name="pd_perf_send">Send to devs</string>
-    <string name="pd_perf_send_meta">Phone, frame rate and game log. Only the devs see them. Hold to copy instead</string>
+    <string name="pd_perf_send_meta">Phone, frame rate, game log, changed settings and mods. Only the devs see them. Hold to copy instead</string>
     <string name="pd_perf_sending">Sending…</string>
     <string name="pd_perf_sent">Sent. Thanks!</string>
     <string name="pd_perf_queued">No connection. It goes when you\'re back online</string>
@@ -1215,16 +1235,26 @@ In the cloud: %2$s
     <string name="pd_gog_opening">Opening GOG…</string>
     <string name="pd_gog_offline">Couldn\'t reach GOG. Check your connection, then go back and try again.</string>
     <string name="pd_gog_private">You type your password on GOG\'s own page; Rimverse never sees it.</string>
-    <string name="pd_gog_check">Check again</string>
-    <string name="pd_gog_none">No RimWorld in this GOG account.</string>
-    <string name="pd_gog_game">The game · %1$s</string>
-    <string name="pd_gog_expansion">Expansion · %1$s</string>
-    <string name="pd_gog_get">Get</string>
-    <string name="pd_gog_waiting">Waiting</string>
-    <string name="pd_gog_install">Install</string>
-    <string name="pd_gog_add">Add to game</string>
-    <string name="pd_gog_needs_files">GOG files go to your Download folder, so you can keep them. Allow access to all files, then tap Get again.</string>
-    <string name="pd_gog_dropped">The connection dropped. Tap Get to carry on where it stopped.</string>
+    <string name="pd_w_gog">Continue with GOG</string>
+    <string name="pd_gog_note_auto">Sign in once. RimWorld and your expansions then download by themselves.</string>
+    <string name="pd_gog_other">Google, Discord or another account</string>
+    <string name="pd_gog_browser">Is your GOG account linked to Google, Discord, Steam or Xbox? Then sign in on GOG\'s page in your browser. The page can stay empty after that: tap “Back to Rimverse” at the bottom.</string>
+    <string name="pd_gog_open_browser">Open the browser</string>
+    <string name="pd_gog_tab_back">Back to Rimverse</string>
+    <string name="pd_gog_early_title">Not signed in yet</string>
+    <string name="pd_gog_early">Finish signing in on GOG\'s page first, then tap “Back to Rimverse”.</string>
+    <string name="pd_gog_refused">GOG didn\'t accept the sign-in. Try again.</string>
+    <string name="pd_gog_none_title">No RimWorld here</string>
+    <string name="pd_gog_none_meta">This GOG account doesn\'t have RimWorld. Sign in with the one you bought it with.</string>
+    <string name="pd_gog_other_account">Use another account</string>
+    <string name="pd_gog_wait">Waiting for a connection</string>
+    <string name="pd_gog_expired">Your GOG sign-in expired. Sign in again, and the download goes on where it stopped.</string>
+    <string name="pd_gog_stopped">Check your connection and try again. The download goes on where it stopped.</string>
+    <string name="pd_set_gog">GOG account</string>
+    <string name="pd_set_gog_out_title">Sign out of GOG?</string>
+    <string name="pd_set_gog_out_meta">Your game and expansions stay on this phone.</string>
+    <string name="pd_s_gog_meta">Download the expansions you bought there</string>
+    <string name="pd_s_get_gog">On GOG</string>
     <string name="pd_s_retry">Try again</string>
     <string name="pd_s_done">Ready</string>
     <!-- Store page -->
@@ -1413,6 +1443,9 @@ In the cloud: %2$s
     <string name="pd_load_title">The game couldn\'t finish loading</string>
     <string name="pd_load_meta">One of your mods probably has an error that the game can\'t get past. Start once with only the core mods. Your own mod list comes back afterwards.</string>
     <string name="pd_load_core_meta">None of your mods were on, so one of the game\'s own files may be damaged. Reinstalling the game can fix that.</string>
+    <string name="pd_need_one">%1$s needs %2$s, which isn\'t on. That\'s probably why.</string>
+    <string name="pd_need_many">Some of your mods need others that aren\'t on: %1$s. That\'s probably why.</string>
+    <string name="pd_need_on">Turn on and play</string>
     <string name="pd_light_start">Start it light</string>
     <string name="pd_light_meta">It stopped twice before it was ready. A light start uses only the core mods and smaller pictures, just this once. Your own mod list comes back afterwards.</string>
     <string name="pd_light_mods_meta">A light start works, but with your own mods it stopped twice again. The mod list is too much for this phone, or one of the mods breaks the game.</string>
@@ -1475,7 +1508,7 @@ In the cloud: %2$s
     <string name="pd_set_share_results">Share how the game runs</string>
     <string name="pd_set_share_results_meta">Phone model, frame rate, memory use, crashes, play time, Workshop mods, loading times and setup steps. No names.</string>
     <string name="pd_dr_ask_title">Share how it runs on your phone?</string>
-    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size and which Workshop mods were on. It also shares loading times and the steps of setting up a game, with how long each took and errors. No names or accounts. You can turn it off in Settings.</string>
+    <string name="pd_dr_ask_meta">It helps us and other players know which phones run the game well. After a game it shares this phone\'s model, chip, memory and Android version, and how the game ran: frame rate, memory use, play time, crashes, colony size, battery temperature, what you play with and which Workshop mods were on. It also shares loading times and the steps of setting up a game, with how long each took and errors. No names or accounts. You can turn it off in Settings.</string>
     <string name="pd_dr_ask_yes">Share</string>
     <!-- "Running slow?" tip after a laggy game (DeviceResults.slowTipDue, Dec 19) -->
     <string name="pd_slow_title">Running slow? Try Battery mode</string>
@@ -1483,6 +1516,10 @@ In the cloud: %2$s
     <string name="pd_slow_meta_avg">Your last game averaged %1$d fps. Battery mode caps the game at 30 fps and calms the glass effects, which keeps it steadier on most phones. You can change it any time in Settings, under Performance.</string>
     <string name="pd_slow_yes">Switch to Battery</string>
     <string name="pd_slow_done">Battery mode is on from your next game</string>
+    <string name="pd_faster_title">Your phone can do more</string>
+    <string name="pd_faster_meta">Your last game held 30 fps easily. Balanced goes up to 60 fps for smoother play and uses more battery. If your phone can\'t keep up, the game goes back to Battery by itself.</string>
+    <string name="pd_faster_yes">Switch to Balanced</string>
+    <string name="pd_faster_done">Balanced is on from your next game</string>
     <!-- Beta welcome, once after setup on a beta install (Dec 19) -->
     <string name="pd_bw_title">Welcome to the beta!</string>
     <string name="pd_bw_meta">Your games help us make Rimverse smooth on every phone. Sharing how it runs is on.</string>
@@ -1519,8 +1556,11 @@ In the cloud: %2$s
     <string name="pd_stop_small_meta">You can make everything bigger in the Mobile UI settings: Look > UI size.</string>
     <string name="pd_stop_lost_meta">What were you looking for? A line or two helps a lot.</string>
     <string name="pd_crash_send">Send what happened</string>
-    <string name="pd_crash_send_meta">The game log and crash details go on our Discord, full logs only to the devs</string>
+    <string name="pd_crash_send_meta">The game log, crash details, changed settings and mods go on our Discord, full logs only to the devs</string>
+    <string name="pd_crash_send_meta_app">Crash details, changed settings and mods go on our Discord, full logs only to the devs</string>
     <string name="pd_crash_sent">Crash sent. Thanks!</string>
+    <string name="pd_page_broke">This page couldn\'t open</string>
+    <string name="pd_page_broke_meta">The rest of the app still works.</string>
     <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
     <string name="pd_sc_continue">Continue</string>
@@ -1596,6 +1636,7 @@ In the cloud: %2$s
     </plurals>
     <string name="pd_ms_offer_title_one">Updated version for %1$s</string>
     <string name="pd_ms_offer_meta">Same mods, still getting updates</string>
+    <string name="pd_ms_switch">Switch</string>
     <plurals name="pd_ms_switch_n">
         <item quantity="one">Switch</item>
         <item quantity="other">Switch %1$d mods</item>
@@ -1611,6 +1652,7 @@ In the cloud: %2$s
         <item quantity="one">Switched %1$s</item>
         <item quantity="other">Switched %1$s mods</item>
     </plurals>
+    <string name="pd_ms_switched_one">Switched %1$s</string>
     <string name="pd_ms_undo">Undo</string>
     <string name="pd_ms_downloading">Downloading · %1$d%%</string>
     <string name="pd_ms_waiting">Waiting to download</string>
@@ -1653,6 +1695,7 @@ In the cloud: %2$s
         <item quantity="one">Updated %1$s</item>
         <item quantity="other">Updated %1$s mods</item>
     </plurals>
+    <string name="pd_mu_updated_one">Updated %1$s</string>
     <string name="pd_mu_undo_meta">The earlier versions are kept for 3 days</string>
     <plurals name="pd_mu_undo_title">
         <item quantity="one">Go back to the earlier version?</item>
@@ -1672,6 +1715,7 @@ In the cloud: %2$s
         <item quantity="one">%1$s is on but not on this phone</item>
         <item quantity="other">%1$s mods are on but not on this phone</item>
     </plurals>
+    <string name="pd_mm_title_one">%1$s is on but not on this phone</string>
     <plurals name="pd_mm_short">
         <item quantity="one">%1$d mod on but missing</item>
         <item quantity="other">%1$d mods on but missing</item>
@@ -1706,6 +1750,14 @@ In the cloud: %2$s
     <string name="pd_zi_failed_many">Couldn\'t add these files</string>
     <string name="pd_zi_err_no_mod">There\'s no mod in this zip. A mod has an About folder with About.xml in it.</string>
     <string name="pd_zi_err_read">The file couldn\'t be read. Try picking it again.</string>
+    <!-- RimWorld's own text in a language it doesn't ship (Indonesian, a mod). Only a launcher in that
+         language shows these, so only values-in translates them. -->
+    <string name="pd_lp_title" tools:ignore="MissingTranslation">RimWorld in %1$s too?</string>
+    <string name="pd_lp_meta" tools:ignore="MissingTranslation">RimWorld doesn\'t come with this language yet. A free translation, made by players for the game and all its expansions, goes into your mods (2 MB).\n\nOlder saves will say that the mods don\'t match. Tap Load anyway.</string>
+    <string name="pd_lp_add" tools:ignore="MissingTranslation">Add it</string>
+    <string name="pd_lp_done" tools:ignore="MissingTranslation">RimWorld speaks %1$s from the next start</string>
+    <string name="pd_lp_row" tools:ignore="MissingTranslation">RimWorld\'s text</string>
+    <string name="pd_lp_row_meta" tools:ignore="MissingTranslation">Still in English. Add the free translation</string>
     <string name="pd_zi_err_space">Your phone is out of space. Free some up and try again.</string>
     <string name="pd_zi_err_not_zip">This isn\'t a zip file, or it\'s damaged.</string>
     <string name="pd_zi_err_unknown">Something went wrong. Try again.</string>
@@ -1714,7 +1766,27 @@ In the cloud: %2$s
     <string name="pd_s_version">Version %1$s</string>
     <string name="pd_s_version_old">Made for %1$s. Add it again from a ZIP for %2$s</string>
     <string name="pd_mm_meta">A save\'s mod list switched them on. The game skips them until they\'re here.</string>
-    <string name="pd_mm_more">%1$s and %2$d more</string>
+    <string name="pd_mp_title">Mod presets</string>
+    <string name="pd_mp_meta">Each one remembers which mods and expansions are on, and their order. Your folders stay as they are.</string>
+    <string name="pd_mp_one">Mod preset</string>
+    <string name="pd_mp_changed">changed</string>
+    <string name="pd_mp_order">order changed</string>
+    <string name="pd_mp_unsaved">Not saved</string>
+    <string name="pd_mp_save_new">Save as new mod preset</string>
+    <string name="pd_mp_new">New mod preset</string>
+    <string name="pd_mp_rename">Rename mod preset</string>
+    <string name="pd_mp_name_hint">Mod preset name</string>
+    <string name="pd_mp_name_meta">It saves the mods that are on now, in their order.</string>
+    <string name="pd_mp_default">Mod preset %1$d</string>
+    <string name="pd_mp_ask">Save changes to %1$s?</string>
+    <string name="pd_mp_ask_meta">Its mods or their order changed since you saved it.</string>
+    <string name="pd_mp_dont_save">Don\'t save</string>
+    <string name="pd_mp_switched">Switched to %1$s</string>
+    <string name="pd_mp_delete">Delete mod preset</string>
+    <string name="pd_mp_delete_title">Delete %1$s?</string>
+    <string name="pd_mp_delete_meta">Only the mod preset goes. Your mods stay as they are.</string>
+    <string name="pd_mp_missing_meta">This mod preset has them on. The game skips them until they\'re here.</string>
+    <string name="pd_mm_more">%1$s and\u00A0%2$d\u00A0more</string>
     <string name="pd_mm_dlc">%1$s (DLC)</string>
     <plurals name="pd_mm_download">
         <item quantity="one">Download it</item>
@@ -1848,6 +1920,7 @@ In the cloud: %2$s
     <string name="pd_th_mood_content">Content</string>
     <string name="pd_th_mood_missed">Missed you</string>
     <string name="pd_th_news_sync">Saves synced with Steam Cloud</string>
+    <string name="pd_th_news_sync_gog">Saves synced with GOG</string>
     <string name="pd_th_news_update">Update ready</string>
     <string name="pd_th_news_day">%1$s reached day %2$d</string>
     <string name="pd_th_hi_nap">Zzz… oh, hi. Just resting my horn.</string>
@@ -1893,6 +1966,21 @@ In the cloud: %2$s
     <string name="pd_rb_wont_fix">Won\'t be fixed</string>
     <string name="pd_rpi_last_game">Last game</string>
     <string name="pd_rpi_last_game_val">Frame rate, memory and the last screens</string>
+    <string name="pd_rpi_changed">Settings you changed</string>
+    <string name="pd_mh_title">Mod history</string>
+    <string name="pd_mh_meta">When you send a report, the last two weeks go along.</string>
+    <string name="pd_mh_empty">Nothing yet. From now on, every mod you add, remove or update is listed here with its day.</string>
+    <string name="pd_mh_added">Added</string>
+    <string name="pd_mh_added_n">Added</string>
+    <string name="pd_mh_removed">Removed</string>
+    <string name="pd_mh_removed_n">Removed</string>
+    <string name="pd_mh_updated">Updated</string>
+    <string name="pd_mh_updated_n">Updated</string>
+    <string name="pd_mh_on">Turned on</string>
+    <string name="pd_mh_on_n">Turned on</string>
+    <string name="pd_mh_off">Turned off</string>
+    <string name="pd_mh_off_n">Turned off</string>
+    <string name="pd_rpi_mod_history">Mods changed lately</string>
     <string name="pd_perf_try">Try new speedups</string>
     <string name="pd_perf_try_meta">Every other game runs without them, so we can compare.</string>
     <string name="pd_wd_title">Suggest a better word</string>

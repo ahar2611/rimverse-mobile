@@ -182,7 +182,7 @@ final class WhatsNewCard {
         int h = PdUi.dp(host, 40);
         if (n.url != null) {
             TextView all = PdUi.ghostButton(host, host.getString(R.string.pd_wn_all), v -> {
-                try { host.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(n.url))); } catch (Exception ignored) {}
+                try { host.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(n.url))); } catch (Exception e) { android.util.Log.w("RimDroid", "opening the news: " + e.getClass().getSimpleName()); }
             });
             all.setTextSize(13);
             LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0, h, 1f);

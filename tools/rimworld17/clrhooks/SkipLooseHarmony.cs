@@ -19,7 +19,7 @@
 // MP.InInterface, and the mods built with 0.5 or 0.6 ask for it (Stack gap, Useful Marks; Dec 25). So the
 // newest copy of all active mods is loaded, in the place of the first one.
 //
-// And for the few other libraries that several mods ship (Dec 25, 735 mods looked at: FloatSubMenu in Nice
+// And for the few other libraries that several mods ship (Dec 25, 995 mods looked at: FloatSubMenu in Nice
 // Inventory Tab and Useful Colonist Bar, IHoldMultipleThings in Pick Up And Haul and LWM's Deep Storage, ...).
 // Every copy has all that any of those mods asks of it. Only for these names: for anything else the red line
 // says something a player may need to know.
@@ -89,8 +89,14 @@ public static class RimDroidSkipLooseHarmony
     static readonly HashSet<string> Shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "0MultiplayerAPI", "FloatSubMenu", "IHoldMultipleThings", "LunarLoader", "LogModVersion", "Newtonsoft.Json", "0ModSettingsFramework",
-        "AlienRace"
+        "AlienRace", "MilkyWay", "MstToyBox", "0ColourPicker", "0ColourPicker16", "0ColourPicker17"
     };
+
+    // The name inside the file, where a mod gave the file another one: What's That Mod's 0ColourPicker17.dll holds 0ColourPicker.
+    static string Inside(string file)
+    {
+        return file.StartsWith("0ColourPicker", StringComparison.OrdinalIgnoreCase) ? "0ColourPicker" : file;
+    }
 
     // Those of them whose newer copies can do more, by their own version number.
     static readonly HashSet<string> NewestFirst = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "0MultiplayerAPI" };
@@ -169,7 +175,7 @@ public static class RimDroidSkipLooseHarmony
                     }
                     continue;
                 }
-                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !moved.Contains(full) && !LoadedElsewhere(name, full)) continue;
+                if (harmony ? loadedPath != null && string.Equals(full, loadedPath, StringComparison.Ordinal) : !moved.Contains(full) && !LoadedElsewhere(Inside(name), full)) continue;
                 __result.RemoveAt(i);
                 if (logged++ < 10) log(4, "loose Harmony: left out " + full + " (already loaded)");
             }

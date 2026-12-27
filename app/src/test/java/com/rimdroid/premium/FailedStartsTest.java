@@ -19,7 +19,7 @@ public class FailedStartsTest {
 
     private static FailedStarts after(End... ends) {
         FailedStarts s = new FailedStarts();
-        s.starting("a");
+        s.starting("game", "a");
         for (End e : ends) s = again(s, e);
         return s;
     }
@@ -96,15 +96,49 @@ public class FailedStartsTest {
         assertEquals(Step.NOT_NOW, after(e, e).step(e, false, true));
     }
 
+    /** A phone with little memory, and a few mods less at every try. */
+    @Test public void takingModsOutBetweenTriesKeepsTheCount() {
+        End e = crash(SLOW, false);
+        FailedStarts s = after(e);
+        assertEquals(Step.USUAL, s.step(e, true, false));
+        s.starting("game", "70 mods");
+        s = again(s, e);
+        assertEquals(Step.LIGHT, s.step(e, true, false));
+        s.starting("game", "66 mods");
+        s = again(s, e);
+        assertEquals(Step.LIGHT, s.step(e, true, false));
+        // The light start gets in: with fewer mods it still says that it is the mods.
+        s = again(s, light(false, true));
+        s.starting("game", "60 mods");
+        s = again(again(s, e), e);
+        assertEquals(Step.LIGHT_AGAIN, s.step(e, true, true));
+        // A list that gets in ends it.
+        s.starting("game", "20 mods");
+        s = again(s, left(true));
+        assertEquals(0, s.count);
+        assertFalse(s.lightWorked);
+    }
+
+    /** Kept by an older version of the app, which had no word for the game. */
+    @Test public void anOlderCountStartsFresh() {
+        FailedStarts s = FailedStarts.read("{\"count\":1,\"worked\":false,\"failed\":false,\"of\":\"a\"}");
+        s.starting("game", "b");
+        assertEquals(0, s.count);
+    }
+
     @Test public void somethingNewStartsAFreshCount() {
         End e = crash(SLOW, false);
         FailedStarts s = after(e, e, light(true, false));
-        s.starting("a");
+        s.starting("game", "a");
         assertEquals(3, s.count);
-        s.starting("b");
+        s.starting("game", "b");   // the light start failed as well, so other mods are worth a fresh look
         assertEquals(0, s.count);
         assertFalse(s.lightFailed);
         assertEquals("b", FailedStarts.read(s.write()).of);
+        s = after(e, e);
+        s.starting("game 2", "a 2");
+        assertEquals(0, s.count);
+        assertEquals("game 2", FailedStarts.read(s.write()).game);
         assertEquals(0, FailedStarts.read("").count);
         assertEquals(Step.USUAL, Step.named(null));
         for (Step x : Step.values()) assertEquals(x, Step.named(x.name()));

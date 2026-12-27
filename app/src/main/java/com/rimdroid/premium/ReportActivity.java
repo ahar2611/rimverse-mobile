@@ -121,14 +121,16 @@ public class ReportActivity extends AppCompatActivity {
         what = field(getString(R.string.pd_rp_what), 4, WHAT_MAX);
         String start = getIntent().getStringExtra(EXTRA_WHAT);
         if (start != null) { what.setText(start); what.setSelection(what.length()); }
-        col.addView(what, fieldLp(0, 112));
+        what.setMinHeight(PdUi.dp(this, 112));
+        col.addView(what, fieldLp(0, -2));
         // D9: open bug posts that match what they're typing, each with a one-tap +1.
         matches = new LinearLayout(this);
         matches.setOrientation(LinearLayout.VERTICAL);
         matches.setVisibility(View.GONE);
         col.addView(matches, fieldLp(10, -2));
         steps = field(getString(R.string.pd_rp_steps), 3, 1000);
-        col.addView(steps, fieldLp(10, 88));
+        steps.setMinHeight(PdUi.dp(this, 88));
+        col.addView(steps, fieldLp(10, -2));
 
         LinearLayout g = PdUi.group(this);
         withLog = PdUi.toggle(this, true);
@@ -161,7 +163,7 @@ public class ReportActivity extends AppCompatActivity {
         privacy.setBackground(PdUi.pressable(this, new android.graphics.drawable.ColorDrawable(0), PdUi.BUTTON_RADIUS));
         privacy.setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.pd_privacy_url)))); }
-            catch (Exception ignored) {}
+            catch (Exception e) { android.util.Log.w("RimDroid", "opening the privacy page: " + e.getClass().getSimpleName()); }
         });
         col.addView(privacy, fieldLp(0, -2));
 
@@ -170,21 +172,16 @@ public class ReportActivity extends AppCompatActivity {
         col.addView(error, fieldLp(10, -2));
 
         int h = getResources().getDimensionPixelSize(R.dimen.pd_play_height);
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBaselineAligned(false);
-        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
         TextView share = PdUi.ghostButton(this, getString(R.string.pd_rp_share), v -> {
             setResult(RESULT_FIRST_USER);   // Home opens its share sheet
             finish();
         });
-        PdUi.fitOneLine(share);
-        bar.addView(share, new LinearLayout.LayoutParams(0, h, 1f));
         send = PdUi.primaryButton(this, getString(R.string.pd_rp_send), v -> send());
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, h, 1f);
-        slp.setMarginStart(PdUi.dp(this, 10));
-        PdUi.fitOneLine(send);
-        bar.addView(send, slp);
+        // "Share instead" is long in some languages, "Send" short: they share the line by what each needs.
+        float shareNeeds = PdUi.need(share), sendNeeds = PdUi.need(send);
+        LinearLayout bar = new PairBar(this, h, PdUi.dp(this, 10), 0.5f, PdUi.fitOneLine(share), () -> shareNeeds,
+                PdUi.fitOneLine(send), () -> sendNeeds);
+        bar.setPadding(PdUi.dp(this, 12), PdUi.dp(this, 10), PdUi.dp(this, 12), PdUi.dp(this, port ? 14 : 10));
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         setContentView(root);
@@ -295,7 +292,7 @@ public class ReportActivity extends AppCompatActivity {
                         Sheet sh = new Sheet(this, getString(R.string.pd_rp_plus_done)).icon(R.drawable.ic_pd_s_check, Sheet.TINT_OK)
                                 .message(getString(R.string.pd_rp_plus_meta));
                         if (url != null && !url.isEmpty()) sh.item(R.drawable.ic_pd_s_link, getString(R.string.pd_rp_open_discord), () -> {
-                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { android.util.Log.w("RimDroid", "opening Discord: " + e.getClass().getSimpleName()); }
                             finish();
                         });
                         sh.ok(getString(R.string.pd_rp_done), this::finish).show();
@@ -330,7 +327,13 @@ public class ReportActivity extends AppCompatActivity {
                 | (lines > 1 ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
         e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
-        if (lines > 1) { e.setGravity(Gravity.TOP | Gravity.START); e.setMinLines(lines); PdUi.fadeV(e, 12); }
+        if (lines > 1) {
+            e.setGravity(Gravity.TOP | Gravity.START);
+            // Grows with what is typed, and with a hint that needs more lines at large text.
+            e.setMinLines(lines);
+            e.setMaxLines(lines * 2);
+            PdUi.fadeV(e, 12);
+        }
         return e;
     }
 
@@ -352,6 +355,8 @@ public class ReportActivity extends AppCompatActivity {
         lines.setLineSpacing(PdUi.dp(this, 2), 1f);
         lines.setVisibility(View.GONE);
         box.addView(lines);
+        // One line with the number of changed settings, one with that of changed mods; a tap opens the names.
+        TextView[] changed = fold(box), modded = fold(box);
         head.setOnClickListener(v -> {
             boolean open = lines.getVisibility() != View.VISIBLE;
             head.setText(getString(R.string.pd_rp_info) + (open ? "  ▴" : "  ▾"));
@@ -369,12 +374,55 @@ public class ReportActivity extends AppCompatActivity {
                     // The full set of logs, by name (LogExporter): the switch above turns all of it off.
                     sb.append('\n').append(getString(R.string.pd_rp_log)).append(": ").append(getString(R.string.pd_rpi_logs))
                             .append(" (Player.log, dotnet.log, logcat, Prefs.xml, ModsConfig.xml)");
-                    ui.post(() -> lines.setText(sb));
+                    java.util.List<ChangedSettings.One> moved = ChangedSettings.of(this, gi);
+                    StringBuilder settings = new StringBuilder();
+                    for (ChangedSettings.One o : moved)
+                        settings.append(settings.length() == 0 ? "" : "\n").append(o.label).append(": ").append(o.shown);
+                    com.google.gson.JsonArray mods = ModHistory.sent(gi);
+                    String mod = ModHistorySheet.lines(this, mods);
+                    ui.post(() -> {
+                        lines.setText(sb);
+                        // Closed again meanwhile: they come with the next opening.
+                        fill(changed, R.string.pd_rpi_changed, moved.size(), settings, lines.getVisibility());
+                        fill(modded, R.string.pd_rpi_mod_history, mods.size(), mod, lines.getVisibility());
+                    });
                 }, "rd-report-info").start();
             }
             lines.setVisibility(open ? View.VISIBLE : View.GONE);
+            for (TextView[] f : new TextView[][] { changed, modded }) {
+                f[0].setVisibility(open && f[0].length() > 0 ? View.VISIBLE : View.GONE);
+                if (!open && f[1].getVisibility() == View.VISIBLE) f[0].performClick();
+            }
         });
         return box;
+    }
+
+    /** Two hidden texts under each other: a line to tap, and what it opens. */
+    private TextView[] fold(LinearLayout box) {
+        TextView head = PdUi.text(this, "", 12, 600, PdUi.MUTED);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setMinHeight(PdUi.dp(this, 44));
+        head.setVisibility(View.GONE);
+        box.addView(head);
+        TextView names = PdUi.text(this, "", 12, 400, PdUi.MUTED);
+        names.setLineSpacing(PdUi.dp(this, 2), 1f);
+        names.setVisibility(View.GONE);
+        box.addView(names);
+        return new TextView[] { head, names };
+    }
+
+    /** "Settings you changed: 3", opening to "UI size: Larger" and so on; nothing for none. */
+    private void fill(TextView[] fold, int title, int count, CharSequence names, int visibility) {
+        if (count == 0) return;
+        String label = getString(title) + ": " + count;
+        fold[0].setText(label + "  ▾");
+        fold[1].setText(names);
+        fold[0].setOnClickListener(v -> {
+            boolean open = fold[1].getVisibility() != View.VISIBLE;
+            fold[0].setText(label + (open ? "  ▴" : "  ▾"));
+            fold[1].setVisibility(open ? View.VISIBLE : View.GONE);
+        });
+        fold[0].setVisibility(visibility);
     }
 
     private static String join(JsonElement arr) {
@@ -437,6 +485,8 @@ public class ReportActivity extends AppCompatActivity {
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             report.add("info", ReportSender.info(app, gi));
+            ChangedSettings.addTo(report, app, gi);
+            ModHistory.addTo(report, gi);
             File dir = ReportSender.build(app, gi, report, log, shot, null);
             ReportSender.Outcome o = dir == null ? null : ReportSender.sendBuilt(app, dir);
             ui.post(() -> done(o));
