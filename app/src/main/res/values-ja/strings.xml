@@ -635,6 +635,9 @@
         <item quantity="other">%d 件のセーブを Steam クラウドに送信しました</item>
     </plurals>
     <string name="pd_set_cloud_sync">Steam クラウドとセーブを同期</string>
+    <string name="pd_set_play_time">Steam にプレイ時間を記録</string>
+    <string name="pd_set_play_time_meta">プレイ中だとフレンドに表示されることがあります</string>
+    <string name="pd_set_play_time_sign_in">記録するには Steam にサインインしてください</string>
     <string name="pd_set_gog_sync">GOG とセーブを同期</string>
     <string name="pd_set_backup">スマホのバックアップにセーブを含める</string>
     <string name="pd_set_backup_meta">セーブと設定がスマホのバックアップに含まれるので、新しいスマホでもコロニーが戻ります。アカウント情報は含みません。</string>

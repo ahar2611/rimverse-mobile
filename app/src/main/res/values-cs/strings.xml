@@ -641,6 +641,9 @@
         <item quantity="other">%d uložených her odesláno do Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synchronizovat uložené hry se Steam Cloud</string>
+    <string name="pd_set_play_time">Počítat herní dobu ve Steamu</string>
+    <string name="pd_set_play_time_meta">Přátelé mohou vidět, že hraješ</string>
+    <string name="pd_set_play_time_sign_in">Aby se počítala, přihlas se do Steamu</string>
     <string name="pd_set_gog_sync">Synchronizovat uložené hry s GOG</string>
     <string name="pd_set_backup">Zálohovat uložené hry s telefonem</string>
     <string name="pd_set_backup_meta">Tvoje uložené hry a nastavení jdou do zálohy telefonu, takže nový telefon ti vrátí tvoje kolonie. Žádné údaje o účtu.</string>

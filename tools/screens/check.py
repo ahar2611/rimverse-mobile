@@ -383,6 +383,9 @@ class Check:
                 self.start(wait=8)
             self.stop()
             self.stand_in()
+            # The switch for hours in Steam shows only with a sign-in, or while it is on.
+            self.app("mkdir -p shared_prefs; cat > shared_prefs/steam_play.xml",
+                     stdin=b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <boolean name=\"on\" value=\"true\" />\n</map>\n")
             self.prefs(pd_beta_welcome_shown=None)
             self.one_screen(tag, "beta-welcome", wait=8)
             self.prefs(pd_beta_welcome_shown=True)   # the next one-time sheet comes by itself

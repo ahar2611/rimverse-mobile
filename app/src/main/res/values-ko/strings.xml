@@ -635,6 +635,9 @@
         <item quantity="other">저장 파일 %d개를 Steam 클라우드로 보냈어요</item>
     </plurals>
     <string name="pd_set_cloud_sync">Steam 클라우드와 저장 파일 동기화</string>
+    <string name="pd_set_play_time">Steam에 플레이 시간 기록</string>
+    <string name="pd_set_play_time_meta">게임 중인 것이 친구에게 보일 수 있어요</string>
+    <string name="pd_set_play_time_sign_in">기록하려면 Steam에 로그인하세요</string>
     <string name="pd_set_gog_sync">GOG와 저장 파일 동기화</string>
     <string name="pd_set_backup">휴대폰 백업에 저장 파일 포함</string>
     <string name="pd_set_backup_meta">저장 파일과 설정이 휴대폰 백업에 들어가서, 새 휴대폰에서도 정착지가 돌아와요. 계정 정보는 포함되지 않아요.</string>

@@ -637,6 +637,9 @@
         <item quantity="other">%d mentés elküldve a Steam Cloudba</item>
     </plurals>
     <string name="pd_set_cloud_sync">Mentések szinkronizálása a Steam Clouddal</string>
+    <string name="pd_set_play_time">Játékidő számolása a Steamen</string>
+    <string name="pd_set_play_time_meta">A barátaid láthatják, hogy játszol</string>
+    <string name="pd_set_play_time_sign_in">A számoláshoz jelentkezz be a Steambe</string>
     <string name="pd_set_gog_sync">Mentések szinkronizálása a GOG-gal</string>
     <string name="pd_set_backup">Mentések biztonsági mentése a telefonnal</string>
     <string name="pd_set_backup_meta">A mentéseid és beállításaid a telefonod biztonsági mentésébe kerülnek, így egy új telefon visszakapja a kolóniáidat. Fiókadatok nélkül.</string>

@@ -639,6 +639,9 @@
         <item quantity="other">%d de salvări trimise în Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizează salvările cu Steam Cloud</string>
+    <string name="pd_set_play_time">Contorizează timpul de joc în Steam</string>
+    <string name="pd_set_play_time_meta">Prietenii pot vedea că joci</string>
+    <string name="pd_set_play_time_sign_in">Conectează-te la Steam ca să fie contorizat</string>
     <string name="pd_set_gog_sync">Sincronizează salvările cu GOG</string>
     <string name="pd_set_backup">Copie de rezervă a salvărilor cu telefonul</string>
     <string name="pd_set_backup_meta">Salvările și setările tale intră în copia de rezervă a telefonului, așa că un telefon nou îți primește înapoi coloniile. Fără date de cont.</string>

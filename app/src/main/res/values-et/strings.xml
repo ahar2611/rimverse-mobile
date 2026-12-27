@@ -637,6 +637,9 @@
         <item quantity="other">%d salvestust saadeti Steam Cloudi</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sünkrooni salvestused Steam Cloudiga</string>
+    <string name="pd_set_play_time">Loe mänguaega Steamis</string>
+    <string name="pd_set_play_time_meta">Sõbrad võivad näha, et mängid</string>
+    <string name="pd_set_play_time_sign_in">Selle lugemiseks logi Steami sisse</string>
     <string name="pd_set_gog_sync">Sünkrooni salvestused GOG-iga</string>
     <string name="pd_set_backup">Varunda salvestused telefoniga</string>
     <string name="pd_set_backup_meta">Su salvestused ja seaded lähevad telefoni varukoopiasse, nii et uus telefon saab su kolooniad tagasi. Kontoandmeid ei kaasata.</string>

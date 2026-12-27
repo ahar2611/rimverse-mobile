@@ -637,6 +637,9 @@
         <item quantity="other">%d opslagen naar Steam Cloud gestuurd</item>
     </plurals>
     <string name="pd_set_cloud_sync">Opslagen synchroniseren met Steam Cloud</string>
+    <string name="pd_set_play_time">Speeltijd meetellen in Steam</string>
+    <string name="pd_set_play_time_meta">Vrienden kunnen misschien zien dat je speelt</string>
+    <string name="pd_set_play_time_sign_in">Log in bij Steam om die mee te tellen</string>
     <string name="pd_set_gog_sync">Opslagen synchroniseren met GOG</string>
     <string name="pd_set_backup">Opslagen back-uppen met je telefoon</string>
     <string name="pd_set_backup_meta">Je opslagen en instellingen gaan mee in de back-up van je telefoon, zodat een nieuwe telefoon je kolonies terugkrijgt. Geen accountgegevens.</string>

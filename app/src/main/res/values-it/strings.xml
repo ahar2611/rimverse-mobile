@@ -637,6 +637,9 @@
         <item quantity="other">%d salvataggi inviati a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizza i salvataggi con Steam Cloud</string>
+    <string name="pd_set_play_time">Conta il tempo di gioco su Steam</string>
+    <string name="pd_set_play_time_meta">Gli amici potrebbero vedere che stai giocando</string>
+    <string name="pd_set_play_time_sign_in">Accedi a Steam per contarlo</string>
     <string name="pd_set_gog_sync">Sincronizza i salvataggi con GOG</string>
     <string name="pd_set_backup">Backup dei salvataggi con il telefono</string>
     <string name="pd_set_backup_meta">I tuoi salvataggi e impostazioni finiscono nel backup del telefono, così un nuovo telefono riavrà le tue colonie. Nessun dato dell\'account.</string>

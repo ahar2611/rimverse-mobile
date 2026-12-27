@@ -637,6 +637,9 @@
         <item quantity="other">%d lagrede spill sendt til Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkroniser lagrede spill med Steam Cloud</string>
+    <string name="pd_set_play_time">Tell spilletid i Steam</string>
+    <string name="pd_set_play_time_meta">Venner kan kanskje se at du spiller</string>
+    <string name="pd_set_play_time_sign_in">Logg inn på Steam for å telle den</string>
     <string name="pd_set_gog_sync">Synkroniser lagrede spill med GOG</string>
     <string name="pd_set_backup">Sikkerhetskopier lagrede spill med telefonen</string>
     <string name="pd_set_backup_meta">De lagrede spillene og innstillingene dine går inn i telefonens sikkerhetskopi, så en ny telefon får tilbake koloniene dine. Ingen kontoopplysninger.</string>

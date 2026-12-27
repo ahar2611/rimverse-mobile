@@ -637,6 +637,9 @@
         <item quantity="other">%d tallennusta lähetetty Steam Cloudiin</item>
     </plurals>
     <string name="pd_set_cloud_sync">Synkronoi tallennukset Steam Cloudiin</string>
+    <string name="pd_set_play_time">Laske peliaika Steamissa</string>
+    <string name="pd_set_play_time_meta">Kaverit saattavat nähdä, että pelaat</string>
+    <string name="pd_set_play_time_sign_in">Kirjaudu Steamiin, jotta aika lasketaan</string>
     <string name="pd_set_gog_sync">Synkronoi tallennukset GOG:iin</string>
     <string name="pd_set_backup">Varmuuskopioi tallennukset puhelimen mukana</string>
     <string name="pd_set_backup_meta">Tallennuksesi ja asetuksesi menevät puhelimesi varmuuskopioon, joten uusi puhelin saa siirtokuntasi takaisin. Ei tilitietoja.</string>
