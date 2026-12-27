@@ -13,6 +13,7 @@
 //    answered with an already loaded assembly of the same simple name, whatever its version.
 //  - Harmony looks through every library for each patch it finds again; see HarmonyLookups.cs.
 //  - WaylithClr.LaxPrivateFieldNames: see LaxFieldNames.cs (Harmony's field lookups).
+//  - Not a WaylithClr switch: Harmony finds classes by name without listing them all; see QuickTypeNames.cs.
 //  - DynamicMethods made with Mono-era attributes (Private | Static): see LaxDynamicMethods.cs.
 //  - WaylithClr.LaxCallvirt: a transpiler's callvirt on a static method runs as a call; see LaxCallvirt.cs.
 //  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported). The game's red
@@ -374,6 +375,7 @@ internal static class StartupHook
         {
             RimDroidHarmonyLookups.Install(a, Log);
             RimDroidLaxFieldNames.Install(a, Log);
+            RimDroidQuickTypeNames.Install(a, Log);
             RimDroidLaxDynamicMethods.Install(a, Log);
             RimDroidLaxCallvirt.Install(a, Log);
             RimDroidLaxStack.Install(a, Log);
