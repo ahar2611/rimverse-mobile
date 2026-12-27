@@ -2089,6 +2089,12 @@ final class ModsPage {
         });
     }
 
+    /** After every change asked for so far, off the main thread; the page stays as it is. */
+    void later(java.util.function.Consumer<GameInstance> work) {
+        GameInstance gi = host.instance();
+        if (gi != null) WRITES.execute(() -> work.accept(gi));
+    }
+
     /** By the rules, or exactly as in the mod preset that is on when these are its mods again (a switch flipped back). */
     private static List<String> sorted(Context app, File dir, List<String> order, Map<String, ModList.Mod> byId) {
         Map<String, CommunityRules.Rule> rules = CommunityRules.load(app);

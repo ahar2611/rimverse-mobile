@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import com.rimdroid.Haptics;
 import com.rimdroid.R;
+import com.rimdroid.game.GameInstance;
 import com.rimdroid.mods.ModList;
 import com.rimdroid.mods.ModPresets;
 import com.rimdroid.mods.ModPresets.Change;
@@ -90,6 +91,7 @@ final class PresetLine {
         read = r;
         card.removeAllViews();
         if (!r.any()) { card.setVisibility(View.GONE); return; }
+        if (r.on != null && r.on != r.all.current()) page.later(PresetLine::settle);
         boolean save = r.editable && (r.on == null || r.change != Change.NONE);
         View end;
         if (save) {
@@ -127,6 +129,16 @@ final class PresetLine {
         row.setOnClickListener(v -> open());
         card.addView(row, new LinearLayout.LayoutParams(-1, -2));
         card.setVisibility(View.VISIBLE);
+    }
+
+    /** The list became another preset's by itself (a save's own mods, say): from now on that one is the one that is on. */
+    private static void settle(GameInstance gi) {
+        File dir = new File(gi.getGamePath());
+        ModPresets all = ModPresets.load(dir);
+        Preset p = all.on(CrashWatch.ownOrder(gi));
+        if (p == null || p == all.current()) return;
+        all.use(p);
+        all.save(dir);
     }
 
     private static TextView title(LinearLayout row) {
