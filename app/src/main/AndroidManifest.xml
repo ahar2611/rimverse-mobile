@@ -26,6 +26,14 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
         </intent>
+        <!-- A browser that can open GOG's sign-in page in a tab over the app (GogBrowser). -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
     <!-- largeHeap: budget phones cap the app heap at 256 MB. JavaSteam's VZipUtil keeps an 8 MB
@@ -73,6 +81,7 @@
              orientation: landscape uses the left rail, portrait the bottom bar. -->
         <activity
             android:name=".premium.GogActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="fullUser"
             android:windowSoftInputMode="adjustResize"
@@ -344,6 +353,14 @@
             android:name=".audio.FmodDecodeService"
             android:exported="false"
             android:process=":fmoddec" />
+
+        <!-- "Count play time in Steam": tells Steam that RimWorld is being played while the game's screen is in
+             front. A process of its own, so that nothing in the Steam library can take the game down with it,
+             and Android closes this one before the game when memory runs short. -->
+        <service
+            android:name=".premium.SteamPlayService"
+            android:exported="false"
+            android:process=":steam" />
 
         <provider
             android:name=".AppStorageProvider"

@@ -173,7 +173,8 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
             if (u == null || u.startsWith("data:") || u.startsWith("about:")) web.loadUrl(START_URL);
             else web.reload();
         });
-        box.addView(retry, new LinearLayout.LayoutParams(PdUi.dp(this, 180), PdUi.dp(this, 48)));
+        retry.setMinWidth(PdUi.dp(this, 180));
+        box.addView(retry, new LinearLayout.LayoutParams(-2, PdUi.dp(this, 48)));
         return box;
     }
 

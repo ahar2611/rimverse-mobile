@@ -11,6 +11,7 @@ import android.widget.TextView;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.rimdroid.BuildConfig;
+import com.rimdroid.GogAuth;
 import com.rimdroid.Haptics;
 import com.rimdroid.InstanceSettings;
 import com.rimdroid.LauncherPreferences;
@@ -327,7 +328,8 @@ final class SettingsPage {
                     host.say(c.getString(R.string.pd_perf_by_system_tap, PerfPreset.gameModeApp()), Haptics.WARNING);
                     return;
                 }
-                if (id.equals(PerfPreset.current())) return;
+                // The one already on, but picked by the phone: a tap makes it the player's, and it stays.
+                if (id.equals(PerfPreset.current()) && !PerfPreset.autoPicked()) return;
                 PerfPreset.set(id);
                 Haptics.play(v, Haptics.SELECT);
                 paint[0].run();
@@ -351,7 +353,7 @@ final class SettingsPage {
             int[] heads = { R.string.pd_perf_battery_head, R.string.pd_perf_balanced_head, R.string.pd_perf_smooth_head };
             int[] metas = { R.string.pd_perf_battery_meta, R.string.pd_perf_balanced_meta, R.string.pd_perf_smooth_meta };
             head.setText(sys != null ? c.getString(R.string.pd_perf_by_system, c.getString(labels[k]), PerfPreset.gameModeApp())
-                    : PerfPreset.autoPicked() && k == 0 ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
+                    : PerfPreset.autoPicked() ? c.getString(R.string.pd_perf_auto_head) : c.getString(heads[k]));
             meta.setText(metas[k]);
         };
         paint[0].run();
@@ -529,13 +531,11 @@ final class SettingsPage {
     }
 
     private void addAccount(LinearLayout col) {
+        SteamPlay.dropRefused(c);
         LinearLayout g = PdUi.group(c);
-        LinearLayout[] steam = new LinearLayout[1];
-        steam[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
             if (!SteamAccount.isSignedIn(c)) {
-                // Sign in only (the game is already here): it keeps saves in step with Steam Cloud.
-                host.startActivity(new android.content.Intent(host, WelcomeActivity.class)
-                        .putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
+                signInToSteam();
                 return;
             }
             String name = SteamAccount.accountName(c);
@@ -543,17 +543,56 @@ final class SettingsPage {
                     .message(name == null ? null : c.getString(R.string.pd_set_sign_out_meta, name))
                     .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
                         SteamAccount.signOut(c);
-                        PdUi.setValue(steam[0], steamLabel());
+                        SteamPlay.setSwitchedOn(c, false);
+                        host.showPageKeepingScroll();
                     })
                     .show();
-        });
-        PdUi.addRow(g, steam[0]);
+        }));
+        // Only for those who came with GOG: it keeps the download going and brings expansions bought later.
+        // It also stays when GOG ended the sign-in while saves were kept in sync: this is where to sign in again.
+        if (GogAuth.isSignedIn() || CloudSync.gogSwitchedOn()) {
+            LinearLayout[] gog = new LinearLayout[1];
+            // Its own switch, off at first: the PC's saves come down before Play, this phone's go up after the game.
+            MaterialSwitch gs = PdUi.toggle(c, CloudSync.gogSwitchedOn());
+            gs.setOnCheckedChangeListener((b, on) -> CloudSync.setGogSwitchedOn(on));
+            LinearLayout gsr = PdUi.row(c, c.getString(R.string.pd_set_gog_sync), null, gs);
+            gsr.setOnClickListener(v -> gs.toggle());
+            gog[0] = PdUi.linkRow(c, c.getString(R.string.pd_set_gog),
+                    c.getString(GogAuth.isSignedIn() ? R.string.pd_set_signed_in : R.string.pd_set_signed_out), v -> {
+                if (!GogAuth.isSignedIn()) { host.openGogSignIn(); return; }
+                new Sheet(host, c.getString(R.string.pd_set_gog_out_title)).icon(R.drawable.ic_pd_s_logout, Sheet.TINT_WARN)
+                        .message(c.getString(R.string.pd_set_gog_out_meta))
+                        .confirm(c.getString(R.string.pd_set_sign_out), true, () -> {
+                            GogAuth.signOut();
+                            PdUi.setValue(gog[0], c.getString(R.string.pd_set_signed_out));
+                            gs.setChecked(false);
+                            gsr.setVisibility(View.GONE);
+                        })
+                        .show();
+            });
+            PdUi.addRow(g, gog[0]);
+            PdUi.addRow(g, gsr);
+        }
         // Before Play the cloud's newer saves come down; after the game this phone's go up.
         MaterialSwitch cloud = PdUi.toggle(c, CloudSync.switchedOn());
         cloud.setOnCheckedChangeListener((b, on) -> CloudSync.setSwitchedOn(on));
         LinearLayout cr = PdUi.row(c, c.getString(R.string.pd_set_cloud_sync), null, cloud);
         cr.setOnClickListener(v -> cloud.toggle());
         PdUi.addRow(g, cr);
+        // Hours in Steam, like on the PC (SteamPlay). Off at first: friends see the player online and in RimWorld too.
+        // Only with a Steam sign-in, or while it is on: then this is where to sign in again.
+        if (SteamAccount.isSignedIn(c) || SteamPlay.switchedOn(c)) {
+            MaterialSwitch hours = PdUi.toggle(c, SteamPlay.switchedOn(c));
+            LinearLayout hr = PdUi.row(c, c.getString(R.string.pd_set_play_time), playTimeLine(), hours);
+            hours.setOnCheckedChangeListener((b, on) -> {
+                SteamPlay.setSwitchedOn(c, on);
+                TextView sub = hr.findViewWithTag("subtitle");
+                if (sub != null) sub.setText(playTimeLine());
+                if (on && SteamPlay.needsSignIn(c)) signInToSteam();
+            });
+            hr.setOnClickListener(v -> hours.toggle());
+            PdUi.addRow(g, hr);
+        }
         // The phone's own backup (Google account, and moving to a new phone): saves and settings only.
         MaterialSwitch backup = PdUi.toggle(c, BackupSwitch.switchedOn(c));
         LinearLayout bkr = PdUi.row(c, c.getString(R.string.pd_set_backup), BackupSwitch.line(c), backup);
@@ -624,7 +663,8 @@ final class SettingsPage {
             // Not asked yet on a new install (or for a new build): no reports to show until the answer comes.
             BuildHealth.Health bh = AppUpdate.beta() ? BuildHealth.cached(c, installed) : null;
             int reports = bh != null ? bh.reports : 0;
-            CharSequence state = GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer);
+            CharSequence state = GameBuildText.settingsState(c, com.rimdroid.GameBuilds.cached(c), installed, newer,
+                    GameUpdate.fromGog(c, host.homeInstance()));
             if (meta != null) meta.setText(reports > 0
                     ? state + "\n" + c.getResources().getQuantityString(R.plurals.pd_bh_problems, reports, reports)
                     : state);
@@ -866,7 +906,7 @@ final class SettingsPage {
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_classic), null, v -> host.openClassic(null)));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_add_copy), null, v -> host.openClassic("new_instance")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_download), null, v -> host.openClassic("download")));
-        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.startActivity(new android.content.Intent(c, GogActivity.class), Motion.zoomFromTap(host))));
+        PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_gog), null, v -> host.openGogSignIn()));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_cloud), null, v -> host.openClassic("cloud_saves")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_mods), null, v -> host.openClassic("mods")));
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_dev_welcome), null, v -> host.openWelcomePreview()));
@@ -926,6 +966,16 @@ final class SettingsPage {
             case LauncherPreferences.HUD_FULL: return c.getString(R.string.pd_set_hud_full);
             default: return c.getString(R.string.pd_set_hud_off);
         }
+    }
+
+    /** Sign in only (the game is already here): for saves in step with Steam Cloud, and hours in Steam. */
+    private void signInToSteam() {
+        host.startActivity(new android.content.Intent(host, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
+    }
+
+    /** What the switch for hours in Steam says below its name: what is missing, or who may see it. */
+    private String playTimeLine() {
+        return c.getString(SteamPlay.needsSignIn(c) ? R.string.pd_set_play_time_sign_in : R.string.pd_set_play_time_meta);
     }
 
     private String steamLabel() {

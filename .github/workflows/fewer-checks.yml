@@ -1,0 +1,35 @@
+# Points at a pull request that leaves us with fewer checks than before: a deleted, emptied or switched-off test (tools/fewer_checks.py).
+# It never fails, so nobody gets an email. The commit gets a status "Fewer checks" that waits (yellow) until the pull request's text
+# has a line "Fewer checks: why". Changing the text starts this again. Runs no code of the app and takes a few seconds.
+name: Fewer checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+  statuses: write
+concurrency: { group: "fewer-checks-${{ github.event.pull_request.number }}", cancel-in-progress: true }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the merge of the pull request and what it is merged into
+          filter: blob:none
+          sparse-checkout: tools
+      - name: Look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          code=0; python3 tools/fewer_checks.py HEAD^1 HEAD > found.txt || code=$?
+          cat found.txt; { echo '```'; cat found.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ $code -eq 0 ]; then state=success; text="No fewer checks than before"
+          elif [ $code -ne 3 ]; then state=success; text="Could not look, see the run"; echo "::warning::fewer_checks.py ended with $code"
+          elif grep -qiE '^[*_ ]*Fewer checks:[*_ ]*[^ ]' <<<"$BODY"; then state=success; text="Fewer checks, explained in the text"
+          else state=pending; text="$(wc -l < found.txt) to explain: add a line 'Fewer checks: why' to the text"; echo "::warning::$text"; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=$state -f context="Fewer checks" -f description="$text" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null || echo "::notice::no right to set a status (a pull request from a fork)"
