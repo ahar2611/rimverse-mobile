@@ -1,0 +1,110 @@
+{
+"ca": {
+"pd_set_play_time": "Compta el temps de joc a Steam",
+"pd_set_play_time_meta": "Els amics et veuen en línia i jugant, encara que siguis invisible al PC"
+},
+"ko": {
+"pd_set_play_time": "Steam에 플레이 시간 기록",
+"pd_set_play_time_meta": "PC에서 오프라인으로 표시해 두어도 친구에게는 온라인, 게임 중으로 보여요"
+},
+"fr": {
+"pd_set_play_time": "Compter le temps de jeu dans Steam",
+"pd_set_play_time_meta": "Tes amis te voient en ligne et en jeu, même si tu es invisible sur ton PC"
+},
+"it": {
+"pd_set_play_time": "Conta il tempo di gioco su Steam",
+"pd_set_play_time_meta": "Gli amici ti vedono online e in gioco, anche se sei invisibile sul PC"
+},
+"sk": {
+"pd_set_play_time": "Počítať herný čas v Steame",
+"pd_set_play_time_meta": "Priatelia uvidia, že si online a hráš, aj keď máš na PC stav „Neviditeľný“"
+},
+"sv": {
+"pd_set_play_time": "Räkna speltid i Steam",
+"pd_set_play_time_meta": "Vänner ser dig online och i spel, även om du är osynlig på datorn"
+},
+"nl": {
+"pd_set_play_time": "Speeltijd meetellen in Steam",
+"pd_set_play_time_meta": "Vrienden zien je online en in het spel, ook als je op je pc onzichtbaar bent"
+},
+"fi": {
+"pd_set_play_time": "Laske peliaika Steamissa",
+"pd_set_play_time_meta": "Kaverit näkevät sinut paikalla ja pelaamassa, vaikka olisit PC:llä näkymätön"
+},
+"es": {
+"pd_set_play_time": "Contar el tiempo de juego en Steam",
+"pd_set_play_time_meta": "Tus amigos te ven en línea y jugando, aunque estés invisible en tu PC"
+},
+"cs": {
+"pd_set_play_time": "Počítat herní dobu ve Steamu",
+"pd_set_play_time_meta": "Přátelé uvidí, že jsi online a hraješ, i když máš na PC stav „Neviditelný“"
+},
+"id": {
+"pd_set_play_time": "Hitung waktu bermain di Steam",
+"pd_set_play_time_meta": "Teman melihat kamu online dan sedang bermain, meski kamu tak terlihat di PC"
+},
+"da": {
+"pd_set_play_time": "Tæl spilletid i Steam",
+"pd_set_play_time_meta": "Venner ser dig online og i spil, også selvom du er usynlig på din pc"
+},
+"en": {
+"pd_set_play_time": "Count play time in Steam",
+"pd_set_play_time_meta": "Friends see you online and playing, even if you're invisible on your PC"
+},
+"et": {
+"pd_set_play_time": "Loe mänguaega Steamis",
+"pd_set_play_time_meta": "Sõbrad näevad, et oled võrgus ja mängid, isegi kui oled arvutis nähtamatu"
+},
+"tr": {
+"pd_set_play_time": "Oyun süresini Steam'de say",
+"pd_set_play_time_meta": "PC'de görünmez olsan bile arkadaşların seni çevrimiçi ve oyunda görür"
+},
+"nb": {
+"pd_set_play_time": "Tell spilletid i Steam",
+"pd_set_play_time_meta": "Venner ser deg pålogget og i spill, også når du er usynlig på PC-en"
+},
+"uk": {
+"pd_set_play_time": "Рахувати час гри у Steam",
+"pd_set_play_time_meta": "Друзі бачать, що ти в мережі й граєш, навіть якщо на ПК стоїть «Невидимий»"
+},
+"ru": {
+"pd_set_play_time": "Считать время игры в Steam",
+"pd_set_play_time_meta": "Друзья видят, что ты в сети и играешь, даже если на ПК стоит «Невидимка»"
+},
+"zh-CN": {
+"pd_set_play_time": "在 Steam 中计入游戏时长",
+"pd_set_play_time_meta": "即使你在电脑上隐身，好友也会看到你在线并正在玩"
+},
+"ro": {
+"pd_set_play_time": "Contorizează timpul de joc în Steam",
+"pd_set_play_time_meta": "Prietenii te văd online și în joc, chiar dacă pe PC ai starea „Invizibil”"
+},
+"zh-TW": {
+"pd_set_play_time": "在 Steam 中計入遊戲時長",
+"pd_set_play_time_meta": "即使你在電腦上隱身，好友也會看到你在線並正在玩"
+},
+"de": {
+"pd_set_play_time": "Spielzeit in Steam zählen",
+"pd_set_play_time_meta": "Freunde sehen dich online und im Spiel, auch wenn du am PC unsichtbar bist"
+},
+"el": {
+"pd_set_play_time": "Μέτρηση χρόνου παιχνιδιού στο Steam",
+"pd_set_play_time_meta": "Οι φίλοι σου σε βλέπουν online και να παίζεις, ακόμη κι αν στον υπολογιστή έχεις κατάσταση «Αόρατος»"
+},
+"pl": {
+"pd_set_play_time": "Licz czas gry na Steam",
+"pd_set_play_time_meta": "Znajomi widzą, że jesteś online i grasz, nawet jeśli na PC masz status „niewidoczny”"
+},
+"pt": {
+"pd_set_play_time": "Contar o tempo de jogo na Steam",
+"pd_set_play_time_meta": "Seus amigos veem você online e jogando, mesmo que esteja invisível no PC"
+},
+"ja": {
+"pd_set_play_time": "Steam にプレイ時間を記録",
+"pd_set_play_time_meta": "PCでオフライン表示にしていても、フレンドにはオンラインでプレイ中と表示されます"
+},
+"hu": {
+"pd_set_play_time": "Játékidő számolása a Steamen",
+"pd_set_play_time_meta": "A barátaid online és játék közben látnak, akkor is, ha a PC-den láthatatlan vagy"
+}
+}
