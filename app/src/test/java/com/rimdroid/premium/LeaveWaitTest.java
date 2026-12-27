@@ -118,4 +118,47 @@ public class LeaveWaitTest {
         w.returning(() -> told.add("resume"));
         assertEquals(java.util.Arrays.asList("pause", "resume"), told);
     }
+
+    /** Left again while .NET still stands still: these three wait for the return, and then all of them could go. */
+    @Test public void aSecondLeavingKeepsItsOrder() {
+        for (int i = 0; i < 10; i++) {
+            LeaveWait w = new LeaveWait(line);
+            List<String> told = Collections.synchronizedList(new ArrayList<>());
+            CountDownLatch gate = new CountDownLatch(1), saved = new CountDownLatch(1);
+            w.call("pause", 100, held(told, "pause", gate));
+            w.returning(held(told, "resume", gate));
+            w.spent(w.now() - LeaveWait.ALLOWANCE_MS);
+            w.call("pause", 100, busy(told, "pause again", saved));
+            w.call("surface", 100, busy(told, "surface", saved));
+            w.call("stop", 100, busy(told, "stop", saved));
+            assertTrue(told.isEmpty());
+            gate.countDown();
+            await(told, 5);   // none of them is done: they wait for each other's beginning only
+            assertEquals(java.util.Arrays.asList("pause", "resume", "pause again", "surface", "stop"), told);
+            saved.countDown();
+        }
+    }
+
+    @Test public void nothingComesInAfterTheEnd() throws InterruptedException {
+        LeaveWait w = new LeaveWait(line);
+        List<String> told = Collections.synchronizedList(new ArrayList<>());
+        CountDownLatch gate = new CountDownLatch(1);
+        w.call("pause", 100, held(told, "pause", gate));
+        w.returning(held(told, "resume", gate));
+        w.call("pause", 100, held(told, "pause again", gate));
+        w.call("stop", 100, held(told, "stop", gate));
+        long t0 = System.nanoTime();
+        w.settle();
+        if (!line.settle(100)) line.drop();
+        assertTrue((System.nanoTime() - t0) / 1_000_000L < 1500);
+        gate.countDown();
+        Thread.sleep(500);
+        assertEquals("only what was in the engine already", Collections.singletonList("pause"), told);
+    }
+
+    private static void await(List<String> told, int many) {
+        long until = System.nanoTime() + 5_000_000_000L;
+        while (told.size() < many && System.nanoTime() < until)
+            try { Thread.sleep(2); } catch (InterruptedException e) { return; }
+    }
 }
