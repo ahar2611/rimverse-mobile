@@ -69,6 +69,7 @@ internal static class StartupHook
         Log(4, "ready: " + redirects.Count + " assembly redirects");
         try { PerfProbe.Start(); } catch (Exception e) { Log(5, "perf probe not started: " + e.Message); }
         try { FastCores.Start(); } catch (Exception e) { Log(5, "fast cores not started: " + e.Message); }
+        try { StartCores.Start(); } catch (Exception e) { Log(5, "start cores not started: " + e.Message); }
         StartAndroidHost();   // 1.7.5013+ only; returns at once on older builds
     }
 
@@ -364,11 +365,13 @@ internal static class StartupHook
         {
             try { PerfProbe.GameAssemblyLoaded(a); } catch { }
             FastCores.Game = a;
+            StartCores.Game = a;
             try { HeapTidy.Start(a); } catch { }
             try { LoadWatch.Start(a); } catch { }
             try { LateMenuPicture.Start(a); } catch { }
             try { EarlyHarmony.Start(a); } catch { }
         }
+        if (name == "RimWorldMobileUI") StartCores.ModsAreHere = true;
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
         if (name != "0Harmony" && !name.StartsWith("MonoMod", StringComparison.Ordinal)) return;
