@@ -50,7 +50,7 @@ internal static class FirstList
     /// to do so holds that dictionary's lock while it needs code of the dictionary itself that may not be compiled yet. When
     /// the list's thread is compiling just that, it asks the dictionary too as soon as it is done, and both wait for each
     /// other for good: the list has these methods in the very order Harmony's thread needs them, so the two come close there
-    /// in every start. Seen once in the cloud (Dec 28) in about seventy starts, and every time when a test makes the two
+    /// in every start. Seen once in the cloud (Dec 28) in about seventy starts, and in 7 of 8 when a test makes the two
     /// meet. So everything the dictionary does under its lock is compiled here, with another one of the same kind, while
     /// nobody sits in the compiler yet.
     /// </summary>
