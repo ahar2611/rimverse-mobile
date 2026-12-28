@@ -55,6 +55,7 @@ import java.util.Map;
  * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
  * --es ask STEAM (or GOG) shows the question about save sync, which only a real sign-in brings up.
  * --es ask CODE shows the step that asks for Steam's Guard code, APPROVE the one that waits for a yes in the Steam app.
+ * --es ask SIGNED goes on as after a sign-in with a password on mobile data, with an account that doesn't exist.
  * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
@@ -117,6 +118,7 @@ public final class TextFitAudit {
                 PremiumSetup.get().requestSteamGuardCode(false, null);
                 if ("APPROVE".equals(ask)) PremiumSetup.get().submitCode("");
             }
+            else if ("SIGNED".equals(ask)) PremiumSetup.get().asIfSignedIn(app);
             else if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
             if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
             if (start != null) {
