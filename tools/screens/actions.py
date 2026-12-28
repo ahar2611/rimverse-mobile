@@ -202,8 +202,11 @@ class Actions:
                 c.sh("input swipe %d %d %d %d 400" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
                 time.sleep(1.5)
             self.press(self.need("Rimverse", whole=False))
-            c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
-            time.sleep(2)
+            for _ in range(4):   # how far one swipe goes differs from run to run
+                c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
+                time.sleep(2)
+                if self.find(name):
+                    break
             self.tap(name)
             self.tap("Add", whole=False)
             time.sleep(5)   # the home screen stays on the page where it put the widget
