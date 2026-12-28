@@ -1,0 +1,65 @@
+Say which library a piece of compiled code belongs to
+
+"Which mod is slow" notes for some seconds where the game's main thread is (app/src/main/cpp/clrhost/clrwatch.c) and has to
+know afterwards which mod each address belongs to. .NET's own ways are a list of all methods written from the start on
+(DOTNET_PerfMapEnabled, 15 MB with a big mod list) or its diagnostics port, which is off on Android and would let other
+programs in.
+
+rimverse_code_library(address, name, size) looks up one address: the simple name of the library the method there belongs to,
+the same one a line of that list has in its brackets. For a method that a mod patched it is the library of the
+original method.
+
+--- a/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
++++ b/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
+@@ -11,6 +11,7 @@
+ GetCLRRuntimeHost
+ ; DAC table export
+ g_dacTable
++rimverse_code_library
+ 
+ ; Used by profilers
+ MetaDataGetDispenser
+--- a/src/coreclr/vm/codeman.cpp
++++ b/src/coreclr/vm/codeman.cpp
+@@ -6848,3 +6848,41 @@
+ #endif // #ifdef DACCESS_COMPILE
+ 
+ #endif
++
++#ifndef DACCESS_COMPILE
++
++// For the app's "Which mod is slow": which library does the compiled code at this address belong to? Its simple name (UTF-8)
++// goes into "name", the return value is its length. -1: no compiled C# there, or the calling thread isn't known here.
++extern "C" DLLEXPORT int rimverse_code_library(const void* address, char* name, int size)
++{
++    CONTRACTL
++    {
++        NOTHROW;
++        GC_TRIGGERS;
++        MODE_PREEMPTIVE;
++    }
++    CONTRACTL_END;
++
++    if (address == NULL || name == NULL || size <= 0 || GetThreadNULLOk() == NULL)
++        return -1;
++
++    // Blocks of code are only taken down while no thread is in this mode.
++    GCX_COOP();
++
++    EECodeInfo code((PCODE)address);
++    MethodDesc* method = code.IsValid() ? code.GetMethodDesc() : NULL;
++    if (method == NULL)
++        return -1;
++
++    LPCUTF8 library = method->GetModule()->GetAssembly()->GetSimpleName();
++    int length = 0;
++    while (library != NULL && library[length] != '\0' && length < size - 1)
++    {
++        name[length] = library[length];
++        length++;
++    }
++    name[length] = '\0';
++    return length;
++}
++
++#endif // !DACCESS_COMPILE
