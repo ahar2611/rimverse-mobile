@@ -737,6 +737,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
     private boolean overKeyboard;
     private int panelWidth;
+    private float titleSize;
 
     private void fitTurned() {
         View content = findViewById(R.id.pd_content), panel = findViewById(R.id.w_panel), head = findViewById(R.id.w_form_head);
@@ -776,15 +777,17 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (scans) qrCard.setLayoutParams(cardAt);
 
         // The words beside it end under the logo: first a little lower, then without the line that matters less here,
-        // and beside a field to fill in without either.
+        // and beside a field to fill in with a smaller headline, or without either.
         ViewGroup.MarginLayoutParams left = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
         left.bottomMargin = PdUi.dp(this, 40);
         if (percentRow.getVisibility() != View.VISIBLE) {
             boolean failed = mode == Mode.SETUP && PremiumSetup.get().phase() == PremiumSetup.Phase.FAILED;
             View less = mode == Mode.SCAN || failed ? title : meta;   // how to scan, and why it failed, stay
-            for (int step = 0; step <= (entry ? 3 : 2); step++) {
+            if (titleSize == 0) titleSize = title.getTextSize();
+            for (int step = 0; step <= (entry ? 4 : 2); step++) {
                 left.bottomMargin = PdUi.dp(this, step == 0 ? 40 : 24);
-                title.setVisibility(step < (title == less ? 2 : 3) ? View.VISIBLE : View.GONE);
+                title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, step < 3 ? titleSize : titleSize * 0.8f);
+                title.setVisibility(step < (title == less ? 2 : 4) ? View.VISIBLE : View.GONE);
                 meta.setVisibility(step < (meta == less ? 2 : 3) ? View.VISIBLE : View.GONE);
                 info.measure(View.MeasureSpec.makeMeasureSpec(left.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
                 if (info.getMeasuredHeight() + left.bottomMargin + PdUi.dp(this, 22 + 30 + 4) <= room) break;
