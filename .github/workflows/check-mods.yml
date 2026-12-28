@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "own35", script: owncrash, run: "52228442170", steps: "do", api: "35" }
-          - { part: "own33", script: owncrash, run: "52228442170", steps: "do", api: "33" }
+          - { part: "stray35", script: stray, run: "52268902182", steps: "do", api: "35" }
+          - { part: "stray33", script: stray, run: "52268902182", steps: "do", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
