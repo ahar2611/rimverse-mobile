@@ -51,8 +51,22 @@ class Wrong(History):
         time.sleep(9)
         return ok
 
-    def has(self, tag, *want, no=()):
+    def of_page(self):
+        """Only the mod's own page: the Workshop's list lies under it, with tags of its own."""
         t = self.texts()
+        if "Vanilla Furniture Expanded" in t:
+            t = t[len(t) - 1 - t[::-1].index("Vanilla Furniture Expanded"):]
+        return t
+
+    def whole(self, tag, name):
+        """The button stands on the page with both ends: as far in as the title above it, or further."""
+        ns = [n for n in self.full() if n.get("text")]
+        x = [int(re.findall(r"-?\d+", n.get("bounds"))[0]) for n in ns if n.get("text") == "Vanilla Furniture Expanded"][-1:]
+        b = [int(re.findall(r"-?\d+", n.get("bounds"))[0]) for n in ns if n.get("text") == name][-1:]
+        self.want(bool(x and b) and b[0] >= x[0], "%s: the title starts at %s, the button at %s" % (tag, x, b))
+
+    def has(self, tag, *want, no=()):
+        t = self.of_page()
         for x in want:
             self.want(x in t, "%s: %r is there%s" % (tag, x, "" if x in t else ", only %s" % t))
         for x in no:
@@ -68,12 +82,12 @@ class Wrong(History):
         self.fact("== a mod this phone never ran: the tag, no button")
         self.put([], {MOD: "works"}); self.item("1-other"); self.has("1", WORKS, no=(TELL, BACK)); self.shot("1-other")
         self.fact("== a mod this phone has run")
-        self.put([MOD], {MOD: "works"}); self.item("2-page"); self.has("2", WORKS, TELL); self.shot("2-page")
-        self.press("2", TELL); self.shot("2-told"); self.has("2 told", BACK, no=(TELL,))
+        self.put([MOD], {MOD: "works"}); self.item("2-page"); self.has("2", WORKS, TELL); self.whole("2", TELL); self.shot("2-page")
+        self.press("2", TELL); self.shot("2-told"); self.has("2 told", BACK, no=(TELL, WORKS))
         told, waits = self.kept("pd_looks_wrong"), self.kept("pd_looks_wrong_waiting")
         self.want(len(told) == 1 and told[0].startswith(MOD + "@") and waits == told, "2: kept %s, waits %s" % (told, waits))
         self.item("2-again"); self.has("2 opened again", BACK, no=(WORKS,)); self.shot("2-again")
-        self.press("2", BACK); self.shot("2-back"); self.has("2 taken back", TELL)
+        self.press("2", BACK); self.shot("2-back"); self.has("2 taken back", TELL, WORKS)
         self.want(self.kept("pd_looks_wrong") == [] and len(self.kept("pd_looks_wrong_waiting")) == 1, "2: nothing kept, the taking back still waits: %s %s" % (self.kept("pd_looks_wrong"), self.kept("pd_looks_wrong_waiting")))
         self.item("2-last"); self.has("2 at the end", WORKS, TELL)
         self.fact("== many taps at once")
@@ -112,10 +126,12 @@ class Wrong(History):
         self.press("1", "Colony Songs", hold=True); self.shot("1-menu"); self.has("1 menu", TELL)
         self.press("1", TELL); self.shot("1-told")
         self.want(len(self.kept("pd_looks_wrong_waiting")) == 1, "1: it waits to be sent")
-        time.sleep(4); self.shot("1-after"); self.fact("1 after: %s times %r" % (self.texts().count(WORKS), WORKS))
+        time.sleep(4); self.shot("1-after"); n = self.texts().count(WORKS); self.want(n == 1, "1 after: %s times %r" % (n, WORKS))
         self.press("1", "Colony Songs", hold=True); self.shot("1-menu-again"); self.has("1 menu again", BACK, no=(TELL,))
-        self.press("1", BACK); time.sleep(3); self.fact("1 taken back: %s times %r" % (self.texts().count(WORKS), WORKS))
+        self.press("1", BACK); time.sleep(3); n = self.texts().count(WORKS); self.want(n == 2, "1 taken back: %s times %r" % (n, WORKS))
         for other in ("Garden Gate", "Moss Lamps"):
+            if other == "Moss Lamps":
+                self.sh("input swipe 500 1500 500 700 600"); time.sleep(2)
             self.press("2", other, hold=True); self.has("2 " + other, no=(TELL, BACK)); self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
         self.crashes("mods")
 

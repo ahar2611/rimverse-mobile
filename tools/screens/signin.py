@@ -183,6 +183,17 @@ class SignIn(Check):
                 self.tap("w_code", 3)
                 self.shot(tag + "-guard-typing")
                 self.sh("input text AB12"); time.sleep(1.5); self.shot(tag + "-guard-typed")
+            self.fresh()
+            self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, self.lang))
+            self.start(WELCOME, "--ez sign_in true", wait=6)
+            if self.audit(tag + "-approve", ["--es", "ask", "APPROVE"], "WelcomeActivity", "approve"):
+                self.shot(tag + "-approve")
+            # The first page of a new phone, with every way in.
+            self.fresh()
+            self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, self.lang))
+            self.start(wait=16 if self.wide else 8)
+            if self.audit(tag + "-start", [], "WelcomeActivity", "start"):
+                self.hidden_shot(tag + "-start") if self.wide else self.shot(tag + "-start")
             self.crashes(tag)
 
     def over_keyboard(self, tag):
