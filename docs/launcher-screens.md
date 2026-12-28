@@ -50,7 +50,8 @@ compared), and anything behind a Steam or GOG sign-in.
 - Screens that offer Steam's sign-in are photographed offline, so no sign-in code is ever in a picture.
 - The Steam sign-in shows three pages: the form, "Is this safe?" and the page with the code (offline, so it says that
   Steam can't be reached). Its later steps have no walk; `TextFitAudit` opens them with `--es ask CODE` (Steam Guard) and
-  `--es ask APPROVE` (a yes in the Steam app), without an account.
+  `--es ask APPROVE` (a yes in the Steam app), without an account. `--es ask SIGNED` goes on as if the sign-in had worked,
+  up to the question about mobile data; nothing is downloaded, because there is no account.
 
 ## By hand
 
