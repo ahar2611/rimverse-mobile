@@ -33,21 +33,6 @@
                 android:text="@string/pd_w_title" />
             <TextView android:id="@+id/w_meta" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="14dp" android:text="@string/pd_w_meta" />
-            <!-- What happens to the password, and the way to "Is this safe?" (SafeSheet). The form has no height left for it here. -->
-            <LinearLayout android:id="@+id/w_safe" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginEnd="14dp"
-                android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="10dp"
-                android:background="@drawable/pd_glass_button" android:clickable="true" android:focusable="true" android:visibility="gone">
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="10dp"
-                    android:src="@drawable/ic_pd_s_lock" android:tint="@color/pd_ok" android:importantForAccessibility="no" />
-                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-                    <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/pd_w_safe" android:textSize="13sp" android:textColor="@color/pd_text_muted" />
-                    <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                        android:text="@string/pd_safe_title" android:textSize="13sp" android:textFontWeight="600" />
-                </LinearLayout>
-                <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="8dp"
-                    android:src="@drawable/ic_pd_s_chevron" android:rotation="-90" android:tint="@color/pd_text_muted" android:importantForAccessibility="no" />
-            </LinearLayout>
             <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
                 android:layout_marginTop="18dp" android:max="100" android:progressDrawable="@drawable/pd_progress" android:visibility="gone" />
             <!-- The build going in, tested with Rimverse, and what Steam has (GameBuilds). -->
@@ -82,7 +67,7 @@
             <LinearLayout android:id="@+id/w_form" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="14dp" android:layout_marginBottom="10dp" android:background="@drawable/pd_glass" android:visibility="gone">
                 <!-- What this form is: on a new phone nothing else on the page said Steam (Dec 18). -->
-                <LinearLayout android:id="@+id/w_form_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
                     android:gravity="center_vertical" android:layout_marginBottom="12dp" android:paddingStart="2dp">
                     <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="10dp"
                         android:src="@drawable/ic_pd_steam" android:tint="@color/pd_text" android:importantForAccessibility="no" />
@@ -97,16 +82,11 @@
                     android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen" />
                 <TextView android:id="@+id/w_form_error" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="10dp" android:textSize="13sp" android:textColor="@color/pd_amber" android:visibility="gone" />
-                <!-- Over the keyboard the fields stand side by side, with this beside them (WelcomeActivity.overKeyboard). -->
-                <TextView android:id="@+id/w_go" style="@style/PdText.Button" android:layout_width="wrap_content" android:layout_height="52dp"
-                    android:layout_marginStart="8dp" android:paddingStart="20dp" android:paddingEnd="20dp" android:gravity="center" android:maxLines="1"
-                    android:background="@drawable/pd_play" android:textColor="@color/pd_on_primary" android:textFontWeight="700"
-                    android:clickable="true" android:focusable="true" android:text="@string/pd_w_sign_in" android:visibility="gone" />
             </LinearLayout>
             <!-- Waiting for approval, or a Steam Guard code -->
             <LinearLayout android:id="@+id/w_wait" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="16dp" android:layout_marginBottom="10dp" android:background="@drawable/pd_glass" android:visibility="gone">
-                <LinearLayout android:id="@+id/w_wait_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                     <ProgressBar android:id="@+id/w_wait_spin" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="12dp"
                         android:indeterminateTint="@color/pd_amber" />
                     <TextView android:id="@+id/w_wait_title" style="@style/PdText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
@@ -128,19 +108,11 @@
                     android:layout_marginStart="10dp" android:text="@string/pd_w_continue" android:textSize="18sp" />
             </LinearLayout>
             <!-- Side by side: with the code to scan above, a small phone has no height for a third row. -->
-            <LinearLayout android:id="@+id/w_buttons" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:orientation="horizontal">
                 <TextView android:id="@+id/w_gog" style="@style/PdText.Button" android:layout_width="84dp" android:layout_height="match_parent"
                     android:layout_marginEnd="10dp" android:gravity="center" android:background="@drawable/pd_glass_button"
                     android:clickable="true" android:focusable="true" android:text="@string/pd_gog_title"
                     android:contentDescription="@string/pd_w_gog" android:visibility="gone" />
-                <LinearLayout android:id="@+id/w_scan" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.7" android:layout_marginEnd="10dp"
-                    android:orientation="horizontal" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:background="@drawable/pd_glass_button"
-                    android:clickable="true" android:focusable="true" android:visibility="gone">
-                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="8dp"
-                        android:src="@drawable/ic_pd_s_qr" android:tint="@color/pd_text" android:importantForAccessibility="no" />
-                    <TextView android:id="@+id/w_scan_text" style="@style/PdText.Button" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/pd_menu_qr" />
-                </LinearLayout>
                 <TextView android:id="@+id/w_secondary" style="@style/PdText.Button" android:layout_width="0dp" android:layout_weight="1"
                     android:layout_height="match_parent" android:gravity="center" android:background="@drawable/pd_glass_button"
                     android:clickable="true" android:focusable="true" android:text="@string/pd_w_other" />

@@ -1141,17 +1141,6 @@
     <string name="pd_w_meta">Přihlas se a přenes si hru, rozšíření a uložené hry.</string>
     <string name="pd_w_scan_title">Naskenovat se Steamem</string>
     <string name="pd_w_scan_meta">Z aplikace Steam na jiném zařízení</string>
-    <string name="pd_w_scan_how">Na jiném zařízení otevři aplikaci Steam, klepni na štít a naskenuj tenhle kód.</string>
-    <string name="pd_w_safe">Tvoje heslo jde přímo na Steam a nikdy se neukládá.</string>
-    <string name="pd_safe_title">Je to bezpečné?</string>
-    <string name="pd_safe_pass_title">Tvoje heslo se nikdy neukládá</string>
-    <string name="pd_safe_pass">Jde přímo na Steam, zašifrované. Nikdo jiný ho nedostane.</string>
-    <string name="pd_safe_kept_title">Co zůstává v tomhle telefonu</string>
-    <string name="pd_safe_kept">Název tvého účtu Steam a přihlašovací token od Steamu. Token je zašifrovaný. Odhlášení smaže obojí.</string>
-    <string name="pd_safe_code_title">Ověřit si to může každý</string>
-    <string name="pd_safe_code">Zdrojový kód tohoto přihlášení je veřejný na GitHubu.</string>
-    <string name="pd_safe_scan">Antivirová kontrola této verze</string>
-    <string name="pd_safe_source">Zdrojový kód</string>
     <string name="pd_w_continue">Pokračovat přes Steam</string>
     <string name="pd_w_other">Jiné způsoby přihlášení</string>
     <string name="pd_w_account">Název účtu Steam</string>
@@ -1318,7 +1307,6 @@
     <string name="pd_wb_phone_any">Libovolné</string>
     <string name="pd_wb_phone_works">Funguje na telefonech</string>
     <string name="pd_wb_phone_untested">Zatím netestováno</string>
-    <string name="pd_wb_phone_no_broken">Skrýt nefunkční</string>
     <string name="pd_wb_hide_mine">Skrýt módy, které mám</string>
     <string name="pd_wb_reset">Obnovit</string>
     <string name="pd_wb_apply">Zobrazit výsledky</string>
@@ -1553,11 +1541,12 @@
         <item quantity="many">%1$d módu přidáno a zapnuto</item>
         <item quantity="other">%1$d módů přidáno a zapnuto</item>
     </plurals>
-    <string name="pd_votes_works">Funguje na telefonu · %1$d</string>
     <string name="pd_votes_works_checked">Funguje na telefonu</string>
     <string name="pd_votes_updated_since">Aktualizováno od testu</string>
-    <string name="pd_votes_slow">Na telefonu pomalé</string>
-    <string name="pd_votes_broken">Na telefonu nefunguje</string>
+    <string name="pd_lw_tell">Na mém telefonu vypadá špatně</string>
+    <string name="pd_lw_back">Zpět: vypadá špatně</string>
+    <string name="pd_lw_thanks">Díky! Na tento mód se podíváme.</string>
+    <string name="pd_lw_taken_back">Vzato zpět.</string>
     <string name="pd_rp_title">Nahlásit problém</string>
     <string name="pd_rp_what">Co se stalo?</string>
     <string name="pd_rp_steps">Jak to vyvolat? (nepovinné)</string>
