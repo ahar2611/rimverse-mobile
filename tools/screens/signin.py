@@ -170,9 +170,37 @@ class SignIn(Check):
             if self.audit(tag + "-code", [], "WelcomeActivity", "code"):
                 self.hidden_shot(tag + "-code")
             self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
-            self.tap("w_pass", 3)
+            self.tap("w_user", 3)
             self.shot(tag + "-typing")
+            if self.wide:
+                self.over_keyboard(tag)
+            # As if Steam had asked for its Guard code (test builds can show that step without an account).
+            self.fresh()
+            self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, self.lang))
+            self.start(WELCOME, "--ez sign_in true", wait=6)
+            if self.audit(tag + "-guard", ["--es", "ask", "CODE"], "WelcomeActivity", "guard"):
+                self.shot(tag + "-guard")
+                self.tap("w_code", 3)
+                self.shot(tag + "-guard-typing")
+                self.sh("input text AB12"); time.sleep(1.5); self.shot(tag + "-guard-typed")
             self.crashes(tag)
+
+    def over_keyboard(self, tag):
+        """On its side both fields and the button stand in one row above the keyboard, and what is typed stays there."""
+        ns = self.full()
+        got = {r: self.box(r, ns) for r in ("w_user", "w_pass", "w_go")}
+        self.fact(all(b and b[3] - b[1] > 40 for b in got.values()), "%s: over the keyboard %s" % (tag, got))
+        if not all(got.values()):
+            return
+        self.fact(max(b[1] for b in got.values()) - min(b[1] for b in got.values()) < 6, tag + ": all in one row")
+        self.fact(got["w_user"][2] <= got["w_pass"][0] and got["w_pass"][2] <= got["w_go"][0], tag + ": one beside the other")
+        self.sh("input text madeup"); time.sleep(1.5)
+        self.shot(tag + "-typed")
+        self.sh("input keyevent KEYCODE_BACK"); time.sleep(2.5)   # closes the keyboard
+        self.last = self.full()
+        self.state(tag + ": the keyboard is gone", ["w_form", "w_safe", "w_scan", "w_primary", "w_secondary"])
+        self.fact("madeup" in [n.get("text") for n in self.last], tag + ": the name is still there")
+        self.shot(tag + "-typed-closed")
 
     def turning(self):
         """The phone is turned on each step: it stays there."""
@@ -204,7 +232,10 @@ for k in ("apk", "out", "part", "steps"):
     ap.add_argument("--" + k, required=True)
 a = ap.parse_args()
 a.name, a.motion, a.minutes, a.size, a.density = "g", False, 42, "1080x2340", 420
-a.looks = "big:en:up:1.0,small:en:up:1.0,big:en:wide:1.0,small:en:wide:1.0,small:de:up:1.3,small:el:wide:1.3,small:fr:up:2.0,big:ja:up:1.0,small:ru:wide:1.0"
+SIDE = "big:en:wide:1.0,small:en:wide:1.0,small:el:wide:1.3,small:de:wide:1.0,small:fr:wide:2.0,big:ja:wide:1.0,small:ru:wide:1.0"
+UP = "big:en:up:1.0,small:en:up:1.0,small:de:up:1.3,small:fr:up:2.0,big:ja:up:1.0,small:el:up:1.3"
+a.looks = SIDE if a.steps == "side" else UP
+a.steps = a.steps.replace("side", "looks")
 c = SignIn(a)
 broke = None
 try:

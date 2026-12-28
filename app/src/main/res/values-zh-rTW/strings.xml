@@ -1099,6 +1099,17 @@
     <string name="pd_w_meta">登入以帶來你的遊戲、擴充包和存檔。</string>
     <string name="pd_w_scan_title">用 Steam 掃碼</string>
     <string name="pd_w_scan_meta">使用另一台裝置上的 Steam 應用</string>
+    <string name="pd_w_scan_how">在另一台裝置上開啟 Steam 應用，點按盾牌圖示，然後掃描此二維碼。</string>
+    <string name="pd_w_safe">你的密碼會直接傳送給 Steam，絕不會被儲存。</string>
+    <string name="pd_safe_title">這安全嗎？</string>
+    <string name="pd_safe_pass_title">你的密碼絕不會被儲存</string>
+    <string name="pd_safe_pass">密碼加密後直接傳送給 Steam，其他人都拿不到。</string>
+    <string name="pd_safe_kept_title">留在這支手機上的內容</string>
+    <string name="pd_safe_kept">你的 Steam 帳號名稱和 Steam 的登入權杖。權杖已加密。登出會將兩者都刪除。</string>
+    <string name="pd_safe_code_title">任何人都可以查證</string>
+    <string name="pd_safe_code">此登入功能的原始碼在 GitHub 上公開。</string>
+    <string name="pd_safe_scan">此版本的病毒掃描結果</string>
+    <string name="pd_safe_source">原始碼</string>
     <string name="pd_w_continue">透過 Steam 繼續</string>
     <string name="pd_w_other">其他登入方式</string>
     <string name="pd_w_account">Steam 帳號名稱</string>
@@ -1265,6 +1276,7 @@
     <string name="pd_wb_phone_any">不限</string>
     <string name="pd_wb_phone_works">手機可用</string>
     <string name="pd_wb_phone_untested">尚未測試</string>
+    <string name="pd_wb_phone_no_broken">隱藏不可用的</string>
     <string name="pd_wb_hide_mine">隱藏我已有的模組</string>
     <string name="pd_wb_reset">重置</string>
     <string name="pd_wb_apply">檢視結果</string>
@@ -1487,12 +1499,11 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">已新增並啟用 %1$d 個模組</item>
     </plurals>
+    <string name="pd_votes_works">手機可用 · %1$d</string>
     <string name="pd_votes_works_checked">手機可用</string>
     <string name="pd_votes_updated_since">測試後已更新</string>
-    <string name="pd_lw_tell">在我的手機上顯示不對</string>
-    <string name="pd_lw_back">復原：顯示不對</string>
-    <string name="pd_lw_thanks">謝謝！我們會檢查這個模組。</string>
-    <string name="pd_lw_taken_back">已撤回。</string>
+    <string name="pd_votes_slow">手機上較卡</string>
+    <string name="pd_votes_broken">手機上不可用</string>
     <string name="pd_rp_title">報告問題</string>
     <string name="pd_rp_what">發生了什麼？</string>
     <string name="pd_rp_steps">怎樣能讓它重現？（可選）</string>

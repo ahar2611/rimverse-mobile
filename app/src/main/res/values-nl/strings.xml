@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Log in om je spel, uitbreidingen en opslagen mee te nemen.</string>
     <string name="pd_w_scan_title">Scannen met Steam</string>
     <string name="pd_w_scan_meta">Vanuit de Steam-app op een ander apparaat</string>
+    <string name="pd_w_scan_how">Open de Steam-app op een ander apparaat, tik op het schild en scan deze code.</string>
+    <string name="pd_w_safe">Je wachtwoord gaat rechtstreeks naar Steam en wordt nooit bewaard.</string>
+    <string name="pd_safe_title">Is dit veilig?</string>
+    <string name="pd_safe_pass_title">Je wachtwoord wordt nooit bewaard</string>
+    <string name="pd_safe_pass">Het gaat versleuteld rechtstreeks naar Steam. Niemand anders krijgt het.</string>
+    <string name="pd_safe_kept_title">Wat op deze telefoon blijft</string>
+    <string name="pd_safe_kept">Je Steam-accountnaam en het inlogtoken van Steam. Het token is versleuteld. Uitloggen verwijdert ze allebei.</string>
+    <string name="pd_safe_code_title">Iedereen kan het nakijken</string>
+    <string name="pd_safe_code">De broncode van dit inloggen staat openbaar op GitHub.</string>
+    <string name="pd_safe_scan">Virusscan van deze versie</string>
+    <string name="pd_safe_source">Broncode</string>
     <string name="pd_w_continue">Doorgaan met Steam</string>
     <string name="pd_w_other">Andere manieren om in te loggen</string>
     <string name="pd_w_account">Steam-accountnaam</string>
@@ -1259,6 +1270,7 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Werkt op telefoons</string>
     <string name="pd_wb_phone_untested">Nog niet getest</string>
+    <string name="pd_wb_phone_no_broken">Kapotte verbergen</string>
     <string name="pd_wb_hide_mine">Mods die ik heb verbergen</string>
     <string name="pd_wb_reset">Herstellen</string>
     <string name="pd_wb_apply">Resultaten tonen</string>
@@ -1485,12 +1497,11 @@
         <item quantity="one">%1$d mod toegevoegd en aangezet</item>
         <item quantity="other">%1$d mods toegevoegd en aangezet</item>
     </plurals>
+    <string name="pd_votes_works">Werkt op telefoon · %1$d</string>
     <string name="pd_votes_works_checked">Werkt op telefoon</string>
     <string name="pd_votes_updated_since">Bijgewerkt sinds de test</string>
-    <string name="pd_lw_tell">Ziet er verkeerd uit op mijn telefoon</string>
-    <string name="pd_lw_back">Ongedaan maken: ziet er verkeerd uit</string>
-    <string name="pd_lw_thanks">Bedankt! We bekijken deze mod.</string>
-    <string name="pd_lw_taken_back">Ingetrokken.</string>
+    <string name="pd_votes_slow">Traag op telefoon</string>
+    <string name="pd_votes_broken">Kapot op telefoon</string>
     <string name="pd_rp_title">Een probleem melden</string>
     <string name="pd_rp_what">Wat gebeurde er?</string>
     <string name="pd_rp_steps">Hoe kunnen we het laten gebeuren? (optioneel)</string>
