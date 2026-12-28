@@ -3282,32 +3282,36 @@ static PFN_vkVoidFunction VKAPI_CALL gdpa_wrap(VkDevice device, const char* name
 // Adreno's developer guide (VKDBGUTILWARN003) for every picture drawn; the engine writes each one to its log
 // with a stack trace, 50 times a second: 4 MB in 34 seconds. The first ones still arrive, the engine
 // puts a driver's error into its report when the graphics chip stops. RIMVERSE_DRIVER_MESSAGES=1 = all of them.
-enum { MSG_KINDS = 64, MSG_EACH = 3 };
+enum { MSG_KINDS = 64, MSG_EACH = 3, MSG_LATE_ERRORS = 100 };
 static PFN_vkCreateDebugUtilsMessengerEXT g_createMessenger;
 static PFN_vkDebugUtilsMessengerCallbackEXT g_msgCallback;
 static pthread_mutex_t g_msgLock = PTHREAD_MUTEX_INITIALIZER;
 static struct { uint32_t hash; int seen; } g_msgKinds[MSG_KINDS];
+static int g_msgLateErrors;
 
-/* By how a message begins: further on there can be handles and sizes that differ each time. */
-static int message_is_new(const char* text) {
+/* By how a message begins: further on there can be handles and sizes that differ each time. Once the table
+   is full of hints, a new kind of hint is dropped, but an error still goes to the engine. */
+static int message_is_new(const char* text, int error) {
     uint32_t h = 2166136261u;
     for (int i = 0; text && text[i] && i < 64; i++) h = (h ^ (uint8_t)text[i]) * 16777619u;
-    int pass = 0, last = 0;
+    int pass = 0, last = 0, i;
     pthread_mutex_lock(&g_msgLock);
-    for (int i = 0; i < MSG_KINDS; i++) {
+    for (i = 0; i < MSG_KINDS; i++) {
         if (g_msgKinds[i].seen && g_msgKinds[i].hash != h) continue;
         g_msgKinds[i].hash = h;
         pass = g_msgKinds[i].seen < MSG_EACH;
         if (pass) last = ++g_msgKinds[i].seen == MSG_EACH;
         break;
     }
+    if (i == MSG_KINDS && error && g_msgLateErrors < MSG_LATE_ERRORS) { g_msgLateErrors++; pass = 1; }
     pthread_mutex_unlock(&g_msgLock);
     if (last) PDIAG("driver message seen %d times, not passed on any more: %.120s", MSG_EACH, text ? text : "");
     return pass;
 }
 
 static VkBool32 VKAPI_CALL message_callback(VkDebugUtilsMessageSeverityFlagBitsEXT s, VkDebugUtilsMessageTypeFlagsEXT t, const VkDebugUtilsMessengerCallbackDataEXT* d, void* user) {
-    return g_msgCallback && d && message_is_new(d->pMessage) ? g_msgCallback(s, t, d, user) : VK_FALSE;
+    int error = (s & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) != 0;
+    return g_msgCallback && d && message_is_new(d->pMessage, error) ? g_msgCallback(s, t, d, user) : VK_FALSE;
 }
 
 static VkResult VKAPI_CALL createmessenger_wrap(VkInstance i, const VkDebugUtilsMessengerCreateInfoEXT* info, const VkAllocationCallbacks* a, VkDebugUtilsMessengerEXT* out) {
