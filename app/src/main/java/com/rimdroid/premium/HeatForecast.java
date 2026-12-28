@@ -23,6 +23,14 @@ public final class HeatForecast {
     /** Readings above the line in a row, ten seconds apart. */
     static final int READINGS = 2;
 
+    /** Never fewer while warm (Lanney: the fps a preset promises never drops further than that). */
+    public static final int WARM_FPS = 60;
+
+    /** A preset's frames per second (0 = no cap) while the phone is warm or not. */
+    public static int frames(int fps, boolean warm) {
+        return warm && (fps <= 0 || fps > WARM_FPS) ? WARM_FPS : fps;
+    }
+
     private boolean warm;
     private int above;
     private long coolSince = -1;
