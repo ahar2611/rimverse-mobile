@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Jelentkezz be, és hozd magaddal a játékodat, kiegészítőidet és mentéseidet.</string>
     <string name="pd_w_scan_title">Beolvasás a Steammel</string>
     <string name="pd_w_scan_meta">A Steam alkalmazásból egy másik eszközön</string>
+    <string name="pd_w_scan_how">Egy másik eszközön nyisd meg a Steam alkalmazást, koppints a pajzsra, és olvasd be ezt a kódot.</string>
+    <string name="pd_w_safe">A jelszavad egyenesen a Steamhez megy, és soha nem mentjük el.</string>
+    <string name="pd_safe_title">Biztonságos ez?</string>
+    <string name="pd_safe_pass_title">A jelszavadat soha nem mentjük el</string>
+    <string name="pd_safe_pass">Titkosítva, egyenesen a Steamhez megy. Senki más nem kapja meg.</string>
+    <string name="pd_safe_kept_title">Ami ezen a telefonon marad</string>
+    <string name="pd_safe_kept">A Steam-fiókneved és a Steam bejelentkezési tokenje. A token titkosítva van. A kijelentkezés mindkettőt törli.</string>
+    <string name="pd_safe_code_title">Bárki ellenőrizheti</string>
+    <string name="pd_safe_code">Ennek a bejelentkezésnek a forráskódja nyilvános a GitHubon.</string>
+    <string name="pd_safe_scan">A verzió víruskeresése</string>
+    <string name="pd_safe_source">Forráskód</string>
     <string name="pd_w_continue">Folytatás Steammel</string>
     <string name="pd_w_other">Egyéb bejelentkezési módok</string>
     <string name="pd_w_account">Steam-fióknév</string>
@@ -1259,6 +1270,7 @@
     <string name="pd_wb_phone_any">Bármi</string>
     <string name="pd_wb_phone_works">Működik telefonon</string>
     <string name="pd_wb_phone_untested">Még nincs tesztelve</string>
+    <string name="pd_wb_phone_no_broken">Hibásak elrejtése</string>
     <string name="pd_wb_hide_mine">A meglévő modjaim elrejtése</string>
     <string name="pd_wb_reset">Visszaállítás</string>
     <string name="pd_wb_apply">Találatok mutatása</string>
@@ -1485,12 +1497,11 @@
         <item quantity="one">%1$d mod hozzáadva és bekapcsolva</item>
         <item quantity="other">%1$d mod hozzáadva és bekapcsolva</item>
     </plurals>
+    <string name="pd_votes_works">Működik telefonon · %1$d</string>
     <string name="pd_votes_works_checked">Működik telefonon</string>
     <string name="pd_votes_updated_since">A teszt óta frissült</string>
-    <string name="pd_lw_tell">Rosszul néz ki a telefonomon</string>
-    <string name="pd_lw_back">Visszavonás: rosszul néz ki</string>
-    <string name="pd_lw_thanks">Köszönjük! Megnézzük ezt a modot.</string>
-    <string name="pd_lw_taken_back">Visszavonva.</string>
+    <string name="pd_votes_slow">Lassú telefonon</string>
+    <string name="pd_votes_broken">Nem működik telefonon</string>
     <string name="pd_rp_title">Probléma jelentése</string>
     <string name="pd_rp_what">Mi történt?</string>
     <string name="pd_rp_steps">Hogyan idézhető elő? (nem kötelező)</string>

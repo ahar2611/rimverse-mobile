@@ -174,6 +174,9 @@ class SignIn(Check):
             self.shot(tag + "-typing")
             if self.wide:
                 self.over_keyboard(tag)
+            else:
+                self.sh("input text madeup"); time.sleep(1.5); self.shot(tag + "-typed")
+                self.fact("madeup" in [n.get("text") for n in self.full()], tag + ": the name is typed as it is")
             # As if Steam had asked for its Guard code (test builds can show that step without an account).
             self.fresh()
             self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, self.lang))
@@ -194,6 +197,9 @@ class SignIn(Check):
             self.start(wait=16 if self.wide else 8)
             if self.audit(tag + "-start", [], "WelcomeActivity", "start"):
                 self.hidden_shot(tag + "-start") if self.wide else self.shot(tag + "-start")
+                card, go = self.box("w_qr_card"), self.box("w_primary")
+                if self.wide and card and go:
+                    self.fact(go[1] - card[3] >= 8 * self.a.density // 160, "%s: %d px between the code and the button" % (tag, go[1] - card[3]))
             self.crashes(tag)
 
     def over_keyboard(self, tag):
@@ -243,8 +249,8 @@ for k in ("apk", "out", "part", "steps"):
     ap.add_argument("--" + k, required=True)
 a = ap.parse_args()
 a.name, a.motion, a.minutes, a.size, a.density = "g", False, 42, "1080x2340", 420
-SIDE = "big:en:wide:1.0,small:en:wide:1.0,small:el:wide:1.3,small:de:wide:1.0,small:fr:wide:2.0,big:ja:wide:1.0,small:ru:wide:1.0"
-UP = "big:en:up:1.0,small:en:up:1.0,small:de:up:1.3,small:fr:up:2.0,big:ja:up:1.0,small:el:up:1.3"
+SIDE = "big:en:wide:1.0,small:en:wide:1.0,small:el:wide:1.3,small:ja:wide:1.0,small:fr:wide:2.0,big:ja:wide:1.0,small:ru:wide:1.0"
+UP = "big:en:up:1.0,small:de:up:1.3,small:fr:up:2.0,big:ja:up:1.0,small:el:up:1.3"
 a.looks = SIDE if a.steps == "side" else UP
 a.steps = a.steps.replace("side", "looks")
 c = SignIn(a)

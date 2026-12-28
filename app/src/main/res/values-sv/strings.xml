@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Logga in för att ta med ditt spel, dina expansioner och sparfiler.</string>
     <string name="pd_w_scan_title">Skanna med Steam</string>
     <string name="pd_w_scan_meta">Från Steam-appen på en annan enhet</string>
+    <string name="pd_w_scan_how">Öppna Steam-appen på en annan enhet, tryck på skölden och skanna den här koden.</string>
+    <string name="pd_w_safe">Ditt lösenord går direkt till Steam och sparas aldrig.</string>
+    <string name="pd_safe_title">Är det här säkert?</string>
+    <string name="pd_safe_pass_title">Ditt lösenord sparas aldrig</string>
+    <string name="pd_safe_pass">Det går direkt till Steam, krypterat. Ingen annan får det.</string>
+    <string name="pd_safe_kept_title">Det som stannar på telefonen</string>
+    <string name="pd_safe_kept">Ditt Steam-kontonamn och Steams inloggningstoken. Token är krypterad. När du loggar ut raderas båda.</string>
+    <string name="pd_safe_code_title">Vem som helst kan kontrollera det</string>
+    <string name="pd_safe_code">Källkoden för den här inloggningen är öppen på GitHub.</string>
+    <string name="pd_safe_scan">Virussökning av den här versionen</string>
+    <string name="pd_safe_source">Källkod</string>
     <string name="pd_w_continue">Fortsätt med Steam</string>
     <string name="pd_w_other">Andra sätt att logga in</string>
     <string name="pd_w_account">Steam-kontonamn</string>
@@ -1259,6 +1270,7 @@
     <string name="pd_wb_phone_any">Alla</string>
     <string name="pd_wb_phone_works">Fungerar på telefoner</string>
     <string name="pd_wb_phone_untested">Inte testad än</string>
+    <string name="pd_wb_phone_no_broken">Dölj trasiga</string>
     <string name="pd_wb_hide_mine">Dölj moddar jag har</string>
     <string name="pd_wb_reset">Återställ</string>
     <string name="pd_wb_apply">Visa resultat</string>
@@ -1485,12 +1497,11 @@
         <item quantity="one">%1$d modd tillagd och påslagen</item>
         <item quantity="other">%1$d moddar tillagda och påslagna</item>
     </plurals>
+    <string name="pd_votes_works">Fungerar på telefon · %1$d</string>
     <string name="pd_votes_works_checked">Fungerar på telefon</string>
     <string name="pd_votes_updated_since">Uppdaterad sedan testet</string>
-    <string name="pd_lw_tell">Ser fel ut på min telefon</string>
-    <string name="pd_lw_back">Ångra: ser fel ut</string>
-    <string name="pd_lw_thanks">Tack! Vi kollar den här modden.</string>
-    <string name="pd_lw_taken_back">Tillbakadraget.</string>
+    <string name="pd_votes_slow">Långsam på telefon</string>
+    <string name="pd_votes_broken">Trasig på telefon</string>
     <string name="pd_rp_title">Rapportera ett problem</string>
     <string name="pd_rp_what">Vad hände?</string>
     <string name="pd_rp_steps">Hur kan vi få det att hända? (valfritt)</string>
