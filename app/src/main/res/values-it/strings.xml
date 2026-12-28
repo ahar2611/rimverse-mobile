@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud mantiene uguali i salvataggi sul PC e su questo telefono. Se un salvataggio è cambiato su entrambi, il più vecchio va nei Backup.</string>
     <string name="pd_sync_ask_gog">I salvataggi cloud di GOG mantengono uguali i salvataggi sul PC e su questo telefono. Se un salvataggio è cambiato su entrambi, il più vecchio va nei Backup.</string>
     <string name="pd_sync_ask_yes">Sincronizza</string>
+    <string name="pd_sync_now">Sincronizza ora</string>
+    <string name="pd_sync_running">Sincronizzazione…</string>
+    <string name="pd_sync_meta">I salvataggi restano uguali sul PC e su questo telefono. Se un salvataggio è cambiato su entrambi, il più vecchio va nei Backup.</string>
     <string name="pd_cloud_gog_pulling">Recupero dei tuoi ultimi salvataggi da GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvataggio inviato a Steam Cloud</item>

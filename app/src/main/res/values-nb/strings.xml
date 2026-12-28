@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud holder de lagrede spillene dine like på PC-en og denne telefonen. Hvis et lagret spill er endret begge steder, havner det eldste i Sikkerhetskopier.</string>
     <string name="pd_sync_ask_gog">Skylagringen til GOG holder de lagrede spillene dine like på PC-en og denne telefonen. Hvis et lagret spill er endret begge steder, havner det eldste i Sikkerhetskopier.</string>
     <string name="pd_sync_ask_yes">Synkroniser</string>
+    <string name="pd_sync_now">Synkroniser nå</string>
+    <string name="pd_sync_running">Synkroniserer…</string>
+    <string name="pd_sync_meta">De lagrede spillene dine holdes like på PC-en og denne telefonen. Hvis et lagret spill er endret begge steder, havner det eldste i Sikkerhetskopier.</string>
     <string name="pd_cloud_gog_pulling">Henter de nyeste lagrede spillene dine fra GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d lagret spill sendt til Steam Cloud</item>

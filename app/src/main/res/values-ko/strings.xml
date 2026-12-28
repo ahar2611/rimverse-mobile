@@ -630,6 +630,9 @@
     <string name="pd_sync_ask_steam">Steam 클라우드가 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
     <string name="pd_sync_ask_gog">GOG 클라우드 저장이 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
     <string name="pd_sync_ask_yes">동기화</string>
+    <string name="pd_sync_now">지금 동기화</string>
+    <string name="pd_sync_running">동기화 중…</string>
+    <string name="pd_sync_meta">PC와 이 휴대폰의 저장 파일이 똑같이 유지돼요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
     <string name="pd_cloud_gog_pulling">GOG에서 최신 저장 파일을 가져오는 중…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">저장 파일 %d개를 Steam 클라우드로 보냈어요</item>

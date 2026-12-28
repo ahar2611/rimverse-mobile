@@ -659,6 +659,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
     <string name="pd_sync_ask_gog">Simpanan cloud GOG menjaga simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
     <string name="pd_sync_ask_yes">Sinkronkan</string>
+    <string name="pd_sync_now">Sinkronkan sekarang</string>
+    <string name="pd_sync_running">Menyinkronkan…</string>
+    <string name="pd_sync_meta">Simpananmu tetap sama di PC dan ponsel ini. Jika sebuah simpanan berubah di keduanya, yang lebih lama masuk ke Cadangan.</string>
     <string name="pd_cloud_gog_pulling">Mengambil simpanan terbarumu dari GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d simpanan dikirim ke Steam Cloud</item>

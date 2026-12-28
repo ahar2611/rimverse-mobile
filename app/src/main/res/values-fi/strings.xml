@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
     <string name="pd_sync_ask_gog">GOG:n pilvitallennus pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
     <string name="pd_sync_ask_yes">Synkronoi</string>
+    <string name="pd_sync_now">Synkronoi nyt</string>
+    <string name="pd_sync_running">Synkronoidaan…</string>
+    <string name="pd_sync_meta">Tallennuksesi pysyvät samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
     <string name="pd_cloud_gog_pulling">Haetaan uusimmat tallennuksesi GOG:sta…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d tallennus lähetetty Steam Cloudiin</item>

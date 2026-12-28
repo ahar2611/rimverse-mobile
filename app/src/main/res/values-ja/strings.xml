@@ -630,6 +630,9 @@
     <string name="pd_sync_ask_steam">Steam クラウドが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
     <string name="pd_sync_ask_gog">GOG のクラウドセーブが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
     <string name="pd_sync_ask_yes">同期する</string>
+    <string name="pd_sync_now">今すぐ同期</string>
+    <string name="pd_sync_running">同期中…</string>
+    <string name="pd_sync_meta">PC とこのスマホのセーブが同じ状態に保たれます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
     <string name="pd_cloud_gog_pulling">GOG から最新のセーブを取得中…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d 件のセーブを Steam クラウドに送信しました</item>

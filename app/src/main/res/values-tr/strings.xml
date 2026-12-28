@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud, kayıtlarını PC\'nde ve bu telefonda aynı tutar. Bir kayıt ikisinde de değiştiyse eski olan Yedekler\'e gider.</string>
     <string name="pd_sync_ask_gog">GOG\'un bulut kayıtları, kayıtlarını PC\'nde ve bu telefonda aynı tutar. Bir kayıt ikisinde de değiştiyse eski olan Yedekler\'e gider.</string>
     <string name="pd_sync_ask_yes">Eşitle</string>
+    <string name="pd_sync_now">Şimdi eşitle</string>
+    <string name="pd_sync_running">Eşitleniyor…</string>
+    <string name="pd_sync_meta">Kayıtların PC\'nde ve bu telefonda aynı kalır. Bir kayıt ikisinde de değiştiyse eski olan Yedekler\'e gider.</string>
     <string name="pd_cloud_gog_pulling">En son kayıtların GOG\'dan alınıyor…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d kayıt Steam Cloud\'a gönderildi</item>

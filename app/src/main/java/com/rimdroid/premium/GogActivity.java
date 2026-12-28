@@ -32,7 +32,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.rimdroid.GogApi;
 import com.rimdroid.GogAuth;
+import com.rimdroid.GogGame;
 import com.rimdroid.Haptics;
 import com.rimdroid.R;
 
@@ -55,6 +57,10 @@ public class GogActivity extends AppCompatActivity {
     private boolean busy;
     /** What went wrong, until the next try; else the line about the password stands there. */
     private String problem;
+
+    /** Look whether the account has RimWorld: one without it is signed out again, and the result says so. */
+    static final String EXTRA_LOOK = "look";
+    static final int NO_GAME = RESULT_FIRST_USER;
 
     @Override
     protected void onCreate(@Nullable Bundle saved) {
@@ -304,19 +310,29 @@ public class GogActivity extends AppCompatActivity {
         web.clearFocus();
         other.setEnabled(false);
         say(getString(R.string.gog_login_finishing), true);
+        boolean look = getIntent().getBooleanExtra(EXTRA_LOOK, false);
         new Thread(() -> {
             Exception failed = null;
+            boolean none = false;
             try {
                 CookieManager.getInstance().flush();
                 GogAuth.signInWithCode(code);
+                none = look && !hasGame();
+                if (none) GogAuth.signOut();   // nothing can come of this account, as in PremiumSetup
             } catch (Exception e) {
                 Log.e(TAG, "sign-in failed", e);
                 failed = e;
             }
             Exception e = failed;
+            boolean noGame = none;
             main.post(() -> {
                 if (isDestroyed()) return;
                 busy = false;
+                if (noGame) {
+                    setResult(NO_GAME);
+                    finish();
+                    return;
+                }
                 if (e == null) {
                     SaveSyncAsk.signedIn(SaveSyncAsk.Cloud.GOG);
                     Haptics.play(status, Haptics.SUCCESS);
@@ -330,6 +346,16 @@ public class GogActivity extends AppCompatActivity {
                 loadPage();   // the code is spent: GOG's page again, with what went wrong under it
             });
         }, "rd-gog-token").start();
+    }
+
+    /** Also when GOG doesn't say now: whatever is done with the sign-in finds out itself. */
+    private static boolean hasGame() {
+        try {
+            return GogApi.ownedProducts().contains(GogGame.RIMWORLD);
+        } catch (Exception e) {
+            Log.w(TAG, "the account's games aren't readable now", e);
+            return true;
+        }
     }
 
     private void done() {
