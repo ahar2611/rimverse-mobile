@@ -23,6 +23,7 @@ PREFS = "shared_prefs/com.rimdroid.PREFS.xml"
 ACTION = "com.rimverse.TEXTFIT"
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res")
 HOME = "com.rimdroid.premium.PremiumActivity"
+WELCOME = "com.rimdroid.premium.WelcomeActivity"
 # Never reached from here: the bot takes reports and results, the site counts phones that open the app.
 MUST_NOT_RESOLVE = ["rimverse.app", "rimverse-bot.vercel.app"]
 GAME = ["--es", "instance", "RimWorld"]
@@ -347,6 +348,22 @@ class Check:
             self.stop()
             self.online(True)
 
+    def steam_sign_in(self, tag):
+        """The Steam form, "Is this safe?" and the QR code's page. Offline: no code to scan in a public picture."""
+        self.online(False)
+        self.start(WELCOME, "--ez sign_in true")   # WelcomeActivity.EXTRA_SIGN_IN
+        for page, extras in (("sign-in", []), ("sign-in-safe", ["--es", "press", "pd_safe_title"]), ("sign-in-qr", ["--es", "press", "pd_menu_qr"])):
+            label = "%s-%s" % (tag, page)
+            if self.audit(label, extras, "WelcomeActivity", page):
+                time.sleep(3 if extras else 0.5)
+                self.shot(label)
+            if self.sheets():
+                self.sh("input keyevent KEYCODE_BACK")
+                time.sleep(1.5)
+            self.crashes(label)
+        self.stop()
+        self.online(True)
+
     def walk(self, tag, lang):
         self.wait_for_steam()
         self.start()
@@ -410,7 +427,8 @@ class Check:
             self.one_screen(tag, "results-sheet", wait=8)
             self.prefs(pd_played_mods_told=True)
             self.walk(tag, lang)
-            self.one_screen(tag, "add-copy", "com.rimdroid.premium.WelcomeActivity", "--ez %s true" % self.a.add_copy, "WelcomeActivity")
+            self.steam_sign_in(tag)
+            self.one_screen(tag, "add-copy", WELCOME, "--ez %s true" % self.a.add_copy, "WelcomeActivity")
             self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="MEMORY")
             self.one_screen(tag, "crash-card", wait=8)
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
