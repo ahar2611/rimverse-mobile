@@ -11,15 +11,19 @@ import java.util.List;
 
 /**
  * Sharpness (Settings, Performance): how much of the screen's own size the game is drawn at, before
- * the phone stretches it. Automatic is what every phone had before there was a choice, and nothing is
- * stored for it. It is the render scale of the game copy ({@link InstanceSettings#setRenderScalePercent}),
- * so a number from the old settings screens shows as the nearest choice until the player taps another.
- * Used from the next start of the game; the Battery preset draws at a bit less than any of them
- * ({@link PerfPreset#scaleRenderSize}).
+ * the phone stretches it. Nothing is stored for Automatic: 72 %, as on every phone before there was a
+ * choice, and as fine as Sharper on a strong phone ({@link #automatic(boolean, boolean, int)}). It is the
+ * render scale of the game copy ({@link InstanceSettings#setRenderScalePercent}), so a number from the old
+ * settings screens shows as the nearest choice until the player taps another. Used from the next start of
+ * the game; the Battery preset draws at a bit less than any of them ({@link PerfPreset#scaleRenderSize}).
  */
-final class Sharpness {
+public final class Sharpness {
     /** In percent of the screen's size; Automatic has none of its own. */
     static final int AUTOMATIC = 0, SHARPER = 85, FULL = 100;
+    /** What Automatic is drawn at on most phones. */
+    static final int MOST = 72;
+    /** Automatic never draws more lines than this: what a Galaxy S25 was measured with (Dec 28). */
+    private static final int LINES = 1080;
     /** Two sizes closer than this look the same: not worth a choice. */
     private static final int APART = 5;
 
@@ -84,6 +88,27 @@ final class Sharpness {
         return Math.max(is.getRenderScalePercent(), floor) > drawn(AUTOMATIC, automatic(), floor);
     }
 
+    /**
+     * Automatic's size: Sharper on a strong phone, which a Galaxy S25 showed to cost next to nothing. Not on
+     * the Battery preset, so a strong phone that didn't keep up ({@link AutoPreset}) is back at the smaller
+     * one too. Not on a 1440 screen: its 72 % are more lines than 85 % of a 1080 one.
+     */
+    static int automatic(boolean strong, boolean battery, int lines) {
+        return strong && !battery && lines > 0 && lines * SHARPER <= LINES * 100 ? SHARPER : MOST;
+    }
+
+    /** Automatic's size on this phone, for the next start. */
+    public static int automatic(Context c) {
+        try {
+            int[] s = NativeEngine.screen(c);
+            return automatic(DeviceClass.get(c) == DeviceClass.HIGH,
+                    PerfPreset.BATTERY.equals(PerfPreset.effective(c)), s == null ? 0 : s[1]);
+        } catch (RuntimeException e) {
+            return MOST;
+        }
+    }
+
+    /** {@link #automatic(Context)}, or the phone test's own number. */
     private static int automatic() { return LauncherPreferences.requireSingleton().getRenderScalePercent(); }
 
     /** The least this screen may be drawn at, in percent; 0 when the screen can't be read. */
