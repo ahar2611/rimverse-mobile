@@ -116,4 +116,11 @@ public class ChangedSettingsTest {
         assertEquals("140 %", ChangedSettings.plain("140 %"));
         assertEquals(40, ChangedSettings.plain("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz").length());
     }
+
+    @Test public void sharpnessIsNamedOnlyWhenThePlayerPickedAnotherSize() {
+        assertEquals("100 %", ChangedSettings.drawnAt(true, 100, 85));
+        assertEquals("72 %", ChangedSettings.drawnAt(true, 72, 85));   // an old number on a strong phone
+        assertNull(ChangedSettings.drawnAt(false, 85, 85));
+        assertNull(ChangedSettings.drawnAt(true, 72, 72));
+    }
 }
