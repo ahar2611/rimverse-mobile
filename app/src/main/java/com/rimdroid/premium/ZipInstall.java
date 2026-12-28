@@ -31,7 +31,8 @@ final class ZipInstall {
 
     /**
      * Install {@code uris} into {@code gi}: mods into Mods/, {@code dlc} into Data/ (a zipped GOG
-     * installer places itself either way). {@code after} runs on the main thread once it's done.
+     * installer places itself either way, and a mod goes into Mods/ also when it was added as an expansion).
+     * {@code after} runs on the main thread once it's done.
      */
     static void run(Activity a, GameInstance gi, List<Uri> uris, boolean dlc, Runnable after) {
         if (uris == null || uris.isEmpty()) return;
@@ -54,12 +55,13 @@ final class ZipInstall {
             ContentInstaller.Outcome o;
             try {
                 o = ContentInstaller.installNow(a, uris, gi, dlc, null);
-                if (!dlc) {
-                    // Say the mod's own name (as the Mods list does), not its folder's.
-                    java.io.File mods = new java.io.File(gi.getGamePath(), "Mods");
-                    named(mods, o.imported);
-                    named(mods, o.updated);
-                }
+                // Say the mod's own name (as the Mods list does), not its folder's. An expansion isn't in Mods: its
+                // folder has its name.
+                java.io.File mods = new java.io.File(gi.getGamePath(), "Mods");
+                if (dlc) o.imported.removeAll(o.toMods);   // the expansions first, then the mods
+                named(mods, dlc ? o.toMods : o.imported);
+                named(mods, o.updated);
+                if (dlc) o.imported.addAll(o.toMods);
             } catch (RuntimeException e) {
                 o = new ContentInstaller.Outcome();
                 o.errors.add(e.getMessage() != null ? e.getMessage() : e.toString());
@@ -91,22 +93,28 @@ final class ZipInstall {
                 .ok(a.getString(R.string.pd_zi_hide), null);
     }
 
-    private static void result(Activity a, ContentInstaller.Outcome o, boolean dlc, int files, String fileName) {
+    private static void result(Activity a, ContentInstaller.Outcome o, boolean asDlc, int files, String fileName) {
+        // Mods that were added as an expansion are mods. Both in one zip: the expansions first, the mods below.
+        boolean dlc = asDlc && o.toMods.size() < o.imported.size();
+        List<String> went = dlc ? o.imported.subList(0, o.imported.size() - o.toMods.size()) : o.imported;
         boolean any = !o.imported.isEmpty();
         boolean clean = any && o.errors.isEmpty();
         String title;
         List<String> lines = new ArrayList<>();
         if (clean) {
-            if (o.imported.size() == 1) title = a.getString(R.string.pd_zi_added_one, o.imported.get(0));
-            else title = a.getString(dlc ? R.string.pd_zi_added_dlcs : R.string.pd_zi_added_mods, o.imported.size());
-            if (o.imported.size() > 1) lines.add(String.join(", ", o.imported));
+            title = added(a, dlc, went);
+            if (went.size() > 1) lines.add(String.join(", ", went));
             if (!o.updated.isEmpty()) {
                 lines.add(o.updated.size() == 1 && o.imported.size() == 1
                         ? a.getString(R.string.pd_zi_replaced_one)
                         : a.getString(R.string.pd_zi_replaced_many, String.join(", ", o.updated)));
             } else {
                 lines.add(a.getString(dlc ? R.string.pd_zi_dlc_ready
-                        : o.imported.size() == 1 ? R.string.pd_zi_mod_off_one : R.string.pd_zi_mod_off_many));
+                        : went.size() == 1 ? R.string.pd_zi_mod_off_one : R.string.pd_zi_mod_off_many));
+            }
+            if (dlc && !o.toMods.isEmpty()) {
+                lines.add(added(a, false, o.toMods) + (o.toMods.size() > 1 ? "\n" + String.join(", ", o.toMods) : ""));
+                lines.add(a.getString(o.toMods.size() == 1 ? R.string.pd_zi_mod_off_one : R.string.pd_zi_mod_off_many));
             }
             if (o.copiesRemoved > 0)
                 lines.add(a.getResources().getQuantityString(R.plurals.pd_zi_copies_removed, o.copiesRemoved, o.copiesRemoved));
@@ -124,6 +132,11 @@ final class ZipInstall {
                 .ok(a.getString(R.string.pd_zi_done), null)
                 .show();
         Haptics.play(a.getWindow().getDecorView(), clean ? Haptics.SUCCESS : Haptics.ERROR);
+    }
+
+    private static String added(Activity a, boolean dlc, List<String> names) {
+        return names.size() == 1 ? a.getString(R.string.pd_zi_added_one, names.get(0))
+                : a.getString(dlc ? R.string.pd_zi_added_dlcs : R.string.pd_zi_added_mods, names.size());
     }
 
     private static final java.util.regex.Pattern NAME =

@@ -98,7 +98,7 @@ public final class ModList {
     }
 
     /** Core and the DLC in the order the game lists them: {folder under Data/, packageId}. */
-    private static final String[][] OFFICIAL_CONTENT = {
+    static final String[][] OFFICIAL_CONTENT = {
         { "Core",     CORE },
         { "Royalty",  "ludeon.rimworld.royalty" },
         { "Ideology", "ludeon.rimworld.ideology" },

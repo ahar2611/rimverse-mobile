@@ -32,6 +32,8 @@ public final class ModImporter {
         public int copiesRemoved;
         /** Imported folders that replaced a copy already installed (an update, not a new mod). */
         public final List<String> updated = new ArrayList<>();
+        /** From a zip meant for Data ({@link #importExpansions}): the folders that are mods and went into Mods. */
+        public final List<String> toMods = new ArrayList<>();
         public boolean ok() { return errors.isEmpty() && !imported.isEmpty(); }
     }
 
@@ -43,7 +45,7 @@ public final class ModImporter {
      * @param fallbackName name to use if a mod sits at the zip root (no wrapping folder)
      */
     public static Result importZip(File zipFile, File modsDir, String fallbackName) {
-        return importZip(zipFile, modsDir, fallbackName, true, false);
+        return importZip(zipFile, modsDir, fallbackName, null, true, false);
     }
 
     /**
@@ -53,10 +55,20 @@ public final class ModImporter {
      *                logged every duplicate packageId at each start (Discord, Dec 20).
      */
     public static Result importZip(File zipFile, File modsDir, String fallbackName, boolean oneCopy) {
-        return importZip(zipFile, modsDir, fallbackName, true, oneCopy);
+        return importZip(zipFile, modsDir, fallbackName, null, true, oneCopy);
     }
 
-    private static Result importZip(File zipFile, File modsDir, String fallbackName, boolean openInnerZips, boolean oneCopy) {
+    /**
+     * A zip the player added as an expansion. Only what is Ludeon's goes into Data; anything else in it is a mod and goes
+     * into Mods, like a mod's own zip (one with 64 mods landed in Data, and the game never started again: see
+     * {@link com.rimdroid.mods.StrayMods}).
+     */
+    public static Result importExpansions(File zipFile, File gameDir, String fallbackName) {
+        return importZip(zipFile, new File(gameDir, "Data"), fallbackName, new File(gameDir, "Mods"), true, false);
+    }
+
+    /** @param forMods where a mod goes that isn't Ludeon's own, or null: everything goes into {@code modsDir} */
+    private static Result importZip(File zipFile, File modsDir, String fallbackName, File forMods, boolean openInnerZips, boolean oneCopy) {
         Result r = new Result();
         ZipFile zf = null;
         try {
@@ -147,7 +159,15 @@ public final class ModImporter {
                     r.errors.add(destName + ": " + (ex.getMessage() != null ? ex.getMessage() : "I/O error"));
                     continue;
                 }
-                swapIn(stage, destDir, destName, modsDir, oneCopy, r);
+                boolean mod = forMods != null && !com.rimdroid.mods.StrayMods.official(ownPackageId(destDir));
+                if (mod && !forMods.isDirectory() && !forMods.mkdirs()) {
+                    deleteRecursive(destDir);
+                    r.errors.add("Cannot create Mods folder: " + forMods);
+                    continue;
+                }
+                int before = r.imported.size();
+                swapIn(stage, destDir, destName, mod ? forMods : modsDir, oneCopy || mod, r);
+                if (mod) r.toMods.addAll(r.imported.subList(before, r.imported.size()));
                 String[] left = stage.list();
                 if (left != null && left.length == 0) //noinspection ResultOfMethodCallIgnored
                     stage.delete();
@@ -160,10 +180,11 @@ public final class ModImporter {
                 File tmp = new File(zipFile.getParentFile(), "inner_" + sanitize(name) + ".zip");
                 try {
                     try (InputStream in = zf.getInputStream(zf.getEntry(entryName))) { copy(in, tmp); }
-                    Result inner = importZip(tmp, modsDir, name, false, oneCopy);
+                    Result inner = importZip(tmp, modsDir, name, forMods, false, oneCopy);
                     r.imported.addAll(inner.imported);
                     r.copiesRemoved += inner.copiesRemoved;
                     r.updated.addAll(inner.updated);
+                    r.toMods.addAll(inner.toMods);
                     for (String err : inner.errors) r.errors.add(base + ": " + err);
                 } finally {
                     //noinspection ResultOfMethodCallIgnored
@@ -257,7 +278,7 @@ public final class ModImporter {
     }
 
     /** The folders under {@code modsDir} whose own packageId is {@code packageId}; empty for "". */
-    static List<File> sameMod(File modsDir, String packageId) {
+    public static List<File> sameMod(File modsDir, String packageId) {
         List<File> out = new ArrayList<>();
         if (packageId == null || packageId.isEmpty()) return out;
         File[] dirs = modsDir.listFiles(File::isDirectory);
@@ -274,7 +295,7 @@ public final class ModImporter {
      * The mod's own packageId (a direct child of ModMetaData, never one named in its dependencies),
      * lower case; "" when there is none. About/About.xml is matched without regard to case.
      */
-    static String ownPackageId(File modDir) {
+    public static String ownPackageId(File modDir) {
         File about = child(child(modDir, "About"), "About.xml");
         if (about == null || !about.isFile()) return "";
         try {
