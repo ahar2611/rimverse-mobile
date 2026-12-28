@@ -370,6 +370,11 @@ public class InstanceSettings {
                 Math.max(LauncherPreferences.RENDER_SCALE_ABS_MIN, Math.min(100, pct))).apply();
     }
 
+    /** Whether this copy has a size of its own (Settings, Sharpness, or the old settings screens). */
+    public boolean hasRenderScale() { return p.contains(pfx + "render_scale_pct"); }
+
+    public void clearRenderScale() { p.edit().remove(pfx + "render_scale_pct").apply(); }
+
     /** Stored scale raised to the per-device floor (>=1280x768), as a 0..1 fraction. */
     public float getEffectiveRenderScale(int surfaceW, int surfaceH) {
         int eff = Math.max(getRenderScalePercent(), LauncherPreferences.minRenderScalePercent(surfaceW, surfaceH));

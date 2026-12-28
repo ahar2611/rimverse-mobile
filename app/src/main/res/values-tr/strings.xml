@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, %2$s tarafından ayarlandı</string>
     <string name="pd_perf_by_system_tap">Bunu artık %1$s seçiyor. Burada seçmek için orada Rimverse\'ü Standart\'a ayarla.</string>
     <string name="pd_perf_next_game">Bir sonraki oyununda etkinleşir</string>
+    <string name="pd_sharp_title">Keskinlik</string>
+    <string name="pd_sharp_meta">Görüntünün ne kadar ayrıntılı olduğu. Sonraki açılıştan itibaren</string>
+    <string name="pd_sharp_about">Daha keskin bir görüntü daha güçlü bir telefon ister ve daha çok pil kullanır.</string>
+    <string name="pd_sharp_auto">Otomatik</string>
+    <string name="pd_sharp_more">Daha keskin</string>
+    <string name="pd_sharp_full">Tam</string>
     <string name="pd_dev_fps">Kare hızı sınırı</string>
     <string name="pd_dev_fps_preset">Ön ayardan</string>
     <string name="pd_set_game">Oyun</string>

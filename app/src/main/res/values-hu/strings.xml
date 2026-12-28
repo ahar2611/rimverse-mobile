@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, beállította: %2$s</string>
     <string name="pd_perf_by_system_tap">Ezt most a(z) %1$s választja. Ott állítsd a Rimverse-t Normálra, hogy itt választhass.</string>
     <string name="pd_perf_next_game">A következő játéktól érvényes</string>
+    <string name="pd_sharp_title">Élesség</string>
+    <string name="pd_sharp_meta">Mennyire részletes a kép. A következő indítástól</string>
+    <string name="pd_sharp_about">Az élesebb képhez erősebb telefon és több akkumulátor kell.</string>
+    <string name="pd_sharp_auto">Automatikus</string>
+    <string name="pd_sharp_more">Élesebb</string>
+    <string name="pd_sharp_full">Teljes</string>
     <string name="pd_dev_fps">Képkockasebesség-korlát</string>
     <string name="pd_dev_fps_preset">Előbeállításból</string>
     <string name="pd_set_game">Játék</string>

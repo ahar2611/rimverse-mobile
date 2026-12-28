@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, määras %2$s</string>
     <string name="pd_perf_by_system_tap">Praegu valib selle %1$s. Siin valimiseks määra seal Rimverse olekusse Standardne.</string>
     <string name="pd_perf_next_game">Jõustub järgmisel mängimisel</string>
+    <string name="pd_sharp_title">Teravus</string>
+    <string name="pd_sharp_meta">Kui peen pilt on. Alates järgmisest käivitusest</string>
+    <string name="pd_sharp_about">Teravam pilt vajab võimsamat telefoni ja rohkem akut.</string>
+    <string name="pd_sharp_auto">Automaatne</string>
+    <string name="pd_sharp_more">Teravam</string>
+    <string name="pd_sharp_full">Täielik</string>
     <string name="pd_dev_fps">Kaadrisageduse piirang</string>
     <string name="pd_dev_fps_preset">Eelseadest</string>
     <string name="pd_set_game">Mäng</string>

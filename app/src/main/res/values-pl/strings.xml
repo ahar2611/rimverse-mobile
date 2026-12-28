@@ -1077,6 +1077,12 @@
     <string name="pd_perf_by_system">%1$s, ustawione przez %2$s</string>
     <string name="pd_perf_by_system_tap">Teraz wybiera to %1$s. Ustaw tam Rimverse na Standard, aby wybierać tutaj.</string>
     <string name="pd_perf_next_game">Zadziała przy następnej grze</string>
+    <string name="pd_sharp_title">Ostrość</string>
+    <string name="pd_sharp_meta">Jak dokładny jest obraz. Od następnego uruchomienia</string>
+    <string name="pd_sharp_about">Ostrzejszy obraz wymaga mocniejszego telefonu i zużywa więcej baterii.</string>
+    <string name="pd_sharp_auto">Automatyczna</string>
+    <string name="pd_sharp_more">Ostrzejsza</string>
+    <string name="pd_sharp_full">Pełna</string>
     <string name="pd_dev_fps">Limit liczby klatek</string>
     <string name="pd_dev_fps_preset">Z profilu</string>
     <string name="pd_set_game">Gra</string>

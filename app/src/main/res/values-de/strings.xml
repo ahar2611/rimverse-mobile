@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, eingestellt von %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s wählt das jetzt. Stelle Rimverse dort auf Standard, um hier zu wählen.</string>
     <string name="pd_perf_next_game">Gilt ab dem nächsten Spiel</string>
+    <string name="pd_sharp_title">Schärfe</string>
+    <string name="pd_sharp_meta">Wie fein das Bild ist. Ab dem nächsten Start</string>
+    <string name="pd_sharp_about">Ein schärferes Bild braucht ein stärkeres Handy und mehr Akku.</string>
+    <string name="pd_sharp_auto">Automatisch</string>
+    <string name="pd_sharp_more">Schärfer</string>
+    <string name="pd_sharp_full">Voll</string>
     <string name="pd_dev_fps">Bildratenlimit</string>
     <string name="pd_dev_fps_preset">Aus der Voreinstellung</string>
     <string name="pd_set_game">Spiel</string>

@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, ορίστηκε από %2$s</string>
     <string name="pd_perf_by_system_tap">Το %1$s το επιλέγει τώρα. Βάλε το Rimverse σε Τυπικό εκεί για να επιλέγεις εδώ.</string>
     <string name="pd_perf_next_game">Ισχύει από το επόμενο παιχνίδι</string>
+    <string name="pd_sharp_title">Ευκρίνεια</string>
+    <string name="pd_sharp_meta">Πόσο καθαρή είναι η εικόνα. Από την επόμενη εκκίνηση</string>
+    <string name="pd_sharp_about">Μια πιο ευκρινής εικόνα θέλει πιο δυνατό κινητό και περισσότερη μπαταρία.</string>
+    <string name="pd_sharp_auto">Αυτόματη</string>
+    <string name="pd_sharp_more">Πιο ευκρινής</string>
+    <string name="pd_sharp_full">Πλήρης</string>
     <string name="pd_dev_fps">Όριο ρυθμού καρέ</string>
     <string name="pd_dev_fps_preset">Από την προεπιλογή</string>
     <string name="pd_set_game">Παιχνίδι</string>

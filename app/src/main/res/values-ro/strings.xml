@@ -1054,6 +1054,12 @@
     <string name="pd_perf_by_system">%1$s, setat de %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s alege asta acum. Setează Rimverse pe Standard acolo ca să alegi de aici.</string>
     <string name="pd_perf_next_game">Intră în vigoare data viitoare când joci</string>
+    <string name="pd_sharp_title">Claritate</string>
+    <string name="pd_sharp_meta">Cât de detaliată e imaginea. De la următoarea pornire</string>
+    <string name="pd_sharp_about">O imagine mai clară cere un telefon mai puternic și mai multă baterie.</string>
+    <string name="pd_sharp_auto">Automată</string>
+    <string name="pd_sharp_more">Mai clară</string>
+    <string name="pd_sharp_full">Completă</string>
     <string name="pd_dev_fps">Limită de cadre</string>
     <string name="pd_dev_fps_preset">Din presetare</string>
     <string name="pd_set_game">Joc</string>

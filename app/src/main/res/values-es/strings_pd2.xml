@@ -112,6 +112,12 @@
     <string name="pd_perf_by_system">%1$s, elegido por %2$s</string>
     <string name="pd_perf_by_system_tap">Ahora lo elige %1$s. Pon Rimverse en Estándar allí para elegir aquí.</string>
     <string name="pd_perf_next_game">Se aplica la próxima vez que juegues</string>
+    <string name="pd_sharp_title">Nitidez</string>
+    <string name="pd_sharp_meta">El nivel de detalle de la imagen. Desde el próximo inicio</string>
+    <string name="pd_sharp_about">Una imagen más nítida necesita un teléfono más potente y gasta más batería.</string>
+    <string name="pd_sharp_auto">Automática</string>
+    <string name="pd_sharp_more">Más nítida</string>
+    <string name="pd_sharp_full">Completa</string>
     <string name="pd_dev_fps">Límite de FPS</string>
     <string name="pd_dev_fps_preset">Según el perfil</string>
     <string name="pd_set_game">Juego</string>

@@ -1077,6 +1077,12 @@
     <string name="pd_perf_by_system">%1$s, задано через %2$s</string>
     <string name="pd_perf_by_system_tap">Зараз це обирає %1$s. Постав там для Rimverse «Стандарт», щоб обирати тут.</string>
     <string name="pd_perf_next_game">Діє з наступної гри</string>
+    <string name="pd_sharp_title">Чіткість</string>
+    <string name="pd_sharp_meta">Наскільки чітке зображення. З наступного запуску</string>
+    <string name="pd_sharp_about">Для чіткішого зображення потрібен потужніший телефон, і батарея витрачається швидше.</string>
+    <string name="pd_sharp_auto">Автоматично</string>
+    <string name="pd_sharp_more">Чіткіше</string>
+    <string name="pd_sharp_full">Повна</string>
     <string name="pd_dev_fps">Обмеження частоти кадрів</string>
     <string name="pd_dev_fps_preset">З пресету</string>
     <string name="pd_set_game">Гра</string>
