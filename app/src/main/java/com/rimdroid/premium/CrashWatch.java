@@ -45,6 +45,7 @@ public final class CrashWatch {
     private static final String KEY_RUN_MODS = "pd_run_mods";         // the mods it started with, in order
     private static final String KEY_RUN_IN = "pd_run_instance";       // the game copy it started
     private static final String KEY_RUN_BIGGER = "pd_run_bigger";     // drawn at more than Automatic's size (Sharpness)
+    private static final String KEY_RUN_FINER = "pd_run_finer";       // drawn at Automatic's finer size
     private static final String KEY_RUN = "pd_run";                   // a Run's name
     private static final String KEY_NO_MENU = "pd_no_menu";           // the player's own list stopped before the menu: what it was, as FailedStarts.of
     private static final String KEY_LIGHT_PICTURES = "pd_light_pictures";   // the picture size before it, "instance\nsize"
@@ -177,7 +178,8 @@ public final class CrashWatch {
         String now = String.join("\n", order(dir));
         SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN_IN, gi.getName()).putString(KEY_RUN, run.name())
                 .putString(KEY_RUN_APP, DeviceResults.appVersion())
-                .putBoolean(KEY_RUN_BIGGER, Sharpness.bigger(com.rimdroid.RimDroidApplication.APP, gi.settings()));
+                .putBoolean(KEY_RUN_BIGGER, Sharpness.bigger(com.rimdroid.RimDroidApplication.APP, gi.settings()))
+                .putBoolean(KEY_RUN_FINER, Sharpness.finer(com.rimdroid.RimDroidApplication.APP, gi.settings()));
         if (run != Run.SEARCH) {
             FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
             s.starting(copy(gi), ownRun(gi));
@@ -195,6 +197,9 @@ public final class CrashWatch {
 
     /** The last start drew the game bigger than this phone's Automatic would ({@link Sharpness}). */
     static boolean ranBigger() { return prefs().getBoolean(KEY_RUN_BIGGER, false); }
+
+    /** The last start took the finer size Automatic has on a strong phone ({@link Sharpness}). */
+    static boolean ranFiner() { return prefs().getBoolean(KEY_RUN_FINER, false); }
 
     /** The last start is the player's own game with all their mods, not one without them and no test game. */
     static boolean ownGame() { return Run.named(prefs().getString(KEY_RUN, "")) == Run.OWN; }

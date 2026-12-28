@@ -88,8 +88,15 @@ public final class Sharpness {
         return Math.max(is.getRenderScalePercent(), floor) > drawn(AUTOMATIC, automatic(), floor);
     }
 
+    /** Whether Automatic draws this game finer than on most phones. */
+    static boolean finer(Context c, InstanceSettings is) {
+        int own = automatic(c);
+        return own > MOST && automatic() == own && !is.hasRenderScale() && is.getFixedResMode() == InstanceSettings.FIXED_NONE;
+    }
+
     /**
-     * Automatic's size: Sharper on a strong phone, which a Galaxy S25 showed to cost next to nothing. Not on
+     * Automatic's size: Sharper on a strong phone, which a Galaxy S25 showed to cost next to nothing. A strong
+     * phone that ran slow or hot with it takes the smaller one for a while ({@link AutoPreset#tooFine}). Not on
      * the Battery preset, so a strong phone that didn't keep up ({@link AutoPreset}) is back at the smaller
      * one too. Not on a 1440 screen: its 72 % are more lines than 85 % of a 1080 one.
      */
@@ -101,7 +108,7 @@ public final class Sharpness {
     public static int automatic(Context c) {
         try {
             int[] s = NativeEngine.screen(c);
-            return automatic(DeviceClass.get(c) == DeviceClass.HIGH,
+            return automatic(DeviceClass.get(c) == DeviceClass.HIGH && !AutoPreset.coarser(c),
                     PerfPreset.BATTERY.equals(PerfPreset.effective(c)), s == null ? 0 : s[1]);
         } catch (RuntimeException e) {
             return MOST;
