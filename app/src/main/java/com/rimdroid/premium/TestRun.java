@@ -200,10 +200,10 @@ public final class TestRun {
         return over;
     }
 
-    /** One of each kind, in a second whose numbers don't matter or at a part's very end. */
+    /** One of each kind, in a second whose numbers don't matter or near a part's end: a slow phone writes on it for some seconds. */
     private void picture(int sec, Hands hands) {
         String what = opened > 0 ? (OPENS[opened - 1].equals("build") && sec >= openAt + 5 ? "build" : "")
-                : sec >= colonyAt + SETTLE + seconds - 2 ? "far" : sec >= colonyAt + SETTLE - 3 && sec < colonyAt + SETTLE ? "map" : "";
+                : sec >= colonyAt + SETTLE + seconds - 8 ? "far" : sec >= colonyAt + SETTLE - 3 && sec < colonyAt + SETTLE ? "map" : "";
         if (what.isEmpty() || pictured.contains(what)) return;
         pictured += what + " ";
         hands.picture(new File(pictureDir(app), what + ".png"));

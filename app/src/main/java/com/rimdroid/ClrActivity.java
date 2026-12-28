@@ -690,8 +690,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             android.view.PixelCopy.request(surface, b, result -> new Thread(() -> {
                 java.io.File dir = to.getParentFile();
                 if (dir != null) dir.mkdirs();
-                try (java.io.OutputStream o = new java.io.FileOutputStream(to)) {
-                    if (result == android.view.PixelCopy.SUCCESS) b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+                java.io.File part = new java.io.File(to.getPath() + ".part");   // the game may end while it is written
+                try {
+                    if (result == android.view.PixelCopy.SUCCESS) {
+                        try (java.io.OutputStream o = new java.io.FileOutputStream(part)) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                        java.nio.file.Files.move(part.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
                     Log.i(TAG, "test picture " + to.getName() + ": " + b.getWidth() + "x" + b.getHeight() + ", result " + result);
                 } catch (java.io.IOException e) {
                     Log.w(TAG, "test picture not written: " + e);
