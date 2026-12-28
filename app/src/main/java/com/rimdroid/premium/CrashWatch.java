@@ -253,9 +253,19 @@ public final class CrashWatch {
 
     /** For a report's diagnosis: what the last game's mods needed and didn't have, as its logs come from that game. Null: nothing. */
     public static String needsLine(GameInstance gi) {
+        List<String> ran = ranWith(gi);
+        return UnmetNeeds.finding(needs(gi, ran == null ? ownOrder(gi) : ran));
+    }
+
+    /** The mods the last game of this copy started with, in order; null when unknown. The game's own mod page and
+     *  "Off next time" write the next start's list while the game runs, so the file can say something else by then. */
+    static List<String> ranWith(GameInstance gi) {
         SharedPreferences p = prefs();
-        String ran = gi.getName().equals(p.getString(KEY_RUN_IN, null)) ? p.getString(KEY_RUN_MODS, "") : "";
-        return UnmetNeeds.finding(needs(gi, ran.isEmpty() ? ownOrder(gi) : java.util.Arrays.asList(ran.split("\n"))));
+        return ranWith(gi.getName(), p.getString(KEY_RUN_IN, null), p.getString(KEY_RUN_MODS, ""));
+    }
+
+    static List<String> ranWith(String copy, String ranIn, String mods) {
+        return copy.equals(ranIn) && !mods.isEmpty() ? java.util.Arrays.asList(mods.split("\n")) : null;
     }
 
     /** Play: the game is about to start. */
