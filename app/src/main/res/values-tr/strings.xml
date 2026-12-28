@@ -1270,7 +1270,6 @@
     <string name="pd_wb_phone_any">Hepsi</string>
     <string name="pd_wb_phone_works">Telefonlarda çalışıyor</string>
     <string name="pd_wb_phone_untested">Henüz test edilmedi</string>
-    <string name="pd_wb_phone_no_broken">Bozukları gizle</string>
     <string name="pd_wb_hide_mine">Sahip olduğum modları gizle</string>
     <string name="pd_wb_reset">Sıfırla</string>
     <string name="pd_wb_apply">Sonuçları göster</string>
@@ -1497,11 +1496,12 @@
         <item quantity="one">%1$d mod eklendi ve açıldı</item>
         <item quantity="other">%1$d mod eklendi ve açıldı</item>
     </plurals>
-    <string name="pd_votes_works">Telefonda çalışıyor · %1$d</string>
     <string name="pd_votes_works_checked">Telefonda çalışıyor</string>
     <string name="pd_votes_updated_since">Testten sonra güncellendi</string>
-    <string name="pd_votes_slow">Telefonda yavaş</string>
-    <string name="pd_votes_broken">Telefonda bozuk</string>
+    <string name="pd_lw_tell">Telefonumda yanlış görünüyor</string>
+    <string name="pd_lw_back">Geri al: yanlış görünüyor</string>
+    <string name="pd_lw_thanks">Teşekkürler! Bu modu kontrol edeceğiz.</string>
+    <string name="pd_lw_taken_back">Geri alındı.</string>
     <string name="pd_rp_title">Sorun bildir</string>
     <string name="pd_rp_what">Ne oldu?</string>
     <string name="pd_rp_steps">Bunu nasıl tekrarlayabiliriz? (isteğe bağlı)</string>

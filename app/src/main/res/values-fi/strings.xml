@@ -1270,7 +1270,6 @@
     <string name="pd_wb_phone_any">Mikä tahansa</string>
     <string name="pd_wb_phone_works">Toimii puhelimissa</string>
     <string name="pd_wb_phone_untested">Ei vielä testattu</string>
-    <string name="pd_wb_phone_no_broken">Piilota rikkinäiset</string>
     <string name="pd_wb_hide_mine">Piilota modit, jotka minulla on</string>
     <string name="pd_wb_reset">Palauta</string>
     <string name="pd_wb_apply">Näytä tulokset</string>
@@ -1497,11 +1496,12 @@
         <item quantity="one">%1$d modi lisätty ja kytketty päälle</item>
         <item quantity="other">%1$d modia lisätty ja kytketty päälle</item>
     </plurals>
-    <string name="pd_votes_works">Toimii puhelimessa · %1$d</string>
     <string name="pd_votes_works_checked">Toimii puhelimessa</string>
     <string name="pd_votes_updated_since">Päivitetty testauksen jälkeen</string>
-    <string name="pd_votes_slow">Hidas puhelimessa</string>
-    <string name="pd_votes_broken">Rikki puhelimessa</string>
+    <string name="pd_lw_tell">Näyttää väärältä puhelimessani</string>
+    <string name="pd_lw_back">Kumoa: näyttää väärältä</string>
+    <string name="pd_lw_thanks">Kiitos! Tarkistamme tämän modin.</string>
+    <string name="pd_lw_taken_back">Peruttu.</string>
     <string name="pd_rp_title">Ilmoita ongelmasta</string>
     <string name="pd_rp_what">Mitä tapahtui?</string>
     <string name="pd_rp_steps">Miten saamme sen toistumaan? (valinnainen)</string>

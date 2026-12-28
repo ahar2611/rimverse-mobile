@@ -339,7 +339,6 @@
     <string name="pd_wb_phone_any">不限</string>
     <string name="pd_wb_phone_works">手机可用</string>
     <string name="pd_wb_phone_untested">尚未测试</string>
-    <string name="pd_wb_phone_no_broken">隐藏不可用的</string>
     <string name="pd_wb_hide_mine">隐藏我已有的模组</string>
     <string name="pd_wb_reset">重置</string>
     <string name="pd_wb_apply">查看结果</string>

@@ -366,7 +366,6 @@
     <string name="pd_wb_phone_any">Любые</string>
     <string name="pd_wb_phone_works">Работает на телефонах</string>
     <string name="pd_wb_phone_untested">Ещё не проверено</string>
-    <string name="pd_wb_phone_no_broken">Скрыть сломанные</string>
     <string name="pd_wb_hide_mine">Скрыть мои моды</string>
     <string name="pd_wb_reset">Сбросить</string>
     <string name="pd_wb_apply">Показать результаты</string>

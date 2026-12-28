@@ -1270,7 +1270,6 @@
     <string name="pd_wb_phone_any">Tous</string>
     <string name="pd_wb_phone_works">Marche sur téléphone</string>
     <string name="pd_wb_phone_untested">Pas encore testé</string>
-    <string name="pd_wb_phone_no_broken">Masquer les cassés</string>
     <string name="pd_wb_hide_mine">Masquer les mods que j\'ai</string>
     <string name="pd_wb_reset">Réinitialiser</string>
     <string name="pd_wb_apply">Voir les résultats</string>
@@ -1497,11 +1496,12 @@
         <item quantity="one">%1$d mod ajouté et activé</item>
         <item quantity="other">%1$d mods ajoutés et activés</item>
     </plurals>
-    <string name="pd_votes_works">Marche sur téléphone · %1$d</string>
     <string name="pd_votes_works_checked">Marche sur téléphone</string>
     <string name="pd_votes_updated_since">Mis à jour depuis le test</string>
-    <string name="pd_votes_slow">Lent sur téléphone</string>
-    <string name="pd_votes_broken">Cassé sur téléphone</string>
+    <string name="pd_lw_tell">S\'affiche mal sur mon téléphone</string>
+    <string name="pd_lw_back">Annuler : s\'affiche mal</string>
+    <string name="pd_lw_thanks">Merci ! On va vérifier ce mod.</string>
+    <string name="pd_lw_taken_back">C\'est retiré.</string>
     <string name="pd_rp_title">Signaler un problème</string>
     <string name="pd_rp_what">Que s\'est-il passé ?</string>
     <string name="pd_rp_steps">Comment le reproduire ? (facultatif)</string>

@@ -1270,7 +1270,6 @@
     <string name="pd_wb_phone_any">Alla</string>
     <string name="pd_wb_phone_works">Fungerar på telefoner</string>
     <string name="pd_wb_phone_untested">Inte testad än</string>
-    <string name="pd_wb_phone_no_broken">Dölj trasiga</string>
     <string name="pd_wb_hide_mine">Dölj moddar jag har</string>
     <string name="pd_wb_reset">Återställ</string>
     <string name="pd_wb_apply">Visa resultat</string>
@@ -1497,11 +1496,12 @@
         <item quantity="one">%1$d modd tillagd och påslagen</item>
         <item quantity="other">%1$d moddar tillagda och påslagna</item>
     </plurals>
-    <string name="pd_votes_works">Fungerar på telefon · %1$d</string>
     <string name="pd_votes_works_checked">Fungerar på telefon</string>
     <string name="pd_votes_updated_since">Uppdaterad sedan testet</string>
-    <string name="pd_votes_slow">Långsam på telefon</string>
-    <string name="pd_votes_broken">Trasig på telefon</string>
+    <string name="pd_lw_tell">Ser fel ut på min telefon</string>
+    <string name="pd_lw_back">Ångra: ser fel ut</string>
+    <string name="pd_lw_thanks">Tack! Vi kollar den här modden.</string>
+    <string name="pd_lw_taken_back">Tillbakadraget.</string>
     <string name="pd_rp_title">Rapportera ett problem</string>
     <string name="pd_rp_what">Vad hände?</string>
     <string name="pd_rp_steps">Hur kan vi få det att hända? (valfritt)</string>

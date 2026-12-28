@@ -1270,7 +1270,6 @@
     <string name="pd_wb_phone_any">Qualsiasi</string>
     <string name="pd_wb_phone_works">Funziona sui telefoni</string>
     <string name="pd_wb_phone_untested">Non ancora testata</string>
-    <string name="pd_wb_phone_no_broken">Nascondi quelle rotte</string>
     <string name="pd_wb_hide_mine">Nascondi le mod che ho</string>
     <string name="pd_wb_reset">Reimposta</string>
     <string name="pd_wb_apply">Mostra i risultati</string>
@@ -1497,11 +1496,12 @@
         <item quantity="one">%1$d mod aggiunta e attivata</item>
         <item quantity="other">%1$d mod aggiunte e attivate</item>
     </plurals>
-    <string name="pd_votes_works">Funziona sul telefono · %1$d</string>
     <string name="pd_votes_works_checked">Funziona sul telefono</string>
     <string name="pd_votes_updated_since">Aggiornata dopo il test</string>
-    <string name="pd_votes_slow">Lenta sul telefono</string>
-    <string name="pd_votes_broken">Non funziona sul telefono</string>
+    <string name="pd_lw_tell">Si vede male sul mio telefono</string>
+    <string name="pd_lw_back">Annulla: si vede male</string>
+    <string name="pd_lw_thanks">Grazie! Controlleremo questa mod.</string>
+    <string name="pd_lw_taken_back">Ritirato.</string>
     <string name="pd_rp_title">Segnala un problema</string>
     <string name="pd_rp_what">Cos\'è successo?</string>
     <string name="pd_rp_steps">Come possiamo riprodurlo? (facoltativo)</string>

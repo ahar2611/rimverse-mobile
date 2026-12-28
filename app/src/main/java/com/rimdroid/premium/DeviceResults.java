@@ -457,6 +457,7 @@ public final class DeviceResults {
                 writeSession(c, s);
             }
             if (!onlyFault) {   // that one is no game that ran: it says nothing about speed, and it didn't crash
+                if (mods != null && minutes > 0) LooksWrong.played(mods);
                 SpeedupTrial.ended(s, minutes, closed);
                 if (end != null) {
                     s.addProperty("crashed", closed);

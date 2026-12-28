@@ -1270,7 +1270,6 @@
     <string name="pd_wb_phone_any">Kõik</string>
     <string name="pd_wb_phone_works">Töötab telefonides</string>
     <string name="pd_wb_phone_untested">Veel testimata</string>
-    <string name="pd_wb_phone_no_broken">Peida katkised</string>
     <string name="pd_wb_hide_mine">Peida modid, mis mul on</string>
     <string name="pd_wb_reset">Lähtesta</string>
     <string name="pd_wb_apply">Näita tulemusi</string>
@@ -1497,11 +1496,12 @@
         <item quantity="one">%1$d mod lisatud ja sisse lülitatud</item>
         <item quantity="other">%1$d modi lisatud ja sisse lülitatud</item>
     </plurals>
-    <string name="pd_votes_works">Töötab telefonis · %1$d</string>
     <string name="pd_votes_works_checked">Töötab telefonis</string>
     <string name="pd_votes_updated_since">Uuendatud pärast testimist</string>
-    <string name="pd_votes_slow">Aeglane telefonis</string>
-    <string name="pd_votes_broken">Ei tööta telefonis</string>
+    <string name="pd_lw_tell">Näeb minu telefonis vale välja</string>
+    <string name="pd_lw_back">Võta tagasi: näeb vale välja</string>
+    <string name="pd_lw_thanks">Aitäh! Vaatame selle modi üle.</string>
+    <string name="pd_lw_taken_back">Tagasi võetud.</string>
     <string name="pd_rp_title">Teata probleemist</string>
     <string name="pd_rp_what">Mis juhtus?</string>
     <string name="pd_rp_steps">Kuidas saame selle juhtuma panna? (valikuline)</string>

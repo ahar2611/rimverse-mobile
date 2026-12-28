@@ -1318,7 +1318,6 @@
     <string name="pd_wb_phone_any">Ľubovoľné</string>
     <string name="pd_wb_phone_works">Funguje na telefónoch</string>
     <string name="pd_wb_phone_untested">Zatiaľ netestované</string>
-    <string name="pd_wb_phone_no_broken">Skryť nefunkčné</string>
     <string name="pd_wb_hide_mine">Skryť módy, ktoré mám</string>
     <string name="pd_wb_reset">Obnoviť</string>
     <string name="pd_wb_apply">Zobraziť výsledky</string>
@@ -1553,11 +1552,12 @@
         <item quantity="many">%1$d módov pridaných a zapnutých</item>
         <item quantity="other">%1$d módov pridaných a zapnutých</item>
     </plurals>
-    <string name="pd_votes_works">Funguje na telefóne · %1$d</string>
     <string name="pd_votes_works_checked">Funguje na telefóne</string>
     <string name="pd_votes_updated_since">Aktualizované od testu</string>
-    <string name="pd_votes_slow">Na telefóne pomalé</string>
-    <string name="pd_votes_broken">Na telefóne nefunguje</string>
+    <string name="pd_lw_tell">Na mojom telefóne vyzerá zle</string>
+    <string name="pd_lw_back">Späť: vyzerá zle</string>
+    <string name="pd_lw_thanks">Vďaka! Na tento mód sa pozrieme.</string>
+    <string name="pd_lw_taken_back">Vzaté späť.</string>
     <string name="pd_rp_title">Nahlásiť problém</string>
     <string name="pd_rp_what">Čo sa stalo?</string>
     <string name="pd_rp_steps">Ako to vyvolať? (nepovinné)</string>
