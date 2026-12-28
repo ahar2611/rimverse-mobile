@@ -29,6 +29,16 @@
 
 #include "../memfile/rd_memfile.h"
 
+// miniaudio asks how its caller's thread is scheduled and wants the same for its own threads. Some phones (Xiaomi,
+// Motorola) put SCHED_RESET_ON_FORK on the game's thread; that number has no priorities, miniaudio takes -1, and Android
+// refuses the thread. Without its threads no output opens, not even the silent one, and the game ended at every start
+// ("miniaudio failed to initialize (-2)", 2026-12-28). A thread without wishes is what every other phone gets anyway.
+static int start_thread(pthread_t* t, const pthread_attr_t* wishes, void* (*run)(void*), void* arg) {
+    int r = pthread_create(t, wishes, run, arg);
+    return r != 0 && wishes ? pthread_create(t, NULL, run, arg) : r;
+}
+#define pthread_create start_thread
+
 #define STB_VORBIS_HEADER_ONLY
 #include "miniaudio/stb_vorbis.c"
 #define MINIAUDIO_IMPLEMENTATION
