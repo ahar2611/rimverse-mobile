@@ -100,6 +100,12 @@ public final class TestRun {
         gone = closedWhileAway(read(out));
         if (gone) { write(GONE + "# done\n", true); return; }   // the numbers so far stay
         write("sec,part,fps,stutters,speed,memMb,swapMb,freeMb,heat\n", false);
+        String samples = word(env, "RIMVERSE_SAMPLES");
+        if (samples != null) try {   // in src/testapp, which players' builds don't have
+            Class.forName("com.rimdroid.premium.StartSamples").getDeclaredMethod("begin", Context.class, String.class).invoke(null, c, samples);
+        } catch (Throwable t) {
+            Log.w(TAG, "no samples of this start", t);
+        }
     }
 
     /** What the game wrote, one line a second. */

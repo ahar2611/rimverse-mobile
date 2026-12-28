@@ -54,6 +54,8 @@ public final class TestLoopActivity extends Activity {
     private static final long RUN_MS = 43 * 60_000L;
     /** Between two checks the phone rests, longer while it says it is hot. */
     private static final long REST_MS = 45_000, REST_MOST_MS = 240_000;
+    /** The next check may take as long as the longest so far, but not more than two starts do: a check with six is no measure. */
+    private static final long CHECK_MOST_MS = 12 * 60_000L;
     /** In the game's folder, from any of the zips: "fps" puts the frame-rate counter on the screen, "full" the whole
      *  performance bar, for a video that shows its own numbers. Without the file neither is there. */
     private static final String HUD_FILE = "test-hud.txt";
@@ -344,7 +346,7 @@ public final class TestLoopActivity extends Activity {
             long now = System.currentTimeMillis(), first = Long.parseLong(times.get(0)), longest = 0;
             for (int i = 0; i < times.size(); i++)
                 longest = Math.max(longest, (i + 1 < times.size() ? Long.parseLong(times.get(i + 1)) : now) - Long.parseLong(times.get(i)));
-            long spare = first + RUN_MS - now - longest;   // what is left for resting
+            long spare = first + RUN_MS - now - Math.min(longest, CHECK_MOST_MS);   // what is left for resting
             if (spare < REST_MS) {
                 say("PROBLEM: no time left for check " + check + ", " + (now - first) / 60_000 + " minutes are gone");
                 return false;
