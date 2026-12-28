@@ -58,6 +58,7 @@ internal static class StartupHook
     public static void Initialize()
     {
         redirects = ParseRedirects(ReadRedirects());
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { rd_clr_set_exit_code(Environment.ExitCode); } catch { } };
         SmallMethods.Start(Log);
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
@@ -83,6 +84,10 @@ internal static class StartupHook
 
     [DllImport("clrhost")]
     static extern void rd_clr_waylith_ready();
+
+    // libclrhost's exit handler ends the process and can't see the code: the app takes any but 0 for a crash.
+    [DllImport("clrhost")]
+    static extern void rd_clr_set_exit_code(int code);
 
     static void StartAndroidHost()
     {

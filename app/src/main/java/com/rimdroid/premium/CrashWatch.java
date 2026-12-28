@@ -22,9 +22,9 @@ import java.util.List;
  *
  * Play marks the game as started. When Home opens again and the game's process is gone, Android's
  * record of how that process ended (ApplicationExitInfo, Android 11+) tells a crash from a clean
- * Quit: the game leaves with _exit(0); a crash is a fatal signal, an abort (.NET's unhandled
- * exception), an ANR, an exit with an error code, or the system killing it for memory while it was
- * on screen. Swiping it away from Recents, or Android tidying up a game left in the background, is
+ * Quit: the game leaves with exit code 0; a crash is a fatal signal, an abort (.NET's unhandled
+ * exception), an ANR, an exit with an error code ({@link OwnCrash}), or the system killing it for memory
+ * while it was on screen. Swiping it away from Recents, or Android tidying up a game left in the background, is
  * not a crash.
  *
  * "Start without extra mods" is one run with only the game, its expansions, Harmony and Mobile UI.
@@ -261,6 +261,7 @@ public final class CrashWatch {
     /** Play: the game is about to start. */
     static void started(Context c, GameInstance gi) {
         StartMark.clear(c);
+        UiFault.clear(c);
         prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
                 .putString(KEY_BACKGROUND, BackgroundLimit.state(c))
                 .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).remove(KEY_OPEN_PICTURES).apply();
@@ -352,8 +353,8 @@ public final class CrashWatch {
         if (run == Run.OWN && (how.gotIn() || how.failed() && how.menuKnown && !menu))
             p.edit().putString(KEY_NO_MENU, how.gotIn() ? null : starts.of).apply();
         p.edit().putString(KEY_STARTS, starts.write()).putBoolean(KEY_MENU_EVER, menu || p.getBoolean(KEY_MENU_EVER, false)).apply();
-        LoadFailure failure = loading ? new LoadFailure(loadError) : null;
-        String said = (loading ? failure.summary() : describe(end)) + (light ? ", light start" : "");
+        LoadFailure failure = loading ? new LoadFailure(loadError) : crashed ? ownCrash(end, gi, instance, started) : null;
+        String said = (loading ? failure.summary() : describe(end) + (failure == null ? "" : ": " + failure.inShort())) + (light ? ", light start" : "");
         // For the session summary and a crash report: how this game ended, in a few words.
         p.edit().putString(KEY_END, crashed ? said : "")
                 .putLong(KEY_END_AT, after).apply();
@@ -361,7 +362,7 @@ public final class CrashWatch {
         keepTrail(c, crashed, started);
         if (crashed) p.edit().putString(KEY_CRASH_BACKGROUND, background).putString(KEY_END_REASON, reason).putString(KEY_END_SUMMARY, said)
                 .putString(KEY_CRASH_MODS, mods.isEmpty() ? null : mods)
-                .putString(KEY_END_WHERE, loading ? failure.where() : null)
+                .putString(KEY_END_WHERE, failure == null ? null : failure.where())
                 .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
@@ -379,6 +380,19 @@ public final class CrashWatch {
                 .putString(KEY_OPEN_STEP, step.name()).putString(KEY_OPEN_CAUSE, cause.name())
                 .remove(KEY_OPEN_QUIET).apply();
         return new Crash(instance, step, cause);
+    }
+
+    /** What the game wrote about an error it ended itself for, or null: another end, another game copy, an older log. */
+    private static LoadFailure ownCrash(ApplicationExitInfo end, GameInstance gi, String instance, long started) {
+        if (end.getReason() != ApplicationExitInfo.REASON_EXIT_SELF || gi == null || !gi.getName().equals(instance)) return null;
+        File log = ReportSender.playerLog(gi);
+        if (log.lastModified() < started) return null;
+        try {
+            return OwnCrash.in(ReportSender.tail(log, OwnCrash.TAIL));
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "the game's log can't be read: " + e);
+            return null;
+        }
     }
 
     /** A light start would leave something out: there are extra mods, or the pictures aren't the smallest. */

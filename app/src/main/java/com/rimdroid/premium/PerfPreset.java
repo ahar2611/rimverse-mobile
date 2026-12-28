@@ -21,7 +21,7 @@ import com.rimdroid.LauncherPreferences;
  */
 public final class PerfPreset {
     public static final String BATTERY = "battery", BALANCED = "balanced", SMOOTH = "smooth";
-    private static final String KEY = "pd_perf_preset";
+    static final String KEY = "pd_perf_preset";
     private static final String KEY_LOW = "pd_perf_low_battery";
     private static final String KEY_OVERRIDE = "pd_fps_override";   // -1 none, 0 no cap, else fps
     public static final int LOW_PERCENT = 15;

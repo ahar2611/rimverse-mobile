@@ -40,9 +40,11 @@ final class LoadFailure {
     /** "NullReferenceException in Verse.ThingFilter.SetAllow", or "". */
     String where() { return at.isEmpty() ? type : (type.isEmpty() ? "Error" : type) + " in " + at; }
 
-    /** One line for the report's title; the names that follow are cut there, not here. */
-    String summary() {
-        String w = at.isEmpty() ? type : (type.isEmpty() ? "error" : type) + " in " + at.replaceFirst("^(?:[\\w`+]+\\.)*(?=[\\w`+<>]+\\.[^.]+$)", "");
-        return w.isEmpty() ? "Loading failed" : "Loading failed: " + w;
+    /** As {@link #where}, without the namespace: "NullReferenceException in ThingFilter.SetAllow". */
+    String inShort() {
+        return at.isEmpty() ? type : (type.isEmpty() ? "error" : type) + " in " + at.replaceFirst("^(?:[\\w`+]+\\.)*(?=[\\w`+<>]+\\.[^.]+$)", "");
     }
+
+    /** One line for the report's title; the names that follow are cut there, not here. */
+    String summary() { return inShort().isEmpty() ? "Loading failed" : "Loading failed: " + inShort(); }
 }

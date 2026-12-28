@@ -48,6 +48,15 @@ public class HeatForecastTest {
         assertFalse(read(0.7f, 0.9f));
     }
 
+    @Test public void onlyFramesAboveSixtyGoWhileWarm() {
+        assertEquals(60, HeatForecast.frames(0, true));     // Smooth: no cap of its own
+        assertEquals(60, HeatForecast.frames(90, true));
+        assertEquals(60, HeatForecast.frames(60, true));
+        assertEquals(30, HeatForecast.frames(30, true));    // Battery stays Battery
+        assertEquals(0, HeatForecast.frames(0, false));
+        assertEquals(90, HeatForecast.frames(90, false));
+    }
+
     @Test public void noReadingChangesNothing() {
         read(0.95f, 0.9f);
         assertFalse(read(Float.NaN, 0.9f));

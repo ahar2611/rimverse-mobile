@@ -40,6 +40,11 @@ public final class TestRun {
         void tapLeft(float y);
         /** Another app comes up over the game for so long and takes so much memory. */
         void leave(int seconds, int mb);
+        /** The game's picture as it is drawn, before the phone stretches it over the screen. */
+        default void picture(File to) { }
+        /** A finger on the map from its middle: so far sideways and up (parts of the screen's height) in so many ms, 0 and 0 = it rests there.
+         *  landsAfter: so many ms after it lifted another one lands and rests for a moment, 0 = none. */
+        default void slide(float right, float up, int ms, int landsAfter) { }
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
@@ -50,24 +55,40 @@ public final class TestRun {
     private static final float WORLD = 0.882f, BUILD = 0.296f;
     private static final float[] OPENS_AT = { WORLD, WORLD, BUILD, WORLD, WORLD, BUILD };
     private static final int[] OPENS_FOR = { 20, 10, 8, 10, 10, 8 };
+    // RIMVERSE_TEST_SLIDES=SECONDS, at the very end at 1x: how far and how long each finger goes, one after the other. The last number: so many
+    // ms after the finger is up the next one lands and rests, while the map may still glide.
+    private static final float[][] SLIDES = { { -0.35f, 0f, 350, 0 }, { 0.35f, 0f, 350, 0 }, { 0f, 0.25f, 900, 0 }, { 0f, -0.25f, 900, 0 }, { 0f, 0f, 900, 0 },
+            { -0.35f, 0.1f, 90, 0 }, { 0.35f, -0.1f, 90, 0 }, { -0.35f, 0.1f, 90, 250 }, { 0.35f, -0.1f, 90, 250 } };
     private static final int BACK = 20;              // seconds in the game again before the run is over
+    private static final int WARMTH = 20;            // seconds between two lines about how warm the phone is
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
 
     private final File out;
     private final PowerManager power;
+    private final Context app;
+    private final boolean pictures;                  // RIMVERSE_TEST_PICTURE: one of the colony, one from far out, one with Build open
+    private String pictured = "";
+    private int warmthAt = -WARMTH;
     private final int seconds, limit, away, awayMb;
     private final boolean opens, far;
+    private final int slides;
+    private int slowedAt = -10, slidesMade;
     private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
     private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
     private volatile int leftAt = -1, backAt = -1;
+    private int tapAt = -1, tapFrom, taps;           // after coming back: when a finger was on a speed, and what the speed was
+    private boolean tapWorked;
     private final long began = System.nanoTime();
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
-    private TestRun(Context c, int seconds, int limit, int away, int awayMb, boolean opens, boolean far) {
-        this.opens = opens;
-        this.far = far;
+    private TestRun(Context c, int seconds, int limit, int away, int awayMb, String env) {
+        app = c;
+        opens = opens(env);
+        far = far(env);
+        pictures = has(env, "RIMVERSE_TEST_PICTURE=1");
+        slides = slides(env);
         this.seconds = seconds;
         this.limit = limit;
         this.away = away;
@@ -87,7 +108,7 @@ public final class TestRun {
     public static TestRun of(Context c, Intent i) {
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
         return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900),
-                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(i.getStringExtra(EXTRA_ENV)), far(i.getStringExtra(EXTRA_ENV))) : null;
+                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), i.getStringExtra(EXTRA_ENV)) : null;
     }
 
     /** The environment field with the lab's own part behind it, which wins. Rimverse Test only. */
@@ -97,6 +118,19 @@ public final class TestRun {
     }
 
     static boolean opens(String env) { return has(env, "RIMVERSE_TEST_OPEN=1"); }
+
+    /** What a word like NAME=85 says, the last one if there are more. Null without it. */
+    static String word(String env, String name) {
+        String found = null;
+        if (env != null) for (String w : env.trim().split("\\s+")) if (w.startsWith(name + "=")) found = w.substring(name.length() + 1);
+        return found;
+    }
+
+    /** Seconds of fingers sliding over the map, 0 = none. */
+    static int slides(String env) {
+        try { return Math.max(0, Integer.parseInt(String.valueOf(word(env, "RIMVERSE_TEST_SLIDES")))); }
+        catch (NumberFormatException e) { return 0; }
+    }
 
     static boolean far(String env) { return has(env, "RIMVERSE_TEST_FAR=1"); }
 
@@ -133,7 +167,9 @@ public final class TestRun {
             Log.i(TAG, "back after " + (sec - leftAt) + " s");
         }
         int part = -1;
-        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))
+        int slidesAt = colonyAt + SETTLE + seconds + (opens ? opensFor() : 0);
+        boolean sliding = slides > 0 && leftAt < 0 && colonyAt >= 0 && sec >= slidesAt;
+        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !((opens || slides > 0) && sec >= colonyAt + SETTLE + seconds))
             part = far ? PARTS.length - 1 : Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
@@ -159,15 +195,19 @@ public final class TestRun {
             Log.i(TAG, "tap for " + OPENS[opened]);
             hands.tapLeft(OPENS_AT[opened++]);
         }
+        if (backAt >= 0) tapAgain(sec, speed, hands);
+        if (sliding) slide(sec, speed, hands);
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
-            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : opened > 0 ? OPENS[opened - 1] : "settle",
+            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle",
                     (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed);
         }
         lastFrames = frames;
         lastStutters = stutters;
         lastNs = now;
-        boolean played = colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds + (opens ? opensFor() : 0);
+        if (pictures && colonyAt >= 0 && leftAt < 0) picture(sec, hands);
+        warmth(sec);
+        boolean played = colonyAt >= 0 && sec >= slidesAt + slides;
         if (played && away > 0 && leftAt < 0 && sec < limit) {
             leftAt = sec;
             write(LEFT, true);
@@ -177,9 +217,67 @@ public final class TestRun {
             return false;
         }
         boolean over = leftAt < 0 ? played || sec >= limit : sec >= (backAt < 0 ? leftAt + away + 60 : backAt + BACK);
+        if (over && tapAt >= 0 && !tapWorked) said("PROBLEM: " + taps + " taps after coming back did nothing, the speed is still " + speed);
         if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");
         return over;
+    }
+
+    /** Do touches still reach the game after coming back? It pauses itself when it comes back, so a finger on 1x has to start it. */
+    private void tapAgain(int sec, int speed, Hands hands) {
+        if (tapWorked || speed < 0) return;   // a Mobile UI that doesn't tell its speed can't answer
+        if (tapAt >= 0 && speed != tapFrom) {
+            tapWorked = true;
+            said("a tap after coming back works: the speed went from " + tapFrom + " to " + speed + " within " + (sec - tapAt) + " s");
+        } else if (sec >= (tapAt < 0 ? backAt + 4 : tapAt + 5) && taps < 3) {
+            if (taps++ == 0) tapFrom = speed;
+            tapAt = sec;
+            Log.i(TAG, "tap after coming back, the speed is " + speed);
+            hands.tapSpeed(tapFrom == 1 ? 3 : 1);
+        }
+    }
+
+    /** The map close again and 1x, then a finger every other second. */
+    private void slide(int sec, int speed, Hands hands) {
+        if (scrolls > 0) {   // half the way back from "3x far", a notch a second
+            hands.scroll(3f);
+            scrolls -= 2;
+        } else if (speed != 1 && sec - slowedAt >= 6) {
+            slowedAt = sec;
+            hands.tapSpeed(1);
+        } else if (sec - slowedAt >= 2 && sec - lastPress >= 2) {
+            lastPress = sec;
+            float[] way = SLIDES[slidesMade++ % SLIDES.length];
+            Log.i(TAG, "slide " + slidesMade + ": " + way[0] + ", " + way[1] + " in " + (int) way[2] + " ms" + (way[3] > 0 ? ", another finger " + (int) way[3] + " ms later" : ""));
+            hands.slide(way[0], way[1], (int) way[2], (int) way[3]);
+        }
+    }
+
+    /** One of each kind, in a second whose numbers don't matter or near a part's end: a slow phone writes on it for some seconds. */
+    private void picture(int sec, Hands hands) {
+        String what = opened > 0 ? (OPENS[opened - 1].equals("build") && sec >= openAt + 5 ? "build" : "")
+                : sec >= colonyAt + SETTLE + seconds - 8 ? "far" : sec >= colonyAt + SETTLE - 3 && sec < colonyAt + SETTLE ? "map" : "";
+        if (what.isEmpty() || pictured.contains(what)) return;
+        pictured += what + " ";
+        hands.picture(new File(pictureDir(app), what + ".png"));
+    }
+
+    static File pictureDir(Context c) { return new File(c.getFilesDir(), "test-run/pictures"); }
+
+    /** The battery's own warmth, and how near Android is to slowing the phone down (1 = it does). */
+    private void warmth(int sec) {
+        if (sec - warmthAt < WARMTH) return;
+        warmthAt = sec;
+        Intent b = app.registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        float near = Float.NaN;
+        try { if (power != null) near = power.getThermalHeadroom(0); } catch (RuntimeException ignored) { }
+        said(String.format(Locale.ROOT, "warmth: battery %.1f C, %.2f of the way to slowing down",
+                b == null ? 0f : b.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) / 10f, near));
+    }
+
+    private void said(String what) {
+        write("# " + what + "\n", true);
+        Log.i(TAG, what);
     }
 
     // The game gets no ticks while it is away, but its memory is what this part is about.
