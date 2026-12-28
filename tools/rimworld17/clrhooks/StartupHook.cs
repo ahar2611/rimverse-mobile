@@ -19,6 +19,7 @@
 //  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported). The game's red
 //    "field injection is turned off" line becomes a message, since the launcher gives those
 //    accessors bodies; see QuietFieldInjection.cs.
+//  - Not a WaylithClr switch: .NET prepares the engine's code on a thread of its own; see FirstList.cs.
 //  - Harmony gets ready on a thread of its own while the engine starts; see EarlyHarmony.cs.
 //  - A second 0Harmony.dll shipped inside another mod is left out before the game tries it (stock
 //    .NET cannot load it beside ours); see SkipLooseHarmony.cs.
@@ -57,6 +58,7 @@ internal static class StartupHook
 
     public static void Initialize()
     {
+        FirstList.Start();
         redirects = ParseRedirects(ReadRedirects());
         AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { rd_clr_set_exit_code(Environment.ExitCode); } catch { } };
         SmallMethods.Start(Log);

@@ -1095,6 +1095,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // has its own). 0 turns it off.
             android.system.Os.setenv("RIMVERSE_EARLY_HARMONY", new File(getCacheDir(), "early-harmony-"
                     + Integer.toHexString(gi.getConfigDataDir().getPath().hashCode()) + ".txt").getPath(), true);
+            // .NET prepares the engine's code on a thread of its own, from a list of what the last start needed (FirstList.cs).
+            // It has to be the folder our mod keeps its own lists in. 0 turns it off.
+            android.system.Os.setenv("RIMVERSE_FIRST_LIST", new File(gi.getConfigDataDir(), "CodeLists").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
