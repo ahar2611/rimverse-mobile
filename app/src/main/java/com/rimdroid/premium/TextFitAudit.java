@@ -54,6 +54,7 @@ import java.util.Map;
  * runs it for every language. open hands every extra on to the screen it opens. press taps what shows the text
  * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
  * --es ask STEAM (or GOG) shows the question about save sync, which only a real sign-in brings up.
+ * --es ask CODE shows the step that asks for Steam's Guard code.
  * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
@@ -111,7 +112,9 @@ public final class TextFitAudit {
         h.postDelayed(() -> {
             Activity now = top.get();
             if (now == null) return;
-            if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
+            // "CODE": as if Steam had asked for its Guard code, so that step can be looked at without an account.
+            if ("CODE".equals(ask)) PremiumSetup.get().requestSteamGuardCode(false, null);
+            else if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
             if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
             if (start != null) {
                 if (picture != null) picture.drop();

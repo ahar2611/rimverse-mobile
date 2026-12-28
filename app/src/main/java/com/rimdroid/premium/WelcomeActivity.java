@@ -209,6 +209,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return insets;
         });
 
+        if (landscape) {
+            content.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (b - t != ob - ot) v.post(this::makeRoom); });
+            findViewById(R.id.w_go).setOnClickListener(v -> onPrimary());
+        }
         primary.setOnClickListener(v -> onPrimary());
         secondary.setOnClickListener(this::onSecondary);
         gog.setOnClickListener(v -> withMemory(this::continueWithGog));
@@ -699,6 +703,100 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         safe.setVisibility(on && !(typing && PdUi.bigText(this)) ? View.VISIBLE : View.GONE);
         boolean card = on || mode == Mode.SCAN || waitPanel.getVisibility() == View.VISIBLE;
         info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
+        if (landscape) fitTurned();
+    }
+
+    // ---- on its side: little height, and almost none over the keyboard ----
+
+    private boolean overKeyboard;
+    private int panelWidth;
+
+    private void fitTurned() {
+        View content = findViewById(R.id.pd_content), panel = findViewById(R.id.w_panel), head = findViewById(R.id.w_form_head);
+        int room = content.getHeight() - content.getPaddingTop() - content.getPaddingBottom();
+        if (room <= 0) return;   // not laid out yet: the content's layout listener comes back here
+        boolean entry = mode == Mode.FORM || waitPanel.getVisibility() == View.VISIBLE && code.getVisibility() == View.VISIBLE;
+        overKeyboard(typing && entry);
+        if (overKeyboard) {   // also when a step of the sign-in has just filled the page again
+            primary.setVisibility(View.GONE);
+            formErrorView.setVisibility(View.GONE);
+            return;
+        }
+
+        // The form and its buttons: a little closer together on a small phone, then without the form's title.
+        ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
+        for (int step = 0; step <= 3; step++) {
+            at.bottomMargin = PdUi.dp(this, step == 0 ? 24 : 10);
+            height(user, step == 0 ? 52 : 48);
+            height(pass, step == 0 ? 52 : 48);
+            head.setVisibility(step < 2 ? View.VISIBLE : View.GONE);
+            height(primary, step < 3 ? 64 : 52);
+            panel.measure(View.MeasureSpec.makeMeasureSpec(at.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+            if (panel.getMeasuredHeight() + at.bottomMargin <= room) break;
+        }
+        panel.setLayoutParams(at);
+
+        // The words beside the form end under the logo: first without the line below the headline, then without that too.
+        ViewGroup.MarginLayoutParams left = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
+        left.bottomMargin = PdUi.dp(this, 40);
+        if (mode == Mode.FORM) {
+            for (int step = 0; step <= 2; step++) {
+                left.bottomMargin = PdUi.dp(this, step == 0 ? 40 : 24);
+                meta.setVisibility(step == 0 ? View.VISIBLE : View.GONE);
+                title.setVisibility(step < 2 ? View.VISIBLE : View.GONE);
+                info.measure(View.MeasureSpec.makeMeasureSpec(left.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+                if (info.getMeasuredHeight() + left.bottomMargin + PdUi.dp(this, 22 + 30 + 4) <= room) break;
+            }
+        }
+        info.setLayoutParams(left);
+    }
+
+    private void height(View v, int dp) {
+        ViewGroup.LayoutParams p = v.getLayoutParams();
+        p.height = PdUi.dp(this, dp);
+        v.setLayoutParams(p);   // or the next measure answers with what it remembers
+    }
+
+    /** Between the status bar and the keyboard there is room for one row: the fields side by side, or the code beside its words. */
+    private void overKeyboard(boolean on) {
+        if (on == overKeyboard) return;
+        overKeyboard = on;
+        findViewById(R.id.pd_brand).setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+        View panel = findViewById(R.id.w_panel);
+        ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
+        if (on) panelWidth = at.width;
+        at.width = on ? ViewGroup.LayoutParams.MATCH_PARENT : panelWidth;
+        at.setMarginStart(on ? getResources().getDimensionPixelSize(R.dimen.pd_edge) : 0);
+        at.bottomMargin = PdUi.dp(this, on ? 0 : 24);   // the boxes keep 10 dp below them
+        panel.setLayoutParams(at);
+
+        int pad = PdUi.dp(this, on ? 10 : 14);
+        form.setPadding(pad, pad, pad, pad);
+        ((LinearLayout) form).setOrientation(on ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        findViewById(R.id.w_form_head).setVisibility(on ? View.GONE : View.VISIBLE);
+        findViewById(R.id.w_go).setVisibility(on ? View.VISIBLE : View.GONE);
+        beside(user, on, 1, 0, 0);
+        beside(pass, on, 1, 8, 8);
+
+        ((LinearLayout) waitPanel).setOrientation(on ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        ((LinearLayout) waitPanel).setGravity(on ? Gravity.CENTER_VERTICAL : Gravity.TOP);
+        waitPanel.setPadding(PdUi.dp(this, 16), PdUi.dp(this, on ? 10 : 16), PdUi.dp(this, on ? 10 : 16), PdUi.dp(this, on ? 10 : 16));
+        findViewById(R.id.w_wait_head).setVisibility(on ? View.GONE : View.VISIBLE);
+        beside(waitMeta, on, 1.4f, 0, 8);
+        beside(code, on, 1, 14, 12);
+
+        // The keyboard's own key signs in too.
+        findViewById(R.id.w_buttons).setVisibility(on ? View.GONE : View.VISIBLE);
+        if (!on) show(mode);
+    }
+
+    private void beside(View v, boolean on, float weight, int start, int top) {
+        LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) v.getLayoutParams();
+        p.width = on ? 0 : ViewGroup.LayoutParams.MATCH_PARENT;
+        p.weight = on ? weight : 0;
+        p.setMarginStart(on ? PdUi.dp(this, start) : 0);
+        p.topMargin = on ? 0 : PdUi.dp(this, top);
+        v.setLayoutParams(p);
     }
 
     private String size(String bytes) {

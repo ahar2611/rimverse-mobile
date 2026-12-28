@@ -25,6 +25,7 @@ final class SafeSheet {
         boolean port = PdUi.portrait(a);
         LinearLayout points = new LinearLayout(a);
         points.setOrientation(LinearLayout.VERTICAL);
+        points.setPadding(PdUi.dp(a, 3), PdUi.dp(a, port ? 10 : 2), 0, 0);   // under the title's icon, not beside it
         point(points, R.drawable.ic_pd_s_lock, PdUi.OK, R.string.pd_safe_pass_title, R.string.pd_safe_pass, true);
         point(points, R.drawable.ic_pd_s_phone, PdUi.INFO, R.string.pd_safe_kept_title, R.string.pd_safe_kept, true);
         point(points, R.drawable.ic_pd_s_code, PdUi.AMBER, R.string.pd_safe_code_title, R.string.pd_safe_code, false);
