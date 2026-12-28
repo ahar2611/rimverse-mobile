@@ -91,10 +91,10 @@
                 </LinearLayout>
                 <EditText android:id="@+id/w_user" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
                     android:hint="@string/pd_w_account" android:inputType="text|textNoSuggestions" android:autofillHints="username"
-                    android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen" />
+                    android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen|flagForceAscii|flagNoPersonalizedLearning" />
                 <EditText android:id="@+id/w_pass" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
                     android:layout_marginTop="8dp" android:hint="@string/pd_w_password" android:inputType="textPassword" android:autofillHints="password"
-                    android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen" />
+                    android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen|flagNoPersonalizedLearning" />
                 <TextView android:id="@+id/w_form_error" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="10dp" android:textSize="13sp" android:textColor="@color/pd_amber" android:visibility="gone" />
                 <!-- Over the keyboard the fields stand side by side, with this beside them (WelcomeActivity.overKeyboard). -->
@@ -117,15 +117,15 @@
                 <EditText android:id="@+id/w_code" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
                     android:layout_marginTop="12dp" android:hint="@string/pd_w_code_hint" android:inputType="textCapCharacters|textNoSuggestions"
                     android:gravity="center" android:letterSpacing="0.3" android:textSize="20sp" android:textFontWeight="600"
-                    android:imeOptions="actionDone|flagNoExtractUi|flagNoFullscreen" android:visibility="gone" />
+                    android:imeOptions="actionDone|flagNoExtractUi|flagNoFullscreen|flagForceAscii|flagNoPersonalizedLearning" android:visibility="gone" />
             </LinearLayout>
             <LinearLayout android:id="@+id/w_primary" android:layout_width="match_parent" android:layout_height="@dimen/pd_play_height"
                 android:orientation="horizontal" android:gravity="center" android:background="@drawable/pd_play" android:elevation="10dp"
                 android:clickable="true" android:focusable="true">
-                <ImageView android:id="@+id/w_primary_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_pd_steam"
+                <ImageView android:id="@+id/w_primary_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="10dp" android:src="@drawable/ic_pd_steam"
                     android:tint="@color/pd_on_primary" android:importantForAccessibility="no" />
                 <TextView android:id="@+id/w_primary_text" style="@style/PdText.Play" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp" android:text="@string/pd_w_continue" android:textSize="18sp" />
+                    android:text="@string/pd_w_continue" android:textSize="18sp" />
             </LinearLayout>
             <!-- Side by side: with the code to scan above, a small phone has no height for a third row. -->
             <LinearLayout android:id="@+id/w_buttons" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:orientation="horizontal">

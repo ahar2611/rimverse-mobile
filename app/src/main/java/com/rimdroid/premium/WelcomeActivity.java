@@ -723,27 +723,32 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
 
-        // The form and its buttons: a little closer together on a small phone, then without the form's title.
+        // The form or the waiting step, and its buttons: a little closer together on a small phone, then without its title.
+        View waitHead = findViewById(R.id.w_wait_head);
         ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
         for (int step = 0; step <= 3; step++) {
             at.bottomMargin = PdUi.dp(this, step == 0 ? 24 : 10);
             height(user, step == 0 ? 52 : 48);
             height(pass, step == 0 ? 52 : 48);
             head.setVisibility(step < 2 ? View.VISIBLE : View.GONE);
+            waitHead.setVisibility(step < 2 ? View.VISIBLE : View.GONE);
             height(primary, step < 3 ? 64 : 52);
             panel.measure(View.MeasureSpec.makeMeasureSpec(at.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
             if (panel.getMeasuredHeight() + at.bottomMargin <= room) break;
         }
         panel.setLayoutParams(at);
 
-        // The words beside the form end under the logo: first without the line below the headline, then without that too.
+        // The words beside it end under the logo: first a little lower, then without the line that matters less here,
+        // and beside a field to fill in without either.
         ViewGroup.MarginLayoutParams left = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
         left.bottomMargin = PdUi.dp(this, 40);
-        if (mode == Mode.FORM) {
-            for (int step = 0; step <= 2; step++) {
+        if (percentRow.getVisibility() != View.VISIBLE) {
+            boolean failed = mode == Mode.SETUP && PremiumSetup.get().phase() == PremiumSetup.Phase.FAILED;
+            View less = mode == Mode.SCAN || failed ? title : meta;   // how to scan, and why it failed, stay
+            for (int step = 0; step <= (entry ? 3 : 2); step++) {
                 left.bottomMargin = PdUi.dp(this, step == 0 ? 40 : 24);
-                meta.setVisibility(step == 0 ? View.VISIBLE : View.GONE);
-                title.setVisibility(step < 2 ? View.VISIBLE : View.GONE);
+                title.setVisibility(step < (title == less ? 2 : 3) ? View.VISIBLE : View.GONE);
+                meta.setVisibility(step < (meta == less ? 2 : 3) ? View.VISIBLE : View.GONE);
                 info.measure(View.MeasureSpec.makeMeasureSpec(left.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
                 if (info.getMeasuredHeight() + left.bottomMargin + PdUi.dp(this, 22 + 30 + 4) <= room) break;
             }
