@@ -30,7 +30,9 @@ import com.rimdroid.R;
 import com.rimdroid.game.DotnetEngine;
 import com.rimdroid.game.GameInstance;
 import com.rimdroid.game.SafeStart;
+import com.rimdroid.mods.CommunityRules;
 import com.rimdroid.mods.ModList;
+import com.rimdroid.mods.StrayMods;
 import com.rimdroid.mods.UnmetNeeds;
 
 import java.io.File;
@@ -1450,6 +1452,7 @@ public class PremiumActivity extends AppCompatActivity {
             CrashWatch.lightOver(app, gi);
             // A test game that a mod breaks says nothing about a new Mobile UI.
             if (!search) MobileUiUpdate.beforeStart(app);
+            StrayMods.bringHome(gameDir, () -> CommunityRules.load(app));   // before the next line: a Harmony may be among them
             BundledMobileUiMod.sync(app, gameDir);
             if (search) FindMod.starting(gi);
             else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);
