@@ -883,6 +883,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (renderSize != null) { renderW = renderSize[0]; renderH = renderSize[1]; }
         }
         if (renderSize != null) surface.getHolder().setFixedSize(renderSize[0], renderSize[1]);
+        Log.i(TAG, "drawn at " + renderW + "x" + renderH + " of " + sw + "x" + sh);
         surface.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             updateInputGeometry();
             pushSafeInsetsToNative();   // the view's size settles after the keyboard goes
