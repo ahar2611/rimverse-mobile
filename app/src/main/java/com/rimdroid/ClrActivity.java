@@ -678,7 +678,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             }
             ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, to * h), steps == 0 ? 80 : 500 + 40L * steps);
         }
-        @Override public void slide(float right, float up, int ms) {
+        @Override public void slide(float right, float up, int ms, int landsAfter) {
             android.view.View v = getWindow().getDecorView();
             float h = v.getHeight(), x = v.getWidth() / 2f, y = h / 2f;
             long down = android.os.SystemClock.uptimeMillis();
@@ -689,6 +689,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_MOVE, down, x + right * h * part, y - up * h * part), t);
             }
             ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x + right * h, y - up * h), ms);
+            if (landsAfter > 0) ui.postDelayed(() -> slide(0, 0, 600, 0), ms + landsAfter);
         }
         private void touch(int action, long down, float x, float y) {
             android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
@@ -1494,7 +1495,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             perfEfficient = slow;
             try { perfHintEfficient(slow); } catch (UnsatisfiedLinkError ignored) {}
         }
-        if (!slow && !low && heatWarm() && (target <= 0 || target > HEAT_WARM_FPS)) target = HEAT_WARM_FPS;
+        if (!slow && !low) heatWarm();
+        if (!slow) target = frameTarget(plan);
         setEasyGlass(plan.easyGlass);
         tellAnimatorScale();
         if (target != perfTarget) {
@@ -1509,7 +1511,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
     // Never below 60 (Lanney: the fps a preset promises never drops further than that).
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
-    private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;
     // DeviceResults.Session's OWN, EASED or PAUSED: now, and for the second being counted (a part of it is enough).
     private int ranAtNow, ranAt;
@@ -1665,7 +1666,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (!heatLineTold) Log.i(TAG, "heat forecast: watching" + says);
         heatLineTold = true;
         if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "hot soon" : "cool again") + says
-                + (heatWarm ? ", frames above " + HEAT_WARM_FPS + " dropped" : ""));
+                + (heatWarm ? ", frames above " + com.rimdroid.premium.HeatForecast.WARM_FPS + " dropped" : ""));
         return heatWarm;
     }
 
@@ -1734,10 +1735,19 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         com.rimdroid.premium.PerfPreset.Plan plan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
         applyMode(modeFor(plan));
-        if (perfTarget != plan.fps) {
-            perfTarget = plan.fps;
-            try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(plan.fps);
+        int target = frameTarget(plan);
+        if (perfTarget != target) {
+            perfTarget = target;
+            try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(target);
         }
+    }
+
+    /**
+     * A plan's frames, fewer while the phone is about to get hot. The once-a-second tick and a touch both ask here: a touch
+     * that forgot the heat let every slide start at 120 and drop to 60 within its first second.
+     */
+    private int frameTarget(com.rimdroid.premium.PerfPreset.Plan plan) {
+        return com.rimdroid.premium.HeatForecast.frames(plan.fps, heatWarm && !perfLow);
     }
 
     // ---- Seamless start (L1) ----

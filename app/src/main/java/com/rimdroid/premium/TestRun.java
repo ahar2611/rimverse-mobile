@@ -42,8 +42,9 @@ public final class TestRun {
         void leave(int seconds, int mb);
         /** The game's picture as it is drawn, before the phone stretches it over the screen. */
         default void picture(File to) { }
-        /** A finger on the map from its middle: so far sideways and up (parts of the screen's height) in so many ms, 0 and 0 = it rests there. */
-        default void slide(float right, float up, int ms) { }
+        /** A finger on the map from its middle: so far sideways and up (parts of the screen's height) in so many ms, 0 and 0 = it rests there.
+         *  landsAfter: so many ms after it lifted another one lands and rests for a moment, 0 = none. */
+        default void slide(float right, float up, int ms, int landsAfter) { }
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
@@ -54,8 +55,10 @@ public final class TestRun {
     private static final float WORLD = 0.882f, BUILD = 0.296f;
     private static final float[] OPENS_AT = { WORLD, WORLD, BUILD, WORLD, WORLD, BUILD };
     private static final int[] OPENS_FOR = { 20, 10, 8, 10, 10, 8 };
-    // RIMVERSE_TEST_SLIDES=SECONDS, at the very end at 1x: how far and how long each finger goes, one after the other.
-    private static final float[][] SLIDES = { { -0.35f, 0f, 350 }, { 0.35f, 0f, 350 }, { 0f, 0.25f, 900 }, { 0f, -0.25f, 900 }, { 0f, 0f, 900 }, { -0.35f, 0.1f, 90 }, { 0.35f, -0.1f, 90 } };
+    // RIMVERSE_TEST_SLIDES=SECONDS, at the very end at 1x: how far and how long each finger goes, one after the other. The last number: so many
+    // ms after the finger is up the next one lands and rests, while the map may still glide.
+    private static final float[][] SLIDES = { { -0.35f, 0f, 350, 0 }, { 0.35f, 0f, 350, 0 }, { 0f, 0.25f, 900, 0 }, { 0f, -0.25f, 900, 0 }, { 0f, 0f, 900, 0 },
+            { -0.35f, 0.1f, 90, 0 }, { 0.35f, -0.1f, 90, 0 }, { -0.35f, 0.1f, 90, 250 }, { 0.35f, -0.1f, 90, 250 } };
     private static final int BACK = 20;              // seconds in the game again before the run is over
     private static final int WARMTH = 20;            // seconds between two lines about how warm the phone is
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
@@ -245,8 +248,8 @@ public final class TestRun {
         } else if (sec - slowedAt >= 2 && sec - lastPress >= 2) {
             lastPress = sec;
             float[] way = SLIDES[slidesMade++ % SLIDES.length];
-            Log.i(TAG, "slide " + slidesMade + ": " + way[0] + ", " + way[1] + " in " + (int) way[2] + " ms");
-            hands.slide(way[0], way[1], (int) way[2]);
+            Log.i(TAG, "slide " + slidesMade + ": " + way[0] + ", " + way[1] + " in " + (int) way[2] + " ms" + (way[3] > 0 ? ", another finger " + (int) way[3] + " ms later" : ""));
+            hands.slide(way[0], way[1], (int) way[2], (int) way[3]);
         }
     }
 
