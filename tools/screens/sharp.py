@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off check of PR 349: Settings, Performance, Sharpness. Made-up mods and a stand-in game (words/Words.cs) for the starts.
 steps: "do" on a phone with 6 GB, "none" on one with 4, where the row must not be there."""
-import os
+import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "history.py"), encoding="utf-8").read().split("\nap = argparse")[0], "history.py", "exec"))
 from check import logcat, PREFS
@@ -18,7 +18,7 @@ class Sharp(History):
         """Settings by hand while the app is stopped; numbers as the app itself stores them."""
         self.prefs(**v)
         xml = self.app("cat " + PREFS, check=False)
-        self.app("cat > " + PREFS, stdin=re.sub(r'<long (name="inst:)', r"<int \1", xml).encode("utf-8"))
+        self.app("cat > " + PREFS, stdin=re.sub(r'<long (name="(?:inst:|pd_perf_auto_step))', r"<int \1", xml).encode("utf-8"))
 
     def stored(self):
         m = re.search(r'name="%s" value="(\d+)"' % re.escape(KEY), self.app("cat " + PREFS, check=False))
@@ -67,6 +67,7 @@ class Sharp(History):
             if "drawn at" in said and "last game ended" in said:
                 break
         m = re.search(r"drawn at (\d+x\d+) of (\d+x\d+)", said)
+        self.fact("%s: %s" % (tag, [x[-90:] for x in said.splitlines() if "phone class " in x or "class high" in x or "class low" in x]))
         self.want(bool(m) and m.group(1) == size, "%s: drawn at %s, wanted %s" % (tag, m and m.group(0), size))
         time.sleep(3)
         self.stop()
@@ -85,6 +86,30 @@ class Sharp(History):
             self.want(self.row("none") is None, "no row on a phone with 4 GB")
             self.shot("none")
             self.play("none", "1685x778")
+            self.crashes("all")
+            return
+        if a.steps == "strong":
+            # The phone list calls this chip a strong one, and 4 GB enough for it.
+            chip = self.sh("getprop ro.soc.model", check=False).strip() or "unknown"
+            self.app("cat > files/phone-classes.json", stdin=json.dumps({"version": 99, "ram": {"lowMaxGb": 4, "highMinGb": 4},
+                     "chips": [{"soc": [chip], "class": "high"}]}).encode())
+            self.put(pd_perf_preset=None)
+            self.want(self.row("s1") == "Automatic" and self.stored() is None, "s1: Automatic, and nothing stored")
+            self.press("s1", "Sharpness")
+            t = self.texts()
+            self.want("Full" in t and "Sharper" not in t, "s1: Automatic or Full, no Sharper: %s" % t)
+            self.shot("s1-sheet")
+            self.stop()
+            self.play("s1", "1989x918")
+            self.pick("s2", "Full")
+            self.play("s2", "2340x1080")
+            self.put(**{KEY: None, "pd_perf_auto_step": -1})
+            self.fact("== Automatic's preset has gone down to Battery")
+            self.play("s3", "1685x778")
+            self.put(pd_perf_auto_step=None, pd_perf_preset="battery")
+            self.play("s4", "1685x778")
+            self.put(pd_perf_preset="smooth")
+            self.play("s5", "1989x918")
             self.crashes("all")
             return
         self.want(self.row("1") == "Automatic" and self.stored() is None, "1: Automatic, and nothing stored")

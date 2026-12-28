@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "sharp6", script: sharp, run: "52275855538", steps: "do", api: "35", mem: "6144" }
-          - { part: "sharp4", script: sharp, run: "52275855538", steps: "none", api: "33", mem: "4096" }
+          - { part: "sharp6", script: sharp, run: "52276972365", steps: "do", api: "35", mem: "6144" }
+          - { part: "strong6", script: sharp, run: "52276972365", steps: "strong", api: "35", mem: "6144" }
+          - { part: "sharp4", script: sharp, run: "52276972365", steps: "none", api: "33", mem: "4096" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
