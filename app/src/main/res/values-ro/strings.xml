@@ -1283,7 +1283,6 @@
     <string name="pd_wb_phone_any">Oricare</string>
     <string name="pd_wb_phone_works">Merge pe telefoane</string>
     <string name="pd_wb_phone_untested">Încă netestat</string>
-    <string name="pd_wb_phone_no_broken">Ascunde-le pe cele stricate</string>
     <string name="pd_wb_hide_mine">Ascunde modurile pe care le am</string>
     <string name="pd_wb_reset">Resetează</string>
     <string name="pd_wb_apply">Arată rezultatele</string>
@@ -1514,11 +1513,12 @@
         <item quantity="few">%1$d moduri adăugate și pornite</item>
         <item quantity="other">%1$d de moduri adăugate și pornite</item>
     </plurals>
-    <string name="pd_votes_works">Merge pe telefon · %1$d</string>
     <string name="pd_votes_works_checked">Merge pe telefon</string>
     <string name="pd_votes_updated_since">Actualizat de la testare</string>
-    <string name="pd_votes_slow">Lent pe telefon</string>
-    <string name="pd_votes_broken">Nu merge pe telefon</string>
+    <string name="pd_lw_tell">Arată greșit pe telefonul meu</string>
+    <string name="pd_lw_back">Anulează: arată greșit</string>
+    <string name="pd_lw_thanks">Mulțumim! Verificăm acest mod.</string>
+    <string name="pd_lw_taken_back">Retras.</string>
     <string name="pd_rp_title">Raportează o problemă</string>
     <string name="pd_rp_what">Ce s-a întâmplat?</string>
     <string name="pd_rp_steps">Cum putem face să se întâmple? (opțional)</string>

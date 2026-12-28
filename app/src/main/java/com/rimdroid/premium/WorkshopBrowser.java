@@ -92,7 +92,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     // What is shown: Steam's search, and our own filters on top.
     private WorkshopApi.Query query = new WorkshopApi.Query();
-    private int phoneFilter;           // 0 any, 1 works, 2 not tested, 3 hide broken
+    private int phoneFilter;           // 0 any, 1 works, 2 not tested
     private boolean hideMine, ownedOnly;
     private int lastSort = WorkshopApi.SORT_POPULAR;
 
@@ -104,7 +104,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private volatile Set<String> mineNames = Collections.emptySet();
     private volatile boolean[] owned = { true, true, true, true, true };
     private volatile String gameVersion = "";
-    private volatile Map<String, PhoneVotes.Vote> votes = Collections.emptyMap();
+    private volatile Map<String, String> votes = Collections.emptyMap();
     private boolean infoLoaded;
 
     // L6: the "Runs well on phones" shelf above the front page's list.
@@ -679,7 +679,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             }
             // Harmony is built in and kept at its latest release: never something to download.
             ids.add(HARMONY_WORKSHOP_ID);
-            Map<String, PhoneVotes.Vote> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
+            Map<String, String> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
             String fver = ver;
             ui.post(() -> {
                 mine = ids;
@@ -692,9 +692,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 else adapter.notifyDataSetChanged();
                 if (detail != null) bindDetailAction();   // "In your mods" once its add is through
             });
-            Map<String, PhoneVotes.Vote> latest = v;
+            Map<String, String> latest = v;
             if (PhoneVotes.switchedOn()) {
-                Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
+                Map<String, String> fresh = PhoneVotes.refresh(app);
                 if (fresh != null) {
                     latest = fresh;
                     ui.post(() -> {
@@ -709,7 +709,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     }
 
     /** L6: the shelf, only mods whose badge says "Works on phone" (PhoneVotes.shelfIds). Worker thread. */
-    private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
+    private void loadShelf(Context app, Map<String, String> v) {
         ModNotes.Notes notes = ModNotes.load(app);
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
@@ -727,7 +727,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             WorkshopApi.Item it = byId.get(id);
             if (it == null || it.collection) continue;
             // Updated since our check: off the shelf, unless players' votes put it there.
-            if (notes.updatedSince(String.valueOf(id), it.timeUpdated) && !PhoneVotes.runsWell(v.get(String.valueOf(id)))) continue;
+            if (notes.updatedSince(String.valueOf(id), it.timeUpdated) && !PhoneVotes.WORKS.equals(v.get(String.valueOf(id)))) continue;
             ordered.add(it);
         }
         ui.post(() -> {
@@ -744,7 +744,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 && query.filterCount() == 0 && phoneFilter == 0 && !hideMine && !ownedOnly;
     }
 
-    private PhoneVotes.Vote vote(WorkshopApi.Item it) { return votes.get(String.valueOf(it.id)); }
+    private String vote(WorkshopApi.Item it) { return votes.get(String.valueOf(it.id)); }
 
     /** We checked this mod ourselves and it works: counts as a Works vote in the one phone badge. */
     private boolean checked(WorkshopApi.Item it) {
@@ -901,14 +901,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private boolean passes(WorkshopApi.Item it) {
         if (hideMine && !sortIsMine() && have(it)) return false;
         if (phoneFilter == 0) return true;
-        PhoneVotes.Vote v = vote(it);
-        String verdict = v == null ? null : v.verdict;
-        switch (phoneFilter) {
-            case 1: return PhoneVotes.works(v, checked(it));
-            case 2: return verdict == null && !checked(it);
-            case 3: return !"broken".equals(verdict);
-            default: return true;
-        }
+        return phoneFilter == 1 ? PhoneVotes.works(vote(it), checked(it)) : PhoneVotes.untested(vote(it), checked(it));
     }
 
     private void refilter() {
@@ -998,11 +991,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             return;
         }
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
-        PhoneVotes.Vote v = vote(it);
+        String v = vote(it);
         boolean since = updatedSince(it), ours = checked(it) || since;
         String badge = PhoneVotes.badge(this, v, ours, since);
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
-        if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
+        // And none for a mod whose reports are being checked.
+        if (badge == null && (it.id == HARMONY_WORKSHOP_ID || PhoneVotes.HOLD.equals(v))) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
         // One phone badge: a mod nobody has run on a phone yet says so, on our list or not.
         if (badge == null) {
@@ -1334,7 +1328,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (PhoneVotes.switchedOn()) {
                 section(box, R.string.pd_wb_on_phones);
                 ChipGroup ph = group(box);
-                int[] labels = { R.string.pd_wb_phone_any, R.string.pd_wb_phone_works, R.string.pd_wb_phone_untested, R.string.pd_wb_phone_no_broken };
+                int[] labels = { R.string.pd_wb_phone_any, R.string.pd_wb_phone_works, R.string.pd_wb_phone_untested };
                 for (int i = 0; i < labels.length; i++) {
                     int pick = i;
                     ph.addView(chip(getString(labels[i]), phone[0] == i, v -> { phone[0] = pick; redraw[0].run(); }));
@@ -1820,10 +1814,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             String fit = versionFit(it);
             if (fit != null) chips.addView(PdUi.badge(this, fit, versionColor(it)));
             if (PhoneVotes.switchedOn()) {
-                PhoneVotes.Vote v = vote(it);
+                String v = vote(it);
                 boolean since = updatedSince(it), ours = checked(it) || since;
                 String b = PhoneVotes.badge(this, v, ours, since);
-                if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
+                if (b != null || it.id != HARMONY_WORKSHOP_ID && !PhoneVotes.HOLD.equals(v)) chips.addView(PdUi.badge(this,
                         b != null ? b : getString(R.string.pd_wb_untested),
                         b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED));
             }
@@ -1836,6 +1830,14 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
         cl.topMargin = dp(12);
         words.addView(chips, cl);
+        String wrongId = String.valueOf(it.id);
+        if (!it.collection && LooksWrong.offered(wrongId)) {
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
+            wl.topMargin = dp(8);
+            wl.setMarginStart(-dp(12));   // its flag stands under the first label, its ripple reaches past it
+            words.addView(LooksWrong.button(this, game, wrongId, wrong ->
+                    note(getString(LooksWrong.answer(wrong)), Haptics.SUCCESS)), wl);
+        }
         // What Rimverse already covers, or why it keeps this mod off: one plain line under the labels.
         ModNotes.Note pageNote = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
         if (pageNote != null && !pageNote.note.isEmpty() && !pageNote.hasReplacement()) {

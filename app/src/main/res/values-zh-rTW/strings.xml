@@ -1265,7 +1265,6 @@
     <string name="pd_wb_phone_any">不限</string>
     <string name="pd_wb_phone_works">手機可用</string>
     <string name="pd_wb_phone_untested">尚未測試</string>
-    <string name="pd_wb_phone_no_broken">隱藏不可用的</string>
     <string name="pd_wb_hide_mine">隱藏我已有的模組</string>
     <string name="pd_wb_reset">重置</string>
     <string name="pd_wb_apply">檢視結果</string>
@@ -1488,11 +1487,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">已新增並啟用 %1$d 個模組</item>
     </plurals>
-    <string name="pd_votes_works">手機可用 · %1$d</string>
     <string name="pd_votes_works_checked">手機可用</string>
     <string name="pd_votes_updated_since">測試後已更新</string>
-    <string name="pd_votes_slow">手機上較卡</string>
-    <string name="pd_votes_broken">手機上不可用</string>
+    <string name="pd_lw_tell">在我的手機上顯示不對</string>
+    <string name="pd_lw_back">復原：顯示不對</string>
+    <string name="pd_lw_thanks">謝謝！我們會檢查這個模組。</string>
+    <string name="pd_lw_taken_back">已撤回。</string>
     <string name="pd_rp_title">報告問題</string>
     <string name="pd_rp_what">發生了什麼？</string>
     <string name="pd_rp_steps">怎樣能讓它重現？（可選）</string>

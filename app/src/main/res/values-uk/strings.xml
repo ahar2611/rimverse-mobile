@@ -1307,7 +1307,6 @@
     <string name="pd_wb_phone_any">Будь-які</string>
     <string name="pd_wb_phone_works">Працює на телефонах</string>
     <string name="pd_wb_phone_untested">Ще не перевірено</string>
-    <string name="pd_wb_phone_no_broken">Сховати зламані</string>
     <string name="pd_wb_hide_mine">Сховати моди, які в мене є</string>
     <string name="pd_wb_reset">Скинути</string>
     <string name="pd_wb_apply">Показати результати</string>
@@ -1542,11 +1541,12 @@
         <item quantity="many">%1$d модів додано й увімкнено</item>
         <item quantity="other">%1$d мода додано й увімкнено</item>
     </plurals>
-    <string name="pd_votes_works">Працює на телефоні · %1$d</string>
     <string name="pd_votes_works_checked">Працює на телефоні</string>
     <string name="pd_votes_updated_since">Оновлено після перевірки</string>
-    <string name="pd_votes_slow">Повільно на телефоні</string>
-    <string name="pd_votes_broken">Не працює на телефоні</string>
+    <string name="pd_lw_tell">На моєму телефоні виглядає неправильно</string>
+    <string name="pd_lw_back">Скасувати: виглядає неправильно</string>
+    <string name="pd_lw_thanks">Дякуємо! Ми перевіримо цей мод.</string>
+    <string name="pd_lw_taken_back">Скасовано.</string>
     <string name="pd_rp_title">Повідомити про проблему</string>
     <string name="pd_rp_what">Що сталося?</string>
     <string name="pd_rp_steps">Як це відтворити? (необов\'язково)</string>

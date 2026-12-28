@@ -211,11 +211,12 @@
         <item quantity="one">%1$d mod añadido y activado</item>
         <item quantity="other">%1$d mods añadidos y activados</item>
     </plurals>
-    <string name="pd_votes_works">Funciona en teléfono · %1$d</string>
     <string name="pd_votes_works_checked">Funciona en teléfono</string>
     <string name="pd_votes_updated_since">Actualizado desde la prueba</string>
-    <string name="pd_votes_slow">Lento en teléfono</string>
-    <string name="pd_votes_broken">No funciona en teléfono</string>
+    <string name="pd_lw_tell">Se ve mal en mi teléfono</string>
+    <string name="pd_lw_back">Deshacer: se ve mal</string>
+    <string name="pd_lw_thanks">¡Gracias! Revisaremos este mod.</string>
+    <string name="pd_lw_taken_back">Retirado.</string>
     <string name="pd_rp_title">Reportar un problema</string>
     <string name="pd_rp_what">¿Qué pasó?</string>
     <string name="pd_rp_steps">¿Cómo podemos reproducirlo? (opcional)</string>

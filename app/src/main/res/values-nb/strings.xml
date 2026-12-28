@@ -1259,7 +1259,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Fungerer på telefoner</string>
     <string name="pd_wb_phone_untested">Ikke testet ennå</string>
-    <string name="pd_wb_phone_no_broken">Skjul ødelagte</string>
     <string name="pd_wb_hide_mine">Skjul moder jeg har</string>
     <string name="pd_wb_reset">Tilbakestill</string>
     <string name="pd_wb_apply">Vis resultater</string>
@@ -1486,11 +1485,12 @@
         <item quantity="one">%1$d mod lagt til og slått på</item>
         <item quantity="other">%1$d moder lagt til og slått på</item>
     </plurals>
-    <string name="pd_votes_works">Fungerer på telefon · %1$d</string>
     <string name="pd_votes_works_checked">Fungerer på telefon</string>
     <string name="pd_votes_updated_since">Oppdatert siden testen</string>
-    <string name="pd_votes_slow">Treg på telefon</string>
-    <string name="pd_votes_broken">Ødelagt på telefon</string>
+    <string name="pd_lw_tell">Ser feil ut på telefonen min</string>
+    <string name="pd_lw_back">Angre: ser feil ut</string>
+    <string name="pd_lw_thanks">Takk! Vi ser på denne moden.</string>
+    <string name="pd_lw_taken_back">Trukket tilbake.</string>
     <string name="pd_rp_title">Rapporter et problem</string>
     <string name="pd_rp_what">Hva skjedde?</string>
     <string name="pd_rp_steps">Hvordan kan vi få det til å skje? (valgfritt)</string>

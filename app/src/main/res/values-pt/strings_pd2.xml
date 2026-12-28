@@ -337,7 +337,6 @@
     <string name="pd_wb_phone_any">Qualquer</string>
     <string name="pd_wb_phone_works">Funciona no celular</string>
     <string name="pd_wb_phone_untested">Ainda não testado</string>
-    <string name="pd_wb_phone_no_broken">Esconder quebrados</string>
     <string name="pd_wb_hide_mine">Esconder os que já tenho</string>
     <string name="pd_wb_reset">Redefinir</string>
     <string name="pd_wb_apply">Ver resultados</string>

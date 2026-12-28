@@ -1307,7 +1307,6 @@
     <string name="pd_wb_phone_any">Dowolne</string>
     <string name="pd_wb_phone_works">Działa na telefonach</string>
     <string name="pd_wb_phone_untested">Jeszcze nieprzetestowane</string>
-    <string name="pd_wb_phone_no_broken">Ukryj zepsute</string>
     <string name="pd_wb_hide_mine">Ukryj mody, które mam</string>
     <string name="pd_wb_reset">Resetuj</string>
     <string name="pd_wb_apply">Pokaż wyniki</string>
@@ -1542,11 +1541,12 @@
         <item quantity="many">%1$d modów dodanych i włączonych</item>
         <item quantity="other">%1$d modów dodanych i włączonych</item>
     </plurals>
-    <string name="pd_votes_works">Działa na telefonie · %1$d</string>
     <string name="pd_votes_works_checked">Działa na telefonie</string>
     <string name="pd_votes_updated_since">Zaktualizowany od testu</string>
-    <string name="pd_votes_slow">Wolny na telefonie</string>
-    <string name="pd_votes_broken">Zepsuty na telefonie</string>
+    <string name="pd_lw_tell">Źle wygląda na moim telefonie</string>
+    <string name="pd_lw_back">Cofnij: źle wygląda</string>
+    <string name="pd_lw_thanks">Dzięki! Sprawdzimy ten mod.</string>
+    <string name="pd_lw_taken_back">Wycofano.</string>
     <string name="pd_rp_title">Zgłoś problem</string>
     <string name="pd_rp_what">Co się stało?</string>
     <string name="pd_rp_steps">Jak możemy to powtórzyć? (opcjonalnie)</string>

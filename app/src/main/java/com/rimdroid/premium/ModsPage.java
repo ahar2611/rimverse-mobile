@@ -380,7 +380,7 @@ final class ModsPage {
         ModSorter.Result sorted;
         Map<String, ModList.Mod> byId;
         Map<String, String> workshopIds = new java.util.HashMap<>();   // packageId -> Workshop id
-        Map<String, PhoneVotes.Vote> votes = java.util.Collections.emptyMap();
+        Map<String, String> votes = java.util.Collections.emptyMap();
         ModNotes.Notes notes;
         List<ModSwitch.Offer> offers = new ArrayList<>();
         /** "1.7", from the game's Version.txt; empty when unknown. */
@@ -458,7 +458,7 @@ final class ModsPage {
             host.runOnUiThread(() -> show(again));
         }
         // Phone votes (D5): the kept copy shows at once; a newer one fills in when it arrives.
-        Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
+        Map<String, String> fresh = PhoneVotes.refresh(app);
         if (fresh != null) host.runOnUiThread(() -> { s.votes = fresh; show(s); });
     }
 
@@ -1910,8 +1910,8 @@ final class ModsPage {
             ((LinearLayout) row.getChildAt(0)).addView(PdUi.badge(c, c.getString(R.string.pd_m_built_in), PdUi.AMBER_TEXT), blp);
         }
         String ws = s.workshopIds.get(m.packageId);
-        PhoneVotes.Vote vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
-        // One phone badge: players' votes, with our own checks counted as a Works result.
+        String vote = ws != null && PhoneVotes.switchedOn() ? s.votes.get(ws) : null;
+        // One phone tag: from players' games, or our own check.
         boolean ours = s.notes != null && s.notes.tested(ws);
         Long vt = s.versionTimes.get(m.folder.getName());
         boolean since = ours && s.notes.updatedSince(ws, vt == null ? 0 : vt);
@@ -2220,6 +2220,14 @@ final class ModsPage {
         if (mine) sheet.item(R.drawable.ic_pd_s_on, c.getString(R.string.pd_mf_select), () -> enterSelect(m.packageId));
         if (wid > 0) sheet.item(R.drawable.ic_pd_s_link, c.getString(R.string.pd_m_workshop_page),
                 () -> host.openWorkshop("https://steamcommunity.com/sharedfiles/filedetails/?id=" + wid));
+        String ws = wid > 0 ? String.valueOf(wid) : null;
+        if (LooksWrong.offered(ws)) {
+            boolean wrong = !LooksWrong.told(ws);
+            sheet.item(R.drawable.ic_pd_s_flag, c.getString(LooksWrong.text(!wrong)), () -> {
+                LooksWrong.tell(c, host.instance(), ws, wrong);
+                host.say(c.getString(LooksWrong.answer(wrong)), Haptics.SUCCESS);
+            });
+        }
         if (removable) sheet.danger(c.getString(R.string.pd_m_remove), () -> new Sheet(host, c.getString(R.string.pd_m_remove_title, m.name)).icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN)
                 .message(c.getString(R.string.pd_m_remove_meta))
                 .confirm(c.getString(R.string.pd_m_remove), true, () -> new Thread(() -> {
