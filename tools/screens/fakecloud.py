@@ -13,6 +13,7 @@ class Cloud(fakegog.Gog):
         self.saves = {}         # account -> {name: (gzip bytes, md5, time)}
         self.passes = {}        # pass -> account
         self.slow = 0           # seconds every list takes
+        self.full = False       # takes no uploads
 
     def users(self, account):
         return "77%d" % sorted(self.accounts).index(account)
@@ -76,6 +77,8 @@ def handler(gog):
                 return self.say(200, json.dumps([{"name": "saves/" + n, "hash": h, "last_modified": at, "bytes": len(b)} for n, (b, h, at) in mine.items()]))
             name = parts[3][len("saves/"):]
             if self.command == "PUT":
+                if gog.full:
+                    return self.say(507)
                 if hashlib.md5(body).hexdigest() != self.headers.get("Etag"):
                     return self.say(400)
                 mine[name] = (body, self.headers["Etag"], self.headers.get("X-Object-Meta-LocalLastModified"))

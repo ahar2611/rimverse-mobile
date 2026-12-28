@@ -17,10 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "sync-do", script: syncsheet, run: "52304586745", steps: "do", api: "35", mem: "6144" }
-          - { part: "sync-langs", script: syncsheet, run: "52304586745", steps: "looks=ca:up:1.0,cs:up:1.0,da:up:1.0,de:up:1.0,el:up:1.0,en:up:1.0,es:up:1.0,et:up:1.0,fi:up:1.0,fr:up:1.0,hu:up:1.0,id:up:1.0,it:up:1.0,ja:up:1.0,ko:up:1.0,nb:up:1.0,nl:up:1.0,pl:up:1.0,pt:up:1.0,ro:up:1.0,ru:up:1.0,sk:up:1.0,sv:up:1.0,tr:up:1.0,uk:up:1.0,zh-CN:up:1.0,zh-TW:up:1.0", api: "35", mem: "6144" }
-          - { part: "sync-ways", script: syncsheet, run: "52304586745", steps: "looks=en:wide:1.0,de:wide:1.0,ru:wide:1.0,ja:wide:1.0,el:wide:1.0,en:up:1.5,de:up:1.5,ru:up:1.5,hu:up:1.5,en:wide:1.5,de:wide:1.5", api: "35", mem: "6144" }
-          - { part: "back", script: sharp, run: "52301771340", steps: "back", api: "35", mem: "6144" }
+          - { part: "sync-do", script: syncsheet, run: "52311942106", steps: "do", api: "35", mem: "6144" }
+          - { part: "sync-counts", script: syncsheet, run: "52311942106", steps: "counts", api: "35", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

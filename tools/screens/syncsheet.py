@@ -153,6 +153,47 @@ class Sync(Gog):
         self.secrets("all")
         self.crashes("do")
 
+    def last(self):
+        """The time of the last sync with GOG, as the app keeps it."""
+        m = re.search(r'name="pd_cloud_last_of_GOG_RimWorld" value="(\d+)"', self.app("cat " + PREFS, check=False))
+        return int(m[1]) if m else 0
+
+    def counts(self):
+        """When a sync counts (PR "sync-time"): not while the cloud takes nothing, and a sign-in that ended at the very first one keeps its row."""
+        failed = self.w("pd_s_failed_meta")
+        self.ready()
+        self.page("store")
+        for n in range(8):
+            if self.sees(self.w("pd_menu_gog")):
+                break
+            self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --ei scroll %d" % (PKG, n + 1)); time.sleep(1.8)
+        self.tap(self.w("pd_menu_gog"), wait=4)
+        self.sign_in("all")
+        self.wait_for(lambda: self.sees(self.w("pd_sync_ask_title")), 40)
+        self.tap(self.w("pd_crash_not_now"), wait=4)
+        self.colonies()
+        self.open_sheet("h1-off")
+        self.tap("GOG")
+        self.fact('name="pd_cloud_sync_gog" value="true"' in self.app("cat " + PREFS, check=False), "GOG's row switches it on")
+        self.fact(self.last() == 0, "never in sync so far")
+        # ---- the saves come down, nothing goes up ----
+        self.gog.full = True
+        self.now("h2-takes-nothing")
+        self.fact(not self.gog.folder("all"), "the cloud took nothing: %s" % sorted(self.gog.folder("all")))
+        self.fact(self.last() == 0, "so it isn't a sync: last %s" % self.last())
+        self.fact(bool(self.sees(failed)), "and the row says so")
+        # ---- the sign-in ends at the very first sync ----
+        self.gog.full = False
+        self.gog.sign_everybody_out()
+        self.gog.passes.clear()
+        self.now("h3-ended-at-the-first")
+        self.fact(bool(self.sees(self.w("pd_cloud_gog_rejected"))), "GOG ended the sign-in at the very first sync: its row is still there and says so")
+        self.tap("GOG", wait=4)
+        self.fact(self.front().endswith("GogActivity"), "and a tap opens GOG's page: " + self.front())
+        self.stop()
+        self.secrets("counts")
+        self.crashes("counts")
+
     def looks(self):
         """Signed in to GOG and in step, Steam's sign-in ended: the longest lines of the sheet in one picture."""
         self.lang = "en"
