@@ -169,7 +169,13 @@ public class ModPresetsTest {
     @Test public void aBrokenFileIsNoPresets() throws Exception {
         File dir = tmp.newFolder();
         Files.write(new File(dir, ModPresets.FILE).toPath(), "{not json".getBytes(StandardCharsets.UTF_8));
-        assertTrue(ModPresets.load(dir).isEmpty());
+        ModPresets none = ModPresets.load(dir);
+        assertTrue(none.isEmpty());
+        add(none, "New", l(CORE, "a"), phone("a"));
+        assertTrue(none.save(dir));
+        assertEquals("New", ModPresets.load(dir).presets().get(0).name);
+        assertEquals("what couldn't be read is still there", "{not json",
+                new String(Files.readAllBytes(new File(dir, ModPresets.FILE + ".unreadable").toPath()), StandardCharsets.UTF_8));
         ModPresets half = ModPresets.parse("{\"current\":\"p1\",\"presets\":[null,{\"id\":\"p1\"},"
                 + "{\"id\":\"p2\",\"name\":\"Two\",\"order\":[\"ludeon.rimworld\",null,\"a\"]}],\"mods\":{\"a\":null}}");
         assertEquals(1, half.presets().size());
