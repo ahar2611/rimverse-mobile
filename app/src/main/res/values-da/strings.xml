@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Log ind for at tage dit spil, dine udvidelser og gemte spil med.</string>
     <string name="pd_w_scan_title">Scan med Steam</string>
     <string name="pd_w_scan_meta">Fra Steam-appen på en anden enhed</string>
+    <string name="pd_w_scan_how">Åbn Steam-appen på en anden enhed, tryk på skjoldet, og scan denne kode.</string>
+    <string name="pd_w_safe">Din adgangskode går direkte til Steam og bliver aldrig gemt.</string>
+    <string name="pd_safe_title">Er det sikkert?</string>
+    <string name="pd_safe_pass_title">Din adgangskode bliver aldrig gemt</string>
+    <string name="pd_safe_pass">Den går direkte til Steam, krypteret. Ingen andre får den.</string>
+    <string name="pd_safe_kept_title">Det, der bliver på telefonen</string>
+    <string name="pd_safe_kept">Dit Steam-kontonavn og Steams login-token. Tokenet er krypteret. Når du logger ud, slettes begge dele.</string>
+    <string name="pd_safe_code_title">Alle kan tjekke det</string>
+    <string name="pd_safe_code">Kildekoden til dette login er offentlig på GitHub.</string>
+    <string name="pd_safe_scan">Virusscanning af denne version</string>
+    <string name="pd_safe_source">Kildekode</string>
     <string name="pd_w_continue">Fortsæt med Steam</string>
     <string name="pd_w_other">Andre måder at logge ind på</string>
     <string name="pd_w_account">Steam-kontonavn</string>
