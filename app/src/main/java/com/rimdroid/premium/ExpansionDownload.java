@@ -77,9 +77,17 @@ final class ExpansionDownload implements SteamDownloadSpike.Listener {
         return out;
     }
 
+    /** Signed out: the account's name isn't kept here either. */
+    static void forget(Context c) {
+        prefs(c).edit().remove("account").remove("owned").remove("checked").apply();
+    }
+
     private static Set<Integer> ownedOnSteam(Context c) {
-        if (!SteamAccount.isSignedIn(c)) return Collections.emptySet();
         SharedPreferences p = prefs(c);
+        if (!SteamAccount.isSignedIn(c)) {
+            if (p.contains("account")) forget(c);   // signed out with an older version, which left it here
+            return Collections.emptySet();
+        }
         if (!String.valueOf(SteamAccount.accountName(c)).equals(p.getString("account", null))) return Collections.emptySet();
         Set<Integer> out = new HashSet<>();
         for (String s : p.getString("owned", "").split(",")) {
