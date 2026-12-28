@@ -1048,6 +1048,9 @@ static void hmap_del(HMap* m, uint64_t key) {
     m->tombs++;
 }
 
+__attribute__((format(printf, 3, 4))) static void pd_app(char* buf, int* m, const char* fmt, ...);
+#include "fbwatch.h"
+
 // ---- depth that nobody reads (2026-12-24) -------------------------------------------------------------
 // Every render pass of the engine clears its depth picture, uses it, and then writes it out to memory. A
 // phone's graphics chip draws in small tiles on the chip itself, so that writing is all the picture's memory is
@@ -1190,6 +1193,8 @@ static void VKAPI_CALL destroyrp_wrap(VkDevice d, VkRenderPass pass, const VkAll
     if (hit) { twin = (VkRenderPass)hit->a; hmap_del(&g_depthPasses, (uint64_t)pass); }
     pthread_mutex_unlock(&g_depthMu);
     if (twin) g_destroyRp(d, twin, a);
+    PDIAG("watch: pass %llx destroyed, thread %d", (unsigned long long)pass, (int)gettid());
+    fw_other_gone("pass", (uint64_t)pass);
     g_destroyRp(d, pass, a);
 }
 
@@ -1197,6 +1202,7 @@ static void VKAPI_CALL destroyfb_wrap(VkDevice d, VkFramebuffer fb, const VkAllo
     pthread_mutex_lock(&g_depthMu);
     hmap_del(&g_depthFbs, (uint64_t)fb);
     pthread_mutex_unlock(&g_depthMu);
+    fw_fb_gone(fb);
     g_destroyFb(d, fb, a);
 }
 
@@ -1206,6 +1212,7 @@ static void VKAPI_CALL destroyview_wrap(VkDevice d, VkImageView view, const VkAl
         hmap_del(&g_depthViews, (uint64_t)view);
         pthread_mutex_unlock(&g_depthMu);
     }
+    fw_other_gone("view", (uint64_t)view);
     g_destroyView(d, view, a);
 }
 
@@ -1788,6 +1795,7 @@ static void VKAPI_CALL destroyimage_wrap(VkDevice d, VkImage img, const VkAlloca
         hmap_del(&g_convImages, (uint64_t)img);
         pthread_mutex_unlock(&g_cvmu);
     }
+    fw_other_gone("image", (uint64_t)img);
     g_destroyImage(d, img, a);
 }
 
@@ -1808,6 +1816,7 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
                 r->levelCount = g_shrunk[i].newMips - r->baseMipLevel;
             pthread_mutex_unlock(&g_smu);
             VkResult vr = g_createView(d, &copy, a, out);
+            if (vr == VK_SUCCESS) fw_view_made(*out, info->image);
             if (sub && vr != VK_SUCCESS)
                 BCDIAG("BC view format %d as %d, type %d (shrunk image): result %d", info->format, sub, info->viewType, vr);
             return vr;
@@ -1815,7 +1824,7 @@ static VkResult VKAPI_CALL createview_wrap(VkDevice d, const VkImageViewCreateIn
         pthread_mutex_unlock(&g_smu);
     }
     VkResult r = g_createView(d, &copy, a, out);
-    if (r == VK_SUCCESS) depth_view_made(*out, info->image);
+    if (r == VK_SUCCESS) { depth_view_made(*out, info->image); fw_view_made(*out, info->image); }
     if (sub && (r != VK_SUCCESS || bcdiag_first(0x4000000000ULL ^ ((uint64_t)info->format << 8) ^ info->viewType)))
         BCDIAG("BC view format %d as %d, type %d, levels %u+%u, layers %u+%u: result %d", info->format, sub, info->viewType,
                info->subresourceRange.baseMipLevel, info->subresourceRange.levelCount,
@@ -2331,7 +2340,7 @@ static VkResult VKAPI_CALL createbuffer_wrap(VkDevice d, const VkBufferCreateInf
 
 static VkResult VKAPI_CALL createfb_wrap(VkDevice d, const VkFramebufferCreateInfo* info, const VkAllocationCallbacks* a, VkFramebuffer* out) {
     VkResult r = g_createFb(d, info, a, out);
-    if (r == VK_SUCCESS) depth_fb_made(*out, info);
+    if (r == VK_SUCCESS) { depth_fb_made(*out, info); fw_fb_made(*out, info); }
     ring_add("framebuffer %ux%u x%u, %u attachments -> %d", info->width, info->height, info->layers, info->attachmentCount, r);
     {
         char buf[1500]; int m = 0;
@@ -2521,6 +2530,7 @@ static void VKAPI_CALL beginrp_wrap(VkCommandBuffer cb, const VkRenderPassBeginI
     }
     VkRenderPassBeginInfo copy = *info;
     copy.renderPass = depth_pass_for(info);
+    fw_begin(info->framebuffer, copy.renderPass);
     g_beginRp(cb, &copy, c);
 }
 
@@ -2532,6 +2542,7 @@ static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBegin
     }
     VkRenderPassBeginInfo copy = *info;
     copy.renderPass = depth_pass_for(info);
+    fw_begin(info->framebuffer, copy.renderPass);
     g_beginRp2(cb, &copy, sb);
 }
 
