@@ -261,6 +261,7 @@ public final class CrashWatch {
     /** Play: the game is about to start. */
     static void started(Context c, GameInstance gi) {
         StartMark.clear(c);
+        UiFault.clear(c);
         prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
                 .putString(KEY_BACKGROUND, BackgroundLimit.state(c))
                 .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).remove(KEY_OPEN_PICTURES).apply();
@@ -337,6 +338,7 @@ public final class CrashWatch {
         }
         boolean loading = LoadFailure.REASON.equals(reason);
         boolean crashed = pretend != null ? !"FINE".equals(reason) : loading || isCrash(end);
+        if (crashed && !Cause.of(reason).memory()) KeptProfile.forget(c);
         if (run == Run.SEARCH) {
             FindMod.ended(crashed, Cause.of(reason).memory());
             return null;

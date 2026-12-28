@@ -112,6 +112,7 @@ static jmethodID g_waylith_ready_method;
 static jmethodID g_haptic_method;
 static jmethodID g_share_method;
 static jmethodID g_load_failed_method;
+static jmethodID g_ui_fault_method;
 
 // ---- C# mod <-> ClrActivity bridge (haptics, back, background autosave, radial hold) ----
 static pthread_mutex_t g_bridge_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -145,7 +146,8 @@ static uint64_t g_saves_begun = 0;   // saves the mod said it begins (rd_clr_set
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
 // (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
 // before a crash, rd_clr_get_finger_way, which way a drag goes, rd_clr_set_colony_load, how much there is
-// to work out in a colony, and rd_clr_get_input_devices, what is attached; the mod finds them by their symbols.)
+// to work out in a colony, rd_clr_get_input_devices, what is attached, and rd_clr_set_ui_fault, a screen that could
+// not be drawn; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -222,6 +224,9 @@ static void cache_activity_refs(JNIEnv* env, jclass clazz) {
         if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
         if (!g_load_failed_method)
             g_load_failed_method = (*env)->GetStaticMethodID(env, g_activity_class, "onLoadFailed", "(Ljava/lang/String;)V");
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        if (!g_ui_fault_method)
+            g_ui_fault_method = (*env)->GetStaticMethodID(env, g_activity_class, "onUiFault", "(Ljava/lang/String;)V");
         if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     }
 }
@@ -381,10 +386,16 @@ __attribute__((visibility("default"))) int rd_clr_save_pending(void) {
     return v;
 }
 
+// Asks .NET to write down what it measured about the game's code, for the next start (KeptProfile.cs). The number of
+// methods in the file, 0 when too few are new, -1 when this .NET can't: only our own build of it can (tools/dotnet-runtime).
+static int (*g_keep_profile)(int);
+__attribute__((visibility("default"))) int rd_clr_keep_profile(int at_least) { return g_keep_profile ? g_keep_profile(at_least) : -1; }
+
 // 1 while the phone runs short of memory: .NET hands back what its next collections empty instead of keeping it a while
 // (HeapTidy.cs, only our own build of it can). -1 when it can't.
 static void (*g_hand_back)(int);
 __attribute__((visibility("default"))) int rd_clr_hand_back(int on) { if (!g_hand_back) return -1; g_hand_back(on); return on; }
+
 
 // A line for $HOME/memory.log from managed code (rd_memfile.h).
 __attribute__((visibility("default"))) void rd_clr_memory_line(const char* text) { if (text) rd_memfile_line("%s", text); }
@@ -484,21 +495,26 @@ __attribute__((visibility("default"))) int rd_clr_get_cover(void) {
     return v;
 }
 
+// The mod's name for a screen without anything else in it: at most 64 of [A-Za-z0-9._:-]. Its length, 0 = none.
+static int copy_tag(const char* tag, char out[SCREEN_TAG_MAX + 1]) {
+    int n = 0;
+    for (const char* p = tag; p && *p && n < SCREEN_TAG_MAX; p++) {
+        char ch = *p;
+        int ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
+                 || ch == '.' || ch == '_' || ch == ':' || ch == '-';
+        if (ok) out[n++] = ch;
+    }
+    out[n] = 0;
+    return n;
+}
+
 // X9: the screen the player is on now, as a coarse tag with nothing personal in it (map, world, research,
 // trade, caravan, menu, newcolony, loading, window:<WindowClass>, mod:<packageId>). The mod calls it only
 // when the tag changes and finds it by its symbol (a missing one = an older app), so it has no bridge
 // number. The pointer is the mod's for the call only: keep a copy, at most 64 of [A-Za-z0-9._:-].
 __attribute__((visibility("default"))) void rd_clr_set_screen_tag(const char* tag) {
-    if (!tag) return;
     char buf[SCREEN_TAG_MAX + 1];
-    int n = 0;
-    for (const char* p = tag; *p && n < SCREEN_TAG_MAX; p++) {
-        char ch = *p;
-        int ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
-                 || ch == '.' || ch == '_' || ch == ':' || ch == '-';
-        if (ok) buf[n++] = ch;
-    }
-    buf[n] = 0;
+    int n = copy_tag(tag, buf);
     if (n == 0) return;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -513,6 +529,21 @@ __attribute__((visibility("default"))) void rd_clr_set_screen_tag(const char* ta
     }
     pthread_mutex_unlock(&g_bridge_lock);
     if (!same) LOGI("screen: %s", buf);
+}
+
+// D22: the game's own UI could not be drawn (a black screen), "screen" is the tag of the one it happened on. The mod
+// calls it once per screen and game, from any thread, and finds it by its symbol (a missing one = an older app). It is
+// on disk when this returns: the player often swipes the game away right then, with no time left for a later read.
+__attribute__((visibility("default"))) void rd_clr_set_ui_fault(const char* screen) {
+    char buf[SCREEN_TAG_MAX + 1];
+    if (copy_tag(screen, buf) == 0) return;
+    LOGI("the mod says that a screen could not be drawn");
+    JNIEnv* env = g_activity_class && g_ui_fault_method ? attach_env() : NULL;
+    if (!env) return;
+    jstring js = (*env)->NewStringUTF(env, buf);
+    if (js) (*env)->CallStaticVoidMethod(env, g_activity_class, g_ui_fault_method, js);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    if (js) (*env)->DeleteLocalRef(env, js);
 }
 
 // A8 (bridge 13): see g_ringer. A plain read, fine to poll every frame. The mod goes quiet on 0 or 1
@@ -808,6 +839,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     g_hand_back = (void (*)(int))dlsym(lib, "rimverse_gc_hand_back");
     if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
+    g_keep_profile = (int (*)(int))dlsym(lib, "rimverse_pgo_keep");
 
     void* host = NULL;
     unsigned int domain = 0;

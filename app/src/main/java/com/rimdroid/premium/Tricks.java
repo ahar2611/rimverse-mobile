@@ -57,11 +57,12 @@ public final class Tricks {
     /** Letting go of pictures nobody sees while the phone runs short, behind loading screens and in play (clrhooks/RoomGuard.cs). */
     public static final String ROOM_GUARD = "roomguard";
 
-
-    /** The preset moved up or down by how this phone's games ran ({@link AutoPreset}). */
-
     /** The preset moved down, or Balanced suggested, by how this phone's games ran ({@link AutoPreset}). */
     public static final String AUTO_PRESET = "autopreset";
+
+    /** What .NET measured about the game's code, kept for the next start ({@link KeptProfile}). */
+    public static final String KEPT_PROFILE = "keptprofile";
+
 
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
@@ -78,6 +79,7 @@ public final class Tricks {
         ENV.put(MEMBER_LISTS, "RIMVERSE_MEMBER_LISTS");
         ENV.put(ROOM_GUARD, "RIMVERSE_ROOM_GUARD");
         ENV.put(AUTO_PRESET, "RIMVERSE_AUTO_PRESET");   // read by nobody: the launcher asks isOff
+        ENV.put(KEPT_PROFILE, "RIMVERSE_KEEP_PROFILE");
     }
 
     private Tricks() {}

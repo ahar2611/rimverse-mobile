@@ -170,20 +170,16 @@ public final class TestLoopActivity extends Activity {
 
     private void open(GameInstance gi, String save, int start, int check) throws IOException {
         say("Start " + start + ": opening " + save);
+        String words = words(new File(gi.getGamePath(), ENV_FILE), start);
+        say(TestLook.set(words) + (words == null ? "" : ", with " + words));   // before the intent, which carries the size
+        TestLook.forgetPictures(this);
         Intent i = DotnetEngine.launchIntent(this, gi)
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
                 .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS[start - 1])
                 .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY, AWAY_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
-        File env = new File(gi.getGamePath(), ENV_FILE);
-        if (env.isFile()) {
-            List<String> lines = Files.readAllLines(env.toPath());
-            if (lines.size() >= start) {
-                i.putExtra(TestRun.EXTRA_ENV, lines.get(start - 1));
-                say("With " + lines.get(start - 1));
-            }
-        }
+        if (words != null) i.putExtra(TestRun.EXTRA_ENV, words);
         covered = false;
         openedAt = SystemClock.elapsedRealtime();
         Files.deleteIfExists(TestRun.file(this).toPath());   // an earlier start's numbers must not pass for this one's
@@ -191,6 +187,13 @@ public final class TestLoopActivity extends Activity {
         Files.createDirectories(mark.getParentFile().toPath());
         Files.write(mark.toPath(), (start + "\n" + check + "\n" + save).getBytes(StandardCharsets.UTF_8));
         ui.post(() -> startActivity(i));
+    }
+
+    /** This start's line, null when there is none. */
+    private static String words(File env, int start) throws IOException {
+        if (!env.isFile()) return null;
+        List<String> lines = Files.readAllLines(env.toPath());
+        return lines.size() < start ? null : lines.get(start - 1);
     }
 
     /** The game closed: once more after a first start that reached the colony, else the results. */
@@ -207,6 +210,7 @@ public final class TestLoopActivity extends Activity {
                     String first = written();
                     Files.write(firstStart().toPath(), first.getBytes(StandardCharsets.UTF_8));
                     toLog(1, first);
+                    TestLook.keepPictures(this, check, 1);
                     // The same save again, not one the first start may have saved by itself.
                     open(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME), mark[2], 2, check);
                     ui.post(() -> busy = false);
@@ -283,6 +287,7 @@ public final class TestLoopActivity extends Activity {
             String last = written();
             s.append("\n== ").append(second ? "SECOND START" : "FIRST START").append(" ==\n").append(last);
             toLog(second ? 2 : 1, last);
+            TestLook.keepPictures(this, check, second ? 2 : 1);
             // A copy of our own for the lab to pull: it no longer lets us write its file once Android dropped
             // this process while the game ran.
             File dir = getExternalFilesDir(null);

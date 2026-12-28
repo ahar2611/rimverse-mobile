@@ -183,6 +183,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (a != null) com.rimdroid.premium.StartMark.loadFailed(a.getApplicationContext(), error);
     }
 
+    /** The mod could not get this screen of the game drawn (rd_clr_set_ui_fault). A test game of "Find the mod" tells nothing. */
+    @SuppressWarnings("unused")
+    static void onUiFault(String screen) {
+        ClrActivity a = current;
+        if (a != null && !a.getIntent().getBooleanExtra(EXTRA_SEARCH, false))
+            com.rimdroid.premium.UiFault.set(a.getApplicationContext(), screen);
+    }
+
     private void share(String path, String text) {
         try {
             Intent send = new Intent(Intent.ACTION_SEND);
@@ -684,6 +692,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
                     .putExtra("seconds", seconds).putExtra("mb", mb));
         }
+        @Override public void picture(java.io.File to) {
+            if (bufferW <= 0 || bufferH <= 0 || !surface.getHolder().getSurface().isValid()) return;
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(bufferW, bufferH, android.graphics.Bitmap.Config.ARGB_8888);
+            android.view.PixelCopy.request(surface, b, result -> new Thread(() -> {
+                java.io.File dir = to.getParentFile();
+                if (dir != null) dir.mkdirs();
+                java.io.File part = new java.io.File(to.getPath() + ".part");   // the game may end while it is written
+                try {
+                    if (result == android.view.PixelCopy.SUCCESS) {
+                        try (java.io.OutputStream o = new java.io.FileOutputStream(part)) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                        java.nio.file.Files.move(part.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    Log.i(TAG, "test picture " + to.getName() + ": " + b.getWidth() + "x" + b.getHeight() + ", result " + result);
+                } catch (java.io.IOException e) {
+                    Log.w(TAG, "test picture not written: " + e);
+                }
+                b.recycle();
+            }, "rd-test-picture").start(), ui);
+        }
     };
 
     private void endTestRun() {
@@ -1042,10 +1069,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // DOTNET_TC_CallCountingDelayMs=64 in the environment field brings the wait back.
             android.system.Os.setenv("DOTNET_TC_CallCountingDelayMs", "0", true);
             android.system.Os.setenv("DOTNET_TC_CallCountThreshold", "64", true);
+            // The parsers the game writes for its XML files (some 760, "ParseAnd...") are used only while
+            // loading: compiled quickly instead of with full optimization (tools/dotnet-runtime, patch 0005).
+            android.system.Os.setenv("DOTNET_QuickDynamicMethods", "ParseAnd", true);
             // Which small methods the mods change: our mod writes them down when loading is over, and the start hook keeps
             // .NET from building those into other code (tools/rimworld17/clrhooks/SmallMethods.cs). In the cache folder,
             // without it one start is a little longer. RIMVERSE_SMALL_METHODS=0 in the environment field turns it off.
             android.system.Os.setenv("RIMVERSE_SMALL_METHODS", new java.io.File(getCacheDir(), "small-methods.txt").getPath(), true);
+            // Harmony gets ready while the engine starts, when the mods are the same as last time (EarlyHarmony.cs): its
+            // file and the mod list of the last start are kept here, one note per folder with a mod list (a light start
+            // has its own). 0 turns it off.
+            android.system.Os.setenv("RIMVERSE_EARLY_HARMONY", new File(getCacheDir(), "early-harmony-"
+                    + Integer.toHexString(gi.getConfigDataDir().getPath().hashCode()) + ".txt").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
             // "Try new speedups" (X10): every other game runs with the one on trial.
@@ -1070,6 +1105,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             } catch (Exception e) {
                 Log.w(TAG, "runtime settings from the environment field not applied: " + e);
             }
+            com.rimdroid.premium.KeptProfile.apply(this);
             // Harmony's MonoMod drops a native helper into /tmp, which Android does not have
             // (mkstemp: permission denied, every patch failed); librdglibc swaps the helper there.
             File monomodDrop = new File(getCacheDir(), "monomod");
