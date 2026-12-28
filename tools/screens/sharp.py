@@ -56,6 +56,7 @@ class Sharp(History):
         self.stop()
 
     def play(self, tag, size):
+        self.stop()
         self.start(wait=7)
         self.app("cat > %s/words.txt" % GAME, stdin=b"leave\n")
         self.sh("logcat -c", check=False)
@@ -72,6 +73,58 @@ class Sharp(History):
         time.sleep(3)
         self.stop()
 
+    def ran(self, tag, source="auto", **v):
+        """The record of a finished game by hand, and Home reads it."""
+        o = {"session": int(time.time() * 1000), "sessionMin": 10, "preset": "Balanced", "presetSource": source, "fpsAvg": 40.0, "fps1Low": 20.0,
+             "ownMin": 10, "playedMin": 10, "hotPercent": 0, "workMs": 9.0}
+        o.update(v)
+        self.stop()
+        self.app("mkdir -p files/device-results; cat > files/device-results/session.json", stdin=json.dumps(o).encode())
+        self.sh("logcat -c", check=False)
+        self.start(wait=9)
+        said = [x.split("): ", 1)[-1] for x in self.sh("logcat -d -v brief", check=False).splitlines() if "RimDroid/AutoPreset" in x]
+        xml = self.app("cat " + PREFS, check=False)
+        kept = re.findall(r'name="(pd_perf_auto_step|pd_sharp_auto_back|pd_perf_preset)"[^>]*>?([^<]*)', xml)
+        self.fact("%s: %s | %s" % (tag, said, [k for k, _ in kept]))
+        self.shot(tag + "-home")
+        self.stop()
+        return " ".join(said), [k for k, _ in kept]
+
+    def slow(self):
+        chip = self.sh("getprop ro.soc.model", check=False).strip() or "unknown"
+        self.app("cat > files/phone-classes.json", stdin=json.dumps({"version": 99, "ram": {"lowMaxGb": 4, "highMinGb": 4},
+                 "chips": [{"soc": [chip], "class": "high"}]}).encode())
+        BACK, STEP = "pd_sharp_auto_back", "pd_perf_auto_step"
+        self.put(pd_perf_preset=None)
+        self.play("l1", "1989x918")
+        said, kept = self.ran("l1", fpsAvg=58.0, fps1Low=40.0, workMs=6.0)
+        self.want(BACK not in kept and STEP not in kept, "l1: a game that ran well changes nothing")
+        self.play("l2", "1989x918")
+        said, kept = self.ran("l2")
+        self.want(BACK in kept and STEP not in kept, "l2: 40 fps: the finer size goes, the preset stays")
+        self.want(self.row("l2") == "Automatic" and self.stored() is None, "l2: the row still says Automatic")
+        self.shot("l2-row")
+        self.stop()
+        self.play("l3", "1685x778")
+        said, kept = self.ran("l3", fpsAvg=25.0, fps1Low=9.0)
+        self.want(STEP in kept, "l3: slow with the smaller size too: Battery now")
+        self.play("l4", "1685x778")
+        self.fact("== 31 days later, on Balanced")
+        self.put(**{STEP: None, BACK: int(time.time() * 1000) - 31 * 24 * 3600 * 1000})
+        self.play("l5", "1989x918")
+        self.fact("== the player picked Smooth")
+        self.put(**{BACK: None, "pd_perf_preset": "smooth"})
+        self.play("l6", "1989x918")
+        said, kept = self.ran("l6", source="player", preset="Smooth")
+        self.want(BACK in kept and "pd_perf_preset" in kept, "l6: the finer size goes, Smooth stays")
+        self.play("l7", "1685x778")
+        self.fact("== the player picked Full")
+        self.put(**{BACK: None, "pd_perf_preset": None, KEY: 100})
+        self.play("l8", "2340x1080")
+        said, kept = self.ran("l8")
+        self.want(BACK not in kept and STEP not in kept and self.stored() == 100, "l8: Full stays Full")
+        self.crashes("all")
+
     def run(self):
         self.prepare()
         self.look("s", "en", "up", "1.0")
@@ -82,6 +135,9 @@ class Sharp(History):
         self.put(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False, pd_low_memory_try=True,
                  pd_perf_preset="balanced")
         self.fact("memory: " + self.sh("grep MemTotal /proc/meminfo", check=False).strip())
+        if a.steps == "slow":
+            self.slow()
+            return
         if a.steps == "none":
             self.want(self.row("none") is None, "no row on a phone with 4 GB")
             self.shot("none")
