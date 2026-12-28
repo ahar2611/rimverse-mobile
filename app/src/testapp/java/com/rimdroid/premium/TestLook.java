@@ -33,14 +33,14 @@ final class TestLook {
     }
 
     static void forgetPictures(Context c) {
-        File[] all = TestRun.pictureDir(c).listFiles();
+        File[] all = TestRun.pictureDir(c).listFiles((dir, name) -> name.endsWith(".png"));
         if (all != null) for (File f : all) if (!f.delete()) Log.w("RimverseTest", "still there: " + f);
     }
 
     /** Next to lab-result.txt: picture-CHECK-START-map.png and so on. */
     static void keepPictures(Context c, int check, int start) {
         File to = c.getExternalFilesDir(null);
-        File[] all = TestRun.pictureDir(c).listFiles();
+        File[] all = TestRun.pictureDir(c).listFiles((dir, name) -> name.endsWith(".png"));
         if (to == null || all == null) return;
         for (File f : all) try {
             Files.copy(f.toPath(), new File(to, "picture-" + check + "-" + start + "-" + f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
