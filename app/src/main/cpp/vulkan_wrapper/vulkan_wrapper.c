@@ -1894,6 +1894,24 @@ static uint32_t shrunk_fill_regions(const ShrunkImage* e, const VkBufferImageCop
     return k;
 }
 
+// The real smaller levels come right behind the fill, in the same command buffer and without a barrier:
+// for the engine they are different levels, it doesn't know that its level 0 went into them. Vulkan may
+// do two writes of the same place in any order then, so the fill could win on some chips, for one level
+// and not for another (Dec 28: with an empty level 0 from the mod, things were gone at one zoom only).
+// This makes everything that is copied later wait until the fill is written.
+static void shrunk_fill_first(VkCommandBuffer cb) {
+    VkPipelineStageFlags copy = VK_PIPELINE_STAGE_TRANSFER_BIT;
+    if (g_barrier) {
+        VkMemoryBarrier m = { VK_STRUCTURE_TYPE_MEMORY_BARRIER, NULL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT };
+        g_barrier(cb, copy, copy, 0, 1, &m, 0, NULL, 0, NULL);
+    } else if (g_barrier2) {
+        VkMemoryBarrier2 m = { VK_STRUCTURE_TYPE_MEMORY_BARRIER_2, NULL, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                               VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT };
+        VkDependencyInfo d = { VK_STRUCTURE_TYPE_DEPENDENCY_INFO, NULL, 0, 1, &m, 0, NULL, 0, NULL };
+        g_barrier2(cb, &d);
+    }
+}
+
 static void shrunk_fill_log(const ShrunkImage* e, uint32_t regions) {
     if (regions) {
         if (__atomic_add_fetch(&g_shrinkRescued, 1, __ATOMIC_RELAXED) <= 20)
@@ -1920,7 +1938,7 @@ static void VKAPI_CALL copyb2i_wrap(VkCommandBuffer cb, VkBuffer src, VkImage ds
             VkBufferImageCopy* r = NULL;
             uint32_t k = tops == 1 ? shrunk_fill_regions(&e, &regions[topAt], &r) : 0;
             shrunk_fill_log(&e, k);
-            if (k) { bc_note_copies(cb, src, dst, k, r); g_copyB2I(cb, src, dst, layout, k, r); }
+            if (k) { bc_note_copies(cb, src, dst, k, r); g_copyB2I(cb, src, dst, layout, k, r); shrunk_fill_first(cb); }
             free(r);
             return;   /* level 0 alone: nothing else to pass on */
         }
@@ -2113,6 +2131,7 @@ static void VKAPI_CALL copyb2i2_wrap(VkCommandBuffer cb, const VkCopyBufferToIma
             if (k) {
                 bc_note_copies2(cb, info->srcBuffer, info->dstImage, k, r2);
                 VkCopyBufferToImageInfo2 copy = *info; copy.regionCount = k; copy.pRegions = r2; g_copyB2I2(cb, &copy);
+                shrunk_fill_first(cb);
             }
             free(r);
             free(r2);
