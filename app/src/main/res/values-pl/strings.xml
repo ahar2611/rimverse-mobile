@@ -633,6 +633,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud utrzymuje takie same zapisy na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
     <string name="pd_sync_ask_gog">Zapisy w chmurze GOG utrzymują takie same zapisy na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
     <string name="pd_sync_ask_yes">Synchronizuj</string>
+    <string name="pd_sync_now">Synchronizuj teraz</string>
+    <string name="pd_sync_running">Synchronizowanie…</string>
+    <string name="pd_sync_meta">Twoje zapisy pozostają takie same na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
     <string name="pd_cloud_gog_pulling">Pobieram twoje najnowsze zapisy z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d zapis wysłany do Steam Cloud</item>

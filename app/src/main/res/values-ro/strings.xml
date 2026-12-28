@@ -632,6 +632,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud îți ține salvările la fel pe PC și pe acest telefon. Dacă o salvare s-a schimbat pe ambele, cea mai veche ajunge în Copii de rezervă.</string>
     <string name="pd_sync_ask_gog">Salvările în cloud de la GOG îți țin salvările la fel pe PC și pe acest telefon. Dacă o salvare s-a schimbat pe ambele, cea mai veche ajunge în Copii de rezervă.</string>
     <string name="pd_sync_ask_yes">Sincronizează</string>
+    <string name="pd_sync_now">Sincronizează acum</string>
+    <string name="pd_sync_running">Se sincronizează…</string>
+    <string name="pd_sync_meta">Salvările tale rămân la fel pe PC și pe acest telefon. Dacă o salvare s-a schimbat pe ambele, cea mai veche ajunge în Copii de rezervă.</string>
     <string name="pd_cloud_gog_pulling">Se aduc cele mai noi salvări din GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d salvare trimisă în Steam Cloud</item>

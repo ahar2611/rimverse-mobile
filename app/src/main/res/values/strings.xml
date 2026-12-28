@@ -717,6 +717,9 @@ In the cloud: %2$s
     <string name="pd_sync_ask_steam">Steam Cloud keeps your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
     <string name="pd_sync_ask_gog">GOG\'s cloud saves keep your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
     <string name="pd_sync_ask_yes">Sync saves</string>
+    <string name="pd_sync_now">Sync now</string>
+    <string name="pd_sync_running">Syncing…</string>
+    <string name="pd_sync_meta">Your saves stay the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
     <string name="pd_cloud_gog_pulling">Getting your latest saves from GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d save sent to Steam Cloud</item>

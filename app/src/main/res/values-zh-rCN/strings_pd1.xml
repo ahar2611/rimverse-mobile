@@ -84,6 +84,9 @@
     <string name="pd_sync_ask_steam">Steam 云会让电脑和这部手机上的存档保持一致。如果同一个存档在两边都有改动，较旧的会放进备份。</string>
     <string name="pd_sync_ask_gog">GOG 云存档会让电脑和这部手机上的存档保持一致。如果同一个存档在两边都有改动，较旧的会放进备份。</string>
     <string name="pd_sync_ask_yes">同步存档</string>
+    <string name="pd_sync_now">立即同步</string>
+    <string name="pd_sync_running">正在同步…</string>
+    <string name="pd_sync_meta">电脑和这部手机上的存档会保持一致。如果同一个存档在两边都有改动，较旧的会放进备份。</string>
     <string name="pd_cloud_gog_pulling">正在从 GOG 获取最新存档…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">已将 %d 个存档上传到 Steam 云</item>

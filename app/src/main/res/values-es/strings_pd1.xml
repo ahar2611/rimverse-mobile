@@ -85,6 +85,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud mantiene tus partidas iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
     <string name="pd_sync_ask_gog">Las partidas en la nube de GOG mantienen tus partidas iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
     <string name="pd_sync_ask_yes">Sincronizar</string>
+    <string name="pd_sync_now">Sincronizar ahora</string>
+    <string name="pd_sync_running">Sincronizando…</string>
+    <string name="pd_sync_meta">Tus partidas se mantienen iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
     <string name="pd_cloud_gog_pulling">Trayendo tus últimas partidas de GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d partida enviada a Steam Cloud</item>

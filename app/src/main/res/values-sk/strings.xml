@@ -633,6 +633,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud udržiava uložené hry rovnaké na PC aj v tomto telefóne. Ak sa uložená hra zmenila na oboch, staršia pôjde do Záloh.</string>
     <string name="pd_sync_ask_gog">Cloudové ukladanie GOG udržiava uložené hry rovnaké na PC aj v tomto telefóne. Ak sa uložená hra zmenila na oboch, staršia pôjde do Záloh.</string>
     <string name="pd_sync_ask_yes">Synchronizovať</string>
+    <string name="pd_sync_now">Synchronizovať teraz</string>
+    <string name="pd_sync_running">Synchronizuje sa…</string>
+    <string name="pd_sync_meta">Uložené hry zostávajú rovnaké na PC aj v tomto telefóne. Ak sa uložená hra zmenila na oboch, staršia pôjde do Záloh.</string>
     <string name="pd_cloud_gog_pulling">Sťahujeme tvoje najnovšie uložené hry z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odoslaná do Steam Cloud</item>
