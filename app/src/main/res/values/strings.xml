@@ -812,6 +812,7 @@ In the cloud: %2$s
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
     <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
+    <string name="pd_source_url" translatable="false">https://github.com/ahar2611/rimverse-mobile</string>
     <string name="pd_rp_privacy">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
@@ -1187,6 +1188,17 @@ In the cloud: %2$s
     <string name="pd_w_meta">Sign in to bring your game, expansions and saves.</string>
     <string name="pd_w_scan_title">Scan with Steam</string>
     <string name="pd_w_scan_meta">From the Steam app on another device</string>
+    <string name="pd_w_scan_how">On another device, open the Steam app, tap the shield and scan this code.</string>
+    <string name="pd_w_safe">Your password goes straight to Steam and is never saved.</string>
+    <string name="pd_safe_title">Is this safe?</string>
+    <string name="pd_safe_pass_title">Your password is never saved</string>
+    <string name="pd_safe_pass">It goes straight to Steam, encrypted. Nobody else gets it.</string>
+    <string name="pd_safe_kept_title">What stays on this phone</string>
+    <string name="pd_safe_kept">Your Steam account name and Steam\'s sign-in token. The token is encrypted. Signing out deletes both.</string>
+    <string name="pd_safe_code_title">Anyone can check it</string>
+    <string name="pd_safe_code">The source code of this sign-in is public on GitHub.</string>
+    <string name="pd_safe_scan">Virus scan of this version</string>
+    <string name="pd_safe_source">Source code</string>
     <string name="pd_w_continue">Continue with Steam</string>
     <string name="pd_w_other">Other ways to sign in</string>
     <string name="pd_w_account">Steam account name</string>
