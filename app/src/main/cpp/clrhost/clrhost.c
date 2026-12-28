@@ -18,6 +18,7 @@
 #include <unistd.h>
 
 #include "../memfile/rd_memfile.h"
+#include "clrwatch.h"
 
 #define TAG "RimDroid/clr"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -847,6 +848,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
     g_keep_profile = (int (*)(int))dlsym(lib, "rimverse_pgo_keep");
+    rd_watch_set_names((rd_watch_library_fn)dlsym(lib, "rimverse_code_library"));
 
     void* host = NULL;
     unsigned int domain = 0;
