@@ -183,6 +183,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (a != null) com.rimdroid.premium.StartMark.loadFailed(a.getApplicationContext(), error);
     }
 
+    /** The mod could not get this screen of the game drawn (rd_clr_set_ui_fault). A test game of "Find the mod" tells nothing. */
+    @SuppressWarnings("unused")
+    static void onUiFault(String screen) {
+        ClrActivity a = current;
+        if (a != null && !a.getIntent().getBooleanExtra(EXTRA_SEARCH, false))
+            com.rimdroid.premium.UiFault.set(a.getApplicationContext(), screen);
+    }
+
     private void share(String path, String text) {
         try {
             Intent send = new Intent(Intent.ACTION_SEND);
