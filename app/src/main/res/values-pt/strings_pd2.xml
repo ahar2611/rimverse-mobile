@@ -171,17 +171,6 @@
     <string name="pd_w_meta">Entre para trazer seu jogo, expansões e jogos salvos.</string>
     <string name="pd_w_scan_title">Escanear com a Steam</string>
     <string name="pd_w_scan_meta">Pelo app da Steam em outro aparelho</string>
-    <string name="pd_w_scan_how">Em outro aparelho, abra o app da Steam, toque no escudo e escaneie este código.</string>
-    <string name="pd_w_safe">Sua senha vai direto para a Steam e nunca é salva.</string>
-    <string name="pd_safe_title">Isso é seguro?</string>
-    <string name="pd_safe_pass_title">Sua senha nunca é salva</string>
-    <string name="pd_safe_pass">Ela vai direto para a Steam, criptografada. Ninguém mais a recebe.</string>
-    <string name="pd_safe_kept_title">O que fica neste celular</string>
-    <string name="pd_safe_kept">O nome da sua conta Steam e o token de login da Steam. O token é criptografado. Sair apaga os dois.</string>
-    <string name="pd_safe_code_title">Qualquer pessoa pode conferir</string>
-    <string name="pd_safe_code">O código do login é público no GitHub.</string>
-    <string name="pd_safe_scan">Verificação de vírus desta versão</string>
-    <string name="pd_safe_source">Código-fonte</string>
     <string name="pd_w_continue">Continuar com a Steam</string>
     <string name="pd_w_other">Outras formas de entrar</string>
     <string name="pd_w_account">Nome da conta Steam</string>
@@ -348,7 +337,6 @@
     <string name="pd_wb_phone_any">Qualquer</string>
     <string name="pd_wb_phone_works">Funciona no celular</string>
     <string name="pd_wb_phone_untested">Ainda não testado</string>
-    <string name="pd_wb_phone_no_broken">Esconder quebrados</string>
     <string name="pd_wb_hide_mine">Esconder os que já tenho</string>
     <string name="pd_wb_reset">Redefinir</string>
     <string name="pd_wb_apply">Ver resultados</string>

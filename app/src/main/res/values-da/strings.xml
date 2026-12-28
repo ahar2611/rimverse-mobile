@@ -1093,17 +1093,6 @@
     <string name="pd_w_meta">Log ind for at tage dit spil, dine udvidelser og gemte spil med.</string>
     <string name="pd_w_scan_title">Scan med Steam</string>
     <string name="pd_w_scan_meta">Fra Steam-appen på en anden enhed</string>
-    <string name="pd_w_scan_how">Åbn Steam-appen på en anden enhed, tryk på skjoldet, og scan denne kode.</string>
-    <string name="pd_w_safe">Din adgangskode går direkte til Steam og bliver aldrig gemt.</string>
-    <string name="pd_safe_title">Er det sikkert?</string>
-    <string name="pd_safe_pass_title">Din adgangskode bliver aldrig gemt</string>
-    <string name="pd_safe_pass">Den går direkte til Steam, krypteret. Ingen andre får den.</string>
-    <string name="pd_safe_kept_title">Det, der bliver på telefonen</string>
-    <string name="pd_safe_kept">Dit Steam-kontonavn og Steams login-token. Tokenet er krypteret. Når du logger ud, slettes begge dele.</string>
-    <string name="pd_safe_code_title">Alle kan tjekke det</string>
-    <string name="pd_safe_code">Koden til login er offentlig på GitHub.</string>
-    <string name="pd_safe_scan">Virusscanning af denne version</string>
-    <string name="pd_safe_source">Kildekode</string>
     <string name="pd_w_continue">Fortsæt med Steam</string>
     <string name="pd_w_other">Andre måder at logge ind på</string>
     <string name="pd_w_account">Steam-kontonavn</string>
@@ -1270,7 +1259,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Virker på telefoner</string>
     <string name="pd_wb_phone_untested">Ikke testet endnu</string>
-    <string name="pd_wb_phone_no_broken">Skjul defekte</string>
     <string name="pd_wb_hide_mine">Skjul mods, jeg har</string>
     <string name="pd_wb_reset">Nulstil</string>
     <string name="pd_wb_apply">Vis resultater</string>
@@ -1497,11 +1485,12 @@
         <item quantity="one">%1$d mod tilføjet og slået til</item>
         <item quantity="other">%1$d mods tilføjet og slået til</item>
     </plurals>
-    <string name="pd_votes_works">Virker på telefon · %1$d</string>
     <string name="pd_votes_works_checked">Virker på telefon</string>
     <string name="pd_votes_updated_since">Opdateret siden testen</string>
-    <string name="pd_votes_slow">Langsom på telefon</string>
-    <string name="pd_votes_broken">Defekt på telefon</string>
+    <string name="pd_lw_tell">Ser forkert ud på min telefon</string>
+    <string name="pd_lw_back">Fortryd: ser forkert ud</string>
+    <string name="pd_lw_thanks">Tak! Vi kigger på dette mod.</string>
+    <string name="pd_lw_taken_back">Trukket tilbage.</string>
     <string name="pd_rp_title">Rapportér et problem</string>
     <string name="pd_rp_what">Hvad skete der?</string>
     <string name="pd_rp_steps">Hvordan kan vi få det til at ske? (valgfrit)</string>

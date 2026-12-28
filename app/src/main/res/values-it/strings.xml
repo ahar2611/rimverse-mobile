@@ -1093,17 +1093,6 @@
     <string name="pd_w_meta">Accedi per portare il tuo gioco, le espansioni e i salvataggi.</string>
     <string name="pd_w_scan_title">Scansiona con Steam</string>
     <string name="pd_w_scan_meta">Dall\'app Steam su un altro dispositivo</string>
-    <string name="pd_w_scan_how">Su un altro dispositivo, apri l\'app Steam, tocca lo scudo e scansiona questo codice.</string>
-    <string name="pd_w_safe">La tua password va direttamente a Steam e non viene mai salvata.</string>
-    <string name="pd_safe_title">È sicuro?</string>
-    <string name="pd_safe_pass_title">La tua password non viene mai salvata</string>
-    <string name="pd_safe_pass">Va direttamente a Steam, cifrata. Nessun altro la riceve.</string>
-    <string name="pd_safe_kept_title">Cosa resta su questo telefono</string>
-    <string name="pd_safe_kept">Il nome del tuo account Steam e il token di accesso di Steam. Il token è cifrato. Uscendo vengono cancellati entrambi.</string>
-    <string name="pd_safe_code_title">Chiunque può controllare</string>
-    <string name="pd_safe_code">Il codice dell\'accesso è pubblico su GitHub.</string>
-    <string name="pd_safe_scan">Scansione antivirus di questa versione</string>
-    <string name="pd_safe_source">Codice sorgente</string>
     <string name="pd_w_continue">Continua con Steam</string>
     <string name="pd_w_other">Altri modi per accedere</string>
     <string name="pd_w_account">Nome dell\'account Steam</string>
@@ -1270,7 +1259,6 @@
     <string name="pd_wb_phone_any">Qualsiasi</string>
     <string name="pd_wb_phone_works">Funziona sui telefoni</string>
     <string name="pd_wb_phone_untested">Non ancora testata</string>
-    <string name="pd_wb_phone_no_broken">Nascondi quelle rotte</string>
     <string name="pd_wb_hide_mine">Nascondi le mod che ho</string>
     <string name="pd_wb_reset">Reimposta</string>
     <string name="pd_wb_apply">Mostra i risultati</string>
@@ -1497,11 +1485,12 @@
         <item quantity="one">%1$d mod aggiunta e attivata</item>
         <item quantity="other">%1$d mod aggiunte e attivate</item>
     </plurals>
-    <string name="pd_votes_works">Funziona sul telefono · %1$d</string>
     <string name="pd_votes_works_checked">Funziona sul telefono</string>
     <string name="pd_votes_updated_since">Aggiornata dopo il test</string>
-    <string name="pd_votes_slow">Lenta sul telefono</string>
-    <string name="pd_votes_broken">Non funziona sul telefono</string>
+    <string name="pd_lw_tell">Si vede male sul mio telefono</string>
+    <string name="pd_lw_back">Annulla: si vede male</string>
+    <string name="pd_lw_thanks">Grazie! Controlleremo questa mod.</string>
+    <string name="pd_lw_taken_back">Ritirato.</string>
     <string name="pd_rp_title">Segnala un problema</string>
     <string name="pd_rp_what">Cos\'è successo?</string>
     <string name="pd_rp_steps">Come possiamo riprodurlo? (facoltativo)</string>

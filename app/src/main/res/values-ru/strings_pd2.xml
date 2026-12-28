@@ -189,17 +189,6 @@
     <string name="pd_w_meta">Войди, чтобы перенести игру, дополнения и сохранения.</string>
     <string name="pd_w_scan_title">Сканировать в Steam</string>
     <string name="pd_w_scan_meta">Из приложения Steam на другом устройстве</string>
-    <string name="pd_w_scan_how">На другом устройстве открой приложение Steam, нажми на щит и отсканируй этот код.</string>
-    <string name="pd_w_safe">Пароль уходит сразу в Steam и никогда не сохраняется.</string>
-    <string name="pd_safe_title">Это безопасно?</string>
-    <string name="pd_safe_pass_title">Пароль никогда не сохраняется</string>
-    <string name="pd_safe_pass">Он уходит сразу в Steam в зашифрованном виде. Больше его никто не получает.</string>
-    <string name="pd_safe_kept_title">Что остаётся на телефоне</string>
-    <string name="pd_safe_kept">Имя аккаунта Steam и токен входа Steam. Токен зашифрован. При выходе удаляется и то и другое.</string>
-    <string name="pd_safe_code_title">Проверить может каждый</string>
-    <string name="pd_safe_code">Код входа открыт на GitHub.</string>
-    <string name="pd_safe_scan">Проверка этой версии на вирусы</string>
-    <string name="pd_safe_source">Исходный код</string>
     <string name="pd_w_continue">Войти через Steam</string>
     <string name="pd_w_other">Другие способы входа</string>
     <string name="pd_w_account">Имя аккаунта Steam</string>
@@ -366,7 +355,6 @@
     <string name="pd_wb_phone_any">Любые</string>
     <string name="pd_wb_phone_works">Работает на телефонах</string>
     <string name="pd_wb_phone_untested">Ещё не проверено</string>
-    <string name="pd_wb_phone_no_broken">Скрыть сломанные</string>
     <string name="pd_wb_hide_mine">Скрыть мои моды</string>
     <string name="pd_wb_reset">Сбросить</string>
     <string name="pd_wb_apply">Показать результаты</string>

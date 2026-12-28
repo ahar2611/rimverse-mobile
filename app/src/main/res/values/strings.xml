@@ -812,7 +812,6 @@ In the cloud: %2$s
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
     <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
-    <string name="pd_source_url" translatable="false">https://github.com/ahar2611/rimverse-mobile</string>
     <string name="pd_rp_privacy">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
@@ -1188,17 +1187,6 @@ In the cloud: %2$s
     <string name="pd_w_meta">Sign in to bring your game, expansions and saves.</string>
     <string name="pd_w_scan_title">Scan with Steam</string>
     <string name="pd_w_scan_meta">From the Steam app on another device</string>
-    <string name="pd_w_scan_how">On another device, open the Steam app, tap the shield and scan this code.</string>
-    <string name="pd_w_safe">Your password goes straight to Steam and is never saved.</string>
-    <string name="pd_safe_title">Is this safe?</string>
-    <string name="pd_safe_pass_title">Your password is never saved</string>
-    <string name="pd_safe_pass">It goes straight to Steam, encrypted. Nobody else gets it.</string>
-    <string name="pd_safe_kept_title">What stays on this phone</string>
-    <string name="pd_safe_kept">Your Steam account name and Steam\'s sign-in token. The token is encrypted. Signing out deletes both.</string>
-    <string name="pd_safe_code_title">Anyone can check it</string>
-    <string name="pd_safe_code">The code of the sign-in is public on GitHub.</string>
-    <string name="pd_safe_scan">Virus scan of this version</string>
-    <string name="pd_safe_source">Source code</string>
     <string name="pd_w_continue">Continue with Steam</string>
     <string name="pd_w_other">Other ways to sign in</string>
     <string name="pd_w_account">Steam account name</string>
@@ -1371,7 +1359,6 @@ In the cloud: %2$s
     <string name="pd_wb_phone_any">Any</string>
     <string name="pd_wb_phone_works">Works on phones</string>
     <string name="pd_wb_phone_untested">Not tested yet</string>
-    <string name="pd_wb_phone_no_broken">Hide broken</string>
     <string name="pd_wb_hide_mine">Hide mods I have</string>
     <string name="pd_wb_reset">Reset</string>
     <string name="pd_wb_apply">Show results</string>
@@ -1605,13 +1592,15 @@ In the cloud: %2$s
         <item quantity="one">%1$d mod added and switched on</item>
         <item quantity="other">%1$d mods added and switched on</item>
     </plurals>
-    <string name="pd_votes_works">Works on phone · %1$d</string>
-    <!-- A mod we checked ourselves, no player votes yet: the same badge without a count. -->
+    <!-- A mod we checked ourselves, or that players' games ran with without trouble. -->
     <string name="pd_votes_works_checked">Works on phone</string>
-    <!-- A mod we checked, updated on the Workshop since that check (no player votes yet). -->
+    <!-- A mod we checked, updated on the Workshop since that check. -->
     <string name="pd_votes_updated_since">Updated since tested</string>
-    <string name="pd_votes_slow">Slow on phone</string>
-    <string name="pd_votes_broken">Broken on phone</string>
+    <!-- A small button on a mod's page: it runs, but for example a window of it is broken. "back" undoes it. -->
+    <string name="pd_lw_tell">Looks wrong on my phone</string>
+    <string name="pd_lw_back">Undo: looks wrong</string>
+    <string name="pd_lw_thanks">Thanks! We\'ll check this mod.</string>
+    <string name="pd_lw_taken_back">Taken back.</string>
     <string name="pd_rp_title">Report a problem</string>
     <string name="pd_rp_what">What happened?</string>
     <string name="pd_rp_steps">How can we make it happen? (optional)</string>

@@ -219,11 +219,12 @@
         <item quantity="many">%1$d модов добавлены и включены</item>
         <item quantity="other">%1$d мода добавлены и включены</item>
     </plurals>
-    <string name="pd_votes_works">Работает на телефоне · %1$d</string>
     <string name="pd_votes_works_checked">Работает на телефоне</string>
     <string name="pd_votes_updated_since">Обновлён после проверки</string>
-    <string name="pd_votes_slow">Тормозит на телефоне</string>
-    <string name="pd_votes_broken">Не работает на телефоне</string>
+    <string name="pd_lw_tell">На моём телефоне выглядит неправильно</string>
+    <string name="pd_lw_back">Отменить: выглядит неправильно</string>
+    <string name="pd_lw_thanks">Спасибо! Мы проверим этот мод.</string>
+    <string name="pd_lw_taken_back">Отменено.</string>
     <string name="pd_rp_title">Сообщить о проблеме</string>
     <string name="pd_rp_what">Что случилось?</string>
     <string name="pd_rp_steps">Как это повторить? (необязательно)</string>
