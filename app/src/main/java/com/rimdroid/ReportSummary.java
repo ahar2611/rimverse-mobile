@@ -317,7 +317,7 @@ public final class ReportSummary {
 
     private static String exitLine(ApplicationExitInfo e) {
         switch (e.getReason()) {
-            case ApplicationExitInfo.REASON_EXIT_SELF: return "exit " + e.getStatus() + " (normal)";
+            case ApplicationExitInfo.REASON_EXIT_SELF: return "exit " + e.getStatus() + (e.getStatus() == 0 ? " (normal)" : " (an error)");
             case ApplicationExitInfo.REASON_LOW_MEMORY: return "LOW MEMORY kill";
             case ApplicationExitInfo.REASON_ANR: return "ANR (hang)";
             case ApplicationExitInfo.REASON_CRASH: return "Java crash";
