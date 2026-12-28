@@ -35,7 +35,7 @@ public final class CloudSync {
     private static final String TAG = "RimDroid/CloudSync";
     private static final int APP_ID = SteamDownloadSpike.RIMWORLD_APP_ID;
     static final String KEY_ON = "pd_cloud_sync", KEY_GOG = "pd_cloud_sync_gog";
-    private static final String KEY_LAST = "pd_cloud_last_";
+    private static final String KEY_LAST = "pd_cloud_last_", KEY_LAST_OF = "pd_cloud_last_of_";
 
     /** What one pull or push did. */
     static final class Result {
@@ -150,6 +150,15 @@ public final class CloudSync {
         return gi == null ? 0 : prefs().getLong(KEY_LAST + gi.getName(), 0);
     }
 
+    /** The same for one cloud. Up to beta 6 there was only Steam's, and one time for all. */
+    static long lastSync(GameInstance gi, SaveSyncAsk.Cloud cloud) {
+        if (gi == null) return 0;
+        long at = prefs().getLong(keyLast(gi, cloud), 0);
+        return at == 0 && cloud == SaveSyncAsk.Cloud.STEAM && !prefs().contains(keyLast(gi, SaveSyncAsk.Cloud.GOG)) ? lastSync(gi) : at;
+    }
+
+    private static String keyLast(GameInstance gi, SaveSyncAsk.Cloud cloud) { return KEY_LAST_OF + cloud + "_" + gi.getName(); }
+
     private static SharedPreferences prefs() {
         return LauncherPreferences.requireSingleton().getSharedPrefs();
     }
@@ -192,7 +201,7 @@ public final class CloudSync {
                 r.ran = false;
                 s.push(r);
             }
-            if (r.ran) stamp(gi);
+            if (r.ran) stamp(gi, SaveSyncAsk.Cloud.GOG);
         } catch (GogAuth.SignedOut e) {
             r.gogRejected = true;
         } catch (Throwable t) {
@@ -244,7 +253,7 @@ public final class CloudSync {
             r.pulled = spike.pulled();
             r.ran = true;
             // Saves that did not come down stay as they are on both sides, and the time of the last sync too.
-            if (r.pulled.whole()) stamp(gi);
+            if (r.pulled.whole()) stamp(gi, SaveSyncAsk.Cloud.STEAM);
             else Log.w(TAG, "pull: not every save came down; the rest waits for the next sync");
             Log.i(TAG, "pull: " + r.moved + " save(s) from the cloud into " + gi.getName());
         } catch (Throwable t) {
@@ -319,7 +328,7 @@ public final class CloudSync {
             if (!ok.get()) return r;
             r.moved = sent.get();
             r.ran = true;
-            if (pulled.whole()) stamp(gi);
+            if (pulled.whole()) stamp(gi, SaveSyncAsk.Cloud.STEAM);
             Log.i(TAG, "push: " + r.moved + " save(s) from " + gi.getName() + " to the cloud");
         } catch (Throwable t) {
             Log.w(TAG, "push skipped", t);
@@ -397,8 +406,9 @@ public final class CloudSync {
         return r;
     }
 
-    private static void stamp(GameInstance gi) {
-        prefs().edit().putLong(KEY_LAST + gi.getName(), System.currentTimeMillis()).apply();
+    private static void stamp(GameInstance gi, SaveSyncAsk.Cloud cloud) {
+        long now = System.currentTimeMillis();
+        prefs().edit().putLong(KEY_LAST + gi.getName(), now).putLong(keyLast(gi, cloud), now).apply();
     }
 
     /** Done messages that mean Steam answered and the job finished (see SteamCloudSpike). */

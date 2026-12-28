@@ -829,6 +829,13 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), r -> {
                 Runnable then = afterGog;
                 afterGog = null;
+                if (r.getResultCode() == GogActivity.NO_GAME) {
+                    new Sheet(this, getString(R.string.pd_gog_none_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
+                            .message(getString(R.string.pd_gog_none_meta))
+                            .cancelLabel(getString(R.string.pd_crash_not_now))
+                            .confirm(getString(R.string.pd_gog_other_account), false, () -> openGogSignIn(then))
+                            .show();
+                }
                 if (r.getResultCode() != RESULT_OK) return;
                 say(getString(R.string.gog_login_ok), Haptics.SUCCESS);
                 showPage(page);
@@ -838,12 +845,15 @@ public class PremiumActivity extends AppCompatActivity {
                 }, "rd-gog-newest").start();
             });
 
+    /** Sign in only (the game is already here): for saves in step with Steam Cloud, and hours in Steam. */
+    void openSteamSignIn() { startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_SIGN_IN, true)); }
+
     void openGogSignIn() { openGogSignIn(null); }
 
     /** {@code then} goes on once they are signed in. */
     void openGogSignIn(Runnable then) {
         afterGog = then;
-        gogPage.launch(new Intent(this, GogActivity.class));
+        gogPage.launch(new Intent(this, GogActivity.class).putExtra(GogActivity.EXTRA_LOOK, true));
     }
 
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */

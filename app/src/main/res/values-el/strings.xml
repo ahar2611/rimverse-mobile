@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Το Steam Cloud κρατά τις αποθηκεύσεις σου ίδιες στο PC και σε αυτό το κινητό. Αν μια αποθήκευση άλλαξε και στα δύο, η παλιότερη πάει στα Αντίγραφα ασφαλείας.</string>
     <string name="pd_sync_ask_gog">Οι αποθηκεύσεις cloud του GOG κρατούν τις αποθηκεύσεις σου ίδιες στο PC και σε αυτό το κινητό. Αν μια αποθήκευση άλλαξε και στα δύο, η παλιότερη πάει στα Αντίγραφα ασφαλείας.</string>
     <string name="pd_sync_ask_yes">Συγχρονισμός</string>
+    <string name="pd_sync_now">Συγχρονισμός τώρα</string>
+    <string name="pd_sync_running">Γίνεται συγχρονισμός…</string>
+    <string name="pd_sync_meta">Οι αποθηκεύσεις σου μένουν ίδιες στο PC και σε αυτό το κινητό. Αν μια αποθήκευση άλλαξε και στα δύο, η παλιότερη πάει στα Αντίγραφα ασφαλείας.</string>
     <string name="pd_cloud_gog_pulling">Λήψη των τελευταίων αποθηκεύσεών σου από το GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d αποθήκευση στάλθηκε στο Steam Cloud</item>

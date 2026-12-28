@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud holder dine gemte spil ens på din pc og denne telefon. Hvis et gemt spil er ændret begge steder, kommer det ældste i Sikkerhedskopier.</string>
     <string name="pd_sync_ask_gog">GOG\'s gemte spil i skyen holder dine gemte spil ens på din pc og denne telefon. Hvis et gemt spil er ændret begge steder, kommer det ældste i Sikkerhedskopier.</string>
     <string name="pd_sync_ask_yes">Synkroniser</string>
+    <string name="pd_sync_now">Synkroniser nu</string>
+    <string name="pd_sync_running">Synkroniserer…</string>
+    <string name="pd_sync_meta">Dine gemte spil holdes ens på din pc og denne telefon. Hvis et gemt spil er ændret begge steder, kommer det ældste i Sikkerhedskopier.</string>
     <string name="pd_cloud_gog_pulling">Henter dine nyeste gemte spil fra GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d gemt spil sendt til Steam Cloud</item>

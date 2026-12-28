@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud håller dina sparfiler likadana på datorn och den här telefonen. Om en sparfil har ändrats på båda hamnar den äldre i Säkerhetskopior.</string>
     <string name="pd_sync_ask_gog">GOG:s molnsparningar håller dina sparfiler likadana på datorn och den här telefonen. Om en sparfil har ändrats på båda hamnar den äldre i Säkerhetskopior.</string>
     <string name="pd_sync_ask_yes">Synka</string>
+    <string name="pd_sync_now">Synka nu</string>
+    <string name="pd_sync_running">Synkar…</string>
+    <string name="pd_sync_meta">Dina sparfiler hålls likadana på datorn och den här telefonen. Om en sparfil har ändrats på båda hamnar den äldre i Säkerhetskopior.</string>
     <string name="pd_cloud_gog_pulling">Hämtar dina senaste sparfiler från GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d sparfil skickad till Steam Cloud</item>
