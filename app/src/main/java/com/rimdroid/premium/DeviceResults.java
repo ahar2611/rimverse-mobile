@@ -377,7 +377,8 @@ public final class DeviceResults {
                     Map<String, ModList.Mod> byId = ModList.byId(ModList.installed(dir));
                     int mods = 0;
                     JsonArray dlc = new JsonArray();
-                    for (String pid : ModList.loadedOrder(ModList.activeOrder(dir), byId)) {
+                    List<String> ran = CrashWatch.ranWith(gi);   // not what the player picked for the next start
+                    for (String pid : ModList.loadedOrder(ran != null ? ran : ModList.activeOrder(dir), byId)) {
                         ModList.Mod m = byId.get(pid);
                         if (m != null && m.official) {
                             if (!ModList.CORE.equals(pid)) dlc.add(m.name != null && !m.name.isEmpty() ? m.name : pid);
