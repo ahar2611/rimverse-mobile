@@ -43,6 +43,8 @@ public final class TestRun {
         /** From now on: how long Android's main thread was held at the longest, in ms. */
         default void watchMain() { }
         default long longestHold() { return -1; }
+        /** The game's picture as it is drawn, before the phone stretches it over the screen. */
+        default void picture(File to) { }
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
@@ -54,10 +56,15 @@ public final class TestRun {
     private static final float[] OPENS_AT = { WORLD, WORLD, BUILD, WORLD, WORLD, BUILD };
     private static final int[] OPENS_FOR = { 20, 10, 8, 10, 10, 8 };
     private static final int BACK = 20;              // seconds in the game again before the run is over
+    private static final int WARMTH = 20;            // seconds between two lines about how warm the phone is
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
 
     private final File out;
     private final PowerManager power;
+    private final Context app;
+    private final boolean pictures;                  // RIMVERSE_TEST_PICTURE: one of the colony, one from far out, one with Build open
+    private String pictured = "";
+    private int warmthAt = -WARMTH;
     private final int seconds, limit, away, awayMb;
     private final boolean opens, far;
     private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
@@ -74,9 +81,11 @@ public final class TestRun {
     private boolean holds;                           // RIMVERSE_TEST_HOLD: .NET stands still once a minute, and a finger has to reach the game each second anyway
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
-    private TestRun(Context c, int seconds, int limit, int away, int awayMb, boolean opens, boolean far) {
-        this.opens = opens;
-        this.far = far;
+    private TestRun(Context c, int seconds, int limit, int away, int awayMb, String env) {
+        app = c;
+        opens = opens(env);
+        far = far(env);
+        pictures = has(env, "RIMVERSE_TEST_PICTURE=1");
         this.seconds = seconds;
         this.limit = limit;
         this.away = away;
@@ -97,7 +106,7 @@ public final class TestRun {
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
         if (s <= 0) return null;
         String env = i.getStringExtra(EXTRA_ENV);
-        TestRun t = new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900), i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), opens(env), far(env));
+        TestRun t = new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900), i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), env);
         t.holds = env != null && env.contains("RIMVERSE_TEST_HOLD=");
         return t;
     }
@@ -109,6 +118,13 @@ public final class TestRun {
     }
 
     static boolean opens(String env) { return has(env, "RIMVERSE_TEST_OPEN=1"); }
+
+    /** What a word like NAME=85 says, the last one if there are more. Null without it. */
+    static String word(String env, String name) {
+        String found = null;
+        if (env != null) for (String w : env.trim().split("\\s+")) if (w.startsWith(name + "=")) found = w.substring(name.length() + 1);
+        return found;
+    }
 
     static boolean far(String env) { return has(env, "RIMVERSE_TEST_FAR=1"); }
 
@@ -195,6 +211,8 @@ public final class TestRun {
         lastFrames = frames;
         lastStutters = stutters;
         lastNs = now;
+        if (pictures && colonyAt >= 0 && leftAt < 0) picture(sec, hands);
+        warmth(sec);
         boolean played = colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds + (opens ? opensFor() : 0);
         if (played && away > 0 && leftAt < 0 && sec < limit) {
             leftAt = sec;
@@ -260,6 +278,28 @@ public final class TestRun {
             Log.i(TAG, "tap after coming back, the speed is " + speed);
             hands.tapSpeed(tapFrom == 1 ? 3 : 1);
         }
+    }
+
+    /** One of each kind, in a second whose numbers don't matter or at a part's very end. */
+    private void picture(int sec, Hands hands) {
+        String what = opened > 0 ? (OPENS[opened - 1].equals("build") && sec >= openAt + 5 ? "build" : "")
+                : sec >= colonyAt + SETTLE + seconds - 2 ? "far" : sec >= colonyAt + SETTLE - 3 && sec < colonyAt + SETTLE ? "map" : "";
+        if (what.isEmpty() || pictured.contains(what)) return;
+        pictured += what + " ";
+        hands.picture(new File(pictureDir(app), what + ".png"));
+    }
+
+    static File pictureDir(Context c) { return new File(c.getFilesDir(), "test-run/pictures"); }
+
+    /** The battery's own warmth, and how near Android is to slowing the phone down (1 = it does). */
+    private void warmth(int sec) {
+        if (sec - warmthAt < WARMTH) return;
+        warmthAt = sec;
+        Intent b = app.registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        float near = Float.NaN;
+        try { if (power != null) near = power.getThermalHeadroom(0); } catch (RuntimeException ignored) { }
+        said(String.format(Locale.ROOT, "warmth: battery %.1f C, %.2f of the way to slowing down",
+                b == null ? 0f : b.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) / 10f, near));
     }
 
     private void said(String what) {
