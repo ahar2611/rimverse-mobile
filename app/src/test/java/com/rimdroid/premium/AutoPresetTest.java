@@ -151,4 +151,32 @@ public class AutoPresetTest {
         slow.crashed = true;
         assertEquals("a crash still does", LIST, mid(UP, slow));
     }
+
+    @Test public void automaticsFinerPictureGoesBeforeThePreset() {
+        AutoPreset.Game g = game("Balanced", 10, 40, 8);
+        assertFalse("not drawn finer", AutoPreset.tooFine(g));
+        g.finer = true;
+        assertTrue(AutoPreset.tooFine(g));
+        g.preset = "Smooth";   // picked by the player: the size is still ours
+        assertTrue(AutoPreset.tooFine(g));
+        g.preset = "Battery";  // 30 fps is what it should be
+        assertFalse(AutoPreset.tooFine(g));
+        g.hotPercent = 40;     // eased off for heat most of the time
+        assertTrue(AutoPreset.tooFine(g));
+        g.crashed = true;
+        assertFalse("says nothing about the size", AutoPreset.tooFine(g));
+
+        AutoPreset.Game fine = game("Balanced", 10, 58, 5), brief = game("Balanced", 4, 20, 20), unknown = game("Balanced", 10, -1, -1);
+        fine.finer = brief.finer = unknown.finer = true;
+        assertFalse(AutoPreset.tooFine(fine));
+        assertFalse(AutoPreset.tooFine(brief));
+        assertFalse(AutoPreset.tooFine(unknown));
+    }
+
+    @Test public void theFinerPictureIsTriedAgainAfterAWhile() {
+        assertFalse("never given up", AutoPreset.coarser(0, NOW));
+        assertTrue(AutoPreset.coarser(NOW - AutoPreset.WAIT_MS + 1, NOW));
+        assertFalse(AutoPreset.coarser(NOW - AutoPreset.WAIT_MS, NOW));
+        assertFalse("the phone's clock was set back", AutoPreset.coarser(NOW + 1, NOW));
+    }
 }
