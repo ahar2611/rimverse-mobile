@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Oyununu, genişletmelerini ve kayıtlarını getirmek için giriş yap.</string>
     <string name="pd_w_scan_title">Steam ile tara</string>
     <string name="pd_w_scan_meta">Başka bir cihazdaki Steam uygulamasından</string>
+    <string name="pd_w_scan_how">Başka bir cihazda Steam uygulamasını aç, kalkana dokun ve bu kodu tara.</string>
+    <string name="pd_w_safe">Şifren doğrudan Steam\'e gider ve asla kaydedilmez.</string>
+    <string name="pd_safe_title">Bu güvenli mi?</string>
+    <string name="pd_safe_pass_title">Şifren asla kaydedilmez</string>
+    <string name="pd_safe_pass">Şifrelenmiş olarak doğrudan Steam\'e gider. Başka kimse almaz.</string>
+    <string name="pd_safe_kept_title">Bu telefonda ne kalır</string>
+    <string name="pd_safe_kept">Steam hesap adın ve Steam\'in giriş anahtarı. Anahtar şifrelidir. Çıkış yapınca ikisi de silinir.</string>
+    <string name="pd_safe_code_title">Herkes kontrol edebilir</string>
+    <string name="pd_safe_code">Girişin kodu GitHub\'da herkese açık.</string>
+    <string name="pd_safe_scan">Bu sürümün virüs taraması</string>
+    <string name="pd_safe_source">Kaynak kodu</string>
     <string name="pd_w_continue">Steam ile devam et</string>
     <string name="pd_w_other">Diğer giriş yolları</string>
     <string name="pd_w_account">Steam hesap adı</string>

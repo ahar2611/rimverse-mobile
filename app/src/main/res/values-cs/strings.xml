@@ -1141,6 +1141,17 @@
     <string name="pd_w_meta">Přihlas se a přenes si hru, rozšíření a uložené hry.</string>
     <string name="pd_w_scan_title">Naskenovat se Steamem</string>
     <string name="pd_w_scan_meta">Z aplikace Steam na jiném zařízení</string>
+    <string name="pd_w_scan_how">Na jiném zařízení otevři aplikaci Steam, klepni na štít a naskenuj tenhle kód.</string>
+    <string name="pd_w_safe">Tvoje heslo jde přímo na Steam a nikdy se neukládá.</string>
+    <string name="pd_safe_title">Je to bezpečné?</string>
+    <string name="pd_safe_pass_title">Tvoje heslo se nikdy neukládá</string>
+    <string name="pd_safe_pass">Jde přímo na Steam, zašifrované. Nikdo jiný ho nedostane.</string>
+    <string name="pd_safe_kept_title">Co zůstává v tomhle telefonu</string>
+    <string name="pd_safe_kept">Název tvého účtu Steam a přihlašovací token od Steamu. Token je zašifrovaný. Odhlášení smaže obojí.</string>
+    <string name="pd_safe_code_title">Ověřit si to může každý</string>
+    <string name="pd_safe_code">Kód přihlašování je veřejný na GitHubu.</string>
+    <string name="pd_safe_scan">Antivirová kontrola této verze</string>
+    <string name="pd_safe_source">Zdrojový kód</string>
     <string name="pd_w_continue">Pokračovat přes Steam</string>
     <string name="pd_w_other">Jiné způsoby přihlášení</string>
     <string name="pd_w_account">Název účtu Steam</string>

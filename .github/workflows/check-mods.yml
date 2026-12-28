@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "sync-do", script: syncsheet, run: "52311942106", steps: "do", api: "35", mem: "6144" }
-          - { part: "sync-counts", script: syncsheet, run: "52311942106", steps: "counts", api: "35", mem: "6144" }
+          - { part: "signin-way", script: signin, run: "52382836218", steps: "way,turning", api: "35", mem: "6144" }
+          - { part: "signin-looks", script: signin, run: "52382836218", steps: "looks", api: "35", mem: "6144" }
+          - { part: "signin-way13", script: signin, run: "52382836218", steps: "way", api: "33", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
