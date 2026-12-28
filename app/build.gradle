@@ -47,6 +47,7 @@ android {
                 // -Wl,-z,max-page-size=16384 so our libs load on 16 KB-page devices.
                 arguments "-DANDROID_STL=c++_shared",
                           "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                if (testApp) arguments "-DRIMVERSE_TEST_APP=ON"
             }
         }
         ndk {
