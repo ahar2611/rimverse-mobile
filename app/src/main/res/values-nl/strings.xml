@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Log in om je spel, uitbreidingen en opslagen mee te nemen.</string>
     <string name="pd_w_scan_title">Scannen met Steam</string>
     <string name="pd_w_scan_meta">Vanuit de Steam-app op een ander apparaat</string>
+    <string name="pd_w_scan_how">Open de Steam-app op een ander apparaat, tik op het schild en scan deze code.</string>
+    <string name="pd_w_safe">Je wachtwoord gaat rechtstreeks naar Steam en wordt nooit bewaard.</string>
+    <string name="pd_safe_title">Is dit veilig?</string>
+    <string name="pd_safe_pass_title">Je wachtwoord wordt nooit bewaard</string>
+    <string name="pd_safe_pass">Het gaat versleuteld rechtstreeks naar Steam. Niemand anders krijgt het.</string>
+    <string name="pd_safe_kept_title">Wat op deze telefoon blijft</string>
+    <string name="pd_safe_kept">Je Steam-accountnaam en het inlogtoken van Steam. Het token is versleuteld. Uitloggen verwijdert ze allebei.</string>
+    <string name="pd_safe_code_title">Iedereen kan het nakijken</string>
+    <string name="pd_safe_code">De broncode van dit inloggen staat openbaar op GitHub.</string>
+    <string name="pd_safe_scan">Virusscan van deze versie</string>
+    <string name="pd_safe_source">Broncode</string>
     <string name="pd_w_continue">Doorgaan met Steam</string>
     <string name="pd_w_other">Andere manieren om in te loggen</string>
     <string name="pd_w_account">Steam-accountnaam</string>

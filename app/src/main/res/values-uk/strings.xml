@@ -1141,6 +1141,17 @@
     <string name="pd_w_meta">Увійди, щоб перенести гру, доповнення й збереження.</string>
     <string name="pd_w_scan_title">Сканувати через Steam</string>
     <string name="pd_w_scan_meta">Із застосунку Steam на іншому пристрої</string>
+    <string name="pd_w_scan_how">На іншому пристрої відкрий застосунок Steam, торкнися щита й відскануй цей код.</string>
+    <string name="pd_w_safe">Пароль іде одразу до Steam і ніколи не зберігається.</string>
+    <string name="pd_safe_title">Це безпечно?</string>
+    <string name="pd_safe_pass_title">Пароль ніколи не зберігається</string>
+    <string name="pd_safe_pass">Він іде одразу до Steam у зашифрованому вигляді. Більше його ніхто не отримує.</string>
+    <string name="pd_safe_kept_title">Що залишається на телефоні</string>
+    <string name="pd_safe_kept">Ім\'я облікового запису Steam і токен входу Steam. Токен зашифрований. Вихід видаляє і те, і те.</string>
+    <string name="pd_safe_code_title">Перевірити може кожен</string>
+    <string name="pd_safe_code">Вихідний код цього входу відкритий на GitHub.</string>
+    <string name="pd_safe_scan">Перевірка цієї версії на віруси</string>
+    <string name="pd_safe_source">Вихідний код</string>
     <string name="pd_w_continue">Продовжити зі Steam</string>
     <string name="pd_w_other">Інші способи входу</string>
     <string name="pd_w_account">Ім\'я облікового запису Steam</string>

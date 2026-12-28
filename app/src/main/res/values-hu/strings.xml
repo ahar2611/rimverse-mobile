@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Jelentkezz be, és hozd magaddal a játékodat, kiegészítőidet és mentéseidet.</string>
     <string name="pd_w_scan_title">Beolvasás a Steammel</string>
     <string name="pd_w_scan_meta">A Steam alkalmazásból egy másik eszközön</string>
+    <string name="pd_w_scan_how">Egy másik eszközön nyisd meg a Steam alkalmazást, koppints a pajzsra, és olvasd be ezt a kódot.</string>
+    <string name="pd_w_safe">A jelszavad egyenesen a Steamhez megy, és soha nem mentjük el.</string>
+    <string name="pd_safe_title">Biztonságos ez?</string>
+    <string name="pd_safe_pass_title">A jelszavadat soha nem mentjük el</string>
+    <string name="pd_safe_pass">Titkosítva, egyenesen a Steamhez megy. Senki más nem kapja meg.</string>
+    <string name="pd_safe_kept_title">Ami ezen a telefonon marad</string>
+    <string name="pd_safe_kept">A Steam-fiókneved és a Steam bejelentkezési tokenje. A token titkosítva van. A kijelentkezés mindkettőt törli.</string>
+    <string name="pd_safe_code_title">Bárki ellenőrizheti</string>
+    <string name="pd_safe_code">Ennek a bejelentkezésnek a forráskódja nyilvános a GitHubon.</string>
+    <string name="pd_safe_scan">A verzió víruskeresése</string>
+    <string name="pd_safe_source">Forráskód</string>
     <string name="pd_w_continue">Folytatás Steammel</string>
     <string name="pd_w_other">Egyéb bejelentkezési módok</string>
     <string name="pd_w_account">Steam-fióknév</string>
