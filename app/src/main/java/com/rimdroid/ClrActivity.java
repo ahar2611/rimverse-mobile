@@ -678,7 +678,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             }
             ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, to * h), steps == 0 ? 80 : 500 + 40L * steps);
         }
-        @Override public void slide(float right, float up, int ms) {
+        @Override public void slide(float right, float up, int ms, int landsAfter) {
             android.view.View v = getWindow().getDecorView();
             float h = v.getHeight(), x = v.getWidth() / 2f, y = h / 2f;
             long down = android.os.SystemClock.uptimeMillis();
@@ -689,6 +689,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_MOVE, down, x + right * h * part, y - up * h * part), t);
             }
             ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x + right * h, y - up * h), ms);
+            if (landsAfter > 0) ui.postDelayed(() -> slide(0, 0, 600, 0), ms + landsAfter);
         }
         private void touch(int action, long down, float x, float y) {
             android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
