@@ -35,6 +35,9 @@ final class StartSamples {
         clear(dir);
         Files.createDirectories(lists.toPath());
         Os.setenv("DOTNET_PerfMapEnabled", "3", true);
+        // 4 = no lines for .NET's small helper code. It writes them while it holds a lock, and a clean-up that begins in
+        // that moment waits for ever (seen in one of about 15 starts in the cloud game).
+        Os.setenv("DOTNET_PerfMapStubGranularity", "4", true);
         Os.setenv("DOTNET_PerfMapJitDumpPath", lists.getCanonicalPath(), true);
         System.loadLibrary("startwatch");
         new Thread(() -> {
