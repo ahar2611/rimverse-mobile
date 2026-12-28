@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "wrong-page", script: wrong, run: "52395302653", steps: "page;mods", api: "35", mem: "6144" }
-          - { part: "wrong-page13", script: wrong, run: "52395302653", steps: "page;mods", api: "33", mem: "6144" }
+          - { part: "signin-side", script: signin, run: "52398673012", steps: "side", api: "35", mem: "6144" }
+          - { part: "signin-side13", script: signin, run: "52398673012", steps: "side", api: "33", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

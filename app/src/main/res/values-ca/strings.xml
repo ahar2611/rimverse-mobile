@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Inicia sessió per portar el teu joc, les expansions i les partides.</string>
     <string name="pd_w_scan_title">Escaneja amb Steam</string>
     <string name="pd_w_scan_meta">Des de l\'aplicació de Steam en un altre dispositiu</string>
+    <string name="pd_w_scan_how">En un altre dispositiu, obre l\'aplicació de Steam, toca l\'escut i escaneja aquest codi.</string>
+    <string name="pd_w_safe">La teva contrasenya va directament a Steam i no es desa mai.</string>
+    <string name="pd_safe_title">És segur?</string>
+    <string name="pd_safe_pass_title">La teva contrasenya no es desa mai</string>
+    <string name="pd_safe_pass">Va directament a Steam, xifrada. No la rep ningú més.</string>
+    <string name="pd_safe_kept_title">Què queda en aquest telèfon</string>
+    <string name="pd_safe_kept">El nom del teu compte de Steam i el testimoni d\'inici de sessió de Steam. El testimoni està xifrat. En tancar la sessió s\'esborren tots dos.</string>
+    <string name="pd_safe_code_title">Tothom ho pot comprovar</string>
+    <string name="pd_safe_code">El codi font d\'aquest inici de sessió és públic a GitHub.</string>
+    <string name="pd_safe_scan">Anàlisi antivirus d\'aquesta versió</string>
+    <string name="pd_safe_source">Codi font</string>
     <string name="pd_w_continue">Continua amb Steam</string>
     <string name="pd_w_other">Altres maneres d\'iniciar sessió</string>
     <string name="pd_w_account">Nom del compte de Steam</string>
@@ -1259,6 +1270,7 @@
     <string name="pd_wb_phone_any">Qualsevol</string>
     <string name="pd_wb_phone_works">Funciona als telèfons</string>
     <string name="pd_wb_phone_untested">Encara no provat</string>
+    <string name="pd_wb_phone_no_broken">Amaga els que no funcionen</string>
     <string name="pd_wb_hide_mine">Amaga els mods que ja tinc</string>
     <string name="pd_wb_reset">Restableix</string>
     <string name="pd_wb_apply">Mostra els resultats</string>
@@ -1485,12 +1497,11 @@
         <item quantity="one">%1$d mod afegit i activat</item>
         <item quantity="other">%1$d mods afegits i activats</item>
     </plurals>
+    <string name="pd_votes_works">Funciona al telèfon · %1$d</string>
     <string name="pd_votes_works_checked">Funciona al telèfon</string>
     <string name="pd_votes_updated_since">Actualitzat després de provar-lo</string>
-    <string name="pd_lw_tell">Es veu malament al meu telèfon</string>
-    <string name="pd_lw_back">Desfés: es veu malament</string>
-    <string name="pd_lw_thanks">Gràcies! Revisarem aquest mod.</string>
-    <string name="pd_lw_taken_back">Retirat.</string>
+    <string name="pd_votes_slow">Lent al telèfon</string>
+    <string name="pd_votes_broken">No funciona al telèfon</string>
     <string name="pd_rp_title">Informa d\'un problema</string>
     <string name="pd_rp_what">Què ha passat?</string>
     <string name="pd_rp_steps">Com ho podem fer passar? (opcional)</string>

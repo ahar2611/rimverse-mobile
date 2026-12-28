@@ -211,12 +211,11 @@
         <item quantity="one">%1$d mod adicionado e ligado</item>
         <item quantity="other">%1$d mods adicionados e ligados</item>
     </plurals>
+    <string name="pd_votes_works">Funciona no celular · %1$d</string>
     <string name="pd_votes_works_checked">Funciona no celular</string>
     <string name="pd_votes_updated_since">Atualizado desde o teste</string>
-    <string name="pd_lw_tell">Aparece errado no meu celular</string>
-    <string name="pd_lw_back">Desfazer: aparece errado</string>
-    <string name="pd_lw_thanks">Valeu! Vamos verificar este mod.</string>
-    <string name="pd_lw_taken_back">Retirado.</string>
+    <string name="pd_votes_slow">Lento no celular</string>
+    <string name="pd_votes_broken">Quebrado no celular</string>
     <string name="pd_rp_title">Relatar um problema</string>
     <string name="pd_rp_what">O que aconteceu?</string>
     <string name="pd_rp_steps">Como fazer acontecer de novo? (opcional)</string>
