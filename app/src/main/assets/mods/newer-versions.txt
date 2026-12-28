@@ -97,6 +97,7 @@ game	1.7
 912614899	2475036593	Xnayah (Continued)
 914671373	2169310348	[SS] Raiders Can Swim (Continued)
 926698084	2264108215	[XND] Visible Pants
+927155256	3852840657	Simple sidearms（1.7 Continue）
 928368180	2558928324	[FSF] Lightweight Building Polymer (Continued)
 930647567	2617737401	Moritz's LegendaryWeapons (Continued)
 931731069	2400783142	Simple Slingshot (Continued)

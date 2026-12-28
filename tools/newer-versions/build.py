@@ -21,10 +21,13 @@ import urllib.request
 
 OUT = os.path.join(os.path.dirname(__file__), '../../app/src/main/assets/mods/newer-versions.txt')
 API = 'https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/'
-# Pairs that list doesn't have, each named by the old mod's own author on its Workshop page.
+# Pairs that list doesn't have: named by the old mod's own author on its Workshop page, or tried by us
+# (a colony made with the old mod opens with the new one, nothing lost).
 OURS = {
     # "The 1.6 version of this mod can be found here: Vanilla Quests Expanded - Ancients"
     '2654846754': '3618306875',
+    # Simple Sidearms: tried by us, Dec 28, 2026.
+    '927155256': '3852840657',
 }
 
 
