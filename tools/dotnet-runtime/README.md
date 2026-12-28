@@ -35,6 +35,9 @@ The app needs Android 13, so it can use the fast way:
 - `patches/0006`: big blocks that a collection emptied go back to the phone at the next one, instead of being kept for the
   next need, while the app says that the phone runs short (`rimverse_gc_hand_back`, called by `clrhooks/HeapTidy.cs`).
   .NET does that by itself only when 90% of the memory is in use, which a phone with 4 GB never says: it swaps instead.
+- `patches/0007`: `rimverse_code_library` says which library the compiled code at an address belongs to. The game's "Which
+  mod is slow" (`app/src/main/cpp/clrhost/clrwatch.c`) asks it after some seconds of watching. .NET's own list of all
+  methods would have to be written from the start on, 15 MB with 63 mods.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 

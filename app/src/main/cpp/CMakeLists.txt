@@ -131,7 +131,7 @@ target_link_libraries(rimdroidtex
 # libclrhost.so — starts .NET (CoreCLR for Android) for RimWorld 1.7 (ClrActivity, ":clr" process).
 # The runtime itself (libcoreclr.so...) comes from the runtime pack only in dotnetEngine builds.
 # ---------------------------------------------------------------------------
-add_library(clrhost SHARED clrhost/clrhost.c)
+add_library(clrhost SHARED clrhost/clrhost.c clrhost/clrwatch.c)
 target_link_libraries(clrhost log dl)
 
 # libglfw.so — GLFW 3.4's API for RimWorld 1.7 over ClrActivity's surface (window, input, Vulkan
