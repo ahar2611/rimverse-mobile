@@ -138,6 +138,15 @@ class Sharp(History):
         if a.steps == "slow":
             self.slow()
             return
+        if a.steps == "back":
+            chip = self.sh("getprop ro.soc.model", check=False).strip() or "unknown"
+            self.app("cat > files/phone-classes.json", stdin=json.dumps({"version": 99, "ram": {"lowMaxGb": 4, "highMinGb": 4},
+                     "chips": [{"soc": [chip], "class": "high"}]}).encode())
+            for tag, days, size in (("b1", 29, "1685x778"), ("b2", 31, "1989x918")):
+                self.put(pd_perf_preset=None, pd_sharp_auto_back=int(time.time() * 1000) - days * 24 * 3600 * 1000)
+                self.play(tag, size)
+            self.crashes("all")
+            return
         if a.steps == "none":
             self.want(self.row("none") is None, "no row on a phone with 4 GB")
             self.shot("none")

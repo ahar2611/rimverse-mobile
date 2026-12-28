@@ -85,12 +85,18 @@
     <string name="pd_sync_ask_steam">Steam Cloud mantiene tus partidas iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
     <string name="pd_sync_ask_gog">Las partidas en la nube de GOG mantienen tus partidas iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
     <string name="pd_sync_ask_yes">Sincronizar</string>
+    <string name="pd_sync_now">Sincronizar ahora</string>
+    <string name="pd_sync_running">Sincronizando…</string>
+    <string name="pd_sync_meta">Tus partidas se mantienen iguales en tu PC y en este teléfono. Si una partida cambió en los dos, la más antigua va a Copias de seguridad.</string>
     <string name="pd_cloud_gog_pulling">Trayendo tus últimas partidas de GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d partida enviada a Steam Cloud</item>
         <item quantity="other">%d partidas enviadas a Steam Cloud</item>
     </plurals>
     <string name="pd_set_cloud_sync">Sincronizar partidas con Steam Cloud</string>
+    <string name="pd_set_play_time">Contar el tiempo de juego en Steam</string>
+    <string name="pd_set_play_time_meta">Tus amigos te ven en línea y jugando, aunque estés invisible en tu PC</string>
+    <string name="pd_set_play_time_sign_in">Inicia sesión en Steam para contarlo</string>
     <string name="pd_set_gog_sync">Sincronizar partidas con GOG</string>
     <string name="pd_set_backup">Respaldar partidas con tu teléfono</string>
     <string name="pd_set_backup_meta">Tus partidas y ajustes entran en la copia de seguridad del teléfono, así un teléfono nuevo recupera tus colonias. Sin datos de cuenta.</string>

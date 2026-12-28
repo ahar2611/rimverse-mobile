@@ -104,6 +104,12 @@
     <string name="pd_perf_by_system">%1$s，由 %2$s 设定</string>
     <string name="pd_perf_by_system_tap">现在由 %1$s 决定。在那里把 Rimverse 设为“标准”，就能在这里选择。</string>
     <string name="pd_perf_next_game">下次游玩时生效</string>
+    <string name="pd_sharp_title">清晰度</string>
+    <string name="pd_sharp_meta">画面的精细程度。下次启动时生效</string>
+    <string name="pd_sharp_about">画面越清晰，对手机性能要求越高，也更耗电。</string>
+    <string name="pd_sharp_auto">自动</string>
+    <string name="pd_sharp_more">更清晰</string>
+    <string name="pd_sharp_full">最高</string>
     <string name="pd_dev_fps">帧率上限</string>
     <string name="pd_dev_fps_preset">跟随预设</string>
     <string name="pd_set_game">游戏</string>
