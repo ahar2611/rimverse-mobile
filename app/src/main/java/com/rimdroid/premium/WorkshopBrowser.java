@@ -1747,7 +1747,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         boolean since = updatedSince(it), ours = checked(it) || since;
         String b = PhoneVotes.badge(this, v, ours, since);
         boolean show = PhoneVotes.switchedOn() && (b != null || it.id != HARMONY_WORKSHOP_ID && !PhoneVotes.HOLD.equals(v));
-        detailTag.setVisibility(show ? View.VISIBLE : View.GONE);
+        // Once shown it keeps its place: the button under it must not move away from the finger that tapped it.
+        detailTag.setVisibility(show ? View.VISIBLE : detailTag.getVisibility() == View.GONE ? View.GONE : View.INVISIBLE);
         if (show) PdUi.badge(detailTag, b != null ? b : getString(R.string.pd_wb_untested),
                 b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED);
     }
@@ -1841,7 +1842,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (it.fileSize > 0) chips.addView(PdUi.badge(this, size(it.fileSize), PdUi.TEXT));
             String fit = versionFit(it);
             if (fit != null) chips.addView(PdUi.badge(this, fit, versionColor(it)));
-            chips.addView(detailTag = PdUi.badge(this, "", PdUi.TEXT));
+            chips.addView(detailTag = PdUi.badge(this, getString(R.string.pd_votes_works_checked), PdUi.TEXT));
+            // Said to look wrong earlier: "Undo" brings the tag back, so its place is there already.
+            detailTag.setVisibility(LooksWrong.told(String.valueOf(it.id)) ? View.INVISIBLE : View.GONE);
             bindDetailTag(it);
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);
