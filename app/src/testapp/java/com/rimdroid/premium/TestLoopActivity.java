@@ -354,7 +354,35 @@ public final class TestLoopActivity extends Activity {
         add(s, "dotnet.log", new File(game, "dotnet.log"), 1_000_000);
         add(s, "Player.log", new File(game,
                 "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"), 1_000_000);
+        addTrace(s);
         return s.toString();
+    }
+
+    /** Lab only: Android's own record of a crash (its registers, and the code and memory around them), as text. */
+    private void addTrace(StringBuilder s) {
+        s.append("\n== crash record ==\n");
+        try {
+            android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+            for (int look = 0; look < 10; look++) {   // it is there a moment after the game is gone
+                for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(getPackageName(), 0, 8)) {
+                    if (!e.getProcessName().endsWith(":clr") || e.getTimestamp() < System.currentTimeMillis() - 10 * 60_000L) continue;
+                    if (look == 0) s.append("reason ").append(e.getReason()).append(", status ").append(e.getStatus()).append(", ").append(e.getDescription()).append('\n');
+                    if (e.getReason() != android.app.ApplicationExitInfo.REASON_CRASH_NATIVE) return;
+                    try (java.io.InputStream in = e.getTraceInputStream()) {
+                        if (in == null) break;
+                        java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+                        try (java.util.zip.GZIPOutputStream z = new java.util.zip.GZIPOutputStream(raw)) { byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) z.write(b, 0, n); }
+                        s.append("gzip, base64: ").append(android.util.Base64.encodeToString(raw.toByteArray(), android.util.Base64.NO_WRAP)).append('\n');
+                        Log.i(TAG, "crash record kept: " + raw.size() + " bytes");
+                        return;
+                    }
+                }
+                Thread.sleep(1000);
+            }
+            s.append("(none)\n");
+        } catch (Throwable t) {
+            s.append("(not read: ").append(t).append(")\n");
+        }
     }
 
     /** The short part in the phone's log too, which a lab always keeps (the seconds are there already). */

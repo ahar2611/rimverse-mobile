@@ -22,6 +22,16 @@
 
 #include "../memfile/rd_memfile.h"
 
+// Lab builds only: threadwatch.h
+typedef struct TwUse TwUse;
+typedef struct { TwUse* u; } TwIn;
+static TwIn tw_in(const char* kind, uint64_t h, const char* what);
+static void tw_out(TwIn* in);
+static uint64_t tw_pool(VkCommandBuffer cb);
+static void tw_buffers(VkCommandPool p, uint32_t n, const VkCommandBuffer* cbs);
+#define TW_USE(kind, h, what) TwIn tw_use __attribute__((cleanup(tw_out))) = tw_in(kind, (uint64_t)(uintptr_t)(h), what)
+#define TW_CB(cb, what) TW_USE("command pool", tw_pool(cb), what)
+
 #define API __attribute__((visibility("default")))
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "RimDroid/vkwrap", __VA_ARGS__)
 // Pipeline diagnosis (2026-10-17), defined further down with the rest of it.
@@ -211,6 +221,7 @@ static VkResult pace_present(VkQueue q, const VkPresentInfoKHR* info) {
 }
 
 static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info) {
+    TW_USE("queue", q, "present");
     if (rd_frame_work) {
         long long now = mono_ns();
         if (g_lastPresentDoneNs) rd_frame_work(now - g_lastPresentDoneNs - g_acquireWaitNs);
@@ -824,6 +835,7 @@ static VkResult VKAPI_CALL descpool_wrap(VkDevice d, const VkDescriptorPoolCreat
 }
 
 static VkResult VKAPI_CALL allocsets_wrap(VkDevice d, const VkDescriptorSetAllocateInfo* info, VkDescriptorSet* out) {
+    TW_USE("descriptor pool", info->descriptorPool, "allocsets");
     pthread_mutex_lock(&g_mu);
     int i = pool_index(info->descriptorPool);
     GrowPool* grow = i >= 0 ? g_poolTable[i].grow : NULL;
@@ -854,6 +866,7 @@ static VkResult VKAPI_CALL allocsets_wrap(VkDevice d, const VkDescriptorSetAlloc
 }
 
 static VkResult VKAPI_CALL freesets_wrap(VkDevice d, VkDescriptorPool p, uint32_t n, const VkDescriptorSet* sets) {
+    TW_USE("descriptor pool", p, "freesets");
     pthread_mutex_lock(&g_mu);
     int i = pool_index(p);
     GrowPool* grow = NULL;
@@ -868,6 +881,7 @@ static VkResult VKAPI_CALL freesets_wrap(VkDevice d, VkDescriptorPool p, uint32_
 }
 
 static VkResult VKAPI_CALL resetdescpool_wrap(VkDevice d, VkDescriptorPool p, VkDescriptorPoolResetFlags f) {
+    TW_USE("descriptor pool", p, "resetdescpool");
     pthread_mutex_lock(&g_mu);
     int i = pool_index(p);
     if (i >= 0) g_poolTable[i].live = 0;
@@ -879,6 +893,7 @@ static VkResult VKAPI_CALL resetdescpool_wrap(VkDevice d, VkDescriptorPool p, Vk
 }
 
 static void VKAPI_CALL destroydescpool_wrap(VkDevice d, VkDescriptorPool p, const VkAllocationCallbacks* a) {
+    TW_USE("descriptor pool", p, "destroydescpool");
     pthread_mutex_lock(&g_mu);
     int i = p ? pool_index(p) : -1;
     GrowPool* grow = NULL;
@@ -944,6 +959,7 @@ static VkResult VKAPI_CALL createpool_wrap(VkDevice d, const VkCommandPoolCreate
 }
 
 static void VKAPI_CALL destroypool_wrap(VkDevice d, VkCommandPool p, const VkAllocationCallbacks* a) {
+    TW_USE("command pool", p, "destroypool");
     pthread_mutex_lock(&g_mu);
     g_cmdPoolsDestroyed++;
     pthread_mutex_unlock(&g_mu);
@@ -951,13 +967,16 @@ static void VKAPI_CALL destroypool_wrap(VkDevice d, VkCommandPool p, const VkAll
 }
 
 static VkResult VKAPI_CALL resetpool_wrap(VkDevice d, VkCommandPool p, VkCommandPoolResetFlags f) {
+    TW_USE("command pool", p, "resetpool");
     __atomic_add_fetch(&g_cmdResets, 1, __ATOMIC_RELAXED);
     return g_resetPool(d, p, f);
 }
 
 static VkResult VKAPI_CALL alloccb_wrap(VkDevice d, const VkCommandBufferAllocateInfo* info, VkCommandBuffer* out) {
+    TW_USE("command pool", info->commandPool, "alloccb");
     VkResult r = g_allocCb(d, info, out);
     if (r != VK_SUCCESS) return r;
+    tw_buffers(info->commandPool, info->commandBufferCount, out);
     pthread_mutex_lock(&g_mu);
     g_cbAllocated += info->commandBufferCount;
     g_cbLive += info->commandBufferCount;
@@ -969,6 +988,7 @@ static VkResult VKAPI_CALL alloccb_wrap(VkDevice d, const VkCommandBufferAllocat
 static void bc_forget(VkCommandBuffer cb);
 
 static void VKAPI_CALL freecb_wrap(VkDevice d, VkCommandPool p, uint32_t n, const VkCommandBuffer* cbs) {
+    TW_USE("command pool", p, "freecb");
     for (uint32_t i = 0; i < n; i++) bc_forget(cbs[i]);
     pthread_mutex_lock(&g_mu);
     g_cbFreed += n;
@@ -1049,6 +1069,7 @@ static void hmap_del(HMap* m, uint64_t key) {
 }
 
 __attribute__((format(printf, 3, 4))) static void pd_app(char* buf, int* m, const char* fmt, ...);
+#include "threadwatch.h"
 #include "fbwatch.h"
 
 // ---- depth that nobody reads (2026-12-24) -------------------------------------------------------------
@@ -1498,6 +1519,7 @@ static PFN_vkCmdCopyBuffer g_copyBuf;
 static PFN_vkCmdCopyBuffer2 g_copyBuf2;
 
 static void VKAPI_CALL copybuf_wrap(VkCommandBuffer cb, VkBuffer src, VkBuffer dst, uint32_t n, const VkBufferCopy* regions) {
+    TW_CB(cb, "copybuf");
     if (bc_convert() && g_convImageCount) {
         pthread_mutex_lock(&g_cvmu);
         for (uint32_t i = 0; i < n; i++) bc_note_relay(cb, src, dst, regions[i].srcOffset, regions[i].dstOffset, regions[i].size);
@@ -1507,6 +1529,7 @@ static void VKAPI_CALL copybuf_wrap(VkCommandBuffer cb, VkBuffer src, VkBuffer d
 }
 
 static void VKAPI_CALL copybuf2_wrap(VkCommandBuffer cb, const VkCopyBufferInfo2* info) {
+    TW_CB(cb, "copybuf2");
     if (bc_convert() && g_convImageCount) {
         pthread_mutex_lock(&g_cvmu);
         for (uint32_t i = 0; i < info->regionCount; i++)
@@ -1517,11 +1540,13 @@ static void VKAPI_CALL copybuf2_wrap(VkCommandBuffer cb, const VkCopyBufferInfo2
 }
 
 static VkResult VKAPI_CALL begincb_wrap(VkCommandBuffer cb, const VkCommandBufferBeginInfo* info) {
+    TW_CB(cb, "begincb");
     bc_forget(cb);
     return g_beginCb(cb, info);
 }
 
 static VkResult VKAPI_CALL resetcb_wrap(VkCommandBuffer cb, VkCommandBufferResetFlags f) {
+    TW_CB(cb, "resetcb");
     bc_forget(cb);
     return g_resetCb(cb, f);
 }
@@ -1915,6 +1940,7 @@ static void shrunk_fill_log(const ShrunkImage* e, uint32_t regions) {
 
 // Copies: regions of old level n -> new level n-1, same offsets and extent; level 0 regions dropped.
 static void VKAPI_CALL copyb2i_wrap(VkCommandBuffer cb, VkBuffer src, VkImage dst, VkImageLayout layout, uint32_t n, const VkBufferImageCopy* regions) {
+    TW_CB(cb, "copyb2i");
     if (g_shrunkUsed && n > 0) {
         unsigned levels = 0;
         int topAt = -1, tops = 0;
@@ -1954,6 +1980,7 @@ static void VKAPI_CALL copyb2i_wrap(VkCommandBuffer cb, VkBuffer src, VkImage ds
 }
 
 static void VKAPI_CALL copyimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageCopy* regions) {
+    TW_CB(cb, "copyimage");
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
         int si = shrunk_index(src), di = shrunk_index(dst);
@@ -1979,6 +2006,7 @@ static void VKAPI_CALL copyimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLa
 }
 
 static void VKAPI_CALL blitimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkImage dst, VkImageLayout dl, uint32_t n, const VkImageBlit* regions, VkFilter f) {
+    TW_CB(cb, "blitimage");
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
         int si = shrunk_index(src), di = shrunk_index(dst);
@@ -2004,6 +2032,7 @@ static void VKAPI_CALL blitimage_wrap(VkCommandBuffer cb, VkImage src, VkImageLa
 }
 
 static void VKAPI_CALL copyi2b_wrap(VkCommandBuffer cb, VkImage src, VkImageLayout sl, VkBuffer dst, uint32_t n, const VkBufferImageCopy* regions) {
+    TW_CB(cb, "copyi2b");
     bc_note_readback(src);
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
@@ -2033,6 +2062,7 @@ static void VKAPI_CALL copyi2b_wrap(VkCommandBuffer cb, VkImage src, VkImageLayo
 static void VKAPI_CALL barrier_wrap(VkCommandBuffer cb, VkPipelineStageFlags srcStage, VkPipelineStageFlags dstStage, VkDependencyFlags dep,
                                     uint32_t nm, const VkMemoryBarrier* mem, uint32_t nb, const VkBufferMemoryBarrier* buf,
                                     uint32_t ni, const VkImageMemoryBarrier* img) {
+    TW_CB(cb, "barrier");
     if (g_shrunkUsed && ni > 0) {
         VkImageMemoryBarrier stackKept[16];
         VkImageMemoryBarrier* kept = ni <= 16 ? stackKept : (VkImageMemoryBarrier*)malloc(ni * sizeof(VkImageMemoryBarrier));
@@ -2061,6 +2091,7 @@ static void VKAPI_CALL barrier_wrap(VkCommandBuffer cb, VkPipelineStageFlags src
 }
 
 static void VKAPI_CALL barrier2_wrap(VkCommandBuffer cb, const VkDependencyInfo* info) {
+    TW_CB(cb, "barrier2");
     uint32_t ni = info->imageMemoryBarrierCount;
     if (g_shrunkUsed && ni > 0) {
         VkImageMemoryBarrier2 stackKept[16];
@@ -2093,6 +2124,7 @@ static void VKAPI_CALL barrier2_wrap(VkCommandBuffer cb, const VkDependencyInfo*
 }
 
 static void VKAPI_CALL copyb2i2_wrap(VkCommandBuffer cb, const VkCopyBufferToImageInfo2* info) {
+    TW_CB(cb, "copyb2i2");
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
         unsigned levels = 0;
@@ -2151,6 +2183,7 @@ static void VKAPI_CALL copyb2i2_wrap(VkCommandBuffer cb, const VkCopyBufferToIma
 }
 
 static void VKAPI_CALL copyimage2_wrap(VkCommandBuffer cb, const VkCopyImageInfo2* info) {
+    TW_CB(cb, "copyimage2");
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
@@ -2178,6 +2211,7 @@ static void VKAPI_CALL copyimage2_wrap(VkCommandBuffer cb, const VkCopyImageInfo
 }
 
 static void VKAPI_CALL blitimage2_wrap(VkCommandBuffer cb, const VkBlitImageInfo2* info) {
+    TW_CB(cb, "blitimage2");
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
         pthread_mutex_lock(&g_smu);
@@ -2205,6 +2239,7 @@ static void VKAPI_CALL blitimage2_wrap(VkCommandBuffer cb, const VkBlitImageInfo
 }
 
 static void VKAPI_CALL copyi2b2_wrap(VkCommandBuffer cb, const VkCopyImageToBufferInfo2* info) {
+    TW_CB(cb, "copyi2b2");
     bc_note_readback(info->srcImage);
     uint32_t n = info->regionCount;
     if (g_shrunkUsed && n > 0) {
@@ -2288,6 +2323,8 @@ static inline void count_draw(void) {
 API unsigned rd_draw_calls(void) { return __atomic_load_n(&g_draws, __ATOMIC_RELAXED); }
 
 static VkResult VKAPI_CALL submit_wrap(VkQueue q, uint32_t n, const VkSubmitInfo* infos, VkFence fence) {
+    TW_USE("queue", q, "submit");
+    g_twQueue = (uint64_t)(uintptr_t)q;
     __atomic_add_fetch(&g_submits, 1, __ATOMIC_RELAXED);
     for (uint32_t i = 0; i < n; i++) bc_run(infos[i].pCommandBuffers, infos[i].commandBufferCount);
     VkResult r = g_submit(q, n, infos, fence);
@@ -2302,6 +2339,8 @@ static VkResult VKAPI_CALL submit_wrap(VkQueue q, uint32_t n, const VkSubmitInfo
 }
 
 static VkResult VKAPI_CALL submit2_wrap(VkQueue q, uint32_t n, const VkSubmitInfo2* infos, VkFence fence) {
+    TW_USE("queue", q, "submit2");
+    g_twQueue = (uint64_t)(uintptr_t)q;
     __atomic_add_fetch(&g_submits, 1, __ATOMIC_RELAXED);
     for (uint32_t i = 0; i < n; i++)
         for (uint32_t k = 0; k < infos[i].commandBufferInfoCount; k++) bc_run(&infos[i].pCommandBufferInfos[k].commandBuffer, 1);
@@ -2326,6 +2365,7 @@ static VkResult VKAPI_CALL waitfences_wrap(VkDevice d, uint32_t n, const VkFence
 }
 
 static VkResult VKAPI_CALL waitidle_wrap(VkDevice d) {
+    TW_USE("queue", g_twQueue, "waitidle");
     VkResult r = g_waitIdle(d);
     if (r != VK_SUCCESS) { char why[64]; snprintf(why, sizeof why, "vkDeviceWaitIdle -> %d", r); ring_dump(why); }
     return r;
@@ -2352,12 +2392,14 @@ static VkResult VKAPI_CALL createfb_wrap(VkDevice d, const VkFramebufferCreateIn
 }
 
 static void VKAPI_CALL dispatch_wrap(VkCommandBuffer cb, uint32_t x, uint32_t y, uint32_t z) {
+    TW_CB(cb, "dispatch");
     __atomic_add_fetch(&g_dispatches, 1, __ATOMIC_RELAXED);
     if ((uint64_t)x * y * z > (1u << 20)) ring_add("dispatch %ux%ux%u groups", x, y, z);
     g_dispatch(cb, x, y, z);
 }
 
 static void VKAPI_CALL draw_wrap(VkCommandBuffer cb, uint32_t vc, uint32_t ic, uint32_t fv, uint32_t fi) {
+    TW_CB(cb, "draw");
     count_draw();
     if (vc > (16u << 20) || ic > 200000) ring_add("draw %u vertices x %u instances", vc, ic);
     g_draw(cb, vc, ic, fv, fi);
@@ -2523,6 +2565,7 @@ static VkResult VKAPI_CALL createrp2_wrap(VkDevice d, const VkRenderPassCreateIn
 }
 
 static void VKAPI_CALL beginrp_wrap(VkCommandBuffer cb, const VkRenderPassBeginInfo* info, VkSubpassContents c) {
+    TW_CB(cb, "beginrp");
     if (g_beginLogs > 0 || g_tracing) {
         if (!g_tracing) g_beginLogs--;
         PDIAG("cmd %llx: begin render pass %llx framebuffer %llx area %d,%d %ux%u, %u clears", (unsigned long long)cb, (unsigned long long)info->renderPass,
@@ -2530,11 +2573,13 @@ static void VKAPI_CALL beginrp_wrap(VkCommandBuffer cb, const VkRenderPassBeginI
     }
     VkRenderPassBeginInfo copy = *info;
     copy.renderPass = depth_pass_for(info);
+    tw_pass(cb, info);
     fw_begin(info->framebuffer, copy.renderPass);
     g_beginRp(cb, &copy, c);
 }
 
 static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBeginInfo* info, const VkSubpassBeginInfo* sb) {
+    TW_CB(cb, "beginrp2");
     if (g_beginLogs > 0 || g_tracing) {
         if (!g_tracing) g_beginLogs--;
         PDIAG("cmd %llx: begin render pass2 %llx framebuffer %llx area %d,%d %ux%u", (unsigned long long)cb, (unsigned long long)info->renderPass,
@@ -2542,11 +2587,13 @@ static void VKAPI_CALL beginrp2_wrap(VkCommandBuffer cb, const VkRenderPassBegin
     }
     VkRenderPassBeginInfo copy = *info;
     copy.renderPass = depth_pass_for(info);
+    tw_pass(cb, info);
     fw_begin(info->framebuffer, copy.renderPass);
     g_beginRp2(cb, &copy, sb);
 }
 
 static void VKAPI_CALL endrp_wrap(VkCommandBuffer cb) {
+    TW_CB(cb, "endrp");
     if (g_tracing) { PDIAG("cmd %llx: end render pass", (unsigned long long)cb); g_tracing = 0; }
     g_endRp(cb);
 }
@@ -2641,6 +2688,7 @@ static void VKAPI_CALL setscissor_wrap(VkCommandBuffer cb, uint32_t first, uint3
 }
 
 static void VKAPI_CALL drawindexed_wrap(VkCommandBuffer cb, uint32_t ic, uint32_t inst, uint32_t fi, int32_t vo, uint32_t fin) {
+    TW_CB(cb, "drawindexed");
     count_draw();
     if (g_tracing && g_traceBudget > 0) { g_traceBudget--; PDIAG("cmd %llx: drawIndexed %u x %u first %u vtxoff %d firstInst %u", (unsigned long long)cb, ic, inst, fi, vo, fin); }
     if (ic > (16u << 20) || inst > 200000) ring_add("drawIndexed %u indices x %u instances", ic, inst);
@@ -2648,12 +2696,14 @@ static void VKAPI_CALL drawindexed_wrap(VkCommandBuffer cb, uint32_t ic, uint32_
 }
 
 static void VKAPI_CALL drawindexedindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
+    TW_CB(cb, "drawindexedindirect");
     count_draw();
     if (count > 100000) ring_add("drawIndexedIndirect %u draws", count);
     g_drawIndexedIndirect(cb, b, off, count, stride);
 }
 
 static void VKAPI_CALL drawindirect_wrap(VkCommandBuffer cb, VkBuffer b, VkDeviceSize off, uint32_t count, uint32_t stride) {
+    TW_CB(cb, "drawindirect");
     count_draw();
     if (count > 100000) ring_add("drawIndirect %u draws", count);
     g_drawIndirect(cb, b, off, count, stride);
@@ -3322,7 +3372,7 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
     if (!strcmp(name, "vkCreateRenderPass2") || !strcmp(name, "vkCreateRenderPass2KHR")) { g_createRp2 = (PFN_vkCreateRenderPass2)f; return (PFN_vkVoidFunction)createrp2_wrap; }
     if (!strcmp(name, "vkCmdBeginRenderPass")) { g_beginRp = (PFN_vkCmdBeginRenderPass)f; return (PFN_vkVoidFunction)beginrp_wrap; }
     if (!strcmp(name, "vkCmdBeginRenderPass2") || !strcmp(name, "vkCmdBeginRenderPass2KHR")) { g_beginRp2 = (PFN_vkCmdBeginRenderPass2)f; return (PFN_vkVoidFunction)beginrp2_wrap; }
-    if (trace_wanted() && !strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
+    if (!strcmp(name, "vkCmdEndRenderPass")) { g_endRp = (PFN_vkCmdEndRenderPass)f; return (PFN_vkVoidFunction)endrp_wrap; }
     if (!strcmp(name, "vkQueueSubmit2") || !strcmp(name, "vkQueueSubmit2KHR")) { g_submit2 = (PFN_vkQueueSubmit2)f; return (PFN_vkVoidFunction)submit2_wrap; }
     if (!strcmp(name, "vkWaitForFences")) { g_waitFences = (PFN_vkWaitForFences)f; return (PFN_vkVoidFunction)waitfences_wrap; }
     if (!strcmp(name, "vkDeviceWaitIdle")) { g_waitIdle = (PFN_vkDeviceWaitIdle)f; return (PFN_vkVoidFunction)waitidle_wrap; }

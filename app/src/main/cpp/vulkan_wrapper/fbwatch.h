@@ -95,7 +95,7 @@ static void* fw_thread(void* x) {
         for (int i = 0; i < FW_FBS; i++) if (g_fw[i]) { live++; if (!g_fw[i]->begins) unused++; fw_look(g_fw[i], "in passing"); }
         g_fwLooks++;
         pthread_mutex_unlock(&g_fwMu);
-        if (n % 300 == 1) PDIAG("watch: %u framebuffers, %u not used yet, %u looks, %u changes", live, unused, g_fwLooks, g_fwChanges);
+        if (n % 300 == 1) { tw_summary(); PDIAG("watch: %u framebuffers, %u not used yet, %u looks, %u changes", live, unused, g_fwLooks, g_fwChanges); }
     }
     return NULL;
 }
