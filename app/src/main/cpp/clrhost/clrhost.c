@@ -90,7 +90,14 @@ static char** to_cstrings(JNIEnv* env, jobjectArray arr, int* count) {
     return out;
 }
 
-static void exit_now(void) { _exit(0); }
+// The code the game ends with, 0 unless .NET says otherwise: an exit handler isn't told which code exit() got.
+static atomic_int g_exit_code;
+
+static void exit_now(void) { _exit(atomic_load(&g_exit_code)); }
+
+// StartupHook, as the runtime shuts down. A game that caught its own crash ends with 1: without this it
+// looked like Quit, so there was no crash card and nobody heard of it.
+__attribute__((visibility("default"))) void rd_clr_set_exit_code(int code) { atomic_store(&g_exit_code, code); }
 
 // The game could not start at all. Going back to the app left the player with a black screen and nobody with
 // a report, so the process ends as a crash: the launcher then shows its crash card, and the message stands in
