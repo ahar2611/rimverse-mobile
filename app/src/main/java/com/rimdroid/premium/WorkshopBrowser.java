@@ -690,18 +690,17 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 infoLoaded = true;
                 if (sortIsMine() || hideMine || phoneFilter != 0) refilter();
                 else adapter.notifyDataSetChanged();
-                if (detail != null) bindDetailAction();   // "In your mods" once its add is through
+                if (detail != null) {
+                    bindDetailAction();   // "In your mods" once its add is through
+                    if (!detailItem.collection) bindDetailTag(detailItem);
+                }
             });
             Map<String, String> latest = v;
             if (PhoneVotes.switchedOn()) {
                 Map<String, String> fresh = PhoneVotes.refresh(app);
                 if (fresh != null) {
                     latest = fresh;
-                    ui.post(() -> {
-                        votes = fresh;
-                        if (phoneFilter != 0) refilter();
-                        else adapter.notifyDataSetChanged();
-                    });
+                    ui.post(() -> tags(fresh));
                 }
             }
             loadShelf(app, latest);
@@ -1740,6 +1739,35 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private LinearLayout thumbs;
     private TextView descView, chipsLine;
 
+    /** The open page's phone tag; gone where there is nothing to say. */
+    private TextView detailTag;
+
+    private void bindDetailTag(WorkshopApi.Item it) {
+        String v = vote(it);
+        boolean since = updatedSince(it), ours = checked(it) || since;
+        String b = PhoneVotes.badge(this, v, ours, since);
+        boolean show = PhoneVotes.switchedOn() && (b != null || it.id != HARMONY_WORKSHOP_ID && !PhoneVotes.HOLD.equals(v));
+        detailTag.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) PdUi.badge(detailTag, b != null ? b : getString(R.string.pd_wb_untested),
+                b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED);
+    }
+
+    /** The player said "looks wrong", or took it back: the tag goes or comes back on the page and in the list. */
+    private void tagsAgain() {
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            Map<String, String> v = PhoneVotes.cached(app);
+            ui.post(() -> tags(v));
+        }, "rd-wb-tags").start();
+    }
+
+    private void tags(Map<String, String> v) {
+        votes = v;
+        if (phoneFilter != 0) refilter();
+        else adapter.notifyDataSetChanged();
+        if (detail != null && detailItem != null && !detailItem.collection) bindDetailTag(detailItem);
+    }
+
     private View buildDetail(WorkshopApi.Item it) {
         FrameLayout page = new FrameLayout(this);
         page.setClickable(true);   // nothing under it takes touches
@@ -1813,14 +1841,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (it.fileSize > 0) chips.addView(PdUi.badge(this, size(it.fileSize), PdUi.TEXT));
             String fit = versionFit(it);
             if (fit != null) chips.addView(PdUi.badge(this, fit, versionColor(it)));
-            if (PhoneVotes.switchedOn()) {
-                String v = vote(it);
-                boolean since = updatedSince(it), ours = checked(it) || since;
-                String b = PhoneVotes.badge(this, v, ours, since);
-                if (b != null || it.id != HARMONY_WORKSHOP_ID && !PhoneVotes.HOLD.equals(v)) chips.addView(PdUi.badge(this,
-                        b != null ? b : getString(R.string.pd_wb_untested),
-                        b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED));
-            }
+            chips.addView(detailTag = PdUi.badge(this, "", PdUi.TEXT));
+            bindDetailTag(it);
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);
             if (nb != null) chips.addView(PdUi.badge(this, nb, ModNotes.color(note)));
@@ -1833,10 +1855,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         String wrongId = String.valueOf(it.id);
         if (!it.collection && LooksWrong.offered(wrongId)) {
             LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
-            wl.topMargin = dp(8);
-            wl.setMarginStart(-dp(12));   // its flag stands under the first label, its ripple reaches past it
-            words.addView(LooksWrong.button(this, game, wrongId, wrong ->
-                    note(getString(LooksWrong.answer(wrong)), Haptics.SUCCESS)), wl);
+            wl.topMargin = dp(10);
+            words.addView(LooksWrong.button(this, game, wrongId, wrong -> {
+                note(getString(LooksWrong.answer(wrong)), Haptics.SUCCESS);
+                tagsAgain();
+            }), wl);
         }
         // What Rimverse already covers, or why it keeps this mod off: one plain line under the labels.
         ModNotes.Note pageNote = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);

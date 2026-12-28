@@ -2226,6 +2226,7 @@ final class ModsPage {
             sheet.item(R.drawable.ic_pd_s_flag, c.getString(LooksWrong.text(!wrong)), () -> {
                 LooksWrong.tell(c, host.instance(), ws, wrong);
                 host.say(c.getString(LooksWrong.answer(wrong)), Haptics.SUCCESS);
+                refresh();   // the tag goes, or comes back
             });
         }
         if (removable) sheet.danger(c.getString(R.string.pd_m_remove), () -> new Sheet(host, c.getString(R.string.pd_m_remove_title, m.name)).icon(R.drawable.ic_pd_s_trash, Sheet.TINT_WARN)
