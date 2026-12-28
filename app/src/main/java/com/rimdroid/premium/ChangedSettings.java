@@ -139,6 +139,8 @@ public final class ChangedSettings {
         if (!PerfPreset.sleepWhenPaused()) own(to, c, en, w, R.string.pd_perf_sleep, false);
         if (SpeedupTrial.switchedOn()) own(to, c, en, w, R.string.pd_perf_try, true);
         if (!SeamlessStart.switchedOn()) own(to, c, en, w, R.string.pd_set_seamless, false);
+        String size = drawnAt(is.hasRenderScale(), is.getRenderScalePercent(), Sharpness.automatic(c));
+        if (size != null) to.add(new One(plain(en.getString(R.string.pd_sharp_title)), size, c.getString(R.string.pd_sharp_title), size));
         if (is.getTextScale() != 120) {
             String percent = is.getTextScale() + " %";
             to.add(new One(plain(en.getString(R.string.text_scale_label)), percent, c.getString(R.string.text_scale_label), percent));
@@ -184,6 +186,11 @@ public final class ChangedSettings {
     }
 
     // ---- The rules ----
+
+    /** Sharpness as a report says it: the player's own size, or null when that is what Automatic draws here anyway. */
+    static String drawnAt(boolean own, int percent, int automatic) {
+        return own && percent != automatic ? percent + " %" : null;
+    }
 
     static JsonArray json(List<One> list) {
         JsonArray a = new JsonArray();
