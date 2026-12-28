@@ -806,10 +806,10 @@ class Gog(Check):
         self.is_waiting("Steam")
         self.shot_text("steam-3-page")
         self.online(False)   # so that no code could be in the picture
-        self.turn("wide"); time.sleep(6)
+        self.sh("wm size 2340x1080"); time.sleep(8)   # turn() would leave the app
         self.is_waiting("turned")
         self.shot("steam-4-turned")
-        self.turn("up"); time.sleep(4)
+        self.sh("wm size 1080x2340"); time.sleep(6)
         self.online(True); time.sleep(6)
         self.is_waiting("back upright, still mobile data")
         self.tap(self.w("pd_w_back"), 3)
