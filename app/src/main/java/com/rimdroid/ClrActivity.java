@@ -678,6 +678,18 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             }
             ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, to * h), steps == 0 ? 80 : 500 + 40L * steps);
         }
+        @Override public void slide(float right, float up, int ms) {
+            android.view.View v = getWindow().getDecorView();
+            float h = v.getHeight(), x = v.getWidth() / 2f, y = h / 2f;
+            long down = android.os.SystemClock.uptimeMillis();
+            touch(android.view.MotionEvent.ACTION_DOWN, down, x, y);
+            // As a phone tells it: a place every 8 ms or so, from the first moment on.
+            for (int t = 8; t < ms && (right != 0 || up != 0); t += 8) {
+                float part = t / (float) ms;
+                ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_MOVE, down, x + right * h * part, y - up * h * part), t);
+            }
+            ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x + right * h, y - up * h), ms);
+        }
         private void touch(int action, long down, float x, float y) {
             android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
             e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);

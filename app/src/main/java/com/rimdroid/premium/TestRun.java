@@ -42,6 +42,8 @@ public final class TestRun {
         void leave(int seconds, int mb);
         /** The game's picture as it is drawn, before the phone stretches it over the screen. */
         default void picture(File to) { }
+        /** A finger on the map from its middle: so far sideways and up (parts of the screen's height) in so many ms, 0 and 0 = it rests there. */
+        default void slide(float right, float up, int ms) { }
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
@@ -52,6 +54,8 @@ public final class TestRun {
     private static final float WORLD = 0.882f, BUILD = 0.296f;
     private static final float[] OPENS_AT = { WORLD, WORLD, BUILD, WORLD, WORLD, BUILD };
     private static final int[] OPENS_FOR = { 20, 10, 8, 10, 10, 8 };
+    // RIMVERSE_TEST_SLIDES=SECONDS, at the very end at 1x: how far and how long each finger goes, one after the other.
+    private static final float[][] SLIDES = { { -0.35f, 0f, 350 }, { 0.35f, 0f, 350 }, { 0f, 0.25f, 900 }, { 0f, -0.25f, 900 }, { 0f, 0f, 900 }, { -0.35f, 0.1f, 90 }, { 0.35f, -0.1f, 90 } };
     private static final int BACK = 20;              // seconds in the game again before the run is over
     private static final int WARMTH = 20;            // seconds between two lines about how warm the phone is
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
@@ -64,6 +68,8 @@ public final class TestRun {
     private int warmthAt = -WARMTH;
     private final int seconds, limit, away, awayMb;
     private final boolean opens, far;
+    private final int slides;
+    private int slowedAt = -10, slidesMade;
     private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
     private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
     private volatile int leftAt = -1, backAt = -1;
@@ -77,6 +83,7 @@ public final class TestRun {
         opens = opens(env);
         far = far(env);
         pictures = has(env, "RIMVERSE_TEST_PICTURE=1");
+        slides = slides(env);
         this.seconds = seconds;
         this.limit = limit;
         this.away = away;
@@ -114,6 +121,12 @@ public final class TestRun {
         return found;
     }
 
+    /** Seconds of fingers sliding over the map, 0 = none. */
+    static int slides(String env) {
+        try { return Math.max(0, Integer.parseInt(String.valueOf(word(env, "RIMVERSE_TEST_SLIDES")))); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
     static boolean far(String env) { return has(env, "RIMVERSE_TEST_FAR=1"); }
 
     private static boolean has(String env, String word) { return env != null && (" " + env + " ").contains(" " + word + " "); }
@@ -149,7 +162,9 @@ public final class TestRun {
             Log.i(TAG, "back after " + (sec - leftAt) + " s");
         }
         int part = -1;
-        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !(opens && sec >= colonyAt + SETTLE + seconds))
+        int slidesAt = colonyAt + SETTLE + seconds + (opens ? opensFor() : 0);
+        boolean sliding = slides > 0 && leftAt < 0 && colonyAt >= 0 && sec >= slidesAt;
+        if (leftAt < 0 && colonyAt >= 0 && sec >= colonyAt + SETTLE && !((opens || slides > 0) && sec >= colonyAt + SETTLE + seconds))
             part = far ? PARTS.length - 1 : Math.min(PARTS.length - 1, (sec - colonyAt - SETTLE) * PARTS.length / Math.max(1, seconds));
         if (part >= 0) {
             int want = SPEEDS[part];
@@ -175,9 +190,10 @@ public final class TestRun {
             Log.i(TAG, "tap for " + OPENS[opened]);
             hands.tapLeft(OPENS_AT[opened++]);
         }
+        if (sliding) slide(sec, speed, hands);
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
-            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : opened > 0 ? OPENS[opened - 1] : "settle",
+            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle",
                     (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed);
         }
         lastFrames = frames;
@@ -185,7 +201,7 @@ public final class TestRun {
         lastNs = now;
         if (pictures && colonyAt >= 0 && leftAt < 0) picture(sec, hands);
         warmth(sec);
-        boolean played = colonyAt >= 0 && sec >= colonyAt + SETTLE + seconds + (opens ? opensFor() : 0);
+        boolean played = colonyAt >= 0 && sec >= slidesAt + slides;
         if (played && away > 0 && leftAt < 0 && sec < limit) {
             leftAt = sec;
             write(LEFT, true);
@@ -198,6 +214,22 @@ public final class TestRun {
         if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");
         return over;
+    }
+
+    /** The map close again and 1x, then a finger every other second. */
+    private void slide(int sec, int speed, Hands hands) {
+        if (scrolls > 0) {   // half the way back from "3x far", a notch a second
+            hands.scroll(3f);
+            scrolls -= 2;
+        } else if (speed != 1 && sec - slowedAt >= 6) {
+            slowedAt = sec;
+            hands.tapSpeed(1);
+        } else if (sec - slowedAt >= 2 && sec - lastPress >= 2) {
+            lastPress = sec;
+            float[] way = SLIDES[slidesMade++ % SLIDES.length];
+            Log.i(TAG, "slide " + slidesMade + ": " + way[0] + ", " + way[1] + " in " + (int) way[2] + " ms");
+            hands.slide(way[0], way[1], (int) way[2]);
+        }
     }
 
     /** One of each kind, in a second whose numbers don't matter or near a part's end: a slow phone writes on it for some seconds. */
