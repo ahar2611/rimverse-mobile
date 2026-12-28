@@ -26,6 +26,9 @@ public class TestRunTest {
         assertFalse(TestRun.opens(""));
         assertFalse(TestRun.opens("RIMVERSE_TEST_OPEN=10"));
         assertTrue(TestRun.far("RIMVERSE_X=2 RIMVERSE_TEST_FAR=1"));
+        assertEquals(60, TestRun.slides("RIMVERSE_TEST_SLIDES=60 RIMVERSE_X=2"));
+        assertEquals(0, TestRun.slides("RIMVERSE_TEST_SLIDES=x"));
+        assertEquals(0, TestRun.slides(null));
         assertFalse(TestRun.far("RIMVERSE_TEST_OPEN=1"));
     }
 
