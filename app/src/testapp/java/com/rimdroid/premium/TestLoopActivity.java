@@ -59,9 +59,14 @@ public final class TestLoopActivity extends Activity {
     private static final String HUD_FILE = "test-hud.txt";
     /** How long each start plays in the colony. */
     private static final int[] PLAY_SECONDS = { 180, 60 };
+    /** In the game's folder, from either zip: other lengths, one number a line, and with it how many starts there are (up to six). */
+    private static final String PLAY_FILE = "test-play.txt";
+    private static final String[] WHICH = { "FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH" };
+    /** No start begins with less of the run left than this. */
+    private static final long START_MS = 5 * 60_000L;
     /** After that another app is open for so long, and takes so much memory. */
     private static final int AWAY_SECONDS = 40, AWAY_MB = 400;
-    /** In the game's folder, from either zip: line 1 is the first start's environment, line 2 the second's. */
+    /** In the game's folder, from either zip: line 1 is the first start's environment, line 2 the second's and so on. */
     private static final String ENV_FILE = "test-env.txt";
     /** The game gives up after this long without the colony, unpacking not counted. */
     private static final int LIMIT_SECONDS = 720;
@@ -93,8 +98,13 @@ public final class TestLoopActivity extends Activity {
      *  process for the game's sake and start it again after. */
     private File started() { return new File(getFilesDir(), "test-run/started"); }
 
-    /** What the first start wrote down, kept because the second one writes over the game's own files. */
-    private File firstStart() { return new File(getFilesDir(), "test-run/first-start.txt"); }
+    /** What a start wrote down, kept because the next one writes over the game's own files. */
+    private File kept(int start) { return new File(getFilesDir(), "test-run/start-" + start + ".txt"); }
+
+    private void forgetStarts() {
+        //noinspection ResultOfMethodCallIgnored
+        for (int i = 1; i <= WHICH.length; i++) kept(i).delete();
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -107,8 +117,7 @@ public final class TestLoopActivity extends Activity {
         if (covered) return;   // the game is over: onResume hands back
         //noinspection ResultOfMethodCallIgnored
         started().delete();
-        //noinspection ResultOfMethodCallIgnored
-        firstStart().delete();
+        forgetStarts();
         //noinspection ResultOfMethodCallIgnored
         TestRun.file(this).delete();
         say("Rimverse Test " + BuildConfig.VERSION_NAME + "\n" + DeviceClass.summary(this));
@@ -175,7 +184,7 @@ public final class TestLoopActivity extends Activity {
         TestLook.forgetPictures(this);
         Intent i = DotnetEngine.launchIntent(this, gi)
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
-                .putExtra(TestRun.EXTRA_SECONDS, PLAY_SECONDS[start - 1])
+                .putExtra(TestRun.EXTRA_SECONDS, playSeconds(new File(gi.getGamePath(), PLAY_FILE))[start - 1])
                 .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY, AWAY_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
@@ -196,7 +205,14 @@ public final class TestLoopActivity extends Activity {
         return lines.size() < start ? null : lines.get(start - 1);
     }
 
-    /** The game closed: once more after a first start that reached the colony, else the results. */
+    /** One number for each start. */
+    private static int[] playSeconds(File f) throws IOException {
+        if (!f.isFile()) return PLAY_SECONDS;
+        return Files.readAllLines(f.toPath()).stream().map(String::trim).filter(l -> !l.isEmpty())
+                .limit(WHICH.length).mapToInt(Integer::parseInt).toArray();
+    }
+
+    /** The game closed: once more after a start that reached the colony, as long as there is another, else the results. */
     private void gameOver() {
         if (busy || handedBack) return;
         busy = true;
@@ -206,24 +222,36 @@ public final class TestLoopActivity extends Activity {
             try {
                 String[] mark = new String(Files.readAllBytes(started().toPath()), StandardCharsets.UTF_8).split("\n", 3);
                 check = Integer.parseInt(mark[1]);
-                if (mark[0].equals("1") && reachedColony()) {
-                    String first = written();
-                    Files.write(firstStart().toPath(), first.getBytes(StandardCharsets.UTF_8));
-                    toLog(1, first);
-                    TestLook.keepPictures(this, check, 1);
-                    // The same save again, not one the first start may have saved by itself.
-                    open(new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME), mark[2], 2, check);
+                GameInstance gi = new GameInstance(AppStorage.DEFAULT_INSTANCE_NAME);
+                int start = Integer.parseInt(mark[0]);
+                boolean more = start < playSeconds(new File(gi.getGamePath(), PLAY_FILE)).length && reachedColony();
+                if (more && start > 1 && gone() > RUN_MS - START_MS) {
+                    say("PROBLEM: no time left for start " + (start + 1) + ", " + gone() / 60_000 + " minutes are gone");
+                    more = false;
+                }
+                if (more) {
+                    String all = written();
+                    Files.write(kept(start).toPath(), all.getBytes(StandardCharsets.UTF_8));
+                    toLog(start, all);
+                    TestLook.keepPictures(this, check, start);
+                    // The same save again, not one an earlier start may have saved by itself.
+                    open(gi, mark[2], start + 1, check);
                     ui.post(() -> busy = false);
                     return;
                 }
             } catch (Throwable t) {
-                Log.e(TAG, "no second start", t);
-                problem = "no second start: " + t;
+                Log.e(TAG, "no further start", t);
+                problem = "no further start: " + t;
             }
             String p = problem;
             int n = check;
             ui.post(() -> handBack(n, p));
         }, "rd-test-next").start();
+    }
+
+    /** How long the whole run has gone on. */
+    private long gone() throws IOException {
+        return System.currentTimeMillis() - Long.parseLong(Files.readAllLines(began().toPath()).get(0));
     }
 
     /** Why the last start isn't a whole one: the game went away before {@link TestRun} was done with it. */
@@ -282,12 +310,12 @@ public final class TestLoopActivity extends Activity {
                 s.append("PROBLEM: ").append(problem).append('\n');
                 Log.w(TAG, "PROBLEM: " + problem);
             }
-            boolean second = firstStart().isFile();
-            if (second) add(s, "FIRST START", firstStart(), 4_000_000);
+            int start = 1;
+            for (; kept(start).isFile(); start++) add(s, WHICH[start - 1] + " START", kept(start), 4_000_000);
             String last = written();
-            s.append("\n== ").append(second ? "SECOND START" : "FIRST START").append(" ==\n").append(last);
-            toLog(second ? 2 : 1, last);
-            TestLook.keepPictures(this, check, second ? 2 : 1);
+            s.append("\n== ").append(WHICH[start - 1]).append(" START ==\n").append(last);
+            toLog(start, last);
+            TestLook.keepPictures(this, check, start);
             // A copy of our own for the lab to pull: it no longer lets us write its file once Android dropped
             // this process while the game ran.
             File dir = getExternalFilesDir(null);
@@ -322,7 +350,7 @@ public final class TestLoopActivity extends Activity {
                 return false;
             }
             FreshApp.restore(this, before());
-            Files.deleteIfExists(firstStart().toPath());
+            forgetStarts();
             Files.deleteIfExists(TestRun.file(this).toPath());
             PowerManager power = getSystemService(PowerManager.class);
             long rested = SystemClock.elapsedRealtime();
