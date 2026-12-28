@@ -73,4 +73,21 @@ public class TricksTest {
         assertTrue(text.contains("\"tricks\""));
         assertFalse(Tricks.off(text, "SM8750").contains("warp"));
     }
+
+    /** applyOff clears every variable it knows. One that is set with a value of its own has to come after it (Dec 28: the first code list never ran). */
+    @Test public void nothingIsSetBeforeItIsCleared() throws Exception {
+        String text = new String(Files.readAllBytes(Paths.get("src/main/java/com/rimdroid/ClrActivity.java")), StandardCharsets.UTF_8);
+        int cleared = text.indexOf("Tricks.applyOff(this);");
+        assertTrue(cleared > 0);
+        int looked = 0;
+        for (java.lang.reflect.Field f : Tricks.class.getFields()) {
+            if (f.getType() != String.class) continue;
+            String variable = Tricks.variable((String) f.get(null));
+            if (variable == null) continue;
+            looked++;
+            int set = text.indexOf("setenv(\"" + variable + "\"");
+            assertTrue(variable + " is set before it is cleared", set < 0 || set > cleared);
+        }
+        assertTrue(looked > 10);
+    }
 }
