@@ -1141,6 +1141,17 @@
     <string name="pd_w_meta">Zaloguj się, aby sprowadzić swoją grę, dodatki i zapisy.</string>
     <string name="pd_w_scan_title">Zeskanuj w Steam</string>
     <string name="pd_w_scan_meta">Aplikacją Steam na innym urządzeniu</string>
+    <string name="pd_w_scan_how">Na innym urządzeniu otwórz aplikację Steam, stuknij tarczę i zeskanuj ten kod.</string>
+    <string name="pd_w_safe">Twoje hasło trafia prosto do Steam i nigdy nie jest zapisywane.</string>
+    <string name="pd_safe_title">Czy to bezpieczne?</string>
+    <string name="pd_safe_pass_title">Twoje hasło nigdy nie jest zapisywane</string>
+    <string name="pd_safe_pass">Trafia prosto do Steam, zaszyfrowane. Nikt inny go nie dostaje.</string>
+    <string name="pd_safe_kept_title">Co zostaje na tym telefonie</string>
+    <string name="pd_safe_kept">Nazwa twojego konta Steam i token logowania Steam. Token jest zaszyfrowany. Wylogowanie usuwa jedno i drugie.</string>
+    <string name="pd_safe_code_title">Każdy może to sprawdzić</string>
+    <string name="pd_safe_code">Kod logowania jest publiczny na GitHubie.</string>
+    <string name="pd_safe_scan">Skan antywirusowy tej wersji</string>
+    <string name="pd_safe_source">Kod źródłowy</string>
     <string name="pd_w_continue">Kontynuuj ze Steam</string>
     <string name="pd_w_other">Inne sposoby logowania</string>
     <string name="pd_w_account">Nazwa konta Steam</string>

@@ -162,6 +162,17 @@
     <string name="pd_w_meta">登录以带来你的游戏、扩展包和存档。</string>
     <string name="pd_w_scan_title">用 Steam 扫码</string>
     <string name="pd_w_scan_meta">使用另一台设备上的 Steam 应用</string>
+    <string name="pd_w_scan_how">在另一台设备上打开 Steam 应用，点按盾牌图标，然后扫描此二维码。</string>
+    <string name="pd_w_safe">你的密码会直接发送给 Steam，绝不会被保存。</string>
+    <string name="pd_safe_title">这安全吗？</string>
+    <string name="pd_safe_pass_title">你的密码绝不会被保存</string>
+    <string name="pd_safe_pass">密码加密后直接发送给 Steam，其他人都拿不到。</string>
+    <string name="pd_safe_kept_title">留在这部手机上的内容</string>
+    <string name="pd_safe_kept">你的 Steam 账号名称和 Steam 的登录令牌。令牌已加密。退出登录会将两者都删除。</string>
+    <string name="pd_safe_code_title">任何人都可以查证</string>
+    <string name="pd_safe_code">登录部分的代码在 GitHub 上公开。</string>
+    <string name="pd_safe_scan">此版本的病毒扫描结果</string>
+    <string name="pd_safe_source">源代码</string>
     <string name="pd_w_continue">通过 Steam 继续</string>
     <string name="pd_w_other">其他登录方式</string>
     <string name="pd_w_account">Steam 账号名称</string>

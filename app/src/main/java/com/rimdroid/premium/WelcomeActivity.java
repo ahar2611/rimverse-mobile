@@ -62,7 +62,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     }
 
 
-    private enum Mode { WELCOME, FORM, SETUP }
+    /** SCAN = the QR code by itself, also upright (on its side Welcome shows one as well). */
+    private enum Mode { WELCOME, FORM, SCAN, SETUP }
 
     /** Developer preview (long-press More on Home): the first-run flow with a game already
      *  installed. A sign-in then installs a second copy; Home keeps playing the current one. */
@@ -116,8 +117,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                     r -> { if (r.getResultCode() == RESULT_OK) getGogGame(); });
 
-    private View gog, qrCard, info, form, waitPanel, primary, primaryIcon, percentRow, dlc;
-    private TextView label, title, meta, primaryText, secondary, eta, percent, waitTitle, waitMeta, formErrorView, build;
+    private View gog, qrCard, info, form, safe, scan, waitPanel, primary, primaryIcon, percentRow, dlc;
+    private TextView label, title, meta, primaryText, scanText, secondary, eta, percent, waitTitle, waitMeta, formErrorView, build;
     private EditText user, pass, code;
     private ImageView qrImage;
     private PlanetMotion planet;
@@ -144,7 +145,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         addCopy = getIntent().getBooleanExtra(EXTRA_ADD_COPY, false);
         if (signInOnly) mode = Mode.FORM;
         // Turning the phone rebuilds the screen: the sign-in panel stays open (it went back to Welcome).
-        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_FORM)) mode = Mode.FORM;
+        if (savedInstanceState != null) mode = Mode.valueOf(savedInstanceState.getString(STATE_MODE, mode.name()));
         memoryTold = savedInstanceState != null && savedInstanceState.getBoolean(STATE_MEMORY_TOLD);
         immersive();
 
@@ -164,6 +165,9 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         // Which build goes in and what Steam has: read fresh for the setup line.
         com.rimdroid.GameBuilds.refreshIfDue(this, true, () -> { if (!isFinishing()) show(mode); });
         form = findViewById(R.id.w_form);
+        safe = findViewById(R.id.w_safe);
+        scan = findViewById(R.id.w_scan);
+        scanText = findViewById(R.id.w_scan_text);
         user = findViewById(R.id.w_user);
         pass = findViewById(R.id.w_pass);
         formErrorView = findViewById(R.id.w_form_error);
@@ -201,15 +205,15 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             v.setPadding(safe.left, safe.top, safe.right, Math.max(safe.bottom, ime.bottom));
             // With the keyboard up only the form matters: the rest would collide with it.
             typing = ime.bottom > 0;
-            updateInfoVisibility();
-            if (qrCard != null && typing) qrCard.setVisibility(View.GONE);
-            else if (qrCard != null) qrCard.setVisibility(mode == Mode.WELCOME && !memoryAsks() && !TestApp.ON ? View.VISIBLE : View.GONE);
+            makeRoom();
             return insets;
         });
 
         primary.setOnClickListener(v -> onPrimary());
         secondary.setOnClickListener(this::onSecondary);
         gog.setOnClickListener(v -> withMemory(this::continueWithGog));
+        scan.setOnClickListener(v -> { hideKeyboard(); show(Mode.SCAN); });
+        safe.setOnClickListener(v -> { hideKeyboard(); SafeSheet.show(this); });
         pass.setOnEditorActionListener((v, id, e) -> {
             if (id == EditorInfo.IME_ACTION_GO) { onPrimary(); return true; }
             return false;
@@ -221,7 +225,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (mode == Mode.FORM) { show(Mode.WELCOME); return; }
+                if (mode == Mode.FORM || mode == Mode.SCAN) { back(); return; }
                 PremiumSetup s = PremiumSetup.get();
                 if (s.phase() == PremiumSetup.Phase.APPROVE || s.phase() == PremiumSetup.Phase.CODE
                         || s.phase() == PremiumSetup.Phase.SIGNING_IN) {
@@ -250,7 +254,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
         s.attach(this);
         if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
-            show(mode == Mode.FORM ? Mode.FORM : Mode.WELCOME);
+            show(mode == Mode.FORM || mode == Mode.SCAN ? mode : Mode.WELCOME);
             // Signed in already: the setup would have started by itself, so the question comes by itself too.
             if ((signedIn() != null || gogGoesOn()) && memoryAsks() && !memoryTold) withMemory(this::startSignedIn);
         }
@@ -311,13 +315,13 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 .show();
     }
 
-    private static final String STATE_FORM = "rv_w_form";
+    private static final String STATE_MODE = "rv_w_mode";
     private static final String STATE_MEMORY_TOLD = "rv_w_memory_told";
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putBoolean(STATE_FORM, mode == Mode.FORM);
+        out.putString(STATE_MODE, mode.name());
         out.putBoolean(STATE_MEMORY_TOLD, memoryTold && !memorySheet);
     }
 
@@ -331,17 +335,30 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) immersive();
+        if (!hasFocus) return;
+        immersive();
+        if (wantsQr()) startQr();   // a code that ran out behind a dialog or the notifications
     }
 
     /** The main button's words on one line in every language: smaller rather than the icon pushed to its edge. */
-    private void fitPrimary(boolean icon) {
-        primaryText.setTextSize(18);   // as in the layout
+    private void fitPrimary(boolean icon) { fit(primaryText, 18, icon ? 30 + 32 : 30); }
+
+    /** @param sp the size in the layout; @param rest what isn't words in a button as wide as the panel, in dp */
+    private void fit(TextView t, float sp, int rest) {
+        t.setTextSize(sp);
         float room = (landscape ? PdUi.dp(this, 268) : getResources().getDisplayMetrics().widthPixels
-                - 2 * getResources().getDimension(R.dimen.pd_edge)) - PdUi.dp(this, icon ? 30 + 32 : 30);
-        float need = primaryText.getPaint().measureText(primaryText.getText().toString());
-        if (need > room && room > 0) primaryText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                Math.max(PdUi.dp(this, 12), (float) Math.floor(primaryText.getTextSize() * room / need)));
+                - 2 * getResources().getDimension(R.dimen.pd_edge)) - PdUi.dp(this, rest);
+        float need = t.getPaint().measureText(t.getText().toString());
+        if (need > room && room > 0) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                Math.max(PdUi.dp(this, 12), (float) Math.floor(t.getTextSize() * room / need)));
+    }
+
+    /** The button to the QR code: upright on one line like the others, on its side beside "Back" on two. */
+    private void fitScan() {
+        if (!landscape) { fit(scanText, 15, 2 * 14 + 30 + 4); return; }
+        scanText.setMaxLines(2);
+        scanText.setTextSize(13);
+        PdUi.keepWords(scanText, PdUi.dp(this, 268 * 0.6f - 2 * 10 - 28));
     }
 
     /** Beside the code there is room for about 100dp of text: a large system font grows it only a little there. */
@@ -417,6 +434,14 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         return s.phase() == PremiumSetup.Phase.FAILED && (s.fromFile() || s.fromGog());
     }
 
+    /** Out of the QR code to the form, out of the form to the start (Settings, where the sign-in alone was opened). */
+    private void back() {
+        hideKeyboard();
+        if (mode == Mode.SCAN) show(Mode.FORM);
+        else if (signInOnly) finish();
+        else show(Mode.WELCOME);
+    }
+
     private void onSecondary(View anchor) {
         PremiumSetup s = PremiumSetup.get();
         if (s.phase() == PremiumSetup.Phase.DOWNLOADING || s.phase() == PremiumSetup.Phase.INSTALLING) {
@@ -428,7 +453,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             s.cancel();
             return;
         }
-        if (mode == Mode.FORM && s.phase() != PremiumSetup.Phase.FAILED) { hideKeyboard(); show(Mode.WELCOME); return; }
+        if ((mode == Mode.FORM || mode == Mode.SCAN) && s.phase() != PremiumSetup.Phase.FAILED) { back(); return; }
         if (backToStart(s)) { s.reset(); show(Mode.WELCOME); return; }
         if (mode == Mode.WELCOME && !SettingsPage.devMode()) { withMemory(this::explainGameFile); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
@@ -459,7 +484,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     public void onSetupChanged(PremiumSetup s) {
         switch (s.phase()) {
             case IDLE:
-                if (mode == Mode.SETUP) show(Mode.WELCOME);
+                if (mode == Mode.SETUP) show(signInOnly ? Mode.FORM : Mode.WELCOME);
                 return;
             case DONE:
                 Haptics.play(this, Haptics.SUCCESS);   // RimWorld is ready
@@ -564,6 +589,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         } else {
             title.setText(R.string.pd_w_title);
             meta.setText(R.string.pd_w_meta);
+            fillScanHow();
         }
         if (working) {
             int p = phase == PremiumSetup.Phase.INSTALLING ? 100 : s.percent();
@@ -589,10 +615,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
 
         if (!signInOnly && !preview && m != Mode.SETUP)
-            SetupReport.enter(this, SetupReport.STEAM, m == Mode.FORM ? "signin" : "welcome");
+            SetupReport.enter(this, SetupReport.STEAM, m == Mode.WELCOME ? "welcome" : "signin");
 
         // Right / bottom: the controls of this step.
         form.setVisibility(m == Mode.FORM ? View.VISIBLE : View.GONE);
+        if (m == Mode.FORM) fitScan();
         formErrorView.setVisibility(m == Mode.FORM && formError != null ? View.VISIBLE : View.GONE);
         if (formError != null) formErrorView.setText(formError);
         waitPanel.setVisibility(signingIn ? View.VISIBLE : View.GONE);
@@ -614,7 +641,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             code.setVisibility(asking ? View.VISIBLE : View.GONE);
         }
 
-        boolean showPrimary = m != Mode.SETUP || failed || phase == PremiumSetup.Phase.CODE;
+        boolean showPrimary = m == Mode.WELCOME || m == Mode.FORM || failed || phase == PremiumSetup.Phase.CODE;
         primary.setVisibility(showPrimary ? View.VISIBLE : View.GONE);
         primaryIcon.setVisibility(m == Mode.WELCOME ? View.VISIBLE : View.GONE);
         primaryText.setText(m == Mode.WELCOME ? R.string.pd_w_continue
@@ -627,7 +654,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             if (at.bottomMargin != under) { at.bottomMargin = under; info.setLayoutParams(at); }
         }
         secondary.setText(working ? R.string.pd_s_background
-                : signingIn || m == Mode.FORM ? R.string.pd_w_back
+                : signingIn || m == Mode.FORM || m == Mode.SCAN ? R.string.pd_w_back
                 : m == Mode.WELCOME && !SettingsPage.devMode() ? R.string.pd_menu_import : R.string.pd_w_other);
         if (failed) {
             // A picked file didn't work: pick one again, or back to the start with every way in.
@@ -639,11 +666,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
         fitPrimary(m == Mode.WELCOME);
 
-        // Scanning the code starts the download by itself: a phone with too little memory is asked first.
-        boolean scan = m == Mode.WELCOME && !memoryAsks() && !TestApp.ON;
-        if (qrCard != null) qrCard.setVisibility(scan && !typing ? View.VISIBLE : View.GONE);
-        updateInfoVisibility();
-        if (scan && landscape) startQr(); else stopQr();
+        makeRoom();
+        if (wantsQr()) startQr(); else stopQr();
         if (m == Mode.FORM && TextUtils.isEmpty(user.getText())) {
             String last = SteamAccount.accountName(this);
             if (last != null) user.setText(last);
@@ -660,10 +684,20 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
     }
 
-    /** The headline gives way while the keyboard is up, and in portrait to a form or sign-in card
-     *  (they share the lower half there; in landscape they sit side by side). */
-    private void updateInfoVisibility() {
-        boolean card = form.getVisibility() == View.VISIBLE || waitPanel.getVisibility() == View.VISIBLE;
+    /** Scanning the code starts the download by itself: a phone with too little memory is asked first. */
+    private boolean wantsQr() { return (mode == Mode.SCAN || mode == Mode.WELCOME && landscape) && scans(); }
+
+    private boolean scans() { return !memoryAsks() && !TestApp.ON; }
+
+    /** With the keyboard up only the form matters. Upright a form or card shares the lower half with the
+     *  headline, which gives way to it; on its side the two stand beside each other. */
+    private void makeRoom() {
+        boolean on = mode == Mode.FORM;
+        qrCard.setVisibility(wantsQr() && !typing ? View.VISIBLE : View.GONE);
+        scan.setVisibility(on && scans() && !typing ? View.VISIBLE : View.GONE);
+        // Large text over the keyboard: the fields need the room.
+        safe.setVisibility(on && !(typing && PdUi.bigText(this)) ? View.VISIBLE : View.GONE);
+        boolean card = on || mode == Mode.SCAN || waitPanel.getVisibility() == View.VISIBLE;
         info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
     }
 
@@ -681,20 +715,27 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         return min <= 1 ? getString(R.string.pd_s_eta_minute) : getString(R.string.pd_s_eta_minutes, (int) min);
     }
 
-    // ---- QR sign-in (landscape welcome) ----
+    // ---- QR sign-in ----
 
     private void startQr() {
         if (qr != null || TestApp.ON) return;
         qrImage.setImageDrawable(null);
         qrWait.setVisibility(View.VISIBLE);
-        qr = new SteamQrSignIn(new SteamQrSignIn.Listener() {
+        int size = PdUi.dp(this, landscape ? 108 : 172);   // the white square less its edge
+        SteamQrSignIn[] me = new SteamQrSignIn[1];   // what comes late from one that was stopped changes nothing
+        qr = me[0] = new SteamQrSignIn(new SteamQrSignIn.Listener() {
+            private volatile boolean shown;
+
             @Override
             public void onCode(String url) {
-                Bitmap b = qrBitmap(url, 216);
+                Bitmap b = qrBitmap(url, size);
+                shown = true;
                 ui.post(() -> {
-                    if (b == null) return;
+                    if (b == null || qr != me[0]) return;
                     qrImage.setImageBitmap(b);
                     qrWait.setVisibility(View.GONE);
+                    noCode = false;
+                    fillScanHow();
                 });
             }
 
@@ -705,21 +746,39 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 ui.post(() -> {
                     Haptics.play(WelcomeActivity.this, Haptics.SUCCESS);
                     qr = null;
+                    if (signInOnly) { goHome(); return; }
                     SteamAccount account = SteamAccount.load(WelcomeActivity.this);
-                    if (account != null) getGame(PremiumSetup.get(), account);
+                    if (account == null) return;
+                    PdUi.askNotificationsOnce(WelcomeActivity.this);
+                    getGame(PremiumSetup.get(), account);
                 });
             }
 
             @Override
             public void onFailed(Throwable error) {
+                ui.post(() -> {
+                    if (qr != me[0] || shown) return;   // one that only ran out is followed by the next
+                    noCode = true;
+                    fillScanHow();
+                });
                 // A new code after a short pause: the card simply refreshes.
                 ui.postDelayed(() -> {
+                    if (qr != me[0]) return;
                     qr = null;
-                    if (mode == Mode.WELCOME && !isFinishing() && hasWindowFocus()) startQr();
+                    if (wantsQr() && !isFinishing() && hasWindowFocus()) startQr();
                 }, 4000);
             }
         });
         qr.start();
+    }
+
+    /** Steam can't be reached: no code came, and the next try goes on by itself. */
+    private boolean noCode;
+
+    private void fillScanHow() {
+        if (mode != Mode.SCAN) return;
+        TextView how = landscape ? meta : findViewById(R.id.w_scan_how);
+        how.setText(noCode ? R.string.pd_w_no_connection : R.string.pd_w_scan_how);
     }
 
     private void stopQr() {

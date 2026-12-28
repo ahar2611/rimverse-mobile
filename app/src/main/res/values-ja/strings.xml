@@ -1069,6 +1069,17 @@
     <string name="pd_w_meta">サインインして、ゲーム、拡張版、セーブを持ってきましょう。</string>
     <string name="pd_w_scan_title">Steam でスキャン</string>
     <string name="pd_w_scan_meta">別の端末の Steam アプリから</string>
+    <string name="pd_w_scan_how">別の端末で Steam アプリを開き、盾のマークをタップして、このコードをスキャンしてください。</string>
+    <string name="pd_w_safe">パスワードは Steam に直接送られ、保存されることはありません。</string>
+    <string name="pd_safe_title">安全ですか?</string>
+    <string name="pd_safe_pass_title">パスワードは保存されません</string>
+    <string name="pd_safe_pass">暗号化して Steam に直接送ります。ほかの誰にも渡りません。</string>
+    <string name="pd_safe_kept_title">この端末に残るもの</string>
+    <string name="pd_safe_kept">Steam アカウント名と、Steam のサインイン用トークンです。トークンは暗号化されています。サインアウトすると両方とも削除されます。</string>
+    <string name="pd_safe_code_title">誰でも確認できます</string>
+    <string name="pd_safe_code">サインインのコードは GitHub で公開されています。</string>
+    <string name="pd_safe_scan">このバージョンのウイルススキャン</string>
+    <string name="pd_safe_source">ソースコード</string>
     <string name="pd_w_continue">Steam で続ける</string>
     <string name="pd_w_other">その他のサインイン方法</string>
     <string name="pd_w_account">Steam アカウント名</string>

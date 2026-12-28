@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Melde dich an, um dein Spiel, deine Erweiterungen und Spielstände mitzubringen.</string>
     <string name="pd_w_scan_title">Mit Steam scannen</string>
     <string name="pd_w_scan_meta">Mit der Steam-App auf einem anderen Gerät</string>
+    <string name="pd_w_scan_how">Öffne die Steam-App auf einem anderen Gerät, tippe auf den Schild und scanne diesen Code.</string>
+    <string name="pd_w_safe">Dein Passwort geht direkt an Steam und wird nie gespeichert.</string>
+    <string name="pd_safe_title">Ist das sicher?</string>
+    <string name="pd_safe_pass_title">Dein Passwort wird nie gespeichert</string>
+    <string name="pd_safe_pass">Es geht verschlüsselt direkt an Steam. Sonst bekommt es niemand.</string>
+    <string name="pd_safe_kept_title">Was auf diesem Handy bleibt</string>
+    <string name="pd_safe_kept">Dein Steam-Kontoname und das Anmelde-Token von Steam. Das Token ist verschlüsselt. Abmelden löscht beides.</string>
+    <string name="pd_safe_code_title">Jeder kann es nachprüfen</string>
+    <string name="pd_safe_code">Der Code der Anmeldung ist öffentlich auf GitHub.</string>
+    <string name="pd_safe_scan">Virenscan dieser Version</string>
+    <string name="pd_safe_source">Quellcode</string>
     <string name="pd_w_continue">Mit Steam fortfahren</string>
     <string name="pd_w_other">Andere Anmeldewege</string>
     <string name="pd_w_account">Steam-Kontoname</string>

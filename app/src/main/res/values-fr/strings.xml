@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Connecte-toi pour retrouver ton jeu, tes extensions et tes sauvegardes.</string>
     <string name="pd_w_scan_title">Scanner avec Steam</string>
     <string name="pd_w_scan_meta">Depuis l\'appli Steam sur un autre appareil</string>
+    <string name="pd_w_scan_how">Sur un autre appareil, ouvre l\'appli Steam, touche le bouclier et scanne ce code.</string>
+    <string name="pd_w_safe">Ton mot de passe va directement à Steam et n\'est jamais enregistré.</string>
+    <string name="pd_safe_title">Est-ce que c\'est sûr ?</string>
+    <string name="pd_safe_pass_title">Ton mot de passe n\'est jamais enregistré</string>
+    <string name="pd_safe_pass">Il va directement à Steam, chiffré. Personne d\'autre ne le reçoit.</string>
+    <string name="pd_safe_kept_title">Ce qui reste sur ce téléphone</string>
+    <string name="pd_safe_kept">Le nom de ton compte Steam et le jeton de connexion de Steam. Le jeton est chiffré. La déconnexion efface les deux.</string>
+    <string name="pd_safe_code_title">Tout le monde peut vérifier</string>
+    <string name="pd_safe_code">Le code de la connexion est public sur GitHub.</string>
+    <string name="pd_safe_scan">Analyse antivirus de cette version</string>
+    <string name="pd_safe_source">Code source</string>
     <string name="pd_w_continue">Continuer avec Steam</string>
     <string name="pd_w_other">Autres façons de se connecter</string>
     <string name="pd_w_account">Nom du compte Steam</string>

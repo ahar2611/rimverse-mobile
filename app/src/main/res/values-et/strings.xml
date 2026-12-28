@@ -1093,6 +1093,17 @@
     <string name="pd_w_meta">Logi sisse, et tuua kaasa oma mäng, laiendused ja salvestused.</string>
     <string name="pd_w_scan_title">Skanni Steamiga</string>
     <string name="pd_w_scan_meta">Steami rakendusest teises seadmes</string>
+    <string name="pd_w_scan_how">Ava teises seadmes Steami rakendus, puuduta kilpi ja skanni see kood.</string>
+    <string name="pd_w_safe">Sinu parool läheb otse Steamile ja seda ei salvestata kunagi.</string>
+    <string name="pd_safe_title">Kas see on turvaline?</string>
+    <string name="pd_safe_pass_title">Sinu parooli ei salvestata kunagi</string>
+    <string name="pd_safe_pass">See läheb krüptituna otse Steamile. Keegi teine seda ei saa.</string>
+    <string name="pd_safe_kept_title">Mis jääb sellesse telefoni</string>
+    <string name="pd_safe_kept">Sinu Steami konto nimi ja Steami sisselogimisluba. Luba on krüptitud. Väljalogimine kustutab mõlemad.</string>
+    <string name="pd_safe_code_title">Igaüks saab seda kontrollida</string>
+    <string name="pd_safe_code">Sisselogimise kood on GitHubis avalik.</string>
+    <string name="pd_safe_scan">Selle versiooni viirusekontroll</string>
+    <string name="pd_safe_source">Lähtekood</string>
     <string name="pd_w_continue">Jätka Steamiga</string>
     <string name="pd_w_other">Muud sisselogimisviisid</string>
     <string name="pd_w_account">Steami konto nimi</string>
