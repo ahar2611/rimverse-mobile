@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, réglé par %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s choisit ceci maintenant. Mets Rimverse sur Standard là-bas pour choisir ici.</string>
     <string name="pd_perf_next_game">Prend effet à ta prochaine partie</string>
+    <string name="pd_sharp_title">Netteté</string>
+    <string name="pd_sharp_meta">La finesse de l\'image. Dès le prochain démarrage</string>
+    <string name="pd_sharp_about">Une image plus nette demande un téléphone plus puissant et plus de batterie.</string>
+    <string name="pd_sharp_auto">Automatique</string>
+    <string name="pd_sharp_more">Plus nette</string>
+    <string name="pd_sharp_full">Maximale</string>
     <string name="pd_dev_fps">Limite d\'images par seconde</string>
     <string name="pd_dev_fps_preset">Selon le préréglage</string>
     <string name="pd_set_game">Jeu</string>

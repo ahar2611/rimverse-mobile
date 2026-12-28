@@ -1008,6 +1008,12 @@
     <string name="pd_perf_by_system">%1$s, %2$s이(가) 설정함</string>
     <string name="pd_perf_by_system_tap">지금은 %1$s이(가) 이걸 골라요. 여기서 고르려면 그쪽에서 Rimverse를 표준으로 바꾸세요.</string>
     <string name="pd_perf_next_game">다음 플레이부터 적용돼요</string>
+    <string name="pd_sharp_title">선명도</string>
+    <string name="pd_sharp_meta">화면이 얼마나 세밀한지 정해요. 다음 시작부터 적용돼요</string>
+    <string name="pd_sharp_about">더 선명한 화면은 더 좋은 휴대폰이 필요하고 배터리를 더 써요.</string>
+    <string name="pd_sharp_auto">자동</string>
+    <string name="pd_sharp_more">더 선명하게</string>
+    <string name="pd_sharp_full">최대</string>
     <string name="pd_dev_fps">프레임 상한</string>
     <string name="pd_dev_fps_preset">프리셋 따르기</string>
     <string name="pd_set_game">게임</string>

@@ -112,6 +112,12 @@
     <string name="pd_perf_by_system">%1$s, definido por %2$s</string>
     <string name="pd_perf_by_system_tap">Quem escolhe isso agora é %1$s. Deixe o Rimverse em Padrão lá para escolher aqui.</string>
     <string name="pd_perf_next_game">Vale na próxima vez que você jogar</string>
+    <string name="pd_sharp_title">Nitidez</string>
+    <string name="pd_sharp_meta">O nível de detalhe da imagem. A partir do próximo início</string>
+    <string name="pd_sharp_about">Uma imagem mais nítida pede um celular mais potente e gasta mais bateria.</string>
+    <string name="pd_sharp_auto">Automática</string>
+    <string name="pd_sharp_more">Mais nítida</string>
+    <string name="pd_sharp_full">Máxima</string>
     <string name="pd_dev_fps">Limite de FPS</string>
     <string name="pd_dev_fps_preset">Do perfil</string>
     <string name="pd_set_game">Jogo</string>

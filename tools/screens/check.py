@@ -38,6 +38,7 @@ PAGES = [
     ("mods", ["--es", "page", "mods"], "PremiumActivity", 4),
     ("store", ["--es", "page", "store"], "PremiumActivity", 4),
     ("settings", ["--es", "page", "settings"], "PremiumActivity", 12),
+    ("sharpness", ["--es", "press", "pd_sharp_title"], "PremiumActivity", 1),   # its row on that page
     ("storage", ["--es", "page", "storage"], "PremiumActivity", 4),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
     ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
@@ -341,6 +342,8 @@ class Check:
             label = "%s-%s" % (tag, page)
             if "start" in extras and not self.wide:
                 continue
+            if page == "sharpness" and self.a.name == "small":   # no row: the game fills that screen anyway
+                continue
             sheet = "press" in extras or "ask" in extras
             if self.audit(label, extras, expect, page):
                 if page in FROM_STEAM or sheet or "start" in extras:   # the texts once more when all of it is there
@@ -365,7 +368,7 @@ class Check:
                         break
                 if self.wide and page == "settings":
                     self.right_side(label)
-            if "ask" in extras or expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
+            if sheet and expect == "PremiumActivity" or expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
                 self.back_home()
             self.crashes(label)
 

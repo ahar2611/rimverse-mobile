@@ -1122,6 +1122,12 @@ In the cloud: %2$s
     <string name="pd_perf_by_system">%1$s, set by %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s picks this now. Set Rimverse to Standard there to choose here.</string>
     <string name="pd_perf_next_game">Takes effect next time you play</string>
+    <string name="pd_sharp_title">Sharpness</string>
+    <string name="pd_sharp_meta">How fine the picture is. From the next start</string>
+    <string name="pd_sharp_about">A sharper picture needs a stronger phone and uses more battery.</string>
+    <string name="pd_sharp_auto">Automatic</string>
+    <string name="pd_sharp_more">Sharper</string>
+    <string name="pd_sharp_full">Full</string>
     <string name="pd_dev_fps">Frame rate cap</string>
     <string name="pd_dev_fps_preset">From preset</string>
     <string name="pd_set_game">Game</string>

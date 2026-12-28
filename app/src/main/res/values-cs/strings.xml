@@ -1077,6 +1077,12 @@
     <string name="pd_perf_by_system">%1$s, nastaveno přes %2$s</string>
     <string name="pd_perf_by_system_tap">Teď to vybírá %1$s. Nastav tam pro Rimverse Standardní a budeš vybírat tady.</string>
     <string name="pd_perf_next_game">Projeví se při příštím hraní</string>
+    <string name="pd_sharp_title">Ostrost</string>
+    <string name="pd_sharp_meta">Jak detailní je obraz. Od příštího spuštění</string>
+    <string name="pd_sharp_about">Ostřejší obraz potřebuje výkonnější telefon a víc baterie.</string>
+    <string name="pd_sharp_auto">Automatická</string>
+    <string name="pd_sharp_more">Ostřejší</string>
+    <string name="pd_sharp_full">Plná</string>
     <string name="pd_dev_fps">Limit snímkové frekvence</string>
     <string name="pd_dev_fps_preset">Z předvolby</string>
     <string name="pd_set_game">Hra</string>

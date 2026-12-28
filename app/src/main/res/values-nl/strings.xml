@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, ingesteld door %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s kiest dit nu. Zet Rimverse daar op Standaard om hier te kiezen.</string>
     <string name="pd_perf_next_game">Werkt vanaf de volgende keer dat je speelt</string>
+    <string name="pd_sharp_title">Scherpte</string>
+    <string name="pd_sharp_meta">Hoe fijn het beeld is. Vanaf de volgende start</string>
+    <string name="pd_sharp_about">Een scherper beeld vraagt een sterkere telefoon en meer batterij.</string>
+    <string name="pd_sharp_auto">Automatisch</string>
+    <string name="pd_sharp_more">Scherper</string>
+    <string name="pd_sharp_full">Volledig</string>
     <string name="pd_dev_fps">Framerate-limiet</string>
     <string name="pd_dev_fps_preset">Uit voorinstelling</string>
     <string name="pd_set_game">Spel</string>

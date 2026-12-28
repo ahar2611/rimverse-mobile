@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, impostato da %2$s</string>
     <string name="pd_perf_by_system_tap">Ora lo sceglie %1$s. Imposta lì Rimverse su Standard per scegliere qui.</string>
     <string name="pd_perf_next_game">Ha effetto dalla prossima partita</string>
+    <string name="pd_sharp_title">Nitidezza</string>
+    <string name="pd_sharp_meta">Il livello di dettaglio dell\'immagine. Dal prossimo avvio</string>
+    <string name="pd_sharp_about">Un\'immagine più nitida richiede un telefono più potente e più batteria.</string>
+    <string name="pd_sharp_auto">Automatica</string>
+    <string name="pd_sharp_more">Più nitida</string>
+    <string name="pd_sharp_full">Massima</string>
     <string name="pd_dev_fps">Limite frame rate</string>
     <string name="pd_dev_fps_preset">Dal profilo</string>
     <string name="pd_set_game">Gioco</string>

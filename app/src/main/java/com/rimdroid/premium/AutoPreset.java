@@ -18,6 +18,7 @@ import com.rimdroid.LauncherPreferences;
  *     new suggestion for 30 days.</li>
  * <li>Balanced ran slow on a flagship: Battery, without asking.</li>
  * </ul>
+ * A game the player made harder to draw ({@link Sharpness}) can't take a phone down, only a crash can.
  * Only while the player never picked a preset: the first tap in Settings ends it for good. Nothing leaves
  * the phone. Off: "autopreset" in the phone list's "tricks" ({@link Tricks}).
  */
@@ -55,6 +56,7 @@ final class AutoPreset {
         double workMs = -1;         // Session.work
         int hotPercent;
         boolean crashed;
+        boolean bigger;             // drawn at a bigger size than Automatic's: the player's own Sharpness
 
         static Game of(JsonObject s) {
             Game g = new Game();
@@ -83,6 +85,8 @@ final class AutoPreset {
         int battery = high ? DOWN : LIST;
         // Whatever the crash was: a phone that was moved up goes back to what it had.
         if (g.crashed) return step == UP ? battery : step;
+        // The player asked for a sharper picture: slow or hot says nothing about the preset then.
+        if (g.bigger) return step;
         // Before the next line: one that was hot from the start hardly ran on Balanced at all.
         if (step == UP && g.played >= ENOUGH && g.hotPercent >= HOT_PERCENT) return battery;
         // Eased off nearly all the time, Battery ran instead: nothing learned about the preset.
@@ -150,10 +154,11 @@ final class AutoPreset {
             int step = p.getInt(KEY_STEP, LIST);
             long now = System.currentTimeMillis();
             Game g = Game.of(s);
+            g.bigger = CrashWatch.ranBigger();
             int next = next(high, step, g);
             boolean offer = easy(high, DeviceResults.ramGb(c), step, p.getLong(KEY_BACK, 0), now, g);
             Log.i(TAG, "after " + g.minutes + " min on " + g.preset + ": " + g.fps + " fps, slowest " + g.low + ", "
-                    + g.workMs + " ms a frame, hot " + g.hotPercent + "%" + (g.crashed ? ", crashed" : "")
+                    + g.workMs + " ms a frame, hot " + g.hotPercent + "%" + (g.crashed ? ", crashed" : "") + (g.bigger ? ", drawn bigger" : "")
                     + " -> " + preset(high, next) + (next == step ? " (as before)" : "")
                     + (offer ? ", could run Balanced" : ""));
             SharedPreferences.Editor e = p.edit();

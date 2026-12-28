@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, asettanut %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s valitsee tämän nyt. Aseta Rimverse siellä tilaan Vakio, niin voit valita täällä.</string>
     <string name="pd_perf_next_game">Tulee voimaan seuraavalla pelikerralla</string>
+    <string name="pd_sharp_title">Terävyys</string>
+    <string name="pd_sharp_meta">Kuinka tarkka kuva on. Seuraavasta käynnistyksestä alkaen</string>
+    <string name="pd_sharp_about">Terävämpi kuva vaatii tehokkaamman puhelimen ja enemmän akkua.</string>
+    <string name="pd_sharp_auto">Automaattinen</string>
+    <string name="pd_sharp_more">Terävämpi</string>
+    <string name="pd_sharp_full">Täysi</string>
     <string name="pd_dev_fps">Ruudunpäivityksen yläraja</string>
     <string name="pd_dev_fps_preset">Esiasetuksesta</string>
     <string name="pd_set_game">Peli</string>

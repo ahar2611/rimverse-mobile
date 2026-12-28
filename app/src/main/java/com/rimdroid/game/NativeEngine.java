@@ -219,20 +219,27 @@ public final class NativeEngine {
         return intent;
     }
 
-    /**
-     * The size the player renders at, {width, height} in landscape, or null for the screen's own.
-     * A black-margin preset: 768 lines (1366x768 or 1024x768), in a box of that shape. Otherwise the render-scale percentage of the
-     * screen, raised to the per-device floor as on the box64 engine; 100% means no override.
-     */
-    public static int[] renderSize(Context context, com.rimdroid.InstanceSettings is) {
+    /** The whole screen, {width, height} in landscape, or null when it can't be read. */
+    public static int[] screen(Context context) {
         android.hardware.display.DisplayManager dm =
                 (android.hardware.display.DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
         android.view.Display display = dm != null ? dm.getDisplay(android.view.Display.DEFAULT_DISPLAY) : null;
         if (display == null) return null;
         android.graphics.Point size = new android.graphics.Point();
         display.getRealSize(size);
-        int sw = Math.max(size.x, size.y), sh = Math.min(size.x, size.y);   // landscape
-        if (sw <= 0 || sh <= 0) return null;
+        int w = Math.max(size.x, size.y), h = Math.min(size.x, size.y);
+        return w > 0 && h > 0 ? new int[] { w, h } : null;
+    }
+
+    /**
+     * The size the player renders at, {width, height} in landscape, or null for the screen's own.
+     * A black-margin preset: 768 lines (1366x768 or 1024x768), in a box of that shape. Otherwise the render-scale percentage of the
+     * screen, raised to the per-device floor as on the box64 engine; 100% means no override.
+     */
+    public static int[] renderSize(Context context, com.rimdroid.InstanceSettings is) {
+        int[] screen = screen(context);
+        if (screen == null) return null;
+        int sw = screen[0], sh = screen[1];
         int mode = is.getFixedResMode();
         // The black-margin presets (768 lines): the box64 engine's exact buffer, shown in a box of that shape with black
         // margins around it (NativeUnityActivity, EXTRA_BOX_ASPECT).

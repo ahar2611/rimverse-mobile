@@ -1038,6 +1038,12 @@
     <string name="pd_perf_by_system">%1$s, diatur oleh %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s yang memilihnya sekarang. Atur Rimverse ke Standar di sana untuk memilih di sini.</string>
     <string name="pd_perf_next_game">Berlaku saat kamu bermain berikutnya</string>
+    <string name="pd_sharp_title">Ketajaman</string>
+    <string name="pd_sharp_meta">Seberapa halus gambarnya. Mulai dari game berikutnya</string>
+    <string name="pd_sharp_about">Gambar yang lebih tajam butuh ponsel yang lebih kuat dan lebih banyak baterai.</string>
+    <string name="pd_sharp_auto">Otomatis</string>
+    <string name="pd_sharp_more">Lebih tajam</string>
+    <string name="pd_sharp_full">Penuh</string>
     <string name="pd_dev_fps">Batas frame rate</string>
     <string name="pd_dev_fps_preset">Dari preset</string>
     <string name="pd_set_game">Game</string>

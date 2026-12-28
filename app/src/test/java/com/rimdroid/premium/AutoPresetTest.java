@@ -138,4 +138,17 @@ public class AutoPresetTest {
         s.forAutoPreset(o);
         assertEquals(4.5, o.get("workMs").getAsDouble(), 0);
     }
+
+    @Test public void aSharperPictureNeverTakesThePresetDown() {
+        AutoPreset.Game slow = game("Balanced", 10, 24, 20);
+        assertEquals(DOWN, AutoPreset.next(true, LIST, slow));
+        assertEquals(LIST, mid(UP, slow));
+        slow.bigger = true;
+        assertEquals(LIST, AutoPreset.next(true, LIST, slow));
+        assertEquals(UP, mid(UP, slow));
+        slow.hotPercent = 80;
+        assertEquals(UP, mid(UP, slow));
+        slow.crashed = true;
+        assertEquals("a crash still does", LIST, mid(UP, slow));
+    }
 }

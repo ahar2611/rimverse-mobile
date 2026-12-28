@@ -289,6 +289,35 @@ final class SettingsPage {
         col.addView(group, new LinearLayout.LayoutParams(-1, -2));
     }
 
+    /** How sharp the game is drawn ({@link Sharpness}); no row where there is nothing to choose. */
+    private void addSharpness(LinearLayout g) {
+        com.rimdroid.game.GameInstance gi = host.instance();
+        if (gi == null) return;
+        InstanceSettings is = gi.settings();
+        java.util.List<Integer> choices = Sharpness.offered(c, is);
+        if (choices == null) return;
+        LinearLayout[] row = new LinearLayout[1];
+        row[0] = PdUi.linkRow(c, c.getString(R.string.pd_sharp_title), c.getString(R.string.pd_sharp_meta),
+                sharpnessLabel(Sharpness.current(c, is)), v -> {
+            int cur = Sharpness.current(c, is);
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_sharp_title)).message(c.getString(R.string.pd_sharp_about))
+                    .icon(R.drawable.ic_pd_s_image, Sheet.TINT_AMBER);
+            for (int choice : choices) {
+                sh.option(sharpnessLabel(choice), choice == cur, () -> {
+                    Sharpness.set(is, choice);
+                    PdUi.setValue(row[0], sharpnessLabel(choice));
+                });
+            }
+            sh.show();
+        });
+        PdUi.addRow(g, row[0]);
+    }
+
+    private String sharpnessLabel(int choice) {
+        return c.getString(choice == Sharpness.FULL ? R.string.pd_sharp_full
+                : choice == Sharpness.SHARPER ? R.string.pd_sharp_more : R.string.pd_sharp_auto);
+    }
+
     /**
      * Performance presets: three choices in one strip, a line on what the picked one does, and the
      * low-battery switch. Applies from the next start of the game.
@@ -368,6 +397,7 @@ final class SettingsPage {
         mlp.bottomMargin = PdUi.dp(c, 8);
         box.addView(meta, mlp);
         PdUi.addRow(g, box);
+        addSharpness(g);
         // X1+X5: plays on Battery when the battery is low or the phone runs hot (on by default).
         MaterialSwitch low = PdUi.toggle(c, PerfPreset.easeOffSwitch());
         low.setOnCheckedChangeListener((b, on) -> PerfPreset.setEaseOffSwitch(on));

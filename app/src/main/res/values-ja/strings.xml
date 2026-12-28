@@ -1008,6 +1008,12 @@
     <string name="pd_perf_by_system">%1$s (%2$s による設定)</string>
     <string name="pd_perf_by_system_tap">今は %1$s がこれを選んでいます。ここで選ぶには、そちらで Rimverse を標準にしてください。</string>
     <string name="pd_perf_next_game">次のプレイから有効です</string>
+    <string name="pd_sharp_title">シャープさ</string>
+    <string name="pd_sharp_meta">画像のきめ細かさ。次の起動から有効です</string>
+    <string name="pd_sharp_about">シャープにするほど高性能なスマホが必要で、バッテリーも多く使います。</string>
+    <string name="pd_sharp_auto">自動</string>
+    <string name="pd_sharp_more">よりシャープ</string>
+    <string name="pd_sharp_full">最大</string>
     <string name="pd_dev_fps">フレームレート上限</string>
     <string name="pd_dev_fps_preset">プリセットに従う</string>
     <string name="pd_set_game">ゲーム</string>

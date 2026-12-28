@@ -1031,6 +1031,12 @@
     <string name="pd_perf_by_system">%1$s, triat per %2$s</string>
     <string name="pd_perf_by_system_tap">Ara ho tria %1$s. Posa-hi Rimverse en Estàndard per triar-ho aquí.</string>
     <string name="pd_perf_next_game">S\'aplica la pròxima vegada que juguis</string>
+    <string name="pd_sharp_title">Nitidesa</string>
+    <string name="pd_sharp_meta">El nivell de detall de la imatge. A partir del pròxim inici</string>
+    <string name="pd_sharp_about">Una imatge més nítida demana un telèfon més potent i gasta més bateria.</string>
+    <string name="pd_sharp_auto">Automàtica</string>
+    <string name="pd_sharp_more">Més nítida</string>
+    <string name="pd_sharp_full">Completa</string>
     <string name="pd_dev_fps">Límit de fotogrames</string>
     <string name="pd_dev_fps_preset">Segons el perfil</string>
     <string name="pd_set_game">Joc</string>
