@@ -40,6 +40,13 @@ how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `
 
 `RIMVERSE_TEST_FAR=1` makes a start play at 3x and zoomed all the way out from its first second in the colony.
 
+`RIMVERSE_TEST_SIZE=85` draws the game at 85 percent of the screen (72 without the word) and `RIMVERSE_TEST_PRESET=smooth`
+plays on that preset (`battery`, `balanced`, `smooth`; the phone's own without the word), each for that start only.
+`RIMVERSE_TEST_PICTURE=1` keeps the game's picture as it is drawn, before the phone stretches it: `picture-1-1-map.png` (check, start,
+what) at the beginning, `far` zoomed all the way out, and `build` with that panel open if the start has `RIMVERSE_TEST_OPEN=1` too.
+
+Every 20 seconds a line `# warmth:` says how warm the battery is and how near Android is to slowing the phone down.
+
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
 the launcher's process while the game ran, which phones with 4 GB do.
 
