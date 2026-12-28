@@ -22,7 +22,7 @@ internal static class FirstList
 {
     const string Name = "first", Data = "Rimverse.FirstList";
 
-    /// <summary>First thing of all, from StartupHook.Initialize.</summary>
+    /// <summary>From StartupHook.Initialize, as soon as it listens to what .NET loads.</summary>
     public static void Start()
     {
         string place = Environment.GetEnvironmentVariable("RIMVERSE_FIRST_LIST");

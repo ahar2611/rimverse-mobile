@@ -58,13 +58,13 @@ internal static class StartupHook
 
     public static void Initialize()
     {
-        FirstList.Start();
         redirects = ParseRedirects(ReadRedirects());
         AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { rd_clr_set_exit_code(Environment.ExitCode); } catch { } };
         SmallMethods.Start(Log);
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
         foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) TryBindPlacing(a);
+        FirstList.Start();   // not before we listen: .NET loads the list's files on a thread of its own, and each needs its part of OnAssemblyLoad
         try { rd_set_placing_query(pollPlacingRef); } catch { }
         Log(4, "ready: " + redirects.Count + " assembly redirects");
         try { PerfProbe.Start(); } catch (Exception e) { Log(5, "perf probe not started: " + e.Message); }
