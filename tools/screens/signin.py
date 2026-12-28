@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
 """One-off check of the Steam sign-in page: the form, "Is this safe?", the QR code (never in a picture: it is painted over)."""
-import argparse, io, os, re, sys, time
+import argparse, html, io, os, re, sys, time
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check import Check, PKG, logcat
-from gog import words
+from check import Check, PKG, RES, logcat
 import xml.etree.ElementTree as ET
 WELCOME = "com.rimdroid.premium.WelcomeActivity"
+
+
+def words(lang):
+    out = {}
+    for d in ("values", {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))):
+        for f in sorted(os.listdir(os.path.join(RES, d))):
+            if f.startswith("strings"):
+                for m in re.finditer(r'<string name="(\w+)"[^>]*>(.*?)</string>', open(os.path.join(RES, d, f), encoding="utf-8").read(), re.S):
+                    out[m[1]] = html.unescape(m[2]).replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n")
+    return out
 
 
 class SignIn(Check):
     facts = []
     lang = "en"
+    last = []
 
     def fact(self, ok, what):
         self.facts.append(("ok   " if ok else "FAIL ") + what)
@@ -171,14 +181,14 @@ class SignIn(Check):
         self.sh("settings put system accelerometer_rotation 0")
         self.start(WELCOME, "--ez sign_in true", wait=5)
         self.tap("w_scan", 10)
-        self.sh("wm user-rotation lock 1"); time.sleep(12)
+        self.sh("wm size 2340x1080"); time.sleep(12)
         self.wide = True
         self.state("turned with the code", ["w_qr_card", "w_secondary"])
         self.hidden_shot("turned-code")
         self.sh("input keyevent KEYCODE_BACK"); time.sleep(3)
         self.state("turned, the form", ["w_form", "w_safe", "w_scan", "w_primary", "w_secondary"])
         self.shot("turned-form")
-        self.sh("wm user-rotation lock 0"); time.sleep(4)
+        self.sh("wm size 1080x2340"); time.sleep(5)
         self.wide = False
         self.state("and back upright", ["w_form", "w_safe", "w_scan", "w_primary", "w_secondary"])
         self.crashes("turning")
