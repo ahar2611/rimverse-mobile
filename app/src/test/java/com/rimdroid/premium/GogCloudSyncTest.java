@@ -242,7 +242,8 @@ public class GogCloudSyncTest {
         gog.put("A.rws", "pc", T + 2 * HOUR);
         s.push(r);
         assertEquals("pc", gog.text("A.rws"));
-        both();
+        assertFalse("the two sides aren't the same yet", r.ran);
+        assertTrue(both().ran);
         assertEquals("pc", here("A.rws"));
         assertEquals("phone", kept("phone A.rws"));
     }

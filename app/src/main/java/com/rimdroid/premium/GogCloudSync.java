@@ -102,17 +102,18 @@ final class GogCloudSync {
         if (here == null) here = new File[0];
         Map<String, String> now = new HashMap<>();
         for (GogCloud.Save s : cloud.list()) now.put(s.name, s.hash);
-        int failed = 0;
+        int waits = 0;   // didn't go up now: the two sides aren't the same yet
         for (File f : here) {
             if (!WholeSave.is(f)) {
                 Log.w(TAG, "GOG push: " + f.getName() + " was never written to its end; it stays here");
                 continue;
             }
             String name = f.getName(), mine = CloudMerge.sha1(f), theirs = now.get(name);
-            if (mine == null) { failed++; continue; }
+            if (mine == null) { waits++; continue; }
             if (theirs != null && agreed.matches(name, mine) && seen.matches(name, theirs)) continue;
             if (!java.util.Objects.equals(theirs, compared.get(name))) {
                 Log.i(TAG, "GOG push: " + name + " changed in the cloud meanwhile; next time");
+                waits++;
                 continue;
             }
             if (!temp.isDirectory() && !temp.mkdirs()) throw new IOException("no room for uploads");
@@ -122,7 +123,7 @@ final class GogCloudSync {
             save();
             r.moved++;
         }
-        r.ran = failed == 0;
+        r.ran = waits == 0;
         Log.i(TAG, "GOG push: " + r.moved + " save(s)");
     }
 

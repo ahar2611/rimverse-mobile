@@ -145,7 +145,7 @@ public final class CloudSync {
         SaveSyncAsk.answered(SaveSyncAsk.Cloud.STEAM);
     }
 
-    /** When this instance last finished a sync with a cloud, or 0. */
+    /** When this instance last finished a sync with a cloud, or 0: its saves came down, and after a game went up too. */
     static long lastSync(GameInstance gi) {
         return gi == null ? 0 : prefs().getLong(KEY_LAST + gi.getName(), 0);
     }
@@ -178,7 +178,7 @@ public final class CloudSync {
             return r;
         }
         try {
-            if (steam(context)) r.add(pullSteam(context, gi, turn, idleMs, left(until)));
+            if (steam(context)) r.add(pullSteam(context, gi, turn, idleMs, left(until), false));
             // What Steam left of the time: before Play the mod waits for the saves only so long.
             long left = left(until);
             if (gog(context) && left > 0) r.add(gog(context, gi, turn, Math.min(idleMs, left), left, false));
@@ -201,7 +201,7 @@ public final class CloudSync {
                 r.ran = false;
                 s.push(r);
             }
-            if (r.ran) stamp(gi, SaveSyncAsk.Cloud.GOG);
+            if (r.ran && !r.unsafe) stamp(gi, SaveSyncAsk.Cloud.GOG);
         } catch (GogAuth.SignedOut e) {
             r.gogRejected = true;
         } catch (Throwable t) {
@@ -228,7 +228,8 @@ public final class CloudSync {
         };
     }
 
-    private static Result pullSteam(Context context, GameInstance gi, int turn, long idleMs, long maxMs) {
+    /** @param sends this phone's newer saves go up after it: only then is the sync done, and {@link #push} sets its time */
+    private static Result pullSteam(Context context, GameInstance gi, int turn, long idleMs, long maxMs, boolean sends) {
         Result r = new Result();
         File all = new File(context.getCacheDir(), "cloud_sync");
         try {
@@ -253,8 +254,8 @@ public final class CloudSync {
             r.pulled = spike.pulled();
             r.ran = true;
             // Saves that did not come down stay as they are on both sides, and the time of the last sync too.
-            if (r.pulled.whole()) stamp(gi, SaveSyncAsk.Cloud.STEAM);
-            else Log.w(TAG, "pull: not every save came down; the rest waits for the next sync");
+            if (!r.pulled.whole()) Log.w(TAG, "pull: not every save came down; the rest waits for the next sync");
+            else if (!sends && !r.unsafe) stamp(gi, SaveSyncAsk.Cloud.STEAM);
             Log.i(TAG, "pull: " + r.moved + " save(s) from the cloud into " + gi.getName());
         } catch (Throwable t) {
             Log.w(TAG, "pull skipped", t);
@@ -301,7 +302,7 @@ public final class CloudSync {
     }
 
     private static Result syncSteam(Context context, GameInstance gi, int turn, long idleMs, long maxMs) {
-        Result in = pullSteam(context, gi, turn, idleMs, maxMs);
+        Result in = pullSteam(context, gi, turn, idleMs, maxMs, true);
         if (in.rejected || !in.ran || in.unsafe || TURN.over(turn)) return in;
         Result out = push(context, gi, turn, idleMs, maxMs, in.pulled);
         out.kept += in.kept;
@@ -328,7 +329,8 @@ public final class CloudSync {
             if (!ok.get()) return r;
             r.moved = sent.get();
             r.ran = true;
-            if (pulled.whole()) stamp(gi, SaveSyncAsk.Cloud.STEAM);
+            if (!spike.allSent()) Log.w(TAG, "push: not every save went up; the rest waits for the next sync");
+            else if (pulled.whole()) stamp(gi, SaveSyncAsk.Cloud.STEAM);
             Log.i(TAG, "push: " + r.moved + " save(s) from " + gi.getName() + " to the cloud");
         } catch (Throwable t) {
             Log.w(TAG, "push skipped", t);
