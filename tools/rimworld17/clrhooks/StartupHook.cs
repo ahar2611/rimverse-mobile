@@ -19,6 +19,7 @@
 //  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported). The game's red
 //    "field injection is turned off" line becomes a message, since the launcher gives those
 //    accessors bodies; see QuietFieldInjection.cs.
+//  - Not a WaylithClr switch: .NET prepares the engine's code on a thread of its own; see FirstList.cs.
 //  - Harmony gets ready on a thread of its own while the engine starts; see EarlyHarmony.cs.
 //  - A second 0Harmony.dll shipped inside another mod is left out before the game tries it (stock
 //    .NET cannot load it beside ours); see SkipLooseHarmony.cs.
@@ -63,6 +64,7 @@ internal static class StartupHook
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
         foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) TryBindPlacing(a);
+        FirstList.Start();   // not before we listen: .NET loads the list's files on a thread of its own, and each needs its part of OnAssemblyLoad
         try { rd_set_placing_query(pollPlacingRef); } catch { }
         Log(4, "ready: " + redirects.Count + " assembly redirects");
         try { PerfProbe.Start(); } catch (Exception e) { Log(5, "perf probe not started: " + e.Message); }
