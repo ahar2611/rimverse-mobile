@@ -49,6 +49,11 @@ quick and slow slides, flicks and a rest of 0.9 s, with a place every 8 ms as a 
 `RIMVERSE_TEST_PICTURE=1` keeps the game's picture as it is drawn, before the phone stretches it: `picture-1-1-map.png` (check, start,
 what) at the beginning, `far` zoomed all the way out, and `build` with that panel open if the start has `RIMVERSE_TEST_OPEN=1` too.
 
+`RIMVERSE_SAMPLES=NAME:130` notes for the start's first 130 seconds, a hundred times a second, where every thread of the game is
+(`src/testapp/cpp/startwatch.c`), and leaves `samples-NAME.zip` in the pulled folder: which code a start spends its time in on that
+phone, and what the thread the player waits for waits for. The start has to play on until then (`test-play.txt`), and it takes a little
+longer than others, so don't compare its time.
+
 Every 20 seconds a line `# warmth:` says how warm the battery is and how near Android is to slowing the phone down.
 
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
