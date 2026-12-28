@@ -83,10 +83,12 @@ public class LauncherPreferences {
     // Adreno (a8xx), so it's no longer the default; advanced users can pick a Turnip variant.
     public static final String DEFAULT_VULKAN_DRIVER_SO = SYSTEM_VULKAN_DRIVER_SO;
 
+    private final Context app;
     private final SharedPreferences prefs;
     private static LauncherPreferences singleton;
 
     private LauncherPreferences(Context applicationContext) {
+        app = applicationContext;
         prefs = applicationContext.getSharedPreferences(C.shprefs.NAME, Context.MODE_PRIVATE);
     }
 
@@ -184,11 +186,12 @@ public class LauncherPreferences {
     // can go down to ~50% (720/1440). A fixed percentage floor would force a high-res
     // "potato" to render needlessly many pixels (→ 5 FPS), so the real floor is
     // computed per device by minRenderScalePercent(); the stored value is only clamped
-    // to a sane absolute range. Default 72.
+    // to a sane absolute range. Default: Automatic's size for this phone (premium.Sharpness), 72 on most.
     public static final int RENDER_SCALE_ABS_MIN = 25;
 
     public int getRenderScalePercent() {
-        int v = prefs.getInt("render_scale_pct", 72);
+        int v = prefs.contains("render_scale_pct") ? prefs.getInt("render_scale_pct", 72)
+                : com.rimdroid.premium.Sharpness.automatic(app);
         return Math.max(RENDER_SCALE_ABS_MIN, Math.min(100, v));
     }
 

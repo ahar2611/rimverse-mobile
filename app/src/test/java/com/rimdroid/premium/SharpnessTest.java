@@ -13,7 +13,7 @@ import java.util.Arrays;
 
 /** Which sizes Settings offers, and which one a stored number counts as. */
 public class SharpnessTest {
-    private static final int AUTO = 72;
+    private static final int AUTO = Sharpness.MOST;
 
     private static int floor(int w, int h) { return LauncherPreferences.minRenderScalePercent(w, h); }
 
@@ -40,5 +40,19 @@ public class SharpnessTest {
         assertEquals(SHARPER, Sharpness.nearest(80, AUTO, 72));
         assertEquals("below the floor it is drawn at the floor", AUTOMATIC, Sharpness.nearest(30, AUTO, 72));
         assertEquals("no such choice here", AUTOMATIC, Sharpness.nearest(85, AUTO, 86));
+    }
+
+    @Test public void automaticIsSharperOnAStrongPhone() {
+        assertEquals(SHARPER, Sharpness.automatic(true, false, 1080));
+        assertEquals("not a strong one", AUTO, Sharpness.automatic(false, false, 1080));
+        assertEquals("on Battery, picked or gone down to", AUTO, Sharpness.automatic(true, true, 1080));
+        assertEquals("a 1440 screen has more lines at 72 already", AUTO, Sharpness.automatic(true, false, 1440));
+        assertEquals("a screen that can't be read", AUTO, Sharpness.automatic(true, false, 0));
+    }
+
+    @Test public void aStrongPhonesChoicesFollowThePreset() {
+        assertEquals("Automatic is Sharper already", Arrays.asList(AUTOMATIC, FULL), Sharpness.choices(Sharpness.automatic(true, false, 1080), 72));
+        assertEquals(Arrays.asList(AUTOMATIC, SHARPER, FULL), Sharpness.choices(Sharpness.automatic(true, true, 1080), 72));
+        assertEquals("chosen on Battery, then Balanced", AUTOMATIC, Sharpness.nearest(SHARPER, SHARPER, 72));
     }
 }
