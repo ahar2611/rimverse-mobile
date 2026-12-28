@@ -35,15 +35,20 @@ final class SyncSheet {
 
     private final PremiumActivity host;
     private final Runnable changed;
+    private final Set<Cloud> before;
     private final Map<Cloud, LinearLayout> rows = new EnumMap<>(Cloud.class);
     private final Set<Cloud> failed = EnumSet.noneOf(Cloud.class);
     private Sheet sheet;
     private TextView now;
 
     /** @param changed runs after a sync: the list of colonies and its time may be others now */
-    SyncSheet(PremiumActivity host, Runnable changed) {
+    SyncSheet(PremiumActivity host, Runnable changed) { this(host, changed, EnumSet.noneOf(Cloud.class)); }
+
+    /** @param before the rows it had: a cloud that ended the sign-in at its very first sync keeps its row */
+    private SyncSheet(PremiumActivity host, Runnable changed, Set<Cloud> before) {
         this.host = host;
         this.changed = changed;
+        this.before = before;
     }
 
     static boolean offered(PremiumActivity host) {
@@ -66,7 +71,7 @@ final class SyncSheet {
 
     void show() {
         LinearLayout group = PdUi.group(host);
-        for (Cloud cloud : Cloud.values()) if (there(host, cloud)) PdUi.addRow(group, row(cloud));
+        for (Cloud cloud : Cloud.values()) if (before.contains(cloud) || there(host, cloud)) PdUi.addRow(group, row(cloud));
         now = PdUi.fitOneLine(PdUi.primaryButton(host, host.getString(R.string.pd_sync_now), v -> sync()));
         now.setMinHeight(PdUi.dp(host, 52));   // the sheet gives its last line only the height it asks for
         sheet = new Sheet(host, host.getString(R.string.pd_sync_ask_yes)).icon(R.drawable.ic_pd_s_cloud, Sheet.TINT_INFO)
@@ -171,7 +176,7 @@ final class SyncSheet {
         for (Cloud cloud : rows.keySet()) lost |= on(cloud) && !signedIn(host, cloud);
         if (lost) {   // a cloud ended the sign-in: its row is another one now
             sheet.dismiss();
-            new SyncSheet(host, changed).show();
+            new SyncSheet(host, changed, rows.keySet()).show();
             return;
         }
         fill();
