@@ -30,7 +30,8 @@ import java.util.Map;
  * record of the session in files/device-results/session.json (frame rate, time played, colony
  * size); once the game has closed, the launcher adds the phone's details, whether the game
  * crashed and the player's "How did it run?" answer, and sends it to /api/devices: every game with 30 s+ in a
- * colony and every crash, even one in the menus (Dec 20), at most 8 a day. Offline, only the latest result waits.
+ * colony, every crash, even one in the menus (Dec 20), and every one with a screen that could not be drawn
+ * ({@link UiFault}), at most 8 a day. Offline, only the latest result waits.
  */
 public final class DeviceResults {
     private static final String TAG = "RimDroid/Devices";
@@ -426,13 +427,17 @@ public final class DeviceResults {
         String background = CrashWatch.takeBackground();
         // D15: taken even when there is no record to put it in, so a later game never gets it.
         JsonArray mods = PlayedMods.take();
+        String fault = UiFault.take(c);
+        String end = CrashWatch.lastEnd();
+        boolean closed = end != null && !end.isEmpty();
         JsonObject s = readSession(c);
         SharedPreferences p = prefs();
         // No record, or one of an earlier game that hasn't gone yet (no network, not shared): the game
-        // that just ended wrote none. If it crashed, that is the newer thing to tell.
-        if (s == null || idOf(s) == p.getLong(KEY_LAST_SEEN, 0)) {
-            JsonObject crash = crashOnly(c, gi);
-            if (crash != null) s = crash;
+        // that just ended wrote none. If it crashed or left a screen black, that is the newer thing to tell.
+        boolean onlyFault = false;
+        if ((closed || fault != null) && (s == null || idOf(s) == p.getLong(KEY_LAST_SEEN, 0))) {
+            s = withoutColony(c, gi);
+            onlyFault = !closed;
         }
         if (s == null) return NOTHING;
         long id = idOf(s);
@@ -444,33 +449,34 @@ public final class DeviceResults {
             // Only real games count: a quick peek at the menu doesn't bring the question closer.
             p.edit().putLong(KEY_LAST_SEEN, id)
                     .putInt(KEY_SESSIONS, p.getInt(KEY_SESSIONS, 0) + (minutes >= MIN_MINUTES ? 1 : 0)).apply();
-            if (background != null || mods != null) {
+            if (background != null || mods != null || fault != null) {
                 if (background != null) s.addProperty("background", background);
                 if (mods != null) s.add(PlayedMods.FIELD, mods);
+                if (fault != null) s.addProperty(UiFault.FIELD, fault);
                 writeSession(c, s);
             }
-            String end = CrashWatch.lastEnd();
-            SpeedupTrial.ended(s, minutes, end != null && !end.isEmpty());
-            if (end != null) {
-                boolean crashed = !end.isEmpty();
-                s.addProperty("crashed", crashed);
-                if (crashed) s.addProperty("exitReason", end.length() > 120 ? end.substring(0, 120) : end);
-                // Its memory each minute; after a crash also what was going on just before.
-                GameTrail.addTo(s, crashed ? CrashWatch.trail(c) : GameTrail.read(GameTrail.file(c)), crashed);
-                writeSession(c, s);
-                CrashWatch.forgetEnd();
+            if (!onlyFault) {   // that one is no game that ran: it says nothing about speed, and it didn't crash
+                SpeedupTrial.ended(s, minutes, closed);
+                if (end != null) {
+                    s.addProperty("crashed", closed);
+                    if (closed) s.addProperty("exitReason", end.length() > 120 ? end.substring(0, 120) : end);
+                    // Its memory each minute; after a crash also what was going on just before.
+                    GameTrail.addTo(s, closed ? CrashWatch.trail(c) : GameTrail.read(GameTrail.file(c)), closed);
+                    writeSession(c, s);
+                }
+                AutoPreset.afterGame(c, s);
             }
-            AutoPreset.afterGame(c, s);
+            if (end != null) CrashWatch.forgetEnd();
         }
         if (switchedOn()) {
-            boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
+            boolean crashed = crashed(s);
             flush(c);
             if (fresh && !crashed && minutes >= MIN_MINUTES && mayGo() && ratingDue()) {
                 p.edit().putLong(KEY_RATING_AT, System.currentTimeMillis()).apply();
                 return ASK_RATING;
             }
             boolean hadLong = p.getInt(KEY_SESSIONS, 0) > 0 || p.getLong(KEY_RATING_AT, 0) > 0 || p.getBoolean(KEY_HAD_LONG, false);
-            if (whyLeftDue(fresh, crashed, minutes, hadLong, p.getBoolean(KEY_STOP_ASKED, false))) {
+            if (!onlyFault && whyLeftDue(fresh, crashed, minutes, hadLong, p.getBoolean(KEY_STOP_ASKED, false))) {
                 whyLeft = true;
                 return ASK_WHY_LEFT;
             }
@@ -504,11 +510,10 @@ public final class DeviceResults {
     /**
      * A game that crashed before 30 s in a colony (in the menus, while loading) leaves no session
      * record, so nothing was sent for it: beta.3 had almost no rows (Discord, Dec 20). Such a crash
-     * gets a record of its own (crashed, why, 0 minutes, which build) and goes like any other.
+     * gets a record of its own (crashed, why, 0 minutes, which build) and goes like any other. So does
+     * a game with a black screen before its first colony, without "crashed": it was still open.
      */
-    private static JsonObject crashOnly(Context c, GameInstance gi) {
-        String end = CrashWatch.lastEnd();
-        if (end == null || end.isEmpty()) return null;
+    private static JsonObject withoutColony(Context c, GameInstance gi) {
         JsonObject o = new JsonObject();
         o.addProperty("session", System.currentTimeMillis());
         o.addProperty("appVersion", CrashWatch.ranIn());
@@ -528,7 +533,7 @@ public final class DeviceResults {
         File dir = sessionFile(c).getParentFile();
         if (dir != null) //noinspection ResultOfMethodCallIgnored
             dir.mkdirs();
-        writeSession(c, o);   // afterGame adds crashed + exitReason and forgets the end
+        writeSession(c, o);   // afterGame adds what happened and forgets the end
         return o;
     }
 
@@ -544,7 +549,7 @@ public final class DeviceResults {
         p.edit().putInt(KEY_RATING_SKIPS, answered ? 0 : p.getInt(KEY_RATING_SKIPS, 0) + 1).apply();
     }
 
-    /** What a report says of the last game. Reports can be public: nothing of {@link #COLONY} goes in here. */
+    /** What a report says of the last game. Reports can be public: nothing of {@link #COLONY} and no {@link UiFault} goes in here. */
     static final String[] IN_REPORTS = { "fpsAvg", "fps1Low", "stuttersPerMin", "stuttersByScreen", "preset", "presetSource", "trial" };
 
     /** D20, D21: why a colony gets slower, and what the game is played with. Only in a game's own result. */
@@ -733,17 +738,16 @@ public final class DeviceResults {
         File f = sessionFile(c);
         JsonObject s = readSession(c);
         if (s == null) return;
-        boolean crashed = s.has("crashed") && s.get("crashed").getAsBoolean();
         SharedPreferences p = prefs();
         long last = p.getLong(KEY_LAST_SENT, 0);
         long now = System.currentTimeMillis();
         long day = now / 86_400_000L;
         String[] sd = p.getString(KEY_SENT_DAY, "").split(",");
         int today = sd.length == 2 && sd[0].equals(String.valueOf(day)) ? parse(sd[1]) : 0;
-        // A crash goes however short the game was: those are the ones we most need to hear about.
+        // A crash or a black screen goes however short the game was: those are the ones we most need to hear about.
         // Dec 20: every game with a session record goes (that is 30 s+ in a colony); the server
         // filters short ones out of the frame-rate ranking but counts them for build health.
-        boolean tooSoon = !crashed && last > 0 && now - last < MIN_GAP && now > last;
+        boolean tooSoon = !urgent(s) && last > 0 && now - last < MIN_GAP && now > last;
         if (tooSoon || today >= MAX_PER_DAY) {
             f.delete();
             return;
@@ -767,6 +771,11 @@ public final class DeviceResults {
             Log.i(TAG, "device result waits (offline)");
         }
     }
+
+    private static boolean crashed(JsonObject s) { return s.has("crashed") && s.get("crashed").getAsBoolean(); }
+
+    /** Goes even right after another one: the game crashed, or a screen of it could not be drawn. */
+    static boolean urgent(JsonObject s) { return crashed(s) || s.has(UiFault.FIELD); }
 
     private static int parse(String s) {
         try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { return 0; }
@@ -820,7 +829,7 @@ public final class DeviceResults {
         }
         // Dec 19: every game's summary, so the server can tell games apart and count crashes.
         if (session.has("session")) o.add("session", session.get("session"));
-        for (String k : new String[] { "crashed", "exitReason" })
+        for (String k : new String[] { "crashed", "exitReason", UiFault.FIELD })
             if (session.has(k)) o.add(k, session.get(k));
         for (String k : new String[] { "fpsAvg", "fps1Low", "sessionMin", "colonists", "mapSize", "modsCount", "dlc", "background", "memory", "before" })
             if (session.has(k)) o.add(k, session.get(k));

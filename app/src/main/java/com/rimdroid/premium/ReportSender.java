@@ -301,7 +301,7 @@ final class ReportSender {
         return null;
     }
 
-    private static String tail(File f, int max) throws java.io.IOException {
+    static String tail(File f, int max) throws java.io.IOException {
         try (RandomAccessFile r = new RandomAccessFile(f, "r")) {
             long len = r.length();
             long from = Math.max(0, len - max);

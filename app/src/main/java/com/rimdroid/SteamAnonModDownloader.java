@@ -197,10 +197,11 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         return ids;
     }
 
-    private SteamClient steamClient;
+    private volatile SteamClient steamClient;
     private CallbackManager manager;
     private SteamUser steamUser;
     private volatile boolean running;
+    private volatile boolean cancelled;     // also before run() got to its connection
     private volatile boolean started;       // anonymous logon succeeded → real work began
     private int connectAttempts = 0;
     private static final int MAX_CONNECT_ATTEMPTS = 5;
@@ -235,11 +236,12 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     /** {@link Cancellable}: stop the running download — break the chunk loop + its blocking I/O. */
     @Override
     public void cancel() {
+        cancelled = true;
         running = false;                     // chunk/file loops check this and bail
         Thread w = workerThread;
         if (w != null) w.interrupt();        // break the chunk .get() / Deferred wait
         stopPools();
-        try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+        SteamClients.hangUp(steamClient);    // called from a button: never wait here
         done("Download cancelled.");
     }
 
@@ -263,6 +265,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             manager.subscribe(DisconnectedCallback.class, this::onDisconnected);
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
             running = true;
+            if (cancelled) { running = false; return; }   // stopped while the client was made
             progress("Connecting to Steam (anonymous)...");
             steamClient.connect();
             while (running) manager.runWaitCallbacks(1000L);
@@ -279,6 +282,9 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                 Log.i(TAG, "Callback loop stopped: " + t);
                 if (!doneEmitted) done("Stopped.");
             }
+        } finally {
+            // A cancel() that came right before connect() had nothing to hang up on yet.
+            if (cancelled) SteamClients.hangUp(steamClient);
         }
     }
 
