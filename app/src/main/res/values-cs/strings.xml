@@ -1149,7 +1149,7 @@
     <string name="pd_safe_kept_title">Co zůstává v tomhle telefonu</string>
     <string name="pd_safe_kept">Název tvého účtu Steam a přihlašovací token od Steamu. Token je zašifrovaný. Odhlášení smaže obojí.</string>
     <string name="pd_safe_code_title">Ověřit si to může každý</string>
-    <string name="pd_safe_code">Kód přihlašování je veřejný na GitHubu.</string>
+    <string name="pd_safe_code">Zdrojový kód tohoto přihlášení je veřejný na GitHubu.</string>
     <string name="pd_safe_scan">Antivirová kontrola této verze</string>
     <string name="pd_safe_source">Zdrojový kód</string>
     <string name="pd_w_continue">Pokračovat přes Steam</string>

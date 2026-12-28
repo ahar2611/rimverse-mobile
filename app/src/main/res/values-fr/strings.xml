@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Ce qui reste sur ce téléphone</string>
     <string name="pd_safe_kept">Le nom de ton compte Steam et le jeton de connexion de Steam. Le jeton est chiffré. La déconnexion efface les deux.</string>
     <string name="pd_safe_code_title">Tout le monde peut vérifier</string>
-    <string name="pd_safe_code">Le code de la connexion est public sur GitHub.</string>
+    <string name="pd_safe_code">Le code source de cette connexion est public sur GitHub.</string>
     <string name="pd_safe_scan">Analyse antivirus de cette version</string>
     <string name="pd_safe_source">Code source</string>
     <string name="pd_w_continue">Continuer avec Steam</string>

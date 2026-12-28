@@ -179,7 +179,7 @@
     <string name="pd_safe_kept_title">O que fica neste celular</string>
     <string name="pd_safe_kept">O nome da sua conta Steam e o token de login da Steam. O token é criptografado. Sair apaga os dois.</string>
     <string name="pd_safe_code_title">Qualquer pessoa pode conferir</string>
-    <string name="pd_safe_code">O código do login é público no GitHub.</string>
+    <string name="pd_safe_code">O código-fonte deste login é público no GitHub.</string>
     <string name="pd_safe_scan">Verificação de vírus desta versão</string>
     <string name="pd_safe_source">Código-fonte</string>
     <string name="pd_w_continue">Continuar com a Steam</string>

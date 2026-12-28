@@ -1149,7 +1149,7 @@
     <string name="pd_safe_kept_title">Co zostaje na tym telefonie</string>
     <string name="pd_safe_kept">Nazwa twojego konta Steam i token logowania Steam. Token jest zaszyfrowany. Wylogowanie usuwa jedno i drugie.</string>
     <string name="pd_safe_code_title">Każdy może to sprawdzić</string>
-    <string name="pd_safe_code">Kod logowania jest publiczny na GitHubie.</string>
+    <string name="pd_safe_code">Kod źródłowy tego logowania jest publiczny na GitHubie.</string>
     <string name="pd_safe_scan">Skan antywirusowy tej wersji</string>
     <string name="pd_safe_source">Kod źródłowy</string>
     <string name="pd_w_continue">Kontynuuj ze Steam</string>

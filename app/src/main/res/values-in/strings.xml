@@ -1107,7 +1107,7 @@
     <string name="pd_safe_kept_title">Yang tetap di ponsel ini</string>
     <string name="pd_safe_kept">Nama akun Steam-mu dan token masuk dari Steam. Token itu terenkripsi. Keluar akan menghapus keduanya.</string>
     <string name="pd_safe_code_title">Siapa pun bisa memeriksanya</string>
-    <string name="pd_safe_code">Kode proses masuk terbuka untuk umum di GitHub.</string>
+    <string name="pd_safe_code">Kode sumber proses masuk ini terbuka untuk umum di GitHub.</string>
     <string name="pd_safe_scan">Pemindaian virus versi ini</string>
     <string name="pd_safe_source">Kode sumber</string>
     <string name="pd_w_continue">Lanjut dengan Steam</string>

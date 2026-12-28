@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Què queda en aquest telèfon</string>
     <string name="pd_safe_kept">El nom del teu compte de Steam i el testimoni d\'inici de sessió de Steam. El testimoni està xifrat. En tancar la sessió s\'esborren tots dos.</string>
     <string name="pd_safe_code_title">Tothom ho pot comprovar</string>
-    <string name="pd_safe_code">El codi de l\'inici de sessió és públic a GitHub.</string>
+    <string name="pd_safe_code">El codi font d\'aquest inici de sessió és públic a GitHub.</string>
     <string name="pd_safe_scan">Anàlisi antivirus d\'aquesta versió</string>
     <string name="pd_safe_source">Codi font</string>
     <string name="pd_w_continue">Continua amb Steam</string>

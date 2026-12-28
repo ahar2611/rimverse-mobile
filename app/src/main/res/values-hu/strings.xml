@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Ami ezen a telefonon marad</string>
     <string name="pd_safe_kept">A Steam-fiókneved és a Steam bejelentkezési tokenje. A token titkosítva van. A kijelentkezés mindkettőt törli.</string>
     <string name="pd_safe_code_title">Bárki ellenőrizheti</string>
-    <string name="pd_safe_code">A bejelentkezés kódja nyilvános a GitHubon.</string>
+    <string name="pd_safe_code">Ennek a bejelentkezésnek a forráskódja nyilvános a GitHubon.</string>
     <string name="pd_safe_scan">A verzió víruskeresése</string>
     <string name="pd_safe_source">Forráskód</string>
     <string name="pd_w_continue">Folytatás Steammel</string>

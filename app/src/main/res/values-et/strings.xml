@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Mis jääb sellesse telefoni</string>
     <string name="pd_safe_kept">Sinu Steami konto nimi ja Steami sisselogimisluba. Luba on krüptitud. Väljalogimine kustutab mõlemad.</string>
     <string name="pd_safe_code_title">Igaüks saab seda kontrollida</string>
-    <string name="pd_safe_code">Sisselogimise kood on GitHubis avalik.</string>
+    <string name="pd_safe_code">Selle sisselogimise lähtekood on GitHubis avalik.</string>
     <string name="pd_safe_scan">Selle versiooni viirusekontroll</string>
     <string name="pd_safe_source">Lähtekood</string>
     <string name="pd_w_continue">Jätka Steamiga</string>

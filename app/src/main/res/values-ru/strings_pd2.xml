@@ -197,7 +197,7 @@
     <string name="pd_safe_kept_title">Что остаётся на телефоне</string>
     <string name="pd_safe_kept">Имя аккаунта Steam и токен входа Steam. Токен зашифрован. При выходе удаляется и то и другое.</string>
     <string name="pd_safe_code_title">Проверить может каждый</string>
-    <string name="pd_safe_code">Код входа открыт на GitHub.</string>
+    <string name="pd_safe_code">Исходный код этого входа открыт на GitHub.</string>
     <string name="pd_safe_scan">Проверка этой версии на вирусы</string>
     <string name="pd_safe_source">Исходный код</string>
     <string name="pd_w_continue">Войти через Steam</string>

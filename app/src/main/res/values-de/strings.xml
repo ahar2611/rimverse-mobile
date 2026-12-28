@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Was auf diesem Handy bleibt</string>
     <string name="pd_safe_kept">Dein Steam-Kontoname und das Anmelde-Token von Steam. Das Token ist verschlüsselt. Abmelden löscht beides.</string>
     <string name="pd_safe_code_title">Jeder kann es nachprüfen</string>
-    <string name="pd_safe_code">Der Code der Anmeldung ist öffentlich auf GitHub.</string>
+    <string name="pd_safe_code">Der Quellcode dieser Anmeldung ist öffentlich auf GitHub.</string>
     <string name="pd_safe_scan">Virenscan dieser Version</string>
     <string name="pd_safe_source">Quellcode</string>
     <string name="pd_w_continue">Mit Steam fortfahren</string>

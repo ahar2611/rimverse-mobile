@@ -1077,7 +1077,7 @@
     <string name="pd_safe_kept_title">この端末に残るもの</string>
     <string name="pd_safe_kept">Steam アカウント名と、Steam のサインイン用トークンです。トークンは暗号化されています。サインアウトすると両方とも削除されます。</string>
     <string name="pd_safe_code_title">誰でも確認できます</string>
-    <string name="pd_safe_code">サインインのコードは GitHub で公開されています。</string>
+    <string name="pd_safe_code">このサインインのソースコードは GitHub で公開されています。</string>
     <string name="pd_safe_scan">このバージョンのウイルススキャン</string>
     <string name="pd_safe_source">ソースコード</string>
     <string name="pd_w_continue">Steam で続ける</string>

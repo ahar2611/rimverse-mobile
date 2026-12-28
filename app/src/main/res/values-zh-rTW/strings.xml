@@ -1107,7 +1107,7 @@
     <string name="pd_safe_kept_title">留在這支手機上的內容</string>
     <string name="pd_safe_kept">你的 Steam 帳號名稱和 Steam 的登入權杖。權杖已加密。登出會將兩者都刪除。</string>
     <string name="pd_safe_code_title">任何人都可以查證</string>
-    <string name="pd_safe_code">登入部分的程式碼在 GitHub 上公開。</string>
+    <string name="pd_safe_code">此登入功能的原始碼在 GitHub 上公開。</string>
     <string name="pd_safe_scan">此版本的病毒掃描結果</string>
     <string name="pd_safe_source">原始碼</string>
     <string name="pd_w_continue">透過 Steam 繼續</string>

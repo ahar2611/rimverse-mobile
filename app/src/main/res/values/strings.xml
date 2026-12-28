@@ -1196,7 +1196,7 @@ In the cloud: %2$s
     <string name="pd_safe_kept_title">What stays on this phone</string>
     <string name="pd_safe_kept">Your Steam account name and Steam\'s sign-in token. The token is encrypted. Signing out deletes both.</string>
     <string name="pd_safe_code_title">Anyone can check it</string>
-    <string name="pd_safe_code">The code of the sign-in is public on GitHub.</string>
+    <string name="pd_safe_code">The source code of this sign-in is public on GitHub.</string>
     <string name="pd_safe_scan">Virus scan of this version</string>
     <string name="pd_safe_source">Source code</string>
     <string name="pd_w_continue">Continue with Steam</string>

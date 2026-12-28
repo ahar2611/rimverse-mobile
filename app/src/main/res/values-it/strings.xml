@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Cosa resta su questo telefono</string>
     <string name="pd_safe_kept">Il nome del tuo account Steam e il token di accesso di Steam. Il token è cifrato. Uscendo vengono cancellati entrambi.</string>
     <string name="pd_safe_code_title">Chiunque può controllare</string>
-    <string name="pd_safe_code">Il codice dell\'accesso è pubblico su GitHub.</string>
+    <string name="pd_safe_code">Il codice sorgente di questo accesso è pubblico su GitHub.</string>
     <string name="pd_safe_scan">Scansione antivirus di questa versione</string>
     <string name="pd_safe_source">Codice sorgente</string>
     <string name="pd_w_continue">Continua con Steam</string>

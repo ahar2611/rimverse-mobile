@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Det, der bliver på telefonen</string>
     <string name="pd_safe_kept">Dit Steam-kontonavn og Steams login-token. Tokenet er krypteret. Når du logger ud, slettes begge dele.</string>
     <string name="pd_safe_code_title">Alle kan tjekke det</string>
-    <string name="pd_safe_code">Koden til login er offentlig på GitHub.</string>
+    <string name="pd_safe_code">Kildekoden til dette login er offentlig på GitHub.</string>
     <string name="pd_safe_scan">Virusscanning af denne version</string>
     <string name="pd_safe_source">Kildekode</string>
     <string name="pd_w_continue">Fortsæt med Steam</string>

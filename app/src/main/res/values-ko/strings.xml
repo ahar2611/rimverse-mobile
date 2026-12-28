@@ -1077,7 +1077,7 @@
     <string name="pd_safe_kept_title">이 휴대폰에 남는 것</string>
     <string name="pd_safe_kept">Steam 계정 이름과 Steam의 로그인 토큰이에요. 토큰은 암호화되어 있어요. 로그아웃하면 둘 다 삭제돼요.</string>
     <string name="pd_safe_code_title">누구나 확인할 수 있어요</string>
-    <string name="pd_safe_code">로그인 코드는 GitHub에 공개되어 있어요.</string>
+    <string name="pd_safe_code">이 로그인 화면의 소스 코드는 GitHub에 공개되어 있어요.</string>
     <string name="pd_safe_scan">이 버전의 바이러스 검사</string>
     <string name="pd_safe_source">소스 코드</string>
     <string name="pd_w_continue">Steam으로 계속</string>

@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Det som stannar på telefonen</string>
     <string name="pd_safe_kept">Ditt Steam-kontonamn och Steams inloggningstoken. Token är krypterad. När du loggar ut raderas båda.</string>
     <string name="pd_safe_code_title">Vem som helst kan kontrollera det</string>
-    <string name="pd_safe_code">Koden för inloggningen är öppen på GitHub.</string>
+    <string name="pd_safe_code">Källkoden för den här inloggningen är öppen på GitHub.</string>
     <string name="pd_safe_scan">Virussökning av den här versionen</string>
     <string name="pd_safe_source">Källkod</string>
     <string name="pd_w_continue">Fortsätt med Steam</string>

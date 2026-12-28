@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Mitä tähän puhelimeen jää</string>
     <string name="pd_safe_kept">Steam-tilisi nimi ja Steamin kirjautumistunniste. Tunniste on salattu. Uloskirjautuminen poistaa molemmat.</string>
     <string name="pd_safe_code_title">Kuka tahansa voi tarkistaa sen</string>
-    <string name="pd_safe_code">Kirjautumisen koodi on julkinen GitHubissa.</string>
+    <string name="pd_safe_code">Tämän kirjautumisen lähdekoodi on julkinen GitHubissa.</string>
     <string name="pd_safe_scan">Tämän version virustarkistus</string>
     <string name="pd_safe_source">Lähdekoodi</string>
     <string name="pd_w_continue">Jatka Steamilla</string>

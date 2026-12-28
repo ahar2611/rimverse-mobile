@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Bu telefonda ne kalır</string>
     <string name="pd_safe_kept">Steam hesap adın ve Steam\'in giriş anahtarı. Anahtar şifrelidir. Çıkış yapınca ikisi de silinir.</string>
     <string name="pd_safe_code_title">Herkes kontrol edebilir</string>
-    <string name="pd_safe_code">Girişin kodu GitHub\'da herkese açık.</string>
+    <string name="pd_safe_code">Bu girişin kaynak kodu GitHub\'da herkese açık.</string>
     <string name="pd_safe_scan">Bu sürümün virüs taraması</string>
     <string name="pd_safe_source">Kaynak kodu</string>
     <string name="pd_w_continue">Steam ile devam et</string>

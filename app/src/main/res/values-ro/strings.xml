@@ -1125,7 +1125,7 @@
     <string name="pd_safe_kept_title">Ce rămâne pe acest telefon</string>
     <string name="pd_safe_kept">Numele contului tău Steam și tokenul de conectare de la Steam. Tokenul este criptat. Deconectarea le șterge pe amândouă.</string>
     <string name="pd_safe_code_title">Oricine poate verifica</string>
-    <string name="pd_safe_code">Codul conectării este public pe GitHub.</string>
+    <string name="pd_safe_code">Codul sursă al acestei conectări este public pe GitHub.</string>
     <string name="pd_safe_scan">Scanare antivirus a acestei versiuni</string>
     <string name="pd_safe_source">Cod sursă</string>
     <string name="pd_w_continue">Continuă cu Steam</string>

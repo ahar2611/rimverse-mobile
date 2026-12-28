@@ -179,7 +179,7 @@
     <string name="pd_safe_kept_title">Qué se queda en este teléfono</string>
     <string name="pd_safe_kept">El nombre de tu cuenta de Steam y el token de inicio de sesión de Steam. El token está cifrado. Al cerrar sesión se borran los dos.</string>
     <string name="pd_safe_code_title">Cualquiera puede comprobarlo</string>
-    <string name="pd_safe_code">El código del inicio de sesión es público en GitHub.</string>
+    <string name="pd_safe_code">El código fuente de este inicio de sesión es público en GitHub.</string>
     <string name="pd_safe_scan">Análisis antivirus de esta versión</string>
     <string name="pd_safe_source">Código fuente</string>
     <string name="pd_w_continue">Continuar con Steam</string>

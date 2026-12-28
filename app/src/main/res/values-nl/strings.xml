@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Wat op deze telefoon blijft</string>
     <string name="pd_safe_kept">Je Steam-accountnaam en het inlogtoken van Steam. Het token is versleuteld. Uitloggen verwijdert ze allebei.</string>
     <string name="pd_safe_code_title">Iedereen kan het nakijken</string>
-    <string name="pd_safe_code">De code van het inloggen staat openbaar op GitHub.</string>
+    <string name="pd_safe_code">De broncode van dit inloggen staat openbaar op GitHub.</string>
     <string name="pd_safe_scan">Virusscan van deze versie</string>
     <string name="pd_safe_source">Broncode</string>
     <string name="pd_w_continue">Doorgaan met Steam</string>

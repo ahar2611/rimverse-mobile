@@ -1101,7 +1101,7 @@
     <string name="pd_safe_kept_title">Τι μένει σε αυτό το κινητό</string>
     <string name="pd_safe_kept">Το όνομα του λογαριασμού σου στο Steam και το διακριτικό σύνδεσης του Steam. Το διακριτικό είναι κρυπτογραφημένο. Η αποσύνδεση τα διαγράφει και τα δύο.</string>
     <string name="pd_safe_code_title">Μπορεί να το ελέγξει ο καθένας</string>
-    <string name="pd_safe_code">Ο κώδικας της σύνδεσης είναι δημόσιος στο GitHub.</string>
+    <string name="pd_safe_code">Ο πηγαίος κώδικας αυτής της σύνδεσης είναι δημόσιος στο GitHub.</string>
     <string name="pd_safe_scan">Έλεγχος για ιούς αυτής της έκδοσης</string>
     <string name="pd_safe_source">Πηγαίος κώδικας</string>
     <string name="pd_w_continue">Συνέχεια με Steam</string>
