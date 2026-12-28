@@ -65,6 +65,10 @@ The newest save by its date in the zip is the one that opens. Its `<meta>` has t
 mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
 the folders in Mods.
 
+`test-play.txt` beside it says how many seconds each start plays, one number a line (180 and 60 without it). As many lines, as many
+starts, up to six: one for a check that only wants the first start's memory and time, five for comparing later starts in turns
+with other words in each line of `test-env.txt`. No start begins in the run's last 5 of 43 minutes.
+
 For a video that shows its own numbers put a file `test-hud.txt` at the top of any zip: `fps` is the counter
 players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
 
