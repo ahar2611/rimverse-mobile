@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "stray35", script: stray, run: "52268902182", steps: "do", api: "35" }
-          - { part: "stray33", script: stray, run: "52268902182", steps: "do", api: "33" }
+          - { part: "sharp6", script: sharp, run: "52275855538", steps: "do", api: "35", mem: "6144" }
+          - { part: "sharp4", script: sharp, run: "52275855538", steps: "none", api: "33", mem: "4096" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -70,7 +70,7 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb start-server
           nohup setsid "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 \
+            -gpu swiftshader_indirect -camera-back none -camera-front none -memory ${{ matrix.mem || 4096 }} -cores 4 \
             -dns-server 127.0.0.1 > emulator.log 2>&1 < /dev/null &
           sleep 10; tail -n 5 emulator.log; timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Look
