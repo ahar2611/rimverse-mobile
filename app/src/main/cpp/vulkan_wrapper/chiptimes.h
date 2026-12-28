@@ -9,13 +9,17 @@
 // chips (all phones) a pass's corners and pixels are worked on at different times, so neighbouring
 // passes may overlap: the frame's number counts the overlaps once, the passes' own numbers don't.
 //
-// Included by vulkan_wrapper.c, or by a test program that defines CT_LOG and CT_FN itself. One thread records.
+// Included by vulkan_wrapper.c, or by a test program that defines CT_LOG and CT_FN itself. More than one thread
+// records (Galaxy S25, 2026-12-28: two ended a pass at the same moment, and the second wrote in front of the ring):
+// each has its own open pass, the ring is behind a lock. The chip counts for one pass at a time per thread.
 #ifndef RD_CHIPTIMES_H
 #define RD_CHIPTIMES_H
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 
 #define CT_RING 512     // passes on their way
 #define CT_KINDS 48     // different passes of one line: size, and which one of that size in its frame
@@ -26,7 +30,7 @@ typedef struct { uint32_t w, h, nth, frame, draws; uint64_t indices; int ended; 
 typedef struct { uint32_t w, h, nth, n; double ms, draws, indices; } CtKind;
 
 static struct {
-    int ready, open;            // open: the pass being recorded, -1 none
+    int ready, threads;         // threads: how many have recorded
     VkDevice d;
     VkQueryPool pool;
     double msPerTick;
@@ -45,7 +49,10 @@ static struct {
     unsigned frames, lost;
     double busy, span;
     long long lineAt;
-} ct = { .open = -1 };
+} ct;
+static pthread_mutex_t ct_mu = PTHREAD_MUTEX_INITIALIZER;   // all of ct but a pass's own numbers while it is open
+static __thread int ct_open = -1;                          // the pass this thread is recording, -1 none
+static __thread int ct_seen;
 
 // 0: off, else the seconds between two lines
 static int ct_wanted(void) {
@@ -57,8 +64,7 @@ static int ct_wanted(void) {
 // The game's device was made. queueFamily: the one its commands go to.
 static void ct_device(VkPhysicalDevice pd, VkDevice d, uint32_t queueFamily) {
     if (!ct_wanted()) return;
-    ct.ready = 0;
-    ct.open = -1;
+    __atomic_store_n(&ct.ready, 0, __ATOMIC_RELEASE);
     PFN_vkGetPhysicalDeviceProperties props = (PFN_vkGetPhysicalDeviceProperties)CT_FN("vkGetPhysicalDeviceProperties");
     PFN_vkGetPhysicalDeviceQueueFamilyProperties families = (PFN_vkGetPhysicalDeviceQueueFamilyProperties)CT_FN("vkGetPhysicalDeviceQueueFamilyProperties");
     PFN_vkCreateQueryPool create = (PFN_vkCreateQueryPool)CT_FN("vkCreateQueryPool");
@@ -80,37 +86,50 @@ static void ct_device(VkPhysicalDevice pd, VkDevice d, uint32_t queueFamily) {
     ct.mask = bits >= 64 ? ~0ull : (1ull << bits) - 1;
     ct.next = ct.read = ct.frame = ct.addN = 0;
     ct.kinds = 0;
-    ct.ready = 1;
+    __atomic_store_n(&ct.ready, 1, __ATOMIC_RELEASE);
     CT_LOG("chip: every pass of %s is timed, a tick is %.1f ns", p.deviceName, (double)p.limits.timestampPeriod);
 }
 
 static inline void ct_draw(uint64_t indices) {
-    if (ct.open < 0) return;
-    ct.pass[ct.open].draws++;
-    ct.pass[ct.open].indices += indices;
+    if (ct_open < 0) return;
+    ct.pass[ct_open].draws++;
+    ct.pass[ct_open].indices += indices;
 }
 
 // Right before a pass begins, outside of any other.
 static void ct_begin(VkCommandBuffer cb, uint32_t w, uint32_t h) {
-    if (!ct.ready || ct.next - ct.read >= CT_RING) return;
+    ct_open = -1;
+    if (!__atomic_load_n(&ct.ready, __ATOMIC_ACQUIRE)) return;
+    pthread_mutex_lock(&ct_mu);
+    if (!ct_seen) {
+        ct_seen = 1;
+        if (++ct.threads > 1) {
+            char name[17] = "";
+            prctl(PR_GET_NAME, name, 0, 0, 0);
+            CT_LOG("chip: thread no. %d records too, \"%s\", its first pass is %ux%u", ct.threads, name, w, h);
+        }
+    }
+    if (ct.next - ct.read >= CT_RING) { pthread_mutex_unlock(&ct_mu); return; }
     uint32_t i = ct.next % CT_RING, nth = 1;
     for (uint32_t k = ct.next; k != ct.read && ct.pass[(k - 1) % CT_RING].frame == ct.frame; k--) {
         const CtPass* b = &ct.pass[(k - 1) % CT_RING];
         if (b->w == w && b->h == h) { nth = b->nth + 1; break; }
     }
     ct.pass[i] = (CtPass){ w, h, nth, ct.frame, 0, 0, 0 };
+    ct.next++;
+    pthread_mutex_unlock(&ct_mu);
     ct.reset(cb, ct.pool, 2 * i, 2);
     ct.write(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, ct.pool, 2 * i);
-    ct.open = (int)i;
-    ct.next++;
+    ct_open = (int)i;
 }
 
 // Right after it ended.
 static void ct_end(VkCommandBuffer cb) {
-    if (ct.open < 0) return;
-    ct.write(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, ct.pool, 2 * (uint32_t)ct.open + 1);
-    ct.pass[ct.open].ended = 1;
-    ct.open = -1;
+    int i = ct_open;
+    if (i < 0) return;
+    ct_open = -1;
+    ct.write(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, ct.pool, 2 * (uint32_t)i + 1);
+    __atomic_store_n(&ct.pass[i].ended, 1, __ATOMIC_RELEASE);
 }
 
 static int ct_by_start(const void* a, const void* b) {
@@ -155,7 +174,8 @@ static void ct_line(void) {
 
 // A frame was handed to the screen. now: any clock in ns.
 static void ct_present(long long now) {
-    if (!ct.ready) return;
+    if (!__atomic_load_n(&ct.ready, __ATOMIC_ACQUIRE)) return;
+    pthread_mutex_lock(&ct_mu);
     ct.frame++;
     while (ct.read != ct.next) {
         uint32_t i = ct.read % CT_RING;
@@ -163,7 +183,7 @@ static void ct_present(long long now) {
         uint32_t age = ct.frame - p->frame;
         if (age < CT_AFTER) break;
         uint64_t t[4] = { 0, 0, 0, 0 };   // time, there?, time, there?
-        if (p->ended) ct.results(ct.d, ct.pool, 2 * i, 2, sizeof t, t, 16, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT);
+        if (__atomic_load_n(&p->ended, __ATOMIC_ACQUIRE)) ct.results(ct.d, ct.pool, 2 * i, 2, sizeof t, t, 16, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WITH_AVAILABILITY_BIT);
         if ((!t[1] || !t[3]) && age < CT_LOST) break;
         ct.read++;
         if (!t[1] || !t[3]) { ct.lost++; continue; }
@@ -183,11 +203,13 @@ static void ct_present(long long now) {
         ct.kind[k].indices += (double)p->indices;
     }
     if (!ct.lineAt) ct.lineAt = now;
-    if (now - ct.lineAt < ct_wanted() * 1000000000LL) return;
-    ct.lineAt = now;
-    if (ct.frames) ct_line();
-    ct.kinds = 0;
-    ct.frames = ct.lost = 0;
-    ct.busy = ct.span = 0;
+    if (now - ct.lineAt >= ct_wanted() * 1000000000LL) {
+        ct.lineAt = now;
+        if (ct.frames) ct_line();
+        ct.kinds = 0;
+        ct.frames = ct.lost = 0;
+        ct.busy = ct.span = 0;
+    }
+    pthread_mutex_unlock(&ct_mu);
 }
 #endif
