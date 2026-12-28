@@ -1093,17 +1093,6 @@
     <string name="pd_w_meta">Connecte-toi pour retrouver ton jeu, tes extensions et tes sauvegardes.</string>
     <string name="pd_w_scan_title">Scanner avec Steam</string>
     <string name="pd_w_scan_meta">Depuis l\'appli Steam sur un autre appareil</string>
-    <string name="pd_w_scan_how">Sur un autre appareil, ouvre l\'appli Steam, touche le bouclier et scanne ce code.</string>
-    <string name="pd_w_safe">Ton mot de passe va directement à Steam et n\'est jamais enregistré.</string>
-    <string name="pd_safe_title">Est-ce que c\'est sûr ?</string>
-    <string name="pd_safe_pass_title">Ton mot de passe n\'est jamais enregistré</string>
-    <string name="pd_safe_pass">Il va directement à Steam, chiffré. Personne d\'autre ne le reçoit.</string>
-    <string name="pd_safe_kept_title">Ce qui reste sur ce téléphone</string>
-    <string name="pd_safe_kept">Le nom de ton compte Steam et le jeton de connexion de Steam. Le jeton est chiffré. La déconnexion efface les deux.</string>
-    <string name="pd_safe_code_title">Tout le monde peut vérifier</string>
-    <string name="pd_safe_code">Le code source de cette connexion est public sur GitHub.</string>
-    <string name="pd_safe_scan">Analyse antivirus de cette version</string>
-    <string name="pd_safe_source">Code source</string>
     <string name="pd_w_continue">Continuer avec Steam</string>
     <string name="pd_w_other">Autres façons de se connecter</string>
     <string name="pd_w_account">Nom du compte Steam</string>
@@ -1270,7 +1259,6 @@
     <string name="pd_wb_phone_any">Tous</string>
     <string name="pd_wb_phone_works">Marche sur téléphone</string>
     <string name="pd_wb_phone_untested">Pas encore testé</string>
-    <string name="pd_wb_phone_no_broken">Masquer les cassés</string>
     <string name="pd_wb_hide_mine">Masquer les mods que j\'ai</string>
     <string name="pd_wb_reset">Réinitialiser</string>
     <string name="pd_wb_apply">Voir les résultats</string>
@@ -1497,11 +1485,12 @@
         <item quantity="one">%1$d mod ajouté et activé</item>
         <item quantity="other">%1$d mods ajoutés et activés</item>
     </plurals>
-    <string name="pd_votes_works">Marche sur téléphone · %1$d</string>
     <string name="pd_votes_works_checked">Marche sur téléphone</string>
     <string name="pd_votes_updated_since">Mis à jour depuis le test</string>
-    <string name="pd_votes_slow">Lent sur téléphone</string>
-    <string name="pd_votes_broken">Cassé sur téléphone</string>
+    <string name="pd_lw_tell">S\'affiche mal sur mon téléphone</string>
+    <string name="pd_lw_back">Annuler : s\'affiche mal</string>
+    <string name="pd_lw_thanks">Merci ! On va vérifier ce mod.</string>
+    <string name="pd_lw_taken_back">C\'est retiré.</string>
     <string name="pd_rp_title">Signaler un problème</string>
     <string name="pd_rp_what">Que s\'est-il passé ?</string>
     <string name="pd_rp_steps">Comment le reproduire ? (facultatif)</string>

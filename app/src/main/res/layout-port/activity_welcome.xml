@@ -58,49 +58,13 @@
                         android:text="@string/pd_w_form_title" android:textSize="16sp" android:textFontWeight="700" android:accessibilityHeading="true" />
                 </LinearLayout>
                 <EditText android:id="@+id/w_user" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
-                    android:hint="@string/pd_w_account" android:inputType="textVisiblePassword|textNoSuggestions" android:autofillHints="username"
-                    android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen|flagForceAscii|flagNoPersonalizedLearning" />
+                    android:hint="@string/pd_w_account" android:inputType="text|textNoSuggestions" android:autofillHints="username"
+                    android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen" />
                 <EditText android:id="@+id/w_pass" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
                     android:layout_marginTop="8dp" android:hint="@string/pd_w_password" android:inputType="textPassword" android:autofillHints="password"
-                    android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen|flagNoPersonalizedLearning" />
+                    android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen" />
                 <TextView android:id="@+id/w_form_error" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="10dp" android:textSize="13sp" android:textColor="@color/pd_amber" android:visibility="gone" />
-                <!-- What happens to the password, and the way to "Is this safe?" (SafeSheet). -->
-                <LinearLayout android:id="@+id/w_safe" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
-                    android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp" android:paddingTop="6dp" android:paddingBottom="2dp"
-                    android:background="@drawable/pd_safe_row" android:clickable="true" android:focusable="true">
-                    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="10dp"
-                        android:src="@drawable/ic_pd_s_lock" android:tint="@color/pd_ok" android:importantForAccessibility="no" />
-                    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-                        <TextView style="@style/PdText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:text="@string/pd_w_safe" android:textSize="13sp" android:textColor="@color/pd_text_muted" />
-                        <TextView style="@style/PdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                            android:text="@string/pd_safe_title" android:textSize="13sp" android:textFontWeight="600" />
-                    </LinearLayout>
-                    <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="8dp"
-                        android:src="@drawable/ic_pd_s_chevron" android:rotation="-90" android:tint="@color/pd_text_muted" android:importantForAccessibility="no" />
-                </LinearLayout>
-            </LinearLayout>
-            <!-- The code to scan with the Steam app of another device -->
-            <LinearLayout android:id="@+id/w_qr_card" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:padding="16dp" android:layout_marginBottom="10dp" android:background="@drawable/pd_glass" android:visibility="gone">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-                    android:gravity="center_vertical">
-                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="10dp"
-                        android:src="@drawable/ic_pd_steam" android:tint="@color/pd_text" android:importantForAccessibility="no" />
-                    <TextView style="@style/PdText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                        android:text="@string/pd_w_scan_title" android:textSize="16sp" android:textFontWeight="700" android:accessibilityHeading="true" />
-                </LinearLayout>
-                <FrameLayout android:layout_width="204dp" android:layout_height="204dp" android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="18dp" android:background="@drawable/pd_qr_bg" android:padding="16dp">
-                    <ImageView android:id="@+id/w_qr" android:layout_width="match_parent" android:layout_height="match_parent"
-                        android:scaleType="fitCenter" android:contentDescription="@string/pd_w_scan_title" />
-                    <ProgressBar android:id="@+id/w_qr_wait" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center"
-                        android:indeterminateTint="@color/pd_on_amber" />
-                </FrameLayout>
-                <TextView android:id="@+id/w_scan_how" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp" android:layout_marginBottom="2dp" android:gravity="center_horizontal"
-                    android:text="@string/pd_w_scan_how" />
             </LinearLayout>
             <!-- Waiting for approval, or a Steam Guard code -->
             <LinearLayout android:id="@+id/w_wait" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -114,29 +78,21 @@
                 <TextView android:id="@+id/w_wait_meta" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" android:text="@string/pd_w_approve_meta" android:textSize="13sp" />
                 <EditText android:id="@+id/w_code" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
-                    android:layout_marginTop="12dp" android:hint="@string/pd_w_code_hint" android:inputType="textVisiblePassword|textCapCharacters|textNoSuggestions"
+                    android:layout_marginTop="12dp" android:hint="@string/pd_w_code_hint" android:inputType="textCapCharacters|textNoSuggestions"
                     android:gravity="center" android:letterSpacing="0.3" android:textSize="20sp" android:textFontWeight="600"
-                    android:imeOptions="actionDone|flagNoExtractUi|flagNoFullscreen|flagForceAscii|flagNoPersonalizedLearning" android:visibility="gone" />
+                    android:imeOptions="actionDone|flagNoExtractUi|flagNoFullscreen" android:visibility="gone" />
             </LinearLayout>
             <LinearLayout android:id="@+id/w_primary" android:layout_width="match_parent" android:layout_height="@dimen/pd_play_height"
                 android:orientation="horizontal" android:gravity="center" android:background="@drawable/pd_play" android:elevation="10dp"
                 android:clickable="true" android:focusable="true">
-                <ImageView android:id="@+id/w_primary_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="10dp" android:src="@drawable/ic_pd_steam"
+                <ImageView android:id="@+id/w_primary_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_pd_steam"
                     android:tint="@color/pd_on_primary" android:importantForAccessibility="no" />
                 <TextView android:id="@+id/w_primary_text" style="@style/PdText.Play" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/pd_w_continue" android:textSize="18sp" />
+                    android:layout_marginStart="10dp" android:text="@string/pd_w_continue" android:textSize="18sp" />
             </LinearLayout>
             <TextView android:id="@+id/w_gog" style="@style/PdText.Button" android:layout_width="match_parent" android:layout_height="52dp"
                 android:layout_marginTop="10dp" android:gravity="center" android:background="@drawable/pd_glass_button"
                 android:clickable="true" android:focusable="true" android:text="@string/pd_w_gog" android:visibility="gone" />
-            <LinearLayout android:id="@+id/w_scan" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp"
-                android:orientation="horizontal" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:background="@drawable/pd_glass_button"
-                android:clickable="true" android:focusable="true" android:visibility="gone">
-                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="10dp"
-                    android:src="@drawable/ic_pd_s_qr" android:tint="@color/pd_text" android:importantForAccessibility="no" />
-                <TextView android:id="@+id/w_scan_text" style="@style/PdText.Button" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/pd_menu_qr" />
-            </LinearLayout>
             <TextView android:id="@+id/w_secondary" style="@style/PdText.Button" android:layout_width="match_parent" android:layout_height="52dp"
                 android:layout_marginTop="10dp" android:gravity="center" android:background="@drawable/pd_glass_button"
                 android:clickable="true" android:focusable="true" android:text="@string/pd_w_other" />

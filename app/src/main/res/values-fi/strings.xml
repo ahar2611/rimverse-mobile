@@ -1093,17 +1093,6 @@
     <string name="pd_w_meta">Kirjaudu tuodaksesi pelisi, laajennuksesi ja tallennuksesi.</string>
     <string name="pd_w_scan_title">Skannaa Steamilla</string>
     <string name="pd_w_scan_meta">Toisen laitteen Steamista</string>
-    <string name="pd_w_scan_how">Avaa Steam-sovellus toisella laitteella, napauta kilpeä ja skannaa tämä koodi.</string>
-    <string name="pd_w_safe">Salasanasi menee suoraan Steamille, eikä sitä koskaan tallenneta.</string>
-    <string name="pd_safe_title">Onko tämä turvallista?</string>
-    <string name="pd_safe_pass_title">Salasanaasi ei koskaan tallenneta</string>
-    <string name="pd_safe_pass">Se menee salattuna suoraan Steamille. Kukaan muu ei saa sitä.</string>
-    <string name="pd_safe_kept_title">Mitä tähän puhelimeen jää</string>
-    <string name="pd_safe_kept">Steam-tilisi nimi ja Steamin kirjautumistunniste. Tunniste on salattu. Uloskirjautuminen poistaa molemmat.</string>
-    <string name="pd_safe_code_title">Kuka tahansa voi tarkistaa sen</string>
-    <string name="pd_safe_code">Tämän kirjautumisen lähdekoodi on julkinen GitHubissa.</string>
-    <string name="pd_safe_scan">Tämän version virustarkistus</string>
-    <string name="pd_safe_source">Lähdekoodi</string>
     <string name="pd_w_continue">Jatka Steamilla</string>
     <string name="pd_w_other">Muita kirjautumistapoja</string>
     <string name="pd_w_account">Steam-tilin nimi</string>
@@ -1270,7 +1259,6 @@
     <string name="pd_wb_phone_any">Mikä tahansa</string>
     <string name="pd_wb_phone_works">Toimii puhelimissa</string>
     <string name="pd_wb_phone_untested">Ei vielä testattu</string>
-    <string name="pd_wb_phone_no_broken">Piilota rikkinäiset</string>
     <string name="pd_wb_hide_mine">Piilota modit, jotka minulla on</string>
     <string name="pd_wb_reset">Palauta</string>
     <string name="pd_wb_apply">Näytä tulokset</string>
@@ -1497,11 +1485,12 @@
         <item quantity="one">%1$d modi lisätty ja kytketty päälle</item>
         <item quantity="other">%1$d modia lisätty ja kytketty päälle</item>
     </plurals>
-    <string name="pd_votes_works">Toimii puhelimessa · %1$d</string>
     <string name="pd_votes_works_checked">Toimii puhelimessa</string>
     <string name="pd_votes_updated_since">Päivitetty testauksen jälkeen</string>
-    <string name="pd_votes_slow">Hidas puhelimessa</string>
-    <string name="pd_votes_broken">Rikki puhelimessa</string>
+    <string name="pd_lw_tell">Näyttää väärältä puhelimessani</string>
+    <string name="pd_lw_back">Kumoa: näyttää väärältä</string>
+    <string name="pd_lw_thanks">Kiitos! Tarkistamme tämän modin.</string>
+    <string name="pd_lw_taken_back">Peruttu.</string>
     <string name="pd_rp_title">Ilmoita ongelmasta</string>
     <string name="pd_rp_what">Mitä tapahtui?</string>
     <string name="pd_rp_steps">Miten saamme sen toistumaan? (valinnainen)</string>

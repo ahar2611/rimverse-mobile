@@ -1093,17 +1093,6 @@
     <string name="pd_w_meta">Συνδέσου για να φέρεις το παιχνίδι, τις επεκτάσεις και τις αποθηκεύσεις σου.</string>
     <string name="pd_w_scan_title">Σάρωση με το Steam</string>
     <string name="pd_w_scan_meta">Από την εφαρμογή Steam σε άλλη συσκευή</string>
-    <string name="pd_w_scan_how">Σε άλλη συσκευή, άνοιξε την εφαρμογή Steam, πάτησε την ασπίδα και σκάναρε αυτόν τον κωδικό.</string>
-    <string name="pd_w_safe">Ο κωδικός σου πηγαίνει κατευθείαν στο Steam και δεν αποθηκεύεται ποτέ.</string>
-    <string name="pd_safe_title">Είναι ασφαλές;</string>
-    <string name="pd_safe_pass_title">Ο κωδικός σου δεν αποθηκεύεται ποτέ</string>
-    <string name="pd_safe_pass">Πηγαίνει κατευθείαν στο Steam, κρυπτογραφημένος. Δεν τον παίρνει κανείς άλλος.</string>
-    <string name="pd_safe_kept_title">Τι μένει σε αυτό το κινητό</string>
-    <string name="pd_safe_kept">Το όνομα του λογαριασμού σου στο Steam και το διακριτικό σύνδεσης του Steam. Το διακριτικό είναι κρυπτογραφημένο. Η αποσύνδεση τα διαγράφει και τα δύο.</string>
-    <string name="pd_safe_code_title">Μπορεί να το ελέγξει ο καθένας</string>
-    <string name="pd_safe_code">Ο πηγαίος κώδικας αυτής της σύνδεσης είναι δημόσιος στο GitHub.</string>
-    <string name="pd_safe_scan">Έλεγχος για ιούς αυτής της έκδοσης</string>
-    <string name="pd_safe_source">Πηγαίος κώδικας</string>
     <string name="pd_w_continue">Συνέχεια με Steam</string>
     <string name="pd_w_other">Άλλοι τρόποι σύνδεσης</string>
     <string name="pd_w_account">Όνομα λογαριασμού Steam</string>
@@ -1270,7 +1259,6 @@
     <string name="pd_wb_phone_any">Όλα</string>
     <string name="pd_wb_phone_works">Λειτουργεί σε κινητά</string>
     <string name="pd_wb_phone_untested">Δεν έχει δοκιμαστεί ακόμα</string>
-    <string name="pd_wb_phone_no_broken">Απόκρυψη χαλασμένων</string>
     <string name="pd_wb_hide_mine">Απόκρυψη mods που έχω</string>
     <string name="pd_wb_reset">Επαναφορά</string>
     <string name="pd_wb_apply">Εμφάνιση αποτελεσμάτων</string>
@@ -1497,11 +1485,12 @@
         <item quantity="one">Προστέθηκε και ενεργοποιήθηκε %1$d mod</item>
         <item quantity="other">Προστέθηκαν και ενεργοποιήθηκαν %1$d mods</item>
     </plurals>
-    <string name="pd_votes_works">Λειτουργεί σε κινητό · %1$d</string>
     <string name="pd_votes_works_checked">Λειτουργεί σε κινητό</string>
     <string name="pd_votes_updated_since">Ενημερώθηκε μετά τη δοκιμή</string>
-    <string name="pd_votes_slow">Αργό σε κινητό</string>
-    <string name="pd_votes_broken">Χαλασμένο σε κινητό</string>
+    <string name="pd_lw_tell">Δεν φαίνεται σωστά στο κινητό μου</string>
+    <string name="pd_lw_back">Αναίρεση: δεν φαίνεται σωστά</string>
+    <string name="pd_lw_thanks">Ευχαριστούμε! Θα ελέγξουμε αυτό το mod.</string>
+    <string name="pd_lw_taken_back">Αναιρέθηκε.</string>
     <string name="pd_rp_title">Αναφορά προβλήματος</string>
     <string name="pd_rp_what">Τι συνέβη;</string>
     <string name="pd_rp_steps">Πώς μπορούμε να το αναπαράγουμε; (προαιρετικό)</string>
