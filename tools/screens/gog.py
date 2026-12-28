@@ -712,6 +712,132 @@ class Gog(Check):
             self.seen(tag, "install", "PremiumActivity")
             self.crashes(tag)
 
+    # ---- mobile data (Dec 28) ----
+
+    def mobile(self, **more):
+        """A new phone on mobile data that was never asked about notifications."""
+        self.new_phone()
+        self.app("mkdir -p files; printf http://10.0.2.2:%d > files/gog-test.txt" % fakegog.PORT)
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_low_memory_try=True, **more)
+        self.sh("svc wifi disable; svc data enable"); time.sleep(8)
+        self.facts.append("     network: " + " / ".join(self.sh("dumpsys connectivity | grep -m2 -iE 'active default network|metered'", check=False).split("\n"))[:300])
+        self.sh("logcat -c", check=False)
+
+    def signed(self, tag):
+        """As if a sign-in to Steam with a password had just gone through."""
+        ok = self.audit(tag, ["--es", "ask", "SIGNED"], "WelcomeActivity", "signed in")
+        time.sleep(3)
+        return ok
+
+    def code_shown(self):
+        self.sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml", check=False, timeout=60)
+        return ":id/w_qr_card" in self.sh("cat /sdcard/u.xml", check=False)
+
+    def is_waiting(self, tag):
+        got = self.sees(*[self.w(n) for n in ("pd_dg_waiting", "pd_dg_use_mobile", "pd_w_back")])
+        self.fact(len(got) == 3, "%s: the page says that it waits: %s" % (tag, got))
+        self.fact(not self.sees(self.w("pd_w_gog"), self.w("pd_w_continue")), tag + ": no other way in beside it")
+        self.fact(not self.code_shown(), tag + ": no code to scan")
+
+    def twice(self):
+        self.sh("pm revoke %s android.permission.POST_NOTIFICATIONS; pm clear-permission-flags %s android.permission.POST_NOTIFICATIONS user-set user-fixed" % (PKG, PKG), check=False)
+        self.mobile()
+        self.start(wait=6)
+        self.tap(self.w("pd_w_gog"))
+        self.sign_in("game")
+        time.sleep(3)
+        self.shot_text("twice-1-android-asks")
+        if self.wait_for(lambda: self.sees("Allow"), 10):
+            self.tap("Allow", 3)
+        else:
+            self.fact(False, "Android's question about notifications did not come")
+        n = self.sheets()
+        self.shot_text("twice-2-one-question")
+        self.fact(n == 1, "coming back from Android's question there is one of ours: %d" % n)
+        self.fact(bool(self.sees(self.w("pd_dg_title"))), "it is the one about mobile data")
+        self.sh("input keyevent KEYCODE_BACK"); time.sleep(3)
+        n = self.sheets()
+        self.fact(n == 0, "closed once, it is gone: %d left" % n)
+        self.crashes("twice")
+
+    def waits(self):
+        self.mobile()
+        self.start(wait=6)
+        self.tap(self.w("pd_w_gog"))
+        self.sign_in("game")
+        self.fact(bool(self.wait_for(lambda: self.sees(self.w("pd_dg_title")), 20)), "GOG: the question comes")
+        self.shot("waits-1-question")
+        self.tap(self.w("pd_dg_wait"), 3)
+        self.is_waiting("GOG")
+        self.shot_text("waits-2-page")
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.start(wait=5)
+        self.fact(self.sheets() == 0, "left and opened again: no second question")
+        self.is_waiting("opened again")
+        self.fact(not any(w.startswith("/cdn") for _, w, _ in self.gog.log), "nothing was downloaded on mobile data")
+        self.sh("svc wifi enable")
+        self.wait_done("Wi-Fi is back", ["Royalty"])
+        # The other answer.
+        self.mobile()
+        self.start(wait=6)
+        self.tap(self.w("pd_w_gog"))
+        self.sign_in("game")
+        self.wait_for(lambda: self.sees(self.w("pd_dg_title")), 20)
+        self.tap(self.w("pd_dg_wait"), 3)
+        self.tap(self.w("pd_dg_use_mobile"), 1)
+        self.wait_done("mobile data after all", ["Royalty"])
+        self.sh("svc wifi enable"); time.sleep(8)
+
+    def steam(self):
+        self.mobile()
+        self.start(wait=6)
+        self.signed("steam-1-question")
+        self.fact(self.sheets() == 1 and bool(self.sees(self.w("pd_dg_title"))), "Steam: signed in with a password, the question comes before the download")
+        self.shot_text("steam-1-question")
+        self.sh("input keyevent KEYCODE_BACK"); time.sleep(3)
+        self.fact(self.sheets() == 0 and bool(self.sees(self.w("pd_w_gog"))), "closed without an answer: the start with every way in")
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.start(wait=5)
+        self.fact(self.sheets() == 0, "it doesn't come again by itself")
+        self.shot_text("steam-2-closed")
+        self.tap(self.w("pd_w_continue"), 3)
+        self.fact(self.sheets() == 1 and bool(self.sees(self.w("pd_dg_title"))), "the button asks again, not for the password")
+        self.tap(self.w("pd_dg_wait"), 3)
+        self.is_waiting("Steam")
+        self.shot_text("steam-3-page")
+        self.online(False)   # so that no code could be in the picture
+        self.turn("wide"); time.sleep(6)
+        self.is_waiting("turned")
+        self.shot("steam-4-turned")
+        self.turn("up"); time.sleep(4)
+        self.online(True); time.sleep(6)
+        self.is_waiting("back upright, still mobile data")
+        self.tap(self.w("pd_w_back"), 3)
+        self.fact(bool(self.sees(self.w("pd_w_gog"))) and self.sheets() == 0, "Back: every way in again")
+        self.shot("steam-5-back")
+        self.crashes("steam")
+        self.mobile(pd_data_always="wifi")
+        self.start(wait=6)
+        self.signed("steam-6-always")
+        self.fact(self.sheets() == 0, "always wait for Wi-Fi: no question")
+        self.is_waiting("always")
+        self.crashes("always")
+        self.sh("svc wifi enable"); time.sleep(8)
+
+    def waitlooks(self):
+        """The page that waits, in many languages."""
+        for one in self.a.looks.split(","):
+            self.lang, way, font = one.split(":")
+            tag = "%s-%s-%s-waits" % (self.lang, way, font)
+            self.mobile(pd_data_always="wifi")
+            self.look("g", self.lang, way, font)
+            self.start(wait=5)
+            if self.signed(tag) and not self.code_shown():
+                self.is_waiting(tag)
+                self.shot(tag)
+            self.crashes(tag)
+        self.sh("svc wifi enable"); time.sleep(8)
+
     def looks(self):
         """The new screens in many languages, sizes and both ways; a finding of TextFitAudit is a fact."""
         self.gog.accounts["empty"] = {5}
