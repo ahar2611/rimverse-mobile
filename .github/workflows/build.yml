@@ -260,8 +260,8 @@ jobs:
         env:
           # Pinned release of https://github.com/pardeike/HarmonyRimWorld (MIT). To update: change
           # both lines to the new release and the sha256 from its HarmonyMod.zip.sha256 asset.
-          HARMONY_VERSION: 3.0.4.0
-          HARMONY_SHA256: 11915764d4546c487a897b014aff5669feaaa2dcb5d7ea917c46fc2a38d30d69
+          HARMONY_VERSION: 3.0.5.0
+          HARMONY_SHA256: d1512901474e36b372c0cbae38c371c781ebbbe2e658bd7711b06b523a725355
         run: |
           set -euo pipefail
           WORK="$RUNNER_TEMP/harmony"
