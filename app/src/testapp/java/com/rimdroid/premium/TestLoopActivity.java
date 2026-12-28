@@ -68,7 +68,8 @@ public final class TestLoopActivity extends Activity {
     private static final long START_MS = 5 * 60_000L;
     /** After that another app is open for so long, and takes so much memory. */
     private static final int AWAY_SECONDS = 40, AWAY_MB = 400;
-    /** In the game's folder, from either zip: line 1 is the first start's environment, line 2 the second's and so on. */
+    /** In the game's folder, from either zip: line 1 is the first start's environment, line 2 the second's and so on.
+     *  RIMVERSE_TEST_FRESH=1 makes one more first start of it ({@link #forgetMods}). */
     private static final String ENV_FILE = "test-env.txt";
     /** The game gives up after this long without the colony, unpacking not counted. */
     private static final int LIMIT_SECONDS = 720;
@@ -184,6 +185,7 @@ public final class TestLoopActivity extends Activity {
         String words = words(new File(gi.getGamePath(), ENV_FILE), start);
         say(TestLook.set(words) + (words == null ? "" : ", with " + words));   // before the intent, which carries the size
         TestLook.forgetPictures(this);
+        if ("1".equals(TestRun.word(words, "RIMVERSE_TEST_FRESH"))) forgetMods(gi);
         Intent i = DotnetEngine.launchIntent(this, gi)
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
                 .putExtra(TestRun.EXTRA_SECONDS, playSeconds(new File(gi.getGamePath(), PLAY_FILE))[start - 1])
@@ -198,6 +200,15 @@ public final class TestLoopActivity extends Activity {
         Files.createDirectories(mark.getParentFile().toPath());
         Files.write(mark.toPath(), (start + "\n" + check + "\n" + save).getBytes(StandardCharsets.UTF_8));
         ui.post(() -> startActivity(i));
+    }
+
+    /** RIMVERSE_TEST_FRESH=1 in a start's line: it begins as if all mods had just been added. What earlier starts kept of them goes, their
+     *  pictures, unpacked files, lists of code and the two notes in the cache folder. The game, the save and the chip's own programs stay. */
+    private void forgetMods(GameInstance gi) throws IOException {
+        for (String kept : new String[] { "TextureCache", "BundleCache", "CodeLists" }) FreshApp.delete(new File(gi.getConfigDataDir(), kept));
+        File[] notes = getCacheDir().listFiles((dir, name) -> name.equals("small-methods.txt") || name.startsWith("early-harmony-"));
+        if (notes != null) for (File f : notes) FreshApp.delete(f);
+        say("As if the mods were new");
     }
 
     /** This start's line, null when there is none. */
