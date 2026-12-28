@@ -42,6 +42,10 @@ how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `
 
 `RIMVERSE_TEST_SIZE=85` draws the game at 85 percent of the screen (72 without the word) and `RIMVERSE_TEST_PRESET=smooth`
 plays on that preset (`battery`, `balanced`, `smooth`; the phone's own without the word), each for that start only.
+`RIMVERSE_TEST_SLIDES=60` lets a finger slide over the map for the last 60 seconds of a start, at 1x and half zoomed in, every other second:
+quick and slow slides, flicks and a rest of 0.9 s, with a place every 8 ms as a phone tells it. The part is called `slides`; the log says
+`slide N: ...` before each. For stutters and stops that only a moving finger brings out.
+
 `RIMVERSE_TEST_PICTURE=1` keeps the game's picture as it is drawn, before the phone stretches it: `picture-1-1-map.png` (check, start,
 what) at the beginning, `far` zoomed all the way out, and `build` with that panel open if the start has `RIMVERSE_TEST_OPEN=1` too.
 
