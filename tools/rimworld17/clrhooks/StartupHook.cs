@@ -382,6 +382,7 @@ internal static class StartupHook
         // WaylithClr.LaxPrivateFieldNames: Harmony finds framework fields by their Mono names too.
         if (name == "0Harmony")
         {
+            FirstList.BeforeHarmony();
             RimDroidHarmonyLookups.Install(a, Log);
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidQuickTypeNames.Install(a, Log);
