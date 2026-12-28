@@ -32,11 +32,21 @@
     {
       "workshopId": "1508850027",
       "packageIds": [
-        "jaxe.rimhud"
+        "jaxe.rimhud",
+        "ruoxue.rimhudfix"
       ],
       "name": "RimHUD",
       "overlap": "covered",
-      "note": "Rimverse has its summary built in: tap + on any selected pawn's panel for needs attention, health, mood, needs, skills, traits and up next. RimHUD's own HUD doesn't show on Rimverse's screens."
+      "note": "Rimverse has its summary built in: open any selected pawn's panel in full for needs attention, health, mood, needs, skills, traits and up next. RimHUD's own HUD doesn't show on Rimverse's screens."
+    },
+    {
+      "workshopId": "3847790828",
+      "packageIds": [
+        "lazyfridaystudio.uirethemed.colonistportrait"
+      ],
+      "name": "[LFS] UI Rethemed - Colonist Portrait",
+      "overlap": "covered",
+      "note": "Rimverse has its own row of colonists at the top, so this one doesn't show. It does no harm."
     },
     {
       "workshopId": "730936602",
@@ -149,13 +159,21 @@
       "workshopId": "761421485",
       "name": "Allow Tool",
       "overlap": "abandoned",
-      "note": "No longer updated. There is no maintained version yet."
+      "note": "No longer updated. Allow Tool (1.7 Unofficial) is the same mod, made for RimWorld 1.7. Its settings start anew.",
+      "replacement": {
+        "workshopId": "3858930592",
+        "name": "Allow Tool (1.7 Unofficial)"
+      }
     },
     {
       "workshopId": "1414302321",
+      "packageIds": [
+        "mehni.numbers",
+        "zerolamo.numbers"
+      ],
       "name": "Numbers",
-      "overlap": "warn",
-      "note": "Not updated for RimWorld 1.7: it fails to load, so there is no Numbers tab. No maintained version yet."
+      "overlap": "covered",
+      "note": "Rimverse's All colonists view already has a sortable table where you pick the columns (Colonist table, under Built in). Numbers still works if you want its own tab."
     },
     {
       "workshopId": "3491552121",
@@ -170,7 +188,11 @@
       "workshopId": "927155256",
       "name": "Simple Sidearms",
       "overlap": "abandoned",
-      "note": "No longer updated. There is no maintained version yet."
+      "note": "No longer updated. Simple Sidearms (1.7 Continue) is the same mod, made for RimWorld 1.7. What your colonists carry stays.",
+      "replacement": {
+        "workshopId": "3852840657",
+        "name": "Simple Sidearms (1.7 Continue)"
+      }
     },
     {
       "workshopId": "3520130671",
