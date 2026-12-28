@@ -283,6 +283,18 @@ class Check:
         self.say("Steam is out of reach")
         return False
 
+    def wait_for_sheet(self, lang, seconds=20):
+        """Gives a pressed button's sheet time to open. True when the launcher says instead that Steam can't be reached."""
+        end = time.time() + seconds
+        while not self.sheets():
+            if self.says_offline(lang):
+                return True
+            if time.time() > end:
+                return False
+            time.sleep(1)
+        time.sleep(1)   # it counts from its first moment: let it finish opening before the picture
+        return False
+
     def says_offline(self, lang):
         """Whether the launcher says that Steam can't be reached. Then a page without mods is no fault of its own."""
         folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
@@ -346,15 +358,18 @@ class Check:
                 continue
             sheet = "press" in extras or "ask" in extras
             if self.audit(label, extras, expect, page):
+                offline = False
                 if page in FROM_STEAM or sheet or "start" in extras:   # the texts once more when all of it is there
                     time.sleep(8 if page in FROM_STEAM else 3)
+                    if sheet:   # some open only once Steam has answered
+                        offline = self.wait_for_sheet(lang)
                     self.audit(label, [], expect, page)
                 else:
                     time.sleep(3 if page == "store" else 0.5)
                 if not sheet:
                     self.uncover(label)
                 elif not self.sheets():
-                    if self.says_offline(lang):
+                    if offline or self.says_offline(lang):
                         self.quiet.append(label)
                     else:
                         self.problem(label, "nothing opened")
