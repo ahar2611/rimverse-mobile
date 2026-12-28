@@ -692,6 +692,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
                     .putExtra("seconds", seconds).putExtra("mb", mb));
         }
+        @Override public void picture(java.io.File to) {
+            if (bufferW <= 0 || bufferH <= 0 || !surface.getHolder().getSurface().isValid()) return;
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(bufferW, bufferH, android.graphics.Bitmap.Config.ARGB_8888);
+            android.view.PixelCopy.request(surface, b, result -> new Thread(() -> {
+                java.io.File dir = to.getParentFile();
+                if (dir != null) dir.mkdirs();
+                java.io.File part = new java.io.File(to.getPath() + ".part");   // the game may end while it is written
+                try {
+                    if (result == android.view.PixelCopy.SUCCESS) {
+                        try (java.io.OutputStream o = new java.io.FileOutputStream(part)) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                        java.nio.file.Files.move(part.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    Log.i(TAG, "test picture " + to.getName() + ": " + b.getWidth() + "x" + b.getHeight() + ", result " + result);
+                } catch (java.io.IOException e) {
+                    Log.w(TAG, "test picture not written: " + e);
+                }
+                b.recycle();
+            }, "rd-test-picture").start(), ui);
+        }
     };
 
     private void endTestRun() {
