@@ -21,6 +21,7 @@
 // way round until 2026-12-24 (tools/sound-check).
 #include <android/log.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,6 +36,8 @@
 // ("miniaudio failed to initialize (-2)", 2026-12-28). A thread without wishes is what every other phone gets anyway.
 static int start_thread(pthread_t* t, const pthread_attr_t* wishes, void* (*run)(void*), void* arg) {
     int r = pthread_create(t, wishes, run, arg);
+    if (r != 0) __android_log_print(ANDROID_LOG_WARN, "RimDroid/audio", "test: a thread was refused (%d)", r);
+    if (getenv("RIMVERSE_TEST_THREAD_OLD")) return r;     // the test build only: as it was before
     return r != 0 && wishes ? pthread_create(t, NULL, run, arg) : r;
 }
 #define pthread_create start_thread
@@ -442,6 +445,11 @@ static void keeper_stop(void) {
 // player, 2026-11-02), and a failure here ends the game. So: a few tries, then OpenSL ES alone, and at
 // last miniaudio's null device, which takes the sound at playback speed and plays nothing.
 API int wa_init(uint32_t sampleRate, uint32_t channels, int periodFrames) {
+    if (getenv("RIMVERSE_TEST_THREAD_MARK")) {             // the test build only: what Xiaomi and Motorola do
+        struct sched_param p = { 0 };
+        int r = sched_setscheduler(0, SCHED_OTHER | 0x40000000, &p);
+        LOGW("test: the thread has the mark (%d), scheduling is now 0x%x", r, sched_getscheduler(0));
+    }
     lock();
     if (g_ready) { unlock(); return 0; }
     static const ma_backend opensl[] = { ma_backend_opensl };
