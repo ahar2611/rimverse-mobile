@@ -90,7 +90,7 @@
                         android:text="@string/pd_w_form_title" android:textSize="16sp" android:textFontWeight="700" android:accessibilityHeading="true" />
                 </LinearLayout>
                 <EditText android:id="@+id/w_user" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
-                    android:hint="@string/pd_w_account" android:inputType="text|textNoSuggestions" android:autofillHints="username"
+                    android:hint="@string/pd_w_account" android:inputType="textVisiblePassword|textNoSuggestions" android:autofillHints="username"
                     android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen|flagForceAscii|flagNoPersonalizedLearning" />
                 <EditText android:id="@+id/w_pass" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
                     android:layout_marginTop="8dp" android:hint="@string/pd_w_password" android:inputType="textPassword" android:autofillHints="password"
@@ -115,7 +115,7 @@
                 <TextView android:id="@+id/w_wait_meta" style="@style/PdText.Meta" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" android:text="@string/pd_w_approve_meta" android:textSize="13sp" />
                 <EditText android:id="@+id/w_code" style="@style/PdField" android:layout_width="match_parent" android:layout_height="52dp"
-                    android:layout_marginTop="12dp" android:hint="@string/pd_w_code_hint" android:inputType="textCapCharacters|textNoSuggestions"
+                    android:layout_marginTop="12dp" android:hint="@string/pd_w_code_hint" android:inputType="textVisiblePassword|textCapCharacters|textNoSuggestions"
                     android:gravity="center" android:letterSpacing="0.3" android:textSize="20sp" android:textFontWeight="600"
                     android:imeOptions="actionDone|flagNoExtractUi|flagNoFullscreen|flagForceAscii|flagNoPersonalizedLearning" android:visibility="gone" />
             </LinearLayout>

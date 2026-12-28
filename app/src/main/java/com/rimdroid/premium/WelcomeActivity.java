@@ -184,7 +184,12 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         gog = findViewById(R.id.w_gog);
         PdUi.fitOneLine((TextView) gog);
         PdUi.fitOneLine(secondary);
-        if (landscape) {
+        fitHint(user, R.string.pd_w_account);
+        fitHint(pass, R.string.pd_w_password);
+        if (!landscape) {
+            gog.setPadding(PdUi.dp(this, 14), 0, PdUi.dp(this, 14), 0);
+            secondary.setPadding(PdUi.dp(this, 14), 0, PdUi.dp(this, 14), 0);
+        } else {
             secondary.setMaxLines(2);   // beside "GOG" it has less than half the width
             secondary.setPadding(PdUi.dp(this, 10), 0, PdUi.dp(this, 10), 0);
             narrowTexts();
@@ -362,7 +367,27 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (!landscape) { fit(scanText, 15, 2 * 14 + 30 + 4); return; }
         scanText.setMaxLines(2);
         scanText.setTextSize(13);
-        PdUi.keepWords(scanText, PdUi.dp(this, 268 * 0.6f - 2 * 10 - 28));
+        int width = PdUi.dp(this, 268 * 0.6f - 2 * 10 - 28);
+        PdUi.keepWords(scanText, width);
+        // With a large system font its last words, the ones that say "QR code", would stand on a third line.
+        for (float px = scanText.getTextSize(); px > PdUi.dp(this, 10); px -= PdUi.dp(this, 0.5f)) {
+            scanText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px);
+            scanText.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED);
+            if (scanText.getLineCount() <= 2) break;
+        }
+    }
+
+    /** What belongs into the field stays readable when it is narrow or the system font large: smaller, not cut off. */
+    private static void fitHint(EditText field, int hint) {
+        field.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l == or - ol) return;
+            String all = field.getResources().getString(hint);
+            float room = r - l - field.getPaddingLeft() - field.getPaddingRight(), need = field.getPaint().measureText(all);
+            android.text.SpannableString s = new android.text.SpannableString(all);
+            if (need > room && room > 0)
+                s.setSpan(new android.text.style.RelativeSizeSpan(Math.max(0.6f, room / need * 0.98f)), 0, s.length(), 0);
+            field.post(() -> field.setHint(s));
+        });
     }
 
     /** Beside the code there is room for about 100dp of text: a large system font grows it only a little there. */
@@ -704,6 +729,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         boolean card = on || mode == Mode.SCAN || waitPanel.getVisibility() == View.VISIBLE;
         info.setVisibility(typing || (!landscape && card) ? View.INVISIBLE : View.VISIBLE);
         if (landscape) fitTurned();
+        // Upright, with large text over the keyboard, the form reaches up to the logo.
+        else findViewById(R.id.pd_brand).setVisibility(typing && PdUi.bigText(this) ? View.INVISIBLE : View.VISIBLE);
     }
 
     // ---- on its side: little height, and almost none over the keyboard ----
@@ -723,8 +750,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
 
-        // The form or the waiting step, and its buttons: a little closer together on a small phone, then without its title.
+        // The form, the waiting step or the code to scan, and the buttons: a little closer together on a small phone,
+        // then without a title.
         View waitHead = findViewById(R.id.w_wait_head);
+        boolean scans = qrCard.getVisibility() == View.VISIBLE;
+        ViewGroup.MarginLayoutParams cardAt = (ViewGroup.MarginLayoutParams) qrCard.getLayoutParams();
         ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
         for (int step = 0; step <= 3; step++) {
             at.bottomMargin = PdUi.dp(this, step == 0 ? 24 : 10);
@@ -734,9 +764,16 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             waitHead.setVisibility(step < 2 ? View.VISIBLE : View.GONE);
             height(primary, step < 3 ? 64 : 52);
             panel.measure(View.MeasureSpec.makeMeasureSpec(at.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
-            if (panel.getMeasuredHeight() + at.bottomMargin <= room) break;
+            int need = panel.getMeasuredHeight() + at.bottomMargin;
+            if (scans) {
+                cardAt.topMargin = PdUi.dp(this, step == 0 ? 22 : 10);
+                qrCard.measure(View.MeasureSpec.makeMeasureSpec(cardAt.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+                need += cardAt.topMargin + qrCard.getMeasuredHeight() + PdUi.dp(this, 10);
+            }
+            if (need <= room) break;
         }
         panel.setLayoutParams(at);
+        if (scans) qrCard.setLayoutParams(cardAt);
 
         // The words beside it end under the logo: first a little lower, then without the line that matters less here,
         // and beside a field to fill in without either.

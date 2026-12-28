@@ -272,7 +272,7 @@ public final class TextFitAudit {
         int boxH = t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom();
         String s = hint.toString().replace('\n', ' ');
         if (t.isHorizontallyScrollable()) {
-            float w = t.getPaint().measureText(s);
+            float w = Layout.getDesiredWidth(hint, t.getPaint());   // with a size of its own, if it has one
             if (w > boxW + px) found.add("HINT  " + where + " " + id + " \"" + s + "\" one line "
                     + px((int) w, px) + "dp in " + px(boxW, px) + "dp");
             return;

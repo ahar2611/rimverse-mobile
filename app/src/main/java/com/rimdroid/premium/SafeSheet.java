@@ -22,10 +22,11 @@ final class SafeSheet {
     private SafeSheet() {}
 
     static void show(Activity a) {
-        boolean port = PdUi.portrait(a);
+        // Side by side only where both have the width: a large system font would break long words there.
+        boolean below = PdUi.portrait(a) || PdUi.bigText(a);
         LinearLayout points = new LinearLayout(a);
         points.setOrientation(LinearLayout.VERTICAL);
-        points.setPadding(PdUi.dp(a, 3), PdUi.dp(a, port ? 10 : 2), 0, 0);   // under the title's icon, not beside it
+        points.setPadding(PdUi.dp(a, 3), PdUi.dp(a, below ? 10 : 2), 0, 0);   // under the title's icon, not beside it
         point(points, R.drawable.ic_pd_s_lock, PdUi.OK, R.string.pd_safe_pass_title, R.string.pd_safe_pass, true);
         point(points, R.drawable.ic_pd_s_phone, PdUi.INFO, R.string.pd_safe_kept_title, R.string.pd_safe_kept, true);
         point(points, R.drawable.ic_pd_s_code, PdUi.AMBER, R.string.pd_safe_code_title, R.string.pd_safe_code, false);
@@ -36,10 +37,10 @@ final class SafeSheet {
         PdUi.addRow(links, link(a, R.drawable.ic_pd_s_doc, R.string.pd_set_privacy_policy, null, a.getString(R.string.pd_privacy_url)));
 
         LinearLayout all = new LinearLayout(a);
-        all.setOrientation(port ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        all.addView(points, port ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1.2f));
-        LinearLayout.LayoutParams ll = port ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f);
-        if (port) ll.topMargin = PdUi.dp(a, 18);
+        all.setOrientation(below ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        all.addView(points, below ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1.2f));
+        LinearLayout.LayoutParams ll = below ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f);
+        if (below) ll.topMargin = PdUi.dp(a, 18);
         else ll.setMarginStart(PdUi.dp(a, 18));
         all.addView(links, ll);
 
