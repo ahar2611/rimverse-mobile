@@ -15,6 +15,7 @@
 // written down. .NET itself passes over a list that was made with another build of the engine or the game.
 // RIMVERSE_FIRST_LIST=0 (or "firstlist" in the phone list) turns it off, and so does RIMVERSE_CODE_LISTS=0, with the mod's.
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime;
 
@@ -41,5 +42,28 @@ internal static class FirstList
             AppContext.SetData(Data, had);   // tells our mod that there is one, and how long the last one was
         }
         catch (Exception e) { PerfProbe.LogLine("first code list: none, " + e.GetType().Name + ": " + e.Message); }
+    }
+
+    /// <summary>
+    /// From StartupHook.OnAssemblyLoad, before the first change Harmony makes. From then on Harmony's own library (MonoMod)
+    /// sits inside .NET's compiler, and every thread that compiles a method asks a ConcurrentDictionary there. The first one
+    /// to do so holds that dictionary's lock while it needs code of the dictionary itself that may not be compiled yet. When
+    /// the list's thread is compiling just that, it asks the dictionary too as soon as it is done, and both wait for each
+    /// other for good: the list has these methods in the very order Harmony's thread needs them, so the two come close there
+    /// in every start. Seen once in the cloud (Dec 28) in about seventy starts, and every time when a test makes the two
+    /// meet. So everything the dictionary does under its lock is compiled here, with another one of the same kind, while
+    /// nobody sits in the compiler yet.
+    /// </summary>
+    public static void BeforeHarmony()
+    {
+        try
+        {
+            var same = new ConcurrentDictionary<nint, ValueTuple<nint, IDisposable>>();
+            for (nint i = 1; i <= 300; i++) same.TryAdd(i, default);          // grows too
+            same.TryAdd(1, default);                                         // one that is there already
+            same.GetOrAdd(2, static i => new ValueTuple<nint, IDisposable>(i, null));
+            same.GetOrAdd(1000, static i => new ValueTuple<nint, IDisposable>(i, null));
+        }
+        catch (Exception e) { PerfProbe.LogLine("first code list: not made ready for Harmony, " + e.GetType().Name + ": " + e.Message); }
     }
 }
