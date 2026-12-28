@@ -91,6 +91,22 @@ class Release(One):
         self.fact("WelcomeActivity" in self.front(), "fresh install of %s: Welcome page" % self.version())
         self.fact(not any("setup and loading" in t.lower() for t, _ in self.nodes()), "no sharing row on it")
         self.pic("new-3-welcome")
+        # The Steam sign-in: the form, "Is this safe?", the page with the code (no network to Steam here, so no code)
+        if self.tap("Continue with Steam"):
+            if self.sees("Try anyway"):
+                self.tap("Try anyway")
+            time.sleep(3)
+            self.fact(self.sees("Sign in with a QR code"), "Steam's form, upright, offers the QR code")
+            self.pic("new-3-steam-form")
+            self.fact(bool(self.tap("Is this safe?")), "Is this safe? can be tapped"); time.sleep(2)
+            self.fact(self.sees("Your password is never saved") and self.sees("Virus scan of this version"), "its sheet says what is kept and links the scan")
+            self.pic("new-3-steam-safe")
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
+            self.tap("Sign in with a QR code"); time.sleep(8)
+            self.pic("new-3-steam-code")
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
+            self.fact(self.sees("Sign in with a QR code"), "Back: from the code to the form")
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
         # GOG's real sign-in page, only looked at: nothing is typed there
         if self.tap("Continue with GOG"):
             if self.sees("Try anyway"):   # this phone has 4 GB

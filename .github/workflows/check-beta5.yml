@@ -8,7 +8,7 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
-  RUN: "52037431146"
+  RUN: "52402003881"
   ONLY: ""
   ANDROID_AVD_HOME: /home/runner/.android/avd
 jobs:
