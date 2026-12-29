@@ -117,6 +117,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private String cursor = "*";
     private int total = -1, generation, emptyPagesInARow;
     private boolean loading, endReached, loadFailed;
+    /** "Can't reach Steam" stands where the list would be. */
+    private boolean offline;
+    /** The mod whose page couldn't be opened without a network: "Try again" opens it too. */
+    private long missed;
 
     private boolean port;
     private FrameLayout content;
@@ -207,7 +211,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         content.addView(port ? buildPortrait() : buildLandscape(), 0, new FrameLayout.LayoutParams(-1, -1));
         search.setText(typed);
         updateCount();
-        if (shown.isEmpty() && endReached && !loading) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
+        // The new layout starts with an empty list: it says again what the old one said.
+        if (offline) showOffline();
+        else if (shown.isEmpty()) { if (loading) showSkeleton(); else showNothing(); }
         onDownloadChanged();
         if (open != null) openDetail(open);
         if (note != null) note.bringToFront();
@@ -606,7 +612,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         emptyMeta.setPadding(0, dp(6), 0, 0);
         empty.addView(emptyMeta);
         // Shown only when Steam couldn't be reached: one tap starts the search again.
-        emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> reload());
+        emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> tryAgain());
         emptyRetry.setMinWidth(dp(180));   // wider where the words are longer
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, dp(48));
         rlp.topMargin = dp(18);
@@ -765,6 +771,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         total = -1;
         endReached = false;
         loadFailed = false;
+        offline = false;
+        missed = 0;
         loading = false;
         emptyPagesInARow = 0;
         adapter.notifyDataSetChanged();
@@ -774,6 +782,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         updateCount();
         if (sortIsMine()) loadMine();
         else loadMore();
+    }
+
+    private void tryAgain() {
+        long mod = missed;
+        reload();
+        if (mod > 0) openDetailById(mod);
     }
 
     /** The first page is on its way: glass placeholders shaped like the page, with a shimmer. */
@@ -826,7 +840,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (page == null) {
                     android.util.Log.w("RimDroid/Workshop", "query failed: " + failed);
                     loadFailed = true;
-                    if (loaded.isEmpty()) showOffline();
+                    if (shown.isEmpty()) showOffline();
                     adapter.notifyFooter();
                     return;
                 }
@@ -841,11 +855,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
                 updateCount();
-                if (shown.isEmpty() && endReached) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
-                else emptyBox.setVisibility(View.GONE);
                 // Our own filters can leave a page nearly empty: fetch on, a few pages at most.
                 emptyPagesInARow = added < 6 ? emptyPagesInARow + 1 : 0;
-                if (!endReached && shown.size() < 18 && emptyPagesInARow < 8) loadMore();
+                boolean more = !endReached && shown.size() < 18 && emptyPagesInARow < 8;
+                if (shown.isEmpty() && !more) showNothing();
+                else emptyBox.setVisibility(View.GONE);
+                if (more) loadMore();
             });
         });
     }
@@ -888,10 +903,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
                 updateCount();
-                if (shown.isEmpty()) {
-                    if (loaded.isEmpty()) showEmpty(getString(R.string.pd_wb_mine_empty), getString(R.string.pd_wb_mine_empty_meta));
-                    else showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
-                }
+                if (shown.isEmpty()) showNothing();
             });
         });
     }
@@ -904,13 +916,16 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     }
 
     private void refilter() {
-        if (sortIsMine()) { reload(); return; }
+        if (sortIsMine() || loadFailed) { reload(); return; }
         shown.clear();
         for (WorkshopApi.Item it : loaded) if (passes(it)) shown.add(it);
         adapter.notifyDataSetChanged();
         updateCount();
-        if (shown.isEmpty() && endReached) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
-        else emptyBox.setVisibility(View.GONE);
+        if (shown.isEmpty() && endReached) showNothing();
+        else {
+            emptyBox.setVisibility(View.GONE);
+            if (shown.isEmpty()) showSkeleton(); else revealList();
+        }
         if (!endReached && shown.size() < 18) { emptyPagesInARow = 0; loadMore(); }
     }
 
@@ -924,8 +939,15 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         emptyBox.setVisibility(View.VISIBLE);
     }
 
+    /** The list came, and nothing in it is to be shown. */
+    private void showNothing() {
+        if (sortIsMine() && loaded.isEmpty()) showEmpty(getString(R.string.pd_wb_mine_empty), getString(R.string.pd_wb_mine_empty_meta));
+        else showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
+    }
+
     /** Steam couldn't be reached: say so in the header too (not "Loading…"), with a retry. */
     private void showOffline() {
+        offline = true;
         showEmpty(getString(R.string.pd_ws_offline), getString(R.string.pd_ws_offline_meta));
         emptyRetry.setVisibility(View.VISIBLE);
         if (countLine != null) countLine.setText(getString(R.string.pd_ws_offline));
@@ -1684,7 +1706,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             List<WorkshopApi.Item> items = got;
             ui.post(() -> {
                 if (isFinishing()) return;
-                if (items == null) { note(getString(R.string.pd_ws_offline), Haptics.ERROR); return; }
+                if (items == null) { missed = id; note(getString(R.string.pd_ws_offline), Haptics.ERROR); return; }
                 if (items.isEmpty()) { note(getString(R.string.pd_wb_mod_gone), Haptics.WARNING); return; }
                 openDetail(items.get(0));
             });
