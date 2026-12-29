@@ -52,7 +52,7 @@ final class SeamlessStart {
             if (sb.length() > 0) game.putExtra(StartCover.EXTRA_META, sb.toString());
             return;
         }
-        if (m != null && m.colonyName != null) game.putExtra(ClrActivity.EXTRA_START_TITLE, m.colonyName);
+        if (m != null && m.colonyName != null) game.putExtra(ClrActivity.EXTRA_START_TITLE, HomeModel.displayName(c, m.colonyName));
         if (m != null && m.colonyName != null) {
             StringBuilder sb = new StringBuilder();
             String day = m.dayText(c);

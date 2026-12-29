@@ -34,6 +34,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_LOAD_SAVE = "rimverse.load_save";
     /** That save's mods were just sorted out in the launcher ("Fix and play"): the mod doesn't ask about them again. */
     public static final String EXTRA_LOAD_MODS_OK = "rimverse.load_mods_ok";
+    /** The same with cloud saves: whether it still holds is known once they are in (SavesGate.modsFile). */
+    public static final String EXTRA_LOAD_MODS_LATER = "rimverse.load_mods_later";
     /** Seamless start (L1): the picture Home showed (a file) and the colony's name, for the cover. */
     public static final String EXTRA_START_IMAGE = "rimverse.start_image";
     public static final String EXTRA_START_TITLE = "rimverse.start_title";
@@ -1147,9 +1149,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD");
             boolean modsOk = load != null && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_OK, false);
+            boolean modsLater = load != null && !modsOk && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_LATER, false);
             if (modsOk) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK", "1", true);
+            else if (modsLater) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK",
+                    com.rimdroid.premium.SavesGate.modsFile(this).getAbsolutePath(), true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD_MODS_OK");
-            if (load != null) Log.i(TAG, "opens a save by itself" + (modsOk ? ", its mods were just sorted out" : ""));
+            if (load != null) Log.i(TAG, "opens a save by itself" + (modsOk ? ", its mods were just sorted out"
+                    : modsLater ? ", its mods were just sorted out, looked at again once the cloud's saves are in" : ""));
             // The mod goes straight into a small test colony and never saves anything in it.
             if (search) android.system.Os.setenv("RIMVERSE_TEST_COLONY", "1", true);
             else android.system.Os.unsetenv("RIMVERSE_TEST_COLONY");

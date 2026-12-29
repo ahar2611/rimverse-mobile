@@ -25,9 +25,26 @@ public final class SavesGate {
         return new File(c.getFilesDir(), "shared/saves-gate");
     }
 
+    /**
+     * Stands there when the player sorted out the mods of the save that opens ("Fix and play") and that still holds
+     * for the version the cloud brought. The Mobile UI mod looks once the gate is gone; no file, and the game asks.
+     */
+    public static File modsFile(Context c) {
+        return new File(c.getFilesDir(), "shared/load-mods-ok");
+    }
+
+    /** Before {@link #close}. A start that isn't the last one any more says nothing. */
+    static synchronized void modsSettled(Context c, int opened) {
+        if (opened != last) return;
+        try (FileOutputStream out = new FileOutputStream(modsFile(c))) {
+            out.write('1');
+        } catch (Throwable e) { android.util.Log.w("RimDroid", "the mods are sorted out, not written: " + e.getClass().getSimpleName()); }
+    }
+
     /** The answer goes to {@link #close}. */
     static synchronized int open(Context c) {
         File f = file(c);
+        modsFile(c).delete();
         File dir = f.getParentFile();
         if (dir != null && !dir.isDirectory()) dir.mkdirs();
         try (FileOutputStream out = new FileOutputStream(f)) {
