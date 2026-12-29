@@ -263,6 +263,68 @@ class NextBeta(Picker):
             self.fact("no game, button: in front %s, game %s" % (self.front(), self.sh("pidof %s:clr" % PKG, check=False).strip() or "none"))
             self.picture("ways-%s-button-plain" % root)
 
+    def empty(self):
+        """The game's screen is called to the front in the moment its process ends: Android makes both anew, without a
+        game. The empty process has to go, Play has to work, and a crash just before has to be told."""
+        self.set_up()
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        call = "am start -f 0x10020000 -n %s/com.rimdroid.ClrActivity" % PKG   # NEW_TASK, REORDER_TO_FRONT
+        icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
+        game = lambda: self.sh("pidof %s:clr" % PKG, check=False).strip()
+        self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+        self.sh(icon, check=False); time.sleep(7)
+        self.fact("called without a game: " + self.sh(call + " 2>&1", check=False).strip()[-150:])
+        for k in range(6):
+            self.fact("%.1f s: game's process %s, in front %s" % (k * 0.7, game() or "none", self.front())); time.sleep(0.7)
+        time.sleep(3); self.picture("empty-1-called")
+        if game():
+            self.problem("empty", "the empty process stays")
+        if "PremiumActivity" not in self.front():
+            self.problem("empty", "Home isn't in front: " + self.front())
+        pid = self.running(); self.picture("empty-2-play")
+        self.fact("Play: game %s, in front %s" % (pid or "none", self.front()))
+        if not pid or "ClrActivity" not in self.front():
+            self.problem("empty", "Play does nothing"); return
+        # A crash while Home isn't looking, then the empty call: Home still tells the crash.
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.sh("kill -11 " + pid, check=False); time.sleep(4)
+        self.fact("after the crash: game %s, in front %s" % (game() or "none", self.front()))
+        self.sh(call, check=False); time.sleep(5)
+        self.fact("called: game %s, in front %s, screens %s" % (game() or "none", self.front(), self.screens()))
+        if "PremiumActivity" not in self.front():
+            self.sh(icon, check=False)
+        time.sleep(7); self.picture("empty-3-crash-told")
+        self.fact("Home says: %s" % self.texts()[:14])
+        if not any("closed unexpectedly" in t for t in self.texts()):
+            self.problem("empty", "the crash isn't told")
+        self.sh("dumpsys activity exit-info %s > /data/local/tmp/exits.txt" % PKG, check=False)
+        self.fact(self.sh("grep -E 'process=|reason=|status=' /data/local/tmp/exits.txt | head -24", check=False))
+        # A shared list that came during the game, and Android closed the launcher behind it.
+        self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+        self.sh(icon, check=False); time.sleep(7)
+        self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
+        if "PremiumActivity" not in self.front():
+            self.sh(icon, check=False); time.sleep(5)
+        pid = self.running()
+        self.sh("am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.%s' %s" % (LINK, PKG), check=False); time.sleep(5)
+        self.fact("a list during the game: in front %s, game %s, before %s" % (self.front(), game() or "GONE", pid))
+        home = self.sh("pidof " + PKG, check=False).strip()
+        self.sh("kill -9 %s" % home, check=False); time.sleep(3)
+        self.fact("launcher closed: %s, then %s, game %s, in front %s" % (home, self.sh("pidof " + PKG, check=False).strip() or "none", game() or "GONE", self.front()))
+        if game():
+            self.sh("kill -9 " + game(), check=False)
+        time.sleep(8)
+        if "PremiumActivity" not in self.front():
+            self.sh(icon, check=False); time.sleep(8)
+        self.picture("empty-4-list")
+        self.fact("Home says: %s" % self.texts()[:14])
+        if not any("Shared lamps" in t for t in self.texts()):
+            self.problem("empty", "the list doesn't show by itself")
+
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
         self.set_up()
