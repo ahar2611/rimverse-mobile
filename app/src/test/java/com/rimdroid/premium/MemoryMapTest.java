@@ -27,6 +27,13 @@ public class MemoryMapTest {
                 MemoryMap.line(new BufferedReader(new StringReader(s))));
     }
 
+    @Test public void saysWhatLiesInBigPages() throws Exception {
+        String s = piece("7000000000-7000100000 rw-p 00000000 00:00 0 ", 300 * 1024, 0).replace("AnonHugePages:         0 kB", "AnonHugePages:    204800 kB")
+                + piece("7000500000-7000600000 rwxp 00000000 00:00 0 ", 25 * 1024, 0).replace("AnonHugePages:         0 kB", "AnonHugePages:     16384 kB");
+        assertEquals("memory map: unnamed 300+0, unnamed code 25+0, all 325+0 MB (in memory + in swap), 216 MB of it in big pages",
+                MemoryMap.line(new BufferedReader(new StringReader(s))));
+    }
+
     @Test public void knowsAndroidsNames() {
         assertEquals("Java", MemoryMap.owner("[anon:dalvik-main space (region space)]", "rw-p"));
         assertEquals("stacks", MemoryMap.owner("[anon:stack_and_tls:4711]", "rw-p"));

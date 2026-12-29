@@ -1575,6 +1575,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         memoryFileLine(line);
         // Rimverse Test only: once a minute also what that memory is made of. On a thread of its own, it takes a while.
         if (BuildConfig.TEST_APP && (memoryMaps++ & 1) == 1) {
+            if (memoryMaps == 2) Log.i(TAG, "kernel " + System.getProperty("os.version") + ", big pages " + (hasBigPages() ? "can be had" : "not there"));
             Thread t = new Thread(() -> {
                 String map = com.rimdroid.premium.MemoryMap.read();
                 if (map == null) return;
@@ -1587,6 +1588,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private int memoryMaps;
+
+    /** Whether this phone's kernel knows memory pages of 2 MB (tools/dotnet-runtime/patches/0008): only then does /proc/meminfo count them. */
+    private static boolean hasBigPages() {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/meminfo"))) {
+            for (String l; (l = r.readLine()) != null; ) if (l.startsWith("AnonHugePages:")) return true;
+        } catch (java.io.IOException e) { Log.w(TAG, "big pages: " + e); }
+        return false;
+    }
 
     // Some makers' memory managers end the largest app when the phone's swap runs low, with RAM still free
     // (three such kills on a nubia NX711J, Dec 22 2026, are a possible case). So the line also says how much swap

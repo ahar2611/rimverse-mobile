@@ -1,0 +1,226 @@
+Pages of 2 MB for the heap and for compiled code
+
+A processor remembers the addresses of about a thousand memory pages, 4 MB with pages of 4 KB. A big colony jumps around in 500 MB
+all the time and waits for an address again and again, the longer the weaker the phone. Linux has pages of 2 MB for that. Android's
+kernels give them only to a program that asks (madvise(MADV_HUGEPAGE), CONFIG_TRANSPARENT_HUGEPAGE_MADVISE), and only where 2 MB lie
+in one piece, all of one kind. .NET takes its heap in steps of 64 KB, marks each for core dumps, and begins its blocks for compiled
+code at 64 KB steps, so asking alone brings nothing.
+
+DOTNET_BigPages: h = the heap, c = compiled code, hc = both. Without it, or with pages of 16 KB, everything is as before.
+h: the range of the heap asks as a whole and has no marks for core dumps; it is taken and handed back in pieces of 2 MB, but in the
+small steps as before while the app says that the phone runs short (patch 0006).
+c: the 2 MB blocks for compiled code begin at 2 MB steps, from the far end of the range so that no gaps stay between the others,
+and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in the app.
+
+--- a/src/coreclr/gc/gc.cpp
++++ b/src/coreclr/gc/gc.cpp
+@@ -12416,7 +12416,7 @@
+ heap_segment* gc_heap::make_heap_segment (uint8_t* new_pages, size_t size, gc_heap* hp, int gen_num)
+ {
+     gc_oh_num oh = gen_to_oh (gen_num);
+-    size_t initial_commit = use_large_pages_p ? size : SEGMENT_INITIAL_COMMIT;
++    size_t initial_commit = use_large_pages_p ? size : ((g_gcBigPage != 0) && !g_handBackFreed ? min (size, g_gcBigPage) : SEGMENT_INITIAL_COMMIT);
+     int h_number =
+ #ifdef MULTIPLE_HEAPS
+         hp->heap_number;
+@@ -12610,6 +12610,14 @@
+ {
+     assert (!use_large_pages_p);
+     uint8_t* page_start = align_on_page (new_committed);
++    if ((g_gcBigPage != 0) && !g_handBackFreed)
++    {
++        page_start = (uint8_t*)(((size_t)page_start + g_gcBigPage - 1) & ~(g_gcBigPage - 1));
++        if (page_start >= heap_segment_committed (seg))
++        {
++            return 0;
++        }
++    }
+     ptrdiff_t size = heap_segment_committed (seg) - page_start;
+     if (size > 0)
+     {
+@@ -15798,6 +15806,11 @@
+ 
+     size_t c_size = align_on_page ((size_t)(high_address - heap_segment_committed (seg)));
+     c_size = max (c_size, commit_min_th);
++    if ((g_gcBigPage != 0) && !g_handBackFreed)
++    {
++        uint8_t* committed = heap_segment_committed (seg);
++        c_size = (size_t)((((size_t)committed + c_size + g_gcBigPage - 1) & ~(g_gcBigPage - 1)) - (size_t)committed);
++    }
+     c_size = min (c_size, (size_t)(heap_segment_reserved (seg) - heap_segment_committed (seg)));
+ 
+     if (c_size == 0)
+--- a/src/coreclr/gc/gc.h
++++ b/src/coreclr/gc/gc.h
+@@ -161,6 +161,7 @@
+ 
+ extern VOLATILE(int32_t) g_fSuspensionPending;
+ extern int g_handBackFreed; // gccommon.cpp
++extern size_t g_gcBigPage; // gcenv.unix.cpp: 2 MB when the heap lies in big pages, else 0
+ extern void GiveBackPages (void* address, size_t size);
+ 
+ ::IGCHandleManager*  CreateGCHandleManager();
+--- a/src/coreclr/gc/unix/gcenv.unix.cpp
++++ b/src/coreclr/gc/unix/gcenv.unix.cpp
+@@ -538,6 +538,37 @@
+     assert(ret == 0);
+ }
+ 
++// Pages of 2 MB for the heap (DOTNET_BigPages holds an 'h'), where the kernel gives them to whoever asks (Android's does:
++// CONFIG_TRANSPARENT_HUGEPAGE_MADVISE). A program that jumps around in 500 MB waits for the address of a 4 KB page again and
++// again. The range of the regions asks for them as a whole; gc.cpp takes and returns its memory in pieces of 2 MB, and no piece
++// is marked for core dumps, because a big page needs 2 MB that are all of one kind.
++static uint8_t* g_bigPagesLow = nullptr;
++static uint8_t* g_bigPagesHigh = nullptr;
++size_t g_gcBigPage = 0; // 0 = off; gc.cpp reads it
++
++static bool InBigPages(void* address)
++{
++    return ((uint8_t*)address >= g_bigPagesLow) && ((uint8_t*)address < g_bigPagesHigh);
++}
++
++static bool AskForBigPages(void* address, size_t size)
++{
++#if defined(__linux__) && defined(MADV_HUGEPAGE)
++    const char* wanted = getenv("DOTNET_BigPages");
++    if ((g_bigPagesHigh != nullptr) || (size < ((size_t)1 << 30)) || (OS_PAGE_SIZE != 4096) ||
++        (wanted == nullptr) || (strchr(wanted, 'h') == nullptr) || (madvise(address, size, MADV_HUGEPAGE) != 0))
++    {
++        return false;
++    }
++    g_bigPagesLow = (uint8_t*)address;
++    g_bigPagesHigh = (uint8_t*)address + size;
++    g_gcBigPage = (size_t)2 * 1024 * 1024;
++    return true;
++#else
++    return false;
++#endif
++}
++
+ // Reserve virtual memory range.
+ // Parameters:
+ //  size       - size of the virtual memory range
+@@ -581,7 +612,7 @@
+         pRetVal = pAlignedRetVal;
+ #if defined(MADV_DONTDUMP) && !defined(TARGET_WASM)
+         // Do not include reserved uncommitted memory in coredump.
+-        if (!committing)
++        if (!committing && !AskForBigPages(pRetVal, size))
+         {
+             madvise(pRetVal, size, MADV_DONTDUMP);
+         }
+@@ -634,7 +665,7 @@
+ #endif // !TARGET_WASM
+ 
+ #if defined(MADV_DONTDUMP) && !defined(TARGET_WASM)
+-    if (success && !newMemory)
++    if (success && !newMemory && !InBigPages(address))
+     {
+         // Include committed memory in coredump. New memory is included by default.
+         madvise(address, size, MADV_DODUMP);
+@@ -713,6 +744,12 @@
+     // longer need these pages. Also, GC depends on re-committed pages to
+     // be zeroed-out.
+     int mmapFlags = MAP_FIXED | MAP_ANON | MAP_PRIVATE;
++#if defined(__linux__) && defined(MADV_HUGEPAGE)
++    if (InBigPages(address))
++    {
++        return (mmap(address, size, PROT_NONE, mmapFlags, -1, 0) != MAP_FAILED) && (madvise(address, size, MADV_HUGEPAGE) == 0);
++    }
++#endif
+ #ifdef TARGET_HAIKU
+     mmapFlags |= MAP_NORESERVE;
+ #endif
+--- a/src/coreclr/pal/inc/pal.h
++++ b/src/coreclr/pal/inc/pal.h
+@@ -2705,6 +2705,14 @@
+ PALAPI
+ PAL_GetLoadLibraryError();
+ 
++// A block for compiled code that may lie in a page of 2 MB, see virtual.cpp
++PALIMPORT
++VOID
++PALAPI
++PAL_BigPageForCode(
++    IN void* block,
++    IN SIZE_T size);
++
+ PALIMPORT
+ LPVOID
+ PALAPI
+--- a/src/coreclr/pal/src/map/virtual.cpp
++++ b/src/coreclr/pal/src/map/virtual.cpp
+@@ -1731,6 +1731,40 @@
+         ALIGN_DOWN(sizeOfAllocation - ((UINT_PTR)m_nextFreeAddress - (UINT_PTR)m_startAddress), VIRTUAL_64KB);
+ }
+ 
++// Pages of 2 MB for compiled code (DOTNET_BigPages holds a 'c'). The JIT fills blocks of 2 MB one after the other; such a block
++// begins at a 2 MB step then and is taken whole, see LoaderCodeHeap::CreateCodeHeap.
++#define BIG_PAGE ((SIZE_T)(2 * 1024 * 1024))
++
++static bool BigPagesForCode()
++{
++#if defined(__linux__) && defined(MADV_HUGEPAGE)
++    static int on = -1;
++    if (on < 0)
++    {
++        const char* wanted = getenv("DOTNET_BigPages");
++        on = ((wanted != nullptr) && (strchr(wanted, 'c') != nullptr) && (sysconf(_SC_PAGESIZE) == 4096)) ? 1 : 0;
++    }
++    return on == 1;
++#else
++    return false;
++#endif
++}
++
++PALIMPORT VOID PALAPI PAL_BigPageForCode(void* block, SIZE_T size)
++{
++#if defined(__linux__) && defined(MADV_HUGEPAGE)
++    if ((size == BIG_PAGE) && (((UINT_PTR)block & (BIG_PAGE - 1)) == 0) && BigPagesForCode() &&
++        (madvise(block, size, MADV_HUGEPAGE) == 0))
++    {
++        // All of one kind at once: what the heap takes later, piece by piece, changes nothing any more.
++        mprotect(block, size, PROT_READ | PROT_WRITE | PROT_EXEC);
++#ifdef MADV_DODUMP
++        madvise(block, size, MADV_DODUMP);
++#endif
++    }
++#endif
++}
++
+ /*++
+ Function:
+     ExecutableMemoryAllocator::AllocateMemory
+@@ -1756,6 +1790,17 @@
+ 
+     // The code below assumes that the caller owns the virtual_critsec lock.
+     // So the calculations are not done in thread-safe manner.
++    if ((allocationSize == BIG_PAGE) && BigPagesForCode())
++    {
++        // From the far end, so that blocks which must begin at 2 MB steps leave no gaps between the others.
++        UINT_PTR block = ALIGN_DOWN((UINT_PTR)m_nextFreeAddress + m_remainingReservedMemory, BIG_PAGE) - BIG_PAGE;
++        if (block >= (UINT_PTR)m_nextFreeAddress)
++        {
++            m_remainingReservedMemory = (int32_t)(block - (UINT_PTR)m_nextFreeAddress);
++            return (void*)block;
++        }
++    }
++
+     if ((allocationSize > 0) && (allocationSize <= (SIZE_T)m_remainingReservedMemory))
+     {
+         allocatedMemory = m_nextFreeAddress;
+--- a/src/coreclr/vm/codeman.cpp
++++ b/src/coreclr/vm/codeman.cpp
+@@ -2433,6 +2433,12 @@
+             if (!pBaseAddr)
+                 ThrowOutOfMemory();
+         }
++#ifdef TARGET_UNIX
++        if (!pInfo->IsInterpreted() && !ExecutableAllocator::IsWXORXEnabled())
++        {
++            PAL_BigPageForCode(pBaseAddr, reserveSize);
++        }
++#endif
+         pCodeHeap->m_LoaderHeap.SetReservedRegion(pBaseAddr, reserveSize, TRUE);
+     }
+ 
