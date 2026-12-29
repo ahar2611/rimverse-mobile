@@ -17,8 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "chan-15", script: fixplay, run: "52436406350", steps: "tries;channel", api: "35", mem: "6144" }
-          - { part: "chan-13", script: fixplay, run: "52436406350", steps: "tries;channel", api: "33", mem: "6144" }
+          - { part: "before-15", script: behind, run: "52436406350", steps: "x", api: "35", mem: "6144" }
+          - { part: "before-13", script: behind, run: "52436406350", steps: "x", api: "33", mem: "6144" }
+          - { part: "after-15", script: behind, run: "52436857047", steps: "x", api: "35", mem: "6144" }
+          - { part: "after-13", script: behind, run: "52436857047", steps: "x", api: "33", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
