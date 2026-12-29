@@ -17,11 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "lists-old-34", script: nextbeta, run: "52604772413", steps: "lists", api: "34" }
-          - { part: "lists-33", script: nextbeta, run: "52608837749", steps: "lists;empty", api: "33" }
-          - { part: "lists-34", script: nextbeta, run: "52608837749", steps: "lists;empty", api: "34" }
-          - { part: "lists-36", script: nextbeta, run: "52608837749", steps: "lists;ways", api: "36" }
-          - { part: "empty-36", script: nextbeta, run: "52608837749", steps: "empty", api: "36" }
+          - { part: "newgame-34", script: nbsync, run: "52605270548", steps: "newgame", api: "34" }
+          - { part: "newgame-36", script: nbsync, run: "52605270548", steps: "newgame", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

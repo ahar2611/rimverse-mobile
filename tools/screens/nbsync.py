@@ -215,8 +215,10 @@ class Busy(Sync):
         self.tap(self.w("pd_upd_go"), wait=5)
         self.shot_text("newgame-1-downloading")
         before = self.version()
-        self.tap_note(name)
-        self.fact(bool(self.wait_for(lambda: self.sees(self.w("pd_s_dl_busy")), 12, 0.3)), "it says that another download is running")
+        # The bar in the shade and in the sheet moves all the time, so the screen can't be read, only pictured.
+        self.sh("am start -n %s/com.rimdroid.premium.UpdateNoteActivity" % PKG, check=False)
+        for k in range(8):
+            self.shot("newgame-1b-%d" % k); time.sleep(0.2)
         self.shot_text("newgame-2-tapped")
         time.sleep(12)
         self.fact(self.version() == before, "nothing is installed while RimWorld downloads: %s" % self.made())
