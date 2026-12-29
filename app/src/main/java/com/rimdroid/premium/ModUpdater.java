@@ -204,7 +204,7 @@ final class ModUpdater {
             try {
                 GameInstance gi = HomeModel.homeInstance();
                 if (gi == null || InstanceShortcuts.isGameRunning(app) || DataGuard.metered(app)) return;
-                if (WorkshopDownload.get().isRunning()) return;
+                if (WorkshopDownload.get().isRunning() || AppUpdate.installing()) return;
                 File dir = new File(gi.getGamePath());
                 ModUpdateUndo.expire(dir, System.currentTimeMillis());
                 // Only after a fresh check, so a mod whose update keeps failing is tried every few hours, not at every open.
@@ -212,7 +212,7 @@ final class ModUpdater {
                 List<ModList.Mod> todo = check(app, dir);
                 if (todo == null || todo.isEmpty()) return;
                 UI.post(() -> {
-                    if (update(app, gi, todo)) Log.i(TAG, "auto-update started for " + todo.size() + " mods");
+                    if (!AppUpdate.installing() && update(app, gi, todo)) Log.i(TAG, "auto-update started for " + todo.size() + " mods");
                 });
             } catch (Throwable t) {
                 Log.w(TAG, "auto-update skipped", t);

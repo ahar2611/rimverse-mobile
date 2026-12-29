@@ -406,7 +406,7 @@ final class ColoniesPage {
                     if (from != null) name = c.getString(SaveFiles.FROM_CLOUD.equals(from) ? R.string.pd_c_kept_cloud
                             : SaveFiles.FROM_GOG.equals(from) ? R.string.pd_c_kept_gog
                             : SaveFiles.FROM_MODS.equals(from) ? R.string.pd_c_kept_mods : R.string.pd_c_kept_phone, name);
-                    sheet.item(R.drawable.ic_pd_s_save, name + "  ·  " + df.format(new Date(b.lastModified())), () -> new Thread(() -> {
+                    sheet.item(R.drawable.ic_pd_s_save, name + "  ·  " + df.format(new Date(b.lastModified())), () -> AtWork.files("rd-restore", () -> {
                         File back = SaveFiles.restore(gi, b);
                         host.runOnUiThread(() -> {
                             if (back == null) toast(R.string.pd_c_failed);
@@ -414,7 +414,7 @@ final class ColoniesPage {
                             refresh();
                             host.refreshHome();
                         });
-                    }, "rd-restore").start());
+                    }));
                 }
                 sheet.show();
             });

@@ -165,13 +165,7 @@ final class AppUpdate {
         UpdateJob.keep(app);
         settle(app);
         if (!claim(app)) return;
-        new Thread(() -> {
-            ask(app);
-            if (again) {
-                again = false;
-                UI.post(() -> checkIfDue(app));
-            }
-        }, "rd-update-check").start();
+        new Thread(() -> ask(app), "rd-update-check").start();
     }
 
     /** Whether the file for the release we know of is here; what belongs to no release goes. */
@@ -199,6 +193,10 @@ final class AppUpdate {
             Log.i(TAG, "no answer: " + e.getClass().getSimpleName());
         } finally {
             checking = false;
+            if (again) {
+                again = false;
+                UI.post(() -> checkIfDue(app));
+            }
         }
     }
 
@@ -300,8 +298,9 @@ final class AppUpdate {
             if (!debug) break;
         }
         if (url == null) { Log.i(TAG, tag + " has no app file"); return; }
-        String old = prefs().getString(KEY_TAG, null);
-        if (old != null && !old.equals(tag)) {
+        String old = prefs().getString(KEY_TAG, null), oldSha = prefs().getString(KEY_SHA, null);
+        // Another version, or this one with another file: what is here of the old one is of no use.
+        if (old != null && (!old.equals(tag) || sha != null && oldSha != null && !sha.equalsIgnoreCase(oldSha))) {
             if (busy()) return;   // the one before it is on its way: next time
             deleteDownloads(app);
             prefs().edit().remove(KEY_TRIES).apply();
@@ -322,6 +321,9 @@ final class AppUpdate {
         }
         UI.post(AppUpdate::changed);
     }
+
+    /** The new version goes in: Android closes the app any moment. */
+    static boolean installing() { return state == INSTALLING; }
 
     private static boolean busy() { return state == DOWNLOADING || state == INSTALLING; }
 
@@ -370,9 +372,10 @@ final class AppUpdate {
 
     /**
      * Puts the downloaded version in. The first time, Android wants Rimverse allowed to install
-     * updates: its own switch opens, and {@link #resumeInstall} carries on on return.
+     * updates: its own switch opens, and {@link #allowedNow} is true on return. {@code held}: at the last moment
+     * something else was at work, and nothing was installed.
      */
-    static boolean install(Activity a) {
+    static boolean install(Activity a, Runnable held) {
         Release r = known();
         if (r == null) return false;
         if (busy()) return true;
@@ -399,8 +402,20 @@ final class AppUpdate {
             @Override public void progress(float part) { done = (long) (total * part); changed(); }
             @Override public void back() { state = READY; changed(); }
             @Override public void refused() { state = READY; changed(); hand(a, f); }
+            @Override public boolean may() { return !gameOpens(a) && AtWork.now() == AtWork.Hold.NONE; }
+            @Override public void held() {
+                Log.i(TAG, "held back: " + AtWork.now());
+                state = READY;
+                changed();
+                held.run();
+            }
         });
         return true;
+    }
+
+    /** Android ends the game together with the app. */
+    static boolean gameOpens(Context c) {
+        return com.rimdroid.InstanceShortcuts.isGameRunning(c) || GameUpdate.get().gameOnItsWay();
     }
 
     /** The phone's own installer, with its question. */
@@ -417,11 +432,13 @@ final class AppUpdate {
         }
     }
 
-    /** Back from Android's "install unknown apps" switch: install, if it was turned on. */
-    static void resumeInstall(Activity a) {
-        if (!prefs().getBoolean(KEY_ALLOW, false)) return;
-        if (!a.getPackageManager().canRequestPackageInstalls()) { prefs().edit().remove(KEY_ALLOW).apply(); return; }
-        if (state == READY) install(a);
+    /** Back from Android's "install unknown apps" switch, and it was turned on: the install goes on. Once. */
+    static boolean allowedNow(Context c) {
+        if (!prefs().getBoolean(KEY_ALLOW, false)) return false;
+        boolean on = c.getPackageManager().canRequestPackageInstalls();
+        if (on && state == IDLE) return false;   // the app was closed meanwhile: once the file is looked for
+        prefs().edit().remove(KEY_ALLOW).apply();
+        return on && state == READY;
     }
 
     private static File dir(Context c) { return new File(c.getCacheDir(), "updates"); }

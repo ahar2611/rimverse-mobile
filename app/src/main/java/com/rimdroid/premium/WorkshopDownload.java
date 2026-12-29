@@ -84,6 +84,8 @@ final class WorkshopDownload {
     }
 
     boolean isRunning() { return running; }
+    /** Also between two batches, and while the mod list is written after the last one. */
+    synchronized boolean atWork() { return running || settling || handedOver != null; }
     /** The running batch updates installed mods (ModUpdater), not new ones. */
     boolean updating() { return running && updateBatch; }
     int index() { return progress.index(); }

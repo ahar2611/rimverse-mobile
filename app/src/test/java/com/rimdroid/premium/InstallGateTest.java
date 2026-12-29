@@ -37,4 +37,13 @@ public class InstallGateTest {
         gate.installed();
         assertTrue(gate.gameMayStart(2));
     }
+
+    @Test
+    public void aTapOnPlayHoldsTheAppsOwnUpdate() {
+        assertFalse(gate.gameOnItsWay(0));
+        assertTrue(gate.gameMayStart(1_000));
+        assertTrue(gate.gameOnItsWay(1_500));
+        gate.backFromGame();
+        assertFalse(gate.gameOnItsWay(1_600));
+    }
 }

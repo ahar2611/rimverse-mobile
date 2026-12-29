@@ -75,6 +75,8 @@ public final class CloudSync {
     /** For {@link #sync}: taken when it is decided, so that a game starting right after it still counts. */
     static int turn() { return TURN.now(); }
 
+    static boolean atWork() { return TURN.taken(); }
+
     /** Signed in, switched on, and online (offline, Play must not wait for a sync that can't run). */
     static boolean enabled(Context c) {
         return on(c) && online(c);

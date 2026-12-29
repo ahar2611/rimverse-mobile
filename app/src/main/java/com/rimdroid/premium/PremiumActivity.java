@@ -990,7 +990,7 @@ public class PremiumActivity extends AppCompatActivity {
             say(getString(R.string.pd_c_not_a_save), Haptics.ERROR);
             return;
         }
-        new Thread(() -> {
+        AtWork.files("rd-import", () -> {
             File dest = null;
             try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
                 if (in != null) dest = SaveFiles.importFrom(gi, in, name);
@@ -1002,7 +1002,7 @@ public class PremiumActivity extends AppCompatActivity {
                 if (colonies != null) colonies.refresh();
                 refreshHome();
             });
-        }, "rd-import").start();
+        });
     }
 
     void exportSave(File save) {
@@ -1434,10 +1434,8 @@ public class PremiumActivity extends AppCompatActivity {
             startActivity(i);
             return;
         }
-        if (!GameUpdate.get().gameMayStart()) {   // a RimWorld update goes in right now
-            say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
-            return;
-        }
+        int not = AtWork.noGameNow();   // a new version of RimWorld or of this app goes in right now
+        if (not != 0) { say(getString(not), Haptics.WARNING); return; }
         launching = true;
         int turn = CloudSync.gameStarts();   // the sync after the last game ends now, if it still runs
         boolean cloud = CloudSync.enabled(this) && !search;   // a test game has no saves
@@ -1458,7 +1456,7 @@ public class PremiumActivity extends AppCompatActivity {
             int gate = SavesGate.open(app);
             if (!InstanceShortcuts.isGameRunning(app)) WholeSave.putBack(SaveFiles.savesDir(gi));
             LauncherPreferences.requireSingleton().getSharedPrefs().edit()
-                    .putString(KEY_PUSH_PENDING, gi.getName()).apply();
+                    .putString(KEY_PUSH_PENDING, gi.getName()).remove(KEY_PUSH_TRIES).apply();
             pull = new Thread(() -> {
                 try {
                     CloudSync.Result r = CloudSync.pull(app, gi, turn, 15_000, 85_000);
@@ -1524,11 +1522,12 @@ public class PremiumActivity extends AppCompatActivity {
                 dipToBlack(() -> {
                     if (isFinishing()) return;
                     // Asked again: away and back since the tap, or a long wait, may have let an update in.
-                    if (!GameUpdate.get().gameMayStart()) {
+                    int late = AtWork.noGameNow();
+                    if (late != 0) {
                         launching = false;
                         if (morph != null) { morph.undo(); morph = null; }
                         liftBlack();
-                        say(getString(R.string.pd_gu_pill_installing), Haptics.WARNING);
+                        say(getString(late), Haptics.WARNING);
                         return;
                     }
                     CrashWatch.started(app, gi);
@@ -1849,12 +1848,12 @@ public class PremiumActivity extends AppCompatActivity {
         SaveSyncAsk.Cloud cloud = SaveSyncAsk.first();
         GameInstance gi = model == null ? null : model.instance;
         if (cloud == null || gi == null || !gi.isInstalled() || isFinishing() || launching
-                || InstanceShortcuts.isGameRunning(this) || !CloudSync.enabled(this)) return;   // next time
+                || InstanceShortcuts.isGameRunning(this) || AppUpdate.installing() || !CloudSync.enabled(this)) return;   // next time
         SaveSyncAsk.firstDone();
         say(getString(cloud == SaveSyncAsk.Cloud.STEAM ? R.string.pd_cloud_pulling : R.string.pd_cloud_gog_pulling));
         android.content.Context app = getApplicationContext();
         int turn = CloudSync.turn();   // a game that starts meanwhile ends this one and brings them itself
-        new Thread(() -> {
+        AtWork.saves("rd-cloud-first", () -> {
             CloudSync.Result r = CloudSync.pull(app, gi, turn, 30_000, 15 * 60_000);
             ui.post(() -> {
                 if (isFinishing()) return;
@@ -1864,7 +1863,7 @@ public class PremiumActivity extends AppCompatActivity {
                 refreshHome();   // the newest colony may be the PC's
                 if (PAGE_COLONIES.equals(page)) showPage(page);
             });
-        }, "rd-cloud-first").start();
+        });
     }
 
     /**
@@ -2137,21 +2136,33 @@ public class PremiumActivity extends AppCompatActivity {
 
     /** The instance whose saves go up to the cloud once its game has closed. */
     private static final String KEY_PUSH_PENDING = "pd_cloud_push_pending";
+    private static final String KEY_PUSH_TRIES = "pd_cloud_push_tries";   // begun, and the app was closed before the end
+    private static boolean pushing;
 
     /** After a game: send its newer saves up, quietly, once the game has really closed. */
     private void pushAfterGame() {
         android.content.SharedPreferences sp = LauncherPreferences.requireSingleton().getSharedPrefs();
         String name = sp.getString(KEY_PUSH_PENDING, null);
-        if (name == null || InstanceShortcuts.isGameRunning(this)) return;
-        sp.edit().remove(KEY_PUSH_PENDING).apply();
+        if (name == null || pushing || AppUpdate.installing() || InstanceShortcuts.isGameRunning(this)) return;
         GameInstance gi = model == null ? null : model.instance;
-        if (gi == null || !name.equals(gi.getName())) return;
+        int tries = sp.getInt(KEY_PUSH_TRIES, 0);
+        if (gi == null || !name.equals(gi.getName()) || tries >= 3) {
+            sp.edit().remove(KEY_PUSH_PENDING).remove(KEY_PUSH_TRIES).apply();
+            return;
+        }
+        // The note stays until the sync is through: closed in the middle of it, the next start of the app goes on.
+        sp.edit().putInt(KEY_PUSH_TRIES, tries + 1).apply();
+        pushing = true;
         int turn = CloudSync.turn();
-        new Thread(() -> {
+        AtWork.saves("rd-cloud-push", () -> {
             // Runs as long as saves keep moving; gives up after 30 s without progress, or when a game starts.
             CloudSync.Result r = CloudSync.sync(getApplicationContext(), gi, turn, 30_000, 15 * 60_000);
-            if (r.stopped && !sp.contains(KEY_PUSH_PENDING)) sp.edit().putString(KEY_PUSH_PENDING, name).apply();
             ui.post(() -> {
+                pushing = false;
+                android.content.SharedPreferences.Editor e = sp.edit().remove(KEY_PUSH_TRIES);
+                // A game that began meanwhile: its saves go up after it.
+                if (!r.stopped && CloudSync.turn() == turn) e.remove(KEY_PUSH_PENDING);
+                e.apply();
                 if (isFinishing()) return;
                 if (r.rejected) say(getString(R.string.pd_cloud_rejected), Haptics.WARNING);
                 else if (r.gogRejected) say(getString(R.string.pd_cloud_gog_rejected), Haptics.WARNING);
@@ -2160,7 +2171,7 @@ public class PremiumActivity extends AppCompatActivity {
                 if (r.removed > 0) refreshHome();   // saves deleted elsewhere left: Home's colony may change
                 if (PAGE_COLONIES.equals(page)) showPage(page);   // the "synced" time moved on
             });
-        }, "rd-cloud-push").start();
+        });
     }
 
     private boolean updateWaits;
@@ -2172,7 +2183,7 @@ public class PremiumActivity extends AppCompatActivity {
 
     private void updateAfterGame(int tries) {
         updateWaits = false;
-        if (isFinishing() || launching || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        if (isFinishing() || launching || AppUpdate.installing() || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
                 || GameUpdate.get().installReady(this) || tries == 0) return;
         updateWaits = true;   // the game's process can take a moment to go away
         ui.postDelayed(() -> updateAfterGame(tries - 1), 1000);

@@ -34,6 +34,10 @@ final class AppInstall {
         void back();
         /** This way doesn't work here: the phone's own installer is next. */
         void refused();
+        /** Asked right before the file is given away for good: false once something began that must not be cut off. */
+        boolean may();
+        /** That was false: nothing was installed. */
+        void held();
     }
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
@@ -51,7 +55,8 @@ final class AppInstall {
         Context app = a.getApplicationContext();
         new Thread(() -> {
             try {
-                int id = hand(app, apk);
+                int id = hand(app, apk, e);
+                if (id < 0) { UI.post(() -> end(Ends::held)); return; }
                 UI.postDelayed(() -> { if (session == id) end(Ends::back); }, PATIENCE);
             } catch (IOException | RuntimeException x) {
                 Log.w(TAG, "no session: " + x);
@@ -60,7 +65,8 @@ final class AppInstall {
         }, "rd-update-install").start();
     }
 
-    private static int hand(Context c, File apk) throws IOException {
+    /** The session's number, or -1 when it was held back. */
+    private static int hand(Context c, File apk, Ends e) throws IOException {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         clear(pi);
         PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -85,6 +91,7 @@ final class AppInstall {
                 }
                 s.fsync(out);
             }
+            if (!e.may()) { s.abandon(); return -1; }
             Intent answer = new Intent(c, UpdateReceiver.class).setAction(UpdateReceiver.ACTION_ANSWER);
             s.commit(PendingIntent.getBroadcast(c, id, answer,
                     PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());

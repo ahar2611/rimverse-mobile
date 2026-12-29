@@ -30,4 +30,7 @@ final class SyncTurn {
     }
 
     void leave() { one.unlock(); }
+
+    /** A sync runs right now. */
+    boolean taken() { return one.isLocked(); }
 }

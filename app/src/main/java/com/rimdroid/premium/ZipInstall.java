@@ -51,7 +51,7 @@ final class ZipInstall {
         boolean[] done = { false };
         main.postDelayed(() -> { if (!done[0] && !a.isFinishing()) wait.show(); }, WAIT_SHEET_DELAY_MS);
 
-        new Thread(() -> {
+        AtWork.files("rd-zip-install", () -> {
             ContentInstaller.Outcome o;
             try {
                 o = ContentInstaller.installNow(a, uris, gi, dlc, null);
@@ -74,7 +74,7 @@ final class ZipInstall {
                 result(a, out, dlc, uris.size(), first);
                 if (after != null) after.run();
             });
-        }, "rd-zip-install").start();
+        });
     }
 
     /** What shows while something goes in; hiding it doesn't stop the work. */

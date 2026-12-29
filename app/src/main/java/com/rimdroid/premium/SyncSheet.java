@@ -156,7 +156,7 @@ final class SyncSheet {
         Context app = host.getApplicationContext();
         int turn = CloudSync.turn();
         long began = System.currentTimeMillis();
-        new Thread(() -> {
+        AtWork.saves("rd-cloud-now", () -> {
             CloudSync.Result r = CloudSync.sync(app, gi, turn, 30_000, 15 * 60_000);
             new Handler(Looper.getMainLooper()).post(() -> {
                 busy = false;
@@ -165,7 +165,7 @@ final class SyncSheet {
                 if (r.ran) host.refreshHome();   // the newest colony may be the PC's
                 changed.run();
             });
-        }, "rd-cloud-now").start();
+        });
     }
 
     private void ended(GameInstance gi, long began) {
