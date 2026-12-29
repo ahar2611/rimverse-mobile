@@ -17,8 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "game-34", script: nextbeta, run: "52592204345", steps: "game;broken", api: "34" }
-          - { part: "game-36", script: nextbeta, run: "52592204345", steps: "game;broken", api: "36" }
+          - { part: "sync-34", script: nbsync, run: "52593903919", steps: "sync;play", api: "34" }
+          - { part: "sync-36", script: nbsync, run: "52593903919", steps: "sync;play", api: "36" }
+          - { part: "load-35", script: nbsync, run: "52593903919", steps: "load", api: "35" }
+          - { part: "one-36", script: nextbeta, run: "52593903919", steps: "one;game;broken", api: "36" }
+          - { part: "game-34", script: nextbeta, run: "52593903919", steps: "game;broken", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

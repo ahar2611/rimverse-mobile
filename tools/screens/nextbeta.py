@@ -223,6 +223,16 @@ class NextBeta(Picker):
         self.job(8)
         if self.there() or self.notes():
             self.problem("broken", "a wrong file was kept or told")
+        # GitHub's file is put right under the same version, and later exchanged once more.
+        self.release("v9.9.1-beta.1"); self.job()
+        self.fact("the same version with the right file: %s, %s" % (self.there() or "nothing", self.notes()))
+        if "9.9.1" not in self.there():
+            self.problem("broken", "the exchanged file isn't fetched")
+        self.app("head -c 5000000 /dev/urandom > files/other.apk")
+        self.release("v9.9.1-beta.1", "other.apk"); self.job()
+        self.fact("exchanged again: %s, %s" % (self.there() or "nothing", self.notes()))
+        if " 5000000 " not in self.there():
+            self.problem("broken", "the file here is still the old one")
         self.app("head -c 3000000 /dev/urandom > files/bad.apk")
         self.release("v9.9.2-beta.1", "bad.apk", sha=False); self.job()
         before = self.version()

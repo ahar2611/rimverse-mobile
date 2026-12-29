@@ -223,6 +223,13 @@
     <string name="pd_s_file_no_game">这个文件里没有 Linux 版 RimWorld</string>
     <string name="pd_s_file_parts">这份游戏副本不完整</string>
     <string name="pd_s_file_damaged">这个文件已损坏或不完整</string>
+    <string name="pd_s_file_other_system">这个文件是 %1$s 版的。Rimverse 需要 Linux 版 RimWorld：在 gog.com 下载前先选择 Linux。如果你在 Steam 上有这款游戏，在这里登录，就会自动下载正确的版本。</string>
+    <string name="pd_s_file_expansion">这只是一个扩展包。请先添加 RimWorld 本体，再到“商店”页面添加扩展包。</string>
+    <string name="pd_s_file_mod">这是模组，不是游戏本体。请先添加 RimWorld，再到“模组”页面添加模组。</string>
+    <string name="pd_s_file_packed">应用只能打开 zip 文件。请解压这个文件，把里面的内容打包成 zip，然后选择那个 zip。</string>
+    <string name="pd_s_file_inside">这个 zip 里还有另一个压缩文件。请先解压 zip，然后选择里面的那个文件。</string>
+    <string name="pd_s_file_page">这是一个网页，不是游戏：下载没有成功。请重新下载文件，然后在这里选择它。</string>
+    <string name="pd_s_file_password">这个 zip 有密码。请解压它，不设密码重新打包，然后选择新的 zip。</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">请用 GOG 邮箱和密码登录。通过 Google、Facebook 或其他关联账号登录无法在应用内完成：请先设置 GOG 密码（gog.com，登录，重置密码）。</string>
     <string name="pd_gog_opening">正在打开 GOG…</string>
