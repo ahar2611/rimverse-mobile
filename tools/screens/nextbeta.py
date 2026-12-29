@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One-off check: the app looks for a new version by itself, downloads it, says so once, and one tap installs it.
-The "new version" is this same app file under a higher number. --steps, ";" between them: one | game | broken | looks"""
+The "new version" is this same app file under a higher number. --steps, ";" between them: one | game | ways | broken | looks"""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "picker.py"), encoding="utf-8").read().split("\nap = argparse")[0], "picker.py", "exec"))
@@ -190,27 +190,71 @@ class NextBeta(Picker):
             self.fact("tapped: in front %s, game %s, before %s" % (self.front(), now or "GONE", pid))
             if now != pid or self.front() != front:
                 self.problem("game", "the game is gone or not in front")
-        # Only to know: the other ways into the app while a game runs, one after the other.
-        for what, cmd in (("a shared mod list", "am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.x' %s" % PKG),
-                          ("the icon's shortcut Mods", "am start -n %s/%s -a com.rimdroid.premium.OPEN_PAGE --es page mods -f 0x10008000" % (PKG, HOME)),
-                          ("the icon", "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG)):
-            self.sh("am force-stop " + PKG, check=False); time.sleep(2)
-            self.start(wait=6); self.any("Play")
-            for _ in range(60):
-                pid = self.sh("pidof %s:clr" % PKG, check=False).strip()
-                if pid:
-                    break
-                time.sleep(0.5)
-            time.sleep(12); self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
-            self.fact("%s: %s" % (what, self.sh(cmd + " 2>&1", check=False).split("\n")[-1][:120])); time.sleep(8)
-            self.fact("%s while the game runs: in front %s, game %s, before %s" % (what, self.front(), self.sh("pidof %s:clr" % PKG, check=False).strip() or "GONE", pid))
-            self.picture("game-way-" + what.split()[-1])
         self.sh("am force-stop " + PKG, check=False); time.sleep(2)
         self.start(wait=5); self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
         self.job()
         self.fact("after the game: files %s, notifications %s" % (self.there() or "none", self.notes()))
         if "9.9.2" not in self.there():
             self.problem("game", "not fetched after the game")
+
+    def running(self):
+        """Starts the tiny game that stays, from Home as it is; its process."""
+        self.any("Play")
+        pid = ""
+        for _ in range(60):
+            pid = self.sh("pidof %s:clr" % PKG, check=False).strip()
+            if pid:
+                break
+            time.sleep(0.5)
+        time.sleep(12)
+        return pid
+
+    def screens(self):
+        """This app's screens, the top one first."""
+        return re.findall(r"Hist +#\d+: ActivityRecord\{\S+ u0 com\.rimverse\.mobile/([\w.]+)", self.sh("dumpsys activity activities", check=False))
+
+    def ways(self):
+        """Every way into the app while a game runs: the game stays, and it is in front."""
+        self.set_up()
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        way = PKG + "/com.rimdroid.premium.WayInActivity -f 0x10000000"
+        icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
+        ways = (("icon", icon), ("card", "am start -n " + way), ("button", "am start -a com.rimdroid.premium.CONTINUE -n " + way),
+                ("mods", "am start -a com.rimdroid.premium.OPEN_PAGE --es page mods -n " + way),
+                ("list", "am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.x' %s" % PKG))
+        for root in ("component", "icon"):
+            self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+            if root == "icon":
+                self.sh(icon, check=False); time.sleep(6)
+            else:
+                self.start(wait=6)
+            pid = self.running()
+            front = self.front()
+            self.fact("opened by the %s: game %s in front %s, screens %s" % (root, pid, front, self.screens()))
+            for name, cmd in ways:
+                self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+                said = self.sh(cmd + " 2>&1", check=False).strip().split("\n")[-1][:150]
+                time.sleep(1.5); self.picture("ways-%s-%s" % (root, name)); time.sleep(4)
+                now = self.sh("pidof %s:clr" % PKG, check=False).strip()
+                self.fact("%s: in front %s, game %s, screens %s (%s)" % (name, self.front(), now or "GONE", self.screens(), said))
+                if now != pid or self.front() != front or "ClrActivity" not in front:
+                    self.problem("ways", "%s, opened by the %s: the game is gone or not in front" % (name, root))
+            self.sh("kill -9 " + pid, check=False); time.sleep(8)
+            self.fact("the game closed: in front %s, screens %s, %s" % (self.front(), self.screens(), self.texts()[:14])); self.picture("ways-%s-closed" % root)
+            # Without a game each way still leads where it says.
+            for name, cmd in ways[:2] + ways[3:]:
+                self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)
+                self.sh(cmd + " 2>&1", check=False); time.sleep(6)
+                self.fact("no game, %s: in front %s, screens %s, %s" % (name, self.front(), self.screens(), self.texts()[:8]))
+                self.picture("ways-%s-%s-plain" % (root, name))
+            self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)
+            self.sh(ways[2][1] + " 2>&1", check=False); time.sleep(15)
+            self.fact("no game, button: in front %s, game %s" % (self.front(), self.sh("pidof %s:clr" % PKG, check=False).strip() or "none"))
+            self.picture("ways-%s-button-plain" % root)
 
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
