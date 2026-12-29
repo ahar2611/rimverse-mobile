@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tusenvis av moder laget av spillere. Velg dem du liker, så legges de til i spillet ditt, slått på og sortert.</string>
     <string name="pd_s_browse">Bla gjennom Workshop</string>
-    <string name="pd_s_no_browser">Ingen nettleser å åpne Steam med</string>
+    <string name="pd_s_no_browser">Ingen nettleser på denne telefonen</string>
     <string name="pd_back">Tilbake</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BLA GJENNOM</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Krasjet er sendt. Takk!</string>
     <string name="pd_page_broke">Siden kunne ikke åpnes</string>
     <string name="pd_page_broke_meta">Resten av appen virker fortsatt.</string>
-    <string name="pd_set_phone_votes">Telefonstemmer på moder</string>
     <string name="pd_set_app_shortcuts">Snarveier på appikonet</string>
     <string name="pd_sc_continue">Fortsett</string>
     <string name="pd_sc_continue_long">Fortsett %1$s</string>

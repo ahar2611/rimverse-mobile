@@ -1237,7 +1237,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Mii de moduri făcute de jucători. Alege-le pe cele care-ți plac și sunt adăugate în joc, pornite și sortate.</string>
     <string name="pd_s_browse">Răsfoiește Workshopul</string>
-    <string name="pd_s_no_browser">Niciun browser cu care să se deschidă Steam</string>
+    <string name="pd_s_no_browser">Niciun browser pe acest telefon</string>
     <string name="pd_back">Înapoi</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">RĂSFOIEȘTE</string>
@@ -1505,7 +1505,6 @@
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>
     <string name="pd_page_broke">Pagina aceasta nu s-a putut deschide</string>
     <string name="pd_page_broke_meta">Restul aplicației funcționează în continuare.</string>
-    <string name="pd_set_phone_votes">Voturi de pe telefoane pentru moduri</string>
     <string name="pd_set_app_shortcuts">Comenzi rapide pe pictograma aplicației</string>
     <string name="pd_sc_continue">Continuă</string>
     <string name="pd_sc_continue_long">Continuă %1$s</string>

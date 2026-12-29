@@ -185,7 +185,6 @@
     <string name="pd_crash_sent">已发送。谢谢！</string>
     <string name="pd_page_broke">无法打开此页面</string>
     <string name="pd_page_broke_meta">应用的其他部分仍可使用。</string>
-    <string name="pd_set_phone_votes">模组的手机投票</string>
     <string name="pd_set_app_shortcuts">应用图标快捷方式</string>
     <string name="pd_sc_continue">继续</string>
     <string name="pd_sc_continue_long">继续 %1$s</string>

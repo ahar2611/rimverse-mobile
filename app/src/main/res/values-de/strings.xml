@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tausende Mods von Spielern. Wähle die, die dir gefallen, und sie werden deinem Spiel hinzugefügt, eingeschaltet und sortiert.</string>
     <string name="pd_s_browse">Workshop durchsuchen</string>
-    <string name="pd_s_no_browser">Kein Browser zum Öffnen von Steam</string>
+    <string name="pd_s_no_browser">Kein Browser auf diesem Handy</string>
     <string name="pd_back">Zurück</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">DURCHSUCHEN</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Absturz gesendet. Danke!</string>
     <string name="pd_page_broke">Diese Seite ließ sich nicht öffnen</string>
     <string name="pd_page_broke_meta">Der Rest der App funktioniert weiter.</string>
-    <string name="pd_set_phone_votes">Handy-Bewertungen bei Mods</string>
     <string name="pd_set_app_shortcuts">Verknüpfungen am App-Symbol</string>
     <string name="pd_sc_continue">Weiterspielen</string>
     <string name="pd_sc_continue_long">%1$s weiterspielen</string>
