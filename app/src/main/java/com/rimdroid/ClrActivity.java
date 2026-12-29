@@ -822,9 +822,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      */
     private void endWithoutGame() {
         finish();
+        markProcess(NO_GAME);
+        ui.postDelayed(() -> { if (!started) System.exit(0); }, 300);   // a start may have come into this process meanwhile
+    }
+
+    private void markProcess(byte[] mark) {
         android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
-        if (am != null) am.setProcessStateSummary(NO_GAME);
-        ui.postDelayed(() -> System.exit(0), 300);
+        if (am != null) am.setProcessStateSummary(mark);
     }
 
     private static final byte[] NO_GAME = {'n', 'o', ' ', 'g', 'a', 'm', 'e'};
@@ -1048,6 +1052,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
+        markProcess(null);
         new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
         addStartCover(root);
         tail();
