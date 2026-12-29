@@ -316,8 +316,12 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     /** Every start of the game asks first. False while its files are being replaced. */
     public boolean gameMayStart() { return gate.gameMayStart(SystemClock.elapsedRealtime()); }
 
+    /** Play was tapped, the game isn't open yet. */
+    boolean gameOnItsWay() { return gate.gameOnItsWay(SystemClock.elapsedRealtime()); }
+
     /** False while a game is open or starts, or when Android lets no service start now: the download stays for later. */
     private boolean install(File dir) {
+        if (AppUpdate.installing()) return false;   // Android would end it halfway
         if (!gate.installMayStart(InstanceShortcuts.isGameRunning(app), SystemClock.elapsedRealtime())) return false;
         State before = state;
         state = State.INSTALLING;   // before the installer can report anything

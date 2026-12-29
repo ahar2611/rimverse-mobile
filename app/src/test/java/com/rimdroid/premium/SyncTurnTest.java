@@ -71,4 +71,15 @@ public class SyncTurnTest {
         assertTrue(turn.enter(turn.now(), 0));
         turn.leave();
     }
+
+    @Test public void whileOneRunsItIsTaken() throws Exception {
+        assertFalse(turn.taken());
+        CountDownLatch in = new CountDownLatch(1);
+        Thread one = sync("one", turn.now(), 100_000, in);
+        in.await();
+        assertTrue(turn.taken());
+        turn.gameStarts();
+        one.join(5_000);
+        assertFalse(turn.taken());
+    }
 }

@@ -602,7 +602,12 @@
     <string name="pd_upd_downloading">Mengunduh %1$d dari %2$d MB</string>
     <string name="pd_upd_downloading_plain">Mengunduh</string>
     <string name="pd_upd_install_ready">Siap dipasang</string>
-    <string name="pd_upd_install_hint">Android akan memintamu mengonfirmasi pembaruan.</string>
+    <string name="pd_upd_closes">Rimverse tertutup saat dipasang. Android mungkin memintamu mengonfirmasi.</string>
+    <string name="pd_upd_note">Ketuk untuk memasangnya. Koloni dan setelanmu tetap ada.</string>
+    <string name="pd_upd_done">Rimverse %1$s sudah terpasang</string>
+    <string name="pd_upd_done_meta">Ketuk untuk membukanya.</string>
+    <string name="pd_upd_channel">Versi baru</string>
+    <string name="pd_upd_channel_done">Pembaruan terpasang</string>
     <string name="pd_upd_failed">Unduhan pembaruan belum selesai. Coba lagi sebentar lagi.</string>
     <string name="pd_set_updates">Periksa pembaruan</string>
     <string name="pd_set_updates_meta">Saat kamu membuka aplikasi, paling sering setiap 2 jam</string>
@@ -1620,6 +1625,8 @@
     <string name="pd_mu_menu_undo">Urungkan pembaruan</string>
     <string name="pd_set_auto_mods">Perbarui mod otomatis</string>
     <string name="pd_set_auto_mods_sub">Lewat Wi-Fi, saat kamu membuka aplikasi. Kamu bisa mengurungkannya di halaman Mod selama 3 hari.</string>
+    <string name="pd_set_auto_app">Unduh pembaruan aplikasi otomatis</string>
+    <string name="pd_set_auto_app_sub">Lewat Wi-Fi, di latar belakang, tidak pernah saat kamu bermain.</string>
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s mod aktif tapi tidak ada di ponsel ini</item>
     </plurals>

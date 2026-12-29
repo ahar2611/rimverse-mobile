@@ -585,7 +585,12 @@
     <string name="pd_upd_downloading">正在下载 %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">正在下载</string>
     <string name="pd_upd_install_ready">可以安装了</string>
-    <string name="pd_upd_install_hint">Android 会请你确认这次更新。</string>
+    <string name="pd_upd_closes">安装时 Rimverse 会关闭。Android 可能会请你确认。</string>
+    <string name="pd_upd_note">点按即可安装。你的殖民地和设置都会保留。</string>
+    <string name="pd_upd_done">Rimverse %1$s 已安装</string>
+    <string name="pd_upd_done_meta">点按即可打开。</string>
+    <string name="pd_upd_channel">新版本</string>
+    <string name="pd_upd_channel_done">更新已安装</string>
     <string name="pd_upd_failed">更新没有下载完。请稍后再试。</string>
     <string name="pd_set_updates">检查更新</string>
     <string name="pd_set_updates_meta">打开应用时，最多每 2 小时一次</string>

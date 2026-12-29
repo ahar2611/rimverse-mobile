@@ -1698,6 +1698,8 @@
     <string name="pd_mu_menu_undo">Vrátiť aktualizáciu</string>
     <string name="pd_set_auto_mods">Aktualizovať módy automaticky</string>
     <string name="pd_set_auto_mods_sub">Cez Wi-Fi, keď otvoríš aplikáciu. Na stránke Módy to môžeš 3 dni vrátiť.</string>
+    <string name="pd_set_auto_app">Sťahovať aktualizácie aplikácie automaticky</string>
+    <string name="pd_set_auto_app_sub">Cez Wi-Fi, na pozadí, nikdy počas hrania.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s je zapnutý, ale v tomto telefóne nie je</item>
         <item quantity="few">%1$s módy sú zapnuté, ale v tomto telefóne nie sú</item>
@@ -1963,7 +1965,12 @@
     <string name="pd_upd_downloading">Sťahovanie %1$d z %2$d MB</string>
     <string name="pd_upd_downloading_plain">Sťahovanie</string>
     <string name="pd_upd_install_ready">Pripravené na inštaláciu</string>
-    <string name="pd_upd_install_hint">Android ťa požiada o potvrdenie aktualizácie.</string>
+    <string name="pd_upd_closes">Rimverse sa pri inštalácii zatvorí. Android ťa možno požiada o potvrdenie.</string>
+    <string name="pd_upd_note">Ťuknutím ho nainštaluješ. Tvoje kolónie a nastavenia zostanú.</string>
+    <string name="pd_upd_done">Rimverse %1$s je nainštalovaný</string>
+    <string name="pd_upd_done_meta">Ťuknutím ho otvoríš.</string>
+    <string name="pd_upd_channel">Nové verzie</string>
+    <string name="pd_upd_channel_done">Aktualizácia nainštalovaná</string>
     <string name="pd_upd_failed">Aktualizácia sa nestihla stiahnuť. Skús to o chvíľu znova.</string>
     <string name="pd_set_updates">Hľadať aktualizácie</string>
     <string name="pd_set_updates_meta">Pri otvorení aplikácie, najviac každé 2 hodiny</string>

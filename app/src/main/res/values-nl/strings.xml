@@ -1626,6 +1626,8 @@
     <string name="pd_mu_menu_undo">Update ongedaan maken</string>
     <string name="pd_set_auto_mods">Mods automatisch bijwerken</string>
     <string name="pd_set_auto_mods_sub">Via wifi, als je de app opent. Je kunt het 3 dagen lang ongedaan maken op de pagina Mods.</string>
+    <string name="pd_set_auto_app">App-updates automatisch downloaden</string>
+    <string name="pd_set_auto_app_sub">Via wifi, op de achtergrond, nooit terwijl je speelt.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s staat aan maar niet op deze telefoon</item>
         <item quantity="other">%1$s mods staan aan maar niet op deze telefoon</item>
@@ -1865,7 +1867,12 @@
     <string name="pd_upd_downloading">%1$d van %2$d MB gedownload</string>
     <string name="pd_upd_downloading_plain">Downloaden</string>
     <string name="pd_upd_install_ready">Klaar om te installeren</string>
-    <string name="pd_upd_install_hint">Android vraagt je de update te bevestigen.</string>
+    <string name="pd_upd_closes">Rimverse sluit tijdens het installeren. Misschien vraagt Android je om te bevestigen.</string>
+    <string name="pd_upd_note">Tik om te installeren. Je kolonies en instellingen blijven.</string>
+    <string name="pd_upd_done">Rimverse %1$s is geïnstalleerd</string>
+    <string name="pd_upd_done_meta">Tik om te openen.</string>
+    <string name="pd_upd_channel">Nieuwe versies</string>
+    <string name="pd_upd_channel_done">Update geïnstalleerd</string>
     <string name="pd_upd_failed">De update is niet helemaal gedownload. Probeer het zo opnieuw.</string>
     <string name="pd_set_updates">Zoeken naar updates</string>
     <string name="pd_set_updates_meta">Bij het openen van de app, hooguit elke 2 uur</string>

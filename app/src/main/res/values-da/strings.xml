@@ -1626,6 +1626,8 @@
     <string name="pd_mu_menu_undo">Fortryd opdatering</string>
     <string name="pd_set_auto_mods">Opdater mods automatisk</string>
     <string name="pd_set_auto_mods_sub">På wifi, når du åbner appen. Du kan fortryde på siden Mods i 3 dage.</string>
+    <string name="pd_set_auto_app">Hent appopdateringer automatisk</string>
+    <string name="pd_set_auto_app_sub">På wifi, i baggrunden, aldrig mens du spiller.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s er slået til, men ikke på denne telefon</item>
         <item quantity="other">%1$s mods er slået til, men ikke på denne telefon</item>
@@ -1865,7 +1867,12 @@
     <string name="pd_upd_downloading">Henter %1$d af %2$d MB</string>
     <string name="pd_upd_downloading_plain">Henter</string>
     <string name="pd_upd_install_ready">Klar til at installere</string>
-    <string name="pd_upd_install_hint">Android beder dig bekræfte opdateringen.</string>
+    <string name="pd_upd_closes">Rimverse lukker, mens den installeres. Android beder dig måske bekræfte.</string>
+    <string name="pd_upd_note">Tryk for at installere. Dine kolonier og indstillinger bliver.</string>
+    <string name="pd_upd_done">Rimverse %1$s er installeret</string>
+    <string name="pd_upd_done_meta">Tryk for at åbne.</string>
+    <string name="pd_upd_channel">Nye versioner</string>
+    <string name="pd_upd_channel_done">Opdatering installeret</string>
     <string name="pd_upd_failed">Opdateringen blev ikke hentet færdig. Prøv igen om lidt.</string>
     <string name="pd_set_updates">Søg efter opdateringer</string>
     <string name="pd_set_updates_meta">Når du åbner appen, højst hver 2. time</string>

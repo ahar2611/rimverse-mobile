@@ -581,7 +581,12 @@ Na nuvem: %2$s
     <string name="pd_upd_downloading">Baixando %1$d de %2$d MB</string>
     <string name="pd_upd_downloading_plain">Baixando</string>
     <string name="pd_upd_install_ready">Pronto para instalar</string>
-    <string name="pd_upd_install_hint">O Android vai pedir para você confirmar a atualização.</string>
+    <string name="pd_upd_closes">O Rimverse fecha durante a instalação. O Android pode pedir para você confirmar.</string>
+    <string name="pd_upd_note">Toque para instalar. Suas colônias e configurações ficam.</string>
+    <string name="pd_upd_done">Rimverse %1$s está instalado</string>
+    <string name="pd_upd_done_meta">Toque para abrir.</string>
+    <string name="pd_upd_channel">Novas versões</string>
+    <string name="pd_upd_channel_done">Atualização instalada</string>
     <string name="pd_upd_failed">A atualização não terminou de baixar. Tente de novo daqui a pouco.</string>
     <string name="pd_set_updates">Procurar atualizações</string>
     <string name="pd_set_updates_meta">Ao abrir o app, no máximo a cada 2 horas</string>

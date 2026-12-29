@@ -1626,6 +1626,8 @@
     <string name="pd_mu_menu_undo">Kumoa päivitys</string>
     <string name="pd_set_auto_mods">Päivitä modit automaattisesti</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi-yhteydellä, kun avaat sovelluksen. Voit kumota sen Modit-sivulla 3 päivän ajan.</string>
+    <string name="pd_set_auto_app">Lataa sovelluksen päivitykset automaattisesti</string>
+    <string name="pd_set_auto_app_sub">Wi-Fi-yhteydellä, taustalla, ei koskaan pelatessasi.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s on päällä, mutta ei tässä puhelimessa</item>
         <item quantity="other">%1$s modia on päällä, mutta ei tässä puhelimessa</item>
@@ -1865,7 +1867,12 @@
     <string name="pd_upd_downloading">Ladataan %1$d / %2$d Mt</string>
     <string name="pd_upd_downloading_plain">Ladataan</string>
     <string name="pd_upd_install_ready">Valmis asennettavaksi</string>
-    <string name="pd_upd_install_hint">Android pyytää sinua vahvistamaan päivityksen.</string>
+    <string name="pd_upd_closes">Rimverse sulkeutuu asennuksen ajaksi. Android voi pyytää sinua vahvistamaan.</string>
+    <string name="pd_upd_note">Asenna napauttamalla. Siirtokuntasi ja asetuksesi säilyvät.</string>
+    <string name="pd_upd_done">Rimverse %1$s on asennettu</string>
+    <string name="pd_upd_done_meta">Avaa napauttamalla.</string>
+    <string name="pd_upd_channel">Uudet versiot</string>
+    <string name="pd_upd_channel_done">Päivitys asennettu</string>
     <string name="pd_upd_failed">Päivityksen lataus ei valmistunut. Yritä hetken päästä uudelleen.</string>
     <string name="pd_set_updates">Tarkista päivitykset</string>
     <string name="pd_set_updates_meta">Kun avaat sovelluksen, enintään 2 tunnin välein</string>

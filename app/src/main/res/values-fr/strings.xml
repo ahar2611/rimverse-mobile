@@ -1626,6 +1626,8 @@
     <string name="pd_mu_menu_undo">Annuler la mise à jour</string>
     <string name="pd_set_auto_mods">Mettre à jour les mods automatiquement</string>
     <string name="pd_set_auto_mods_sub">En Wi-Fi, à l\'ouverture de l\'appli. Tu peux annuler sur la page Mods pendant 3 jours.</string>
+    <string name="pd_set_auto_app">Télécharger les mises à jour de l\'appli automatiquement</string>
+    <string name="pd_set_auto_app_sub">En Wi-Fi, en arrière-plan, jamais pendant que tu joues.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s est activé mais absent de ce téléphone</item>
         <item quantity="other">%1$s mods sont activés mais absents de ce téléphone</item>
@@ -1865,7 +1867,12 @@
     <string name="pd_upd_downloading">Téléchargé : %1$d sur %2$d Mo</string>
     <string name="pd_upd_downloading_plain">Téléchargement</string>
     <string name="pd_upd_install_ready">Prêt à installer</string>
-    <string name="pd_upd_install_hint">Android te demandera de confirmer la mise à jour.</string>
+    <string name="pd_upd_closes">Rimverse se ferme pendant l\'installation. Android te demandera peut-être de confirmer.</string>
+    <string name="pd_upd_note">Touche pour l\'installer. Tes colonies et paramètres restent.</string>
+    <string name="pd_upd_done">Rimverse %1$s est installé</string>
+    <string name="pd_upd_done_meta">Touche pour l\'ouvrir.</string>
+    <string name="pd_upd_channel">Nouvelles versions</string>
+    <string name="pd_upd_channel_done">Mise à jour installée</string>
     <string name="pd_upd_failed">La mise à jour n\'a pas fini de se télécharger. Réessaie dans un instant.</string>
     <string name="pd_set_updates">Rechercher des mises à jour</string>
     <string name="pd_set_updates_meta">À l\'ouverture de l\'appli, au plus toutes les 2 heures</string>

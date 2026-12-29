@@ -1698,6 +1698,8 @@
     <string name="pd_mu_menu_undo">Скасувати оновлення</string>
     <string name="pd_set_auto_mods">Оновлювати моди автоматично</string>
     <string name="pd_set_auto_mods_sub">Через Wi-Fi, коли відкриваєш застосунок. Скасувати можна на сторінці «Моди» протягом 3 днів.</string>
+    <string name="pd_set_auto_app">Завантажувати оновлення застосунку автоматично</string>
+    <string name="pd_set_auto_app_sub">Через Wi-Fi, у фоні й ніколи під час гри.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">Модів увімкнено, але немає на цьому телефоні: %1$s</item>
         <item quantity="few">Модів увімкнено, але немає на цьому телефоні: %1$s</item>
@@ -1963,7 +1965,12 @@
     <string name="pd_upd_downloading">Завантаження: %1$d з %2$d МБ</string>
     <string name="pd_upd_downloading_plain">Завантаження</string>
     <string name="pd_upd_install_ready">Готово до встановлення</string>
-    <string name="pd_upd_install_hint">Android попросить підтвердити оновлення.</string>
+    <string name="pd_upd_closes">Rimverse закриється на час встановлення. Android може попросити підтвердження.</string>
+    <string name="pd_upd_note">Торкнися, щоб установити. Твої колонії й налаштування залишаться.</string>
+    <string name="pd_upd_done">Rimverse %1$s установлено</string>
+    <string name="pd_upd_done_meta">Торкнися, щоб відкрити.</string>
+    <string name="pd_upd_channel">Нові версії</string>
+    <string name="pd_upd_channel_done">Оновлення встановлено</string>
     <string name="pd_upd_failed">Оновлення не довантажилося. Спробуй ще раз трохи згодом.</string>
     <string name="pd_set_updates">Перевіряти оновлення</string>
     <string name="pd_set_updates_meta">Під час відкриття застосунку, не частіше ніж раз на 2 години</string>

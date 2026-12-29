@@ -1626,6 +1626,8 @@
     <string name="pd_mu_menu_undo">Angre oppdatering</string>
     <string name="pd_set_auto_mods">Oppdater moder automatisk</string>
     <string name="pd_set_auto_mods_sub">På wifi, når du åpner appen. Du kan angre på Moder-siden i 3 dager.</string>
+    <string name="pd_set_auto_app">Last ned appoppdateringer automatisk</string>
+    <string name="pd_set_auto_app_sub">På wifi, i bakgrunnen, aldri mens du spiller.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s er på, men ikke på denne telefonen</item>
         <item quantity="other">%1$s moder er på, men ikke på denne telefonen</item>
@@ -1865,7 +1867,12 @@
     <string name="pd_upd_downloading">Laster ned %1$d av %2$d MB</string>
     <string name="pd_upd_downloading_plain">Laster ned</string>
     <string name="pd_upd_install_ready">Klar til å installeres</string>
-    <string name="pd_upd_install_hint">Android ber deg bekrefte oppdateringen.</string>
+    <string name="pd_upd_closes">Rimverse lukkes mens den installeres. Android ber deg kanskje bekrefte.</string>
+    <string name="pd_upd_note">Trykk for å installere. Koloniene og innstillingene dine blir værende.</string>
+    <string name="pd_upd_done">Rimverse %1$s er installert</string>
+    <string name="pd_upd_done_meta">Trykk for å åpne.</string>
+    <string name="pd_upd_channel">Nye versjoner</string>
+    <string name="pd_upd_channel_done">Oppdatering installert</string>
     <string name="pd_upd_failed">Oppdateringen ble ikke ferdig nedlastet. Prøv igjen om litt.</string>
     <string name="pd_set_updates">Se etter oppdateringer</string>
     <string name="pd_set_updates_meta">Når du åpner appen, høyst hver 2. time</string>

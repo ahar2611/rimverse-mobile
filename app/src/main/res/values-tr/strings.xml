@@ -1626,6 +1626,8 @@
     <string name="pd_mu_menu_undo">Güncellemeyi geri al</string>
     <string name="pd_set_auto_mods">Modları otomatik güncelle</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi\'deyken, uygulamayı açtığında. 3 gün boyunca Modlar sayfasından geri alabilirsin.</string>
+    <string name="pd_set_auto_app">Uygulama güncellemelerini otomatik indir</string>
+    <string name="pd_set_auto_app_sub">Wi-Fi\'deyken, arka planda, asla sen oynarken değil.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s açık ama bu telefonda yok</item>
         <item quantity="other">%1$s mod açık ama bu telefonda yok</item>
@@ -1865,7 +1867,12 @@
     <string name="pd_upd_downloading">İndiriliyor: %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">İndiriliyor</string>
     <string name="pd_upd_install_ready">Kurmaya hazır</string>
-    <string name="pd_upd_install_hint">Android güncellemeyi onaylamanı isteyecek.</string>
+    <string name="pd_upd_closes">Rimverse kurulurken kapanır. Android onaylamanı isteyebilir.</string>
+    <string name="pd_upd_note">Kurmak için dokun. Kolonilerin ve ayarların kalır.</string>
+    <string name="pd_upd_done">Rimverse %1$s kuruldu</string>
+    <string name="pd_upd_done_meta">Açmak için dokun.</string>
+    <string name="pd_upd_channel">Yeni sürümler</string>
+    <string name="pd_upd_channel_done">Güncelleme kuruldu</string>
     <string name="pd_upd_failed">Güncellemenin indirilmesi bitmedi. Birazdan tekrar dene.</string>
     <string name="pd_set_updates">Güncellemeleri denetle</string>
     <string name="pd_set_updates_meta">Uygulamayı açtığında, en fazla 2 saatte bir</string>

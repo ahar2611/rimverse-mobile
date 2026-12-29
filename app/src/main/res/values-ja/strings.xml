@@ -1590,6 +1590,8 @@
     <string name="pd_mu_menu_undo">更新を元に戻す</string>
     <string name="pd_set_auto_mods">Mod を自動で更新</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi 接続中、アプリを開いたときに。Mod 画面で 3 日間は元に戻せます。</string>
+    <string name="pd_set_auto_app">アプリのアップデートを自動でダウンロード</string>
+    <string name="pd_set_auto_app_sub">Wi-Fi 接続中にバックグラウンドで。プレイ中は行いません。</string>
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s 個の Mod がオンですが、このスマホにありません</item>
     </plurals>
@@ -1816,7 +1818,12 @@
     <string name="pd_upd_downloading">ダウンロード中 %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">ダウンロード中</string>
     <string name="pd_upd_install_ready">インストールの準備完了</string>
-    <string name="pd_upd_install_hint">Android からアップデートの確認を求められます。</string>
+    <string name="pd_upd_closes">インストール中は Rimverse が閉じます。Android から確認を求められることがあります。</string>
+    <string name="pd_upd_note">タップしてインストール。コロニーと設定はそのままです。</string>
+    <string name="pd_upd_done">Rimverse %1$s をインストールしました</string>
+    <string name="pd_upd_done_meta">タップして開きます。</string>
+    <string name="pd_upd_channel">新しいバージョン</string>
+    <string name="pd_upd_channel_done">アップデート完了</string>
     <string name="pd_upd_failed">アップデートのダウンロードが完了しませんでした。少ししてからもう一度お試しください。</string>
     <string name="pd_set_updates">アップデートを確認</string>
     <string name="pd_set_updates_meta">アプリを開いたとき、最大 2 時間ごと</string>

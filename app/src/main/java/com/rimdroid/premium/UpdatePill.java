@@ -14,7 +14,7 @@ import com.rimdroid.R;
 /**
  * Home's "Update ready" pill and its sheet: the release notes with Later and Update; Update
  * downloads in place (a bar fills, the pill on Home shows the same), then Install hands over to
- * Android, which asks once to confirm.
+ * Android, which may ask once to confirm.
  */
 final class UpdatePill {
     private final PremiumActivity host;
@@ -27,6 +27,10 @@ final class UpdatePill {
     private Sheet sheet;
     private UpdateFooter footer;
     private int shownState = -1;
+    /** Install was tapped, and this has to end first. */
+    private AtWork.Hold waits = AtWork.Hold.NONE;
+    private final Runnable goOn = this::goOn;
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
 
     UpdatePill(PremiumActivity host) {
         this.host = host;
@@ -63,9 +67,12 @@ final class UpdatePill {
         DiscordNews.refreshIfDue(host, host::refreshThrumbo);
     }
 
-    void onResume() { AppUpdate.resumeInstall(host); changed(); }
+    void onResume() {
+        if (AppUpdate.allowedNow(host)) install();
+        changed();
+    }
 
-    void onDestroy() { AppUpdate.listen(null); game.onDestroy(); }
+    void onDestroy() { ui.removeCallbacks(goOn); AppUpdate.listen(null); game.onDestroy(); }
 
     /** Shows the pill on Home while a newer release is known. */
     void refresh(boolean onHome) {
@@ -117,6 +124,7 @@ final class UpdatePill {
         switch (AppUpdate.state()) {
             case AppUpdate.DOWNLOADING: return progressLabel();
             case AppUpdate.READY: return host.getString(R.string.pd_upd_install_ready);
+            case AppUpdate.INSTALLING: return host.getString(R.string.installing);
             default: return host.getString(R.string.pd_update_ready);
         }
     }
@@ -139,12 +147,52 @@ final class UpdatePill {
         int s = AppUpdate.state();
         if (AppUpdate.known() == null) { sheet.dismiss(); return; }
         if (s != shownState) showActions(s);
-        else if (s == AppUpdate.DOWNLOADING) setProgress(true);
+        else if (s == AppUpdate.DOWNLOADING || s == AppUpdate.INSTALLING) setProgress(true);
+    }
+
+    /** A tap on the notification: the new version's sheet, and at {@code go} it is put in at once. */
+    void fromNote(boolean go) {
+        if (appUpdate() == null) return;
+        if (sheet == null) openSheet();
+        if (go && AppUpdate.state() == AppUpdate.READY) install();
+    }
+
+    /** Puts it in, once nothing is at work that Android would cut off together with the app. */
+    private void install() {
+        if (host.isFinishing() || host.isDestroyed()) return;
+        AtWork.Hold hold = AtWork.now();
+        boolean game = AppUpdate.gameOpens(host);
+        if (game || hold == AtWork.Hold.DOWNLOAD) {
+            waitFor(AtWork.Hold.NONE);
+            host.say(host.getString(game ? R.string.update_game_running : hold.text), Haptics.WARNING);
+        } else if (hold != AtWork.Hold.NONE) {
+            if (sheet == null) openSheet();
+            waitFor(hold);
+            ui.removeCallbacks(goOn);
+            ui.postDelayed(goOn, 400);
+        } else {
+            if (!AppUpdate.install(host, this::install)) host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR);
+            waitFor(AtWork.Hold.NONE);   // the button is back when Android's own switch opens first
+        }
+    }
+
+    private void goOn() {
+        if (waits == AtWork.Hold.NONE) return;
+        // Left meanwhile: the button waits for them.
+        boolean here = host.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED);
+        if (here && AppUpdate.state() == AppUpdate.READY) install(); else waitFor(AtWork.Hold.NONE);
+    }
+
+    private void waitFor(AtWork.Hold hold) {
+        if (waits == hold) return;
+        waits = hold;
+        if (footer != null && AppUpdate.state() == AppUpdate.READY) showActions(AppUpdate.READY);
     }
 
     void openSheet() {
         AppUpdate.Release r = AppUpdate.known();
         if (r == null) { refresh(home); return; }
+        UpdateNote.cancel(host);
         LinearLayout notes = new LinearLayout(host);
         notes.setOrientation(LinearLayout.VERTICAL);
         notes.setPadding(dp(4), 0, dp(4), 0);
@@ -182,7 +230,7 @@ final class UpdatePill {
         footer.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) {}
             @Override public void onViewDetachedFromWindow(View v) {
-                if (sheet == mine) { sheet = null; footer = null; }
+                if (sheet == mine) { sheet = null; footer = null; waits = AtWork.Hold.NONE; }
             }
         });
     }
@@ -190,17 +238,18 @@ final class UpdatePill {
     /** The sheet's bottom: Later and Update, the download's bar, or Install. */
     private void showActions(int s) {
         shownState = s;
-        if (s == AppUpdate.DOWNLOADING) {
+        if (s == AppUpdate.DOWNLOADING || s == AppUpdate.INSTALLING) {
             footer.bar();
             setProgress(false);
+        } else if (s == AppUpdate.READY && waits != AtWork.Hold.NONE) {
+            footer.bar();
+            footer.progress(host.getString(waits.text), 0f, false);
         } else if (s == AppUpdate.READY) {
             LinearLayout col = new LinearLayout(host);
             col.setOrientation(LinearLayout.VERTICAL);
-            TextView install = PdUi.fitOneLine(UpdateFooter.cream(PdUi.primaryButton(host, host.getString(R.string.pd_install), v -> {
-                if (!AppUpdate.install(host)) host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR);
-            })));
+            TextView install = PdUi.fitOneLine(UpdateFooter.cream(PdUi.primaryButton(host, host.getString(R.string.pd_install), v -> install())));
             col.addView(install, new LinearLayout.LayoutParams(-1, dp(52)));
-            TextView hint = PdUi.text(host, host.getString(R.string.pd_upd_install_hint), 12.5f, 400, PdUi.MUTED);
+            TextView hint = PdUi.text(host, host.getString(R.string.pd_upd_closes), 12.5f, 400, PdUi.MUTED);
             hint.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
             hl.topMargin = dp(10);
@@ -220,7 +269,10 @@ final class UpdatePill {
     }
 
     private void setProgress(boolean animate) {
-        footer.progress(progressLabel(), AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f, animate);
+        float part = AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f;
+        // Installing: once the file is handed over, Android needs some seconds more and says nothing about them.
+        boolean in = AppUpdate.state() == AppUpdate.INSTALLING;
+        footer.progress(in ? host.getString(R.string.installing) : progressLabel(), in ? part * 0.8f : part, animate);
     }
 
     private static void fadeIn(View v) {
