@@ -702,6 +702,11 @@
     <string name="pd_mf_order">Порядок модів інший</string>
     <string name="pd_mf_title">У %1$s були інші моди</string>
     <string name="pd_mf_meta">«Виправити й грати» лише змінює, які моди ввімкнено. Нічого не видаляється.</string>
+    <string name="pd_mf_meta_get">«Виправити й грати» завантажить моди, яких бракує, увімкне ті, що були в цьому збереженні, і відкриє його. Нічого не видаляється.</string>
+    <string name="pd_mf_getting">Завантажуємо моди, яких бракує. Коли вони будуть на місці, колонія відкриється сама.</string>
+    <string name="pd_mf_left_title">Деяких модів досі бракує</string>
+    <string name="pd_mf_left_meta">Не вдалося отримати: %1$s. Без них із колонії зникне те, що вони додали.</string>
+    <string name="pd_mf_play_without">Грати без них</string>
     <string name="pd_mf_missing_h">Бракує · %1$d</string>
     <string name="pd_mf_extra_h">Немає в цьому збереженні · %1$d</string>
     <string name="pd_mf_order_h">Порядок</string>
@@ -1141,6 +1146,17 @@
     <string name="pd_w_meta">Увійди, щоб перенести гру, доповнення й збереження.</string>
     <string name="pd_w_scan_title">Сканувати через Steam</string>
     <string name="pd_w_scan_meta">Із застосунку Steam на іншому пристрої</string>
+    <string name="pd_w_scan_how">На іншому пристрої відкрий застосунок Steam, торкнися щита й відскануй цей код.</string>
+    <string name="pd_w_safe">Пароль іде одразу до Steam і ніколи не зберігається.</string>
+    <string name="pd_safe_title">Це безпечно?</string>
+    <string name="pd_safe_pass_title">Пароль ніколи не зберігається</string>
+    <string name="pd_safe_pass">Він іде одразу до Steam у зашифрованому вигляді. Більше його ніхто не отримує.</string>
+    <string name="pd_safe_kept_title">Що залишається на телефоні</string>
+    <string name="pd_safe_kept">Ім\'я облікового запису Steam і токен входу Steam. Токен зашифрований. Вихід видаляє і те, і те.</string>
+    <string name="pd_safe_code_title">Перевірити може кожен</string>
+    <string name="pd_safe_code">Вихідний код цього входу відкритий на GitHub.</string>
+    <string name="pd_safe_scan">Перевірка цієї версії на віруси</string>
+    <string name="pd_safe_source">Вихідний код</string>
     <string name="pd_w_continue">Продовжити зі Steam</string>
     <string name="pd_w_other">Інші способи входу</string>
     <string name="pd_w_account">Ім\'я облікового запису Steam</string>
@@ -1245,7 +1261,7 @@
     <string name="pd_s_workshop">Майстерня Steam</string>
     <string name="pd_s_workshop_meta">Тисячі модів, створених гравцями. Обери ті, що подобаються, і їх буде додано до гри, увімкнено й відсортовано.</string>
     <string name="pd_s_browse">Переглянути Майстерню</string>
-    <string name="pd_s_no_browser">Немає браузера, щоб відкрити Steam</string>
+    <string name="pd_s_no_browser">На цьому телефоні немає браузера</string>
     <string name="pd_back">Назад</string>
     <string name="pd_wb_title">Майстерня</string>
     <string name="pd_wb_browse">ОГЛЯД</string>
@@ -1307,7 +1323,6 @@
     <string name="pd_wb_phone_any">Будь-які</string>
     <string name="pd_wb_phone_works">Працює на телефонах</string>
     <string name="pd_wb_phone_untested">Ще не перевірено</string>
-    <string name="pd_wb_phone_no_broken">Сховати зламані</string>
     <string name="pd_wb_hide_mine">Сховати моди, які в мене є</string>
     <string name="pd_wb_reset">Скинути</string>
     <string name="pd_wb_apply">Показати результати</string>
@@ -1517,7 +1532,6 @@
     <string name="pd_crash_sent">Збій надіслано. Дякуємо!</string>
     <string name="pd_page_broke">Не вдалося відкрити цю сторінку</string>
     <string name="pd_page_broke_meta">Решта застосунку працює.</string>
-    <string name="pd_set_phone_votes">Голоси телефонів за моди</string>
     <string name="pd_set_app_shortcuts">Ярлики значка застосунку</string>
     <string name="pd_sc_continue">Продовжити</string>
     <string name="pd_sc_continue_long">Продовжити %1$s</string>
@@ -1542,11 +1556,12 @@
         <item quantity="many">%1$d модів додано й увімкнено</item>
         <item quantity="other">%1$d мода додано й увімкнено</item>
     </plurals>
-    <string name="pd_votes_works">Працює на телефоні · %1$d</string>
     <string name="pd_votes_works_checked">Працює на телефоні</string>
     <string name="pd_votes_updated_since">Оновлено після перевірки</string>
-    <string name="pd_votes_slow">Повільно на телефоні</string>
-    <string name="pd_votes_broken">Не працює на телефоні</string>
+    <string name="pd_lw_tell">На моєму телефоні виглядає неправильно</string>
+    <string name="pd_lw_back">Скасувати: виглядає неправильно</string>
+    <string name="pd_lw_thanks">Дякуємо! Ми перевіримо цей мод.</string>
+    <string name="pd_lw_taken_back">Скасовано.</string>
     <string name="pd_rp_title">Повідомити про проблему</string>
     <string name="pd_rp_what">Що сталося?</string>
     <string name="pd_rp_steps">Як це відтворити? (необов\'язково)</string>

@@ -31,8 +31,6 @@ static int g_featuresLogged;
 static PFN_vkVoidFunction resolve_alias(const char* name, PFN_vkVoidFunction (*get)(void*, const char*), void* owner);
 static PFN_vkVoidFunction gipa_get(void* i, const char* n);
 static PFN_vkVoidFunction debug_utils_stub(const char* name);
-static PFN_vkCreateDebugUtilsMessengerEXT g_createMessenger;
-static VkResult VKAPI_CALL dbg_create_messenger_filtered(VkInstance i, const VkDebugUtilsMessengerCreateInfoEXT* c, const VkAllocationCallbacks* a, VkDebugUtilsMessengerEXT* out);
 
 static void* g_real;
 static PFN_vkGetInstanceProcAddr g_gipa;
@@ -1896,6 +1894,24 @@ static uint32_t shrunk_fill_regions(const ShrunkImage* e, const VkBufferImageCop
     return k;
 }
 
+// The real smaller levels come right behind the fill, in the same command buffer and without a barrier:
+// for the engine they are different levels, it doesn't know that its level 0 went into them. Vulkan may
+// do two writes of the same place in any order then, so the fill could win on some chips, for one level
+// and not for another (Dec 28: with an empty level 0 from the mod, things were gone at one zoom only).
+// This makes everything that is copied later wait until the fill is written.
+static void shrunk_fill_first(VkCommandBuffer cb) {
+    VkPipelineStageFlags copy = VK_PIPELINE_STAGE_TRANSFER_BIT;
+    if (g_barrier) {
+        VkMemoryBarrier m = { VK_STRUCTURE_TYPE_MEMORY_BARRIER, NULL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT };
+        g_barrier(cb, copy, copy, 0, 1, &m, 0, NULL, 0, NULL);
+    } else if (g_barrier2) {
+        VkMemoryBarrier2 m = { VK_STRUCTURE_TYPE_MEMORY_BARRIER_2, NULL, VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
+                               VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT };
+        VkDependencyInfo d = { VK_STRUCTURE_TYPE_DEPENDENCY_INFO, NULL, 0, 1, &m, 0, NULL, 0, NULL };
+        g_barrier2(cb, &d);
+    }
+}
+
 static void shrunk_fill_log(const ShrunkImage* e, uint32_t regions) {
     if (regions) {
         if (__atomic_add_fetch(&g_shrinkRescued, 1, __ATOMIC_RELAXED) <= 20)
@@ -1922,7 +1938,7 @@ static void VKAPI_CALL copyb2i_wrap(VkCommandBuffer cb, VkBuffer src, VkImage ds
             VkBufferImageCopy* r = NULL;
             uint32_t k = tops == 1 ? shrunk_fill_regions(&e, &regions[topAt], &r) : 0;
             shrunk_fill_log(&e, k);
-            if (k) { bc_note_copies(cb, src, dst, k, r); g_copyB2I(cb, src, dst, layout, k, r); }
+            if (k) { bc_note_copies(cb, src, dst, k, r); g_copyB2I(cb, src, dst, layout, k, r); shrunk_fill_first(cb); }
             free(r);
             return;   /* level 0 alone: nothing else to pass on */
         }
@@ -2115,6 +2131,7 @@ static void VKAPI_CALL copyb2i2_wrap(VkCommandBuffer cb, const VkCopyBufferToIma
             if (k) {
                 bc_note_copies2(cb, info->srcBuffer, info->dstImage, k, r2);
                 VkCopyBufferToImageInfo2 copy = *info; copy.regionCount = k; copy.pRegions = r2; g_copyB2I2(cb, &copy);
+                shrunk_fill_first(cb);
             }
             free(r);
             free(r2);
@@ -3177,7 +3194,6 @@ static PFN_vkVoidFunction VKAPI_CALL gipa_wrap(VkInstance instance, const char* 
     PFN_vkVoidFunction f = g_gipa(instance, name);
     if (!f && instance) f = resolve_alias(name, gipa_get, instance);
     if (!f) return debug_utils_stub(name);
-    if (!strcmp(name, "vkCreateDebugUtilsMessengerEXT")) { g_createMessenger = (PFN_vkCreateDebugUtilsMessengerEXT)f; return (PFN_vkVoidFunction)dbg_create_messenger_filtered; }
     if (!strcmp(name, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR")) { g_caps = (PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR)f; return (PFN_vkVoidFunction)caps_wrap; }
     if (!strcmp(name, "vkGetPhysicalDeviceFeatures")) { g_getFeatures = (PFN_vkGetPhysicalDeviceFeatures)f; return (PFN_vkVoidFunction)getfeatures_wrap; }
     if (!strcmp(name, "vkGetPhysicalDeviceFeatures2") || !strcmp(name, "vkGetPhysicalDeviceFeatures2KHR")) { g_getFeatures2 = (PFN_vkGetPhysicalDeviceFeatures2)f; return (PFN_vkVoidFunction)getfeatures2_wrap; }
@@ -3235,36 +3251,6 @@ static VkResult VKAPI_CALL dbg_create_messenger(VkInstance i, const VkDebugUtils
 }
 static void VKAPI_CALL dbg_destroy_messenger(VkInstance i, VkDebugUtilsMessengerEXT m, const VkAllocationCallbacks* a) { (void)i; (void)m; (void)a; }
 static void VKAPI_CALL dbg_submit_message(VkInstance i, VkDebugUtilsMessageSeverityFlagBitsEXT s, VkDebugUtilsMessageTypeFlagsEXT t, const VkDebugUtilsMessengerCallbackDataEXT* d) { (void)i; (void)s; (void)t; (void)d; }
-// Qualcomm's driver hints (2026-12-15, Adreno 730, Galaxy S22): "VKDBGUTILWARN003" and friends are
-// performance advice for developers, sent through the engine's message callback about 15 times a
-// second. The engine logs each one as an error with a full stack trace, which alone dragged the game
-// down. Drop them here; every other driver message still reaches the engine.
-typedef struct { PFN_vkDebugUtilsMessengerCallbackEXT cb; void* user; } DbgFilter;
-static VkBool32 VKAPI_CALL dbg_filter_cb(VkDebugUtilsMessageSeverityFlagBitsEXT sev, VkDebugUtilsMessageTypeFlagsEXT types,
-                                         const VkDebugUtilsMessengerCallbackDataEXT* d, void* user) {
-    const DbgFilter* f = user;
-    if (d && ((d->pMessage && strstr(d->pMessage, "VKDBGUTILWARN")) ||
-              (d->pMessageIdName && strstr(d->pMessageIdName, "VKDBGUTILWARN")))) {
-        static int told;
-        if (!told) { told = 1; __android_log_print(ANDROID_LOG_INFO, "RimDroid/Vulkan", "dropping Qualcomm driver hints (VKDBGUTILWARN*)"); }
-        return VK_FALSE;
-    }
-    return f->cb(sev, types, d, f->user);
-}
-static VkResult VKAPI_CALL dbg_create_messenger_filtered(VkInstance i, const VkDebugUtilsMessengerCreateInfoEXT* c, const VkAllocationCallbacks* a, VkDebugUtilsMessengerEXT* out) {
-    if (!c || !c->pfnUserCallback) return g_createMessenger(i, c, a, out);
-    DbgFilter* f = malloc(sizeof *f);   // one per messenger, kept for the life of the process (the engine makes one)
-    if (!f) return g_createMessenger(i, c, a, out);
-    f->cb = c->pfnUserCallback;
-    f->user = c->pUserData;
-    VkDebugUtilsMessengerCreateInfoEXT copy = *c;
-    copy.pfnUserCallback = dbg_filter_cb;
-    copy.pUserData = f;
-    VkResult r = g_createMessenger(i, &copy, a, out);
-    if (r != VK_SUCCESS) free(f);
-    return r;
-}
-
 static PFN_vkVoidFunction debug_utils_stub(const char* name) {
     PFN_vkVoidFunction f = NULL;
     if (!strcmp(name, "vkCmdBeginDebugUtilsLabelEXT") || !strcmp(name, "vkCmdInsertDebugUtilsLabelEXT")) f = (PFN_vkVoidFunction)dbg_cmd_label;
@@ -3292,7 +3278,53 @@ static PFN_vkVoidFunction VKAPI_CALL gdpa_wrap(VkDevice device, const char* name
     return hook(name, f);
 }
 
+// The driver's own messages, each at most three times (2026-12-28). A Xiaomi 21121210G gives a hint of
+// Adreno's developer guide (VKDBGUTILWARN003) for every picture drawn; the engine writes each one to its log
+// with a stack trace, 50 times a second: 4 MB in 34 seconds. The first ones still arrive, the engine
+// puts a driver's error into its report when the graphics chip stops. RIMVERSE_DRIVER_MESSAGES=1 = all of them.
+enum { MSG_KINDS = 64, MSG_EACH = 3, MSG_LATE_ERRORS = 100 };
+static PFN_vkCreateDebugUtilsMessengerEXT g_createMessenger;
+static PFN_vkDebugUtilsMessengerCallbackEXT g_msgCallback;
+static pthread_mutex_t g_msgLock = PTHREAD_MUTEX_INITIALIZER;
+static struct { uint32_t hash; int seen; } g_msgKinds[MSG_KINDS];
+static int g_msgLateErrors;
+
+/* By how a message begins: further on there can be handles and sizes that differ each time. Once the table
+   is full of hints, a new kind of hint is dropped, but an error still goes to the engine. */
+static int message_is_new(const char* text, int error) {
+    uint32_t h = 2166136261u;
+    for (int i = 0; text && text[i] && i < 64; i++) h = (h ^ (uint8_t)text[i]) * 16777619u;
+    int pass = 0, last = 0, i;
+    pthread_mutex_lock(&g_msgLock);
+    for (i = 0; i < MSG_KINDS; i++) {
+        if (g_msgKinds[i].seen && g_msgKinds[i].hash != h) continue;
+        g_msgKinds[i].hash = h;
+        pass = g_msgKinds[i].seen < MSG_EACH;
+        if (pass) last = ++g_msgKinds[i].seen == MSG_EACH;
+        break;
+    }
+    if (i == MSG_KINDS && error && g_msgLateErrors < MSG_LATE_ERRORS) { g_msgLateErrors++; pass = 1; }
+    pthread_mutex_unlock(&g_msgLock);
+    if (last) PDIAG("driver message seen %d times, not passed on any more: %.120s", MSG_EACH, text ? text : "");
+    return pass;
+}
+
+static VkBool32 VKAPI_CALL message_callback(VkDebugUtilsMessageSeverityFlagBitsEXT s, VkDebugUtilsMessageTypeFlagsEXT t, const VkDebugUtilsMessengerCallbackDataEXT* d, void* user) {
+    int error = (s & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) != 0;
+    return g_msgCallback && d && message_is_new(d->pMessage, error) ? g_msgCallback(s, t, d, user) : VK_FALSE;
+}
+
+static VkResult VKAPI_CALL createmessenger_wrap(VkInstance i, const VkDebugUtilsMessengerCreateInfoEXT* info, const VkAllocationCallbacks* a, VkDebugUtilsMessengerEXT* out) {
+    const char* e = getenv("RIMVERSE_DRIVER_MESSAGES");
+    if (!info || !info->pfnUserCallback || (e && e[0] == '1')) return g_createMessenger(i, info, a, out);
+    g_msgCallback = info->pfnUserCallback;
+    VkDebugUtilsMessengerCreateInfoEXT copy = *info;
+    copy.pfnUserCallback = message_callback;
+    return g_createMessenger(i, &copy, a, out);
+}
+
 static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f) {
+    if (!strcmp(name, "vkCreateDebugUtilsMessengerEXT")) { g_createMessenger = (PFN_vkCreateDebugUtilsMessengerEXT)f; return (PFN_vkVoidFunction)createmessenger_wrap; }
     if (!strcmp(name, "vkCreateSwapchainKHR")) { g_swapchain = (PFN_vkCreateSwapchainKHR)f; return (PFN_vkVoidFunction)swapchain_wrap; }
     if (!strcmp(name, "vkQueuePresentKHR")) { g_present = (PFN_vkQueuePresentKHR)f; return (PFN_vkVoidFunction)present_wrap; }
     if (!strcmp(name, "vkAcquireNextImageKHR")) { g_acquire = (PFN_vkAcquireNextImageKHR)f; return (PFN_vkVoidFunction)acquire_wrap; }

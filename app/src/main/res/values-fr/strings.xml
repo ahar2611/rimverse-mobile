@@ -684,6 +684,11 @@
     <string name="pd_mf_order">L\'ordre des mods diffère</string>
     <string name="pd_mf_title">%1$s utilisait d\'autres mods</string>
     <string name="pd_mf_meta">Corriger et jouer ne change que les mods activés. Rien n\'est supprimé.</string>
+    <string name="pd_mf_meta_get">Corriger et jouer télécharge les mods manquants, active ceux de cette sauvegarde et l\'ouvre. Rien n\'est supprimé.</string>
+    <string name="pd_mf_getting">Téléchargement des mods manquants. La colonie s\'ouvre toute seule dès qu\'ils sont là.</string>
+    <string name="pd_mf_left_title">Il manque encore des mods</string>
+    <string name="pd_mf_left_meta">Impossible d\'obtenir : %1$s. Sans eux, ce qu\'ils ont ajouté disparaît de cette colonie.</string>
+    <string name="pd_mf_play_without">Jouer sans eux</string>
     <string name="pd_mf_missing_h">Manquants · %1$d</string>
     <string name="pd_mf_extra_h">Pas dans cette sauvegarde · %1$d</string>
     <string name="pd_mf_order_h">Ordre</string>
@@ -1093,6 +1098,17 @@
     <string name="pd_w_meta">Connecte-toi pour retrouver ton jeu, tes extensions et tes sauvegardes.</string>
     <string name="pd_w_scan_title">Scanner avec Steam</string>
     <string name="pd_w_scan_meta">Depuis l\'appli Steam sur un autre appareil</string>
+    <string name="pd_w_scan_how">Sur un autre appareil, ouvre l\'appli Steam, touche le bouclier et scanne ce code.</string>
+    <string name="pd_w_safe">Ton mot de passe va directement à Steam et n\'est jamais enregistré.</string>
+    <string name="pd_safe_title">Est-ce que c\'est sûr ?</string>
+    <string name="pd_safe_pass_title">Ton mot de passe n\'est jamais enregistré</string>
+    <string name="pd_safe_pass">Il va directement à Steam, chiffré. Personne d\'autre ne le reçoit.</string>
+    <string name="pd_safe_kept_title">Ce qui reste sur ce téléphone</string>
+    <string name="pd_safe_kept">Le nom de ton compte Steam et le jeton de connexion de Steam. Le jeton est chiffré. La déconnexion efface les deux.</string>
+    <string name="pd_safe_code_title">Tout le monde peut vérifier</string>
+    <string name="pd_safe_code">Le code source de cette connexion est public sur GitHub.</string>
+    <string name="pd_safe_scan">Analyse antivirus de cette version</string>
+    <string name="pd_safe_source">Code source</string>
     <string name="pd_w_continue">Continuer avec Steam</string>
     <string name="pd_w_other">Autres façons de se connecter</string>
     <string name="pd_w_account">Nom du compte Steam</string>
@@ -1197,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Des milliers de mods faits par des joueurs. Choisis ceux qui te plaisent : ils sont ajoutés à ton jeu, activés et triés.</string>
     <string name="pd_s_browse">Parcourir le Workshop</string>
-    <string name="pd_s_no_browser">Aucun navigateur pour ouvrir Steam</string>
+    <string name="pd_s_no_browser">Aucun navigateur sur ce téléphone</string>
     <string name="pd_back">Retour</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">PARCOURIR</string>
@@ -1259,7 +1275,6 @@
     <string name="pd_wb_phone_any">Tous</string>
     <string name="pd_wb_phone_works">Marche sur téléphone</string>
     <string name="pd_wb_phone_untested">Pas encore testé</string>
-    <string name="pd_wb_phone_no_broken">Masquer les cassés</string>
     <string name="pd_wb_hide_mine">Masquer les mods que j\'ai</string>
     <string name="pd_wb_reset">Réinitialiser</string>
     <string name="pd_wb_apply">Voir les résultats</string>
@@ -1463,7 +1478,6 @@
     <string name="pd_crash_sent">Plantage envoyé. Merci !</string>
     <string name="pd_page_broke">Cette page n\'a pas pu s\'ouvrir</string>
     <string name="pd_page_broke_meta">Le reste de l\'appli fonctionne toujours.</string>
-    <string name="pd_set_phone_votes">Votes des téléphones sur les mods</string>
     <string name="pd_set_app_shortcuts">Raccourcis de l\'icône de l\'appli</string>
     <string name="pd_sc_continue">Continuer</string>
     <string name="pd_sc_continue_long">Continuer %1$s</string>
@@ -1486,11 +1500,12 @@
         <item quantity="one">%1$d mod ajouté et activé</item>
         <item quantity="other">%1$d mods ajoutés et activés</item>
     </plurals>
-    <string name="pd_votes_works">Marche sur téléphone · %1$d</string>
     <string name="pd_votes_works_checked">Marche sur téléphone</string>
     <string name="pd_votes_updated_since">Mis à jour depuis le test</string>
-    <string name="pd_votes_slow">Lent sur téléphone</string>
-    <string name="pd_votes_broken">Cassé sur téléphone</string>
+    <string name="pd_lw_tell">S\'affiche mal sur mon téléphone</string>
+    <string name="pd_lw_back">Annuler : s\'affiche mal</string>
+    <string name="pd_lw_thanks">Merci ! On va vérifier ce mod.</string>
+    <string name="pd_lw_taken_back">C\'est retiré.</string>
     <string name="pd_rp_title">Signaler un problème</string>
     <string name="pd_rp_what">Que s\'est-il passé ?</string>
     <string name="pd_rp_steps">Comment le reproduire ? (facultatif)</string>

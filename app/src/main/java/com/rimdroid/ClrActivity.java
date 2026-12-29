@@ -32,6 +32,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_INSTANCE = "rimdroid.instance";
     /** A save for the Mobile UI mod to load straight away (crash recovery's "Restore last autosave"). */
     public static final String EXTRA_LOAD_SAVE = "rimverse.load_save";
+    /** That save's mods were just sorted out in the launcher ("Fix and play"): the mod doesn't ask about them again. */
+    public static final String EXTRA_LOAD_MODS_OK = "rimverse.load_mods_ok";
+    /** The same with cloud saves: whether it still holds is known once they are in (SavesGate.modsFile). */
+    public static final String EXTRA_LOAD_MODS_LATER = "rimverse.load_mods_later";
     /** Seamless start (L1): the picture Home showed (a file) and the colony's name, for the cover. */
     public static final String EXTRA_START_IMAGE = "rimverse.start_image";
     public static final String EXTRA_START_TITLE = "rimverse.start_title";
@@ -1144,6 +1148,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String load = getIntent().getStringExtra(EXTRA_LOAD_SAVE);
             if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD");
+            boolean modsOk = load != null && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_OK, false);
+            boolean modsLater = load != null && !modsOk && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_LATER, false);
+            if (modsOk) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK", "1", true);
+            else if (modsLater) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK",
+                    com.rimdroid.premium.SavesGate.modsFile(this).getAbsolutePath(), true);
+            else android.system.Os.unsetenv("RIMVERSE_LOAD_MODS_OK");
+            if (load != null) Log.i(TAG, "opens a save by itself" + (modsOk ? ", its mods were just sorted out"
+                    : modsLater ? ", its mods were just sorted out, looked at again once the cloud's saves are in" : ""));
             // The mod goes straight into a small test colony and never saves anything in it.
             if (search) android.system.Os.setenv("RIMVERSE_TEST_COLONY", "1", true);
             else android.system.Os.unsetenv("RIMVERSE_TEST_COLONY");
@@ -1534,12 +1546,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         long now = android.os.SystemClock.uptimeMillis();
         if (memoryLogMs != 0 && now - memoryLogMs < 30_000) return;
         memoryLogMs = now;
-        long rss = -1, peak = -1, swap = -1;
+        long rss = -1, peak = -1, swap = -1, own = -1, files = -1, shared = -1;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/self/status"))) {
             for (String line; (line = r.readLine()) != null; ) {
                 if (line.startsWith("VmRSS:")) rss = kb(line);
                 else if (line.startsWith("VmHWM:")) peak = kb(line);
                 else if (line.startsWith("VmSwap:")) swap = kb(line);
+                else if (line.startsWith("RssAnon:")) own = kb(line);
+                else if (line.startsWith("RssFile:")) files = kb(line);
+                else if (line.startsWith("RssShmem:")) shared = kb(line);
             }
         } catch (java.io.IOException | RuntimeException e) { return; }
         android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
@@ -1551,7 +1566,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
         String line = "memory: rss " + (rss / 1024) + " MB, peak " + (peak / 1024) + " MB, swap " + (swap / 1024)
                 + " MB; phone free " + (mi.availMem >> 20) + " of " + (mi.totalMem >> 20) + " MB, low under "
-                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState();
+                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState()
+                // What rss is made of. A Galaxy A34 stood at 2,234 MB in the menu, 1 GB more than its mods, .NET and
+                // pictures added up to (Dec 28 2026), and nothing in its log said which kind that was.
+                + (own < 0 ? "" : "; rss is own " + (own / 1024) + ", files " + (files / 1024) + ", shared " + (shared / 1024) + " MB");
         Log.i(TAG, line);
         memoryFileLine(line);
         // Rimverse Test only: once a minute also what that memory is made of. On a thread of its own, it takes a while.

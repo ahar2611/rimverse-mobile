@@ -125,21 +125,21 @@ final class ModVersions {
         return c != 0 ? c : Integer.compare(Integer.parseInt(x[1]), Integer.parseInt(y[1]));
     }
 
-    /** {@link #other} for an installed mod, with our own checks and the players' votes. */
-    static boolean other(ModList.Mod m, String game, ModNotes.Notes notes, Map<String, PhoneVotes.Vote> votes) {
+    /** {@link #other} for an installed mod, with our own checks and the players' games. */
+    static boolean other(ModList.Mod m, String game, ModNotes.Notes notes, Map<String, String> votes) {
         if (m.official || BundledMobileUiMod.isBundledCopy(m.folder)) return false;
         String ws = PhoneVotes.workshopId(m.folder);
         return other(m.supportedVersions, game, works(ws, notes, votes));
     }
 
-    static boolean works(String workshopId, ModNotes.Notes notes, Map<String, PhoneVotes.Vote> votes) {
+    static boolean works(String workshopId, ModNotes.Notes notes, Map<String, String> votes) {
         if (workshopId == null) return false;
         return PhoneVotes.works(votes == null ? null : votes.get(workshopId), notes != null && notes.tested(workshopId));
     }
 
     /** The mods among {@code mods} to warn about, each with the one to use instead. */
     static List<Item> among(Context c, Collection<ModList.Mod> mods, String game, ModNotes.Notes notes,
-                            Map<String, PhoneVotes.Vote> votes) {
+                            Map<String, String> votes) {
         List<Item> out = new ArrayList<>();
         Set<String> kept = kept(c);
         for (ModList.Mod m : mods) {

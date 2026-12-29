@@ -893,7 +893,7 @@ final class SettingsPage {
         PdUi.addRow(g, wr);
         MaterialSwitch votes = PdUi.toggle(c, PhoneVotes.switchedOn());
         votes.setOnCheckedChangeListener((b, on) -> PhoneVotes.setSwitchedOn(on));
-        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
+        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_votes_works_checked), null, votes);
         vr.setOnClickListener(v -> votes.toggle());
         PdUi.addRow(g, vr);
         MaterialSwitch shelf = PdUi.toggle(c, PhoneVotes.shelfOn());
