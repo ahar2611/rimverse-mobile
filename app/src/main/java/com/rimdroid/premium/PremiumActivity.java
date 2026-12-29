@@ -1462,7 +1462,7 @@ public class PremiumActivity extends AppCompatActivity {
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
             CrashWatch.lightOver(app, gi);
             // A test game that a mod breaks says nothing about a new Mobile UI.
-            if (!search) MobileUiUpdate.beforeStart(app);
+            if (!search) MobileUiUpdate.beforeStart(app, ReportSender.playerLog(gi));
             StrayMods.bringHome(gameDir, () -> CommunityRules.load(app));   // before the next line: a Harmony may be among them
             BundledMobileUiMod.sync(app, gameDir);
             if (search) FindMod.starting(gi);
