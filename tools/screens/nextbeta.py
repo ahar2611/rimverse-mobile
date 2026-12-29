@@ -283,7 +283,8 @@ class NextBeta(Picker):
         time.sleep(3); self.picture("empty-1-called")
         if game():
             self.problem("empty", "the empty process stays")
-        if "PremiumActivity" not in self.front():
+        home = lambda: "PremiumActivity" in self.front() or "premium.Icon_" in self.front()
+        if not home():
             self.problem("empty", "Home isn't in front: " + self.front())
         pid = self.running(); self.picture("empty-2-play")
         self.fact("Play: game %s, in front %s" % (pid or "none", self.front()))
@@ -295,7 +296,7 @@ class NextBeta(Picker):
         self.fact("after the crash: game %s, in front %s" % (game() or "none", self.front()))
         self.sh(call, check=False); time.sleep(5)
         self.fact("called: game %s, in front %s, screens %s" % (game() or "none", self.front(), self.screens()))
-        if "PremiumActivity" not in self.front():
+        if not home():
             self.sh(icon, check=False)
         time.sleep(7); self.picture("empty-3-crash-told")
         self.fact("Home says: %s" % self.texts()[:14])
@@ -307,23 +308,50 @@ class NextBeta(Picker):
         self.sh("am force-stop " + PKG, check=False); time.sleep(2)
         self.sh(icon, check=False); time.sleep(7)
         self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
-        if "PremiumActivity" not in self.front():
+        if not home():
             self.sh(icon, check=False); time.sleep(5)
         pid = self.running()
         self.sh("am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.%s' %s" % (LINK, PKG), check=False); time.sleep(5)
         self.fact("a list during the game: in front %s, game %s, before %s" % (self.front(), game() or "GONE", pid))
-        home = self.sh("pidof " + PKG, check=False).strip()
-        self.sh("kill -9 %s" % home, check=False); time.sleep(3)
-        self.fact("launcher closed: %s, then %s, game %s, in front %s" % (home, self.sh("pidof " + PKG, check=False).strip() or "none", game() or "GONE", self.front()))
+        mine = self.sh("pidof " + PKG, check=False).strip()
+        self.sh("kill -9 %s" % mine, check=False); time.sleep(3)
+        self.fact("launcher closed: %s, then %s, game %s, in front %s" % (mine, self.sh("pidof " + PKG, check=False).strip() or "none", game() or "GONE", self.front()))
         if game():
             self.sh("kill -9 " + game(), check=False)
         time.sleep(8)
-        if "PremiumActivity" not in self.front():
+        if not home():
             self.sh(icon, check=False); time.sleep(8)
         self.picture("empty-4-list")
         self.fact("Home says: %s" % self.texts()[:14])
         if not any("Shared lamps" in t for t in self.texts()):
             self.problem("empty", "the list doesn't show by itself")
+
+    def lists(self):
+        """A shared list opened during a game, many times: it has to show each time once the game is closed."""
+        self.set_up()
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
+        good = 0
+        for n in range(10):
+            self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+            if n % 2:
+                self.sh(icon, check=False); time.sleep(7)
+            else:
+                self.start(wait=7)
+            pid = self.running()
+            self.sh("am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.%s' %s" % (LINK, PKG), check=False); time.sleep(4)
+            self.sh("kill -9 " + pid, check=False); time.sleep(10)
+            there = any("Shared lamps" in t for t in self.texts()); good += there
+            self.fact("round %d: game %s, %s, %s" % (n, pid or "none", "the list shows" if there else "NO LIST", self.texts()[:3]))
+            if not there:
+                self.picture("lists-%d" % n)
+        self.fact("the list showed %d times of 10" % good)
+        if good < 10:
+            self.problem("lists", "%d of 10" % good)
 
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
