@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modvolgorde wijkt af</string>
     <string name="pd_mf_title">%1$s gebruikte andere mods</string>
     <string name="pd_mf_meta">Repareren en spelen verandert alleen welke mods aan staan. Er wordt niets verwijderd.</string>
+    <string name="pd_mf_meta_get">Repareren en spelen downloadt de ontbrekende mods, zet de mods van deze save aan en opent hem. Er wordt niets verwijderd.</string>
+    <string name="pd_mf_getting">De ontbrekende mods worden opgehaald. Daarna opent de kolonie vanzelf.</string>
+    <string name="pd_mf_left_title">Er ontbreken nog mods</string>
+    <string name="pd_mf_left_meta">Niet gelukt: %1$s. Zonder deze mods verdwijnt wat ze toevoegden uit deze kolonie.</string>
+    <string name="pd_mf_play_without">Zonder spelen</string>
     <string name="pd_mf_missing_h">Ontbreekt · %1$d</string>
     <string name="pd_mf_extra_h">Niet in deze opslag · %1$d</string>
     <string name="pd_mf_order_h">Volgorde</string>

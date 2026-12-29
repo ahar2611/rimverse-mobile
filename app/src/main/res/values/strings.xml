@@ -770,6 +770,11 @@ In the cloud: %2$s
     <string name="pd_mf_order">Mod order differs</string>
     <string name="pd_mf_title">%1$s used other mods</string>
     <string name="pd_mf_meta">Fix and play only changes which mods are on. Nothing is deleted.</string>
+    <string name="pd_mf_meta_get">Fix and play downloads the missing mods, turns on the ones this save used and opens it. Nothing is deleted.</string>
+    <string name="pd_mf_getting">Getting the missing mods. The colony opens by itself once they\'re in.</string>
+    <string name="pd_mf_left_title">Some mods are still missing</string>
+    <string name="pd_mf_left_meta">Couldn\'t get: %1$s. Without them, the things they added disappear from this colony.</string>
+    <string name="pd_mf_play_without">Play without them</string>
     <string name="pd_mf_missing_h">Missing · %1$d</string>
     <string name="pd_mf_extra_h">Not in this save · %1$d</string>
     <string name="pd_mf_order_h">Order</string>

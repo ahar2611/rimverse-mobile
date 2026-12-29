@@ -702,6 +702,11 @@
     <string name="pd_mf_order">Inna kolejność modów</string>
     <string name="pd_mf_title">%1$s używał innych modów</string>
     <string name="pd_mf_meta">Napraw i graj zmienia tylko to, które mody są włączone. Nic nie jest usuwane.</string>
+    <string name="pd_mf_meta_get">Napraw i graj pobiera brakujące mody, włącza te, których używał ten zapis, i go otwiera. Nic nie jest usuwane.</string>
+    <string name="pd_mf_getting">Pobieranie brakujących modów. Gdy będą gotowe, kolonia otworzy się sama.</string>
+    <string name="pd_mf_left_title">Nadal brakuje niektórych modów</string>
+    <string name="pd_mf_left_meta">Nie udało się pobrać: %1$s. Bez nich z tej kolonii zniknie to, co dodały.</string>
+    <string name="pd_mf_play_without">Graj bez nich</string>
     <string name="pd_mf_missing_h">Brakujące · %1$d</string>
     <string name="pd_mf_extra_h">Nie ma w tym zapisie · %1$d</string>
     <string name="pd_mf_order_h">Kolejność</string>

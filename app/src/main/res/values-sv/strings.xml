@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Moddordningen skiljer sig</string>
     <string name="pd_mf_title">%1$s använde andra moddar</string>
     <string name="pd_mf_meta">Fixa och spela ändrar bara vilka moddar som är på. Inget raderas.</string>
+    <string name="pd_mf_meta_get">Fixa och spela laddar ner moddarna som saknas, slår på dem som sparfilen använde och öppnar den. Inget raderas.</string>
+    <string name="pd_mf_getting">Hämtar moddarna som saknas. Kolonin öppnas av sig själv när de är på plats.</string>
+    <string name="pd_mf_left_title">Några moddar saknas fortfarande</string>
+    <string name="pd_mf_left_meta">Kunde inte hämta: %1$s. Utan dem försvinner det de lade till ur kolonin.</string>
+    <string name="pd_mf_play_without">Spela utan dem</string>
     <string name="pd_mf_missing_h">Saknas · %1$d</string>
     <string name="pd_mf_extra_h">Inte i den här sparfilen · %1$d</string>
     <string name="pd_mf_order_h">Ordning</string>

@@ -1396,7 +1396,10 @@ public class PremiumActivity extends AppCompatActivity {
         play(loadSave, noExtraMods ? CrashWatch.Run.CORE_ONLY : CrashWatch.Run.OWN);
     }
 
-    void play(String loadSave, CrashWatch.Run run) {
+    void play(String loadSave, CrashWatch.Run run) { play(loadSave, run, false); }
+
+    /** {@code modsSettled}: the player has just sorted out this save's mods here, so the game doesn't ask about them again. */
+    void play(String loadSave, CrashWatch.Run run, boolean modsSettled) {
         boolean search = run == CrashWatch.Run.SEARCH;
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
@@ -1480,13 +1483,16 @@ public class PremiumActivity extends AppCompatActivity {
                 ModHistory.look(gi);
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
-            if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
+            if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave)
+                    .putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_OK, modsSettled);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
             if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
             if (search) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SEARCH, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
             HomeModel shown = search ? null : model;
-            SeamlessStart.prepare(app, game, shown);
+            // A colony picked on Colonies is named itself, not the newest one Home shows.
+            boolean other = shown != null && loadSave != null && !loadSave.equals(shown.saveName);
+            SeamlessStart.prepare(app, game, shown, other ? SaveFiles.named(gi, loadSave) : null);
             if (search) FindMod.cover(this, game);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
             // The pill takes its place (260 ms), then the game takes over.

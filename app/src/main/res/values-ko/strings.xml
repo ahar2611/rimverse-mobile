@@ -675,6 +675,11 @@
     <string name="pd_mf_order">모드 순서가 달라요</string>
     <string name="pd_mf_title">%1$s은(는) 다른 모드를 썼어요</string>
     <string name="pd_mf_meta">고치고 플레이는 켜질 모드만 바꿔요. 아무것도 삭제하지 않아요.</string>
+    <string name="pd_mf_meta_get">고치고 플레이는 없는 모드를 다운로드하고, 이 저장에서 쓴 모드를 켠 다음 열어요. 아무것도 삭제하지 않아요.</string>
+    <string name="pd_mf_getting">없는 모드를 받는 중이에요. 다 받으면 정착지가 저절로 열려요.</string>
+    <string name="pd_mf_left_title">아직 없는 모드가 있어요</string>
+    <string name="pd_mf_left_meta">받지 못함: %1$s. 이 모드 없이 플레이하면 모드가 추가한 것들이 정착지에서 사라져요.</string>
+    <string name="pd_mf_play_without">없이 플레이</string>
     <string name="pd_mf_missing_h">없음 · %1$d</string>
     <string name="pd_mf_extra_h">이 저장 파일에 없음 · %1$d</string>
     <string name="pd_mf_order_h">순서</string>

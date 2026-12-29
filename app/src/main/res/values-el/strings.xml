@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Η σειρά των mods διαφέρει</string>
     <string name="pd_mf_title">Το %1$s χρησιμοποιούσε άλλα mods</string>
     <string name="pd_mf_meta">Το Διόρθωση και παιχνίδι αλλάζει μόνο ποια mods είναι ενεργά. Τίποτα δεν διαγράφεται.</string>
+    <string name="pd_mf_meta_get">Το Διόρθωση και παιχνίδι κατεβάζει τα mods που λείπουν, ενεργοποιεί όσα είχε αυτή η αποθήκευση και την ανοίγει. Τίποτα δεν διαγράφεται.</string>
+    <string name="pd_mf_getting">Κατεβαίνουν τα mods που λείπουν. Μόλις μπουν, η αποικία ανοίγει μόνη της.</string>
+    <string name="pd_mf_left_title">Κάποια mods λείπουν ακόμα</string>
+    <string name="pd_mf_left_meta">Δεν βρέθηκαν: %1$s. Χωρίς αυτά, όσα πρόσθεσαν χάνονται από την αποικία.</string>
+    <string name="pd_mf_play_without">Παίξε χωρίς αυτά</string>
     <string name="pd_mf_missing_h">Λείπουν · %1$d</string>
     <string name="pd_mf_extra_h">Όχι σε αυτή την αποθήκευση · %1$d</string>
     <string name="pd_mf_order_h">Σειρά</string>

@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modrækkefølgen er anderledes</string>
     <string name="pd_mf_title">%1$s brugte andre mods</string>
     <string name="pd_mf_meta">Ret og spil ændrer kun, hvilke mods der er slået til. Intet slettes.</string>
+    <string name="pd_mf_meta_get">Ret og spil henter de manglende mods, slår dem til, som dette gem brugte, og åbner det. Intet slettes.</string>
+    <string name="pd_mf_getting">Henter de manglende mods. Kolonien åbner af sig selv, når de er på plads.</string>
+    <string name="pd_mf_left_title">Nogle mods mangler stadig</string>
+    <string name="pd_mf_left_meta">Kunne ikke hente: %1$s. Uden dem forsvinder det, de tilføjede, fra kolonien.</string>
+    <string name="pd_mf_play_without">Spil uden dem</string>
     <string name="pd_mf_missing_h">Mangler · %1$d</string>
     <string name="pd_mf_extra_h">Ikke i dette gemte spil · %1$d</string>
     <string name="pd_mf_order_h">Rækkefølge</string>
