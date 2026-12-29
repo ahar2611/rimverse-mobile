@@ -3282,9 +3282,13 @@ static PFN_vkVoidFunction VKAPI_CALL gdpa_wrap(VkDevice device, const char* name
 // Adreno's developer guide (VKDBGUTILWARN003) for every picture drawn; the engine writes each one to its log
 // with a stack trace, 50 times a second: 4 MB in 34 seconds. The first ones still arrive, the engine
 // puts a driver's error into its report when the graphics chip stops. RIMVERSE_DRIVER_MESSAGES=1 = all of them.
-enum { MSG_KINDS = 64, MSG_EACH = 3, MSG_LATE_ERRORS = 100 };
+// The engine makes two messengers where the driver reports address bindings (Snapdragon 8 Elite): each has
+// its own function. The bindings are the list its report shows when the graphics chip stops, so all of
+// them go through.
+enum { MSG_KINDS = 64, MSG_EACH = 3, MSG_LATE_ERRORS = 100, MSG_LISTENERS = 8 };
 static PFN_vkCreateDebugUtilsMessengerEXT g_createMessenger;
-static PFN_vkDebugUtilsMessengerCallbackEXT g_msgCallback;
+static struct msg_listener { PFN_vkDebugUtilsMessengerCallbackEXT call; void* user; } g_msgListeners[MSG_LISTENERS];
+static int g_msgListenerCount;
 static pthread_mutex_t g_msgLock = PTHREAD_MUTEX_INITIALIZER;
 static struct { uint32_t hash; int seen; } g_msgKinds[MSG_KINDS];
 static int g_msgLateErrors;
@@ -3310,16 +3314,24 @@ static int message_is_new(const char* text, int error) {
 }
 
 static VkBool32 VKAPI_CALL message_callback(VkDebugUtilsMessageSeverityFlagBitsEXT s, VkDebugUtilsMessageTypeFlagsEXT t, const VkDebugUtilsMessengerCallbackDataEXT* d, void* user) {
+    const struct msg_listener* to = user;
     int error = (s & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) != 0;
-    return g_msgCallback && d && message_is_new(d->pMessage, error) ? g_msgCallback(s, t, d, user) : VK_FALSE;
+    int binding = (t & VK_DEBUG_UTILS_MESSAGE_TYPE_DEVICE_ADDRESS_BINDING_BIT_EXT) != 0;
+    return d && (binding || message_is_new(d->pMessage, error)) ? to->call(s, t, d, to->user) : VK_FALSE;
 }
 
 static VkResult VKAPI_CALL createmessenger_wrap(VkInstance i, const VkDebugUtilsMessengerCreateInfoEXT* info, const VkAllocationCallbacks* a, VkDebugUtilsMessengerEXT* out) {
     const char* e = getenv("RIMVERSE_DRIVER_MESSAGES");
     if (!info || !info->pfnUserCallback || (e && e[0] == '1')) return g_createMessenger(i, info, a, out);
-    g_msgCallback = info->pfnUserCallback;
+    pthread_mutex_lock(&g_msgLock);
+    struct msg_listener* to = g_msgListenerCount < MSG_LISTENERS ? &g_msgListeners[g_msgListenerCount++] : NULL;
+    pthread_mutex_unlock(&g_msgLock);
+    if (!to) return g_createMessenger(i, info, a, out);
+    to->call = info->pfnUserCallback;
+    to->user = info->pUserData;
     VkDebugUtilsMessengerCreateInfoEXT copy = *info;
     copy.pfnUserCallback = message_callback;
+    copy.pUserData = to;
     return g_createMessenger(i, &copy, a, out);
 }
 
