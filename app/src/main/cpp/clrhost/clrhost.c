@@ -5,6 +5,7 @@
 // game cannot find is visible. Runs in its own process (ClrActivity, ":clr"): a CoreCLR is
 // initialised once per process and box64's linker hooks must never be around it.
 #include <jni.h>
+#include <android/dlext.h>
 #include <android/log.h>
 #include <dlfcn.h>
 #include <errno.h>
@@ -14,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -811,6 +813,58 @@ JNIEXPORT void JNICALL Java_com_rimdroid_ClrActivity_nativeBeginPauseSave(JNIEnv
     pthread_mutex_unlock(&g_bridge_lock);
 }
 
+// A direct call reaches 128 MB on ARM64. For the code it compiles, .NET looks for free room in the 128 MB right below its
+// own library, once, while it starts. Other libraries lie there already, so it takes room somewhere else, 1 GB away or more,
+// and every call from compiled code into .NET (each new object, for one) takes a detour through a jump stub
+// (github.com/dotnet/runtime/issues/138032). So the library goes above 128 MB that nobody has, and they are kept free for it
+// until .NET asks. Whatever goes wrong here, .NET is loaded and started as always. RIMVERSE_CODE_NEAR=1 switches it on.
+#define CODE_ROOM ((size_t)128 << 20)
+static char* g_code_room;   // the 128 MB below the library, NULL = none kept
+
+static void* open_above_code_room(const char* path) {
+#ifdef __aarch64__
+    const char* wanted = getenv("RIMVERSE_CODE_NEAR");
+    if (!wanted || strcmp(wanted, "1") != 0) return NULL;
+    const size_t step = (size_t)2 << 20, library = (size_t)16 << 20, all = CODE_ROOM + step + library;
+    char* room = mmap(NULL, all, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (room == MAP_FAILED) { log_line(ANDROID_LOG_WARN, "code near .NET: no address space"); return NULL; }
+    char* base = (char*)(((uintptr_t)room + CODE_ROOM + step - 1) & ~(uintptr_t)(step - 1));
+    android_dlextinfo how = { .flags = ANDROID_DLEXT_RESERVED_ADDRESS, .reserved_addr = base,
+                              .reserved_size = (size_t)(room + all - base) };
+    void* lib = android_dlopen_ext(path, RTLD_NOW | RTLD_LOCAL, &how);
+    if (!lib) {
+        char msg[1024];
+        snprintf(msg, sizeof(msg), "code near .NET: the library doesn't go there: %s", dlerror());
+        log_line(ANDROID_LOG_WARN, msg);
+        munmap(room, all);
+        return NULL;
+    }
+    Dl_info at;
+    void* known = dlsym(lib, "coreclr_initialize");
+    if (known && dladdr(known, &at) && at.dli_fbase == (void*)base) {
+        if (base - CODE_ROOM > room) munmap(room, (size_t)(base - CODE_ROOM - room));
+        g_code_room = base - CODE_ROOM;
+    } else {   // it was loaded before, somewhere else
+        log_line(ANDROID_LOG_WARN, "code near .NET: the library is somewhere else already");
+        munmap(room, all);
+    }
+    return lib;
+#else
+    (void)path;
+    return NULL;
+#endif
+}
+
+// Right before .NET starts, which takes these 128 MB as one of the first things it does.
+static void free_code_room(void) {
+    if (!g_code_room) return;
+    char msg[128];
+    snprintf(msg, sizeof(msg), "code near .NET: 128 MB free from %p on, right below the library", (void*)g_code_room);
+    log_line(ANDROID_LOG_INFO, msg);
+    munmap(g_code_room, CODE_ROOM);
+    g_code_room = NULL;
+}
+
 // Runs the game and never returns: the process ends with it, or as a crash if the runtime could not start.
 
 JNIEXPORT void JNICALL
@@ -835,7 +889,8 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     char** values = to_cstrings(env, jValues, &nValues);
     char** args = to_cstrings(env, jArgs, &nArgs);
 
-    void* lib = dlopen(coreclrPath, RTLD_NOW | RTLD_LOCAL);
+    void* lib = open_above_code_room(coreclrPath);
+    if (!lib) lib = dlopen(coreclrPath, RTLD_NOW | RTLD_LOCAL);
     if (!lib) {
         char msg[1024];
         snprintf(msg, sizeof(msg), "dlopen %s failed: %s", coreclrPath, dlerror());
@@ -852,6 +907,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
 
     void* host = NULL;
     unsigned int domain = 0;
+    free_code_room();
     int hr = init(assembly, "RimWorld", nKeys < nValues ? nKeys : nValues,
                   (const char**)keys, (const char**)values, &host, &domain);
     {
