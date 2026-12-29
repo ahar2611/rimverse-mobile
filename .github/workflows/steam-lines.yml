@@ -1,0 +1,15 @@
+name: Steam's servers, how fast they answer
+on:
+  push:
+    branches: [claude/check-steam-lines]
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix: { n: [1, 2, 3, 4] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -s https://ipinfo.io/region || true
+      - run: python3 tools/screens/steamlines.py
