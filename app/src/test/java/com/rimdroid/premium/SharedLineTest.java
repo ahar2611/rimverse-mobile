@@ -32,7 +32,7 @@ public class SharedLineTest {
 
         Fakes(long timeoutMs) { super(timeoutMs); }
 
-        @Override protected Fake create() {
+        @Override protected Fake create(Line line) {
             whileCreating.run();
             Fake f = new Fake();
             made.add(f);

@@ -23,6 +23,8 @@ abstract class SharedLine<C, S> {
 
         C client() { return client; }
         S service() { return service; }
+        /** How long ago it was asked for. */
+        long ageMs() { return System.nanoTime() / 1_000_000 - (until - timeoutMs); }
         /** False once nobody wants it any more. */
         boolean open() { return open; }
 
@@ -49,9 +51,9 @@ abstract class SharedLine<C, S> {
 
     SharedLine(long timeoutMs) { this.timeoutMs = timeoutMs; }
 
-    /** A new connection's object, not connected yet. */
-    protected abstract C create() throws IOException;
-    /** Starts to connect. {@link Line#ready} or {@link Line#failed} follows, from any thread. */
+    /** A new connection. It may take its time, and gives null once the line isn't {@link Line#open} any more. */
+    protected abstract C create(Line line) throws IOException, InterruptedException;
+    /** Starts to use it. {@link Line#ready} or {@link Line#failed} follows, from any thread. */
     protected abstract void dial(Line line) throws IOException;
     protected abstract boolean connected(C client);
     protected abstract void hangUp(C client);
@@ -71,12 +73,16 @@ abstract class SharedLine<C, S> {
         end(broken);
         if (mine) {
             try {
-                C client = create();
+                C client = create(line);
                 synchronized (lock) { line.client = client; }
-                if (line.open) dial(line);
-                if (!line.open) hangUp(client);   // given up meanwhile, perhaps before there was anything to hang up
+                if (client == null) line.failed("disconnected");
+                else if (line.open) dial(line);
+                if (client != null && !line.open) hangUp(client);   // given up meanwhile, perhaps before there was anything to hang up
             } catch (IOException | RuntimeException e) {
                 line.failed(String.valueOf(e.getMessage() != null ? e.getMessage() : e));
+            } catch (InterruptedException e) {
+                drop(line);   // the others who wait for it hear of it too
+                throw e;
             }
         }
         String why;
