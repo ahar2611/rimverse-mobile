@@ -1319,74 +1319,16 @@ public class PremiumActivity extends AppCompatActivity {
                 && !InstanceShortcuts.isGameRunning(this) && !sheetUp();
     }
 
-    private Glass note;
-    private ImageView noteIcon;
-    private TextView noteText;
-    private final Runnable hideNote = () -> {
-        if (note == null) return;
-        boolean port = PdUi.portrait(this);
-        Motion.spring(note, Motion.QUICK).translationY(port ? dp(8) : -dp(8)).start();
-        Motion.fadeAlong(note, 0f, 0);
-    };
+    private final Notice notice = new Notice(this);
 
     /** A short notice in the app's own style (not a system toast), marked as information. */
     void say(CharSequence text) { say(text, -1); }
 
-    /**
-     * A short notice: a glass pill with a small icon that says how it went, and the haptic to
-     * match (Haptics.SUCCESS: a tick, ERROR: a warning sign, WARNING: amber, anything else: info).
-     */
-    void say(CharSequence text, int haptic) {
-        if (haptic >= 0) Haptics.play(this, haptic);
-        boolean port = PdUi.portrait(this);
-        if (note == null) {
-            note = new Glass(this, 24);
-            note.setOrientation(LinearLayout.HORIZONTAL);
-            note.setGravity(Gravity.CENTER_VERTICAL);
-            note.setMinimumHeight(dp(48));
-            note.setPadding(dp(8), dp(8), dp(16), dp(8));
-            note.setElevation(dp(12));
-            noteIcon = new ImageView(this);
-            noteIcon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            noteIcon.setPadding(PdUi.dp(this, 7.5f), PdUi.dp(this, 7.5f), PdUi.dp(this, 7.5f), PdUi.dp(this, 7.5f));
-            noteIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            note.addView(noteIcon, new LinearLayout.LayoutParams(dp(32), dp(32)));
-            noteText = PdUi.text(this, "", 14, 600, PdUi.TEXT);
-            noteText.setMaxWidth(getResources().getDisplayMetrics().widthPixels - dp(120));
-            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
-            tl.setMarginStart(dp(10));
-            note.addView(noteText, tl);
-            note.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-            // Portrait: low on the screen, where Android's own notes go, so it never sits on a page
-            // title. Landscape: top centre, clear of the title on the left. It takes no
-            // touches, so anything under it still works.
-            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2,
-                    (port ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL);
-            // Portrait: above the action row (bottom bar 104 + buttons 64 + a gap), never over a button.
-            if (port) lp.bottomMargin = dp(184); else lp.topMargin = dp(18);
-            ((android.widget.FrameLayout) findViewById(R.id.pd_content)).addView(note, lp);
-        }
-        int tint = haptic == Haptics.SUCCESS ? PdUi.OK : haptic == Haptics.ERROR ? PdUi.WARN
-                : haptic == Haptics.WARNING ? PdUi.AMBER : PdUi.INFO;
-        int icon = haptic == Haptics.SUCCESS ? R.drawable.ic_pd_s_check
-                : haptic == Haptics.ERROR || haptic == Haptics.WARNING ? R.drawable.ic_pd_s_alert : R.drawable.ic_pd_s_info;
-        android.graphics.drawable.GradientDrawable chip = new android.graphics.drawable.GradientDrawable();
-        chip.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        chip.setColor((0x29 << 24) | (tint & 0x00FFFFFF));
-        noteIcon.setBackground(chip);
-        noteIcon.setImageResource(icon);
-        noteIcon.setColorFilter(tint);
-        noteText.setText(text);
-        Motion.stop(note);
-        note.setAlpha(0f);
-        note.setTranslationY(port ? dp(10) : -dp(10));
-        note.invalidate();
-        // A notice drops in on Smooth, fading in; it leaves on Quick (Motion).
-        Motion.spring(note, Motion.SMOOTH).translationY(0).start();
-        Motion.fadeAlong(note, 1f, 0);
-        ui.removeCallbacks(hideNote);
-        ui.postDelayed(hideNote, 2600);
-    }
+    /** A short notice with an icon that says how it went, and the haptic to match (see Notice). */
+    void say(CharSequence text, int haptic) { notice.show(text, haptic); }
+
+    /** A sheet over this page has opened or goes away. */
+    void sheetsChanged() { notice.sheetsChanged(); }
 
     void play() { play(null, false); }
 

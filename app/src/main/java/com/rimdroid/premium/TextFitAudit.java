@@ -56,6 +56,7 @@ import java.util.Map;
  * --es ask STEAM (or GOG) shows the question about save sync, which only a real sign-in brings up.
  * --es ask CODE shows the step that asks for Steam's Guard code, APPROVE the one that waits for a yes in the Steam app.
  * --es ask SIGNED goes on as after a sign-in with a password on mobile data, with an account that doesn't exist.
+ * --es say pd_s_dl_busy shows the text of that name as one of the app's short messages, over a sheet if one is open.
  * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
@@ -95,7 +96,8 @@ public final class TextFitAudit {
     private static void handle(Application app, Intent i) {
         String label = i.getStringExtra("label");
         String page = i.getStringExtra("page");
-        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start"), ask = i.getStringExtra("ask");
+        String open = i.getStringExtra("open"), press = i.getStringExtra("press"), start = i.getStringExtra("start"), ask = i.getStringExtra("ask"),
+                say = i.getStringExtra("say");
         int scroll = i.getIntExtra("scroll", -1);
         boolean side = i.getBooleanExtra("side", false);
         Handler h = new Handler(Looper.getMainLooper());
@@ -121,6 +123,7 @@ public final class TextFitAudit {
             else if ("SIGNED".equals(ask)) PremiumSetup.get().asIfSignedIn(app);
             else if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
             if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
+            if (say != null && now instanceof PremiumActivity) ((PremiumActivity) now).say(String.valueOf(ours(now, say)), com.rimdroid.Haptics.WARNING);
             if (start != null) {
                 if (picture != null) picture.drop();
                 picture = start.equals("off") ? null : StartCover.sample(now, start);
@@ -136,12 +139,17 @@ public final class TextFitAudit {
         return d != null && d.isShowing() && d.getWindow() != null ? d.getWindow().getDecorView() : a.getWindow().getDecorView();
     }
 
-    /** Taps the last shown button with this text of ours, or one that begins with it ("Popular · Week"). */
-    private static boolean press(Activity a, String name) {
+    /** Our text of that name in the app's language, or null. */
+    private static String ours(Activity a, String name) {
         @android.annotation.SuppressLint("DiscouragedApi")
         int id = a.getResources().getIdentifier(name, "string", a.getPackageName());
-        if (id == 0) return false;
-        String want = a.getString(id);
+        return id == 0 ? null : a.getString(id);
+    }
+
+    /** Taps the last shown button with this text of ours, or one that begins with it ("Popular · Week"). */
+    private static boolean press(Activity a, String name) {
+        String want = ours(a, name);
+        if (want == null) return false;
         List<View> all = new ArrayList<>();
         collect(shownRoot(a), all);
         View best = null;
