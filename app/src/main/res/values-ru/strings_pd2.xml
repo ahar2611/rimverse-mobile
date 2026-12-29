@@ -304,7 +304,7 @@
     <string name="pd_s_workshop">Мастерская Steam</string>
     <string name="pd_s_workshop_meta">Тысячи модов от игроков. Выбери понравившиеся, и они попадут в игру уже включёнными и отсортированными.</string>
     <string name="pd_s_browse">Открыть Мастерскую</string>
-    <string name="pd_s_no_browser">Нет браузера, чтобы открыть Steam</string>
+    <string name="pd_s_no_browser">На этом телефоне нет браузера</string>
     <string name="pd_back">Назад</string>
     <string name="pd_wb_title">Мастерская</string>
     <string name="pd_wb_browse">ОБЗОР</string>
@@ -366,7 +366,6 @@
     <string name="pd_wb_phone_any">Любые</string>
     <string name="pd_wb_phone_works">Работает на телефонах</string>
     <string name="pd_wb_phone_untested">Ещё не проверено</string>
-    <string name="pd_wb_phone_no_broken">Скрыть сломанные</string>
     <string name="pd_wb_hide_mine">Скрыть мои моды</string>
     <string name="pd_wb_reset">Сбросить</string>
     <string name="pd_wb_apply">Показать результаты</string>

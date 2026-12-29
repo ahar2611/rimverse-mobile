@@ -10,8 +10,9 @@ import android.content.Context;
 import java.io.File;
 
 /**
- * Sends saved reports (and a waiting device result) as soon as the device is online again,
- * without waiting for the launcher to open.
+ * Sends saved reports (and a waiting device result) as soon as the device is online again, without
+ * waiting for the launcher to open, and looks for a newer Mobile UI mod when the app had no connection
+ * to do it: who plays offline would keep the old one for as long as Home never opens online.
  */
 public class ReportJob extends JobService {
     private static final int JOB_ID = 0x52500001;
@@ -32,9 +33,11 @@ public class ReportJob extends JobService {
             ReportSender.flushQueue(getApplicationContext(), true);
             DeviceResults.flush(getApplicationContext());
             WordOutbox.flushNow();
+            LooksWrong.sendWaiting(getApplicationContext(), null);
+            MobileUiUpdate.checkNow(getApplicationContext());   // once: the next time Home opens asks again
             File[] left = new File(getFilesDir(), "report-queue").listFiles(File::isDirectory);
             jobFinished(params, (left != null && left.length > 0) || DeviceResults.waiting(getApplicationContext())
-                    || WordOutbox.waiting());
+                    || WordOutbox.waiting() || LooksWrong.waiting());
         }, "rd-report-job").start();
         return true;
     }

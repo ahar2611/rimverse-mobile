@@ -286,7 +286,7 @@
     <string name="pd_s_workshop">Oficina Steam</string>
     <string name="pd_s_workshop_meta">Milhares de mods feitos por jogadores. Escolha os que você curtir e eles entram no seu jogo, ligados e organizados.</string>
     <string name="pd_s_browse">Explorar a Oficina</string>
-    <string name="pd_s_no_browser">Nenhum navegador para abrir a Steam</string>
+    <string name="pd_s_no_browser">Nenhum navegador neste celular</string>
     <string name="pd_back">Voltar</string>
     <string name="pd_wb_title">Oficina</string>
     <string name="pd_wb_browse">EXPLORAR</string>
@@ -348,7 +348,6 @@
     <string name="pd_wb_phone_any">Qualquer</string>
     <string name="pd_wb_phone_works">Funciona no celular</string>
     <string name="pd_wb_phone_untested">Ainda não testado</string>
-    <string name="pd_wb_phone_no_broken">Esconder quebrados</string>
     <string name="pd_wb_hide_mine">Esconder os que já tenho</string>
     <string name="pd_wb_reset">Redefinir</string>
     <string name="pd_wb_apply">Ver resultados</string>

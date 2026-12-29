@@ -110,6 +110,24 @@ public class ModFixSheetTest {
         assertEquals(Arrays.asList("ludeon.rimworld", "check.lamps"), c.fixed);
     }
 
+    /** A game copy that never started has no mod list: the save is compared with what the game would switch on itself. */
+    @Test public void aCopyThatNeverStarted() throws Exception {
+        File game = tmp.newFolder();
+        mod(game, "Data/Core", "Ludeon.RimWorld");
+        mod(game, "Data/Royalty", "Ludeon.RimWorld.Royalty");
+        mod(game, "Data/Biotech", "Ludeon.RimWorld.Biotech");
+        mod(game, "Mods/Lamps", "check.lamps");
+        SaveFiles.Save save = new SaveFiles.Save(new File(game, "Colony.rws"), "Colony", 1);
+        save.modIds.addAll(Arrays.asList("brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty", "check.lamps", "check.gone"));
+        SaveMods.Check c = SaveMods.check(game, save);
+        assertEquals("check.gone", ModFixSheet.names(c.absent()));
+        assertEquals(1, c.extra.size());
+        assertEquals("ludeon.rimworld.biotech", c.extra.get(0).packageId);
+        assertTrue(SaveMods.fix(game, c));
+        assertEquals(Arrays.asList("ludeon.rimworld", "ludeon.rimworld.royalty", "check.lamps"), com.rimdroid.mods.ModList.loadedOrder(game));
+        assertTrue(SaveMods.settled(game, save, java.util.Collections.singleton("check.gone")));
+    }
+
     @Test public void namesTheFirstThree() {
         List<SaveMods.Entry> five = Arrays.asList(mod("a", 1), mod("b", 1), mod("c", 1), mod("d", 1), mod("e", 1));
         assertEquals("a, b, c +2", ModFixSheet.names(five));

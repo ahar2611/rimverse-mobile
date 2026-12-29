@@ -1237,7 +1237,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Mii de moduri făcute de jucători. Alege-le pe cele care-ți plac și sunt adăugate în joc, pornite și sortate.</string>
     <string name="pd_s_browse">Răsfoiește Workshopul</string>
-    <string name="pd_s_no_browser">Niciun browser cu care să se deschidă Steam</string>
+    <string name="pd_s_no_browser">Niciun browser pe acest telefon</string>
     <string name="pd_back">Înapoi</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">RĂSFOIEȘTE</string>
@@ -1299,7 +1299,6 @@
     <string name="pd_wb_phone_any">Oricare</string>
     <string name="pd_wb_phone_works">Merge pe telefoane</string>
     <string name="pd_wb_phone_untested">Încă netestat</string>
-    <string name="pd_wb_phone_no_broken">Ascunde-le pe cele stricate</string>
     <string name="pd_wb_hide_mine">Ascunde modurile pe care le am</string>
     <string name="pd_wb_reset">Resetează</string>
     <string name="pd_wb_apply">Arată rezultatele</string>
@@ -1506,7 +1505,6 @@
     <string name="pd_crash_sent">Trimis. Mulțumim!</string>
     <string name="pd_page_broke">Pagina aceasta nu s-a putut deschide</string>
     <string name="pd_page_broke_meta">Restul aplicației funcționează în continuare.</string>
-    <string name="pd_set_phone_votes">Voturi de pe telefoane pentru moduri</string>
     <string name="pd_set_app_shortcuts">Comenzi rapide pe pictograma aplicației</string>
     <string name="pd_sc_continue">Continuă</string>
     <string name="pd_sc_continue_long">Continuă %1$s</string>
@@ -1530,11 +1528,12 @@
         <item quantity="few">%1$d moduri adăugate și pornite</item>
         <item quantity="other">%1$d de moduri adăugate și pornite</item>
     </plurals>
-    <string name="pd_votes_works">Merge pe telefon · %1$d</string>
     <string name="pd_votes_works_checked">Merge pe telefon</string>
     <string name="pd_votes_updated_since">Actualizat de la testare</string>
-    <string name="pd_votes_slow">Lent pe telefon</string>
-    <string name="pd_votes_broken">Nu merge pe telefon</string>
+    <string name="pd_lw_tell">Arată greșit pe telefonul meu</string>
+    <string name="pd_lw_back">Anulează: arată greșit</string>
+    <string name="pd_lw_thanks">Mulțumim! Verificăm acest mod.</string>
+    <string name="pd_lw_taken_back">Retras.</string>
     <string name="pd_rp_title">Raportează o problemă</string>
     <string name="pd_rp_what">Ce s-a întâmplat?</string>
     <string name="pd_rp_steps">Cum putem face să se întâmple? (opțional)</string>

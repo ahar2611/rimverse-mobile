@@ -1189,7 +1189,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">プレイヤーが作った数千の Mod。好きなものを選ぶと、ゲームに追加され、オンになり、並べ替えられます。</string>
     <string name="pd_s_browse">Workshop を探す</string>
-    <string name="pd_s_no_browser">Steam を開くブラウザーがありません</string>
+    <string name="pd_s_no_browser">このスマホにはブラウザーがありません</string>
     <string name="pd_back">戻る</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">探す</string>
@@ -1251,7 +1251,6 @@
     <string name="pd_wb_phone_any">すべて</string>
     <string name="pd_wb_phone_works">スマホで動く</string>
     <string name="pd_wb_phone_untested">未テスト</string>
-    <string name="pd_wb_phone_no_broken">動かないものを隠す</string>
     <string name="pd_wb_hide_mine">持っている Mod を隠す</string>
     <string name="pd_wb_reset">リセット</string>
     <string name="pd_wb_apply">結果を表示</string>
@@ -1452,7 +1451,6 @@
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
     <string name="pd_page_broke">このページを開けませんでした</string>
     <string name="pd_page_broke_meta">アプリのほかの部分は使えます。</string>
-    <string name="pd_set_phone_votes">Mod のスマホ評価</string>
     <string name="pd_set_app_shortcuts">アプリアイコンのショートカット</string>
     <string name="pd_sc_continue">続ける</string>
     <string name="pd_sc_continue_long">%1$s を続ける</string>
@@ -1474,11 +1472,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">%1$d 個の Mod を追加してオンにしました</item>
     </plurals>
-    <string name="pd_votes_works">スマホで動く · %1$d</string>
     <string name="pd_votes_works_checked">スマホで動く</string>
     <string name="pd_votes_updated_since">テスト後に更新あり</string>
-    <string name="pd_votes_slow">スマホでは重い</string>
-    <string name="pd_votes_broken">スマホでは動かない</string>
+    <string name="pd_lw_tell">自分のスマホで表示がおかしい</string>
+    <string name="pd_lw_back">元に戻す:表示がおかしい</string>
+    <string name="pd_lw_thanks">ありがとう!この Mod を確認します。</string>
+    <string name="pd_lw_taken_back">取り消しました。</string>
     <string name="pd_rp_title">問題を報告</string>
     <string name="pd_rp_what">何が起きましたか?</string>
     <string name="pd_rp_steps">どうすると起きますか?(任意)</string>

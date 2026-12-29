@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Des milliers de mods faits par des joueurs. Choisis ceux qui te plaisent : ils sont ajoutés à ton jeu, activés et triés.</string>
     <string name="pd_s_browse">Parcourir le Workshop</string>
-    <string name="pd_s_no_browser">Aucun navigateur pour ouvrir Steam</string>
+    <string name="pd_s_no_browser">Aucun navigateur sur ce téléphone</string>
     <string name="pd_back">Retour</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">PARCOURIR</string>
@@ -1275,7 +1275,6 @@
     <string name="pd_wb_phone_any">Tous</string>
     <string name="pd_wb_phone_works">Marche sur téléphone</string>
     <string name="pd_wb_phone_untested">Pas encore testé</string>
-    <string name="pd_wb_phone_no_broken">Masquer les cassés</string>
     <string name="pd_wb_hide_mine">Masquer les mods que j\'ai</string>
     <string name="pd_wb_reset">Réinitialiser</string>
     <string name="pd_wb_apply">Voir les résultats</string>
@@ -1479,7 +1478,6 @@
     <string name="pd_crash_sent">Plantage envoyé. Merci !</string>
     <string name="pd_page_broke">Cette page n\'a pas pu s\'ouvrir</string>
     <string name="pd_page_broke_meta">Le reste de l\'appli fonctionne toujours.</string>
-    <string name="pd_set_phone_votes">Votes des téléphones sur les mods</string>
     <string name="pd_set_app_shortcuts">Raccourcis de l\'icône de l\'appli</string>
     <string name="pd_sc_continue">Continuer</string>
     <string name="pd_sc_continue_long">Continuer %1$s</string>
@@ -1502,11 +1500,12 @@
         <item quantity="one">%1$d mod ajouté et activé</item>
         <item quantity="other">%1$d mods ajoutés et activés</item>
     </plurals>
-    <string name="pd_votes_works">Marche sur téléphone · %1$d</string>
     <string name="pd_votes_works_checked">Marche sur téléphone</string>
     <string name="pd_votes_updated_since">Mis à jour depuis le test</string>
-    <string name="pd_votes_slow">Lent sur téléphone</string>
-    <string name="pd_votes_broken">Cassé sur téléphone</string>
+    <string name="pd_lw_tell">S\'affiche mal sur mon téléphone</string>
+    <string name="pd_lw_back">Annuler : s\'affiche mal</string>
+    <string name="pd_lw_thanks">Merci ! On va vérifier ce mod.</string>
+    <string name="pd_lw_taken_back">C\'est retiré.</string>
     <string name="pd_rp_title">Signaler un problème</string>
     <string name="pd_rp_what">Que s\'est-il passé ?</string>
     <string name="pd_rp_steps">Comment le reproduire ? (facultatif)</string>

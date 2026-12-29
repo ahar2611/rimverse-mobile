@@ -243,7 +243,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 }
                 if (s.isRunning()) { moveTaskToBack(true); return; }
                 if (backToStart(s)) { s.reset(); show(Mode.WELCOME); return; }
-                finish();
+                finish();   // a download that waits for Wi-Fi still starts by itself
             }
         });
     }
@@ -254,18 +254,19 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         if (planet != null) planet.refresh(true, true);
         immersive();
         PremiumSetup s = PremiumSetup.get();
-        if (s.phase() == PremiumSetup.Phase.DONE) { goHome(); return; }
-        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
+        if (s.phase() == PremiumSetup.Phase.DONE && !s.gameAfter()) { goHome(); return; }
+        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED && s.phase() != PremiumSetup.Phase.DONE) {
             if (!preview && !signInOnly && !addCopy && HomeModel.hasGame()) { goHome(); return; }   // a game arrived another way
             // Signed in already: straight to setup (not in the preview, which is for looking around,
             // nor for a second copy, which waits for the tap).
-            if (!memoryAsks()) startSignedIn();
+            // Told once that it's mobile data: not again by itself, only with the button (or on Wi-Fi, where it just goes).
+            if (!memoryAsks() && !waitsForWifi() && !(dataTold && DataGuard.holds(this, -1))) startSignedIn();
         }
         s.attach(this);
-        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED) {
+        if (!s.isRunning() && s.phase() != PremiumSetup.Phase.FAILED && s.phase() != PremiumSetup.Phase.DONE) {
             show(mode == Mode.FORM || mode == Mode.SCAN ? mode : Mode.WELCOME);
             // Signed in already: the setup would have started by itself, so the question comes by itself too.
-            if ((signedIn() != null || gogGoesOn()) && memoryAsks() && !memoryTold) withMemory(this::startSignedIn);
+            if ((signedIn() != null || gogGoesOn()) && !waitsForWifi() && memoryAsks() && !memoryTold) withMemory(this::startSignedIn);
         }
     }
 
@@ -289,7 +290,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         android.content.Context app = getApplicationContext();
         PremiumSetup s = PremiumSetup.get();
         s.reset();
-        DataGuard.check(this, -1, () -> s.startWithGog(app));
+        overData(() -> s.startWithGog(app));
     }
 
     private void startSignedIn() {
@@ -436,8 +437,10 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (TestApp.noSteam(this)) return;
+        Runnable waits = mode == Mode.WELCOME && waitsForWifi() ? DataGuard.take(DataGuard.SETUP) : null;
+        if (waits != null) { waits.run(); return; }   // "Use mobile data"
         if (mode == Mode.WELCOME) {
-            boolean told = memoryAsks();
+            boolean told = memoryAsks() || dataTold;
             withMemory(() -> {
                 SteamAccount account = addCopy ? SteamAccount.load(this) : told ? signedIn() : null;
                 if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
@@ -453,8 +456,9 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             hideKeyboard();
             formError = null;
             pass.setText("");
-            if (signInOnly) s.startSignInOnly(this, u, p);
-            else { PdUi.askNotificationsOnce(this); s.startWithPassword(this, u, p); }
+            if (signInOnly) { s.startSignInOnly(this, u, p); return; }
+            PdUi.askNotificationsOnce(this);
+            if (DataGuard.holds(this, -1)) s.startSignInFirst(this, u, p); else s.startWithPassword(this, u, p);
         }
     }
 
@@ -483,6 +487,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if ((mode == Mode.FORM || mode == Mode.SCAN) && s.phase() != PremiumSetup.Phase.FAILED) { back(); return; }
+        if (waitsForWifi()) { stopWaiting(); return; }
         if (backToStart(s)) { s.reset(); show(Mode.WELCOME); return; }
         if (mode == Mode.WELCOME && !SettingsPage.devMode()) { withMemory(this::explainGameFile); return; }
         Sheet other = new Sheet(this, getString(R.string.pd_w_other))
@@ -516,6 +521,13 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 if (mode == Mode.SETUP) show(signInOnly ? Mode.FORM : Mode.WELCOME);
                 return;
             case DONE:
+                if (s.gameAfter()) {
+                    s.reset();
+                    show(Mode.WELCOME);
+                    SteamAccount account = SteamAccount.load(this);
+                    if (account != null) getGame(s, account);
+                    return;
+                }
                 Haptics.play(this, Haptics.SUCCESS);   // RimWorld is ready
                 goHome();
                 return;
@@ -583,6 +595,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 || phase == PremiumSetup.Phase.CODE;
         boolean working = phase == PremiumSetup.Phase.DOWNLOADING || phase == PremiumSetup.Phase.INSTALLING;
         boolean failed = phase == PremiumSetup.Phase.FAILED;
+        boolean waits = m == Mode.WELCOME && waitsForWifi();
 
         // Left / top: the headline, or the progress.
         label.setVisibility(working ? View.VISIBLE : View.GONE);
@@ -617,7 +630,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             else meta.setText(R.string.pd_s_failed_meta);
         } else {
             title.setText(R.string.pd_w_title);
-            meta.setText(R.string.pd_w_meta);
+            meta.setText(waits ? R.string.pd_dg_waiting : R.string.pd_w_meta);
             fillScanHow();
         }
         if (working) {
@@ -672,18 +685,18 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
         boolean showPrimary = m == Mode.WELCOME || m == Mode.FORM || failed || phase == PremiumSetup.Phase.CODE;
         primary.setVisibility(showPrimary ? View.VISIBLE : View.GONE);
-        primaryIcon.setVisibility(m == Mode.WELCOME ? View.VISIBLE : View.GONE);
-        primaryText.setText(m == Mode.WELCOME ? R.string.pd_w_continue
+        primaryIcon.setVisibility(m == Mode.WELCOME && !waits ? View.VISIBLE : View.GONE);
+        primaryText.setText(waits ? R.string.pd_dg_use_mobile : m == Mode.WELCOME ? R.string.pd_w_continue
                 : m == Mode.FORM ? R.string.pd_w_sign_in
                 : failed ? R.string.pd_s_retry : R.string.pd_w_confirm);
-        gog.setVisibility(m == Mode.WELCOME && !TestApp.ON ? View.VISIBLE : View.GONE);
+        gog.setVisibility(m == Mode.WELCOME && !waits && !TestApp.ON ? View.VISIBLE : View.GONE);
         if (!landscape) {   // upright the buttons stand under the words: a third one moves the words up
             ViewGroup.MarginLayoutParams at = (ViewGroup.MarginLayoutParams) info.getLayoutParams();
             int under = PdUi.dp(this, gog.getVisibility() == View.VISIBLE ? 200 + 62 : 200);
             if (at.bottomMargin != under) { at.bottomMargin = under; info.setLayoutParams(at); }
         }
         secondary.setText(working ? R.string.pd_s_background
-                : signingIn || m == Mode.FORM || m == Mode.SCAN ? R.string.pd_w_back
+                : signingIn || waits || m == Mode.FORM || m == Mode.SCAN ? R.string.pd_w_back
                 : m == Mode.WELCOME && !SettingsPage.devMode() ? R.string.pd_menu_import : R.string.pd_w_other);
         if (failed) {
             // A picked file didn't work: pick one again, or back to the start with every way in.
@@ -693,7 +706,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             else if (s.fromGog() && s.sessionRejected()) primaryText.setText(R.string.pd_w_sign_in);
             secondary.setText(backToStart(s) ? R.string.pd_w_back : R.string.pd_w_other);
         }
-        fitPrimary(m == Mode.WELCOME);
+        fitPrimary(m == Mode.WELCOME && !waits);
 
         makeRoom();
         if (wantsQr()) startQr(); else stopQr();
@@ -714,7 +727,8 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     }
 
     /** Scanning the code starts the download by itself: a phone with too little memory is asked first. */
-    private boolean wantsQr() { return (mode == Mode.SCAN || mode == Mode.WELCOME && landscape) && scans(); }
+    private boolean wantsQr() { return (mode == Mode.SCAN || mode == Mode.WELCOME && landscape) && scans() && !waitsForWifi() && !dataSheet
+            && !(dataTold && SteamAccount.isSignedIn(this)); }
 
     private boolean scans() { return !memoryAsks() && !TestApp.ON; }
 
@@ -955,7 +969,36 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     /** The game is gigabytes: over mobile data it asks first (L11), and can wait for Wi-Fi. */
     private void getGame(PremiumSetup s, SteamAccount account) {
         android.content.Context app = getApplicationContext();
-        DataGuard.check(this, -1, () -> s.startWithSession(isFinishing() ? app : this, account));
+        overData(() -> s.startWithSession(isFinishing() ? app : this, account));
     }
+
+    /**
+     * The game's download, unless the player would rather wait for Wi-Fi. Android's own question about
+     * notifications can come over ours: coming back from it doesn't ask a second time.
+     */
+    private void overData(Runnable go) {
+        if (dataSheet) return;
+        dataSheet = DataGuard.check(this, DataGuard.SETUP, -1, go, () -> { dataSheet = false; dataTold = true; afterData(); });
+        if (!dataSheet) afterData();
+    }
+
+    private boolean dataSheet;
+    /** The question was closed without an answer: the main button asks it again, not for the password. */
+    private boolean dataTold;
+
+    /** Signed in, but no download yet: no code and no form any more. The page says that it waits. */
+    private void afterData() {
+        if (isFinishing() || isDestroyed() || PremiumSetup.get().isRunning()) return;
+        show(Mode.WELCOME);
+    }
+
+    /** Back to the start with every way in. */
+    private void stopWaiting() {
+        DataGuard.take(DataGuard.SETUP);
+        dataTold = true;
+        show(Mode.WELCOME);
+    }
+
+    private boolean waitsForWifi() { return !preview && !signInOnly && DataGuard.waits(DataGuard.SETUP); }
 
 }

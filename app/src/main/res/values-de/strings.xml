@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tausende Mods von Spielern. Wähle die, die dir gefallen, und sie werden deinem Spiel hinzugefügt, eingeschaltet und sortiert.</string>
     <string name="pd_s_browse">Workshop durchsuchen</string>
-    <string name="pd_s_no_browser">Kein Browser zum Öffnen von Steam</string>
+    <string name="pd_s_no_browser">Kein Browser auf diesem Handy</string>
     <string name="pd_back">Zurück</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">DURCHSUCHEN</string>
@@ -1275,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Läuft auf Handys</string>
     <string name="pd_wb_phone_untested">Noch nicht getestet</string>
-    <string name="pd_wb_phone_no_broken">Defekte ausblenden</string>
     <string name="pd_wb_hide_mine">Meine Mods ausblenden</string>
     <string name="pd_wb_reset">Zurücksetzen</string>
     <string name="pd_wb_apply">Ergebnisse zeigen</string>
@@ -1479,7 +1478,6 @@
     <string name="pd_crash_sent">Absturz gesendet. Danke!</string>
     <string name="pd_page_broke">Diese Seite ließ sich nicht öffnen</string>
     <string name="pd_page_broke_meta">Der Rest der App funktioniert weiter.</string>
-    <string name="pd_set_phone_votes">Handy-Bewertungen bei Mods</string>
     <string name="pd_set_app_shortcuts">Verknüpfungen am App-Symbol</string>
     <string name="pd_sc_continue">Weiterspielen</string>
     <string name="pd_sc_continue_long">%1$s weiterspielen</string>
@@ -1502,11 +1500,12 @@
         <item quantity="one">%1$d Mod hinzugefügt und eingeschaltet</item>
         <item quantity="other">%1$d Mods hinzugefügt und eingeschaltet</item>
     </plurals>
-    <string name="pd_votes_works">Läuft auf dem Handy · %1$d</string>
     <string name="pd_votes_works_checked">Läuft auf dem Handy</string>
     <string name="pd_votes_updated_since">Seit dem Test aktualisiert</string>
-    <string name="pd_votes_slow">Langsam auf dem Handy</string>
-    <string name="pd_votes_broken">Defekt auf dem Handy</string>
+    <string name="pd_lw_tell">Sieht auf meinem Handy falsch aus</string>
+    <string name="pd_lw_back">Rückgängig: sieht falsch aus</string>
+    <string name="pd_lw_thanks">Danke! Wir sehen uns diesen Mod an.</string>
+    <string name="pd_lw_taken_back">Zurückgenommen.</string>
     <string name="pd_rp_title">Problem melden</string>
     <string name="pd_rp_what">Was ist passiert?</string>
     <string name="pd_rp_steps">Wie können wir es auslösen? (optional)</string>

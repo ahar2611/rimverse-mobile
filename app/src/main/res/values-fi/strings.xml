@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tuhansia pelaajien tekemiä modeja. Valitse mieleisesi, niin ne lisätään peliisi, kytketään päälle ja järjestetään.</string>
     <string name="pd_s_browse">Selaa Workshopia</string>
-    <string name="pd_s_no_browser">Ei selainta Steamin avaamiseen</string>
+    <string name="pd_s_no_browser">Tässä puhelimessa ei ole selainta</string>
     <string name="pd_back">Takaisin</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">SELAA</string>
@@ -1275,7 +1275,6 @@
     <string name="pd_wb_phone_any">Mikä tahansa</string>
     <string name="pd_wb_phone_works">Toimii puhelimissa</string>
     <string name="pd_wb_phone_untested">Ei vielä testattu</string>
-    <string name="pd_wb_phone_no_broken">Piilota rikkinäiset</string>
     <string name="pd_wb_hide_mine">Piilota modit, jotka minulla on</string>
     <string name="pd_wb_reset">Palauta</string>
     <string name="pd_wb_apply">Näytä tulokset</string>
@@ -1479,7 +1478,6 @@
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
     <string name="pd_page_broke">Tätä sivua ei voitu avata</string>
     <string name="pd_page_broke_meta">Muu sovellus toimii yhä.</string>
-    <string name="pd_set_phone_votes">Puhelinäänet modeista</string>
     <string name="pd_set_app_shortcuts">Sovelluskuvakkeen pikakuvakkeet</string>
     <string name="pd_sc_continue">Jatka</string>
     <string name="pd_sc_continue_long">Jatka: %1$s</string>
@@ -1502,11 +1500,12 @@
         <item quantity="one">%1$d modi lisätty ja kytketty päälle</item>
         <item quantity="other">%1$d modia lisätty ja kytketty päälle</item>
     </plurals>
-    <string name="pd_votes_works">Toimii puhelimessa · %1$d</string>
     <string name="pd_votes_works_checked">Toimii puhelimessa</string>
     <string name="pd_votes_updated_since">Päivitetty testauksen jälkeen</string>
-    <string name="pd_votes_slow">Hidas puhelimessa</string>
-    <string name="pd_votes_broken">Rikki puhelimessa</string>
+    <string name="pd_lw_tell">Näyttää väärältä puhelimessani</string>
+    <string name="pd_lw_back">Kumoa: näyttää väärältä</string>
+    <string name="pd_lw_thanks">Kiitos! Tarkistamme tämän modin.</string>
+    <string name="pd_lw_taken_back">Peruttu.</string>
     <string name="pd_rp_title">Ilmoita ongelmasta</string>
     <string name="pd_rp_what">Mitä tapahtui?</string>
     <string name="pd_rp_steps">Miten saamme sen toistumaan? (valinnainen)</string>

@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Duizenden mods gemaakt door spelers. Kies de mods die je leuk vindt en ze worden aan je spel toegevoegd, aangezet en gesorteerd.</string>
     <string name="pd_s_browse">Door de Workshop bladeren</string>
-    <string name="pd_s_no_browser">Geen browser om Steam mee te openen</string>
+    <string name="pd_s_no_browser">Geen browser op deze telefoon</string>
     <string name="pd_back">Terug</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BLADEREN</string>
@@ -1275,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Werkt op telefoons</string>
     <string name="pd_wb_phone_untested">Nog niet getest</string>
-    <string name="pd_wb_phone_no_broken">Kapotte verbergen</string>
     <string name="pd_wb_hide_mine">Mods die ik heb verbergen</string>
     <string name="pd_wb_reset">Herstellen</string>
     <string name="pd_wb_apply">Resultaten tonen</string>
@@ -1479,7 +1478,6 @@
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>
     <string name="pd_page_broke">Deze pagina kon niet worden geopend</string>
     <string name="pd_page_broke_meta">De rest van de app werkt nog.</string>
-    <string name="pd_set_phone_votes">Telefoonstemmen bij mods</string>
     <string name="pd_set_app_shortcuts">Snelkoppelingen op het app-pictogram</string>
     <string name="pd_sc_continue">Verdergaan</string>
     <string name="pd_sc_continue_long">Verdergaan met %1$s</string>
@@ -1502,11 +1500,12 @@
         <item quantity="one">%1$d mod toegevoegd en aangezet</item>
         <item quantity="other">%1$d mods toegevoegd en aangezet</item>
     </plurals>
-    <string name="pd_votes_works">Werkt op telefoon · %1$d</string>
     <string name="pd_votes_works_checked">Werkt op telefoon</string>
     <string name="pd_votes_updated_since">Bijgewerkt sinds de test</string>
-    <string name="pd_votes_slow">Traag op telefoon</string>
-    <string name="pd_votes_broken">Kapot op telefoon</string>
+    <string name="pd_lw_tell">Ziet er verkeerd uit op mijn telefoon</string>
+    <string name="pd_lw_back">Ongedaan maken: ziet er verkeerd uit</string>
+    <string name="pd_lw_thanks">Bedankt! We bekijken deze mod.</string>
+    <string name="pd_lw_taken_back">Ingetrokken.</string>
     <string name="pd_rp_title">Een probleem melden</string>
     <string name="pd_rp_what">Wat gebeurde er?</string>
     <string name="pd_rp_steps">Hoe kunnen we het laten gebeuren? (optioneel)</string>

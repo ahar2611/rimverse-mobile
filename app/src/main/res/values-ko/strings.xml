@@ -1189,7 +1189,7 @@
     <string name="pd_s_workshop">Steam 창작마당</string>
     <string name="pd_s_workshop_meta">플레이어가 만든 수천 개의 모드. 마음에 드는 것을 고르면 게임에 추가되고, 켜지고, 정렬돼요.</string>
     <string name="pd_s_browse">창작마당 둘러보기</string>
-    <string name="pd_s_no_browser">Steam을 열 브라우저가 없어요</string>
+    <string name="pd_s_no_browser">이 휴대폰에는 브라우저가 없어요</string>
     <string name="pd_back">뒤로</string>
     <string name="pd_wb_title">창작마당</string>
     <string name="pd_wb_browse">둘러보기</string>
@@ -1251,7 +1251,6 @@
     <string name="pd_wb_phone_any">전체</string>
     <string name="pd_wb_phone_works">휴대폰에서 작동</string>
     <string name="pd_wb_phone_untested">아직 테스트 안 됨</string>
-    <string name="pd_wb_phone_no_broken">작동 안 하는 것 숨기기</string>
     <string name="pd_wb_hide_mine">내가 가진 모드 숨기기</string>
     <string name="pd_wb_reset">초기화</string>
     <string name="pd_wb_apply">결과 보기</string>
@@ -1452,7 +1451,6 @@
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>
     <string name="pd_page_broke">이 페이지를 열지 못했어요</string>
     <string name="pd_page_broke_meta">앱의 나머지 부분은 그대로 쓸 수 있어요.</string>
-    <string name="pd_set_phone_votes">모드에 대한 휴대폰 평가</string>
     <string name="pd_set_app_shortcuts">앱 아이콘 바로가기</string>
     <string name="pd_sc_continue">이어하기</string>
     <string name="pd_sc_continue_long">%1$s 이어하기</string>
@@ -1474,11 +1472,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">모드 %1$d개를 추가하고 켰어요</item>
     </plurals>
-    <string name="pd_votes_works">휴대폰에서 작동 · %1$d</string>
     <string name="pd_votes_works_checked">휴대폰에서 작동</string>
     <string name="pd_votes_updated_since">테스트 후 업데이트됨</string>
-    <string name="pd_votes_slow">휴대폰에서 느림</string>
-    <string name="pd_votes_broken">휴대폰에서 작동 안 함</string>
+    <string name="pd_lw_tell">내 휴대폰에서 이상하게 보여요</string>
+    <string name="pd_lw_back">실행 취소: 이상하게 보여요</string>
+    <string name="pd_lw_thanks">고마워요! 이 모드를 확인해 볼게요.</string>
+    <string name="pd_lw_taken_back">취소했어요.</string>
     <string name="pd_rp_title">문제 신고</string>
     <string name="pd_rp_what">무슨 일이 있었나요?</string>
     <string name="pd_rp_steps">어떻게 하면 생기나요? (선택)</string>

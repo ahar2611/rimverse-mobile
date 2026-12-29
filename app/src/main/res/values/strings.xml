@@ -1311,7 +1311,7 @@ In the cloud: %2$s
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Thousands of mods made by players. Pick the ones you like and they\'re added to your game, switched on and sorted.</string>
     <string name="pd_s_browse">Browse the Workshop</string>
-    <string name="pd_s_no_browser">No browser to open Steam with</string>
+    <string name="pd_s_no_browser">No browser on this phone</string>
 
     <!-- Workshop -->
     <string name="pd_back">Back</string>
@@ -1376,7 +1376,6 @@ In the cloud: %2$s
     <string name="pd_wb_phone_any">Any</string>
     <string name="pd_wb_phone_works">Works on phones</string>
     <string name="pd_wb_phone_untested">Not tested yet</string>
-    <string name="pd_wb_phone_no_broken">Hide broken</string>
     <string name="pd_wb_hide_mine">Hide mods I have</string>
     <string name="pd_wb_reset">Reset</string>
     <string name="pd_wb_apply">Show results</string>
@@ -1587,7 +1586,6 @@ In the cloud: %2$s
     <string name="pd_crash_sent">Crash sent. Thanks!</string>
     <string name="pd_page_broke">This page couldn\'t open</string>
     <string name="pd_page_broke_meta">The rest of the app still works.</string>
-    <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
     <string name="pd_sc_continue">Continue</string>
     <string name="pd_sc_continue_long">Continue %1$s</string>
@@ -1610,13 +1608,15 @@ In the cloud: %2$s
         <item quantity="one">%1$d mod added and switched on</item>
         <item quantity="other">%1$d mods added and switched on</item>
     </plurals>
-    <string name="pd_votes_works">Works on phone · %1$d</string>
-    <!-- A mod we checked ourselves, no player votes yet: the same badge without a count. -->
+    <!-- A mod we checked ourselves, or that players' games ran with without trouble. -->
     <string name="pd_votes_works_checked">Works on phone</string>
-    <!-- A mod we checked, updated on the Workshop since that check (no player votes yet). -->
+    <!-- A mod we checked, updated on the Workshop since that check. -->
     <string name="pd_votes_updated_since">Updated since tested</string>
-    <string name="pd_votes_slow">Slow on phone</string>
-    <string name="pd_votes_broken">Broken on phone</string>
+    <!-- A small button on a mod's page: it runs, but for example a window of it is broken. "back" undoes it. -->
+    <string name="pd_lw_tell">Looks wrong on my phone</string>
+    <string name="pd_lw_back">Undo: looks wrong</string>
+    <string name="pd_lw_thanks">Thanks! We\'ll check this mod.</string>
+    <string name="pd_lw_taken_back">Taken back.</string>
     <string name="pd_rp_title">Report a problem</string>
     <string name="pd_rp_what">What happened?</string>
     <string name="pd_rp_steps">How can we make it happen? (optional)</string>
