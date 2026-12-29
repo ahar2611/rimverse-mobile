@@ -216,9 +216,12 @@ class Busy(Sync):
         self.shot_text("newgame-1-downloading")
         before = self.version()
         # The bar in the shade and in the sheet moves all the time, so the screen can't be read, only pictured.
+        self.sh("nohup screenrecord --time-limit 9 --bit-rate 12000000 /data/local/tmp/n.mp4 > /dev/null 2>&1 &", check=False); time.sleep(1.5)
         self.sh("am start -a com.rimverse.UPDATE_INSTALL -n %s/com.rimdroid.premium.UpdateNoteActivity" % PKG, check=False)
-        for k in range(8):
+        for k in range(4):
             self.shot("newgame-1b-%d" % k); time.sleep(0.2)
+        time.sleep(4)
+        self.adb("pull", "/data/local/tmp/n.mp4", os.path.join(self.a.out, "newgame.mp4"))
         self.shot_text("newgame-2-tapped")
         time.sleep(12)
         self.fact(self.version() == before, "nothing is installed while RimWorld downloads: %s" % self.made())
