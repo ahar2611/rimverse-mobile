@@ -268,6 +268,7 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         started = false;
+        if (morph != null) morph.rest();
         ui.removeCallbacks(lift);
         ui.removeCallbacks(liftAnyway);
         ui.postDelayed(letGo, LET_GO_MS);
