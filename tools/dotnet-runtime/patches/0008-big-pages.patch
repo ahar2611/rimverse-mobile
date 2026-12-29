@@ -10,8 +10,9 @@ DOTNET_BigPages: h = the heap, c = compiled code, hc = both. Without it, or with
 h: the range of the heap asks as a whole and has no marks for core dumps; it is taken and handed back in pieces of 2 MB. While the
 app says that the phone runs short (patch 0006), emptied memory goes back in whole pieces of 2 MB only: a 4 GB phone runs short most
 of the time, and holes in big pages would make them small again. With a p (hcp) the heap goes back to 4 KB pages for that time.
-c: the 2 MB blocks for compiled code begin at 2 MB steps, from the far end of the range so that no gaps stay between the others,
-and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in the app.
+c: the 2 MB blocks for compiled code begin at 2 MB steps and are taken whole. In the 128 MB right below .NET's library they come
+from the far end, so that no gaps stay between the others; in a bigger range somewhere else they come one after the other, because
+a direct call reaches only 128 MB on ARM64. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in the app.
 
 --- a/src/coreclr/gc/gc.cpp
 +++ b/src/coreclr/gc/gc.cpp
@@ -176,14 +177,20 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
      {
          // Include committed memory in coredump. New memory is included by default.
          madvise(address, size, MADV_DODUMP);
-@@ -713,6 +761,12 @@
+@@ -713,6 +761,18 @@
      // longer need these pages. Also, GC depends on re-committed pages to
      // be zeroed-out.
      int mmapFlags = MAP_FIXED | MAP_ANON | MAP_PRIVATE;
 +#if defined(__linux__) && defined(MADV_HUGEPAGE)
 +    if (InBigPages(address))
 +    {
-+        return (mmap(address, size, PROT_NONE, mmapFlags, -1, 0) != MAP_FAILED) && (madvise(address, size, g_bigPagesPaused ? MADV_NOHUGEPAGE : MADV_HUGEPAGE) == 0);
++        if (mmap(address, size, PROT_NONE, mmapFlags, -1, 0) == MAP_FAILED)
++        {
++            return false;
++        }
++        // The memory is gone now, whether the kernel takes the wish for the next time or not.
++        madvise(address, size, g_bigPagesPaused ? MADV_NOHUGEPAGE : MADV_HUGEPAGE);
++        return true;
 +    }
 +#endif
  #ifdef TARGET_HAIKU
@@ -249,18 +256,33 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
  /*++
  Function:
      ExecutableMemoryAllocator::AllocateMemory
-@@ -1756,6 +1790,17 @@
+@@ -1756,6 +1790,32 @@
  
      // The code below assumes that the caller owns the virtual_critsec lock.
      // So the calculations are not done in thread-safe manner.
 +    if ((allocationSize == BIG_PAGE) && BigPagesForCode())
 +    {
-+        // From the far end, so that blocks which must begin at 2 MB steps leave no gaps between the others.
-+        UINT_PTR block = ALIGN_DOWN((UINT_PTR)m_nextFreeAddress + m_remainingReservedMemory, BIG_PAGE) - BIG_PAGE;
-+        if (block >= (UINT_PTR)m_nextFreeAddress)
++        if (m_totalSizeOfReservedMemory <= 128 * 1024 * 1024)
 +        {
-+            m_remainingReservedMemory = (int32_t)(block - (UINT_PTR)m_nextFreeAddress);
-+            return (void*)block;
++            // From the far end, so that blocks which must begin at 2 MB steps leave no gaps between the others.
++            UINT_PTR block = ALIGN_DOWN((UINT_PTR)m_nextFreeAddress + m_remainingReservedMemory, BIG_PAGE) - BIG_PAGE;
++            if (block >= (UINT_PTR)m_nextFreeAddress)
++            {
++                m_remainingReservedMemory = (int32_t)(block - (UINT_PTR)m_nextFreeAddress);
++                return (void*)block;
++            }
++        }
++        else
++        {
++            // Both ends of a big range are too far from each other for a direct call on ARM64 (128 MB). A gap costs only addresses.
++            SIZE_T gap = ALIGN_UP((UINT_PTR)m_nextFreeAddress, BIG_PAGE) - (UINT_PTR)m_nextFreeAddress;
++            if (gap + BIG_PAGE <= (SIZE_T)m_remainingReservedMemory)
++            {
++                void* block = (void*)((UINT_PTR)m_nextFreeAddress + gap);
++                m_nextFreeAddress = (void*)((UINT_PTR)block + BIG_PAGE);
++                m_remainingReservedMemory -= (int32_t)(gap + BIG_PAGE);
++                return block;
++            }
 +        }
 +    }
 +
