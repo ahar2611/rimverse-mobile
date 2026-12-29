@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Selles failis pole RimWorldi Linuxi versiooni</string>
     <string name="pd_s_file_parts">See mängu koopia pole täielik</string>
     <string name="pd_s_file_damaged">See fail on rikutud või poolik</string>
+    <string name="pd_s_file_other_system">See fail on mõeldud süsteemile %1$s. Rimverse vajab RimWorldi Linuxi versiooni: vali gog.com-is enne allalaadimist Linux. Steamiga logi siin sisse ja õige versioon laaditakse ise alla.</string>
+    <string name="pd_s_file_expansion">See on ainult laiendus. Lisa kõigepealt RimWorld ise ja siis laiendus lehel Pood.</string>
+    <string name="pd_s_file_mod">See on mod, mitte mäng. Lisa kõigepealt RimWorld ja siis mod lehel Modid.</string>
+    <string name="pd_s_file_packed">Rakendus oskab avada ainult zip-faile. Paki see fail lahti, paki selle sisu zipiks ja vali siis see zip.</string>
+    <string name="pd_s_file_inside">Selle zipi sees on veel üks pakitud fail. Paki zip kõigepealt lahti ja vali siis fail, mis oli selle sees.</string>
+    <string name="pd_s_file_page">See on veebileht, mitte mäng: allalaadimine ei õnnestunud. Laadi fail uuesti alla ja vali see siis siin.</string>
+    <string name="pd_s_file_password">Sellel zipil on parool. Paki see lahti, paki failid uuesti ilma paroolita ja vali uus zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Logi sisse oma GOG-i e-posti ja parooliga. Google\'i, Facebooki või muu lingitud kontoga sisselogimine ei saa rakenduse sees lõpule jõuda: määra enne GOG-i parool (gog.com, Logi sisse, Parooli lähtestamine).</string>
     <string name="pd_gog_opening">Avan GOG-i…</string>

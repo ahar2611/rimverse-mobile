@@ -1135,6 +1135,13 @@
     <string name="pd_s_file_no_game">このファイルに Linux 版 RimWorld が入っていません</string>
     <string name="pd_s_file_parts">このゲームのコピーには足りないファイルがあります</string>
     <string name="pd_s_file_damaged">このファイルは壊れているか、途中で切れています</string>
+    <string name="pd_s_file_other_system">このファイルは %1$s 用です。Rimverse には Linux 版の RimWorld が必要です。gog.com ではダウンロードの前に Linux を選んでください。Steam で持っている場合は、ここでサインインすると正しい版が自動でダウンロードされます。</string>
+    <string name="pd_s_file_expansion">これは拡張版だけのファイルです。先に RimWorld 本体を追加してから、「ストア」ページで拡張版を追加してください。</string>
+    <string name="pd_s_file_mod">これはゲーム本体ではなく Mod です。先に RimWorld を追加してから、「Mod」ページで追加してください。</string>
+    <string name="pd_s_file_packed">このアプリで開けるのは zip ファイルだけです。このファイルを解凍し、中身を zip にまとめてから、その zip を選んでください。</string>
+    <string name="pd_s_file_inside">この zip の中に別の圧縮ファイルが入っています。先に zip を解凍してから、中にあったファイルを選んでください。</string>
+    <string name="pd_s_file_page">これはゲームではなくウェブページです。ダウンロードがうまくいっていません。もう一度ダウンロードしてから、ここで選んでください。</string>
+    <string name="pd_s_file_password">この zip にはパスワードがかかっています。解凍し、パスワードなしで圧縮し直してから、新しい zip を選んでください。</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">GOG のメールアドレスとパスワードでサインインしてください。Google、Facebook などの連携アカウントでのサインインはアプリ内では完了しません:先に GOG のパスワードを設定してください (gog.com、サインイン、パスワードのリセット)。</string>
     <string name="pd_gog_opening">GOG を開いています…</string>

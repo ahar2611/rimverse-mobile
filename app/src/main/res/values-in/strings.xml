@@ -1165,6 +1165,13 @@
     <string name="pd_s_file_no_game">Tidak ada RimWorld untuk Linux di file ini</string>
     <string name="pd_s_file_parts">Salinan game ini tidak lengkap</string>
     <string name="pd_s_file_damaged">File ini rusak atau terpotong</string>
+    <string name="pd_s_file_other_system">File ini untuk %1$s. Rimverse butuh RimWorld untuk Linux: di gog.com, pilih Linux sebelum mengunduh. Kalau punya di Steam, masuk di sini dan versi yang benar terunduh sendiri.</string>
+    <string name="pd_s_file_expansion">Ini hanya ekspansi. Tambahkan RimWorld dulu, lalu ekspansinya di halaman Toko.</string>
+    <string name="pd_s_file_mod">Ini mod, bukan gamenya. Tambahkan RimWorld dulu, lalu modnya di halaman Mod.</string>
+    <string name="pd_s_file_packed">Aplikasi hanya bisa membuka file zip. Ekstrak file ini, kemas isinya menjadi zip, lalu pilih zip itu.</string>
+    <string name="pd_s_file_inside">Ada file arsip lain di dalam zip ini. Ekstrak dulu zipnya, lalu pilih file yang ada di dalamnya.</string>
+    <string name="pd_s_file_page">Ini halaman web, bukan gamenya: unduhannya gagal. Unduh lagi filenya, lalu pilih di sini.</string>
+    <string name="pd_s_file_password">Zip ini memakai kata sandi. Ekstrak dulu, kemas lagi filenya tanpa kata sandi, lalu pilih zip yang baru.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Masuk dengan email dan kata sandi GOG kamu. Masuk lewat Google, Facebook, atau akun tertaut lain tidak bisa diselesaikan di dalam aplikasi: buat dulu kata sandi GOG (gog.com, Sign in, Password reset).</string>
     <string name="pd_gog_opening">Membuka GOG…</string>

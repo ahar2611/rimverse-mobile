@@ -1183,6 +1183,13 @@
     <string name="pd_s_file_no_game">În acest fișier nu este RimWorld pentru Linux</string>
     <string name="pd_s_file_parts">Această copie a jocului nu este completă</string>
     <string name="pd_s_file_damaged">Acest fișier este deteriorat sau incomplet</string>
+    <string name="pd_s_file_other_system">Acest fișier este pentru %1$s. Rimverse are nevoie de RimWorld pentru Linux: pe gog.com, alege Linux înainte de descărcare. Cu Steam, conectează-te aici și versiunea potrivită se descarcă singură.</string>
+    <string name="pd_s_file_expansion">Aceasta este doar o extensie. Adaugă mai întâi RimWorld, apoi extensia pe pagina Magazin.</string>
+    <string name="pd_s_file_mod">Acesta este un mod, nu jocul. Adaugă mai întâi RimWorld, apoi modul pe pagina Moduri.</string>
+    <string name="pd_s_file_packed">Aplicația poate deschide doar fișiere zip. Dezarhivează acest fișier, pune conținutul într-un zip și alege acel zip.</string>
+    <string name="pd_s_file_inside">În acest zip este un alt fișier arhivat. Dezarhivează mai întâi zipul, apoi alege fișierul dinăuntru.</string>
+    <string name="pd_s_file_page">Aceasta este o pagină web, nu jocul: descărcarea nu a reușit. Descarcă din nou fișierul, apoi alege-l aici.</string>
+    <string name="pd_s_file_password">Acest zip are parolă. Dezarhivează-l, arhivează din nou fișierele fără parolă și alege noul zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Conectează-te cu e-mailul și parola GOG. O conectare prin Google, Facebook sau alt cont asociat nu se poate finaliza într-o aplicație: setează întâi o parolă GOG (gog.com, Conectare, Resetare parolă).</string>
     <string name="pd_gog_opening">Se deschide GOG…</string>

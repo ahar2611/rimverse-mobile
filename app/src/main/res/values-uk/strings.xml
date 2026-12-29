@@ -1207,6 +1207,13 @@
     <string name="pd_s_file_no_game">У цьому файлі немає RimWorld для Linux</string>
     <string name="pd_s_file_parts">Ця копія гри неповна</string>
     <string name="pd_s_file_damaged">Цей файл пошкоджений або неповний</string>
+    <string name="pd_s_file_other_system">Цей файл для %1$s. Rimverse потрібен RimWorld для Linux: на gog.com перед завантаженням обери Linux. Якщо гра є в Steam, увійди тут, і потрібна версія завантажиться сама.</string>
+    <string name="pd_s_file_expansion">Це лише доповнення. Спершу додай сам RimWorld, а потім доповнення на сторінці «Магазин».</string>
+    <string name="pd_s_file_mod">Це мод, а не гра. Спершу додай RimWorld, а потім мод на сторінці «Моди».</string>
+    <string name="pd_s_file_packed">Застосунок відкриває лише zip-файли. Розпакуй цей файл, запакуй його вміст у zip і обери цей zip.</string>
+    <string name="pd_s_file_inside">Усередині цього zip є ще один архів. Спершу розпакуй zip, а потім обери файл, який був усередині.</string>
+    <string name="pd_s_file_page">Це вебсторінка, а не гра: завантажити не вдалося. Завантаж файл ще раз і потім обери його тут.</string>
+    <string name="pd_s_file_password">Цей zip має пароль. Розпакуй його, запакуй файли знову без пароля й обери новий zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Увійди за допомогою e-mail і пароля GOG. Вхід через Google, Facebook чи інший пов\'язаний обліковий запис не завершується всередині застосунку: спершу задай пароль GOG (gog.com, Увійти, Скидання пароля).</string>
     <string name="pd_gog_opening">Відкриваємо GOG…</string>
