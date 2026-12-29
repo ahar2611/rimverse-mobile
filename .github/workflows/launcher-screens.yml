@@ -167,8 +167,9 @@ jobs:
         timeout-minutes: 45
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          # 6 GB: a phone with 4 leaves out some rows (Sharpness).
           "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 4096 -cores 4 \
+            -gpu swiftshader_indirect -camera-back none -camera-front none -memory 6144 -cores 4 \
             -dns-server 127.0.0.1 > emulator.log 2>&1 &
           EMU=$!
           sleep 15

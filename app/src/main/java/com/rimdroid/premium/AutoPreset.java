@@ -18,13 +18,15 @@ import com.rimdroid.LauncherPreferences;
  *     new suggestion for 30 days.</li>
  * <li>Balanced ran slow on a flagship: Battery, without asking.</li>
  * </ul>
+ * A game the player made harder to draw ({@link Sharpness}) can't take a phone down, only a crash can. One that
+ * Automatic drew finer on a strong phone gives up that first ({@link #tooFine}), also when the player picked the preset.
  * Only while the player never picked a preset: the first tap in Settings ends it for good. Nothing leaves
  * the phone. Off: "autopreset" in the phone list's "tricks" ({@link Tricks}).
  */
 final class AutoPreset {
     private static final String TAG = "RimDroid/AutoPreset";
     private static final String KEY_STEP = "pd_perf_auto_step", KEY_BACK = "pd_perf_auto_back",
-            KEY_OFFER = "pd_perf_auto_offer", KEY_NO = "pd_perf_auto_declined";
+            KEY_OFFER = "pd_perf_auto_offer", KEY_NO = "pd_perf_auto_declined", KEY_COARSER = "pd_sharp_auto_back";
 
     /** Against the phone list: a preset lower, as the list says, a preset higher. */
     static final int DOWN = -1, LIST = 0, UP = 1;
@@ -55,6 +57,8 @@ final class AutoPreset {
         double workMs = -1;         // Session.work
         int hotPercent;
         boolean crashed;
+        boolean bigger;             // drawn at a bigger size than Automatic's: the player's own Sharpness
+        boolean finer;              // drawn at the finer size Automatic takes on a strong phone
 
         static Game of(JsonObject s) {
             Game g = new Game();
@@ -83,12 +87,31 @@ final class AutoPreset {
         int battery = high ? DOWN : LIST;
         // Whatever the crash was: a phone that was moved up goes back to what it had.
         if (g.crashed) return step == UP ? battery : step;
+        // The player asked for a sharper picture: slow or hot says nothing about the preset then.
+        if (g.bigger) return step;
         // Before the next line: one that was hot from the start hardly ran on Balanced at all.
         if (step == UP && g.played >= ENOUGH && g.hotPercent >= HOT_PERCENT) return battery;
         // Eased off nearly all the time, Battery ran instead: nothing learned about the preset.
         if (!balanced || g.fps < 0 || !PerfPreset.BALANCED.equalsIgnoreCase(g.preset)) return step;
         if (step == UP) return g.minutes >= SOON && g.fps < BALANCED_MIN ? battery : step;
         return g.minutes >= ENOUGH && DeviceResults.ranSlow((int) Math.round(g.fps), (int) Math.round(g.low)) ? battery : step;
+    }
+
+    /**
+     * Whether a game says that Automatic's finer picture is too much here. Then only that goes, for 30 days, and
+     * the preset stays: from Balanced to Battery is half the frames, for a picture nobody asked for.
+     */
+    static boolean tooFine(Game g) {
+        if (!g.finer || g.crashed) return false;
+        if (g.played >= ENOUGH && g.hotPercent >= HOT_PERCENT) return true;
+        return g.minutes >= ENOUGH && g.fps >= 0 && g.fps < BALANCED_MIN && !PerfPreset.BATTERY.equalsIgnoreCase(g.preset);
+    }
+
+    static boolean coarser(long since, long now) { return since > 0 && now >= since && now - since < WAIT_MS; }
+
+    /** Automatic stays at the size of other phones for now: a game here was slow or hot with the finer one. */
+    static boolean coarser(Context c) {
+        return coarser(prefs().getLong(KEY_COARSER, 0), System.currentTimeMillis()) && !off(c);
     }
 
     /**
@@ -143,17 +166,26 @@ final class AutoPreset {
     static void afterGame(Context c, JsonObject s) {
         try {
             // Developer mode's own frame-rate cap: not the preset's game.
-            if (!PerfPreset.autoPicked() || PerfPreset.fpsOverride() >= 0 || off(c)) return;
+            if (PerfPreset.fpsOverride() >= 0 || off(c)) return;
+            Game g = Game.of(s);
+            g.bigger = CrashWatch.ranBigger();
+            g.finer = CrashWatch.ranFiner();
+            if (tooFine(g)) {
+                Log.i(TAG, "after " + g.minutes + " min on " + g.preset + ": " + g.fps + " fps, hot " + g.hotPercent
+                        + "% -> Automatic draws at " + Sharpness.MOST + "% for 30 days, the preset stays");
+                prefs().edit().putLong(KEY_COARSER, System.currentTimeMillis()).apply();
+                return;
+            }
+            if (!PerfPreset.autoPicked()) return;
             if (!s.has("presetSource") || !"auto".equals(s.get("presetSource").getAsString())) return;
             boolean high = DeviceClass.get(c) == DeviceClass.HIGH;
             SharedPreferences p = prefs();
             int step = p.getInt(KEY_STEP, LIST);
             long now = System.currentTimeMillis();
-            Game g = Game.of(s);
             int next = next(high, step, g);
             boolean offer = easy(high, DeviceResults.ramGb(c), step, p.getLong(KEY_BACK, 0), now, g);
             Log.i(TAG, "after " + g.minutes + " min on " + g.preset + ": " + g.fps + " fps, slowest " + g.low + ", "
-                    + g.workMs + " ms a frame, hot " + g.hotPercent + "%" + (g.crashed ? ", crashed" : "")
+                    + g.workMs + " ms a frame, hot " + g.hotPercent + "%" + (g.crashed ? ", crashed" : "") + (g.bigger ? ", drawn bigger" : "")
                     + " -> " + preset(high, next) + (next == step ? " (as before)" : "")
                     + (offer ? ", could run Balanced" : ""));
             SharedPreferences.Editor e = p.edit();

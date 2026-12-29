@@ -38,7 +38,8 @@ def load(folder):
 
 
 NAMES = ("app_name", "workshop_menu")   # the same in every language
-SAME = {"da": ("(pd_dg_meta)",)}   # translated, and the words are the English ones: "Downloads over 50 MB"
+# Translated, and the words are the English ones: "Downloads over 50 MB", "Full".
+SAME = {"da": ("(pd_dg_meta)",), "nb": ("(pd_sharp_full)",), "sv": ("(pd_sharp_full)",)}
 
 
 def live(label):

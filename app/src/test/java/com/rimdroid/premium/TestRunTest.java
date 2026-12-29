@@ -1,6 +1,8 @@
 package com.rimdroid.premium;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -24,6 +26,17 @@ public class TestRunTest {
         assertFalse(TestRun.opens(""));
         assertFalse(TestRun.opens("RIMVERSE_TEST_OPEN=10"));
         assertTrue(TestRun.far("RIMVERSE_X=2 RIMVERSE_TEST_FAR=1"));
+        assertEquals(60, TestRun.slides("RIMVERSE_TEST_SLIDES=60 RIMVERSE_X=2"));
+        assertEquals(0, TestRun.slides("RIMVERSE_TEST_SLIDES=x"));
+        assertEquals(0, TestRun.slides(null));
         assertFalse(TestRun.far("RIMVERSE_TEST_OPEN=1"));
+    }
+
+    @Test public void wordsOfAStart() {
+        assertEquals("85", TestRun.word("RIMVERSE_X=2 RIMVERSE_TEST_SIZE=85  RIMVERSE_TEST_PRESET=smooth", "RIMVERSE_TEST_SIZE"));
+        assertEquals("smooth", TestRun.word(" RIMVERSE_TEST_SIZE=85 RIMVERSE_TEST_PRESET=smooth ", "RIMVERSE_TEST_PRESET"));
+        assertEquals("100", TestRun.word("RIMVERSE_TEST_SIZE=85 RIMVERSE_TEST_SIZE=100", "RIMVERSE_TEST_SIZE"));   // the last one wins, as in the environment
+        assertNull(TestRun.word("RIMVERSE_TEST_SIZES=85", "RIMVERSE_TEST_SIZE"));
+        assertNull(TestRun.word(null, "RIMVERSE_TEST_SIZE"));
     }
 }

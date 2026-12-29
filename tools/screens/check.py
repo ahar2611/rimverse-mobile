@@ -23,6 +23,7 @@ PREFS = "shared_prefs/com.rimdroid.PREFS.xml"
 ACTION = "com.rimverse.TEXTFIT"
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/res")
 HOME = "com.rimdroid.premium.PremiumActivity"
+WELCOME = "com.rimdroid.premium.WelcomeActivity"
 # Never reached from here: the bot takes reports and results, the site counts phones that open the app.
 MUST_NOT_RESOLVE = ["rimverse.app", "rimverse-bot.vercel.app"]
 GAME = ["--es", "instance", "RimWorld"]
@@ -38,6 +39,7 @@ PAGES = [
     ("mods", ["--es", "page", "mods"], "PremiumActivity", 4),
     ("store", ["--es", "page", "store"], "PremiumActivity", 4),
     ("settings", ["--es", "page", "settings"], "PremiumActivity", 12),
+    ("sharpness", ["--es", "press", "pd_sharp_title"], "PremiumActivity", 1),   # its row on that page
     ("storage", ["--es", "page", "storage"], "PremiumActivity", 4),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
     ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
@@ -282,6 +284,18 @@ class Check:
         self.say("Steam is out of reach")
         return False
 
+    def wait_for_sheet(self, lang, seconds=20):
+        """Gives a pressed button's sheet time to open. True when the launcher says instead that Steam can't be reached."""
+        end = time.time() + seconds
+        while not self.sheets():
+            if self.says_offline(lang):
+                return True
+            if time.time() > end:
+                return False
+            time.sleep(1)
+        time.sleep(1)   # it counts from its first moment: let it finish opening before the picture
+        return False
+
     def says_offline(self, lang):
         """Whether the launcher says that Steam can't be reached. Then a page without mods is no fault of its own."""
         folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
@@ -334,6 +348,22 @@ class Check:
             self.stop()
             self.online(True)
 
+    def steam_sign_in(self, tag):
+        """The Steam form, "Is this safe?" and the QR code's page. Offline: no code to scan in a public picture."""
+        self.online(False)
+        self.start(WELCOME, "--ez sign_in true")   # WelcomeActivity.EXTRA_SIGN_IN
+        for page, extras in (("sign-in", []), ("sign-in-safe", ["--es", "press", "pd_safe_title"]), ("sign-in-qr", ["--es", "press", "pd_menu_qr"])):
+            label = "%s-%s" % (tag, page)
+            if self.audit(label, extras, "WelcomeActivity", page):
+                time.sleep(3 if extras else 0.5)
+                self.shot(label)
+            if self.sheets():
+                self.sh("input keyevent KEYCODE_BACK")
+                time.sleep(1.5)
+            self.crashes(label)
+        self.stop()
+        self.online(True)
+
     def walk(self, tag, lang):
         self.wait_for_steam()
         self.start()
@@ -341,17 +371,22 @@ class Check:
             label = "%s-%s" % (tag, page)
             if "start" in extras and not self.wide:
                 continue
+            if page == "sharpness" and self.a.name == "small":   # no row: the game fills that screen anyway
+                continue
             sheet = "press" in extras or "ask" in extras
             if self.audit(label, extras, expect, page):
+                offline = False
                 if page in FROM_STEAM or sheet or "start" in extras:   # the texts once more when all of it is there
                     time.sleep(8 if page in FROM_STEAM else 3)
+                    if sheet:   # some open only once Steam has answered
+                        offline = self.wait_for_sheet(lang)
                     self.audit(label, [], expect, page)
                 else:
                     time.sleep(3 if page == "store" else 0.5)
                 if not sheet:
                     self.uncover(label)
                 elif not self.sheets():
-                    if self.says_offline(lang):
+                    if offline or self.says_offline(lang):
                         self.quiet.append(label)
                     else:
                         self.problem(label, "nothing opened")
@@ -365,7 +400,7 @@ class Check:
                         break
                 if self.wide and page == "settings":
                     self.right_side(label)
-            if "ask" in extras or expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
+            if sheet and expect == "PremiumActivity" or expect != "PremiumActivity" and (i + 1 == len(PAGES) or "press" not in PAGES[i + 1][1]):
                 self.back_home()
             self.crashes(label)
 
@@ -392,7 +427,8 @@ class Check:
             self.one_screen(tag, "results-sheet", wait=8)
             self.prefs(pd_played_mods_told=True)
             self.walk(tag, lang)
-            self.one_screen(tag, "add-copy", "com.rimdroid.premium.WelcomeActivity", "--ez %s true" % self.a.add_copy, "WelcomeActivity")
+            self.steam_sign_in(tag)
+            self.one_screen(tag, "add-copy", WELCOME, "--ez %s true" % self.a.add_copy, "WelcomeActivity")
             self.prefs(pd_crash_open_instance="RimWorld", pd_crash_open_at=int(self.sh("date +%s")) * 1000, pd_crash_open_cause="MEMORY")
             self.one_screen(tag, "crash-card", wait=8)
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)

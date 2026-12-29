@@ -98,7 +98,7 @@ public final class ModList {
     }
 
     /** Core and the DLC in the order the game lists them: {folder under Data/, packageId}. */
-    private static final String[][] OFFICIAL_CONTENT = {
+    static final String[][] OFFICIAL_CONTENT = {
         { "Core",     CORE },
         { "Royalty",  "ludeon.rimworld.royalty" },
         { "Ideology", "ludeon.rimworld.ideology" },
@@ -107,12 +107,8 @@ public final class ModList {
         { "Odyssey",  "ludeon.rimworld.odyssey" },
     };
 
-    /**
-     * ModsConfig.xml as the game writes it on its first start: Core and every installed DLC active,
-     * the DLC known. Without one there is nothing to switch mods on in, so a new instance needed an
-     * empty first launch before its mods could be enabled.
-     */
-    public static Document newConfig(File instanceDir) throws Exception {
+    /** What the game switches on by itself on its first start: Core and every installed DLC. */
+    public static List<String> firstOrder(File instanceDir) {
         List<String> official = new ArrayList<>();
         File data = new File(instanceDir, "Data");
         for (String[] entry : OFFICIAL_CONTENT)
@@ -120,6 +116,16 @@ public final class ModList {
         // A valid instance always has Core; keep the config launchable even if its folder uses
         // unusual capitalization that File.isFile() did not match on a case-sensitive filesystem.
         if (!official.contains(CORE)) official.add(0, CORE);
+        return official;
+    }
+
+    /**
+     * ModsConfig.xml as the game writes it on its first start: Core and every installed DLC active,
+     * the DLC known. Without one there is nothing to switch mods on in, so a new instance needed an
+     * empty first launch before its mods could be enabled.
+     */
+    public static Document newConfig(File instanceDir) throws Exception {
+        List<String> official = firstOrder(instanceDir);
 
         Document doc = factory().newDocumentBuilder().newDocument();
         Element root = doc.createElement("ModsConfigData");

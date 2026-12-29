@@ -121,4 +121,29 @@ public class ModImporterTest {
         File none = folder("444444-1", "readme.txt", "x");
         assertFalse(ModImporter.importFolder(none, mods, "444444", null).ok());
     }
+
+    private static String about(String id) { return "<ModMetaData><packageId>" + id + "</packageId></ModMetaData>"; }
+
+    /** A zip added as an expansion: only Ludeon's own goes into Data (64 mods landed there, Dec 28). */
+    @Test public void aModAddedAsAnExpansionGoesIntoMods() throws IOException {
+        File game = tmp.newFolder("inst"), inner = tmp.newFile("inner.zip"), pack = tmp.newFile("pack.zip");
+        zip(inner, "Deep/About/About.xml", about("some.deep"));
+        zip(pack, "All/Royalty/About/About.xml", about("Ludeon.RimWorld.Royalty"), "All/Core/About/About.xml", about("some.mod"));
+        try (java.nio.file.FileSystem fs = java.nio.file.FileSystems.newFileSystem(java.net.URI.create("jar:" + pack.toURI()), new java.util.HashMap<>())) {
+            Files.copy(inner.toPath(), fs.getPath("/Deep.zip"));
+        }
+        ModImporter.Result r = ModImporter.importExpansions(pack, game, "pack");
+        assertTrue(r.errors.toString(), r.errors.isEmpty());
+        assertEquals("[Royalty, Core, Deep]", r.imported.toString());
+        assertEquals("[Core, Deep]", r.toMods.toString());
+        assertTrue(new File(game, "Data/Royalty/About/About.xml").isFile());
+        assertTrue(new File(game, "Mods/Deep/About/About.xml").isFile());
+        assertFalse("a mod called Core never takes the game's place", new File(game, "Data/Core").exists());
+        assertFalse(new File(game, ".rd_import").exists());
+        // Again: the mod's one copy is replaced, under whatever name it lies there.
+        assertTrue(new File(game, "Mods/Core").renameTo(new File(game, "Mods/My core")));
+        r = ModImporter.importExpansions(pack, game, "pack");
+        assertEquals("[Royalty, My core, Deep]", r.updated.toString());
+        assertEquals("[My core, Deep]", r.toMods.toString());
+    }
 }

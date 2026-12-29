@@ -65,6 +65,22 @@ public final class DotnetEngine {
         return r.contains("mali") || r.contains("immortalis") || r.contains("powervr");
     }
 
+    /**
+     * Who compresses the pictures of new mods: the GPU, or the CPU. The engine hands them all to the
+     * GPU at once, in jobs of up to 65,536 blocks (a million points). Qualcomm's driver ends a job after
+     * two seconds and takes the GPU away from the app (kgsl's drawobj_timeout). Most likely that is what
+     * closed the game four times on an OPPO CPH2641 (Adreno 610), always on the first start after the
+     * mods changed: 160 to 240 batches came back empty, then the device was lost (Dec 26 and 27).
+     * So the CPU does it, as it always has on GPUs without BC, and only strong phones use the GPU.
+     * Middling ones are left out as a precaution, none of them has reported it. It needs less memory
+     * too: 63 mods, first start, highest 1,148 instead of 1,256 MB (cloud, Dec 27). What it costs in
+     * time on a phone isn't measured yet. Pictures lost that way don't stay lost: the next start of
+     * the same phone had them compressed.
+     */
+    static boolean gpuCompresses(boolean converted, int phoneClass) {
+        return !converted && phoneClass == com.rimdroid.premium.DeviceClass.HIGH;
+    }
+
     /** The instance holds RimWorld 1.7 (Waylith): RimWorld.dll + its runtimeconfig, no Unity data. */
     public static boolean isWaylith(GameInstance gi) {
         File root = new File(gi.getGamePath());
@@ -152,12 +168,16 @@ public final class DotnetEngine {
         int gameCount = 0;
         long from = android.os.SystemClock.uptimeMillis();
         long apk = apkStamp(context);
+        boolean converted = bcConversion(gi), gpuEncoder = gpuCompresses(converted, com.rimdroid.premium.DeviceClass.get(context));
         CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
-                apk == 0 ? null : "1 " + apk + " bc" + bcConversion(gi), CheckedFiles.DISK);
-        patchGame(game, checked, !bcConversion(gi));
+                apk == 0 ? null : "1 " + apk + " bc" + converted + " gpu" + gpuEncoder, CheckedFiles.DISK);
+        boolean done = patchGame(game, checked, gpuEncoder);
         patchMods(game, checked);
         checked.save();
-        Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms");
+        Boolean on = DotnetPatcher.gpuTextureEncoderOn(game);   // what the file holds, not what was wanted
+        Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms; new mods' pictures: "
+                + (on == null ? "can't tell who compresses them" : "the " + (on ? "GPU" : "CPU") + " compresses them")
+                + (done ? "" : "; not all of it worked, the next start tries again"));
         File[] gameFiles = game.listFiles();
         // Precompiled copies (PrecompiledGame, a test switch): each used only while it matches the
         // file it was compiled from, which the patchers above have just brought up to date.
@@ -191,18 +211,23 @@ public final class DotnetEngine {
         return props;
     }
 
-    /** The game's own assemblies, all of them or none: the steps read each other's files and the .rdorig originals. */
-    static void patchGame(File game, CheckedFiles checked, boolean gpuEncoder) {
+    /**
+     * The game's own assemblies, all of them or none: the steps read each other's files and the .rdorig originals. False if a
+     * step couldn't do its work (no room on the phone, say): nothing is written down then, and the next start tries again.
+     */
+    static boolean patchGame(File game, CheckedFiles checked, boolean gpuEncoder) {
         List<File> files = gameAssemblies(game);
         boolean known = !files.isEmpty();
         for (File f : files) known &= checked.known(f);
-        if (known) return;
-        retargetX64Assemblies(game);
-        DotnetPatcher.patchPlatformChecks(game);
-        DotnetPatcher.gpuTextureEncoder(game, gpuEncoder);
-        DotnetPatcher.laxGameAssembly(game);
-        DotnetPatcher.grantGameHelper(game);
-        for (File f : gameAssemblies(game)) checked.done(f);   // listed again: an original may have been set aside
+        if (known) return true;
+        boolean all = DotnetPatcher.mend(game);
+        all &= retargetX64Assemblies(game);
+        all &= DotnetPatcher.patchPlatformChecks(game);
+        all &= DotnetPatcher.gpuTextureEncoder(game, gpuEncoder);
+        all &= DotnetPatcher.laxGameAssembly(game);
+        all &= DotnetPatcher.grantGameHelper(game);
+        if (all) for (File f : gameAssemblies(game)) checked.done(f);   // listed again: an original may have been set aside
+        return all;
     }
 
     private static List<File> gameAssemblies(File game) {
@@ -222,35 +247,36 @@ public final class DotnetEngine {
      * Their IL is the same on any CPU, so the machine field is set to ARM64, in place, the original
      * kept as .rdorig. Assemblies with precompiled native code (ReadyToRun) are never touched.
      */
-    static void retargetX64Assemblies(File game) {
+    static boolean retargetX64Assemblies(File game) {
+        boolean all = true;
         File[] files = game.listFiles();
-        if (files == null) return;
+        if (files == null) return true;
         for (File f : files) {
             if (!f.getName().endsWith(".dll") || !f.isFile()) continue;
-            retargetX64(f, true);
+            all &= retargetX64(f, true);
         }
+        return all;
     }
 
     private static final int AMD64 = 0x8664, ARM64 = 0xAA64;
 
     /** An IL-only PE32+ assembly marked for the other processor (a few mods are built on ARM computers) gets this one's mark (same length, header only). */
-    private static void retargetX64(File f, boolean backup) {
+    private static boolean retargetX64(File f, boolean backup) {
         try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw")) {
-            if (raf.length() < 512) return;
+            if (raf.length() < 512) return true;
             byte[] head = new byte[4096];
             raf.readFully(head, 0, (int) Math.min(head.length, raf.length()));
             int machine = machine(head, X64 ? ARM64 : AMD64);
-            if (machine < 0) return;
-            if (backup) {
-                File orig = new File(f.getPath() + ".rdorig");
-                if (!orig.exists()) java.nio.file.Files.copy(f.toPath(), orig.toPath());
-            }
+            if (machine < 0) return true;
+            if (backup) DotnetPatcher.keepOriginal(f);
             raf.seek(machine);
             int here = X64 ? AMD64 : ARM64;
             raf.write(new byte[] { (byte) here, (byte) (here >> 8) });
             Log.i(TAG, "retargeted " + f.getPath() + (X64 ? " arm64 -> x64" : " x64 -> arm64") + " (IL only)");
+            return true;
         } catch (IOException e) {
             Log.w(TAG, "cannot retarget " + f.getName() + ": " + e);
+            return false;
         }
     }
 
@@ -329,6 +355,8 @@ public final class DotnetEngine {
      *   UTF-16 in the #US heap) MonoMod takes its Linux platform. On 1.6 box64 hid the file.</li>
      * <li>Static readonly fields of the mods' own assemblies become writable by reflection, as the
      *   game's runtime allows (DotnetPatcher.laxMetadata; Harmony and MonoMod are left alone).</li>
+     * <li>Concord, a patching library other mods need, gets the backend that works here
+     *   ({@link #concordBackend}).</li>
      * </ul>
      */
     static void patchMods(File game, CheckedFiles checked) {
@@ -349,9 +377,10 @@ public final class DotnetEngine {
         for (File f : work) pool.execute(() -> {
             try {
                 String n = f.getName();
+                boolean monoMod = n.equals("0Harmony.dll") || n.startsWith("MonoMod") || n.equals(CONCORD_MONOMOD) || n.equals(CONCORD_WAYLITH) && concordBackend(f);
                 retargetX64(f, false);
                 allow64Bit(f);
-                boolean read = n.equals("0Harmony.dll") || n.startsWith("MonoMod") ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
+                boolean read = monoMod ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
                 resealLunar(f, mods);
                 if (!read) return;   // couldn't be read or written: try again next time
                 checked.done(f);
@@ -367,6 +396,27 @@ public final class DotnetEngine {
             Thread.currentThread().interrupt();
         }
         Log.i(TAG, "mods: " + all.size() + " assemblies, " + work.size() + " new or changed");
+    }
+
+    private static final String CONCORD_WAYLITH = "Concord.Waylith.dll", CONCORD_MONOMOD = "Concord.MonoMod.dll";
+
+    /**
+     * Concord (3758333473; Interstellar Framework and RimLogging patch the game through it) brings one backend per game
+     * version. The one for 1.7 rewrites methods with the game's own .NET, which a phone doesn't have: it said "no backend
+     * installed", and the mods that need it stopped with "Error while instantiating a mod". The one for 1.6 does the same
+     * work with MonoMod, as Harmony does, and Concord takes either: it loads the first Concord.*.dll of its folder and only
+     * asks whether it was built with the same Concord. So the 1.6 one's bytes go into the 1.7 one's file (2026-12-29).
+     *
+     * @return true when the file holds the MonoMod backend now
+     */
+    static boolean concordBackend(File waylith) throws IOException {
+        File version = waylith.getParentFile() == null ? null : waylith.getParentFile().getParentFile();   // <mod>/1.7/Backend/
+        if (version == null || version.getParentFile() == null) return false;
+        File monoMod = new File(version.getParentFile(), "1.6/Backend/" + CONCORD_MONOMOD);
+        if (!DotnetPatcher.whole(monoMod)) return false;   // another Concord than the one known here: left as it came
+        DotnetPatcher.put(waylith, java.nio.file.Files.readAllBytes(monoMod.toPath()), false);
+        Log.i(TAG, "Concord patches with MonoMod here: " + waylith.getPath());
+        return true;
     }
 
     /** Folders of a mod with nothing but pictures, sounds and texts: most of its files. */
@@ -449,7 +499,7 @@ public final class DotnetEngine {
                 i += BUILD_PROP.length - 1;
             }
             if (n == 0) return true;
-            java.nio.file.Files.write(f.toPath(), b);
+            DotnetPatcher.put(f, b, false);
             Log.i(TAG, "MonoMod in " + f.getPath() + " now sees Linux (" + n + ")");
             return true;
         } catch (IOException e) {

@@ -630,6 +630,9 @@
     <string name="pd_sync_ask_steam">Steam 클라우드가 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
     <string name="pd_sync_ask_gog">GOG 클라우드 저장이 PC와 이 휴대폰의 저장 파일을 똑같이 유지해요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
     <string name="pd_sync_ask_yes">동기화</string>
+    <string name="pd_sync_now">지금 동기화</string>
+    <string name="pd_sync_running">동기화 중…</string>
+    <string name="pd_sync_meta">PC와 이 휴대폰의 저장 파일이 똑같이 유지돼요. 같은 저장 파일이 양쪽에서 바뀌었으면 오래된 쪽은 백업으로 가요.</string>
     <string name="pd_cloud_gog_pulling">GOG에서 최신 저장 파일을 가져오는 중…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">저장 파일 %d개를 Steam 클라우드로 보냈어요</item>
@@ -672,6 +675,11 @@
     <string name="pd_mf_order">모드 순서가 달라요</string>
     <string name="pd_mf_title">%1$s은(는) 다른 모드를 썼어요</string>
     <string name="pd_mf_meta">고치고 플레이는 켜질 모드만 바꿔요. 아무것도 삭제하지 않아요.</string>
+    <string name="pd_mf_meta_get">고치고 플레이는 없는 모드를 다운로드하고, 이 저장에서 쓴 모드를 켠 다음 열어요. 아무것도 삭제하지 않아요.</string>
+    <string name="pd_mf_getting">없는 모드를 받는 중이에요. 다 받으면 정착지가 저절로 열려요.</string>
+    <string name="pd_mf_left_title">아직 없는 모드가 있어요</string>
+    <string name="pd_mf_left_meta">받지 못함: %1$s. 이 모드 없이 플레이하면 모드가 추가한 것들이 정착지에서 사라져요.</string>
+    <string name="pd_mf_play_without">없이 플레이</string>
     <string name="pd_mf_missing_h">없음 · %1$d</string>
     <string name="pd_mf_extra_h">이 저장 파일에 없음 · %1$d</string>
     <string name="pd_mf_order_h">순서</string>
@@ -1008,6 +1016,12 @@
     <string name="pd_perf_by_system">%1$s, %2$s이(가) 설정함</string>
     <string name="pd_perf_by_system_tap">지금은 %1$s이(가) 이걸 골라요. 여기서 고르려면 그쪽에서 Rimverse를 표준으로 바꾸세요.</string>
     <string name="pd_perf_next_game">다음 플레이부터 적용돼요</string>
+    <string name="pd_sharp_title">선명도</string>
+    <string name="pd_sharp_meta">화면이 얼마나 세밀한지 정해요. 다음 시작부터 적용돼요</string>
+    <string name="pd_sharp_about">더 선명한 화면은 더 좋은 휴대폰이 필요하고 배터리를 더 써요.</string>
+    <string name="pd_sharp_auto">자동</string>
+    <string name="pd_sharp_more">더 선명하게</string>
+    <string name="pd_sharp_full">최대</string>
     <string name="pd_dev_fps">프레임 상한</string>
     <string name="pd_dev_fps_preset">프리셋 따르기</string>
     <string name="pd_set_game">게임</string>
@@ -1060,6 +1074,17 @@
     <string name="pd_w_meta">로그인해서 게임, 확장팩, 저장 파일을 가져오세요.</string>
     <string name="pd_w_scan_title">Steam으로 스캔</string>
     <string name="pd_w_scan_meta">다른 기기의 Steam 앱에서</string>
+    <string name="pd_w_scan_how">다른 기기에서 Steam 앱을 열고 방패를 탭한 다음 이 코드를 스캔하세요.</string>
+    <string name="pd_w_safe">비밀번호는 Steam으로 바로 전송되고 절대 저장되지 않아요.</string>
+    <string name="pd_safe_title">안전한가요?</string>
+    <string name="pd_safe_pass_title">비밀번호는 절대 저장되지 않아요</string>
+    <string name="pd_safe_pass">암호화되어 Steam으로 바로 전송돼요. 다른 누구도 받지 않아요.</string>
+    <string name="pd_safe_kept_title">이 휴대폰에 남는 것</string>
+    <string name="pd_safe_kept">Steam 계정 이름과 Steam의 로그인 토큰이에요. 토큰은 암호화되어 있어요. 로그아웃하면 둘 다 삭제돼요.</string>
+    <string name="pd_safe_code_title">누구나 확인할 수 있어요</string>
+    <string name="pd_safe_code">이 로그인 화면의 소스 코드는 GitHub에 공개되어 있어요.</string>
+    <string name="pd_safe_scan">이 버전의 바이러스 검사</string>
+    <string name="pd_safe_source">소스 코드</string>
     <string name="pd_w_continue">Steam으로 계속</string>
     <string name="pd_w_other">다른 로그인 방법</string>
     <string name="pd_w_account">Steam 계정 이름</string>
@@ -1164,7 +1189,7 @@
     <string name="pd_s_workshop">Steam 창작마당</string>
     <string name="pd_s_workshop_meta">플레이어가 만든 수천 개의 모드. 마음에 드는 것을 고르면 게임에 추가되고, 켜지고, 정렬돼요.</string>
     <string name="pd_s_browse">창작마당 둘러보기</string>
-    <string name="pd_s_no_browser">Steam을 열 브라우저가 없어요</string>
+    <string name="pd_s_no_browser">이 휴대폰에는 브라우저가 없어요</string>
     <string name="pd_back">뒤로</string>
     <string name="pd_wb_title">창작마당</string>
     <string name="pd_wb_browse">둘러보기</string>
@@ -1226,7 +1251,6 @@
     <string name="pd_wb_phone_any">전체</string>
     <string name="pd_wb_phone_works">휴대폰에서 작동</string>
     <string name="pd_wb_phone_untested">아직 테스트 안 됨</string>
-    <string name="pd_wb_phone_no_broken">작동 안 하는 것 숨기기</string>
     <string name="pd_wb_hide_mine">내가 가진 모드 숨기기</string>
     <string name="pd_wb_reset">초기화</string>
     <string name="pd_wb_apply">결과 보기</string>
@@ -1427,7 +1451,6 @@
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>
     <string name="pd_page_broke">이 페이지를 열지 못했어요</string>
     <string name="pd_page_broke_meta">앱의 나머지 부분은 그대로 쓸 수 있어요.</string>
-    <string name="pd_set_phone_votes">모드에 대한 휴대폰 평가</string>
     <string name="pd_set_app_shortcuts">앱 아이콘 바로가기</string>
     <string name="pd_sc_continue">이어하기</string>
     <string name="pd_sc_continue_long">%1$s 이어하기</string>
@@ -1449,11 +1472,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">모드 %1$d개를 추가하고 켰어요</item>
     </plurals>
-    <string name="pd_votes_works">휴대폰에서 작동 · %1$d</string>
     <string name="pd_votes_works_checked">휴대폰에서 작동</string>
     <string name="pd_votes_updated_since">테스트 후 업데이트됨</string>
-    <string name="pd_votes_slow">휴대폰에서 느림</string>
-    <string name="pd_votes_broken">휴대폰에서 작동 안 함</string>
+    <string name="pd_lw_tell">내 휴대폰에서 이상하게 보여요</string>
+    <string name="pd_lw_back">실행 취소: 이상하게 보여요</string>
+    <string name="pd_lw_thanks">고마워요! 이 모드를 확인해 볼게요.</string>
+    <string name="pd_lw_taken_back">취소했어요.</string>
     <string name="pd_rp_title">문제 신고</string>
     <string name="pd_rp_what">무슨 일이 있었나요?</string>
     <string name="pd_rp_steps">어떻게 하면 생기나요? (선택)</string>

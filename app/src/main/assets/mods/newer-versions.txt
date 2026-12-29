@@ -97,6 +97,7 @@ game	1.7
 912614899	2475036593	Xnayah (Continued)
 914671373	2169310348	[SS] Raiders Can Swim (Continued)
 926698084	2264108215	[XND] Visible Pants
+927155256	3852840657	Simple sidearms（1.7 Continue）
 928368180	2558928324	[FSF] Lightweight Building Polymer (Continued)
 930647567	2617737401	Moritz's LegendaryWeapons (Continued)
 931731069	2400783142	Simple Slingshot (Continued)
@@ -1262,8 +1263,6 @@ game	1.7
 2959546951	3796570642	Bill Doors' Display Shelves (Continued)
 2959623724	3312021019	Archotech Weaponry (Continued)
 2961564012	3695478922	[1.6/1.7] Math! (Forked)
-2961604864	3732609991	UH-144 Falcon
-2962349407	3730932636	D77H-TCI Pelican
 2962532140	3685283474	Cleansweeper & Paramedic Retexture: Wall-E and Eve [Forked]
 2963595062	3337102401	Borderlands: The Rim (Continued)
 2965398269	3538728067	Impact Weaponry - Reloaded
@@ -1492,7 +1491,7 @@ game	1.7
 3526191615	1211661009	Job Splitter
 3526748256	2157495459	Undraft After Tucking
 3526906079	3852693103	SimpleStairs 1.7
-3530446424	3858574362	Trains of the Rim 1.7
+3530446424	3858574362	Trains of the Rim 1.7 + IsoRim
 3530803039	3534169351	Use Bedrolls - Continued
 3532072446	3241731953	RaiderInfo - Forked
 3532261956	3761878387	Local's CE Guns

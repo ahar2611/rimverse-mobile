@@ -2,10 +2,14 @@ package com.rimdroid.game;
 
 import android.util.Log;
 
+import java.io.DataInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,7 +54,79 @@ final class DotnetPatcher {
 
     private DotnetPatcher() {}
 
-    static void patchPlatformChecks(File gameDir) {
+    // The game's files are changed whole or not at all: a full disk or the end of the app must not leave half a file
+    // behind, which the game couldn't start with. And each step says whether it worked, so that a start that couldn't
+    // finish is tried again and not written down as done (CheckedFiles).
+
+    private static File original(File f) { return new File(f.getPath() + ".rdorig"); }
+
+    /** Sets the file aside as it came, once. Half a copy, from a start that ended while it was made, doesn't count. */
+    static void keepOriginal(File f) throws IOException {
+        File orig = original(f);
+        if (!whole(orig)) put(orig, Files.readAllBytes(f.toPath()));
+    }
+
+    /** The changed bytes in the file's place, its original kept. */
+    private static void change(File f, byte[] b) throws IOException {
+        keepOriginal(f);
+        put(f, b);
+    }
+
+    private static void put(File f, byte[] b) throws IOException { put(f, b, true); }
+
+    /** @param sync on the disk before it takes the file's place, for a phone that loses its power right then */
+    static void put(File f, byte[] b, boolean sync) throws IOException {
+        File tmp = new File(f.getPath() + ".rdtmp");
+        try {
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(b);
+                if (sync) out.getFD().sync();
+            }
+            Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            tmp.delete();   // still there only if that didn't work
+        }
+    }
+
+    /** An assembly that is all there: its last section ends within the file. */
+    static boolean whole(File f) {
+        if (f.length() < 512) return false;
+        try (DataInputStream in = new DataInputStream(new FileInputStream(f))) {
+            byte[] b = new byte[(int) Math.min(4096, f.length())];
+            in.readFully(b);
+            if (b[0] != 'M' || b[1] != 'Z') return false;
+            int pe = le32(b, 0x3c), sections = le32(b, pe + 6) & 0xffff, at = pe + 24 + (le32(b, pe + 20) & 0xffff);
+            for (int i = 0; i < sections; i++, at += 40)
+                if ((long) le32(b, at + 16) + le32(b, at + 20) > f.length()) return false;
+            return sections > 0;
+        } catch (IOException | IndexOutOfBoundsException e) {
+            return false;
+        }
+    }
+
+    private static int le32(byte[] b, int o) {
+        return (b[o] & 0xff) | (b[o + 1] & 0xff) << 8 | (b[o + 2] & 0xff) << 16 | (b[o + 3] & 0xff) << 24;
+    }
+
+    /** Half a file left behind by an older version of the app starts over from its original. False if that didn't work. */
+    static boolean mend(File gameDir) {
+        boolean all = true;
+        File[] files = gameDir.listFiles();
+        if (files != null) for (File f : files) {
+            if (!f.getName().endsWith(".dll") || whole(f) || !whole(original(f))) continue;
+            try {
+                put(f, Files.readAllBytes(original(f).toPath()));
+                Log.w(TAG, f.getName() + " was only half there, taken from the original again");
+            } catch (IOException e) {
+                Log.w(TAG, "cannot mend " + f.getName() + ": " + e);
+                all = false;
+            }
+        }
+        return all;
+    }
+
+    static boolean patchPlatformChecks(File gameDir) {
+        boolean all = true;
         for (String name : ASSEMBLIES) {
             File f = new File(gameDir, name);
             if (!f.isFile()) continue;
@@ -58,14 +134,14 @@ final class DotnetPatcher {
                 byte[] b = Files.readAllBytes(f.toPath());
                 int patched = patch(b);
                 if (patched == 0) continue;
-                File orig = new File(f.getPath() + ".rdorig");
-                if (!orig.exists()) Files.copy(f.toPath(), orig.toPath());
-                Files.write(f.toPath(), b);
+                change(f, b);
                 Log.i(TAG, name + ": " + patched + " call site(s) patched for Android");
             } catch (Exception e) {
                 Log.w(TAG, "cannot patch platform checks in " + name + ": " + e);
+                all = false;
             }
         }
+        return all;
     }
 
     /** Patches {@code b} in place; returns how many call sites changed. */
@@ -177,32 +253,57 @@ final class DotnetPatcher {
      * the CPU, an in-place compression leaves the texture uncompressed). On again, the first bytes come
      * back from Waylith.dll.rdorig (the platform patches leave these methods alone, so the bytes there
      * are the originals).
+     * Off with BC too unless the phone is a strong one, see {@link DotnetEngine#gpuCompresses}.
      */
-    static void gpuTextureEncoder(File gameDir, boolean on) {
-        File f = new File(gameDir, "Waylith.dll"), orig = new File(gameDir, "Waylith.dll.rdorig");
-        if (!f.isFile()) return;
+    static boolean gpuTextureEncoder(File gameDir, boolean on) {
+        File f = new File(gameDir, "Waylith.dll"), orig = original(f);
+        if (!f.isFile()) return true;
         try {
             byte[] b = Files.readAllBytes(f.toPath());
             byte[] o = orig.isFile() ? Files.readAllBytes(orig.toPath()) : null;
             Meta m = new Meta(b);
             int changed = 0;
-            String[] methods = { "get_IsConfigured", "get_CanEncodeBc7Fast", "EncodeLocked" };
-            byte[][] off = { { 0x16, 0x2a }, { 0x16, 0x2a }, { 0x14, 0x2a } };   // ldc.i4.0 / ldnull; ret
-            for (int i = 0; i < methods.length; i++) {
-                int code = m.methodCode("Waylith.Rendering", "TextureBlockEncoder", methods[i]);
-                if (code < 0) { Log.w(TAG, "Waylith.dll: TextureBlockEncoder." + methods[i] + " not found"); continue; }
-                byte[] want = on ? (o != null && o.length == b.length ? new byte[] { o[code], o[code + 1] } : null) : off[i];
-                if (want == null || (b[code] == want[0] && b[code + 1] == want[1])) continue;
+            boolean all = true;
+            for (int i = 0; i < ENCODER.length; i++) {
+                int code = m.methodCode("Waylith.Rendering", "TextureBlockEncoder", ENCODER[i]);
+                if (code < 0) { Log.w(TAG, "Waylith.dll: TextureBlockEncoder." + ENCODER[i] + " not found"); continue; }
+                if (starts(b, code, ENCODER_OFF[i]) != on) continue;   // as it should be
+                byte[] want = ENCODER_OFF[i];
+                if (on) {
+                    if (o == null || o.length != b.length || starts(o, code, want)) {
+                        Log.w(TAG, "Waylith.dll: no original to switch TextureBlockEncoder." + ENCODER[i] + " on again");
+                        all = false;
+                        continue;
+                    }
+                    want = new byte[] { o[code], o[code + 1] };
+                }
                 b[code] = want[0];
                 b[code + 1] = want[1];
                 changed++;
             }
-            if (changed == 0) return;
-            if (!orig.exists()) Files.copy(f.toPath(), orig.toPath());
-            Files.write(f.toPath(), b);
+            if (changed == 0) return all;
+            change(f, b);
             Log.i(TAG, "Waylith.dll: GPU texture encoder " + (on ? "back on" : "off (textures encoded on the CPU)"));
+            return all;
         } catch (Exception e) {
             Log.w(TAG, "cannot switch the GPU texture encoder in Waylith.dll: " + e);
+            return false;
+        }
+    }
+
+    private static final String[] ENCODER = { "get_IsConfigured", "get_CanEncodeBc7Fast", "EncodeLocked" };
+    private static final byte[][] ENCODER_OFF = { { 0x16, 0x2a }, { 0x16, 0x2a }, { 0x14, 0x2a } };   // ldc.i4.0 / ldnull; ret
+
+    private static boolean starts(byte[] b, int at, byte[] with) { return b[at] == with[0] && b[at + 1] == with[1]; }
+
+    /** Whether the GPU's texture encoder is on in the file as it is now; null if it can't be told. */
+    static Boolean gpuTextureEncoderOn(File gameDir) {
+        try {
+            byte[] b = Files.readAllBytes(new File(gameDir, "Waylith.dll").toPath());
+            int code = new Meta(b).methodCode("Waylith.Rendering", "TextureBlockEncoder", ENCODER[0]);
+            return code < 0 ? null : (Boolean) !starts(b, code, ENCODER_OFF[0]);
+        } catch (IOException | RuntimeException e) {
+            return null;
         }
     }
 
@@ -216,22 +317,23 @@ final class DotnetPatcher {
      * that look them up as non-public (VEF's Mod Settings Framework: GetNestedType(NonPublic) found
      * nothing), and a rebuild drops it.
      */
-    static void laxGameAssembly(File gameDir) {
+    static boolean laxGameAssembly(File gameDir) {
         File f = new File(gameDir, GAME_ASSEMBLY);
-        if (!f.isFile()) return;
+        if (!f.isFile()) return true;
         try {
-            File orig = new File(f.getPath() + ".rdorig");
+            File orig = original(f);
             byte[] current = Files.readAllBytes(f.toPath());
-            byte[] b = orig.isFile() ? Files.readAllBytes(orig.toPath()) : current.clone();
+            byte[] b = whole(orig) ? Files.readAllBytes(orig.toPath()) : current.clone();
             DotnetEngine.retargetX64(b);   // as retargetX64Assemblies left the file, if it had to
             int flags = laxMetadata(b), loops = skipFailedModAssemblies(b);
-            if (java.util.Arrays.equals(b, current)) return;
-            if (!orig.exists()) Files.copy(f.toPath(), orig.toPath());
-            Files.write(f.toPath(), b);
+            if (java.util.Arrays.equals(b, current)) return true;
+            change(f, b);
             Log.i(TAG, GAME_ASSEMBLY + " rebuilt from the original: " + flags + " static readonly fields made writable, "
                     + loops + " mod assembly loop(s) made to go past a failed file");
+            return true;
         } catch (Exception e) {
             Log.w(TAG, "cannot relax " + GAME_ASSEMBLY + ": " + e);
+            return false;
         }
     }
 
@@ -241,18 +343,18 @@ final class DotnetPatcher {
      * runtime lets pass: here asking that assembly for its types threw, and so did every mod that asks all loaded
      * assemblies for theirs. Melee Animation never patched the melee attacks that way (cloud game, 2026-12-24).
      */
-    static void grantGameHelper(File gameDir) {
+    static boolean grantGameHelper(File gameDir) {
         File f = new File(gameDir, "RimWorldWaylith.PrepatcherCompat.dll");
-        if (!f.isFile()) return;   // an older game build
+        if (!f.isFile()) return true;   // an older game build
         try {
             byte[] granted = AccessChecks.grant(Files.readAllBytes(f.toPath()));
-            if (granted == null) return;   // has it already
-            File orig = new File(f.getPath() + ".rdorig");
-            if (!orig.exists()) Files.copy(f.toPath(), orig.toPath());
-            Files.write(f.toPath(), granted);
+            if (granted == null) return true;   // has it already
+            change(f, granted);
             Log.i(TAG, f.getName() + ": its types can be listed");
+            return true;
         } catch (Exception e) {
             Log.w(TAG, "cannot patch " + f.getName() + ": " + e);
+            return false;
         }
     }
 
@@ -278,7 +380,7 @@ final class DotnetPatcher {
             byte[] mono = AccessChecks.monoCompat(granted != null ? granted : b);
             if (mono != null) granted = mono;
             if (linux > 0 || changed > 0 || granted != null) {
-                Files.write(f.toPath(), granted != null ? granted : b);
+                put(f, granted != null ? granted : b, false);   // there can be hundreds of them
                 Log.i(TAG, f.getPath() + ": " + changed + " static readonly fields made writable"
                         + (linux > 0 ? "; " + linux + " Linux check(s) answered yes" : "")
                         + (granted != null ? "; may reach the game's private members" : "")

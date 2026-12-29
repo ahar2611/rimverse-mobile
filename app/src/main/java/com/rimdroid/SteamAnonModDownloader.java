@@ -197,10 +197,11 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
         return ids;
     }
 
-    private SteamClient steamClient;
+    private volatile SteamClient steamClient;
     private CallbackManager manager;
     private SteamUser steamUser;
     private volatile boolean running;
+    private volatile boolean cancelled;     // also before run() got to its connection
     private volatile boolean started;       // anonymous logon succeeded → real work began
     private int connectAttempts = 0;
     private static final int MAX_CONNECT_ATTEMPTS = 5;
@@ -235,11 +236,12 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     /** {@link Cancellable}: stop the running download — break the chunk loop + its blocking I/O. */
     @Override
     public void cancel() {
+        cancelled = true;
         running = false;                     // chunk/file loops check this and bail
         Thread w = workerThread;
         if (w != null) w.interrupt();        // break the chunk .get() / Deferred wait
         stopPools();
-        try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+        SteamClients.hangUp(steamClient);    // called from a button: never wait here
         done("Download cancelled.");
     }
 
@@ -253,7 +255,11 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = SteamClients.create();
+            running = true;
+            if (cancelled) { running = false; return; }
+            progress("Connecting to Steam (anonymous)...");
+            steamClient = SteamClients.connect(() -> !cancelled);
+            if (steamClient == null) { running = false; return; }   // stopped meanwhile
             // OkHttp's own limit is 5 at a time per server, and all chunks come from one: without this
             // three of the PARALLEL_CHUNKS would only ever wait.
             steamClient.getConfiguration().getHttpClient().dispatcher().setMaxRequestsPerHost(PARALLEL_CHUNKS);
@@ -262,9 +268,6 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             manager.subscribe(ConnectedCallback.class, this::onConnected);
             manager.subscribe(DisconnectedCallback.class, this::onDisconnected);
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
-            running = true;
-            progress("Connecting to Steam (anonymous)...");
-            steamClient.connect();
             while (running) manager.runWaitCallbacks(1000L);
             Log.i(TAG, "Anon downloader loop ended");
             // Safety net: if the loop ended without any terminal result (e.g. Steam dropped the
@@ -279,6 +282,9 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                 Log.i(TAG, "Callback loop stopped: " + t);
                 if (!doneEmitted) done("Stopped.");
             }
+        } finally {
+            // A cancel() in the moment the connection was handed over had nothing to hang up on yet.
+            if (cancelled) SteamClients.hangUp(steamClient);
         }
     }
 

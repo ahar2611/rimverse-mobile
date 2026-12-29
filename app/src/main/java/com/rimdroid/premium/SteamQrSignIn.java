@@ -34,7 +34,7 @@ public final class SteamQrSignIn implements Runnable {
     private volatile boolean running;
     private volatile boolean cancelled;
     private volatile boolean finished;
-    private SteamClient client;
+    private volatile SteamClient client;
     private Thread thread;
 
     public SteamQrSignIn(Listener listener) {
@@ -49,22 +49,22 @@ public final class SteamQrSignIn implements Runnable {
     public void cancel() {
         cancelled = true;
         running = false;
-        try { if (client != null) client.disconnect(); } catch (Throwable ignored) { }
+        com.rimdroid.SteamClients.hangUp(client);
     }
 
     @Override
     public void run() {
         try {
-            client = com.rimdroid.SteamClients.create();
+            running = true;
+            client = com.rimdroid.SteamClients.connect(() -> !cancelled);
+            if (client == null) return;   // cancelled meanwhile
             CallbackManager manager = new CallbackManager(client);
             manager.subscribe(ConnectedCallback.class, cb -> onConnected());
             manager.subscribe(DisconnectedCallback.class, cb -> {
                 running = false;
                 if (!finished && !cancelled) fail(new IllegalStateException("Disconnected from Steam"));
             });
-            running = true;
-            client.connect();
-            while (running) manager.runWaitCallbacks(1000L);
+            while (running && !cancelled) manager.runWaitCallbacks(1000L);
         } catch (Throwable t) {
             if (!cancelled) fail(t);
         } finally {

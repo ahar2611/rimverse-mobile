@@ -122,6 +122,7 @@ final class SetupReport {
 
     /** A step of the first setup opened. Not for a second copy, or expansions added to a game. */
     static synchronized void enter(Context c, String source, String step) {
+        SetupCount.step(c, step);
         if (!DeviceResults.switchedOn()) return;
         long now = System.currentTimeMillis();
         if (run == null) {
@@ -139,6 +140,7 @@ final class SetupReport {
     }
 
     static synchronized void done(Context c) {
+        SetupCount.step(c, SetupCount.FINISH);
         if (run == null) return;
         JsonObject e = run.done(System.currentTimeMillis());
         run = null;

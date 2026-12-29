@@ -18,6 +18,7 @@
 #include <unistd.h>
 
 #include "../memfile/rd_memfile.h"
+#include "clrwatch.h"
 
 #define TAG "RimDroid/clr"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -90,7 +91,14 @@ static char** to_cstrings(JNIEnv* env, jobjectArray arr, int* count) {
     return out;
 }
 
-static void exit_now(void) { _exit(0); }
+// The code the game ends with, 0 unless .NET says otherwise: an exit handler isn't told which code exit() got.
+static atomic_int g_exit_code;
+
+static void exit_now(void) { _exit(atomic_load(&g_exit_code)); }
+
+// StartupHook, as the runtime shuts down. A game that caught its own crash ends with 1: without this it
+// looked like Quit, so there was no crash card and nobody heard of it.
+__attribute__((visibility("default"))) void rd_clr_set_exit_code(int code) { atomic_store(&g_exit_code, code); }
 
 // The game could not start at all. Going back to the app left the player with a black screen and nobody with
 // a report, so the process ends as a crash: the launcher then shows its crash card, and the message stands in
@@ -112,6 +120,7 @@ static jmethodID g_waylith_ready_method;
 static jmethodID g_haptic_method;
 static jmethodID g_share_method;
 static jmethodID g_load_failed_method;
+static jmethodID g_ui_fault_method;
 
 // ---- C# mod <-> ClrActivity bridge (haptics, back, background autosave, radial hold) ----
 static pthread_mutex_t g_bridge_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -145,7 +154,8 @@ static uint64_t g_saves_begun = 0;   // saves the mod said it begins (rd_clr_set
 // 13 = rd_clr_get_ringer_mode (A8 Hush on silent: the phone's ringer mode).
 // (No number: rd_clr_set_screen_tag, X9 stutters by screen, rd_clr_set_game_state, what was going on
 // before a crash, rd_clr_get_finger_way, which way a drag goes, rd_clr_set_colony_load, how much there is
-// to work out in a colony, and rd_clr_get_input_devices, what is attached; the mod finds them by their symbols.)
+// to work out in a colony, rd_clr_get_input_devices, what is attached, and rd_clr_set_ui_fault, a screen that could
+// not be drawn; the mod finds them by their symbols.)
 // The mod reports its own with rd_clr_set_mod_bridge_version; each side uses only what both know.
 #define APP_BRIDGE_VERSION 13
 static int g_mod_bridge_version = 1;
@@ -222,6 +232,9 @@ static void cache_activity_refs(JNIEnv* env, jclass clazz) {
         if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
         if (!g_load_failed_method)
             g_load_failed_method = (*env)->GetStaticMethodID(env, g_activity_class, "onLoadFailed", "(Ljava/lang/String;)V");
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        if (!g_ui_fault_method)
+            g_ui_fault_method = (*env)->GetStaticMethodID(env, g_activity_class, "onUiFault", "(Ljava/lang/String;)V");
         if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     }
 }
@@ -490,21 +503,26 @@ __attribute__((visibility("default"))) int rd_clr_get_cover(void) {
     return v;
 }
 
+// The mod's name for a screen without anything else in it: at most 64 of [A-Za-z0-9._:-]. Its length, 0 = none.
+static int copy_tag(const char* tag, char out[SCREEN_TAG_MAX + 1]) {
+    int n = 0;
+    for (const char* p = tag; p && *p && n < SCREEN_TAG_MAX; p++) {
+        char ch = *p;
+        int ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
+                 || ch == '.' || ch == '_' || ch == ':' || ch == '-';
+        if (ok) out[n++] = ch;
+    }
+    out[n] = 0;
+    return n;
+}
+
 // X9: the screen the player is on now, as a coarse tag with nothing personal in it (map, world, research,
 // trade, caravan, menu, newcolony, loading, window:<WindowClass>, mod:<packageId>). The mod calls it only
 // when the tag changes and finds it by its symbol (a missing one = an older app), so it has no bridge
 // number. The pointer is the mod's for the call only: keep a copy, at most 64 of [A-Za-z0-9._:-].
 __attribute__((visibility("default"))) void rd_clr_set_screen_tag(const char* tag) {
-    if (!tag) return;
     char buf[SCREEN_TAG_MAX + 1];
-    int n = 0;
-    for (const char* p = tag; *p && n < SCREEN_TAG_MAX; p++) {
-        char ch = *p;
-        int ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
-                 || ch == '.' || ch == '_' || ch == ':' || ch == '-';
-        if (ok) buf[n++] = ch;
-    }
-    buf[n] = 0;
+    int n = copy_tag(tag, buf);
     if (n == 0) return;
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -519,6 +537,21 @@ __attribute__((visibility("default"))) void rd_clr_set_screen_tag(const char* ta
     }
     pthread_mutex_unlock(&g_bridge_lock);
     if (!same) LOGI("screen: %s", buf);
+}
+
+// D22: the game's own UI could not be drawn (a black screen), "screen" is the tag of the one it happened on. The mod
+// calls it once per screen and game, from any thread, and finds it by its symbol (a missing one = an older app). It is
+// on disk when this returns: the player often swipes the game away right then, with no time left for a later read.
+__attribute__((visibility("default"))) void rd_clr_set_ui_fault(const char* screen) {
+    char buf[SCREEN_TAG_MAX + 1];
+    if (copy_tag(screen, buf) == 0) return;
+    LOGI("the mod says that a screen could not be drawn");
+    JNIEnv* env = g_activity_class && g_ui_fault_method ? attach_env() : NULL;
+    if (!env) return;
+    jstring js = (*env)->NewStringUTF(env, buf);
+    if (js) (*env)->CallStaticVoidMethod(env, g_activity_class, g_ui_fault_method, js);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    if (js) (*env)->DeleteLocalRef(env, js);
 }
 
 // A8 (bridge 13): see g_ringer. A plain read, fine to poll every frame. The mod goes quiet on 0 or 1
@@ -815,6 +848,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
     g_keep_profile = (int (*)(int))dlsym(lib, "rimverse_pgo_keep");
+    rd_watch_set_names((rd_watch_library_fn)dlsym(lib, "rimverse_code_library"));
 
     void* host = NULL;
     unsigned int domain = 0;

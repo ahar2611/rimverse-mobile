@@ -22,9 +22,9 @@ import java.util.List;
  *
  * Play marks the game as started. When Home opens again and the game's process is gone, Android's
  * record of how that process ended (ApplicationExitInfo, Android 11+) tells a crash from a clean
- * Quit: the game leaves with _exit(0); a crash is a fatal signal, an abort (.NET's unhandled
- * exception), an ANR, an exit with an error code, or the system killing it for memory while it was
- * on screen. Swiping it away from Recents, or Android tidying up a game left in the background, is
+ * Quit: the game leaves with exit code 0; a crash is a fatal signal, an abort (.NET's unhandled
+ * exception), an ANR, an exit with an error code ({@link OwnCrash}), or the system killing it for memory
+ * while it was on screen. Swiping it away from Recents, or Android tidying up a game left in the background, is
  * not a crash.
  *
  * "Start without extra mods" is one run with only the game, its expansions, Harmony and Mobile UI.
@@ -44,6 +44,8 @@ public final class CrashWatch {
     private static final String KEY_RUN_APP = "pd_run_app";           // the app version it started in
     private static final String KEY_RUN_MODS = "pd_run_mods";         // the mods it started with, in order
     private static final String KEY_RUN_IN = "pd_run_instance";       // the game copy it started
+    private static final String KEY_RUN_BIGGER = "pd_run_bigger";     // drawn at more than Automatic's size (Sharpness)
+    private static final String KEY_RUN_FINER = "pd_run_finer";       // drawn at Automatic's finer size
     private static final String KEY_RUN = "pd_run";                   // a Run's name
     private static final String KEY_NO_MENU = "pd_no_menu";           // the player's own list stopped before the menu: what it was, as FailedStarts.of
     private static final String KEY_LIGHT_PICTURES = "pd_light_pictures";   // the picture size before it, "instance\nsize"
@@ -175,7 +177,9 @@ public final class CrashWatch {
         File dir = new File(gi.getGamePath());
         String now = String.join("\n", order(dir));
         SharedPreferences.Editor e = p.edit().putString(KEY_RUN_MODS, now).putString(KEY_RUN_IN, gi.getName()).putString(KEY_RUN, run.name())
-                .putString(KEY_RUN_APP, DeviceResults.appVersion());
+                .putString(KEY_RUN_APP, DeviceResults.appVersion())
+                .putBoolean(KEY_RUN_BIGGER, Sharpness.bigger(com.rimdroid.RimDroidApplication.APP, gi.settings()))
+                .putBoolean(KEY_RUN_FINER, Sharpness.finer(com.rimdroid.RimDroidApplication.APP, gi.settings()));
         if (run != Run.SEARCH) {
             FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
             s.starting(copy(gi), ownRun(gi));
@@ -190,6 +194,12 @@ public final class CrashWatch {
         }
         e.commit();   // the game reads them in its own process
     }
+
+    /** The last start drew the game bigger than this phone's Automatic would ({@link Sharpness}). */
+    static boolean ranBigger() { return prefs().getBoolean(KEY_RUN_BIGGER, false); }
+
+    /** The last start took the finer size Automatic has on a strong phone ({@link Sharpness}). */
+    static boolean ranFiner() { return prefs().getBoolean(KEY_RUN_FINER, false); }
 
     /** The last start is the player's own game with all their mods, not one without them and no test game. */
     static boolean ownGame() { return Run.named(prefs().getString(KEY_RUN, "")) == Run.OWN; }
@@ -253,14 +263,25 @@ public final class CrashWatch {
 
     /** For a report's diagnosis: what the last game's mods needed and didn't have, as its logs come from that game. Null: nothing. */
     public static String needsLine(GameInstance gi) {
+        List<String> ran = ranWith(gi);
+        return UnmetNeeds.finding(needs(gi, ran == null ? ownOrder(gi) : ran));
+    }
+
+    /** The mods the last game of this copy started with, in order; null when unknown. The game's own mod page and
+     *  "Off next time" write the next start's list while the game runs, so the file can say something else by then. */
+    static List<String> ranWith(GameInstance gi) {
         SharedPreferences p = prefs();
-        String ran = gi.getName().equals(p.getString(KEY_RUN_IN, null)) ? p.getString(KEY_RUN_MODS, "") : "";
-        return UnmetNeeds.finding(needs(gi, ran.isEmpty() ? ownOrder(gi) : java.util.Arrays.asList(ran.split("\n"))));
+        return ranWith(gi.getName(), p.getString(KEY_RUN_IN, null), p.getString(KEY_RUN_MODS, ""));
+    }
+
+    static List<String> ranWith(String copy, String ranIn, String mods) {
+        return copy.equals(ranIn) && !mods.isEmpty() ? java.util.Arrays.asList(mods.split("\n")) : null;
     }
 
     /** Play: the game is about to start. */
     static void started(Context c, GameInstance gi) {
         StartMark.clear(c);
+        UiFault.clear(c);
         prefs().edit().putLong(KEY_STARTED, System.currentTimeMillis()).putString(KEY_INSTANCE, gi.getName())
                 .putString(KEY_BACKGROUND, BackgroundLimit.state(c))
                 .remove(KEY_OPEN).remove(KEY_OPEN_QUIET).remove(KEY_OPEN_PICTURES).apply();
@@ -352,8 +373,8 @@ public final class CrashWatch {
         if (run == Run.OWN && (how.gotIn() || how.failed() && how.menuKnown && !menu))
             p.edit().putString(KEY_NO_MENU, how.gotIn() ? null : starts.of).apply();
         p.edit().putString(KEY_STARTS, starts.write()).putBoolean(KEY_MENU_EVER, menu || p.getBoolean(KEY_MENU_EVER, false)).apply();
-        LoadFailure failure = loading ? new LoadFailure(loadError) : null;
-        String said = (loading ? failure.summary() : describe(end)) + (light ? ", light start" : "");
+        LoadFailure failure = loading ? new LoadFailure(loadError) : crashed ? ownCrash(end, gi, instance, started) : null;
+        String said = (loading ? failure.summary() : describe(end) + (failure == null ? "" : ": " + failure.inShort())) + (light ? ", light start" : "");
         // For the session summary and a crash report: how this game ended, in a few words.
         p.edit().putString(KEY_END, crashed ? said : "")
                 .putLong(KEY_END_AT, after).apply();
@@ -361,7 +382,7 @@ public final class CrashWatch {
         keepTrail(c, crashed, started);
         if (crashed) p.edit().putString(KEY_CRASH_BACKGROUND, background).putString(KEY_END_REASON, reason).putString(KEY_END_SUMMARY, said)
                 .putString(KEY_CRASH_MODS, mods.isEmpty() ? null : mods)
-                .putString(KEY_END_WHERE, loading ? failure.where() : null)
+                .putString(KEY_END_WHERE, failure == null ? null : failure.where())
                 .putString(KEY_END_SIGNAL, signalOf(end))
                 .putLong(KEY_END_TIME, end.getTimestamp()).apply();
         Log.i(TAG, "last game ended: reason " + end.getReason() + ", status " + end.getStatus()
@@ -379,6 +400,19 @@ public final class CrashWatch {
                 .putString(KEY_OPEN_STEP, step.name()).putString(KEY_OPEN_CAUSE, cause.name())
                 .remove(KEY_OPEN_QUIET).apply();
         return new Crash(instance, step, cause);
+    }
+
+    /** What the game wrote about an error it ended itself for, or null: another end, another game copy, an older log. */
+    private static LoadFailure ownCrash(ApplicationExitInfo end, GameInstance gi, String instance, long started) {
+        if (end.getReason() != ApplicationExitInfo.REASON_EXIT_SELF || gi == null || !gi.getName().equals(instance)) return null;
+        File log = ReportSender.playerLog(gi);
+        if (log.lastModified() < started) return null;
+        try {
+            return OwnCrash.in(ReportSender.tail(log, OwnCrash.TAIL));
+        } catch (java.io.IOException e) {
+            Log.w(TAG, "the game's log can't be read: " + e);
+            return null;
+        }
     }
 
     /** A light start would leave something out: there are extra mods, or the pictures aren't the smallest. */

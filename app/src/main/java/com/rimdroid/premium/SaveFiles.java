@@ -57,6 +57,12 @@ final class SaveFiles {
         }
     }
 
+    /** The save of that name (no .rws), or null. */
+    static Save named(GameInstance gi, String name) {
+        for (Save s : list(gi)) if (s.fileLabel().equals(name)) return s;
+        return null;
+    }
+
     static File savesDir(GameInstance gi) {
         return new File(gi.getUserDataDir(), "Saves");
     }

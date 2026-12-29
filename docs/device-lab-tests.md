@@ -40,6 +40,22 @@ how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `
 
 `RIMVERSE_TEST_FAR=1` makes a start play at 3x and zoomed all the way out from its first second in the colony.
 
+`RIMVERSE_TEST_SIZE=85` draws the game at 85 percent of the screen (72 without the word) and `RIMVERSE_TEST_PRESET=smooth`
+plays on that preset (`battery`, `balanced`, `smooth`; the phone's own without the word), each for that start only.
+`RIMVERSE_TEST_SLIDES=60` lets a finger slide over the map for the last 60 seconds of a start, at 1x and half zoomed in, every other second:
+quick and slow slides, flicks and a rest of 0.9 s, with a place every 8 ms as a phone tells it. The part is called `slides`; the log says
+`slide N: ...` before each. For stutters and stops that only a moving finger brings out.
+
+`RIMVERSE_TEST_PICTURE=1` keeps the game's picture as it is drawn, before the phone stretches it: `picture-1-1-map.png` (check, start,
+what) at the beginning, `far` zoomed all the way out, and `build` with that panel open if the start has `RIMVERSE_TEST_OPEN=1` too.
+
+`RIMVERSE_SAMPLES=NAME:130` notes for the start's first 130 seconds, a hundred times a second, where every thread of the game is
+(`src/testapp/cpp/startwatch.c`), and leaves `samples-NAME.zip` in the pulled folder: which code a start spends its time in on that
+phone, and what the thread the player waits for waits for. The start has to play on until then (`test-play.txt`), and it takes a little
+longer than others, so don't compare its time.
+
+Every 20 seconds a line `# warmth:` says how warm the battery is and how near Android is to slowing the phone down.
+
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
 the launcher's process while the game ran, which phones with 4 GB do.
 
@@ -54,8 +70,26 @@ The newest save by its date in the zip is the one that opens. Its `<meta>` has t
 mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
 the folders in Mods.
 
-For a video that shows its own numbers put a file `test-hud.txt` at the top of either zip: `fps` is the counter
+`test-play.txt` beside it says how many seconds each start plays, one number a line (180 and 60 without it). As many lines, as many
+starts, up to six: one for a check that only wants the first start's memory and time, five for comparing later starts in turns
+with other words in each line of `test-env.txt`. No start begins in the run's last 5 of 43 minutes.
+
+For a video that shows its own numbers put a file `test-hud.txt` at the top of any zip: `fps` is the counter
 players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
+
+## Up to three checks in one run
+
+A check takes 10 to 13 of the 45 minutes, and Test Lab counts runs, not minutes. So one run can do three: put more
+extra zips next to the first, `/data/local/tmp/rimverse-extra-2.zip` and `rimverse-extra-3.zip`, and give the run
+`--timeout 45m`. Each check has its two starts and begins like a new install: the app's files, caches and settings from
+before the first check come back (`FreshApp`), the game is unpacked again, and the phone rests 45 seconds, or up to 4
+minutes while it says it is hot. A number that is missing below the highest one is a check of the game alone. All
+checks use the same app and the same phone.
+
+The results are `lab-result.txt`, `lab-result-2.txt` and `lab-result-3.txt`; in the log each begins at `Check N of M`.
+A check that may not fit into the time left doesn't begin, and the log says so (`PROBLEM: no time left for check N`).
+Android's own memory of files read before is still there in the second check, so compare a first start's loading time
+only with others in the same place.
 
 The speeds are picked with a finger on Mobile UI's right rail, as a player does: a tap, then a slide past the
 last one (it lands on 3x whatever the size of the buttons, but needs a few frames a second). The game's keys 1

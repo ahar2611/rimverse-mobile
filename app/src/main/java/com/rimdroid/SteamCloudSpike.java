@@ -91,7 +91,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     private File compareDir;                              // pull: existing Saves/, to skip identical files
     private final SteamDownloadSpike.Listener listener;   // same shape → same UI wiring
 
-    private SteamClient steamClient;
+    private volatile SteamClient steamClient;
     private CallbackManager manager;
     private SteamUser steamUser;
 
@@ -180,6 +180,15 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     /** The upload/delete batch hit an error, so a deletion may not have gone through. */
     public boolean batchFailed() { return batchFailed; }
 
+    private volatile boolean allSent;
+
+    /** After an upload: the cloud holds every save that had to go up now, or none had to. "Send complete" doesn't say so. */
+    public boolean allSent() { return allSent; }
+
+    static boolean allSent(int toSend, int sent, int leftAlone, boolean batchFailed, boolean cancelled) {
+        return sent == toSend && leftAlone == 0 && !batchFailed && !cancelled;
+    }
+
     private volatile java.util.Set<String> gone = java.util.Collections.emptySet();
 
     /** Names the cloud lists as deleted (or forgotten) and holds no live copy of; set once listed. */
@@ -228,7 +237,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         cancelled = true;
         running = false;
         enumerationCompleted = true;   // stop the disconnect handler from reconnecting
-        try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+        SteamClients.hangUp(steamClient);
         done("Cancelled.");
     }
 
@@ -236,7 +245,12 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = SteamClients.create();
+            if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
+            running = true;
+            if (cancelled) { running = false; return; }
+            progress("Connecting to Steam...");
+            steamClient = SteamClients.connect(() -> !cancelled);
+            if (steamClient == null) return;   // stopped meanwhile
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 
@@ -244,10 +258,6 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             manager.subscribe(DisconnectedCallback.class, this::onDisconnected);
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
 
-            if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
-            running = true;
-            progress("Connecting to Steam...");
-            steamClient.connect();
             while (running) {
                 manager.runWaitCallbacks(1000L);
             }
@@ -529,6 +539,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         java.util.Set<String> localNames = new java.util.HashSet<>();
         for (File f : orEmpty(saveDir.listFiles((d, n) -> n.endsWith(".rws")))) localNames.add(f.getName());
         java.util.List<String> toDelete = new java.util.ArrayList<>();
+        int leftAlone = 0;
         if (!autoSync) {
             for (String known : state.knownNames())
                 if (!localNames.contains(known) && alreadyInCloud.containsKey(known))
@@ -541,7 +552,10 @@ public class SteamCloudSpike implements Runnable, Cancellable {
                 CloudFile cf = alreadyInCloud.get(f.getName());
                 if (cf != null && f.lastModified() <= cf.timestampMs + 2000L) continue;
                 if (cf == null || pulled.mayReplace(f.getName(), cloudSha.get(f.getName()))) newer.add(f);
-                else progress("Left alone: " + f.getName() + " (its version in the cloud didn't come down)");
+                else {
+                    leftAlone++;
+                    progress("Left alone: " + f.getName() + " (its version in the cloud didn't come down)");
+                }
             }
             picked = newer;
         }
@@ -558,6 +572,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
         }
         if (picked.isEmpty() && toDelete.isEmpty()) {
             enumerationCompleted = true;
+            allSent = allSent(0, 0, leftAlone, false, cancelled);
             done(unchanged > 0
                     ? ("Nothing to send — all " + unchanged + " save(s) already match the cloud.")
                     : ("Nothing to send: no saves in " + saveDir));
@@ -711,6 +726,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             // Cancelled: the next sync may already have written what it knows, and that is newer.
             if (!cancelled) state.save();
             enumerationCompleted = true;
+            allSent = allSent(picked.size(), ok, leftAlone, batchFailed, cancelled);
             done("Send complete: " + ok + " uploaded"
                     + (toDelete.isEmpty() ? "" : (", " + deleted.size() + " of " + toDelete.size() + " removed from the cloud"))
                     + (failed > 0 ? (", " + failed + " failed") : "") + "."
