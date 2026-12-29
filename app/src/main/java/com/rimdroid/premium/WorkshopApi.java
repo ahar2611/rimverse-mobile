@@ -255,17 +255,18 @@ final class WorkshopApi {
 
     /** The one anonymous connection every page of the Workshop shares. */
     private final SharedLine<SteamClient, PublishedFile> steam = new SharedLine<SteamClient, PublishedFile>(CONNECT_TIMEOUT_MS) {
-        @Override protected SteamClient create() { return com.rimdroid.SteamClients.create(); }
+        @Override protected SteamClient create(Line line) throws InterruptedException {
+            return com.rimdroid.SteamClients.connect(line::open);
+        }
 
         @Override protected void dial(Line line) {
-            long began = System.nanoTime();
             SteamClient client = line.client();
             CallbackManager manager = new CallbackManager(client);
             SteamUser user = client.getHandler(SteamUser.class);
             manager.subscribe(ConnectedCallback.class, cb -> user.logOnAnonymous());
             manager.subscribe(LoggedOnCallback.class, cb -> {
                 if (cb.getResult() != EResult.OK) { line.failed(String.valueOf(cb.getResult())); return; }
-                Log.i(TAG, "connected in " + (System.nanoTime() - began) / 1_000_000 + " ms");
+                Log.i(TAG, "connected in " + line.ageMs() + " ms");
                 line.ready(client.getHandler(SteamUnifiedMessages.class).createService(PublishedFile.class));
             });
             manager.subscribe(DisconnectedCallback.class, cb -> line.failed("disconnected"));
@@ -277,7 +278,6 @@ final class WorkshopApi {
             }, "rd-ws-steam");
             loop.setDaemon(true);
             loop.start();
-            client.connect();
         }
 
         @Override protected boolean connected(SteamClient client) { return client.isConnected(); }
