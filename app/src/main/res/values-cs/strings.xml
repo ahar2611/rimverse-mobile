@@ -1261,7 +1261,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tisíce módů od hráčů. Vyber ty, které se ti líbí, a přidají se do tvé hry, zapnuté a seřazené.</string>
     <string name="pd_s_browse">Procházet Workshop</string>
-    <string name="pd_s_no_browser">Není prohlížeč, kterým otevřít Steam</string>
+    <string name="pd_s_no_browser">V tomto telefonu není prohlížeč</string>
     <string name="pd_back">Zpět</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">PROCHÁZET</string>
@@ -1532,7 +1532,6 @@
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
     <string name="pd_page_broke">Tuto stránku se nepodařilo otevřít</string>
     <string name="pd_page_broke_meta">Zbytek aplikace funguje dál.</string>
-    <string name="pd_set_phone_votes">Hlasy telefonů u módů</string>
     <string name="pd_set_app_shortcuts">Zkratky ikony aplikace</string>
     <string name="pd_sc_continue">Pokračovat</string>
     <string name="pd_sc_continue_long">Pokračovat v %1$s</string>

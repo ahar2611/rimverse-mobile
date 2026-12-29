@@ -286,7 +286,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Miles de mods hechos por jugadores. Elige los que te gusten y se añaden a tu juego, activados y ordenados.</string>
     <string name="pd_s_browse">Explorar Workshop</string>
-    <string name="pd_s_no_browser">No hay navegador para abrir Steam</string>
+    <string name="pd_s_no_browser">No hay navegador en este teléfono</string>
     <string name="pd_back">Atrás</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">EXPLORAR</string>

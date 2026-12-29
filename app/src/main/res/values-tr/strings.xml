@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Atölyesi</string>
     <string name="pd_s_workshop_meta">Oyuncuların yaptığı binlerce mod. Beğendiklerini seç; oyununa eklenir, açılır ve sıralanır.</string>
     <string name="pd_s_browse">Atölye\'ye göz at</string>
-    <string name="pd_s_no_browser">Steam\'i açacak tarayıcı yok</string>
+    <string name="pd_s_no_browser">Bu telefonda tarayıcı yok</string>
     <string name="pd_back">Geri</string>
     <string name="pd_wb_title">Atölye</string>
     <string name="pd_wb_browse">GÖZ AT</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Çökme gönderildi. Teşekkürler!</string>
     <string name="pd_page_broke">Bu sayfa açılamadı</string>
     <string name="pd_page_broke_meta">Uygulamanın geri kalanı çalışıyor.</string>
-    <string name="pd_set_phone_votes">Modlar için telefon oyları</string>
     <string name="pd_set_app_shortcuts">Uygulama simgesi kısayolları</string>
     <string name="pd_sc_continue">Devam et</string>
     <string name="pd_sc_continue_long">%1$s ile devam et</string>

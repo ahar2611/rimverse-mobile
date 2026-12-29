@@ -1311,7 +1311,7 @@ In the cloud: %2$s
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Thousands of mods made by players. Pick the ones you like and they\'re added to your game, switched on and sorted.</string>
     <string name="pd_s_browse">Browse the Workshop</string>
-    <string name="pd_s_no_browser">No browser to open Steam with</string>
+    <string name="pd_s_no_browser">No browser on this phone</string>
 
     <!-- Workshop -->
     <string name="pd_back">Back</string>
@@ -1586,7 +1586,6 @@ In the cloud: %2$s
     <string name="pd_crash_sent">Crash sent. Thanks!</string>
     <string name="pd_page_broke">This page couldn\'t open</string>
     <string name="pd_page_broke_meta">The rest of the app still works.</string>
-    <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
     <string name="pd_sc_continue">Continue</string>
     <string name="pd_sc_continue_long">Continue %1$s</string>
