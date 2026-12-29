@@ -337,7 +337,7 @@ final class ModFixSheet {
             if (d.busyWithAny(going.ids)) showProgress(d);
             else { step = Step.CHECKING; arrived(); }
         } else if (step == Step.READY && inFront()) {
-            open();
+            open(Collections.emptySet());
         }
         if (step != Step.IDLE || !waiting.isEmpty()) follow(500);
     }
@@ -471,7 +471,7 @@ final class ModFixSheet {
             long free = dir.getUsableSpace();
             host.runOnUiThread(() -> {
                 if (closed || host.isFinishing() || host.isDestroyed()) return;
-                if (absent.isEmpty()) { open(); return; }
+                if (absent.isEmpty()) { open(Collections.emptySet()); return; }
                 if (p.get.isEmpty()) { stillMissing(absent, p.offline, false); return; }
                 // The download and the mod in its place sit side by side for a moment.
                 if (p.bytes > 0 && free < p.bytes * 2 + 100_000_000L) {
@@ -567,10 +567,12 @@ final class ModFixSheet {
         Haptics.play(host, Haptics.WARNING);
         sheet.turn(c.getString(offline ? R.string.pd_ws_offline : R.string.pd_mf_left_title),
                 offline ? c.getString(R.string.pd_ws_offline_meta) : c.getString(R.string.pd_mf_left_meta, names(absent)), Sheet.TINT_WARN);
-        TextView without = PdUi.ghostButton(c, c.getString(R.string.pd_mf_play_without), v -> open());
+        java.util.Set<String> told = new java.util.HashSet<>();
+        for (SaveMods.Entry e : absent) told.add(e.packageId);
+        TextView without = PdUi.ghostButton(c, c.getString(R.string.pd_mf_play_without), v -> open(told));
         if (offline || retry) footer.choose(without, PdUi.primaryButton(c, c.getString(R.string.pd_ws_retry), v -> fixAndPlay()));
         else footer.choose(PdUi.ghostButton(c, c.getString(R.string.pd_mf_not_now), v -> sheet.dismiss()),
-                PdUi.primaryButton(c, c.getString(R.string.pd_mf_play_without), v -> open()));
+                PdUi.primaryButton(c, c.getString(R.string.pd_mf_play_without), v -> open(told)));
     }
 
     /** The first few by name; the rows show them all. */
@@ -587,8 +589,8 @@ final class ModFixSheet {
                 PdUi.primaryButton(c, c.getString(R.string.pd_mf_fix), v -> fixAndPlay()));
     }
 
-    /** Writes the save's mod list, as far as its mods are on the phone, and starts the game on that save. */
-    private void open() {
+    /** Writes the save's mod list and starts the game on that save, without the mods the player was told about. */
+    private void open(java.util.Set<String> without) {
         GameInstance gi = host.instance();
         if (gi == null || step == Step.OPENING) return;
         if (InstanceShortcuts.isGameRunning(c)) { choose(); host.say(c.getString(R.string.pd_ml_game_running), Haptics.WARNING); return; }
@@ -604,7 +606,7 @@ final class ModFixSheet {
                 if (!ok) { choose(); host.say(c.getString(R.string.pd_mf_failed), Haptics.ERROR); return; }
                 sheet.dismiss();
                 if (afterFix != null) afterFix.run();
-                host.play(label, CrashWatch.Run.OWN, true);
+                host.play(label, CrashWatch.Run.OWN, without);
             });
         }, "rd-modfix-open").start();
     }

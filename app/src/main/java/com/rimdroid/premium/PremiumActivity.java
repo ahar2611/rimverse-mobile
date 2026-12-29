@@ -1395,10 +1395,13 @@ public class PremiumActivity extends AppCompatActivity {
         play(loadSave, noExtraMods ? CrashWatch.Run.CORE_ONLY : CrashWatch.Run.OWN);
     }
 
-    void play(String loadSave, CrashWatch.Run run) { play(loadSave, run, false); }
+    void play(String loadSave, CrashWatch.Run run) { play(loadSave, run, null); }
 
-    /** {@code modsSettled}: the player has just sorted out this save's mods here, so the game doesn't ask about them again. */
-    void play(String loadSave, CrashWatch.Run run, boolean modsSettled) {
+    /**
+     * {@code without}: the player has just sorted out this save's mods here and plays without these (none: all are
+     * there), so the game doesn't ask about them again. Null: nothing was sorted out.
+     */
+    void play(String loadSave, CrashWatch.Run run, java.util.Set<String> without) {
         boolean search = run == CrashWatch.Run.SEARCH;
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
@@ -1486,9 +1489,10 @@ public class PremiumActivity extends AppCompatActivity {
             HomeModel shown = search ? null : model;
             // A colony picked on Colonies is named itself, not the newest one Home shows.
             boolean other = shown != null && loadSave != null && !loadSave.equals(shown.saveName);
-            SaveFiles.Save picked = other || modsSettled ? SaveFiles.named(gi, loadSave) : null;
-            // Looked at last, after everything above that writes the mod list: with one of its mods off, the game asks.
-            if (modsSettled && run == CrashWatch.Run.OWN && SaveMods.allOn(gameDir, picked))
+            SaveFiles.Save picked = other || without != null ? SaveFiles.named(gi, loadSave) : null;
+            // Looked at last, after everything above that writes the mod list: any other mod missing, and the game asks.
+            // With cloud saves it always may: a newer version of this save, with other mods, can still come in.
+            if (without != null && !cloud && run == CrashWatch.Run.OWN && SaveMods.settled(gameDir, picked, without))
                 game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_OK, true);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
             if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);

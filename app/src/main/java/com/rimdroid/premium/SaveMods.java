@@ -169,14 +169,14 @@ final class SaveMods {
         return c;
     }
 
-    /** Whether every mod of this save that is on the phone is switched on. */
-    static boolean allOn(File gameDir, SaveFiles.Save save) {
-        return save != null && allOn(check(gameDir, save));
+    /** Whether this save's mods are on now, none besides them, and nothing is missing but {@code without}. */
+    static boolean settled(File gameDir, SaveFiles.Save save, Set<String> without) {
+        return save != null && settled(check(gameDir, save), without);
     }
 
-    static boolean allOn(Check c) {
-        if (c == null) return false;
-        for (Entry e : c.missing) if (e.installed) return false;
+    static boolean settled(Check c, Set<String> without) {
+        if (c == null || !c.extra.isEmpty()) return false;
+        for (Entry e : c.missing) if (e.installed || !without.contains(e.packageId)) return false;
         return true;
     }
 

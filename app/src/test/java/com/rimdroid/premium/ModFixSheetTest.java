@@ -62,15 +62,22 @@ public class ModFixSheetTest {
         assertTrue(p.get.isEmpty());
     }
 
-    /** The game may only skip its question when nothing that is on the phone stayed off. */
-    @Test public void theGameAsksWhenOneOfThemIsOff() {
+    /** The game may only skip its question when nothing but the mods the player was told about is missing. */
+    @Test public void theGameAsksAboutAnythingElse() {
+        java.util.Set<String> none = Collections.emptySet(), told = Collections.singleton("a.gone");
         SaveMods.Check c = new SaveMods.Check();
-        assertTrue(SaveMods.allOn(c));
-        c.missing.add(new SaveMods.Entry("a.gone", "Gone", 1, false));   // the player said: without it
-        assertTrue(SaveMods.allOn(c));
-        c.missing.add(new SaveMods.Entry("b.off", "Off", 0, true));
-        assertFalse(SaveMods.allOn(c));
-        assertFalse(SaveMods.allOn(null));
+        assertTrue(SaveMods.settled(c, none));
+        c.missing.add(new SaveMods.Entry("a.gone", "Gone", 1, false));
+        assertTrue(SaveMods.settled(c, told));
+        assertFalse(SaveMods.settled(c, none));   // nobody told the player
+        c.missing.add(new SaveMods.Entry("b.new", "New", 2, false));
+        assertFalse(SaveMods.settled(c, told));
+        c.missing.set(1, new SaveMods.Entry("b.off", "Off", 0, true));
+        assertFalse(SaveMods.settled(c, told));
+        c.missing.remove(1);
+        c.extra.add(new SaveMods.Entry("c.more", "More", 0, true));   // on, and the save doesn't know it
+        assertFalse(SaveMods.settled(c, told));
+        assertFalse(SaveMods.settled(null, none));
     }
 
     @Test public void namesTheFirstThree() {
