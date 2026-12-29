@@ -1159,13 +1159,6 @@
     <string name="pd_s_file_no_game">Selles failis pole RimWorldi Linuxi versiooni</string>
     <string name="pd_s_file_parts">See mängu koopia pole täielik</string>
     <string name="pd_s_file_damaged">See fail on rikutud või poolik</string>
-    <string name="pd_s_file_other_system">See fail on mõeldud süsteemile %1$s. Rimverse vajab RimWorldi Linuxi versiooni: vali gog.com-is enne allalaadimist Linux. Steamiga logi siin sisse ja õige versioon laaditakse ise alla.</string>
-    <string name="pd_s_file_expansion">See on ainult laiendus. Lisa kõigepealt RimWorld ise ja siis laiendus lehel Pood.</string>
-    <string name="pd_s_file_mod">See on mod, mitte mäng. Lisa kõigepealt RimWorld ja siis mod lehel Modid.</string>
-    <string name="pd_s_file_packed">Rakendus oskab avada ainult zip-faile. Paki see fail lahti, paki selle sisu zipiks ja vali siis see zip.</string>
-    <string name="pd_s_file_inside">Selle zipi sees on veel üks pakitud fail. Paki zip kõigepealt lahti ja vali siis fail, mis oli selle sees.</string>
-    <string name="pd_s_file_page">See on veebileht, mitte mäng: allalaadimine ei õnnestunud. Laadi fail uuesti alla ja vali see siis siin.</string>
-    <string name="pd_s_file_password">Sellel zipil on parool. Paki see lahti, paki failid uuesti ilma paroolita ja vali uus zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Logi sisse oma GOG-i e-posti ja parooliga. Google\'i, Facebooki või muu lingitud kontoga sisselogimine ei saa rakenduse sees lõpule jõuda: määra enne GOG-i parool (gog.com, Logi sisse, Parooli lähtestamine).</string>
     <string name="pd_gog_opening">Avan GOG-i…</string>
@@ -1626,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Võta uuendus tagasi</string>
     <string name="pd_set_auto_mods">Uuenda mode automaatselt</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi-s, kui avad rakenduse. 3 päeva jooksul saad selle lehel Modid tagasi võtta.</string>
+    <string name="pd_set_auto_app">Laadi rakenduse uuendused alla automaatselt</string>
+    <string name="pd_set_auto_app_sub">Wi-Fi-s, taustal, mitte kunagi mängimise ajal.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s on sees, aga pole selles telefonis</item>
         <item quantity="other">%1$s modi on sees, aga pole selles telefonis</item>
@@ -1865,7 +1860,12 @@
     <string name="pd_upd_downloading">Laadin alla %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">Laadin alla</string>
     <string name="pd_upd_install_ready">Valmis paigaldamiseks</string>
-    <string name="pd_upd_install_hint">Android palub sul uuenduse kinnitada.</string>
+    <string name="pd_upd_closes">Rimverse sulgub paigaldamise ajaks. Android võib paluda sul kinnitada.</string>
+    <string name="pd_upd_note">Puuduta paigaldamiseks. Su kolooniad ja seaded jäävad alles.</string>
+    <string name="pd_upd_done">Rimverse %1$s on paigaldatud</string>
+    <string name="pd_upd_done_meta">Puuduta avamiseks.</string>
+    <string name="pd_upd_channel">Uued versioonid</string>
+    <string name="pd_upd_channel_done">Uuendus paigaldatud</string>
     <string name="pd_upd_failed">Uuenduse allalaadimine jäi pooleli. Proovi hetke pärast uuesti.</string>
     <string name="pd_set_updates">Otsi uuendusi</string>
     <string name="pd_set_updates_meta">Rakenduse avamisel, kõige rohkem iga 2 tunni järel</string>

@@ -1159,13 +1159,6 @@
     <string name="pd_s_file_no_game">Ce fichier ne contient pas RimWorld pour Linux</string>
     <string name="pd_s_file_parts">Cette copie du jeu n\'est pas complète</string>
     <string name="pd_s_file_damaged">Ce fichier est abîmé ou incomplet</string>
-    <string name="pd_s_file_other_system">Ce fichier est pour %1$s. Rimverse a besoin de RimWorld pour Linux : sur gog.com, choisis Linux avant de télécharger. Avec Steam, connecte-toi ici et la bonne version se télécharge toute seule.</string>
-    <string name="pd_s_file_expansion">C\'est seulement une extension. Ajoute d\'abord RimWorld, puis l\'extension sur la page Boutique.</string>
-    <string name="pd_s_file_mod">C\'est un mod, pas le jeu. Ajoute d\'abord RimWorld, puis le mod sur la page Mods.</string>
-    <string name="pd_s_file_packed">L\'appli n\'ouvre que les fichiers zip. Décompresse ce fichier, mets son contenu dans un zip, puis choisis ce zip.</string>
-    <string name="pd_s_file_inside">Il y a un autre fichier compressé dans ce zip. Décompresse d\'abord le zip, puis choisis le fichier qui était dedans.</string>
-    <string name="pd_s_file_page">C\'est une page web, pas le jeu : le téléchargement n\'a pas marché. Télécharge à nouveau le fichier, puis choisis-le ici.</string>
-    <string name="pd_s_file_password">Ce zip a un mot de passe. Décompresse-le, recompresse les fichiers sans mot de passe, puis choisis le nouveau zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Connecte-toi avec ton e-mail et ton mot de passe GOG. Une connexion via Google, Facebook ou un autre compte lié ne peut pas aboutir dans une appli : crée d\'abord un mot de passe GOG (gog.com, Se connecter, Réinitialiser le mot de passe).</string>
     <string name="pd_gog_opening">Ouverture de GOG…</string>
@@ -1626,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Annuler la mise à jour</string>
     <string name="pd_set_auto_mods">Mettre à jour les mods automatiquement</string>
     <string name="pd_set_auto_mods_sub">En Wi-Fi, à l\'ouverture de l\'appli. Tu peux annuler sur la page Mods pendant 3 jours.</string>
+    <string name="pd_set_auto_app">Télécharger les mises à jour de l\'appli automatiquement</string>
+    <string name="pd_set_auto_app_sub">En Wi-Fi, en arrière-plan, jamais pendant que tu joues.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s est activé mais absent de ce téléphone</item>
         <item quantity="other">%1$s mods sont activés mais absents de ce téléphone</item>
@@ -1865,7 +1860,12 @@
     <string name="pd_upd_downloading">Téléchargé : %1$d sur %2$d Mo</string>
     <string name="pd_upd_downloading_plain">Téléchargement</string>
     <string name="pd_upd_install_ready">Prêt à installer</string>
-    <string name="pd_upd_install_hint">Android te demandera de confirmer la mise à jour.</string>
+    <string name="pd_upd_closes">Rimverse se ferme pendant l\'installation. Android te demandera peut-être de confirmer.</string>
+    <string name="pd_upd_note">Touche pour l\'installer. Tes colonies et paramètres restent.</string>
+    <string name="pd_upd_done">Rimverse %1$s est installé</string>
+    <string name="pd_upd_done_meta">Touche pour l\'ouvrir.</string>
+    <string name="pd_upd_channel">Nouvelles versions</string>
+    <string name="pd_upd_channel_done">Mise à jour installée</string>
     <string name="pd_upd_failed">La mise à jour n\'a pas fini de se télécharger. Réessaie dans un instant.</string>
     <string name="pd_set_updates">Rechercher des mises à jour</string>
     <string name="pd_set_updates_meta">À l\'ouverture de l\'appli, au plus toutes les 2 heures</string>

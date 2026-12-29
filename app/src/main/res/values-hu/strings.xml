@@ -1159,13 +1159,6 @@
     <string name="pd_s_file_no_game">Ebben a fájlban nincs linuxos RimWorld</string>
     <string name="pd_s_file_parts">Ez a játékmásolat nem teljes</string>
     <string name="pd_s_file_damaged">Ez a fájl sérült vagy hiányos</string>
-    <string name="pd_s_file_other_system">Ez a fájl %1$s rendszerre való. A Rimverse-nek a linuxos RimWorld kell: a gog.com-on letöltés előtt válaszd a Linuxot. Steammel jelentkezz be itt, és a megfelelő magától letöltődik.</string>
-    <string name="pd_s_file_expansion">Ez csak egy kiegészítő. Előbb magát a RimWorldöt add hozzá, utána a kiegészítőt a Bolt oldalon.</string>
-    <string name="pd_s_file_mod">Ez egy mod, nem a játék. Előbb a RimWorldöt add hozzá, utána a modot a Modok oldalon.</string>
-    <string name="pd_s_file_packed">Az alkalmazás csak zip fájlokat tud megnyitni. Csomagold ki ezt a fájlt, tedd a tartalmát egy zipbe, és azt válaszd ki.</string>
-    <string name="pd_s_file_inside">Ebben a zipben egy másik tömörített fájl van. Előbb csomagold ki a zipet, aztán válaszd ki a benne lévő fájlt.</string>
-    <string name="pd_s_file_page">Ez egy weboldal, nem a játék: a letöltés nem sikerült. Töltsd le újra a fájlt, és utána válaszd ki itt.</string>
-    <string name="pd_s_file_password">Ennek a zipnek jelszava van. Csomagold ki, csomagold be újra a fájlokat jelszó nélkül, és válaszd az új zipet.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Jelentkezz be a GOG-os e-mail-címeddel és jelszavaddal. A Google-, Facebook- vagy más összekapcsolt fiókon keresztüli bejelentkezés nem fejeződhet be alkalmazáson belül: előbb állíts be GOG-jelszót (gog.com, Bejelentkezés, Jelszó visszaállítása).</string>
     <string name="pd_gog_opening">A GOG megnyitása…</string>
@@ -1626,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Frissítés visszavonása</string>
     <string name="pd_set_auto_mods">Modok automatikus frissítése</string>
     <string name="pd_set_auto_mods_sub">Wi-Fin, amikor megnyitod az alkalmazást. 3 napig visszavonhatod a Modok oldalon.</string>
+    <string name="pd_set_auto_app">Az alkalmazás frissítéseinek automatikus letöltése</string>
+    <string name="pd_set_auto_app_sub">Wi-Fin, a háttérben, soha nem játék közben.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">A(z) %1$s be van kapcsolva, de nincs ezen a telefonon</item>
         <item quantity="other">%1$s mod be van kapcsolva, de nincs ezen a telefonon</item>
@@ -1865,7 +1860,12 @@
     <string name="pd_upd_downloading">Letöltés: %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">Letöltés</string>
     <string name="pd_upd_install_ready">Telepítésre kész</string>
-    <string name="pd_upd_install_hint">Az Android megkér, hogy erősítsd meg a frissítést.</string>
+    <string name="pd_upd_closes">A Rimverse bezárul, amíg települ. Lehet, hogy az Android megerősítést kér.</string>
+    <string name="pd_upd_note">Koppints a telepítéshez. A kolóniáid és beállításaid maradnak.</string>
+    <string name="pd_upd_done">A Rimverse %1$s telepítve</string>
+    <string name="pd_upd_done_meta">Koppints a megnyitáshoz.</string>
+    <string name="pd_upd_channel">Új verziók</string>
+    <string name="pd_upd_channel_done">Frissítés telepítve</string>
     <string name="pd_upd_failed">A frissítés letöltése nem fejeződött be. Próbáld újra egy kicsit később.</string>
     <string name="pd_set_updates">Frissítések keresése</string>
     <string name="pd_set_updates_meta">Az app megnyitásakor, legfeljebb 2 óránként</string>

@@ -1159,13 +1159,6 @@
     <string name="pd_s_file_no_game">Tässä tiedostossa ei ole RimWorldin Linux-versiota</string>
     <string name="pd_s_file_parts">Tästä pelikopiosta puuttuu osia</string>
     <string name="pd_s_file_damaged">Tämä tiedosto on vioittunut tai vajaa</string>
-    <string name="pd_s_file_other_system">Tämä tiedosto on järjestelmälle %1$s. Rimverse tarvitsee RimWorldin Linux-version: valitse gog.comissa Linux ennen lataamista. Jos sinulla on peli Steamissa, kirjaudu täällä, niin oikea versio latautuu itsestään.</string>
-    <string name="pd_s_file_expansion">Tämä on pelkkä laajennus. Lisää ensin itse RimWorld ja sitten laajennus Kauppa-sivulla.</string>
-    <string name="pd_s_file_mod">Tämä on modi, ei peli. Lisää ensin RimWorld ja sitten modi Modit-sivulla.</string>
-    <string name="pd_s_file_packed">Sovellus osaa avata vain zip-tiedostoja. Pura tämä tiedosto, pakkaa sen sisältö zipiksi ja valitse se.</string>
-    <string name="pd_s_file_inside">Tämän zipin sisällä on toinen pakattu tiedosto. Pura ensin zip ja valitse sitten sen sisällä ollut tiedosto.</string>
-    <string name="pd_s_file_page">Tämä on verkkosivu, ei peli: lataus ei onnistunut. Lataa tiedosto uudelleen ja valitse se sitten täällä.</string>
-    <string name="pd_s_file_password">Tällä zipillä on salasana. Pura se, pakkaa tiedostot uudelleen ilman salasanaa ja valitse uusi zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Kirjaudu GOG-sähköpostillasi ja -salasanallasi. Kirjautuminen Googlen, Facebookin tai muun linkitetyn tilin kautta ei onnistu sovelluksen sisällä: aseta ensin GOG-salasana (gog.com, Kirjaudu, Salasanan palautus).</string>
     <string name="pd_gog_opening">Avataan GOG…</string>
@@ -1626,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Kumoa päivitys</string>
     <string name="pd_set_auto_mods">Päivitä modit automaattisesti</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi-yhteydellä, kun avaat sovelluksen. Voit kumota sen Modit-sivulla 3 päivän ajan.</string>
+    <string name="pd_set_auto_app">Lataa sovelluksen päivitykset automaattisesti</string>
+    <string name="pd_set_auto_app_sub">Wi-Fi-yhteydellä, taustalla, ei koskaan pelatessasi.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s on päällä, mutta ei tässä puhelimessa</item>
         <item quantity="other">%1$s modia on päällä, mutta ei tässä puhelimessa</item>
@@ -1865,7 +1860,12 @@
     <string name="pd_upd_downloading">Ladataan %1$d / %2$d Mt</string>
     <string name="pd_upd_downloading_plain">Ladataan</string>
     <string name="pd_upd_install_ready">Valmis asennettavaksi</string>
-    <string name="pd_upd_install_hint">Android pyytää sinua vahvistamaan päivityksen.</string>
+    <string name="pd_upd_closes">Rimverse sulkeutuu asennuksen ajaksi. Android voi pyytää sinua vahvistamaan.</string>
+    <string name="pd_upd_note">Asenna napauttamalla. Siirtokuntasi ja asetuksesi säilyvät.</string>
+    <string name="pd_upd_done">Rimverse %1$s on asennettu</string>
+    <string name="pd_upd_done_meta">Avaa napauttamalla.</string>
+    <string name="pd_upd_channel">Uudet versiot</string>
+    <string name="pd_upd_channel_done">Päivitys asennettu</string>
     <string name="pd_upd_failed">Päivityksen lataus ei valmistunut. Yritä hetken päästä uudelleen.</string>
     <string name="pd_set_updates">Tarkista päivitykset</string>
     <string name="pd_set_updates_meta">Kun avaat sovelluksen, enintään 2 tunnin välein</string>

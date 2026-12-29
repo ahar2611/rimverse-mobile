@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""One-off check: the app looks for a new version by itself, downloads it, says so once, and one tap installs it.
+The "new version" is this same app file under a higher number. --steps, ";" between them: one | game | broken | looks"""
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+exec(compile(open(os.path.join(HERE, "picker.py"), encoding="utf-8").read().split("\nap = argparse")[0], "picker.py", "exec"))
+
+from check import RES
+
+JOB = 0x52500002
+DATA = "/data/user/0/" + PKG
+NOTES = "## New\n- The next version is downloaded on Wi-Fi, so one tap installs it\n- A wrong game file says what it is\n\n## Fixes\n- The Mods page stays where it is"
+
+
+class NextBeta(Picker):
+    def texts(self):
+        return [t for t, _ in self.nodes() if t]
+
+    def says(self, seconds, *words):
+        end = time.time() + seconds
+        while time.time() < end:
+            got = self.texts()
+            for w in words:
+                if any(w in t for t in got):
+                    return w
+            time.sleep(1)
+        return None
+
+    def release(self, tag, name="next.apk", sha=True, size=None):
+        real = int(self.app("stat -c %%s files/%s" % name))
+        digest = self.app("sha256sum files/" + name).split()[0]
+        r = {"tag_name": tag, "prerelease": True, "draft": False, "body": NOTES, "assets": [dict(
+            name="Rimverse-Mobile-%s.apk" % tag, browser_download_url="file://%s/files/%s" % (DATA, name),
+            size=size or real, **({"digest": "sha256:" + digest} if sha else {}))]}
+        self.app("cat > files/update-test.json", stdin=json.dumps(r).encode())
+
+    def job(self, wait=25):
+        said = self.sh("cmd jobscheduler run -f %s %d 2>&1" % (PKG, JOB), check=False)
+        self.fact("job: %s" % said.strip()[:100])
+        time.sleep(wait)
+
+    def there(self):
+        return self.app("ls -l cache/updates 2>/dev/null", check=False).strip()
+
+    def notes(self):
+        """Our notifications: channel, title."""
+        out, mine = [], False
+        for l in self.sh("dumpsys notification --noredact", check=False).split("\n"):
+            if "NotificationRecord(" in l:
+                mine = "pkg=" + PKG in l
+                ch = re.search(r"channel=(\w+)", l)
+            m = re.search(r"android\.title=String \((.*)\)", l)
+            if mine and m:
+                out.append(((ch.group(1) if ch else "?"), m.group(1)))
+        return sorted(set(out))
+
+    def shade(self, on):
+        self.sh("cmd statusbar " + ("expand-notifications" if on else "collapse")); time.sleep(2)
+
+    def version(self):
+        d = self.sh("dumpsys package " + PKG, check=False)
+        return [m.group(1) for m in (re.search(k + r"=(.*)", d) for k in ("firstInstallTime", "lastUpdateTime")) if m]
+
+    def set_up(self):
+        self.new_phone()
+        self.look("l", "en", "up", "1.0")
+        self.stand_in()
+        self.app("mkdir -p files; cp /data/local/tmp/next.apk files/next.apk")
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False, pd_low_memory_try=True)
+        self.sh("cmd notification cancel_all 2>/dev/null; am broadcast -a com.android.systemui.demo -e command exit", check=False)
+        self.start(wait=8)
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        have = self.sh("dumpsys jobscheduler " + PKG, check=False)
+        self.fact("job is planned: %s" % ("/%d" % JOB in have or str(JOB) in have))
+        self.fact("\n".join(l.strip() for l in have.split("\n") if "PERIODIC" in l or "Required constraints" in l)[:400])
+
+    def tap_note(self, tag, title):
+        self.shade(True)
+        self.picture(tag + "-shade")
+        for _ in range(3):
+            got = [b for t, b in self.nodes() if title in t]
+            if got:
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", got[0]))
+                self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+                return True
+            time.sleep(2)
+        self.problem(tag, "no notification to tap: %s" % self.texts()[:20])
+        self.shade(False)
+        return False
+
+    def one(self):
+        self.set_up()
+        self.sh("appops set %s REQUEST_INSTALL_PACKAGES default" % PKG)
+        saves = self.app("find files/instances -name '*.rws' | sort | xargs -d '\\n' md5sum | md5sum", check=False)
+        self.release("v9.9.1-beta.1")
+        self.job()
+        self.fact("files: %s" % self.there()); self.fact("notifications: %s" % self.notes())
+        if [c for c, _ in self.notes()] != ["rd_update"]:
+            self.problem("one", "not exactly one quiet notification")
+        self.job(8)
+        self.fact("again: %s" % self.notes())
+        before = self.version()
+        if not self.tap_note("1-first", "9.9.1-beta.1"):
+            return
+        time.sleep(7)
+        self.fact("after the tap: %s, %s" % (self.front(), self.texts()[:14])); self.picture("1-first-allow")
+        # Android's own switch, only the first time.
+        if "Settings" in self.front() or "settings" in self.front():
+            self.any("Allow from this source"); time.sleep(2)
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(1)
+            self.picture("1-first-installing")
+            self.fact("then: %s, %s" % (self.front(), self.texts()[:14]))
+        self.wait_new("1-first", before)
+        # From now on: one tap.
+        for n in (2, 3):
+            self.sh("input keyevent KEYCODE_HOME")
+            self.release("v9.9.%d-beta.1" % n)
+            self.job()
+            self.fact("%d: %s, %s" % (n, self.notes(), self.there()))
+            before = self.version()
+            t0 = time.time()
+            if not self.tap_note("%d-next" % n, "9.9.%d-beta.1" % n):
+                return
+            for k in range(3):
+                time.sleep(1.2); self.picture("%d-next-after-%d" % (n, k))
+            self.wait_new("%d-next" % n, before)
+            self.fact("%d: from the tap to the new version: %d s" % (n, time.time() - t0))
+        self.fact("saves the same: %s" % (saves == self.app("find files/instances -name '*.rws' | sort | xargs -d '\\n' md5sum | md5sum", check=False)))
+
+    def wait_new(self, tag, before):
+        """Until the new version is in; every question of Android's on the way is written down."""
+        for _ in range(150):
+            now = self.version()
+            if now[-1:] != before[-1:]:
+                break
+            f = self.front()
+            if "packageinstaller" in f.lower():
+                self.fact("%s: Android asks: %s" % (tag, self.texts()[:8])); self.picture(tag + "-asks")
+                self.problem(tag, "Android asked")
+                self.any("Update", "UPDATE", "Install", "INSTALL")
+            time.sleep(1)
+        else:
+            self.problem(tag, "not installed: %s, %s" % (self.front(), self.texts()[:12])); self.picture(tag + "-not"); return
+        time.sleep(1); self.picture(tag + "-in")
+        self.fact("%s: installed: %s to %s; %s" % (tag, before, now, self.notes()))
+        time.sleep(4); self.picture(tag + "-in-later")
+        self.fact("%s: in front %s; notifications %s" % (tag, self.front(), self.notes()))
+        if self.tap_note(tag + "-done", "is installed"):
+            time.sleep(8); self.picture(tag + "-open")
+            self.fact("%s: tapped, in front %s" % (tag, self.front()))
+
+    def game(self):
+        """A running game: nothing is downloaded, and a tap on a notification leaves it alone."""
+        self.set_up()
+        self.sh("appops set %s REQUEST_INSTALL_PACKAGES allow" % PKG)
+        self.release("v9.9.1-beta.1"); self.job()
+        self.fact("notifications: %s" % self.notes())
+        # A tiny game of our own that only waits (madeup/), so it really runs.
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        self.start(wait=6)
+        self.any("Play")
+        pid = ""
+        for _ in range(60):
+            pid = self.sh("pidof %s:clr" % PKG, check=False).strip()
+            if pid:
+                break
+            time.sleep(0.5)
+        time.sleep(15); self.picture("game-runs")
+        self.fact("game's process: %s, in front %s" % (pid, self.front()))
+        front = self.front()
+        self.job(12)
+        self.fact("job while the game is in front: %s" % self.notes())
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.release("v9.9.2-beta.1"); self.job(15)
+        self.fact("while the game runs: files %s, notifications %s" % (self.there() or "none", self.notes()))
+        if "9.9.2" in self.there():
+            self.problem("game", "downloaded while the game runs")
+        if self.tap_note("game", "9.9.1-beta.1"):
+            for k in range(3):
+                time.sleep(1.5); self.picture("game-tapped-%d" % k)
+            now = self.sh("pidof %s:clr" % PKG, check=False).strip()
+            self.fact("tapped: in front %s, game %s, before %s" % (self.front(), now or "GONE", pid))
+            if now != pid or self.front() != front:
+                self.problem("game", "the game is gone or not in front")
+        self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+        self.start(wait=5); self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.job()
+        self.fact("after the game: files %s, notifications %s" % (self.there() or "none", self.notes()))
+        if "9.9.2" not in self.there():
+            self.problem("game", "not fetched after the game")
+
+    def broken(self):
+        """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
+        self.set_up()
+        self.sh("appops set %s REQUEST_INSTALL_PACKAGES allow" % PKG)
+        self.release("v9.9.1-beta.1")
+        x = json.loads(self.app("cat files/update-test.json")); x["assets"][0]["digest"] = "sha256:" + "0" * 64
+        self.app("cat > files/update-test.json", stdin=json.dumps(x).encode()); self.job()
+        self.fact("another file than GitHub names: %s, %s" % (self.there() or "nothing kept", self.notes()))
+        self.job(8)
+        if self.there() or self.notes():
+            self.problem("broken", "a wrong file was kept or told")
+        self.app("head -c 3000000 /dev/urandom > files/bad.apk")
+        self.release("v9.9.2-beta.1", "bad.apk", sha=False); self.job()
+        before = self.version()
+        if self.tap_note("broken", "9.9.2-beta.1"):
+            time.sleep(9); self.picture("broken-tapped")
+            self.fact("no app at all: in front %s, %s" % (self.front(), self.texts()[:12]))
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(3); self.picture("broken-back")
+            self.fact("then: in front %s, %s" % (self.front(), self.texts()[:14]))
+        # GitHub took it back.
+        self.sh("input keyevent KEYCODE_HOME")
+        self.release("v0.1.0"); self.job(8)
+        self.fact("taken back: %s, %s" % (self.there() or "nothing kept", self.notes()))
+        self.start(wait=5)
+        self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es page settings" % PKG); time.sleep(4)
+        for _ in range(8):
+            if any("Download app updates automatically" in t for t in self.texts()):
+                break
+            self.sh("input swipe 540 1700 540 1000 600"); time.sleep(1)
+        self.picture("switch"); self.any("Download app updates automatically"); time.sleep(2); self.picture("switch-off")
+        self.fact("switched off, planned: %s" % (str(JOB) in self.sh("dumpsys jobscheduler " + PKG, check=False).split("Past")[0]))
+        self.any("Download app updates automatically"); time.sleep(2)
+        self.fact("on again, planned: %s" % (str(JOB) in self.sh("dumpsys jobscheduler " + PKG, check=False).split("Past")[0]))
+
+    def looks(self):
+        """The sheet with the version on the phone, in every language, upright with large text and on its side."""
+        self.set_up()
+        self.release("v9.9.1-beta.1"); self.job()
+        langs = "en ca cs da de el es et fi fr hu id it ja ko nb nl pl pt ro ru sk sv tr uk zh-CN zh-TW".split()
+        for way, font in (("up", "1.3"), ("wide", "1.3"), ("up", "1.0")):
+            for lang in langs if font == "1.3" else ("en", "de", "ru", "ja", "zh-CN"):
+                self.look("l", lang, way, font); self.start(wait=5)
+                self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es page home" % PKG); time.sleep(1)
+                pill = [b for t, b in self.nodes() if self.text(lang, "pd_upd_install_ready") in t]
+                if not pill:
+                    self.problem(lang + way + font, "no pill: %s" % self.texts()[:10]); continue
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", pill[0]))
+                self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2)); time.sleep(2)
+                self.audit("%s-%s-%s" % (lang, way, font.replace(".", "")), [], "PremiumActivity", "home")
+                self.shot("%s-%s-%s" % (lang, way, font.replace(".", "")))
+
+    def text(self, lang, name):
+        folder = {"en": "values", "id": "values-in"}.get(lang, "values-" + lang.replace("-", "-r"))
+        for f in sorted(os.listdir(os.path.join(RES, folder))):
+            if f.startswith("strings"):
+                m = re.search(r'name="%s"[^>]*>(.*?)</string>' % name, open(os.path.join(RES, folder, f), encoding="utf-8").read(), re.S)
+                if m:
+                    return html.unescape(m.group(1).replace("\\'", "'").replace('\\"', '"'))
+
+    def run(self):
+        self.prepare()
+        self.adb("push", self.a.apk, "/data/local/tmp/next.apk", timeout=600)
+        self.sh("chmod 644 /data/local/tmp/next.apk")
+        for step in self.a.steps.split(";"):
+            self.fact("== " + step)
+            getattr(self, step)()
+            self.crashes(step)
+        self.fact(self.sh("logcat -d -s RimDroid/AppUpdate RimDroid/AppInstall", check=False)[-6000:])
+
+
+ap = argparse.ArgumentParser()
+for k in ("apk", "out", "part", "steps"):
+    ap.add_argument("--" + k, required=True)
+a = ap.parse_args()
+a.name, a.motion, a.minutes, a.size, a.density = "l", False, 40, "1080x2340", 420
+c = NextBeta(a)
+broke = None
+try:
+    c.run()
+except Exception as e:
+    broke = "%s: %s" % (type(e).__name__, str(e)[:300])
+    print("BROKE", broke, flush=True)
+c.write(broke)
+with open(os.path.join(a.out, "facts-%s.txt" % a.part), "w", encoding="utf-8") as f:
+    f.write("\n".join(c.facts + ["PROBLEM " + p for p in c.problems] + (["BROKE " + broke] if broke else [])) + "\n")
