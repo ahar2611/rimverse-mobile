@@ -481,10 +481,11 @@ final class Sheet {
             w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
             enter(card, port);
             d.show();
-            List<SheetDialog> open = openSheets();
+            List<SheetDialog> open = openSheets(a);
             if (open != null) {
                 open.add(d);
                 blurCovered(open);
+                tellPage();
             }
             // A question that can't be undone gets a heads-up.
             if (confirmDanger) Haptics.play(a, Haptics.WARNING);
@@ -568,12 +569,24 @@ final class Sheet {
 
     /** This page's sheets that are on the screen, the lowest first (one that slides away is still in). */
     @SuppressWarnings("unchecked")
-    private List<SheetDialog> openSheets() {
+    private static List<SheetDialog> openSheets(Activity a) {
         View page = a.findViewById(android.R.id.content);
         if (page == null) return null;
         Object l = page.getTag(R.id.pd_sheets_open);
         if (l == null) page.setTag(R.id.pd_sheets_open, l = new ArrayList<SheetDialog>());
         return (List<SheetDialog>) l;
+    }
+
+    /** The card of the sheet in front, laid straight into its window's root; null when only the page is there. */
+    static View frontCard(Activity a) {
+        List<SheetDialog> open = openSheets(a);
+        for (int i = open == null ? -1 : open.size() - 1; i >= 0; i--)
+            if (!open.get(i).closing && open.get(i).card != null) return open.get(i).card;
+        return null;
+    }
+
+    private void tellPage() {
+        if (a instanceof PremiumActivity) ((PremiumActivity) a).sheetsChanged();
     }
 
     /**
@@ -653,8 +666,11 @@ final class Sheet {
 
         @Override protected void onStop() {
             super.onStop();
-            List<SheetDialog> open = openSheets();
-            if (open != null && open.remove(this)) blurCovered(open);
+            List<SheetDialog> open = openSheets(a);
+            if (open != null && open.remove(this)) {
+                blurCovered(open);
+                tellPage();
+            }
             WordPicker.sheetGone(this);
         }
 
@@ -684,8 +700,9 @@ final class Sheet {
             }
             closing = true;
             letGoOfPage();
-            List<SheetDialog> open = openSheets();
+            List<SheetDialog> open = openSheets(a);
             if (open != null) blurCovered(open);
+            tellPage();
             View c = card;
             if (port) {
                 float off = c.getHeight() + dp(24);
