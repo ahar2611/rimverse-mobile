@@ -107,6 +107,10 @@ class Fix(Check):
             self.adb("push", p, "/data/local/tmp/s.tar")
         self.sh("chmod 644 /data/local/tmp/s.tar")
         self.app("tar xf /data/local/tmp/s.tar")
+        if self.never:
+            self.app("rm -f '%s/Config/ModsConfig.xml' %s/.rd_modsconfig_good.xml" % (USER, GAME), check=False)
+
+    never = False
 
     def phone(self, mods, **more):
         self.new_phone()
@@ -216,6 +220,49 @@ class Fix(Check):
             self.fix()
         finally:
             self.bare = False
+
+    def neverstarted(self):
+        """A game copy without a mod list of its own: the warning is there, and the repair makes the list."""
+        self.bare = self.never = True
+        try:
+            mods = ["harmony", "core", "royalty", "hud", "lamps"]
+            self.phone(mods)
+            self.missing = 2   # Lamps is there but off
+            self.fact("activeMods" not in self.app("cat '%s/Config/ModsConfig.xml'" % USER, check=False), "never started: no mod list yet")
+            if not self.sheet():
+                return
+            self.shot("never-1-sheet")
+            self.note("sheet: %s" % self.texts())
+            self.push("pd_mf_fix", 1)
+            self.opened("never started", mods)
+            self.crashes("never")
+        finally:
+            self.bare = self.never = False
+
+    def usemobile(self):
+        """Waits for Wi-Fi, says so, "Not now" calls it off, and "Use mobile data" goes on."""
+        mods = ["harmony", "core", "royalty", "dubs", "editor", "lamps"]
+        self.phone(mods)
+        self.sh("svc wifi disable; svc data enable"); time.sleep(8)
+        try:
+            self.sheet()
+            for way in ("pd_mf_not_now", "pd_dg_use_mobile"):
+                self.tap(self.w("pd_mf_fix"), 1)
+                self.fact(bool(self.wait_for(lambda: self.sees("pd_dg_title"), 40)), "it asks first")
+                self.tap(self.w("pd_dg_wait"), 2)
+                self.fact(self.sees("pd_dg_waiting", "pd_mf_not_now", "pd_dg_use_mobile") == ["pd_dg_waiting", "pd_mf_not_now", "pd_dg_use_mobile"], "the sheet says that it waits: %s" % self.texts())
+                self.shot("waits-" + way)
+                self.tap(self.w(way), 1)
+                if way == "pd_mf_not_now":
+                    self.sh("svc wifi enable")
+                    self.stays("called off, Wi-Fi is back", 25)
+                    self.fact(not self.there(), "called off: nothing came")
+                    self.sh("svc wifi disable"); time.sleep(8)
+                    self.sheet()
+            self.opened("on mobile data", mods, 180)
+            self.crashes("usemobile")
+        finally:
+            self.sh("svc wifi enable", check=False)
 
     def nodownload(self):
         """Nothing to get: straight into the game."""
