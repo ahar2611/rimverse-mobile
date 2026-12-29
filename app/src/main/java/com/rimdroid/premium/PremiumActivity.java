@@ -113,6 +113,9 @@ public class PremiumActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The icon can put a second Home over a running game, if the app wasn't opened by the icon before
+        // (after an update, from the widget): the game underneath stays in front.
+        if (savedInstanceState == null && !isTaskRoot() && InstanceShortcuts.isGameRunning(this)) { finish(); return; }
         HomeBackground.applyAccent(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);
@@ -368,6 +371,15 @@ public class PremiumActivity extends AppCompatActivity {
         main.post(tryIt[0]);
     }
 
+    /** The Mods page is up and a shared mod list waits: taken only by the screen that stays, or a turn loses it. */
+    static void openWaitingList() {
+        onLiveScreen(a -> {
+            boolean ready = PAGE_MODS.equals(a.page) && a.mods != null && a.instance() != null;
+            String link = ready ? ModListLink.takeIncoming(a) : null;
+            if (link != null) a.mods.openList(link);
+        });
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -423,6 +435,8 @@ public class PremiumActivity extends AppCompatActivity {
             ui.post(() -> {
                 if (isFinishing()) return;
                 bind(m, hero);
+                // A shared list that came while a game ran, also when Android closed the launcher behind it.
+                if (pageOnReturn == null && m.instance != null && ModListLink.waits(this)) pageOnReturn = PAGE_MODS;
                 boolean samePage = pageOnReturn == null || pageOnReturn.equals(page);
                 if (pageOnReturn != null) { page = pageOnReturn; pageOnReturn = null; }
                 // Pages show what may have changed while away (a new save, a downloaded mod), at the

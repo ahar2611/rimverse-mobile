@@ -412,8 +412,7 @@ final class ModsPage {
         GameInstance gi = host.instance();
         if (gi == null) return;
         // A shared mod list link opened from outside (L13).
-        String incoming = ModListLink.takeIncoming(c);
-        if (incoming != null) openList(incoming);
+        if (ModListLink.waits(c)) PremiumActivity.openWaitingList();
         Context app = c.getApplicationContext();
         new Thread(() -> {
             State s;
@@ -2987,7 +2986,7 @@ final class ModsPage {
     }
 
     /** A shared list from a link or pasted text; a cut-off one says so. */
-    private void openList(String text) {
+    void openList(String text) {
         List<ModListLink.Entry> list = ModListLink.parse(text);
         if (list == null) { host.say(c.getString(R.string.pd_ml_bad_link), Haptics.WARNING); return; }
         new ModListSheet(host, list, this::refresh).show();

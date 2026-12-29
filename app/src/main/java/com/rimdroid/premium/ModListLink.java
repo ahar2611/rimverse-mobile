@@ -156,6 +156,8 @@ final class ModListLink {
         prefs(c).edit().putString("incoming", link).apply();
     }
 
+    static boolean waits(Context c) { return prefs(c).contains("incoming"); }
+
     static String takeIncoming(Context c) {
         SharedPreferences p = prefs(c);
         String s = p.getString("incoming", null);

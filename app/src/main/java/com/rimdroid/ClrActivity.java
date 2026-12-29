@@ -815,8 +815,32 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         return info;
     }
 
+    /**
+     * Called to the front in the moment the game ended: Android makes this screen anew, with no game to show. Its
+     * process has to go too: an empty one counts as a running game (InstanceShortcuts), so Play would only call it
+     * again. Marked, or its end would be taken for that of the game before it.
+     */
+    private void endWithoutGame() {
+        finish();
+        markProcess(NO_GAME);
+        ui.postDelayed(() -> { if (!started) System.exit(0); }, 300);   // a start may have come into this process meanwhile
+    }
+
+    private void markProcess(byte[] mark) {
+        android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+        if (am != null) am.setProcessStateSummary(mark);
+    }
+
+    private static final byte[] NO_GAME = {'n', 'o', ' ', 'g', 'a', 'm', 'e'};
+
+    /** A process that only began when its game was over already. */
+    public static boolean hadNoGame(android.app.ApplicationExitInfo end) {
+        return java.util.Arrays.equals(NO_GAME, end.getProcessStateSummary());
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!started && getIntent().getStringExtra(EXTRA_INSTANCE) == null) { endWithoutGame(); return; }
         current = this;
         com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
         com.rimdroid.premium.SteamPlay.follow(this);
@@ -1028,6 +1052,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
         started = true;
+        markProcess(null);
         new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
         addStartCover(root);
         tail();
