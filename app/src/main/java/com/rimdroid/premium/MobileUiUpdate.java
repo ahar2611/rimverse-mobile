@@ -9,10 +9,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.rimdroid.BuildConfig;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -34,14 +37,15 @@ import java.util.zip.ZipInputStream;
  * mod's zip on this repository's mobile-ui-channel branch, and downloads/mobile-ui.json on master
  * saying which version is current, where the zip is, its sha256, and the oldest launcher
  * (versionCode) it runs on. At most every 2 hours, when the app opens, the launcher reads that
- * file; a version newer than the one inside the APK is downloaded, checked against its sha256,
- * unpacked and kept in the app's files. {@link BundledMobileUiMod} then puts the newer of the two
- * into the game before each start.
+ * file, and {@link ReportJob} does it later for a phone that was offline then; a version newer than
+ * the one inside the APK is downloaded, checked against its sha256, unpacked and kept in the app's
+ * files. {@link BundledMobileUiMod} then puts the newer of the two into the game before each start.
  *
  * The channel decides: when it names another version (a newer one, or an older one after a bad
  * tag was pulled) the download that no longer matches is dropped, and with "version": null every
  * phone goes back to the APK's own copy. A downloaded copy that twice fails to start (the game's
- * process never hears the mod's INIT) is dropped too and not downloaded again. Builds whose APK
+ * process never hears the mod's INIT) is dropped too and not downloaded again by this launcher; a
+ * start that ended before the game itself was running is no try. Builds whose APK
  * carries a branch rather than a tag (debuggable test builds following main) never use the channel.
  */
 public final class MobileUiUpdate {
@@ -54,13 +58,14 @@ public final class MobileUiUpdate {
     private static final long MAX_ZIP = 64L * 1024 * 1024;
     /** Starts with a downloaded copy that may end without the mod's INIT before it is dropped. */
     static final int MAX_TRIES = 2;
-    private static final String PREFS = "rd_mobileui", KEY_CHECKED = "checkedAt", KEY_BAD = "bad";
+    private static final String PREFS = "rd_mobileui", KEY_CHECKED = "checkedAt", KEY_BAD = "bad", KEY_BAD_IN = "badIn";
     private static final Pattern TAG_STAMP = Pattern.compile("^mod-([0-9]+(?:\\.[0-9]+){1,3})(?:@.*)?$");
 
     /** Held while the downloaded copy is swapped, or copied into a game. */
     static final Object LOCK = new Object();
 
-    private static volatile boolean checking;
+    /** One look at the channel at a time. */
+    private static final Object CHECK = new Object();
     private static volatile boolean markedThisProcess;
 
     private MobileUiUpdate() {}
@@ -123,9 +128,10 @@ public final class MobileUiUpdate {
 
     /**
      * Play, before the game starts: one more try for a downloaded copy that hasn't started yet; one
-     * that already had {@link #MAX_TRIES} without the mod's INIT is dropped, and never taken again.
+     * that already had {@link #MAX_TRIES} without the mod's INIT is dropped, and this launcher doesn't
+     * take it again. {@code log}: the game's own log, which says whether the last try got to the mods.
      */
-    public static void beforeStart(Context context) {
+    static void beforeStart(Context context, File log) {
         try {
             Context c = context.getApplicationContext();
             synchronized (LOCK) {
@@ -133,13 +139,14 @@ public final class MobileUiUpdate {
                 if (dl == null || new File(cur(c), "good").isFile()) return;
                 if (!useDownload(tagVersion(dl), BundledMobileUiMod.bundledVersion(c), bad(c))) return;
                 File tries = new File(cur(c), "tries.txt");
+                if (!gameRan(tries, log)) takeBack(tries);
                 int n = 0;
                 try { n = Integer.parseInt(read(tries)); } catch (NumberFormatException ignored) {}
                 if (n >= MAX_TRIES) {
                     String v = tagVersion(dl);
                     Set<String> bad = bad(c);
                     bad.add(v);
-                    prefs(c).edit().putStringSet(KEY_BAD, bad).apply();
+                    prefs(c).edit().putStringSet(KEY_BAD, bad).putInt(KEY_BAD_IN, BuildConfig.VERSION_CODE).apply();
                     HarmonyUpdate.deleteTree(cur(c));
                     Log.w(TAG, "Mobile UI " + v + " (downloaded) didn't start " + n + " times: back to the APK's copy");
                     return;
@@ -148,6 +155,25 @@ public final class MobileUiUpdate {
             }
         } catch (Throwable t) {
             Log.w(TAG, "Mobile UI start count skipped", t);
+        }
+    }
+
+    /** The game's first own line, "… INFO [Verse] RimWorld 1.7.5028 rev893". The engine's lines and its log's head come before it. */
+    private static final String GAME_LINE = "[Verse] RimWorld 1.";
+
+    /**
+     * False when the start counted last ended before the game's first own line: no mod was loaded, so
+     * it says nothing about ours (Dec 28: nine starts in a row that ended with the sound).
+     */
+    static boolean gameRan(File tries, File log) {
+        if (!tries.isFile() || !log.isFile()) return true;
+        if (log.lastModified() < tries.lastModified()) return false;   // still the log of a game before
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(log), StandardCharsets.UTF_8))) {
+            String line;
+            for (int i = 0; i < 20_000 && (line = in.readLine()) != null; i++) if (line.contains(GAME_LINE)) return true;
+            return false;
+        } catch (java.io.IOException e) {
+            return true;
         }
     }
 
@@ -180,33 +206,44 @@ public final class MobileUiUpdate {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** The versions that didn't start with this launcher. A new one may cure what stopped them. */
     private static Set<String> bad(Context c) {
-        return new HashSet<>(prefs(c).getStringSet(KEY_BAD, new HashSet<>()));
+        SharedPreferences p = prefs(c);
+        return p.getInt(KEY_BAD_IN, 0) == BuildConfig.VERSION_CODE
+                ? new HashSet<>(p.getStringSet(KEY_BAD, new HashSet<>())) : new HashSet<>();
     }
 
     // ---- The check ----
 
-    /** At most every 2 hours, off the main thread. */
+    /** At most every 2 hours, off the main thread. Without a connection {@link ReportJob} does it later. */
     static void checkInBackground(Context context) {
-        if (TestApp.ON) return;   // it runs what was put in
         Context app = context.getApplicationContext();
-        String apkStamp = BundledMobileUiMod.bundledVersion(app);
-        if (tagVersion(apkStamp) == null) return;   // no mod, or a test build that follows a branch
-        SharedPreferences p = prefs(app);
+        if (!due(app)) return;
+        new Thread(() -> { if (!checkNow(app)) ReportJob.schedule(app); }, "rd-mobileui-check").start();
+    }
+
+    /** Not looked at in the last 2 hours. */
+    static boolean due(Context app) {
+        if (TestApp.ON) return false;   // it runs what was put in
+        if (tagVersion(BundledMobileUiMod.bundledVersion(app)) == null) return false;   // no mod, or a test build that follows a branch
         long now = System.currentTimeMillis();
-        long at = p.getLong(KEY_CHECKED, 0);
-        if (checking || (at > 0 && now >= at && now - at < CHECK_MS)) return;
-        checking = true;
-        new Thread(() -> {
+        long at = prefs(app).getLong(KEY_CHECKED, 0);
+        return at <= 0 || now < at || now - at >= CHECK_MS;
+    }
+
+    /** Looks at the channel if that is due, on this thread. False when it couldn't be reached. */
+    static boolean checkNow(Context app) {
+        synchronized (CHECK) {
+            if (!due(app)) return true;
             try {
-                check(app, apkStamp);
-                p.edit().putLong(KEY_CHECKED, System.currentTimeMillis()).apply();
+                check(app, BundledMobileUiMod.bundledVersion(app));
+                prefs(app).edit().putLong(KEY_CHECKED, System.currentTimeMillis()).apply();
+                return true;
             } catch (Throwable t) {
                 Log.i(TAG, "Mobile UI channel not checked: " + t);
-            } finally {
-                checking = false;
+                return false;
             }
-        }, "rd-mobileui-check").start();
+        }
     }
 
     private static void check(Context c, String apkStamp) throws Exception {

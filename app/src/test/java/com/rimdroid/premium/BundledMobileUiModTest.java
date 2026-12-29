@@ -94,4 +94,24 @@ public class BundledMobileUiModTest {
         MobileUiUpdate.takeBack(tries);
         assertEquals("0", text(tries));
     }
+
+    /** RV-0THNY5: the sound didn't start, nine times. The log's head has the version too, and the folder's name. */
+    @Test
+    public void aStartThatEndedBeforeTheGameIsNoTry() throws Exception {
+        File tries = new File(folder.getRoot(), "tries.txt"), log = new File(folder.getRoot(), "Player.log");
+        String head = "=== Waylith log ===\nVersion:   1.7.5028.893\nLog file:  /RimWorld by Ludeon Studios/Logs/Player.log\n";
+        put(log, head + "2026-12-28 19:46:20.342  INFO [Verse] RimWorld 1.7.5028 rev893\n");
+        assertTrue("none counted yet", MobileUiUpdate.gameRan(tries, log));
+        put(tries, "1");
+        tries.setLastModified(1_000_000L);
+        log.setLastModified(1_005_000L);
+        assertTrue(MobileUiUpdate.gameRan(tries, log));
+        log.setLastModified(900_000L);
+        assertFalse("the log of a game before", MobileUiUpdate.gameRan(tries, log));
+        put(log, head + "2026-12-28 19:46:17.342 ERROR miniaudio failed to initialize (-2)\nLog closed.\n");
+        log.setLastModified(1_005_000L);
+        assertFalse(MobileUiUpdate.gameRan(tries, log));
+        assertTrue(log.delete());
+        assertTrue("no log at all says nothing", MobileUiUpdate.gameRan(tries, log));
+    }
 }
