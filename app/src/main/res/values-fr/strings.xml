@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Ce fichier ne contient pas RimWorld pour Linux</string>
     <string name="pd_s_file_parts">Cette copie du jeu n\'est pas complète</string>
     <string name="pd_s_file_damaged">Ce fichier est abîmé ou incomplet</string>
+    <string name="pd_s_file_other_system">Ce fichier est pour %1$s. Rimverse a besoin de RimWorld pour Linux : sur gog.com, choisis Linux avant de télécharger. Avec Steam, connecte-toi ici et la bonne version se télécharge toute seule.</string>
+    <string name="pd_s_file_expansion">C\'est seulement une extension. Ajoute d\'abord RimWorld, puis l\'extension sur la page Boutique.</string>
+    <string name="pd_s_file_mod">C\'est un mod, pas le jeu. Ajoute d\'abord RimWorld, puis le mod sur la page Mods.</string>
+    <string name="pd_s_file_packed">L\'appli n\'ouvre que les fichiers zip. Décompresse ce fichier, mets son contenu dans un zip, puis choisis ce zip.</string>
+    <string name="pd_s_file_inside">Il y a un autre fichier compressé dans ce zip. Décompresse d\'abord le zip, puis choisis le fichier qui était dedans.</string>
+    <string name="pd_s_file_page">C\'est une page web, pas le jeu : le téléchargement n\'a pas marché. Télécharge à nouveau le fichier, puis choisis-le ici.</string>
+    <string name="pd_s_file_password">Ce zip a un mot de passe. Décompresse-le, recompresse les fichiers sans mot de passe, puis choisis le nouveau zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Connecte-toi avec ton e-mail et ton mot de passe GOG. Une connexion via Google, Facebook ou un autre compte lié ne peut pas aboutir dans une appli : crée d\'abord un mot de passe GOG (gog.com, Se connecter, Réinitialiser le mot de passe).</string>
     <string name="pd_gog_opening">Ouverture de GOG…</string>

@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 
 /**
  * The steps of getting the first game ready (Dec 21, Lanney: "do all"): each one as it opens, how long
- * it took and which fixed error word stopped it: no names, paths or messages. Contract: report-api.md,
+ * it took and which fixed error word stopped it (for a picked file also its kind, "windows" or "mod"): no names, paths or messages. Contract: report-api.md,
  * "Setup". It has no switch of its own (Dec 23, Lanney: "One switch, only in settings, and the welcome
  * to beta turns it on automatically"): "Share how the game runs" covers it ({@link DeviceResults}).
  * The steps wait on the phone until the player has closed a text that names them ({@link #fate}), and
@@ -52,12 +52,17 @@ final class SetupReport {
             return event(now, step, "enter", null);
         }
 
-        /** The step that is open didn't work; once, until a step opens again. A retry tells its steps anew. */
-        JsonObject failed(long now, String error) {
+        JsonObject failed(long now, String error) { return failed(now, error, null); }
+
+        /** The step that is open didn't work; once, until a step opens again. A retry tells its steps anew.
+         *  {@code file}: what kind of file the picked one was ({@link GameFileKind#word}), or null. */
+        JsonObject failed(long now, String error, String file) {
             if (step == null || failed) return null;
             failed = true;
             seen.clear();
-            return event(now, step, "failed", error);
+            JsonObject o = event(now, step, "failed", error);
+            if (o != null && file != null) o.addProperty("file", file);
+            return o;
         }
 
         JsonObject done(long now) { return step == null ? null : event(now, "finish", "done", null); }
@@ -135,8 +140,10 @@ final class SetupReport {
         add(c, run.enter(now, source, step));
     }
 
-    static synchronized void failed(Context c, String error) {
-        if (run != null && DeviceResults.switchedOn()) add(c, run.failed(System.currentTimeMillis(), error));
+    static void failed(Context c, String error) { failed(c, error, null); }
+
+    static synchronized void failed(Context c, String error, String file) {
+        if (run != null && DeviceResults.switchedOn()) add(c, run.failed(System.currentTimeMillis(), error, file));
     }
 
     static synchronized void done(Context c) {

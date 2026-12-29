@@ -21,6 +21,9 @@ public final class Zips {
 
     public interface Progress { void at(int done, int total); }
 
+    /** An entry's name with "/" between the folders: Windows PowerShell packs them with "\\". */
+    public static String path(ZipEntry e) { return e.getName().replace('\\', '/'); }
+
     /** Unpacks everything in {@code zip} into {@code dest}. {@code progress} may be null. */
     public static void unpack(File zip, File dest, Progress progress) throws IOException {
         dest.mkdirs();
@@ -30,10 +33,11 @@ public final class Zips {
             for (Enumeration<? extends ZipEntry> all = zf.entries(); all.hasMoreElements(); ) {
                 ZipEntry e = all.nextElement();
                 if (progress != null) progress.at(++done, total);
-                File out = new File(dest, e.getName());
+                String path = path(e);
+                File out = new File(dest, path);
                 if (!(out.getCanonicalPath() + File.separator).startsWith(root))
                     throw new IOException("Path traversal in archive: " + e.getName());
-                if (e.isDirectory()) out.mkdirs();
+                if (path.endsWith("/")) out.mkdirs();
                 else save(zf, e, out);
             }
         }

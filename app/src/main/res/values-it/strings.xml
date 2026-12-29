@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">In questo file non c\'è RimWorld per Linux</string>
     <string name="pd_s_file_parts">Questa copia del gioco non è completa</string>
     <string name="pd_s_file_damaged">Questo file è danneggiato o incompleto</string>
+    <string name="pd_s_file_other_system">Questo file è per %1$s. A Rimverse serve RimWorld per Linux: su gog.com scegli Linux prima di scaricare. Con Steam, accedi qui e la versione giusta si scarica da sola.</string>
+    <string name="pd_s_file_expansion">Questa è solo un\'espansione. Aggiungi prima RimWorld, poi l\'espansione nella pagina Negozio.</string>
+    <string name="pd_s_file_mod">Questa è una mod, non il gioco. Aggiungi prima RimWorld, poi la mod nella pagina Mod.</string>
+    <string name="pd_s_file_packed">L\'app apre solo file zip. Estrai questo file, comprimi il contenuto in uno zip e scegli quello.</string>
+    <string name="pd_s_file_inside">In questo zip c\'è un altro file compresso. Estrai prima lo zip, poi scegli il file che c\'era dentro.</string>
+    <string name="pd_s_file_page">Questa è una pagina web, non il gioco: il download non è riuscito. Scarica di nuovo il file, poi sceglilo qui.</string>
+    <string name="pd_s_file_password">Questo zip ha una password. Estrailo, comprimi di nuovo i file senza password e scegli il nuovo zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Accedi con email e password di GOG. Un accesso tramite Google, Facebook o un altro account collegato non può completarsi dentro un\'app: imposta prima una password GOG (gog.com, Accedi, Reimposta password).</string>
     <string name="pd_gog_opening">Apertura di GOG…</string>

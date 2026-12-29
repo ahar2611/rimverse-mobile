@@ -323,8 +323,12 @@ public class InstallerService extends Service {
         if (!bin.exists()) {
             File found = findFile(instanceDir, marker);
             if (found == null) {
+                // GOG's installers of the expansions, without the game's own.
+                String[] data = new File(instanceDir, "Data").list();
+                boolean expansions = gog && data != null && data.length > 0;
                 deleteDir(instanceDir);
-                throw new Exception("RimWorldLinux not found after extraction — nothing was installed.");
+                throw new Exception("RimWorldLinux not found after extraction" + (expansions ? ", only an expansion" : "")
+                        + " — nothing was installed.");
             }
             File gameRoot = found.getParentFile();
             if (gameRoot != null && !gameRoot.equals(instanceDir)) {
@@ -491,7 +495,7 @@ public class InstallerService extends Service {
         try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(zipFile)) {
             java.util.Enumeration<? extends ZipEntry> en = zf.entries();
             while (en.hasMoreElements()) {
-                String n = en.nextElement().getName();
+                String n = Zips.path(en.nextElement());
                 int slash = n.lastIndexOf('/');
                 String base = (slash >= 0) ? n.substring(slash + 1) : n;
                 if (base.equals(fileName)) return true;
