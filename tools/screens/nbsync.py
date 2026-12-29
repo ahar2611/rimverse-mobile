@@ -201,6 +201,8 @@ class Busy(Sync):
         self.stop()
         name = self.new_version()
         self.start(wait=8)
+        if self.button():
+            self.tap(self.w("pd_crash_not_now"), wait=3)   # the question about cloud saves, once after signing in
         self.tap(self.w("pd_gu_pill"), wait=3)
         self.gog.rate = 2 * MB
         self.tap(self.w("pd_upd_go"), wait=5)
