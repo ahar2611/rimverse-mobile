@@ -162,7 +162,6 @@ public final class TestLoopActivity extends Activity {
             BundledMobileUiMod.sync(getApplicationContext(), game);
             String save = newestSave(new File(gi.getUserDataDir(), "Saves"));
             if (save == null) throw new IOException("no save in the game's folder");
-            if (LowMemory.low(DeviceResults.ramGb(this))) LowMemory.tryAnyway();   // as a player's "Try anyway" does
             open(gi, save, 1, check);
         } catch (Throwable t) {
             Log.e(TAG, "could not start", t);
@@ -390,8 +389,6 @@ public final class TestLoopActivity extends Activity {
         StringBuilder s = new StringBuilder();
         add(s, "every second", TestRun.file(this), 200_000);
         add(s, "session", new File(getFilesDir(), "device-results/session.json"), 20_000);
-        add(s, "memory and screens", GameTrail.file(this), 40_000);
-        add(s, "memory.log", new File(game, ClrActivity.MEMORY_FILE), 200_000);
         add(s, "dotnet.log", new File(game, "dotnet.log"), 1_000_000);
         add(s, "Player.log", new File(game,
                 "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"), 1_000_000);
