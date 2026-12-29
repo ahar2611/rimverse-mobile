@@ -990,6 +990,7 @@ public class PremiumActivity extends AppCompatActivity {
             say(getString(R.string.pd_c_not_a_save), Haptics.ERROR);
             return;
         }
+        if (AtWork.closing(this)) return;
         AtWork.files("rd-import", () -> {
             File dest = null;
             try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {

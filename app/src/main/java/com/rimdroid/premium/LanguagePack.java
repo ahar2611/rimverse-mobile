@@ -116,12 +116,13 @@ final class LanguagePack {
 
     private static void add(PremiumActivity a, GameInstance gi, Runnable after) {
         if (InstanceShortcuts.isGameRunning(a)) { a.say(a.getString(R.string.update_game_running), Haptics.WARNING); return; }
+        if (AtWork.closing(a)) return;
         Sheet wait = ZipInstall.waiting(a, a.getString(R.string.pd_zi_adding_one, language(a)));
         Handler main = new Handler(Looper.getMainLooper());
         boolean[] done = { false };
         main.postDelayed(() -> { if (!done[0] && !a.isFinishing()) wait.show(); }, ZipInstall.WAIT_SHEET_DELAY_MS);
         Context app = a.getApplicationContext();
-        new Thread(() -> {
+        AtWork.files("rd-language-pack", () -> {
             String error = null;
             try {
                 synchronized (LOCK) {
@@ -144,7 +145,7 @@ final class LanguagePack {
                 else a.say(failed.isEmpty() ? a.getString(R.string.pd_s_dl_failed, language(a)) : failed, Haptics.ERROR);
                 if (after != null) after.run();
             });
-        }, "rd-language-pack").start();
+        });
     }
 
     /** At most once a day: a newer release takes the place of the copy added here. Off the main thread. */

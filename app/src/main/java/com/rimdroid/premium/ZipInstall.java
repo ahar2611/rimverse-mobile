@@ -43,6 +43,7 @@ final class ZipInstall {
                     .ok(a.getString(R.string.pd_zi_done), null).show();
             return;
         }
+        if (AtWork.closing(a)) return;
         String first = ContentInstaller.displayName(a, uris.get(0));
         Sheet wait = waiting(a, uris.size() == 1
                 ? a.getString(R.string.pd_zi_adding_one, first)

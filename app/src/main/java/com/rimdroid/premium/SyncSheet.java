@@ -150,6 +150,7 @@ final class SyncSheet {
             host.say(host.getString(R.string.update_game_running), Haptics.WARNING);
             return;
         }
+        if (AtWork.closing(host)) return;
         busy = true;
         failed.clear();
         fill();

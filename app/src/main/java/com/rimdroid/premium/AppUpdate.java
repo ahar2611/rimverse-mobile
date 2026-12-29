@@ -435,10 +435,10 @@ final class AppUpdate {
     /** Back from Android's "install unknown apps" switch, and it was turned on: the install goes on. Once. */
     static boolean allowedNow(Context c) {
         if (!prefs().getBoolean(KEY_ALLOW, false)) return false;
-        boolean on = c.getPackageManager().canRequestPackageInstalls();
-        if (on && state == IDLE) return false;   // the app was closed meanwhile: once the file is looked for
+        settle(c);   // the app may have been closed meanwhile
+        // Also when the file is gone: a later version goes in with a tap of its own only.
         prefs().edit().remove(KEY_ALLOW).apply();
-        return on && state == READY;
+        return state == READY && c.getPackageManager().canRequestPackageInstalls();
     }
 
     private static File dir(Context c) { return new File(c.getCacheDir(), "updates"); }

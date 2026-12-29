@@ -1,6 +1,10 @@
 package com.rimdroid.premium;
 
+import android.app.Activity;
+import android.widget.Toast;
+
 import com.rimdroid.DownloadKeepAliveService;
+import com.rimdroid.Haptics;
 import com.rimdroid.InstallerService;
 import com.rimdroid.R;
 
@@ -29,7 +33,7 @@ public final class AtWork {
     /** Runs a save sync on a thread of its own. */
     static void saves(String thread, Runnable job) { run(SAVES, thread, job); }
 
-    /** Runs something that puts files in their place: a zip's mods, a save. */
+    /** Runs something that puts files in their place: a zip's mods, a language, a save. */
     static void files(String thread, Runnable job) { run(FILES, thread, job); }
 
     private static void run(AtomicInteger count, String thread, Runnable job) {
@@ -37,6 +41,15 @@ public final class AtWork {
         new Thread(() -> {
             try { job.run(); } finally { count.decrementAndGet(); }
         }, thread).start();
+    }
+
+    /** The new version goes in and closes the app any moment: nothing starts now that it would cut off. Says so. */
+    static boolean closing(Activity a) {
+        if (!AppUpdate.installing()) return false;
+        String say = a.getString(R.string.installing);
+        if (a instanceof PremiumActivity) ((PremiumActivity) a).say(say, Haptics.WARNING);
+        else Toast.makeText(a, say, Toast.LENGTH_SHORT).show();
+        return true;
     }
 
     /** What the app's own update has to wait for right now. */
