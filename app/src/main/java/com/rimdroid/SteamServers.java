@@ -57,7 +57,9 @@ final class SteamServers implements IServerListProvider {
     @Override public synchronized List<ServerRecord> fetchServerList() {
         if (!kept.isEmpty() && clock.getAsLong() - keptAt < FRESH_MS) return new ArrayList<>(kept);
         try {
+            Log.i(TAG, "Steam's servers: asking");
             List<ServerRecord> now = read(directory.ask());
+            Log.i(TAG, "Steam's servers: " + now.size());
             if (!now.isEmpty()) keep(now);
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Steam's servers: " + e + (kept.isEmpty() ? "" : ", using the last list"));

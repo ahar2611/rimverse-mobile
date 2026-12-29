@@ -118,6 +118,7 @@ final class WorkshopApi {
     }
 
     private volatile long lastUse;
+    private static boolean listening;
 
     /** One page of a search. {@code cursor} is "*" for the first page, then the page's nextCursor. */
     Page query(Query q, String cursor, int perPage) throws IOException {
@@ -259,10 +260,12 @@ final class WorkshopApi {
 
         @Override protected void dial(Line line) {
             long began = System.nanoTime();
+            if (!listening) { listening = true; in.dragonbra.javasteam.util.log.LogManager.addListener(new in.dragonbra.javasteam.util.log.DefaultLogListener()); }
+            Log.i(TAG, "dialling");
             SteamClient client = line.client();
             CallbackManager manager = new CallbackManager(client);
             SteamUser user = client.getHandler(SteamUser.class);
-            manager.subscribe(ConnectedCallback.class, cb -> user.logOnAnonymous());
+            manager.subscribe(ConnectedCallback.class, cb -> { Log.i(TAG, "wire up, logging on"); user.logOnAnonymous(); });
             manager.subscribe(LoggedOnCallback.class, cb -> {
                 if (cb.getResult() != EResult.OK) { line.failed(String.valueOf(cb.getResult())); return; }
                 Log.i(TAG, "connected in " + (System.nanoTime() - began) / 1_000_000 + " ms");
@@ -278,6 +281,7 @@ final class WorkshopApi {
             loop.setDaemon(true);
             loop.start();
             client.connect();
+            Log.i(TAG, "connect() returned after " + (System.nanoTime() - began) / 1_000_000 + " ms");
         }
 
         @Override protected boolean connected(SteamClient client) { return client.isConnected(); }
