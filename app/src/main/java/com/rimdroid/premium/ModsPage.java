@@ -55,6 +55,7 @@ final class ModsPage {
     /** Portrait: the offer card is one slim line (title + one button) so the mod list keeps its room; the rest opens in a sheet. */
     private boolean slimOffer;
     private ScrollView list;
+    private StayPut place;
     /** The list was brought to the first offered row once; later refreshes leave the scroll alone. */
     private boolean offerShown;
     /** The downloading rows' lines, counted up once a second while the download runs. */
@@ -255,6 +256,7 @@ final class ModsPage {
         empty.setVisibility(View.GONE);
         column.addView(empty, new LinearLayout.LayoutParams(-1, -2));
         sv.addView(column, new FrameLayout.LayoutParams(-1, -2));
+        place = new StayPut(sv, column);
         listBox.addView(sv, new FrameLayout.LayoutParams(-1, -2));
         searchBox = buildSearch();
         searchBox.setVisibility(View.GONE);
@@ -882,8 +884,9 @@ final class ModsPage {
             if (chip.equals(id)) return;
             Haptics.play(x, Haptics.SELECT);
             chip = id;
+            // The buttons stay under the finger, also when only a few mods are left (Lanney, Dec 29).
+            place.hold();
             if (last != null) fill(last);
-            list.scrollTo(0, 0);
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, PdUi.dp(c, 36));
         if (chipRow.getChildCount() > 0) lp.setMarginStart(PdUi.dp(c, 8));
