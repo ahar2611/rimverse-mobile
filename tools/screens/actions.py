@@ -143,7 +143,11 @@ class Actions:
         try:
             self.c.sh("am start -W -n com.rimverse.mobile/com.rimdroid.premium.ModListLinkActivity -a android.intent.action.VIEW "
                       "-d 'https://rimverse.app/m#1.%s'" % data, timeout=60)
-            time.sleep(8)
+            # The names come from Steam, whose server answers in one second or in seven: the picture waits for them.
+            until = time.time() + 25
+            while time.time() < until and not self.find("HugsLib", whole=False):
+                time.sleep(1)
+            time.sleep(1)
             self.shot("shared-list" + ("" if font == "1.0" else "-largest"))
             self.need("Get these mods")
             if font == "1.0":
