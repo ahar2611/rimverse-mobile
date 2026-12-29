@@ -385,6 +385,7 @@ internal static class StartupHook
         if (name == "0Harmony")
         {
             FirstList.BeforeHarmony();
+            FirstList.MeetHarmony(a);   // before every other change to Harmony
             RimDroidHarmonyLookups.Install(a, Log);
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidQuickTypeNames.Install(a, Log);
