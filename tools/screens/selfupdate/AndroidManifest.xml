@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.rimverse.selfupdate">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35" />
+    <queries><package android:name="com.rimverse.mobile" /></queries>
+    <application android:label="Self update check" android:debuggable="true" />
+    <instrumentation android:name=".Run" android:targetPackage="com.rimverse.selfupdate" android:label="Self update check" />
+</manifest>
