@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "picker.py"), encoding="utf-8").read().split("\nap = argparse")[0], "picker.py", "exec"))
 
-from check import RES
+from check import HOME, RES
 
 JOB = 0x52500002
 DATA = "/data/user/0/" + PKG
@@ -40,7 +40,11 @@ class NextBeta(Picker):
         time.sleep(wait)
 
     def there(self):
-        return self.app("ls -l cache/updates 2>/dev/null", check=False).strip()
+        said = self.app("ls -l cache/updates 2>/dev/null", check=False).strip()
+        return "" if said == "total 0" else said
+
+    def planned(self):
+        return self.sh("cmd jobscheduler get-job-state %s %d 2>&1" % (PKG, JOB), check=False).strip()
 
     def notes(self):
         """Our notifications: channel, title."""
@@ -186,6 +190,21 @@ class NextBeta(Picker):
             self.fact("tapped: in front %s, game %s, before %s" % (self.front(), now or "GONE", pid))
             if now != pid or self.front() != front:
                 self.problem("game", "the game is gone or not in front")
+        # Only to know: the other ways into the app while a game runs, one after the other.
+        for what, cmd in (("a shared mod list", "am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.x' %s" % PKG),
+                          ("the icon's shortcut Mods", "am start -n %s/%s -a com.rimdroid.premium.OPEN_PAGE --es page mods -f 0x10008000" % (PKG, HOME)),
+                          ("the icon", "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG)):
+            self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+            self.start(wait=6); self.any("Play")
+            for _ in range(60):
+                pid = self.sh("pidof %s:clr" % PKG, check=False).strip()
+                if pid:
+                    break
+                time.sleep(0.5)
+            time.sleep(12); self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+            self.fact("%s: %s" % (what, self.sh(cmd + " 2>&1", check=False).split("\n")[-1][:120])); time.sleep(8)
+            self.fact("%s while the game runs: in front %s, game %s, before %s" % (what, self.front(), self.sh("pidof %s:clr" % PKG, check=False).strip() or "GONE", pid))
+            self.picture("game-way-" + what.split()[-1])
         self.sh("am force-stop " + PKG, check=False); time.sleep(2)
         self.start(wait=5); self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
         self.job()
@@ -223,9 +242,9 @@ class NextBeta(Picker):
                 break
             self.sh("input swipe 540 1700 540 1000 600"); time.sleep(1)
         self.picture("switch"); self.any("Download app updates automatically"); time.sleep(2); self.picture("switch-off")
-        self.fact("switched off, planned: %s" % (str(JOB) in self.sh("dumpsys jobscheduler " + PKG, check=False).split("Past")[0]))
+        self.fact("switched off, planned: %s" % self.planned())
         self.any("Download app updates automatically"); time.sleep(2)
-        self.fact("on again, planned: %s" % (str(JOB) in self.sh("dumpsys jobscheduler " + PKG, check=False).split("Past")[0]))
+        self.fact("on again, planned: %s" % self.planned())
 
     def looks(self):
         """The sheet with the version on the phone, in every language, upright with large text and on its side."""

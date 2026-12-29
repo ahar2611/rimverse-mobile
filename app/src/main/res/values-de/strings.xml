@@ -1159,13 +1159,6 @@
     <string name="pd_s_file_no_game">In dieser Datei ist kein RimWorld für Linux</string>
     <string name="pd_s_file_parts">Diese Spielkopie ist nicht vollständig</string>
     <string name="pd_s_file_damaged">Diese Datei ist beschädigt oder unvollständig</string>
-    <string name="pd_s_file_other_system">Diese Datei ist für %1$s. Rimverse braucht RimWorld für Linux: Wähle auf gog.com vor dem Herunterladen Linux. Mit Steam meldest du dich hier an, dann lädt die richtige Version von selbst.</string>
-    <string name="pd_s_file_expansion">Das ist nur eine Erweiterung. Füge zuerst RimWorld selbst hinzu, dann die Erweiterung auf der Seite „Store“.</string>
-    <string name="pd_s_file_mod">Das ist eine Mod, nicht das Spiel. Füge zuerst RimWorld hinzu, dann die Mod auf der Seite „Mods“.</string>
-    <string name="pd_s_file_packed">Die App kann nur Zip-Dateien öffnen. Entpacke diese Datei, packe ihren Inhalt als Zip und wähle dann die Zip.</string>
-    <string name="pd_s_file_inside">In dieser Zip steckt noch eine gepackte Datei. Entpacke zuerst die Zip und wähle dann die Datei, die darin war.</string>
-    <string name="pd_s_file_page">Das ist eine Webseite, nicht das Spiel: Das Herunterladen hat nicht geklappt. Lade die Datei noch einmal herunter und wähle sie dann hier.</string>
-    <string name="pd_s_file_password">Diese Zip hat ein Passwort. Entpacke sie, packe die Dateien ohne Passwort neu und wähle die neue Zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Melde dich mit deiner GOG-E-Mail und deinem Passwort an. Eine Anmeldung über Google, Facebook oder ein anderes verknüpftes Konto kann in einer App nicht abgeschlossen werden: Lege zuerst ein GOG-Passwort fest (gog.com, Anmelden, Passwort zurücksetzen).</string>
     <string name="pd_gog_opening">GOG wird geöffnet…</string>
@@ -1626,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Update rückgängig machen</string>
     <string name="pd_set_auto_mods">Mods automatisch aktualisieren</string>
     <string name="pd_set_auto_mods_sub">Im WLAN, wenn du die App öffnest. Du kannst es 3 Tage lang auf der Mods-Seite rückgängig machen.</string>
+    <string name="pd_set_auto_app">App-Updates automatisch herunterladen</string>
+    <string name="pd_set_auto_app_sub">Im WLAN, im Hintergrund, nie während du spielst.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s ist an, aber nicht auf diesem Handy</item>
         <item quantity="other">%1$s Mods sind an, aber nicht auf diesem Handy</item>
@@ -1865,7 +1860,12 @@
     <string name="pd_upd_downloading">%1$d von %2$d MB geladen</string>
     <string name="pd_upd_downloading_plain">Wird geladen</string>
     <string name="pd_upd_install_ready">Bereit zur Installation</string>
-    <string name="pd_upd_install_hint">Android bittet dich, das Update zu bestätigen.</string>
+    <string name="pd_upd_closes">Rimverse schließt sich beim Installieren. Vielleicht bittet dich Android um Bestätigung.</string>
+    <string name="pd_upd_note">Tippe zum Installieren. Deine Kolonien und Einstellungen bleiben.</string>
+    <string name="pd_upd_done">Rimverse %1$s ist installiert</string>
+    <string name="pd_upd_done_meta">Tippe zum Öffnen.</string>
+    <string name="pd_upd_channel">Neue Versionen</string>
+    <string name="pd_upd_channel_done">Update installiert</string>
     <string name="pd_upd_failed">Das Update wurde nicht fertig geladen. Versuch es gleich noch einmal.</string>
     <string name="pd_set_updates">Nach Updates suchen</string>
     <string name="pd_set_updates_meta">Beim Öffnen der App, höchstens alle 2 Stunden</string>
