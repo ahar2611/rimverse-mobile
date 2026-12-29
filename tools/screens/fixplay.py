@@ -516,6 +516,7 @@ class Fix(Check):
         self.colony = ""
         self.phone(["harmony", "core", "royalty", "lamps"])
         self.colony = COLONY
+        self.app("cd '%s/Saves' && for f in *.rws; do [ \"$f\" = 'Check Save.rws' ] || rm -f \"$f\"; done" % USER)   # Home shows the one played last
         self.game_that_stays()
         self.start(wait=8)
         self.shot("unnamed-1-home")
@@ -529,6 +530,7 @@ class Fix(Check):
         said = self.texts()
         self.fact(self.w("pd_your_colony") in said and "Your colony" not in said, "unnamed: the start says %s: %s" % (self.w("pd_your_colony"), said))
         self.stop()
+        time.sleep(3)
         self.look("f", "en", "up", "1.0")
 
     def visit(self):

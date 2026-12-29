@@ -17,13 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "turn-33", script: fixplay, run: "52447624173", steps: "left;leftoffline", api: "33", mem: "6144" }
-          - { part: "turn-35", script: fixplay, run: "52447624173", steps: "left;leftoffline;turned", api: "35", mem: "6144" }
-          - { part: "wait-33", script: fixplay, run: "52447624173", steps: "waitturned", api: "33", mem: "6144" }
-          - { part: "wait-35", script: fixplay, run: "52447624173", steps: "waitturned;usemobile", api: "35", mem: "6144" }
-          - { part: "cloud-33", script: fixplay, run: "52447624173", steps: "cloudsteam;cloudgog", api: "33", mem: "6144" }
-          - { part: "cloud-35", script: fixplay, run: "52447624173", steps: "cloudsteam;cloudgog", api: "35", mem: "6144" }
-          - { part: "unnamed-35", script: fixplay, run: "52447624173", steps: "unnamed;first;gone;mobile", api: "35", mem: "6144" }
+          - { part: "unnamed-33", script: fixplay, run: "52447624173", steps: "unnamed", api: "33", mem: "6144" }
+          - { part: "unnamed-35", script: fixplay, run: "52447624173", steps: "unnamed", api: "35", mem: "6144" }
+          - { part: "again-35", script: fixplay, run: "52447624173", steps: "first;gone;dlc;mobile;visit;closed", api: "35", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
