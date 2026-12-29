@@ -46,19 +46,25 @@ public final class Versions {
         return end == 0 ? null : raw.substring(0, end);
     }
 
+    private static final String CORE = "Data/Core/About/About.xml";
+
     /** The version of the game inside a zip, wherever its folder sits in there; null when it can't be told. */
     public static String inZip(File zip) {
         try (ZipFile z = new ZipFile(zip)) {
             String root = null;
+            boolean marked = false;
             for (Enumeration<? extends ZipEntry> all = z.entries(); all.hasMoreElements(); ) {
-                String name = all.nextElement().getName();
+                String name = Zips.path(all.nextElement());
+                // Windows and Mac copies have neither: the folder the game's own content stands in.
+                if (!marked && root == null && ("/" + name).endsWith("/" + CORE)) root = name.substring(0, name.length() - CORE.length());
                 int slash = name.lastIndexOf('/') + 1;
                 String file = name.substring(slash);
                 // The game's own folder: RimWorldLinux up to 1.6, the runtimeconfig from 1.7 on.
                 if ((file.equals("RimWorldLinux") || file.equals("RimWorld.runtimeconfig.json"))
-                        && (root == null || slash < root.length())) root = name.substring(0, slash);
+                        && (!marked || slash < root.length())) { root = name.substring(0, slash); marked = true; }
             }
             ZipEntry version = root == null ? null : z.getEntry(root + "Version.txt");
+            if (version == null && root != null) version = z.getEntry((root + "Version.txt").replace('/', '\\'));
             if (version == null) return null;
             byte[] head = new byte[64];
             int n = 0;

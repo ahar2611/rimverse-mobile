@@ -1,6 +1,7 @@
 package com.rimdroid.premium;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
@@ -78,5 +79,13 @@ public class SetupReportTest {
     @Test public void switchedOffDropsWhatWaited() {
         for (boolean due : new boolean[] { true, false }) for (boolean told : new boolean[] { true, false })
             assertEquals(SetupReport.DROP, SetupReport.fate(false, due, told));
+    }
+
+    @Test public void aPickedFileNamesItsKind() {
+        SetupReport.Run r = new SetupReport.Run(0);
+        r.enter(0, SetupReport.COPY, "copy");
+        assertEquals("mod", r.failed(1000, "bad_file", "mod").get("file").getAsString());
+        r.enter(2000, SetupReport.COPY, "copy");
+        assertFalse(r.failed(3000, "no_room", null).has("file"));
     }
 }

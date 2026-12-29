@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Αυτό το αρχείο δεν περιέχει RimWorld για Linux</string>
     <string name="pd_s_file_parts">Αυτό το αντίγραφο του παιχνιδιού δεν είναι πλήρες</string>
     <string name="pd_s_file_damaged">Αυτό το αρχείο είναι κατεστραμμένο ή ελλιπές</string>
+    <string name="pd_s_file_other_system">Αυτό το αρχείο είναι για %1$s. Το Rimverse χρειάζεται το RimWorld για Linux: στο gog.com, διάλεξε Linux πριν από τη λήψη. Με Steam, συνδέσου εδώ και η σωστή έκδοση κατεβαίνει μόνη της.</string>
+    <string name="pd_s_file_expansion">Αυτό είναι μόνο μια επέκταση. Πρόσθεσε πρώτα το ίδιο το RimWorld και μετά την επέκταση στη σελίδα Κατάστημα.</string>
+    <string name="pd_s_file_mod">Αυτό είναι mod, όχι το παιχνίδι. Πρόσθεσε πρώτα το RimWorld και μετά το mod στη σελίδα Mods.</string>
+    <string name="pd_s_file_packed">Η εφαρμογή ανοίγει μόνο αρχεία zip. Αποσυμπίεσε αυτό το αρχείο, συμπίεσε το περιεχόμενό του σε zip και διάλεξε το zip.</string>
+    <string name="pd_s_file_inside">Μέσα σε αυτό το zip υπάρχει κι άλλο συμπιεσμένο αρχείο. Αποσυμπίεσε πρώτα το zip και μετά διάλεξε το αρχείο που ήταν μέσα.</string>
+    <string name="pd_s_file_page">Αυτή είναι ιστοσελίδα, όχι το παιχνίδι: η λήψη δεν πέτυχε. Κατέβασε ξανά το αρχείο και μετά διάλεξέ το εδώ.</string>
+    <string name="pd_s_file_password">Αυτό το zip έχει κωδικό. Αποσυμπίεσέ το, συμπίεσε ξανά τα αρχεία χωρίς κωδικό και διάλεξε το νέο zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Συνδέσου με το e-mail και τον κωδικό σου στο GOG. Η σύνδεση μέσω Google, Facebook ή άλλου συνδεδεμένου λογαριασμού δεν ολοκληρώνεται μέσα σε εφαρμογή: όρισε πρώτα κωδικό GOG (gog.com, Σύνδεση, Επαναφορά κωδικού).</string>
     <string name="pd_gog_opening">Άνοιγμα του GOG…</string>
