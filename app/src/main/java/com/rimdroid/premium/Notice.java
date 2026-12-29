@@ -33,6 +33,8 @@ final class Notice {
     private TextView words;
     /** The card of the sheet it shows over, or null while it is on the page. */
     private View card;
+    /** The message waits for the card of a sheet that is only just opening; its time starts when it shows. */
+    private boolean waits;
 
     private final Runnable hide = () -> {
         Motion.spring(pill, Motion.QUICK).translationY(away()).start();
@@ -59,24 +61,30 @@ final class Notice {
                 : haptic == Haptics.ERROR || haptic == Haptics.WARNING ? R.drawable.ic_pd_s_alert : R.drawable.ic_pd_s_info);
         icon.setColorFilter(tint);
         words.setText(text);
+        ui.removeCallbacks(hide);
         Motion.stop(pill);
-        moveToFront();
-        place();
         pill.setAlpha(0f);
         pill.setTranslationY(away());
         pill.invalidate();
-        // It drops in on Smooth, fading in; it leaves on Quick (Motion).
+        waits = true;
+        moveToFront();
+        place();
+    }
+
+    /** It drops in on Smooth, fading in; it leaves on Quick (Motion). */
+    private void dropIn() {
+        waits = false;
         Motion.spring(pill, Motion.SMOOTH).translationY(0).start();
         Motion.fadeAlong(pill, 1f, 0);
-        ui.removeCallbacks(hide);
         ui.postDelayed(hide, STAYS);
     }
 
     /** A sheet has opened or goes away: a message that still shows goes along, over the sheet or back onto the page. */
     void sheetsChanged() {
         if (pill == null || !moveToFront()) return;
+        boolean shows = ui.hasCallbacks(hide);
         place();
-        if (ui.hasCallbacks(hide)) {
+        if (shows) {
             Motion.stop(pill);
             pill.setTranslationY(0);
             pill.setAlpha(1f);
@@ -126,7 +134,8 @@ final class Notice {
         FrameLayout in = (FrameLayout) pill.getParent();
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) pill.getLayoutParams();
         // A sheet that is only just opening has no size yet: shown now, the message would jump to its place later.
-        pill.setVisibility(card == null || card.getHeight() > 0 ? View.VISIBLE : View.INVISIBLE);
+        boolean ready = card == null || card.getHeight() > 0;
+        pill.setVisibility(ready ? View.VISIBLE : View.INVISIBLE);
         boolean port = PdUi.portrait(host), above = false;
         int gravity = port ? Gravity.BOTTOM : Gravity.TOP, margin = dp(port ? 184 : 18);
         if (card != null) {
@@ -143,6 +152,7 @@ final class Notice {
         lp.topMargin = gravity == Gravity.TOP ? margin : 0;
         lp.bottomMargin = gravity == Gravity.BOTTOM ? margin : 0;
         pill.setLayoutParams(lp);
+        if (ready && waits) dropIn();
     }
 
     private static int cutout(View v) {
