@@ -516,7 +516,7 @@ class Fix(Check):
         self.colony = ""
         self.phone(["harmony", "core", "royalty", "lamps"])
         self.colony = COLONY
-        self.app("cd '%s/Saves' && for f in *.rws; do [ \"$f\" = 'Check Save.rws' ] || rm -f \"$f\"; done" % USER)   # Home shows the one played last
+        self.app("cd '%s/Saves' && for f in *.rws; do [ \"$f\" = 'Check Save.rws' ] || rm -f \"$f\"; done; rm -f ../RimDroid/last-session.properties; ls . ../RimDroid" % USER)   # Home shows the one played last
         self.game_that_stays()
         self.start(wait=8)
         self.shot("unnamed-1-home")

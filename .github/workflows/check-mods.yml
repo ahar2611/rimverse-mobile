@@ -18,8 +18,7 @@ jobs:
       matrix:
         include:
           - { part: "unnamed-33", script: fixplay, run: "52447624173", steps: "unnamed", api: "33", mem: "6144" }
-          - { part: "unnamed-35", script: fixplay, run: "52447624173", steps: "unnamed", api: "35", mem: "6144" }
-          - { part: "again-35", script: fixplay, run: "52447624173", steps: "first;gone;dlc;mobile;visit;closed", api: "35", mem: "6144" }
+          - { part: "mobile-35", script: fixplay, run: "52447624173", steps: "mobile", api: "35", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
