@@ -4,8 +4,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -15,6 +20,8 @@ import java.util.Map;
 
 /** "Fix and play": what it can download of a save's missing mods. */
 public class ModFixSheetTest {
+    @Rule public final TemporaryFolder tmp = new TemporaryFolder();
+
     private static SaveMods.Entry mod(String id, long ws) { return new SaveMods.Entry(id, id, ws, false); }
 
     private static WorkshopApi.Item item(long id, long size) {
@@ -78,6 +85,29 @@ public class ModFixSheetTest {
         c.extra.add(new SaveMods.Entry("c.more", "More", 0, true));   // on, and the save doesn't know it
         assertFalse(SaveMods.settled(c, told));
         assertFalse(SaveMods.settled(null, none));
+    }
+
+    private static void mod(File game, String folder, String id) throws Exception {
+        File about = new File(game, folder + "/About/About.xml");
+        assertTrue(about.getParentFile().mkdirs());
+        Files.write(about.toPath(), ("<ModMetaData><packageId>" + id + "</packageId><name>" + id + "</name></ModMetaData>").getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** A new phone with saves from the PC: Harmony comes with the app at Play, so the save doesn't miss it. */
+    @Test public void harmonyIsNotMissingBeforeTheFirstStart() throws Exception {
+        File game = tmp.newFolder();
+        mod(game, "Data/Core", "Ludeon.RimWorld");
+        mod(game, "Mods/Lamps", "check.lamps");
+        File config = new File(game, "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/ModsConfig.xml");
+        assertTrue(config.getParentFile().mkdirs());
+        Files.write(config.toPath(), "<ModsConfigData><activeMods><li>ludeon.rimworld</li></activeMods></ModsConfigData>".getBytes(StandardCharsets.UTF_8));
+        SaveFiles.Save save = new SaveFiles.Save(new File(game, "Colony.rws"), "Colony", 1);
+        save.modIds.addAll(Arrays.asList("brrainz.harmony", "ludeon.rimworld", "ahar2611.rimworldmobileui", "check.lamps", "check.gone"));
+        SaveMods.Check c = SaveMods.check(game, save);
+        assertEquals(Arrays.asList("check.lamps", "check.gone"), Arrays.asList(c.missing.get(0).packageId, c.missing.get(1).packageId));
+        assertEquals(2, c.missing.size());
+        assertEquals("check.gone", ModFixSheet.names(c.absent()));
+        assertEquals(Arrays.asList("ludeon.rimworld", "check.lamps"), c.fixed);
     }
 
     @Test public void namesTheFirstThree() {

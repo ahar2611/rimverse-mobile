@@ -134,6 +134,8 @@ final class SaveMods {
             if (saveIds.contains(id)) continue;
             saveIds.add(id);
             ModList.Mod mod = installed.get(id);
+            // Ours, on a phone that hasn't started the game yet: Play puts it in and switches it on (BundledMobileUiMod).
+            if (mod == null && KEEP.contains(id)) continue;
             // Missing: not on now, or still listed as on but no longer on the phone.
             if (!activeIds.containsKey(id) || mod == null) {
                 String name = mod != null ? mod.name : i < save.modNames.size() ? save.modNames.get(i) : id;
