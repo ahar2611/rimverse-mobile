@@ -1402,6 +1402,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         return pick != null ? pick : modeFor(perfBase);
     }
 
+    /** The plan's rate for the screen, or the middle step's own while the phone is about to get hot (HeatForecast.middle). */
+    private android.view.Display.Mode playMode(com.rimdroid.premium.PerfPreset.Plan plan) {
+        if (!perfLow && heatCap > com.rimdroid.premium.HeatForecast.WARM_FPS)
+            for (android.view.Display.Mode m : perfModes) if (Math.round(m.getRefreshRate()) == heatCap) return m;
+        return modeFor(plan);
+    }
+
     /**
      * Picks the screen's rate for the plan (Android otherwise may keep a game at 60 on a 120 Hz screen,
      * or at 120 when 60 is asked for) and tells the game: RimWorld caps its frame rate at the refresh
@@ -1500,7 +1507,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         boolean touching = android.os.SystemClock.uptimeMillis() - lastTouchMs < PERF_TOUCH_FAST_MS;
         boolean slow = plan.slowWhenPaused && !touching
                 && (flags & MOD_FLAG_PAUSED) != 0 && (flags & MOD_FLAG_IN_GAME) != 0;
-        android.view.Display.Mode mode = slow ? slowestMode() : modeFor(plan);
+        if (!slow && !low) heatTick(plan);
+        android.view.Display.Mode mode = slow ? slowestMode() : playMode(plan);
         applyMode(mode);
         int target = slow ? Math.round(mode.getRefreshRate()) : plan.fps;
         ranAtNow = com.rimdroid.premium.PerfPreset.ranAt(slow, low, target, perfBase.fps);
@@ -1509,7 +1517,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             perfEfficient = slow;
             try { perfHintEfficient(slow); } catch (UnsatisfiedLinkError ignored) {}
         }
-        if (!slow && !low) heatWarm();
         if (!slow) target = frameTarget(plan);
         setEasyGlass(plan.easyGlass);
         tellAnimatorScale();
@@ -1521,10 +1528,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     // Heat forecast (2026-12-21): Android's thermal headroom forecast (PowerManager; 1.0 = the phone starts
     // throttling hard) read every 10 s. When the phone is about to reach MODERATE, where "Ease off when hot"
-    // would go all the way to Battery and the system would cut the clocks, frames above 60 are dropped
-    // (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
+    // would go all the way to Battery and the system would cut the clocks, frames above 60 are dropped in
+    // steps (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
     // Never below 60 (Lanney: the fps a preset promises never drops further than that).
-    // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
+    // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env ("steps" = a test).
     private boolean perfEfficient;
     // DeviceResults.Session's OWN, EASED or PAUSED: now, and for the second being counted (a part of it is enough).
     private int ranAtNow, ranAt;
@@ -1655,39 +1662,68 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
     private static final long HEAT_READ_MS = 10_000;
     private long heatReadMs;
-    private boolean heatWarm, heatOffTold, heatLineTold;
+    private int heatCap;   // the most frames a second for now, 0 = no cap
+    private boolean heatOffTold, heatTold;
+    private long heatLogMs;
     private final com.rimdroid.premium.HeatForecast heat = new com.rimdroid.premium.HeatForecast();
 
-    private boolean heatWarm() {
-        if (!com.rimdroid.premium.PerfPreset.easeOffSwitch()) return heatWarm = heat.reset();
+    private void heatTick(com.rimdroid.premium.PerfPreset.Plan plan) {
+        if (!com.rimdroid.premium.PerfPreset.easeOffSwitch()) { heatCap = heat.reset(); return; }
         long now = android.os.SystemClock.uptimeMillis();
-        if (now - heatReadMs < HEAT_READ_MS) return heatWarm;
+        if (now - heatReadMs < HEAT_READ_MS) return;
         heatReadMs = now;
         // Asked every time: this runs before the instance's environment field is applied, too.
-        if ("0".equals(android.system.Os.getenv("RIMVERSE_HEAT_FORECAST"))) {
+        String set = android.system.Os.getenv("RIMVERSE_HEAT_FORECAST");
+        if ("0".equals(set)) {
             if (!heatOffTold) Log.i(TAG, "heat forecast off (RIMVERSE_HEAT_FORECAST=0)");
             heatOffTold = true;
-            return heatWarm = heat.reset();
+            heatCap = heat.reset();
+            return;
         }
         android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
         float h = Float.NaN, moderate = Float.NaN;
         try { if (pm != null) h = pm.getThermalHeadroom(10); } catch (Throwable ignored) {}
-        if (Float.isNaN(h)) return heatWarm;   // not supported here, or asked too soon
+        if (Float.isNaN(h)) return;   // not supported here, or asked too soon
+        String lines = "not told";
         if (android.os.Build.VERSION.SDK_INT >= 35) {
             try {
-                Float m = pm.getThermalHeadroomThresholds().get(android.os.PowerManager.THERMAL_STATUS_MODERATE);
+                java.util.Map<Integer, Float> all = pm.getThermalHeadroomThresholds();
+                Float m = all.get(android.os.PowerManager.THERMAL_STATUS_MODERATE);
                 if (m != null) moderate = m;
+                lines = String.valueOf(all);
             } catch (Throwable ignored) {}     // the phone's maker left it out
         }
-        boolean was = heatWarm;
-        heatWarm = heat.update(h, moderate, now);
-        String says = String.format(java.util.Locale.ROOT, " (headroom in 10 s %.2f, line %.2f%s)", h,
+        float[] rates = new float[perfModes.length];
+        for (int i = 0; i < rates.length; i++) rates[i] = perfModes[i].getRefreshRate();
+        int screen = Math.round(modeFor(plan).getRefreshRate());
+        int middle = com.rimdroid.premium.HeatForecast.middle(rates, plan.fps > 0 ? Math.min(plan.fps, screen) : screen);
+        int was = heatCap;
+        heatCap = heat.update(h, moderate, middle, now);
+        // For a phone in a test run that stays cool: each step for a minute, one after the other.
+        if ("steps".equals(set)) heatCap = new int[] {0, middle, com.rimdroid.premium.HeatForecast.WARM_FPS}[(int) (now / 60_000 % 3)];
+        String says = String.format(java.util.Locale.ROOT, "headroom in 10 s %.2f, line %.2f%s", h,
                 com.rimdroid.premium.HeatForecast.line(moderate), Float.isNaN(moderate) ? ", guessed" : "");
-        if (!heatLineTold) Log.i(TAG, "heat forecast: watching" + says);
-        heatLineTold = true;
-        if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "hot soon" : "cool again") + says
-                + (heatWarm ? ", frames above " + com.rimdroid.premium.HeatForecast.WARM_FPS + " dropped" : ""));
-        return heatWarm;
+        if (!heatTold) {
+            Log.i(TAG, "heat forecast: watching (" + says + "); the phone's lines " + lines
+                    + "; the screen's rates " + java.util.Arrays.toString(rates) + ", middle step " + middle);
+            heatTold = true;
+            heatLogMs = now;
+        }
+        if (heatCap != was) Log.i(TAG, "heat forecast: " + (heatCap != 0 && (was == 0 || heatCap < was) ? "hot soon" : "cooler again")
+                + " (" + says + "), " + (heatCap == 0 ? "no frames dropped" : "frames above " + heatCap + " dropped"));
+        else if (now - heatLogMs >= 60_000) Log.i(TAG, "heat: " + says + ", state " + lastThermal
+                + ", battery " + batteryWarmth() + ", " + (heatCap == 0 ? "no frames dropped" : "frames above " + heatCap + " dropped"));
+        else return;
+        heatLogMs = now;
+    }
+
+    /** The battery's own temperature for the log, "?" when the phone doesn't say. */
+    private String batteryWarmth() {
+        android.content.Intent b = null;
+        try { b = registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)); }
+        catch (RuntimeException ignored) {}
+        int t = b == null ? 0 : b.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0);
+        return t == 0 ? "?" : String.format(java.util.Locale.ROOT, "%.1f C", t / 10f);
     }
 
     // The frame budget for the performance hints: the cap, or the screen's rate when there is none.
@@ -1754,7 +1790,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (perfBase == null || perfModes == null) return;
         com.rimdroid.premium.PerfPreset.Plan plan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
-        applyMode(modeFor(plan));
+        applyMode(playMode(plan));
         int target = frameTarget(plan);
         if (perfTarget != target) {
             perfTarget = target;
@@ -1767,7 +1803,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
      * that forgot the heat let every slide start at 120 and drop to 60 within its first second.
      */
     private int frameTarget(com.rimdroid.premium.PerfPreset.Plan plan) {
-        return com.rimdroid.premium.HeatForecast.frames(plan.fps, heatWarm && !perfLow);
+        return com.rimdroid.premium.HeatForecast.frames(plan.fps, perfLow ? 0 : heatCap);
     }
 
     // ---- Seamless start (L1) ----
