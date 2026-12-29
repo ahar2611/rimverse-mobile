@@ -369,7 +369,9 @@ internal static class StartupHook
         }
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
-        if (name != "0Harmony" && !name.StartsWith("MonoMod", StringComparison.Ordinal)) return;
+        // "Concord.MonoMod" (3758333473, needed by Interstellar Framework) has MonoMod inside like 0Harmony. DotnetEngine puts it
+        // where Concord looks on 1.7; without this it asks bionic for __errno_location and patches nothing (Google's ARM phone, 2026-12-29).
+        if (name != "0Harmony" && name != "Concord.MonoMod" && !name.StartsWith("MonoMod", StringComparison.Ordinal)) return;
         try
         {
             NativeLibrary.SetDllImportResolver(a, ResolveNative);
