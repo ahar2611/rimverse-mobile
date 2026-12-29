@@ -75,12 +75,13 @@ class Line(Mods):
                 if m:
                     ms = int(m[1])
                     break
-            first = re.search(r"^\s*(\d+\.\d+).*dialling", said, re.M)
-            last = re.search(r"^\s*(\d+\.\d+).*connected in", said, re.M)
-            whole = round(float(last[1]) - float(first[1]), 1) if first and last else None
+            done = re.search(r"Steam: (\S*) (answered|did not answer) after (\d+) ms", said)
+            asked = re.findall(r"Steam: no answer from (\S+) yet, asking (\S+) too", said)
+            whole = round(int(done[3]) / 1000, 1) if done else None
             times.append(whole)
-            to = re.search(r"Trying connection to ([a-z0-9]+-[a-z0-9]+)", said)
-            servers.append("%s %s" % (to[1] if to else "?", whole))
+            short = lambda h: h.split(".")[0]
+            servers.append("%s %s%s" % (short(done[1]) if done else "?", whole,
+                                        " (silent: %s)" % ", ".join(short(x) for x, _ in asked) if asked else ""))
             subprocess.run(["sudo", "pkill", "-f", wire])
             dump.wait(timeout=20)
             if whole is None or whole > 6 or i < 2:

@@ -17,10 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "cold-33a", script: wline, run: "52458960417", steps: "cold:40", api: "33", mem: "6144" }
-          - { part: "cold-33b", script: wline, run: "52458960417", steps: "cold:40", api: "33", mem: "6144" }
-          - { part: "cold-35a", script: wline, run: "52458960417", steps: "cold:40", api: "35", mem: "6144" }
-          - { part: "cold-35b", script: wline, run: "52458960417", steps: "cold:40", api: "35", mem: "6144" }
+          - { part: "cold-33a", script: wline, run: "52464322946", steps: "cold:40", api: "33", mem: "6144" }
+          - { part: "cold-33b", script: wline, run: "52464322946", steps: "cold:40", api: "33", mem: "6144" }
+          - { part: "cold-33c", script: wline, run: "52464322946", steps: "cold:40", api: "33", mem: "6144" }
+          - { part: "cold-35a", script: wline, run: "52464322946", steps: "cold:40", api: "35", mem: "6144" }
+          - { part: "cold-35b", script: wline, run: "52464322946", steps: "cold:40", api: "35", mem: "6144" }
+          - { part: "lost-34", script: wline, run: "52464322946", steps: "lost,open:3", api: "34", mem: "6144" }
+          - { part: "fix-34", script: fixplay, run: "52464322946", steps: "fix", api: "34", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
