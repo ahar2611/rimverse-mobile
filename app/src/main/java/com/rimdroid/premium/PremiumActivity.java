@@ -371,6 +371,15 @@ public class PremiumActivity extends AppCompatActivity {
         main.post(tryIt[0]);
     }
 
+    /** The Mods page is up and a shared mod list waits: taken only by the screen that stays, or a turn loses it. */
+    static void openWaitingList() {
+        onLiveScreen(a -> {
+            boolean ready = PAGE_MODS.equals(a.page) && a.mods != null && a.instance() != null;
+            String link = ready ? ModListLink.takeIncoming(a) : null;
+            if (link != null) a.mods.openList(link);
+        });
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
