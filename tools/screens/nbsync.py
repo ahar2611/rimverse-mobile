@@ -216,7 +216,7 @@ class Busy(Sync):
         self.shot_text("newgame-1-downloading")
         before = self.version()
         # The bar in the shade and in the sheet moves all the time, so the screen can't be read, only pictured.
-        self.sh("am start -n %s/com.rimdroid.premium.UpdateNoteActivity" % PKG, check=False)
+        self.sh("am start -a com.rimverse.UPDATE_INSTALL -n %s/com.rimdroid.premium.UpdateNoteActivity" % PKG, check=False)
         for k in range(8):
             self.shot("newgame-1b-%d" % k); time.sleep(0.2)
         self.shot_text("newgame-2-tapped")
