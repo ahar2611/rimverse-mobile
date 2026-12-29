@@ -467,7 +467,7 @@ final class GlassLook {
          */
         @Override public boolean onPreDraw() {
             if (host == null) return true;
-            if (check != null && check && !checked.isEmpty() && !host.isShown()) {
+            if (check != null && check && !checked.isEmpty() && !(host.isShown() && host.getGlobalVisibleRect(seenPart))) {
                 checked.setEmpty();
                 android.util.Log.i(CHECK_TAG, "gone #" + Integer.toHexString(System.identityHashCode(this)));
             }
