@@ -92,7 +92,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     // What is shown: Steam's search, and our own filters on top.
     private WorkshopApi.Query query = new WorkshopApi.Query();
-    private int phoneFilter;           // 0 any, 1 works, 2 not tested, 3 hide broken
+    private int phoneFilter;           // 0 any, 1 works, 2 not tested
     private boolean hideMine, ownedOnly;
     private int lastSort = WorkshopApi.SORT_POPULAR;
 
@@ -104,7 +104,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private volatile Set<String> mineNames = Collections.emptySet();
     private volatile boolean[] owned = { true, true, true, true, true };
     private volatile String gameVersion = "";
-    private volatile Map<String, PhoneVotes.Vote> votes = Collections.emptyMap();
+    private volatile Map<String, String> votes = Collections.emptyMap();
     private boolean infoLoaded;
 
     // L6: the "Runs well on phones" shelf above the front page's list.
@@ -117,6 +117,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private String cursor = "*";
     private int total = -1, generation, emptyPagesInARow;
     private boolean loading, endReached, loadFailed;
+    /** "Can't reach Steam" stands where the list would be. */
+    private boolean offline;
+    /** The mod whose page couldn't be opened without a network: "Try again" opens it too. */
+    private long missed;
 
     private boolean port;
     private FrameLayout content;
@@ -207,7 +211,9 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         content.addView(port ? buildPortrait() : buildLandscape(), 0, new FrameLayout.LayoutParams(-1, -1));
         search.setText(typed);
         updateCount();
-        if (shown.isEmpty() && endReached && !loading) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
+        // The new layout starts with an empty list: it says again what the old one said.
+        if (offline) showOffline();
+        else if (shown.isEmpty()) { if (loading) showSkeleton(); else showNothing(); }
         onDownloadChanged();
         if (open != null) openDetail(open);
         if (note != null) note.bringToFront();
@@ -606,7 +612,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         emptyMeta.setPadding(0, dp(6), 0, 0);
         empty.addView(emptyMeta);
         // Shown only when Steam couldn't be reached: one tap starts the search again.
-        emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> reload());
+        emptyRetry = PdUi.ghostButton(this, getString(R.string.pd_ws_retry), v -> tryAgain());
         emptyRetry.setMinWidth(dp(180));   // wider where the words are longer
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, dp(48));
         rlp.topMargin = dp(18);
@@ -679,7 +685,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             }
             // Harmony is built in and kept at its latest release: never something to download.
             ids.add(HARMONY_WORKSHOP_ID);
-            Map<String, PhoneVotes.Vote> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
+            Map<String, String> v = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : Collections.emptyMap();
             String fver = ver;
             ui.post(() -> {
                 mine = ids;
@@ -690,18 +696,17 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 infoLoaded = true;
                 if (sortIsMine() || hideMine || phoneFilter != 0) refilter();
                 else adapter.notifyDataSetChanged();
-                if (detail != null) bindDetailAction();   // "In your mods" once its add is through
+                if (detail != null) {
+                    bindDetailAction();   // "In your mods" once its add is through
+                    if (!detailItem.collection) bindDetailTag(detailItem);
+                }
             });
-            Map<String, PhoneVotes.Vote> latest = v;
+            Map<String, String> latest = v;
             if (PhoneVotes.switchedOn()) {
-                Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
+                Map<String, String> fresh = PhoneVotes.refresh(app);
                 if (fresh != null) {
                     latest = fresh;
-                    ui.post(() -> {
-                        votes = fresh;
-                        if (phoneFilter != 0) refilter();
-                        else adapter.notifyDataSetChanged();
-                    });
+                    ui.post(() -> tags(fresh));
                 }
             }
             loadShelf(app, latest);
@@ -709,7 +714,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     }
 
     /** L6: the shelf, only mods whose badge says "Works on phone" (PhoneVotes.shelfIds). Worker thread. */
-    private void loadShelf(Context app, Map<String, PhoneVotes.Vote> v) {
+    private void loadShelf(Context app, Map<String, String> v) {
         ModNotes.Notes notes = ModNotes.load(app);
         if (shelfAsked || !PhoneVotes.shelfOn()) return;
         shelfAsked = true;
@@ -727,7 +732,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             WorkshopApi.Item it = byId.get(id);
             if (it == null || it.collection) continue;
             // Updated since our check: off the shelf, unless players' votes put it there.
-            if (notes.updatedSince(String.valueOf(id), it.timeUpdated) && !PhoneVotes.runsWell(v.get(String.valueOf(id)))) continue;
+            if (notes.updatedSince(String.valueOf(id), it.timeUpdated) && !PhoneVotes.WORKS.equals(v.get(String.valueOf(id)))) continue;
             ordered.add(it);
         }
         ui.post(() -> {
@@ -744,7 +749,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 && query.filterCount() == 0 && phoneFilter == 0 && !hideMine && !ownedOnly;
     }
 
-    private PhoneVotes.Vote vote(WorkshopApi.Item it) { return votes.get(String.valueOf(it.id)); }
+    private String vote(WorkshopApi.Item it) { return votes.get(String.valueOf(it.id)); }
 
     /** We checked this mod ourselves and it works: counts as a Works vote in the one phone badge. */
     private boolean checked(WorkshopApi.Item it) {
@@ -766,6 +771,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         total = -1;
         endReached = false;
         loadFailed = false;
+        offline = false;
+        missed = 0;
         loading = false;
         emptyPagesInARow = 0;
         adapter.notifyDataSetChanged();
@@ -775,6 +782,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         updateCount();
         if (sortIsMine()) loadMine();
         else loadMore();
+    }
+
+    private void tryAgain() {
+        long mod = missed;
+        reload();
+        if (mod > 0) openDetailById(mod);
     }
 
     /** The first page is on its way: glass placeholders shaped like the page, with a shimmer. */
@@ -827,7 +840,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (page == null) {
                     android.util.Log.w("RimDroid/Workshop", "query failed: " + failed);
                     loadFailed = true;
-                    if (loaded.isEmpty()) showOffline();
+                    if (shown.isEmpty()) showOffline();
                     adapter.notifyFooter();
                     return;
                 }
@@ -842,11 +855,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
                 updateCount();
-                if (shown.isEmpty() && endReached) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
-                else emptyBox.setVisibility(View.GONE);
                 // Our own filters can leave a page nearly empty: fetch on, a few pages at most.
                 emptyPagesInARow = added < 6 ? emptyPagesInARow + 1 : 0;
-                if (!endReached && shown.size() < 18 && emptyPagesInARow < 8) loadMore();
+                boolean more = !endReached && shown.size() < 18 && emptyPagesInARow < 8;
+                if (shown.isEmpty() && !more) showNothing();
+                else emptyBox.setVisibility(View.GONE);
+                if (more) loadMore();
             });
         });
     }
@@ -889,10 +903,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
                 updateCount();
-                if (shown.isEmpty()) {
-                    if (loaded.isEmpty()) showEmpty(getString(R.string.pd_wb_mine_empty), getString(R.string.pd_wb_mine_empty_meta));
-                    else showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
-                }
+                if (shown.isEmpty()) showNothing();
             });
         });
     }
@@ -901,24 +912,20 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private boolean passes(WorkshopApi.Item it) {
         if (hideMine && !sortIsMine() && have(it)) return false;
         if (phoneFilter == 0) return true;
-        PhoneVotes.Vote v = vote(it);
-        String verdict = v == null ? null : v.verdict;
-        switch (phoneFilter) {
-            case 1: return PhoneVotes.works(v, checked(it));
-            case 2: return verdict == null && !checked(it);
-            case 3: return !"broken".equals(verdict);
-            default: return true;
-        }
+        return phoneFilter == 1 ? PhoneVotes.works(vote(it), checked(it)) : PhoneVotes.untested(vote(it), checked(it));
     }
 
     private void refilter() {
-        if (sortIsMine()) { reload(); return; }
+        if (sortIsMine() || loadFailed) { reload(); return; }
         shown.clear();
         for (WorkshopApi.Item it : loaded) if (passes(it)) shown.add(it);
         adapter.notifyDataSetChanged();
         updateCount();
-        if (shown.isEmpty() && endReached) showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
-        else emptyBox.setVisibility(View.GONE);
+        if (shown.isEmpty() && endReached) showNothing();
+        else {
+            emptyBox.setVisibility(View.GONE);
+            if (shown.isEmpty()) showSkeleton(); else revealList();
+        }
         if (!endReached && shown.size() < 18) { emptyPagesInARow = 0; loadMore(); }
     }
 
@@ -932,8 +939,15 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         emptyBox.setVisibility(View.VISIBLE);
     }
 
+    /** The list came, and nothing in it is to be shown. */
+    private void showNothing() {
+        if (sortIsMine() && loaded.isEmpty()) showEmpty(getString(R.string.pd_wb_mine_empty), getString(R.string.pd_wb_mine_empty_meta));
+        else showEmpty(getString(R.string.pd_wb_empty), getString(R.string.pd_wb_empty_meta));
+    }
+
     /** Steam couldn't be reached: say so in the header too (not "Loading…"), with a retry. */
     private void showOffline() {
+        offline = true;
         showEmpty(getString(R.string.pd_ws_offline), getString(R.string.pd_ws_offline_meta));
         emptyRetry.setVisibility(View.VISIBLE);
         if (countLine != null) countLine.setText(getString(R.string.pd_ws_offline));
@@ -998,11 +1012,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             return;
         }
         if (!PhoneVotes.switchedOn() || it.collection) { t.setVisibility(View.GONE); return; }
-        PhoneVotes.Vote v = vote(it);
+        String v = vote(it);
         boolean since = updatedSince(it), ours = checked(it) || since;
         String badge = PhoneVotes.badge(this, v, ours, since);
         // Harmony ships inside the app, so it runs on every phone: no "not tested yet" for it.
-        if (badge == null && it.id == HARMONY_WORKSHOP_ID) { t.setVisibility(View.GONE); return; }
+        // And none for a mod whose reports are being checked.
+        if (badge == null && (it.id == HARMONY_WORKSHOP_ID || PhoneVotes.HOLD.equals(v))) { t.setVisibility(View.GONE); return; }
         t.setVisibility(View.VISIBLE);
         // One phone badge: a mod nobody has run on a phone yet says so, on our list or not.
         if (badge == null) {
@@ -1334,7 +1349,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (PhoneVotes.switchedOn()) {
                 section(box, R.string.pd_wb_on_phones);
                 ChipGroup ph = group(box);
-                int[] labels = { R.string.pd_wb_phone_any, R.string.pd_wb_phone_works, R.string.pd_wb_phone_untested, R.string.pd_wb_phone_no_broken };
+                int[] labels = { R.string.pd_wb_phone_any, R.string.pd_wb_phone_works, R.string.pd_wb_phone_untested };
                 for (int i = 0; i < labels.length; i++) {
                     int pick = i;
                     ph.addView(chip(getString(labels[i]), phone[0] == i, v -> { phone[0] = pick; redraw[0].run(); }));
@@ -1691,7 +1706,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             List<WorkshopApi.Item> items = got;
             ui.post(() -> {
                 if (isFinishing()) return;
-                if (items == null) { note(getString(R.string.pd_ws_offline), Haptics.ERROR); return; }
+                if (items == null) { missed = id; note(getString(R.string.pd_ws_offline), Haptics.ERROR); return; }
                 if (items.isEmpty()) { note(getString(R.string.pd_wb_mod_gone), Haptics.WARNING); return; }
                 openDetail(items.get(0));
             });
@@ -1745,6 +1760,36 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private ImageView hero;
     private LinearLayout thumbs;
     private TextView descView, chipsLine;
+
+    /** The open page's phone tag; gone where there is nothing to say. */
+    private TextView detailTag;
+
+    private void bindDetailTag(WorkshopApi.Item it) {
+        String v = vote(it);
+        boolean since = updatedSince(it), ours = checked(it) || since;
+        String b = PhoneVotes.badge(this, v, ours, since);
+        boolean show = PhoneVotes.switchedOn() && (b != null || it.id != HARMONY_WORKSHOP_ID && !PhoneVotes.HOLD.equals(v));
+        // Once shown it keeps its place: the button under it must not move away from the finger that tapped it.
+        detailTag.setVisibility(show ? View.VISIBLE : detailTag.getVisibility() == View.GONE ? View.GONE : View.INVISIBLE);
+        if (show) PdUi.badge(detailTag, b != null ? b : getString(R.string.pd_wb_untested),
+                b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED);
+    }
+
+    /** The player said "looks wrong", or took it back: the tag goes or comes back on the page and in the list. */
+    private void tagsAgain() {
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            Map<String, String> v = PhoneVotes.cached(app);
+            ui.post(() -> tags(v));
+        }, "rd-wb-tags").start();
+    }
+
+    private void tags(Map<String, String> v) {
+        votes = v;
+        if (phoneFilter != 0) refilter();
+        else adapter.notifyDataSetChanged();
+        if (detail != null && detailItem != null && !detailItem.collection) bindDetailTag(detailItem);
+    }
 
     private View buildDetail(WorkshopApi.Item it) {
         FrameLayout page = new FrameLayout(this);
@@ -1819,14 +1864,10 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             if (it.fileSize > 0) chips.addView(PdUi.badge(this, size(it.fileSize), PdUi.TEXT));
             String fit = versionFit(it);
             if (fit != null) chips.addView(PdUi.badge(this, fit, versionColor(it)));
-            if (PhoneVotes.switchedOn()) {
-                PhoneVotes.Vote v = vote(it);
-                boolean since = updatedSince(it), ours = checked(it) || since;
-                String b = PhoneVotes.badge(this, v, ours, since);
-                if (b != null || it.id != HARMONY_WORKSHOP_ID) chips.addView(PdUi.badge(this,
-                        b != null ? b : getString(R.string.pd_wb_untested),
-                        b != null ? PhoneVotes.color(v, ours, since) : PdUi.MUTED));
-            }
+            chips.addView(detailTag = PdUi.badge(this, getString(R.string.pd_votes_works_checked), PdUi.TEXT));
+            // Said to look wrong earlier: "Undo" brings the tag back, so its place is there already.
+            detailTag.setVisibility(LooksWrong.told(String.valueOf(it.id)) ? View.INVISIBLE : View.GONE);
+            bindDetailTag(it);
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             String nb = ModNotes.badge(this, note);
             if (nb != null) chips.addView(PdUi.badge(this, nb, ModNotes.color(note)));
@@ -1836,6 +1877,15 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
         cl.topMargin = dp(12);
         words.addView(chips, cl);
+        String wrongId = String.valueOf(it.id);
+        if (!it.collection && LooksWrong.offered(wrongId)) {
+            LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
+            wl.topMargin = dp(10);
+            words.addView(LooksWrong.button(this, game, wrongId, wrong -> {
+                note(getString(LooksWrong.answer(wrong)), Haptics.SUCCESS);
+                tagsAgain();
+            }), wl);
+        }
         // What Rimverse already covers, or why it keeps this mod off: one plain line under the labels.
         ModNotes.Note pageNote = it.collection ? null : ModNotes.load(this).find(String.valueOf(it.id), null);
         if (pageNote != null && !pageNote.note.isEmpty() && !pageNote.hasReplacement()) {

@@ -704,6 +704,11 @@
     <string name="pd_mf_order">Urutan mod berbeda</string>
     <string name="pd_mf_title">%1$s memakai mod lain</string>
     <string name="pd_mf_meta">Perbaiki dan main hanya mengubah mod mana yang aktif. Tidak ada yang dihapus.</string>
+    <string name="pd_mf_meta_get">Perbaiki dan main mengunduh mod yang kurang, mengaktifkan mod yang dipakai simpanan ini, lalu membukanya. Tidak ada yang dihapus.</string>
+    <string name="pd_mf_getting">Mengambil mod yang kurang. Koloni terbuka sendiri setelah semuanya siap.</string>
+    <string name="pd_mf_left_title">Beberapa mod masih kurang</string>
+    <string name="pd_mf_left_meta">Tidak bisa diambil: %1$s. Tanpa mod itu, hal yang ditambahkannya hilang dari koloni ini.</string>
+    <string name="pd_mf_play_without">Main tanpa mod itu</string>
     <string name="pd_mf_missing_h">Kurang · %1$d</string>
     <string name="pd_mf_extra_h">Tidak ada di simpanan ini · %1$d</string>
     <string name="pd_mf_order_h">Urutan</string>
@@ -1099,6 +1104,17 @@
     <string name="pd_w_meta">Masuk untuk membawa game, ekspansi, dan simpananmu.</string>
     <string name="pd_w_scan_title">Pindai dengan Steam</string>
     <string name="pd_w_scan_meta">Dari aplikasi Steam di perangkat lain</string>
+    <string name="pd_w_scan_how">Di perangkat lain, buka aplikasi Steam, ketuk perisai, lalu pindai kode ini.</string>
+    <string name="pd_w_safe">Kata sandimu langsung ke Steam dan tidak pernah disimpan.</string>
+    <string name="pd_safe_title">Apakah ini aman?</string>
+    <string name="pd_safe_pass_title">Kata sandimu tidak pernah disimpan</string>
+    <string name="pd_safe_pass">Dikirim langsung ke Steam, terenkripsi. Tidak ada orang lain yang menerimanya.</string>
+    <string name="pd_safe_kept_title">Yang tetap di ponsel ini</string>
+    <string name="pd_safe_kept">Nama akun Steam-mu dan token masuk dari Steam. Token itu terenkripsi. Keluar akan menghapus keduanya.</string>
+    <string name="pd_safe_code_title">Siapa pun bisa memeriksanya</string>
+    <string name="pd_safe_code">Kode sumber proses masuk ini terbuka untuk umum di GitHub.</string>
+    <string name="pd_safe_scan">Pemindaian virus versi ini</string>
+    <string name="pd_safe_source">Kode sumber</string>
     <string name="pd_w_continue">Lanjut dengan Steam</string>
     <string name="pd_w_other">Cara lain untuk masuk</string>
     <string name="pd_w_account">Nama akun Steam</string>
@@ -1203,7 +1219,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Ribuan mod buatan pemain. Pilih yang kamu suka, lalu mod itu ditambahkan ke game kamu, diaktifkan, dan diurutkan.</string>
     <string name="pd_s_browse">Jelajahi Workshop</string>
-    <string name="pd_s_no_browser">Tidak ada browser untuk membuka Steam</string>
+    <string name="pd_s_no_browser">Tidak ada browser di ponsel ini</string>
     <string name="pd_back">Kembali</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">JELAJAHI</string>
@@ -1265,7 +1281,6 @@
     <string name="pd_wb_phone_any">Semua</string>
     <string name="pd_wb_phone_works">Berfungsi di ponsel</string>
     <string name="pd_wb_phone_untested">Belum diuji</string>
-    <string name="pd_wb_phone_no_broken">Sembunyikan yang rusak</string>
     <string name="pd_wb_hide_mine">Sembunyikan mod yang kupunya</string>
     <string name="pd_wb_reset">Atur ulang</string>
     <string name="pd_wb_apply">Tampilkan hasil</string>
@@ -1466,7 +1481,6 @@
     <string name="pd_crash_sent">Crash terkirim. Terima kasih!</string>
     <string name="pd_page_broke">Halaman ini tidak bisa dibuka</string>
     <string name="pd_page_broke_meta">Bagian lain aplikasi tetap berfungsi.</string>
-    <string name="pd_set_phone_votes">Suara ponsel untuk mod</string>
     <string name="pd_set_app_shortcuts">Pintasan ikon aplikasi</string>
     <string name="pd_sc_continue">Lanjutkan</string>
     <string name="pd_sc_continue_long">Lanjutkan %1$s</string>
@@ -1488,11 +1502,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">%1$d mod ditambahkan dan diaktifkan</item>
     </plurals>
-    <string name="pd_votes_works">Berfungsi di ponsel · %1$d</string>
     <string name="pd_votes_works_checked">Berfungsi di ponsel</string>
     <string name="pd_votes_updated_since">Diperbarui sejak diuji</string>
-    <string name="pd_votes_slow">Lambat di ponsel</string>
-    <string name="pd_votes_broken">Rusak di ponsel</string>
+    <string name="pd_lw_tell">Tampilannya salah di ponselku</string>
+    <string name="pd_lw_back">Urungkan: tampilannya salah</string>
+    <string name="pd_lw_thanks">Terima kasih! Kami akan memeriksa mod ini.</string>
+    <string name="pd_lw_taken_back">Sudah ditarik.</string>
     <string name="pd_rp_title">Laporkan masalah</string>
     <string name="pd_rp_what">Apa yang terjadi?</string>
     <string name="pd_rp_steps">Bagaimana kami bisa memunculkannya? (opsional)</string>

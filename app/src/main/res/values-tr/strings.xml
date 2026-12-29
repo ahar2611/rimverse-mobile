@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Mod sırası farklı</string>
     <string name="pd_mf_title">%1$s başka modlar kullanıyordu</string>
     <string name="pd_mf_meta">Düzelt ve oyna yalnızca hangi modların açık olduğunu değiştirir. Hiçbir şey silinmez.</string>
+    <string name="pd_mf_meta_get">Düzelt ve oyna eksik modları indirir, bu kaydın kullandığı modları açar ve kaydı başlatır. Hiçbir şey silinmez.</string>
+    <string name="pd_mf_getting">Eksik modlar indiriliyor. Hazır olunca koloni kendiliğinden açılır.</string>
+    <string name="pd_mf_left_title">Bazı modlar hâlâ eksik</string>
+    <string name="pd_mf_left_meta">Alınamadı: %1$s. Onlar olmadan, ekledikleri şeyler bu koloniden kaybolur.</string>
+    <string name="pd_mf_play_without">Onlarsız oyna</string>
     <string name="pd_mf_missing_h">Eksik · %1$d</string>
     <string name="pd_mf_extra_h">Bu kayıtta yok · %1$d</string>
     <string name="pd_mf_order_h">Sıra</string>
@@ -1093,6 +1098,17 @@
     <string name="pd_w_meta">Oyununu, genişletmelerini ve kayıtlarını getirmek için giriş yap.</string>
     <string name="pd_w_scan_title">Steam ile tara</string>
     <string name="pd_w_scan_meta">Başka bir cihazdaki Steam uygulamasından</string>
+    <string name="pd_w_scan_how">Başka bir cihazda Steam uygulamasını aç, kalkana dokun ve bu kodu tara.</string>
+    <string name="pd_w_safe">Şifren doğrudan Steam\'e gider ve asla kaydedilmez.</string>
+    <string name="pd_safe_title">Bu güvenli mi?</string>
+    <string name="pd_safe_pass_title">Şifren asla kaydedilmez</string>
+    <string name="pd_safe_pass">Şifrelenmiş olarak doğrudan Steam\'e gider. Başka kimse almaz.</string>
+    <string name="pd_safe_kept_title">Bu telefonda ne kalır</string>
+    <string name="pd_safe_kept">Steam hesap adın ve Steam\'in giriş anahtarı. Anahtar şifrelidir. Çıkış yapınca ikisi de silinir.</string>
+    <string name="pd_safe_code_title">Herkes kontrol edebilir</string>
+    <string name="pd_safe_code">Bu girişin kaynak kodu GitHub\'da herkese açık.</string>
+    <string name="pd_safe_scan">Bu sürümün virüs taraması</string>
+    <string name="pd_safe_source">Kaynak kodu</string>
     <string name="pd_w_continue">Steam ile devam et</string>
     <string name="pd_w_other">Diğer giriş yolları</string>
     <string name="pd_w_account">Steam hesap adı</string>
@@ -1197,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Atölyesi</string>
     <string name="pd_s_workshop_meta">Oyuncuların yaptığı binlerce mod. Beğendiklerini seç; oyununa eklenir, açılır ve sıralanır.</string>
     <string name="pd_s_browse">Atölye\'ye göz at</string>
-    <string name="pd_s_no_browser">Steam\'i açacak tarayıcı yok</string>
+    <string name="pd_s_no_browser">Bu telefonda tarayıcı yok</string>
     <string name="pd_back">Geri</string>
     <string name="pd_wb_title">Atölye</string>
     <string name="pd_wb_browse">GÖZ AT</string>
@@ -1259,7 +1275,6 @@
     <string name="pd_wb_phone_any">Hepsi</string>
     <string name="pd_wb_phone_works">Telefonlarda çalışıyor</string>
     <string name="pd_wb_phone_untested">Henüz test edilmedi</string>
-    <string name="pd_wb_phone_no_broken">Bozukları gizle</string>
     <string name="pd_wb_hide_mine">Sahip olduğum modları gizle</string>
     <string name="pd_wb_reset">Sıfırla</string>
     <string name="pd_wb_apply">Sonuçları göster</string>
@@ -1463,7 +1478,6 @@
     <string name="pd_crash_sent">Çökme gönderildi. Teşekkürler!</string>
     <string name="pd_page_broke">Bu sayfa açılamadı</string>
     <string name="pd_page_broke_meta">Uygulamanın geri kalanı çalışıyor.</string>
-    <string name="pd_set_phone_votes">Modlar için telefon oyları</string>
     <string name="pd_set_app_shortcuts">Uygulama simgesi kısayolları</string>
     <string name="pd_sc_continue">Devam et</string>
     <string name="pd_sc_continue_long">%1$s ile devam et</string>
@@ -1486,11 +1500,12 @@
         <item quantity="one">%1$d mod eklendi ve açıldı</item>
         <item quantity="other">%1$d mod eklendi ve açıldı</item>
     </plurals>
-    <string name="pd_votes_works">Telefonda çalışıyor · %1$d</string>
     <string name="pd_votes_works_checked">Telefonda çalışıyor</string>
     <string name="pd_votes_updated_since">Testten sonra güncellendi</string>
-    <string name="pd_votes_slow">Telefonda yavaş</string>
-    <string name="pd_votes_broken">Telefonda bozuk</string>
+    <string name="pd_lw_tell">Telefonumda yanlış görünüyor</string>
+    <string name="pd_lw_back">Geri al: yanlış görünüyor</string>
+    <string name="pd_lw_thanks">Teşekkürler! Bu modu kontrol edeceğiz.</string>
+    <string name="pd_lw_taken_back">Geri alındı.</string>
     <string name="pd_rp_title">Sorun bildir</string>
     <string name="pd_rp_what">Ne oldu?</string>
     <string name="pd_rp_steps">Bunu nasıl tekrarlayabiliriz? (isteğe bağlı)</string>

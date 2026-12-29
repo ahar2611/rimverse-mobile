@@ -134,7 +134,7 @@ public final class ChangedSettings {
         for (BuiltInExtras.Group g : BuiltInExtras.GROUPS) if (!BuiltInExtras.on(g)) own(to, c, en, w, g.name, false);
         InstanceSettings is = gi.settings();
         // Not when the launcher itself chose the smallest pictures (LowMemory).
-        if (is.getTexTier() == InstanceSettings.TEX_ULTRA && !LowMemory.tries()) own(to, c, en, w, R.string.pd_set_small_pics, true);
+        if (is.getTexTier() == InstanceSettings.TEX_ULTRA && !LowMemory.smallPictures()) own(to, c, en, w, R.string.pd_set_small_pics, true);
         if (!PerfPreset.easeOffSwitch()) own(to, c, en, w, R.string.pd_perf_low, false);
         if (!PerfPreset.sleepWhenPaused()) own(to, c, en, w, R.string.pd_perf_sleep, false);
         if (SpeedupTrial.switchedOn()) own(to, c, en, w, R.string.pd_perf_try, true);

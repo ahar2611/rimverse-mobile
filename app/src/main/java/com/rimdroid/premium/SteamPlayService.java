@@ -157,9 +157,10 @@ public final class SteamPlayService extends Service {
             }
         }
 
-        private void connect() {
+        private void connect() throws InterruptedException {
             drop();
-            SteamClient me = client = SteamClients.create();
+            SteamClient me = client = SteamClients.connect(() -> !leaving);
+            if (me == null) throw new InterruptedException();
             manager = new CallbackManager(me);
             // Everything but the current connection is old news.
             manager.subscribe(ConnectedCallback.class, cb -> { if (client == me) signOn(); });
@@ -178,7 +179,6 @@ public final class SteamPlayService extends Service {
                 drop();
                 plan.lost(now());
             });
-            me.connect();
         }
 
         private void signOn() {

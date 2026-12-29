@@ -81,4 +81,45 @@ public class SteamServersTest {
         }
         assertEquals(1, asked.get());
     }
+
+    private static String list(String... endpoints) {
+        StringBuilder b = new StringBuilder("{\"serverlist\":[");
+        for (String e : endpoints) b.append("{\"endpoint\":\"").append(e).append("\",\"type\":\"websockets\"},");
+        return b.append("]}").toString();
+    }
+
+    private String order() {
+        StringBuilder b = new StringBuilder();
+        for (ServerRecord r : servers.fetchServerList()) b.append(r.getHost().split("\\.")[0]).append(':').append(r.getPort()).append(' ');
+        return b.toString().trim();
+    }
+
+    /** Both of Singapore's servers kept players waiting on the same evening: the second try goes elsewhere. */
+    @Test
+    public void theNextServerStandsInAnotherPlace() {
+        answer = list("cmp1-sgp1.steamserver.net:443", "cmp2-sgp1.steamserver.net:443", "cmp1-hkg1.steamserver.net:443");
+        List<ServerRecord> tried = new java.util.ArrayList<>();
+        StringBuilder order = new StringBuilder();
+        for (ServerRecord r; (r = servers.after(tried)) != null; tried.add(r)) order.append(r.getHost().split("\\.")[0]).append(' ');
+        assertEquals("cmp1-sgp1 cmp1-hkg1 cmp2-sgp1 ", order.toString());
+        assertEquals("162.254.195.44", SteamServers.place(ServerRecord.createWebSocketServer("162.254.195.44:443")));
+    }
+
+    @Test
+    public void noListNoServer() {
+        answer = null;
+        assertEquals(null, servers.after(new java.util.ArrayList<>()));
+    }
+
+    @Test
+    public void aSlowPlaceGoesToTheEnd() {
+        answer = list("cmp1-sgp1.steamserver.net:27018", "cmp1-sgp1.steamserver.net:443", "cmp1-hkg1.steamserver.net:27019",
+                "cmp2-sgp1.steamserver.net:443", "cmp1-hkg1.steamserver.net:443", "cmp1-tyo3.steamserver.net:443");
+        ServerRecord first = servers.fetchServerList().get(0);
+        assertEquals("cmp1-sgp1.steamserver.net", first.getHost());
+        servers.last(first);
+        assertEquals("port 443 still first", "cmp1-hkg1:443 cmp1-tyo3:443 cmp1-sgp1:443 cmp2-sgp1:443 cmp1-hkg1:27019 cmp1-sgp1:27018", order());
+        now.addAndGet(SteamServers.FRESH_MS);
+        assertEquals("a new list, a new chance", "cmp1-sgp1.steamserver.net", servers.fetchServerList().get(0).getHost());
+    }
 }

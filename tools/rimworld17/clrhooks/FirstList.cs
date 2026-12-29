@@ -40,6 +40,7 @@ internal static class FirstList
             ProfileOptimization.SetProfileRoot(place);
             ProfileOptimization.StartProfile(Name);
             AppContext.SetData(Data, had);   // tells our mod that there is one, and how long the last one was
+            PerfProbe.LogLine("first code list: " + had / 1024 + " KB from last time");
         }
         catch (Exception e) { PerfProbe.LogLine("first code list: none, " + e.GetType().Name + ": " + e.Message); }
     }

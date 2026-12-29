@@ -29,8 +29,8 @@ android {
         targetSdk = 35
         // Betas: versionName "0.4.0-beta.N" with versionCode 400 + N; the full 0.4.0 then takes the
         // next multiple of 10 above them (410), so it installs over every beta (docs/RELEASING.md).
-        versionCode 406
-        versionName "0.4.0-beta.6"
+        versionCode 407
+        versionName "0.4.0-beta.7"
         // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 33 has
         // native multidex, but the build still needs this flag to split the dex.
         multiDexEnabled true
@@ -47,6 +47,7 @@ android {
                 // -Wl,-z,max-page-size=16384 so our libs load on 16 KB-page devices.
                 arguments "-DANDROID_STL=c++_shared",
                           "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                if (testApp) arguments "-DRIMVERSE_TEST_APP=ON"
             }
         }
         ndk {

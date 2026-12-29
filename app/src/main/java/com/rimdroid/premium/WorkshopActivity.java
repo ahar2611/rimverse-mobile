@@ -371,31 +371,31 @@ public class WorkshopActivity extends AppCompatActivity implements WorkshopDownl
         web.evaluateJavascript(buttonsScript, null);
     }
 
-    /** "Works on phone" tallies (D5), read once per visit; the page asks per card. */
-    private volatile Map<String, PhoneVotes.Vote> votes = java.util.Collections.emptyMap();
+    /** "Works on phone" tags (D5), read once per visit; the page asks per card. */
+    private volatile Map<String, String> votes = java.util.Collections.emptyMap();
 
     private void loadVotes() {
         if (!PhoneVotes.switchedOn()) return;
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             votes = PhoneVotes.cached(app);
-            Map<String, PhoneVotes.Vote> fresh = PhoneVotes.refresh(app);
+            Map<String, String> fresh = PhoneVotes.refresh(app);
             if (fresh != null) votes = fresh;
             runOnUiThread(this::injectButtons);
         }, "rd-ws-votes").start();
     }
 
-    /** All the page can do through this is add or remove a Workshop id in our list, and read votes. */
+    /** All the page can do through this is add or remove a Workshop id in our list, and read the tags. */
     private final class Bridge {
-        /** "works|Works on phone · 14", "slow|…", "broken|…", or "" for no badge. */
+        /** "works|Works on phone", or "" for no tag. */
         @android.webkit.JavascriptInterface
         public String voteBadge(String id) {
             String key = id == null ? "" : id.trim();
-            PhoneVotes.Vote v = votes.get(key);
+            String v = votes.get(key);
             boolean ours = ModNotes.load(WorkshopActivity.this).tested(key);
             String text = PhoneVotes.badge(WorkshopActivity.this, v, ours);
             if (text == null) return "";
-            return (PhoneVotes.works(v, ours) ? "works" : v.verdict) + "|" + text;
+            return "works|" + text;
         }
 
         @android.webkit.JavascriptInterface

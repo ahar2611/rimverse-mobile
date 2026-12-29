@@ -110,7 +110,7 @@ internal static class AwayMemory
         return did;
     }
 
-    static MethodInfo offload, run;
+    static MethodInfo offload, run, drawn;
     static PropertyInfo app;
 
     /// <summary>Has the game's main thread do something between two of its frames. False when we don't understand this game.</summary>
@@ -121,8 +121,9 @@ internal static class AwayMemory
             const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             Type type = Find("Waylith.EngineApplication");
             offload = Find("Waylith.Rendering.TextureResidency")?.GetMethod("Offload", any, null, new[] { typeof(long), typeof(bool), typeof(bool) }, null);
+            drawn = Find("Waylith.Rendering.RenderThread")?.GetMethod("TryWaitUntilIdleFromProducer", any, null, new[] { typeof(TimeSpan) }, null);
             app = type?.GetProperty("Instance", any);
-            if (offload?.ReturnType == typeof(long)) run = type?.GetMethod("InvokeOnApplicationThread", any, null, new[] { typeof(Action) }, null);
+            if (offload?.ReturnType == typeof(long) && drawn?.ReturnType == typeof(bool)) run = type?.GetMethod("InvokeOnApplicationThread", any, null, new[] { typeof(Action) }, null);
         }
         object it = run == null ? null : app?.GetValue(null);
         if (it == null) return false;
@@ -130,8 +131,18 @@ internal static class AwayMemory
         return true;
     }
 
-    /// <summary>Lets go of the pictures the engine can load again, also of those it has just drawn if "used". Only from OnMain. Bytes.</summary>
-    public static long Offload(bool used) { return (long)offload.Invoke(null, new object[] { long.MaxValue, true, used }); }
+    /// <summary>Lets go of the pictures the engine can load again, also of those it has just drawn if "used". Only from OnMain. Bytes.
+    ///
+    /// Only while the drawing thread has nothing to do, as the engine does it before it moves pictures. The engine lists the textures with
+    /// their pictures first and then frees what each texture holds by then. With the first frame of a start the drawing thread puts the real
+    /// picture for the water's depth where a 1x1 stand-in was. In the middle of this that one was freed, nothing makes it again, and the first
+    /// frame of the map drew into freed memory (Galaxy A31, 2026-12-29: 3 of 4 starts closed as the colony opened). A thread that is still
+    /// busy after a quarter of a second means nothing goes this time.</summary>
+    public static long Offload(bool used)
+    {
+        if (!(bool)drawn.Invoke(null, new object[] { TimeSpan.FromMilliseconds(250) })) return 0;
+        return (long)offload.Invoke(null, new object[] { long.MaxValue, true, used });
+    }
 
     static Type Find(string name)
     {
