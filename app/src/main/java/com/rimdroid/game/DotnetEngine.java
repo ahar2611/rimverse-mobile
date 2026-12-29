@@ -355,6 +355,8 @@ public final class DotnetEngine {
      *   UTF-16 in the #US heap) MonoMod takes its Linux platform. On 1.6 box64 hid the file.</li>
      * <li>Static readonly fields of the mods' own assemblies become writable by reflection, as the
      *   game's runtime allows (DotnetPatcher.laxMetadata; Harmony and MonoMod are left alone).</li>
+     * <li>Concord, a patching library other mods need, gets the backend that works here
+     *   ({@link #concordBackend}).</li>
      * </ul>
      */
     static void patchMods(File game, CheckedFiles checked) {
@@ -375,9 +377,10 @@ public final class DotnetEngine {
         for (File f : work) pool.execute(() -> {
             try {
                 String n = f.getName();
+                boolean monoMod = n.equals("0Harmony.dll") || n.startsWith("MonoMod") || n.equals(CONCORD_MONOMOD) || n.equals(CONCORD_WAYLITH) && concordBackend(f);
                 retargetX64(f, false);
                 allow64Bit(f);
-                boolean read = n.equals("0Harmony.dll") || n.startsWith("MonoMod") ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
+                boolean read = monoMod ? hideAndroidFromMonoMod(f) : DotnetPatcher.laxModAssembly(f);
                 resealLunar(f, mods);
                 if (!read) return;   // couldn't be read or written: try again next time
                 checked.done(f);
@@ -393,6 +396,27 @@ public final class DotnetEngine {
             Thread.currentThread().interrupt();
         }
         Log.i(TAG, "mods: " + all.size() + " assemblies, " + work.size() + " new or changed");
+    }
+
+    private static final String CONCORD_WAYLITH = "Concord.Waylith.dll", CONCORD_MONOMOD = "Concord.MonoMod.dll";
+
+    /**
+     * Concord (3758333473; Interstellar Framework and RimLogging patch the game through it) brings one backend per game
+     * version. The one for 1.7 rewrites methods with the game's own .NET, which a phone doesn't have: it said "no backend
+     * installed", and the mods that need it stopped with "Error while instantiating a mod". The one for 1.6 does the same
+     * work with MonoMod, as Harmony does, and Concord takes either: it loads the first Concord.*.dll of its folder and only
+     * asks whether it was built with the same Concord. So the 1.6 one's bytes go into the 1.7 one's file (2026-12-29).
+     *
+     * @return true when the file holds the MonoMod backend now
+     */
+    static boolean concordBackend(File waylith) throws IOException {
+        File version = waylith.getParentFile() == null ? null : waylith.getParentFile().getParentFile();   // <mod>/1.7/Backend/
+        if (version == null || version.getParentFile() == null) return false;
+        File monoMod = new File(version.getParentFile(), "1.6/Backend/" + CONCORD_MONOMOD);
+        if (!DotnetPatcher.whole(monoMod)) return false;   // another Concord than the one known here: left as it came
+        DotnetPatcher.put(waylith, java.nio.file.Files.readAllBytes(monoMod.toPath()), false);
+        Log.i(TAG, "Concord patches with MonoMod here: " + waylith.getPath());
+        return true;
     }
 
     /** Folders of a mod with nothing but pictures, sounds and texts: most of its files. */
