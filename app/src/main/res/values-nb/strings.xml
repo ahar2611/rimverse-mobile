@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modrekkefølgen er annerledes</string>
     <string name="pd_mf_title">%1$s brukte andre moder</string>
     <string name="pd_mf_meta">Fiks og spill endrer bare hvilke moder som er på. Ingenting slettes.</string>
+    <string name="pd_mf_meta_get">Fiks og spill laster ned modene som mangler, slår på dem denne lagringen brukte, og åpner den. Ingenting slettes.</string>
+    <string name="pd_mf_getting">Henter modene som mangler. Kolonien åpner av seg selv når de er på plass.</string>
+    <string name="pd_mf_left_title">Noen moder mangler fortsatt</string>
+    <string name="pd_mf_left_meta">Kunne ikke hente: %1$s. Uten dem forsvinner det de la til, fra kolonien.</string>
+    <string name="pd_mf_play_without">Spill uten dem</string>
     <string name="pd_mf_missing_h">Mangler · %1$d</string>
     <string name="pd_mf_extra_h">Ikke i dette lagrede spillet · %1$d</string>
     <string name="pd_mf_order_h">Rekkefølge</string>

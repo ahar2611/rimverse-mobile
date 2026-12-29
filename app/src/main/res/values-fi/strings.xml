@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modien järjestys eroaa</string>
     <string name="pd_mf_title">%1$s käytti muita modeja</string>
     <string name="pd_mf_meta">Korjaa ja pelaa muuttaa vain sitä, mitkä modit ovat päällä. Mitään ei poisteta.</string>
+    <string name="pd_mf_meta_get">Korjaa ja pelaa lataa puuttuvat modit, ottaa käyttöön tämän tallennuksen modit ja avaa sen. Mitään ei poisteta.</string>
+    <string name="pd_mf_getting">Haetaan puuttuvia modeja. Siirtokunta avautuu itsestään, kun ne ovat paikallaan.</string>
+    <string name="pd_mf_left_title">Joitakin modeja puuttuu yhä</string>
+    <string name="pd_mf_left_meta">Ei saatu: %1$s. Ilman niitä siirtokunnasta katoaa se, mitä ne lisäsivät.</string>
+    <string name="pd_mf_play_without">Pelaa ilman niitä</string>
     <string name="pd_mf_missing_h">Puuttuu · %1$d</string>
     <string name="pd_mf_extra_h">Ei tässä tallennuksessa · %1$d</string>
     <string name="pd_mf_order_h">Järjestys</string>

@@ -675,6 +675,11 @@
     <string name="pd_mf_order">Mod の順番が違います</string>
     <string name="pd_mf_title">%1$s は別の Mod を使っていました</string>
     <string name="pd_mf_meta">「直してプレイ」はオンにする Mod を変えるだけです。何も削除しません。</string>
+    <string name="pd_mf_meta_get">「直してプレイ」は足りない Mod をダウンロードし、このセーブで使っていた Mod をオンにして開きます。何も削除しません。</string>
+    <string name="pd_mf_getting">足りない Mod をダウンロードしています。終わるとコロニーが自動で開きます。</string>
+    <string name="pd_mf_left_title">まだ足りない Mod があります</string>
+    <string name="pd_mf_left_meta">入手できませんでした: %1$s。このまま遊ぶと、これらの Mod が追加したものはコロニーから消えます。</string>
+    <string name="pd_mf_play_without">なしでプレイ</string>
     <string name="pd_mf_missing_h">不足 · %1$d</string>
     <string name="pd_mf_extra_h">このセーブにはない · %1$d</string>
     <string name="pd_mf_order_h">順番</string>

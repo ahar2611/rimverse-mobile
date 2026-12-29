@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modide järjekord erineb</string>
     <string name="pd_mf_title">%1$s kasutas teisi mode</string>
     <string name="pd_mf_meta">Paranda ja mängi muudab ainult seda, millised modid on sees. Midagi ei kustutata.</string>
+    <string name="pd_mf_meta_get">Paranda ja mängi laadib puuduvad modid alla, lülitab sisse need, mida see salvestus kasutas, ja avab selle. Midagi ei kustutata.</string>
+    <string name="pd_mf_getting">Puuduvaid mode laaditakse alla. Kui need on kohal, avaneb koloonia ise.</string>
+    <string name="pd_mf_left_title">Mõni mod on ikka puudu</string>
+    <string name="pd_mf_left_meta">Ei õnnestunud hankida: %1$s. Ilma nendeta kaob kolooniast see, mida need lisasid.</string>
+    <string name="pd_mf_play_without">Mängi ilma nendeta</string>
     <string name="pd_mf_missing_h">Puudu · %1$d</string>
     <string name="pd_mf_extra_h">Pole selles salvestuses · %1$d</string>
     <string name="pd_mf_order_h">Järjekord</string>

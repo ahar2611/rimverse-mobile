@@ -684,6 +684,11 @@
     <string name="pd_mf_order">L\'ordre dels mods és diferent</string>
     <string name="pd_mf_title">%1$s feia servir altres mods</string>
     <string name="pd_mf_meta">Arregla i juga només canvia quins mods estan activats. No s\'elimina res.</string>
+    <string name="pd_mf_meta_get">Arregla i juga baixa els mods que falten, activa els que feia servir aquesta partida i l\'obre. No s\'elimina res.</string>
+    <string name="pd_mf_getting">S\'estan baixant els mods que falten. La colònia s\'obrirà sola quan hi siguin.</string>
+    <string name="pd_mf_left_title">Encara falten alguns mods</string>
+    <string name="pd_mf_left_meta">No s\'ha pogut obtenir: %1$s. Sense ells, el que hi van afegir desapareix d\'aquesta colònia.</string>
+    <string name="pd_mf_play_without">Juga sense ells</string>
     <string name="pd_mf_missing_h">Falten · %1$d</string>
     <string name="pd_mf_extra_h">No són en aquesta partida · %1$d</string>
     <string name="pd_mf_order_h">Ordre</string>

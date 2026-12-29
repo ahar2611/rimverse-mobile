@@ -693,6 +693,11 @@
     <string name="pd_mf_order">Ordinea modurilor diferă</string>
     <string name="pd_mf_title">%1$s folosea alte moduri</string>
     <string name="pd_mf_meta">Repară și joacă schimbă doar ce moduri sunt pornite. Nu se șterge nimic.</string>
+    <string name="pd_mf_meta_get">Repară și joacă descarcă modurile lipsă, le pornește pe cele folosite de această salvare și o deschide. Nu se șterge nimic.</string>
+    <string name="pd_mf_getting">Se descarcă modurile lipsă. Colonia se deschide singură când sunt gata.</string>
+    <string name="pd_mf_left_title">Încă lipsesc unele moduri</string>
+    <string name="pd_mf_left_meta">Nu s-au putut obține: %1$s. Fără ele, ce au adăugat dispare din această colonie.</string>
+    <string name="pd_mf_play_without">Joacă fără ele</string>
     <string name="pd_mf_missing_h">Lipsesc · %1$d</string>
     <string name="pd_mf_extra_h">Nu sunt în această salvare · %1$d</string>
     <string name="pd_mf_order_h">Ordine</string>

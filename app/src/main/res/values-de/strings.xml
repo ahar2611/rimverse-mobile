@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Mod-Reihenfolge weicht ab</string>
     <string name="pd_mf_title">%1$s nutzte andere Mods</string>
     <string name="pd_mf_meta">„Reparieren und spielen“ ändert nur, welche Mods an sind. Nichts wird gelöscht.</string>
+    <string name="pd_mf_meta_get">„Reparieren und spielen“ lädt die fehlenden Mods herunter, schaltet die Mods dieses Spielstands an und öffnet ihn. Nichts wird gelöscht.</string>
+    <string name="pd_mf_getting">Die fehlenden Mods werden geladen. Danach öffnet sich die Kolonie von selbst.</string>
+    <string name="pd_mf_left_title">Einige Mods fehlen noch</string>
+    <string name="pd_mf_left_meta">Nicht erhalten: %1$s. Ohne sie verschwindet aus dieser Kolonie, was sie hinzugefügt haben.</string>
+    <string name="pd_mf_play_without">Ohne sie spielen</string>
     <string name="pd_mf_missing_h">Fehlend · %1$d</string>
     <string name="pd_mf_extra_h">Nicht in diesem Spielstand · %1$d</string>
     <string name="pd_mf_order_h">Reihenfolge</string>

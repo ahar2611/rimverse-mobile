@@ -33,13 +33,25 @@ final class SeamlessStart {
         LauncherPreferences.requireSingleton().getSharedPrefs().edit().putBoolean(KEY_ON, on).apply();
     }
 
-    /** Adds the cover's picture and title to the game's start intent. Call off the UI thread. */
-    static void prepare(Context c, Intent game, HomeModel m) {
+    /**
+     * Adds the cover's picture and title to the game's start intent. {@code picked}: the save that
+     * opens when it isn't Home's (null = Home's colony). Call off the UI thread.
+     */
+    static void prepare(Context c, Intent game, HomeModel m, SaveFiles.Save picked) {
         if (!switchedOn()) return;
         // Home and the loading screen always show the world's planet; colony pictures live on Colonies cards.
         File pic = homeArt(c);
         game.putExtra(ClrActivity.EXTRA_SEAMLESS, true);
         if (pic != null) game.putExtra(ClrActivity.EXTRA_START_IMAGE, pic.getAbsolutePath());
+        if (picked != null) {
+            game.putExtra(ClrActivity.EXTRA_START_TITLE, picked.colony);
+            StringBuilder sb = new StringBuilder();
+            if (picked.day > 0) sb.append(c.getString(R.string.pd_c_day, picked.day));
+            if (picked.colonists >= 0)
+                sep(sb).append(c.getResources().getQuantityString(R.plurals.pd_c_colonists, picked.colonists, picked.colonists));
+            if (sb.length() > 0) game.putExtra(StartCover.EXTRA_META, sb.toString());
+            return;
+        }
         if (m != null && m.colonyName != null) game.putExtra(ClrActivity.EXTRA_START_TITLE, m.colonyName);
         if (m != null && m.colonyName != null) {
             StringBuilder sb = new StringBuilder();

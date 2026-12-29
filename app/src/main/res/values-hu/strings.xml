@@ -684,6 +684,11 @@
     <string name="pd_mf_order">A modsorrend eltér</string>
     <string name="pd_mf_title">%1$s más modokat használt</string>
     <string name="pd_mf_meta">A Javítás és játék csak azt módosítja, mely modok vannak bekapcsolva. Semmi sem törlődik.</string>
+    <string name="pd_mf_meta_get">A Javítás és játék letölti a hiányzó modokat, bekapcsolja a mentésben használtakat, és megnyitja a mentést. Semmi sem törlődik.</string>
+    <string name="pd_mf_getting">A hiányzó modok letöltése folyik. Ha megvannak, a kolónia magától megnyílik.</string>
+    <string name="pd_mf_left_title">Néhány mod még hiányzik</string>
+    <string name="pd_mf_left_meta">Nem sikerült beszerezni: %1$s. Nélkülük eltűnik a kolóniából, amit hozzáadtak.</string>
+    <string name="pd_mf_play_without">Játék nélkülük</string>
     <string name="pd_mf_missing_h">Hiányzik · %1$d</string>
     <string name="pd_mf_extra_h">Nincs ebben a mentésben · %1$d</string>
     <string name="pd_mf_order_h">Sorrend</string>

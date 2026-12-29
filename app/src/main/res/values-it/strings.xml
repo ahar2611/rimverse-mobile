@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Ordine delle mod diverso</string>
     <string name="pd_mf_title">%1$s usava altre mod</string>
     <string name="pd_mf_meta">Sistema e gioca cambia solo quali mod sono attive. Non viene eliminato niente.</string>
+    <string name="pd_mf_meta_get">Sistema e gioca scarica le mod mancanti, attiva quelle usate da questo salvataggio e lo apre. Non viene eliminato niente.</string>
+    <string name="pd_mf_getting">Sto scaricando le mod mancanti. La colonia si apre da sola appena sono pronte.</string>
+    <string name="pd_mf_left_title">Mancano ancora alcune mod</string>
+    <string name="pd_mf_left_meta">Impossibile ottenere: %1$s. Senza, quello che hanno aggiunto sparisce da questa colonia.</string>
+    <string name="pd_mf_play_without">Gioca senza</string>
     <string name="pd_mf_missing_h">Mancanti · %1$d</string>
     <string name="pd_mf_extra_h">Non in questo salvataggio · %1$d</string>
     <string name="pd_mf_order_h">Ordine</string>

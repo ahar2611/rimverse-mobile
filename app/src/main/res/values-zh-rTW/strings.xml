@@ -705,6 +705,11 @@
     <string name="pd_mf_order">模組順序不同</string>
     <string name="pd_mf_title">%1$s 用的是其他模組</string>
     <string name="pd_mf_meta">「修復並遊玩」只會改變哪些模組開啟，不會刪除任何東西。</string>
+    <string name="pd_mf_meta_get">「修復並遊玩」會下載缺少的模組，開啟這個存檔用過的模組，然後打開存檔。不會刪除任何東西。</string>
+    <string name="pd_mf_getting">正在下載缺少的模組。裝好後殖民地會自動打開。</string>
+    <string name="pd_mf_left_title">仍缺少一些模組</string>
+    <string name="pd_mf_left_meta">無法取得：%1$s。沒有它們，它們加入的內容會從這個殖民地消失。</string>
+    <string name="pd_mf_play_without">不用它們繼續玩</string>
     <string name="pd_mf_missing_h">缺少 · %1$d</string>
     <string name="pd_mf_extra_h">不在此存檔中 · %1$d</string>
     <string name="pd_mf_order_h">順序</string>

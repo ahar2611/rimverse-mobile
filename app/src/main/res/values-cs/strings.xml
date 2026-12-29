@@ -702,6 +702,11 @@
     <string name="pd_mf_order">Pořadí módů se liší</string>
     <string name="pd_mf_title">V %1$s byly jiné módy</string>
     <string name="pd_mf_meta">Opravit a hrát mění jen to, které módy jsou zapnuté. Nic se nemaže.</string>
+    <string name="pd_mf_meta_get">Opravit a hrát stáhne chybějící módy, zapne ty, které tato uložená hra používala, a otevře ji. Nic se nemaže.</string>
+    <string name="pd_mf_getting">Stahují se chybějící módy. Jakmile budou ve hře, kolonie se otevře sama.</string>
+    <string name="pd_mf_left_title">Některé módy pořád chybí</string>
+    <string name="pd_mf_left_meta">Nešlo získat: %1$s. Bez nich z této kolonie zmizí věci, které přidaly.</string>
+    <string name="pd_mf_play_without">Hrát bez nich</string>
     <string name="pd_mf_missing_h">Chybí · %1$d</string>
     <string name="pd_mf_extra_h">Nejsou v této uložené hře · %1$d</string>
     <string name="pd_mf_order_h">Pořadí</string>

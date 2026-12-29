@@ -41,6 +41,9 @@ final class SaveMods {
     /** One of ours or Harmony: stays on, and says nothing about a save. */
     static boolean keptOn(String packageId) { return KEEP.contains(packageId); }
 
+    /** RimWorld itself or one of its expansions. */
+    static boolean official(String packageId) { return packageId.startsWith("ludeon.rimworld"); }
+
     static final class Entry {
         final String packageId, name;
         final long workshopId;      // 0 = not on the Workshop (or not known)
@@ -69,10 +72,10 @@ final class SaveMods {
             return n;
         }
 
-        /** Workshop id to name, for the ones the download can get. */
-        Map<Long, String> downloadable() {
-            Map<Long, String> out = new LinkedHashMap<>();
-            for (Entry e : missing) if (!e.installed && e.workshopId > 0) out.put(e.workshopId, e.name);
+        /** Those mods themselves. */
+        List<Entry> absent() {
+            List<Entry> out = new ArrayList<>();
+            for (Entry e : missing) if (!e.installed) out.add(e);
             return out;
         }
     }
@@ -164,6 +167,17 @@ final class SaveMods {
             else c.fixed.add(id);
         }
         return c;
+    }
+
+    /** Whether every mod of this save that is on the phone is switched on. */
+    static boolean allOn(File gameDir, SaveFiles.Save save) {
+        return save != null && allOn(check(gameDir, save));
+    }
+
+    static boolean allOn(Check c) {
+        if (c == null) return false;
+        for (Entry e : c.missing) if (e.installed) return false;
+        return true;
     }
 
     /** Writes the save's mod list. False when the game's list could not be written. */
