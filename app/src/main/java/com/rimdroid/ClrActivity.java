@@ -1146,9 +1146,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String load = getIntent().getStringExtra(EXTRA_LOAD_SAVE);
             if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD");
-            if (load != null && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_OK, false))
-                android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK", "1", true);
+            boolean modsOk = load != null && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_OK, false);
+            if (modsOk) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK", "1", true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD_MODS_OK");
+            if (load != null) Log.i(TAG, "opens a save by itself" + (modsOk ? ", its mods were just sorted out" : ""));
             // The mod goes straight into a small test colony and never saves anything in it.
             if (search) android.system.Os.setenv("RIMVERSE_TEST_COLONY", "1", true);
             else android.system.Os.unsetenv("RIMVERSE_TEST_COLONY");
