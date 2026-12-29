@@ -125,6 +125,8 @@ final class Notice {
     private void place() {
         FrameLayout in = (FrameLayout) pill.getParent();
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) pill.getLayoutParams();
+        // A sheet that is only just opening has no size yet: shown now, the message would jump to its place later.
+        pill.setVisibility(card == null || card.getHeight() > 0 ? View.VISIBLE : View.INVISIBLE);
         boolean port = PdUi.portrait(host), above = false;
         int gravity = port ? Gravity.BOTTOM : Gravity.TOP, margin = dp(port ? 184 : 18);
         if (card != null) {
