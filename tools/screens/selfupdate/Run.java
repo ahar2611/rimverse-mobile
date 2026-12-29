@@ -17,10 +17,8 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,8 +34,9 @@ public final class Run extends Instrumentation {
     private final StringBuilder said = new StringBuilder();
     private boolean bad;
     private int shots;
+    private boolean listing;
 
-    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    @Override public void onCreate(Bundle args) { super.onCreate(args); listing = args != null && "true".equals(args.getString("log")); start(); }   // log = only name the tests
 
     @Override public void onStart() {
         super.onStart();
@@ -49,7 +48,7 @@ public final class Run extends Instrumentation {
         b.putInt("current", 1);
         sendStatus(1, b);
         try {
-            check();
+            if (!listing) check();
         } catch (Throwable t) {
             problem("broke: " + Log.getStackTraceString(t));
         }
@@ -87,22 +86,19 @@ public final class Run extends Instrumentation {
         put("prefs.xml", new java.io.ByteArrayInputStream((prefs + "</map>\n").getBytes()));
         sh("run-as " + APP + " mkdir -p shared_prefs files");
         sh("run-as " + APP + " cp /data/local/tmp/prefs.xml shared_prefs/" + PREFS);
-        sh("run-as " + APP + " cp " + source() + " files/next.apk");
+        // The new version: another file with a higher number if the lab brought one, else the app's own file.
+        boolean other = sh("ls /data/local/tmp/next.apk").contains("next.apk");
+        if (other) sh("chmod 644 /data/local/tmp/next.apk");
+        fact("the new version is " + (other ? "another file" : "the same file") + ": " + sh("run-as " + APP + " cp " + (other ? "/data/local/tmp/next.apk" : source()) + " files/next.apk")
+                + sh("run-as " + APP + " ls -l files/next.apk").trim());
         for (int n = 1; n <= 2; n++) if (!once(n)) return;
     }
 
     private boolean once(int n) throws Exception {
         String version = "9.9." + n + "-beta.1";
-        File apk = new File(source());
-        MessageDigest d = MessageDigest.getInstance("SHA-256");
-        try (InputStream in = new FileInputStream(apk)) {
-            byte[] b = new byte[1 << 16];
-            for (int k; (k = in.read(b)) > 0; ) d.update(b, 0, k);
-        }
-        StringBuilder sha = new StringBuilder();
-        for (byte x : d.digest()) sha.append(String.format("%02x", x));
+        String sha = sh("run-as " + APP + " sha256sum files/next.apk").trim().split("\\s+")[0], size = sh("run-as " + APP + " stat -c %s files/next.apk").trim();
         String json = "{\"tag_name\":\"v" + version + "\",\"prerelease\":true,\"draft\":false,\"body\":\"## New\\n- One tap\",\"assets\":[{\"name\":\"Rimverse-Mobile-"
-                + version + ".apk\",\"browser_download_url\":\"file:///data/user/0/" + APP + "/files/next.apk\",\"size\":" + apk.length() + ",\"digest\":\"sha256:" + sha + "\"}]}";
+                + version + ".apk\",\"browser_download_url\":\"file:///data/user/0/" + APP + "/files/next.apk\",\"size\":" + size + ",\"digest\":\"sha256:" + sha + "\"}]}";
         put("update-test.json", new java.io.ByteArrayInputStream(json.getBytes()));
         sh("run-as " + APP + " cp /data/local/tmp/update-test.json files/update-test.json");
         if (n == 1) {
@@ -115,11 +111,16 @@ public final class Run extends Instrumentation {
         boolean told = false;
         for (int i = 0; i < 45 && !told; i++) { sleep(2); told = sh("dumpsys notification --noredact").contains("Rimverse " + version); }
         if (!told) { problem("no notification for " + version + "; files: " + sh("run-as " + APP + " ls -l cache/updates")); return false; }
-        long before = updated();
+        long before = updated(), number = code();
         sh("cmd statusbar expand-notifications");
         sleep(3); shot(n + "-shade");
         Rect at = find(version);
+        for (int i = 0; at == null && i < 4; i++) {   // quiet ones lie at the bottom, some phones show them only after a swipe
+            sh("input swipe 500 1400 500 700 300");
+            sleep(2); at = find(version); shot(n + "-shade-lower");
+        }
         if (at == null) { problem("the notification can't be seen: " + texts()); return false; }
+        fact("the notification: " + at.toShortString());
         tap(at.centerX(), at.centerY());
         long began = SystemClock.elapsedRealtime();
         String last = "";
@@ -131,7 +132,7 @@ public final class Run extends Instrumentation {
             SystemClock.sleep(250);
         }
         if (!in) { problem(version + " isn't in after two minutes; " + texts()); shot(n + "-not-in"); return false; }
-        fact(time(began) + version + " is in, with one tap");
+        fact(time(began) + version + " is in, with one tap; number " + number + " to " + code());
         sleep(8); shot(n + "-after");
         fact("afterwards in front: " + front() + "; told: " + sh("dumpsys notification --noredact").contains("is installed"));
         fact("log: " + sh("logcat -d -v time -s RimDroid/AppInstall RimDroid/AppUpdate").trim());
@@ -148,6 +149,8 @@ public final class Run extends Instrumentation {
         try { return getContext().getPackageManager().getPackageInfo(APP, 0).lastUpdateTime; }
         catch (PackageManager.NameNotFoundException e) { return -1; }   // for a moment, while it is exchanged
     }
+
+    private long code() throws PackageManager.NameNotFoundException { return getContext().getPackageManager().getPackageInfo(APP, 0).getLongVersionCode(); }
 
     /** Through this package's own folder, which the shell can read, to where the app can read it. */
     private void put(String name, InputStream from) throws Exception {
@@ -168,12 +171,18 @@ public final class Run extends Instrumentation {
         return l;
     }
 
+    /** Android's own search by text finds nothing in the notifications (Dec 29, Android 14 and 16), so look at each node. */
     private Rect find(String text) {
-        for (AccessibilityNodeInfo r : roots()) for (AccessibilityNodeInfo n : r.findAccessibilityNodeInfosByText(text)) {
-            Rect b = new Rect();
-            n.getBoundsInScreen(b);
-            if (!b.isEmpty()) return b;
-        }
+        for (AccessibilityNodeInfo r : roots()) { Rect b = find(r, text); if (b != null) return b; }
+        return null;
+    }
+
+    private static Rect find(AccessibilityNodeInfo n, String text) {
+        if (n == null) return null;
+        Rect b = new Rect();
+        n.getBoundsInScreen(b);
+        if (n.getText() != null && n.getText().toString().contains(text) && n.isVisibleToUser() && b.width() > 20 && b.height() > 20) return b;
+        for (int i = 0; i < n.getChildCount(); i++) { Rect c = find(n.getChild(i), text); if (c != null) return c; }
         return null;
     }
 
@@ -217,6 +226,6 @@ public final class Run extends Instrumentation {
 
     private static void sleep(int s) { SystemClock.sleep(s * 1000L); }
     private static String time(long began) { return String.format("%.1f s: ", (SystemClock.elapsedRealtime() - began) / 1000.0); }
-    private void fact(String s) { said.append(s).append('\n'); Log.i(TAG, s); }
+    private void fact(String s) { said.append(s).append('\n'); for (String l : s.split("\n")) Log.i(TAG, l); }   // the log is what always comes back
     private void problem(String s) { bad = true; fact("PROBLEM " + s); }
 }

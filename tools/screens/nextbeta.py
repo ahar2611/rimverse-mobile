@@ -12,6 +12,11 @@ DATA = "/data/user/0/" + PKG
 NOTES = "## New\n- The next version is downloaded on Wi-Fi, so one tap installs it\n- A wrong game file says what it is\n\n## Fixes\n- The Mods page stays where it is"
 
 
+import base64, zlib
+_z = zlib.compressobj(9, zlib.DEFLATED, -15)
+LINK = base64.urlsafe_b64encode(_z.compress("~Shared lamps\n~Shared walls".encode()) + _z.flush()).decode().rstrip("=")   # a shared list of two mods
+
+
 class NextBeta(Picker):
     def texts(self):
         return [t for t, _ in self.nodes() if t]
@@ -225,7 +230,7 @@ class NextBeta(Picker):
         icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
         ways = (("icon", icon), ("card", "am start -n " + way), ("button", "am start -a com.rimdroid.premium.CONTINUE -n " + way),
                 ("mods", "am start -a com.rimdroid.premium.OPEN_PAGE --es page mods -n " + way),
-                ("list", "am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.x' %s" % PKG))
+                ("list", "am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.%s' %s" % (LINK, PKG)))
         for root in ("component", "icon"):
             self.sh("am force-stop " + PKG, check=False); time.sleep(2)
             if root == "icon":
@@ -245,6 +250,8 @@ class NextBeta(Picker):
                     self.problem("ways", "%s, opened by the %s: the game is gone or not in front" % (name, root))
             self.sh("kill -9 " + pid, check=False); time.sleep(8)
             self.fact("the game closed: in front %s, screens %s, %s" % (self.front(), self.screens(), self.texts()[:14])); self.picture("ways-%s-closed" % root)
+            if not any("Shared lamps" in t for t in self.texts()):
+                self.problem("ways", "the shared list doesn't show after the game")
             # Without a game each way still leads where it says.
             for name, cmd in ways[:2] + ways[3:]:
                 self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)

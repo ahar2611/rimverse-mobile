@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "self-34", script: selfup, run: "52596187822", steps: "x", api: "34" }
-          - { part: "self-36", script: selfup, run: "52596187822", steps: "x", api: "36" }
+          - { part: "self-34", script: selfup, run: "52596187822", run2: "52599259198", steps: "x", api: "34" }
+          - { part: "self-36", script: selfup, run: "52596187822", run2: "52599259198", steps: "x", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -50,6 +50,13 @@ jobs:
           }
           get "$RUN" launcher
           if [ -n "${{ matrix.run2 }}" ]; then get "${{ matrix.run2 }}" launcher2; fi
+      - name: Two versions, one key
+        if: matrix.script == 'selfup'
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); K="$RUNNER_TEMP/one.keystore"
+          keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias a -dname CN=check -keyalg RSA -validity 1000
+          for f in launcher launcher2; do [ -f "$RUNNER_TEMP/$f.apk" ] && "$BT/apksigner" sign --ks "$K" --ks-pass pass:android "$RUNNER_TEMP/$f.apk"; done
       - name: The provider change by itself
         if: contains(matrix.steps, 'swap')
         run: |

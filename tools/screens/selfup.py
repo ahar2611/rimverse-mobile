@@ -11,6 +11,10 @@ class SelfUp(NextBeta):
         test = "/tmp/selfupdate.apk"
         subprocess.run(["bash", os.path.join(HERE, "selfupdate", "build.sh"), test], check=True)
         self.adb("install", "-r", test, timeout=120)
+        if self.a.apk2:
+            self.adb("push", self.a.apk2, "/data/local/tmp/next.apk", timeout=600)
+        else:
+            self.sh("rm -f /data/local/tmp/next.apk", check=False)
         self.adb("unroot", check=False); time.sleep(4); self.adb("wait-for-device", timeout=60)   # a real phone gives no root
         said = self.sh("am instrument -w -r com.rimverse.selfupdate/.Run", timeout=900, check=False)
         self.fact(said)
@@ -24,6 +28,7 @@ class SelfUp(NextBeta):
 ap = argparse.ArgumentParser()
 for k in ("apk", "out", "part", "steps"):
     ap.add_argument("--" + k, required=True)
+ap.add_argument("--apk2")
 a = ap.parse_args()
 a.name, a.motion, a.minutes, a.size, a.density = "l", False, 40, "1080x2340", 420
 c = SelfUp(a)
