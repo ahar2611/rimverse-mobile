@@ -291,11 +291,15 @@ class NextBeta(Picker):
         if not pid or "ClrActivity" not in self.front():
             self.problem("empty", "Play does nothing"); return
         # A real start in the same process while the empty one is about to end: it has to live, and its crash is told.
-        self.sh("kill -9 " + pid, check=False); time.sleep(6)
+        # Home is away meanwhile, so the start by Play stays the one on record, and the crash is told as its end.
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.sh("kill -9 " + pid, check=False); time.sleep(3)
         name = self.app("ls files/instances", check=False).split()[0]
         real = "am start -n %s/com.rimdroid.ClrActivity --es rimdroid.instance %s" % (PKG, name)
-        self.sh("%s; %s" % (call.replace("am start", "cmd activity start-activity"), real.replace("am start", "cmd activity start-activity")), check=False); time.sleep(6)
+        said = self.sh("%s; %s" % (call.replace("am start", "cmd activity start-activity"), real.replace("am start", "cmd activity start-activity"))
+                + "; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo at $(date +%S.%N | cut -c1-6) $(pidof " + PKG + ":clr); sleep 0.1; done", check=False); time.sleep(6)
         first = game(); time.sleep(8)
+        self.fact("one after the other: " + " | ".join(l for l in said.split("\n") if l.startswith("at ")))
         self.fact("empty, then a real start at once: game %s, later %s, in front %s" % (first or "none", game() or "none", self.front()))
         self.picture("empty-2b-both")
         if not game() or game() != first:
@@ -314,7 +318,7 @@ class NextBeta(Picker):
         if not any("closed unexpectedly" in t for t in self.texts()):
             self.problem("empty", "the crash isn't told")
         self.sh("dumpsys activity exit-info %s > /data/local/tmp/exits.txt" % PKG, check=False)
-        self.fact(self.sh("grep -E 'process=|reason=|status=' /data/local/tmp/exits.txt | head -24", check=False))
+        self.fact(self.sh("grep -E 'process=|reason=|status=|state=|timestamp=' /data/local/tmp/exits.txt | head -40", check=False))
         # A shared list that came during the game, and Android closed the launcher behind it.
         self.sh("am force-stop " + PKG, check=False); time.sleep(2)
         self.sh(icon, check=False); time.sleep(7)
