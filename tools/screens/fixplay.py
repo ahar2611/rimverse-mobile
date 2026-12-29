@@ -221,6 +221,77 @@ class Fix(Check):
         finally:
             self.bare = False
 
+    # ---- the Mobile UI mod's own updates (PR 384) ----
+
+    def modpref(self, key):
+        m = re.search(r'name="%s"(?: value="([^"]*)"|>(.*?)</set>)' % key, self.app("cat shared_prefs/rd_mobileui.xml", check=False), re.S)
+        return m and (m[1] or " ".join(re.findall(r"<string>(.*?)</string>", m[2] or "")))
+
+    def channel(self):
+        """No connection when the app opens: the job looks for a newer mod once there is one."""
+        self.online(False)
+        self.new_phone()
+        self.start(wait=8)
+        self.fact(self.modpref("checkedAt") is None, "no connection: not looked yet")
+        jobs = lambda: "ReportJob" in self.sh("dumpsys jobscheduler %s" % PKG, check=False)
+        self.fact(jobs(), "a job waits for the network")
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)
+        self.online(True)
+        t0 = time.time()
+        got = self.wait_for(lambda: self.modpref("checkedAt"), 120, 3)
+        if not got:
+            self.note("not by itself in 120 s, so by hand: %s" % self.sh("cmd jobscheduler run -f %s 1380974593" % PKG, check=False))
+            got = self.wait_for(lambda: self.modpref("checkedAt"), 40, 2)
+        self.fact(bool(got), "looked at the channel with the app in the background, after %d s: %s" % (time.time() - t0, got))
+        self.fact(not jobs(), "the job is done")
+        self.crashes("channel")
+
+    def newer(self):
+        """A downloaded mod that never started, newer than the APK's."""
+        d = "files/mobileui/cur"
+        self.app("mkdir -p %s/RimWorldMobileUI/About %s/RimWorldMobileUI/Assemblies" % (d, d))
+        self.app("echo mod-0.4.99@abcdef1 > %s/stamp.txt" % d)
+        self.app("echo '<ModMetaData><packageId>ahar2611.rimworldmobileui</packageId><name>Mobile UI</name></ModMetaData>' > %s/RimWorldMobileUI/About/About.xml" % d)
+        self.app("echo x > %s/RimWorldMobileUI/Assemblies/RimWorldMobileUI.dll" % d)
+
+    def play(self, tag, log):
+        """One start of the made-up game, which ends at once. log: what the start before it left in the game's log."""
+        self.stop()
+        if log is not None:
+            self.app("mkdir -p '%s/Logs'; printf '=== Waylith log ===\\nVersion:   1.7.5028.893\\n%s\\n' > '%s/Logs/Player.log'" % (USER, log, USER))
+        self.sh("logcat -c", check=False)
+        self.start(wait=6)
+        if self.sees("pd_crash_not_now"):
+            self.tap(self.w("pd_crash_not_now"), 2)
+        self.tap("Play", 1)
+        ran = self.wait_for(lambda: "runtime starts" in self.sh("logcat -d -v brief", check=False), 40)
+        time.sleep(5)
+        self.fact(bool(ran), "%s: the game was started" % tag)
+        return self.app("cat files/mobileui/cur/tries.txt", check=False).strip()
+
+    def tries(self):
+        line = "2026-12-28 19:46:20.342  INFO [Verse] RimWorld 1.7.5028 rev893"
+        self.online(False)
+        self.phone(["harmony", "core", "lamps"])
+        self.stop(); self.newer()
+        got = self.play("first", None)
+        self.fact(got == "1", "first start counts: %s" % got)
+        got = self.play("sound", "ERROR miniaudio failed to initialize")
+        self.fact(got == "1", "the one before ended before the game: taken back, this one counted: %s" % got)
+        got = self.play("ran", line)
+        self.fact(got == "2", "the one before got to the mods: %s" % got)
+        got = self.play("ran twice", line)
+        self.fact("No such file" in got or got == "", "dropped after two: %s" % got)
+        self.fact(self.modpref("bad") == "0.4.99" and self.modpref("badIn") == "407", "kept as not starting with this launcher: %s in %s" % (self.modpref("bad"), self.modpref("badIn")))
+        self.stop(); self.newer()
+        got = self.play("again", line)
+        self.fact("No such file" in got or got == "", "this launcher doesn't take it again: %s" % got)
+        self.stop()
+        self.app("sed -i 's/name=\"badIn\" value=\"407\"/name=\"badIn\" value=\"406\"/' shared_prefs/rd_mobileui.xml")
+        got = self.play("new launcher", line)
+        self.fact(got == "1", "a new launcher does: %s, noted by %s" % (got, self.modpref("badIn")))
+        self.online(True)
+
     def neverstarted(self):
         """A game copy without a mod list of its own: the warning is there, and the repair makes the list."""
         self.bare = self.never = True

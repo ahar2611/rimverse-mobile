@@ -17,13 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "two-15", script: fixplay, run: "52435309260", steps: "neverstarted;usemobile;mobile;first", api: "35", mem: "6144" }
-          - { part: "two-13", script: fixplay, run: "52435309260", steps: "neverstarted;usemobile;mobile;closed", api: "33", mem: "6144" }
-          - { part: "looks10-1", script: fixplay, run: "52435309260", steps: "looks=en:up:1.0,ca:up:1.0,cs:up:1.0,da:up:1.0,de:up:1.0,el:up:1.0,es:up:1.0,et:up:1.0,fi:up:1.0,fr:up:1.0,hu:up:1.0,id:up:1.0,it:up:1.0,ja:up:1.0", api: "35", mem: "6144" }
-          - { part: "looks10-2", script: fixplay, run: "52435309260", steps: "looks=ko:up:1.0,nb:up:1.0,nl:up:1.0,pl:up:1.0,pt:up:1.0,ro:up:1.0,ru:up:1.0,sk:up:1.0,sv:up:1.0,tr:up:1.0,uk:up:1.0,zh-CN:up:1.0,zh-TW:up:1.0", api: "35", mem: "6144" }
-          - { part: "looks13-1", script: fixplay, run: "52435309260", steps: "looks=en:up:1.3,ca:up:1.3,cs:up:1.3,da:up:1.3,de:up:1.3,el:up:1.3,es:up:1.3,et:up:1.3,fi:up:1.3,fr:up:1.3,hu:up:1.3,id:up:1.3,it:up:1.3,ja:up:1.3", api: "33", mem: "6144" }
-          - { part: "looks13-2", script: fixplay, run: "52435309260", steps: "looks=ko:up:1.3,nb:up:1.3,nl:up:1.3,pl:up:1.3,pt:up:1.3,ro:up:1.3,ru:up:1.3,sk:up:1.3,sv:up:1.3,tr:up:1.3,uk:up:1.3,zh-CN:up:1.3,zh-TW:up:1.3", api: "33", mem: "6144" }
-          - { part: "looks-wide", script: fixplay, run: "52435309260", steps: "looks=en:wide:1.0,de:wide:1.0,fr:wide:1.0,ru:wide:1.0,el:wide:1.0,ja:wide:1.0,hu:wide:1.0,fi:wide:1.0,en:wide:1.3,de:wide:1.3,fr:wide:1.3,ru:wide:1.3,el:wide:1.3,ja:wide:1.3,hu:wide:1.3,fi:wide:1.3", api: "35", mem: "6144" }
+          - { part: "chan-15", script: fixplay, run: "52436406350", steps: "tries;channel", api: "35", mem: "6144" }
+          - { part: "chan-13", script: fixplay, run: "52436406350", steps: "tries;channel", api: "33", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -68,7 +63,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq-base > /dev/null
           if [ -n "${{ matrix.slow }}" ]; then echo 0 > /tmp/slow; nohup setsid python3 tools/screens/slowdns.py 5399 > /tmp/slowdns.log 2>&1 < /dev/null & sleep 1; fi
-          sudo dnsmasq --cache-size=0 --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamcontent.com akamaihd.net gstatic.com www.google.com ${{ matrix.script == 'lpack' && 'github.com githubusercontent.com' || '' }}; do echo --server=/$h/127.0.0.53; done) --server=/steamserver.net/${{ matrix.slow && '127.0.0.1#5399' || '127.0.0.53' }}
+          sudo dnsmasq --cache-size=0 --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --address=/#/ --address=/api.github.com/ --log-queries --log-facility=/tmp/dns.log $(for h in steampowered.com steamstatic.com steamcommunity.com steamusercontent.com steamcontent.com akamaihd.net gstatic.com www.google.com ${{ (matrix.script == 'lpack' || contains(matrix.steps, 'channel')) && 'github.com githubusercontent.com' || '' }}; do echo --server=/$h/127.0.0.53; done) --server=/steamserver.net/${{ matrix.slow && '127.0.0.1#5399' || '127.0.0.53' }}
       - name: Start it
         timeout-minutes: 4
         run: |
