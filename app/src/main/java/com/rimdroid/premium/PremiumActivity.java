@@ -1483,16 +1483,19 @@ public class PremiumActivity extends AppCompatActivity {
                 ModHistory.look(gi);
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
-            if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave)
-                    .putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_OK, modsSettled);
+            if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
+            HomeModel shown = search ? null : model;
+            // A colony picked on Colonies is named itself, not the newest one Home shows.
+            boolean other = shown != null && loadSave != null && !loadSave.equals(shown.saveName);
+            SaveFiles.Save picked = other || modsSettled ? SaveFiles.named(gi, loadSave) : null;
+            // Looked at last, after everything above that writes the mod list: with one of its mods off, the game asks.
+            if (modsSettled && run == CrashWatch.Run.OWN && SaveMods.allOn(gameDir, picked))
+                game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_OK, true);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
             if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
             if (search) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SEARCH, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
-            HomeModel shown = search ? null : model;
-            // A colony picked on Colonies is named itself, not the newest one Home shows.
-            boolean other = shown != null && loadSave != null && !loadSave.equals(shown.saveName);
-            SeamlessStart.prepare(app, game, shown, other ? SaveFiles.named(gi, loadSave) : null);
+            SeamlessStart.prepare(app, game, shown, other ? picked : null);
             if (search) FindMod.cover(this, game);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
             // The pill takes its place (260 ms), then the game takes over.

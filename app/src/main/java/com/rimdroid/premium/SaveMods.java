@@ -169,6 +169,17 @@ final class SaveMods {
         return c;
     }
 
+    /** Whether every mod of this save that is on the phone is switched on. */
+    static boolean allOn(File gameDir, SaveFiles.Save save) {
+        return save != null && allOn(check(gameDir, save));
+    }
+
+    static boolean allOn(Check c) {
+        if (c == null) return false;
+        for (Entry e : c.missing) if (e.installed) return false;
+        return true;
+    }
+
     /** Writes the save's mod list. False when the game's list could not be written. */
     static boolean fix(File gameDir, Check c) {
         return !c.fixed.isEmpty() && ModList.writeOrder(gameDir, c.fixed);

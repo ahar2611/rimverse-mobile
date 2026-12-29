@@ -62,6 +62,17 @@ public class ModFixSheetTest {
         assertTrue(p.get.isEmpty());
     }
 
+    /** The game may only skip its question when nothing that is on the phone stayed off. */
+    @Test public void theGameAsksWhenOneOfThemIsOff() {
+        SaveMods.Check c = new SaveMods.Check();
+        assertTrue(SaveMods.allOn(c));
+        c.missing.add(new SaveMods.Entry("a.gone", "Gone", 1, false));   // the player said: without it
+        assertTrue(SaveMods.allOn(c));
+        c.missing.add(new SaveMods.Entry("b.off", "Off", 0, true));
+        assertFalse(SaveMods.allOn(c));
+        assertFalse(SaveMods.allOn(null));
+    }
+
     @Test public void namesTheFirstThree() {
         List<SaveMods.Entry> five = Arrays.asList(mod("a", 1), mod("b", 1), mod("c", 1), mod("d", 1), mod("e", 1));
         assertEquals("a, b, c +2", ModFixSheet.names(five));
