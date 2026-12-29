@@ -1,0 +1,41 @@
+name: Files for the self-update test (temporary)
+# The app, the same app with a higher number, and the test, all signed with one key made for this. Never for players.
+on:
+  push:
+    branches: [ claude/check-selfupdate ]
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); K="$RUNNER_TEMP/one.keystore"
+          keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias a -dname CN=check -keyalg RSA -validity 1000
+          get() {   # RUN NAME
+            for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$1" --jq .status)" = completed ] && break; sleep 10; done
+            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[0].id')
+            gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/$2.zip"
+            mkdir -p "$RUNNER_TEMP/$2" "out/$2" && unzip -q "$RUNNER_TEMP/$2.zip" -d "$RUNNER_TEMP/$2"
+            mv "$RUNNER_TEMP/$2"/*.apk "out/$2/$2-$1.apk"
+            "$BT/apksigner" sign --ks "$K" --ks-pass pass:android "out/$2/$2-$1.apk"; rm -f "out/$2"/*.idsig
+            "$BT/aapt2" dump badging "out/$2/$2-$1.apk" | grep -E "^package|native-code|debuggable"
+          }
+          get 52605594894 selfupdate-app
+          get 52605609951 selfupdate-next
+          mkdir -p out/selfupdate-test; bash tools/screens/selfupdate/build.sh "out/selfupdate-test/selfupdate-test-${{ github.run_number }}.apk"
+          sha256sum out/*/*.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: selfupdate-app, path: out/selfupdate-app, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: selfupdate-next, path: out/selfupdate-next, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: selfupdate-test, path: out/selfupdate-test, retention-days: 7 }
