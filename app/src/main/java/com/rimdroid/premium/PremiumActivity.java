@@ -113,6 +113,9 @@ public class PremiumActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The icon can put a second Home over a running game, if the app wasn't opened by the icon before
+        // (after an update, from the widget): the game underneath stays in front.
+        if (savedInstanceState == null && !isTaskRoot() && InstanceShortcuts.isGameRunning(this)) { finish(); return; }
         HomeBackground.applyAccent(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);
