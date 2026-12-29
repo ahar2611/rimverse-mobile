@@ -140,7 +140,8 @@ internal static class AwayMemory
     /// busy after a quarter of a second means nothing goes this time.</summary>
     public static long Offload(bool used)
     {
-        if (!(bool)drawn.Invoke(null, new object[] { TimeSpan.FromMilliseconds(250) })) return 0;
+        if (Environment.GetEnvironmentVariable("RIMVERSE_AWAY_NO_WAIT") == "1") HeapTidy.Log("lab: pictures go without waiting for the drawing"); // lab branch only, as beta 7 does it
+        else if (!(bool)drawn.Invoke(null, new object[] { TimeSpan.FromMilliseconds(250) })) return 0;
         return (long)offload.Invoke(null, new object[] { long.MaxValue, true, used });
     }
 
