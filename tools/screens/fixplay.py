@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check import Check, PKG, RES
 from gog_words import words
+import fakecloud, fakegog
 
 GAME = "files/instances/RimWorld"
 USER = GAME + "/unity3d/Ludeon Studios/RimWorld by Ludeon Studios"
@@ -21,6 +22,7 @@ MODS = {
     "odyssey": ("ludeon.rimworld.odyssey", "Odyssey", 0),
 }
 COLONY = "Lantern Reach"
+STEAM = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"account\">somebody</string>\n    <string name=\"token\">made-up</string>\n</map>\n"
 
 
 class Fix(Check):
@@ -81,16 +83,19 @@ class Fix(Check):
 
     # ---- the phone ----
 
+    def save_xml(self, mods, day=33, name=COLONY):
+        li = lambda i: "".join("<li>%s</li>" % (MODS[m][i],) for m in mods)
+        return ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<savegame>\n<meta>\n<gameVersion>1.7.5041 rev1</gameVersion>\n<modIds>%s</modIds>\n"
+               "<modSteamIds>%s</modSteamIds>\n<modNames>%s</modNames>\n</meta>\n<game>\n<tickManager>\n<ticksGame>%d</ticksGame>\n</tickManager>\n"
+               "<storyteller>\n<def>PhoebeChillax</def>\n</storyteller>\n<allFactions>\n<li>\n<def>PlayerColony</def>\n<name>%s</name>\n</li>\n</allFactions>\n</game>\n</savegame>\n"
+               % (li(0), li(2), li(1), day * 60000, name)).encode()
+
     def put(self, mods):
         """Our save with these mods, in place of whatever was there; the phone has Harmony, Core, Royalty, Biotech, Lamps, Furniture."""
         self.stop()
         self.app("rm -rf %s/Mods/1* %s/Mods/8*" % (GAME, GAME), check=False)
         self.stand_in()
-        li = lambda i: "".join("<li>%s</li>" % (MODS[m][i],) for m in mods)
-        xml = ("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<savegame>\n<meta>\n<gameVersion>1.7.5041 rev1</gameVersion>\n<modIds>%s</modIds>\n"
-               "<modSteamIds>%s</modSteamIds>\n<modNames>%s</modNames>\n</meta>\n<game>\n<tickManager>\n<ticksGame>%d</ticksGame>\n</tickManager>\n"
-               "<storyteller>\n<def>PhoebeChillax</def>\n</storyteller>\n<allFactions>\n<li>\n<def>PlayerColony</def>\n<name>%s</name>\n</li>\n</allFactions>\n</game>\n</savegame>\n"
-               % (li(0), li(2), li(1), 33 * 60000, COLONY)).encode()
+        xml = self.save_xml(mods, name=self.colony)
         now = int(self.sh("date +%s"))
         put = [(USER + "/Saves/Check Save.rws", xml), (USER + "/RimDroid/SaveInfo/Check Save.properties", b"colonists=4\n")]
         if self.bare:
@@ -111,6 +116,7 @@ class Fix(Check):
             self.app("rm -f '%s/Config/ModsConfig.xml' %s/.rd_modsconfig_good.xml" % (USER, GAME), check=False)
 
     never = False
+    colony = COLONY
 
     def phone(self, mods, **more):
         self.new_phone()
@@ -369,6 +375,161 @@ class Fix(Check):
         self.speed(0)
         self.opened("turned", mods)
         self.crashes("turned")
+
+    def round(self, wide):
+        self.sh("wm size " + ("2340x1080" if wide else "1080x2340")); time.sleep(9)
+        self.wide = wide
+
+    def left(self):
+        """Turned while it says that some are still missing."""
+        self.phone(["harmony", "core", "royalty", "gone", "odyssey", "lamps"])
+        self.sheet()
+        self.push("pd_mf_fix", 1)
+        self.fact(bool(self.wait_for(lambda: self.sees("pd_mf_left_title"), 60)), "left: some are still missing")
+        for n, wide in enumerate((True, False)):
+            self.round(wide)
+            self.shot("left-%d" % n)
+            self.fact(self.sees("pd_mf_left_title", "pd_mf_play_without") == ["pd_mf_left_title", "pd_mf_play_without"], "left, turned %d: the sheet still says so: %s" % (n + 1, self.texts()[:12]))
+            self.fact(self.sheets() == 1, "left, turned %d: one sheet: %d" % (n + 1, self.sheets()))
+        self.tap(self.w("pd_mf_not_now"), 2)
+        self.fact(self.sheets() == 0, "left: Not now closes it")
+        self.round(True)
+        self.fact(self.sheets() == 0, "left: closed, and turned: it stays closed")
+        self.round(False)
+        self.fact(self.sheets() == 0, "left: and turned back")
+        self.sheet()
+        self.push("pd_mf_fix", 1)
+        self.wait_for(lambda: self.sees("pd_mf_left_title"), 60)
+        self.round(True); self.round(False)
+        self.tap(self.w("pd_mf_play_without"), 1)
+        self.opened("left, turned twice", ["harmony", "core", "royalty", "lamps"], 30)
+        self.crashes("left")
+
+    def leftoffline(self):
+        """Turned without a network, then tried again."""
+        mods = ["harmony", "core", "royalty", "hud", "lamps"]
+        self.phone(mods)
+        self.online(False)
+        self.sheet()
+        self.push("pd_mf_fix", 1)
+        self.fact(bool(self.wait_for(lambda: self.sees("pd_ws_offline"), 40)), "offline: it says so")
+        self.round(True)
+        self.shot("leftoffline-1")
+        self.fact(self.sees("pd_ws_offline", "pd_mf_play_without", "pd_ws_retry") == ["pd_ws_offline", "pd_mf_play_without", "pd_ws_retry"], "offline, turned: still there: %s" % self.texts()[:12])
+        self.round(False)
+        self.online(True); self.wait_for_steam()
+        self.tap(self.w("pd_ws_retry"), 1)
+        self.opened("offline, turned, then tried again", mods)
+        self.crashes("leftoffline")
+
+    def waitturned(self):
+        """Turned with the question about mobile data open, and while it waits for Wi-Fi."""
+        mods = ["harmony", "core", "royalty", "dubs", "editor", "lamps"]
+        self.phone(mods)
+        self.sh("svc wifi disable; svc data enable"); time.sleep(8)
+        try:
+            self.sheet()
+            self.push("pd_mf_fix", 1)
+            self.fact(bool(self.wait_for(lambda: self.sees("pd_dg_title"), 40)), "wait: it asks first")
+            self.round(True)
+            self.fact(bool(self.wait_for(lambda: self.sees("pd_dg_title"), 40)), "wait, turned: it asks again: %s" % self.texts()[:12])
+            self.shot("wait-1-asks")
+            self.tap(self.w("pd_dg_wait"), 2)
+            self.fact(bool(self.sees("pd_dg_waiting")), "wait: the sheet says that it waits: %s" % self.texts()[:12])
+            self.round(False)
+            self.shot("wait-2-up")
+            self.fact(self.sees("pd_dg_waiting", "pd_mf_not_now", "pd_dg_use_mobile") == ["pd_dg_waiting", "pd_mf_not_now", "pd_dg_use_mobile"], "wait, turned: it still says so: %s" % self.texts()[:12])
+            self.fact(self.sheets() == 1, "wait: one sheet: %d" % self.sheets())
+            self.sh("svc wifi enable")
+            self.opened("wait, turned, Wi-Fi is back", mods, 180)
+            self.crashes("waitturned")
+        finally:
+            self.sh("svc wifi enable", check=False)
+
+    # ---- cloud saves ----
+
+    def game_that_stays(self):
+        """The made-up game runs on, so the pull beside it isn't cut short by the game's end."""
+        here = os.path.dirname(os.path.abspath(__file__))
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(here, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+
+    def after_the_pull(self, tag, settled):
+        """The game starts beside the pull; what the launcher says to it once the saves are in."""
+        got = self.started(40)
+        self.fact(bool(got) and "looked at again" in got[0], "%s: the game starts and is told to look again: %s" % (tag, got))
+        gone = self.wait_for(lambda: "no" in self.app("[ -e files/shared/saves-gate ] && echo yes || echo no", check=False), 100)
+        there = "yes" in self.app("[ -e files/shared/load-mods-ok ] && echo yes || echo no", check=False)
+        self.fact(bool(gone), "%s: the way to the saves is open" % tag)
+        self.fact(there == settled, "%s: the game is told that the mods are settled: %s" % (tag, there))
+        for l in self.sh("logcat -d -v time | grep -i 'CloudSync\\|GogCloud'", check=False).split("\n")[-6:]:
+            self.note("log " + l[:200])
+
+    def cloudsteam(self):
+        """Signed in to Steam with a made-up token: the pull brings nothing, the answer is still the right one."""
+        self.phone(["harmony", "core", "royalty", "gone", "odyssey", "lamps"], pd_cloud_sync=True)
+        self.app("mkdir -p shared_prefs; cat > shared_prefs/steam_account.xml", stdin=STEAM.encode())
+        self.game_that_stays()
+        self.sheet()
+        self.push("pd_mf_fix", 1)
+        self.wait_for(lambda: self.sees("pd_mf_left_title"), 60)
+        self.push("pd_mf_play_without", 0)
+        self.after_the_pull("cloud, nothing newer", True)
+        self.fact("check.lamps" in self.on() and "check.furniture" not in self.on(), "cloud: the save's mods are on: %s" % self.on())
+        self.crashes("cloudsteam")
+
+    def cloudgog(self):
+        """A made-up GOG that has a newer version of the same colony: the same mods, then one more that isn't here."""
+        self.gog = fakecloud.Cloud(60, 12)
+        fakecloud.serve(self.gog)
+        first = ["harmony", "core", "royalty", "gone", "odyssey", "lamps"]
+        for n, (tag, mods, settled) in enumerate((("cloud, newer, same mods", first, True), ("cloud, newer, one mod more", first + ["hud"], False), ("cloud, newer, one mod less", first[:-1], False))):
+            self.phone(first, pd_cloud_sync_gog=True, pd_data_ask=False, pd_sync_first=None)
+            self.app("mkdir -p files; printf http://10.0.2.2:%d > files/gog-test.txt" % fakegog.PORT)
+            self.gog.saves.clear()
+            self.start("com.rimdroid.premium.GogActivity", wait=3)
+            self.gog.auto = "all"
+            self.fact(bool(self.wait_for(lambda: "<string" in self.app("cat shared_prefs/gog_account.xml 2>/dev/null", check=False), 60)), tag + ": signed in")
+            time.sleep(4)
+            self.stop()
+            self.prefs(pd_cloud_sync_gog=True)
+            self.game_that_stays()
+            self.sh("logcat -c", check=False)
+            self.sheet()
+            # Played on at the PC while this phone looks at the sheet.
+            self.gog.keep("all", "Check Save.rws", self.save_xml(mods, 41), time.time())
+            self.push("pd_mf_fix", 1)
+            self.fact(bool(self.wait_for(lambda: self.sees("pd_mf_left_title"), 60)), tag + ": some are still missing")
+            self.push("pd_mf_play_without", 0)
+            self.after_the_pull(tag, settled)
+            day = re.search(r"<ticksGame>(\d+)", self.app("cat '%s/Saves/Check Save.rws'" % USER, check=False))
+            self.fact(bool(day) and int(day[1]) == 41 * 60000, "%s: the PC's version came: %s" % (tag, day and int(day[1]) // 60000))
+            self.crashes("cloudgog-%d" % n)
+
+    def unnamed(self):
+        """A colony without a name yet: the start cover says so in the phone's language."""
+        self.lang = "de"
+        self.look("f", "de", "up", "1.0")
+        self.colony = ""
+        self.phone(["harmony", "core", "royalty", "lamps"])
+        self.colony = COLONY
+        self.game_that_stays()
+        self.start(wait=8)
+        self.shot("unnamed-1-home")
+        self.note("home: %s" % self.texts())
+        hit = [n for n in ("pd_continue", "pd_play") if self.sees(n)]
+        self.tap(self.w(hit[0] if hit else "pd_play"), 0)
+        for s in (4, 6):
+            time.sleep(s)
+            self.sh("screencap -p /sdcard/s.png")
+            self.adb("pull", "/sdcard/s.png", os.path.join(self.a.out, "shots", "unnamed-start-%d.png" % s))
+        said = self.texts()
+        self.fact(self.w("pd_your_colony") in said and "Your colony" not in said, "unnamed: the start says %s: %s" % (self.w("pd_your_colony"), said))
+        self.stop()
+        self.look("f", "en", "up", "1.0")
 
     def visit(self):
         """To the Workshop and to the phone's home screen while they come in."""
