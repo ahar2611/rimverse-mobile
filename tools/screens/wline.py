@@ -57,9 +57,14 @@ class Line(Mods):
 
     def cold(self, n, tag):
         """n first openings; the whole log of every one that took longer than eight seconds to connect."""
-        times = []
+        times, servers = [], []
+        subprocess.run("which tcpdump || (sudo apt-get update -qq; sudo apt-get install -y -qq tcpdump)", shell=True, timeout=300)
         for i in range(int(n)):
             self.stop()
+            wire = "/tmp/wire-%d.pcap" % i
+            dump = subprocess.Popen(["sudo", "tcpdump", "-i", "any", "-s", "140", "-U", "-w", wire, "tcp port 443"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(0.5)
             self.sh("logcat -c", check=False)
             self.start(WS, "--es instance RimWorld", wait=0)
             said, ms = "", None
@@ -74,10 +79,20 @@ class Line(Mods):
             last = re.search(r"^\s*(\d+\.\d+).*connected in", said, re.M)
             whole = round(float(last[1]) - float(first[1]), 1) if first and last else None
             times.append(whole)
-            if whole is None or whole > 6:
+            to = re.search(r"Trying connection to ([a-z0-9]+-[a-z0-9]+)", said)
+            servers.append("%s %s" % (to[1] if to else "?", whole))
+            subprocess.run(["sudo", "pkill", "-f", wire])
+            dump.wait(timeout=20)
+            if whole is None or whole > 6 or i < 2:
+                text = subprocess.run(["sudo", "tcpdump", "-tt", "-n", "-r", wire], capture_output=True, text=True).stdout
+                with open(os.path.join(self.a.out, "wire-%s-%d.txt" % (tag, i + 1)), "w", encoding="utf-8") as f:
+                    f.write(text)
+            subprocess.run(["sudo", "rm", "-f", wire])
+            if whole is None or whole > 6 or i < 2:
                 with open(os.path.join(self.a.out, "slow-%s-%d.txt" % (tag, i + 1)), "w", encoding="utf-8") as f:
                     f.write(said + "\n\n" + self.sh("logcat -d -v epoch", check=False))
         self.fact("%s: seconds until connected: %s" % (tag, times))
+        self.fact("%s: which server: %s" % (tag, ", ".join(servers)))
 
     def lost(self, tag):
         self.stop()
