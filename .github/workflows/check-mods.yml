@@ -17,8 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "unnamed-33", script: fixplay, run: "52447624173", steps: "unnamed", api: "33", mem: "6144" }
-          - { part: "mobile-35", script: fixplay, run: "52447624173", steps: "mobile", api: "35", mem: "6144" }
+          - { part: "new-33", script: wline, run: "52454271684", steps: "open:4,lost", api: "33", mem: "6144" }
+          - { part: "new-35", script: wline, run: "52454271684", steps: "open:4,lost", api: "35", mem: "6144" }
+          - { part: "old-33", script: wline, run: "52447624173", steps: "open:4,lost", api: "33", mem: "6144" }
+          - { part: "newslow-33", script: wline, run: "52454271684", steps: "slow:3", api: "33", mem: "6144", slow: "yes" }
+          - { part: "oldslow-33", script: wline, run: "52447624173", steps: "slow:3", api: "33", mem: "6144", slow: "yes" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
