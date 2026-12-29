@@ -41,6 +41,9 @@ final class SaveMods {
     /** One of ours or Harmony: stays on, and says nothing about a save. */
     static boolean keptOn(String packageId) { return KEEP.contains(packageId); }
 
+    /** RimWorld itself or one of its expansions. */
+    static boolean official(String packageId) { return packageId.startsWith("ludeon.rimworld"); }
+
     static final class Entry {
         final String packageId, name;
         final long workshopId;      // 0 = not on the Workshop (or not known)
@@ -69,10 +72,10 @@ final class SaveMods {
             return n;
         }
 
-        /** Workshop id to name, for the ones the download can get. */
-        Map<Long, String> downloadable() {
-            Map<Long, String> out = new LinkedHashMap<>();
-            for (Entry e : missing) if (!e.installed && e.workshopId > 0) out.put(e.workshopId, e.name);
+        /** Those mods themselves. */
+        List<Entry> absent() {
+            List<Entry> out = new ArrayList<>();
+            for (Entry e : missing) if (!e.installed) out.add(e);
             return out;
         }
     }
@@ -131,6 +134,8 @@ final class SaveMods {
             if (saveIds.contains(id)) continue;
             saveIds.add(id);
             ModList.Mod mod = installed.get(id);
+            // Ours, on a phone that hasn't started the game yet: Play puts it in and switches it on (BundledMobileUiMod).
+            if (mod == null && KEEP.contains(id)) continue;
             // Missing: not on now, or still listed as on but no longer on the phone.
             if (!activeIds.containsKey(id) || mod == null) {
                 String name = mod != null ? mod.name : i < save.modNames.size() ? save.modNames.get(i) : id;
@@ -164,6 +169,17 @@ final class SaveMods {
             else c.fixed.add(id);
         }
         return c;
+    }
+
+    /** Whether this save's mods are on now, none besides them, and nothing is missing but {@code without}. */
+    static boolean settled(File gameDir, SaveFiles.Save save, Set<String> without) {
+        return save != null && settled(check(gameDir, save), without);
+    }
+
+    static boolean settled(Check c, Set<String> without) {
+        if (c == null || !c.extra.isEmpty()) return false;
+        for (Entry e : c.missing) if (e.installed || !without.contains(e.packageId)) return false;
+        return true;
     }
 
     /** Writes the save's mod list. False when the game's list could not be written. */

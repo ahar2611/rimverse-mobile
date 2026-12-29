@@ -170,7 +170,10 @@ final class ColoniesPage {
             } catch (Exception e) {
                 android.util.Log.w("RimDroid/Colonies", "mod check failed: " + e);
             }
-            if (!checks.isEmpty()) host.runOnUiThread(() -> fill(saves, checks));
+            host.runOnUiThread(() -> {
+                if (!checks.isEmpty()) fill(saves, checks);
+                ModFixSheet.goOn(host, saves, checks, this::refresh);
+            });
         }, "rd-colonies").start();
     }
 

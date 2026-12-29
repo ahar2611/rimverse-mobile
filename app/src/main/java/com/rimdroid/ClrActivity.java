@@ -32,6 +32,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_INSTANCE = "rimdroid.instance";
     /** A save for the Mobile UI mod to load straight away (crash recovery's "Restore last autosave"). */
     public static final String EXTRA_LOAD_SAVE = "rimverse.load_save";
+    /** That save's mods were just sorted out in the launcher ("Fix and play"): the mod doesn't ask about them again. */
+    public static final String EXTRA_LOAD_MODS_OK = "rimverse.load_mods_ok";
     /** Seamless start (L1): the picture Home showed (a file) and the colony's name, for the cover. */
     public static final String EXTRA_START_IMAGE = "rimverse.start_image";
     public static final String EXTRA_START_TITLE = "rimverse.start_title";
@@ -1144,6 +1146,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String load = getIntent().getStringExtra(EXTRA_LOAD_SAVE);
             if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD");
+            boolean modsOk = load != null && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_OK, false);
+            if (modsOk) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK", "1", true);
+            else android.system.Os.unsetenv("RIMVERSE_LOAD_MODS_OK");
+            if (load != null) Log.i(TAG, "opens a save by itself" + (modsOk ? ", its mods were just sorted out" : ""));
             // The mod goes straight into a small test colony and never saves anything in it.
             if (search) android.system.Os.setenv("RIMVERSE_TEST_COLONY", "1", true);
             else android.system.Os.unsetenv("RIMVERSE_TEST_COLONY");

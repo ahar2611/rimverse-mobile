@@ -702,6 +702,11 @@
     <string name="pd_mf_order">Poradie módov sa líši</string>
     <string name="pd_mf_title">V %1$s boli iné módy</string>
     <string name="pd_mf_meta">Opraviť a hrať mení len to, ktoré módy sú zapnuté. Nič sa nemaže.</string>
+    <string name="pd_mf_meta_get">Opraviť a hrať stiahne chýbajúce módy, zapne tie, ktoré táto uložená hra používala, a otvorí ju. Nič sa nemaže.</string>
+    <string name="pd_mf_getting">Sťahujú sa chýbajúce módy. Keď budú v hre, kolónia sa otvorí sama.</string>
+    <string name="pd_mf_left_title">Niektoré módy stále chýbajú</string>
+    <string name="pd_mf_left_meta">Nedalo sa získať: %1$s. Bez nich z tejto kolónie zmizne to, čo pridali.</string>
+    <string name="pd_mf_play_without">Hrať bez nich</string>
     <string name="pd_mf_missing_h">Chýba · %1$d</string>
     <string name="pd_mf_extra_h">Nie sú v tejto uloženej hre · %1$d</string>
     <string name="pd_mf_order_h">Poradie</string>

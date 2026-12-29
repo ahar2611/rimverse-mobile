@@ -684,6 +684,11 @@
     <string name="pd_mf_order">L\'ordre des mods diffère</string>
     <string name="pd_mf_title">%1$s utilisait d\'autres mods</string>
     <string name="pd_mf_meta">Corriger et jouer ne change que les mods activés. Rien n\'est supprimé.</string>
+    <string name="pd_mf_meta_get">Corriger et jouer télécharge les mods manquants, active ceux de cette sauvegarde et l\'ouvre. Rien n\'est supprimé.</string>
+    <string name="pd_mf_getting">Téléchargement des mods manquants. La colonie s\'ouvre toute seule dès qu\'ils sont là.</string>
+    <string name="pd_mf_left_title">Il manque encore des mods</string>
+    <string name="pd_mf_left_meta">Impossible d\'obtenir : %1$s. Sans eux, ce qu\'ils ont ajouté disparaît de cette colonie.</string>
+    <string name="pd_mf_play_without">Jouer sans eux</string>
     <string name="pd_mf_missing_h">Manquants · %1$d</string>
     <string name="pd_mf_extra_h">Pas dans cette sauvegarde · %1$d</string>
     <string name="pd_mf_order_h">Ordre</string>

@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Mod sırası farklı</string>
     <string name="pd_mf_title">%1$s başka modlar kullanıyordu</string>
     <string name="pd_mf_meta">Düzelt ve oyna yalnızca hangi modların açık olduğunu değiştirir. Hiçbir şey silinmez.</string>
+    <string name="pd_mf_meta_get">Düzelt ve oyna eksik modları indirir, bu kaydın kullandığı modları açar ve kaydı başlatır. Hiçbir şey silinmez.</string>
+    <string name="pd_mf_getting">Eksik modlar indiriliyor. Hazır olunca koloni kendiliğinden açılır.</string>
+    <string name="pd_mf_left_title">Bazı modlar hâlâ eksik</string>
+    <string name="pd_mf_left_meta">Alınamadı: %1$s. Onlar olmadan, ekledikleri şeyler bu koloniden kaybolur.</string>
+    <string name="pd_mf_play_without">Onlarsız oyna</string>
     <string name="pd_mf_missing_h">Eksik · %1$d</string>
     <string name="pd_mf_extra_h">Bu kayıtta yok · %1$d</string>
     <string name="pd_mf_order_h">Sıra</string>
