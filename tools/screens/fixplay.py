@@ -233,8 +233,9 @@ class Fix(Check):
         self.new_phone()
         self.start(wait=8)
         self.fact(self.modpref("checkedAt") is None, "no connection: not looked yet")
-        jobs = lambda: "ReportJob" in self.sh("dumpsys jobscheduler %s" % PKG, check=False)
-        self.fact(jobs(), "a job waits for the network")
+        job = lambda: self.sh("cmd jobscheduler get-job-state %s 1380974593 2>&1" % PKG, check=False).strip()
+        said = job()
+        self.fact("waiting" in said, "a job waits for the network: %s" % said)
         self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)
         self.online(True)
         t0 = time.time()
@@ -243,7 +244,10 @@ class Fix(Check):
             self.note("not by itself in 120 s, so by hand: %s" % self.sh("cmd jobscheduler run -f %s 1380974593" % PKG, check=False))
             got = self.wait_for(lambda: self.modpref("checkedAt"), 40, 2)
         self.fact(bool(got), "looked at the channel with the app in the background, after %d s: %s" % (time.time() - t0, got))
-        self.fact(not jobs(), "the job is done")
+        time.sleep(3)
+        said = job()
+        self.fact("unknown" in said.lower() or "not found" in said.lower() or not said, "the job is done: %s" % said)
+        self.note("the log: %s" % [l[-160:] for l in self.sh("logcat -d -v brief", check=False).split("\n") if "Mobile UI" in l][:4])
         self.crashes("channel")
 
     def newer(self):
