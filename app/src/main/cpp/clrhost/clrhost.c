@@ -839,14 +839,17 @@ static void* open_above_code_room(const char* path) {
         munmap(room, all);
         return NULL;
     }
-    Dl_info at;
+    Dl_info at = {0};
     void* known = dlsym(lib, "coreclr_initialize");
-    if (known && dladdr(known, &at) && at.dli_fbase == (void*)base) {
+    if (known) dladdr(known, &at);
+    if (at.dli_fbase == (void*)base) {
         if (base - CODE_ROOM > room) munmap(room, (size_t)(base - CODE_ROOM - room));
         g_code_room = base - CODE_ROOM;
-    } else {   // it was loaded before, somewhere else
-        log_line(ANDROID_LOG_WARN, "code near .NET: the library is somewhere else already");
+    } else if (at.dli_fbase && ((char*)at.dli_fbase < room || (char*)at.dli_fbase >= room + all)) {
+        log_line(ANDROID_LOG_WARN, "code near .NET: the library was loaded before, somewhere else");
         munmap(room, all);
+    } else {   // it may lie in there: the room stays taken, that costs only addresses
+        log_line(ANDROID_LOG_WARN, "code near .NET: nobody says where the library lies");
     }
     return lib;
 #else
