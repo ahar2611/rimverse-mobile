@@ -109,12 +109,14 @@ final class SaveMods {
         Now(File gameDir) {
             List<ModList.Mod> all = ModList.installed(gameDir);
             // Only mods really on: a ModsConfig entry for a deleted mod is neither "on now" nor "extra".
-            active = ModList.loadedOrder(ModList.activeOrder(gameDir), ModList.byId(all));
+            // A copy that never started has no list yet: the game would switch on itself and every expansion.
+            active = ModList.configFile(gameDir).isFile()
+                    ? ModList.loadedOrder(ModList.activeOrder(gameDir), ModList.byId(all)) : ModList.firstOrder(gameDir);
             for (ModList.Mod m : all) installed.put(norm(m.packageId), m);
         }
     }
 
-    /** Null when the save names no mods or the game has no mod list yet. Reads files: off the UI thread. */
+    /** Null when the save names no mods or the game's list can't be read. Reads files: off the UI thread. */
     static Check check(File gameDir, SaveFiles.Save save) {
         return check(new Now(gameDir), save);
     }
@@ -184,6 +186,6 @@ final class SaveMods {
 
     /** Writes the save's mod list. False when the game's list could not be written. */
     static boolean fix(File gameDir, Check c) {
-        return !c.fixed.isEmpty() && ModList.writeOrder(gameDir, c.fixed);
+        return !c.fixed.isEmpty() && ModList.ensureConfig(gameDir) && ModList.writeOrder(gameDir, c.fixed);
     }
 }
