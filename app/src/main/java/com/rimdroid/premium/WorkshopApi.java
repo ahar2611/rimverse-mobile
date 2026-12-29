@@ -258,14 +258,15 @@ final class WorkshopApi {
         @Override protected SteamClient create() { return com.rimdroid.SteamClients.create(); }
 
         @Override protected void dial(Line line) {
+            long began = System.nanoTime();
             SteamClient client = line.client();
             CallbackManager manager = new CallbackManager(client);
             SteamUser user = client.getHandler(SteamUser.class);
             manager.subscribe(ConnectedCallback.class, cb -> user.logOnAnonymous());
             manager.subscribe(LoggedOnCallback.class, cb -> {
-                if (cb.getResult() == EResult.OK)
-                    line.ready(client.getHandler(SteamUnifiedMessages.class).createService(PublishedFile.class));
-                else line.failed(String.valueOf(cb.getResult()));
+                if (cb.getResult() != EResult.OK) { line.failed(String.valueOf(cb.getResult())); return; }
+                Log.i(TAG, "connected in " + (System.nanoTime() - began) / 1_000_000 + " ms");
+                line.ready(client.getHandler(SteamUnifiedMessages.class).createService(PublishedFile.class));
             });
             manager.subscribe(DisconnectedCallback.class, cb -> line.failed("disconnected"));
             Thread loop = new Thread(() -> {
