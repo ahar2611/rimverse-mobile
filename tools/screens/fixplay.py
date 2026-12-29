@@ -26,6 +26,7 @@ COLONY = "Lantern Reach"
 class Fix(Check):
     facts = []
     lang = "en"
+    bare = False   # a phone that never started the game: no Harmony yet
 
     def fact(self, ok, what):
         self.facts.append(("ok   " if ok else "FAIL ") + what)
@@ -91,10 +92,15 @@ class Fix(Check):
                "<storyteller>\n<def>PhoebeChillax</def>\n</storyteller>\n<allFactions>\n<li>\n<def>PlayerColony</def>\n<name>%s</name>\n</li>\n</allFactions>\n</game>\n</savegame>\n"
                % (li(0), li(2), li(1), 33 * 60000, COLONY)).encode()
         now = int(self.sh("date +%s"))
+        put = [(USER + "/Saves/Check Save.rws", xml), (USER + "/RimDroid/SaveInfo/Check Save.properties", b"colonists=4\n")]
+        if self.bare:
+            self.app("rm -rf %s/Mods/Harmony" % GAME, check=False)
+        else:
+            put.append((GAME + "/Mods/Harmony/About/About.xml", b"<ModMetaData><packageId>brrainz.harmony</packageId><name>Harmony</name><modVersion>1.0.0.0</modVersion></ModMetaData>\n"))
         with tempfile.TemporaryDirectory() as tmp:
             p = os.path.join(tmp, "s.tar")
             with tarfile.open(p, "w", format=tarfile.USTAR_FORMAT) as tar:
-                for n, data in ((USER + "/Saves/Check Save.rws", xml), (USER + "/RimDroid/SaveInfo/Check Save.properties", b"colonists=4\n")):
+                for n, data in put:
                     t = tarfile.TarInfo(n)
                     t.size, t.mode, t.mtime = len(data), 0o600, now - 86400
                     tar.addfile(t, io.BytesIO(data))
@@ -198,6 +204,14 @@ class Fix(Check):
         self.crashes("fix")
         # Nothing missing any more: the same save has no warning, and a tap on it names the right colony.
         self.sh("logcat -c", check=False)
+
+    def first(self):
+        """The same on a phone that never started the game, with saves from the PC."""
+        self.bare = True
+        try:
+            self.fix()
+        finally:
+            self.bare = False
 
     def nodownload(self):
         """Nothing to get: straight into the game."""
