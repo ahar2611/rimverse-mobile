@@ -1207,6 +1207,13 @@
     <string name="pd_s_file_no_game">V tomto súbore nie je RimWorld pre Linux</string>
     <string name="pd_s_file_parts">Táto kópia hry nie je úplná</string>
     <string name="pd_s_file_damaged">Tento súbor je poškodený alebo neúplný</string>
+    <string name="pd_s_file_other_system">Tento súbor je pre %1$s. Rimverse potrebuje RimWorld pre Linux: na gog.com pred stiahnutím zvoľ Linux. So Steamom sa prihlás tu a správna verzia sa stiahne sama.</string>
+    <string name="pd_s_file_expansion">Toto je len rozšírenie. Najprv pridaj samotný RimWorld a potom rozšírenie na stránke Obchod.</string>
+    <string name="pd_s_file_mod">Toto je mod, nie hra. Najprv pridaj RimWorld a potom mod na stránke Módy.</string>
+    <string name="pd_s_file_packed">Aplikácia vie otvoriť len súbory zip. Rozbaľ tento súbor, zabaľ jeho obsah do zipu a vyber ten zip.</string>
+    <string name="pd_s_file_inside">V tomto zipe je ďalší zabalený súbor. Najprv zip rozbaľ a potom vyber súbor, ktorý bol vnútri.</string>
+    <string name="pd_s_file_page">Toto je webová stránka, nie hra: sťahovanie sa nepodarilo. Stiahni súbor znova a potom ho tu vyber.</string>
+    <string name="pd_s_file_password">Tento zip má heslo. Rozbaľ ho, zabaľ súbory znova bez hesla a vyber nový zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Prihlás sa e-mailom a heslom GOG. Prihlásenie cez Google, Facebook alebo iný prepojený účet sa vnútri aplikácie nedokončí: najprv si nastav heslo GOG (gog.com, Prihlásiť sa, Obnovenie hesla).</string>
     <string name="pd_gog_opening">Otvárame GOG…</string>
@@ -1691,8 +1698,6 @@
     <string name="pd_mu_menu_undo">Vrátiť aktualizáciu</string>
     <string name="pd_set_auto_mods">Aktualizovať módy automaticky</string>
     <string name="pd_set_auto_mods_sub">Cez Wi-Fi, keď otvoríš aplikáciu. Na stránke Módy to môžeš 3 dni vrátiť.</string>
-    <string name="pd_set_auto_app">Sťahovať aktualizácie aplikácie automaticky</string>
-    <string name="pd_set_auto_app_sub">Cez Wi-Fi, na pozadí, nikdy počas hrania.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s je zapnutý, ale v tomto telefóne nie je</item>
         <item quantity="few">%1$s módy sú zapnuté, ale v tomto telefóne nie sú</item>
@@ -1958,12 +1963,7 @@
     <string name="pd_upd_downloading">Sťahovanie %1$d z %2$d MB</string>
     <string name="pd_upd_downloading_plain">Sťahovanie</string>
     <string name="pd_upd_install_ready">Pripravené na inštaláciu</string>
-    <string name="pd_upd_closes">Rimverse sa pri inštalácii zatvorí. Android ťa možno požiada o potvrdenie.</string>
-    <string name="pd_upd_note">Ťuknutím ho nainštaluješ. Tvoje kolónie a nastavenia zostanú.</string>
-    <string name="pd_upd_done">Rimverse %1$s je nainštalovaný</string>
-    <string name="pd_upd_done_meta">Ťuknutím ho otvoríš.</string>
-    <string name="pd_upd_channel">Nové verzie</string>
-    <string name="pd_upd_channel_done">Aktualizácia nainštalovaná</string>
+    <string name="pd_upd_install_hint">Android ťa požiada o potvrdenie aktualizácie.</string>
     <string name="pd_upd_failed">Aktualizácia sa nestihla stiahnuť. Skús to o chvíľu znova.</string>
     <string name="pd_set_updates">Hľadať aktualizácie</string>
     <string name="pd_set_updates_meta">Pri otvorení aplikácie, najviac každé 2 hodiny</string>

@@ -581,12 +581,7 @@
     <string name="pd_upd_downloading">Загрузка: %1$d из %2$d МБ</string>
     <string name="pd_upd_downloading_plain">Загрузка</string>
     <string name="pd_upd_install_ready">Готово к установке</string>
-    <string name="pd_upd_closes">Rimverse закроется на время установки. Android может попросить подтверждение.</string>
-    <string name="pd_upd_note">Нажми, чтобы установить. Колонии и настройки останутся.</string>
-    <string name="pd_upd_done">Rimverse %1$s установлен</string>
-    <string name="pd_upd_done_meta">Нажми, чтобы открыть.</string>
-    <string name="pd_upd_channel">Новые версии</string>
-    <string name="pd_upd_channel_done">Обновление установлено</string>
+    <string name="pd_upd_install_hint">Android попросит подтвердить обновление.</string>
     <string name="pd_upd_failed">Обновление не догрузилось. Попробуй ещё раз чуть позже.</string>
     <string name="pd_set_updates">Проверять обновления</string>
     <string name="pd_set_updates_meta">При открытии приложения, не чаще раза в 2 часа</string>

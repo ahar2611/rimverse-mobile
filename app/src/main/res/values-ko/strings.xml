@@ -1135,6 +1135,13 @@
     <string name="pd_s_file_no_game">이 파일에는 Linux용 RimWorld가 없어요</string>
     <string name="pd_s_file_parts">이 게임 사본에는 빠진 파일이 있어요</string>
     <string name="pd_s_file_damaged">이 파일은 손상되었거나 일부가 빠져 있어요</string>
+    <string name="pd_s_file_other_system">이 파일은 %1$s용이에요. Rimverse에는 Linux용 RimWorld가 필요해요. gog.com에서는 다운로드하기 전에 Linux를 고르세요. Steam에 있다면 여기서 로그인하면 맞는 버전이 알아서 다운로드돼요.</string>
+    <string name="pd_s_file_expansion">이건 확장팩만 있는 파일이에요. 먼저 RimWorld를 추가한 다음 상점 페이지에서 확장팩을 추가하세요.</string>
+    <string name="pd_s_file_mod">이건 게임이 아니라 모드예요. 먼저 RimWorld를 추가한 다음 모드 페이지에서 추가하세요.</string>
+    <string name="pd_s_file_packed">앱은 zip 파일만 열 수 있어요. 이 파일의 압축을 풀고, 내용을 zip으로 묶은 다음 그 zip을 고르세요.</string>
+    <string name="pd_s_file_inside">이 zip 안에 다른 압축 파일이 들어 있어요. 먼저 zip의 압축을 푼 다음 안에 있던 파일을 고르세요.</string>
+    <string name="pd_s_file_page">이건 게임이 아니라 웹페이지예요. 다운로드가 제대로 되지 않았어요. 파일을 다시 받은 다음 여기서 고르세요.</string>
+    <string name="pd_s_file_password">이 zip에는 비밀번호가 걸려 있어요. 압축을 풀고, 비밀번호 없이 다시 압축한 다음 새 zip을 고르세요.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">GOG 이메일과 비밀번호로 로그인하세요. Google, Facebook 등 연결된 계정으로는 앱 안에서 로그인을 끝낼 수 없어요: 먼저 GOG 비밀번호를 설정하세요(gog.com, 로그인, 비밀번호 재설정).</string>
     <string name="pd_gog_opening">GOG 여는 중…</string>
@@ -1583,8 +1590,6 @@
     <string name="pd_mu_menu_undo">업데이트 되돌리기</string>
     <string name="pd_set_auto_mods">모드 자동 업데이트</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi에서 앱을 열 때. 모드 페이지에서 3일 동안 되돌릴 수 있어요.</string>
-    <string name="pd_set_auto_app">앱 업데이트 자동 다운로드</string>
-    <string name="pd_set_auto_app_sub">Wi-Fi에서 백그라운드로. 플레이 중에는 하지 않아요.</string>
     <plurals name="pd_mm_title">
         <item quantity="other">모드 %1$s개가 켜져 있지만 이 휴대폰에 없어요</item>
     </plurals>
@@ -1811,12 +1816,7 @@
     <string name="pd_upd_downloading">다운로드 중 %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">다운로드 중</string>
     <string name="pd_upd_install_ready">설치 준비 완료</string>
-    <string name="pd_upd_closes">설치하는 동안 Rimverse가 닫혀요. Android에서 확인하라고 물어볼 수 있어요.</string>
-    <string name="pd_upd_note">탭하면 설치돼요. 정착지와 설정은 그대로예요.</string>
-    <string name="pd_upd_done">Rimverse %1$s 설치 완료</string>
-    <string name="pd_upd_done_meta">탭하면 열려요.</string>
-    <string name="pd_upd_channel">새 버전</string>
-    <string name="pd_upd_channel_done">업데이트 설치됨</string>
+    <string name="pd_upd_install_hint">Android에서 업데이트를 확인하라고 물어봐요.</string>
     <string name="pd_upd_failed">업데이트 다운로드가 끝나지 않았어요. 잠시 후 다시 시도해 주세요.</string>
     <string name="pd_set_updates">업데이트 확인</string>
     <string name="pd_set_updates_meta">앱을 열 때, 최대 2시간마다</string>

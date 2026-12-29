@@ -317,8 +317,6 @@
     <string name="pd_mu_menu_undo">撤销更新</string>
     <string name="pd_set_auto_mods">自动更新模组</string>
     <string name="pd_set_auto_mods_sub">连接 Wi-Fi 时，在打开应用时进行。3 天内可在模组页面撤销。</string>
-    <string name="pd_set_auto_app">自动下载应用更新</string>
-    <string name="pd_set_auto_app_sub">连接 Wi-Fi 时在后台进行，绝不在你玩游戏时进行。</string>
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s 个模组已启用，但不在这台手机上</item>
     </plurals>

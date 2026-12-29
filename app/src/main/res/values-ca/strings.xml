@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">En aquest fitxer no hi ha cap RimWorld per a Linux</string>
     <string name="pd_s_file_parts">Aquesta còpia del joc no està completa</string>
     <string name="pd_s_file_damaged">Aquest fitxer està malmès o incomplet</string>
+    <string name="pd_s_file_other_system">Aquest fitxer és per a %1$s. Rimverse necessita RimWorld per a Linux: a gog.com, tria Linux abans de baixar-lo. Amb Steam, inicia la sessió aquí i la versió correcta es baixa sola.</string>
+    <string name="pd_s_file_expansion">Això és només una expansió. Afegeix primer RimWorld i després l\'expansió a la pàgina Botiga.</string>
+    <string name="pd_s_file_mod">Això és un mod, no el joc. Afegeix primer RimWorld i després el mod a la pàgina Mods.</string>
+    <string name="pd_s_file_packed">L\'aplicació només pot obrir fitxers zip. Descomprimeix aquest fitxer, comprimeix-ne el contingut en un zip i tria el zip.</string>
+    <string name="pd_s_file_inside">Dins d\'aquest zip hi ha un altre fitxer comprimit. Descomprimeix primer el zip i després tria el fitxer que hi havia a dins.</string>
+    <string name="pd_s_file_page">Això és una pàgina web, no el joc: la baixada no ha funcionat. Torna a baixar el fitxer i tria\'l aquí.</string>
+    <string name="pd_s_file_password">Aquest zip té contrasenya. Descomprimeix-lo, torna a comprimir els fitxers sense contrasenya i tria el zip nou.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Inicia sessió amb el correu i la contrasenya de GOG. Un inici de sessió amb Google, Facebook o un altre compte vinculat no es pot completar dins d\'una aplicació: primer crea una contrasenya de GOG (gog.com, Inicia sessió, Restableix la contrasenya).</string>
     <string name="pd_gog_opening">Obrint GOG…</string>
@@ -1619,8 +1626,6 @@
     <string name="pd_mu_menu_undo">Desfés l\'actualització</string>
     <string name="pd_set_auto_mods">Actualitza els mods automàticament</string>
     <string name="pd_set_auto_mods_sub">Amb Wi-Fi, quan obres l\'aplicació. Ho pots desfer a la pàgina Mods durant 3 dies.</string>
-    <string name="pd_set_auto_app">Baixa les actualitzacions de l\'aplicació automàticament</string>
-    <string name="pd_set_auto_app_sub">Amb Wi-Fi, en segon pla, mai mentre jugues.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s està activat però no és en aquest telèfon</item>
         <item quantity="other">%1$s mods estan activats però no són en aquest telèfon</item>
@@ -1860,12 +1865,7 @@
     <string name="pd_upd_downloading">Baixant %1$d de %2$d MB</string>
     <string name="pd_upd_downloading_plain">Baixant</string>
     <string name="pd_upd_install_ready">A punt per instal·lar</string>
-    <string name="pd_upd_closes">Rimverse es tanca mentre s\'instal·la. Potser Android et demanarà que ho confirmis.</string>
-    <string name="pd_upd_note">Toca per instal·lar-lo. Les teves colònies i la configuració es queden.</string>
-    <string name="pd_upd_done">Rimverse %1$s està instal·lat</string>
-    <string name="pd_upd_done_meta">Toca per obrir-lo.</string>
-    <string name="pd_upd_channel">Versions noves</string>
-    <string name="pd_upd_channel_done">Actualització instal·lada</string>
+    <string name="pd_upd_install_hint">Android et demanarà que confirmis l\'actualització.</string>
     <string name="pd_upd_failed">L\'actualització no s\'ha acabat de baixar. Torna-ho a provar d\'aquí a un moment.</string>
     <string name="pd_set_updates">Cerca actualitzacions</string>
     <string name="pd_set_updates_meta">En obrir l\'aplicació, com a molt cada 2 hores</string>

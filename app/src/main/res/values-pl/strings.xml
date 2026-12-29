@@ -1207,6 +1207,13 @@
     <string name="pd_s_file_no_game">W tym pliku nie ma RimWorld na Linuksa</string>
     <string name="pd_s_file_parts">Ta kopia gry jest niekompletna</string>
     <string name="pd_s_file_damaged">Ten plik jest uszkodzony lub niekompletny</string>
+    <string name="pd_s_file_other_system">Ten plik jest dla systemu %1$s. Rimverse potrzebuje RimWorld na Linuksa: na gog.com przed pobraniem wybierz Linux. Ze Steamem zaloguj się tutaj, a właściwa wersja pobierze się sama.</string>
+    <string name="pd_s_file_expansion">To tylko dodatek. Najpierw dodaj samo RimWorld, a potem dodatek na stronie Sklep.</string>
+    <string name="pd_s_file_mod">To mod, a nie gra. Najpierw dodaj RimWorld, a potem mod na stronie Mody.</string>
+    <string name="pd_s_file_packed">Aplikacja otwiera tylko pliki zip. Rozpakuj ten plik, spakuj jego zawartość do zipa i wybierz ten zip.</string>
+    <string name="pd_s_file_inside">W tym zipie jest kolejny spakowany plik. Najpierw rozpakuj zip, a potem wybierz plik, który był w środku.</string>
+    <string name="pd_s_file_page">To strona internetowa, a nie gra: pobieranie się nie udało. Pobierz plik jeszcze raz, a potem wybierz go tutaj.</string>
+    <string name="pd_s_file_password">Ten zip ma hasło. Rozpakuj go, spakuj pliki jeszcze raz bez hasła i wybierz nowy zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Zaloguj się e-mailem i hasłem GOG. Logowanie przez Google, Facebooka lub inne połączone konto nie może się zakończyć w aplikacji: najpierw ustaw hasło GOG (gog.com, Zaloguj się, Resetowanie hasła).</string>
     <string name="pd_gog_opening">Otwieram GOG…</string>
@@ -1691,8 +1698,6 @@
     <string name="pd_mu_menu_undo">Cofnij aktualizację</string>
     <string name="pd_set_auto_mods">Aktualizuj mody automatycznie</string>
     <string name="pd_set_auto_mods_sub">Przez Wi-Fi, gdy otwierasz aplikację. Przez 3 dni możesz to cofnąć na stronie Mody.</string>
-    <string name="pd_set_auto_app">Pobieraj aktualizacje aplikacji automatycznie</string>
-    <string name="pd_set_auto_app_sub">Przez Wi-Fi, w tle, nigdy podczas gry.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s jest włączony, ale nie ma go na tym telefonie</item>
         <item quantity="few">%1$s mody są włączone, ale nie ma ich na tym telefonie</item>
@@ -1958,12 +1963,7 @@
     <string name="pd_upd_downloading">Pobieranie %1$d z %2$d MB</string>
     <string name="pd_upd_downloading_plain">Pobieranie</string>
     <string name="pd_upd_install_ready">Gotowe do instalacji</string>
-    <string name="pd_upd_closes">Rimverse zamknie się na czas instalacji. Android może poprosić cię o potwierdzenie.</string>
-    <string name="pd_upd_note">Dotknij, aby zainstalować. Twoje kolonie i ustawienia zostają.</string>
-    <string name="pd_upd_done">Rimverse %1$s jest zainstalowany</string>
-    <string name="pd_upd_done_meta">Dotknij, aby otworzyć.</string>
-    <string name="pd_upd_channel">Nowe wersje</string>
-    <string name="pd_upd_channel_done">Aktualizacja zainstalowana</string>
+    <string name="pd_upd_install_hint">Android poprosi cię o potwierdzenie aktualizacji.</string>
     <string name="pd_upd_failed">Aktualizacja nie pobrała się do końca. Spróbuj ponownie za chwilę.</string>
     <string name="pd_set_updates">Sprawdzaj aktualizacje</string>
     <string name="pd_set_updates_meta">Przy otwarciu aplikacji, najwyżej co 2 godziny</string>

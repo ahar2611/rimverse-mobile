@@ -57,6 +57,7 @@ def english(name):
             m = re.search(r'name="%s"[^>]*>(.*?)</string>' % name, open(os.path.join(RES, "values", f), encoding="utf-8").read(), re.S)
             if m:
                 return html.unescape(m.group(1).replace("\\'", "'").replace('\\"', '"'))
+from check import RES
 
 
 class Kinds(Picker):

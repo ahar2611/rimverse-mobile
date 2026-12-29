@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Bu dosyada Linux için RimWorld yok</string>
     <string name="pd_s_file_parts">Bu oyun kopyası eksik</string>
     <string name="pd_s_file_damaged">Bu dosya bozuk ya da eksik</string>
+    <string name="pd_s_file_other_system">Bu dosya %1$s için. Rimverse\'e Linux için RimWorld gerekiyor: gog.com\'da indirmeden önce Linux\'u seç. Steam\'de varsa burada giriş yap, doğru sürüm kendiliğinden iner.</string>
+    <string name="pd_s_file_expansion">Bu yalnızca bir genişletme. Önce RimWorld\'ün kendisini, sonra Mağaza sayfasında genişletmeyi ekle.</string>
+    <string name="pd_s_file_mod">Bu bir mod, oyunun kendisi değil. Önce RimWorld\'ü, sonra Modlar sayfasında modu ekle.</string>
+    <string name="pd_s_file_packed">Uygulama yalnızca zip dosyalarını açabilir. Bu dosyayı çıkar, içindekileri zip olarak paketle ve o zip\'i seç.</string>
+    <string name="pd_s_file_inside">Bu zip\'in içinde başka bir sıkıştırılmış dosya var. Önce zip\'i çıkar, sonra içindeki dosyayı seç.</string>
+    <string name="pd_s_file_page">Bu bir web sayfası, oyun değil: indirme başarısız olmuş. Dosyayı yeniden indir, sonra burada seç.</string>
+    <string name="pd_s_file_password">Bu zip parolalı. Onu çıkar, dosyaları parolasız olarak yeniden paketle ve yeni zip\'i seç.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">GOG e-posta adresin ve şifrenle giriş yap. Google, Facebook ya da başka bağlı bir hesapla giriş bir uygulamanın içinde tamamlanamaz: önce bir GOG şifresi belirle (gog.com, Giriş yap, Şifre sıfırlama).</string>
     <string name="pd_gog_opening">GOG açılıyor…</string>
@@ -1619,8 +1626,6 @@
     <string name="pd_mu_menu_undo">Güncellemeyi geri al</string>
     <string name="pd_set_auto_mods">Modları otomatik güncelle</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi\'deyken, uygulamayı açtığında. 3 gün boyunca Modlar sayfasından geri alabilirsin.</string>
-    <string name="pd_set_auto_app">Uygulama güncellemelerini otomatik indir</string>
-    <string name="pd_set_auto_app_sub">Wi-Fi\'deyken, arka planda, asla sen oynarken değil.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s açık ama bu telefonda yok</item>
         <item quantity="other">%1$s mod açık ama bu telefonda yok</item>
@@ -1860,12 +1865,7 @@
     <string name="pd_upd_downloading">İndiriliyor: %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">İndiriliyor</string>
     <string name="pd_upd_install_ready">Kurmaya hazır</string>
-    <string name="pd_upd_closes">Rimverse kurulurken kapanır. Android onaylamanı isteyebilir.</string>
-    <string name="pd_upd_note">Kurmak için dokun. Kolonilerin ve ayarların kalır.</string>
-    <string name="pd_upd_done">Rimverse %1$s kuruldu</string>
-    <string name="pd_upd_done_meta">Açmak için dokun.</string>
-    <string name="pd_upd_channel">Yeni sürümler</string>
-    <string name="pd_upd_channel_done">Güncelleme kuruldu</string>
+    <string name="pd_upd_install_hint">Android güncellemeyi onaylamanı isteyecek.</string>
     <string name="pd_upd_failed">Güncellemenin indirilmesi bitmedi. Birazdan tekrar dene.</string>
     <string name="pd_set_updates">Güncellemeleri denetle</string>
     <string name="pd_set_updates_meta">Uygulamayı açtığında, en fazla 2 saatte bir</string>

@@ -1135,6 +1135,13 @@
     <string name="pd_s_file_no_game">このファイルに Linux 版 RimWorld が入っていません</string>
     <string name="pd_s_file_parts">このゲームのコピーには足りないファイルがあります</string>
     <string name="pd_s_file_damaged">このファイルは壊れているか、途中で切れています</string>
+    <string name="pd_s_file_other_system">このファイルは %1$s 用です。Rimverse には Linux 版の RimWorld が必要です。gog.com ではダウンロードの前に Linux を選んでください。Steam で持っている場合は、ここでサインインすると正しい版が自動でダウンロードされます。</string>
+    <string name="pd_s_file_expansion">これは拡張版だけのファイルです。先に RimWorld 本体を追加してから、「ストア」ページで拡張版を追加してください。</string>
+    <string name="pd_s_file_mod">これはゲーム本体ではなく Mod です。先に RimWorld を追加してから、「Mod」ページで追加してください。</string>
+    <string name="pd_s_file_packed">このアプリで開けるのは zip ファイルだけです。このファイルを解凍し、中身を zip にまとめてから、その zip を選んでください。</string>
+    <string name="pd_s_file_inside">この zip の中に別の圧縮ファイルが入っています。先に zip を解凍してから、中にあったファイルを選んでください。</string>
+    <string name="pd_s_file_page">これはゲームではなくウェブページです。ダウンロードがうまくいっていません。もう一度ダウンロードしてから、ここで選んでください。</string>
+    <string name="pd_s_file_password">この zip にはパスワードがかかっています。解凍し、パスワードなしで圧縮し直してから、新しい zip を選んでください。</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">GOG のメールアドレスとパスワードでサインインしてください。Google、Facebook などの連携アカウントでのサインインはアプリ内では完了しません:先に GOG のパスワードを設定してください (gog.com、サインイン、パスワードのリセット)。</string>
     <string name="pd_gog_opening">GOG を開いています…</string>
@@ -1583,8 +1590,6 @@
     <string name="pd_mu_menu_undo">更新を元に戻す</string>
     <string name="pd_set_auto_mods">Mod を自動で更新</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi 接続中、アプリを開いたときに。Mod 画面で 3 日間は元に戻せます。</string>
-    <string name="pd_set_auto_app">アプリのアップデートを自動でダウンロード</string>
-    <string name="pd_set_auto_app_sub">Wi-Fi 接続中にバックグラウンドで。プレイ中は行いません。</string>
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s 個の Mod がオンですが、このスマホにありません</item>
     </plurals>
@@ -1811,12 +1816,7 @@
     <string name="pd_upd_downloading">ダウンロード中 %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">ダウンロード中</string>
     <string name="pd_upd_install_ready">インストールの準備完了</string>
-    <string name="pd_upd_closes">インストール中は Rimverse が閉じます。Android から確認を求められることがあります。</string>
-    <string name="pd_upd_note">タップしてインストール。コロニーと設定はそのままです。</string>
-    <string name="pd_upd_done">Rimverse %1$s をインストールしました</string>
-    <string name="pd_upd_done_meta">タップして開きます。</string>
-    <string name="pd_upd_channel">新しいバージョン</string>
-    <string name="pd_upd_channel_done">アップデート完了</string>
+    <string name="pd_upd_install_hint">Android からアップデートの確認を求められます。</string>
     <string name="pd_upd_failed">アップデートのダウンロードが完了しませんでした。少ししてからもう一度お試しください。</string>
     <string name="pd_set_updates">アップデートを確認</string>
     <string name="pd_set_updates_meta">アプリを開いたとき、最大 2 時間ごと</string>

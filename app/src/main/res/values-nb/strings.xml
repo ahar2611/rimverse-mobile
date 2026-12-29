@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Det er ikke noe RimWorld for Linux i denne filen</string>
     <string name="pd_s_file_parts">Denne kopien av spillet er ikke komplett</string>
     <string name="pd_s_file_damaged">Filen er skadet eller ikke komplett</string>
+    <string name="pd_s_file_other_system">Denne filen er for %1$s. Rimverse trenger RimWorld for Linux: på gog.com velger du Linux før du laster ned. Med Steam logger du inn her, og den riktige lastes ned av seg selv.</string>
+    <string name="pd_s_file_expansion">Dette er bare en utvidelse. Legg til selve RimWorld først, og så utvidelsen på siden Butikk.</string>
+    <string name="pd_s_file_mod">Dette er en mod, ikke spillet. Legg til RimWorld først, og så modden på siden Moder.</string>
+    <string name="pd_s_file_packed">Appen kan bare åpne zip-filer. Pakk ut denne filen, pakk innholdet som en zip, og velg den.</string>
+    <string name="pd_s_file_inside">Det ligger en annen pakket fil i denne zip-filen. Pakk den ut først, og velg så filen som lå i den.</string>
+    <string name="pd_s_file_page">Dette er en nettside, ikke spillet: nedlastingen gikk ikke. Last ned filen på nytt, og velg den så her.</string>
+    <string name="pd_s_file_password">Denne zip-filen har et passord. Pakk den ut, pakk filene på nytt uten passord, og velg den nye.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Logg inn med e-postadressen og passordet ditt for GOG. En innlogging via Google, Facebook eller en annen tilknyttet konto kan ikke fullføres inne i en app: lag først et GOG-passord (gog.com, Logg inn, Tilbakestill passord).</string>
     <string name="pd_gog_opening">Åpner GOG…</string>
@@ -1619,8 +1626,6 @@
     <string name="pd_mu_menu_undo">Angre oppdatering</string>
     <string name="pd_set_auto_mods">Oppdater moder automatisk</string>
     <string name="pd_set_auto_mods_sub">På wifi, når du åpner appen. Du kan angre på Moder-siden i 3 dager.</string>
-    <string name="pd_set_auto_app">Last ned appoppdateringer automatisk</string>
-    <string name="pd_set_auto_app_sub">På wifi, i bakgrunnen, aldri mens du spiller.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s er på, men ikke på denne telefonen</item>
         <item quantity="other">%1$s moder er på, men ikke på denne telefonen</item>
@@ -1860,12 +1865,7 @@
     <string name="pd_upd_downloading">Laster ned %1$d av %2$d MB</string>
     <string name="pd_upd_downloading_plain">Laster ned</string>
     <string name="pd_upd_install_ready">Klar til å installeres</string>
-    <string name="pd_upd_closes">Rimverse lukkes mens den installeres. Android ber deg kanskje bekrefte.</string>
-    <string name="pd_upd_note">Trykk for å installere. Koloniene og innstillingene dine blir værende.</string>
-    <string name="pd_upd_done">Rimverse %1$s er installert</string>
-    <string name="pd_upd_done_meta">Trykk for å åpne.</string>
-    <string name="pd_upd_channel">Nye versjoner</string>
-    <string name="pd_upd_channel_done">Oppdatering installert</string>
+    <string name="pd_upd_install_hint">Android ber deg bekrefte oppdateringen.</string>
     <string name="pd_upd_failed">Oppdateringen ble ikke ferdig nedlastet. Prøv igjen om litt.</string>
     <string name="pd_set_updates">Se etter oppdateringer</string>
     <string name="pd_set_updates_meta">Når du åpner appen, høyst hver 2. time</string>
