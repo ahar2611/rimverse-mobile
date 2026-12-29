@@ -1655,6 +1655,8 @@
     <string name="pd_mu_menu_undo">Anulează actualizarea</string>
     <string name="pd_set_auto_mods">Actualizează modurile automat</string>
     <string name="pd_set_auto_mods_sub">Pe Wi-Fi, când deschizi aplicația. Poți anula din pagina Moduri timp de 3 zile.</string>
+    <string name="pd_set_auto_app">Descarcă automat actualizările aplicației</string>
+    <string name="pd_set_auto_app_sub">Pe Wi-Fi, în fundal, niciodată în timp ce joci.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s e pornit, dar nu e pe acest telefon</item>
         <item quantity="few">%1$s moduri sunt pornite, dar nu sunt pe acest telefon</item>
@@ -1907,7 +1909,12 @@
     <string name="pd_upd_downloading">Se descarcă %1$d din %2$d MB</string>
     <string name="pd_upd_downloading_plain">Se descarcă</string>
     <string name="pd_upd_install_ready">Gata de instalare</string>
-    <string name="pd_upd_install_hint">Android îți va cere să confirmi actualizarea.</string>
+    <string name="pd_upd_closes">Rimverse se închide cât se instalează. Android îți poate cere să confirmi.</string>
+    <string name="pd_upd_note">Atinge pentru a-l instala. Coloniile și setările tale rămân.</string>
+    <string name="pd_upd_done">Rimverse %1$s e instalat</string>
+    <string name="pd_upd_done_meta">Atinge pentru a-l deschide.</string>
+    <string name="pd_upd_channel">Versiuni noi</string>
+    <string name="pd_upd_channel_done">Actualizare instalată</string>
     <string name="pd_upd_failed">Actualizarea nu s-a descărcat complet. Încearcă din nou peste puțin timp.</string>
     <string name="pd_set_updates">Caută actualizări</string>
     <string name="pd_set_updates_meta">La deschiderea aplicației, cel mult o dată la 2 ore</string>

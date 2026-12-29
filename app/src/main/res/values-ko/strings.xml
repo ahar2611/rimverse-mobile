@@ -1583,6 +1583,8 @@
     <string name="pd_mu_menu_undo">업데이트 되돌리기</string>
     <string name="pd_set_auto_mods">모드 자동 업데이트</string>
     <string name="pd_set_auto_mods_sub">Wi-Fi에서 앱을 열 때. 모드 페이지에서 3일 동안 되돌릴 수 있어요.</string>
+    <string name="pd_set_auto_app">앱 업데이트 자동 다운로드</string>
+    <string name="pd_set_auto_app_sub">Wi-Fi에서 백그라운드로. 플레이 중에는 하지 않아요.</string>
     <plurals name="pd_mm_title">
         <item quantity="other">모드 %1$s개가 켜져 있지만 이 휴대폰에 없어요</item>
     </plurals>
@@ -1809,7 +1811,12 @@
     <string name="pd_upd_downloading">다운로드 중 %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">다운로드 중</string>
     <string name="pd_upd_install_ready">설치 준비 완료</string>
-    <string name="pd_upd_install_hint">Android에서 업데이트를 확인하라고 물어봐요.</string>
+    <string name="pd_upd_closes">설치하는 동안 Rimverse가 닫혀요. Android에서 확인하라고 물어볼 수 있어요.</string>
+    <string name="pd_upd_note">탭하면 설치돼요. 정착지와 설정은 그대로예요.</string>
+    <string name="pd_upd_done">Rimverse %1$s 설치 완료</string>
+    <string name="pd_upd_done_meta">탭하면 열려요.</string>
+    <string name="pd_upd_channel">새 버전</string>
+    <string name="pd_upd_channel_done">업데이트 설치됨</string>
     <string name="pd_upd_failed">업데이트 다운로드가 끝나지 않았어요. 잠시 후 다시 시도해 주세요.</string>
     <string name="pd_set_updates">업데이트 확인</string>
     <string name="pd_set_updates_meta">앱을 열 때, 최대 2시간마다</string>

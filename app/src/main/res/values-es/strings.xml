@@ -579,7 +579,12 @@ En la nube: %2$s
     <string name="pd_upd_downloading">Descargando %1$d de %2$d MB</string>
     <string name="pd_upd_downloading_plain">Descargando</string>
     <string name="pd_upd_install_ready">Listo para instalar</string>
-    <string name="pd_upd_install_hint">Android te pedirá que confirmes la actualización.</string>
+    <string name="pd_upd_closes">Rimverse se cierra mientras se instala. Puede que Android te pida confirmarlo.</string>
+    <string name="pd_upd_note">Toca para instalarlo. Tus colonias y ajustes se quedan.</string>
+    <string name="pd_upd_done">Rimverse %1$s está instalado</string>
+    <string name="pd_upd_done_meta">Toca para abrirlo.</string>
+    <string name="pd_upd_channel">Versiones nuevas</string>
+    <string name="pd_upd_channel_done">Actualización instalada</string>
     <string name="pd_upd_failed">La actualización no terminó de descargarse. Vuelve a intentarlo en un momento.</string>
     <string name="pd_set_updates">Buscar actualizaciones</string>
     <string name="pd_set_updates_meta">Al abrir la app, como mucho cada 2 horas</string>

@@ -20,12 +20,9 @@ import com.rimdroid.BuildConfig;
 import com.rimdroid.LauncherPreferences;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,7 +31,8 @@ import java.util.List;
 /**
  * The launcher's own update check: when the app opens (at most every 2 hours) it asks GitHub for
  * the newest Rimverse release. A newer one shows an "Update ready" pill on Home; the update
- * downloads inside the app and Android's installer takes it from there. Colonies, mods and
+ * downloads inside the app and {@link AppInstall} puts it in. A few times a day the same happens
+ * by itself on Wi-Fi ({@link UpdateJob}), so the new version is there already. Colonies, mods and
  * settings stay, since an update keeps the app's data. One state for the whole app, so the pill
  * and the sheet always agree, and a download carries on when the sheet is put away.
  */
@@ -55,27 +53,33 @@ final class AppUpdate {
     private static final String KEY_SIZE = "pd_upd_size";
     private static final String KEY_LINES = "pd_upd_lines";        // its notes, '\n'-separated
     private static final String KEY_ALLOW = "pd_upd_allow_asked";  // sent to Android's "install unknown apps"
+    private static final String KEY_SHA = "pd_upd_sha";            // the app file's SHA-256, as GitHub names it
+    private static final String KEY_AUTO = "pd_update_auto";       // Settings > Downloads: by itself, on Wi-Fi (on)
+    private static final String KEY_TOLD = "pd_upd_told";          // the release the notification was about
+    private static final String KEY_TRIES = "pd_upd_tries";        // how often its download was started by itself
+    private static final String KEY_GOING = "pd_upd_going";        // the release that is being installed
+    private static final int TRIES = 12;
 
-    static final int IDLE = 0, DOWNLOADING = 1, READY = 2;
+    static final int IDLE = 0, DOWNLOADING = 1, READY = 2, INSTALLING = 3;
 
     /** A release newer than this app. */
     static final class Release {
-        final String tag, url;
+        final String tag, url, sha;
         final long size;
         final List<String> lines;
         final boolean beta;
-        Release(String tag, String url, long size, List<String> lines, boolean beta) {
-            this.tag = tag; this.url = url; this.size = size; this.lines = lines; this.beta = beta;
+        Release(String tag, String url, String sha, long size, List<String> lines, boolean beta) {
+            this.tag = tag; this.url = url; this.sha = sha; this.size = size; this.lines = lines; this.beta = beta;
         }
         /** "0.3.5", as players see it. */
         String version() { return tag.replaceFirst("^[vV]", "").replace("-mobile", ""); }
     }
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
-    private static int state = IDLE;
-    private static long done, total;
+    private static volatile int state = IDLE;
+    private static volatile long done, total;
     private static Runnable listener, settingsRow;
-    private static boolean checking;
+    private static volatile boolean checking;
     private static volatile boolean again;   // the beta switch moved while a check was out: look once more after it
 
     private AppUpdate() {}
@@ -86,6 +90,16 @@ final class AppUpdate {
     static boolean switchedOn() { return !SettingsPage.devMode() || prefs().getBoolean(KEY_ON, true); }
 
     static void setSwitchedOn(boolean on) { prefs().edit().putBoolean(KEY_ON, on).apply(); changed(); }
+
+    /** Settings > Downloads: a new version is looked for and downloaded by itself, on Wi-Fi. */
+    static boolean autoSwitch() { return prefs().getBoolean(KEY_AUTO, true); }
+
+    static void setAuto(Context c, boolean on) {
+        prefs().edit().putBoolean(KEY_AUTO, on).apply();
+        UpdateJob.keep(c.getApplicationContext());
+    }
+
+    static boolean auto() { return !TestApp.ON && switchedOn() && autoSwitch(); }
 
     /** This is a beta build (0.4.0-beta.1): it always takes beta updates, and Settings hides the switch. */
     static boolean onBetaBuild() { return AppVersions.isPre(BuildConfig.VERSION_NAME); }
@@ -98,7 +112,7 @@ final class AppUpdate {
         prefs().edit().putBoolean(KEY_BETA, on).remove(KEY_LAST).apply();
         if (checking) again = true;
         Release r = known();
-        if (!on && r != null && r.beta && state != DOWNLOADING) {
+        if (!on && r != null && r.beta && !busy()) {
             forget();
             deleteDownloads(c.getApplicationContext());
         }
@@ -136,40 +150,97 @@ final class AppUpdate {
         String lines = p.getString(KEY_LINES, "");
         List<String> out = new ArrayList<>();
         if (!lines.isEmpty()) Collections.addAll(out, lines.split("\n"));
-        return new Release(tag, p.getString(KEY_URL, null), p.getLong(KEY_SIZE, 0), out, p.getBoolean(KEY_PRE, false));
+        return new Release(tag, p.getString(KEY_URL, null), p.getString(KEY_SHA, null), p.getLong(KEY_SIZE, 0), out, p.getBoolean(KEY_PRE, false));
     }
 
     private static void forget() {
-        prefs().edit().remove(KEY_TAG).remove(KEY_URL).remove(KEY_SIZE).remove(KEY_LINES).remove(KEY_PRE).remove(KEY_ALLOW).apply();
-        if (state != DOWNLOADING) state = IDLE;
+        prefs().edit().remove(KEY_TAG).remove(KEY_URL).remove(KEY_SIZE).remove(KEY_LINES).remove(KEY_PRE).remove(KEY_ALLOW).remove(KEY_SHA).remove(KEY_TRIES).apply();
+        if (!busy()) state = IDLE;
     }
 
     /** At app start: drops an old download and, if 2 hours have passed, asks GitHub again. */
     static void checkIfDue(Context c) {
         if (TestApp.ON) return;   // it runs what was put in
         Context app = c.getApplicationContext();
-        if (known() == null) deleteDownloads(app);
-        else if (state == IDLE && file(app, known()).isFile()) state = READY;
-        File test = testRelease(app);
-        long now = System.currentTimeMillis();
-        if (!switchedOn() || checking) return;
-        if (test == null && now - prefs().getLong(KEY_LAST, 0) < EVERY) return;
-        checking = true;
-        prefs().edit().putLong(KEY_LAST, now).apply();   // counts even when offline
+        UpdateJob.keep(app);
+        settle(app);
+        if (!claim(app)) return;
         new Thread(() -> {
-            try {
-                JsonObject r = fetch(test);
-                if (r != null) take(app, r);
-            } catch (Exception e) {
-                Log.i(TAG, "no answer: " + e.getClass().getSimpleName());
-            } finally {
-                checking = false;
-                if (again) {
-                    again = false;
-                    UI.post(() -> checkIfDue(app));
-                }
+            ask(app);
+            if (again) {
+                again = false;
+                UI.post(() -> checkIfDue(app));
             }
         }, "rd-update-check").start();
+    }
+
+    /** Whether the file for the release we know of is here; what belongs to no release goes. */
+    private static void settle(Context app) {
+        Release r = known();
+        if (r == null) { if (!busy()) deleteDownloads(app); }
+        else if (state == IDLE && file(app, r).isFile()) state = READY;
+    }
+
+    /** True when it is time to ask GitHub, and nobody else does it right now. */
+    private static synchronized boolean claim(Context app) {
+        long now = System.currentTimeMillis();
+        if (!switchedOn() || checking) return false;
+        if (testRelease(app) == null && now - prefs().getLong(KEY_LAST, 0) < EVERY) return false;
+        checking = true;
+        prefs().edit().putLong(KEY_LAST, now).apply();   // counts even when offline
+        return true;
+    }
+
+    private static void ask(Context app) {
+        try {
+            JsonObject r = fetch(testRelease(app));
+            if (r != null) take(app, r); else gone(app);
+        } catch (Exception e) {
+            Log.i(TAG, "no answer: " + e.getClass().getSimpleName());
+        } finally {
+            checking = false;
+        }
+    }
+
+    /**
+     * {@link UpdateJob}'s part, on its own thread: ask, download, tell. {@code stop} is true once Android wants the job
+     * to end. Returns true when there is more to do soon.
+     */
+    static boolean background(Context app, java.util.function.BooleanSupplier stop) {
+        if (!auto()) return false;
+        java.util.function.BooleanSupplier no = () -> stop.getAsBoolean() || com.rimdroid.InstanceShortcuts.isGameRunning(app);
+        if (no.getAsBoolean()) return true;
+        if (claim(app)) ask(app);
+        settle(app);
+        Release r = known();
+        if (r == null || r.url == null || busy()) return false;
+        if (!file(app, r).isFile()) {
+            int tries = prefs().getInt(KEY_TRIES, 0);
+            if (tries >= TRIES || DataGuard.metered(app)) return false;
+            // Android copies the file once more while it installs, and unpacks it.
+            if (app.getCacheDir().getUsableSpace() < Math.max(r.size, 100_000_000L) * 4) return false;
+            if (!begin(app, r)) return false;
+            prefs().edit().putInt(KEY_TRIES, tries + 1).apply();
+            UpdateDownload.End end = get(app, r, no);
+            Log.i(TAG, "by itself: " + end);
+            if (end == UpdateDownload.End.WRONG) { prefs().edit().putInt(KEY_TRIES, TRIES).apply(); return false; }
+            if (end != UpdateDownload.End.DONE) return true;
+        }
+        if (!r.tag.equals(prefs().getString(KEY_TOLD, null)) && UpdateNote.ready(app, r.version()))
+            prefs().edit().putString(KEY_TOLD, r.tag).apply();
+        return false;
+    }
+
+    /** The new version is in (or an older one was put back): tidy up, and say so when the app itself did it. */
+    static void replaced(Context app) {
+        if (TestApp.ON) return;
+        settle(app);
+        AppInstall.clear(app);
+        UpdateJob.keep(app);
+        UpdateNote.cancel(app);
+        if (prefs().getString(KEY_GOING, null) == null) return;
+        prefs().edit().remove(KEY_GOING).apply();
+        UpdateNote.done(app, BuildConfig.VERSION_NAME.replace("-mobile", ""));
     }
 
     private static JsonObject fetch(File test) throws Exception {
@@ -213,8 +284,8 @@ final class AppUpdate {
         String tag = str(r, "tag_name");
         boolean pre = r.has("prerelease") && r.get("prerelease").getAsBoolean();
         boolean skip = (r.has("draft") && r.get("draft").getAsBoolean()) || (pre && !beta());
-        if (tag == null || skip || !newer(tag, BuildConfig.VERSION_NAME)) { UI.post(AppUpdate::changed); return; }
-        String url = null;
+        if (tag == null || skip || !newer(tag, BuildConfig.VERSION_NAME)) { gone(app); return; }
+        String url = null, sha = null;
         long size = 0;
         JsonArray assets = r.has("assets") && r.get("assets").isJsonArray() ? r.getAsJsonArray("assets") : new JsonArray();
         for (JsonElement el : assets) {
@@ -225,71 +296,86 @@ final class AppUpdate {
             if (url != null && debug) continue;   // the release build wins over a debug one
             url = str(a, "browser_download_url");
             size = a.has("size") ? a.get("size").getAsLong() : 0;
+            sha = UpdateDownload.sha(str(a, "digest"));
             if (!debug) break;
         }
         if (url == null) { Log.i(TAG, tag + " has no app file"); return; }
         String old = prefs().getString(KEY_TAG, null);
-        if (old != null && !old.equals(tag)) deleteDownloads(app);
-        prefs().edit().putString(KEY_TAG, tag).putString(KEY_URL, url).putLong(KEY_SIZE, size).putBoolean(KEY_PRE, pre)
+        if (old != null && !old.equals(tag)) {
+            if (busy()) return;   // the one before it is on its way: next time
+            deleteDownloads(app);
+            prefs().edit().remove(KEY_TRIES).apply();
+            state = IDLE;
+        }
+        prefs().edit().putString(KEY_TAG, tag).putString(KEY_SHA, sha).putString(KEY_URL, url).putLong(KEY_SIZE, size).putBoolean(KEY_PRE, pre)
                 .putString(KEY_LINES, String.join("\n", WhatsNew.lines(str(r, "body")))).apply();
         Log.i(TAG, "update ready: " + tag);
         UI.post(AppUpdate::changed);
     }
 
+    /** GitHub has nothing newer (any more): one that was taken back isn't offered on. */
+    private static void gone(Context app) {
+        if (prefs().getString(KEY_TAG, null) != null && !busy()) {
+            forget();
+            deleteDownloads(app);
+            UpdateNote.cancel(app);
+        }
+        UI.post(AppUpdate::changed);
+    }
+
+    private static boolean busy() { return state == DOWNLOADING || state == INSTALLING; }
+
     /** Downloads the release into the app's cache; progress reaches the listener. */
     static void download(Context c, Runnable failed) {
         Release r = known();
-        if (r == null || r.url == null || state == DOWNLOADING) return;
+        if (r == null || r.url == null || busy()) return;
         Context app = c.getApplicationContext();
-        File dest = file(app, r);
-        if (dest.isFile()) { state = READY; changed(); return; }
-        state = DOWNLOADING;
-        done = 0;
-        total = r.size;
+        if (file(app, r).isFile()) { state = READY; changed(); return; }
+        if (!begin(app, r)) return;
         changed();
         new Thread(() -> {
-            File part = new File(dest.getPath() + ".part");
-            boolean ok = false;
-            try {
-                dest.getParentFile().mkdirs();
-                URLConnection u = new URL(r.url).openConnection();
-                u.setConnectTimeout(15_000);
-                u.setReadTimeout(30_000);   // a stall, not the whole download
-                u.setRequestProperty("User-Agent", "RimverseMobile/" + BuildConfig.VERSION_NAME);
-                long len = u.getContentLengthLong();
-                if (len > 0) total = len;
-                long lastPost = 0;
-                try (InputStream in = u.getInputStream(); OutputStream out = new FileOutputStream(part)) {
-                    byte[] buf = new byte[64 * 1024];
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
-                        done += n;
-                        long now = android.os.SystemClock.uptimeMillis();
-                        if (now - lastPost > 120) { lastPost = now; UI.post(AppUpdate::changed); }
-                    }
-                }
-                ok = (total <= 0 || done == total) && part.renameTo(dest);
-            } catch (Exception e) {
-                Log.w(TAG, "download stopped: " + e.getClass().getSimpleName());
-            }
-            if (!ok) part.delete();
-            boolean fine = ok;
-            UI.post(() -> {
-                state = fine ? READY : IDLE;
-                changed();
-                if (!fine && failed != null) failed.run();
-            });
+            boolean fine = get(app, r, () -> false) == UpdateDownload.End.DONE;
+            UI.post(() -> { if (!fine && failed != null) failed.run(); });
         }, "rd-update-download").start();
     }
 
+    private static synchronized boolean begin(Context app, Release r) {
+        if (busy()) return false;
+        state = DOWNLOADING;
+        done = part(app, r).length();
+        total = r.size;
+        return true;
+    }
+
+    private static UpdateDownload.End get(Context app, Release r, java.util.function.BooleanSupplier stop) {
+        UpdateDownload.End end = UpdateDownload.End.FAILED;
+        try {
+            end = UpdateDownload.get(r.url, r.size, r.sha, part(app, r), file(app, r), "RimverseMobile/" + BuildConfig.VERSION_NAME, new UpdateDownload.Watch() {
+                private long lastPost;
+                @Override public boolean stop() { return stop.getAsBoolean(); }
+                @Override public void progress(long now, long all) {
+                    done = now;
+                    total = all;
+                    long t = android.os.SystemClock.uptimeMillis();
+                    if (t - lastPost > 120) { lastPost = t; UI.post(AppUpdate::changed); }
+                }
+            });
+            if (end != UpdateDownload.End.DONE) Log.w(TAG, "download: " + end);
+        } finally {
+            state = end == UpdateDownload.End.DONE ? READY : IDLE;
+            UI.post(AppUpdate::changed);
+        }
+        return end;
+    }
+
     /**
-     * Hands the file to Android's installer. The first time, Android wants Rimverse allowed to
-     * install updates: its own switch opens, and {@link #resumeInstall} carries on on return.
+     * Puts the downloaded version in. The first time, Android wants Rimverse allowed to install
+     * updates: its own switch opens, and {@link #resumeInstall} carries on on return.
      */
     static boolean install(Activity a) {
         Release r = known();
         if (r == null) return false;
+        if (busy()) return true;
         File f = file(a, r);
         if (!f.isFile()) { state = IDLE; changed(); return false; }
         if (!a.getPackageManager().canRequestPackageInstalls()) {
@@ -302,17 +388,32 @@ final class AppUpdate {
                 Log.w(TAG, "no install-permission screen: " + e);
             }
         }
-        prefs().edit().remove(KEY_ALLOW).apply();
+        // Written now: Android ends this process without a word once the new version is in.
+        prefs().edit().remove(KEY_ALLOW).putString(KEY_GOING, r.tag).commit();
+        UpdateNote.cancel(a);
+        state = INSTALLING;
+        done = 0;
+        total = f.length();
+        changed();
+        AppInstall.start(a, f, new AppInstall.Ends() {
+            @Override public void progress(float part) { done = (long) (total * part); changed(); }
+            @Override public void back() { state = READY; changed(); }
+            @Override public void refused() { state = READY; changed(); hand(a, f); }
+        });
+        return true;
+    }
+
+    /** The phone's own installer, with its question. */
+    private static void hand(Activity a, File f) {
+        if (a.isFinishing() || a.isDestroyed()) return;
         Uri uri = FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", f);
         Intent i = new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
             a.startActivity(i);
-            return true;
         } catch (Exception e) {
             Log.w(TAG, "no installer: " + e);
-            return false;
         }
     }
 
@@ -328,6 +429,8 @@ final class AppUpdate {
     private static File file(Context c, Release r) {
         return new File(dir(c), "rimverse-" + r.tag.replaceAll("[^\\w.\\-]", "_") + ".apk");
     }
+
+    private static File part(Context c, Release r) { return new File(file(c, r).getPath() + ".part"); }
 
     private static void deleteDownloads(Context c) {
         File[] old = dir(c).listFiles();

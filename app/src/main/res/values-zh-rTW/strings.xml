@@ -1613,6 +1613,8 @@
     <string name="pd_mu_menu_undo">復原更新</string>
     <string name="pd_set_auto_mods">自動更新模組</string>
     <string name="pd_set_auto_mods_sub">連線 Wi-Fi 時，在開啟應用時進行。3 天內可在模組頁面復原。</string>
+    <string name="pd_set_auto_app">自動下載應用更新</string>
+    <string name="pd_set_auto_app_sub">連線 Wi-Fi 時在背景進行，絕不在你玩遊戲時進行。</string>
     <plurals name="pd_mm_title">
         <item quantity="other">%1$s 個模組已啟用，但不在這台手機上</item>
     </plurals>
@@ -1839,7 +1841,12 @@
     <string name="pd_upd_downloading">正在下載 %1$d / %2$d MB</string>
     <string name="pd_upd_downloading_plain">正在下載</string>
     <string name="pd_upd_install_ready">可以安裝了</string>
-    <string name="pd_upd_install_hint">Android 會請你確認這次更新。</string>
+    <string name="pd_upd_closes">安裝時 Rimverse 會關閉。Android 可能會請你確認。</string>
+    <string name="pd_upd_note">點一下即可安裝。你的殖民地和設定都會保留。</string>
+    <string name="pd_upd_done">Rimverse %1$s 已安裝</string>
+    <string name="pd_upd_done_meta">點一下即可開啟。</string>
+    <string name="pd_upd_channel">新版本</string>
+    <string name="pd_upd_channel_done">更新已安裝</string>
     <string name="pd_upd_failed">更新沒有下載完。請稍後再試。</string>
     <string name="pd_set_updates">檢查更新</string>
     <string name="pd_set_updates_meta">開啟應用程式時，最多每 2 小時一次</string>

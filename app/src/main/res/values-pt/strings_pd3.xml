@@ -329,6 +329,8 @@
     <string name="pd_mu_menu_undo">Desfazer atualização</string>
     <string name="pd_set_auto_mods">Atualizar mods automaticamente</string>
     <string name="pd_set_auto_mods_sub">No Wi-Fi, quando você abre o app. Dá para desfazer na página Mods por 3 dias.</string>
+    <string name="pd_set_auto_app">Baixar atualizações do app automaticamente</string>
+    <string name="pd_set_auto_app_sub">No Wi-Fi, em segundo plano, nunca enquanto você joga.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s está ligado, mas não está neste celular</item>
         <item quantity="other">%1$s mods estão ligados, mas não estão neste celular</item>

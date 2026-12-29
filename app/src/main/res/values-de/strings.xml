@@ -1619,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Update rückgängig machen</string>
     <string name="pd_set_auto_mods">Mods automatisch aktualisieren</string>
     <string name="pd_set_auto_mods_sub">Im WLAN, wenn du die App öffnest. Du kannst es 3 Tage lang auf der Mods-Seite rückgängig machen.</string>
+    <string name="pd_set_auto_app">App-Updates automatisch herunterladen</string>
+    <string name="pd_set_auto_app_sub">Im WLAN, im Hintergrund, nie während du spielst.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s ist an, aber nicht auf diesem Handy</item>
         <item quantity="other">%1$s Mods sind an, aber nicht auf diesem Handy</item>
@@ -1858,7 +1860,12 @@
     <string name="pd_upd_downloading">%1$d von %2$d MB geladen</string>
     <string name="pd_upd_downloading_plain">Wird geladen</string>
     <string name="pd_upd_install_ready">Bereit zur Installation</string>
-    <string name="pd_upd_install_hint">Android bittet dich, das Update zu bestätigen.</string>
+    <string name="pd_upd_closes">Rimverse schließt sich beim Installieren. Vielleicht bittet dich Android um Bestätigung.</string>
+    <string name="pd_upd_note">Tippe zum Installieren. Deine Kolonien und Einstellungen bleiben.</string>
+    <string name="pd_upd_done">Rimverse %1$s ist installiert</string>
+    <string name="pd_upd_done_meta">Tippe zum Öffnen.</string>
+    <string name="pd_upd_channel">Neue Versionen</string>
+    <string name="pd_upd_channel_done">Update installiert</string>
     <string name="pd_upd_failed">Das Update wurde nicht fertig geladen. Versuch es gleich noch einmal.</string>
     <string name="pd_set_updates">Nach Updates suchen</string>
     <string name="pd_set_updates_meta">Beim Öffnen der App, höchstens alle 2 Stunden</string>

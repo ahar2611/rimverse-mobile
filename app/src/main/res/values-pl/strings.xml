@@ -1691,6 +1691,8 @@
     <string name="pd_mu_menu_undo">Cofnij aktualizację</string>
     <string name="pd_set_auto_mods">Aktualizuj mody automatycznie</string>
     <string name="pd_set_auto_mods_sub">Przez Wi-Fi, gdy otwierasz aplikację. Przez 3 dni możesz to cofnąć na stronie Mody.</string>
+    <string name="pd_set_auto_app">Pobieraj aktualizacje aplikacji automatycznie</string>
+    <string name="pd_set_auto_app_sub">Przez Wi-Fi, w tle, nigdy podczas gry.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s jest włączony, ale nie ma go na tym telefonie</item>
         <item quantity="few">%1$s mody są włączone, ale nie ma ich na tym telefonie</item>
@@ -1956,7 +1958,12 @@
     <string name="pd_upd_downloading">Pobieranie %1$d z %2$d MB</string>
     <string name="pd_upd_downloading_plain">Pobieranie</string>
     <string name="pd_upd_install_ready">Gotowe do instalacji</string>
-    <string name="pd_upd_install_hint">Android poprosi cię o potwierdzenie aktualizacji.</string>
+    <string name="pd_upd_closes">Rimverse zamknie się na czas instalacji. Android może poprosić cię o potwierdzenie.</string>
+    <string name="pd_upd_note">Dotknij, aby zainstalować. Twoje kolonie i ustawienia zostają.</string>
+    <string name="pd_upd_done">Rimverse %1$s jest zainstalowany</string>
+    <string name="pd_upd_done_meta">Dotknij, aby otworzyć.</string>
+    <string name="pd_upd_channel">Nowe wersje</string>
+    <string name="pd_upd_channel_done">Aktualizacja zainstalowana</string>
     <string name="pd_upd_failed">Aktualizacja nie pobrała się do końca. Spróbuj ponownie za chwilę.</string>
     <string name="pd_set_updates">Sprawdzaj aktualizacje</string>
     <string name="pd_set_updates_meta">Przy otwarciu aplikacji, najwyżej co 2 godziny</string>

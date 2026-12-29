@@ -65,10 +65,12 @@ public class PremiumActivity extends AppCompatActivity {
 
     static void openPageOnReturn(String target) { pageOnReturn = target; }
 
-    /** The Thrumbo's "Update" news: Home opens the update sheet when it comes back. */
-    private static boolean updateOnReturn;
+    /** The Thrumbo's "Update" news or the notification: Home opens the update sheet when it comes back. */
+    private static boolean updateOnReturn, installOnReturn;
 
-    static void openUpdateOnReturn() { updateOnReturn = true; }
+    static void openUpdateOnReturn() { openUpdateOnReturn(false); }
+
+    static void openUpdateOnReturn(boolean install) { updateOnReturn = true; installOnReturn = install; }
     private static final String STATE_PAGE = "pd_page";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -433,7 +435,7 @@ public class PremiumActivity extends AppCompatActivity {
                 updateAfterGame();
                 if (updateOnReturn) {
                     updateOnReturn = false;
-                    if (updates != null && AppUpdate.known() != null) updates.openSheet();
+                    if (updates != null) updates.fromNote(installOnReturn);
                 }
                 AppShortcuts.publish(getApplicationContext(), m);
                 if (continueOnLoad) {

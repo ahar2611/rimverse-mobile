@@ -273,6 +273,11 @@ final class SettingsPage {
         });
         ar.setOnClickListener(v -> ask.toggle());
         PdUi.addRow(g, ar);
+        MaterialSwitch app = PdUi.toggle(c, AppUpdate.autoSwitch());
+        app.setOnCheckedChangeListener((b, on) -> AppUpdate.setAuto(c, on));
+        LinearLayout apr = PdUi.row(c, c.getString(R.string.pd_set_auto_app), c.getString(R.string.pd_set_auto_app_sub), app);
+        apr.setOnClickListener(v -> app.toggle());
+        PdUi.addRow(g, apr);
         // Workshop mods update themselves (off by default): a mod update can change a running playthrough.
         MaterialSwitch auto = PdUi.toggle(c, ModUpdater.autoUpdate());
         auto.setOnCheckedChangeListener((b, on) -> ModUpdater.setAutoUpdate(on));

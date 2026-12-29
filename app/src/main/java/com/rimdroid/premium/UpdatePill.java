@@ -117,6 +117,7 @@ final class UpdatePill {
         switch (AppUpdate.state()) {
             case AppUpdate.DOWNLOADING: return progressLabel();
             case AppUpdate.READY: return host.getString(R.string.pd_upd_install_ready);
+            case AppUpdate.INSTALLING: return host.getString(R.string.installing);
             default: return host.getString(R.string.pd_update_ready);
         }
     }
@@ -139,12 +140,26 @@ final class UpdatePill {
         int s = AppUpdate.state();
         if (AppUpdate.known() == null) { sheet.dismiss(); return; }
         if (s != shownState) showActions(s);
-        else if (s == AppUpdate.DOWNLOADING) setProgress(true);
+        else if (s == AppUpdate.DOWNLOADING || s == AppUpdate.INSTALLING) setProgress(true);
+    }
+
+    /** A tap on the notification: the new version's sheet, and at {@code go} it is put in at once. */
+    void fromNote(boolean go) {
+        if (appUpdate() == null) return;
+        if (sheet == null) openSheet();
+        if (go && AppUpdate.state() == AppUpdate.READY) install();
+    }
+
+    private void install() {
+        // Android ends the game together with the app.
+        if (com.rimdroid.InstanceShortcuts.isGameRunning(host)) { host.say(host.getString(R.string.update_game_running), Haptics.WARNING); return; }
+        if (!AppUpdate.install(host)) host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR);
     }
 
     void openSheet() {
         AppUpdate.Release r = AppUpdate.known();
         if (r == null) { refresh(home); return; }
+        UpdateNote.cancel(host);
         LinearLayout notes = new LinearLayout(host);
         notes.setOrientation(LinearLayout.VERTICAL);
         notes.setPadding(dp(4), 0, dp(4), 0);
@@ -190,17 +205,15 @@ final class UpdatePill {
     /** The sheet's bottom: Later and Update, the download's bar, or Install. */
     private void showActions(int s) {
         shownState = s;
-        if (s == AppUpdate.DOWNLOADING) {
+        if (s == AppUpdate.DOWNLOADING || s == AppUpdate.INSTALLING) {
             footer.bar();
             setProgress(false);
         } else if (s == AppUpdate.READY) {
             LinearLayout col = new LinearLayout(host);
             col.setOrientation(LinearLayout.VERTICAL);
-            TextView install = PdUi.fitOneLine(UpdateFooter.cream(PdUi.primaryButton(host, host.getString(R.string.pd_install), v -> {
-                if (!AppUpdate.install(host)) host.say(host.getString(R.string.pd_upd_failed), Haptics.ERROR);
-            })));
+            TextView install = PdUi.fitOneLine(UpdateFooter.cream(PdUi.primaryButton(host, host.getString(R.string.pd_install), v -> install())));
             col.addView(install, new LinearLayout.LayoutParams(-1, dp(52)));
-            TextView hint = PdUi.text(host, host.getString(R.string.pd_upd_install_hint), 12.5f, 400, PdUi.MUTED);
+            TextView hint = PdUi.text(host, host.getString(R.string.pd_upd_closes), 12.5f, 400, PdUi.MUTED);
             hint.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
             hl.topMargin = dp(10);
@@ -220,7 +233,10 @@ final class UpdatePill {
     }
 
     private void setProgress(boolean animate) {
-        footer.progress(progressLabel(), AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f, animate);
+        float part = AppUpdate.total() > 0 ? Math.min(1f, AppUpdate.done() / (float) AppUpdate.total()) : 0f;
+        // Installing: once the file is handed over, Android needs some seconds more and says nothing about them.
+        boolean in = AppUpdate.state() == AppUpdate.INSTALLING;
+        footer.progress(in ? host.getString(R.string.installing) : progressLabel(), in ? part * 0.8f : part, animate);
     }
 
     private static void fadeIn(View v) {

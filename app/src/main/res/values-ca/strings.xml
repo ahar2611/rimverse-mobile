@@ -1619,6 +1619,8 @@
     <string name="pd_mu_menu_undo">Desfés l\'actualització</string>
     <string name="pd_set_auto_mods">Actualitza els mods automàticament</string>
     <string name="pd_set_auto_mods_sub">Amb Wi-Fi, quan obres l\'aplicació. Ho pots desfer a la pàgina Mods durant 3 dies.</string>
+    <string name="pd_set_auto_app">Baixa les actualitzacions de l\'aplicació automàticament</string>
+    <string name="pd_set_auto_app_sub">Amb Wi-Fi, en segon pla, mai mentre jugues.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s està activat però no és en aquest telèfon</item>
         <item quantity="other">%1$s mods estan activats però no són en aquest telèfon</item>
@@ -1858,7 +1860,12 @@
     <string name="pd_upd_downloading">Baixant %1$d de %2$d MB</string>
     <string name="pd_upd_downloading_plain">Baixant</string>
     <string name="pd_upd_install_ready">A punt per instal·lar</string>
-    <string name="pd_upd_install_hint">Android et demanarà que confirmis l\'actualització.</string>
+    <string name="pd_upd_closes">Rimverse es tanca mentre s\'instal·la. Potser Android et demanarà que ho confirmis.</string>
+    <string name="pd_upd_note">Toca per instal·lar-lo. Les teves colònies i la configuració es queden.</string>
+    <string name="pd_upd_done">Rimverse %1$s està instal·lat</string>
+    <string name="pd_upd_done_meta">Toca per obrir-lo.</string>
+    <string name="pd_upd_channel">Versions noves</string>
+    <string name="pd_upd_channel_done">Actualització instal·lada</string>
     <string name="pd_upd_failed">L\'actualització no s\'ha acabat de baixar. Torna-ho a provar d\'aquí a un moment.</string>
     <string name="pd_set_updates">Cerca actualitzacions</string>
     <string name="pd_set_updates_meta">En obrir l\'aplicació, com a molt cada 2 hores</string>

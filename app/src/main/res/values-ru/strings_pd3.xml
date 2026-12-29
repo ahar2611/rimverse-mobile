@@ -353,6 +353,8 @@
     <string name="pd_mu_menu_undo">Отменить обновление</string>
     <string name="pd_set_auto_mods">Обновлять моды автоматически</string>
     <string name="pd_set_auto_mods_sub">По Wi-Fi, когда открываешь приложение. Отменить можно на странице Моды в течение 3 дней.</string>
+    <string name="pd_set_auto_app">Скачивать обновления приложения автоматически</string>
+    <string name="pd_set_auto_app_sub">По Wi-Fi, в фоне и никогда во время игры.</string>
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s мод включён, но его нет на этом телефоне</item>
         <item quantity="few">%1$s мода включены, но их нет на этом телефоне</item>

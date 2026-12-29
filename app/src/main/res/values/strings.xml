@@ -654,7 +654,12 @@ In the cloud: %2$s
     <string name="pd_upd_downloading">Downloading %1$d of %2$d MB</string>
     <string name="pd_upd_downloading_plain">Downloading</string>
     <string name="pd_upd_install_ready">Ready to install</string>
-    <string name="pd_upd_install_hint">Android asks you to confirm the update.</string>
+    <string name="pd_upd_closes">Rimverse closes while it installs. Android may ask you to confirm.</string>
+    <string name="pd_upd_note">Tap to install it. Your colonies and settings stay.</string>
+    <string name="pd_upd_done">Rimverse %1$s is installed</string>
+    <string name="pd_upd_done_meta">Tap to open it.</string>
+    <string name="pd_upd_channel">New versions</string>
+    <string name="pd_upd_channel_done">Update installed</string>
     <string name="pd_upd_failed">The update didn\'t finish downloading. Try again in a moment.</string>
     <string name="pd_set_updates">Check for updates</string>
     <string name="pd_set_updates_meta">When you open the app, at most every 2 hours</string>
@@ -1736,6 +1741,8 @@ In the cloud: %2$s
     <string name="pd_mu_menu_undo">Undo update</string>
     <string name="pd_set_auto_mods">Update mods automatically</string>
     <string name="pd_set_auto_mods_sub">On Wi-Fi, when you open the app. You can undo it on the Mods page for 3 days.</string>
+    <string name="pd_set_auto_app">Download app updates automatically</string>
+    <string name="pd_set_auto_app_sub">On Wi-Fi, in the background, never while you play.</string>
     <!-- Mods on in ModsConfig.xml but not on the phone (MissingMods) -->
     <plurals name="pd_mm_title">
         <item quantity="one">%1$s is on but not on this phone</item>
