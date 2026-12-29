@@ -7,8 +7,9 @@ in one piece, all of one kind. .NET takes its heap in steps of 64 KB, marks each
 code at 64 KB steps, so asking alone brings nothing.
 
 DOTNET_BigPages: h = the heap, c = compiled code, hc = both. Without it, or with pages of 16 KB, everything is as before.
-h: the range of the heap asks as a whole and has no marks for core dumps; it is taken and handed back in pieces of 2 MB, but in the
-small steps as before while the app says that the phone runs short (patch 0006).
+h: the range of the heap asks as a whole and has no marks for core dumps; it is taken and handed back in pieces of 2 MB. While the
+app says that the phone runs short (patch 0006), emptied memory goes back in whole pieces of 2 MB only: a 4 GB phone runs short most
+of the time, and holes in big pages would make them small again. With a p (hcp) the heap goes back to 4 KB pages for that time.
 c: the 2 MB blocks for compiled code begin at 2 MB steps, from the far end of the range so that no gaps stay between the others,
 and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in the app.
 
@@ -19,17 +20,18 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
  {
      gc_oh_num oh = gen_to_oh (gen_num);
 -    size_t initial_commit = use_large_pages_p ? size : SEGMENT_INITIAL_COMMIT;
-+    size_t initial_commit = use_large_pages_p ? size : ((g_gcBigPage != 0) && !g_handBackFreed ? min (size, g_gcBigPage) : SEGMENT_INITIAL_COMMIT);
++    size_t initial_commit = use_large_pages_p ? size : max (min (size, (size_t)g_gcBigPage), (size_t)SEGMENT_INITIAL_COMMIT);
      int h_number =
  #ifdef MULTIPLE_HEAPS
          hp->heap_number;
-@@ -12610,6 +12610,14 @@
+@@ -12610,6 +12610,15 @@
  {
      assert (!use_large_pages_p);
      uint8_t* page_start = align_on_page (new_committed);
-+    if ((g_gcBigPage != 0) && !g_handBackFreed)
++    size_t big_page = g_gcBigPage;
++    if (big_page != 0)
 +    {
-+        page_start = (uint8_t*)(((size_t)page_start + g_gcBigPage - 1) & ~(g_gcBigPage - 1));
++        page_start = (uint8_t*)(((size_t)page_start + big_page - 1) & ~(big_page - 1));
 +        if (page_start >= heap_segment_committed (seg))
 +        {
 +            return 0;
@@ -38,14 +40,15 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
      ptrdiff_t size = heap_segment_committed (seg) - page_start;
      if (size > 0)
      {
-@@ -15798,6 +15806,11 @@
+@@ -15798,6 +15807,12 @@
  
      size_t c_size = align_on_page ((size_t)(high_address - heap_segment_committed (seg)));
      c_size = max (c_size, commit_min_th);
-+    if ((g_gcBigPage != 0) && !g_handBackFreed)
++    size_t big_page = g_gcBigPage;
++    if (big_page != 0)
 +    {
 +        uint8_t* committed = heap_segment_committed (seg);
-+        c_size = (size_t)((((size_t)committed + c_size + g_gcBigPage - 1) & ~(g_gcBigPage - 1)) - (size_t)committed);
++        c_size = (((size_t)committed + c_size + big_page - 1) & ~(big_page - 1)) - (size_t)committed;
 +    }
      c_size = min (c_size, (size_t)(heap_segment_reserved (seg) - heap_segment_committed (seg)));
  
@@ -56,13 +59,51 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
  
  extern VOLATILE(int32_t) g_fSuspensionPending;
  extern int g_handBackFreed; // gccommon.cpp
-+extern size_t g_gcBigPage; // gcenv.unix.cpp: 2 MB when the heap lies in big pages, else 0
++extern size_t volatile g_gcBigPage; // gcenv.unix.cpp: 2 MB while the heap lies in big pages, else 0
  extern void GiveBackPages (void* address, size_t size);
  
  ::IGCHandleManager*  CreateGCHandleManager();
+--- a/src/coreclr/gc/gccommon.cpp
++++ b/src/coreclr/gc/gccommon.cpp
+@@ -33,15 +33,35 @@
+ // memory in use. A phone with 4 GB never says that: a quarter of it is always "available", while the game is swapped out.
+ int g_handBackFreed = 0;
+ 
++#ifdef __linux__
++extern void PauseBigPages (bool pause); // gcenv.unix.cpp
++#endif
++
+ extern "C" __attribute__((visibility("default"))) void rimverse_gc_hand_back (int on)
+ {
+     g_handBackFreed = on;
++#ifdef __linux__
++    PauseBigPages (on != 0);
++#endif
+ }
+ 
+ #ifdef __linux__
+ #include <sys/mman.h>
+ void GiveBackPages (void* address, size_t size)
+ {
++    size_t big_page = g_gcBigPage;
++    if (big_page != 0)
++    {
++        // Only whole ones: a hole in a big page breaks it up, and the kernel fills the hole again when it repairs the page.
++        size_t from = ((size_t)address + big_page - 1) & ~(big_page - 1);
++        size_t to = ((size_t)address + size) & ~(big_page - 1);
++        if (to <= from)
++        {
++            return;
++        }
++        address = (void*)from;
++        size = to - from;
++    }
+     madvise (address, size, MADV_DONTNEED);
+ }
+ #else
 --- a/src/coreclr/gc/unix/gcenv.unix.cpp
 +++ b/src/coreclr/gc/unix/gcenv.unix.cpp
-@@ -538,6 +538,37 @@
+@@ -538,6 +538,54 @@
      assert(ret == 0);
  }
  
@@ -72,7 +113,9 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
 +// is marked for core dumps, because a big page needs 2 MB that are all of one kind.
 +static uint8_t* g_bigPagesLow = nullptr;
 +static uint8_t* g_bigPagesHigh = nullptr;
-+size_t g_gcBigPage = 0; // 0 = off; gc.cpp reads it
++size_t volatile g_gcBigPage = 0; // 0 = off; gc.cpp reads it
++static bool g_bigPagesMayPause = false;
++static bool g_bigPagesPaused = false;
 +
 +static bool InBigPages(void* address)
 +{
@@ -90,6 +133,7 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
 +    }
 +    g_bigPagesLow = (uint8_t*)address;
 +    g_bigPagesHigh = (uint8_t*)address + size;
++    g_bigPagesMayPause = strchr(wanted, 'p') != nullptr;
 +    g_gcBigPage = (size_t)2 * 1024 * 1024;
 +    return true;
 +#else
@@ -97,10 +141,24 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
 +#endif
 +}
 +
++// While the phone runs short (patch 0006) the heap can go back to 4 KB pages: DOTNET_BigPages holds a 'p'. The kernel would make
++// the big ones whole again some seconds later and take that memory back, so it is told to leave the range alone until there is room.
++void PauseBigPages(bool pause)
++{
++#if defined(__linux__) && defined(MADV_HUGEPAGE)
++    if (g_bigPagesMayPause && (pause != g_bigPagesPaused))
++    {
++        g_bigPagesPaused = pause;
++        g_gcBigPage = pause ? 0 : (size_t)2 * 1024 * 1024;
++        madvise(g_bigPagesLow, g_bigPagesHigh - g_bigPagesLow, pause ? MADV_NOHUGEPAGE : MADV_HUGEPAGE);
++    }
++#endif
++}
++
  // Reserve virtual memory range.
  // Parameters:
  //  size       - size of the virtual memory range
-@@ -581,7 +612,7 @@
+@@ -581,7 +629,7 @@
          pRetVal = pAlignedRetVal;
  #if defined(MADV_DONTDUMP) && !defined(TARGET_WASM)
          // Do not include reserved uncommitted memory in coredump.
@@ -109,7 +167,7 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
          {
              madvise(pRetVal, size, MADV_DONTDUMP);
          }
-@@ -634,7 +665,7 @@
+@@ -634,7 +682,7 @@
  #endif // !TARGET_WASM
  
  #if defined(MADV_DONTDUMP) && !defined(TARGET_WASM)
@@ -118,14 +176,14 @@ and are taken whole. Only without W^X (DOTNET_EnableWriteXorExecute=0), as in th
      {
          // Include committed memory in coredump. New memory is included by default.
          madvise(address, size, MADV_DODUMP);
-@@ -713,6 +744,12 @@
+@@ -713,6 +761,12 @@
      // longer need these pages. Also, GC depends on re-committed pages to
      // be zeroed-out.
      int mmapFlags = MAP_FIXED | MAP_ANON | MAP_PRIVATE;
 +#if defined(__linux__) && defined(MADV_HUGEPAGE)
 +    if (InBigPages(address))
 +    {
-+        return (mmap(address, size, PROT_NONE, mmapFlags, -1, 0) != MAP_FAILED) && (madvise(address, size, MADV_HUGEPAGE) == 0);
++        return (mmap(address, size, PROT_NONE, mmapFlags, -1, 0) != MAP_FAILED) && (madvise(address, size, g_bigPagesPaused ? MADV_NOHUGEPAGE : MADV_HUGEPAGE) == 0);
 +    }
 +#endif
  #ifdef TARGET_HAIKU
