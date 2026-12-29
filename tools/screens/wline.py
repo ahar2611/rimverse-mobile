@@ -55,6 +55,30 @@ class Line(Mods):
         if slow:
             with open("/tmp/slow", "w") as f: f.write("0")
 
+    def cold(self, n, tag):
+        """n first openings; the whole log of every one that took longer than eight seconds to connect."""
+        times = []
+        for i in range(int(n)):
+            self.stop()
+            self.sh("logcat -c", check=False)
+            self.start(WS, "--es instance RimWorld", wait=0)
+            said, ms = "", None
+            for _ in range(70):
+                time.sleep(1)
+                said = self.sh("logcat -d -v epoch -s RimDroid/WorkshopApi:V RimDroid:V System.out:V System.err:V", check=False)
+                m = re.search(r"connected in (\d+) ms", said)
+                if m:
+                    ms = int(m[1])
+                    break
+            first = re.search(r"^\s*(\d+\.\d+).*dialling", said, re.M)
+            last = re.search(r"^\s*(\d+\.\d+).*connected in", said, re.M)
+            whole = round(float(last[1]) - float(first[1]), 1) if first and last else None
+            times.append(whole)
+            if whole is None or whole > 6:
+                with open(os.path.join(self.a.out, "slow-%s-%d.txt" % (tag, i + 1)), "w", encoding="utf-8") as f:
+                    f.write(said + "\n\n" + self.sh("logcat -d -v epoch", check=False))
+        self.fact("%s: seconds until connected: %s" % (tag, times))
+
     def lost(self, tag):
         self.stop()
         self.sh("logcat -c", check=False)
@@ -134,6 +158,8 @@ class Line(Mods):
             self.fact("== " + step)
             if what == "lost":
                 self.lost(tag)
+            elif what == "cold":
+                self.cold(arg, tag)
             else:
                 self.opens(arg or 3, tag, what == "slow")
 
