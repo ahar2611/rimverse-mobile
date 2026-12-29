@@ -565,7 +565,7 @@ final class SettingsPage {
         LinearLayout g = PdUi.group(c);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
             if (!SteamAccount.isSignedIn(c)) {
-                signInToSteam();
+                host.openSteamSignIn();
                 return;
             }
             String name = SteamAccount.accountName(c);
@@ -618,7 +618,7 @@ final class SettingsPage {
                 SteamPlay.setSwitchedOn(c, on);
                 TextView sub = hr.findViewWithTag("subtitle");
                 if (sub != null) sub.setText(playTimeLine());
-                if (on && SteamPlay.needsSignIn(c)) signInToSteam();
+                if (on && SteamPlay.needsSignIn(c)) host.openSteamSignIn();
             });
             hr.setOnClickListener(v -> hours.toggle());
             PdUi.addRow(g, hr);
@@ -893,7 +893,7 @@ final class SettingsPage {
         PdUi.addRow(g, wr);
         MaterialSwitch votes = PdUi.toggle(c, PhoneVotes.switchedOn());
         votes.setOnCheckedChangeListener((b, on) -> PhoneVotes.setSwitchedOn(on));
-        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
+        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_votes_works_checked), null, votes);
         vr.setOnClickListener(v -> votes.toggle());
         PdUi.addRow(g, vr);
         MaterialSwitch shelf = PdUi.toggle(c, PhoneVotes.shelfOn());
@@ -996,11 +996,6 @@ final class SettingsPage {
             case LauncherPreferences.HUD_FULL: return c.getString(R.string.pd_set_hud_full);
             default: return c.getString(R.string.pd_set_hud_off);
         }
-    }
-
-    /** Sign in only (the game is already here): for saves in step with Steam Cloud, and hours in Steam. */
-    private void signInToSteam() {
-        host.startActivity(new android.content.Intent(host, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
     }
 
     /** What the switch for hours in Steam says below its name: what is missing, or who may see it. */

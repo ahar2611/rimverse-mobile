@@ -85,6 +85,9 @@
     <string name="pd_sync_ask_steam">A Steam Cloud mantém seus jogos salvos iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
     <string name="pd_sync_ask_gog">Os jogos salvos na nuvem da GOG ficam iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
     <string name="pd_sync_ask_yes">Sincronizar</string>
+    <string name="pd_sync_now">Sincronizar agora</string>
+    <string name="pd_sync_running">Sincronizando…</string>
+    <string name="pd_sync_meta">Seus jogos salvos ficam iguais no PC e neste celular. Se um jogo salvo mudou nos dois, o mais antigo vai para Backups.</string>
     <string name="pd_cloud_gog_pulling">Trazendo seus últimos jogos salvos da GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d jogo salvo enviado para a Steam Cloud</item>
@@ -135,6 +138,11 @@
     <string name="pd_mf_order">A ordem dos mods é diferente</string>
     <string name="pd_mf_title">%1$s usava outros mods</string>
     <string name="pd_mf_meta">Corrigir e jogar só muda quais mods estão ligados. Nada é apagado.</string>
+    <string name="pd_mf_meta_get">Corrigir e jogar baixa os mods que faltam, liga os que este save usava e o abre. Nada é apagado.</string>
+    <string name="pd_mf_getting">Baixando os mods que faltam. A colônia abre sozinha quando estiverem prontos.</string>
+    <string name="pd_mf_left_title">Ainda faltam alguns mods</string>
+    <string name="pd_mf_left_meta">Não foi possível pegar: %1$s. Sem eles, o que adicionaram some desta colônia.</string>
+    <string name="pd_mf_play_without">Jogar sem eles</string>
     <string name="pd_mf_missing_h">Faltando · %1$d</string>
     <string name="pd_mf_extra_h">Não estão neste jogo salvo · %1$d</string>
     <string name="pd_mf_order_h">Ordem</string>

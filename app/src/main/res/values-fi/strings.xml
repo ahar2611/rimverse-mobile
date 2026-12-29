@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
     <string name="pd_sync_ask_gog">GOG:n pilvitallennus pitää tallennuksesi samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
     <string name="pd_sync_ask_yes">Synkronoi</string>
+    <string name="pd_sync_now">Synkronoi nyt</string>
+    <string name="pd_sync_running">Synkronoidaan…</string>
+    <string name="pd_sync_meta">Tallennuksesi pysyvät samoina PC:llä ja tässä puhelimessa. Jos tallennus on muuttunut molemmissa, vanhempi siirtyy varmuuskopioihin.</string>
     <string name="pd_cloud_gog_pulling">Haetaan uusimmat tallennuksesi GOG:sta…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d tallennus lähetetty Steam Cloudiin</item>
@@ -681,6 +684,11 @@
     <string name="pd_mf_order">Modien järjestys eroaa</string>
     <string name="pd_mf_title">%1$s käytti muita modeja</string>
     <string name="pd_mf_meta">Korjaa ja pelaa muuttaa vain sitä, mitkä modit ovat päällä. Mitään ei poisteta.</string>
+    <string name="pd_mf_meta_get">Korjaa ja pelaa lataa puuttuvat modit, ottaa käyttöön tämän tallennuksen modit ja avaa sen. Mitään ei poisteta.</string>
+    <string name="pd_mf_getting">Haetaan puuttuvia modeja. Siirtokunta avautuu itsestään, kun ne ovat paikallaan.</string>
+    <string name="pd_mf_left_title">Joitakin modeja puuttuu yhä</string>
+    <string name="pd_mf_left_meta">Ei saatu: %1$s. Ilman niitä siirtokunnasta katoaa se, mitä ne lisäsivät.</string>
+    <string name="pd_mf_play_without">Pelaa ilman niitä</string>
     <string name="pd_mf_missing_h">Puuttuu · %1$d</string>
     <string name="pd_mf_extra_h">Ei tässä tallennuksessa · %1$d</string>
     <string name="pd_mf_order_h">Järjestys</string>
@@ -1090,6 +1098,17 @@
     <string name="pd_w_meta">Kirjaudu tuodaksesi pelisi, laajennuksesi ja tallennuksesi.</string>
     <string name="pd_w_scan_title">Skannaa Steamilla</string>
     <string name="pd_w_scan_meta">Toisen laitteen Steamista</string>
+    <string name="pd_w_scan_how">Avaa Steam-sovellus toisella laitteella, napauta kilpeä ja skannaa tämä koodi.</string>
+    <string name="pd_w_safe">Salasanasi menee suoraan Steamille, eikä sitä koskaan tallenneta.</string>
+    <string name="pd_safe_title">Onko tämä turvallista?</string>
+    <string name="pd_safe_pass_title">Salasanaasi ei koskaan tallenneta</string>
+    <string name="pd_safe_pass">Se menee salattuna suoraan Steamille. Kukaan muu ei saa sitä.</string>
+    <string name="pd_safe_kept_title">Mitä tähän puhelimeen jää</string>
+    <string name="pd_safe_kept">Steam-tilisi nimi ja Steamin kirjautumistunniste. Tunniste on salattu. Uloskirjautuminen poistaa molemmat.</string>
+    <string name="pd_safe_code_title">Kuka tahansa voi tarkistaa sen</string>
+    <string name="pd_safe_code">Tämän kirjautumisen lähdekoodi on julkinen GitHubissa.</string>
+    <string name="pd_safe_scan">Tämän version virustarkistus</string>
+    <string name="pd_safe_source">Lähdekoodi</string>
     <string name="pd_w_continue">Jatka Steamilla</string>
     <string name="pd_w_other">Muita kirjautumistapoja</string>
     <string name="pd_w_account">Steam-tilin nimi</string>
@@ -1194,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tuhansia pelaajien tekemiä modeja. Valitse mieleisesi, niin ne lisätään peliisi, kytketään päälle ja järjestetään.</string>
     <string name="pd_s_browse">Selaa Workshopia</string>
-    <string name="pd_s_no_browser">Ei selainta Steamin avaamiseen</string>
+    <string name="pd_s_no_browser">Tässä puhelimessa ei ole selainta</string>
     <string name="pd_back">Takaisin</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">SELAA</string>
@@ -1256,7 +1275,6 @@
     <string name="pd_wb_phone_any">Mikä tahansa</string>
     <string name="pd_wb_phone_works">Toimii puhelimissa</string>
     <string name="pd_wb_phone_untested">Ei vielä testattu</string>
-    <string name="pd_wb_phone_no_broken">Piilota rikkinäiset</string>
     <string name="pd_wb_hide_mine">Piilota modit, jotka minulla on</string>
     <string name="pd_wb_reset">Palauta</string>
     <string name="pd_wb_apply">Näytä tulokset</string>
@@ -1460,7 +1478,6 @@
     <string name="pd_crash_sent">Kaatuminen lähetetty. Kiitos!</string>
     <string name="pd_page_broke">Tätä sivua ei voitu avata</string>
     <string name="pd_page_broke_meta">Muu sovellus toimii yhä.</string>
-    <string name="pd_set_phone_votes">Puhelinäänet modeista</string>
     <string name="pd_set_app_shortcuts">Sovelluskuvakkeen pikakuvakkeet</string>
     <string name="pd_sc_continue">Jatka</string>
     <string name="pd_sc_continue_long">Jatka: %1$s</string>
@@ -1483,11 +1500,12 @@
         <item quantity="one">%1$d modi lisätty ja kytketty päälle</item>
         <item quantity="other">%1$d modia lisätty ja kytketty päälle</item>
     </plurals>
-    <string name="pd_votes_works">Toimii puhelimessa · %1$d</string>
     <string name="pd_votes_works_checked">Toimii puhelimessa</string>
     <string name="pd_votes_updated_since">Päivitetty testauksen jälkeen</string>
-    <string name="pd_votes_slow">Hidas puhelimessa</string>
-    <string name="pd_votes_broken">Rikki puhelimessa</string>
+    <string name="pd_lw_tell">Näyttää väärältä puhelimessani</string>
+    <string name="pd_lw_back">Kumoa: näyttää väärältä</string>
+    <string name="pd_lw_thanks">Kiitos! Tarkistamme tämän modin.</string>
+    <string name="pd_lw_taken_back">Peruttu.</string>
     <string name="pd_rp_title">Ilmoita ongelmasta</string>
     <string name="pd_rp_what">Mitä tapahtui?</string>
     <string name="pd_rp_steps">Miten saamme sen toistumaan? (valinnainen)</string>

@@ -54,6 +54,8 @@ import java.util.Map;
  * runs it for every language. open hands every extra on to the screen it opens. press taps what shows the text
  * of that name, whatever the language, or has it as its description; scroll moves an open sheet if there is one.
  * --es ask STEAM (or GOG) shows the question about save sync, which only a real sign-in brings up.
+ * --es ask CODE shows the step that asks for Steam's Guard code, APPROVE the one that waits for a yes in the Steam app.
+ * --es ask SIGNED goes on as after a sign-in with a password on mobile data, with an account that doesn't exist.
  * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
  */
 public final class TextFitAudit {
@@ -111,7 +113,13 @@ public final class TextFitAudit {
         h.postDelayed(() -> {
             Activity now = top.get();
             if (now == null) return;
-            if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
+            // As if Steam had asked for its Guard code, or for a yes in its app: those steps can be looked at without an account.
+            if ("CODE".equals(ask) || "APPROVE".equals(ask)) {
+                PremiumSetup.get().requestSteamGuardCode(false, null);
+                if ("APPROVE".equals(ask)) PremiumSetup.get().submitCode("");
+            }
+            else if ("SIGNED".equals(ask)) PremiumSetup.get().asIfSignedIn(app);
+            else if (ask != null) SaveSyncAsk.show(now, SaveSyncAsk.Cloud.valueOf(ask), null);
             if (press != null && !press(now, press)) Log.w(TAG, "nothing to press for " + press);
             if (start != null) {
                 if (picture != null) picture.drop();
@@ -266,7 +274,7 @@ public final class TextFitAudit {
         int boxH = t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom();
         String s = hint.toString().replace('\n', ' ');
         if (t.isHorizontallyScrollable()) {
-            float w = t.getPaint().measureText(s);
+            float w = Layout.getDesiredWidth(hint, t.getPaint());   // with a size of its own, if it has one
             if (w > boxW + px) found.add("HINT  " + where + " " + id + " \"" + s + "\" one line "
                     + px((int) w, px) + "dp in " + px(boxW, px) + "dp");
             return;

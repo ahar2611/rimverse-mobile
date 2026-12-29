@@ -284,8 +284,15 @@ final class PdUi {
     static TextView badge(Context c, CharSequence s, int color) {
         TextView t = text(c, s, 11, 600, color);
         t.setPadding(dp(c, 9), dp(c, 4), dp(c, 9), dp(c, 4));
-        t.setBackground(rounded((color & 0x00FFFFFF) | 0x26000000, 0, c, 100));
+        badge(t, s, color);
         return t;
+    }
+
+    /** A label that already stands says something else. */
+    static void badge(TextView t, CharSequence s, int color) {
+        t.setText(s);
+        t.setTextColor(color);
+        t.setBackground(rounded((color & 0x00FFFFFF) | 0x26000000, 0, t.getContext(), 100));
     }
 
     /** Page title with an optional small count beside it. */

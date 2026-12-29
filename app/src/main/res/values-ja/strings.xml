@@ -630,6 +630,9 @@
     <string name="pd_sync_ask_steam">Steam クラウドが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
     <string name="pd_sync_ask_gog">GOG のクラウドセーブが、PC とこのスマホのセーブを同じ状態に保ちます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
     <string name="pd_sync_ask_yes">同期する</string>
+    <string name="pd_sync_now">今すぐ同期</string>
+    <string name="pd_sync_running">同期中…</string>
+    <string name="pd_sync_meta">PC とこのスマホのセーブが同じ状態に保たれます。同じセーブが両方で変わっていたら、古いほうはバックアップに入ります。</string>
     <string name="pd_cloud_gog_pulling">GOG から最新のセーブを取得中…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">%d 件のセーブを Steam クラウドに送信しました</item>
@@ -672,6 +675,11 @@
     <string name="pd_mf_order">Mod の順番が違います</string>
     <string name="pd_mf_title">%1$s は別の Mod を使っていました</string>
     <string name="pd_mf_meta">「直してプレイ」はオンにする Mod を変えるだけです。何も削除しません。</string>
+    <string name="pd_mf_meta_get">「直してプレイ」は足りない Mod をダウンロードし、このセーブで使っていた Mod をオンにして開きます。何も削除しません。</string>
+    <string name="pd_mf_getting">足りない Mod をダウンロードしています。終わるとコロニーが自動で開きます。</string>
+    <string name="pd_mf_left_title">まだ足りない Mod があります</string>
+    <string name="pd_mf_left_meta">入手できませんでした: %1$s。このまま遊ぶと、これらの Mod が追加したものはコロニーから消えます。</string>
+    <string name="pd_mf_play_without">なしでプレイ</string>
     <string name="pd_mf_missing_h">不足 · %1$d</string>
     <string name="pd_mf_extra_h">このセーブにはない · %1$d</string>
     <string name="pd_mf_order_h">順番</string>
@@ -1066,6 +1074,17 @@
     <string name="pd_w_meta">サインインして、ゲーム、拡張版、セーブを持ってきましょう。</string>
     <string name="pd_w_scan_title">Steam でスキャン</string>
     <string name="pd_w_scan_meta">別の端末の Steam アプリから</string>
+    <string name="pd_w_scan_how">別の端末で Steam アプリを開き、盾のマークをタップして、このコードをスキャンしてください。</string>
+    <string name="pd_w_safe">パスワードは Steam に直接送られ、保存されることはありません。</string>
+    <string name="pd_safe_title">安全ですか?</string>
+    <string name="pd_safe_pass_title">パスワードは保存されません</string>
+    <string name="pd_safe_pass">暗号化して Steam に直接送ります。ほかの誰にも渡りません。</string>
+    <string name="pd_safe_kept_title">この端末に残るもの</string>
+    <string name="pd_safe_kept">Steam アカウント名と、Steam のサインイン用トークンです。トークンは暗号化されています。サインアウトすると両方とも削除されます。</string>
+    <string name="pd_safe_code_title">誰でも確認できます</string>
+    <string name="pd_safe_code">このサインインのソースコードは GitHub で公開されています。</string>
+    <string name="pd_safe_scan">このバージョンのウイルススキャン</string>
+    <string name="pd_safe_source">ソースコード</string>
     <string name="pd_w_continue">Steam で続ける</string>
     <string name="pd_w_other">その他のサインイン方法</string>
     <string name="pd_w_account">Steam アカウント名</string>
@@ -1170,7 +1189,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">プレイヤーが作った数千の Mod。好きなものを選ぶと、ゲームに追加され、オンになり、並べ替えられます。</string>
     <string name="pd_s_browse">Workshop を探す</string>
-    <string name="pd_s_no_browser">Steam を開くブラウザーがありません</string>
+    <string name="pd_s_no_browser">このスマホにはブラウザーがありません</string>
     <string name="pd_back">戻る</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">探す</string>
@@ -1232,7 +1251,6 @@
     <string name="pd_wb_phone_any">すべて</string>
     <string name="pd_wb_phone_works">スマホで動く</string>
     <string name="pd_wb_phone_untested">未テスト</string>
-    <string name="pd_wb_phone_no_broken">動かないものを隠す</string>
     <string name="pd_wb_hide_mine">持っている Mod を隠す</string>
     <string name="pd_wb_reset">リセット</string>
     <string name="pd_wb_apply">結果を表示</string>
@@ -1433,7 +1451,6 @@
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
     <string name="pd_page_broke">このページを開けませんでした</string>
     <string name="pd_page_broke_meta">アプリのほかの部分は使えます。</string>
-    <string name="pd_set_phone_votes">Mod のスマホ評価</string>
     <string name="pd_set_app_shortcuts">アプリアイコンのショートカット</string>
     <string name="pd_sc_continue">続ける</string>
     <string name="pd_sc_continue_long">%1$s を続ける</string>
@@ -1455,11 +1472,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">%1$d 個の Mod を追加してオンにしました</item>
     </plurals>
-    <string name="pd_votes_works">スマホで動く · %1$d</string>
     <string name="pd_votes_works_checked">スマホで動く</string>
     <string name="pd_votes_updated_since">テスト後に更新あり</string>
-    <string name="pd_votes_slow">スマホでは重い</string>
-    <string name="pd_votes_broken">スマホでは動かない</string>
+    <string name="pd_lw_tell">自分のスマホで表示がおかしい</string>
+    <string name="pd_lw_back">元に戻す:表示がおかしい</string>
+    <string name="pd_lw_thanks">ありがとう!この Mod を確認します。</string>
+    <string name="pd_lw_taken_back">取り消しました。</string>
     <string name="pd_rp_title">問題を報告</string>
     <string name="pd_rp_what">何が起きましたか?</string>
     <string name="pd_rp_steps">どうすると起きますか?(任意)</string>

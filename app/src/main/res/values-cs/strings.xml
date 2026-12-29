@@ -633,6 +633,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud udržuje uložené hry stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
     <string name="pd_sync_ask_gog">Cloudové ukládání GOG udržuje uložené hry stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
     <string name="pd_sync_ask_yes">Synchronizovat</string>
+    <string name="pd_sync_now">Synchronizovat teď</string>
+    <string name="pd_sync_running">Synchronizuje se…</string>
+    <string name="pd_sync_meta">Uložené hry zůstávají stejné na PC i v tomto telefonu. Pokud se uložená hra změnila na obou, starší půjde do Záloh.</string>
     <string name="pd_cloud_gog_pulling">Stahujeme tvoje nejnovější uložené hry z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d uložená hra odeslána do Steam Cloud</item>
@@ -699,6 +702,11 @@
     <string name="pd_mf_order">Pořadí módů se liší</string>
     <string name="pd_mf_title">V %1$s byly jiné módy</string>
     <string name="pd_mf_meta">Opravit a hrát mění jen to, které módy jsou zapnuté. Nic se nemaže.</string>
+    <string name="pd_mf_meta_get">Opravit a hrát stáhne chybějící módy, zapne ty, které tato uložená hra používala, a otevře ji. Nic se nemaže.</string>
+    <string name="pd_mf_getting">Stahují se chybějící módy. Jakmile budou ve hře, kolonie se otevře sama.</string>
+    <string name="pd_mf_left_title">Některé módy pořád chybí</string>
+    <string name="pd_mf_left_meta">Nešlo získat: %1$s. Bez nich z této kolonie zmizí věci, které přidaly.</string>
+    <string name="pd_mf_play_without">Hrát bez nich</string>
     <string name="pd_mf_missing_h">Chybí · %1$d</string>
     <string name="pd_mf_extra_h">Nejsou v této uložené hře · %1$d</string>
     <string name="pd_mf_order_h">Pořadí</string>
@@ -1138,6 +1146,17 @@
     <string name="pd_w_meta">Přihlas se a přenes si hru, rozšíření a uložené hry.</string>
     <string name="pd_w_scan_title">Naskenovat se Steamem</string>
     <string name="pd_w_scan_meta">Z aplikace Steam na jiném zařízení</string>
+    <string name="pd_w_scan_how">Na jiném zařízení otevři aplikaci Steam, klepni na štít a naskenuj tenhle kód.</string>
+    <string name="pd_w_safe">Tvoje heslo jde přímo na Steam a nikdy se neukládá.</string>
+    <string name="pd_safe_title">Je to bezpečné?</string>
+    <string name="pd_safe_pass_title">Tvoje heslo se nikdy neukládá</string>
+    <string name="pd_safe_pass">Jde přímo na Steam, zašifrované. Nikdo jiný ho nedostane.</string>
+    <string name="pd_safe_kept_title">Co zůstává v tomhle telefonu</string>
+    <string name="pd_safe_kept">Název tvého účtu Steam a přihlašovací token od Steamu. Token je zašifrovaný. Odhlášení smaže obojí.</string>
+    <string name="pd_safe_code_title">Ověřit si to může každý</string>
+    <string name="pd_safe_code">Zdrojový kód tohoto přihlášení je veřejný na GitHubu.</string>
+    <string name="pd_safe_scan">Antivirová kontrola této verze</string>
+    <string name="pd_safe_source">Zdrojový kód</string>
     <string name="pd_w_continue">Pokračovat přes Steam</string>
     <string name="pd_w_other">Jiné způsoby přihlášení</string>
     <string name="pd_w_account">Název účtu Steam</string>
@@ -1242,7 +1261,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tisíce módů od hráčů. Vyber ty, které se ti líbí, a přidají se do tvé hry, zapnuté a seřazené.</string>
     <string name="pd_s_browse">Procházet Workshop</string>
-    <string name="pd_s_no_browser">Není prohlížeč, kterým otevřít Steam</string>
+    <string name="pd_s_no_browser">V tomto telefonu není prohlížeč</string>
     <string name="pd_back">Zpět</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">PROCHÁZET</string>
@@ -1304,7 +1323,6 @@
     <string name="pd_wb_phone_any">Libovolné</string>
     <string name="pd_wb_phone_works">Funguje na telefonech</string>
     <string name="pd_wb_phone_untested">Zatím netestováno</string>
-    <string name="pd_wb_phone_no_broken">Skrýt nefunkční</string>
     <string name="pd_wb_hide_mine">Skrýt módy, které mám</string>
     <string name="pd_wb_reset">Obnovit</string>
     <string name="pd_wb_apply">Zobrazit výsledky</string>
@@ -1514,7 +1532,6 @@
     <string name="pd_crash_sent">Pád odeslán. Díky!</string>
     <string name="pd_page_broke">Tuto stránku se nepodařilo otevřít</string>
     <string name="pd_page_broke_meta">Zbytek aplikace funguje dál.</string>
-    <string name="pd_set_phone_votes">Hlasy telefonů u módů</string>
     <string name="pd_set_app_shortcuts">Zkratky ikony aplikace</string>
     <string name="pd_sc_continue">Pokračovat</string>
     <string name="pd_sc_continue_long">Pokračovat v %1$s</string>
@@ -1539,11 +1556,12 @@
         <item quantity="many">%1$d módu přidáno a zapnuto</item>
         <item quantity="other">%1$d módů přidáno a zapnuto</item>
     </plurals>
-    <string name="pd_votes_works">Funguje na telefonu · %1$d</string>
     <string name="pd_votes_works_checked">Funguje na telefonu</string>
     <string name="pd_votes_updated_since">Aktualizováno od testu</string>
-    <string name="pd_votes_slow">Na telefonu pomalé</string>
-    <string name="pd_votes_broken">Na telefonu nefunguje</string>
+    <string name="pd_lw_tell">Na mém telefonu vypadá špatně</string>
+    <string name="pd_lw_back">Zpět: vypadá špatně</string>
+    <string name="pd_lw_thanks">Díky! Na tento mód se podíváme.</string>
+    <string name="pd_lw_taken_back">Vzato zpět.</string>
     <string name="pd_rp_title">Nahlásit problém</string>
     <string name="pd_rp_what">Co se stalo?</string>
     <string name="pd_rp_steps">Jak to vyvolat? (nepovinné)</string>

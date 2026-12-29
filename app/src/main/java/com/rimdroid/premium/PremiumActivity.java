@@ -268,6 +268,7 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         started = false;
+        if (morph != null) morph.rest();
         ui.removeCallbacks(lift);
         ui.removeCallbacks(liftAnyway);
         ui.postDelayed(letGo, LET_GO_MS);
@@ -320,6 +321,7 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onDestroy() {
         ui.removeCallbacks(letGo);
         if (updates != null) updates.onDestroy();
+        if (isChangingConfigurations()) ModFixSheet.turned(this);
         super.onDestroy();
     }
 
@@ -398,6 +400,7 @@ public class PremiumActivity extends AppCompatActivity {
         ModNotes.refreshInBackground(this);
         SetupReport.flush(this);
         WordOutbox.flush(this);
+        LooksWrong.flush(this);
         PhoneClasses.refreshInBackground(this);   // X8: the phone class list from rimverse.app
         HarmonyUpdate.checkInBackground(this, BundledMobileUiMod.bundledHarmonyVersion(this));
         MobileUiUpdate.checkInBackground(this);   // Mobile UI mod updates between launcher releases
@@ -829,6 +832,13 @@ public class PremiumActivity extends AppCompatActivity {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), r -> {
                 Runnable then = afterGog;
                 afterGog = null;
+                if (r.getResultCode() == GogActivity.NO_GAME) {
+                    new Sheet(this, getString(R.string.pd_gog_none_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
+                            .message(getString(R.string.pd_gog_none_meta))
+                            .cancelLabel(getString(R.string.pd_crash_not_now))
+                            .confirm(getString(R.string.pd_gog_other_account), false, () -> openGogSignIn(then))
+                            .show();
+                }
                 if (r.getResultCode() != RESULT_OK) return;
                 say(getString(R.string.gog_login_ok), Haptics.SUCCESS);
                 showPage(page);
@@ -838,12 +848,15 @@ public class PremiumActivity extends AppCompatActivity {
                 }, "rd-gog-newest").start();
             });
 
+    /** Sign in only (the game is already here): for saves in step with Steam Cloud, and hours in Steam. */
+    void openSteamSignIn() { startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_SIGN_IN, true)); }
+
     void openGogSignIn() { openGogSignIn(null); }
 
     /** {@code then} goes on once they are signed in. */
     void openGogSignIn(Runnable then) {
         afterGog = then;
-        gogPage.launch(new Intent(this, GogActivity.class));
+        gogPage.launch(new Intent(this, GogActivity.class).putExtra(GogActivity.EXTRA_LOOK, true));
     }
 
     /** Settings > Report a problem: the short form that posts to the Rimverse Discord (D1). */
@@ -1385,7 +1398,13 @@ public class PremiumActivity extends AppCompatActivity {
         play(loadSave, noExtraMods ? CrashWatch.Run.CORE_ONLY : CrashWatch.Run.OWN);
     }
 
-    void play(String loadSave, CrashWatch.Run run) {
+    void play(String loadSave, CrashWatch.Run run) { play(loadSave, run, null); }
+
+    /**
+     * {@code without}: the player has just sorted out this save's mods here and plays without these (none: all are
+     * there), so the game doesn't ask about them again. Null: nothing was sorted out.
+     */
+    void play(String loadSave, CrashWatch.Run run, java.util.Set<String> without) {
         boolean search = run == CrashWatch.Run.SEARCH;
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
@@ -1424,6 +1443,9 @@ public class PremiumActivity extends AppCompatActivity {
         morph = PlayMorph.start(this, cloud);
         long tapped = android.os.SystemClock.uptimeMillis();
         android.content.Context app = getApplicationContext();
+        // The player sorted out this save's mods: true for the version the cloud brings too? Known once it is in.
+        boolean modsLater = cloud && without != null && run == CrashWatch.Run.OWN;
+        java.util.concurrent.CountDownLatch listWritten = new java.util.concurrent.CountDownLatch(1);
         Thread pull = null;
         if (cloud) {
             // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
@@ -1439,6 +1461,10 @@ public class PremiumActivity extends AppCompatActivity {
                 try {
                     CloudSync.Result r = CloudSync.pull(app, gi, turn, 15_000, 85_000);
                     if (r.rejected || r.gogRejected) ui.post(() -> say(getString(r.rejected ? R.string.pd_cloud_rejected : R.string.pd_cloud_gog_rejected), Haptics.WARNING));
+                    if (modsLater && listWritten.await(20, java.util.concurrent.TimeUnit.SECONDS)
+                            && SaveMods.settled(gameDir, SaveFiles.named(gi, loadSave), without)) SavesGate.modsSettled(app, gate);
+                } catch (InterruptedException e) {
+                    android.util.Log.w("RimDroid", "waiting for the mod list: " + e);
                 } finally {
                     SavesGate.close(app, gate);
                 }
@@ -1451,12 +1477,13 @@ public class PremiumActivity extends AppCompatActivity {
             CrashWatch.restoreMods(gi);   // a run without extra mods lasts one run only
             CrashWatch.lightOver(app, gi);
             // A test game that a mod breaks says nothing about a new Mobile UI.
-            if (!search) MobileUiUpdate.beforeStart(app);
+            if (!search) MobileUiUpdate.beforeStart(app, ReportSender.playerLog(gi));
             StrayMods.bringHome(gameDir, () -> CommunityRules.load(app));   // before the next line: a Harmony may be among them
             BundledMobileUiMod.sync(app, gameDir);
             if (search) FindMod.starting(gi);
             else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);
             CrashWatch.starting(gi, run);
+            listWritten.countDown();
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
             if (!search) new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
@@ -1470,12 +1497,20 @@ public class PremiumActivity extends AppCompatActivity {
             }, "rd-save-before-mods").start();
             Intent game = DotnetEngine.launchIntent(this, gi);
             if (loadSave != null) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_SAVE, loadSave);
+            HomeModel shown = search ? null : model;
+            // A colony picked on Colonies is named itself, not the newest one Home shows.
+            boolean other = shown != null && loadSave != null && !loadSave.equals(shown.saveName);
+            SaveFiles.Save picked = other || without != null ? SaveFiles.named(gi, loadSave) : null;
+            // Looked at last, after everything above that writes the mod list: any other mod missing, and the game asks.
+            // With cloud saves the thread that brings them looks: a newer version of this save, with other mods, can come in.
+            if (modsLater) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_LATER, true);
+            else if (without != null && run == CrashWatch.Run.OWN && SaveMods.settled(gameDir, picked, without))
+                game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_OK, true);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
             if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);
             if (search) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SEARCH, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
-            HomeModel shown = search ? null : model;
-            SeamlessStart.prepare(app, game, shown);
+            SeamlessStart.prepare(app, game, shown, other ? picked : null);
             if (search) FindMod.cover(this, game);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
             // The pill takes its place (260 ms), then the game takes over.

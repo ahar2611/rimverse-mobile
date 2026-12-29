@@ -94,14 +94,33 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
 
     /** With a password: Steam asks for approval in the Steam app (or a code), then keeps a session. */
     public void startWithPassword(Context context, String user, String password) {
-        signInOnly = false;
+        signInOnly = gameAfter = false;
         start(context, new SteamDownloadSpike(user, password, 0L, false, SteamDownloadSpike.Version.V1_7, this)
                 .persistentSession(true), Phase.SIGNING_IN);
     }
 
+    /** On mobile data: signs in, and the page asks before it starts the download ({@link #startWithSession}). */
+    public void startSignInFirst(Context context, String user, String password) {
+        signInOnly = gameAfter = true;
+        start(context, new SteamDownloadSpike(user, password, 0L, false, SteamDownloadSpike.Version.V1_7, this)
+                .persistentSession(true).signInOnly(true), Phase.SIGNING_IN);
+    }
+
+    /** Screen checks: as if the sign-in on mobile data had just gone through, with an account that doesn't exist. */
+    void asIfSignedIn(Context c) {
+        app = c;
+        signInOnly = gameAfter = true;
+        onSignedIn("lanney-test", "made-up");
+        onDone("Signed in.");
+    }
+
+    /** DONE means signed in, and the game is still to come. */
+    public boolean gameAfter() { return gameAfter; }
+    private volatile boolean gameAfter;
+
     /** With the stored session: no sign-in step at all. */
     public void startWithSession(Context context, SteamAccount account) {
-        signInOnly = false;
+        signInOnly = gameAfter = false;
         start(context, new SteamDownloadSpike(null, null, 0L, false, SteamDownloadSpike.Version.V1_7, this)
                 .withSession(account.accountName, account.refreshToken), Phase.DOWNLOADING);
     }
@@ -109,6 +128,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     /** A game is already here: sign in to keep a session (Steam Cloud sync), download nothing. */
     public void startSignInOnly(Context context, String user, String password) {
         signInOnly = true;
+        gameAfter = false;
         start(context, new SteamDownloadSpike(user, password, 0L, false, SteamDownloadSpike.Version.V1_7, this)
                 .persistentSession(true).signInOnly(true), Phase.SIGNING_IN);
     }
@@ -157,7 +177,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
         active = dl.directInstall(true).knownGoodBuild(true);
         // The game alone is about 1 GB: say there's no room now, not when the phone fills up halfway.
         // (A half-finished download already holds part of it: that one is let through.)
-        if (!signInOnly) {
+        if (!signInOnly || gameAfter) {
             File home = home();
             File partial = new File(home, "game_download");
             String[] started = partial.list();
@@ -186,7 +206,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     public synchronized void startWithGog(Context context) {
         if (isRunning()) return;
         begin(context, SetupReport.GOG);
-        signInOnly = false;
+        signInOnly = gameAfter = false;
         set(Phase.DOWNLOADING);
         keepAlive(R.string.pd_dl_game);
         Context a = app;
@@ -235,7 +255,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     public synchronized void startFromFile(Context context, android.net.Uri uri) {
         if (isRunning() || uri == null) return;
         begin(context, SetupReport.COPY);
-        signInOnly = false;
+        signInOnly = gameAfter = false;
         set(Phase.DOWNLOADING);
         keepAlive(R.string.pd_dl_game);
         Context a = app;
@@ -513,7 +533,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     /** The setup's steps, only when the player shares them (off by default). */
     private void shareStep(Phase p) {
         Context c = app;
-        if (c == null || signInOnly) return;
+        if (c == null || signInOnly && (!gameAfter || p == Phase.DONE)) return;
         switch (p) {
             case SIGNING_IN: SetupReport.enter(c, source, "signin"); break;
             case APPROVE: SetupReport.enter(c, source, "approve"); break;

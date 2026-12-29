@@ -112,6 +112,7 @@ public final class SteamAccount {
 
     public static synchronized void signOut(Context context) {
         prefs(context).edit().clear().apply();
+        ExpansionDownload.forget(context);
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);

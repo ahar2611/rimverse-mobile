@@ -660,6 +660,9 @@
     <string name="pd_sync_ask_steam">Steam 雲會讓電腦和這支手機上的存檔保持一致。如果同一個存檔在兩邊都有改動，較舊的會放進備份。</string>
     <string name="pd_sync_ask_gog">GOG 雲端存檔會讓電腦和這支手機上的存檔保持一致。如果同一個存檔在兩邊都有改動，較舊的會放進備份。</string>
     <string name="pd_sync_ask_yes">同步存檔</string>
+    <string name="pd_sync_now">立即同步</string>
+    <string name="pd_sync_running">正在同步…</string>
+    <string name="pd_sync_meta">電腦和這支手機上的存檔會保持一致。如果同一個存檔在兩邊都有改動，較舊的會放進備份。</string>
     <string name="pd_cloud_gog_pulling">正在從 GOG 取得最新存檔…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="other">已將 %d 個存檔上傳到 Steam 雲</item>
@@ -702,6 +705,11 @@
     <string name="pd_mf_order">模組順序不同</string>
     <string name="pd_mf_title">%1$s 用的是其他模組</string>
     <string name="pd_mf_meta">「修復並遊玩」只會改變哪些模組開啟，不會刪除任何東西。</string>
+    <string name="pd_mf_meta_get">「修復並遊玩」會下載缺少的模組，開啟這個存檔用過的模組，然後打開存檔。不會刪除任何東西。</string>
+    <string name="pd_mf_getting">正在下載缺少的模組。裝好後殖民地會自動打開。</string>
+    <string name="pd_mf_left_title">仍缺少一些模組</string>
+    <string name="pd_mf_left_meta">無法取得：%1$s。沒有它們，它們加入的內容會從這個殖民地消失。</string>
+    <string name="pd_mf_play_without">不用它們繼續玩</string>
     <string name="pd_mf_missing_h">缺少 · %1$d</string>
     <string name="pd_mf_extra_h">不在此存檔中 · %1$d</string>
     <string name="pd_mf_order_h">順序</string>
@@ -1096,6 +1104,17 @@
     <string name="pd_w_meta">登入以帶來你的遊戲、擴充包和存檔。</string>
     <string name="pd_w_scan_title">用 Steam 掃碼</string>
     <string name="pd_w_scan_meta">使用另一台裝置上的 Steam 應用</string>
+    <string name="pd_w_scan_how">在另一台裝置上開啟 Steam 應用，點按盾牌圖示，然後掃描此二維碼。</string>
+    <string name="pd_w_safe">你的密碼會直接傳送給 Steam，絕不會被儲存。</string>
+    <string name="pd_safe_title">這安全嗎？</string>
+    <string name="pd_safe_pass_title">你的密碼絕不會被儲存</string>
+    <string name="pd_safe_pass">密碼加密後直接傳送給 Steam，其他人都拿不到。</string>
+    <string name="pd_safe_kept_title">留在這支手機上的內容</string>
+    <string name="pd_safe_kept">你的 Steam 帳號名稱和 Steam 的登入權杖。權杖已加密。登出會將兩者都刪除。</string>
+    <string name="pd_safe_code_title">任何人都可以查證</string>
+    <string name="pd_safe_code">此登入功能的原始碼在 GitHub 上公開。</string>
+    <string name="pd_safe_scan">此版本的病毒掃描結果</string>
+    <string name="pd_safe_source">原始碼</string>
     <string name="pd_w_continue">透過 Steam 繼續</string>
     <string name="pd_w_other">其他登入方式</string>
     <string name="pd_w_account">Steam 帳號名稱</string>
@@ -1200,7 +1219,7 @@
     <string name="pd_s_workshop">Steam 工作坊</string>
     <string name="pd_s_workshop_meta">玩家制作的上千個模組。挑你喜歡的，它們會加入遊戲，自動開啟並排好順序。</string>
     <string name="pd_s_browse">瀏覽工作坊</string>
-    <string name="pd_s_no_browser">沒有可開啟 Steam 的瀏覽器</string>
+    <string name="pd_s_no_browser">這台手機上沒有瀏覽器</string>
     <string name="pd_back">返回</string>
     <string name="pd_wb_title">工作坊</string>
     <string name="pd_wb_browse">瀏覽</string>
@@ -1262,7 +1281,6 @@
     <string name="pd_wb_phone_any">不限</string>
     <string name="pd_wb_phone_works">手機可用</string>
     <string name="pd_wb_phone_untested">尚未測試</string>
-    <string name="pd_wb_phone_no_broken">隱藏不可用的</string>
     <string name="pd_wb_hide_mine">隱藏我已有的模組</string>
     <string name="pd_wb_reset">重置</string>
     <string name="pd_wb_apply">檢視結果</string>
@@ -1463,7 +1481,6 @@
     <string name="pd_crash_sent">已傳送。謝謝！</string>
     <string name="pd_page_broke">無法開啟此頁面</string>
     <string name="pd_page_broke_meta">應用程式的其他部分仍可使用。</string>
-    <string name="pd_set_phone_votes">模組的手機投票</string>
     <string name="pd_set_app_shortcuts">應用圖示快捷方式</string>
     <string name="pd_sc_continue">繼續</string>
     <string name="pd_sc_continue_long">繼續 %1$s</string>
@@ -1485,11 +1502,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">已新增並啟用 %1$d 個模組</item>
     </plurals>
-    <string name="pd_votes_works">手機可用 · %1$d</string>
     <string name="pd_votes_works_checked">手機可用</string>
     <string name="pd_votes_updated_since">測試後已更新</string>
-    <string name="pd_votes_slow">手機上較卡</string>
-    <string name="pd_votes_broken">手機上不可用</string>
+    <string name="pd_lw_tell">在我的手機上顯示不對</string>
+    <string name="pd_lw_back">復原：顯示不對</string>
+    <string name="pd_lw_thanks">謝謝！我們會檢查這個模組。</string>
+    <string name="pd_lw_taken_back">已撤回。</string>
     <string name="pd_rp_title">報告問題</string>
     <string name="pd_rp_what">發生了什麼？</string>
     <string name="pd_rp_steps">怎樣能讓它重現？（可選）</string>

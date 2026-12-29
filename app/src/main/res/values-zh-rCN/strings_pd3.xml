@@ -185,7 +185,6 @@
     <string name="pd_crash_sent">已发送。谢谢！</string>
     <string name="pd_page_broke">无法打开此页面</string>
     <string name="pd_page_broke_meta">应用的其他部分仍可使用。</string>
-    <string name="pd_set_phone_votes">模组的手机投票</string>
     <string name="pd_set_app_shortcuts">应用图标快捷方式</string>
     <string name="pd_sc_continue">继续</string>
     <string name="pd_sc_continue_long">继续 %1$s</string>
@@ -207,11 +206,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">已添加并启用 %1$d 个模组</item>
     </plurals>
-    <string name="pd_votes_works">手机可用 · %1$d</string>
     <string name="pd_votes_works_checked">手机可用</string>
     <string name="pd_votes_updated_since">测试后已更新</string>
-    <string name="pd_votes_slow">手机上较卡</string>
-    <string name="pd_votes_broken">手机上不可用</string>
+    <string name="pd_lw_tell">在我的手机上显示不对</string>
+    <string name="pd_lw_back">撤销：显示不对</string>
+    <string name="pd_lw_thanks">谢谢！我们会检查这个模组。</string>
+    <string name="pd_lw_taken_back">已撤回。</string>
     <string name="pd_rp_title">报告问题</string>
     <string name="pd_rp_what">发生了什么？</string>
     <string name="pd_rp_steps">怎样能让它重现？（可选）</string>

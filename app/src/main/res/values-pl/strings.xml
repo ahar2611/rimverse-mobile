@@ -633,6 +633,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud utrzymuje takie same zapisy na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
     <string name="pd_sync_ask_gog">Zapisy w chmurze GOG utrzymują takie same zapisy na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
     <string name="pd_sync_ask_yes">Synchronizuj</string>
+    <string name="pd_sync_now">Synchronizuj teraz</string>
+    <string name="pd_sync_running">Synchronizowanie…</string>
+    <string name="pd_sync_meta">Twoje zapisy pozostają takie same na PC i na tym telefonie. Jeśli zapis zmienił się w obu miejscach, starszy trafi do Kopii zapasowych.</string>
     <string name="pd_cloud_gog_pulling">Pobieram twoje najnowsze zapisy z GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d zapis wysłany do Steam Cloud</item>
@@ -699,6 +702,11 @@
     <string name="pd_mf_order">Inna kolejność modów</string>
     <string name="pd_mf_title">%1$s używał innych modów</string>
     <string name="pd_mf_meta">Napraw i graj zmienia tylko to, które mody są włączone. Nic nie jest usuwane.</string>
+    <string name="pd_mf_meta_get">Napraw i graj pobiera brakujące mody, włącza te, których używał ten zapis, i go otwiera. Nic nie jest usuwane.</string>
+    <string name="pd_mf_getting">Pobieranie brakujących modów. Gdy będą gotowe, kolonia otworzy się sama.</string>
+    <string name="pd_mf_left_title">Nadal brakuje niektórych modów</string>
+    <string name="pd_mf_left_meta">Nie udało się pobrać: %1$s. Bez nich z tej kolonii zniknie to, co dodały.</string>
+    <string name="pd_mf_play_without">Graj bez nich</string>
     <string name="pd_mf_missing_h">Brakujące · %1$d</string>
     <string name="pd_mf_extra_h">Nie ma w tym zapisie · %1$d</string>
     <string name="pd_mf_order_h">Kolejność</string>
@@ -1138,6 +1146,17 @@
     <string name="pd_w_meta">Zaloguj się, aby sprowadzić swoją grę, dodatki i zapisy.</string>
     <string name="pd_w_scan_title">Zeskanuj w Steam</string>
     <string name="pd_w_scan_meta">Aplikacją Steam na innym urządzeniu</string>
+    <string name="pd_w_scan_how">Na innym urządzeniu otwórz aplikację Steam, stuknij tarczę i zeskanuj ten kod.</string>
+    <string name="pd_w_safe">Twoje hasło trafia prosto do Steam i nigdy nie jest zapisywane.</string>
+    <string name="pd_safe_title">Czy to bezpieczne?</string>
+    <string name="pd_safe_pass_title">Twoje hasło nigdy nie jest zapisywane</string>
+    <string name="pd_safe_pass">Trafia prosto do Steam, zaszyfrowane. Nikt inny go nie dostaje.</string>
+    <string name="pd_safe_kept_title">Co zostaje na tym telefonie</string>
+    <string name="pd_safe_kept">Nazwa twojego konta Steam i token logowania Steam. Token jest zaszyfrowany. Wylogowanie usuwa jedno i drugie.</string>
+    <string name="pd_safe_code_title">Każdy może to sprawdzić</string>
+    <string name="pd_safe_code">Kod źródłowy tego logowania jest publiczny na GitHubie.</string>
+    <string name="pd_safe_scan">Skan antywirusowy tej wersji</string>
+    <string name="pd_safe_source">Kod źródłowy</string>
     <string name="pd_w_continue">Kontynuuj ze Steam</string>
     <string name="pd_w_other">Inne sposoby logowania</string>
     <string name="pd_w_account">Nazwa konta Steam</string>
@@ -1242,7 +1261,7 @@
     <string name="pd_s_workshop">Warsztat Steam</string>
     <string name="pd_s_workshop_meta">Tysiące modów stworzonych przez graczy. Wybierz te, które lubisz, a zostaną dodane do twojej gry, włączone i posortowane.</string>
     <string name="pd_s_browse">Przeglądaj Warsztat</string>
-    <string name="pd_s_no_browser">Brak przeglądarki, w której można otworzyć Steam</string>
+    <string name="pd_s_no_browser">Brak przeglądarki na tym telefonie</string>
     <string name="pd_back">Wstecz</string>
     <string name="pd_wb_title">Warsztat</string>
     <string name="pd_wb_browse">PRZEGLĄDAJ</string>
@@ -1304,7 +1323,6 @@
     <string name="pd_wb_phone_any">Dowolne</string>
     <string name="pd_wb_phone_works">Działa na telefonach</string>
     <string name="pd_wb_phone_untested">Jeszcze nieprzetestowane</string>
-    <string name="pd_wb_phone_no_broken">Ukryj zepsute</string>
     <string name="pd_wb_hide_mine">Ukryj mody, które mam</string>
     <string name="pd_wb_reset">Resetuj</string>
     <string name="pd_wb_apply">Pokaż wyniki</string>
@@ -1514,7 +1532,6 @@
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>
     <string name="pd_page_broke">Nie udało się otworzyć tej strony</string>
     <string name="pd_page_broke_meta">Reszta aplikacji nadal działa.</string>
-    <string name="pd_set_phone_votes">Głosy telefonów na mody</string>
     <string name="pd_set_app_shortcuts">Skróty na ikonie aplikacji</string>
     <string name="pd_sc_continue">Kontynuuj</string>
     <string name="pd_sc_continue_long">Kontynuuj %1$s</string>
@@ -1539,11 +1556,12 @@
         <item quantity="many">%1$d modów dodanych i włączonych</item>
         <item quantity="other">%1$d modów dodanych i włączonych</item>
     </plurals>
-    <string name="pd_votes_works">Działa na telefonie · %1$d</string>
     <string name="pd_votes_works_checked">Działa na telefonie</string>
     <string name="pd_votes_updated_since">Zaktualizowany od testu</string>
-    <string name="pd_votes_slow">Wolny na telefonie</string>
-    <string name="pd_votes_broken">Zepsuty na telefonie</string>
+    <string name="pd_lw_tell">Źle wygląda na moim telefonie</string>
+    <string name="pd_lw_back">Cofnij: źle wygląda</string>
+    <string name="pd_lw_thanks">Dzięki! Sprawdzimy ten mod.</string>
+    <string name="pd_lw_taken_back">Wycofano.</string>
     <string name="pd_rp_title">Zgłoś problem</string>
     <string name="pd_rp_what">Co się stało?</string>
     <string name="pd_rp_steps">Jak możemy to powtórzyć? (opcjonalnie)</string>
