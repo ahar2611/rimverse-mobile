@@ -66,7 +66,7 @@ final class ModListSheet {
             List<ModList.Mod> installed = ModList.installed(dir);
             List<String> loaded = ModList.loadedOrder(dir);
             ModNotes.Notes notes = ModNotes.load(app);
-            Map<String, PhoneVotes.Vote> votes = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : new HashMap<>();
+            Map<String, String> votes = PhoneVotes.switchedOn() ? PhoneVotes.cached(app) : new HashMap<>();
             List<Line> lines = new ArrayList<>();
             for (ModListLink.Entry e : list) {
                 Line l = new Line(e);
@@ -85,7 +85,7 @@ final class ModListSheet {
         }, "rd-mod-list").start();
     }
 
-    private void show(List<Line> lines, ModNotes.Notes notes, Map<String, PhoneVotes.Vote> votes) {
+    private void show(List<Line> lines, ModNotes.Notes notes, Map<String, String> votes) {
         LinearLayout rows = new LinearLayout(c);
         rows.setOrientation(LinearLayout.VERTICAL);
         rows.setPadding(PdUi.dp(c, 20), 0, PdUi.dp(c, 20), PdUi.dp(c, 6));
@@ -110,7 +110,7 @@ final class ModListSheet {
         return c.getString(R.string.pd_ml_meta, here, get);
     }
 
-    private View row(Line l, ModNotes.Notes notes, Map<String, PhoneVotes.Vote> votes) {
+    private View row(Line l, ModNotes.Notes notes, Map<String, String> votes) {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
@@ -141,13 +141,13 @@ final class ModListSheet {
         // One line of small labels: how it does on phones, then what Rimverse covers.
         String ws = l.entry.workshop() ? String.valueOf(l.entry.workshopId) : null;
         boolean ours = notes != null && notes.tested(ws);
-        PhoneVotes.Vote vote = ws == null ? null : votes.get(ws);
+        String vote = ws == null ? null : votes.get(ws);
         String voteText = ws == null ? null : PhoneVotes.badge(c, vote, ours);
         String noteText = ModNotes.badge(c, l.note);
         if (voteText != null || noteText != null) {
             // Each badge stays on one line; the second moves under the first when they don't fit side by side.
             FlowRow badges = new FlowRow(c, PdUi.dp(c, 6), PdUi.dp(c, 4));
-            if (voteText != null) badges.addView(PdUi.oneLine(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours))));
+            if (voteText != null) badges.addView(PdUi.oneLine(PdUi.badge(c, voteText, PhoneVotes.color(vote, ours, false))));
             if (noteText != null) badges.addView(PdUi.oneLine(PdUi.badge(c, noteText, ModNotes.color(l.note))));
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
             blp.topMargin = PdUi.dp(c, 5);

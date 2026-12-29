@@ -117,12 +117,16 @@ final class WorkshopDownload {
     private GameInstance pendingGame;
     /** The ids the running download is getting. */
     private final Set<Long> inFlight = new HashSet<>();
+    /** What waited, between the end of one batch and the start of the next: still on its way. */
+    private Set<Long> handedOver;
+    /** The batch is in, the mod list is still being put in order after it. */
+    private volatile boolean settling;
 
     /** Downloads {@code wanted} now, or right after the one running. */
     synchronized boolean add(Context ctx, GameInstance gi, Map<Long, String> wanted) {
-        if (!running) return start(ctx, gi, wanted);
+        if (!running && handedOver == null) return start(ctx, gi, wanted);
         for (Map.Entry<Long, String> e : wanted.entrySet()) {
-            if (inFlight.contains(e.getKey()) || pending.containsKey(e.getKey())) continue;
+            if (busyWith(e.getKey())) continue;
             pending.put(e.getKey(), e.getValue());
             total++;
         }
@@ -133,7 +137,14 @@ final class WorkshopDownload {
 
     /** Whether this mod is downloading or waiting its turn. */
     synchronized boolean busyWith(long id) {
-        return running && (inFlight.contains(id) || pending.containsKey(id));
+        return running && inFlight.contains(id) || pending.containsKey(id) || handedOver != null && handedOver.contains(id);
+    }
+
+    /** Whether one of these is still on its way, or the mod list is still being written after them. */
+    synchronized boolean busyWithAny(Iterable<Long> ids) {
+        if (settling) return true;
+        for (long id : ids) if (busyWith(id)) return true;
+        return false;
     }
 
     /** Starts downloading {@code wanted} (Workshop id to title) into {@code gi}; false if one is running. */
@@ -267,18 +278,32 @@ final class WorkshopDownload {
                     nextGame = pendingGame;
                     pending.clear();
                     pendingGame = null;
+                    if (!next.isEmpty() && nextGame != null) handedOver = new HashSet<>(next.keySet());
+                    else settling = true;
                 }
                 if (!next.isEmpty() && nextGame != null) {
-                    main.post(() -> start(app, nextGame, next));
+                    main.post(() -> {
+                        synchronized (WorkshopDownload.this) {
+                            handedOver = null;
+                            if (start(app, nextGame, next)) return;
+                            pending.putAll(next);   // an update of installed mods got in between: after it
+                            pendingGame = nextGame;
+                            total += next.size();
+                        }
+                    });
                     return;
                 }
-                com.rimdroid.DownloadKeepAliveService.stop(app);
-                // A shared mod list (L13) waiting on these downloads: now its load order.
-                if (ModListLink.hasPlan(app)) {
-                    try { ModListLink.settle(app, new File(gi.getGamePath())); }
-                    catch (Throwable t) { Log.w(TAG, "shared list not settled", t); }
+                try {
+                    com.rimdroid.DownloadKeepAliveService.stop(app);
+                    // A shared mod list (L13) waiting on these downloads: now its load order.
+                    if (ModListLink.hasPlan(app)) {
+                        try { ModListLink.settle(app, new File(gi.getGamePath())); }
+                        catch (Throwable t) { Log.w(TAG, "shared list not settled", t); }
+                    }
+                    ModHistory.look(gi);
+                } finally {
+                    settling = false;
                 }
-                ModHistory.look(gi);
                 int got = r.added.size() + r.updated.size();
                 if (got > 0 && !r.cancelled && SettingsPage.readyNotices()) {
                     com.rimdroid.DownloadKeepAliveService.ready(app, app.getString(com.rimdroid.R.string.pd_dl_mods_ready),

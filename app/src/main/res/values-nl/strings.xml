@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud houdt je opslagen gelijk op je pc en deze telefoon. Is een opslag op allebei veranderd, dan gaat de oudste naar Back-ups.</string>
     <string name="pd_sync_ask_gog">De cloudopslag van GOG houdt je opslagen gelijk op je pc en deze telefoon. Is een opslag op allebei veranderd, dan gaat de oudste naar Back-ups.</string>
     <string name="pd_sync_ask_yes">Synchroniseren</string>
+    <string name="pd_sync_now">Nu synchroniseren</string>
+    <string name="pd_sync_running">Synchroniseren…</string>
+    <string name="pd_sync_meta">Je opslagen blijven gelijk op je pc en deze telefoon. Is een opslag op allebei veranderd, dan gaat de oudste naar Back-ups.</string>
     <string name="pd_cloud_gog_pulling">Je nieuwste opslagen ophalen van GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d opslag naar Steam Cloud gestuurd</item>
@@ -681,6 +684,11 @@
     <string name="pd_mf_order">Modvolgorde wijkt af</string>
     <string name="pd_mf_title">%1$s gebruikte andere mods</string>
     <string name="pd_mf_meta">Repareren en spelen verandert alleen welke mods aan staan. Er wordt niets verwijderd.</string>
+    <string name="pd_mf_meta_get">Repareren en spelen downloadt de ontbrekende mods, zet de mods van deze save aan en opent hem. Er wordt niets verwijderd.</string>
+    <string name="pd_mf_getting">De ontbrekende mods worden opgehaald. Daarna opent de kolonie vanzelf.</string>
+    <string name="pd_mf_left_title">Er ontbreken nog mods</string>
+    <string name="pd_mf_left_meta">Niet gelukt: %1$s. Zonder deze mods verdwijnt wat ze toevoegden uit deze kolonie.</string>
+    <string name="pd_mf_play_without">Zonder spelen</string>
     <string name="pd_mf_missing_h">Ontbreekt · %1$d</string>
     <string name="pd_mf_extra_h">Niet in deze opslag · %1$d</string>
     <string name="pd_mf_order_h">Volgorde</string>
@@ -1031,6 +1039,12 @@
     <string name="pd_perf_by_system">%1$s, ingesteld door %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s kiest dit nu. Zet Rimverse daar op Standaard om hier te kiezen.</string>
     <string name="pd_perf_next_game">Werkt vanaf de volgende keer dat je speelt</string>
+    <string name="pd_sharp_title">Scherpte</string>
+    <string name="pd_sharp_meta">Hoe fijn het beeld is. Vanaf de volgende start</string>
+    <string name="pd_sharp_about">Een scherper beeld vraagt een sterkere telefoon en meer batterij.</string>
+    <string name="pd_sharp_auto">Automatisch</string>
+    <string name="pd_sharp_more">Scherper</string>
+    <string name="pd_sharp_full">Volledig</string>
     <string name="pd_dev_fps">Framerate-limiet</string>
     <string name="pd_dev_fps_preset">Uit voorinstelling</string>
     <string name="pd_set_game">Spel</string>
@@ -1084,6 +1098,17 @@
     <string name="pd_w_meta">Log in om je spel, uitbreidingen en opslagen mee te nemen.</string>
     <string name="pd_w_scan_title">Scannen met Steam</string>
     <string name="pd_w_scan_meta">Vanuit de Steam-app op een ander apparaat</string>
+    <string name="pd_w_scan_how">Open de Steam-app op een ander apparaat, tik op het schild en scan deze code.</string>
+    <string name="pd_w_safe">Je wachtwoord gaat rechtstreeks naar Steam en wordt nooit bewaard.</string>
+    <string name="pd_safe_title">Is dit veilig?</string>
+    <string name="pd_safe_pass_title">Je wachtwoord wordt nooit bewaard</string>
+    <string name="pd_safe_pass">Het gaat versleuteld rechtstreeks naar Steam. Niemand anders krijgt het.</string>
+    <string name="pd_safe_kept_title">Wat op deze telefoon blijft</string>
+    <string name="pd_safe_kept">Je Steam-accountnaam en het inlogtoken van Steam. Het token is versleuteld. Uitloggen verwijdert ze allebei.</string>
+    <string name="pd_safe_code_title">Iedereen kan het nakijken</string>
+    <string name="pd_safe_code">De broncode van dit inloggen staat openbaar op GitHub.</string>
+    <string name="pd_safe_scan">Virusscan van deze versie</string>
+    <string name="pd_safe_source">Broncode</string>
     <string name="pd_w_continue">Doorgaan met Steam</string>
     <string name="pd_w_other">Andere manieren om in te loggen</string>
     <string name="pd_w_account">Steam-accountnaam</string>
@@ -1188,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Duizenden mods gemaakt door spelers. Kies de mods die je leuk vindt en ze worden aan je spel toegevoegd, aangezet en gesorteerd.</string>
     <string name="pd_s_browse">Door de Workshop bladeren</string>
-    <string name="pd_s_no_browser">Geen browser om Steam mee te openen</string>
+    <string name="pd_s_no_browser">Geen browser op deze telefoon</string>
     <string name="pd_back">Terug</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BLADEREN</string>
@@ -1250,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Werkt op telefoons</string>
     <string name="pd_wb_phone_untested">Nog niet getest</string>
-    <string name="pd_wb_phone_no_broken">Kapotte verbergen</string>
     <string name="pd_wb_hide_mine">Mods die ik heb verbergen</string>
     <string name="pd_wb_reset">Herstellen</string>
     <string name="pd_wb_apply">Resultaten tonen</string>
@@ -1454,7 +1478,6 @@
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>
     <string name="pd_page_broke">Deze pagina kon niet worden geopend</string>
     <string name="pd_page_broke_meta">De rest van de app werkt nog.</string>
-    <string name="pd_set_phone_votes">Telefoonstemmen bij mods</string>
     <string name="pd_set_app_shortcuts">Snelkoppelingen op het app-pictogram</string>
     <string name="pd_sc_continue">Verdergaan</string>
     <string name="pd_sc_continue_long">Verdergaan met %1$s</string>
@@ -1477,11 +1500,12 @@
         <item quantity="one">%1$d mod toegevoegd en aangezet</item>
         <item quantity="other">%1$d mods toegevoegd en aangezet</item>
     </plurals>
-    <string name="pd_votes_works">Werkt op telefoon · %1$d</string>
     <string name="pd_votes_works_checked">Werkt op telefoon</string>
     <string name="pd_votes_updated_since">Bijgewerkt sinds de test</string>
-    <string name="pd_votes_slow">Traag op telefoon</string>
-    <string name="pd_votes_broken">Kapot op telefoon</string>
+    <string name="pd_lw_tell">Ziet er verkeerd uit op mijn telefoon</string>
+    <string name="pd_lw_back">Ongedaan maken: ziet er verkeerd uit</string>
+    <string name="pd_lw_thanks">Bedankt! We bekijken deze mod.</string>
+    <string name="pd_lw_taken_back">Ingetrokken.</string>
     <string name="pd_rp_title">Een probleem melden</string>
     <string name="pd_rp_what">Wat gebeurde er?</string>
     <string name="pd_rp_steps">Hoe kunnen we het laten gebeuren? (optioneel)</string>

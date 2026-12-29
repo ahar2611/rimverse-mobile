@@ -9,15 +9,21 @@ import org.junit.Test;
 /** Which phones the Welcome warns about their memory (L18). */
 public class LowMemoryTest {
     @Test
-    public void underSixGigabytesIsLow() {
+    public void underFourGigabytesIsLow() {
         assertTrue(LowMemory.low(2));
         assertTrue(LowMemory.low(3));
-        assertTrue(LowMemory.low(4));
     }
 
     @Test
-    public void sixAndMoreNeverSeeIt() {
-        for (int gb : new int[] { 6, 8, 12, 16 }) assertFalse(gb + " GB", LowMemory.low(gb));
+    public void fourAndMoreNeverSeeIt() {
+        for (int gb : new int[] { 4, 6, 8, 12, 16 }) assertFalse(gb + " GB", LowMemory.low(gb));
+    }
+
+    /** What "Try anyway" did for a phone with 4 GB happens by itself now that nobody asks there. */
+    @Test
+    public void fourGigabytesStartWithTheSmallestPictures() {
+        for (int gb : new int[] { 2, 3, 4 }) assertTrue(gb + " GB", LowMemory.tight(gb));
+        for (int gb : new int[] { 6, 8, 12, 16, -1, 0 }) assertFalse(gb + " GB", LowMemory.tight(gb));
     }
 
     @Test

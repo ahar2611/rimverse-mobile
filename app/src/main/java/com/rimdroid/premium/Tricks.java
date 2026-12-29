@@ -63,6 +63,8 @@ public final class Tricks {
     /** What .NET measured about the game's code, kept for the next start ({@link KeptProfile}). */
     public static final String KEPT_PROFILE = "keptprofile";
 
+    /** The engine's code compiled ahead on a thread of its own (clrhooks/FirstList.cs). */
+    public static final String FIRST_LIST = "firstlist";
 
     /** Name in the list -> the variable whose "0" turns it off. tools/phoneclass has the same names. */
     private static final Map<String, String> ENV = new LinkedHashMap<>();
@@ -80,6 +82,7 @@ public final class Tricks {
         ENV.put(ROOM_GUARD, "RIMVERSE_ROOM_GUARD");
         ENV.put(AUTO_PRESET, "RIMVERSE_AUTO_PRESET");   // read by nobody: the launcher asks isOff
         ENV.put(KEPT_PROFILE, "RIMVERSE_KEEP_PROFILE");
+        ENV.put(FIRST_LIST, "RIMVERSE_FIRST_LIST");
     }
 
     private Tricks() {}

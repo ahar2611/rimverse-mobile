@@ -19,6 +19,7 @@
 //  - WaylithClr.FieldInjection: see WaylithClrStubs.cs (reported as unsupported). The game's red
 //    "field injection is turned off" line becomes a message, since the launcher gives those
 //    accessors bodies; see QuietFieldInjection.cs.
+//  - Not a WaylithClr switch: .NET prepares the engine's code on a thread of its own; see FirstList.cs.
 //  - Harmony gets ready on a thread of its own while the engine starts; see EarlyHarmony.cs.
 //  - A second 0Harmony.dll shipped inside another mod is left out before the game tries it (stock
 //    .NET cannot load it beside ours); see SkipLooseHarmony.cs.
@@ -58,10 +59,12 @@ internal static class StartupHook
     public static void Initialize()
     {
         redirects = ParseRedirects(ReadRedirects());
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { rd_clr_set_exit_code(Environment.ExitCode); } catch { } };
         SmallMethods.Start(Log);
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
         AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
         foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies()) TryBindPlacing(a);
+        FirstList.Start();   // not before we listen: .NET loads the list's files on a thread of its own, and each needs its part of OnAssemblyLoad
         try { rd_set_placing_query(pollPlacingRef); } catch { }
         Log(4, "ready: " + redirects.Count + " assembly redirects");
         try { PerfProbe.Start(); } catch (Exception e) { Log(5, "perf probe not started: " + e.Message); }
@@ -83,6 +86,10 @@ internal static class StartupHook
 
     [DllImport("clrhost")]
     static extern void rd_clr_waylith_ready();
+
+    // libclrhost's exit handler ends the process and can't see the code: the app takes any but 0 for a crash.
+    [DllImport("clrhost")]
+    static extern void rd_clr_set_exit_code(int code);
 
     static void StartAndroidHost()
     {
@@ -362,7 +369,9 @@ internal static class StartupHook
         }
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
-        if (name != "0Harmony" && !name.StartsWith("MonoMod", StringComparison.Ordinal)) return;
+        // "Concord.MonoMod" (3758333473, needed by Interstellar Framework) has MonoMod inside like 0Harmony. DotnetEngine puts it
+        // where Concord looks on 1.7; without this it asks bionic for __errno_location and patches nothing (Google's ARM phone, 2026-12-29).
+        if (name != "0Harmony" && name != "Concord.MonoMod" && !name.StartsWith("MonoMod", StringComparison.Ordinal)) return;
         try
         {
             NativeLibrary.SetDllImportResolver(a, ResolveNative);
@@ -375,6 +384,7 @@ internal static class StartupHook
         // WaylithClr.LaxPrivateFieldNames: Harmony finds framework fields by their Mono names too.
         if (name == "0Harmony")
         {
+            FirstList.BeforeHarmony();
             RimDroidHarmonyLookups.Install(a, Log);
             RimDroidLaxFieldNames.Install(a, Log);
             RimDroidQuickTypeNames.Install(a, Log);

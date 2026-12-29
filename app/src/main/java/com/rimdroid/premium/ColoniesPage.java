@@ -66,8 +66,10 @@ final class ColoniesPage {
             clp.weight = 1f;
         }
         count.setLayoutParams(clp);
-        TextView cloud = PdUi.ghostButton(c, c.getString(R.string.pd_c_cloud), v -> host.openClassic("cloud_saves"));
+        // By itself it runs before Play and after the game; this shows how it went, and syncs now.
+        TextView cloud = PdUi.ghostButton(c, c.getString(R.string.pd_sync_ask_yes), v -> new SyncSheet(host, this::refresh).show());
         cloud.setTextSize(13);
+        cloud.setVisibility(SyncSheet.offered(host) ? View.VISIBLE : View.GONE);
         if (port && PdUi.bigText(c)) {
             // A large system font: beside the title it broke "Colonies" in two; it goes under it.
             header.setOrientation(LinearLayout.VERTICAL);
@@ -81,10 +83,12 @@ final class ColoniesPage {
             header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
             header.addView(cloud, new LinearLayout.LayoutParams(-2, PdUi.dp(c, 38)));
         }
-        // The manual Steam Cloud screen is still the classic one: only in Developer mode until
-        // cloud sync runs by itself.
-        if (!SettingsPage.devMode()) cloud.setVisibility(View.GONE);
         root.addView(header, new LinearLayout.LayoutParams(-1, -2));
+        if (port && !PdUi.bigText(c)) {
+            // Upright the line has the whole width: beside the button "synced 22 h ago" lost its end.
+            title.removeView(count);
+            root.addView(count);
+        }
 
         FrameLayout body = new FrameLayout(c);
         list = new LinearLayout(c);
@@ -166,7 +170,10 @@ final class ColoniesPage {
             } catch (Exception e) {
                 android.util.Log.w("RimDroid/Colonies", "mod check failed: " + e);
             }
-            if (!checks.isEmpty()) host.runOnUiThread(() -> fill(saves, checks));
+            host.runOnUiThread(() -> {
+                if (!checks.isEmpty()) fill(saves, checks);
+                ModFixSheet.goOn(host, saves, checks, this::refresh);
+            });
         }, "rd-colonies").start();
     }
 

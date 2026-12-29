@@ -289,6 +289,35 @@ final class SettingsPage {
         col.addView(group, new LinearLayout.LayoutParams(-1, -2));
     }
 
+    /** How sharp the game is drawn ({@link Sharpness}); no row where there is nothing to choose. */
+    private void addSharpness(LinearLayout g) {
+        com.rimdroid.game.GameInstance gi = host.instance();
+        if (gi == null) return;
+        InstanceSettings is = gi.settings();
+        java.util.List<Integer> choices = Sharpness.offered(c, is);
+        if (choices == null) return;
+        LinearLayout[] row = new LinearLayout[1];
+        row[0] = PdUi.linkRow(c, c.getString(R.string.pd_sharp_title), c.getString(R.string.pd_sharp_meta),
+                sharpnessLabel(Sharpness.current(c, is)), v -> {
+            int cur = Sharpness.current(c, is);
+            Sheet sh = new Sheet(host, c.getString(R.string.pd_sharp_title)).message(c.getString(R.string.pd_sharp_about))
+                    .icon(R.drawable.ic_pd_s_image, Sheet.TINT_AMBER);
+            for (int choice : choices) {
+                sh.option(sharpnessLabel(choice), choice == cur, () -> {
+                    Sharpness.set(is, choice);
+                    PdUi.setValue(row[0], sharpnessLabel(choice));
+                });
+            }
+            sh.show();
+        });
+        PdUi.addRow(g, row[0]);
+    }
+
+    private String sharpnessLabel(int choice) {
+        return c.getString(choice == Sharpness.FULL ? R.string.pd_sharp_full
+                : choice == Sharpness.SHARPER ? R.string.pd_sharp_more : R.string.pd_sharp_auto);
+    }
+
     /**
      * Performance presets: three choices in one strip, a line on what the picked one does, and the
      * low-battery switch. Applies from the next start of the game.
@@ -368,6 +397,7 @@ final class SettingsPage {
         mlp.bottomMargin = PdUi.dp(c, 8);
         box.addView(meta, mlp);
         PdUi.addRow(g, box);
+        addSharpness(g);
         // X1+X5: plays on Battery when the battery is low or the phone runs hot (on by default).
         MaterialSwitch low = PdUi.toggle(c, PerfPreset.easeOffSwitch());
         low.setOnCheckedChangeListener((b, on) -> PerfPreset.setEaseOffSwitch(on));
@@ -535,7 +565,7 @@ final class SettingsPage {
         LinearLayout g = PdUi.group(c);
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_steam), steamLabel(), v -> {
             if (!SteamAccount.isSignedIn(c)) {
-                signInToSteam();
+                host.openSteamSignIn();
                 return;
             }
             String name = SteamAccount.accountName(c);
@@ -588,7 +618,7 @@ final class SettingsPage {
                 SteamPlay.setSwitchedOn(c, on);
                 TextView sub = hr.findViewWithTag("subtitle");
                 if (sub != null) sub.setText(playTimeLine());
-                if (on && SteamPlay.needsSignIn(c)) signInToSteam();
+                if (on && SteamPlay.needsSignIn(c)) host.openSteamSignIn();
             });
             hr.setOnClickListener(v -> hours.toggle());
             PdUi.addRow(g, hr);
@@ -863,7 +893,7 @@ final class SettingsPage {
         PdUi.addRow(g, wr);
         MaterialSwitch votes = PdUi.toggle(c, PhoneVotes.switchedOn());
         votes.setOnCheckedChangeListener((b, on) -> PhoneVotes.setSwitchedOn(on));
-        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_set_phone_votes), null, votes);
+        LinearLayout vr = PdUi.row(c, c.getString(R.string.pd_votes_works_checked), null, votes);
         vr.setOnClickListener(v -> votes.toggle());
         PdUi.addRow(g, vr);
         MaterialSwitch shelf = PdUi.toggle(c, PhoneVotes.shelfOn());
@@ -966,11 +996,6 @@ final class SettingsPage {
             case LauncherPreferences.HUD_FULL: return c.getString(R.string.pd_set_hud_full);
             default: return c.getString(R.string.pd_set_hud_off);
         }
-    }
-
-    /** Sign in only (the game is already here): for saves in step with Steam Cloud, and hours in Steam. */
-    private void signInToSteam() {
-        host.startActivity(new android.content.Intent(host, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_SIGN_IN, true));
     }
 
     /** What the switch for hours in Steam says below its name: what is missing, or who may see it. */

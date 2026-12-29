@@ -32,6 +32,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_INSTANCE = "rimdroid.instance";
     /** A save for the Mobile UI mod to load straight away (crash recovery's "Restore last autosave"). */
     public static final String EXTRA_LOAD_SAVE = "rimverse.load_save";
+    /** That save's mods were just sorted out in the launcher ("Fix and play"): the mod doesn't ask about them again. */
+    public static final String EXTRA_LOAD_MODS_OK = "rimverse.load_mods_ok";
+    /** The same with cloud saves: whether it still holds is known once they are in (SavesGate.modsFile). */
+    public static final String EXTRA_LOAD_MODS_LATER = "rimverse.load_mods_later";
     /** Seamless start (L1): the picture Home showed (a file) and the colony's name, for the cover. */
     public static final String EXTRA_START_IMAGE = "rimverse.start_image";
     public static final String EXTRA_START_TITLE = "rimverse.start_title";
@@ -181,6 +185,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static void onLoadFailed(String error) {
         ClrActivity a = current;
         if (a != null) com.rimdroid.premium.StartMark.loadFailed(a.getApplicationContext(), error);
+    }
+
+    /** The mod could not get this screen of the game drawn (rd_clr_set_ui_fault). A test game of "Find the mod" tells nothing. */
+    @SuppressWarnings("unused")
+    static void onUiFault(String screen) {
+        ClrActivity a = current;
+        if (a != null && !a.getIntent().getBooleanExtra(EXTRA_SEARCH, false))
+            com.rimdroid.premium.UiFault.set(a.getApplicationContext(), screen);
     }
 
     private void share(String path, String text) {
@@ -670,6 +682,19 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             }
             ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x, to * h), steps == 0 ? 80 : 500 + 40L * steps);
         }
+        @Override public void slide(float right, float up, int ms, int landsAfter) {
+            android.view.View v = getWindow().getDecorView();
+            float h = v.getHeight(), x = v.getWidth() / 2f, y = h / 2f;
+            long down = android.os.SystemClock.uptimeMillis();
+            touch(android.view.MotionEvent.ACTION_DOWN, down, x, y);
+            // As a phone tells it: a place every 8 ms or so, from the first moment on.
+            for (int t = 8; t < ms && (right != 0 || up != 0); t += 8) {
+                float part = t / (float) ms;
+                ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_MOVE, down, x + right * h * part, y - up * h * part), t);
+            }
+            ui.postDelayed(() -> touch(android.view.MotionEvent.ACTION_UP, down, x + right * h, y - up * h), ms);
+            if (landsAfter > 0) ui.postDelayed(() -> slide(0, 0, 600, 0), ms + landsAfter);
+        }
         private void touch(int action, long down, float x, float y) {
             android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
             e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
@@ -683,6 +708,25 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         @Override public void leave(int seconds, int mb) {
             startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
                     .putExtra("seconds", seconds).putExtra("mb", mb));
+        }
+        @Override public void picture(java.io.File to) {
+            if (bufferW <= 0 || bufferH <= 0 || !surface.getHolder().getSurface().isValid()) return;
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(bufferW, bufferH, android.graphics.Bitmap.Config.ARGB_8888);
+            android.view.PixelCopy.request(surface, b, result -> new Thread(() -> {
+                java.io.File dir = to.getParentFile();
+                if (dir != null) dir.mkdirs();
+                java.io.File part = new java.io.File(to.getPath() + ".part");   // the game may end while it is written
+                try {
+                    if (result == android.view.PixelCopy.SUCCESS) {
+                        try (java.io.OutputStream o = new java.io.FileOutputStream(part)) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                        java.nio.file.Files.move(part.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    Log.i(TAG, "test picture " + to.getName() + ": " + b.getWidth() + "x" + b.getHeight() + ", result " + result);
+                } catch (java.io.IOException e) {
+                    Log.w(TAG, "test picture not written: " + e);
+                }
+                b.recycle();
+            }, "rd-test-picture").start(), ui);
         }
     };
 
@@ -843,6 +887,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (renderSize != null) { renderW = renderSize[0]; renderH = renderSize[1]; }
         }
         if (renderSize != null) surface.getHolder().setFixedSize(renderSize[0], renderSize[1]);
+        Log.i(TAG, "drawn at " + renderW + "x" + renderH + " of " + sw + "x" + sh);
         surface.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             updateInputGeometry();
             pushSafeInsetsToNative();   // the view's size settles after the keyboard goes
@@ -1045,6 +1090,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             // The parsers the game writes for its XML files (some 760, "ParseAnd...") are used only while
             // loading: compiled quickly instead of with full optimization (tools/dotnet-runtime, patch 0005).
             android.system.Os.setenv("DOTNET_QuickDynamicMethods", "ParseAnd", true);
+            // How often code runs is counted in the code itself. .NET 10 calls a function of its own for every count, so that many
+            // threads can count without losing one; while loading, that was a 17th of the busiest thread's work. A few
+            // lost counts don't matter: they only say which way is the usual one. =1 in the environment field brings it back.
+            android.system.Os.setenv("DOTNET_JitScalableProfiling", "0", true);
             // Which small methods the mods change: our mod writes them down when loading is over, and the start hook keeps
             // .NET from building those into other code (tools/rimworld17/clrhooks/SmallMethods.cs). In the cache folder,
             // without it one start is a little longer. RIMVERSE_SMALL_METHODS=0 in the environment field turns it off.
@@ -1056,6 +1105,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                     + Integer.toHexString(gi.getConfigDataDir().getPath().hashCode()) + ".txt").getPath(), true);
             // Speedups the phone list turns off on this chip (X10). Before the environment field, which wins.
             com.rimdroid.premium.Tricks.applyOff(this);
+            // .NET prepares the engine's code on a thread of its own, from a list of what the last start needed (FirstList.cs).
+            // It has to be the folder our mod keeps its own lists in. 0 turns it off. Only here: applyOff clears what it knows.
+            if (!com.rimdroid.premium.Tricks.isOff(this, com.rimdroid.premium.Tricks.FIRST_LIST))
+                android.system.Os.setenv("RIMVERSE_FIRST_LIST", new File(gi.getConfigDataDir(), "CodeLists").getPath(), true);
             // "Try new speedups" (X10): every other game runs with the one on trial.
             // A light start (L19) or a test game of "Find the mod" (L17) is no usual game, so it is no turn.
             boolean search = getIntent().getBooleanExtra(EXTRA_SEARCH, false);
@@ -1096,6 +1149,14 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             String load = getIntent().getStringExtra(EXTRA_LOAD_SAVE);
             if (load != null) android.system.Os.setenv("RIMVERSE_LOAD", load, true);
             else android.system.Os.unsetenv("RIMVERSE_LOAD");
+            boolean modsOk = load != null && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_OK, false);
+            boolean modsLater = load != null && !modsOk && getIntent().getBooleanExtra(EXTRA_LOAD_MODS_LATER, false);
+            if (modsOk) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK", "1", true);
+            else if (modsLater) android.system.Os.setenv("RIMVERSE_LOAD_MODS_OK",
+                    com.rimdroid.premium.SavesGate.modsFile(this).getAbsolutePath(), true);
+            else android.system.Os.unsetenv("RIMVERSE_LOAD_MODS_OK");
+            if (load != null) Log.i(TAG, "opens a save by itself" + (modsOk ? ", its mods were just sorted out"
+                    : modsLater ? ", its mods were just sorted out, looked at again once the cloud's saves are in" : ""));
             // The mod goes straight into a small test colony and never saves anything in it.
             if (search) android.system.Os.setenv("RIMVERSE_TEST_COLONY", "1", true);
             else android.system.Os.unsetenv("RIMVERSE_TEST_COLONY");
@@ -1455,7 +1516,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             perfEfficient = slow;
             try { perfHintEfficient(slow); } catch (UnsatisfiedLinkError ignored) {}
         }
-        if (!slow && !low && heatWarm() && (target <= 0 || target > HEAT_WARM_FPS)) target = HEAT_WARM_FPS;
+        if (!slow && !low) heatWarm();
+        if (!slow) target = frameTarget(plan);
         setEasyGlass(plan.easyGlass);
         tellAnimatorScale();
         if (target != perfTarget) {
@@ -1470,7 +1532,6 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     // (Smooth on a 90-120 Hz screen only), so that it cools before. When that is: premium/HeatForecast.
     // Never below 60 (Lanney: the fps a preset promises never drops further than that).
     // Off with "Ease off when low or hot" off, or RIMVERSE_HEAT_FORECAST=0 in the instance's env.
-    private static final int HEAT_WARM_FPS = 60;
     private boolean perfEfficient;
     // DeviceResults.Session's OWN, EASED or PAUSED: now, and for the second being counted (a part of it is enough).
     private int ranAtNow, ranAt;
@@ -1486,12 +1547,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         long now = android.os.SystemClock.uptimeMillis();
         if (memoryLogMs != 0 && now - memoryLogMs < 30_000) return;
         memoryLogMs = now;
-        long rss = -1, peak = -1, swap = -1;
+        long rss = -1, peak = -1, swap = -1, own = -1, files = -1, shared = -1;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/self/status"))) {
             for (String line; (line = r.readLine()) != null; ) {
                 if (line.startsWith("VmRSS:")) rss = kb(line);
                 else if (line.startsWith("VmHWM:")) peak = kb(line);
                 else if (line.startsWith("VmSwap:")) swap = kb(line);
+                else if (line.startsWith("RssAnon:")) own = kb(line);
+                else if (line.startsWith("RssFile:")) files = kb(line);
+                else if (line.startsWith("RssShmem:")) shared = kb(line);
             }
         } catch (java.io.IOException | RuntimeException e) { return; }
         android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
@@ -1503,7 +1567,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
         String line = "memory: rss " + (rss / 1024) + " MB, peak " + (peak / 1024) + " MB, swap " + (swap / 1024)
                 + " MB; phone free " + (mi.availMem >> 20) + " of " + (mi.totalMem >> 20) + " MB, low under "
-                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState();
+                + (mi.threshold >> 20) + " MB" + (mi.lowMemory ? " (LOW)" : "") + phoneSwap() + launcherState()
+                // What rss is made of. A Galaxy A34 stood at 2,234 MB in the menu, 1 GB more than its mods, .NET and
+                // pictures added up to (Dec 28 2026), and nothing in its log said which kind that was.
+                + (own < 0 ? "" : "; rss is own " + (own / 1024) + ", files " + (files / 1024) + ", shared " + (shared / 1024) + " MB");
         Log.i(TAG, line);
         memoryFileLine(line);
         // Rimverse Test only: once a minute also what that memory is made of. On a thread of its own, it takes a while.
@@ -1626,7 +1693,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (!heatLineTold) Log.i(TAG, "heat forecast: watching" + says);
         heatLineTold = true;
         if (heatWarm != was) Log.i(TAG, "heat forecast: " + (heatWarm ? "hot soon" : "cool again") + says
-                + (heatWarm ? ", frames above " + HEAT_WARM_FPS + " dropped" : ""));
+                + (heatWarm ? ", frames above " + com.rimdroid.premium.HeatForecast.WARM_FPS + " dropped" : ""));
         return heatWarm;
     }
 
@@ -1695,10 +1762,19 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         com.rimdroid.premium.PerfPreset.Plan plan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
         applyMode(modeFor(plan));
-        if (perfTarget != plan.fps) {
-            perfTarget = plan.fps;
-            try { nativeSetFrameTarget(plan.fps); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(plan.fps);
+        int target = frameTarget(plan);
+        if (perfTarget != target) {
+            perfTarget = target;
+            try { nativeSetFrameTarget(target); } catch (UnsatisfiedLinkError ignored) {} tellPerfHint(target);
         }
+    }
+
+    /**
+     * A plan's frames, fewer while the phone is about to get hot. The once-a-second tick and a touch both ask here: a touch
+     * that forgot the heat let every slide start at 120 and drop to 60 within its first second.
+     */
+    private int frameTarget(com.rimdroid.premium.PerfPreset.Plan plan) {
+        return com.rimdroid.premium.HeatForecast.frames(plan.fps, heatWarm && !perfLow);
     }
 
     // ---- Seamless start (L1) ----

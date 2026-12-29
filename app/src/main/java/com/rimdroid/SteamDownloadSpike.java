@@ -168,7 +168,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private final List<Long> workshopIds; // MODS mode (non-null) → download these Workshop items (logged-in)
     private final Listener listener;
 
-    private SteamClient steamClient;
+    private volatile SteamClient steamClient;
     private CallbackManager manager;
     private SteamUser steamUser;
     private List<License> licenseList;
@@ -340,20 +340,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         downloadCompleted = true;            // prevent the disconnect handler from reconnecting/retrying
         Thread w = workerThread;
         if (w != null) w.interrupt();        // break the wait for DepotDownloader; closing it stops its threads
-        disconnectInBackground();
+        SteamClients.hangUp(steamClient);
         done("Download cancelled.");
-    }
-
-    /** disconnect() waits for a lock that a hanging connect() holds (a DNS lookup on a bad
-     *  network can take minutes): never on the caller's thread, which is often the UI's. */
-    private void disconnectInBackground() {
-        SteamClient sc = steamClient;
-        if (sc == null) return;
-        Thread t = new Thread(() -> {
-            try { sc.disconnect(); } catch (Throwable ignored) {}
-        }, "SteamDisconnect");
-        t.setDaemon(true);
-        t.start();
     }
 
     @Override
@@ -363,7 +351,14 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
             // Default client (same as the proven Milestone-0 auth spike). Depot CDN chunks are
             // downloaded by DepotDownloader's own ktor client, so no custom HTTP config is needed.
-            steamClient = SteamClients.create();
+            running = true;
+            if (cancelled) { running = false; return; }
+            if (refreshToken == null) startSignInWatchdog();
+            progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
+                    + "switching mid-download can drop the sign-in.");
+            progress("Connecting to Steam...");
+            steamClient = SteamClients.connect(() -> running);
+            if (steamClient == null) return;   // stopped, or the watchdog ended it: both have said so
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 
@@ -372,12 +367,6 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
             manager.subscribe(LicenseListCallback.class, this::onLicenseList);
 
-            running = true;
-            if (refreshToken == null) startSignInWatchdog();
-            progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
-                    + "switching mid-download can drop the sign-in.");
-            progress("Connecting to Steam...");
-            steamClient.connect();
             while (running) {
                 manager.runWaitCallbacks(1000L);
             }
@@ -428,7 +417,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                     Log.w(TAG, "Sign-in watchdog: " + why);
                     done(why);
                     running = false;
-                    disconnectInBackground();
+                    SteamClients.hangUp(steamClient);
                     return;
                 }
             }
@@ -486,7 +475,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             if (t instanceof java.util.concurrent.TimeoutException) {
                 done("Could not connect to Steam (no reply to the sign-in)");
                 running = false;
-                disconnectInBackground();
+                SteamClients.hangUp(steamClient);
                 return;
             }
             // A CancellationException here = the CM connection DROPPED while we waited for the Steam

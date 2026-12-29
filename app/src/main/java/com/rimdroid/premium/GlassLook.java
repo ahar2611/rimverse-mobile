@@ -467,7 +467,7 @@ final class GlassLook {
          */
         @Override public boolean onPreDraw() {
             if (host == null) return true;
-            if (check != null && check && !checked.isEmpty() && !host.isShown()) {
+            if (check != null && check && !checked.isEmpty() && !(host.isShown() && host.getGlobalVisibleRect(seenPart))) {
                 checked.setEmpty();
                 android.util.Log.i(CHECK_TAG, "gone #" + Integer.toHexString(System.identityHashCode(this)));
             }
@@ -478,8 +478,17 @@ final class GlassLook {
                 hostToScreen.getValues(vals);
                 for (int i = 0; i < 9 && !moved; i++) moved = Math.abs(vals[i] - drawnVals[i]) > 1e-4f;
             }
-            if (moved || (s != null && s.version != drawnVersion)) invalidateSelf();
+            // Only glass that can be seen is drawn. Asking for the rest never ends: it stays undrawn, so the next picture asks
+            // again, 60 to 120 times a second, also behind the game.
+            if ((moved || (s != null && s.version != drawnVersion)) && seen(host)) invalidateSelf();
             return true;
+        }
+
+        private final Rect seenPart = new Rect();
+
+        /** Whether the next picture draws this view: the window is up, no parent is hidden, and it isn't scrolled away. */
+        private boolean seen(View v) {
+            return v.getWindowVisibility() == View.VISIBLE && v.isShown() && v.getGlobalVisibleRect(seenPart);
         }
 
         /** The host's frame to the scene's frame, through the screen: hostToScreen ends up host to scene. */

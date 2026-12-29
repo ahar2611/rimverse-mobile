@@ -143,7 +143,11 @@ class Actions:
         try:
             self.c.sh("am start -W -n com.rimverse.mobile/com.rimdroid.premium.ModListLinkActivity -a android.intent.action.VIEW "
                       "-d 'https://rimverse.app/m#1.%s'" % data, timeout=60)
-            time.sleep(8)
+            # The names come from Steam, whose server answers in one second or in seven: the picture waits for them.
+            until = time.time() + 25
+            while time.time() < until and not self.find("HugsLib", whole=False):
+                time.sleep(1)
+            time.sleep(1)
             self.shot("shared-list" + ("" if font == "1.0" else "-largest"))
             self.need("Get these mods")
             if font == "1.0":
@@ -202,8 +206,11 @@ class Actions:
                 c.sh("input swipe %d %d %d %d 400" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
                 time.sleep(1.5)
             self.press(self.need("Rimverse", whole=False))
-            c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
-            time.sleep(2)
+            for _ in range(4):   # how far one swipe goes differs from run to run
+                c.sh("input swipe %d %d %d %d 900" % (w // 2, h * 8 // 10, w // 2, h * 4 // 10))
+                time.sleep(2)
+                if self.find(name):
+                    break
             self.tap(name)
             self.tap("Add", whole=False)
             time.sleep(5)   # the home screen stays on the page where it put the widget

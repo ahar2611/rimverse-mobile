@@ -142,6 +142,8 @@ public final class ContentInstaller {
         public final List<String> errors = new ArrayList<>();
         /** Folders that were already there and were replaced (a mod updated from a zip). */
         public final List<String> updated = new ArrayList<>();
+        /** What was added as an expansion but is a mod: these of {@link #imported} are in Mods, the others in Data. */
+        public final List<String> toMods = new ArrayList<>();
         /** Older copies of the same mod (other folder names, same packageId) taken away. */
         public int copiesRemoved;
         /** What {@link Extras#afterInstall()} returned, or null. */
@@ -149,7 +151,8 @@ public final class ContentInstaller {
     }
 
     /**
-     * Copy the picked file(s) to cache and import them into the instance's Mods or Data folder.
+     * Copy the picked file(s) to cache and import them into the instance's Mods or Data folder. Into Data goes only
+     * what is Ludeon's own: a mod goes into Mods whatever was asked for.
      * Runs on the caller's thread (never the main one); shows nothing. Used by the new-look
      * install sheet (premium ZipInstall) and by {@link #install} below.
      */
@@ -189,7 +192,9 @@ public final class ContentInstaller {
                 continue;
             }
 
-            ModImporter.Result r = ModImporter.importZip(cache, destDir, fallback, !intoData);
+            ModImporter.Result r = intoData ? ModImporter.importExpansions(cache, gameRoot, fallback)
+                    : ModImporter.importZip(cache, destDir, fallback, true);
+            o.toMods.addAll(r.toMods);
             o.copiesRemoved += r.copiesRemoved;
             o.updated.addAll(r.updated);
             //noinspection ResultOfMethodCallIgnored
@@ -222,7 +227,8 @@ public final class ContentInstaller {
             main.post(() -> {
                 String msg;
                 if (allErrors.isEmpty() && !allImported.isEmpty()) {
-                    msg = "Installed into " + (intoData ? "Data" : "Mods") + " of " + instance.getName()
+                    msg = "Installed into " + (!intoData || o.toMods.size() == allImported.size() ? "Mods"
+                            : o.toMods.isEmpty() ? "Data" : "Data and Mods") + " of " + instance.getName()
                             + ":" + bullets(allImported);
                 } else if (!allImported.isEmpty()) {
                     msg = "Installed:" + bullets(allImported)

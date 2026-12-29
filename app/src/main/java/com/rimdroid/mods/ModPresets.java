@@ -100,10 +100,12 @@ public final class ModPresets {
 
     String json() { return new GsonBuilder().setPrettyPrinting().create().toJson(this); }
 
-    /** Written to a side file first, so a cut-off write never loses the presets. */
+    /** Written to a side file first, so a cut-off write never loses the presets. A file that can't be read is kept beside it. */
     public boolean save(File instanceDir) {
         File f = new File(instanceDir, FILE), tmp = new File(instanceDir, FILE + ".tmp");
         try {
+            if (f.length() > 0 && parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)) == null)
+                Files.move(f.toPath(), new File(instanceDir, FILE + ".unreadable").toPath(), StandardCopyOption.REPLACE_EXISTING);
             Files.write(tmp.toPath(), json().getBytes(StandardCharsets.UTF_8));
             Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING);
             return true;

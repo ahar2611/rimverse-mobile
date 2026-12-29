@@ -631,6 +631,9 @@
     <string name="pd_sync_ask_steam">Steam Cloud manté les teves partides iguals al PC i en aquest telèfon. Si una partida ha canviat a tots dos, la més antiga va a Còpies de seguretat.</string>
     <string name="pd_sync_ask_gog">Les partides al núvol de GOG mantenen les teves partides iguals al PC i en aquest telèfon. Si una partida ha canviat a tots dos, la més antiga va a Còpies de seguretat.</string>
     <string name="pd_sync_ask_yes">Sincronitza</string>
+    <string name="pd_sync_now">Sincronitza ara</string>
+    <string name="pd_sync_running">Sincronitzant…</string>
+    <string name="pd_sync_meta">Les teves partides es mantenen iguals al PC i en aquest telèfon. Si una partida ha canviat a tots dos, la més antiga va a Còpies de seguretat.</string>
     <string name="pd_cloud_gog_pulling">Obtenint les teves últimes partides de GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d partida enviada a Steam Cloud</item>
@@ -681,6 +684,11 @@
     <string name="pd_mf_order">L\'ordre dels mods és diferent</string>
     <string name="pd_mf_title">%1$s feia servir altres mods</string>
     <string name="pd_mf_meta">Arregla i juga només canvia quins mods estan activats. No s\'elimina res.</string>
+    <string name="pd_mf_meta_get">Arregla i juga baixa els mods que falten, activa els que feia servir aquesta partida i l\'obre. No s\'elimina res.</string>
+    <string name="pd_mf_getting">S\'estan baixant els mods que falten. La colònia s\'obrirà sola quan hi siguin.</string>
+    <string name="pd_mf_left_title">Encara falten alguns mods</string>
+    <string name="pd_mf_left_meta">No s\'ha pogut obtenir: %1$s. Sense ells, el que hi van afegir desapareix d\'aquesta colònia.</string>
+    <string name="pd_mf_play_without">Juga sense ells</string>
     <string name="pd_mf_missing_h">Falten · %1$d</string>
     <string name="pd_mf_extra_h">No són en aquesta partida · %1$d</string>
     <string name="pd_mf_order_h">Ordre</string>
@@ -1031,6 +1039,12 @@
     <string name="pd_perf_by_system">%1$s, triat per %2$s</string>
     <string name="pd_perf_by_system_tap">Ara ho tria %1$s. Posa-hi Rimverse en Estàndard per triar-ho aquí.</string>
     <string name="pd_perf_next_game">S\'aplica la pròxima vegada que juguis</string>
+    <string name="pd_sharp_title">Nitidesa</string>
+    <string name="pd_sharp_meta">El nivell de detall de la imatge. A partir del pròxim inici</string>
+    <string name="pd_sharp_about">Una imatge més nítida demana un telèfon més potent i gasta més bateria.</string>
+    <string name="pd_sharp_auto">Automàtica</string>
+    <string name="pd_sharp_more">Més nítida</string>
+    <string name="pd_sharp_full">Completa</string>
     <string name="pd_dev_fps">Límit de fotogrames</string>
     <string name="pd_dev_fps_preset">Segons el perfil</string>
     <string name="pd_set_game">Joc</string>
@@ -1084,6 +1098,17 @@
     <string name="pd_w_meta">Inicia sessió per portar el teu joc, les expansions i les partides.</string>
     <string name="pd_w_scan_title">Escaneja amb Steam</string>
     <string name="pd_w_scan_meta">Des de l\'aplicació de Steam en un altre dispositiu</string>
+    <string name="pd_w_scan_how">En un altre dispositiu, obre l\'aplicació de Steam, toca l\'escut i escaneja aquest codi.</string>
+    <string name="pd_w_safe">La teva contrasenya va directament a Steam i no es desa mai.</string>
+    <string name="pd_safe_title">És segur?</string>
+    <string name="pd_safe_pass_title">La teva contrasenya no es desa mai</string>
+    <string name="pd_safe_pass">Va directament a Steam, xifrada. No la rep ningú més.</string>
+    <string name="pd_safe_kept_title">Què queda en aquest telèfon</string>
+    <string name="pd_safe_kept">El nom del teu compte de Steam i el testimoni d\'inici de sessió de Steam. El testimoni està xifrat. En tancar la sessió s\'esborren tots dos.</string>
+    <string name="pd_safe_code_title">Tothom ho pot comprovar</string>
+    <string name="pd_safe_code">El codi font d\'aquest inici de sessió és públic a GitHub.</string>
+    <string name="pd_safe_scan">Anàlisi antivirus d\'aquesta versió</string>
+    <string name="pd_safe_source">Codi font</string>
     <string name="pd_w_continue">Continua amb Steam</string>
     <string name="pd_w_other">Altres maneres d\'iniciar sessió</string>
     <string name="pd_w_account">Nom del compte de Steam</string>
@@ -1188,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Milers de mods fets per jugadors. Tria els que t\'agradin i s\'afegeixen al teu joc, activats i ordenats.</string>
     <string name="pd_s_browse">Explora el Workshop</string>
-    <string name="pd_s_no_browser">No hi ha cap navegador per obrir Steam</string>
+    <string name="pd_s_no_browser">No hi ha cap navegador en aquest telèfon</string>
     <string name="pd_back">Enrere</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">EXPLORA</string>
@@ -1250,7 +1275,6 @@
     <string name="pd_wb_phone_any">Qualsevol</string>
     <string name="pd_wb_phone_works">Funciona als telèfons</string>
     <string name="pd_wb_phone_untested">Encara no provat</string>
-    <string name="pd_wb_phone_no_broken">Amaga els que no funcionen</string>
     <string name="pd_wb_hide_mine">Amaga els mods que ja tinc</string>
     <string name="pd_wb_reset">Restableix</string>
     <string name="pd_wb_apply">Mostra els resultats</string>
@@ -1454,7 +1478,6 @@
     <string name="pd_crash_sent">Fallada enviada. Gràcies!</string>
     <string name="pd_page_broke">Aquesta pàgina no s\'ha pogut obrir</string>
     <string name="pd_page_broke_meta">La resta de l\'app continua funcionant.</string>
-    <string name="pd_set_phone_votes">Vots de telèfons als mods</string>
     <string name="pd_set_app_shortcuts">Dreceres de la icona de l\'aplicació</string>
     <string name="pd_sc_continue">Continua</string>
     <string name="pd_sc_continue_long">Continua %1$s</string>
@@ -1477,11 +1500,12 @@
         <item quantity="one">%1$d mod afegit i activat</item>
         <item quantity="other">%1$d mods afegits i activats</item>
     </plurals>
-    <string name="pd_votes_works">Funciona al telèfon · %1$d</string>
     <string name="pd_votes_works_checked">Funciona al telèfon</string>
     <string name="pd_votes_updated_since">Actualitzat després de provar-lo</string>
-    <string name="pd_votes_slow">Lent al telèfon</string>
-    <string name="pd_votes_broken">No funciona al telèfon</string>
+    <string name="pd_lw_tell">Es veu malament al meu telèfon</string>
+    <string name="pd_lw_back">Desfés: es veu malament</string>
+    <string name="pd_lw_thanks">Gràcies! Revisarem aquest mod.</string>
+    <string name="pd_lw_taken_back">Retirat.</string>
     <string name="pd_rp_title">Informa d\'un problema</string>
     <string name="pd_rp_what">Què ha passat?</string>
     <string name="pd_rp_steps">Com ho podem fer passar? (opcional)</string>

@@ -717,6 +717,9 @@ In the cloud: %2$s
     <string name="pd_sync_ask_steam">Steam Cloud keeps your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
     <string name="pd_sync_ask_gog">GOG\'s cloud saves keep your saves the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
     <string name="pd_sync_ask_yes">Sync saves</string>
+    <string name="pd_sync_now">Sync now</string>
+    <string name="pd_sync_running">Syncing…</string>
+    <string name="pd_sync_meta">Your saves stay the same on your PC and this phone. If a save has changed on both, the older one goes to Backups.</string>
     <string name="pd_cloud_gog_pulling">Getting your latest saves from GOG…</string>
     <plurals name="pd_cloud_pushed">
         <item quantity="one">%d save sent to Steam Cloud</item>
@@ -767,6 +770,11 @@ In the cloud: %2$s
     <string name="pd_mf_order">Mod order differs</string>
     <string name="pd_mf_title">%1$s used other mods</string>
     <string name="pd_mf_meta">Fix and play only changes which mods are on. Nothing is deleted.</string>
+    <string name="pd_mf_meta_get">Fix and play downloads the missing mods, turns on the ones this save used and opens it. Nothing is deleted.</string>
+    <string name="pd_mf_getting">Getting the missing mods. The colony opens by itself once they\'re in.</string>
+    <string name="pd_mf_left_title">Some mods are still missing</string>
+    <string name="pd_mf_left_meta">Couldn\'t get: %1$s. Without them, the things they added disappear from this colony.</string>
+    <string name="pd_mf_play_without">Play without them</string>
     <string name="pd_mf_missing_h">Missing · %1$d</string>
     <string name="pd_mf_extra_h">Not in this save · %1$d</string>
     <string name="pd_mf_order_h">Order</string>
@@ -809,6 +817,7 @@ In the cloud: %2$s
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
     <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
+    <string name="pd_source_url" translatable="false">https://github.com/ahar2611/rimverse-mobile</string>
     <string name="pd_rp_privacy">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
     <string name="pd_st_free_up">Free up space</string>
@@ -1122,6 +1131,12 @@ In the cloud: %2$s
     <string name="pd_perf_by_system">%1$s, set by %2$s</string>
     <string name="pd_perf_by_system_tap">%1$s picks this now. Set Rimverse to Standard there to choose here.</string>
     <string name="pd_perf_next_game">Takes effect next time you play</string>
+    <string name="pd_sharp_title">Sharpness</string>
+    <string name="pd_sharp_meta">How fine the picture is. From the next start</string>
+    <string name="pd_sharp_about">A sharper picture needs a stronger phone and uses more battery.</string>
+    <string name="pd_sharp_auto">Automatic</string>
+    <string name="pd_sharp_more">Sharper</string>
+    <string name="pd_sharp_full">Full</string>
     <string name="pd_dev_fps">Frame rate cap</string>
     <string name="pd_dev_fps_preset">From preset</string>
     <string name="pd_set_game">Game</string>
@@ -1178,6 +1193,17 @@ In the cloud: %2$s
     <string name="pd_w_meta">Sign in to bring your game, expansions and saves.</string>
     <string name="pd_w_scan_title">Scan with Steam</string>
     <string name="pd_w_scan_meta">From the Steam app on another device</string>
+    <string name="pd_w_scan_how">On another device, open the Steam app, tap the shield and scan this code.</string>
+    <string name="pd_w_safe">Your password goes straight to Steam and is never saved.</string>
+    <string name="pd_safe_title">Is this safe?</string>
+    <string name="pd_safe_pass_title">Your password is never saved</string>
+    <string name="pd_safe_pass">It goes straight to Steam, encrypted. Nobody else gets it.</string>
+    <string name="pd_safe_kept_title">What stays on this phone</string>
+    <string name="pd_safe_kept">Your Steam account name and Steam\'s sign-in token. The token is encrypted. Signing out deletes both.</string>
+    <string name="pd_safe_code_title">Anyone can check it</string>
+    <string name="pd_safe_code">The source code of this sign-in is public on GitHub.</string>
+    <string name="pd_safe_scan">Virus scan of this version</string>
+    <string name="pd_safe_source">Source code</string>
     <string name="pd_w_continue">Continue with Steam</string>
     <string name="pd_w_other">Other ways to sign in</string>
     <string name="pd_w_account">Steam account name</string>
@@ -1285,7 +1311,7 @@ In the cloud: %2$s
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Thousands of mods made by players. Pick the ones you like and they\'re added to your game, switched on and sorted.</string>
     <string name="pd_s_browse">Browse the Workshop</string>
-    <string name="pd_s_no_browser">No browser to open Steam with</string>
+    <string name="pd_s_no_browser">No browser on this phone</string>
 
     <!-- Workshop -->
     <string name="pd_back">Back</string>
@@ -1350,7 +1376,6 @@ In the cloud: %2$s
     <string name="pd_wb_phone_any">Any</string>
     <string name="pd_wb_phone_works">Works on phones</string>
     <string name="pd_wb_phone_untested">Not tested yet</string>
-    <string name="pd_wb_phone_no_broken">Hide broken</string>
     <string name="pd_wb_hide_mine">Hide mods I have</string>
     <string name="pd_wb_reset">Reset</string>
     <string name="pd_wb_apply">Show results</string>
@@ -1561,7 +1586,6 @@ In the cloud: %2$s
     <string name="pd_crash_sent">Crash sent. Thanks!</string>
     <string name="pd_page_broke">This page couldn\'t open</string>
     <string name="pd_page_broke_meta">The rest of the app still works.</string>
-    <string name="pd_set_phone_votes">Phone votes on mods</string>
     <string name="pd_set_app_shortcuts">App icon shortcuts</string>
     <string name="pd_sc_continue">Continue</string>
     <string name="pd_sc_continue_long">Continue %1$s</string>
@@ -1584,13 +1608,15 @@ In the cloud: %2$s
         <item quantity="one">%1$d mod added and switched on</item>
         <item quantity="other">%1$d mods added and switched on</item>
     </plurals>
-    <string name="pd_votes_works">Works on phone · %1$d</string>
-    <!-- A mod we checked ourselves, no player votes yet: the same badge without a count. -->
+    <!-- A mod we checked ourselves, or that players' games ran with without trouble. -->
     <string name="pd_votes_works_checked">Works on phone</string>
-    <!-- A mod we checked, updated on the Workshop since that check (no player votes yet). -->
+    <!-- A mod we checked, updated on the Workshop since that check. -->
     <string name="pd_votes_updated_since">Updated since tested</string>
-    <string name="pd_votes_slow">Slow on phone</string>
-    <string name="pd_votes_broken">Broken on phone</string>
+    <!-- A small button on a mod's page: it runs, but for example a window of it is broken. "back" undoes it. -->
+    <string name="pd_lw_tell">Looks wrong on my phone</string>
+    <string name="pd_lw_back">Undo: looks wrong</string>
+    <string name="pd_lw_thanks">Thanks! We\'ll check this mod.</string>
+    <string name="pd_lw_taken_back">Taken back.</string>
     <string name="pd_rp_title">Report a problem</string>
     <string name="pd_rp_what">What happened?</string>
     <string name="pd_rp_steps">How can we make it happen? (optional)</string>

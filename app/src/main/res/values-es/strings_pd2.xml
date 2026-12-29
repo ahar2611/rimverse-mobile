@@ -112,6 +112,12 @@
     <string name="pd_perf_by_system">%1$s, elegido por %2$s</string>
     <string name="pd_perf_by_system_tap">Ahora lo elige %1$s. Pon Rimverse en Estándar allí para elegir aquí.</string>
     <string name="pd_perf_next_game">Se aplica la próxima vez que juegues</string>
+    <string name="pd_sharp_title">Nitidez</string>
+    <string name="pd_sharp_meta">El nivel de detalle de la imagen. Desde el próximo inicio</string>
+    <string name="pd_sharp_about">Una imagen más nítida necesita un teléfono más potente y gasta más batería.</string>
+    <string name="pd_sharp_auto">Automática</string>
+    <string name="pd_sharp_more">Más nítida</string>
+    <string name="pd_sharp_full">Completa</string>
     <string name="pd_dev_fps">Límite de FPS</string>
     <string name="pd_dev_fps_preset">Según el perfil</string>
     <string name="pd_set_game">Juego</string>
@@ -165,6 +171,17 @@
     <string name="pd_w_meta">Inicia sesión para traer tu juego, expansiones y partidas.</string>
     <string name="pd_w_scan_title">Escanear con Steam</string>
     <string name="pd_w_scan_meta">Desde la app de Steam en otro dispositivo</string>
+    <string name="pd_w_scan_how">En otro dispositivo, abre la app de Steam, toca el escudo y escanea este código.</string>
+    <string name="pd_w_safe">Tu contraseña va directa a Steam y nunca se guarda.</string>
+    <string name="pd_safe_title">¿Es seguro?</string>
+    <string name="pd_safe_pass_title">Tu contraseña nunca se guarda</string>
+    <string name="pd_safe_pass">Va directa a Steam, cifrada. Nadie más la recibe.</string>
+    <string name="pd_safe_kept_title">Qué se queda en este teléfono</string>
+    <string name="pd_safe_kept">El nombre de tu cuenta de Steam y el token de inicio de sesión de Steam. El token está cifrado. Al cerrar sesión se borran los dos.</string>
+    <string name="pd_safe_code_title">Cualquiera puede comprobarlo</string>
+    <string name="pd_safe_code">El código fuente de este inicio de sesión es público en GitHub.</string>
+    <string name="pd_safe_scan">Análisis antivirus de esta versión</string>
+    <string name="pd_safe_source">Código fuente</string>
     <string name="pd_w_continue">Continuar con Steam</string>
     <string name="pd_w_other">Otras formas de iniciar sesión</string>
     <string name="pd_w_account">Nombre de cuenta de Steam</string>
@@ -269,7 +286,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Miles de mods hechos por jugadores. Elige los que te gusten y se añaden a tu juego, activados y ordenados.</string>
     <string name="pd_s_browse">Explorar Workshop</string>
-    <string name="pd_s_no_browser">No hay navegador para abrir Steam</string>
+    <string name="pd_s_no_browser">No hay navegador en este teléfono</string>
     <string name="pd_back">Atrás</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">EXPLORAR</string>
@@ -331,7 +348,6 @@
     <string name="pd_wb_phone_any">Cualquiera</string>
     <string name="pd_wb_phone_works">Funciona en teléfonos</string>
     <string name="pd_wb_phone_untested">Aún sin probar</string>
-    <string name="pd_wb_phone_no_broken">Ocultar los que fallan</string>
     <string name="pd_wb_hide_mine">Ocultar los que ya tengo</string>
     <string name="pd_wb_reset">Restablecer</string>
     <string name="pd_wb_apply">Ver resultados</string>
