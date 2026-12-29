@@ -216,12 +216,17 @@ class Busy(Sync):
         self.shot_text("newgame-1-downloading")
         before = self.version()
         # The bar in the shade and in the sheet moves all the time, so the screen can't be read, only pictured.
-        self.sh("nohup screenrecord --time-limit 9 --bit-rate 12000000 /data/local/tmp/n.mp4 > /dev/null 2>&1 &", check=False); time.sleep(1.5)
-        self.sh("am start -a com.rimverse.UPDATE_INSTALL -n %s/com.rimdroid.premium.UpdateNoteActivity" % PKG, check=False)
-        for k in range(4):
-            self.shot("newgame-1b-%d" % k); time.sleep(0.2)
-        time.sleep(4)
-        self.adb("pull", "/data/local/tmp/n.mp4", os.path.join(self.a.out, "newgame.mp4"))
+        self.sh("rm -rf /data/local/tmp/nn; mkdir /data/local/tmp/nn; am start -a com.rimverse.UPDATE_INSTALL -n %s/com.rimdroid.premium.UpdateNoteActivity;"
+                " for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18; do screencap /data/local/tmp/nn/$i-$(date +%%S%%3N).raw; done" % PKG, check=False)
+        raws = os.path.join(self.a.out, "nn")
+        self.adb("pull", "/data/local/tmp/nn", raws)
+        from PIL import Image
+        import struct
+        for f in sorted(os.listdir(raws)):
+            d = open(os.path.join(raws, f), "rb").read(); w, h = struct.unpack("<II", d[:8])
+            im = Image.frombuffer("RGBA", (w, h), d[len(d) - w * h * 4:], "raw", "RGBA", 0, 1).convert("RGB")
+            im.resize((w // 3, h // 3)).save(os.path.join(raws, f[:-4] + ".jpg"), quality=85); os.remove(os.path.join(raws, f))
+        self.sh("rm -rf /data/local/tmp/nn", check=False)
         self.shot_text("newgame-2-tapped")
         time.sleep(12)
         self.fact(self.version() == before, "nothing is installed while RimWorld downloads: %s" % self.made())

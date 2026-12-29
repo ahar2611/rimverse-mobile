@@ -395,6 +395,33 @@ class NextBeta(Picker):
         if good < 10:
             self.problem("turns", "%d of 10" % good)
 
+    def told(self):
+        """A game started with Play crashes while Home isn't looking, then its screen is called without a game: Home tells the crash."""
+        self.set_up()
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        call = "am start -f 0x10020000 -n %s/com.rimdroid.ClrActivity" % PKG
+        icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
+        game = lambda: self.sh("pidof %s:clr" % PKG, check=False).strip()
+        self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+        self.sh(icon, check=False); time.sleep(7)
+        pid = self.running()
+        self.fact("Play: game %s, in front %s" % (pid or "none", self.front()))
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.sh("kill -11 " + pid, check=False); time.sleep(4)
+        self.fact("after the crash: game %s, in front %s" % (game() or "none", self.front()))
+        self.sh(call, check=False); time.sleep(5)
+        self.fact("called: game %s, in front %s, screens %s" % (game() or "none", self.front(), self.screens()))
+        if "ClrActivity" in self.front():
+            self.sh(icon, check=False)
+        time.sleep(7); self.picture("told")
+        self.fact("Home says: %s" % self.texts()[:14])
+        if not any("closed unexpectedly" in t for t in self.texts()):
+            self.problem("told", "the crash isn't told")
+
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
         self.set_up()
