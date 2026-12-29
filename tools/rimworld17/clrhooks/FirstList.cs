@@ -17,11 +17,14 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime;
+using System.Runtime.CompilerServices;
 
 internal static class FirstList
 {
-    const string Name = "first", Data = "Rimverse.FirstList";
+    const string Name = "first", Data = "Rimverse.FirstList", Meets = "Rimverse.FirstList.MeetsHarmony";
 
     /// <summary>From StartupHook.Initialize, as soon as it listens to what .NET loads.</summary>
     public static void Start()
@@ -66,5 +69,56 @@ internal static class FirstList
             same.GetOrAdd(1000, static i => new ValueTuple<nint, IDisposable>(i, null));
         }
         catch (Exception e) { PerfProbe.LogLine("first code list: not made ready for Harmony, " + e.GetType().Name + ": " + e.Message); }
+    }
+
+    /// <summary>
+    /// The first change made with Harmony, and it is one to Harmony itself. When Harmony puts its jump into a method, it holds a lock
+    /// it has for that method, and has the method's own code compiled meanwhile. The list has the same methods in the same order. When
+    /// its thread is just at that very method, Harmony waits for it for good: at the end of each compiling Harmony is asked too, and
+    /// there that thread waits for the lock. While we change Harmony here, the two are a few milliseconds apart in every start. With a
+    /// list that is made to be slow 6 of 23 starts stood still, at the changes mods make (cloud, Dec 29).
+    /// So from here on a method's own code is made before Harmony takes the lock. Then waiting for the other thread ends.
+    /// Our mod only lets the list run when it finds that this is so (Meets).
+    /// </summary>
+    public static void MeetHarmony(Assembly harmony)
+    {
+        try
+        {
+            const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            Type tools = harmony.GetType("HarmonyLib.PatchTools", true);
+            var two = new[] { typeof(MethodBase), typeof(MethodBase) };
+            MethodInfo puts = tools.GetMethod("DetourMethodDefault", any, null, two, null) ?? tools.GetMethod("DetourMethod", any, null, two, null)
+                ?? throw new MissingMethodException("PatchTools.DetourMethod");
+            MethodInfo patch = null;
+            foreach (MethodInfo m in harmony.GetType("HarmonyLib.Harmony", true).GetMethods())
+            {
+                ParameterInfo[] p = m.GetParameters();
+                if (m.Name == "Patch" && p.Length >= 3 && p[0].ParameterType == typeof(MethodBase)) { patch = m; break; }
+            }
+            if (patch == null) throw new MissingMethodException("Harmony.Patch");
+            object[] args = new object[patch.GetParameters().Length];
+            args[0] = puts;
+            args[1] = Activator.CreateInstance(harmony.GetType("HarmonyLib.HarmonyMethod", true), typeof(FirstList).GetMethod(nameof(Ready)));
+            patch.Invoke(Activator.CreateInstance(harmony.GetType("HarmonyLib.Harmony", true), "rimdroid.firstlist"), args);
+            AppContext.SetData(Meets, true);
+        }
+        catch (Exception e) { PerfProbe.LogLine("first code list: Harmony may meet it, " + (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message); }
+    }
+
+    /// <summary>In front of Harmony's jump into a method.</summary>
+    public static void Ready(MethodBase __0)
+    {
+        if (__0 == null || __0.IsAbstract || __0 is DynamicMethod || __0.ContainsGenericParameters) return;
+        try
+        {
+            __0.MethodHandle.GetFunctionPointer();   // a virtual method nobody has asked for has no entry yet, and PrepareMethod passes over it without a word
+            Type of = __0.DeclaringType;
+            if (!__0.IsGenericMethod && of?.IsGenericType != true) { RuntimeHelpers.PrepareMethod(__0.MethodHandle); return; }
+            Type[] a = of?.IsGenericType == true ? of.GetGenericArguments() : Type.EmptyTypes, b = __0.IsGenericMethod ? __0.GetGenericArguments() : Type.EmptyTypes;
+            var all = new RuntimeTypeHandle[a.Length + b.Length];
+            for (int i = 0; i < all.Length; i++) all[i] = (i < a.Length ? a[i] : b[i - a.Length]).TypeHandle;
+            RuntimeHelpers.PrepareMethod(__0.MethodHandle, all);
+        }
+        catch { }   // Harmony says what is wrong with it
     }
 }
