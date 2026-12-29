@@ -36,6 +36,21 @@ class Behind(LoadFails):
         top = sorted(((pb[k] - pa.get(k, 0), k) for k in pb), reverse=True)[:5]
         self.fact("%s: the launcher used %d ms in %.0f s = %.2f %% of one core; by thread %s" % (tag, b - a, s, (b - a) / s / 10, [(k, v) for v, k in top if v]))
 
+    def look_inside(self, tag):
+        """Which methods run in the launcher behind the game, and how many pictures it draws."""
+        f = "/data/local/tmp/%s.trace" % tag
+        self.sh("rm -f %s; dumpsys gfxinfo %s reset > /dev/null" % (f, PKG), check=False)
+        self.fact("%s: profile %s" % (tag, self.sh("touch %s; chmod 666 %s; am profile start %s %s 2>&1" % (f, f, self.pid(PKG), f), check=False).strip()))
+        time.sleep(15)
+        self.fact("%s: stop %s" % (tag, self.sh("am profile stop %s 2>&1" % self.pid(PKG), check=False).strip()))
+        time.sleep(5)
+        self.fact("%s: file %s" % (tag, self.sh("ls -l %s" % f, check=False).strip()))
+        self.adb("pull", f, os.path.join(a.out, tag + ".trace"))
+        g = self.sh("dumpsys gfxinfo %s" % PKG, check=False)
+        self.fact("%s: %s" % (tag, re.findall(r"Total frames rendered: \d+", g)[:2]))
+        with open(os.path.join(a.out, tag + "-activity.txt"), "w", encoding="utf-8") as o:
+            o.write(self.sh("dumpsys activity activities | grep -A60 'com.rimverse.mobile/' | head -200", check=False))
+
     def once(self, tag):
         self.start(wait=8)
         self.game("stays")
@@ -47,6 +62,9 @@ class Behind(LoadFails):
         self.fact("%s: game alive %s, in front %s" % (tag, self.alive(), self.front()))
         self.measure(tag + " behind the game")
         self.snap(tag + "-game")
+        if "inside" in A_STEPS:
+            self.look_inside("inside")
+            return
         self.fact("%s: game still alive %s" % (tag, self.alive()))
         # Back to Home while the game runs: Play is as it was.
         self.sh("am force-stop " + PKG, check=False)
@@ -59,6 +77,8 @@ class Behind(LoadFails):
         self.setup()
         self.fact("pause_bg_animations: '%s'" % self.sh("getprop framework.pause_bg_animations.enabled", check=False))
         self.once("as it comes")
+        if "inside" in A_STEPS:
+            return
         # A phone whose maker switched Android's own brake off. Zygote reads it once.
         self.sh("setprop framework.pause_bg_animations.enabled false; stop; sleep 3; start", check=False)
         time.sleep(20)
@@ -77,6 +97,7 @@ ap = argparse.ArgumentParser()
 for k in ("apk", "out", "part", "steps"):
     ap.add_argument("--" + k, required=True)
 a = ap.parse_args()
+A_STEPS = a.steps
 a.name, a.motion, a.minutes, a.size, a.density = "l", True, 30, "1080x2340", 420
 c = Behind(a)
 broke = None
