@@ -17,8 +17,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "in-15", script: behind, run: "52436857047", steps: "inside", api: "35", mem: "6144" }
-          - { part: "in-13", script: behind, run: "52436857047", steps: "inside", api: "33", mem: "6144" }
+          - { part: "idle-before-33", script: idle, run: "52436857047", steps: "idle glass", api: "33", mem: "6144" }
+          - { part: "idle-before-35", script: idle, run: "52436857047", steps: "idle glass", api: "35", mem: "6144" }
+          - { part: "idle-after-33", script: idle, run: "52442406179", steps: "idle glass", api: "33", mem: "6144" }
+          - { part: "idle-after-35", script: idle, run: "52442406179", steps: "idle glass", api: "35", mem: "6144" }
+          - { part: "in-33", script: behind, run: "52442406179", steps: "inside", api: "33", mem: "6144" }
+          - { part: "behind-33", script: behind, run: "52442406179", steps: "use", api: "33", mem: "6144" }
+          - { part: "in-35", script: behind, run: "52442406179", steps: "inside", api: "35", mem: "6144" }
+          - { part: "behind-35", script: behind, run: "52442406179", steps: "use", api: "35", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
