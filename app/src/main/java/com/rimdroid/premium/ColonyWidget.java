@@ -118,13 +118,8 @@ public class ColonyWidget extends AppWidgetProvider {
         }
 
         // The card opens Home; the button continues (or, with no save, opens Home to start one).
-        v.setOnClickPendingIntent(R.id.pd_w_root, pending(c, 0, new Intent(c, PremiumActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
-        Intent go = hasSave
-                ? new Intent(c, PremiumActivity.class).setAction(AppShortcuts.ACTION_CONTINUE)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                : new Intent(c, PremiumActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        v.setOnClickPendingIntent(R.id.pd_w_button, pending(c, 1, go));
+        v.setOnClickPendingIntent(R.id.pd_w_root, pending(c, 0, WayInActivity.to(c, null)));
+        v.setOnClickPendingIntent(R.id.pd_w_button, pending(c, 1, WayInActivity.to(c, hasSave ? AppShortcuts.ACTION_CONTINUE : null)));
         return v;
     }
 

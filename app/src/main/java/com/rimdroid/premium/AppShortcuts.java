@@ -70,8 +70,7 @@ final class AppShortcuts {
     }
 
     private static Intent intent(Context c, String action, String page) {
-        Intent i = new Intent(c, PremiumActivity.class).setAction(action)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent i = WayInActivity.to(c, action);
         if (page != null) i.putExtra(EXTRA_PAGE, page);
         return i;
     }

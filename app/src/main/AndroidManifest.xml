@@ -338,6 +338,14 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
+        <!-- The icon's long-press actions and the home-screen widget: straight on to Home, or back to a running game. -->
+        <activity
+            android:name=".premium.WayInActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- A tap on the update's notification: goes straight on to Home. -->
         <activity
             android:name=".premium.UpdateNoteActivity"
