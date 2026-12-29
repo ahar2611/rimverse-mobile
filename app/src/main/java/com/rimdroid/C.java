@@ -45,6 +45,18 @@ public class C {
             "application/zip", "application/x-zip-compressed", "application/octet-stream",
             "application/x-sh", "text/x-sh", "application/x-shellscript", "text/x-shellscript",
         };
+        /** The first setup's file picker: wrong files that players mix up with the game can be picked too, since the app says
+         *  what they are ({@code GameFileKind}). Gray in the list, nobody learns why. */
+        public static final String[] GAME_PICK = {
+            "application/zip", "application/x-zip-compressed", "application/octet-stream",
+            "application/x-sh", "text/x-sh", "application/x-shellscript", "text/x-shellscript",
+            "application/x-msdos-program", "application/x-msdownload", "application/x-ms-dos-executable",
+            "application/vnd.microsoft.portable-executable", "application/x-msi",
+            "application/rar", "application/vnd.rar", "application/x-rar-compressed", "application/x-7z-compressed",
+            "application/x-tar", "application/gzip", "application/x-gzip", "application/x-gtar", "application/x-gtar-compressed",
+            "application/x-xz", "application/x-bzip2", "application/zstd",
+            "application/x-apple-diskimage", "text/html",
+        };
     }
 
     public static class shprefs {

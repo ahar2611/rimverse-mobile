@@ -278,6 +278,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                     long done = 0;
                     int n;
                     while ((n = in.read(buf)) != -1) {
+                        GameFileKind wrong = done == 0 ? GameFileKind.early(buf, n) : null;
+                        if (wrong != null) throw new java.io.IOException(WRONG_FILE + wrong.word);
                         out.write(buf, 0, n);
                         done += n;
                         if (size > 0) updatePercent((int) (done * 100 / size));

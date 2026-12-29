@@ -50,17 +50,25 @@ enum GameFileKind {
 
     static GameFileKind look(File file) {
         byte[] head = head(file);
+        GameFileKind sure = early(head, head.length);
+        if (sure != null) return sure;
         if (head.length == 0 || allZero(head)) return DAMAGED;
         if (starts(head, "MZ")) return opens(file) && inZip(file) == GAME ? GAME : WINDOWS;   // a zip that unpacks itself, or an installer
+        if (diskImage(file)) return MAC;
+        if (starts(head, "#!")) return GogInstallerExtractor.looksLikeGogBundle(file) ? installer(file) : OTHER;
+        if (!starts(head, "PK")) return opens(file) ? inZip(file) : OTHER;
+        return inZip(file);
+    }
+
+    /** Told by the file's first bytes alone, so nobody waits until gigabytes are copied; null = look inside. */
+    static GameFileKind early(byte[] buf, int n) {
+        byte[] head = java.util.Arrays.copyOf(buf, Math.min(n, 4096));
         if (starts(head, "idska32")) return WINDOWS;   // one of an installer's .bin parts
-        if (starts(head, "xar!") || diskImage(file)) return MAC;
+        if (starts(head, "xar!")) return MAC;
         if (packed(head)) return PACKED;
         String text = new String(head, StandardCharsets.UTF_8).replace("\uFEFF", "").trim().toLowerCase(Locale.ROOT);
         if (text.startsWith("<!doctype html") || text.startsWith("<html")) return PAGE;
-        if (text.contains("<savegame>")) return SAVE;
-        if (text.startsWith("#!")) return GogInstallerExtractor.looksLikeGogBundle(file) ? installer(file) : OTHER;
-        if (!starts(head, "PK")) return opens(file) ? inZip(file) : OTHER;
-        return inZip(file);
+        return text.startsWith("<") && text.contains("<savegame>") ? SAVE : null;
     }
 
     /** GOG's Linux installer: the game, one of its expansions, or another game. */

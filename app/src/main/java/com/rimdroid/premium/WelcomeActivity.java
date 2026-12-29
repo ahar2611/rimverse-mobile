@@ -101,7 +101,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
     private void pickGameFile() {
         try {
-            gameFile.launch(com.rimdroid.C.mime.GAME_ARCHIVE);
+            gameFile.launch(com.rimdroid.C.mime.GAME_PICK);
         } catch (android.content.ActivityNotFoundException e) {
             openClassicScreen("new_instance");   // no file picker on this phone
         }

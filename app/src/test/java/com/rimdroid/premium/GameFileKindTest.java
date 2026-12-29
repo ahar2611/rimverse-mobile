@@ -125,6 +125,17 @@ public class GameFileKindTest {
         is(GameFileKind.PASSWORD, z);
     }
 
+    @Test public void theFirstBytesAreEnoughForSome() throws IOException {
+        byte[] rar = Arrays.copyOf(bytes("Rar!\u001a\u0007"), 65536);
+        assertEquals(GameFileKind.PACKED, GameFileKind.early(rar, 65536));
+        assertEquals(GameFileKind.PAGE, GameFileKind.early(bytes("<html>"), 6));
+        byte[] game = zip("RimWorld/RimWorld.runtimeconfig.json", "{}");
+        assertNull(GameFileKind.early(game, game.length));
+        assertNull(GameFileKind.early(bytes("MZ and a zip behind it"), 22));
+        // What an earlier, longer piece left behind in the buffer doesn't count.
+        assertNull(GameFileKind.early(bytes("PKar!"), 1));
+    }
+
     @Test public void everyWordComesBack() {
         for (GameFileKind k : GameFileKind.values()) assertEquals(k, GameFileKind.of(k.word));
         assertEquals(GameFileKind.OTHER, GameFileKind.of("something new"));
