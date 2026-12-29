@@ -117,14 +117,7 @@ final class WorkshopApi {
         String nextCursor;
     }
 
-    private final Object lock = new Object();
-    private SteamClient client;
-    private CallbackManager manager;
-    private PublishedFile service;
-    private volatile boolean loggedOn, closing;
-    private volatile String failure;
-    private long lastUse;
-    private Thread loop;
+    private volatile long lastUse;
 
     /** One page of a search. {@code cursor} is "*" for the first page, then the page's nextCursor. */
     Page query(Query q, String cursor, int perPage) throws IOException {
@@ -168,7 +161,7 @@ final class WorkshopApi {
         if (anySkip) extra.addField(51, skip.build());
         CPublishedFile_QueryFiles_Request req = b.setUnknownFields(extra.build()).build();
 
-        CPublishedFile_QueryFiles_Response.Builder body = call(() -> service().queryFiles(req));
+        CPublishedFile_QueryFiles_Response.Builder body = call(s -> s.queryFiles(req));
         Page p = new Page();
         p.total = body.getTotal();
         p.nextCursor = body.getNextCursor();
@@ -191,7 +184,7 @@ final class WorkshopApi {
                     .setStripDescriptionBbcode(false);
             for (Long id : ids.subList(from, Math.min(ids.size(), from + 50))) b.addPublishedfileids(id);
             CPublishedFile_GetDetails_Request req = b.build();
-            CPublishedFile_GetDetails_Response.Builder body = call(() -> service().getDetails(req));
+            CPublishedFile_GetDetails_Response.Builder body = call(s -> s.getDetails(req));
             for (PublishedFileDetails d : body.getPublishedfiledetailsList()) {
                 if (d.getResult() != EResult.OK.code()) continue;
                 out.add(toItem(d));
@@ -231,15 +224,18 @@ final class WorkshopApi {
     // ---- The connection ----
 
     private interface Call<T extends com.google.protobuf.GeneratedMessage.Builder<T>> {
-        in.dragonbra.javasteam.types.AsyncJobSingle<ServiceMethodResponse<T>> send() throws IOException;
+        in.dragonbra.javasteam.types.AsyncJobSingle<ServiceMethodResponse<T>> send(PublishedFile service);
     }
 
     /** Sends one call; on a dropped connection it connects again and tries once more. */
     private <T extends com.google.protobuf.GeneratedMessage.Builder<T>> T call(Call<T> c) throws IOException {
         IOException last = null;
         for (int attempt = 0; attempt < 2; attempt++) {
+            SharedLine<SteamClient, PublishedFile>.Line line = null;
             try {
-                ServiceMethodResponse<T> r = c.send().toFuture().get(CALL_TIMEOUT_S, TimeUnit.SECONDS);
+                touch();
+                line = steam.get();
+                ServiceMethodResponse<T> r = c.send(line.service()).toFuture().get(CALL_TIMEOUT_S, TimeUnit.SECONDS);
                 if (r.getResult() != EResult.OK) throw new IOException("Steam said " + r.getResult());
                 touch();
                 return r.getBody();
@@ -252,94 +248,48 @@ final class WorkshopApi {
                 last = new IOException(e.toString(), e);
             }
             Log.w(TAG, "call failed, reconnecting: " + last);
-            close();
+            steam.drop(line);
         }
         throw last;
     }
 
-    /** The service on a logged-on connection, connecting first when needed. */
-    private PublishedFile service() throws IOException {
-        synchronized (lock) {
-            if (loggedOn && client != null && client.isConnected() && service != null) return service;
-            close();
-            closing = false;
-            failure = null;
-            client = com.rimdroid.SteamClients.create();
-            manager = new CallbackManager(client);
+    /** The one anonymous connection every page of the Workshop shares. */
+    private final SharedLine<SteamClient, PublishedFile> steam = new SharedLine<SteamClient, PublishedFile>(CONNECT_TIMEOUT_MS) {
+        @Override protected SteamClient create() { return com.rimdroid.SteamClients.create(); }
+
+        @Override protected void dial(Line line) {
+            SteamClient client = line.client();
+            CallbackManager manager = new CallbackManager(client);
             SteamUser user = client.getHandler(SteamUser.class);
-            SteamClient me = client;
             manager.subscribe(ConnectedCallback.class, cb -> user.logOnAnonymous());
             manager.subscribe(LoggedOnCallback.class, cb -> {
-                synchronized (lock) {
-                    if (client != me) return;
-                    if (cb.getResult() == EResult.OK) loggedOn = true;
-                    else failure = String.valueOf(cb.getResult());
-                    lock.notifyAll();
-                }
+                if (cb.getResult() == EResult.OK)
+                    line.ready(client.getHandler(SteamUnifiedMessages.class).createService(PublishedFile.class));
+                else line.failed(String.valueOf(cb.getResult()));
             });
-            manager.subscribe(DisconnectedCallback.class, cb -> {
-                synchronized (lock) {
-                    if (client != me) return;
-                    loggedOn = false;
-                    if (failure == null) failure = "disconnected";
-                    lock.notifyAll();
-                }
-            });
-            CallbackManager mgr = manager;
-            loop = new Thread(() -> {
-                while (!closing && client == me) {
-                    try { mgr.runWaitCallbacks(1000L); }
-                    catch (Throwable t) { Log.w(TAG, "callbacks: " + t); break; }
+            manager.subscribe(DisconnectedCallback.class, cb -> line.failed("disconnected"));
+            Thread loop = new Thread(() -> {
+                while (line.open()) {
+                    try { manager.runWaitCallbacks(1000L); }
+                    catch (Throwable t) { Log.w(TAG, "callbacks: " + t); line.failed(t.toString()); break; }
                 }
             }, "rd-ws-steam");
             loop.setDaemon(true);
             loop.start();
             client.connect();
-            long until = System.currentTimeMillis() + CONNECT_TIMEOUT_MS;
-            while (!loggedOn && failure == null) {
-                long left = until - System.currentTimeMillis();
-                if (left <= 0) break;
-                try { lock.wait(left); }
-                catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
-            }
-            if (!loggedOn) {
-                String why = failure != null ? failure : "timed out";
-                close();
-                throw new IOException("Can't reach Steam: " + why);
-            }
-            service = client.getHandler(SteamUnifiedMessages.class).createService(PublishedFile.class);
-            touch();
-            return service;
         }
-    }
+
+        @Override protected boolean connected(SteamClient client) { return client.isConnected(); }
+        @Override protected void hangUp(SteamClient client) { com.rimdroid.SteamClients.hangUp(client); }
+    };
 
     private void touch() {
         lastUse = System.currentTimeMillis();
         idleCloser.removeCallbacksAndMessages(null);
-        // Not on the main thread: a call that is connecting right now holds the lock for as long as that takes.
-        idleCloser.postDelayed(() -> new Thread(this::closeIfIdle, "rd-ws-idle").start(), IDLE_CLOSE_MS);
-    }
-
-    private void closeIfIdle() {
-        synchronized (lock) {
-            if (System.currentTimeMillis() - lastUse >= IDLE_CLOSE_MS - 1000) close();
-        }
+        idleCloser.postDelayed(() -> {
+            if (System.currentTimeMillis() - lastUse >= IDLE_CLOSE_MS - 1000) steam.drop();
+        }, IDLE_CLOSE_MS);
     }
 
     private final android.os.Handler idleCloser = new android.os.Handler(android.os.Looper.getMainLooper());
-
-    /** Drops the connection; the next call connects again. */
-    void close() {
-        SteamClient c;
-        synchronized (lock) {
-            c = client;
-            client = null;
-            manager = null;
-            service = null;
-            loggedOn = false;
-            closing = true;
-            lock.notifyAll();
-        }
-        com.rimdroid.SteamClients.hangUp(c);
-    }
 }
