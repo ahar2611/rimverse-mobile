@@ -203,7 +203,14 @@ class Busy(Sync):
         self.start(wait=8)
         if self.button():
             self.tap(self.w("pd_crash_not_now"), wait=3)   # the question about cloud saves, once after signing in
-        self.tap(self.w("pd_gu_pill"), wait=3)
+        self.page("settings")   # Home's pill names the app's own update first
+        for _ in range(8):
+            if self.sees(self.w("pd_set_rimworld")):
+                break
+            self.sh("input swipe 540 1700 540 1000 600"); time.sleep(1)
+        self.sh("input swipe 540 1500 540 1200 800"); time.sleep(1.5)   # clear of the bar at the bottom
+        self.tap(self.w("pd_set_rimworld"), wait=3)
+        self.shot_text("newgame-0-offer")
         self.gog.rate = 2 * MB
         self.tap(self.w("pd_upd_go"), wait=5)
         self.shot_text("newgame-1-downloading")

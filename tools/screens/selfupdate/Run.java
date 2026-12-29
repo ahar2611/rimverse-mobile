@@ -91,7 +91,8 @@ public final class Run extends Instrumentation {
         if (other) sh("chmod 644 /data/local/tmp/next.apk");
         fact("the new version is " + (other ? "another file" : "the same file") + ": " + sh("run-as " + APP + " cp " + (other ? "/data/local/tmp/next.apk" : source()) + " files/next.apk")
                 + sh("run-as " + APP + " ls -l files/next.apk").trim());
-        for (int n = 1; n <= 2; n++) if (!once(n)) return;
+        // Android asks again when an app was updated without a question less than 30 seconds ago (seen Dec 29, Android 14 and 16).
+        if (once(1)) { sleep(45); once(2); }
     }
 
     private boolean once(int n) throws Exception {
