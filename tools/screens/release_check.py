@@ -97,11 +97,20 @@ class Release(One):
         now = self.sh("cd /data/data/%s/files/instances && find . -type f -print0 | sort -z | xargs -0 md5sum" % PKG)
         self.fact(had == now, "the game folder and the colonies are the same (%d files)" % len(now.splitlines()))
         self.pic("live-5-installed")
-        self.stop()
-        self.start(wait=15)
+        if self.sees("Open"):
+            self.tap("Open")
+        else:
+            self.start()
+        time.sleep(14)
+        self.fact(PKG in self.front(), "beta 7 is open: " + self.front())
         self.pic("live-6-first-start")
         self.facts.append("     first start: %s" % [w for w, _ in self.nodes() if w][:30])
-        self.fact(not self.sees(s["pd_update_ready"]), "beta 7 offers no update any more")
+        self.stop()
+        self.sh("logcat -c", check=False)
+        self.sh("sed -i '/pd_upd_last/d' /data/data/%s/%s" % (PKG, PREFS), check=False)   # asks again now, not in two hours
+        self.start(wait=15)
+        self.pic("live-7-second-start")
+        self.fact(PKG in self.front() and not self.sees(s["pd_update_ready"]), "beta 7 offers no update; asked GitHub: %s, known tag: %s" % (self.pref("pd_upd_ok"), self.pref("pd_upd_tag")))
 
     def run(self):
         if os.environ.get("ONLY") == "gog":
