@@ -8,8 +8,14 @@ jobs:
       fail-fast: false
       matrix: { n: [1, 2, 3, 4] }
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: curl -s https://ipinfo.io/region || true
-      - run: python3 tools/screens/steamlines.py
+      - run: |
+          sudo tcpdump -i any -s 140 -U -w /tmp/wire.pcap 'tcp port 443' > /dev/null 2>&1 &
+          cd tools/steamlines && gradle -q run --args="40 cmp1-sgp1 cmp2-sgp1 cmp1-hkg1 cmp1-tyo3 cmp1-lax1" > /tmp/lines.txt 2>&1
+          grep "^TIMES" /tmp/lines.txt; sudo pkill tcpdump; sleep 2
+          sudo tcpdump -tt -n -r /tmp/wire.pcap 2>/dev/null > /tmp/wire.txt; wc /tmp/wire.txt; tail -5 /tmp/lines.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "lines-${{ matrix.n }}", path: "/tmp/lines.txt\n/tmp/wire.txt" }
