@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Moddordningen skiljer sig</string>
     <string name="pd_mf_title">%1$s använde andra moddar</string>
     <string name="pd_mf_meta">Fixa och spela ändrar bara vilka moddar som är på. Inget raderas.</string>
+    <string name="pd_mf_meta_get">Fixa och spela laddar ner moddarna som saknas, slår på dem som sparfilen använde och öppnar den. Inget raderas.</string>
+    <string name="pd_mf_getting">Hämtar moddarna som saknas. Kolonin öppnas av sig själv när de är på plats.</string>
+    <string name="pd_mf_left_title">Några moddar saknas fortfarande</string>
+    <string name="pd_mf_left_meta">Kunde inte hämta: %1$s. Utan dem försvinner det de lade till ur kolonin.</string>
+    <string name="pd_mf_play_without">Spela utan dem</string>
     <string name="pd_mf_missing_h">Saknas · %1$d</string>
     <string name="pd_mf_extra_h">Inte i den här sparfilen · %1$d</string>
     <string name="pd_mf_order_h">Ordning</string>
@@ -1093,6 +1098,17 @@
     <string name="pd_w_meta">Logga in för att ta med ditt spel, dina expansioner och sparfiler.</string>
     <string name="pd_w_scan_title">Skanna med Steam</string>
     <string name="pd_w_scan_meta">Från Steam-appen på en annan enhet</string>
+    <string name="pd_w_scan_how">Öppna Steam-appen på en annan enhet, tryck på skölden och skanna den här koden.</string>
+    <string name="pd_w_safe">Ditt lösenord går direkt till Steam och sparas aldrig.</string>
+    <string name="pd_safe_title">Är det här säkert?</string>
+    <string name="pd_safe_pass_title">Ditt lösenord sparas aldrig</string>
+    <string name="pd_safe_pass">Det går direkt till Steam, krypterat. Ingen annan får det.</string>
+    <string name="pd_safe_kept_title">Det som stannar på telefonen</string>
+    <string name="pd_safe_kept">Ditt Steam-kontonamn och Steams inloggningstoken. Token är krypterad. När du loggar ut raderas båda.</string>
+    <string name="pd_safe_code_title">Vem som helst kan kontrollera det</string>
+    <string name="pd_safe_code">Källkoden för den här inloggningen är öppen på GitHub.</string>
+    <string name="pd_safe_scan">Virussökning av den här versionen</string>
+    <string name="pd_safe_source">Källkod</string>
     <string name="pd_w_continue">Fortsätt med Steam</string>
     <string name="pd_w_other">Andra sätt att logga in</string>
     <string name="pd_w_account">Steam-kontonamn</string>
@@ -1197,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tusentals moddar gjorda av spelare. Välj de du gillar så läggs de till i ditt spel, påslagna och sorterade.</string>
     <string name="pd_s_browse">Bläddra i Workshop</string>
-    <string name="pd_s_no_browser">Ingen webbläsare att öppna Steam med</string>
+    <string name="pd_s_no_browser">Ingen webbläsare på den här telefonen</string>
     <string name="pd_back">Tillbaka</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BLÄDDRA</string>
@@ -1259,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alla</string>
     <string name="pd_wb_phone_works">Fungerar på telefoner</string>
     <string name="pd_wb_phone_untested">Inte testad än</string>
-    <string name="pd_wb_phone_no_broken">Dölj trasiga</string>
     <string name="pd_wb_hide_mine">Dölj moddar jag har</string>
     <string name="pd_wb_reset">Återställ</string>
     <string name="pd_wb_apply">Visa resultat</string>
@@ -1463,7 +1478,6 @@
     <string name="pd_crash_sent">Kraschen skickad. Tack!</string>
     <string name="pd_page_broke">Sidan kunde inte öppnas</string>
     <string name="pd_page_broke_meta">Resten av appen fungerar fortfarande.</string>
-    <string name="pd_set_phone_votes">Telefonröster på moddar</string>
     <string name="pd_set_app_shortcuts">Genvägar på appikonen</string>
     <string name="pd_sc_continue">Fortsätt</string>
     <string name="pd_sc_continue_long">Fortsätt %1$s</string>
@@ -1486,11 +1500,12 @@
         <item quantity="one">%1$d modd tillagd och påslagen</item>
         <item quantity="other">%1$d moddar tillagda och påslagna</item>
     </plurals>
-    <string name="pd_votes_works">Fungerar på telefon · %1$d</string>
     <string name="pd_votes_works_checked">Fungerar på telefon</string>
     <string name="pd_votes_updated_since">Uppdaterad sedan testet</string>
-    <string name="pd_votes_slow">Långsam på telefon</string>
-    <string name="pd_votes_broken">Trasig på telefon</string>
+    <string name="pd_lw_tell">Ser fel ut på min telefon</string>
+    <string name="pd_lw_back">Ångra: ser fel ut</string>
+    <string name="pd_lw_thanks">Tack! Vi kollar den här modden.</string>
+    <string name="pd_lw_taken_back">Tillbakadraget.</string>
     <string name="pd_rp_title">Rapportera ett problem</string>
     <string name="pd_rp_what">Vad hände?</string>
     <string name="pd_rp_steps">Hur kan vi få det att hända? (valfritt)</string>

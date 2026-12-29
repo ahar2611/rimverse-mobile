@@ -49,6 +49,11 @@ quick and slow slides, flicks and a rest of 0.9 s, with a place every 8 ms as a 
 `RIMVERSE_TEST_PICTURE=1` keeps the game's picture as it is drawn, before the phone stretches it: `picture-1-1-map.png` (check, start,
 what) at the beginning, `far` zoomed all the way out, and `build` with that panel open if the start has `RIMVERSE_TEST_OPEN=1` too.
 
+`RIMVERSE_SAMPLES=NAME:130` notes for the start's first 130 seconds, a hundred times a second, where every thread of the game is
+(`src/testapp/cpp/startwatch.c`), and leaves `samples-NAME.zip` in the pulled folder: which code a start spends its time in on that
+phone, and what the thread the player waits for waits for. The start has to play on until then (`test-play.txt`), and it takes a little
+longer than others, so don't compare its time.
+
 Every 20 seconds a line `# warmth:` says how warm the battery is and how near Android is to slowing the phone down.
 
 `lab-result.txt` in the pulled folder is the same result file: Test Lab's own stays empty when Android dropped
@@ -64,6 +69,10 @@ one: `Mods/<folder>/...`, `unity3d/.../Config/ModsConfig.xml` with the list of m
 The newest save by its date in the zip is the one that opens. Its `<meta>` has to name the same
 mods in the same order, otherwise the game asks about them and nobody is there to answer. The phone's log (tag `RimverseTest`) names
 the folders in Mods.
+
+`test-play.txt` beside it says how many seconds each start plays, one number a line (180 and 60 without it). As many lines, as many
+starts, up to six: one for a check that only wants the first start's memory and time, five for comparing later starts in turns
+with other words in each line of `test-env.txt`. No start begins in the run's last 5 of 43 minutes.
 
 For a video that shows its own numbers put a file `test-hud.txt` at the top of any zip: `fps` is the counter
 players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.

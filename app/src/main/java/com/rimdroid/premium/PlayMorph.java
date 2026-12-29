@@ -139,6 +139,15 @@ final class PlayMorph {
 
     private final View.OnLayoutChangeListener boundsKeeper;
 
+    /**
+     * The game is in front: nothing goes round behind it any more. Android runs an endless animation on
+     * in an app nobody sees, unless the phone's maker left its own brake for that on; {@link #undo} comes
+     * before this Home is seen again.
+     */
+    void rest() {
+        if (spin != null) spin.cancel();
+    }
+
     /** Back as it was: cream Play, the more button, the bottom bar. */
     void undo() {
         if (spin != null) spin.cancel();

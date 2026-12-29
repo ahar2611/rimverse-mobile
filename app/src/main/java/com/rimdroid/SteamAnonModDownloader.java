@@ -255,7 +255,11 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = SteamClients.create();
+            running = true;
+            if (cancelled) { running = false; return; }
+            progress("Connecting to Steam (anonymous)...");
+            steamClient = SteamClients.connect(() -> !cancelled);
+            if (steamClient == null) { running = false; return; }   // stopped meanwhile
             // OkHttp's own limit is 5 at a time per server, and all chunks come from one: without this
             // three of the PARALLEL_CHUNKS would only ever wait.
             steamClient.getConfiguration().getHttpClient().dispatcher().setMaxRequestsPerHost(PARALLEL_CHUNKS);
@@ -264,10 +268,6 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
             manager.subscribe(ConnectedCallback.class, this::onConnected);
             manager.subscribe(DisconnectedCallback.class, this::onDisconnected);
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
-            running = true;
-            if (cancelled) { running = false; return; }   // stopped while the client was made
-            progress("Connecting to Steam (anonymous)...");
-            steamClient.connect();
             while (running) manager.runWaitCallbacks(1000L);
             Log.i(TAG, "Anon downloader loop ended");
             // Safety net: if the loop ended without any terminal result (e.g. Steam dropped the
@@ -283,7 +283,7 @@ public class SteamAnonModDownloader implements Runnable, Cancellable {
                 if (!doneEmitted) done("Stopped.");
             }
         } finally {
-            // A cancel() that came right before connect() had nothing to hang up on yet.
+            // A cancel() in the moment the connection was handed over had nothing to hang up on yet.
             if (cancelled) SteamClients.hangUp(steamClient);
         }
     }

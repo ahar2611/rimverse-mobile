@@ -351,7 +351,14 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
             // Default client (same as the proven Milestone-0 auth spike). Depot CDN chunks are
             // downloaded by DepotDownloader's own ktor client, so no custom HTTP config is needed.
-            steamClient = SteamClients.create();
+            running = true;
+            if (cancelled) { running = false; return; }
+            if (refreshToken == null) startSignInWatchdog();
+            progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
+                    + "switching mid-download can drop the sign-in.");
+            progress("Connecting to Steam...");
+            steamClient = SteamClients.connect(() -> running);
+            if (steamClient == null) return;   // stopped, or the watchdog ended it: both have said so
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 
@@ -360,13 +367,6 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
             manager.subscribe(LicenseListCallback.class, this::onLicenseList);
 
-            running = true;
-            if (cancelled) { running = false; return; }   // while the client was made
-            if (refreshToken == null) startSignInWatchdog();
-            progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
-                    + "switching mid-download can drop the sign-in.");
-            progress("Connecting to Steam...");
-            steamClient.connect();
             while (running) {
                 manager.runWaitCallbacks(1000L);
             }

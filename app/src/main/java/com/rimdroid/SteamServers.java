@@ -11,6 +11,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,6 +36,9 @@ import in.dragonbra.javasteam.steam.discovery.ServerRecord;
  * JavaSteam then passes over the whole server, its port 443 too: a download gave up after five of those.
  *
  * <p>Without an answer the last list still serves. With none at all JavaSteam does what it did before.
+ *
+ * <p>Several servers stand in one place, "cmp1-sgp1" and "cmp2-sgp1" in Singapore. A place that kept a
+ * connection waiting while another one answered goes behind the others.
  */
 final class SteamServers implements IServerListProvider {
     private static final String TAG = "RimDroid";
@@ -73,6 +77,37 @@ final class SteamServers implements IServerListProvider {
     private void keep(List<ServerRecord> servers) {
         kept = new ArrayList<>(servers);
         keptAt = clock.getAsLong();
+    }
+
+    /** The place a server stands in: "sgp1" for cmp1-sgp1.steamserver.net. */
+    static String place(ServerRecord server) {
+        String name = server.getHost();
+        int dot = name.indexOf('.'), dash = name.indexOf('-');
+        if (dot < 0) dot = name.length();
+        return dash >= 0 && dash < dot ? name.substring(dash + 1, dot) : name;
+    }
+
+    /** The next server to try after these: in another place if there is one. Null: there is none left, or no list. */
+    ServerRecord after(List<ServerRecord> tried) {
+        Set<String> places = new HashSet<>();
+        for (ServerRecord t : tried) places.add(place(t));
+        ServerRecord second = null;
+        for (ServerRecord s : fetchServerList()) {
+            if (!places.contains(place(s))) return s;
+            if (second == null && !tried.contains(s)) second = s;
+        }
+        return second;
+    }
+
+    /** The servers of this one's place go to the end, but port 443 stays before all others. */
+    synchronized void last(ServerRecord slow) {
+        List<ServerRecord> now = new ArrayList<>();
+        for (int group = 0; group < 4; group++) {
+            for (ServerRecord s : kept) {
+                if (((s.getPort() == 443 ? 0 : 2) + (place(s).equals(place(slow)) ? 1 : 0)) == group) now.add(s);
+            }
+        }
+        kept = now;
     }
 
     private static final Pattern ENTRY = Pattern.compile("\\{[^{}]*\\}");

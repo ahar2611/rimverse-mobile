@@ -156,6 +156,11 @@
     <string name="pd_mf_order">Порядок модов другой</string>
     <string name="pd_mf_title">В %1$s были другие моды</string>
     <string name="pd_mf_meta">«Исправить и играть» меняет только то, какие моды включены. Ничего не удаляется.</string>
+    <string name="pd_mf_meta_get">«Исправить и играть» скачает недостающие моды, включит те, что были в этом сохранении, и откроет его. Ничего не удаляется.</string>
+    <string name="pd_mf_getting">Скачиваем недостающие моды. Когда они будут на месте, колония откроется сама.</string>
+    <string name="pd_mf_left_title">Некоторых модов всё ещё нет</string>
+    <string name="pd_mf_left_meta">Не удалось получить: %1$s. Без них из колонии исчезнет то, что они добавили.</string>
+    <string name="pd_mf_play_without">Играть без них</string>
     <string name="pd_mf_missing_h">Не хватает · %1$d</string>
     <string name="pd_mf_extra_h">Нет в этом сохранении · %1$d</string>
     <string name="pd_mf_order_h">Порядок</string>

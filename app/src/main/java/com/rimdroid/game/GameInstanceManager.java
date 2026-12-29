@@ -4,32 +4,46 @@ import com.rimdroid.AppStorage;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class GameInstanceManager {
 
     private static GameInstanceManager singleton;
-    private final List<GameInstance> instances = new ArrayList<>();
+    /** Never changed once it is here, only replaced: Home, the store and an install read it on threads of their own. */
+    private volatile List<GameInstance> instances = Collections.emptyList();
+
+    private final Supplier<File> where;
+    private final Predicate<GameInstance> installed;
 
     private GameInstanceManager() {
+        this(() -> AppStorage.requireSingleton().getInstancesDir(), GameInstance::isInstalled);
+    }
+
+    GameInstanceManager(Supplier<File> where, Predicate<GameInstance> installed) {
+        this.where = where;
+        this.installed = installed;
         reload();
     }
 
-    public static GameInstanceManager requireSingleton() {
+    public static synchronized GameInstanceManager requireSingleton() {
         if (singleton == null) singleton = new GameInstanceManager();
         return singleton;
     }
 
+    /** Looks for the installed games again. Whoever still holds the list from before keeps that one, whole. */
     public void reload() {
-        instances.clear();
-        File instancesDir = AppStorage.requireSingleton().getInstancesDir();
-        if (!instancesDir.exists()) return;
-        File[] dirs = instancesDir.listFiles(File::isDirectory);
-        if (dirs == null) return;
-        for (File dir : dirs) {
-            GameInstance gi = new GameInstance(dir.getName());
-            if (gi.isInstalled()) instances.add(gi);
+        File[] dirs = where.get().listFiles(File::isDirectory);
+        List<GameInstance> found = new ArrayList<>();
+        if (dirs != null) {
+            for (File dir : dirs) {
+                GameInstance gi = new GameInstance(dir.getName());
+                if (installed.test(gi)) found.add(gi);
+            }
         }
+        instances = Collections.unmodifiableList(found);
     }
 
     public List<GameInstance> getInstances() { return instances; }

@@ -245,7 +245,12 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     public void run() {
         try {
             LogManager.addListener(new DefaultLogListener());
-            steamClient = SteamClients.create();
+            if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
+            running = true;
+            if (cancelled) { running = false; return; }
+            progress("Connecting to Steam...");
+            steamClient = SteamClients.connect(() -> !cancelled);
+            if (steamClient == null) return;   // stopped meanwhile
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
 
@@ -253,11 +258,6 @@ public class SteamCloudSpike implements Runnable, Cancellable {
             manager.subscribe(DisconnectedCallback.class, this::onDisconnected);
             manager.subscribe(LoggedOnCallback.class, this::onLoggedOn);
 
-            if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
-            running = true;
-            if (cancelled) { running = false; return; }   // while the client was made
-            progress("Connecting to Steam...");
-            steamClient.connect();
             while (running) {
                 manager.runWaitCallbacks(1000L);
             }

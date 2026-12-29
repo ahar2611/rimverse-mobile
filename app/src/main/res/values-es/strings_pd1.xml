@@ -138,6 +138,11 @@
     <string name="pd_mf_order">El orden de los mods es distinto</string>
     <string name="pd_mf_title">%1$s usaba otros mods</string>
     <string name="pd_mf_meta">Arreglar y jugar solo cambia qué mods están activos. No se borra nada.</string>
+    <string name="pd_mf_meta_get">Arreglar y jugar descarga los mods que faltan, activa los que usaba esta partida y la abre. No se borra nada.</string>
+    <string name="pd_mf_getting">Descargando los mods que faltan. La colonia se abre sola cuando estén listos.</string>
+    <string name="pd_mf_left_title">Todavía faltan algunos mods</string>
+    <string name="pd_mf_left_meta">No se pudo obtener: %1$s. Sin ellos, lo que añadieron desaparece de esta colonia.</string>
+    <string name="pd_mf_play_without">Jugar sin ellos</string>
     <string name="pd_mf_missing_h">Faltan · %1$d</string>
     <string name="pd_mf_extra_h">No están en esta partida · %1$d</string>
     <string name="pd_mf_order_h">Orden</string>

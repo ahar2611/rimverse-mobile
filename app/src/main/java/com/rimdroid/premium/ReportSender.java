@@ -95,7 +95,7 @@ final class ReportSender {
         // The RimWorld build: a report counts against it when deciding whether a build goes to everyone.
         String game = gi != null ? com.rimdroid.GameBuilds.installedVersion(new java.io.File(gi.getGamePath())) : null;
         if (game != null) o.addProperty("gameVersion", game);
-        o.addProperty("device", cap(android.os.Build.MANUFACTURER) + " " + android.os.Build.MODEL);
+        o.addProperty("device", device());
         o.addProperty("android", android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")");
         if (android.os.Build.VERSION.SDK_INT >= 31 && !"unknown".equals(android.os.Build.SOC_MODEL))
             o.addProperty("chip", android.os.Build.SOC_MANUFACTURER + " " + android.os.Build.SOC_MODEL);
@@ -125,6 +125,9 @@ final class ReportSender {
         }
         return o;
     }
+
+    /** "Samsung SM-S938B". */
+    static String device() { return cap(android.os.Build.MANUFACTURER) + " " + android.os.Build.MODEL; }
 
     private static String cap(String s) {
         return s == null || s.isEmpty() ? "" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
