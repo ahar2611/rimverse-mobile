@@ -1189,7 +1189,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">プレイヤーが作った数千の Mod。好きなものを選ぶと、ゲームに追加され、オンになり、並べ替えられます。</string>
     <string name="pd_s_browse">Workshop を探す</string>
-    <string name="pd_s_no_browser">Steam を開くブラウザーがありません</string>
+    <string name="pd_s_no_browser">このスマホにはブラウザーがありません</string>
     <string name="pd_back">戻る</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">探す</string>
@@ -1451,7 +1451,6 @@
     <string name="pd_crash_sent">クラッシュを送信しました。ありがとう!</string>
     <string name="pd_page_broke">このページを開けませんでした</string>
     <string name="pd_page_broke_meta">アプリのほかの部分は使えます。</string>
-    <string name="pd_set_phone_votes">Mod のスマホ評価</string>
     <string name="pd_set_app_shortcuts">アプリアイコンのショートカット</string>
     <string name="pd_sc_continue">続ける</string>
     <string name="pd_sc_continue_long">%1$s を続ける</string>

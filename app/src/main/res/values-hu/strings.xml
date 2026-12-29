@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Játékosok által készített modok ezrei. Válaszd ki, amelyek tetszenek, és bekerülnek a játékodba, bekapcsolva és rendezve.</string>
     <string name="pd_s_browse">A Workshop böngészése</string>
-    <string name="pd_s_no_browser">Nincs böngésző, amivel megnyitható a Steam</string>
+    <string name="pd_s_no_browser">Nincs böngésző ezen a telefonon</string>
     <string name="pd_back">Vissza</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BÖNGÉSZÉS</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Összeomlás elküldve. Köszönjük!</string>
     <string name="pd_page_broke">Ezt az oldalt nem sikerült megnyitni</string>
     <string name="pd_page_broke_meta">Az app többi része továbbra is működik.</string>
-    <string name="pd_set_phone_votes">Telefonos szavazatok a modokon</string>
     <string name="pd_set_app_shortcuts">Alkalmazásikon-parancsikonok</string>
     <string name="pd_sc_continue">Folytatás</string>
     <string name="pd_sc_continue_long">%1$s folytatása</string>

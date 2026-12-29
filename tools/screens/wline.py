@@ -2,6 +2,7 @@
 """One-off check: the Workshop pages share one connection to Steam (PR 389).
 --steps:  open:<n>      n first openings of the Workshop, each in a new process: how many connections, how long
           slow:<n>      the same while the names of Steam's servers take two seconds
+          again         "Try again" brings the mod that was tapped, stays when the phone turns; a filter without mods
           lost          a mod's page while the phone is offline, "Try again" once it is back, then more pages"""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,6 +150,73 @@ class Line(Mods):
         if self.told(tag + " list back") != 1:
             self.problem(tag, "not one new connection for the list")
 
+    def seen(self):
+        return [t for t, _ in self.nodes() if t]
+
+    def turn_to(self, wide):
+        self.wide = wide
+        self.sh("wm size " + ("2340x1080" if wide else "1080x2340"))
+        time.sleep(5)
+
+    def want(self, tag, ok, wrong, t):
+        self.fact("%s  %s: %s" % ("ok " if ok else "BAD", tag, t[:12]))
+        if not ok:
+            self.problem(tag, wrong)
+
+    def again(self, tag):
+        """What stands where the list would be: offline, turned while offline, back with the mod, nothing found."""
+        self.stop()
+        self.online(False)
+        self.start(WS, "--es instance RimWorld --el item 1874644848", wait=14)
+        t = self.seen()
+        self.want(tag + " offline", "Try again" in t, "no Try again while offline", t)
+        for way in (True, False):
+            self.turn_to(way)
+            t = self.seen()
+            self.want(tag + (" turned" if way else " turned back"), "Try again" in t and t.count("Can't reach Steam") > 0,
+                      "the turned page lost the message", t)
+            self.shot(tag + ("-turned" if way else "-turned-back"))
+        self.online(True)
+        self.wait_for_steam()
+        self.tap("Try again")
+        for _ in range(12):
+            time.sleep(3)
+            t = self.seen()
+            if "Add to my mods" in t:
+                break
+        self.want(tag + " the mod came", "Add to my mods" in t and "Character Editor" in t, "Try again didn't bring the mod", t)
+        self.shot(tag + "-mod")
+        # A search with many results, none of them tested on phones.
+        self.stop()
+        self.start(WS, "--es instance RimWorld --es search translation", wait=12)
+        t = self.seen()
+        self.want(tag + " search", any("results" in x for x in t), "no results for the search", t)
+        self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es press pd_wb_filters" % PKG)
+        time.sleep(3)
+        for _ in range(8):
+            if "Works on phones" in self.seen():
+                break
+            self.sh("input swipe 540 1700 540 900 400")
+            time.sleep(1.5)
+        self.shot(tag + "-filters")
+        self.tap("Works on phones")
+        time.sleep(1.5)
+        self.tap("Show results")
+        for _ in range(20):
+            time.sleep(3)
+            t = self.seen()
+            if "Nothing matches" in t:
+                break
+        self.want(tag + " nothing matches", "Nothing matches" in t, "the placeholders stay", t)
+        self.shot(tag + "-nothing")
+        # The phone turned while the first mods load.
+        self.stop()
+        self.start(WS, "--es instance RimWorld", wait=2)
+        self.turn_to(True)
+        self.fact("%s: list there after %s s in the turned page" % (tag, self.mods_there()))
+        self.shot(tag + "-turned-while-loading")
+        self.turn_to(False)
+
     def comes_back(self, tag, sign):
         for _ in range(10):
             self.tap("Try again")
@@ -175,6 +243,8 @@ class Line(Mods):
             self.fact("== " + step)
             if what == "lost":
                 self.lost(tag)
+            elif what == "again":
+                self.again(tag)
             elif what == "cold":
                 self.cold(arg, tag)
             else:

@@ -277,7 +277,7 @@
     <string name="pd_s_workshop">Steam 创意工坊</string>
     <string name="pd_s_workshop_meta">玩家制作的上千个模组。挑你喜欢的，它们会加入游戏，自动开启并排好顺序。</string>
     <string name="pd_s_browse">浏览创意工坊</string>
-    <string name="pd_s_no_browser">没有可打开 Steam 的浏览器</string>
+    <string name="pd_s_no_browser">这台手机上没有浏览器</string>
     <string name="pd_back">返回</string>
     <string name="pd_wb_title">创意工坊</string>
     <string name="pd_wb_browse">浏览</string>

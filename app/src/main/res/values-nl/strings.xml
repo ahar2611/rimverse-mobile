@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Duizenden mods gemaakt door spelers. Kies de mods die je leuk vindt en ze worden aan je spel toegevoegd, aangezet en gesorteerd.</string>
     <string name="pd_s_browse">Door de Workshop bladeren</string>
-    <string name="pd_s_no_browser">Geen browser om Steam mee te openen</string>
+    <string name="pd_s_no_browser">Geen browser op deze telefoon</string>
     <string name="pd_back">Terug</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BLADEREN</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Crash verstuurd. Bedankt!</string>
     <string name="pd_page_broke">Deze pagina kon niet worden geopend</string>
     <string name="pd_page_broke_meta">De rest van de app werkt nog.</string>
-    <string name="pd_set_phone_votes">Telefoonstemmen bij mods</string>
     <string name="pd_set_app_shortcuts">Snelkoppelingen op het app-pictogram</string>
     <string name="pd_sc_continue">Verdergaan</string>
     <string name="pd_sc_continue_long">Verdergaan met %1$s</string>

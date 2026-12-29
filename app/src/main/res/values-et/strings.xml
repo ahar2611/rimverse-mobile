@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tuhandeid mängijate tehtud mode. Vali need, mis meeldivad, ja need lisatakse su mängu, sisse lülitatuna ja sorditult.</string>
     <string name="pd_s_browse">Sirvi Workshopi</string>
-    <string name="pd_s_no_browser">Pole brauserit, millega Steami avada</string>
+    <string name="pd_s_no_browser">Selles telefonis pole brauserit</string>
     <string name="pd_back">Tagasi</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">SIRVI</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Kokkujooksmine saadetud. Aitäh!</string>
     <string name="pd_page_broke">Seda lehte ei saanud avada</string>
     <string name="pd_page_broke_meta">Ülejäänud rakendus töötab edasi.</string>
-    <string name="pd_set_phone_votes">Telefonide hääled modidel</string>
     <string name="pd_set_app_shortcuts">Rakenduse ikooni otseteed</string>
     <string name="pd_sc_continue">Jätka</string>
     <string name="pd_sc_continue_long">Jätka: %1$s</string>

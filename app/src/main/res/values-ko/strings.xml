@@ -1189,7 +1189,7 @@
     <string name="pd_s_workshop">Steam 창작마당</string>
     <string name="pd_s_workshop_meta">플레이어가 만든 수천 개의 모드. 마음에 드는 것을 고르면 게임에 추가되고, 켜지고, 정렬돼요.</string>
     <string name="pd_s_browse">창작마당 둘러보기</string>
-    <string name="pd_s_no_browser">Steam을 열 브라우저가 없어요</string>
+    <string name="pd_s_no_browser">이 휴대폰에는 브라우저가 없어요</string>
     <string name="pd_back">뒤로</string>
     <string name="pd_wb_title">창작마당</string>
     <string name="pd_wb_browse">둘러보기</string>
@@ -1451,7 +1451,6 @@
     <string name="pd_crash_sent">멈춤 정보를 보냈어요. 고마워요!</string>
     <string name="pd_page_broke">이 페이지를 열지 못했어요</string>
     <string name="pd_page_broke_meta">앱의 나머지 부분은 그대로 쓸 수 있어요.</string>
-    <string name="pd_set_phone_votes">모드에 대한 휴대폰 평가</string>
     <string name="pd_set_app_shortcuts">앱 아이콘 바로가기</string>
     <string name="pd_sc_continue">이어하기</string>
     <string name="pd_sc_continue_long">%1$s 이어하기</string>

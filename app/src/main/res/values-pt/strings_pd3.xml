@@ -188,7 +188,6 @@
     <string name="pd_crash_sent">Travamento enviado. Valeu!</string>
     <string name="pd_page_broke">Não foi possível abrir esta página</string>
     <string name="pd_page_broke_meta">O resto do app continua funcionando.</string>
-    <string name="pd_set_phone_votes">Votos de celulares nos mods</string>
     <string name="pd_set_app_shortcuts">Atalhos do ícone do app</string>
     <string name="pd_sc_continue">Continuar</string>
     <string name="pd_sc_continue_long">Continuar %1$s</string>

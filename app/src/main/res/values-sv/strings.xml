@@ -1213,7 +1213,7 @@
     <string name="pd_s_workshop">Steam Workshop</string>
     <string name="pd_s_workshop_meta">Tusentals moddar gjorda av spelare. Välj de du gillar så läggs de till i ditt spel, påslagna och sorterade.</string>
     <string name="pd_s_browse">Bläddra i Workshop</string>
-    <string name="pd_s_no_browser">Ingen webbläsare att öppna Steam med</string>
+    <string name="pd_s_no_browser">Ingen webbläsare på den här telefonen</string>
     <string name="pd_back">Tillbaka</string>
     <string name="pd_wb_title">Workshop</string>
     <string name="pd_wb_browse">BLÄDDRA</string>
@@ -1478,7 +1478,6 @@
     <string name="pd_crash_sent">Kraschen skickad. Tack!</string>
     <string name="pd_page_broke">Sidan kunde inte öppnas</string>
     <string name="pd_page_broke_meta">Resten av appen fungerar fortfarande.</string>
-    <string name="pd_set_phone_votes">Telefonröster på moddar</string>
     <string name="pd_set_app_shortcuts">Genvägar på appikonen</string>
     <string name="pd_sc_continue">Fortsätt</string>
     <string name="pd_sc_continue_long">Fortsätt %1$s</string>

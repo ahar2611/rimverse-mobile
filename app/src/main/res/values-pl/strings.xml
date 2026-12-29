@@ -1261,7 +1261,7 @@
     <string name="pd_s_workshop">Warsztat Steam</string>
     <string name="pd_s_workshop_meta">Tysiące modów stworzonych przez graczy. Wybierz te, które lubisz, a zostaną dodane do twojej gry, włączone i posortowane.</string>
     <string name="pd_s_browse">Przeglądaj Warsztat</string>
-    <string name="pd_s_no_browser">Brak przeglądarki, w której można otworzyć Steam</string>
+    <string name="pd_s_no_browser">Brak przeglądarki na tym telefonie</string>
     <string name="pd_back">Wstecz</string>
     <string name="pd_wb_title">Warsztat</string>
     <string name="pd_wb_browse">PRZEGLĄDAJ</string>
@@ -1532,7 +1532,6 @@
     <string name="pd_crash_sent">Awaria wysłana. Dzięki!</string>
     <string name="pd_page_broke">Nie udało się otworzyć tej strony</string>
     <string name="pd_page_broke_meta">Reszta aplikacji nadal działa.</string>
-    <string name="pd_set_phone_votes">Głosy telefonów na mody</string>
     <string name="pd_set_app_shortcuts">Skróty na ikonie aplikacji</string>
     <string name="pd_sc_continue">Kontynuuj</string>
     <string name="pd_sc_continue_long">Kontynuuj %1$s</string>
