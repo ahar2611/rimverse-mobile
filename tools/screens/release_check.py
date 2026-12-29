@@ -49,9 +49,65 @@ class Release(One):
         self.sh("dumpsys package com.google.android.webview | grep -m1 versionName > /sdcard/v.txt", check=False)
         self.facts.append("     web view " + self.sh("cat /sdcard/v.txt", check=False).strip())
 
+    def live(self):
+        """The published update, the way a player of the last beta gets it: found, downloaded and installed by the app."""
+        s = strings("en")
+        self.a.apk = self.a.old
+        self.prepare(); self.look("r", "en", "up", "1.0")
+        self.stand_in()
+        self.start(wait=12)
+        if self.sees(s["pd_bw_yes"]):
+            self.tap(s["pd_bw_yes"])
+        ready = None
+        for i in range(20):
+            time.sleep(3)
+            ready = self.sees(s["pd_update_ready"])
+            if ready:
+                break
+        self.fact(bool(ready), "%s shows Update ready (its own question to GitHub), tag %s, %s bytes" % (self.version(), self.pref("pd_upd_tag"), self.pref("pd_upd_size")))
+        self.pic("live-1-home")
+        said = self.sh("logcat -d -s RimDroid/AppUpdate:V", check=False)
+        self.facts.append("     log: " + " | ".join(l.split(": ", 1)[-1] for l in said.splitlines()[-4:]))
+        had = self.sh("cd /data/data/%s/files/instances && find . -type f -print0 | sort -z | xargs -0 md5sum" % PKG)
+        self.tap(s["pd_update_ready"]); time.sleep(2)
+        self.pic("live-2-sheet")
+        self.facts.append("     sheet: %s" % [w for w, _ in self.nodes() if w][:25])
+        self.sh("appops set %s REQUEST_INSTALL_PACKAGES allow" % PKG, check=False)
+        self.tap(s["pd_upd_go"])
+        for i in range(60):
+            time.sleep(3)
+            if self.sees(s["pd_install"]):
+                break
+        self.pic("live-3-downloaded")
+        self.fact(self.sees(s["pd_install"]), "the app has downloaded it")
+        sums = self.sh("sha256sum /data/data/%s/cache/updates/*" % PKG, check=False)
+        self.fact("8f40453c41b26a56369fa09a54d89c5b876147626d533876c56918c83ab7ff0a" in sums, "the file is the published one: " + sums.strip()[:90])
+        self.tap(s["pd_install"]); time.sleep(6)
+        self.pic("live-4-installer")
+        words = [w for w, _ in self.nodes() if w]
+        self.facts.append("     installer: %s" % words[:12])
+        for w in ("Update", "Install"):
+            if w in words:
+                self.tap(w); break
+        for i in range(30):
+            time.sleep(4)
+            if "beta.7" in self.version():
+                break
+        self.fact("beta.7" in self.version(), "installed: " + self.version())
+        now = self.sh("cd /data/data/%s/files/instances && find . -type f -print0 | sort -z | xargs -0 md5sum" % PKG)
+        self.fact(had == now, "the game folder and the colonies are the same (%d files)" % len(now.splitlines()))
+        self.pic("live-5-installed")
+        self.stop()
+        self.start(wait=15)
+        self.pic("live-6-first-start")
+        self.facts.append("     first start: %s" % [w for w, _ in self.nodes() if w][:30])
+        self.fact(not self.sees(s["pd_update_ready"]), "beta 7 offers no update any more")
+
     def run(self):
         if os.environ.get("ONLY") == "gog":
             return self.gog()
+        if os.environ.get("ONLY") == "live":
+            return self.live()
         s = strings("en")
         new, self.a.apk = self.a.apk, self.a.old
         self.prepare()   # installs the last beta
