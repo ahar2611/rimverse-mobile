@@ -290,6 +290,17 @@ class NextBeta(Picker):
         self.fact("Play: game %s, in front %s" % (pid or "none", self.front()))
         if not pid or "ClrActivity" not in self.front():
             self.problem("empty", "Play does nothing"); return
+        # A real start in the same process while the empty one is about to end: it has to live, and its crash is told.
+        self.sh("kill -9 " + pid, check=False); time.sleep(6)
+        name = self.app("ls files/instances", check=False).split()[0]
+        real = "am start -n %s/com.rimdroid.ClrActivity --es rimdroid.instance %s" % (PKG, name)
+        self.sh("%s; %s" % (call.replace("am start", "cmd activity start-activity"), real.replace("am start", "cmd activity start-activity")), check=False); time.sleep(6)
+        first = game(); time.sleep(8)
+        self.fact("empty, then a real start at once: game %s, later %s, in front %s" % (first or "none", game() or "none", self.front()))
+        self.picture("empty-2b-both")
+        if not game() or game() != first:
+            self.problem("empty", "the real start ended with the empty one")
+        pid = game() or pid
         # A crash while Home isn't looking, then the empty call: Home still tells the crash.
         self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
         self.sh("kill -11 " + pid, check=False); time.sleep(4)
