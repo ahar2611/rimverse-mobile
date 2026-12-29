@@ -113,11 +113,12 @@ class Line(Mods):
         self.online(True)
         self.wait_for_steam()
         self.sh("logcat -c", check=False)
-        self.comes_back(tag, "Add to my mods")
+        # A mod's page that opens without a network leads back to the list.
+        self.comes_back(tag, "results")
         if self.told(tag + " back") != 1:
             self.problem(tag, "not one new connection")
         self.sh("logcat -c", check=False)
-        for wid in ("818773962", "2009463077", "1874644848"):
+        for wid in ("818773962", "1508850027", "1874644848"):   # not Harmony: it is built in, its page has no "Add"
             t = self.page(wid, 6)
             self.fact("%s: %s: %s" % (tag, wid, t[:5]))
             if "Add to my mods" not in t:
