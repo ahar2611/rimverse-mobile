@@ -194,8 +194,12 @@ class Fix(Check):
         self.shot("fix-3-getting")
         self.note("getting: %s" % self.texts())
         self.fact(bool(got), "it says that the mods are coming")
-        time.sleep(6)
-        self.shot("fix-4-getting")
+        time.sleep(2)
+        if not self.started(0.1):
+            try:
+                self.shot("fix-4-getting")
+            except RuntimeError as e:
+                self.note("the game was quicker: %s" % e)
         self.speed(0)
         self.opened("fix", mods)
         self.fact(sorted(self.there()) == sorted(["id=818773962", "id=1508850027", "id=1874644848"]), "the three are there: %s" % self.there())
