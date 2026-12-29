@@ -18,8 +18,7 @@ public class UpdateNoteActivity extends Activity {
         super.onCreate(state);
         if (InstanceShortcuts.isGameRunning(this)) {
             Toast.makeText(this, R.string.update_game_running, Toast.LENGTH_LONG).show();
-            Intent app = getPackageManager().getLaunchIntentForPackage(getPackageName());
-            if (app != null) startActivity(app.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+            InstanceShortcuts.bringRunningGameToFront(this);
         } else {
             PremiumActivity.openUpdateOnReturn(UpdateNote.ACTION_INSTALL.equals(getIntent().getAction()));
             startActivity(new Intent(this, PremiumActivity.class)
