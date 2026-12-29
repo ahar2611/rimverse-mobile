@@ -548,6 +548,7 @@ public final class CrashWatch {
             for (ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 12)) {
                 String name = e.getProcessName();
                 if (name == null || !name.endsWith(GAME_PROCESS)) continue;   // the launcher's own closes say nothing about the game
+                if (com.rimdroid.ClrActivity.hadNoGame(e)) continue;
                 com.google.gson.JsonObject o = new com.google.gson.JsonObject();
                 o.addProperty("at", f.format(new java.util.Date(e.getTimestamp())));
                 o.addProperty("process", "game");
@@ -649,7 +650,7 @@ public final class CrashWatch {
             for (ApplicationExitInfo e : list) {   // newest first
                 if (e.getTimestamp() < since) break;
                 String name = e.getProcessName();
-                if (name != null && name.endsWith(GAME_PROCESS)) return e;
+                if (name != null && name.endsWith(GAME_PROCESS) && !com.rimdroid.ClrActivity.hadNoGame(e)) return e;
             }
         } catch (Throwable t) {
             Log.w(TAG, "cannot read how the game ended: " + t);

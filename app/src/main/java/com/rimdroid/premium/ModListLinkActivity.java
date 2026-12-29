@@ -20,8 +20,7 @@ public final class ModListLinkActivity extends Activity {
         if (data != null) {
             // A cut-off link too: the Mods page says it can't read it.
             ModListLink.stash(this, data.toString());
-            if (WayInActivity.runningGame(this, true)) PremiumActivity.openPageOnReturn(PremiumActivity.PAGE_MODS);
-            else startActivity(new Intent(this, PremiumActivity.class)
+            if (!WayInActivity.runningGame(this, true)) startActivity(new Intent(this, PremiumActivity.class)
                     .setAction(AppShortcuts.ACTION_OPEN_PAGE)
                     .putExtra(AppShortcuts.EXTRA_PAGE, PremiumActivity.PAGE_MODS)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP

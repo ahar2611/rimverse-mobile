@@ -815,8 +815,28 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         return info;
     }
 
+    /**
+     * Called to the front in the moment the game ended: Android makes this screen anew, with no game to show. Its
+     * process has to go too: an empty one counts as a running game (InstanceShortcuts), so Play would only call it
+     * again. Marked, or its end would be taken for that of the game before it.
+     */
+    private void endWithoutGame() {
+        finish();
+        android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+        if (am != null) am.setProcessStateSummary(NO_GAME);
+        ui.postDelayed(() -> System.exit(0), 300);
+    }
+
+    private static final byte[] NO_GAME = {'n', 'o', ' ', 'g', 'a', 'm', 'e'};
+
+    /** A process that only began when its game was over already. */
+    public static boolean hadNoGame(android.app.ApplicationExitInfo end) {
+        return java.util.Arrays.equals(NO_GAME, end.getProcessStateSummary());
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!started && getIntent().getStringExtra(EXTRA_INSTANCE) == null) { endWithoutGame(); return; }
         current = this;
         com.rimdroid.premium.StartMark.clear(this);   // also when the game restarts itself after its mods changed
         com.rimdroid.premium.SteamPlay.follow(this);

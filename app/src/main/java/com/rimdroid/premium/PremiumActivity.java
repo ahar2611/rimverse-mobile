@@ -426,6 +426,8 @@ public class PremiumActivity extends AppCompatActivity {
             ui.post(() -> {
                 if (isFinishing()) return;
                 bind(m, hero);
+                // A shared list that came while a game ran, also when Android closed the launcher behind it.
+                if (pageOnReturn == null && m.instance != null && ModListLink.waits(this)) pageOnReturn = PAGE_MODS;
                 boolean samePage = pageOnReturn == null || pageOnReturn.equals(page);
                 if (pageOnReturn != null) { page = pageOnReturn; pageOnReturn = null; }
                 // Pages show what may have changed while away (a new save, a downloaded mod), at the
