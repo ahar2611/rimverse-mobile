@@ -398,7 +398,8 @@ public final class TestLoopActivity extends Activity {
     /** The short part in the phone's log too, which a lab always keeps (the seconds are there already). */
     private static void toLog(int start, String all) {
         Log.i(TAG, "| start " + start);
-        int from = all.indexOf("== session"), end = all.indexOf("== memory.log", from);
+        int from = Math.max(0, all.indexOf("== session")), end = all.indexOf("== dotnet.log", from);
+        if (end < 0) end = from;
         for (String l : all.substring(from, end).split("\n"))
             for (int i = 0; i < l.length(); i += 3000) Log.i(TAG, "| " + l.substring(i, Math.min(l.length(), i + 3000)));
     }
