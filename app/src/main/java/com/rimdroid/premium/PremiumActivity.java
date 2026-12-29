@@ -321,6 +321,7 @@ public class PremiumActivity extends AppCompatActivity {
     protected void onDestroy() {
         ui.removeCallbacks(letGo);
         if (updates != null) updates.onDestroy();
+        if (isChangingConfigurations()) ModFixSheet.turned(this);
         super.onDestroy();
     }
 
@@ -1442,6 +1443,9 @@ public class PremiumActivity extends AppCompatActivity {
         morph = PlayMorph.start(this, cloud);
         long tapped = android.os.SystemClock.uptimeMillis();
         android.content.Context app = getApplicationContext();
+        // The player sorted out this save's mods: true for the version the cloud brings too? Known once it is in.
+        boolean modsLater = cloud && without != null && run == CrashWatch.Run.OWN;
+        java.util.concurrent.CountDownLatch listWritten = new java.util.concurrent.CountDownLatch(1);
         Thread pull = null;
         if (cloud) {
             // The newest saves from the PC come down while the game starts: the Mobile UI mod waits
@@ -1457,6 +1461,10 @@ public class PremiumActivity extends AppCompatActivity {
                 try {
                     CloudSync.Result r = CloudSync.pull(app, gi, turn, 15_000, 85_000);
                     if (r.rejected || r.gogRejected) ui.post(() -> say(getString(r.rejected ? R.string.pd_cloud_rejected : R.string.pd_cloud_gog_rejected), Haptics.WARNING));
+                    if (modsLater && listWritten.await(20, java.util.concurrent.TimeUnit.SECONDS)
+                            && SaveMods.settled(gameDir, SaveFiles.named(gi, loadSave), without)) SavesGate.modsSettled(app, gate);
+                } catch (InterruptedException e) {
+                    android.util.Log.w("RimDroid", "waiting for the mod list: " + e);
                 } finally {
                     SavesGate.close(app, gate);
                 }
@@ -1475,6 +1483,7 @@ public class PremiumActivity extends AppCompatActivity {
             if (search) FindMod.starting(gi);
             else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);
             CrashWatch.starting(gi, run);
+            listWritten.countDown();
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
             if (!search) new Thread(() -> PlayedMods.starting(gi), "rd-played-mods").start();
@@ -1493,8 +1502,9 @@ public class PremiumActivity extends AppCompatActivity {
             boolean other = shown != null && loadSave != null && !loadSave.equals(shown.saveName);
             SaveFiles.Save picked = other || without != null ? SaveFiles.named(gi, loadSave) : null;
             // Looked at last, after everything above that writes the mod list: any other mod missing, and the game asks.
-            // With cloud saves it always may: a newer version of this save, with other mods, can still come in.
-            if (without != null && !cloud && run == CrashWatch.Run.OWN && SaveMods.settled(gameDir, picked, without))
+            // With cloud saves the thread that brings them looks: a newer version of this save, with other mods, can come in.
+            if (modsLater) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_LATER, true);
+            else if (without != null && run == CrashWatch.Run.OWN && SaveMods.settled(gameDir, picked, without))
                 game.putExtra(com.rimdroid.ClrActivity.EXTRA_LOAD_MODS_OK, true);
             if (cloud) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SAVES_GATE, true);
             if (run == CrashWatch.Run.LIGHT) game.putExtra(com.rimdroid.ClrActivity.EXTRA_LIGHT, true);

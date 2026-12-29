@@ -101,6 +101,7 @@ final class ModFixSheet {
                 .wide()
                 .onClose(this::closed);
         sheet.show();
+        shown = new java.lang.ref.WeakReference<>(this);
         lookUp();
     }
 
@@ -381,38 +382,69 @@ final class ModFixSheet {
 
     private Step step = Step.IDLE;
 
+    /** Where a "Fix and play" on its way is: asking Steam (or the player about mobile data), waiting for Wi-Fi, downloading, or some are left. */
+    private enum At { ASKING, WAITING, GETTING, LEFT }
+
     /** A "Fix and play" on its way; kept apart from the sheet, which is built anew when the phone turns. */
     private static final class Going {
+        final At at;
         final String save;
-        final List<Long> ids;
-        final boolean offline;
+        List<Long> ids = Collections.emptyList();
+        /** LEFT: the mods that can't be had, and whether another try can help. */
+        List<SaveMods.Entry> left = Collections.emptyList();
+        boolean offline, retry;
         java.lang.ref.WeakReference<PremiumActivity> host;
-        long seen = SystemClock.elapsedRealtime();
-        Going(PremiumActivity host, String save, List<Long> ids, boolean offline) {
+        /** When the download was last looked at, or the phone turned; 0 = neither yet. */
+        long seen;
+        Going(PremiumActivity host, At at, String save) {
             this.host = new java.lang.ref.WeakReference<>(host);
+            this.at = at;
             this.save = save;
-            this.ids = ids;
-            this.offline = offline;
         }
     }
 
     private static Going going;
 
-    /** The page was built anew (the phone was turned) while the mods came in: the sheet comes back and goes on. */
+    /** The sheet that is open now: a wait for Wi-Fi that ends goes on in it, not in the one from before the phone was turned. */
+    private static java.lang.ref.WeakReference<ModFixSheet> shown = new java.lang.ref.WeakReference<>(null);
+
+    /** Brought back by {@link #goOn}: the phone doesn't buzz once more. */
+    private boolean back;
+
+    private ModFixSheet openSheet() {
+        ModFixSheet s = shown.get();
+        return s != null && !s.closed && s.save.file.equals(save.file) ? s : this;
+    }
+
+    /** The phone was turned, the page is built anew: what the sheet was at comes back with it. */
+    static void turned(PremiumActivity host) {
+        if (going != null && going.host.get() == host) going.seen = SystemClock.elapsedRealtime();
+    }
+
+    /** The page was built anew (the phone was turned) in the middle of it: the sheet comes back and goes on. */
     static void goOn(PremiumActivity host, List<SaveFiles.Save> saves, java.util.Map<File, SaveMods.Check> checks, Runnable afterFix) {
         Going g = going;
         if (g == null || g.host.get() == host || host.isFinishing() || host.isDestroyed()) return;
         going = null;
         // Left long ago, not turned: a colony must not open by itself out of nowhere.
-        if (!WorkshopDownload.get().busyWithAny(g.ids) && SystemClock.elapsedRealtime() - g.seen > 60_000) return;
+        boolean busy = g.at == At.GETTING && WorkshopDownload.get().busyWithAny(g.ids);
+        if (!busy && (g.seen == 0 || SystemClock.elapsedRealtime() - g.seen > 60_000)) return;
         for (SaveFiles.Save s : saves) {
             if (!s.file.getPath().equals(g.save)) continue;
             SaveMods.Check check = checks.get(s.file);
             ModFixSheet sheet = new ModFixSheet(host, s, check != null ? check : new SaveMods.Check(), afterFix);
             sheet.show();
-            g.host = new java.lang.ref.WeakReference<>(host);
-            going = g;
-            sheet.getting();
+            sheet.back = true;
+            switch (g.at) {
+                case ASKING: sheet.fixAndPlay(); break;
+                case WAITING: sheet.waits(); break;
+                case LEFT: sheet.stillMissing(g.left, g.offline, g.retry); break;
+                default:
+                    g.host = new java.lang.ref.WeakReference<>(host);
+                    going = g;
+                    sheet.getting();
+            }
+            sheet.back = false;
             return;
         }
     }
@@ -459,8 +491,9 @@ final class ModFixSheet {
         GameInstance gi = host.instance();
         if (gi == null || step != Step.IDLE) return;
         if (InstanceShortcuts.isGameRunning(c)) { host.say(c.getString(R.string.pd_ml_game_running), Haptics.WARNING); return; }
-        Haptics.play(host, Haptics.TAP);
+        if (!back) Haptics.play(host, Haptics.TAP);
         step = Step.ASKING;
+        going = new Going(host, At.ASKING, save.file.getPath());
         footer.bar();
         footer.progress(c.getString(R.string.pd_dl_starting), 0f, false);
         Context app = c.getApplicationContext();
@@ -477,12 +510,13 @@ final class ModFixSheet {
                 // The download and the mod in its place sit side by side for a moment.
                 if (p.bytes > 0 && free < p.bytes * 2 + 100_000_000L) {
                     choose();
+                    going = null;
                     host.say(c.getString(R.string.pd_wb_no_room, android.text.format.Formatter.formatShortFileSize(c, free)), Haptics.WARNING);
                     return;
                 }
                 choose();   // the question about mobile data can be closed
-                DataGuard.check(host, waitName(), p.bytes, () -> get(app, gi, p), this::waits);
-                waits();    // "always wait for Wi-Fi" asks nothing
+                // "Always wait for Wi-Fi" asks nothing.
+                if (!DataGuard.check(host, waitName(), p.bytes, () -> openSheet().get(app, gi, p), this::waits)) waits();
             });
         }, "rd-modfix").start();
     }
@@ -518,7 +552,10 @@ final class ModFixSheet {
         if (!WorkshopDownload.get().add(here ? host : app, gi, p.get) || !here || step != Step.IDLE) return;
         for (DownloadIcon d : icons) if (p.get.containsKey(d.ws)) { d.setState(DownloadIcon.BUSY); waiting.put(d, d.e); }
         found(p.byPackage);
-        going = new Going(host, save.file.getPath(), new ArrayList<>(p.get.keySet()), p.offline);
+        going = new Going(host, At.GETTING, save.file.getPath());
+        going.ids = new ArrayList<>(p.get.keySet());
+        going.offline = p.offline;
+        going.seen = SystemClock.elapsedRealtime();
         getting();
     }
 
@@ -527,7 +564,10 @@ final class ModFixSheet {
 
     /** Says that the download waits for Wi-Fi, with the way out of it; nothing when it doesn't wait. */
     private void waits() {
-        if (closed || step != Step.IDLE || !DataGuard.waits(waitName())) return;
+        if (closed || step != Step.IDLE || host.isDestroyed()) return;
+        going = null;
+        if (!DataGuard.waits(waitName())) return;
+        going = new Going(host, At.WAITING, save.file.getPath());
         sheet.turn(c.getString(R.string.pd_mf_title, save.colony), c.getString(R.string.pd_dg_waiting), Sheet.TINT_AMBER);
         footer.choose(PdUi.ghostButton(c, c.getString(R.string.pd_mf_not_now), v -> { DataGuard.take(waitName()); sheet.dismiss(); }),
                 PdUi.primaryButton(c, c.getString(R.string.pd_dg_use_mobile), v -> {
@@ -577,10 +617,13 @@ final class ModFixSheet {
 
     /** Some can't be had: said before the game starts, and the player picks. */
     private void stillMissing(List<SaveMods.Entry> absent, boolean offline, boolean retry) {
-        going = null;
+        going = new Going(host, At.LEFT, save.file.getPath());
+        going.left = absent;
+        going.offline = offline;
+        going.retry = retry;
         step = Step.IDLE;
         host.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        Haptics.play(host, Haptics.WARNING);
+        if (!back) Haptics.play(host, Haptics.WARNING);
         sheet.turn(c.getString(offline ? R.string.pd_ws_offline : R.string.pd_mf_left_title),
                 offline ? c.getString(R.string.pd_ws_offline_meta) : c.getString(R.string.pd_mf_left_meta, names(absent)), Sheet.TINT_WARN);
         java.util.Set<String> told = new java.util.HashSet<>();
