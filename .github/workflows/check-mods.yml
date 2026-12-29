@@ -17,11 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "new-33", script: wline, run: "52454271684", steps: "open:4,lost", api: "33", mem: "6144" }
-          - { part: "new-35", script: wline, run: "52454271684", steps: "open:4,lost", api: "35", mem: "6144" }
-          - { part: "old-33", script: wline, run: "52447624173", steps: "open:4,lost", api: "33", mem: "6144" }
-          - { part: "newslow-33", script: wline, run: "52454271684", steps: "slow:3", api: "33", mem: "6144", slow: "yes" }
-          - { part: "oldslow-33", script: wline, run: "52447624173", steps: "slow:3", api: "33", mem: "6144", slow: "yes" }
+          - { part: "new-33", script: wline, run: "52457325780", steps: "open:4,lost", api: "33", mem: "6144" }
+          - { part: "new-35", script: wline, run: "52457325780", steps: "open:4,lost", api: "35", mem: "6144" }
+          - { part: "newslow-33", script: wline, run: "52457325780", steps: "slow:4", api: "33", mem: "6144", slow: "yes" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
