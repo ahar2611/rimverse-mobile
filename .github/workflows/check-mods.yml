@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "first-15", script: fixplay, run: "52431299418", steps: "first;fix", api: "35", mem: "6144" }
-          - { part: "first-13", script: fixplay, run: "52431299418", steps: "first;fix", api: "33", mem: "6144" }
+          - { part: "mob-15", script: fixplay, run: "52431299418", steps: "mobile", api: "35", mem: "6144" }
+          - { part: "mob-13", script: fixplay, run: "52431299418", steps: "mobile;turned", api: "33", mem: "6144" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

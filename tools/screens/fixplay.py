@@ -371,9 +371,10 @@ class Fix(Check):
         self.sh("input keyevent KEYCODE_BACK"); time.sleep(2)
         self.fact(bool(self.sees("pd_mf_fix")), "mobile: closed without an answer, the sheet is as before: %s" % self.texts())
         self.stays("mobile, no answer", 5)
-        self.push("pd_mf_fix", 1)
-        self.wait_for(lambda: self.sees("pd_dg_title"), 40)
-        self.push("pd_dg_wait", 3)
+        # By its place: "press" only knows the sheet that opened last, and that one is closed.
+        self.tap(self.w("pd_mf_fix"), 1)
+        self.fact(bool(self.wait_for(lambda: self.sees("pd_dg_title"), 40)), "mobile: it asks again")
+        self.tap(self.w("pd_dg_wait"), 1)
         self.shot("mobile-2-waits")
         self.note("mobile, waits: %s" % self.texts())
         self.stays("mobile, waiting for Wi-Fi", 5)
