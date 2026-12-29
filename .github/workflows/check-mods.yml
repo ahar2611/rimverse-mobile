@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "again-33", script: wline, run: "52467994728", steps: "again,lost", api: "33", mem: "6144" }
-          - { part: "again-35", script: wline, run: "52467994728", steps: "again,lost", api: "35", mem: "6144" }
+          - { part: "before", script: stay, run: "52467994728", steps: "up", api: "33" }
+          - { part: "after-33", script: stay, run: "52577545721", steps: "up;wide;big;folders", api: "33" }
+          - { part: "after-35", script: stay, run: "52577545721", steps: "up;wide", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
