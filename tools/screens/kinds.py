@@ -63,7 +63,7 @@ class Kinds(Picker):
     def texts(self):
         return [t for t, _ in self.nodes() if t]
 
-    def until(self, seconds, *words):
+    def until_says(self, seconds, *words):
         end = time.time() + seconds
         while time.time() < end:
             got = self.texts()
@@ -93,7 +93,7 @@ class Kinds(Picker):
     def pick(self, name, first):
         if first:
             self.any("Use a game copy"); time.sleep(2)
-            self.until(10, "Pick the file", "Use it anyway", "Try anyway")
+            self.until_says(10, "Pick the file", "Use it anyway", "Try anyway")
             if "Pick the file" not in self.texts():
                 self.fact("before the picker: %s" % self.texts()); self.picture("before-picker")
                 self.any("Try anyway", "Use it anyway"); time.sleep(2)
@@ -127,7 +127,7 @@ class Kinds(Picker):
         if not self.pick(name, first):
             self.problem(name, "can't be picked"); self.picture("no-" + name); return False
         t0 = time.time()
-        said = self.until(240, "That didn't work", "can't run here")
+        said = self.until_says(240, "That didn't work", "can't run here")
         # The notifications' question lies over it the first time.
         got = self.texts()
         self.fact("%s: after %d s: %s" % (name, time.time() - t0, got))
