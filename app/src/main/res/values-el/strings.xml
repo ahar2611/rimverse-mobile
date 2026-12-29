@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Η σειρά των mods διαφέρει</string>
     <string name="pd_mf_title">Το %1$s χρησιμοποιούσε άλλα mods</string>
     <string name="pd_mf_meta">Το Διόρθωση και παιχνίδι αλλάζει μόνο ποια mods είναι ενεργά. Τίποτα δεν διαγράφεται.</string>
+    <string name="pd_mf_meta_get">Το Διόρθωση και παιχνίδι κατεβάζει τα mods που λείπουν, ενεργοποιεί όσα είχε αυτή η αποθήκευση και την ανοίγει. Τίποτα δεν διαγράφεται.</string>
+    <string name="pd_mf_getting">Κατεβαίνουν τα mods που λείπουν. Μόλις μπουν, η αποικία ανοίγει μόνη της.</string>
+    <string name="pd_mf_left_title">Κάποια mods λείπουν ακόμα</string>
+    <string name="pd_mf_left_meta">Δεν βρέθηκαν: %1$s. Χωρίς αυτά, όσα πρόσθεσαν χάνονται από την αποικία.</string>
+    <string name="pd_mf_play_without">Παίξε χωρίς αυτά</string>
     <string name="pd_mf_missing_h">Λείπουν · %1$d</string>
     <string name="pd_mf_extra_h">Όχι σε αυτή την αποθήκευση · %1$d</string>
     <string name="pd_mf_order_h">Σειρά</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Όλα</string>
     <string name="pd_wb_phone_works">Λειτουργεί σε κινητά</string>
     <string name="pd_wb_phone_untested">Δεν έχει δοκιμαστεί ακόμα</string>
-    <string name="pd_wb_phone_no_broken">Απόκρυψη χαλασμένων</string>
     <string name="pd_wb_hide_mine">Απόκρυψη mods που έχω</string>
     <string name="pd_wb_reset">Επαναφορά</string>
     <string name="pd_wb_apply">Εμφάνιση αποτελεσμάτων</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">Προστέθηκε και ενεργοποιήθηκε %1$d mod</item>
         <item quantity="other">Προστέθηκαν και ενεργοποιήθηκαν %1$d mods</item>
     </plurals>
-    <string name="pd_votes_works">Λειτουργεί σε κινητό · %1$d</string>
     <string name="pd_votes_works_checked">Λειτουργεί σε κινητό</string>
     <string name="pd_votes_updated_since">Ενημερώθηκε μετά τη δοκιμή</string>
-    <string name="pd_votes_slow">Αργό σε κινητό</string>
-    <string name="pd_votes_broken">Χαλασμένο σε κινητό</string>
+    <string name="pd_lw_tell">Δεν φαίνεται σωστά στο κινητό μου</string>
+    <string name="pd_lw_back">Αναίρεση: δεν φαίνεται σωστά</string>
+    <string name="pd_lw_thanks">Ευχαριστούμε! Θα ελέγξουμε αυτό το mod.</string>
+    <string name="pd_lw_taken_back">Αναιρέθηκε.</string>
     <string name="pd_rp_title">Αναφορά προβλήματος</string>
     <string name="pd_rp_what">Τι συνέβη;</string>
     <string name="pd_rp_steps">Πώς μπορούμε να το αναπαράγουμε; (προαιρετικό)</string>

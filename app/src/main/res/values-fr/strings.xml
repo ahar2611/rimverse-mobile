@@ -684,6 +684,11 @@
     <string name="pd_mf_order">L\'ordre des mods diffère</string>
     <string name="pd_mf_title">%1$s utilisait d\'autres mods</string>
     <string name="pd_mf_meta">Corriger et jouer ne change que les mods activés. Rien n\'est supprimé.</string>
+    <string name="pd_mf_meta_get">Corriger et jouer télécharge les mods manquants, active ceux de cette sauvegarde et l\'ouvre. Rien n\'est supprimé.</string>
+    <string name="pd_mf_getting">Téléchargement des mods manquants. La colonie s\'ouvre toute seule dès qu\'ils sont là.</string>
+    <string name="pd_mf_left_title">Il manque encore des mods</string>
+    <string name="pd_mf_left_meta">Impossible d\'obtenir : %1$s. Sans eux, ce qu\'ils ont ajouté disparaît de cette colonie.</string>
+    <string name="pd_mf_play_without">Jouer sans eux</string>
     <string name="pd_mf_missing_h">Manquants · %1$d</string>
     <string name="pd_mf_extra_h">Pas dans cette sauvegarde · %1$d</string>
     <string name="pd_mf_order_h">Ordre</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Tous</string>
     <string name="pd_wb_phone_works">Marche sur téléphone</string>
     <string name="pd_wb_phone_untested">Pas encore testé</string>
-    <string name="pd_wb_phone_no_broken">Masquer les cassés</string>
     <string name="pd_wb_hide_mine">Masquer les mods que j\'ai</string>
     <string name="pd_wb_reset">Réinitialiser</string>
     <string name="pd_wb_apply">Voir les résultats</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d mod ajouté et activé</item>
         <item quantity="other">%1$d mods ajoutés et activés</item>
     </plurals>
-    <string name="pd_votes_works">Marche sur téléphone · %1$d</string>
     <string name="pd_votes_works_checked">Marche sur téléphone</string>
     <string name="pd_votes_updated_since">Mis à jour depuis le test</string>
-    <string name="pd_votes_slow">Lent sur téléphone</string>
-    <string name="pd_votes_broken">Cassé sur téléphone</string>
+    <string name="pd_lw_tell">S\'affiche mal sur mon téléphone</string>
+    <string name="pd_lw_back">Annuler : s\'affiche mal</string>
+    <string name="pd_lw_thanks">Merci ! On va vérifier ce mod.</string>
+    <string name="pd_lw_taken_back">C\'est retiré.</string>
     <string name="pd_rp_title">Signaler un problème</string>
     <string name="pd_rp_what">Que s\'est-il passé ?</string>
     <string name="pd_rp_steps">Comment le reproduire ? (facultatif)</string>

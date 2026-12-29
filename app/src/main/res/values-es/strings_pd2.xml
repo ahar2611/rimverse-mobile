@@ -348,7 +348,6 @@
     <string name="pd_wb_phone_any">Cualquiera</string>
     <string name="pd_wb_phone_works">Funciona en teléfonos</string>
     <string name="pd_wb_phone_untested">Aún sin probar</string>
-    <string name="pd_wb_phone_no_broken">Ocultar los que fallan</string>
     <string name="pd_wb_hide_mine">Ocultar los que ya tengo</string>
     <string name="pd_wb_reset">Restablecer</string>
     <string name="pd_wb_apply">Ver resultados</string>

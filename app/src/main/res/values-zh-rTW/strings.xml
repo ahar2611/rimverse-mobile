@@ -705,6 +705,11 @@
     <string name="pd_mf_order">模組順序不同</string>
     <string name="pd_mf_title">%1$s 用的是其他模組</string>
     <string name="pd_mf_meta">「修復並遊玩」只會改變哪些模組開啟，不會刪除任何東西。</string>
+    <string name="pd_mf_meta_get">「修復並遊玩」會下載缺少的模組，開啟這個存檔用過的模組，然後打開存檔。不會刪除任何東西。</string>
+    <string name="pd_mf_getting">正在下載缺少的模組。裝好後殖民地會自動打開。</string>
+    <string name="pd_mf_left_title">仍缺少一些模組</string>
+    <string name="pd_mf_left_meta">無法取得：%1$s。沒有它們，它們加入的內容會從這個殖民地消失。</string>
+    <string name="pd_mf_play_without">不用它們繼續玩</string>
     <string name="pd_mf_missing_h">缺少 · %1$d</string>
     <string name="pd_mf_extra_h">不在此存檔中 · %1$d</string>
     <string name="pd_mf_order_h">順序</string>
@@ -1276,7 +1281,6 @@
     <string name="pd_wb_phone_any">不限</string>
     <string name="pd_wb_phone_works">手機可用</string>
     <string name="pd_wb_phone_untested">尚未測試</string>
-    <string name="pd_wb_phone_no_broken">隱藏不可用的</string>
     <string name="pd_wb_hide_mine">隱藏我已有的模組</string>
     <string name="pd_wb_reset">重置</string>
     <string name="pd_wb_apply">檢視結果</string>
@@ -1499,11 +1503,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">已新增並啟用 %1$d 個模組</item>
     </plurals>
-    <string name="pd_votes_works">手機可用 · %1$d</string>
     <string name="pd_votes_works_checked">手機可用</string>
     <string name="pd_votes_updated_since">測試後已更新</string>
-    <string name="pd_votes_slow">手機上較卡</string>
-    <string name="pd_votes_broken">手機上不可用</string>
+    <string name="pd_lw_tell">在我的手機上顯示不對</string>
+    <string name="pd_lw_back">復原：顯示不對</string>
+    <string name="pd_lw_thanks">謝謝！我們會檢查這個模組。</string>
+    <string name="pd_lw_taken_back">已撤回。</string>
     <string name="pd_rp_title">報告問題</string>
     <string name="pd_rp_what">發生了什麼？</string>
     <string name="pd_rp_steps">怎樣能讓它重現？（可選）</string>

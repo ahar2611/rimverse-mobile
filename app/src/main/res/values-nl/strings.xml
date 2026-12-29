@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modvolgorde wijkt af</string>
     <string name="pd_mf_title">%1$s gebruikte andere mods</string>
     <string name="pd_mf_meta">Repareren en spelen verandert alleen welke mods aan staan. Er wordt niets verwijderd.</string>
+    <string name="pd_mf_meta_get">Repareren en spelen downloadt de ontbrekende mods, zet de mods van deze save aan en opent hem. Er wordt niets verwijderd.</string>
+    <string name="pd_mf_getting">De ontbrekende mods worden opgehaald. Daarna opent de kolonie vanzelf.</string>
+    <string name="pd_mf_left_title">Er ontbreken nog mods</string>
+    <string name="pd_mf_left_meta">Niet gelukt: %1$s. Zonder deze mods verdwijnt wat ze toevoegden uit deze kolonie.</string>
+    <string name="pd_mf_play_without">Zonder spelen</string>
     <string name="pd_mf_missing_h">Ontbreekt · %1$d</string>
     <string name="pd_mf_extra_h">Niet in deze opslag · %1$d</string>
     <string name="pd_mf_order_h">Volgorde</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Werkt op telefoons</string>
     <string name="pd_wb_phone_untested">Nog niet getest</string>
-    <string name="pd_wb_phone_no_broken">Kapotte verbergen</string>
     <string name="pd_wb_hide_mine">Mods die ik heb verbergen</string>
     <string name="pd_wb_reset">Herstellen</string>
     <string name="pd_wb_apply">Resultaten tonen</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d mod toegevoegd en aangezet</item>
         <item quantity="other">%1$d mods toegevoegd en aangezet</item>
     </plurals>
-    <string name="pd_votes_works">Werkt op telefoon · %1$d</string>
     <string name="pd_votes_works_checked">Werkt op telefoon</string>
     <string name="pd_votes_updated_since">Bijgewerkt sinds de test</string>
-    <string name="pd_votes_slow">Traag op telefoon</string>
-    <string name="pd_votes_broken">Kapot op telefoon</string>
+    <string name="pd_lw_tell">Ziet er verkeerd uit op mijn telefoon</string>
+    <string name="pd_lw_back">Ongedaan maken: ziet er verkeerd uit</string>
+    <string name="pd_lw_thanks">Bedankt! We bekijken deze mod.</string>
+    <string name="pd_lw_taken_back">Ingetrokken.</string>
     <string name="pd_rp_title">Een probleem melden</string>
     <string name="pd_rp_what">Wat gebeurde er?</string>
     <string name="pd_rp_steps">Hoe kunnen we het laten gebeuren? (optioneel)</string>

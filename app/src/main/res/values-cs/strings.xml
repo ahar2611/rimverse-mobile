@@ -702,6 +702,11 @@
     <string name="pd_mf_order">Pořadí módů se liší</string>
     <string name="pd_mf_title">V %1$s byly jiné módy</string>
     <string name="pd_mf_meta">Opravit a hrát mění jen to, které módy jsou zapnuté. Nic se nemaže.</string>
+    <string name="pd_mf_meta_get">Opravit a hrát stáhne chybějící módy, zapne ty, které tato uložená hra používala, a otevře ji. Nic se nemaže.</string>
+    <string name="pd_mf_getting">Stahují se chybějící módy. Jakmile budou ve hře, kolonie se otevře sama.</string>
+    <string name="pd_mf_left_title">Některé módy pořád chybí</string>
+    <string name="pd_mf_left_meta">Nešlo získat: %1$s. Bez nich z této kolonie zmizí věci, které přidaly.</string>
+    <string name="pd_mf_play_without">Hrát bez nich</string>
     <string name="pd_mf_missing_h">Chybí · %1$d</string>
     <string name="pd_mf_extra_h">Nejsou v této uložené hře · %1$d</string>
     <string name="pd_mf_order_h">Pořadí</string>
@@ -1318,7 +1323,6 @@
     <string name="pd_wb_phone_any">Libovolné</string>
     <string name="pd_wb_phone_works">Funguje na telefonech</string>
     <string name="pd_wb_phone_untested">Zatím netestováno</string>
-    <string name="pd_wb_phone_no_broken">Skrýt nefunkční</string>
     <string name="pd_wb_hide_mine">Skrýt módy, které mám</string>
     <string name="pd_wb_reset">Obnovit</string>
     <string name="pd_wb_apply">Zobrazit výsledky</string>
@@ -1553,11 +1557,12 @@
         <item quantity="many">%1$d módu přidáno a zapnuto</item>
         <item quantity="other">%1$d módů přidáno a zapnuto</item>
     </plurals>
-    <string name="pd_votes_works">Funguje na telefonu · %1$d</string>
     <string name="pd_votes_works_checked">Funguje na telefonu</string>
     <string name="pd_votes_updated_since">Aktualizováno od testu</string>
-    <string name="pd_votes_slow">Na telefonu pomalé</string>
-    <string name="pd_votes_broken">Na telefonu nefunguje</string>
+    <string name="pd_lw_tell">Na mém telefonu vypadá špatně</string>
+    <string name="pd_lw_back">Zpět: vypadá špatně</string>
+    <string name="pd_lw_thanks">Díky! Na tento mód se podíváme.</string>
+    <string name="pd_lw_taken_back">Vzato zpět.</string>
     <string name="pd_rp_title">Nahlásit problém</string>
     <string name="pd_rp_what">Co se stalo?</string>
     <string name="pd_rp_steps">Jak to vyvolat? (nepovinné)</string>

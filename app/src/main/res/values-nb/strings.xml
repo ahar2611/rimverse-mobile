@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modrekkefølgen er annerledes</string>
     <string name="pd_mf_title">%1$s brukte andre moder</string>
     <string name="pd_mf_meta">Fiks og spill endrer bare hvilke moder som er på. Ingenting slettes.</string>
+    <string name="pd_mf_meta_get">Fiks og spill laster ned modene som mangler, slår på dem denne lagringen brukte, og åpner den. Ingenting slettes.</string>
+    <string name="pd_mf_getting">Henter modene som mangler. Kolonien åpner av seg selv når de er på plass.</string>
+    <string name="pd_mf_left_title">Noen moder mangler fortsatt</string>
+    <string name="pd_mf_left_meta">Kunne ikke hente: %1$s. Uten dem forsvinner det de la til, fra kolonien.</string>
+    <string name="pd_mf_play_without">Spill uten dem</string>
     <string name="pd_mf_missing_h">Mangler · %1$d</string>
     <string name="pd_mf_extra_h">Ikke i dette lagrede spillet · %1$d</string>
     <string name="pd_mf_order_h">Rekkefølge</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Fungerer på telefoner</string>
     <string name="pd_wb_phone_untested">Ikke testet ennå</string>
-    <string name="pd_wb_phone_no_broken">Skjul ødelagte</string>
     <string name="pd_wb_hide_mine">Skjul moder jeg har</string>
     <string name="pd_wb_reset">Tilbakestill</string>
     <string name="pd_wb_apply">Vis resultater</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d mod lagt til og slått på</item>
         <item quantity="other">%1$d moder lagt til og slått på</item>
     </plurals>
-    <string name="pd_votes_works">Fungerer på telefon · %1$d</string>
     <string name="pd_votes_works_checked">Fungerer på telefon</string>
     <string name="pd_votes_updated_since">Oppdatert siden testen</string>
-    <string name="pd_votes_slow">Treg på telefon</string>
-    <string name="pd_votes_broken">Ødelagt på telefon</string>
+    <string name="pd_lw_tell">Ser feil ut på telefonen min</string>
+    <string name="pd_lw_back">Angre: ser feil ut</string>
+    <string name="pd_lw_thanks">Takk! Vi ser på denne moden.</string>
+    <string name="pd_lw_taken_back">Trukket tilbake.</string>
     <string name="pd_rp_title">Rapporter et problem</string>
     <string name="pd_rp_what">Hva skjedde?</string>
     <string name="pd_rp_steps">Hvordan kan vi få det til å skje? (valgfritt)</string>

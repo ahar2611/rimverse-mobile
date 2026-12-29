@@ -702,6 +702,11 @@
     <string name="pd_mf_order">Порядок модів інший</string>
     <string name="pd_mf_title">У %1$s були інші моди</string>
     <string name="pd_mf_meta">«Виправити й грати» лише змінює, які моди ввімкнено. Нічого не видаляється.</string>
+    <string name="pd_mf_meta_get">«Виправити й грати» завантажить моди, яких бракує, увімкне ті, що були в цьому збереженні, і відкриє його. Нічого не видаляється.</string>
+    <string name="pd_mf_getting">Завантажуємо моди, яких бракує. Коли вони будуть на місці, колонія відкриється сама.</string>
+    <string name="pd_mf_left_title">Деяких модів досі бракує</string>
+    <string name="pd_mf_left_meta">Не вдалося отримати: %1$s. Без них із колонії зникне те, що вони додали.</string>
+    <string name="pd_mf_play_without">Грати без них</string>
     <string name="pd_mf_missing_h">Бракує · %1$d</string>
     <string name="pd_mf_extra_h">Немає в цьому збереженні · %1$d</string>
     <string name="pd_mf_order_h">Порядок</string>
@@ -1318,7 +1323,6 @@
     <string name="pd_wb_phone_any">Будь-які</string>
     <string name="pd_wb_phone_works">Працює на телефонах</string>
     <string name="pd_wb_phone_untested">Ще не перевірено</string>
-    <string name="pd_wb_phone_no_broken">Сховати зламані</string>
     <string name="pd_wb_hide_mine">Сховати моди, які в мене є</string>
     <string name="pd_wb_reset">Скинути</string>
     <string name="pd_wb_apply">Показати результати</string>
@@ -1553,11 +1557,12 @@
         <item quantity="many">%1$d модів додано й увімкнено</item>
         <item quantity="other">%1$d мода додано й увімкнено</item>
     </plurals>
-    <string name="pd_votes_works">Працює на телефоні · %1$d</string>
     <string name="pd_votes_works_checked">Працює на телефоні</string>
     <string name="pd_votes_updated_since">Оновлено після перевірки</string>
-    <string name="pd_votes_slow">Повільно на телефоні</string>
-    <string name="pd_votes_broken">Не працює на телефоні</string>
+    <string name="pd_lw_tell">На моєму телефоні виглядає неправильно</string>
+    <string name="pd_lw_back">Скасувати: виглядає неправильно</string>
+    <string name="pd_lw_thanks">Дякуємо! Ми перевіримо цей мод.</string>
+    <string name="pd_lw_taken_back">Скасовано.</string>
     <string name="pd_rp_title">Повідомити про проблему</string>
     <string name="pd_rp_what">Що сталося?</string>
     <string name="pd_rp_steps">Як це відтворити? (необов\'язково)</string>

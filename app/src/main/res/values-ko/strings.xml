@@ -675,6 +675,11 @@
     <string name="pd_mf_order">모드 순서가 달라요</string>
     <string name="pd_mf_title">%1$s은(는) 다른 모드를 썼어요</string>
     <string name="pd_mf_meta">고치고 플레이는 켜질 모드만 바꿔요. 아무것도 삭제하지 않아요.</string>
+    <string name="pd_mf_meta_get">고치고 플레이는 없는 모드를 다운로드하고, 이 저장에서 쓴 모드를 켠 다음 열어요. 아무것도 삭제하지 않아요.</string>
+    <string name="pd_mf_getting">없는 모드를 받는 중이에요. 다 받으면 정착지가 저절로 열려요.</string>
+    <string name="pd_mf_left_title">아직 없는 모드가 있어요</string>
+    <string name="pd_mf_left_meta">받지 못함: %1$s. 이 모드 없이 플레이하면 모드가 추가한 것들이 정착지에서 사라져요.</string>
+    <string name="pd_mf_play_without">없이 플레이</string>
     <string name="pd_mf_missing_h">없음 · %1$d</string>
     <string name="pd_mf_extra_h">이 저장 파일에 없음 · %1$d</string>
     <string name="pd_mf_order_h">순서</string>
@@ -1246,7 +1251,6 @@
     <string name="pd_wb_phone_any">전체</string>
     <string name="pd_wb_phone_works">휴대폰에서 작동</string>
     <string name="pd_wb_phone_untested">아직 테스트 안 됨</string>
-    <string name="pd_wb_phone_no_broken">작동 안 하는 것 숨기기</string>
     <string name="pd_wb_hide_mine">내가 가진 모드 숨기기</string>
     <string name="pd_wb_reset">초기화</string>
     <string name="pd_wb_apply">결과 보기</string>
@@ -1469,11 +1473,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">모드 %1$d개를 추가하고 켰어요</item>
     </plurals>
-    <string name="pd_votes_works">휴대폰에서 작동 · %1$d</string>
     <string name="pd_votes_works_checked">휴대폰에서 작동</string>
     <string name="pd_votes_updated_since">테스트 후 업데이트됨</string>
-    <string name="pd_votes_slow">휴대폰에서 느림</string>
-    <string name="pd_votes_broken">휴대폰에서 작동 안 함</string>
+    <string name="pd_lw_tell">내 휴대폰에서 이상하게 보여요</string>
+    <string name="pd_lw_back">실행 취소: 이상하게 보여요</string>
+    <string name="pd_lw_thanks">고마워요! 이 모드를 확인해 볼게요.</string>
+    <string name="pd_lw_taken_back">취소했어요.</string>
     <string name="pd_rp_title">문제 신고</string>
     <string name="pd_rp_what">무슨 일이 있었나요?</string>
     <string name="pd_rp_steps">어떻게 하면 생기나요? (선택)</string>

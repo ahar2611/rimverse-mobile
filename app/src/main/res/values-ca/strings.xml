@@ -684,6 +684,11 @@
     <string name="pd_mf_order">L\'ordre dels mods és diferent</string>
     <string name="pd_mf_title">%1$s feia servir altres mods</string>
     <string name="pd_mf_meta">Arregla i juga només canvia quins mods estan activats. No s\'elimina res.</string>
+    <string name="pd_mf_meta_get">Arregla i juga baixa els mods que falten, activa els que feia servir aquesta partida i l\'obre. No s\'elimina res.</string>
+    <string name="pd_mf_getting">S\'estan baixant els mods que falten. La colònia s\'obrirà sola quan hi siguin.</string>
+    <string name="pd_mf_left_title">Encara falten alguns mods</string>
+    <string name="pd_mf_left_meta">No s\'ha pogut obtenir: %1$s. Sense ells, el que hi van afegir desapareix d\'aquesta colònia.</string>
+    <string name="pd_mf_play_without">Juga sense ells</string>
     <string name="pd_mf_missing_h">Falten · %1$d</string>
     <string name="pd_mf_extra_h">No són en aquesta partida · %1$d</string>
     <string name="pd_mf_order_h">Ordre</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Qualsevol</string>
     <string name="pd_wb_phone_works">Funciona als telèfons</string>
     <string name="pd_wb_phone_untested">Encara no provat</string>
-    <string name="pd_wb_phone_no_broken">Amaga els que no funcionen</string>
     <string name="pd_wb_hide_mine">Amaga els mods que ja tinc</string>
     <string name="pd_wb_reset">Restableix</string>
     <string name="pd_wb_apply">Mostra els resultats</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d mod afegit i activat</item>
         <item quantity="other">%1$d mods afegits i activats</item>
     </plurals>
-    <string name="pd_votes_works">Funciona al telèfon · %1$d</string>
     <string name="pd_votes_works_checked">Funciona al telèfon</string>
     <string name="pd_votes_updated_since">Actualitzat després de provar-lo</string>
-    <string name="pd_votes_slow">Lent al telèfon</string>
-    <string name="pd_votes_broken">No funciona al telèfon</string>
+    <string name="pd_lw_tell">Es veu malament al meu telèfon</string>
+    <string name="pd_lw_back">Desfés: es veu malament</string>
+    <string name="pd_lw_thanks">Gràcies! Revisarem aquest mod.</string>
+    <string name="pd_lw_taken_back">Retirat.</string>
     <string name="pd_rp_title">Informa d\'un problema</string>
     <string name="pd_rp_what">Què ha passat?</string>
     <string name="pd_rp_steps">Com ho podem fer passar? (opcional)</string>

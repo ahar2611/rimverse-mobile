@@ -684,6 +684,11 @@
     <string name="pd_mf_order">A modsorrend eltér</string>
     <string name="pd_mf_title">%1$s más modokat használt</string>
     <string name="pd_mf_meta">A Javítás és játék csak azt módosítja, mely modok vannak bekapcsolva. Semmi sem törlődik.</string>
+    <string name="pd_mf_meta_get">A Javítás és játék letölti a hiányzó modokat, bekapcsolja a mentésben használtakat, és megnyitja a mentést. Semmi sem törlődik.</string>
+    <string name="pd_mf_getting">A hiányzó modok letöltése folyik. Ha megvannak, a kolónia magától megnyílik.</string>
+    <string name="pd_mf_left_title">Néhány mod még hiányzik</string>
+    <string name="pd_mf_left_meta">Nem sikerült beszerezni: %1$s. Nélkülük eltűnik a kolóniából, amit hozzáadtak.</string>
+    <string name="pd_mf_play_without">Játék nélkülük</string>
     <string name="pd_mf_missing_h">Hiányzik · %1$d</string>
     <string name="pd_mf_extra_h">Nincs ebben a mentésben · %1$d</string>
     <string name="pd_mf_order_h">Sorrend</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Bármi</string>
     <string name="pd_wb_phone_works">Működik telefonon</string>
     <string name="pd_wb_phone_untested">Még nincs tesztelve</string>
-    <string name="pd_wb_phone_no_broken">Hibásak elrejtése</string>
     <string name="pd_wb_hide_mine">A meglévő modjaim elrejtése</string>
     <string name="pd_wb_reset">Visszaállítás</string>
     <string name="pd_wb_apply">Találatok mutatása</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d mod hozzáadva és bekapcsolva</item>
         <item quantity="other">%1$d mod hozzáadva és bekapcsolva</item>
     </plurals>
-    <string name="pd_votes_works">Működik telefonon · %1$d</string>
     <string name="pd_votes_works_checked">Működik telefonon</string>
     <string name="pd_votes_updated_since">A teszt óta frissült</string>
-    <string name="pd_votes_slow">Lassú telefonon</string>
-    <string name="pd_votes_broken">Nem működik telefonon</string>
+    <string name="pd_lw_tell">Rosszul néz ki a telefonomon</string>
+    <string name="pd_lw_back">Visszavonás: rosszul néz ki</string>
+    <string name="pd_lw_thanks">Köszönjük! Megnézzük ezt a modot.</string>
+    <string name="pd_lw_taken_back">Visszavonva.</string>
     <string name="pd_rp_title">Probléma jelentése</string>
     <string name="pd_rp_what">Mi történt?</string>
     <string name="pd_rp_steps">Hogyan idézhető elő? (nem kötelező)</string>

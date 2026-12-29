@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Modien järjestys eroaa</string>
     <string name="pd_mf_title">%1$s käytti muita modeja</string>
     <string name="pd_mf_meta">Korjaa ja pelaa muuttaa vain sitä, mitkä modit ovat päällä. Mitään ei poisteta.</string>
+    <string name="pd_mf_meta_get">Korjaa ja pelaa lataa puuttuvat modit, ottaa käyttöön tämän tallennuksen modit ja avaa sen. Mitään ei poisteta.</string>
+    <string name="pd_mf_getting">Haetaan puuttuvia modeja. Siirtokunta avautuu itsestään, kun ne ovat paikallaan.</string>
+    <string name="pd_mf_left_title">Joitakin modeja puuttuu yhä</string>
+    <string name="pd_mf_left_meta">Ei saatu: %1$s. Ilman niitä siirtokunnasta katoaa se, mitä ne lisäsivät.</string>
+    <string name="pd_mf_play_without">Pelaa ilman niitä</string>
     <string name="pd_mf_missing_h">Puuttuu · %1$d</string>
     <string name="pd_mf_extra_h">Ei tässä tallennuksessa · %1$d</string>
     <string name="pd_mf_order_h">Järjestys</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Mikä tahansa</string>
     <string name="pd_wb_phone_works">Toimii puhelimissa</string>
     <string name="pd_wb_phone_untested">Ei vielä testattu</string>
-    <string name="pd_wb_phone_no_broken">Piilota rikkinäiset</string>
     <string name="pd_wb_hide_mine">Piilota modit, jotka minulla on</string>
     <string name="pd_wb_reset">Palauta</string>
     <string name="pd_wb_apply">Näytä tulokset</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d modi lisätty ja kytketty päälle</item>
         <item quantity="other">%1$d modia lisätty ja kytketty päälle</item>
     </plurals>
-    <string name="pd_votes_works">Toimii puhelimessa · %1$d</string>
     <string name="pd_votes_works_checked">Toimii puhelimessa</string>
     <string name="pd_votes_updated_since">Päivitetty testauksen jälkeen</string>
-    <string name="pd_votes_slow">Hidas puhelimessa</string>
-    <string name="pd_votes_broken">Rikki puhelimessa</string>
+    <string name="pd_lw_tell">Näyttää väärältä puhelimessani</string>
+    <string name="pd_lw_back">Kumoa: näyttää väärältä</string>
+    <string name="pd_lw_thanks">Kiitos! Tarkistamme tämän modin.</string>
+    <string name="pd_lw_taken_back">Peruttu.</string>
     <string name="pd_rp_title">Ilmoita ongelmasta</string>
     <string name="pd_rp_what">Mitä tapahtui?</string>
     <string name="pd_rp_steps">Miten saamme sen toistumaan? (valinnainen)</string>

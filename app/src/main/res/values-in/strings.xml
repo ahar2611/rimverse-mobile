@@ -704,6 +704,11 @@
     <string name="pd_mf_order">Urutan mod berbeda</string>
     <string name="pd_mf_title">%1$s memakai mod lain</string>
     <string name="pd_mf_meta">Perbaiki dan main hanya mengubah mod mana yang aktif. Tidak ada yang dihapus.</string>
+    <string name="pd_mf_meta_get">Perbaiki dan main mengunduh mod yang kurang, mengaktifkan mod yang dipakai simpanan ini, lalu membukanya. Tidak ada yang dihapus.</string>
+    <string name="pd_mf_getting">Mengambil mod yang kurang. Koloni terbuka sendiri setelah semuanya siap.</string>
+    <string name="pd_mf_left_title">Beberapa mod masih kurang</string>
+    <string name="pd_mf_left_meta">Tidak bisa diambil: %1$s. Tanpa mod itu, hal yang ditambahkannya hilang dari koloni ini.</string>
+    <string name="pd_mf_play_without">Main tanpa mod itu</string>
     <string name="pd_mf_missing_h">Kurang · %1$d</string>
     <string name="pd_mf_extra_h">Tidak ada di simpanan ini · %1$d</string>
     <string name="pd_mf_order_h">Urutan</string>
@@ -1276,7 +1281,6 @@
     <string name="pd_wb_phone_any">Semua</string>
     <string name="pd_wb_phone_works">Berfungsi di ponsel</string>
     <string name="pd_wb_phone_untested">Belum diuji</string>
-    <string name="pd_wb_phone_no_broken">Sembunyikan yang rusak</string>
     <string name="pd_wb_hide_mine">Sembunyikan mod yang kupunya</string>
     <string name="pd_wb_reset">Atur ulang</string>
     <string name="pd_wb_apply">Tampilkan hasil</string>
@@ -1499,11 +1503,12 @@
     <plurals name="pd_dl_mods_ready_meta">
         <item quantity="other">%1$d mod ditambahkan dan diaktifkan</item>
     </plurals>
-    <string name="pd_votes_works">Berfungsi di ponsel · %1$d</string>
     <string name="pd_votes_works_checked">Berfungsi di ponsel</string>
     <string name="pd_votes_updated_since">Diperbarui sejak diuji</string>
-    <string name="pd_votes_slow">Lambat di ponsel</string>
-    <string name="pd_votes_broken">Rusak di ponsel</string>
+    <string name="pd_lw_tell">Tampilannya salah di ponselku</string>
+    <string name="pd_lw_back">Urungkan: tampilannya salah</string>
+    <string name="pd_lw_thanks">Terima kasih! Kami akan memeriksa mod ini.</string>
+    <string name="pd_lw_taken_back">Sudah ditarik.</string>
     <string name="pd_rp_title">Laporkan masalah</string>
     <string name="pd_rp_what">Apa yang terjadi?</string>
     <string name="pd_rp_steps">Bagaimana kami bisa memunculkannya? (opsional)</string>

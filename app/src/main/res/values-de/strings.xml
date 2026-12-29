@@ -684,6 +684,11 @@
     <string name="pd_mf_order">Mod-Reihenfolge weicht ab</string>
     <string name="pd_mf_title">%1$s nutzte andere Mods</string>
     <string name="pd_mf_meta">„Reparieren und spielen“ ändert nur, welche Mods an sind. Nichts wird gelöscht.</string>
+    <string name="pd_mf_meta_get">„Reparieren und spielen“ lädt die fehlenden Mods herunter, schaltet die Mods dieses Spielstands an und öffnet ihn. Nichts wird gelöscht.</string>
+    <string name="pd_mf_getting">Die fehlenden Mods werden geladen. Danach öffnet sich die Kolonie von selbst.</string>
+    <string name="pd_mf_left_title">Einige Mods fehlen noch</string>
+    <string name="pd_mf_left_meta">Nicht erhalten: %1$s. Ohne sie verschwindet aus dieser Kolonie, was sie hinzugefügt haben.</string>
+    <string name="pd_mf_play_without">Ohne sie spielen</string>
     <string name="pd_mf_missing_h">Fehlend · %1$d</string>
     <string name="pd_mf_extra_h">Nicht in diesem Spielstand · %1$d</string>
     <string name="pd_mf_order_h">Reihenfolge</string>
@@ -1270,7 +1275,6 @@
     <string name="pd_wb_phone_any">Alle</string>
     <string name="pd_wb_phone_works">Läuft auf Handys</string>
     <string name="pd_wb_phone_untested">Noch nicht getestet</string>
-    <string name="pd_wb_phone_no_broken">Defekte ausblenden</string>
     <string name="pd_wb_hide_mine">Meine Mods ausblenden</string>
     <string name="pd_wb_reset">Zurücksetzen</string>
     <string name="pd_wb_apply">Ergebnisse zeigen</string>
@@ -1497,11 +1501,12 @@
         <item quantity="one">%1$d Mod hinzugefügt und eingeschaltet</item>
         <item quantity="other">%1$d Mods hinzugefügt und eingeschaltet</item>
     </plurals>
-    <string name="pd_votes_works">Läuft auf dem Handy · %1$d</string>
     <string name="pd_votes_works_checked">Läuft auf dem Handy</string>
     <string name="pd_votes_updated_since">Seit dem Test aktualisiert</string>
-    <string name="pd_votes_slow">Langsam auf dem Handy</string>
-    <string name="pd_votes_broken">Defekt auf dem Handy</string>
+    <string name="pd_lw_tell">Sieht auf meinem Handy falsch aus</string>
+    <string name="pd_lw_back">Rückgängig: sieht falsch aus</string>
+    <string name="pd_lw_thanks">Danke! Wir sehen uns diesen Mod an.</string>
+    <string name="pd_lw_taken_back">Zurückgenommen.</string>
     <string name="pd_rp_title">Problem melden</string>
     <string name="pd_rp_what">Was ist passiert?</string>
     <string name="pd_rp_steps">Wie können wir es auslösen? (optional)</string>
