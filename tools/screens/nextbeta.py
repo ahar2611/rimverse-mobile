@@ -368,6 +368,33 @@ class NextBeta(Picker):
         if good < 10:
             self.problem("lists", "%d of 10" % good)
 
+    def turns(self):
+        """The same, and the phone is turned in the moment the launcher comes back: its screen is built once more."""
+        self.set_up()
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
+        good = 0
+        for n in range(10):
+            self.sh("am force-stop " + PKG, check=False); time.sleep(2)
+            if n % 2:
+                self.sh(icon, check=False); time.sleep(7)
+            else:
+                self.start(wait=7)
+            pid = self.running()
+            self.sh("am start -a android.intent.action.VIEW -d 'https://rimverse.app/m?d=1.%s' %s" % (LINK, PKG), check=False); time.sleep(4)
+            wait = 0.1 + 0.15 * n
+            self.sh("kill -9 %s; sleep %.2f; settings put system user_rotation 1" % (pid, wait), check=False); time.sleep(10)
+            there = any("Shared lamps" in t for t in self.texts()); good += there
+            self.fact("turned %.2f s after: game %s, %s, %s" % (wait, pid or "none", "the list shows" if there else "NO LIST", self.texts()[:3]))
+            self.sh("settings put system user_rotation 0"); time.sleep(3)
+        self.fact("the list showed %d times of 10" % good)
+        if good < 10:
+            self.problem("turns", "%d of 10" % good)
+
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
         self.set_up()
