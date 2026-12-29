@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One-off check (PR 405): the app's own update keeps off while saves sync or a download runs, and no game starts while it goes
-in. With the made-up GOG and its cloud. --steps, ";" between them: sync | play | load"""
+in. With the made-up GOG and its cloud. --steps, ";" between them: sync | play | load | newgame"""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "syncsheet.py"), encoding="utf-8").read().split("\nap = argparse")[0], "syncsheet.py", "exec"))
@@ -187,6 +187,43 @@ class Busy(Sync):
         self.fact(self.watch("load", before, 90)[2] is not None, "then Install puts it in")
         self.fact(len(self.installed()) == 6, "with the whole game still there: %s" % self.installed())
         self.crashes("load")
+
+    def newgame(self):
+        """RimWorld itself is being updated when the player taps the notification."""
+        self.gog.release("1.7.5028 rev893")
+        self.fresh()
+        self.tested("1.7.5028")
+        self.sign_in("all")
+        self.wait_done("newgame", list(fakegog.DLC.values()))
+        self.gog.release("1.7.5041 rev1065")
+        self.tested("1.7.5041")
+        self.app("sed -i '/name=.newest./d' shared_prefs/gog_account.xml")
+        self.stop()
+        name = self.new_version()
+        self.start(wait=8)
+        self.tap(self.w("pd_gu_pill"), wait=3)
+        self.gog.rate = 2 * MB
+        self.tap(self.w("pd_upd_go"), wait=5)
+        self.shot_text("newgame-1-downloading")
+        before = self.version()
+        self.tap_note(name)
+        self.fact(bool(self.wait_for(lambda: self.sees(self.w("pd_s_dl_busy")), 12, 0.3)), "it says that another download is running")
+        self.shot_text("newgame-2-tapped")
+        time.sleep(12)
+        self.fact(self.version() == before, "nothing is installed while RimWorld downloads: %s" % self.made())
+        self.gog.rate = 0
+        self.fact(bool(self.wait_for(lambda: self.made()["game"] == "1.7.5041", 150, 1)), "RimWorld's update goes in: %s" % self.made())
+        time.sleep(10)
+        self.fact(self.version() == before, "and the app's own waits for its tap")
+        self.shot_text("newgame-3-after")
+        self.start(wait=6)
+        if not self.sees(self.w("pd_install")):
+            self.tap(self.w("pd_upd_install_ready"), wait=2)
+        self.shot_text("newgame-4-sheet")
+        self.tap(self.w("pd_install"), wait=0)
+        self.fact(self.watch("newgame", before, 90)[2] is not None, "then Install puts it in")
+        self.fact(self.made()["game"] == "1.7.5041" and len(self.installed()) == 6, "RimWorld is whole: %s %s" % (self.made(), self.installed()))
+        self.crashes("newgame")
 
     def run(self):
         self.adb("push", self.a.apk, "/data/local/tmp/next.apk", timeout=600)
