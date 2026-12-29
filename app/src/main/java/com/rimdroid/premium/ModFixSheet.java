@@ -70,8 +70,7 @@ final class ModFixSheet {
         if (!check.extra.isEmpty()) {
             right.addView(heading(c.getString(R.string.pd_mf_extra_h, check.extra.size()), right.getChildCount() > 0));
             for (SaveMods.Entry e : check.extra)
-                right.addView(row(e.name, c.getString(R.string.pd_mf_installed),
-                        PdUi.text(c, c.getString(R.string.pd_mf_off), 12.5f, 600, PdUi.MUTED)));
+                right.addView(row(e.name, c.getString(R.string.pd_mf_off) + "  ·  " + c.getString(R.string.pd_mf_installed), null));
         }
         if (check.moved > 0) {
             right.addView(heading(c.getString(R.string.pd_mf_order_h), right.getChildCount() > 0));
@@ -284,7 +283,9 @@ final class ModFixSheet {
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(t);
         if (sub != null) {
-            TextView s = PdUi.oneLine(PdUi.text(c, sub, 12, 400, PdUi.MUTED));
+            // Nothing beside it: a long language takes a second line.
+            TextView s = PdUi.text(c, sub, 12, 400, PdUi.MUTED);
+            if (end != null) PdUi.oneLine(s);
             s.setPadding(0, PdUi.dp(c, 2), 0, 0);
             s.setTag(SUB);
             texts.addView(s);
@@ -479,8 +480,9 @@ final class ModFixSheet {
                     host.say(c.getString(R.string.pd_wb_no_room, android.text.format.Formatter.formatShortFileSize(c, free)), Haptics.WARNING);
                     return;
                 }
-                choose();   // the question about mobile data can be closed, or wait for Wi-Fi
-                DataGuard.check(host, p.bytes, () -> get(app, gi, p));
+                choose();   // the question about mobile data can be closed
+                DataGuard.check(host, waitName(), p.bytes, () -> get(app, gi, p), this::waits);
+                waits();    // "always wait for Wi-Fi" asks nothing
             });
         }, "rd-modfix").start();
     }
@@ -518,6 +520,20 @@ final class ModFixSheet {
         found(p.byPackage);
         going = new Going(host, save.file.getPath(), new ArrayList<>(p.get.keySet()), p.offline);
         getting();
+    }
+
+    /** This colony's wait for Wi-Fi. */
+    private String waitName() { return "fix:" + save.file.getPath(); }
+
+    /** Says that the download waits for Wi-Fi, with the way out of it; nothing when it doesn't wait. */
+    private void waits() {
+        if (closed || step != Step.IDLE || !DataGuard.waits(waitName())) return;
+        sheet.turn(c.getString(R.string.pd_mf_title, save.colony), c.getString(R.string.pd_dg_waiting), Sheet.TINT_AMBER);
+        footer.choose(PdUi.ghostButton(c, c.getString(R.string.pd_mf_not_now), v -> { DataGuard.take(waitName()); sheet.dismiss(); }),
+                PdUi.primaryButton(c, c.getString(R.string.pd_dg_use_mobile), v -> {
+                    Runnable go = DataGuard.take(waitName());
+                    if (go != null) go.run();   // null: Wi-Fi came back this very moment
+                }));
     }
 
     private void getting() {
