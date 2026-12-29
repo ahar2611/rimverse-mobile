@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">En aquest fitxer no hi ha cap RimWorld per a Linux</string>
     <string name="pd_s_file_parts">Aquesta còpia del joc no està completa</string>
     <string name="pd_s_file_damaged">Aquest fitxer està malmès o incomplet</string>
+    <string name="pd_s_file_other_system">Aquest fitxer és per a %1$s. Rimverse necessita RimWorld per a Linux: a gog.com, tria Linux abans de baixar-lo. Amb Steam, inicia la sessió aquí i la versió correcta es baixa sola.</string>
+    <string name="pd_s_file_expansion">Això és només una expansió. Afegeix primer RimWorld i després l\'expansió a la pàgina Botiga.</string>
+    <string name="pd_s_file_mod">Això és un mod, no el joc. Afegeix primer RimWorld i després el mod a la pàgina Mods.</string>
+    <string name="pd_s_file_packed">L\'aplicació només pot obrir fitxers zip. Descomprimeix aquest fitxer, comprimeix-ne el contingut en un zip i tria el zip.</string>
+    <string name="pd_s_file_inside">Dins d\'aquest zip hi ha un altre fitxer comprimit. Descomprimeix primer el zip i després tria el fitxer que hi havia a dins.</string>
+    <string name="pd_s_file_page">Això és una pàgina web, no el joc: la baixada no ha funcionat. Torna a baixar el fitxer i tria\'l aquí.</string>
+    <string name="pd_s_file_password">Aquest zip té contrasenya. Descomprimeix-lo, torna a comprimir els fitxers sense contrasenya i tria el zip nou.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Inicia sessió amb el correu i la contrasenya de GOG. Un inici de sessió amb Google, Facebook o un altre compte vinculat no es pot completar dins d\'una aplicació: primer crea una contrasenya de GOG (gog.com, Inicia sessió, Restableix la contrasenya).</string>
     <string name="pd_gog_opening">Obrint GOG…</string>

@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Det er ikke noe RimWorld for Linux i denne filen</string>
     <string name="pd_s_file_parts">Denne kopien av spillet er ikke komplett</string>
     <string name="pd_s_file_damaged">Filen er skadet eller ikke komplett</string>
+    <string name="pd_s_file_other_system">Denne filen er for %1$s. Rimverse trenger RimWorld for Linux: på gog.com velger du Linux før du laster ned. Med Steam logger du inn her, og den riktige lastes ned av seg selv.</string>
+    <string name="pd_s_file_expansion">Dette er bare en utvidelse. Legg til selve RimWorld først, og så utvidelsen på siden Butikk.</string>
+    <string name="pd_s_file_mod">Dette er en mod, ikke spillet. Legg til RimWorld først, og så modden på siden Moder.</string>
+    <string name="pd_s_file_packed">Appen kan bare åpne zip-filer. Pakk ut denne filen, pakk innholdet som en zip, og velg den.</string>
+    <string name="pd_s_file_inside">Det ligger en annen pakket fil i denne zip-filen. Pakk den ut først, og velg så filen som lå i den.</string>
+    <string name="pd_s_file_page">Dette er en nettside, ikke spillet: nedlastingen gikk ikke. Last ned filen på nytt, og velg den så her.</string>
+    <string name="pd_s_file_password">Denne zip-filen har et passord. Pakk den ut, pakk filene på nytt uten passord, og velg den nye.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Logg inn med e-postadressen og passordet ditt for GOG. En innlogging via Google, Facebook eller en annen tilknyttet konto kan ikke fullføres inne i en app: lag først et GOG-passord (gog.com, Logg inn, Tilbakestill passord).</string>
     <string name="pd_gog_opening">Åpner GOG…</string>

@@ -101,7 +101,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
 
     private void pickGameFile() {
         try {
-            gameFile.launch(com.rimdroid.C.mime.GAME_ARCHIVE);
+            gameFile.launch(com.rimdroid.C.mime.GAME_PICK);
         } catch (android.content.ActivityNotFoundException e) {
             openClassicScreen("new_instance");   // no file picker on this phone
         }
@@ -621,7 +621,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 title.setText(getString(R.string.pd_old_game_title, err.substring(PremiumSetup.OLD_GAME.length())));
                 meta.setText(R.string.pd_old_game_meta);
             } else if (why != null && !why.isEmpty()) {
-                meta.setText(getString(R.string.pd_s_failed_file, fileReason(why)));
+                meta.setText(fileText(why));
             } else if (s.fromGog() && s.noGame()) {
                 title.setText(R.string.pd_gog_none_title);
                 meta.setText(R.string.pd_gog_none_meta);
@@ -716,13 +716,22 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
         }
     }
 
-    /** Why the picked file didn't install, in the player's language where the reason is a known one. */
-    private String fileReason(String why) {
-        switch (GameFileError.of(why)) {
-            case NO_GAME: return getString(R.string.pd_s_file_no_game);
-            case PARTS_MISSING: return getString(R.string.pd_s_file_parts);
-            case DAMAGED: return getString(R.string.pd_s_file_damaged);
-            default: return GameFileError.open(why);
+    /** Why the picked file didn't install and what to pick instead, in the player's language where the reason is a known one. */
+    private String fileText(String why) {
+        switch (GameFileError.kind(why)) {
+            case WINDOWS: return getString(R.string.pd_s_file_other_system, "Windows");
+            case MAC: return getString(R.string.pd_s_file_other_system, "Mac");
+            case EXPANSION: return getString(R.string.pd_s_file_expansion);
+            case MOD: return getString(R.string.pd_s_file_mod);
+            case PACKED: return getString(R.string.pd_s_file_packed);
+            case INSIDE: return getString(R.string.pd_s_file_inside);
+            case PAGE: return getString(R.string.pd_s_file_page);
+            case PASSWORD: return getString(R.string.pd_s_file_password);
+            case PARTS: return getString(R.string.pd_s_failed_file, getString(R.string.pd_s_file_parts));
+            case DAMAGED: return getString(R.string.pd_s_failed_file, getString(R.string.pd_s_file_damaged));
+            default:
+                boolean known = why.startsWith(PremiumSetup.WRONG_FILE) || GameFileError.of(why) == GameFileError.NO_GAME;
+                return getString(R.string.pd_s_failed_file, known ? getString(R.string.pd_s_file_no_game) : GameFileError.open(why));
         }
     }
 

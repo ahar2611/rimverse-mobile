@@ -1159,6 +1159,13 @@
     <string name="pd_s_file_no_game">Tässä tiedostossa ei ole RimWorldin Linux-versiota</string>
     <string name="pd_s_file_parts">Tästä pelikopiosta puuttuu osia</string>
     <string name="pd_s_file_damaged">Tämä tiedosto on vioittunut tai vajaa</string>
+    <string name="pd_s_file_other_system">Tämä tiedosto on järjestelmälle %1$s. Rimverse tarvitsee RimWorldin Linux-version: valitse gog.comissa Linux ennen lataamista. Jos sinulla on peli Steamissa, kirjaudu täällä, niin oikea versio latautuu itsestään.</string>
+    <string name="pd_s_file_expansion">Tämä on pelkkä laajennus. Lisää ensin itse RimWorld ja sitten laajennus Kauppa-sivulla.</string>
+    <string name="pd_s_file_mod">Tämä on modi, ei peli. Lisää ensin RimWorld ja sitten modi Modit-sivulla.</string>
+    <string name="pd_s_file_packed">Sovellus osaa avata vain zip-tiedostoja. Pura tämä tiedosto, pakkaa sen sisältö zipiksi ja valitse se.</string>
+    <string name="pd_s_file_inside">Tämän zipin sisällä on toinen pakattu tiedosto. Pura ensin zip ja valitse sitten sen sisällä ollut tiedosto.</string>
+    <string name="pd_s_file_page">Tämä on verkkosivu, ei peli: lataus ei onnistunut. Lataa tiedosto uudelleen ja valitse se sitten täällä.</string>
+    <string name="pd_s_file_password">Tällä zipillä on salasana. Pura se, pakkaa tiedostot uudelleen ilman salasanaa ja valitse uusi zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Kirjaudu GOG-sähköpostillasi ja -salasanallasi. Kirjautuminen Googlen, Facebookin tai muun linkitetyn tilin kautta ei onnistu sovelluksen sisällä: aseta ensin GOG-salasana (gog.com, Kirjaudu, Salasanan palautus).</string>
     <string name="pd_gog_opening">Avataan GOG…</string>

@@ -1207,6 +1207,13 @@
     <string name="pd_s_file_no_game">V tomto súbore nie je RimWorld pre Linux</string>
     <string name="pd_s_file_parts">Táto kópia hry nie je úplná</string>
     <string name="pd_s_file_damaged">Tento súbor je poškodený alebo neúplný</string>
+    <string name="pd_s_file_other_system">Tento súbor je pre %1$s. Rimverse potrebuje RimWorld pre Linux: na gog.com pred stiahnutím zvoľ Linux. So Steamom sa prihlás tu a správna verzia sa stiahne sama.</string>
+    <string name="pd_s_file_expansion">Toto je len rozšírenie. Najprv pridaj samotný RimWorld a potom rozšírenie na stránke Obchod.</string>
+    <string name="pd_s_file_mod">Toto je mod, nie hra. Najprv pridaj RimWorld a potom mod na stránke Módy.</string>
+    <string name="pd_s_file_packed">Aplikácia vie otvoriť len súbory zip. Rozbaľ tento súbor, zabaľ jeho obsah do zipu a vyber ten zip.</string>
+    <string name="pd_s_file_inside">V tomto zipe je ďalší zabalený súbor. Najprv zip rozbaľ a potom vyber súbor, ktorý bol vnútri.</string>
+    <string name="pd_s_file_page">Toto je webová stránka, nie hra: sťahovanie sa nepodarilo. Stiahni súbor znova a potom ho tu vyber.</string>
+    <string name="pd_s_file_password">Tento zip má heslo. Rozbaľ ho, zabaľ súbory znova bez hesla a vyber nový zip.</string>
     <string name="pd_gog_title">GOG</string>
     <string name="pd_gog_note">Prihlás sa e-mailom a heslom GOG. Prihlásenie cez Google, Facebook alebo iný prepojený účet sa vnútri aplikácie nedokončí: najprv si nastav heslo GOG (gog.com, Prihlásiť sa, Obnovenie hesla).</string>
     <string name="pd_gog_opening">Otvárame GOG…</string>

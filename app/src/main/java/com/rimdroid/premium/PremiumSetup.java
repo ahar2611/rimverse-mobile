@@ -278,6 +278,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                     long done = 0;
                     int n;
                     while ((n = in.read(buf)) != -1) {
+                        GameFileKind wrong = done == 0 ? GameFileKind.early(buf, n) : null;
+                        if (wrong != null) throw new java.io.IOException(WRONG_FILE + wrong.word);
                         out.write(buf, 0, n);
                         done += n;
                         if (size > 0) updatePercent((int) (done * 100 / size));
@@ -286,6 +288,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                 // A 1.6 copy would install fine and then only say on Play that it can't run here.
                 String version = com.rimdroid.Versions.inZip(copy);
                 if (com.rimdroid.Versions.tooOld(version)) throw new java.io.IOException(OLD_GAME + version);
+                GameFileKind kind = GameFileKind.look(copy);
+                if (kind != GameFileKind.GAME) throw new java.io.IOException(WRONG_FILE + kind.word);
                 set(Phase.INSTALLING);
                 String name = AppStorage.freeDefaultInstanceName();
                 listenForInstall(name);
@@ -506,6 +510,8 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
     public static final String NO_ROOM = "No room: ";
     /** An error that starts with this means the picked game is older than RimWorld 1.7 (its version follows). */
     public static final String OLD_GAME = "Old game: ";
+    /** An error that starts with this means the picked file isn't the game (its {@link GameFileKind#word} follows). */
+    public static final String WRONG_FILE = "Wrong file: ";
 
     /** The phone filled up (here or in the installer): the room message, not a raw "ENOSPC". */
     static String roomError(String message) {
@@ -541,7 +547,10 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             case DOWNLOADING: SetupReport.enter(c, source, fromFile() ? "copy" : fromGog() ? "gog_library" : "download"); break;
             case INSTALLING: SetupReport.enter(c, source, "install"); break;
             case DONE: SetupReport.done(c); break;
-            case FAILED: SetupReport.failed(c, SetupReport.error(error, fromFile(), sessionRejected)); break;
+            case FAILED:
+                String word = SetupReport.error(error, fromFile(), sessionRejected);
+                SetupReport.failed(c, word, GameFileError.word(error, word));
+                break;
             default:
         }
     }

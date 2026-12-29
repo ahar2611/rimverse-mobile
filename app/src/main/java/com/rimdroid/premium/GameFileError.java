@@ -5,8 +5,10 @@ package com.rimdroid.premium;
  * English, for the classic screens and the log; the setup page says it in the player's language.
  */
 enum GameFileError {
-    /** Another app's zip, a mod, an expansion on its own, RimWorld for Windows or Mac. */
+    /** Something else than the game, that {@link GameFileKind} didn't know either. */
     NO_GAME,
+    /** Installers of the expansions, without the game's own. */
+    EXPANSION,
     /** RimWorld is in there, but parts of the base game are missing. */
     PARTS_MISSING,
     /** Not readable as an archive: broken, or its copy or download stopped halfway. */
@@ -18,6 +20,7 @@ enum GameFileError {
         String m = message == null ? "" : message;
         String l = m.toLowerCase(java.util.Locale.ROOT);
         if (m.contains("INCOMPLETE")) return PARTS_MISSING;
+        if (m.contains("only an expansion")) return EXPANSION;
         // One expansion's installer out of several: the message names it, so it stays.
         if (m.startsWith("Could not add ")) return OTHER;
         if (m.startsWith("RimWorldLinux not found") || m.startsWith("No RimWorld game files")
@@ -29,6 +32,24 @@ enum GameFileError {
                 || l.contains("invalid distance") || l.contains("invalid block type") || l.contains("invalid code")
                 || l.contains("crc")) return DAMAGED;
         return OTHER;
+    }
+
+    /** What the picked file was, for the page's text: the look into it, or what the installer found out. */
+    static GameFileKind kind(String message) {
+        if (message != null && message.startsWith(PremiumSetup.WRONG_FILE))
+            return GameFileKind.of(message.substring(PremiumSetup.WRONG_FILE.length()));
+        switch (of(message)) {
+            case EXPANSION: return GameFileKind.EXPANSION;
+            case PARTS_MISSING: return GameFileKind.PARTS;
+            case DAMAGED: return GameFileKind.DAMAGED;
+            default: return GameFileKind.OTHER;
+        }
+    }
+
+    /** The one word for it in the setup report, or null when the file isn't what failed. */
+    static String word(String message, String error) {
+        if (!"bad_file".equals(error)) return null;
+        return message != null && message.startsWith(PremiumSetup.OLD_GAME) ? "old" : kind(message).word;
     }
 
     /** The message as the start of a sentence that goes on: without its own full stop. */

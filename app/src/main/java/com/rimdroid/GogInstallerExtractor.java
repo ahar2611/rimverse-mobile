@@ -201,14 +201,26 @@ public final class GogInstallerExtractor {
         return null;
     }
 
+    /** What one installer has in it. */
+    public enum Holds { GAME, EXPANSION, OTHER }
+
+    /** Read from the installer's own list of files, nothing is unpacked. */
+    public static Holds holds(File installer) throws IOException {
+        Holds found = Holds.OTHER;
+        try (ZipFile zf = new ZipFile(installer)) {
+            for (Enumeration<ZipArchiveEntry> en = zf.getEntries(); en.hasMoreElements(); ) {
+                String n = en.nextElement().getName(), base = baseName(n);
+                if (base.equals(C.files.RIMWORLD_BIN) || base.equals("RimWorld.runtimeconfig.json")) return Holds.GAME;
+                if (n.contains(GAME_MARKER + "Data/") && n.endsWith("/About/About.xml")) found = Holds.EXPANSION;
+            }
+        }
+        return found;
+    }
+
     /** True if this installer carries the base game: RimWorldLinux up to 1.6, the runtimeconfig from 1.7 on. */
     private static boolean installerHasBinary(File installer) {
-        try (ZipFile zf = new ZipFile(installer)) {
-            Enumeration<ZipArchiveEntry> en = zf.getEntries();
-            while (en.hasMoreElements()) {
-                String base = baseName(en.nextElement().getName());
-                if (base.equals(C.files.RIMWORLD_BIN) || base.equals("RimWorld.runtimeconfig.json")) return true;
-            }
+        try {
+            return holds(installer) == Holds.GAME;
         } catch (IOException e) {
             Log.w(TAG, "installerHasBinary(" + installer.getName() + "): " + e);
         }
