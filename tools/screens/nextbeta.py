@@ -422,6 +422,36 @@ class NextBeta(Picker):
         if not any("closed unexpectedly" in t for t in self.texts()):
             self.problem("told", "the crash isn't told")
 
+    def calls(self):
+        """Which of Android's services the screen's own thread waits for: at the first open, at each return and after a game."""
+        self.set_up()
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
+        self.sh("am force-stop " + PKG, check=False); time.sleep(3)
+
+        def watch(name, act, wait):
+            self.sh("am trace-ipc start", check=False)
+            self.sh("atrace --async_start -b 32768 -a %s am" % PKG, check=False); time.sleep(1)
+            act(); time.sleep(wait)
+            self.sh("atrace --async_stop > /data/local/tmp/at-%s.txt" % name, check=False)
+            self.sh("am trace-ipc stop --dump-file /data/local/tmp/ipc-%s.txt" % name, check=False); time.sleep(4)
+            for k in ("at", "ipc"):
+                self.sh("chmod 644 /data/local/tmp/%s-%s.txt" % (k, name), check=False)
+                self.adb("pull", "/data/local/tmp/%s-%s.txt" % (k, name), os.path.join(self.a.out, "%s-%s.txt" % (k, name)))
+            self.fact("%s: watched" % name)
+        watch("open", lambda: self.sh(icon, check=False), 12)
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        watch("back", lambda: self.sh(icon, check=False), 8)
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        watch("again", lambda: self.sh(icon, check=False), 8)
+        pid = self.running(); self.fact("Play: game %s" % (pid or "none")); time.sleep(5)
+        watch("game", lambda: self.sh("kill -9 " + (pid or "0"), check=False), 10)
+        self.fact(self.sh("dumpsys shortcut com.rimverse.mobile | grep -E 'ShortcutInfo|shortLabel|activity=' | head -12", check=False))
+
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
         self.set_up()
