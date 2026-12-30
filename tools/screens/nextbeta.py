@@ -432,25 +432,91 @@ class NextBeta(Picker):
         self.app('echo "stays" > %s/madeup.txt' % GAME)
         icon = "monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG
         self.sh("am force-stop " + PKG, check=False); time.sleep(3)
+        self.sh("am trace-ipc start", check=False)   # only for the names of the calls in atrace; its own list takes minutes to write
 
         def watch(name, act, wait):
-            self.sh("am trace-ipc start", check=False)
             self.sh("atrace --async_start -b 32768 -a %s am" % PKG, check=False); time.sleep(1)
             act(); time.sleep(wait)
+            pid = self.sh("pidof " + PKG, check=False).strip()
             self.sh("atrace --async_stop > /data/local/tmp/at-%s.txt" % name, check=False)
-            self.sh("am trace-ipc stop --dump-file /data/local/tmp/ipc-%s.txt" % name, check=False); time.sleep(4)
-            for k in ("at", "ipc"):
-                self.sh("chmod 644 /data/local/tmp/%s-%s.txt" % (k, name), check=False)
-                self.adb("pull", "/data/local/tmp/%s-%s.txt" % (k, name), os.path.join(self.a.out, "%s-%s.txt" % (k, name)))
-            self.fact("%s: watched" % name)
-        watch("open", lambda: self.sh(icon, check=False), 12)
+            self.sh("chmod 644 /data/local/tmp/at-%s.txt" % name, check=False)
+            self.adb("pull", "/data/local/tmp/at-%s.txt" % name, os.path.join(self.a.out, "at-%s.txt" % name))
+            waits, where = self.waited(os.path.join(self.a.out, "at-%s.txt" % name), pid)
+            self.fact("%s: process %s; the screen's thread waited %.0f ms in %d calls: %s" % (
+                name, pid, sum(m for m, _ in waits), len(waits), ", ".join("%s %.0f" % (w, m) for m, w in waits[:9])))
+            self.fact("%s: setDynamicShortcuts on %s" % (name, where or "no thread"))
+        watch("open", lambda: self.sh(icon, check=False), 14)
+        self.menu("open")
         self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
         watch("back", lambda: self.sh(icon, check=False), 8)
         self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
         watch("again", lambda: self.sh(icon, check=False), 8)
+        self.sh("am force-stop " + PKG, check=False); time.sleep(3)
+        watch("anew", lambda: self.sh(icon, check=False), 14)
         pid = self.running(); self.fact("Play: game %s" % (pid or "none")); time.sleep(5)
         watch("game", lambda: self.sh("kill -9 " + (pid or "0"), check=False), 10)
-        self.fact(self.sh("dumpsys shortcut com.rimverse.mobile | grep -E 'ShortcutInfo|shortLabel|activity=' | head -12", check=False))
+        self.menu("game")
+        self.sh("am trace-ipc stop > /dev/null 2>&1 &", check=False)
+
+    def waited(self, path, pid):
+        """From an atrace: how long the thread of the screen waited in each call to a service, and which threads asked the icon menu's."""
+        open_, waits, asked = {}, [], []
+        for l in open(path, errors="replace"):
+            m = re.match(r"\s*(.*)-(\d+)\s+\(\s*(\d+|-+)\).*?\s(\d+\.\d+): tracing_mark_write: ([BE])\|?(\d+)?\|?(.*)", l)
+            if not m:
+                continue
+            name, tid, at, kind, p, what = m[1], m[2], float(m[4]), m[5], m[6], m[7].strip()
+            if kind == "B":
+                open_.setdefault(tid, []).append((at, what, p))
+            elif open_.get(tid):
+                since, what, p = open_[tid].pop()
+                if p == pid and "$Stub$Proxy" in what:
+                    what = ".".join(what.replace("$Stub$Proxy", "").split(".")[-2:])
+                    if tid == pid:
+                        waits.append(((at - since) * 1000, what))
+                    if "setDynamicShortcuts" in what:
+                        asked.append("%s (%s), %.0f ms" % ("the screen's own thread" if tid == pid else "another thread", name, (at - since) * 1000))
+        return sorted(waits, reverse=True), "; ".join(asked)
+
+    def menu(self, tag):
+        """What the icon's menu holds, as Android keeps it."""
+        got = self.sh("cmd shortcut get-shortcuts --user 0 --flags 2 " + PKG, check=False)
+        rows = re.findall(r"ShortcutInfo \{id=(\w+).*?activity=ComponentInfo\{[^/]*/([\w.]+)\}", got, re.S)
+        self.fact("%s: menu %s" % (tag, ", ".join("%s at %s" % (i, a.split(".")[-1]) for i, a in rows) or "empty: " + got[:300]))
+        return [i for i, _ in rows], {a.split(".")[-1] for _, a in rows}
+
+    def menus(self):
+        """The icon's menu stays right: after another icon colour, switched off, switched on again."""
+        self.set_up()
+        cast = lambda *x: self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s %s" % (PKG, " ".join(x)))
+        shown = lambda: self.sh("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | grep " + PKG, check=False)
+        self.start(wait=8)
+        first, _ = self.menu("start")
+        cast("--es", "page", "settings"); time.sleep(3)
+        cast("--es", "press", "pd_set_icon"); time.sleep(3)
+        self.picture("menus-icons")
+        self.any("Forest"); time.sleep(8)
+        self.fact("on the home screen: " + shown())
+        ids, at = self.menu("another colour")
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.sh("monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG, check=False); time.sleep(6)
+        ids, at = self.menu("another colour, opened again")
+        if ids != first or not first or at != {"Icon_forest"}:
+            self.problem("menus", "the menu isn't at the new icon: %s %s" % (ids, at))
+        self.prefs(pd_dev_mode=True)
+        self.start(wait=8)
+        cast("--es", "page", "settings"); time.sleep(3)
+        cast("--es", "press", "pd_set_app_shortcuts"); time.sleep(4)
+        self.fact("switch: " + str(self.pref("pd_app_shortcuts")))
+        ids, _ = self.menu("switched off")
+        if ids:
+            self.problem("menus", "the menu is still there")
+        cast("--es", "press", "pd_set_app_shortcuts"); time.sleep(3)
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+        self.sh("monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG, check=False); time.sleep(6)
+        ids, _ = self.menu("switched on again")
+        if ids != first:
+            self.problem("menus", "the menu didn't come back")
 
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""

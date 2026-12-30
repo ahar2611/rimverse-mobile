@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "calls-old-34", script: nextbeta, run: "52615850979", steps: "calls", api: "34" }
-          - { part: "calls-old-36", script: nextbeta, run: "52615850979", steps: "calls", api: "36" }
+          - { part: "calls-new-34", script: nextbeta, run: "52676967126", steps: "calls;menus", api: "34" }
+          - { part: "calls-new-36", script: nextbeta, run: "52676967126", steps: "calls;menus", api: "36" }
+          - { part: "calls-old-36", script: nextbeta, run: "52615850979", steps: "calls;menus", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
