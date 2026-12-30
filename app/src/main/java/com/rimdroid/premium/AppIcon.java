@@ -9,6 +9,8 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 
+import java.util.Arrays;
+
 /**
  * The home-screen icon's colour. Android can't recolour an app icon at run time, so each colour is
  * its own launcher entry (an activity-alias in the manifest, .premium.Icon_<id>) and exactly one is
@@ -34,15 +36,12 @@ final class AppIcon {
     static String current(Context c) {
         String picked = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null);
         PackageManager pm = c.getPackageManager();
-        String firstOn = null;
-        for (String id : IDS) {
-            if (!on(pm, c, id)) continue;
-            // The pick, while its entry is on; a pick whose entry is off (a switch that never
-            // finished) loses to what the home screen really shows.
-            if (id.equals(picked) && mipmap(c, picked) != 0) return picked;
-            if (firstOn == null) firstOn = id;
-        }
-        return firstOn != null ? firstOn : IDS[0];   // nothing on at all: the manifest's default
+        // Every look at an entry is a question to Android: the likely one first.
+        // The pick, while its entry is on; a pick whose entry is off (a switch that never
+        // finished) loses to what the home screen really shows.
+        if (picked != null && Arrays.asList(IDS).contains(picked) && mipmap(c, picked) != 0 && on(pm, c, picked)) return picked;
+        for (String id : IDS) if (on(pm, c, id)) return id;
+        return IDS[0];   // nothing on at all: the manifest's default
     }
 
     /** Whether this entry is on: switched on, or left at the manifest's own setting (only Midnight's is on). */
