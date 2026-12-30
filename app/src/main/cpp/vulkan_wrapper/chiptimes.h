@@ -49,6 +49,9 @@ static struct {
     unsigned frames, lost;
     double busy, span;
     long long lineAt;
+    // since the start, for the mod's tests
+    long long allBusyNs;
+    unsigned allFrames;
 } ct;
 static pthread_mutex_t ct_mu = PTHREAD_MUTEX_INITIALIZER;   // all of ct but a pass's own numbers while it is open
 static __thread int ct_open = -1;                          // the pass this thread is recording, -1 none
@@ -150,6 +153,8 @@ static void ct_add_up(void) {
     ct.busy += (double)busy * ct.msPerTick;
     ct.span += (double)(to - ct.add[0].from) * ct.msPerTick;
     ct.frames++;
+    __atomic_fetch_add(&ct.allBusyNs, (long long)((double)busy * ct.msPerTick * 1e6), __ATOMIC_RELAXED);
+    __atomic_fetch_add(&ct.allFrames, 1, __ATOMIC_RELAXED);
     ct.addN = 0;
 }
 
@@ -212,4 +217,8 @@ static void ct_present(long long now) {
     }
     pthread_mutex_unlock(&ct_mu);
 }
+
+// For the mod's tests: how long the chip was busy since the start, and over how many frames. -1: not timed.
+__attribute__((visibility("default"))) long long rd_chip_busy_ns(void) { return __atomic_load_n(&ct.ready, __ATOMIC_ACQUIRE) ? __atomic_load_n(&ct.allBusyNs, __ATOMIC_RELAXED) : -1; }
+__attribute__((visibility("default"))) unsigned rd_chip_frames(void) { return __atomic_load_n(&ct.allFrames, __ATOMIC_RELAXED); }
 #endif
