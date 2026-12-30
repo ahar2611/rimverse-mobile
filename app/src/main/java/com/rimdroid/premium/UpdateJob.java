@@ -18,8 +18,13 @@ public class UpdateJob extends JobService {
 
     private volatile boolean stopped;
 
+    /** {@link #keep} for the screen, which must not wait: a phone that has only just started answers slowly. */
+    static void keepSoon(Context c) {
+        new Thread(() -> keep(c), "rd-update-keep").start();
+    }
+
     /** Keeps it going, or takes it out when it is switched off. Safe to call often. */
-    static void keep(Context c) {
+    static synchronized void keep(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         if (js == null) return;
         boolean there = js.getPendingJob(JOB_ID) != null;

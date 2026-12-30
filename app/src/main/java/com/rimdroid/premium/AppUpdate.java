@@ -96,7 +96,7 @@ final class AppUpdate {
 
     static void setAuto(Context c, boolean on) {
         prefs().edit().putBoolean(KEY_AUTO, on).apply();
-        UpdateJob.keep(c.getApplicationContext());
+        UpdateJob.keepSoon(c.getApplicationContext());
     }
 
     static boolean auto() { return !TestApp.ON && switchedOn() && autoSwitch(); }
@@ -162,7 +162,7 @@ final class AppUpdate {
     static void checkIfDue(Context c) {
         if (TestApp.ON) return;   // it runs what was put in
         Context app = c.getApplicationContext();
-        UpdateJob.keep(app);
+        UpdateJob.keepSoon(app);
         settle(app);
         if (!claim(app)) return;
         new Thread(() -> ask(app), "rd-update-check").start();

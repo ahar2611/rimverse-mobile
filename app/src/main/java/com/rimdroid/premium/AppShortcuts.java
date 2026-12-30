@@ -13,10 +13,18 @@ import com.rimdroid.R;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The app icon's long-press actions (B5): Continue (straight into the newest save), Colonies and
  * Mods. They replace the classic launcher's one-per-game-copy shortcuts.
+ *
+ * <p>Android's shortcut service can take seconds to answer (a busy phone, right after it was switched on),
+ * and the caller waits for it. So it is only ever asked from a thread of its own, one request after the
+ * other, and of several that wait only the newest goes.
  */
 final class AppShortcuts {
     static final String ACTION_CONTINUE = "com.rimdroid.premium.CONTINUE";
@@ -24,7 +32,22 @@ final class AppShortcuts {
     static final String EXTRA_PAGE = "page";
     private static final String KEY_ON = "pd_app_shortcuts";
 
+    private static final ThreadPoolExecutor OWN = new ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(), r -> new Thread(r, "rd-app-shortcuts"));
+    private static final AtomicInteger newest = new AtomicInteger();
+
     private AppShortcuts() {}
+
+    /** Runs it on that thread. A request that a newer one has overtaken is left out. */
+    private static void ask(Runnable what) {
+        int mine = newest.incrementAndGet();
+        OWN.execute(() -> {
+            if (mine != newest.get()) return;
+            try {
+                what.run();
+            } catch (Throwable ignored) { /* a launcher that refuses shortcuts */ }
+        });
+    }
 
     private static SharedPreferences prefs() { return LauncherPreferences.requireSingleton().getSharedPrefs(); }
 
@@ -33,12 +56,19 @@ final class AppShortcuts {
 
     static void setSwitchedOn(Context c, boolean on) {
         prefs().edit().putBoolean(KEY_ON, on).apply();
-        if (!on) ShortcutManagerCompat.removeAllDynamicShortcuts(c);
+        if (on) return;   // they come back with the next publish
+        Context app = c.getApplicationContext();
+        ask(() -> ShortcutManagerCompat.removeAllDynamicShortcuts(app));
     }
 
-    /** Puts the actions in step with Home: Continue only once there is a save. Cheap; call on resume. */
+    /** Puts the actions in step with Home: Continue only once there is a save. Never waits; call on resume. */
     static void publish(Context c, HomeModel m) {
         if (!switchedOn()) return;
+        Context app = c.getApplicationContext();
+        ask(() -> ShortcutManagerCompat.setDynamicShortcuts(app, list(app, m)));
+    }
+
+    private static List<ShortcutInfoCompat> list(Context c, HomeModel m) {
         List<ShortcutInfoCompat> list = new ArrayList<>();
         if (m != null && m.instance != null && m.saveName != null) {
             String colony = m.colonyName != null ? m.colonyName : c.getString(R.string.pd_sc_continue);
@@ -55,9 +85,7 @@ final class AppShortcuts {
                     PremiumActivity.PAGE_COLONIES, 1));
             list.add(page(c, "mods", R.string.pd_sc_mods, R.drawable.pd_shortcut_mods, PremiumActivity.PAGE_MODS, 2));
         }
-        try {
-            ShortcutManagerCompat.setDynamicShortcuts(c, list);
-        } catch (Throwable ignored) { /* a launcher that refuses shortcuts */ }
+        return list;
     }
 
     private static ShortcutInfoCompat page(Context c, String id, int label, int icon, String page, int rank) {
