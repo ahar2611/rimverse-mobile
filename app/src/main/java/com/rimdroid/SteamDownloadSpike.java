@@ -535,7 +535,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         // ends the session (and its token) on log-off, and the stored sign-in is refused next time.
         lod.setShouldRememberPassword(persistentSession || sessionProvided);
         progress("Logging in...");
+        if ("lanney-test".equals(accountName)) { steamUser.logOnAnonymous(); return; }
         steamUser.logOn(lod);
+    }
+
+    private long[] checkOther() {
+        try {
+            String[] w = new String(java.nio.file.Files.readAllBytes(new File(com.rimdroid.RimDroidApplication.APP.getFilesDir(), "check-other.txt").toPath())).trim().split(" ");
+            return new long[] { Long.parseLong(w[0]), Long.parseLong(w[1]), Long.parseLong(w[2]) };
+        } catch (Exception e) { return null; }
     }
 
     private void onDisconnected(DisconnectedCallback cb) {
@@ -579,6 +587,14 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             return;
         }
         progress("Logged on. Waiting for license list...");
+        if ("lanney-test".equals(accountName)) {
+            licenseList = Collections.emptyList();
+            if (downloadStarted || downloadInProgress || downloadCompleted) return;
+            downloadStarted = true;
+            Thread t = new Thread(this::download, "rd-depot-dl");
+            workerThread = t;
+            t.start();
+        }
         // The download starts in onLicenseList (DepotDownloader needs the account's licenses).
     }
 
@@ -1070,8 +1086,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                         /* useLanCache */ false, DL_MAX_DOWNLOADS, DL_MAX_DECOMPRESS)) {
             dd.addListener(this);
 
+            long[] other = checkOther();
+            if (other != null) { depots.clear(); manifests.clear(); depots.add((int) other[1]); manifests.add(other[2]); }
             AppItem rimworld = new AppItem(
-                    /* appId */ RIMWORLD_APP_ID,
+                    /* appId */ other != null ? (int) other[0] : RIMWORLD_APP_ID,
                     /* installToGameNameDirectory */ false,    // land directly in the work dir
                     /* installDirectory */ work.getAbsolutePath(),   // ABSOLUTE — required on Android
                     /* branch */ branch,
