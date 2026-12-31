@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.rimverse.chiptest">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <application android:label="Chip check" android:debuggable="true" android:extractNativeLibs="true" />
+    <instrumentation android:name=".Run" android:targetPackage="com.rimverse.chiptest" android:label="Chip check" />
+</manifest>
