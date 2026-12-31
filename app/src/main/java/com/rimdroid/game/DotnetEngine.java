@@ -96,6 +96,32 @@ public final class DotnetEngine {
         return renderer == null || renderer.trim().isEmpty() || renderer.toLowerCase(Locale.ROOT).contains("adreno");
     }
 
+    /** The engine's folder for pictures the GPU compressed: "bc7f", flags in hex, "g" ("s" = the CPU did it). */
+    private static final java.util.regex.Pattern GPU_PICTURES = java.util.regex.Pattern.compile("bc7f[0-9a-f]+g.*");
+
+    /**
+     * Deletes the pictures the GPU compressed, on a phone where the CPU does it now: the engine never reads
+     * them again, and its own clean-up keeps the packs of mods that are still installed (hundreds of
+     * megabytes). Before the runtime starts, so nothing has them open. Returns the bytes freed.
+     */
+    static long dropGpuPictures(File textureCache) {
+        long freed = 0;
+        File[] versions = textureCache.listFiles();
+        if (versions != null) for (File v : versions) {
+            File[] ways = v.getName().matches("v[0-9]+") ? v.listFiles() : null;
+            if (ways != null) for (File way : ways) {
+                if (!GPU_PICTURES.matcher(way.getName()).matches()) continue;
+                File[] packs = way.listFiles();   // flat, the engine makes no folders in there
+                if (packs != null) for (File pack : packs) {
+                    long size = pack.length();
+                    if (pack.delete()) freed += size;
+                }
+                way.delete();
+            }
+        }
+        return freed;
+    }
+
     /** The instance holds RimWorld 1.7 (Waylith): RimWorld.dll + its runtimeconfig, no Unity data. */
     public static boolean isWaylith(GameInstance gi) {
         File root = new File(gi.getGamePath());
@@ -197,6 +223,10 @@ public final class DotnetEngine {
         Log.i(TAG, "assemblies ready after " + (android.os.SystemClock.uptimeMillis() - from) + " ms; new mods' pictures: "
                 + (on == null ? "can't tell who compresses them" : "the " + (on ? "GPU" : "CPU") + " compresses them")
                 + (done ? "" : "; not all of it worked, the next start tries again"));
+        if (Boolean.FALSE.equals(on)) {
+            long freed = dropGpuPictures(new File(gi.getConfigDataDir(), "TextureCache"));
+            if (freed > 0) Log.i(TAG, "pictures the GPU had compressed deleted, " + freed / (1024 * 1024) + " MB");
+        }
         File[] gameFiles = game.listFiles();
         // Precompiled copies (PrecompiledGame, a test switch): each used only while it matches the
         // file it was compiled from, which the patchers above have just brought up to date.
