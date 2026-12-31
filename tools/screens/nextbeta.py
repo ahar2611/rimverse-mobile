@@ -518,6 +518,68 @@ class NextBeta(Picker):
         if ids != first:
             self.problem("menus", "the menu didn't come back")
 
+    def files(self):
+        """The app closes as it opens: Android's own Files window still shows our folder, so the crash's file can be sent from Discord."""
+        self.set_up()
+        self.start(wait=6)
+        self.sh("am crash " + PKG, check=False); time.sleep(5)
+        self.picture("files-0-crash")
+        self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)
+        self.fact("our process now: %s" % (self.sh("pidof " + PKG, check=False) or "none"))
+        for name, how in (("get", "-a android.intent.action.GET_CONTENT -c android.intent.category.OPENABLE -t '*/*'"),
+                          ("open", "-a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t '*/*'")):
+            self.sh("am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; input keyevent KEYCODE_HOME", check=False)
+            time.sleep(2)
+            self.fact("%s: %s" % (name, self.sh("am start " + how, check=False).strip()[:120])); time.sleep(6)
+            self.picture("files-%s-1" % name)
+            if not self.any("Show roots"):
+                continue
+            time.sleep(3); self.picture("files-%s-2-roots" % name)
+            self.fact("%s: the side list: %s" % (name, self.texts()[:30]))
+            ours = [t for t in self.texts() if "Rimverse" in t]
+            if not ours:
+                self.problem("files", name + ": our folder isn't in the list"); continue
+            self.tap(ours[0]); time.sleep(4)
+            self.picture("files-%s-3-ours" % name)
+            self.fact("%s: in our folder: %s" % (name, self.texts()[:60]))
+            for _ in range(4):
+                if any("crash_uncaught" in t for t in self.texts()):
+                    break
+                self.sh("input swipe 540 1700 540 700 400"); time.sleep(2)
+            self.picture("files-%s-4-log" % name)
+            self.fact("%s: the crash's file is there: %s" % (name, [t for t in self.texts() if "crash" in t]))
+        self.fact("kept: %s" % self.app("ls -l files | grep -i crash", check=False))
+
+    def files_in(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "more.tar")
+            with tarfile.open(p, "w", format=tarfile.USTAR_FORMAT) as tar:
+                for name, data in files.items():
+                    t = tarfile.TarInfo(GAME + "/" + name)
+                    t.size, t.mode, t.mtime = len(data.encode()), 0o600, 1760000000
+                    tar.addfile(t, io.BytesIO(data.encode()))
+            self.adb("push", p, "/data/local/tmp/more.tar")
+        self.sh("chmod 644 /data/local/tmp/more.tar")
+        self.app("tar xf /data/local/tmp/more.tar")
+
+    def thai(self):
+        """Letters of other scripts in the app: mods and a colony with Thai names, and which fonts the phone has for them."""
+        self.set_up()
+        self.fact("fonts: %s" % " ".join(self.sh("ls /system/fonts | grep -iE 'thai|cjk|arab|hebr|deva|Khmer|Lao|Myan'", check=False).split()))
+        self.fact("thai in fonts.xml: %s" % self.sh("grep -n -A4 -i 'und-Thai' /system/etc/fonts.xml", check=False)[:900])
+        self.sh("rm -rf /data/local/tmp/fonts; mkdir -p /data/local/tmp/fonts; cp /system/fonts/*Thai* /data/local/tmp/fonts/", check=False)
+        self.adb("pull", "/data/local/tmp/fonts", os.path.join(self.a.out, "fonts"))
+        self.files_in({"Mods/%s/About/About.xml" % k: about(n, "check." + k) for k, n in
+                    (("th1", "\u0e20\u0e32\u0e29\u0e32\u0e44\u0e17\u0e22 RimWorld"), ("th2", "\u0e42\u0e25\u0e01\u0e17\u0e35\u0e48\u0e22\u0e34\u0e48\u0e07\u0e43\u0e2b\u0e0d\u0e48"),
+                     ("ar1", "\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629"), ("hi1", "\u0939\u093f\u0928\u094d\u0926\u0940"), ("ja1", "\u65e5\u672c\u8a9e"))})
+        self.start(wait=7)
+        self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es page mods" % PKG); time.sleep(6)
+        self.picture("thai-mods"); self.fact("Mods: %s" % self.texts()[:40])
+        self.sh("cmd locale set-app-locales %s --locales th" % PKG, check=False); time.sleep(2)
+        self.stop(); self.start(wait=7)
+        self.picture("thai-home"); self.fact("Home with a Thai phone: %s" % self.texts()[:20])
+        self.sh("cmd locale set-app-locales %s --locales en" % PKG, check=False)
+
     def broken(self):
         """A file that isn't GitHub's, one that is no app at all, and the switch in Settings."""
         self.set_up()
