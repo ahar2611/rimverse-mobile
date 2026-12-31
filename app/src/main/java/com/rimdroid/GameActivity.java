@@ -341,6 +341,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         running = true;
+        com.rimdroid.game.OldEngine.load();
         super.onCreate(savedInstanceState);
 
         instanceName = getIntent().getStringExtra(EXTRA_INSTANCE_NAME);
