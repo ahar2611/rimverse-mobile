@@ -35,6 +35,13 @@ public class SteamClientsTest {
         }
     }
 
+    /** Fails when a newer JavaSteam keeps its serial number elsewhere: it would start "lshal" on phones again. */
+    @Test
+    public void theLibraryLooksForNoSerialNumber() throws Exception {
+        SteamClients.noSerial();
+        assertEquals(SteamClients.NO_SERIAL, new String(in.dragonbra.javasteam.util.HardwareUtils.getMachineID(), StandardCharsets.UTF_8));
+    }
+
     /**
      * Android's HTTPS asks this provider for a key store at any time, on any thread: one request that gets
      * none breaks HTTPS for the rest of the process (seen on an emulator: every mod download failed).
