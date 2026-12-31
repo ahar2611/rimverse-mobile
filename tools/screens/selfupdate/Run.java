@@ -115,10 +115,20 @@ public final class Run extends Instrumentation {
         long before = updated(), number = code();
         sh("cmd statusbar expand-notifications");
         sleep(3); shot(n + "-shade");
-        Rect at = find(version);
-        for (int i = 0; at == null && i < 4; i++) {   // quiet ones lie at the bottom, some phones show them only after a swipe
-            sh("input swipe 500 1400 500 700 300");
-            sleep(2); at = find(version); shot(n + "-shade-lower");
+        Rect at = null;
+        for (int i = 0; i < 8; i++) {
+            // Samsung explains its two panels over the very first one (Galaxy S25, One UI 8, Dec 31): only what lies in front is found.
+            Rect help = help();
+            if (help != null) {
+                fact("the phone's own help lies over the notifications: " + texts());
+                tap(help.centerX(), help.centerY());
+                sleep(2); shot(n + "-help-gone");
+                if (find(version) == null) { sh("cmd statusbar expand-notifications"); sleep(3); shot(n + "-shade-again"); }
+            }
+            at = help() == null ? find(version) : null;
+            if (at != null) break;
+            sh("input swipe 500 1400 500 700 300");   // quiet ones lie at the bottom, some phones show them only after a swipe
+            sleep(2); shot(n + "-shade-lower");
         }
         if (at == null) { problem("the notification can't be seen: " + texts()); return false; }
         fact("the notification: " + at.toShortString());
@@ -184,6 +194,23 @@ public final class Run extends Instrumentation {
         n.getBoundsInScreen(b);
         if (n.getText() != null && n.getText().toString().contains(text) && n.isVisibleToUser() && b.width() > 20 && b.height() > 20) return b;
         for (int i = 0; i < n.getChildCount(); i++) { Rect c = find(n.getChild(i), text); if (c != null) return c; }
+        return null;
+    }
+
+    /** The "OK" of a help that lies over the notifications. */
+    private Rect help() {
+        for (AccessibilityNodeInfo r : roots()) { Rect b = exact(r, "OK"); if (b != null) return b; }
+        return null;
+    }
+
+    private static Rect exact(AccessibilityNodeInfo n, String text) {
+        if (n == null) return null;
+        if (n.getText() != null && n.getText().toString().trim().equalsIgnoreCase(text) && n.isVisibleToUser()) {
+            Rect b = new Rect();
+            n.getBoundsInScreen(b);
+            if (b.width() > 20 && b.height() > 20) return b;
+        }
+        for (int i = 0; i < n.getChildCount(); i++) { Rect c = exact(n.getChild(i), text); if (c != null) return c; }
         return null;
     }
 

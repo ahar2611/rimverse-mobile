@@ -17,11 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "files-33", script: nextbeta, run: "52615850979", steps: "files;thai", api: "33" }
-          - { part: "files-34", script: nextbeta, run: "52615850979", steps: "files;thai", api: "34" }
-          - { part: "files-35", script: nextbeta, run: "52615850979", steps: "thai", api: "35" }
-          - { part: "files-36", script: nextbeta, run: "52615850979", steps: "files;thai", api: "36" }
-          - { part: "files-37", script: nextbeta, run: "52615850979", steps: "thai", api: "37.0" }
+          - { part: "self-34", script: selfup, run: "52605594894", run2: "52605609951", steps: "any", api: "34" }
+          - { part: "self-36", script: selfup, run: "52605594894", run2: "52605609951", steps: "any", api: "36" }
+          - { part: "thai-33", script: nextbeta, run: "52615850979", steps: "thai", api: "33" }
+          - { part: "thai-36", script: nextbeta, run: "52615850979", steps: "thai", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
