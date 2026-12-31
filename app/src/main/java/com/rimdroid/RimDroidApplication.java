@@ -39,19 +39,6 @@ public class RimDroidApplication extends Application {
         // Apply the user's theme choice (System / Light / Dark) before any activity is shown.
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
                 LauncherPreferences.requireSingleton().getThemeMode());
-        // Load native libraries built by CMake — ONLY in the main process. The ":fmoddec"
-        // process (the offline FMOD audio decoder) must NOT load librimdroidlinker, because it
-        // interposes dlopen process-wide and loads normal arm64 libs (libfmod) into box64's
-        // namespace, crashing them. In :fmoddec, dlopen stays the real bionic one. See
-        // FmodDecodeService / [[audio_fmod_plan]].
-        if (mainProcess) {
-            System.loadLibrary("rimdroid");
-            // x86_64 emulator builds have no box64 / librimdroidlinker (legacy Unity path, arm64 only).
-            try { System.loadLibrary("rimdroidlinker"); }
-            catch (UnsatisfiedLinkError e) { Log.i("RimDroid", "no librimdroidlinker on this ABI: legacy path unavailable"); }
-        } else {
-            Log.i("RimDroid", "Secondary process '" + proc + "' — skipping box64 native load");
-        }
         // Audio: preload the PulseAudio "simple" shim. Its DT_SONAME is "libpulse-simple.so.0", so once
         // loaded here the dynamic linker registers it under that soname — box64's wrappedpulsesimple
         // dlopen("libpulse-simple.so.0") then resolves to it and RimWorld's FMOD output gets sound via
