@@ -87,13 +87,18 @@ public final class DotnetEngine {
      * 1.7.5041 split the engine's BC7 shader into two passes, opaque blocks and the others, and on Adreno
      * some blocks of the picture sheets are written by neither: colored dots and bits of other pictures on
      * the map, worst zoomed out (found by udarmolota, upstream 384fe957, on an Adreno 610 and an 840).
-     * The engine keeps pictures from the CPU in a folder of their own (its cache tag asks the getters
-     * that {@link DotnetPatcher#gpuTextureEncoder} switches off), so damaged ones on the disk are not used
-     * again. An unknown GPU or game version counts as affected: a longer first start is the smaller harm.
+     * From that version on the engine keeps pictures from the CPU in a folder of their own (its cache tag
+     * asks the getters that {@link DotnetPatcher#gpuTextureEncoder} switches off), so damaged ones on the
+     * disk are not used again. An unknown GPU or game version counts as affected: a longer first start is the smaller harm.
      */
     static boolean leavesBlocksOut(String gameVersion, String renderer) {
-        if (gameVersion != null && com.rimdroid.Versions.compare(gameVersion, "1.7.5041") < 0) return false;
+        if (gameVersion != null && !twoPasses(gameVersion)) return false;
         return renderer == null || renderer.trim().isEmpty() || renderer.toLowerCase(Locale.ROOT).contains("adreno");
+    }
+
+    /** 1.7.5041 or newer, the versions with the compressor in two passes. An unknown version isn't. */
+    static boolean twoPasses(String gameVersion) {
+        return gameVersion != null && com.rimdroid.Versions.compare(gameVersion, "1.7.5041") >= 0;
     }
 
     /** The engine's folder for pictures the GPU compressed: "bc7f", flags in hex, "g" ("s" = the CPU did it). */
@@ -103,9 +108,13 @@ public final class DotnetEngine {
      * Deletes the pictures the GPU compressed, on a phone where the CPU does it now: the engine never reads
      * them again, and its own clean-up keeps the packs of mods that are still installed (hundreds of
      * megabytes). Before the runtime starts, so nothing has them open. Returns the bytes freed.
+     *
+     * <p>Only from 1.7.5041 on: before, the folder is called "g" on every real GPU, whoever compresses, so it
+     * holds the pictures the CPU made and the game still reads. An unknown version deletes nothing either.
      */
-    static long dropGpuPictures(File textureCache) {
+    static long dropGpuPictures(File textureCache, String gameVersion) {
         long freed = 0;
+        if (!twoPasses(gameVersion)) return freed;
         File[] versions = textureCache.listFiles();
         if (versions != null) for (File v : versions) {
             File[] ways = v.getName().matches("v[0-9]+") ? v.listFiles() : null;
@@ -211,9 +220,10 @@ public final class DotnetEngine {
         long apk = apkStamp(context);
         boolean converted = bcConversion(gi);
         int phoneClass = com.rimdroid.premium.DeviceClass.get(context);
-        boolean gpuEncoder = gpuCompresses(converted, phoneClass, false)   // asks for the GPU's name only where it matters
-                && gpuCompresses(converted, phoneClass, leavesBlocksOut(com.rimdroid.GameBuilds.installedVersion(game),
-                        com.rimdroid.GpuInfo.query().renderer));
+        String version = com.rimdroid.GameBuilds.installedVersion(game);
+        boolean gpuEncoder = gpuCompresses(converted, phoneClass, false);
+        if (gpuEncoder && (version == null || twoPasses(version)))   // asks for the GPU's name only where it matters
+            gpuEncoder = gpuCompresses(converted, phoneClass, leavesBlocksOut(version, com.rimdroid.GpuInfo.query().renderer));
         CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
                 apk == 0 ? null : "1 " + apk + " bc" + converted + " gpu" + gpuEncoder, CheckedFiles.DISK);
         boolean done = patchGame(game, checked, gpuEncoder);
@@ -224,7 +234,7 @@ public final class DotnetEngine {
                 + (on == null ? "can't tell who compresses them" : "the " + (on ? "GPU" : "CPU") + " compresses them")
                 + (done ? "" : "; not all of it worked, the next start tries again"));
         if (Boolean.FALSE.equals(on)) {
-            long freed = dropGpuPictures(new File(gi.getConfigDataDir(), "TextureCache"));
+            long freed = dropGpuPictures(new File(gi.getConfigDataDir(), "TextureCache"), version);
             if (freed > 0) Log.i(TAG, "pictures the GPU had compressed deleted, " + freed / (1024 * 1024) + " MB");
         }
         File[] gameFiles = game.listFiles();

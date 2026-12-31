@@ -46,13 +46,21 @@ public class WhoCompressesTest {
         File cache = tmp.newFolder("TextureCache");
         File gpu = pack(cache, "v47/bc7fbfgnobc1k/pages.zip"), cpu = pack(cache, "v47/bc7fbfsnobc1k/pages.zip"),
                 raw = pack(cache, "v47/rawnobc1k/a.zip"), install = pack(cache, "installs/bc7fbfg/x");
-        assertEquals(5, DotnetEngine.dropGpuPictures(cache));
+        assertEquals(5, DotnetEngine.dropGpuPictures(cache, "1.7.5041"));
         assertFalse(gpu.getParentFile().exists());
         assertTrue(cpu.isFile());
         assertTrue(raw.isFile());
         assertTrue(install.isFile());
-        assertEquals(0, DotnetEngine.dropGpuPictures(cache));
-        assertEquals(0, DotnetEngine.dropGpuPictures(new File(cache, "missing")));
+        assertEquals(0, DotnetEngine.dropGpuPictures(cache, "1.7.5041"));
+        assertEquals(0, DotnetEngine.dropGpuPictures(new File(cache, "missing"), "1.7.5041"));
+    }
+
+    @Test public void before5041TheFolderHoldsTheCpusPicturesToo() throws Exception {
+        File cache = tmp.newFolder("TextureCache");
+        File kept = pack(cache, "v47/bc7fbfgnobc1k/pages.zip");
+        assertEquals(0, DotnetEngine.dropGpuPictures(cache, "1.7.5028"));
+        assertEquals(0, DotnetEngine.dropGpuPictures(cache, null));
+        assertTrue(kept.isFile());
     }
 
     private static File pack(File cache, String path) throws Exception {
