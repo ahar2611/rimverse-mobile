@@ -14,8 +14,6 @@ import in.dragonbra.javasteam.steam.steamclient.SteamClient;
 import in.dragonbra.javasteam.steam.steamclient.callbackmgr.CallbackManager;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
-import in.dragonbra.javasteam.util.log.DefaultLogListener;
-import in.dragonbra.javasteam.util.log.LogManager;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -61,7 +59,7 @@ public class SteamSpike implements Runnable {
     @Override
     public void run() {
         try {
-            LogManager.addListener(new DefaultLogListener());
+            SteamLog.on();
             steamClient = SteamClients.create();
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);

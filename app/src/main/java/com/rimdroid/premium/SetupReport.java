@@ -80,11 +80,17 @@ final class SetupReport {
         }
     }
 
+    /** The player stopped it. (Steam's library calls some of its own failures cancelled, too.) */
+    static boolean cancelled(String message) {
+        return message != null && message.toLowerCase(java.util.Locale.ROOT).contains("cancel")
+                && !message.startsWith(com.rimdroid.SteamDownloadSpike.FAILED);
+    }
+
     /** The fixed word for what went wrong. {@code file}: the game came from a file, not from Steam. */
     static String error(String message, boolean file, boolean sessionRejected) {
         String m = message == null ? "" : message;
         String l = m.toLowerCase(java.util.Locale.ROOT);
-        if (l.contains("cancel")) return "cancelled";
+        if (cancelled(m)) return "cancelled";
         if (m.startsWith(PremiumSetup.NO_ROOM) || m.contains("ENOSPC") || l.contains("no space left")) return "no_room";
         if (sessionRejected) return "signin_refused";
         if (l.contains("could not connect") || l.contains("connection lost") || m.contains("ConnectFailed")

@@ -1253,6 +1253,8 @@ In the cloud: %2$s
     <string name="pd_s_background">Continue in background</string>
     <string name="pd_s_failed_title">That didn\'t work</string>
     <string name="pd_s_failed_meta">Check your connection and try again.</string>
+    <string name="pd_w_steam_none">This Steam account doesn\'t have RimWorld. Sign in with the one you bought it with.</string>
+    <string name="pd_w_steam_wait">No answer from Steam yet</string>
     <string name="pd_s_no_room_title">Not enough room</string>
     <string name="pd_s_no_room_file">Not enough room on this phone for this file and the game unpacked from it: %1$s is free. Free up space, then try again.</string>
     <string name="pd_s_no_room">Not enough room on this phone. RimWorld needs at least 1.3 GB, more with expansions, and %1$s is free. Free up space, then try again.</string>

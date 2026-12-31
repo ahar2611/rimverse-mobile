@@ -1128,6 +1128,8 @@
     <string name="pd_s_background">백그라운드에서 계속</string>
     <string name="pd_s_failed_title">잘 안 됐어요</string>
     <string name="pd_s_failed_meta">연결을 확인하고 다시 시도하세요.</string>
+    <string name="pd_w_steam_none">이 Steam 계정에는 RimWorld가 없어요. 게임을 구매한 계정으로 로그인하세요.</string>
+    <string name="pd_w_steam_wait">Steam의 응답을 기다리고 있어요</string>
     <string name="pd_s_no_room_title">공간이 부족해요</string>
     <string name="pd_s_no_room_file">이 파일과 여기서 풀어낼 게임을 위한 공간이 이 휴대폰에 부족해요: 남은 공간은 %1$s예요. 공간을 확보한 뒤 다시 시도하세요.</string>
     <string name="pd_s_no_room">이 휴대폰에 공간이 부족해요. RimWorld에는 최소 1.3 GB, 확장팩이 있으면 더 필요한데 남은 공간은 %1$s예요. 공간을 확보한 뒤 다시 시도하세요.</string>

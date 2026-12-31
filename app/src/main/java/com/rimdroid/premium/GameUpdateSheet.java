@@ -125,7 +125,8 @@ final class GameUpdateSheet {
         if (!failed) return host.getString(!beta ? R.string.pd_gu_meta
                 : GameUpdate.fromGog(host, host.homeInstance()) ? R.string.pd_gu_meta_beta_gog : R.string.pd_gu_meta_beta);
         long free = GameUpdate.get().noRoom();
-        return free >= 0 ? noRoom(free) : host.getString(signInAgain() ? R.string.pd_gog_expired : R.string.pd_gu_failed_meta);
+        return free >= 0 ? noRoom(free) : host.getString(signInAgain() ? R.string.pd_gog_expired
+                : GameUpdate.get().noGame() ? R.string.pd_w_steam_none : R.string.pd_gu_failed_meta);
     }
 
     private static int tint(boolean failed) { return failed ? Sheet.TINT_WARN : Sheet.TINT_AMBER; }
@@ -205,7 +206,7 @@ final class GameUpdateSheet {
 
     private CharSequence progressLabel() {
         GameUpdate u = GameUpdate.get();
-        if (u.waiting()) return host.getString(R.string.pd_gog_wait);
+        if (u.waiting()) return host.getString(CloudSync.waitText(host, u.gog()));
         if (u.state() == GameUpdate.State.INSTALLING) return host.getString(R.string.pd_gu_installing);
         String left = PdUi.timeLeft(host, u.etaMillis());
         return left != null ? u.percent() + "%  ·  " + left : u.percent() + "%";

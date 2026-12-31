@@ -425,12 +425,13 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             return;
         }
         if (s.phase() == PremiumSetup.Phase.FAILED) {
-            boolean file = s.fromFile(), fromGog = s.fromGog();
+            boolean file = s.fromFile(), fromGog = s.fromGog(), otherAccount = s.noGame() && !fromGog;
             s.reset();
             if (file) { pickGameFile(); return; }   // a file that didn't work: pick it (or another) again
             if (fromGog) { show(Mode.WELCOME); continueWithGog(); return; }
             if (TestApp.noSteam(this)) { show(Mode.WELCOME); return; }
             if (signInOnly) { show(Mode.FORM); return; }
+            if (otherAccount) SteamAccount.signOut(this);   // "Use another account": nothing can come of this one
             SteamAccount account = SteamAccount.load(this);
             if (account != null) { PdUi.askNotificationsOnce(this); getGame(s, account); }
             else show(Mode.FORM);
@@ -533,11 +534,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 return;
             case FAILED: {
                 String e = s.error() == null ? "" : s.error();
-                if (e.toLowerCase().contains("cancel")) { s.reset(); show(Mode.FORM); return; }
+                if (SetupReport.cancelled(e)) { s.reset(); show(Mode.FORM); return; }
                 Haptics.play(this, Haptics.ERROR);
                 if (s.fromGog()) { show(Mode.SETUP); return; }   // it has no form here: said on the page itself
                 if (s.sessionRejected()) { s.reset(); formError = getString(R.string.pd_w_expired); show(Mode.FORM); return; }
-                int reason = signInError(e);
+                int reason = e.startsWith(com.rimdroid.SteamDownloadSpike.FAILED) ? 0 : signInError(e);   // signed in, but the game didn't come
                 if (reason != 0) {
                     s.reset();
                     formError = getString(reason);
@@ -622,11 +623,11 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 meta.setText(R.string.pd_old_game_meta);
             } else if (why != null && !why.isEmpty()) {
                 meta.setText(fileText(why));
-            } else if (s.fromGog() && s.noGame()) {
+            } else if (s.noGame()) {
                 title.setText(R.string.pd_gog_none_title);
-                meta.setText(R.string.pd_gog_none_meta);
+                meta.setText(s.fromGog() ? R.string.pd_gog_none_meta : R.string.pd_w_steam_none);
             } else if (s.fromGog() && s.sessionRejected()) meta.setText(R.string.pd_gog_expired);
-            else if (s.fromGog()) meta.setText(R.string.pd_gog_stopped);
+            else if (s.fromGog() || s.percent() > 0) meta.setText(R.string.pd_gog_stopped);
             else meta.setText(R.string.pd_s_failed_meta);
         } else {
             title.setText(R.string.pd_w_title);
@@ -702,7 +703,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             // A picked file didn't work: pick one again, or back to the start with every way in.
             boolean room = s.error() != null && s.error().startsWith(PremiumSetup.NO_ROOM);
             if (s.fromFile() && !room) primaryText.setText(R.string.pd_w_copy_pick);
-            if (s.fromGog() && s.noGame()) primaryText.setText(R.string.pd_gog_other_account);
+            if (s.noGame()) primaryText.setText(R.string.pd_gog_other_account);
             else if (s.fromGog() && s.sessionRejected()) primaryText.setText(R.string.pd_w_sign_in);
             secondary.setText(backToStart(s) ? R.string.pd_w_back : R.string.pd_w_other);
         }
@@ -874,7 +875,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
     }
 
     private String etaText(PremiumSetup s) {
-        if (s.waiting()) return getString(R.string.pd_gog_wait);
+        if (s.waiting()) return getString(CloudSync.waitText(this, s.fromGog()));
         long ms = s.etaMillis();
         if (s.phase() == PremiumSetup.Phase.INSTALLING || ms < 0) return getString(R.string.pd_s_eta_starting);
         long min = Math.round(ms / 60000.0);

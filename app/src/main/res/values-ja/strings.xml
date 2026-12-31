@@ -1128,6 +1128,8 @@
     <string name="pd_s_background">バックグラウンドで続ける</string>
     <string name="pd_s_failed_title">うまくいきませんでした</string>
     <string name="pd_s_failed_meta">接続を確認して、もう一度お試しください。</string>
+    <string name="pd_w_steam_none">この Steam アカウントには RimWorld がありません。購入したアカウントでサインインしてください。</string>
+    <string name="pd_w_steam_wait">Steam の応答を待っています</string>
     <string name="pd_s_no_room_title">空き容量が足りません</string>
     <string name="pd_s_no_room_file">このファイルと、そこから展開するゲームのための空き容量が足りません:空きは %1$s です。空き容量を増やしてから、もう一度お試しください。</string>
     <string name="pd_s_no_room">このスマホの空き容量が足りません。RimWorld には最低 1.3 GB、拡張版があればさらに必要で、空きは %1$s です。空き容量を増やしてから、もう一度お試しください。</string>

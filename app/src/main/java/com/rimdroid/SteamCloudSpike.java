@@ -21,8 +21,6 @@ import in.dragonbra.javasteam.steam.steamclient.SteamClient;
 import in.dragonbra.javasteam.steam.steamclient.callbackmgr.CallbackManager;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
-import in.dragonbra.javasteam.util.log.DefaultLogListener;
-import in.dragonbra.javasteam.util.log.LogManager;
 
 import java.io.File;
 import java.util.List;
@@ -244,7 +242,7 @@ public class SteamCloudSpike implements Runnable, Cancellable {
     @Override
     public void run() {
         try {
-            LogManager.addListener(new DefaultLogListener());
+            SteamLog.on();
             if (pullDir != null) pulled.empty();   // also when the sign-in fails, nothing old is taken for new
             running = true;
             if (cancelled) { running = false; return; }

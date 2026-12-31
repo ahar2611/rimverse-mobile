@@ -31,8 +31,6 @@ import in.dragonbra.javasteam.steam.steamclient.SteamClient;
 import in.dragonbra.javasteam.steam.steamclient.callbackmgr.CallbackManager;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
-import in.dragonbra.javasteam.util.log.DefaultLogListener;
-import in.dragonbra.javasteam.util.log.LogManager;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -60,7 +58,7 @@ import java.util.concurrent.TimeUnit;
  *
  * Resilience: the first on-device test failed because the CM websocket dropped (the app was briefly
  * backgrounded for the Steam Mobile approval) and we gave up on the first disconnect. Now we
- * reconnect + retry the download up to {@link #MAX_DOWNLOAD_ATTEMPTS} times. The download params
+ * reconnect + retry the download ({@link DownloadTries}). The download params
  * mirror the user's known-good DepotDownloader command exactly (explicit depot + manifest) to
  * remove the DLC-depot iteration and the manifest-version-resolution round trip.
  *
@@ -107,7 +105,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         DLC_DEPOT_1_6_MANIFEST.put(294116,  5172633558563476264L);   // Odyssey  (app 3022790)
     }
 
-    private static final int MAX_DOWNLOAD_ATTEMPTS = 3;
+    /** The game didn't come: starts the message for {@link Listener#onDone}, the reason follows in the library's words. */
+    public static final String FAILED = "download FAILED";
     /** Re-tries of the INITIAL sign-in if the CM connection drops mid-approval (Steam-Mobile excursion). */
     private static final int MAX_AUTH_ATTEMPTS = 3;
 
@@ -134,6 +133,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         default void onOwnedExpansions(Set<Integer> appIds) {}
         /** A new sign-in finished. With {@link #persistentSession} the token lasts for months. */
         default void onSignedIn(String accountName, String refreshToken) {}
+        /** The game's download stands still because Steam doesn't answer (true), or it moves again (false). It goes on by itself. */
+        default void onWaiting(boolean now) {}
         /** The stored session handed in by {@link #withSession} was refused: sign in again. */
         default void onSessionRejected() {}
         /** Terminal message (success or error). */
@@ -184,8 +185,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private volatile boolean downloadStarted;     // a download attempt is queued/running this connection
     private volatile boolean downloadInProgress;   // a DepotDownloader is actively running
     private volatile boolean downloadCompleted;    // succeeded — stop everything
+    private volatile boolean loggedOn;             // Steam knows us on the connection that stands now
     private volatile Throwable lastError;          // set by onDownloadFailed; checked once the download completes
     private int downloadAttempts;
+    private volatile int pieces;                   // chunks that came, over all attempts: more or none is all that counts
     private int authAttempts;                      // initial-sign-in attempts (drops during approval)
     /** The sign-in request waiting for approval: after a drop it is polled again, not sent again. */
     private CredentialsAuthSession pendingAuth;
@@ -347,13 +350,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     @Override
     public void run() {
         try {
-            LogManager.addListener(new DefaultLogListener());
+            SteamLog.on();
 
             // Default client (same as the proven Milestone-0 auth spike). Depot CDN chunks are
             // downloaded by DepotDownloader's own ktor client, so no custom HTTP config is needed.
             running = true;
             if (cancelled) { running = false; return; }
             if (refreshToken == null) startSignInWatchdog();
+            SteamLog.whenUnanswered(unanswered);
+            startStandStillWatch();
             progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
                     + "switching mid-download can drop the sign-in.");
             progress("Connecting to Steam...");
@@ -389,7 +394,31 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             // thread — which hard-crashes the whole app (not caught by any try/catch here, never
             // logged). Disconnecting here cancels those coroutines cleanly so nothing is left to die.
             try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+            SteamLog.forget(unanswered);
         }
+    }
+
+    private final StandStill stands = new StandStill(android.os.SystemClock::elapsedRealtime);
+
+    private final java.util.function.Consumer<String> unanswered = why -> stands.trouble();
+
+    /** Tells the screen when the game's download stands still and when it goes on. */
+    private void startStandStillWatch() {
+        if (workshopIds != null || dlcs != null || signInOnly) return;
+        Thread w = new Thread(() -> {
+            boolean told = false;
+            while (running && !doneEmitted) {
+                boolean now = refreshToken != null && stands.now();
+                if (now != told) {
+                    told = now;
+                    Log.i(TAG, now ? "Steam doesn't answer, the download stands still" : "the download goes on");
+                    if (listener != null) listener.onWaiting(now);
+                }
+                try { Thread.sleep(1000L); } catch (InterruptedException e) { return; }
+            }
+        }, "SteamStandStill");
+        w.setDaemon(true);
+        w.start();
     }
 
     /** Ends a sign-in that has not got anywhere: no answer to the password within a minute
@@ -427,6 +456,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     }
 
     private void onConnected(ConnectedCallback cb) {
+        stands.answered();
         try {
             // Reconnect path: reuse the in-memory token, no second Steam Mobile approval.
             if (refreshToken != null) {
@@ -518,6 +548,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         pendingAuth = null;
         {
             accountName = poll.getAccountName();
+            stands.answered();                           // the player took their time, not Steam
             refreshToken = poll.getRefreshToken();       // kept here; stored only by a caller that asked
             // The account name stays out of the log: logs get shared in bug reports.
             Log.i(TAG, "AUTH OK: tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
@@ -540,8 +571,12 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
     private void onDisconnected(DisconnectedCallback cb) {
         Log.i(TAG, "Disconnected (userInitiated=" + cb.isUserInitiated() + ")");
-        // Stop for good on a user-initiated disconnect, on success, or once retries are exhausted.
-        if (cb.isUserInitiated() || downloadCompleted || downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS
+        loggedOn = false;
+        stands.trouble();
+        // Stop for good on a user-initiated disconnect, on success, or once retries are exhausted. While the
+        // game's download is at work it decides itself when to give up (downloadUntilIn): its pieces come over
+        // connections of their own.
+        if (cb.isUserInitiated() || downloadCompleted || (downloadAttempts > 0 && !downloadInProgress)
                 || (refreshToken == null && authAttempts >= MAX_AUTH_ATTEMPTS && pendingAuth == null)
                 || (refreshToken == null && authResumes >= MAX_AUTH_RESUMES)
                 || (refreshToken == null && pendingAuth == null && ++connectFailures > MAX_CONNECT_FAILURES)) {
@@ -589,13 +624,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             return;
         }
         licenseList = cb.getLicenseList();
+        loggedOn = true;
+        stands.moves();
         progress("Got " + (licenseList == null ? 0 : licenseList.size()) + " licenses.");
 
         // Start exactly one download attempt per (re)connect; never while one is in flight or done.
         if (downloadStarted || downloadInProgress || downloadCompleted) return;
         downloadStarted = true;
         Runnable job = (workshopIds != null) ? this::downloadMods
-                : (dlcs != null) ? this::downloadDlcs : this::download;
+                : (dlcs != null) ? this::downloadDlcs : this::downloadUntilIn;
         Thread t = new Thread(job, "rd-depot-dl");
         workerThread = t;            // tracked so cancel() can interrupt the blocking download
         t.start();
@@ -1007,8 +1044,41 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         return r.isEmpty() ? "dlc" : r;
     }
 
-    private void download() {
+    /**
+     * The game, attempt after attempt. Most failures leave the connection standing (Steam says no, a list of servers
+     * doesn't come), and then nobody else would start the next attempt: up to beta 7 the screen stayed at 0% for good.
+     */
+    private void downloadUntilIn() {
         downloadInProgress = true;
+        try {
+            DownloadTries tries = new DownloadTries();
+            while (true) {
+                int before = pieces;
+                download();
+                if (doneEmitted || downloadCompleted || !running) return;
+                String why = describe(lastError);
+                long pause = tries.failed(why, pieces != before);
+                if (pause < 0) {
+                    done(FAILED + " after " + downloadAttempts + " attempt(s): " + why);
+                    running = false;
+                    try { steamUser.logOff(); } catch (Throwable ignored) {}
+                    return;
+                }
+                if (!DownloadTries.notOurs(why)) stands.trouble();
+                progress("attempt " + downloadAttempts + " failed, the next one in " + pause / 1000 + " s: " + why);
+                Thread.sleep(pause);
+                while (running && !loggedOn) Thread.sleep(500L);   // the connection went too: onDisconnected brings it back
+                if (!running) return;
+            }
+        } catch (InterruptedException e) {
+            Log.i(TAG, "stopped between two attempts");
+        } finally {
+            downloadInProgress = false;
+        }
+    }
+
+    /** One attempt. Why it failed stands in {@link #lastError}. */
+    private void download() {
         downloadAttempts++;
         lastError = null;
         // Which build, named before a byte is fetched: the zip it ends up in carries that name, so a
@@ -1100,27 +1170,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 downloadCompleted = true;   // no reconnect-retry from here on
                 if (directInstall) handOver(work);
                 else pack(work, zip);
-            } else {
-                // Failed — most likely the CM dropped. onDisconnected will reconnect + retry (until
-                // MAX_DOWNLOAD_ATTEMPTS). If we're still connected (a non-disconnect error) and out
-                // of attempts, give up cleanly.
-                progress("attempt " + downloadAttempts + " failed: " + describe(lastError));
-                if (downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS) {
-                    done("download FAILED after " + downloadAttempts + " attempts: " + describe(lastError));
-                    running = false;
-                    try { steamUser.logOff(); } catch (Throwable ignored) {}
-                }
             }
         } catch (Throwable t) {
             Log.e(TAG, "Download attempt crashed", t);
             lastError = t;
-            if (downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS) {
-                done("download error: " + describe(t));
-                running = false;
-                try { steamUser.logOff(); } catch (Throwable ignored) {}
-            }
-        } finally {
-            downloadInProgress = false;
         }
     }
 
@@ -1226,9 +1279,12 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     }
     @Override public void onStatusUpdate(@NonNull String message) { progress(message); }
     @Override public void onFileCompleted(int depotId, @NonNull String fileName, float depotPercentComplete) {
+        stands.moves();
         progress(String.format("depot %d: %.1f%%  (%s)", depotId, depotPercentComplete * 100f, fileName));
     }
     @Override public void onChunkCompleted(int depotId, float depotPercentComplete, long compressedBytes, long uncompressedBytes) {
+        stands.moves();
+        pieces++;
         progress(String.format("depot %d: %.1f%%  (%d MB)", depotId, depotPercentComplete * 100f,
                 uncompressedBytes / (1024 * 1024)));
         if (listener != null) {

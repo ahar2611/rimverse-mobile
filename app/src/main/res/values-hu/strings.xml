@@ -1152,6 +1152,8 @@
     <string name="pd_s_background">Folytatás a háttérben</string>
     <string name="pd_s_failed_title">Ez nem sikerült</string>
     <string name="pd_s_failed_meta">Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="pd_w_steam_none">Ezen a Steam-fiókon nincs RimWorld. Azzal jelentkezz be, amelyikkel megvetted.</string>
+    <string name="pd_w_steam_wait">A Steam még nem válaszol</string>
     <string name="pd_s_no_room_title">Nincs elég hely</string>
     <string name="pd_s_no_room_file">Nincs elég hely ezen a telefonon ehhez a fájlhoz és a belőle kicsomagolt játékhoz: %1$s szabad. Szabadíts fel helyet, aztán próbáld újra.</string>
     <string name="pd_s_no_room">Nincs elég hely ezen a telefonon. A RimWorldnek legalább 1,3 GB kell, kiegészítőkkel több, és %1$s szabad. Szabadíts fel helyet, aztán próbáld újra.</string>

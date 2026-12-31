@@ -1176,6 +1176,8 @@
     <string name="pd_s_background">Continuă în fundal</string>
     <string name="pd_s_failed_title">N-a mers</string>
     <string name="pd_s_failed_meta">Verifică conexiunea și încearcă din nou.</string>
+    <string name="pd_w_steam_none">Acest cont Steam nu are RimWorld. Conectează-te cu cel cu care l-ai cumpărat.</string>
+    <string name="pd_w_steam_wait">Steam încă nu răspunde</string>
     <string name="pd_s_no_room_title">Spațiu insuficient</string>
     <string name="pd_s_no_room_file">Nu e destul spațiu pe telefon pentru acest fișier și jocul despachetat din el: liber e %1$s. Eliberează spațiu, apoi încearcă din nou.</string>
     <string name="pd_s_no_room">Nu e destul spațiu pe telefon. RimWorld are nevoie de cel puțin 1,3 GB, mai mult cu extensiile, iar liber e %1$s. Eliberează spațiu, apoi încearcă din nou.</string>

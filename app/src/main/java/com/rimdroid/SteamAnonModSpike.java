@@ -41,8 +41,6 @@ import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
 import in.dragonbra.javasteam.types.AsyncJobMultiple;
 import in.dragonbra.javasteam.types.KeyValue;
-import in.dragonbra.javasteam.util.log.DefaultLogListener;
-import in.dragonbra.javasteam.util.log.LogManager;
 
 import java.util.Collections;
 import java.util.List;
@@ -92,7 +90,7 @@ public class SteamAnonModSpike implements Runnable {
     @Override
     public void run() {
         try {
-            LogManager.addListener(new DefaultLogListener());
+            SteamLog.on();
             steamClient = SteamClients.create();
             manager = new CallbackManager(steamClient);
             steamUser = steamClient.getHandler(SteamUser.class);
