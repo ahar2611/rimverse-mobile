@@ -253,7 +253,8 @@ final class DotnetPatcher {
      * the CPU, an in-place compression leaves the texture uncompressed). On again, the first bytes come
      * back from Waylith.dll.rdorig (the platform patches leave these methods alone, so the bytes there
      * are the originals).
-     * Off with BC too unless the phone is a strong one, see {@link DotnetEngine#gpuCompresses}.
+     * Off with BC too unless the phone is a strong one, and from 1.7.5041 on every Adreno, see
+     * {@link DotnetEngine#gpuCompresses}.
      */
     static boolean gpuTextureEncoder(File gameDir, boolean on) {
         File f = new File(gameDir, "Waylith.dll"), orig = original(f);

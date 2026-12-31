@@ -76,9 +76,24 @@ public final class DotnetEngine {
      * too: 63 mods, first start, highest 1,148 instead of 1,256 MB (cloud, Dec 27). What it costs in
      * time on a phone isn't measured yet. Pictures lost that way don't stay lost: the next start of
      * the same phone had them compressed.
+     *
+     * <p>From 1.7.5041 no Adreno does it, strong or not ({@code badAdreno}, see {@link #leavesBlocksOut}).
      */
-    static boolean gpuCompresses(boolean converted, int phoneClass) {
-        return !converted && phoneClass == com.rimdroid.premium.DeviceClass.HIGH;
+    static boolean gpuCompresses(boolean converted, int phoneClass, boolean badAdreno) {
+        return !converted && phoneClass == com.rimdroid.premium.DeviceClass.HIGH && !badAdreno;
+    }
+
+    /**
+     * 1.7.5041 split the engine's BC7 shader into two passes, opaque blocks and the others, and on Adreno
+     * some blocks of the picture sheets are written by neither: colored dots and bits of other pictures on
+     * the map, worst zoomed out (found by udarmolota, upstream 384fe957, on an Adreno 610 and an 840).
+     * The engine keeps pictures from the CPU in a folder of their own (its cache tag asks the getters
+     * that {@link DotnetPatcher#gpuTextureEncoder} switches off), so damaged ones on the disk are not used
+     * again. An unknown GPU or game version counts as affected: a longer first start is the smaller harm.
+     */
+    static boolean leavesBlocksOut(String gameVersion, String renderer) {
+        if (gameVersion != null && com.rimdroid.Versions.compare(gameVersion, "1.7.5041") < 0) return false;
+        return renderer == null || renderer.trim().isEmpty() || renderer.toLowerCase(Locale.ROOT).contains("adreno");
     }
 
     /** The instance holds RimWorld 1.7 (Waylith): RimWorld.dll + its runtimeconfig, no Unity data. */
@@ -168,7 +183,11 @@ public final class DotnetEngine {
         int gameCount = 0;
         long from = android.os.SystemClock.uptimeMillis();
         long apk = apkStamp(context);
-        boolean converted = bcConversion(gi), gpuEncoder = gpuCompresses(converted, com.rimdroid.premium.DeviceClass.get(context));
+        boolean converted = bcConversion(gi);
+        int phoneClass = com.rimdroid.premium.DeviceClass.get(context);
+        boolean gpuEncoder = gpuCompresses(converted, phoneClass, false)   // asks for the GPU's name only where it matters
+                && gpuCompresses(converted, phoneClass, leavesBlocksOut(com.rimdroid.GameBuilds.installedVersion(game),
+                        com.rimdroid.GpuInfo.query().renderer));
         CheckedFiles checked = new CheckedFiles(new File(game, CheckedFiles.NAME),
                 apk == 0 ? null : "1 " + apk + " bc" + converted + " gpu" + gpuEncoder, CheckedFiles.DISK);
         boolean done = patchGame(game, checked, gpuEncoder);
