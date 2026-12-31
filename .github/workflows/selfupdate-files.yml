@@ -1,5 +1,5 @@
 name: Files for the self-update test (temporary)
-# The app, the same app with a higher number, and the test, all signed with one key made for this. Never for players.
+# Only the test; the app and its next version stay the ones of run 52608070615. Never for players.
 on:
   push:
     branches: [ claude/check-selfupdate ]
@@ -29,13 +29,7 @@ jobs:
             "$BT/apksigner" sign --ks "$K" --ks-pass pass:android "out/$2/$2-$1.apk"; rm -f "out/$2"/*.idsig
             "$BT/aapt2" dump badging "out/$2/$2-$1.apk" | grep -E "^package|native-code|debuggable"
           }
-          get 52605594894 selfupdate-app
-          get 52605609951 selfupdate-next
-          mkdir -p out/selfupdate-test; bash tools/screens/selfupdate/build.sh "$PWD/out/selfupdate-test/selfupdate-test-${{ github.run_number }}.apk"
+          mkdir -p out/selfupdate-test; bash tools/screens/selfupdate/build.sh "$PWD/out/selfupdate-test/selfupdate-test-3.apk"
           sha256sum out/*/*.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: selfupdate-app, path: out/selfupdate-app, retention-days: 7 }
-      - uses: actions/upload-artifact@v4
-        with: { name: selfupdate-next, path: out/selfupdate-next, retention-days: 7 }
       - uses: actions/upload-artifact@v4
         with: { name: selfupdate-test, path: out/selfupdate-test, retention-days: 7 }
