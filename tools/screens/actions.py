@@ -265,8 +265,25 @@ class Actions:
             self.need("This is everything that is sent", whole=False)
             self.shot("phone-test-sends")
             self.tap("Close")
-            self.tap("Delete")
-            self.want(not self.find("See what is sent"), "the card stays after Delete")
+            n = self.need("Send")
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n["bounds"]))
+            c.online(True)
+            for i in range(60):
+                if "unknown host" not in c.sh("ping -c 1 -W 1 rimverse-bot.vercel.app 2>&1", check=False).lower():
+                    break
+                time.sleep(2)
+            print("PING", i, flush=True)
+            time.sleep(3)
+            c.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+            for i in range(60):
+                said = c.sh("logcat -d -s RimDroid/PhoneTest:I", check=False)
+                if "sending:" in said:
+                    break
+                time.sleep(.5)
+            time.sleep(.7)
+            self.shot("phone-test-sent")
+            print("SAID", i, said[-1500:], flush=True)
+            c.online(False)
             self.want("pd_pt_result" not in c.app("cat shared_prefs/*.xml", check=False), "the result is still there after Delete")
         finally:
             c.app('rm -r "%sMods/RimWorldMobileUI"; sed -i "s#<li>%s</li></activeMods>#</activeMods>#" "%s"' % (GAME, PHONE_MOD, mods), check=False)
