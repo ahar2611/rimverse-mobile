@@ -32,10 +32,11 @@ final class FreshApp {
         }
     }
 
+    /** {@code game}: the unpacked game, left as it is for {@link #onlyGame}. */
     @SuppressWarnings("unchecked")
-    static void restore(Context c, File keep) throws IOException {
-        restore(c.getFilesDir(), new File(keep, "files"), keep.getParentFile());
-        restore(c.getCacheDir(), new File(keep, "cache"), null);
+    static void restore(Context c, File keep, File game) throws IOException {
+        restore(c.getFilesDir(), new File(keep, "files"), Set.of(keep.getParentFile(), game));
+        restore(c.getCacheDir(), new File(keep, "cache"), Set.of());
         HashMap<String, HashMap<String, Object>> all;
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(new File(keep, "settings").toPath()))) {
             all = (HashMap<String, HashMap<String, Object>>) in.readObject();
@@ -89,11 +90,15 @@ final class FreshApp {
     }
 
     /** Everything new goes, everything changed or gone comes back. */
-    static void restore(File to, File from, File not) throws IOException {
+    static void restore(File to, File from, Set<File> not) throws IOException {
         File[] now = to.listFiles();
         if (now != null) for (File f : now) {
-            if (f.equals(not)) continue;
+            if (not.contains(f)) continue;
             File was = new File(from, f.getName());
+            if (holds(f, not)) {
+                restore(f, was, not);
+                continue;
+            }
             if (!Files.exists(was.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS) || isFolder(was) != isFolder(f)) delete(f);
         }
         File[] was = from.listFiles();
@@ -104,6 +109,25 @@ final class FreshApp {
                 restore(there, f, not);
             } else Files.copy(f.toPath(), there.toPath(), StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.COPY_ATTRIBUTES, java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        }
+    }
+
+    private static boolean holds(File folder, Set<File> files) {
+        for (File f : files) if (f.getPath().startsWith(folder.getPath() + File.separator)) return true;
+        return false;
+    }
+
+    /** Takes everything out of the game's folder that isn't one of {@code keep} (names below the folder): what the check before
+     *  added, kept or linked. What it changed has another date now, so unpacking writes it again. */
+    static void onlyGame(File folder, String name, Set<String> keep) throws IOException {
+        File[] all = folder.listFiles();
+        if (all != null) for (File f : all) {
+            String n = name + f.getName();
+            if (isFolder(f)) {
+                onlyGame(f, n + "/", keep);
+                String[] left = f.list();
+                if (left != null && left.length == 0) delete(f);
+            } else if (!keep.contains(n) || Files.isSymbolicLink(f.toPath())) delete(f);
         }
     }
 
