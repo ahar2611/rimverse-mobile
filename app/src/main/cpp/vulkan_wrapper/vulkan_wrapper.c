@@ -21,6 +21,7 @@
 #include <vulkan/vulkan.h>
 
 #include "../memfile/rd_memfile.h"
+#include "shadercures.h"
 
 #define API __attribute__((visibility("default")))
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "RimDroid/vkwrap", __VA_ARGS__)
@@ -262,6 +263,7 @@ static PFN_vkVoidFunction hook(const char* name, PFN_vkVoidFunction f);
 // with the engine patch).
 static int g_bcConv = -1;    // -1: not decided yet
 static uint32_t g_vendor;       // the GPU maker's PCI id, once the device is made
+static ScChip g_chip;           // the same with its device and driver number, for shadercures.h
 #define VENDOR_QUALCOMM 0x5143u
 static int g_realBc = -1;    // the GPU's own textureCompressionBC; -1: not asked yet
 static int g_realAstc = -1;  // its textureCompressionASTC_LDR; -1: not asked yet
@@ -482,7 +484,7 @@ static VkResult VKAPI_CALL createdevice_wrap(VkPhysicalDevice pd, const VkDevice
     }
     g_pcPd = pd;   // the saved pipeline cache's header is checked against this GPU
     PFN_vkGetPhysicalDeviceProperties gp = (PFN_vkGetPhysicalDeviceProperties)real("vkGetPhysicalDeviceProperties");
-    if (gp) { VkPhysicalDeviceProperties p; gp(pd, &p); g_vendor = p.vendorID; }
+    if (gp) { VkPhysicalDeviceProperties p; gp(pd, &p); g_vendor = p.vendorID; g_chip = (ScChip){ p.vendorID, p.deviceID, p.driverVersion }; }
     if (g_realBc < 0 || g_realAstc < 0) {
         PFN_vkGetPhysicalDeviceFeatures gf = g_getFeatures ? g_getFeatures : (PFN_vkGetPhysicalDeviceFeatures)real("vkGetPhysicalDeviceFeatures");
         if (gf) { VkPhysicalDeviceFeatures f; gf(pd, &f); g_realBc = f.textureCompressionBC; g_realAstc = f.textureCompressionASTC_LDR; }
@@ -2795,7 +2797,15 @@ static int module_in(VkShaderModule m, VkShaderModule* set) {
 // instructions it holds (garbage or empty code from a failed compile is the one thing that makes a
 // GPU die without any API error). Logged once the game is up (the first ~260 are the pack's).
 static VkResult VKAPI_CALL shadermodule_wrap(VkDevice d, const VkShaderModuleCreateInfo* info, const VkAllocationCallbacks* a, VkShaderModule* out) {
-    VkResult r = g_shaderModule(d, info, a, out);
+    static int cures = -1;   // 0 none, 1 those for this chip, 2 all
+    if (cures < 0) { const char* e = getenv("RIMVERSE_SHADER_CURES"); cures = !e ? 1 : e[0] == '0' ? 0 : !strcmp(e, "all") ? 2 : 1; }
+    const char* cure = NULL;
+    int places = 0;
+    VkShaderModuleCreateInfo cured = *info;
+    uint32_t* own = cures ? sc_cured(&g_chip, cures == 2, info->pCode, info->codeSize, &cured.codeSize, &cure, &places) : NULL;
+    if (own) cured.pCode = own;
+    VkResult r = g_shaderModule(d, &cured, a, out);
+    free(own);
     unsigned n = __atomic_add_fetch(&g_shaderModules, 1, __ATOMIC_RELAXED);
     uint32_t magic = info->codeSize >= 4 ? info->pCode[0] : 0, bound = info->codeSize >= 16 ? info->pCode[3] : 0;
     int bad = magic != 0x07230203u || info->codeSize < 20 || (info->codeSize & 3);
@@ -2805,9 +2815,7 @@ static VkResult VKAPI_CALL shadermodule_wrap(VkDevice d, const VkShaderModuleCre
         if (bad) MLOG("shader module #%u is NOT valid SPIR-V: %u bytes, first word 0x%08x", n, (unsigned)info->codeSize, magic);
     }
     if (r == VK_SUCCESS && !bad) {
-        uint32_t h = 2166136261u;
-        const uint8_t* p = (const uint8_t*)info->pCode;
-        for (size_t k = 0; k < info->codeSize; k++) { h ^= p[k]; h *= 16777619u; }
+        const uint32_t h = sc_hash(info->pCode, info->codeSize);
         const uint32_t* w = info->pCode;
         size_t nw = info->codeSize / 4;
         int model = -1;
@@ -2819,6 +2827,7 @@ static VkResult VKAPI_CALL shadermodule_wrap(VkDevice d, const VkShaderModuleCre
         }
         PDIAG("shader module %llx: %u bytes, stage %s, hash %08x", (unsigned long long)*out, (unsigned)info->codeSize,
               model == 0 ? "vertex" : model == 4 ? "fragment" : model == 5 ? "compute" : "other", h);
+        if (cure) PDIAG("shader %08x changed for this chip (%08x, driver %08x): %s, %d places", h, g_chip.device, g_chip.driver, cure, places);
         (void)pdiag_dump_spv;   // dumping every module to $HOME/vk_spv was for the icon hunt
         if (h == IMGUI_VS_HASH || h == IMGUI_FS_HASH) {
             VkShaderModule* set = h == IMGUI_VS_HASH ? g_imguiVs : g_imguiFs;
