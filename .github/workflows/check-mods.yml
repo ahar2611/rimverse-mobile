@@ -17,9 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "gaps-a-34", script: gaps, run: "53065367626", steps: "whole;signedout;reinstall", api: "34" }
-          - { part: "gaps-b-34", script: gaps, run: "53065367626", steps: "gap", api: "34" }
-          - { part: "gaps-36", script: gaps, run: "53065367626", steps: "whole;gap", api: "36" }
+          - { part: "plain-a-33", script: plain, run: "53066309216", steps: "native;java", api: "33" }
+          - { part: "plain-a-34", script: plain, run: "53066309216", steps: "native;java", api: "34" }
+          - { part: "plain-a-36", script: plain, run: "53066309216", steps: "native;java", api: "36" }
+          - { part: "plain-b-34", script: plain, run: "53066309216", steps: "fine;looks", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
