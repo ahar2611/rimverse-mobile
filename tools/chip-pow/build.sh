@@ -1,5 +1,5 @@
 #!/bin/bash
-# build.sh OUT-FOLDER : pow-app.apk (empty, the phone lab wants one) and pow-test.apk, signed with a key made for them
+# build.sh OUT-FOLDER : pow-app.apk (an empty window, the phone lab wants an app with code in front) and pow-test.apk, signed with a key made for them
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p "$1"; OUT=$(realpath "$1"); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 B=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); J=$(ls "$ANDROID_HOME"/platforms/android-3[5-6]/android.jar | tail -1)
@@ -13,7 +13,10 @@ mkdir -p "$T/c" "$T/dex"; javac --release 11 -cp "$J" -d "$T/c" Run.java
 keytool -genkeypair -keystore "$T/k" -storepass android -keypass android -alias a -dname CN=check -keyalg RSA -validity 1000 2> /dev/null
 "$B/aapt2" link -o "$T/pow-test.raw" --manifest AndroidManifest.xml -I "$J"
 (cd "$T/dex" && zip -q "$T/pow-test.raw" classes.dex); (cd "$T" && zip -qr pow-test.raw lib)
+mkdir -p "$T/a" "$T/adex"; javac --release 11 -cp "$J" -d "$T/a" Front.java
+"$B/d8" --min-api 29 --lib "$J" --output "$T/adex" $(find "$T/a" -name '*.class')
 "$B/aapt2" link -o "$T/pow-app.raw" --manifest app.xml -I "$J"
+(cd "$T/adex" && zip -q "$T/pow-app.raw" classes.dex)
 for n in pow-test pow-app; do
   "$B/zipalign" -f 4 "$T/$n.raw" "$T/$n.apk"; "$B/apksigner" sign --ks "$T/k" --ks-pass pass:android --out "$OUT/$n.apk" "$T/$n.apk"; rm -f "$OUT/$n.apk.idsig"
 done
