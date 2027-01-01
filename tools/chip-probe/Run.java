@@ -76,10 +76,10 @@ public final class Run extends Instrumentation {
             say(others.size() + " more cases");
         }
         Probe p = new Probe(new File(getContext().getApplicationInfo().nativeLibraryDir, "libprobe.so"), dir, env, 400, this::say);
-        p.all(2);
-        p.others(others);
+        List<String> broke = p.all(2), theirs = p.others(others);
         p.together("nothing", 2, 100);
         p.together("full", 4, 100);
+        p.reasons(broke, theirs);
         say("done");
     }
 }

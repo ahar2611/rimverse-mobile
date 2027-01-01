@@ -54,12 +54,13 @@ public final class Probe {
         return code < 0 || code > 128 ? BROKE : REFUSED;
     }
 
-    public void all(int turns) throws Exception {
+    /** Returns the ones that broke it. */
+    public List<String> all(int turns) throws Exception {
         run("-");
         log.say(last);
         List<String> broke = new ArrayList<>();
         for (String c : new String(Files.readAllBytes(new File(dir, "order.txt").toPath()), StandardCharsets.UTF_8).trim().split("\n")) {
-            if (late()) { log.say("out of time before " + c); return; }
+            if (late()) { log.say("out of time before " + c); return broke; }
             StringBuilder s = new StringBuilder(c).append(':');
             int bad = 0;
             for (int k = 0; k < turns; k++) {
@@ -71,14 +72,13 @@ public final class Probe {
             if (bad > 0) broke.add(c);
         }
         log.say(broke.size() + " cases broke the driver: " + String.join(" ", broke));
-        int left = 4;
-        for (String c : broke) if (left-- > 0 && !late()) smaller(c, true);
+        return broke;
     }
 
     /** Cases from outside: once each, only the ones that break are named, and never what stands in them. */
-    public void others(List<String> cases) throws Exception {
-        if (cases.isEmpty()) return;
+    public List<String> others(List<String> cases) throws Exception {
         List<String> broke = new ArrayList<>();
+        if (cases.isEmpty()) return broke;
         int fine = 0, refused = 0;
         for (String c : cases) {
             if (late()) { log.say("out of time before " + c); break; }
@@ -88,8 +88,15 @@ public final class Probe {
             log.say(c + ": " + (r == BROKE ? "BROKE " : "REFUSED ") + last);
         }
         log.say("more cases: " + fine + " fine, " + refused + " refused, " + broke.size() + " broke the driver: " + String.join(" ", broke));
-        int left = 3;
-        for (String c : broke) if (left-- > 0 && !late()) smaller(c, false);
+        return broke;
+    }
+
+    /** What is left of the first few that break, one of ours and one from outside in turn. */
+    public void reasons(List<String> ours, List<String> others) throws Exception {
+        for (int k = 0; k < 3; k++) {
+            if (k < ours.size() && !late()) smaller(ours.get(k), true);
+            if (k < others.size() && !late()) smaller(others.get(k), false);
+        }
     }
 
     /** Two threads at once, for the drivers that break on that. */
@@ -231,7 +238,7 @@ public final class Probe {
         Map<String, String> env = new HashMap<>();
         for (int k = 2; k < a.length; k++) env.put(a[k].substring(0, a[k].indexOf('=')), a[k].substring(a[k].indexOf('=') + 1));
         Probe p = new Probe(new File(a[0]).getAbsoluteFile(), new File(a[1]).getAbsoluteFile(), env, 300, System.out::println);
-        p.all(2);
+        p.reasons(p.all(2), new ArrayList<>());
         p.together("full", 2, 20);
     }
 }
