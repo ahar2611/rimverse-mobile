@@ -211,6 +211,7 @@ public final class LogExporter {
                 String d = e.getDescription();
                 if (d != null && !d.isEmpty()) sb.append("    desc: ").append(d).append('\n');
                 if (traces.size() >= 2) continue;   // the two most recent stored traces are plenty
+                if (!ReportSummary.isOurs(ctx.getPackageName(), e.getProcessName())) continue;
                 try (InputStream in = e.getTraceInputStream()) {
                     if (in == null) continue;
                     // An ANR's is text and stays readable when cut; a native crash's is a protobuf

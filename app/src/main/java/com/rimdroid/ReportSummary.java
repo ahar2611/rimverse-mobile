@@ -266,10 +266,21 @@ public final class ReportSummary {
 
     // ---- system ----
 
+    /**
+     * Whether it was one of the app's own processes. Android keeps the crash of a phone's own tool that a library
+     * started (Steam's: "lshal") in the same list, under that tool's name.
+     */
+    static boolean isOurs(String pkg, String process) {
+        return process == null || process.equals(pkg) || process.startsWith(pkg + ":");
+    }
+
     private static List<ApplicationExitInfo> exits(Context ctx) {
         try {
             ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
-            return am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 12);   // 3 shown, 12 for the memory-kill count
+            List<ApplicationExitInfo> ours = new ArrayList<>();
+            for (ApplicationExitInfo e : am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 0))
+                if (ours.size() < 12 && isOurs(ctx.getPackageName(), e.getProcessName())) ours.add(e);   // 3 shown, 12 for the memory-kill count
+            return ours;
         } catch (Throwable t) {
             return new ArrayList<>();
         }

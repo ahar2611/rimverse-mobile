@@ -97,9 +97,25 @@ public final class SteamClients {
         t.start();
     }
 
+    /** What JavaSteam tells Steam for a computer without a serial number. A phone never gave it one. */
+    static final String NO_SERIAL = "JavaSteam-SerialNumber";
+
+    /**
+     * JavaSteam looks for a serial number with a PC's tools before every process's first sign-in: "dmidecode",
+     * then "lshal". Android has an "lshal" too, another one. It never has the number, it takes its time, and
+     * where it crashes Android writes that down as a crash of this app, in the list our reports are made from.
+     * With the answer already in its place JavaSteam starts neither.
+     */
+    static void noSerial() throws ReflectiveOperationException {
+        java.lang.reflect.Field known = in.dragonbra.javasteam.util.HardwareUtils.class.getDeclaredField("SERIAL_NUMBER");
+        known.setAccessible(true);
+        if (known.get(null) == null) known.set(null, NO_SERIAL);
+    }
+
     /** The full provider in the place of Android's, once per process. */
     static synchronized void prepare() {
         if (ready) return;
+        try { noSerial(); } catch (Throwable t) { Log.w(TAG, "Steam's library looks for a serial number itself: " + t); }
         try {
             long from = System.nanoTime();
             replace(new org.bouncycastle.jce.provider.BouncyCastleProvider());   // the slow part, nothing changed yet
