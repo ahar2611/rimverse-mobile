@@ -44,7 +44,7 @@ class Plain(NextBeta):
 
     def ends(self):
         got = self.sh("dumpsys activity exit-info " + PKG, check=False)
-        for l in got.split("\n"):
+        for l in got.split("\n")[:24]:
             if "reason=" in l:
                 self.fact("   " + l.strip()[:200])
             elif "timestamp=" in l or "importance=" in l:
@@ -122,6 +122,9 @@ class Plain(NextBeta):
 
     def others(self):
         self.looks([(l, "up", "1.3") for l in "ca cs da es et fi it ko nb nl pl pt ro sk sv uk zh-CN".split()])
+
+    def rest(self):
+        self.looks([(l, "up", "1.3") for l in "uk zh-CN".split()])
 
     def looks(self, which=None):
         self.begin()
