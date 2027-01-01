@@ -32,7 +32,7 @@ import com.rimdroid.game.GameInstance;
 public final class PlainActivity extends Activity {
     private static final int GROUND = 0xFF0D0C0B, BUTTON = 0xFF2F2C27;
 
-    private TextView send, sendNote;
+    private TextView why, send, sendNote;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -45,10 +45,12 @@ public final class PlainActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(24), dp(40), dp(24), dp(24));
         add(page, text(getString(R.string.pd_plain_title), 24, true, PdUi.TEXT), 0);
-        add(page, text(getString(R.string.pd_plain_meta), 16, false, PdUi.MUTED), 12);
+        why = text(getString(R.string.pd_plain_meta), 16, false, PdUi.MUTED);
+        add(page, why, 12);
 
         send = button(getString(R.string.pd_crash_send), true, v -> send());
         sendNote = text(getString(R.string.pd_crash_send_meta_app), 14, false, PdUi.MUTED);
+        why.setVisibility(View.GONE);   // it asks to send: only while there is something to send
         send.setVisibility(View.GONE);
         sendNote.setVisibility(View.GONE);
         sendNote.setTextIsSelectable(true);   // the report's code
@@ -77,6 +79,7 @@ public final class PlainActivity extends Activity {
             runOnUiThread(() -> {
                 if (crash == null || send.getTag() != null) return;
                 send.setTag(crash);
+                why.setVisibility(View.VISIBLE);
                 send.setVisibility(View.VISIBLE);
                 sendNote.setVisibility(View.VISIBLE);
             });
