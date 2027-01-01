@@ -30,7 +30,7 @@ import com.rimdroid.game.GameInstance;
  * and the manifest has it drawn without the graphics driver.
  */
 public final class PlainActivity extends Activity {
-    private static final int GROUND = 0xFF0D0C0B, BUTTON = 0xFF2F2C27, MAIN = 0xFFF2C46A;
+    private static final int GROUND = 0xFF0D0C0B, BUTTON = 0xFF2F2C27;
 
     private TextView send, sendNote;
 
@@ -140,14 +140,14 @@ public final class PlainActivity extends Activity {
     }
 
     private TextView button(String s, boolean main, View.OnClickListener l) {
-        TextView t = text(s, 16, true, main ? GROUND : PdUi.TEXT);
+        TextView t = text(s, 16, true, main ? PdUi.ON_PRIMARY : PdUi.TEXT);
         t.setGravity(Gravity.CENTER);
         t.setMinHeight(dp(52));
         t.setPadding(dp(16), dp(10), dp(16), dp(10));
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(main ? MAIN : BUTTON);
+        shape.setColor(main ? PdUi.TEXT : BUTTON);
         shape.setCornerRadius(dp(16));
-        Drawable pressed = new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape, null);
+        Drawable pressed = new RippleDrawable(ColorStateList.valueOf(main ? 0x33000000 : 0x33FFFFFF), shape, null);
         t.setBackground(pressed);
         t.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View v, android.view.accessibility.AccessibilityNodeInfo i) {
