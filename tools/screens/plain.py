@@ -23,7 +23,7 @@ class Plain(NextBeta):
     def mark(self, when):
         self.fact("%s: the note says %s" % (when, self.app("cat files/opening 2>/dev/null", check=False).strip() or "nothing"))
 
-    def closes(self, how, after=0.4):
+    def closes(self, how, after=1.0):
         """Opens the app and has it crash before anything stood for three seconds."""
         self.sh("am start -n %s/%s" % (PKG, HOME), check=False)
         pid = ""
@@ -33,7 +33,9 @@ class Plain(NextBeta):
                 break
             time.sleep(0.1)
         time.sleep(after)
-        self.sh("kill -SEGV " + pid if how == "native" else "am crash " + PKG, check=False)
+        if how == "early":   # before the app's own first line
+            self.fact("killed after %.1f s" % after)
+        self.sh("kill -SEGV " + pid if how != "java" else "am crash " + PKG, check=False)
         time.sleep(4)
         now = self.sh("pidof " + PKG, check=False).strip()
         self.fact("crash (%s), process %s, now %s, in front %s" % (how, pid, now or "none", self.front()))
@@ -45,6 +47,8 @@ class Plain(NextBeta):
         for l in got.split("\n"):
             if "reason=" in l:
                 self.fact("   " + l.strip()[:200])
+            elif "timestamp=" in l or "importance=" in l:
+                self.fact("      " + l.strip()[:200])
 
     def log(self):
         got = [l[l.index("RimDroid/Openings"):] for l in self.sh("logcat -d", check=False).split("\n") if "RimDroid/Openings" in l]
@@ -79,11 +83,12 @@ class Plain(NextBeta):
         self.stop()
         self.opens("native-4-next", False)
         self.stop()
+        self.closes("early", 0.3); self.closes("early", 0.3); self.ends()
 
     def java(self):
         self.begin()
-        self.closes("java", 1.0)
-        self.closes("java", 1.0)
+        self.closes("java", 1.0); self.ends()
+        self.closes("java", 1.0); self.ends()
         self.opens("java-1", True)
         self.any("Send what happened"); time.sleep(1); self.picture("java-2-sending")
         time.sleep(14); self.picture("java-3-sent"); self.fact("after the tap: %s" % self.texts())
@@ -103,7 +108,7 @@ class Plain(NextBeta):
         self.mark("closed by hand three times")
         self.opens("fine-1-by-hand", False)
         self.mark("Home stood"); self.stop()
-        self.closes("java", 1.0)
+        self.closes("java", 1.0); self.ends()
         self.opens("fine-2-one-crash", False)
         self.mark("Home stood"); self.stop()
         self.closes("java", 1.0)
