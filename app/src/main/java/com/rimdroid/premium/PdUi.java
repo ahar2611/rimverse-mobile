@@ -171,10 +171,22 @@ final class PdUi {
         t.setHorizontallyScrolling(false);
         t.setMaxLines(1);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return shrink(t, 12);
+    }
+
+    /** Lets a text shrink by itself, down to {@code floorDp} or, when the system font is set so small that the text
+     *  starts there already, by one pixel. Android throws when the smallest size isn't below the largest, and that
+     *  closed the app at its first page on phones with the smallest system font. */
+    static TextView shrink(TextView t, float floorDp) {
         int max = Math.round(t.getTextSize());
-        int min = Math.min(dp(t.getContext(), 12), max);
-        t.setAutoSizeTextTypeUniformWithConfiguration(min, max, 1, TypedValue.COMPLEX_UNIT_PX);
+        t.setAutoSizeTextTypeUniformWithConfiguration(floor(dp(t.getContext(), floorDp), max), Math.max(2, max), 1,
+                TypedValue.COMPLEX_UNIT_PX);
         return t;
+    }
+
+    /** The smallest size for a text of {@code size} pixels: never {@code size} itself, never 0. */
+    static int floor(int wanted, int size) {
+        return Math.max(1, Math.min(wanted, size - 1));
     }
 
     /** The width a button's label needs on one line, its sides included, in pixels. */
