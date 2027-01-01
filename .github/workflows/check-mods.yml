@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "guest-a-34", script: guest, run: "53064572887", steps: "refused;cut", api: "34" }
-          - { part: "guest-b-34", script: guest, run: "53064572887", steps: "silent", api: "34" }
-          - { part: "guest-a-36", script: guest, run: "53064572887", steps: "refused;cut", api: "36" }
+          - { part: "gaps-a-34", script: gaps, run: "53065367626", steps: "whole;signedout;reinstall", api: "34" }
+          - { part: "gaps-b-34", script: gaps, run: "53065367626", steps: "gap", api: "34" }
+          - { part: "gaps-36", script: gaps, run: "53065367626", steps: "whole;gap", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
