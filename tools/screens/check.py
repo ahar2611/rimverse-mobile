@@ -444,14 +444,52 @@ class Check:
             self.one_screen(tag, "crash-card", wait=8)
             self.prefs(pd_crash_open_instance=None, pd_crash_open_at=None, pd_crash_open_cause=None)
         if "actions" in self.a.passes.split(","):   # last: it leaves the app changed
-            tag = "%s-en-up" % self.a.name
-            self.look(tag, "en", "up", "1.0")
+            self.film()
+
+    def film(self):
+        """Pictures for the install video, in full quality."""
+        act = Actions(self, "film")
+        def shot(n):
+            png = self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)
+            open(os.path.join(self.a.out, "shots", "film-%s.png" % n), "wb").write(png)
+            self.say(n)
+            try:
+                json.dump(act.nodes(), open(os.path.join(self.a.out, "text", "film-%s.json" % n), "w"))
+            except Exception as e:
+                self.say("no texts", e)
+        def go(page):
+            self.stop(); self.start()
+            self.sh("am broadcast -a %s -p %s --es label go --es page %s" % (ACTION, PKG, page))
+            time.sleep(4)
+        self.look("film", "en", "up", "1.0")
+        for film in ("before", "after"):
             self.new_phone()
-            self.start(wait=8)
-            self.stop()
+            self.wait_for_steam()
+            self.online(False); self.start(wait=8); shot(film + "-welcome"); self.stop(); self.online(True)
+            os.environ["FILM"] = film
             self.stand_in()
             self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
-            Actions(self, tag).run()
+            self.start(wait=8); shot(film + "-open"); self.back_home()
+            go("home"); shot(film + "-home")
+            go("mods"); shot(film + "-mods")
+            if film == "after":
+                break
+            self.wait_for_steam()
+            try:
+                act.tap("Browse"); time.sleep(14); shot("workshop")
+                act.tap("Search mods", whole=False); time.sleep(1)
+                self.sh("input text 'vanilla%sfurniture'"); time.sleep(1); shot("typed")
+                self.sh("input keyevent KEYCODE_ENTER"); time.sleep(10); shot("found")
+                n = act.find("Add", whole=False)
+                if n:
+                    act.press(n); self.wait_for_sheet("en"); time.sleep(3); shot("plus")
+            except Exception as e:
+                self.say("FILM", e)
+            self.back_home()
+            self.sh("am broadcast -a %s -p %s --es label m --es open WorkshopBrowser --es instance RimWorld --el item %s" % (ACTION, PKG, MOD))
+            time.sleep(12); shot("mod")
+            self.sh("am broadcast -a %s -p %s --es label n --es press pd_wb_add" % (ACTION, PKG))
+            time.sleep(2); self.wait_for_sheet("en"); time.sleep(3); shot("add")
 
     def write(self, broke=None):
         with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:

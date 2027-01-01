@@ -8,7 +8,7 @@ About.xml texts, two tiny saves and drawn pictures. Nothing of the game is in it
 
 The tar holds files/instances/RimWorld/... , to unpack in the app's data folder (adb run-as).
 """
-import io, sys, tarfile, time
+import io, os, sys, tarfile, time
 
 from PIL import Image, ImageDraw
 
@@ -81,19 +81,28 @@ def main():
             "<modDependencies><li><packageId>check.missing</packageId><displayName>A missing mod</displayName></li>"
             "</modDependencies>\n")),
     }
+    film = os.environ.get("FILM")   # pictures for the install video: no colonies yet, then with one mod added
+    if film:
+        files = {k: v for k, v in files.items() if not k.startswith("Mods/")}
+        if film == "after":
+            files["Mods/2023507013/About/About.xml"] = about("Vanilla Expanded Framework", "OskarPotocki.VanillaFactionsExpanded.Core", "Oskar Potocki, xrushha, Taranchuk")
+            files["Mods/1718190143/About/About.xml"] = about("Vanilla Furniture Expanded", "VanillaExpanded.VFECore", "Oskar Potocki, Atlas", extra=(
+                "<modDependencies><li><packageId>OskarPotocki.VanillaFactionsExpanded.Core</packageId><displayName>Vanilla Expanded Framework</displayName></li></modDependencies>\n"))
     files = {GAME + k: v for k, v in files.items()}
-    files[USER + "Saves/New Tidewater.rws"] = save("New Tidewater", 60, "CassandraClassic", core + [("check.lamps", "Lamps")])
-    files[USER + "Saves/Autosave-1.rws"] = save("The Long Winter Settlement", 214, "RandyRandom", core)
-    info = USER + "RimDroid/SaveInfo/"
-    files[info + "New Tidewater.jpg"] = picture((104, 116, 70), 1)
-    files[info + "New Tidewater.properties"] = "colonists=5\n"
-    files[info + "Autosave-1.jpg"] = picture((206, 214, 222), 7)
-    files[info + "Autosave-1.properties"] = "colonists=11\n"
-    files[USER + "RimDroid/last-session.properties"] = "colony=New Tidewater\nday=Day 61\ncolonists=5\n"
+    if not film:
+        files[USER + "Saves/New Tidewater.rws"] = save("New Tidewater", 60, "CassandraClassic", core + [("check.lamps", "Lamps")])
+        files[USER + "Saves/Autosave-1.rws"] = save("The Long Winter Settlement", 214, "RandyRandom", core)
+        info = USER + "RimDroid/SaveInfo/"
+        files[info + "New Tidewater.jpg"] = picture((104, 116, 70), 1)
+        files[info + "New Tidewater.properties"] = "colonists=5\n"
+        files[info + "Autosave-1.jpg"] = picture((206, 214, 222), 7)
+        files[info + "Autosave-1.properties"] = "colonists=11\n"
+        files[USER + "RimDroid/last-session.properties"] = "colony=New Tidewater\nday=Day 61\ncolonists=5\n"
     files[USER + "Config/ModsConfig.xml"] = (
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ModsConfigData>\n<version>1.7.5041 rev1</version>\n<activeMods>\n"
         + "".join("<li>%s</li>\n" % m for m in ("brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.royalty",
-                                               "ludeon.rimworld.biotech", "check.lamps", "check.furniture"))
+                                               "ludeon.rimworld.biotech", *(("check.lamps", "check.furniture") if not film else
+                                               ("oskarpotocki.vanillafactionsexpanded.core", "vanillaexpanded.vfecore") if film == "after" else ())))
         + "</activeMods>\n<knownExpansions>\n<li>ludeon.rimworld.royalty</li>\n<li>ludeon.rimworld.biotech</li>\n"
           "</knownExpansions>\n</ModsConfigData>\n")
 
