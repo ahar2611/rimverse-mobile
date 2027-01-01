@@ -210,7 +210,7 @@ public final class TestLoopActivity extends Activity {
     /** RIMVERSE_TEST_FRESH=1 in a start's line: it begins as if all mods had just been added. What earlier starts kept of them goes, their
      *  pictures, unpacked files, lists of code and the two notes in the cache folder. The game, the save and the chip's own programs stay. */
     private void forgetMods(GameInstance gi) throws IOException {
-        for (String kept : new String[] { "TextureCache", "BundleCache", "CodeLists" }) FreshApp.delete(new File(gi.getConfigDataDir(), kept));
+        for (String kept : new String[] { "TextureCache", "BundleCache", "CodeLists", "ShaderCache" }) FreshApp.delete(new File(gi.getConfigDataDir(), kept));
         File[] notes = getCacheDir().listFiles((dir, name) -> name.equals("small-methods.txt") || name.startsWith("early-harmony-"));
         if (notes != null) for (File f : notes) FreshApp.delete(f);
         say("As if the mods were new");
