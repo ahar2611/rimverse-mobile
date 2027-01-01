@@ -75,6 +75,23 @@ public final class Probe {
         for (String c : broke) if (left-- > 0 && !late()) smaller(c, true);
     }
 
+    /** Cases from outside: once each, only the ones that break are named, and never what stands in them. */
+    public void others(List<String> cases) throws Exception {
+        if (cases.isEmpty()) return;
+        List<String> broke = new ArrayList<>();
+        int fine = 0, refused = 0;
+        for (String c : cases) {
+            if (late()) { log.say("out of time before " + c); break; }
+            int r = run(c);
+            if (r == FINE) { fine++; continue; }
+            if (r == REFUSED) refused++; else broke.add(c);
+            log.say(c + ": " + (r == BROKE ? "BROKE " : "REFUSED ") + last);
+        }
+        log.say("more cases: " + fine + " fine, " + refused + " refused, " + broke.size() + " broke the driver: " + String.join(" ", broke));
+        int left = 3;
+        for (String c : broke) if (left-- > 0 && !late()) smaller(c, false);
+    }
+
     /** Two threads at once, for the drivers that break on that. */
     public void together(String c, int threads, int times) throws Exception {
         int r = run(c, "" + threads, "" + times);

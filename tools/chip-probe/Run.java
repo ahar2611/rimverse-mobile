@@ -9,8 +9,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /** Runs the chip check on a phone, by itself, without a screen. Every line goes into the log under one word and into files/chip.txt. */
 public final class Run extends Instrumentation {
@@ -59,8 +64,20 @@ public final class Run extends Instrumentation {
             }
         Map<String, String> env = new HashMap<>();
         if (args.getString("pretend") != null) env.put("PROBE_PRETEND", args.getString("pretend"));
+        // More cases than the ones in here: a zip that the phone lab lays on the phone.
+        File more = new File("/data/local/tmp/next.apk");
+        List<String> others = new ArrayList<>();
+        if (more.canRead()) try (ZipFile z = new ZipFile(more)) {
+            for (ZipEntry e : Collections.list(z.entries())) {
+                String n = new File(e.getName()).getName();
+                if (n.equals("order.txt")) others.addAll(List.of(new String(z.getInputStream(e).readAllBytes()).trim().split("\n")));
+                else try (InputStream in = z.getInputStream(e)) { File f = new File(dir, n); f.delete(); Files.copy(in, f.toPath()); }
+            }
+            say(others.size() + " more cases");
+        }
         Probe p = new Probe(new File(getContext().getApplicationInfo().nativeLibraryDir, "libprobe.so"), dir, env, 400, this::say);
         p.all(2);
+        p.others(others);
         p.together("nothing", 2, 100);
         p.together("full", 4, 100);
         say("done");

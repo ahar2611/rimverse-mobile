@@ -1,5 +1,6 @@
 // probe DIR CASE [threads times]: builds the one pipeline that DIR/CASE.case describes and says how that went.
 // A graphics driver that breaks on a shader takes the whole process with it, so every case gets a process of its own.
+#define _GNU_SOURCE
 #include <dlfcn.h>
 #include <pthread.h>
 #include <signal.h>
@@ -7,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <ucontext.h>
 #include <unistd.h>
 #include <vulkan/vulkan.h>
 
@@ -102,7 +104,29 @@ static VkResult build(VkPipelineLayout pl, VkRenderPass rp) {
 static VkPipelineLayout gPl; static VkRenderPass gRp; static int gTimes; static volatile int gBad;
 static void* often(void* a) { (void)a; for (int k = 0; k < gTimes; k++) if (build(gPl, gRp)) gBad = 1; return 0; }
 
+// Says where it broke and ends at once: Android's own crash writer takes a second or more each time.
+static void broke(int sig, siginfo_t* i, void* u) {
+    ucontext_t* c = u; uintptr_t pc = 0;
+#if defined(__aarch64__)
+    pc = c->uc_mcontext.pc;
+#elif defined(__arm__)
+    pc = c->uc_mcontext.arm_pc;
+#elif defined(__x86_64__)
+    pc = c->uc_mcontext.gregs[REG_RIP];
+#endif
+    Dl_info d = { 0 }; char o[300]; const char* f = dladdr((void*)pc, &d) && d.dli_fname ? strrchr(d.dli_fname, '/') ? strrchr(d.dli_fname, '/') + 1 : d.dli_fname : "?";
+    int n = sig == SIGALRM ? snprintf(o, sizeof o, "no end after 25 s\n")
+          : snprintf(o, sizeof o, "signal %d at 0x%lx in %s+0x%lx\n", sig, (unsigned long)(uintptr_t)i->si_addr, f, (unsigned long)(pc - (uintptr_t)d.dli_fbase));
+    if (write(1, o, n)) {}
+    _exit(128 + sig);
+}
+
 int main(int argc, char** argv) {
+    static char stack[65536]; stack_t st = { .ss_sp = stack, .ss_size = sizeof stack }; sigaltstack(&st, 0);
+    struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = broke; sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    int sigs[] = { SIGSEGV, SIGABRT, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGALRM };
+    for (unsigned k = 0; k < sizeof sigs / sizeof *sigs; k++) sigaction(sigs[k], &sa, 0);
+    alarm(25);
     if (argc < 3) DIE("probe DIR CASE [threads times]");
     const char* so = getenv("PROBE_VULKAN");
     lib = dlopen(so ? so : "libvulkan.so", RTLD_NOW); if (!lib) DIE("no Vulkan: %s", dlerror());
