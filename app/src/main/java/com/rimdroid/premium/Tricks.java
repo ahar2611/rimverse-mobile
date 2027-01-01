@@ -36,7 +36,7 @@ public final class Tricks {
     public static final String BIG_CORES = "bigcores";
     /** The saved Vulkan pipeline cache (vulkan_wrapper.c). */
     public static final String PIPE_CACHE = "pipecache";
-    /** Fewer frames above 60 when the phone says it will be warm soon (ClrActivity.heatWarm). */
+    /** Fewer frames above 60 when the phone says it will be warm soon (ClrActivity.heatTick). */
     public static final String HEAT = "heat";
 
     /** Sounds played from the game's mapped files instead of a copy (waylithaudio.c). */
