@@ -38,6 +38,10 @@ The app needs Android 11, so it can use the fast way:
 - `patches/0007`: `rimverse_code_library` says which library the compiled code at an address belongs to. The game's "Which
   mod is slow" (`app/src/main/cpp/clrhost/clrwatch.c`) asks it after some seconds of watching. .NET's own list of all
   methods would have to be written from the start on, 15 MB with 63 mods.
+- `patches/0009`: a method with a long loop starts as quick code, and after some 10,000 rounds .NET compiles the good
+  version for the rest of it, while the caller waits. Every loop of a method can bring that about again: the one that draws
+  the ground of a map was compiled nine times. The kept measurements now also say which methods those were, and in the next
+  game they are compiled well the first time, mostly ahead, from the lists of .NET's multi-core JIT. See below.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
@@ -60,6 +64,15 @@ turns the measuring off. `patches/0004` adds one file, `pgokeep.cpp`, and a few 
   (`clrhooks/KeptProfile.cs`), writes a new file when at least `n` methods were measured since the last one; a method
   that no game asked for in ten games is left out.
 
+- `patches/0009` adds a mark for methods with long loops. Good code has small methods built in, and mods change methods
+  while the game starts: code that was made before the change never hears of it. So this begins when the app says that all
+  changes are made (`rimverse_pgo_long_loops(1)`, from our mod by way of `clrhost.c`). Calls are counted as before, and a
+  busy method still gets its final version. `DOTNET_PgoKeepLoops=0` turns it off, `=2` begins at once (for tests).
+  63 mods on a Linux PC, eight starts each, in turns: opening a colony waited 0.12 s
+  instead of 0.48 for methods compiled in the middle of a loop, and drew the whole map the first time in 0.40 s instead of
+  0.50. The start before it takes as long as before. Building in only .NET's own core library until the app says so was
+  tried too: loops that call small methods of the game are slower then, and nothing was won.
+
 ## Building
 
 `build.sh <out folder> arm64 [x64]`; its first lines say what it needs. CI runs it when something in this folder
@@ -73,6 +86,7 @@ in the package's `.nuspec`). If a patch no longer fits, the build stops.
 
 `check/run-on-phone.sh` compares both builds on a phone without the game: per-thread values in many threads, and times
 of the runtime's small jobs. `check.dll <report> <name> keep` with `DOTNET_PgoKeepPath` set is the check for the kept
-measurements: the sum must be the same in every run, and from the second one on fewer methods are compiled.
+measurements: the sum must be the same in every run, and from the second one on fewer methods are compiled. `check.dll <report>
+<name> loops` does the same for methods with long loops: from the second run on the thread that needs one compiles it once.
 
 The runtime is MIT licensed, © .NET Foundation and contributors; so are the patches.
