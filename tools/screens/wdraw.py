@@ -29,6 +29,39 @@ class Draw(Mods):
         """Bytes received by the phone so far."""
         return sum(int(l.split(":")[1].split()[0]) for l in self.sh("cat /proc/net/dev").split("\n") if ":" in l and "lo:" not in l)
 
+    def plus(self, tag):
+        """The + on a card: a spinner while the mod comes, then a tick, also on a card that was away from the screen."""
+        self.stop()
+        self.start(wait=8)
+        self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld", wait=35)
+        self.shot(tag + "-0")
+        self.sh("input tap 410 432")
+        time.sleep(1)
+        self.shot(tag + "-1")
+        for _ in range(6):
+            time.sleep(1)
+            there = [b for t, b in self.nodes() if t in ("Add both", "Allow")]
+            if there:
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", there[-1]))
+                self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+        self.shot(tag + "-2")
+        self.sh("input tap 953 965; sleep 0.6; input swipe 540 1700 540 500 200; sleep 0.2; input swipe 540 1700 540 500 200")
+        self.shot(tag + "-3")
+        for _ in range(60):
+            there = [(t, b) for t, b in self.nodes() if t]
+            ask = [b for t, b in there if t == "Add both"]
+            if ask:
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", ask[-1]))
+                self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+            elif not [t for t, _ in there if t.startswith(("Downloading ", "Adding"))]:
+                break
+            time.sleep(1)
+        self.sh("input swipe 540 700 540 1700 200; sleep 0.5; input swipe 540 700 540 1700 200; sleep 0.5; input swipe 540 700 540 1700 200")
+        time.sleep(3)
+        self.shot(tag + "-4")
+        self.fact("%s: has %s" % (tag, self.installed()))
+        self.crashes(tag)
+
     def one(self, what, wid, tag):
         self.stop()
         self.sh("logcat -c", check=False)
@@ -117,7 +150,7 @@ class Draw(Mods):
             tag = "%s-%d-%s" % (self.a.part, i + 1, what)
             self.fact("== " + step)
             self.app("cd %s/Mods && for d in *; do grep -q -e %s \"$d/.rimdroid_workshop\" 2>/dev/null && rm -r \"$d\"; done; true" % (GAME, arg), check=False)
-            self.one(what, arg, tag)
+            self.plus(tag) if what == "plus" else self.one(what, arg, tag)
 
 
 ap = argparse.ArgumentParser()
