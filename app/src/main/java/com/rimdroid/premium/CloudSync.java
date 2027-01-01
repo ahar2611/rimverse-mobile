@@ -94,7 +94,7 @@ public final class CloudSync {
         return gog || !online(c) ? com.rimdroid.R.string.pd_gog_wait : com.rimdroid.R.string.pd_w_steam_wait;
     }
 
-    private static boolean online(Context c) {
+    public static boolean online(Context c) {
         try {
             android.net.ConnectivityManager cm = c.getSystemService(android.net.ConnectivityManager.class);
             android.net.NetworkCapabilities nc = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());

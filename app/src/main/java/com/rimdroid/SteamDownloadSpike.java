@@ -745,7 +745,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                     // A real DLC is a few hundred MB → minutes; 20 min is a safe ceiling.
                     dd.getCompletion().get(20, java.util.concurrent.TimeUnit.MINUTES);
                     dd.removeListener(this);
-                    got = lastError == null && containsAboutXml(work);
+                    got = lastError == null && containsAboutXml(work) && whole(work);
                 } catch (java.util.concurrent.TimeoutException te) {
                     progress("✗ " + d.name + ": timed out (20 min) — skipping");
                     lastError = te;
@@ -933,7 +933,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                     dd.finishAdding();
                     dd.getCompletion().get(20, TimeUnit.MINUTES);
                     dd.removeListener(this);
-                    got = lastError == null && containsAboutXml(work);
+                    got = lastError == null && containsAboutXml(work) && whole(work);
                 } catch (java.util.concurrent.TimeoutException te) {
                     progress("✗ " + id + ": timed out (20 min) — skipping");
                     lastError = te;
@@ -1057,7 +1057,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 download();
                 if (doneEmitted || downloadCompleted || !running) return;
                 String why = describe(lastError);
-                long pause = tries.failed(why, pieces != before);
+                long pause = lastError instanceof Stuck ? 0 : tries.failed(why, pieces != before);
                 if (pause < 0) {
                     done(FAILED + " after " + downloadAttempts + " attempt(s): " + why);
                     running = false;
@@ -1113,11 +1113,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             finish(zip, "This build is already downloaded: " + zip.getAbsolutePath());
             return;
         }
-        // RESUME-FRIENDLY: we deliberately do NOT wipe the work dir's .DepotDownloader. DepotDownloader
-        // uses that cache + the partial files to skip already-downloaded chunks, so re-tapping
-        // "Download" for the SAME build CONTINUES a half-finished download instead of restarting from
-        // zero (start at home, finish later on another network). The work dir sits in the app's own
-        // storage: no permission, fast writes, and the player never sees a half-downloaded game.
+        // RESUME-FRIENDLY: the partial files stay, so re-tapping "Download" for the SAME build CONTINUES a
+        // half-finished download instead of restarting from zero (start at home, finish later on another
+        // network). Only what the library believes is installed goes, see SteamParts. The work dir sits in the
+        // app's own storage: no permission, fast writes, and the player never sees a half-downloaded game.
         File work = new File(new File(storage.getHomePath(), "game_download"), label);
         if (downloadAttempts == 1 && new File(work, ".DepotDownloader").exists())
             progress("Found partial download — resuming where it stopped…");
@@ -1135,6 +1134,12 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 Log.w(TAG, "expansion lookup failed, downloading the game alone", t);
                 progress("Expansions could not be looked up: " + describe(t));
             }
+        }
+        try {
+            SteamParts.lookAgain(work);
+        } catch (java.io.IOException e) {
+            lastError = e;
+            return;
         }
         try (DepotDownloader dd = new DepotDownloader(steamClient, licenseList, /* debug */ true,
                         /* useLanCache */ false, DL_MAX_DOWNLOADS, DL_MAX_DECOMPRESS)) {
@@ -1163,10 +1168,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             // Blocks until the queue drains (or fails). Not awaitCompletion(): that is a join(), which
             // ignores the interrupt cancel() sends, so a cancelled download never reached close() below
             // and the library's own threads kept downloading (seen 2026-10-15).
-            dd.getCompletion().get();
+            untilDone(dd);
             dd.removeListener(this);
 
             if (lastError == null) {
+                stands.moves();   // nothing comes while we look
+                progress("Checking that every piece is there...");
+                int missing = SteamParts.missing(work, depots, manifests);
+                if (missing > 0) throw new java.io.IOException(work.getUsableSpace() < 20_000_000
+                        ? "No space left on device" : missing + " pieces are missing");
                 downloadCompleted = true;   // no reconnect-retry from here on
                 if (directInstall) handOver(work);
                 else pack(work, zip);
@@ -1174,6 +1184,40 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         } catch (Throwable t) {
             Log.e(TAG, "Download attempt crashed", t);
             lastError = t;
+        }
+    }
+
+    /** An expansion or a mod in a folder of its own: every piece is there. */
+    private boolean whole(File work) throws java.io.IOException {
+        int missing = SteamParts.missing(work);
+        if (missing > 0) lastError = new java.io.IOException(missing + " pieces are missing");
+        return missing == 0;
+    }
+
+    /** An attempt that nothing came of any more. It isn't held against Steam, the next one goes on from there. */
+    private static final class Stuck extends java.io.IOException {
+        Stuck(long ms) { super("nothing came for " + ms / 1000 + " s"); }
+    }
+
+    private volatile long lastSign;               // when the library last did something, for the two below
+    private long stuckAfterMs = 120_000;
+
+    /**
+     * Waits until the library is through. It waits for a piece that it lost for ever (one it couldn't unpack),
+     * so an attempt without any sign of life ends here.
+     */
+    private void untilDone(DepotDownloader dd) throws Exception {
+        lastSign = android.os.SystemClock.elapsedRealtime();
+        while (true) {
+            try {
+                dd.getCompletion().get(5, TimeUnit.SECONDS);
+                return;
+            } catch (java.util.concurrent.TimeoutException e) {
+                long still = android.os.SystemClock.elapsedRealtime() - lastSign;
+                if (still < stuckAfterMs || !com.rimdroid.premium.CloudSync.online(RimDroidApplication.APP)) continue;
+                stuckAfterMs *= 2;   // a silent network isn't cured by asking more often
+                throw new Stuck(still);
+            }
         }
     }
 
@@ -1277,14 +1321,20 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         lastError = error;
         progress("FAILED: " + describe(error));
     }
-    @Override public void onStatusUpdate(@NonNull String message) { progress(message); }
+    @Override public void onStatusUpdate(@NonNull String message) {
+        lastSign = android.os.SystemClock.elapsedRealtime();
+        progress(message);
+    }
     @Override public void onFileCompleted(int depotId, @NonNull String fileName, float depotPercentComplete) {
         stands.moves();
+        lastSign = android.os.SystemClock.elapsedRealtime();
         progress(String.format("depot %d: %.1f%%  (%s)", depotId, depotPercentComplete * 100f, fileName));
     }
     @Override public void onChunkCompleted(int depotId, float depotPercentComplete, long compressedBytes, long uncompressedBytes) {
         stands.moves();
+        lastSign = android.os.SystemClock.elapsedRealtime();
         pieces++;
+        stuckAfterMs = 120_000;
         progress(String.format("depot %d: %.1f%%  (%d MB)", depotId, depotPercentComplete * 100f,
                 uncompressedBytes / (1024 * 1024)));
         if (listener != null) {
