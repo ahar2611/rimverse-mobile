@@ -99,7 +99,10 @@ public final class PlainActivity extends Activity {
             boolean gone = o != null && o.kind != ReportSender.Outcome.Kind.REFUSED;
             if (gone) crash.answered(app);
             runOnUiThread(() -> {
-                if (gone) send.setVisibility(View.GONE);
+                if (gone) {
+                    why.setVisibility(View.GONE);
+                    send.setVisibility(View.GONE);
+                }
                 send.setEnabled(true);
                 send.setAlpha(1);
                 sendNote.setText(!gone ? getString(R.string.pd_c_failed)
