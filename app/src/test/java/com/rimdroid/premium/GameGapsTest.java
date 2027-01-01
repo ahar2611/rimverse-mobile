@@ -53,6 +53,9 @@ public class GameGapsTest {
         put("Data/Core/Languages/English.tar", empty(noise(200_000), 189_000, 200_000));
         put("Data/Core/About/About.xml", noise(500));
         put("Data/Core/nothing.txt", new byte[0]);
+        put("dotnet.log", new byte[300]);   // cut off with the phone's power: not the game's, and a reinstall keeps it
+        put("vk_pipe.log", new byte[2 << 20]);
+        put("rd_pipeline_cache.bin", new byte[32]);
         assertEquals(List.of(), look());
     }
 
@@ -68,7 +71,9 @@ public class GameGapsTest {
     }
 
     /** As the game's own: unpacked and packed files, each followed by empty room. {start and end of each content}. */
-    private byte[] zip(int[][] at, byte[]... contents) throws IOException {
+    private byte[] zip(int[][] at, byte[]... contents) throws IOException { return zip(0, at, contents); }
+
+    private byte[] zip(int extra, int[][] at, byte[]... contents) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(), list = new ByteArrayOutputStream();
         for (int i = 0; i < contents.length; i++) {
             byte[] name = ("f" + i).getBytes(StandardCharsets.US_ASCII);
@@ -76,7 +81,7 @@ public class GameGapsTest {
             crc.update(contents[i]);
             short method = (short) (i % 2 == 0 ? 0 : 93);
             ByteBuffer head = ByteBuffer.allocate(30).order(ByteOrder.LITTLE_ENDIAN);
-            head.putInt(0, 0x04034b50).putShort(8, method).putShort(26, (short) name.length);
+            head.putInt(0, 0x04034b50).putShort(8, method).putShort(26, (short) name.length).putShort(28, (short) extra);
             ByteBuffer row = ByteBuffer.allocate(46).order(ByteOrder.LITTLE_ENDIAN);
             row.putInt(0, 0x02014b50).putShort(10, method).putInt(16, method == 0 ? (int) crc.getValue() : 7)
                     .putInt(20, contents[i].length).putShort(28, (short) name.length).putInt(42, out.size());
@@ -84,6 +89,7 @@ public class GameGapsTest {
             list.write(name);
             out.write(head.array());
             out.write(name);
+            out.write(noise(extra));
             at[i] = new int[]{out.size(), out.size() + contents[i].length};
             out.write(contents[i]);
             out.write(new byte[200_000]);
@@ -108,11 +114,33 @@ public class GameGapsTest {
                 {at[3][1] - 5_000, at[3][1]},               // the end of one, the room after it goes on
                 {at[2][0] - 32, at[2][0] - 2},              // only a file's own header
                 {at[3][1] + 200_000, whole.length},         // the zip's list
+                {at[3][1] + 200_000, at[3][1] + 200_100},   // the beginning of it
         };
         for (int[] g : gaps) {
             put("Assets.zip", empty(whole.clone(), g[0], g[1]));
             assertEquals(Arrays.toString(g), List.of("Assets.zip"), look());
         }
+    }
+
+    @Test public void roomBeforeTheContentAndTwoEmptyStretchesInOneFile() throws IOException {
+        int[][] at = new int[3][];
+        byte[] own = empty(empty(noise(900_000), 90_000, 300_000), 500_000, 700_000);
+        byte[] whole = zip(20, at, own, noise(300_000), own);
+        put("Assets.zip", whole);
+        assertEquals(List.of(), look());
+        put("Assets.zip", empty(whole.clone(), at[2][0] + 320_000, at[2][0] + 420_000));
+        assertEquals(List.of("Assets.zip"), look());
+    }
+
+    @Test public void aZipWhoseListCantBeReadSaysNothing() throws IOException {
+        int[][] at = new int[1][];
+        byte[] zip = zip(at, noise(300_000));
+        byte[] big = zip.clone();
+        Arrays.fill(big, big.length - 10, big.length - 2, (byte) 0xFF);   // over 4 GB: the numbers stand elsewhere
+        put("Assets.zip", big);
+        assertEquals(List.of(), look());
+        put("Assets.zip", Arrays.copyOf(zip, zip.length + 500));   // something else behind it
+        assertEquals(List.of(), look());
     }
 
     @Test public void itStopsWhenTheGameStarts() throws IOException {

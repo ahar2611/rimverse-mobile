@@ -85,10 +85,15 @@ final class GameGaps {
         List<String> out = new ArrayList<>();
         File[] beside = game.listFiles(File::isFile);
         if (beside != null) for (File f : beside) {
-            if (f.getName().equals("Assets.zip") ? g.zipBroken(f) : g.broken(f, PIECE)) out.add(f.getName());
+            if (f.getName().equals("Assets.zip") ? g.zipBroken(f) : needed(f.getName()) && g.broken(f, PIECE)) out.add(f.getName());
         }
         g.folder(new File(game, "Data"), "Data", out);
         return out;
+    }
+
+    /** The game's programs. Logs and notes lie beside them too, and a log cut off with the phone's power can be all zeros. */
+    private static boolean needed(String name) {
+        return name.endsWith(".dll") || name.contains(".so") && !name.endsWith(".log") || name.endsWith(".runtimeconfig.json");
     }
 
     private void folder(File dir, String name, List<String> out) throws IOException {
@@ -164,26 +169,32 @@ final class GameGaps {
                 if (gap == null) continue;
                 at = gap[1] / STEP * STEP;
                 if (gap[1] - gap[0] < LONG) continue;
-                if (files == null) files = files(in, size);
-                if (files == null) return true;   // the zip's own list is gone
+                if (files == null) {
+                    long[] list = {size - 22, size};   // until its end says more
+                    files = files(in, size, list);
+                    if (files == null && Math.min(list[1], gap[1]) - Math.max(list[0], gap[0]) >= 22) return true;   // the zip's own list is gone
+                    if (files == null) continue;   // a kind of list we can't read: no answer is better than a wrong one
+                }
                 for (long[] w : files) {
                     if (w[0] >= gap[0] && w[0] < gap[1]) return true;
                     if (Math.min(w[2], gap[1]) - Math.max(w[1], gap[0]) < 64) continue;   // a file may end with a few zeros
                     ByteBuffer head = ByteBuffer.allocate(30).order(ByteOrder.LITTLE_ENDIAN);
                     fill(in, head, w[0]);
                     long extra = name(head, 28);   // room between the name and the content: none in 1.7.5028
-                    w[1] += extra;
-                    w[2] += extra;
-                    if (Math.min(w[2], gap[1]) - Math.max(w[1], gap[0]) < 64) continue;
-                    if (w[3] < 0 || crc(in, w[1], w[2]) != w[3]) return true;
+                    long from = w[1] + extra, to = w[2] + extra;
+                    if (Math.min(to, gap[1]) - Math.max(from, gap[0]) < 64) continue;
+                    if (w[3] < 0 || crc(in, from, to) != w[3]) return true;
                 }
             }
             return false;
         }
     }
 
-    /** {start, where the name ends, end, checksum or -1 if packed} of every file in the zip, or null if its list can't be read. */
-    private static List<long[]> files(FileChannel in, long size) throws IOException {
+    /**
+     * {start, where the name ends, end, checksum or -1 if packed} of every file in the zip, or null if its list can't
+     * be read. {@code where} gets from where to where that list goes, if its end says so.
+     */
+    private static List<long[]> files(FileChannel in, long size, long[] where) throws IOException {
         int tail = (int) Math.min(size, 22 + 0xFFFF);
         ByteBuffer end = ByteBuffer.allocate(tail).order(ByteOrder.LITTLE_ENDIAN);
         fill(in, end, size - tail);
@@ -191,7 +202,9 @@ final class GameGaps {
         while (e >= 0 && end.getInt(e) != 0x06054b50) e--;
         if (e < 0) return null;
         long listSize = end.getInt(e + 12) & 0xFFFFFFFFL, listAt = end.getInt(e + 16) & 0xFFFFFFFFL;
-        if (listAt + listSize > size || listSize > 64 << 20) return null;
+        if (listAt + listSize > size || listSize > 64 << 20) return null;   // also how a zip over 4 GB says "look elsewhere"
+        where[0] = listAt;
+        where[1] = listAt + listSize;
         ByteBuffer list = ByteBuffer.allocate((int) listSize).order(ByteOrder.LITTLE_ENDIAN);
         fill(in, list, listAt);
         List<long[]> out = new ArrayList<>();
