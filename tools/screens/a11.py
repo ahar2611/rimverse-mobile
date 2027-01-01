@@ -163,7 +163,9 @@ class Eleven(Plain):
         for way, spot in (("up", (460, 2214)), ("wide", None)):
             self.look("l", "en", way, "1.0")
             self.sh("logcat -b all -c", check=False)
-            self.sh("am start -W -n %s/%s --es open WorkshopBrowser --es instance RimWorld" % (PKG, HOME), check=False); time.sleep(14)
+            self.start(wait=8)
+            self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label k --es open WorkshopBrowser --es instance RimWorld" % PKG, check=False); time.sleep(14)
+            self.fact("%s: %s" % (way, self.front()))
             self.picture("k-%s-1" % way)
             there = [b for t, b in self.nodes() if t == "Search mods"]
             self.fact("%s: field %s" % (way, there))
