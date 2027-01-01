@@ -166,13 +166,10 @@ public final class LogExporter {
                 new File(gamePath, ClrActivity.MEMORY_FILE_PREV),
                 new File(gamePath, "vk_bcdiag.log"),     // libvulkan.so's BC-conversion diagnosis (Mali)
                 new File(gamePath, "vk_pipe.log")));     // libvulkan.so's pipeline/draw diagnosis (Mali icons)
-        File[] crashes = new File(userDir, "Crashes").listFiles((d, n) -> n.startsWith("crash-") && n.endsWith(".txt"));
-        if (crashes != null && crashes.length > 0) {
-            File newest = crashes[0];
-            for (File c : crashes) if (c.lastModified() > newest.lastModified()) newest = c;
-            files.add(newest);
-        }
         for (File f : files) if (f.isFile()) text(zos, r, "rw17_" + f.getName(), tail(f, cap), account);
+        File crash = CrashNote.newest(userDir);   // the error stands at its top, the log at its end
+        if (crash != null) text(zos, r, "rw17_" + crash.getName(),
+                (crash.length() > cap ? CrashNote.top(crash) + "\n\n[...]\n\n" : "") + tail(crash, cap), account);
     }
 
     /**
