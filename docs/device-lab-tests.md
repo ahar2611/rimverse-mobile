@@ -95,6 +95,8 @@ through, and the result says so near its top: `CRASHES: start 1 crashed before t
 lower graphics`. One crash a check is looked into, and only in time that the checks after it don't need. The first start is done
 again as if the mods were new (`RIMVERSE_TEST_FRESH=1`). One start that goes through is a hint, not proof.
 
+`RIMVERSE_TEST_CRASH=20` closes the game after 20 seconds unless the graphics are lowered: for trying this on a virtual phone.
+
 Under that line stands the list of starts: `OWN` the check's own, `MORE` from `test-more.txt`, `SAME`, `GRAPHICS` and `MEMORY` after a
 crash, each with how it ended: `OK`, `CRASH` before the colony, `LATE` in it, `NEVER` = no colony in 12 minutes.
 

@@ -109,6 +109,13 @@ public class TestPlanTest {
         assertEquals(120, ALL.get(0).limit(3 * MIN, 720));
     }
 
+    @Test public void aCrashOnPurposeIsCuredByLowerGraphics() {
+        TestPlan.Try t = new TestPlan.Try(60, "RIMVERSE_TEST_CRASH=20");
+        assertEquals(-1, TestRun.crashAt(null));
+        assertEquals(20, TestRun.crashAt(TestPlan.words(TestPlan.Step.read("SAME 0"), t)));
+        assertEquals(-1, TestRun.crashAt(TestPlan.words(TestPlan.Step.read("GRAPHICS 0"), t)));
+    }
+
     @Test public void moreFile() {
         List<TestPlan.Try> m = TestPlan.more(List.of("90 RIMVERSE_TEST_FAR=1  RIMVERSE_X=2", "", " 30 "));
         assertEquals(2, m.size());

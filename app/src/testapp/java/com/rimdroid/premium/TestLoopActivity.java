@@ -337,6 +337,7 @@ public final class TestLoopActivity extends Activity {
         try {
             String all = new String(Files.readAllBytes(TestRun.file(this).toPath()), StandardCharsets.UTF_8);
             if (all.contains(TestRun.GONE)) return "the phone closed the game while another app was open";
+            if (all.contains("\n# no colony")) return "no colony in time, the game was still there";
             return all.contains("\n# done") ? null : "the game went away before the run was over";
         } catch (IOException e) {
             return "the game wrote nothing down";
