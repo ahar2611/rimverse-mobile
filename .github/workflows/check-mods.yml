@@ -17,9 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "small-b7-36", script: smallfont, run: "52431301937", steps: "around;fresh", api: "36" }
-          - { part: "small-b7-34", script: smallfont, run: "52431301937", steps: "around;again", api: "34" }
-          - { part: "small-119-36", script: smallfont, run: "53069886388", steps: "around", api: "36" }
+          - { part: "small-new-36", script: smallfont, run: "53081323963", steps: "fresh;around;again", api: "36" }
+          - { part: "small-new-33", script: smallfont, run: "53081323963", steps: "fresh;again", api: "33" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
