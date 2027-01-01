@@ -194,6 +194,8 @@
     <string name="pd_st_reinstall">Reinstalar</string>
     <string name="pd_st_reinstall_title">Reinstalar o RimWorld?</string>
     <string name="pd_st_reinstall_meta">Coloca o RimWorld %1$s de volta por cima do jogo daqui. Seus jogos salvos e mods ficam. Algumas centenas de MB para baixar, mais com expansões.</string>
+    <string name="pd_gap_title">Faltam partes do RimWorld</string>
+    <string name="pd_gap_meta">Alguns arquivos do jogo daqui têm falhas, então podem faltar sons ou imagens.</string>
     <string name="pd_set_show_fps">Mostrar FPS</string>
     <string name="pd_set_show_fps_meta">Um contador pequeno no canto do jogo</string>
     <string name="pd_st_backups_old">Apagar backups antigos</string>

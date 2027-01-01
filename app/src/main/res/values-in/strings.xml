@@ -765,6 +765,8 @@
     <string name="pd_st_reinstall">Pasang ulang</string>
     <string name="pd_st_reinstall_title">Pasang ulang RimWorld?</string>
     <string name="pd_st_reinstall_meta">Memasang kembali RimWorld %1$s di atas game yang ada di sini. Simpanan dan modmu tetap ada. Unduhan beberapa ratus MB, lebih banyak dengan ekspansi.</string>
+    <string name="pd_gap_title">Ada bagian RimWorld yang hilang</string>
+    <string name="pd_gap_meta">Beberapa file game di sini tidak lengkap, jadi suara atau gambar bisa hilang.</string>
     <string name="pd_set_show_fps">Tampilkan frame rate</string>
     <string name="pd_set_show_fps_meta">Penghitung kecil di sudut game</string>
     <string name="pd_st_backups_old">Hapus cadangan lama</string>

@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Opnieuw installeren</string>
     <string name="pd_st_reinstall_title">RimWorld opnieuw installeren?</string>
     <string name="pd_st_reinstall_meta">Zet RimWorld %1$s terug over het spel dat hier staat. Je opslagen en mods blijven. Een paar honderd MB om te downloaden, meer met uitbreidingen.</string>
+    <string name="pd_gap_title">Delen van RimWorld ontbreken</string>
+    <string name="pd_gap_meta">Sommige bestanden van het spel hier hebben gaten, dus geluiden of afbeeldingen kunnen ontbreken.</string>
     <string name="pd_set_show_fps">Framerate tonen</string>
     <string name="pd_set_show_fps_meta">Een kleine teller in de hoek van het spel</string>
     <string name="pd_st_backups_old">Oude back-ups verwijderen</string>

@@ -760,6 +760,8 @@
     <string name="pd_st_reinstall">重新安裝</string>
     <string name="pd_st_reinstall_title">重新安裝 RimWorld？</string>
     <string name="pd_st_reinstall_meta">在這裡的遊戲上重新裝回 RimWorld %1$s。存檔和模組都會保留。需下載幾百 MB，含擴充包會更大。</string>
+    <string name="pd_gap_title">RimWorld 缺少部分內容</string>
+    <string name="pd_gap_meta">這裡的部分遊戲檔案有缺失，所以可能沒有某些聲音或圖片。</string>
     <string name="pd_set_show_fps">顯示幀率</string>
     <string name="pd_set_show_fps_meta">遊戲角落的小計數器</string>
     <string name="pd_st_backups_old">刪除舊備份</string>

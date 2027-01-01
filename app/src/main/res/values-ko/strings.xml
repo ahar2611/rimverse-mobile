@@ -730,6 +730,8 @@
     <string name="pd_st_reinstall">재설치</string>
     <string name="pd_st_reinstall_title">RimWorld를 재설치할까요?</string>
     <string name="pd_st_reinstall_meta">여기 있는 게임 위에 RimWorld %1$s을(를) 다시 넣어요. 저장 파일과 모드는 그대로예요. 다운로드는 수백 MB, 확장팩이 있으면 더 커요.</string>
+    <string name="pd_gap_title">RimWorld의 일부가 빠져 있어요</string>
+    <string name="pd_gap_meta">여기 있는 게임 파일 일부에 빈 곳이 있어서 소리나 그림이 나오지 않을 수 있어요.</string>
     <string name="pd_set_show_fps">프레임 표시</string>
     <string name="pd_set_show_fps_meta">게임 구석에 작은 카운터</string>
     <string name="pd_st_backups_old">오래된 백업 삭제</string>

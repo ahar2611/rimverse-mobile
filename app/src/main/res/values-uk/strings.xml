@@ -760,6 +760,8 @@
     <string name="pd_st_reinstall">Перевстановити</string>
     <string name="pd_st_reinstall_title">Перевстановити RimWorld?</string>
     <string name="pd_st_reinstall_meta">Ставить RimWorld %1$s поверх гри тут. Твої збереження й моди залишаються. Кілька сотень МБ для завантаження, більше з доповненнями.</string>
+    <string name="pd_gap_title">Бракує частин RimWorld</string>
+    <string name="pd_gap_meta">У деяких файлах гри тут є пропуски, тому можуть зникати звуки чи зображення.</string>
     <string name="pd_set_show_fps">Показувати частоту кадрів</string>
     <string name="pd_set_show_fps_meta">Невеликий лічильник у кутку гри</string>
     <string name="pd_st_backups_old">Видалити старі резервні копії</string>

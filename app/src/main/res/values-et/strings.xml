@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Paigalda uuesti</string>
     <string name="pd_st_reinstall_title">Kas paigaldada RimWorld uuesti?</string>
     <string name="pd_st_reinstall_meta">Paneb RimWorld %1$s siinse mängu peale tagasi. Su salvestused ja modid jäävad. Paarsada MB alla laadida, laiendustega rohkem.</string>
+    <string name="pd_gap_title">Osa RimWorldist on puudu</string>
+    <string name="pd_gap_meta">Mõnes siinse mängu failis on lünki, seetõttu võivad helid või pildid puududa.</string>
     <string name="pd_set_show_fps">Näita kaadrisagedust</string>
     <string name="pd_set_show_fps_meta">Väike loendur mängu nurgas</string>
     <string name="pd_st_backups_old">Kustuta vanad varukoopiad</string>

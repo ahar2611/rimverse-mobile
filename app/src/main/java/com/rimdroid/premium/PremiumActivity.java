@@ -1637,6 +1637,7 @@ public class PremiumActivity extends AppCompatActivity {
                 else if (next == DeviceResults.ASK_WHY_LEFT) onLiveScreen(a -> a.askWhyLeft(gi));
                 else if (AutoPreset.offerDue(app)) onLiveScreen(PremiumActivity::suggestBalanced);
                 else if (PlayedMods.sheetDue(true, DeviceResults.lastSeen())) onLiveScreen(a -> a.askPlayedMods(true));
+                else if (gi != null && GameGaps.due(app, gi, PremiumActivity::homeLeft)) onLiveScreen(a -> a.offerMissingParts(gi));
                 return;
             }
             String autosave = CrashWatch.newestAutosave(gi);
@@ -1861,6 +1862,29 @@ public class PremiumActivity extends AppCompatActivity {
                 })
                 .show();
         DeviceResults.slowTipShown(false);   // shown: not again for this game, even if the sheet is just closed
+    }
+
+    /** Home is gone or the game is on its way: what reads much of the phone's storage stops. */
+    private static boolean homeLeft() {
+        PremiumActivity a = liveScreen();
+        return a == null || a.launching || !a.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+                || GameUpdate.get().running();
+    }
+
+    /** Pieces of the game never came (GameGaps): one tap puts RimWorld back over it. */
+    private void offerMissingParts(GameInstance gi) {
+        com.rimdroid.GameBuilds.Build back = GameUpdate.reinstalls(this, gi);
+        if (back == null || !PAGE_HOME.equals(page) || !quiet() || GameUpdate.get().running()) return;   // still due next time
+        boolean[] taken = { false };
+        new Sheet(this, getString(R.string.pd_gap_title)).icon(R.drawable.ic_pd_s_restore, Sheet.TINT_AMBER)
+                .message(getString(R.string.pd_gap_meta) + " " + getString(R.string.pd_st_reinstall_meta, GameBuildText.name(this, back)))
+                .cancelLabel(getString(R.string.pd_crash_not_now))
+                .confirm(getString(R.string.pd_st_reinstall), false, () -> {
+                    taken[0] = true;   // if it can't start, the question comes again
+                    repairGame();
+                })
+                .onClose(() -> { if (!taken[0]) GameGaps.answered(gi); })
+                .show();
     }
 
     /** The last game on Battery was easy for this phone (AutoPreset.offerDue): one tap goes up to Balanced. */

@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Επανεγκατάσταση</string>
     <string name="pd_st_reinstall_title">Επανεγκατάσταση του RimWorld;</string>
     <string name="pd_st_reinstall_meta">Βάζει ξανά το RimWorld %1$s πάνω από το παιχνίδι που υπάρχει εδώ. Οι αποθηκεύσεις και τα mods σου μένουν. Μερικές εκατοντάδες MB για λήψη, περισσότερα με επεκτάσεις.</string>
+    <string name="pd_gap_title">Λείπουν κομμάτια του RimWorld</string>
+    <string name="pd_gap_meta">Κάποια αρχεία του παιχνιδιού εδώ έχουν κενά, γι\' αυτό μπορεί να λείπουν ήχοι ή εικόνες.</string>
     <string name="pd_set_show_fps">Εμφάνιση ρυθμού καρέ</string>
     <string name="pd_set_show_fps_meta">Ένας μικρός μετρητής στη γωνία του παιχνιδιού</string>
     <string name="pd_st_backups_old">Διαγραφή παλιών αντιγράφων</string>

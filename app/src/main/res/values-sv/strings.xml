@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Installera om</string>
     <string name="pd_st_reinstall_title">Installera om RimWorld?</string>
     <string name="pd_st_reinstall_meta">Lägger tillbaka RimWorld %1$s över spelet här. Dina sparfiler och moddar finns kvar. Några hundra MB att ladda ner, mer med expansioner.</string>
+    <string name="pd_gap_title">Delar av RimWorld saknas</string>
+    <string name="pd_gap_meta">Några av spelets filer här har luckor, så ljud eller bilder kan saknas.</string>
     <string name="pd_set_show_fps">Visa bildfrekvens</string>
     <string name="pd_set_show_fps_meta">En liten räknare i spelets hörn</string>
     <string name="pd_st_backups_old">Radera gamla säkerhetskopior</string>
