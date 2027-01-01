@@ -17,9 +17,9 @@ jobs:
           bash tools/chip-pow/build.sh "$PWD/out" 2>&1 | grep -v Picked
           sha256sum out/*.apk
       - uses: actions/upload-artifact@v4
-        with: { name: pow-app, path: out/pow-app.apk, retention-days: 7 }
+        with: { name: pow2-app, path: out/pow2-app.apk, retention-days: 7 }
       - uses: actions/upload-artifact@v4
-        with: { name: pow-test, path: out/pow-test.apk, retention-days: 7 }
+        with: { name: pow2-test, path: out/pow2-test.apk, retention-days: 7 }
       - name: Emulator
         run: |
           set -euo pipefail
@@ -33,6 +33,6 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd check -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -feature Vulkan > emu.log 2>&1 &
           A="$ANDROID_HOME/platform-tools/adb"
           timeout 600 "$A" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          "$A" install -r out/pow-app.apk; "$A" install -r out/pow-test.apk
+          "$A" install -r out/pow2-app.apk; "$A" install -r out/pow2-test.apk
           timeout 300 "$A" shell am instrument -w -r com.rimverse.powtest/.Run | tee plain.txt
           grep -q "OK (1 test)" plain.txt; grep -q "^powers done" plain.txt
