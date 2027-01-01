@@ -12,7 +12,8 @@ class Guest(NextBeta):
     def turn_to(self, lang, way, font):
         """Like look(), but the app keeps running."""
         self.sh("settings put system font_scale %s" % font); self.turn(way)
-        self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, lang)); time.sleep(5)
+        self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, lang))
+        self.sh("monkey -p %s -c android.intent.category.LAUNCHER 1" % PKG, check=False); time.sleep(5)   # turn() leaves Android's home screen
 
     def begin(self, other):
         self.new_phone()
