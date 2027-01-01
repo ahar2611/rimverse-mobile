@@ -281,7 +281,7 @@ static long long g_hintTold;
 // Paused (2026-12-21): while the game sits paused at the screen's slowest rate, the session asks for power
 // efficiency (Android 15+, APerformanceHint_setPreferPowerEfficiency), so the scheduler keeps it on
 // efficient cores and low clocks instead of boosting for frames nobody needs fast. Looked up at run time:
-// the app's minSdk is 33. Off with the rest of ADPF (RIMVERSE_ADPF=0).
+// the app also runs on older versions. Off with the rest of ADPF (RIMVERSE_ADPF=0).
 static _Atomic int g_hintEfficient;         // what the launcher wants: 1 while paused
 static int g_hintEfficientTold;             // what the session was told (a new session starts at 0)
 typedef int (*PFN_hint_power_eff)(APerformanceHintSession*, bool);
