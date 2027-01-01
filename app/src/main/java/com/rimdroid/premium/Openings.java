@@ -74,8 +74,13 @@ public final class Openings {
     /** Home gives way to the plain page. */
     public static boolean plain() { return plain; }
 
-    /** The player wants to try Home again. If that fails too, the plain page comes back at the next opening. */
-    static void again() { plain = false; }
+    /** The player wants to try Home again. If that fails too, the plain page comes back at the next opening.
+     *  True if this process had started for the plain page. */
+    static boolean again() {
+        boolean was = plain;
+        plain = false;
+        return was;
+    }
 
     /** What the plain page can send: the last of these crashes, or null. Reads files: off the UI thread. */
     static LauncherCrash crash(Context c) { return LauncherCrash.waiting(c, since - 1); }
@@ -106,7 +111,7 @@ public final class Openings {
         try {
             return app.getSystemService(ActivityManager.class).getHistoricalProcessExitReasons(app.getPackageName(), 0, 16).stream()
                     .filter(e -> e.getTimestamp() >= since && app.getPackageName().equals(e.getProcessName())
-                            && e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE)   // not a job's in the background
+                            && e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)   // not under the game, nor in the background
                     .mapToInt(ApplicationExitInfo::getReason).toArray();
         } catch (Throwable t) {
             Log.w(TAG, "cannot read how the app ended: " + t);

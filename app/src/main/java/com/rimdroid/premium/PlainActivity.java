@@ -22,6 +22,7 @@ import android.widget.TextView;
 
 import com.rimdroid.BuildConfig;
 import com.rimdroid.R;
+import com.rimdroid.RimDroidApplication;
 import com.rimdroid.game.GameInstance;
 
 /**
@@ -109,7 +110,7 @@ public final class PlainActivity extends Activity {
     }
 
     private void again() {
-        Openings.again();
+        if (Openings.again()) ((RimDroidApplication) getApplication()).fixOldInstances();   // the start left it out
         startActivity(new Intent(this, PremiumActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         finish();
     }
