@@ -102,6 +102,13 @@ public class TestPlanTest {
         assertEquals(TestPlan.End.NEVER, TestPlan.end("sec,part\n720,load,30\n# no colony\n"));
     }
 
+    @Test public void givesUpBeforeTheLabDoes() {
+        assertEquals(720, ALL.get(0).limit(43 * MIN, 720));
+        assertEquals(170, ALL.get(1).limit(5 * MIN, 720));
+        assertEquals(224, ALL.get(2).limit(7 * MIN, 720));          // 66 s for the world and Build
+        assertEquals(120, ALL.get(0).limit(3 * MIN, 720));
+    }
+
     @Test public void moreFile() {
         List<TestPlan.Try> m = TestPlan.more(List.of("90 RIMVERSE_TEST_FAR=1  RIMVERSE_X=2", "", " 30 "));
         assertEquals(2, m.size());

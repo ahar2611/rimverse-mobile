@@ -39,6 +39,10 @@ final class TestPlan {
         long ms() {
             return START_MS + 1000L * Math.max(0, seconds - 60 + (TestRun.opens(words) ? TestRun.opensFor() : 0) + TestRun.slides(words));
         }
+
+        /** Seconds it may wait for the colony and still be over in time: the lab cuts a longer run off and then nothing of it is sure.
+         *  {@code left}: of the run; 130 s are for the minute of playing, another app over the game and the way back. */
+        int limit(long left, int most) { return (int) Math.max(120, Math.min(most, (left - ms() + START_MS) / 1000 - 130)); }
     }
 
     /** A start that is over, or the next one. */

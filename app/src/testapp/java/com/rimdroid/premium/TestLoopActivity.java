@@ -237,7 +237,7 @@ public final class TestLoopActivity extends Activity {
         Intent i = DotnetEngine.launchIntent(this, gi)
                 .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
                 .putExtra(TestRun.EXTRA_SECONDS, what.seconds)
-                .putExtra(TestRun.EXTRA_LIMIT, LIMIT_SECONDS)
+                .putExtra(TestRun.EXTRA_LIMIT, what.limit(RUN_MS - gone(), LIMIT_SECONDS))
                 .putExtra(TestRun.EXTRA_AWAY, AWAY_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
         if (words != null) i.putExtra(TestRun.EXTRA_ENV, words);
