@@ -17,6 +17,10 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Openings of the app that failed before anything stood on the screen. Such a crash can't be sent like the others:
@@ -56,10 +60,11 @@ public final class Openings {
             since = now;
             write(f, now + "|" + BuildConfig.VERSION_CODE);
         } else {
-            int[] ends = ends(app);
-            plain = failed(ends) >= 2;
-            nativeCrash = ends.length > 0 && ends[0] == ApplicationExitInfo.REASON_CRASH_NATIVE;
-            if (failed(ends) > 0) Log.w(TAG, failed(ends) + " openings in a row ended in a crash");
+            List<int[]> ends = ends(app);
+            int failed = failed(ends);
+            plain = failed >= 2;
+            nativeCrash = !ends.isEmpty() && ends.get(0)[1] == ApplicationExitInfo.REASON_CRASH_NATIVE;
+            if (failed > 0) Log.w(TAG, failed + " openings in a row ended in a crash");
         }
         watch(app, f);
     }
@@ -96,26 +101,26 @@ public final class Openings {
         }
     }
 
-    /** How many of the app's ends, newest first, are crashes of the last openings. */
-    static int failed(int[] ends) {
-        int n = 0;
-        for (int e : ends) {
-            if (e == ApplicationExitInfo.REASON_CRASH || e == ApplicationExitInfo.REASON_CRASH_NATIVE
-                    || e == ApplicationExitInfo.REASON_ANR || e == ApplicationExitInfo.REASON_INITIALIZATION_FAILURE) n++;
+    /** How many processes crashed, of {id, reason}. Android 16 can note one crash twice, a few milliseconds apart. */
+    static int failed(List<int[]> ends) {
+        Set<Integer> crashed = new HashSet<>();
+        for (int[] e : ends) {
+            if (e[1] == ApplicationExitInfo.REASON_CRASH || e[1] == ApplicationExitInfo.REASON_CRASH_NATIVE
+                    || e[1] == ApplicationExitInfo.REASON_ANR || e[1] == ApplicationExitInfo.REASON_INITIALIZATION_FAILURE) crashed.add(e[0]);
         }
-        return n;
+        return crashed.size();
     }
 
-    /** Why the launcher's process ended since then, newest first. */
-    private static int[] ends(Application app) {
+    /** The launcher's processes that ended since then, newest first: {id, reason}. */
+    private static List<int[]> ends(Application app) {
         try {
             return app.getSystemService(ActivityManager.class).getHistoricalProcessExitReasons(app.getPackageName(), 0, 16).stream()
                     .filter(e -> e.getTimestamp() >= since && app.getPackageName().equals(e.getProcessName())
                             && e.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)   // not under the game, nor in the background
-                    .mapToInt(ApplicationExitInfo::getReason).toArray();
+                    .map(e -> new int[]{e.getPid(), e.getReason()}).collect(Collectors.toList());
         } catch (Throwable t) {
             Log.w(TAG, "cannot read how the app ended: " + t);
-            return new int[0];
+            return List.of();
         }
     }
 

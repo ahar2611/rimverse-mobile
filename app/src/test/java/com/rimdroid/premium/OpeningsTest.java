@@ -6,6 +6,8 @@ import android.app.ApplicationExitInfo;
 
 import org.junit.Test;
 
+import java.util.List;
+
 public class OpeningsTest {
     @Test public void theFileCountsOnlyForThisVersion() {
         assertEquals(5000, Openings.since("5000|408", 408, 9000));
@@ -15,10 +17,14 @@ public class OpeningsTest {
     }
 
     @Test public void onlyCrashesAreFailedOpenings() {
-        assertEquals(0, Openings.failed(new int[0]));
-        assertEquals(2, Openings.failed(new int[]{ApplicationExitInfo.REASON_CRASH_NATIVE, ApplicationExitInfo.REASON_USER_REQUESTED,
-                ApplicationExitInfo.REASON_CRASH}));
-        assertEquals(0, Openings.failed(new int[]{ApplicationExitInfo.REASON_LOW_MEMORY, ApplicationExitInfo.REASON_OTHER,
-                ApplicationExitInfo.REASON_PACKAGE_UPDATED}));
+        assertEquals(0, Openings.failed(List.of()));
+        assertEquals(2, Openings.failed(List.of(new int[]{13, ApplicationExitInfo.REASON_CRASH_NATIVE},
+                new int[]{12, ApplicationExitInfo.REASON_USER_REQUESTED}, new int[]{11, ApplicationExitInfo.REASON_CRASH})));
+        assertEquals(0, Openings.failed(List.of(new int[]{13, ApplicationExitInfo.REASON_LOW_MEMORY},
+                new int[]{12, ApplicationExitInfo.REASON_OTHER}, new int[]{11, ApplicationExitInfo.REASON_PACKAGE_UPDATED})));
+    }
+
+    @Test public void oneCrashNotedTwiceIsOne() {
+        assertEquals(1, Openings.failed(List.of(new int[]{5874, ApplicationExitInfo.REASON_CRASH}, new int[]{5874, ApplicationExitInfo.REASON_CRASH})));
     }
 }
