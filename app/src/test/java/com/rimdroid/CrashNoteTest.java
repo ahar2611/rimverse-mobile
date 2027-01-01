@@ -2,6 +2,7 @@ package com.rimdroid;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -46,6 +47,14 @@ public class CrashNoteTest {
     @Test public void anEarlierGamesErrorStaysOut() throws Exception {
         write("Crashes/crash-20261230-120000.txt", NOTE, 900_000_000L);
         assertEquals("", CrashNote.error(user, log));
+    }
+
+    @Test public void theGameJustBeforeKeepsItsError() throws Exception {
+        write("Crashes/crash-20270101-055012.txt", NOTE, 999_940_000L);
+        write("Logs/Player-prev.log", "ended with the error", 999_940_000L);
+        assertEquals("", CrashNote.error(user, log));
+        write("Logs/Player-prev.log", "an older game", 999_900_000L);
+        assertTrue(CrashNote.error(user, log).contains("too many"));
     }
 
     @Test public void noneAtAll() {

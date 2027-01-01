@@ -15,6 +15,8 @@ public final class CrashNote {
     private static final int HEAD = 32 * 1024;
     private static final long SAME_GAME = 120_000;   // the note and the log's last line are written within seconds
 
+    private static final long SAME_MOMENT = 5_000;    // no game gets from its start to an error in less
+
     private CrashNote() {}
 
     /** The newest one in the game's user folder, or null. */
@@ -28,7 +30,10 @@ public final class CrashNote {
     /** The error that closed the game this log is from, "" if it wrote none down. */
     public static String error(File userDir, File log) {
         File f = newest(userDir);
-        return f == null || !log.isFile() || Math.abs(f.lastModified() - log.lastModified()) > SAME_GAME ? "" : top(f);
+        if (f == null || !log.isFile() || Math.abs(f.lastModified() - log.lastModified()) > SAME_GAME) return "";
+        // Started again at once and closed again at once: the note is the game before's then, as old as that one's log.
+        File before = new File(log.getParentFile(), "Player-prev.log");
+        return before.isFile() && !before.equals(log) && f.lastModified() <= before.lastModified() + SAME_MOMENT ? "" : top(f);
     }
 
     /** A note's first part, up to the error's last line. */
