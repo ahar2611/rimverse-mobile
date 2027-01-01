@@ -134,6 +134,7 @@ class Check:
         self.app("find . -mindepth 1 -maxdepth 1 ! -name lib ! -name code_cache -exec rm -rf {} +", check=False)
         if self.app("ls files shared_prefs 2>/dev/null", check=False).strip():
             raise RuntimeError("the app's own files could not be taken out")
+        self.pick()
 
     def stand_in(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -257,7 +258,7 @@ class Check:
         self.wide = way == "wide"
         w, h = self.a.size.split("x")
         self.sh("wm size " + (h + "x" + w if self.wide else w + "x" + h))
-        self.sh("wm user-rotation lock 0")
+        self.sh("wm user-rotation lock 0 || wm set-user-rotation lock 0")   # the second: Android 11's name for it
         self.sh("am start -W -a android.settings.SETTINGS", timeout=60, check=False)
         time.sleep(2)
         im = Image.open(io.BytesIO(self.adb("exec-out", "screencap", "-p", binary=True, timeout=60)))
@@ -321,8 +322,17 @@ class Check:
         self.stop()
         self.sh("settings put system font_scale %s" % font)
         self.turn(way)
-        self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, lang))
+        self.lang = lang
+        self.pick()
         time.sleep(1)
+
+    def pick(self):
+        """The language picked for the app. Before Android 13 the app keeps it itself (game/AppLanguage.java)."""
+        if int(self.sh("getprop ro.build.version.sdk")) >= 33:
+            self.sh("cmd locale set-app-locales %s --locales %s" % (PKG, self.lang))
+            return
+        self.app("mkdir -p shared_prefs; cat > shared_prefs/app-language.xml",
+                 stdin=("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"pd_app_language\">%s</string>\n</map>\n" % self.lang).encode())
 
     # ---- the walk ----
 
