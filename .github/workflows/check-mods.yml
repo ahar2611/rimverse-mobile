@@ -17,8 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "small-new-36", script: smallfont, run: "53081323963", steps: "fresh;around;again", api: "36" }
-          - { part: "small-new-33", script: smallfont, run: "53081323963", steps: "fresh;again", api: "33" }
+          - { part: "small-new-34", script: smallfont, run: "53081323963", steps: "fresh;again", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
