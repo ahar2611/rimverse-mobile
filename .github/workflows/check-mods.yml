@@ -17,9 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "final-new-30", script: release8, run: "53115637496", steps: "new", api: "30" }
-          - { part: "final-new-31", script: release8, run: "53115637496", steps: "new", api: "31" }
-          - { part: "final-up-36", script: release8, run: "53115637496", old: "0.4.0-beta.7", steps: "update;small", api: "36" }
+          - { part: "wd-old", script: wdraw, run: "53115637496", steps: "list:1201382956,scroll:2842502659,page:2842502659", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
