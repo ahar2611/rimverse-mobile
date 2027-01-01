@@ -17,7 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "small-new-34", script: smallfont, run: "53081323963", steps: "fresh;again", api: "34" }
+          - { part: "up-b7-36", script: release8, run: "53086809458", old: "0.4.0-beta.7", steps: "update;small;new", api: "36" }
+          - { part: "up-b7-34", script: release8, run: "53086809458", old: "0.4.0-beta.7", steps: "update;small;new", api: "34" }
+          - { part: "up-b6-35", script: release8, run: "53086809458", old: "0.4.0-beta.6", steps: "update", api: "35" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -48,6 +50,8 @@ jobs:
             mv "$RUNNER_TEMP/$2"/*.apk "$RUNNER_TEMP/$2.apk"
           }
           get "$RUN" launcher
+          if [ -n "${{ matrix.old }}" ]; then curl -sSfL -o "$RUNNER_TEMP/launcher2.apk" "https://github.com/$REPO/releases/download/v${{ matrix.old }}/Rimverse-Mobile-${{ matrix.old }}.apk"; fi
+          sha256sum "$RUNNER_TEMP"/*.apk
           if [ -n "${{ matrix.run2 }}" ]; then get "${{ matrix.run2 }}" launcher2; fi
       - name: Two versions, one key
         if: matrix.script == 'selfup'
@@ -83,7 +87,7 @@ jobs:
         timeout-minutes: 46
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout -k 10 2640 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" ${{ matrix.run2 && '--apk2 "$RUNNER_TEMP/launcher2.apk"' || '' }} < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
+          timeout -k 10 2640 python3 -u tools/screens/${{ matrix.script }}.py --apk "$RUNNER_TEMP/launcher.apk" --out out --part ${{ matrix.part }} --steps "${{ matrix.steps }}" ${{ (matrix.run2 || matrix.old) && '--apk2 "$RUNNER_TEMP/launcher2.apk"' || '' }} < /dev/null; sudo cp /tmp/dns.log out/dns-${{ matrix.part }}.txt; sudo chmod 644 out/dns-*.txt; cat out/facts-*.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
