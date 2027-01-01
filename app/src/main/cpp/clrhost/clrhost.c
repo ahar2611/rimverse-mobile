@@ -399,6 +399,12 @@ __attribute__((visibility("default"))) int rd_clr_save_pending(void) {
 static int (*g_keep_profile)(int);
 __attribute__((visibility("default"))) int rd_clr_keep_profile(int at_least) { return g_keep_profile ? g_keep_profile(at_least) : -1; }
 
+// 1 once all mods have changed the game's code (our mod says when): from then on .NET compiles a method that it had to
+// compile again in the middle of a long loop in an earlier game at full speed right away. That code has small methods built
+// in, so a change that comes later would not be seen in there. -1 when this .NET can't (tools/dotnet-runtime, patch 9).
+static int (*g_long_loops)(int);
+__attribute__((visibility("default"))) int rd_clr_long_loops(int now) { return g_long_loops ? g_long_loops(now) : -1; }
+
 // 1 while the phone runs short of memory: .NET hands back what its next collections empty instead of keeping it a while
 // (HeapTidy.cs, only our own build of it can). -1 when it can't.
 static void (*g_hand_back)(int);
@@ -848,6 +854,7 @@ Java_com_rimdroid_ClrActivity_runClr(JNIEnv* env, jclass clazz, jstring jCoreclr
     if (!init || !exec) could_not_start("coreclr_initialize / coreclr_execute_assembly not exported");
     if (set_writer) set_writer(error_writer);
     g_keep_profile = (int (*)(int))dlsym(lib, "rimverse_pgo_keep");
+    g_long_loops = (int (*)(int))dlsym(lib, "rimverse_pgo_long_loops");
     rd_watch_set_names((rd_watch_library_fn)dlsym(lib, "rimverse_code_library"));
 
     void* host = NULL;

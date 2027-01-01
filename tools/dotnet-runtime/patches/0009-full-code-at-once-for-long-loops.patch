@@ -1,0 +1,244 @@
+diff --git a/src/coreclr/dlls/mscoree/mscorwks_unixexports.src b/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
+--- a/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
++++ b/src/coreclr/dlls/mscoree/mscorwks_unixexports.src
+@@ -11,6 +11,7 @@
+ DllMain
+ GetCLRRuntimeHost
+ rimverse_pgo_keep
++rimverse_pgo_long_loops
+ ; DAC table export
+ g_dacTable
+ rimverse_code_library
+diff --git a/src/coreclr/inc/clrconfigvalues.h b/src/coreclr/inc/clrconfigvalues.h
+--- a/src/coreclr/inc/clrconfigvalues.h
++++ b/src/coreclr/inc/clrconfigvalues.h
+@@ -517,6 +517,7 @@
+ RETAIL_CONFIG_STRING_INFO(INTERNAL_PGODataPath, W("PGODataPath"), "Read/Write PGO data from/to the indicated file.")
+ RETAIL_CONFIG_DWORD_INFO(INTERNAL_ReadPGOData, W("ReadPGOData"), 0, "Read PGO data")
+ RETAIL_CONFIG_STRING_INFO(EXTERNAL_PgoKeepPath, W("PgoKeepPath"), "A file that keeps the measurements of dynamic PGO for the next run, see pgokeep.h")
++RETAIL_CONFIG_DWORD_INFO(EXTERNAL_PgoKeepLoops, W("PgoKeepLoops"), 1, "Methods that switched to optimized code in the middle of a loop start with optimized code in the next run")
+ RETAIL_CONFIG_DWORD_INFO(INTERNAL_WritePGOData, W("WritePGOData"), 0, "Write PGO data")
+ RETAIL_CONFIG_DWORD_INFO(EXTERNAL_TieredPGO, W("TieredPGO"), 1, "Instrument Tier0 code and make counts available to Tier1")
+ 
+diff --git a/src/coreclr/vm/jithelpers.cpp b/src/coreclr/vm/jithelpers.cpp
+--- a/src/coreclr/vm/jithelpers.cpp
++++ b/src/coreclr/vm/jithelpers.cpp
+@@ -49,6 +49,7 @@
+ 
+ #include "runtimehandles.h"
+ #include "castcache.h"
++#include "pgokeep.h"
+ #include "onstackreplacement.h"
+ #include "pgo.h"
+ #include "pgo_formatprocessing.h"
+@@ -1516,6 +1517,9 @@
+             {
+                 *pIsNewMethod = true;
+                 ppInfo->m_osrMethodCode = osrMethodCode;
++#ifdef FEATURE_PGO
++                if (PgoKeep::IsEnabled()) PgoKeep::NoteLongLoop(pMD);
++#endif
+             }
+         }
+ 
+diff --git a/src/coreclr/vm/pgokeep.cpp b/src/coreclr/vm/pgokeep.cpp
+--- a/src/coreclr/vm/pgokeep.cpp
++++ b/src/coreclr/vm/pgokeep.cpp
+@@ -33,6 +33,8 @@
+ #include "typehashingalgorithms.h"
+ 
+ char* PgoKeep::s_path = NULL;
++int PgoKeep::s_loops = PgoKeep::LoopsOff;
++Volatile<bool> PgoKeep::s_loopsNow(false);
+ 
+ namespace
+ {
+@@ -47,7 +49,7 @@
+     const uint32_t ArgumentsMax = 32;
+     const uint8_t  AgeMax = 10;                  // a method not asked for in this many saves is left out
+ 
+-    enum MethodFlags : uint8_t { Generic = 1, Ready = 2 };
++    enum MethodFlags : uint8_t { Generic = 1, Ready = 2, LongLoop = 4 };
+     enum TypeKind : uint8_t { Definition = 1, Instance, Vector, Array, Method };
+ 
+     // How a histogram names a type: these two, or the place in the list of types + HandleFirst.
+@@ -172,6 +174,7 @@
+         uint32_t counted;
+         uint8_t  flags, age;
+         Volatile<uint8_t> asked;                 // the JIT or the tiering wanted it in this run
++        Volatile<uint8_t> looped;                // had a long loop in this run
+     };
+ 
+     uint8_t*           s_file = NULL;            // the whole file
+@@ -188,6 +191,21 @@
+     Volatile<SIZE_T>   s_assembliesSeen(0);
+     Volatile<LONG>     s_saving(0);
+     COUNT_T            s_added = 0;              // of this run's methods in the last file it wrote
++    const LONG         LongLoopsMax = 2048;
++    Volatile<TADDR>    s_longLoops[LongLoopsMax]; // this run's methods with a long loop, only to compare with
++    Volatile<LONG>     s_longLoopCount(0);
++
++    bool HasLongLoopNow(MethodDesc* pMD)
++    {
++        LIMITED_METHOD_CONTRACT;
++
++        LONG count = min(s_longLoopCount.Load(), LongLoopsMax);
++        for (LONG i = 0; i < count; i++)
++        {
++            if (s_longLoops[i] == dac_cast<TADDR>(pMD)) return true;
++        }
++        return false;
++    }
+ 
+     uint32_t Checksum(const uint8_t* data, uint32_t size)
+     {
+@@ -416,6 +434,7 @@
+             m->size = methods.Number();
+             m->data = (uint32_t)(methods.At() - s_methodBytes);
+             m->asked = 0;
++            m->looped = 0;
+             methods.Bytes(m->size);
+             if (!methods.Good() || m->module >= header.modules) return false;
+             uint32_t at = TableHash(m->module, m->row, m->hash) & s_tableMask;
+@@ -728,6 +747,8 @@
+             fclose(file);
+         }
+         s_path = copy;
++        s_loops = CLRConfig::GetConfigValue(CLRConfig::EXTERNAL_PgoKeepLoops);
++        s_loopsNow = s_loops == LoopsFromTheStart;
+     }
+     EX_CATCH
+     {
+@@ -746,6 +767,29 @@
+     return true;
+ }
+ 
++void PgoKeep::NoteLongLoop(MethodDesc* pMD)
++{
++    STANDARD_VM_CONTRACT;
++
++    if (s_loops == LoopsOff || pMD->IsDynamicMethod() || HasLongLoopNow(pMD)) return;
++    KeptMethod* m = FindMethod(pMD);
++    if (m != NULL) m->looped = 1;
++    if (s_longLoopCount >= LongLoopsMax) return;
++    LONG at = InterlockedIncrement(&s_longLoopCount) - 1;
++    if (at < LongLoopsMax) s_longLoops[at] = dac_cast<TADDR>(pMD);
++}
++
++bool PgoKeep::HadLongLoop(MethodDesc* pMD)
++{
++    STANDARD_VM_CONTRACT;
++
++    if (!s_loopsNow) return false;
++    KeptMethod* m = FindMethod(pMD);
++    if (m == NULL || (m->flags & LongLoop) == 0) return false;
++    m->asked = 1;
++    return true;
++}
++
+ // What this run has counted in the method so far.
+ uint32_t PgoKeep::CountedNow(MethodDesc* pMD)
+ {
+@@ -859,6 +903,11 @@
+             KeptMethod* m = FindMethod(pMD);
+             if ((m == NULL || (m->flags & Ready) == 0) && IsReady(pMD)) ready++;
+         }
++        // That a kept one has a long loop is news too.
++        for (uint32_t i = 0; i < s_methodCount; i++)
++        {
++            if (s_methods[i].looped && (s_methods[i].flags & LongLoop) == 0) ready++;
++        }
+ 
+         result = 0;
+         if (ready > s_added && (int)(ready - s_added) >= minimumNew)
+@@ -875,10 +924,11 @@
+                 KeptMethod* m = FindMethod(pMD);
+                 if (m != NULL && (m->flags & Ready) != 0) continue;
+                 uint8_t flags = IsReady(pMD) ? Ready : 0;
++                if (HasLongLoopNow(pMD) || (m != NULL && (m->flags & LongLoop) != 0)) flags |= LongLoop;
+                 uint32_t module = lists.ModuleAt(pMD->GetModule()), counted = 0;
+                 one.Clear();
+                 if (module == 0 || !WriteMethod(header, lists, one, &counted)) continue;
+-                if (flags == 0 && counted <= (m == NULL ? 0 : m->counted)) continue;
++                if ((flags & Ready) == 0 && counted <= (m == NULL ? 0 : m->counted)) continue;
+                 if (m != NULL) replaced[m - s_methods] = true;
+                 if (pMD->HasClassOrMethodInstantiation()) flags |= Generic;
+                 WriteKey(methods, module - 1, RidFromToken(pMD->GetMemberDef()), flags, (flags & Generic) != 0 ? (uint32_t)pMD->GetStableHash() : 0, 0, counted, one.Size());
+@@ -890,7 +940,7 @@
+                 KeptMethod* m = &s_methods[i];
+                 uint8_t age = m->asked ? 0 : m->age + 1;
+                 if (replaced[i] || age > AgeMax) continue;
+-                WriteKey(methods, m->module, m->row, m->flags, m->hash, age, m->counted, m->size);
++                WriteKey(methods, m->module, m->row, m->looped ? m->flags | LongLoop : m->flags, m->hash, age, m->counted, m->size);
+                 methods.Bytes(s_methodBytes + m->data, m->size);
+                 count++;
+             }
+@@ -914,4 +964,10 @@
+     return PgoKeep::Save(minimumNew);
+ }
+ 
++// For the app too: from now on (1) or not any more (0), see PgoKeep::HadLongLoop. -1 when it is turned off.
++extern "C" DLLEXPORT int rimverse_pgo_long_loops(int now)
++{
++    return PgoKeep::SetLongLoops(now != 0) ? now != 0 : -1;
++}
++
+ #endif // FEATURE_PGO
+diff --git a/src/coreclr/vm/pgokeep.h b/src/coreclr/vm/pgokeep.h
+--- a/src/coreclr/vm/pgokeep.h
++++ b/src/coreclr/vm/pgokeep.h
+@@ -29,6 +29,19 @@
+     // Whether an earlier run has measured this method well enough to skip the instrumented version.
+     static bool Has(MethodDesc* pMD);
+ 
++    // A loop of this method ran for so long that the method was optimized in the middle of it (OSR), while its caller waited.
++    // Each loop of a method can bring that about again: a method with nine of them was compiled nine times.
++    static void NoteLongLoop(MethodDesc* pMD);
++
++    // Whether that happened in an earlier run. Such a method is optimized the first time it is compiled, which is ahead of
++    // its first call when it is on a list of multi-core JIT. Its calls are counted as usual.
++    //
++    // Optimized code has small methods built in. Whoever changes methods while the program runs (Harmony) should have done so
++    // before, or that code never hears of it; quick code has nothing built in. So this begins when the app says so
++    // (rimverse_pgo_long_loops), or at once with DOTNET_PgoKeepLoops=2. 0 turns it off.
++    static bool HadLongLoop(MethodDesc* pMD);
++    static bool SetLongLoops(bool now) { LIMITED_METHOD_CONTRACT; if (s_path == NULL || s_loops == LoopsOff) return false; s_loopsNow = now; return true; }
++
+     // The measurements in the shape the JIT wants them. The caller frees *pAllocatedData.
+     static HRESULT Get(MethodDesc* pMD, BYTE** pAllocatedData, ICorJitInfo::PgoInstrumentationSchema** ppSchema,
+                        UINT32* pCountSchemaItems, BYTE** pInstrumentationData, ICorJitInfo::PgoSource* pPgoSource);
+@@ -42,6 +55,9 @@
+     static uint32_t CountedNow(MethodDesc* pMD);
+ 
+     static char* s_path;
++    enum : int { LoopsOff = 0, LoopsWhenTold = 1, LoopsFromTheStart = 2 };
++    static int s_loops;
++    static Volatile<bool> s_loopsNow;
+ };
+ 
+ #endif // FEATURE_PGO
+diff --git a/src/coreclr/vm/tieredcompilation.cpp b/src/coreclr/vm/tieredcompilation.cpp
+--- a/src/coreclr/vm/tieredcompilation.cpp
++++ b/src/coreclr/vm/tieredcompilation.cpp
+@@ -938,7 +938,7 @@
+     {
+         NativeCodeVersion::OptimizationTier tier = nativeCodeVersion.GetOptimizationTier();
+         if ((tier == NativeCodeVersion::OptimizationTier0Instrumented || tier == NativeCodeVersion::OptimizationTier1Instrumented) &&
+-            PgoKeep::Has(nativeCodeVersion.GetMethodDesc()))
++            (PgoKeep::Has(nativeCodeVersion.GetMethodDesc()) || PgoKeep::HadLongLoop(nativeCodeVersion.GetMethodDesc())))
+         {
+             CodeVersionManager::LockHolder codeVersioningLockHolder;
+             nativeCodeVersion.SetOptimizationTier(NativeCodeVersion::OptimizationTier1);
+@@ -1103,6 +1103,12 @@
+             }
+ 
+             _ASSERTE(!nativeCodeVersion.IsFinalTier());
++#ifdef FEATURE_PGO
++            if (PgoKeep::IsEnabled() && PgoKeep::HadLongLoop(methodDesc))
++            {
++                return flags; // optimized at once; the version stays tier 0, so its calls are still counted
++            }
++#endif
+             flags.Set(CORJIT_FLAGS::CORJIT_FLAG_TIER0);
+ #ifdef FEATURE_PGO
+             if (PgoKeep::IsEnabled() && PgoKeep::Has(methodDesc))
