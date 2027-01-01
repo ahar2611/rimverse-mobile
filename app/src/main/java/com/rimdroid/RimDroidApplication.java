@@ -12,6 +12,12 @@ public class RimDroidApplication extends Application {
     public static Application APP;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        android.content.res.Configuration language = com.rimdroid.game.AppLanguage.over(base);   // below Android 13 only
+        super.attachBaseContext(language == null ? base : base.createConfigurationContext(language));
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         APP = this;
@@ -22,6 +28,7 @@ public class RimDroidApplication extends Application {
         AppStorage.init(this);
         com.rimdroid.premium.TextFitAudit.install(this);   // test builds only: the language tour's text check
         LauncherPreferences.init(this);
+        if (mainProcess) com.rimdroid.game.AppLanguage.start(this);
         com.rimdroid.premium.Openings.calm();
         if (mainProcess && !com.rimdroid.premium.Openings.plain()) fixOldInstances();
         // Apply the user's theme choice (System / Light / Dark) before any activity is shown.
