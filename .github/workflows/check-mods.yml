@@ -44,7 +44,7 @@ jobs:
           get() {
             for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$1" --jq .status)" = completed ] && break; sleep 10; done
             # The debug APK where there is only that, else the release one.
-            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[-1].id')
+            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[${{ matrix.script == 'release8' && '0' || '-1' }}].id')
             gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/$2.zip"
             mkdir -p "$RUNNER_TEMP/$2" && unzip -q "$RUNNER_TEMP/$2.zip" -d "$RUNNER_TEMP/$2"
             mv "$RUNNER_TEMP/$2"/*.apk "$RUNNER_TEMP/$2.apk"
