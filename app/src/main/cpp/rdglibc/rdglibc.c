@@ -7,14 +7,17 @@
 // (wrappedlibmonobdwgc.c).
 //
 // mkstemp also hands MonoMod the Android build of its exception helper (librdexhelper.so, see
-// exhelper.c): MonoMod writes its glibc build to a mkstemp file and loads it from there.
+// exhelper.c): MonoMod writes its glibc build to a mkstemp file and loads it from there. close
+// leaves out a second close of that file.
 #include <android/log.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <limits.h>
+#include <pthread.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -27,10 +30,16 @@ API int* glibc_errno_location(void) __asm__("__errno_location");
 API long glibc_sysconf(int name) __asm__("sysconf");
 API void* glibc_mmap(void* addr, size_t length, int prot, int flags, int fd, int offset) __asm__("mmap");
 API int glibc_mkstemp(char* path_template) __asm__("mkstemp");
+API int glibc_close(int fd) __asm__("close");
 
 static long (*real_sysconf)(int);
 static void* (*real_mmap)(void*, size_t, int, int, int, off_t);
 static int (*real_mkstemp)(char*);
+static int (*real_close)(int);
+
+// The helper files MonoMod was given and hasn't closed through us yet, see glibc_close.
+static struct { int given, fd; dev_t dev; ino_t ino; } helper_files[4];
+static pthread_mutex_t helper_files_lock = PTHREAD_MUTEX_INITIALIZER;
 
 __attribute__((constructor)) static void init(void) {
     void* libc = dlopen("libc.so", RTLD_NOW | RTLD_NOLOAD);
@@ -38,10 +47,29 @@ __attribute__((constructor)) static void init(void) {
         real_sysconf = (long (*)(int))dlsym(libc, "sysconf");
         real_mmap = (void* (*)(void*, size_t, int, int, int, off_t))dlsym(libc, "mmap");
         real_mkstemp = (int (*)(char*))dlsym(libc, "mkstemp");
+        real_close = (int (*)(int))dlsym(libc, "close");
     }
-    int ok = real_sysconf && real_mmap && real_mkstemp;
+    int ok = real_sysconf && real_mmap && real_mkstemp && real_close;
     __android_log_print(ok ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, TAG,
                         "glibc ABI for libc P/Invokes: %s", ok ? "ready" : "bionic libc not found");
+}
+
+static void remember_helper_file(int fd) {
+    struct stat file;
+    if (fstat(fd, &file) != 0) return;
+    pthread_mutex_lock(&helper_files_lock);
+    int at = -1;
+    for (int i = 0; i < 4; i++) {
+        if (helper_files[i].given && helper_files[i].fd == fd) { at = i; break; }
+        if (!helper_files[i].given && at < 0) at = i;
+    }
+    if (at >= 0) {
+        helper_files[at].given = 1;
+        helper_files[at].fd = fd;
+        helper_files[at].dev = file.st_dev;
+        helper_files[at].ino = file.st_ino;
+    }
+    pthread_mutex_unlock(&helper_files_lock);
 }
 
 // MonoMod.Core drops its native exception helper (built for glibc, unloadable here) into a
@@ -57,6 +85,7 @@ int glibc_mkstemp(char* path_template) {
     const char* base = strrchr(path_template, '/');
     base = base ? base + 1 : path_template;
     if (fd < 0 || strncmp(base, "mm-exhelper", 11) != 0) return fd;
+    remember_helper_file(fd);
     Dl_info self;
     char helper[PATH_MAX];
     if (!dladdr((void*)glibc_mkstemp, &self) || !self.dli_fname) {
@@ -73,6 +102,36 @@ int glibc_mkstemp(char* path_template) {
     }
     __android_log_print(ANDROID_LOG_INFO, TAG, "MonoMod's exception helper: %s -> %s", path_template, helper);
     return fd;
+}
+
+// Harmony 2.4's MonoMod closes its helper file twice: its FileStream does, then MonoMod itself
+// (Prepatcher brings such a Harmony; Harmony 3 has it right). Between the two another thread can
+// get the same number for a file of its own, in a start mostly the graphics driver: that one was
+// closed then, and Android ends the game for it ("fdsan: attempted to close file descriptor").
+// So the second close is left out: the number no longer stands for the helper file.
+int glibc_close(int fd) {
+    if (!real_close) {
+        errno = ENOSYS;
+        return -1;
+    }
+    int given = 0;
+    dev_t dev = 0;
+    ino_t ino = 0;
+    pthread_mutex_lock(&helper_files_lock);
+    for (int i = 0; i < 4 && !given; i++) {
+        if (!helper_files[i].given || helper_files[i].fd != fd) continue;
+        given = 1;
+        dev = helper_files[i].dev;
+        ino = helper_files[i].ino;
+        helper_files[i].given = 0;
+    }
+    pthread_mutex_unlock(&helper_files_lock);
+    struct stat now;
+    if (given && (fstat(fd, &now) != 0 || now.st_dev != dev || now.st_ino != ino)) {
+        __android_log_print(ANDROID_LOG_INFO, TAG, "MonoMod's exception helper: file %d is closed already, second close left out", fd);
+        return 0;
+    }
+    return real_close(fd);
 }
 
 int* glibc_errno_location(void) {
