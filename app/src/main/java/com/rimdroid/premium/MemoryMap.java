@@ -27,6 +27,7 @@ public final class MemoryMap {
     static String line(BufferedReader r) throws IOException {
         Map<String, long[]> sums = new HashMap<>();
         long[] now = null;
+        long big = 0;   // in pages of 2 MB (AnonHugePages), only where .NET asked for them: DOTNET_BigPages
         for (String l; (l = r.readLine()) != null; ) {
             if (l.isEmpty()) continue;
             char c = l.charAt(0);
@@ -36,6 +37,7 @@ public final class MemoryMap {
             } else if (now != null) {
                 if (l.startsWith("Pss:")) now[0] += kb(l);
                 else if (l.startsWith("SwapPss:")) now[1] += kb(l);
+                else if (l.startsWith("AnonHugePages:")) big += kb(l);
             }
         }
         List<Map.Entry<String, long[]>> all = new ArrayList<>(sums.entrySet());
@@ -47,7 +49,9 @@ public final class MemoryMap {
             in += v[0]; out += v[1];
             if (v[0] + v[1] >= 1024) s.append(String.format(Locale.US, " %s %d+%d,", e.getKey(), v[0] >> 10, v[1] >> 10));
         }
-        return s.append(String.format(Locale.US, " all %d+%d MB (in memory + in swap)", in >> 10, out >> 10)).toString();
+        s.append(String.format(Locale.US, " all %d+%d MB (in memory + in swap)", in >> 10, out >> 10));
+        if (big > 0) s.append(String.format(Locale.US, ", %d MB of it in big pages", big >> 10));
+        return s.toString();
     }
 
     /** Whose memory a piece is, by the name Android gives it. .NET doesn't name its own: "unnamed", its compiled code "unnamed code". */
