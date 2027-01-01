@@ -3,10 +3,12 @@
 --steps:  list:<workshop id>   its page, Add, back to the list: pictures until the download is over
           page:<workshop id>   Add and stay on its page
           scroll:<workshop id> like list, and the list moves meanwhile"""
-import io, os
+import io, json, os
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "mods.py"), encoding="utf-8").read().split("\nap = argparse")[0], "mods.py", "exec"))
+
+VOTES = "1561769193,730936602,1446523594,1508850027,2800857642,1508341791,3526354009,3416243474,3486264784,3513846773,3520130671,3609897594,3685058533,3506573327,2877392159,3769804600,2854310627,3396308787,1678847247,1662119905,1516158345,2006605356,1504723424,2202185773,798158924,2773943594,836308268,1718190143,1814383360,3014915404,2478833213,2038874626,3526273433,1874644848,818773962,839005762,867467808,761421485,735106432,1235181370,2023507013,826366050,1541721856,1635901197"
 
 
 def empty(im):
@@ -99,6 +101,9 @@ class Draw(Mods):
         self.look("m", "en", "up", "1.0")
         self.stand_in()
         self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False)
+        # Players' votes, as a phone has them: with them the row at the top is full.
+        votes = {"fetchedAt": int(self.sh("date +%s")) * 1000, "mods": {i: {"tag": "works"} for i in VOTES.split(",")}}
+        self.app("cat > files/phone-votes.json", stdin=json.dumps(votes).encode())
         self.sh("settings put global captive_portal_mode 0", check=False)
         self.start(wait=8)
         for _ in range(10):
