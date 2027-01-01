@@ -85,6 +85,34 @@ class Eleven(Plain):
         if "Settings" not in self.texts():
             self.problem("lang", "not the phone's language at the end")
 
+    def sync(self):
+        """A language picked in the game while the launcher waits behind it: Home is in it when the player comes back."""
+        cfg = "files/instances/RimWorld/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config"
+        self.new_phone()
+        self.look("l", "en", "up", "1.0")
+        self.stand_in()
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False, pd_low_memory_try=True, pd_play_time_told=True)
+        self.app("mkdir -p '%s'" % cfg)
+        def game(folder):
+            self.app("echo '<PrefsData><langFolderName>%s</langFolderName></PrefsData>' > '%s/Prefs.xml'" % (folder, cfg))
+        game("English")
+        self.app("echo 'game=English' > '%s/rimverse-language.properties'; echo 'launcher=sys:en-US' >> '%s/rimverse-language.properties'" % (cfg, cfg))
+        self.start(wait=9); self.picture("s1-home"); self.fact("home: %s" % self.texts()[:12])
+        for folder, word in (("French", "Jouer"), ("German", "Spielen"), ("Japanese", "プレイ")):
+            self.sh("logcat -b all -c", check=False)
+            pid = self.sh("pidof " + PKG, check=False).strip()
+            self.sh("input keyevent KEYCODE_HOME"); time.sleep(3)
+            game(folder)
+            self.fact("Prefs.xml: %s" % self.app("cat '%s/Prefs.xml'" % cfg, check=False).strip()[-200:])
+            self.start(wait=9); self.picture("s2-%s" % folder)
+            got = self.texts()
+            self.fact("%s: process %s -> %s, kept %s, %s" % (folder, pid, self.sh("pidof " + PKG, check=False).strip(), self.kept(), got[:14]))
+            self.fact("   state: %s" % self.app("cat '%s/rimverse-language.properties'" % cfg, check=False).replace("\n", " | ")[-200:])
+            log = self.sh("logcat -d", check=False)
+            self.fact("   said: %s" % [l[-200:] for l in log.split("\n") if "GameLanguage" in l or "CalledFromWrongThread" in l or "FATAL" in l][:6])
+            if word not in got:
+                self.problem("sync", "%s picked in the game, Home doesn't say %s" % (folder, word))
+
     def taps(self):
         """Is a tap on Home ever lost? Every button of the bar once, then the app is opened again, three rounds."""
         self.new_phone()
