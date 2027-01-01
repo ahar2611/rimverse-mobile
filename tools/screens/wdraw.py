@@ -48,13 +48,24 @@ class Draw(Mods):
         self.sh("dumpsys gfxinfo %s reset > /dev/null" % PKG, check=False)
         m0, g0, t0 = self.main_ms(), self.got(), time.time()
         self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
-        time.sleep(0.7)
-        if [t for t, _ in self.nodes() if t.startswith("This adds")]:
-            self.tap("Add the whole collection", last=True)
+        for _ in range(12):             # what it asks before it starts
+            time.sleep(1)
+            there = [(t, b) for t, b in self.nodes() if t]
+            if [t for t, _ in there if t.startswith(("Adding", "Downloading "))]:
+                break
+            ask = [b for t, b in there if t in ("Add both", "Allow", "Get this one anyway") or re.match(r"Add all \d|Add \d", t)]
+            if ask or [t for t, _ in there if t.startswith("Add this")]:
+                ask = ask or [b for t, b in there if t == "Add the whole collection"]
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", ask[-1]))
+                self.sh("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+        else:
+            self.shot(tag + "-nostart")
+            self.problem(tag, "it didn't start: %s" % [t[:60] for t, _ in self.nodes() if t][:12])
+            return
         if what != "page":
             self.sh("input keyevent 4")
         shots, e = [], []
-        while time.time() - t0 < 300:
+        while time.time() - t0 < 200:
             if what == "scroll":
                 self.sh("input swipe 540 1700 540 700 250")
                 time.sleep(0.5)
@@ -78,7 +89,7 @@ class Draw(Mods):
         self.fact("%s: %s" % (tag, " | ".join(re.findall(r"(?:Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number Slow UI thread): .*", g)[:7])))
         log = self.sh("logcat -d -b main,system,events -v epoch", check=False)
         self.fact("%s: stood still, frames: %s" % (tag, re.findall(r"Skipped (\d+) frames", log)))
-        self.fact("%s: end: %s" % (tag, [t for t, _ in self.nodes() if t][:6]))
+        self.fact("%s: end: %s" % (tag, [t[:60] for t, _ in self.nodes() if t][:6]))
         with open(os.path.join(self.a.out, tag + ".log"), "w", encoding="utf-8") as f:
             f.write(self.log())
         self.crashes(tag)
