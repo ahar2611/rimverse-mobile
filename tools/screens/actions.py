@@ -265,14 +265,8 @@ class Actions:
             self.need("This is everything that is sent", whole=False)
             self.shot("phone-test-sends")
             self.tap("Close")
-            self.tap("Send")
-            for i in range(20):
-                time.sleep(2)
-                said = c.sh("logcat -d | grep PhoneTest", check=False)
-                if "sending:" in said:
-                    break
-            self.shot("phone-test-sent")
-            print("SAID", i, said[-1500:], flush=True)
+            self.tap("Delete")
+            self.want(not self.find("See what is sent"), "the card stays after Delete")
             self.want("pd_pt_result" not in c.app("cat shared_prefs/*.xml", check=False), "the result is still there after Delete")
         finally:
             c.app('rm -r "%sMods/RimWorldMobileUI"; sed -i "s#<li>%s</li></activeMods>#</activeMods>#" "%s"' % (GAME, PHONE_MOD, mods), check=False)
