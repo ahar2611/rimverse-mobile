@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "plain-e-36", script: plain, run: "53069886388", steps: "native;java;fine", api: "36" }
-          - { part: "plain-e-33", script: plain, run: "53069886388", steps: "native;fine", api: "33" }
-          - { part: "plain-f-34", script: plain, run: "53069886388", steps: "rest", api: "34" }
+          - { part: "small-b7-36", script: smallfont, run: "52431301937", steps: "around;fresh", api: "36" }
+          - { part: "small-b7-34", script: smallfont, run: "52431301937", steps: "around;again", api: "34" }
+          - { part: "small-119-36", script: smallfont, run: "53069886388", steps: "around", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
@@ -44,7 +44,7 @@ jobs:
           get() {
             for i in $(seq 170); do [ "$(gh api "repos/$REPO/actions/runs/$1" --jq .status)" = completed ] && break; sleep 10; done
             # The debug APK where there is only that, else the release one.
-            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[0].id')
+            ID=$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq '[.artifacts[] | select(.name | startswith("Rimverse-Mobile"))] | sort_by(.name | length)[-1].id')
             gh api "repos/$REPO/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/$2.zip"
             mkdir -p "$RUNNER_TEMP/$2" && unzip -q "$RUNNER_TEMP/$2.zip" -d "$RUNNER_TEMP/$2"
             mv "$RUNNER_TEMP/$2"/*.apk "$RUNNER_TEMP/$2.apk"
