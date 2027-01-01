@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""One-off check on Android 11 and 12: the language is picked in the app's own Settings and stays everywhere. --steps: lang"""
+import os, re, shlex, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+exec(compile(open(os.path.join(HERE, "plain.py"), encoding="utf-8").read().split("\nap = argparse")[0], "plain.py", "exec"))
+
+
+class Eleven(Plain):
+    def turn(self, way):
+        self.wide = way == "wide"
+        w, h = self.a.size.split("x")
+        self.sh("wm size " + (h + "x" + w if self.wide else w + "x" + h))
+        self.sh("wm user-rotation lock 0 || wm set-user-rotation lock 0", check=False)
+
+    def look(self, tag, lang, way, font):
+        self.stop(); self.sh("settings put system font_scale %s" % font); self.turn(way); time.sleep(1)
+
+    def find(self, *words):
+        """Scrolls down a page until one of the words stands there."""
+        for _ in range(9):
+            got = self.texts()
+            for w in words:
+                if w in got:
+                    return w
+            self.sh("input swipe 540 1700 540 900 400"); time.sleep(1.5)
+        return None
+
+    def kept(self):
+        return re.findall(r">([^<]*)</string>", self.app("cat shared_prefs/app-language.xml 2>/dev/null", check=False))
+
+    def lang(self):
+        self.new_phone()
+        self.look("l", "en", "up", "1.0")
+        self.start(wait=9); self.picture("1-welcome"); self.fact("new phone: %s %s" % (self.front(), self.texts()[:12])); self.stop()
+        self.stand_in()
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False, pd_low_memory_try=True, pd_play_time_told=True)
+        self.sh("logcat -b all -c", check=False)
+        self.start(wait=9); self.picture("2-home"); self.fact("home: %s" % self.texts()[:12])
+        self.any("Settings"); time.sleep(3); self.picture("3-settings")
+        w = self.find("Language"); self.fact("the row: %s" % w)
+        self.any("Language"); time.sleep(3); self.picture("4-list"); self.fact("list: %s" % self.texts()[:30])
+        w = self.find("Deutsch"); self.any("Deutsch"); time.sleep(6)
+        self.picture("5-picked"); self.fact("picked: %s, kept %s, %s" % (self.front(), self.kept(), self.texts()[:20]))
+        self.fact("crash lines: %s" % self.sh("logcat -d -b crash", check=False).strip()[-600:])
+        self.any("Start"); time.sleep(4); self.picture("6-home-german"); self.fact("home: %s" % self.texts()[:12])
+        if "Spielen" not in self.texts() and "Start" not in self.texts():
+            self.problem("lang", "Home isn't German after picking")
+        self.stop(); self.start(wait=9); self.picture("7-opened-again"); self.fact("opened again: %s" % self.texts()[:12])
+        if "Einstellungen" not in self.texts():
+            self.problem("lang", "not German after opening again")
+        self.sh("wm size 2340x1080"); time.sleep(5); self.picture("8-wide"); self.fact("wide: %s" % self.texts()[:12])
+        if "Einstellungen" not in self.texts():
+            self.problem("lang", "not German after turning")
+        self.turn("up"); time.sleep(4)
+        # A tiny game of our own that only waits (madeup/), so it really runs.
+        for f in ("RimWorld.dll", "Assembly-CSharp.dll"):
+            self.adb("push", os.path.join(HERE, "madeup", f), "/data/local/tmp/" + f)
+            self.sh("chmod 644 /data/local/tmp/" + f)
+            self.app("cp /data/local/tmp/%s %s/%s" % (f, GAME, f))
+        self.app('echo "stays" > %s/madeup.txt' % GAME)
+        self.sh("logcat -b all -c", check=False)
+        self.stop(); self.start(wait=7)
+        self.any("Spielen", "Play", "Starten")
+        for k in range(6):
+            time.sleep(3); self.picture("9-game-%d" % k)
+            self.fact("game %d: %s, process %s, %s" % (k, self.front(), self.sh("pidof %s:clr" % PKG, check=False).strip() or "none", self.texts()[:8]))
+        self.fact("notifications: %s" % self.notes())
+        log = self.sh("logcat -d", check=False)
+        with open(os.path.join(self.a.out, "logcat-game.txt"), "w", encoding="utf-8") as f:
+            f.write(log)
+        self.fact("fatal: %s" % [l[-220:] for l in log.split("\n") if "FATAL" in l or "UnsatisfiedLink" in l or "NoSuchMethodError" in l or "NoClassDef" in l][:8])
+        self.stop(); self.sh("input keyevent KEYCODE_HOME"); time.sleep(2)
+        # The plain page, in the picked language.
+        self.closes("native"); self.closes("native")
+        self.start(wait=8); self.picture("a-plain"); self.fact("plain page: %s %s" % (self.front(), self.texts()[:12]))
+        self.any("Noch einmal öffnen", "Open again"); time.sleep(8)
+        self.picture("b-after-plain"); self.fact("after it: %s %s" % (self.front(), self.texts()[:12]))
+        # Back to the phone's language.
+        self.any("Einstellungen"); time.sleep(3); self.find("Sprache"); self.any("Sprache"); time.sleep(3)
+        self.picture("c-list-german"); self.fact("list: %s" % self.texts()[:10])
+        self.any("Sprache des Handys", "Handysprache", "Sprache des Telefons", "Systemsprache"); time.sleep(6)
+        self.picture("d-phone"); self.fact("phone's language: kept %s, %s" % (self.kept(), self.texts()[:12]))
+        self.stop(); self.start(wait=8); self.picture("e-last"); self.fact("last opening: %s" % self.texts()[:12])
+        if "Settings" not in self.texts():
+            self.problem("lang", "not the phone's language at the end")
+
+
+ap = argparse.ArgumentParser()
+for k in ("apk", "out", "part", "steps"):
+    ap.add_argument("--" + k, required=True)
+a = ap.parse_args()
+a.name, a.motion, a.minutes, a.size, a.density = "l", False, 40, "1080x2340", 420
+c = Eleven(a)
+broke = None
+try:
+    c.prepare()
+    c.fact("Android " + c.sh("getprop ro.build.version.release") + ", " + c.sh("getprop ro.product.cpu.abilist"))
+    c.lang()
+except Exception as e:
+    broke = "%s: %s" % (type(e).__name__, str(e)[:300])
+    print("BROKE", broke, flush=True)
+c.write(broke)
+with open(os.path.join(a.out, "facts-%s.txt" % a.part), "w", encoding="utf-8") as f:
+    f.write("\n".join(c.facts + ["PROBLEM " + p for p in c.problems] + (["BROKE " + broke] if broke else [])) + "\n")
