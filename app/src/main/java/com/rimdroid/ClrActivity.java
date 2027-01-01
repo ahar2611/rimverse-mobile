@@ -1120,8 +1120,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             testChip.setBackground(back);
             testChip.setVisibility(android.view.View.GONE);
             android.widget.FrameLayout.LayoutParams at = new android.widget.FrameLayout.LayoutParams(-2, -2,
-                    android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
-            at.bottomMargin = (int) (24 * dp);
+                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            // Right under the colonists, where no page of the test has a button (the world has its own at the bottom).
+            at.topMargin = (int) (0.155f * Math.min(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels));
             root.addView(testChip, at);
         }
         logFile = new File(gi.getGamePath(), "dotnet.log");
