@@ -23,7 +23,7 @@ public class MemoryMapTest {
                 + piece("7000500000-7000600000 rwxp 00000000 00:00 0 ", 25 * 1024, 0)
                 + piece("7000600000-7000700000 r--p 00000000 fd:01 1234                       /data/app/x y/lib/arm64/libcoreclr.so", 5 * 1024, 0)
                 + piece("7000700000-7000800000 r--p 00000000 fd:01 1234                       /data/small.txt", 100, 0);
-        assertEquals("memory map: unnamed 300+100, C memory 80+20, unnamed code 25+0, libraries 5+0, all 410+120 MB (in memory + in swap)",
+        assertEquals("memory map: unnamed 300+100, C memory 80+20, unnamed code 25+0, libraries 5+0, all 410+120 MB (in memory + in swap), compiled code 0 to 2 MB from .NET",
                 MemoryMap.line(new BufferedReader(new StringReader(s))));
     }
 
@@ -32,6 +32,18 @@ public class MemoryMapTest {
                 + piece("7000500000-7000600000 rwxp 00000000 00:00 0 ", 25 * 1024, 0).replace("AnonHugePages:         0 kB", "AnonHugePages:     16384 kB");
         assertEquals("memory map: unnamed 300+0, unnamed code 25+0, all 325+0 MB (in memory + in swap), 216 MB of it in big pages",
                 MemoryMap.line(new BufferedReader(new StringReader(s))));
+    }
+
+    @Test public void saysHowFarCompiledCodeLiesFromNet() throws Exception {
+        String net = piece("7010000000-7010580000 r-xp 00000000 fd:01 1234                       /data/app/x y/lib/arm64/libcoreclr.so", 5 * 1024, 0)
+                + piece("7010584000-7010640000 rw-p 005a0000 fd:01 1234                       /data/app/x y/lib/arm64/libcoreclr.so", 1024, 0);
+        String near = piece("700c000000-700c400000 rwxp 00000000 00:00 0 ", 5 * 1024, 0) + piece("700fe00000-7010000000 rwxp 00000000 00:00 0 ", 2 * 1024, 0);
+        String empty = piece("6000000000-6000100000 rwxp 00000000 00:00 0 ", 0, 0);
+        assertEquals("memory map: unnamed code 7+0, libraries 6+0, all 13+0 MB (in memory + in swap), compiled code 0 to 70 MB from .NET",
+                MemoryMap.line(new BufferedReader(new StringReader(empty + near + net))));
+        String far = piece("7050000000-7050200000 rwxp 00000000 00:00 0 ", 2 * 1024, 0);
+        assertEquals("memory map: libraries 6+0, unnamed code 2+0, all 8+0 MB (in memory + in swap), compiled code 1017 to 1026 MB from .NET",
+                MemoryMap.line(new BufferedReader(new StringReader(net + far))));
     }
 
     @Test public void knowsAndroidsNames() {

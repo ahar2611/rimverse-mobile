@@ -28,14 +28,25 @@ public final class MemoryMap {
         Map<String, long[]> sums = new HashMap<>();
         long[] now = null;
         long big = 0;   // in pages of 2 MB (AnonHugePages), only where .NET asked for them: DOTNET_BigPages
+        long[] piece = null;                     // the piece of compiled code the numbers below belong to: start, end
+        List<long[]> code = new ArrayList<>();   // those that are in memory
+        long netStart = 0, netEnd = 0;           // where .NET's own library lies
         for (String l; (l = r.readLine()) != null; ) {
             if (l.isEmpty()) continue;
             char c = l.charAt(0);
             if (c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {   // "7f12-7f34 rw-p 0000 00:00 0   name"; the numbers' names start with a capital
                 String[] p = l.trim().split(" +", 6);
-                now = sums.computeIfAbsent(owner(p.length > 5 ? p[5] : "", p.length > 1 ? p[1] : ""), k -> new long[2]);
+                String name = p.length > 5 ? p[5] : "", access = p.length > 1 ? p[1] : "", owner = owner(name, access);
+                now = sums.computeIfAbsent(owner, k -> new long[2]);
+                boolean net = name.endsWith("/libcoreclr.so"), compiled = owner.equals("unnamed code");
+                long[] at = net || compiled ? range(p[0]) : null;
+                if (net) { if (netStart == 0) netStart = at[0]; netEnd = at[1]; }
+                piece = compiled ? at : null;
             } else if (now != null) {
-                if (l.startsWith("Pss:")) now[0] += kb(l);
+                if (l.startsWith("Pss:")) {
+                    now[0] += kb(l);
+                    if (piece != null && kb(l) > 0) code.add(piece);
+                }
                 else if (l.startsWith("SwapPss:")) now[1] += kb(l);
                 else if (l.startsWith("AnonHugePages:")) big += kb(l);
             }
@@ -51,7 +62,23 @@ public final class MemoryMap {
         }
         s.append(String.format(Locale.US, " all %d+%d MB (in memory + in swap)", in >> 10, out >> 10));
         if (big > 0) s.append(String.format(Locale.US, ", %d MB of it in big pages", big >> 10));
+        if (netEnd > 0 && !code.isEmpty()) s.append(distance(code, netStart, netEnd));
         return s.toString();
+    }
+
+    /** How far compiled code lies from .NET's library: a direct call reaches 128 MB on ARM64, everything farther away takes a detour. */
+    private static String distance(List<long[]> code, long netStart, long netEnd) {
+        long near = Long.MAX_VALUE, far = 0;
+        for (long[] c : code) {
+            near = Math.min(near, Math.max(0, c[1] <= netStart ? netStart - c[1] : c[0] - netEnd));
+            far = Math.max(far, Math.max(netEnd - c[0], c[1] - netStart));
+        }
+        return String.format(Locale.US, ", compiled code %d to %d MB from .NET", near >> 20, far >> 20);
+    }
+
+    private static long[] range(String fromTo) {
+        int dash = fromTo.indexOf('-');
+        return new long[] { Long.parseUnsignedLong(fromTo.substring(0, dash), 16), Long.parseUnsignedLong(fromTo.substring(dash + 1), 16) };
     }
 
     /** Whose memory a piece is, by the name Android gives it. .NET doesn't name its own: "unnamed", its compiled code "unnamed code". */
