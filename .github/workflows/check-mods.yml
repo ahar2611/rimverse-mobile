@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "a11-30", script: a11, run: "53086181442", steps: "lang", api: "30" }
-          - { part: "a11-31", script: a11, run: "53086181442", steps: "lang", api: "31" }
-          - { part: "a11-32", script: a11, run: "53086181442", steps: "lang", api: "32" }
+          - { part: "a11-30", script: a11, run: "53086181442", steps: "taps;lang", api: "30" }
+          - { part: "a11-31", script: a11, run: "53086181442", steps: "taps;lang", api: "31" }
+          - { part: "a11-32", script: a11, run: "53086181442", steps: "taps", api: "32" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

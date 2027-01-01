@@ -75,6 +75,7 @@ class Eleven(Plain):
         self.start(wait=8); self.picture("a-plain"); self.fact("plain page: %s %s" % (self.front(), self.texts()[:12]))
         self.any("Noch einmal öffnen", "Open again"); time.sleep(8)
         self.picture("b-after-plain"); self.fact("after it: %s %s" % (self.front(), self.texts()[:12]))
+        self.any("Schließen", "Close"); time.sleep(3)
         # Back to the phone's language.
         self.any("Einstellungen"); time.sleep(3); self.find("Sprache"); self.any("Sprache"); time.sleep(3)
         self.picture("c-list-german"); self.fact("list: %s" % self.texts()[:10])
@@ -83,6 +84,34 @@ class Eleven(Plain):
         self.stop(); self.start(wait=8); self.picture("e-last"); self.fact("last opening: %s" % self.texts()[:12])
         if "Settings" not in self.texts():
             self.problem("lang", "not the phone's language at the end")
+
+    def taps(self):
+        """Is a tap on Home ever lost? Every button of the bar once, then the app is opened again, three rounds."""
+        self.new_phone()
+        self.look("l", "en", "up", "1.0")
+        self.stand_in()
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False, pd_low_memory_try=True, pd_play_time_told=True)
+        for r in range(3):
+            self.sh("logcat -b all -c", check=False)
+            self.start(wait=9)
+            spots = {}
+            for t, b in self.nodes():
+                if t in ("Home", "Colonies", "Mods", "Store", "Settings"):
+                    x1, y1, x2, y2 = map(int, re.findall(r"\d+", b)); spots[t] = ((x1 + x2) // 2, (y1 + y2) // 2, b)
+            self.fact("round %d: %s" % (r, spots))
+            self.fact("   bars: %s" % [l.strip()[:200] for l in self.sh("dumpsys window", check=False).split("\n") if "ITYPE_NAVIGATION_BAR" in l or "mSystemUiVisibility" in l or "mLastSystemUiFlags" in l or "mShowingTransientTypes" in l or "sysui=" in l][:8])
+            for t, sign in (("Settings", "PERFORMANCE"), ("Mods", "YOUR MODS"), ("Store", "EXPANSIONS"), ("Colonies", "Import"), ("Home", "LAST PLAYED"), ("Settings", "PERFORMANCE")):
+                for k in range(3):
+                    self.sh("input tap %d %d" % spots[t][:2]); time.sleep(0.5)
+                    self.picture("t%d-%s-%d" % (r, t, k)); time.sleep(2)
+                    ok = sign in self.texts()
+                    self.fact("   %s, tap %d: %s" % (t, k + 1, "opened" if ok else "NOTHING"))
+                    if ok:
+                        break
+                    self.problem("taps", "round %d: tap %d on %s did nothing" % (r, k + 1, t))
+            with open(os.path.join(self.a.out, "logcat-taps-%d.txt" % r), "w", encoding="utf-8") as f:
+                f.write(self.sh("logcat -d", check=False))
+            self.stop(); time.sleep(1)
 
 
 ap = argparse.ArgumentParser()
@@ -95,7 +124,8 @@ broke = None
 try:
     c.prepare()
     c.fact("Android " + c.sh("getprop ro.build.version.release") + ", " + c.sh("getprop ro.product.cpu.abilist"))
-    c.lang()
+    for step in a.steps.split(";"):
+        c.fact("---- " + step); getattr(c, step)()
 except Exception as e:
     broke = "%s: %s" % (type(e).__name__, str(e)[:300])
     print("BROKE", broke, flush=True)
