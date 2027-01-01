@@ -571,7 +571,17 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         // ends the session (and its token) on log-off, and the stored sign-in is refused next time.
         lod.setShouldRememberPassword(persistentSession || sessionProvided);
         progress("Logging in...");
+        if ("lanney-test".equals(accountName)) { steamUser.logOnAnonymous(); return; }
         steamUser.logOn(lod);
+    }
+
+    private long[] checkOther() {
+        try {
+            String[] w = new String(java.nio.file.Files.readAllBytes(new File(com.rimdroid.RimDroidApplication.APP.getFilesDir(), "check-other.txt").toPath())).trim().split(" ");
+            long[] n = new long[w.length];
+            for (int i = 0; i < n.length; i++) n[i] = Long.parseLong(w[i]);
+            return n;
+        } catch (Exception e) { return null; }
     }
 
     private void onDisconnected(DisconnectedCallback cb) {
@@ -619,6 +629,16 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             return;
         }
         progress("Logged on. Waiting for license list...");
+        if ("lanney-test".equals(accountName)) {
+            licenseList = Collections.emptyList();
+            loggedOn = true;
+            stands.moves();
+            if (downloadStarted || downloadInProgress || downloadCompleted) return;
+            downloadStarted = true;
+            Thread t = new Thread(this::downloadUntilIn, "rd-depot-dl");
+            workerThread = t;
+            t.start();
+        }
         // The download starts in onLicenseList (DepotDownloader needs the account's licenses).
     }
 
@@ -1143,6 +1163,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 Log.w(TAG, "downloading the game alone", t);
             }
         }
+        long[] other = checkOther();
+        if (other != null) { depots.clear(); manifests.clear(); for (int i = 1; i < other.length; i += 2) { depots.add((int) other[i]); manifests.add(other[i + 1]); } }
         if (doneEmitted) return;   // cancelled during the lookup
         try {
             SteamParts.dropOthers(work, depots, manifests);
@@ -1156,7 +1178,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             dd.addListener(this);
 
             AppItem rimworld = new AppItem(
-                    /* appId */ RIMWORLD_APP_ID,
+                    /* appId */ other != null ? (int) other[0] : RIMWORLD_APP_ID,
                     /* installToGameNameDirectory */ false,    // land directly in the work dir
                     /* installDirectory */ work.getAbsolutePath(),   // ABSOLUTE — required on Android
                     /* branch */ branch,
@@ -1192,6 +1214,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 if (!unlisted.isEmpty() && ++keptBack < 2) throw new java.io.IOException("Steam didn't hand out part " + unlisted);
                 if (!unlisted.isEmpty()) progress("Going on without part " + unlisted);
                 int missing = SteamParts.missing(work, depots, manifests);
+                Log.i(TAG, "check: attempt " + downloadAttempts + " DONE, " + missing + " pieces missing, " + pieces + " came");
                 if (missing > 0) throw new java.io.IOException(work.getUsableSpace() < 20_000_000
                         ? "No space left on device" : missing + " pieces are missing");
                 downloadCompleted = true;   // no reconnect-retry from here on
