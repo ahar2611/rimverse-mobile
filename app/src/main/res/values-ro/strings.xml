@@ -1394,6 +1394,10 @@
     <string name="pd_report_title">Trimite raportul cu</string>
     <string name="pd_report_subject">Raport de problemă Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse s-a închis neașteptat</string>
+    <string name="pd_plain_title">Rimverse s-a închis de două ori la deschidere</string>
+    <string name="pd_plain_meta">Această pagină simplă încă funcționează. Dacă trimiți ce s-a întâmplat, ne ajuți să găsim cauza.</string>
+    <string name="pd_plain_again">Deschide din nou</string>
+    <string name="pd_plain_newest">Ia cea mai nouă versiune</string>
     <string name="pd_crash_meta">Continuă de la ultima salvare a coloniei sau pornește o dată doar cu modurile de bază.</string>
     <string name="pd_crash_meta_no_save">Pornește o dată doar cu modurile de bază ca să verifici dacă a cauzat-o un mod.</string>
     <string name="pd_load_title">Jocul nu a putut termina încărcarea</string>

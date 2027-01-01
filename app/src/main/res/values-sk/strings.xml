@@ -1421,6 +1421,10 @@
     <string name="pd_report_title">Poslať hlásenie cez</string>
     <string name="pd_report_subject">Hlásenie problému v Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse sa nečakane zavrel</string>
+    <string name="pd_plain_title">Rimverse sa pri otváraní dvakrát zavrel</string>
+    <string name="pd_plain_meta">Táto jednoduchá stránka stále funguje. Keď pošleš, čo sa stalo, pomôže nám to nájsť príčinu.</string>
+    <string name="pd_plain_again">Otvoriť znova</string>
+    <string name="pd_plain_newest">Získať najnovšiu verziu</string>
     <string name="pd_crash_meta">Pokračuj od posledného uloženia kolónie, alebo raz spusti len so základnými módmi.</string>
     <string name="pd_crash_meta_no_save">Spusti raz len so základnými módmi a over, či to nespôsobil mód.</string>
     <string name="pd_load_title">Hra sa nedokázala načítať do konca</string>

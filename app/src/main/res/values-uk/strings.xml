@@ -1421,6 +1421,10 @@
     <string name="pd_report_title">Надіслати звіт через</string>
     <string name="pd_report_subject">Звіт про проблему Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse несподівано закрився</string>
+    <string name="pd_plain_title">Rimverse двічі закрився під час відкриття</string>
+    <string name="pd_plain_meta">Ця проста сторінка ще працює. Якщо надіслати, що сталося, це допоможе нам знайти причину.</string>
+    <string name="pd_plain_again">Відкрити знову</string>
+    <string name="pd_plain_newest">Отримати найновішу версію</string>
     <string name="pd_crash_meta">Продовж з останнього збереження колонії або запусти один раз лише з основними модами.</string>
     <string name="pd_crash_meta_no_save">Запусти один раз лише з основними модами, щоб перевірити, чи причина в моді.</string>
     <string name="pd_load_title">Гра не змогла завантажитися до кінця</string>

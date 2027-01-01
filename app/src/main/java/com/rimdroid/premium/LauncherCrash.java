@@ -128,7 +128,10 @@ public final class LauncherCrash {
     // ---- The next start ----
 
     /** The launcher's last crash while its card wasn't closed yet, or null. Reads files: off the UI thread. */
-    static LauncherCrash waiting(Context c) {
+    static LauncherCrash waiting(Context c) { return waiting(c, 0); }
+
+    /** {@code from}: where Android's records are looked at from if none ever was, 0 for now on. */
+    static LauncherCrash waiting(Context c, long from) {
         long now = System.currentTimeMillis();
         SharedPreferences p = prefs();
         LauncherCrash java = null;
@@ -139,7 +142,7 @@ public final class LauncherCrash {
         }
         if (java != null) return java;
         // A native crash or a freeze says nothing itself: Android's record does. Only ones from now on.
-        if (!p.contains(KEY_SEEN)) { p.edit().putLong(KEY_SEEN, now).apply(); return null; }
+        if (!p.contains(KEY_SEEN)) p.edit().putLong(KEY_SEEN, from > 0 ? from : now).apply();
         long seen = p.getLong(KEY_SEEN, now);
         try {
             ActivityManager am = c.getSystemService(ActivityManager.class);

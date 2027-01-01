@@ -116,6 +116,8 @@ public class PremiumActivity extends AppCompatActivity {
         // The icon can put a second Home over a running game, if the app wasn't opened by the icon before
         // (after an update, from the widget): the game underneath stays in front.
         if (savedInstanceState == null && !isTaskRoot() && InstanceShortcuts.isGameRunning(this)) { finish(); return; }
+        // Home closed twice in a row while opening: a page that needs nothing of it, before anything here is built.
+        if (Openings.plain()) { startActivity(new Intent(this, PlainActivity.class)); finish(); return; }
         HomeBackground.applyAccent(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_premium);

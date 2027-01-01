@@ -1367,6 +1367,10 @@
     <string name="pd_report_title">Rapport versturen met</string>
     <string name="pd_report_subject">Probleemrapport Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse is onverwacht gesloten</string>
+    <string name="pd_plain_title">Rimverse sloot twee keer bij het openen</string>
+    <string name="pd_plain_meta">Deze eenvoudige pagina werkt nog. Als je stuurt wat er gebeurde, helpt dat ons de oorzaak te vinden.</string>
+    <string name="pd_plain_again">Opnieuw openen</string>
+    <string name="pd_plain_newest">Nieuwste versie ophalen</string>
     <string name="pd_crash_meta">Ga verder vanaf de laatste opslag van je kolonie, of start één keer met alleen de kernmods.</string>
     <string name="pd_crash_meta_no_save">Start één keer met alleen de kernmods om te zien of een mod de oorzaak was.</string>
     <string name="pd_load_title">Het laden van het spel is niet gelukt</string>

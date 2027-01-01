@@ -1340,6 +1340,10 @@
     <string name="pd_report_title">신고 보낼 앱</string>
     <string name="pd_report_subject">Rimverse Mobile 문제 신고</string>
     <string name="pd_crash_title">Rimverse가 예기치 않게 종료됐어요</string>
+    <string name="pd_plain_title">Rimverse가 열리는 중에 두 번 종료됐어요</string>
+    <string name="pd_plain_meta">이 간단한 화면은 계속 쓸 수 있어요. 무슨 일이 있었는지 보내 주면 원인을 찾는 데 도움이 돼요.</string>
+    <string name="pd_plain_again">다시 열기</string>
+    <string name="pd_plain_newest">최신 버전 받기</string>
     <string name="pd_crash_meta">정착지가 마지막으로 저장된 곳부터 이어하거나, 핵심 모드만으로 한 번 시작하세요.</string>
     <string name="pd_crash_meta_no_save">모드가 원인인지 확인하려면 핵심 모드만으로 한 번 시작하세요.</string>
     <string name="pd_load_title">게임을 끝까지 불러오지 못했습니다</string>

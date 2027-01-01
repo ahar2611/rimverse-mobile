@@ -16,9 +16,13 @@ public class RimDroidApplication extends Application {
         super.onCreate();
         APP = this;
         installCrashLogger();          // FIRST — so even early-startup crashes get recorded
+        String proc = getProcessName();
+        boolean mainProcess = (proc == null) || proc.equals(getPackageName());
+        if (mainProcess) com.rimdroid.premium.Openings.begin(this);
         AppStorage.init(this);
         com.rimdroid.premium.TextFitAudit.install(this);   // test builds only: the language tour's text check
         LauncherPreferences.init(this);
+        com.rimdroid.premium.Openings.calm();
         // Fix up any already-installed 1.6 instances whose UnityPlayer.so is a known-bad build
         // (see RimWorldInstanceSetup / memory unityplayer_4871_swap). Off the UI thread: this
         // hashes a ~33MB file per instance. Game-fix reference assets (e.g. the known-good
@@ -26,9 +30,7 @@ public class RimDroidApplication extends Application {
         // Only the launcher's own process does it: the game's process (":clr") is always started by a
         // launcher that has done it already, RimWorld 1.7 uses none of these files, and there it would
         // only take time and memory from a game that is starting. The sound decoder needs none of it.
-        String proc = getProcessName();
-        boolean mainProcess = (proc == null) || proc.equals(getPackageName());
-        if (mainProcess) new Thread(() -> {
+        if (mainProcess && !com.rimdroid.premium.Openings.plain()) new Thread(() -> {
             RimWorldInstanceSetup.ensureGameFixAssets(RimDroidApplication.this);
             RimWorldInstanceSetup.reconcileExistingInstances(
                     AppStorage.requireSingleton().getInstancesDir());

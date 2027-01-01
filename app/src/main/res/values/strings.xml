@@ -822,6 +822,7 @@ In the cloud: %2$s
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
     <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
+    <string name="pd_plain_url" translatable="false">https://rimverse.app/install</string>
     <string name="pd_source_url" translatable="false">https://github.com/ahar2611/rimverse-mobile</string>
     <string name="pd_rp_privacy">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
@@ -1475,6 +1476,10 @@ In the cloud: %2$s
     <string name="pd_report_title">Send the report with</string>
     <string name="pd_report_subject">Rimverse Mobile problem report</string>
     <string name="pd_crash_title">Rimverse closed unexpectedly</string>
+    <string name="pd_plain_title">Rimverse closed twice while opening</string>
+    <string name="pd_plain_meta">This simple page still works. Sending what happened helps us find the cause.</string>
+    <string name="pd_plain_again">Open again</string>
+    <string name="pd_plain_newest">Get the newest version</string>
     <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
     <string name="pd_crash_meta_no_save">Start once with only the core mods to check whether a mod caused it.</string>
     <string name="pd_load_title">The game couldn\'t finish loading</string>

@@ -1375,6 +1375,10 @@
     <string name="pd_report_title">Kirim laporan dengan</string>
     <string name="pd_report_subject">Laporan masalah Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse tertutup tiba-tiba</string>
+    <string name="pd_plain_title">Rimverse tertutup dua kali saat dibuka</string>
+    <string name="pd_plain_meta">Halaman sederhana ini masih berfungsi. Mengirim apa yang terjadi membantu kami menemukan penyebabnya.</string>
+    <string name="pd_plain_again">Buka lagi</string>
+    <string name="pd_plain_newest">Dapatkan versi terbaru</string>
     <string name="pd_crash_meta">Lanjutkan dari simpanan terakhir kolonimu, atau mulai sekali hanya dengan mod inti.</string>
     <string name="pd_crash_meta_no_save">Mulai sekali hanya dengan mod inti untuk memeriksa apakah mod penyebabnya.</string>
     <string name="pd_load_title">Game tidak selesai memuat</string>

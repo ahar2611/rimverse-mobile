@@ -95,6 +95,15 @@
             android:windowSoftInputMode="adjustResize|stateHidden"
             android:theme="@style/Theme.RimDroid.Premium" />
 
+        <!-- Home closed twice while opening (Openings): drawn without the graphics driver. -->
+        <activity
+            android:name=".premium.PlainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:hardwareAccelerated="false"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.RimDroid.Plain" />
+
         <activity
             android:name=".premium.ReportActivity"
             android:exported="false"

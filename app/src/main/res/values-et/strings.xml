@@ -1367,6 +1367,10 @@
     <string name="pd_report_title">Saada teade rakendusega</string>
     <string name="pd_report_subject">Rimverse Mobile\'i probleemiteade</string>
     <string name="pd_crash_title">Rimverse sulgus ootamatult</string>
+    <string name="pd_plain_title">Rimverse sulgus avamisel kaks korda</string>
+    <string name="pd_plain_meta">See lihtne leht töötab endiselt. Kui saadad meile, mis juhtus, aitab see põhjuse leida.</string>
+    <string name="pd_plain_again">Ava uuesti</string>
+    <string name="pd_plain_newest">Hangi uusim versioon</string>
     <string name="pd_crash_meta">Jätka sealt, kus su koloonia viimati salvestati, või käivita üks kord ainult põhimodidega.</string>
     <string name="pd_crash_meta_no_save">Käivita üks kord ainult põhimodidega, et kontrollida, kas selle põhjustas mõni mod.</string>
     <string name="pd_load_title">Mäng ei saanud lõpuni laaditud</string>

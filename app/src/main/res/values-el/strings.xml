@@ -1367,6 +1367,10 @@
     <string name="pd_report_title">Αποστολή της αναφοράς με</string>
     <string name="pd_report_subject">Αναφορά προβλήματος Rimverse Mobile</string>
     <string name="pd_crash_title">Το Rimverse έκλεισε απρόσμενα</string>
+    <string name="pd_plain_title">Το Rimverse έκλεισε δύο φορές στο άνοιγμα</string>
+    <string name="pd_plain_meta">Αυτή η απλή σελίδα λειτουργεί ακόμα. Αν στείλεις τι συνέβη, μας βοηθάς να βρούμε την αιτία.</string>
+    <string name="pd_plain_again">Άνοιγμα ξανά</string>
+    <string name="pd_plain_newest">Λήψη της νεότερης έκδοσης</string>
     <string name="pd_crash_meta">Συνέχισε από την τελευταία αποθήκευση της αποικίας σου ή ξεκίνα μία φορά μόνο με τα βασικά mods.</string>
     <string name="pd_crash_meta_no_save">Ξεκίνα μία φορά μόνο με τα βασικά mods για να δεις αν το προκάλεσε κάποιο mod.</string>
     <string name="pd_load_title">Το παιχνίδι δεν μπόρεσε να φορτώσει ως το τέλος</string>

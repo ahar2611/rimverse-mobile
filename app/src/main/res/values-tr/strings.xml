@@ -1367,6 +1367,10 @@
     <string name="pd_report_title">Raporu şununla gönder</string>
     <string name="pd_report_subject">Rimverse Mobile sorun raporu</string>
     <string name="pd_crash_title">Rimverse beklenmedik şekilde kapandı</string>
+    <string name="pd_plain_title">Rimverse açılırken iki kez kapandı</string>
+    <string name="pd_plain_meta">Bu basit sayfa hâlâ çalışıyor. Ne olduğunu göndermen nedeni bulmamıza yardım eder.</string>
+    <string name="pd_plain_again">Yeniden aç</string>
+    <string name="pd_plain_newest">En yeni sürümü al</string>
     <string name="pd_crash_meta">Koloninin son kaydettiği yerden devam et ya da bir kez yalnızca temel modlarla başlat.</string>
     <string name="pd_crash_meta_no_save">Bir modun neden olup olmadığını görmek için bir kez yalnızca temel modlarla başlat.</string>
     <string name="pd_load_title">Oyun yüklemeyi bitiremedi</string>
