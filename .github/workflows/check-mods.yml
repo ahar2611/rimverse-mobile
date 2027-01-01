@@ -17,8 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "plain-c-36", script: plain, run: "53066461547", steps: "native;java;fine", api: "36" }
-          - { part: "plain-c-33", script: plain, run: "53066461547", steps: "native", api: "33" }
+          - { part: "plain-d-34", script: plain, run: "53066461547", steps: "others", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

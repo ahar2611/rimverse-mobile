@@ -120,10 +120,13 @@ class Plain(NextBeta):
         self.opens("fine-4-two-late-crashes", False)
         self.stop()
 
-    def looks(self):
+    def others(self):
+        self.looks([(l, "up", "1.3") for l in "ca cs da es et fi it ko nb nl pl pt ro sk sv uk zh-CN".split()])
+
+    def looks(self, which=None):
         self.begin()
         self.closes("java", 1.0); self.closes("java", 1.0)
-        for lang, way, font in (("en", "wide", "1.0"), ("de", "up", "1.3"), ("el", "up", "1.3"), ("ru", "wide", "1.3"), ("ja", "up", "1.0"), ("fr", "up", "1.0"), ("hu", "up", "2.0"), ("zh-TW", "up", "1.0"), ("tr", "up", "1.3")):
+        for lang, way, font in which or (("en", "wide", "1.0"), ("de", "up", "1.3"), ("el", "up", "1.3"), ("ru", "wide", "1.3"), ("ja", "up", "1.0"), ("fr", "up", "1.0"), ("hu", "up", "2.0"), ("zh-TW", "up", "1.0"), ("tr", "up", "1.3")):
             self.look("l", lang, way, font)
             self.start(wait=5); self.picture("looks-%s-%s" % (lang, way)); self.fact("%s: %s" % (lang, self.texts()))
         self.look("l", "en", "up", "1.0")
