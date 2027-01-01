@@ -110,7 +110,8 @@ jobs:
             | to_entries | map(.value + {part: "\(.key + 1)-\(.value.name)", minutes: (15 + 8 * (.value.passes | split(",") | length))})' > devices.json
           if [ -n "$ONLY" ]; then
             NAME=partial
-            jq -c --arg only "$ONLY" '[map(select(.passes | split(",") | index($only)))[0] + {passes: $only}]' devices.json > some.json && mv some.json devices.json
+            # Its usual phone. A walk that isn't in the list (or several at once) gets the big one.
+            jq -c --arg only "$ONLY" '[(map(select(.passes | split(",") | index($only)))[0] // .[0]) + {passes: $only}]' devices.json > some.json && mv some.json devices.json
           fi
           { echo "go=$GO"; echo "run=$RUN"; echo "sha=$SHA"; echo "name=$NAME"; echo "devices=$(cat devices.json)"; } | tee -a "$GITHUB_OUTPUT"
 

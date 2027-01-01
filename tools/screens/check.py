@@ -409,7 +409,7 @@ class Check:
         self.prepare()
         passes = [p.split(":") for p in self.a.passes.split(",") if p != "actions"]
         for lang, way, font in passes:
-            tag = "%s-%s-%s%s" % (self.a.name, lang, way, "" if float(font) == 1 else "-bigtext")
+            tag = "%s-%s-%s%s" % (self.a.name, lang, way, "" if float(font) == 1 else "-bigtext" if float(font) > 1 else "-smalltext")
             self.say("== " + tag)
             self.look(tag, lang, way, font)
             self.new_phone()

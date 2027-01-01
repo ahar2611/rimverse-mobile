@@ -159,7 +159,7 @@ def main():
 
     by_pass = {}
     for label in new["shots"]:
-        m = re.match(r"(.+?-(?:up|wide)(?:-bigtext)?)-(.+)", label)
+        m = re.match(r"(.+?-(?:up|wide)(?:-bigtext|-smalltext)?)-(.+)", label)
         im = open_shot(a.new, label)
         if im:
             by_pass.setdefault(m.group(1), []).append((m.group(2), [im]))
@@ -180,7 +180,8 @@ def main():
     md = ["## Launcher screens", "", "%s looked at." % plural(len(new["shots"]), "picture", "pictures")]
     if broke:
         md += ["", "**The check itself broke, so part of it was not looked at:**", ""] + ["- " + b for b in broke]
-    md += ["", "### Problems", ""] + (["- " + p for p in problems] or ["None: every screen opened, nothing crashed."])
+    md += ["", "### Problems", ""] + (["- " + p for p in problems] or
+                                        ["None in what was looked at." if broke else "None: every screen opened, nothing crashed."])
     if new["quiet"]:
         md += ["", "Steam didn't answer, so these show no mods: " + ", ".join(new["quiet"])]
     md += ["", "### Text that doesn't fit" + (" and did on master" if old else " (nothing to compare with yet)"), ""] + (["- `%s`" % t.replace("`", "'") for t in text] or ["Nothing new."])

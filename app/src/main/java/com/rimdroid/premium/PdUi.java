@@ -453,7 +453,12 @@ final class PdUi {
         float word = longestWord(t);
         if (width <= 0 || word <= width) return;
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                Math.max(dp(t.getContext(), 9), (float) Math.floor(t.getTextSize() * width / word)));
+                smaller(t.getTextSize(), width / word, dp(t.getContext(), 9)));
+    }
+
+    /** A text of {@code size} pixels, {@code part} (below 1) of it, but not under {@code floor}: never larger than it was. */
+    static float smaller(float size, float part, float floor) {
+        return Math.min(size, Math.max(floor, (float) Math.floor(size * part)));
     }
 
     /** A link row with a small icon before its title (Community links). */
