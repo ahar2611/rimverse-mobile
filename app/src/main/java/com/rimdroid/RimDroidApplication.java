@@ -16,26 +16,14 @@ public class RimDroidApplication extends Application {
         super.onCreate();
         APP = this;
         installCrashLogger();          // FIRST — so even early-startup crashes get recorded
+        String proc = getProcessName();
+        boolean mainProcess = (proc == null) || proc.equals(getPackageName());
+        if (mainProcess) com.rimdroid.premium.Openings.begin(this);
         AppStorage.init(this);
         com.rimdroid.premium.TextFitAudit.install(this);   // test builds only: the language tour's text check
         LauncherPreferences.init(this);
-        // Fix up any already-installed 1.6 instances whose UnityPlayer.so is a known-bad build
-        // (see RimWorldInstanceSetup / memory unityplayer_4871_swap). Off the UI thread: this
-        // hashes a ~33MB file per instance. Game-fix reference assets (e.g. the known-good
-        // libsteam_api.so) are extracted FIRST on the same thread so the reconcile can use them.
-        // Only the launcher's own process does it: the game's process (":clr") is always started by a
-        // launcher that has done it already, RimWorld 1.7 uses none of these files, and there it would
-        // only take time and memory from a game that is starting. The sound decoder needs none of it.
-        String proc = getProcessName();
-        boolean mainProcess = (proc == null) || proc.equals(getPackageName());
-        if (mainProcess) new Thread(() -> {
-            RimWorldInstanceSetup.ensureGameFixAssets(RimDroidApplication.this);
-            RimWorldInstanceSetup.reconcileExistingInstances(
-                    AppStorage.requireSingleton().getInstancesDir());
-            // RimWorld 1.6's relocatable launcher is downloaded, not bundled (see UnityShimInstaller).
-            UnityShimInstaller.ensureDownloaded(RimDroidApplication.this,
-                    AppStorage.requireSingleton().getInstancesDir());
-        }, "rd-player-reconcile").start();
+        com.rimdroid.premium.Openings.calm();
+        if (mainProcess && !com.rimdroid.premium.Openings.plain()) fixOldInstances();
         // Apply the user's theme choice (System / Light / Dark) before any activity is shown.
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
                 LauncherPreferences.requireSingleton().getThemeMode());
@@ -52,6 +40,26 @@ public class RimDroidApplication extends Application {
         // so flipping the toggle takes effect on the next game launch without an app restart.
         // Default = no shim → FMOD finds no audio device → clean silence (current FMOD output under
         // box64 is garbled noise).
+    }
+
+    /**
+     * Fix up any already-installed 1.6 instances whose UnityPlayer.so is a known-bad build
+     * (see RimWorldInstanceSetup / memory unityplayer_4871_swap). Off the UI thread: this
+     * hashes a ~33MB file per instance. Game-fix reference assets (e.g. the known-good
+     * libsteam_api.so) are extracted FIRST on the same thread so the reconcile can use them.
+     * Only the launcher's own process does it: the game's process (":clr") is always started by a
+     * launcher that has done it already, RimWorld 1.7 uses none of these files, and there it would
+     * only take time and memory from a game that is starting. The sound decoder needs none of it.
+     */
+    public void fixOldInstances() {
+        new Thread(() -> {
+            RimWorldInstanceSetup.ensureGameFixAssets(RimDroidApplication.this);
+            RimWorldInstanceSetup.reconcileExistingInstances(
+                    AppStorage.requireSingleton().getInstancesDir());
+            // RimWorld 1.6's relocatable launcher is downloaded, not bundled (see UnityShimInstaller).
+            UnityShimInstaller.ensureDownloaded(RimDroidApplication.this,
+                    AppStorage.requireSingleton().getInstancesDir());
+        }, "rd-player-reconcile").start();
     }
 
     /**

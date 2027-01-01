@@ -1371,6 +1371,10 @@
     <string name="pd_report_title">Bericht senden mit</string>
     <string name="pd_report_subject">Rimverse-Mobile-Problembericht</string>
     <string name="pd_crash_title">Rimverse wurde unerwartet geschlossen</string>
+    <string name="pd_plain_title">Rimverse hat sich beim Öffnen zweimal geschlossen</string>
+    <string name="pd_plain_meta">Diese einfache Seite geht noch. Wenn du sendest, was passiert ist, hilft uns das, die Ursache zu finden.</string>
+    <string name="pd_plain_again">Noch einmal öffnen</string>
+    <string name="pd_plain_newest">Neueste Version holen</string>
     <string name="pd_crash_meta">Mach dort weiter, wo deine Kolonie zuletzt gespeichert hat, oder starte einmal nur mit den Kern-Mods.</string>
     <string name="pd_crash_meta_no_save">Starte einmal nur mit den Kern-Mods, um zu prüfen, ob ein Mod schuld war.</string>
     <string name="pd_load_title">Das Spiel konnte nicht fertig laden</string>

@@ -1374,6 +1374,10 @@
     <string name="pd_report_title">選擇傳送報告的方式</string>
     <string name="pd_report_subject">Rimverse Mobile 問題報告</string>
     <string name="pd_crash_title">Rimverse 意外關閉了</string>
+    <string name="pd_plain_title">Rimverse 在開啟時關閉了兩次</string>
+    <string name="pd_plain_meta">這個簡單的頁面仍然可用。傳送發生的情況可以幫助我們找到原因。</string>
+    <string name="pd_plain_again">再次開啟</string>
+    <string name="pd_plain_newest">取得最新版本</string>
     <string name="pd_crash_meta">從殖民地上次儲存的地方繼續，或只用核心模組啟動一次。</string>
     <string name="pd_crash_meta_no_save">只用核心模組啟動一次，看看是否是某個模組導致的。</string>
     <string name="pd_load_title">遊戲沒能完成載入</string>

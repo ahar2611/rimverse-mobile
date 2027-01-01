@@ -1371,6 +1371,10 @@
     <string name="pd_report_title">Jelentés küldése ezzel</string>
     <string name="pd_report_subject">Rimverse Mobile hibajelentés</string>
     <string name="pd_crash_title">A Rimverse váratlanul bezárult</string>
+    <string name="pd_plain_title">A Rimverse megnyitáskor kétszer bezárult</string>
+    <string name="pd_plain_meta">Ez az egyszerű oldal még működik. Ha elküldöd, mi történt, segítesz megtalálni az okát.</string>
+    <string name="pd_plain_again">Megnyitás újra</string>
+    <string name="pd_plain_newest">A legújabb verzió letöltése</string>
     <string name="pd_crash_meta">Folytasd ott, ahol a kolóniád utoljára mentett, vagy indítsd el egyszer csak az alapmodokkal.</string>
     <string name="pd_crash_meta_no_save">Indítsd el egyszer csak az alapmodokkal, hogy kiderüljön, egy mod okozta-e.</string>
     <string name="pd_load_title">A játék nem tudott végig betölteni</string>

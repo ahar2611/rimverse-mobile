@@ -1371,6 +1371,10 @@
     <string name="pd_report_title">Envia l\'informe amb</string>
     <string name="pd_report_subject">Informe de problema de Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse s\'ha tancat inesperadament</string>
+    <string name="pd_plain_title">Rimverse s\'ha tancat dues vegades en obrir-se</string>
+    <string name="pd_plain_meta">Aquesta pàgina senzilla encara funciona. Enviar què ha passat ens ajuda a trobar la causa.</string>
+    <string name="pd_plain_again">Torna a obrir</string>
+    <string name="pd_plain_newest">Obtén la versió més nova</string>
     <string name="pd_crash_meta">Continua des de l\'última partida desada de la colònia, o inicia una vegada només amb els mods bàsics.</string>
     <string name="pd_crash_meta_no_save">Inicia una vegada només amb els mods bàsics per comprovar si l\'ha causat un mod.</string>
     <string name="pd_load_title">El joc no ha pogut acabar de carregar</string>

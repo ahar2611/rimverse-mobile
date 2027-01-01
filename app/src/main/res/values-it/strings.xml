@@ -1371,6 +1371,10 @@
     <string name="pd_report_title">Invia la segnalazione con</string>
     <string name="pd_report_subject">Segnalazione di un problema di Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse si è chiuso inaspettatamente</string>
+    <string name="pd_plain_title">Rimverse si è chiuso due volte all\'apertura</string>
+    <string name="pd_plain_meta">Questa pagina semplice funziona ancora. Inviare cosa è successo ci aiuta a trovare la causa.</string>
+    <string name="pd_plain_again">Apri di nuovo</string>
+    <string name="pd_plain_newest">Scarica la versione più recente</string>
     <string name="pd_crash_meta">Riprendi dall\'ultimo salvataggio della colonia, oppure avvia una volta solo con le mod di base.</string>
     <string name="pd_crash_meta_no_save">Avvia una volta solo con le mod di base per controllare se la causa è una mod.</string>
     <string name="pd_load_title">Il gioco non è riuscito a finire il caricamento</string>

@@ -43,6 +43,14 @@
         <item name="android:defaultFocusHighlightEnabled">false</item>
     </style>
 
+    <!-- PlainActivity: nothing of ours but the colour behind it. -->
+    <style name="Theme.RimDroid.Plain" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pd_ground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+
     <!-- Popups: the dim fades in and out; the card itself rises (Sheet). -->
     <style name="PdSheetDim">
         <item name="android:windowEnterAnimation">@anim/pd_fade_in</item>

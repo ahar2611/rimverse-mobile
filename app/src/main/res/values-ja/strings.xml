@@ -1344,6 +1344,10 @@
     <string name="pd_report_title">レポートの送信方法</string>
     <string name="pd_report_subject">Rimverse Mobile の問題報告</string>
     <string name="pd_crash_title">Rimverse が予期せず終了しました</string>
+    <string name="pd_plain_title">Rimverse が起動中に 2 回終了しました</string>
+    <string name="pd_plain_meta">この簡単なページはまだ使えます。何が起きたかを送ってもらえると、原因を見つける助けになります。</string>
+    <string name="pd_plain_again">もう一度開く</string>
+    <string name="pd_plain_newest">最新バージョンを入手</string>
     <string name="pd_crash_meta">コロニーの最後のセーブから再開するか、基本の Mod だけで一度起動してください。</string>
     <string name="pd_crash_meta_no_save">Mod が原因か確かめるため、基本の Mod だけで一度起動してください。</string>
     <string name="pd_load_title">ゲームの読み込みを最後まで終えられませんでした</string>

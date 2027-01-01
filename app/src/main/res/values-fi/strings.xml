@@ -1371,6 +1371,10 @@
     <string name="pd_report_title">Lähetä raportti sovelluksella</string>
     <string name="pd_report_subject">Rimverse Mobile -ongelmaraportti</string>
     <string name="pd_crash_title">Rimverse sulkeutui odottamatta</string>
+    <string name="pd_plain_title">Rimverse sulkeutui kahdesti avautuessaan</string>
+    <string name="pd_plain_meta">Tämä yksinkertainen sivu toimii yhä. Kun lähetät tiedot tapahtuneesta, se auttaa meitä löytämään syyn.</string>
+    <string name="pd_plain_again">Avaa uudelleen</string>
+    <string name="pd_plain_newest">Hae uusin versio</string>
     <string name="pd_crash_meta">Jatka siitä, mihin siirtokuntasi viimeksi tallentui, tai käynnistä kerran pelkillä perusmodeilla.</string>
     <string name="pd_crash_meta_no_save">Käynnistä kerran pelkillä perusmodeilla tarkistaaksesi, aiheuttiko modi tämän.</string>
     <string name="pd_load_title">Peli ei pystynyt latautumaan loppuun</string>

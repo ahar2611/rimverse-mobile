@@ -1425,6 +1425,10 @@
     <string name="pd_report_title">Wyślij zgłoszenie przez</string>
     <string name="pd_report_subject">Zgłoszenie problemu z Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse nieoczekiwanie się zamknął</string>
+    <string name="pd_plain_title">Rimverse zamknął się dwa razy przy otwieraniu</string>
+    <string name="pd_plain_meta">Ta prosta strona nadal działa. Jeśli wyślesz, co się stało, pomoże nam to znaleźć przyczynę.</string>
+    <string name="pd_plain_again">Otwórz ponownie</string>
+    <string name="pd_plain_newest">Pobierz najnowszą wersję</string>
     <string name="pd_crash_meta">Wróć do ostatniego zapisu kolonii albo uruchom raz tylko z podstawowymi modami.</string>
     <string name="pd_crash_meta_no_save">Uruchom raz tylko z podstawowymi modami, aby sprawdzić, czy przyczyną był mod.</string>
     <string name="pd_load_title">Gra nie zdołała wczytać się do końca</string>

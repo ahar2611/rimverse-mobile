@@ -1371,6 +1371,10 @@
     <string name="pd_report_title">Send rapporten med</string>
     <string name="pd_report_subject">Problemrapport for Rimverse Mobile</string>
     <string name="pd_crash_title">Rimverse ble uventet lukket</string>
+    <string name="pd_plain_title">Rimverse lukket seg to ganger under åpning</string>
+    <string name="pd_plain_meta">Denne enkle siden virker fortsatt. Når du sender det som skjedde, hjelper det oss å finne årsaken.</string>
+    <string name="pd_plain_again">Åpne igjen</string>
+    <string name="pd_plain_newest">Hent den nyeste versjonen</string>
     <string name="pd_crash_meta">Fortsett der kolonien din sist ble lagret, eller start én gang med bare kjernemodene.</string>
     <string name="pd_crash_meta_no_save">Start én gang med bare kjernemodene for å se om en mod var årsaken.</string>
     <string name="pd_load_title">Spillet klarte ikke å laste ferdig</string>
