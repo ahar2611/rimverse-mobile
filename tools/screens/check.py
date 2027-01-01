@@ -51,7 +51,7 @@ PAGES = [
     ("workshop-add", ["--es", "press", "pd_wb_add"], "WorkshopBrowser", 1),
     ("steam-page", ["--es", "open", "WorkshopActivity", *GAME], "WorkshopActivity", 1),   # "Open on Steam"
     # The picture while the game starts, with each of its steps and what it says about the time. Always sideways.
-    *(("start-" + w, ["--es", "start", w], "PremiumActivity", 1) for w in ("very-first", "first", "minutes", "minute", "saves")),
+    *(("start-" + w, ["--es", "start", w], "PremiumActivity", 1) for w in ("very-first", "first", "minutes", "minute", "saves", "phone-test")),
 ]
 
 

@@ -1902,15 +1902,15 @@
     <string name="pd_wd_refused">Yang itu tidak terkirim.</string>
     <string name="pd_pt_title">Uji ponselku</string>
     <string name="pd_pt_row">Lihat seberapa lancar game di sini</string>
-    <string name="pd_pt_intro">Game bermain sendiri di koloni uji kecil, tanpa mod tambahanmu. Simpananmu tetap tertutup. Sentuh layar untuk berhenti. Tidak ada yang dikirim tanpa izinmu.</string>
+    <string name="pd_pt_intro">Ponselmu menjalankan koloni uji kecil di balik sebuah gambar, tanpa mod tambahanmu. Kamu melihat sisa waktunya dan bisa berhenti kapan saja. Simpananmu tetap tertutup. Tidak ada yang dikirim tanpa izinmu.</string>
     <string name="pd_pt_quick">Uji cepat, sekitar 2 menit ditambah pemuatan</string>
     <string name="pd_pt_full">Uji lengkap, sekitar 6 menit ditambah pemuatan</string>
-    <string name="pd_pt_cover">Game bermain sendiri</string>
+    <string name="pd_pt_cover">Koloni uji kecil berjalan di balik gambar ini. Simpananmu tetap tertutup.</string>
     <string name="pd_pt_battery" formatted="false">Isi daya ponsel dulu. Uji ini butuh baterai 30% atau pengisi daya.</string>
     <string name="pd_pt_hot">Ponselmu terlalu hangat sekarang. Biarkan dingin, lalu uji lagi.</string>
     <string name="pd_pt_storage">Kosongkan penyimpanan dulu. Uji ini butuh 1 GB.</string>
     <string name="pd_pt_enough">Sudah 3 uji hari ini. Kamu bisa menguji lagi besok.</string>
-    <string name="pd_pt_chip">Uji ponsel, sisa %1$s. Sentuh untuk berhenti</string>
+    <string name="pd_pt_left">Sisa %1$s</string>
     <string name="pd_pt_done">Uji ponsel selesai</string>
     <string name="pd_pt_stopped">Uji ponsel dihentikan</string>
     <string name="pd_pt_crashed">Game mogok saat diuji</string>
@@ -1936,4 +1936,5 @@
     <string name="pd_pt_before">Terakhir kali: %1$s</string>
     <string name="pd_pt_sent">Terkirim. Terima kasih!</string>
     <string name="pd_pt_failed">Tidak terkirim. Periksa koneksimu dan coba lagi.</string>
+    <string name="pd_pt_run">Menguji ponselmu</string>
 </resources>

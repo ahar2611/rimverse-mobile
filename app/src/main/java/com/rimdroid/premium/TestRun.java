@@ -82,6 +82,7 @@ public final class TestRun {
     private int lookAt;
     private String refused = "";
     private volatile boolean stopped;
+    private String partNow = "start";
     private final File out;
     private final PowerManager power;
     private final Context app;
@@ -140,17 +141,23 @@ public final class TestRun {
                 i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), i.getStringExtra(EXTRA_ENV), false) : null;
     }
 
-    /** A phone test, which the player can stop with a touch. */
+    /** A phone test, which the player can stop. */
     public boolean byPlayer() { return player; }
 
-    /** The colony is up, so the player has something to touch and the time left is known. */
+    /** The colony is up, so the time left is known. */
     public boolean inColony() { return colonyAt >= 0; }
 
     /** Seconds until it is over, once the colony is up. */
     public int left() {
         int sec = (int) ((System.nanoTime() - began) / 1_000_000_000L);
-        return Math.max(0, colonyAt + SETTLE + seconds + (opens ? opensFor() : 0) + slides - sec);
+        return Math.max(0, colonyAt + length() - sec);
     }
+
+    /** Seconds all of it takes in the colony. */
+    public int length() { return SETTLE + seconds + (opens ? opensFor() : 0) + slides; }
+
+    /** What it does right now, in the words of its lines. */
+    public String part() { return partNow; }
 
     /** Ends a phone test early; the first reason counts. The caller closes the game. */
     public synchronized void stop(String why) {
@@ -258,8 +265,8 @@ public final class TestRun {
         if (sliding) slide(sec, speed, hands);
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
-            line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle",
-                    (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed,
+            partNow = backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle";
+            line(sec, partNow, (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed,
                     player ? workUs(hands.work(), frames - lastFrames) : -1);
         }
         if (player) watch(sec, part >= 0 && speed > 0 && frames > lastFrames && lastFrames >= 0, hands);

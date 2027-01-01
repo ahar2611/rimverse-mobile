@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Den kunne ikke sendes.</string>
     <string name="pd_pt_title">Test min telefon</string>
     <string name="pd_pt_row">Se, hvor godt spillet kører her</string>
-    <string name="pd_pt_intro">Spillet spiller af sig selv i en lille testkoloni, uden dine ekstra mods. Dine gemte spil forbliver lukkede. Rør skærmen for at stoppe. Intet sendes uden din tilladelse.</string>
+    <string name="pd_pt_intro">Din telefon kører en lille testkoloni bag et billede, uden dine ekstra mods. Du ser den resterende tid og kan stoppe når som helst. Dine gemte spil forbliver lukkede. Intet sendes uden din tilladelse.</string>
     <string name="pd_pt_quick">Hurtig test, ca. 2 minutter plus indlæsning</string>
     <string name="pd_pt_full">Fuld test, ca. 6 minutter plus indlæsning</string>
-    <string name="pd_pt_cover">Spillet spiller af sig selv</string>
+    <string name="pd_pt_cover">En lille testkoloni kører bag dette billede. Dine gemte spil forbliver lukkede.</string>
     <string name="pd_pt_battery" formatted="false">Oplad telefonen først. Testen kræver 30 % batteri eller en oplader.</string>
     <string name="pd_pt_hot">Telefonen er for varm lige nu. Lad den køle af, og test igen.</string>
     <string name="pd_pt_storage">Frigør først lagerplads. Testen kræver 1 GB.</string>
     <string name="pd_pt_enough">Det var 3 test i dag. Du kan teste igen i morgen.</string>
-    <string name="pd_pt_chip">Telefontest, %1$s tilbage. Rør for at stoppe</string>
+    <string name="pd_pt_left">%1$s tilbage</string>
     <string name="pd_pt_done">Telefontesten er færdig</string>
     <string name="pd_pt_stopped">Telefontesten blev stoppet</string>
     <string name="pd_pt_crashed">Spillet gik ned i testen</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Sidste gang: %1$s</string>
     <string name="pd_pt_sent">Sendt. Tak!</string>
     <string name="pd_pt_failed">Ikke sendt. Tjek forbindelsen, og prøv igen.</string>
+    <string name="pd_pt_run">Din telefon testes</string>
 </resources>

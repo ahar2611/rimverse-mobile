@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Den kunne ikke sendes.</string>
     <string name="pd_pt_title">Test telefonen min</string>
     <string name="pd_pt_row">Se hvor godt spillet går her</string>
-    <string name="pd_pt_intro">Spillet spiller av seg selv i en liten testkoloni, uten de ekstra modene dine. Lagringene dine forblir lukket. Ta på skjermen for å stoppe. Ingenting sendes uten at du sier ja.</string>
+    <string name="pd_pt_intro">Telefonen din kjører en liten testkoloni bak et bilde, uten de ekstra modene dine. Du ser tiden som er igjen og kan stoppe når som helst. Lagringene dine forblir lukket. Ingenting sendes uten at du sier ja.</string>
     <string name="pd_pt_quick">Hurtigtest, omtrent 2 minutter pluss lasting</string>
     <string name="pd_pt_full">Full test, omtrent 6 minutter pluss lasting</string>
-    <string name="pd_pt_cover">Spillet spiller av seg selv</string>
+    <string name="pd_pt_cover">En liten testkoloni kjører bak dette bildet. Lagringene dine forblir lukket.</string>
     <string name="pd_pt_battery" formatted="false">Lad telefonen først. Testen trenger 30 % batteri eller en lader.</string>
     <string name="pd_pt_hot">Telefonen er for varm akkurat nå. La den kjøle seg ned, og test igjen.</string>
     <string name="pd_pt_storage">Frigjør lagringsplass først. Testen trenger 1 GB.</string>
     <string name="pd_pt_enough">Det var 3 tester i dag. Du kan teste igjen i morgen.</string>
-    <string name="pd_pt_chip">Telefontest, %1$s igjen. Ta på for å stoppe</string>
+    <string name="pd_pt_left">%1$s igjen</string>
     <string name="pd_pt_done">Telefontesten er ferdig</string>
     <string name="pd_pt_stopped">Telefontesten ble stoppet</string>
     <string name="pd_pt_crashed">Spillet krasjet i testen</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Forrige gang: %1$s</string>
     <string name="pd_pt_sent">Sendt. Takk!</string>
     <string name="pd_pt_failed">Ikke sendt. Sjekk forbindelsen, og prøv igjen.</string>
+    <string name="pd_pt_run">Telefonen din testes</string>
 </resources>

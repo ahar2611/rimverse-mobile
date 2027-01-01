@@ -387,8 +387,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
         playedWith.touch(e);
-        if (testRun != null && testRun.byPlayer() && !testFinger) {   // the player's own finger: enough
-            if (testRun.inColony() && e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) stopPhoneTest(com.rimdroid.premium.PhoneTest.TOUCH);
+        if (testRun != null && testRun.byPlayer() && !testFinger) {   // the player's own finger: for the Stop button, never for the game
+            if (testCover != null && !startCoverUp()) testCover.touch(e);
             return true;
         }
         // A touch that gets here means the game is what the player looks at, whatever holds the focus.
@@ -657,7 +657,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 endTestRun();
                 return;
             }
-            if (testRun != null && testRun.byPlayer()) testChip();
+            if (testCover != null && testRun.inColony()) testCover.tell(testRun);
             ui.postDelayed(this, 1000);
         }
     };
@@ -761,21 +761,13 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     };
 
     private boolean testFinger;   // the touch that comes now is the test's own
-    private TextView testChip;
+    private com.rimdroid.premium.PhoneTestCover testCover;   // over the game during a phone test
 
     /** Ends a phone test early and closes the game; its result says why. */
     private void stopPhoneTest(String why) {
         if (testRun == null || !testRun.byPlayer() || testEnded) return;
         testRun.stop(why);
         endTestRun();
-    }
-
-    /** Above the game for as long as a phone test plays: what this is, how long it still takes, how to stop it. */
-    private void testChip() {
-        if (testChip == null || !testRun.inColony()) return;
-        int left = testRun.left();
-        testChip.setText(getString(R.string.pd_pt_chip, left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60));
-        testChip.setVisibility(android.view.View.VISIBLE);
     }
 
     private boolean testEnded;
@@ -1109,21 +1101,9 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         sessionInstance = gi;
         testRun = com.rimdroid.premium.TestRun.of(this, getIntent());
         if (testRun != null && testRun.byPlayer()) {
-            float dp = getResources().getDisplayMetrics().density;
-            testChip = new TextView(this);
-            testChip.setTextColor(0xFFF3EFE6);
-            testChip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
-            testChip.setPadding((int) (16 * dp), (int) (8 * dp), (int) (16 * dp), (int) (8 * dp));
-            android.graphics.drawable.GradientDrawable back = new android.graphics.drawable.GradientDrawable();
-            back.setColor(0xE623201B);
-            back.setCornerRadius(16 * dp);
-            testChip.setBackground(back);
-            testChip.setVisibility(android.view.View.GONE);
-            android.widget.FrameLayout.LayoutParams at = new android.widget.FrameLayout.LayoutParams(-2, -2,
-                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
-            // Right under the colonists, where no page of the test has a button (the world has its own at the bottom).
-            at.topMargin = (int) (0.155f * Math.min(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().heightPixels));
-            root.addView(testChip, at);
+            testCover = new com.rimdroid.premium.PhoneTestCover(this, () -> stopPhoneTest(com.rimdroid.premium.PhoneTest.TOUCH));
+            testCover.setVisibility(android.view.View.INVISIBLE);   // until the start picture fades
+            root.addView(testCover, new android.widget.FrameLayout.LayoutParams(-1, -1));
         }
         logFile = new File(gi.getGamePath(), "dotnet.log");
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
@@ -1132,6 +1112,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         markProcess(null);
         new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
         addStartCover(root);
+        if (testCover != null && startCover == null) testCover.setVisibility(android.view.View.VISIBLE);
         tail();
     }
 
@@ -1360,7 +1341,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
         }
-        if (startCoverUp()) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
+        if (startCoverUp() || testCover != null) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
         // A controller's buttons and D-pad go to the gamepad first: the keyboard path would take its
         // D-pad for arrow keys. Everything else is the keyboard's first, as on 1.6.
         if (gamepad != null && e.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)
@@ -1936,7 +1917,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
         playedWith.motion(e);
-        return startCoverUp() || super.dispatchGenericMotionEvent(e);
+        return startCoverUp() || testCover != null || super.dispatchGenericMotionEvent(e);
     }
 
     private void addStartCover(android.widget.FrameLayout root) {
@@ -1944,6 +1925,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
             @Override public int bridge() { return modBridgeVersion(); }
+            @Override public void leaving() { if (testCover != null) testCover.setVisibility(android.view.View.VISIBLE); }
         }, sessionInstance);
     }
 

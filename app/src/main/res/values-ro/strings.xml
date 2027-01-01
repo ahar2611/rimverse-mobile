@@ -1996,15 +1996,15 @@
     <string name="pd_wd_refused">Nu s-a putut trimite.</string>
     <string name="pd_pt_title">Testează telefonul meu</string>
     <string name="pd_pt_row">Vezi cât de bine merge jocul aici</string>
-    <string name="pd_pt_intro">Jocul joacă singur într-o mică colonie de test, fără modurile tale suplimentare. Salvările tale rămân închise. Atinge ecranul ca să îl oprești. Nu se trimite nimic fără acordul tău.</string>
+    <string name="pd_pt_intro">Telefonul tău rulează o mică colonie de test în spatele unei imagini, fără modurile tale suplimentare. Vezi timpul rămas și poți opri oricând. Salvările tale rămân închise. Nu se trimite nimic fără acordul tău.</string>
     <string name="pd_pt_quick">Test rapid, cam 2 minute plus încărcarea</string>
     <string name="pd_pt_full">Test complet, cam 6 minute plus încărcarea</string>
-    <string name="pd_pt_cover">Jocul joacă singur</string>
+    <string name="pd_pt_cover">În spatele acestei imagini rulează o mică colonie de test. Salvările tale rămân închise.</string>
     <string name="pd_pt_battery" formatted="false">Încarcă mai întâi telefonul. Testul are nevoie de 30% baterie sau de un încărcător.</string>
     <string name="pd_pt_hot">Telefonul este prea cald acum. Lasă-l să se răcească și încearcă din nou.</string>
     <string name="pd_pt_storage">Eliberează mai întâi spațiu. Testul are nevoie de 1 GB.</string>
     <string name="pd_pt_enough">Au fost 3 teste azi. Poți testa din nou mâine.</string>
-    <string name="pd_pt_chip">Testul telefonului, încă %1$s. Atinge ca să oprești</string>
+    <string name="pd_pt_left">Încă %1$s</string>
     <string name="pd_pt_done">Testul telefonului s-a terminat</string>
     <string name="pd_pt_stopped">Testul telefonului a fost oprit</string>
     <string name="pd_pt_crashed">Jocul s-a închis cu o eroare în test</string>
@@ -2030,4 +2030,5 @@
     <string name="pd_pt_before">Data trecută: %1$s</string>
     <string name="pd_pt_sent">Trimis. Mulțumim!</string>
     <string name="pd_pt_failed">Netrimis. Verifică conexiunea și încearcă din nou.</string>
+    <string name="pd_pt_run">Îți testăm telefonul</string>
 </resources>

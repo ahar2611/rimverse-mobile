@@ -58,6 +58,7 @@ import java.util.Map;
  * --es ask SIGNED goes on as after a sign-in with a password on mobile data, with an account that doesn't exist.
  * --es say pd_s_dl_busy shows the text of that name as one of the app's short messages, over a sheet if one is open.
  * --es start minutes puts the game's start picture over the screen ({@link StartCover#sample}); off takes it away.
+ * --es start phone-test does the same with the picture of a running phone test.
  */
 public final class TextFitAudit {
     static final String ACTION = "com.rimverse.TEXTFIT";
@@ -65,6 +66,7 @@ public final class TextFitAudit {
     private static WeakReference<Activity> top = new WeakReference<>(null);
     private static WeakReference<Dialog> lastSheet = new WeakReference<>(null);
     private static StartCover picture;
+    private static PhoneTestCover testing;
     private static Map<String, String> englishOnly;
 
     private TextFitAudit() {}
@@ -126,7 +128,15 @@ public final class TextFitAudit {
             if (say != null && now instanceof PremiumActivity) ((PremiumActivity) now).say(String.valueOf(ours(now, say)), com.rimdroid.Haptics.WARNING);
             if (start != null) {
                 if (picture != null) picture.drop();
-                picture = start.equals("off") ? null : StartCover.sample(now, start);
+                if (testing != null) ((android.view.ViewGroup) testing.getParent()).removeView(testing);
+                testing = null;
+                boolean test = start.equals("phone-test");
+                picture = test || start.equals("off") ? null : StartCover.sample(now, start);
+                if (test) {
+                    testing = new PhoneTestCover(now, () -> {});
+                    testing.tell(PhoneTestResult.MAP[2], 48, 130);
+                    ((android.view.ViewGroup) now.findViewById(android.R.id.content)).addView(testing);
+                }
             }
             if (scroll >= 0) scrollPage(shownRoot(now), scroll, side);
             if (label != null) h.postDelayed(() -> write(app, now, label), 500);

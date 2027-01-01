@@ -653,15 +653,15 @@
     <string name="pd_wd_refused">Не удалось отправить.</string>
     <string name="pd_pt_title">Проверить мой телефон</string>
     <string name="pd_pt_row">Узнайте, как игра работает здесь</string>
-    <string name="pd_pt_intro">Игра играет сама в маленькой тестовой колонии, без дополнительных модов. Ваши сохранения остаются закрытыми. Коснитесь экрана, чтобы остановить. Без вашего согласия ничего не отправляется.</string>
+    <string name="pd_pt_intro">Телефон запускает маленькую тестовую колонию за картинкой, без дополнительных модов. Вы видите оставшееся время и можете остановить тест в любой момент. Ваши сохранения остаются закрытыми. Без вашего согласия ничего не отправляется.</string>
     <string name="pd_pt_quick">Быстрый тест, около 2 минут и загрузка</string>
     <string name="pd_pt_full">Полный тест, около 6 минут и загрузка</string>
-    <string name="pd_pt_cover">Игра играет сама</string>
+    <string name="pd_pt_cover">За этой картинкой работает маленькая тестовая колония. Ваши сохранения остаются закрытыми.</string>
     <string name="pd_pt_battery" formatted="false">Сначала зарядите телефон. Для теста нужно 30% заряда или зарядное устройство.</string>
     <string name="pd_pt_hot">Телефон сейчас слишком тёплый. Дайте ему остыть и попробуйте снова.</string>
     <string name="pd_pt_storage">Сначала освободите место. Для теста нужен 1 ГБ.</string>
     <string name="pd_pt_enough">На сегодня это 3 теста. Завтра можно проверить снова.</string>
-    <string name="pd_pt_chip">Тест телефона, осталось %1$s. Коснитесь, чтобы остановить</string>
+    <string name="pd_pt_left">Осталось %1$s</string>
     <string name="pd_pt_done">Тест телефона завершён</string>
     <string name="pd_pt_stopped">Тест телефона остановлен</string>
     <string name="pd_pt_crashed">Игра вылетела во время теста</string>
@@ -687,4 +687,5 @@
     <string name="pd_pt_before">В прошлый раз: %1$s</string>
     <string name="pd_pt_sent">Отправлено. Спасибо!</string>
     <string name="pd_pt_failed">Не отправлено. Проверьте соединение и попробуйте снова.</string>
+    <string name="pd_pt_run">Тест вашего телефона</string>
 </resources>

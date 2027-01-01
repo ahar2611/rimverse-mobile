@@ -2045,15 +2045,15 @@
     <string name="pd_wd_refused">Toto sa nepodarilo odoslať.</string>
     <string name="pd_pt_title">Otestovať môj telefón</string>
     <string name="pd_pt_row">Pozri sa, ako tu hra beží</string>
-    <string name="pd_pt_intro">Hra hrá sama v malej skúšobnej kolónii, bez tvojich ďalších módov. Tvoje uložené hry zostanú zatvorené. Dotykom obrazovky ju zastavíš. Bez tvojho súhlasu sa nič neodošle.</string>
+    <string name="pd_pt_intro">Telefón spustí malú skúšobnú kolóniu za obrázkom, bez tvojich ďalších módov. Vidíš zostávajúci čas a môžeš kedykoľvek prestať. Tvoje uložené hry zostanú zatvorené. Bez tvojho súhlasu sa nič neodošle.</string>
     <string name="pd_pt_quick">Rýchly test, asi 2 minúty plus načítanie</string>
     <string name="pd_pt_full">Celý test, asi 6 minút plus načítanie</string>
-    <string name="pd_pt_cover">Hra hrá sama</string>
+    <string name="pd_pt_cover">Za týmto obrázkom beží malá skúšobná kolónia. Tvoje uložené hry zostanú zatvorené.</string>
     <string name="pd_pt_battery" formatted="false">Najprv nabi telefón. Test potrebuje 30 % batérie alebo nabíjačku.</string>
     <string name="pd_pt_hot">Telefón je teraz príliš teplý. Nechaj ho vychladnúť a skús to znova.</string>
     <string name="pd_pt_storage">Najprv uvoľni úložisko. Test potrebuje 1 GB.</string>
     <string name="pd_pt_enough">To boli 3 testy na dnes. Zajtra môžeš testovať znova.</string>
-    <string name="pd_pt_chip">Test telefónu, zostáva %1$s. Dotykom zastavíš</string>
+    <string name="pd_pt_left">Zostáva %1$s</string>
     <string name="pd_pt_done">Test telefónu dokončený</string>
     <string name="pd_pt_stopped">Test telefónu zastavený</string>
     <string name="pd_pt_crashed">Hra v teste spadla</string>
@@ -2079,4 +2079,5 @@
     <string name="pd_pt_before">Minule: %1$s</string>
     <string name="pd_pt_sent">Odoslané. Ďakujeme!</string>
     <string name="pd_pt_failed">Neodoslané. Skontroluj pripojenie a skús to znova.</string>
+    <string name="pd_pt_run">Test tvojho telefónu</string>
 </resources>

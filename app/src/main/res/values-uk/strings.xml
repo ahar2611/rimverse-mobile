@@ -2045,15 +2045,15 @@
     <string name="pd_wd_refused">Не вдалося надіслати.</string>
     <string name="pd_pt_title">Перевірити мій телефон</string>
     <string name="pd_pt_row">Дізнайтеся, як гра працює тут</string>
-    <string name="pd_pt_intro">Гра грає сама в маленькій тестовій колонії, без додаткових модів. Ваші збереження лишаються закритими. Торкніться екрана, щоб зупинити. Без вашої згоди нічого не надсилається.</string>
+    <string name="pd_pt_intro">Телефон запускає маленьку тестову колонію за картинкою, без додаткових модів. Ви бачите, скільки часу лишилося, і можете зупинити тест будь-коли. Ваші збереження лишаються закритими. Без вашої згоди нічого не надсилається.</string>
     <string name="pd_pt_quick">Швидкий тест, близько 2 хвилин і завантаження</string>
     <string name="pd_pt_full">Повний тест, близько 6 хвилин і завантаження</string>
-    <string name="pd_pt_cover">Гра грає сама</string>
+    <string name="pd_pt_cover">За цією картинкою працює маленька тестова колонія. Ваші збереження лишаються закритими.</string>
     <string name="pd_pt_battery" formatted="false">Спершу зарядіть телефон. Для тесту потрібно 30% заряду або зарядний пристрій.</string>
     <string name="pd_pt_hot">Телефон зараз надто теплий. Дайте йому охолонути й спробуйте знову.</string>
     <string name="pd_pt_storage">Спершу звільніть місце. Для тесту потрібен 1 ГБ.</string>
     <string name="pd_pt_enough">На сьогодні це 3 тести. Завтра можна перевірити знову.</string>
-    <string name="pd_pt_chip">Тест телефону, лишилося %1$s. Торкніться, щоб зупинити</string>
+    <string name="pd_pt_left">Лишилося %1$s</string>
     <string name="pd_pt_done">Тест телефону завершено</string>
     <string name="pd_pt_stopped">Тест телефону зупинено</string>
     <string name="pd_pt_crashed">Гра вилетіла під час тесту</string>
@@ -2079,4 +2079,5 @@
     <string name="pd_pt_before">Минулого разу: %1$s</string>
     <string name="pd_pt_sent">Надіслано. Дякуємо!</string>
     <string name="pd_pt_failed">Не надіслано. Перевірте з\'єднання й спробуйте знову.</string>
+    <string name="pd_pt_run">Тест вашого телефону</string>
 </resources>

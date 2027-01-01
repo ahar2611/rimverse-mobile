@@ -155,7 +155,7 @@ public final class PhoneTest {
 
     static void dress(Context c, Intent game) {
         game.putExtra(EXTRA_KIND, prefs().getString(KEY_KIND, Kind.QUICK.name()));
-        game.putExtra(ClrActivity.EXTRA_START_TITLE, c.getString(R.string.pd_pt_title));
+        game.putExtra(ClrActivity.EXTRA_START_TITLE, c.getString(R.string.pd_pt_run));
         game.putExtra(StartCover.EXTRA_META, c.getString(R.string.pd_pt_cover));
     }
 
@@ -263,9 +263,9 @@ public final class PhoneTest {
                 .format(new android.icu.util.Measure(s, android.icu.util.MeasureUnit.SECOND));
     }
 
-    private static String place(Context c, String part) {
+    static String place(Context c, String part) {
         int i = java.util.Arrays.asList(PhoneTestResult.MAP).indexOf(part);
-        return c.getString(part.equals("start") ? R.string.pd_pt_load : i == 0 ? R.string.pd_pt_slow : i == 1 ? R.string.pd_pt_fast
+        return c.getString(part.equals("start") ? R.string.pd_pt_load : i == 0 || part.equals("settle") || part.equals("slides") ? R.string.pd_pt_slow : i == 1 ? R.string.pd_pt_fast
                 : i == 2 ? R.string.pd_pt_far : R.string.pd_pt_elsewhere);
     }
 

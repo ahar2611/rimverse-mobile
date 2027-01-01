@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Seda ei õnnestunud saata.</string>
     <string name="pd_pt_title">Testi minu telefoni</string>
     <string name="pd_pt_row">Vaata, kui hästi mäng siin töötab</string>
-    <string name="pd_pt_intro">Mäng mängib ise väikeses testkoloonias, ilma sinu lisamodideta. Sinu salvestused jäävad suletuks. Peatamiseks puuduta ekraani. Ilma sinu loata ei saadeta midagi.</string>
+    <string name="pd_pt_intro">Sinu telefon käitab pildi taga väikest testkolooniat, ilma sinu lisamodideta. Näed järelejäänud aega ja saad testi igal ajal peatada. Sinu salvestused jäävad suletuks. Ilma sinu loata ei saadeta midagi.</string>
     <string name="pd_pt_quick">Kiirtest, umbes 2 minutit ja laadimine</string>
     <string name="pd_pt_full">Täielik test, umbes 6 minutit ja laadimine</string>
-    <string name="pd_pt_cover">Mäng mängib ise</string>
+    <string name="pd_pt_cover">Selle pildi taga töötab väike testkoloonia. Sinu salvestused jäävad suletuks.</string>
     <string name="pd_pt_battery" formatted="false">Lae kõigepealt telefoni. Test vajab 30% akut või laadijat.</string>
     <string name="pd_pt_hot">Telefon on praegu liiga soe. Lase sel jahtuda ja proovi uuesti.</string>
     <string name="pd_pt_storage">Vabasta kõigepealt ruumi. Test vajab 1 GB.</string>
     <string name="pd_pt_enough">See oli täna juba 3 testi. Homme saad uuesti testida.</string>
-    <string name="pd_pt_chip">Telefoni test, jäänud %1$s. Peatamiseks puuduta</string>
+    <string name="pd_pt_left">Jäänud %1$s</string>
     <string name="pd_pt_done">Telefoni test on valmis</string>
     <string name="pd_pt_stopped">Telefoni test peatati</string>
     <string name="pd_pt_crashed">Mäng jooksis testis kokku</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Eelmine kord: %1$s</string>
     <string name="pd_pt_sent">Saadetud. Aitäh!</string>
     <string name="pd_pt_failed">Saatmine ei õnnestunud. Kontrolli ühendust ja proovi uuesti.</string>
+    <string name="pd_pt_run">Sinu telefoni test</string>
 </resources>

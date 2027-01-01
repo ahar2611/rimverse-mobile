@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Das konnte nicht gesendet werden.</string>
     <string name="pd_pt_title">Mein Handy testen</string>
     <string name="pd_pt_row">Schau, wie gut das Spiel hier läuft</string>
-    <string name="pd_pt_intro">Das Spiel spielt von selbst in einer kleinen Testkolonie, ohne deine zusätzlichen Mods. Deine Spielstände bleiben zu. Berühre den Bildschirm, um es zu stoppen. Gesendet wird nur, was du erlaubst.</string>
+    <string name="pd_pt_intro">Dein Handy lässt hinter einem Bild eine kleine Testkolonie laufen, ohne deine zusätzlichen Mods. Du siehst die restliche Zeit und kannst jederzeit stoppen. Deine Spielstände bleiben zu. Gesendet wird nur, was du erlaubst.</string>
     <string name="pd_pt_quick">Kurzer Test, etwa 2 Minuten plus Laden</string>
     <string name="pd_pt_full">Ganzer Test, etwa 6 Minuten plus Laden</string>
-    <string name="pd_pt_cover">Das Spiel spielt von selbst</string>
+    <string name="pd_pt_cover">Hinter diesem Bild läuft eine kleine Testkolonie. Deine Spielstände bleiben zu.</string>
     <string name="pd_pt_battery" formatted="false">Lade dein Handy zuerst auf. Der Test braucht 30 % Akku oder ein Ladegerät.</string>
     <string name="pd_pt_hot">Dein Handy ist gerade zu warm. Lass es abkühlen und teste dann noch einmal.</string>
     <string name="pd_pt_storage">Mach zuerst Speicher frei. Der Test braucht 1 GB.</string>
     <string name="pd_pt_enough">Das waren 3 Tests für heute. Morgen kannst du wieder testen.</string>
-    <string name="pd_pt_chip">Handytest, noch %1$s. Zum Stoppen berühren</string>
+    <string name="pd_pt_left">Noch %1$s</string>
     <string name="pd_pt_done">Handytest fertig</string>
     <string name="pd_pt_stopped">Handytest gestoppt</string>
     <string name="pd_pt_crashed">Das Spiel ist im Test abgestürzt</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Letztes Mal: %1$s</string>
     <string name="pd_pt_sent">Gesendet. Danke!</string>
     <string name="pd_pt_failed">Nicht gesendet. Prüfe deine Verbindung und versuch es noch einmal.</string>
+    <string name="pd_pt_run">Dein Handy wird getestet</string>
 </resources>

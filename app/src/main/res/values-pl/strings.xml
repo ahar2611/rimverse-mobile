@@ -2045,15 +2045,15 @@
     <string name="pd_wd_refused">Tego nie udało się wysłać.</string>
     <string name="pd_pt_title">Przetestuj mój telefon</string>
     <string name="pd_pt_row">Sprawdź, jak gra działa tutaj</string>
-    <string name="pd_pt_intro">Gra sama gra w małej kolonii testowej, bez twoich dodatkowych modów. Twoje zapisy pozostają zamknięte. Dotknij ekranu, aby przerwać. Nic nie zostanie wysłane bez twojej zgody.</string>
+    <string name="pd_pt_intro">Twój telefon uruchamia małą kolonię testową za obrazkiem, bez twoich dodatkowych modów. Widzisz pozostały czas i możesz przerwać w każdej chwili. Twoje zapisy pozostają zamknięte. Nic nie zostanie wysłane bez twojej zgody.</string>
     <string name="pd_pt_quick">Szybki test, około 2 minut plus wczytywanie</string>
     <string name="pd_pt_full">Pełny test, około 6 minut plus wczytywanie</string>
-    <string name="pd_pt_cover">Gra gra sama</string>
+    <string name="pd_pt_cover">Za tym obrazkiem działa mała kolonia testowa. Twoje zapisy pozostają zamknięte.</string>
     <string name="pd_pt_battery" formatted="false">Najpierw naładuj telefon. Test wymaga 30% baterii albo ładowarki.</string>
     <string name="pd_pt_hot">Telefon jest teraz zbyt ciepły. Poczekaj, aż ostygnie, i spróbuj ponownie.</string>
     <string name="pd_pt_storage">Najpierw zwolnij miejsce. Test wymaga 1 GB.</string>
     <string name="pd_pt_enough">To były 3 testy na dziś. Jutro możesz testować znowu.</string>
-    <string name="pd_pt_chip">Test telefonu, zostało %1$s. Dotknij, aby przerwać</string>
+    <string name="pd_pt_left">Zostało %1$s</string>
     <string name="pd_pt_done">Test telefonu zakończony</string>
     <string name="pd_pt_stopped">Test telefonu przerwany</string>
     <string name="pd_pt_crashed">Gra zamknęła się z błędem w czasie testu</string>
@@ -2079,4 +2079,5 @@
     <string name="pd_pt_before">Ostatnio: %1$s</string>
     <string name="pd_pt_sent">Wysłano. Dziękujemy!</string>
     <string name="pd_pt_failed">Nie wysłano. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="pd_pt_run">Testujemy twój telefon</string>
 </resources>

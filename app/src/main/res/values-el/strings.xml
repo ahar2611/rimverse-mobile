@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Αυτό δεν στάλθηκε.</string>
     <string name="pd_pt_title">Δοκιμή του κινητού μου</string>
     <string name="pd_pt_row">Δες πόσο καλά τρέχει εδώ το παιχνίδι</string>
-    <string name="pd_pt_intro">Το παιχνίδι παίζει μόνο του σε μια μικρή δοκιμαστική αποικία, χωρίς τα επιπλέον mods σου. Οι αποθηκεύσεις σου μένουν κλειστές. Άγγιξε την οθόνη για να σταματήσει. Δεν στέλνεται τίποτα χωρίς την άδειά σου.</string>
+    <string name="pd_pt_intro">Το κινητό σου τρέχει μια μικρή δοκιμαστική αποικία πίσω από μια εικόνα, χωρίς τα επιπλέον mods σου. Βλέπεις τον χρόνο που απομένει και μπορείς να σταματήσεις όποτε θέλεις. Οι αποθηκεύσεις σου μένουν κλειστές. Δεν στέλνεται τίποτα χωρίς την άδειά σου.</string>
     <string name="pd_pt_quick">Γρήγορη δοκιμή, περίπου 2 λεπτά και η φόρτωση</string>
     <string name="pd_pt_full">Πλήρης δοκιμή, περίπου 6 λεπτά και η φόρτωση</string>
-    <string name="pd_pt_cover">Το παιχνίδι παίζει μόνο του</string>
+    <string name="pd_pt_cover">Μια μικρή δοκιμαστική αποικία τρέχει πίσω από αυτή την εικόνα. Οι αποθηκεύσεις σου μένουν κλειστές.</string>
     <string name="pd_pt_battery" formatted="false">Φόρτισε πρώτα το κινητό. Η δοκιμή θέλει 30% μπαταρία ή φορτιστή.</string>
     <string name="pd_pt_hot">Το κινητό είναι πολύ ζεστό τώρα. Άφησέ το να κρυώσει και δοκίμασε ξανά.</string>
     <string name="pd_pt_storage">Ελευθέρωσε πρώτα χώρο. Η δοκιμή θέλει 1 GB.</string>
     <string name="pd_pt_enough">Ήταν 3 δοκιμές για σήμερα. Αύριο μπορείς να δοκιμάσεις ξανά.</string>
-    <string name="pd_pt_chip">Δοκιμή κινητού, απομένουν %1$s. Άγγιξε για διακοπή</string>
+    <string name="pd_pt_left">Απομένουν %1$s</string>
     <string name="pd_pt_done">Η δοκιμή του κινητού τελείωσε</string>
     <string name="pd_pt_stopped">Η δοκιμή του κινητού σταμάτησε</string>
     <string name="pd_pt_crashed">Το παιχνίδι κατέρρευσε στη δοκιμή</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Την τελευταία φορά: %1$s</string>
     <string name="pd_pt_sent">Στάλθηκε. Ευχαριστούμε!</string>
     <string name="pd_pt_failed">Δεν στάλθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>
+    <string name="pd_pt_run">Δοκιμή του κινητού σου</string>
 </resources>

@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Tätä ei voitu lähettää.</string>
     <string name="pd_pt_title">Testaa puhelimeni</string>
     <string name="pd_pt_row">Katso, miten peli toimii tässä</string>
-    <string name="pd_pt_intro">Peli pelaa itsekseen pienessä testisiirtokunnassa ilman muita modejasi. Tallennuksesi pysyvät kiinni. Kosketa näyttöä, niin se pysähtyy. Mitään ei lähetetä ilman lupaasi.</string>
+    <string name="pd_pt_intro">Puhelimesi pyörittää pientä testisiirtokuntaa kuvan takana ilman muita modejasi. Näet jäljellä olevan ajan ja voit pysäyttää testin milloin tahansa. Tallennuksesi pysyvät kiinni. Mitään ei lähetetä ilman lupaasi.</string>
     <string name="pd_pt_quick">Pikatesti, noin 2 minuuttia ja lataus</string>
     <string name="pd_pt_full">Koko testi, noin 6 minuuttia ja lataus</string>
-    <string name="pd_pt_cover">Peli pelaa itsekseen</string>
+    <string name="pd_pt_cover">Pieni testisiirtokunta pyörii tämän kuvan takana. Tallennuksesi pysyvät kiinni.</string>
     <string name="pd_pt_battery" formatted="false">Lataa ensin puhelin. Testi vaatii 30 % akkua tai laturin.</string>
     <string name="pd_pt_hot">Puhelin on nyt liian lämmin. Anna sen jäähtyä ja testaa uudelleen.</string>
     <string name="pd_pt_storage">Vapauta ensin tallennustilaa. Testi vaatii 1 Gt.</string>
     <string name="pd_pt_enough">Siinä oli tämän päivän 3 testiä. Huomenna voit testata taas.</string>
-    <string name="pd_pt_chip">Puhelintesti, %1$s jäljellä. Pysäytä koskettamalla</string>
+    <string name="pd_pt_left">%1$s jäljellä</string>
     <string name="pd_pt_done">Puhelintesti valmis</string>
     <string name="pd_pt_stopped">Puhelintesti pysäytetty</string>
     <string name="pd_pt_crashed">Peli kaatui testissä</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Viimeksi: %1$s</string>
     <string name="pd_pt_sent">Lähetetty. Kiitos!</string>
     <string name="pd_pt_failed">Ei lähetetty. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="pd_pt_run">Puhelintasi testataan</string>
 </resources>

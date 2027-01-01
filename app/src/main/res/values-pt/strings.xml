@@ -653,15 +653,15 @@ Na nuvem: %2$s
     <string name="pd_wd_refused">Essa não foi enviada.</string>
     <string name="pd_pt_title">Testar meu celular</string>
     <string name="pd_pt_row">Veja como o jogo roda aqui</string>
-    <string name="pd_pt_intro">O jogo joga sozinho em uma pequena colônia de teste, sem seus mods extras. Seus jogos salvos ficam fechados. Toque na tela para parar. Nada é enviado sem a sua permissão.</string>
+    <string name="pd_pt_intro">Seu celular roda uma pequena colônia de teste atrás de uma imagem, sem seus mods extras. Você vê o tempo que falta e pode parar quando quiser. Seus jogos salvos ficam fechados. Nada é enviado sem a sua permissão.</string>
     <string name="pd_pt_quick">Teste rápido, cerca de 2 minutos mais o carregamento</string>
     <string name="pd_pt_full">Teste completo, cerca de 6 minutos mais o carregamento</string>
-    <string name="pd_pt_cover">O jogo joga sozinho</string>
+    <string name="pd_pt_cover">Uma pequena colônia de teste roda atrás desta imagem. Seus jogos salvos ficam fechados.</string>
     <string name="pd_pt_battery" formatted="false">Carregue o celular primeiro. O teste precisa de 30% de bateria ou de um carregador.</string>
     <string name="pd_pt_hot">Seu celular está quente demais. Deixe esfriar e teste de novo.</string>
     <string name="pd_pt_storage">Libere espaço primeiro. O teste precisa de 1 GB.</string>
     <string name="pd_pt_enough">Já foram 3 testes hoje. Você pode testar de novo amanhã.</string>
-    <string name="pd_pt_chip">Teste do celular, faltam %1$s. Toque para parar</string>
+    <string name="pd_pt_left">Faltam %1$s</string>
     <string name="pd_pt_done">Teste do celular concluído</string>
     <string name="pd_pt_stopped">Teste do celular parado</string>
     <string name="pd_pt_crashed">O jogo travou e fechou no teste</string>
@@ -687,4 +687,5 @@ Na nuvem: %2$s
     <string name="pd_pt_before">Da última vez: %1$s</string>
     <string name="pd_pt_sent">Enviado. Obrigado!</string>
     <string name="pd_pt_failed">Não enviado. Verifique sua conexão e tente de novo.</string>
+    <string name="pd_pt_run">Testando seu celular</string>
 </resources>

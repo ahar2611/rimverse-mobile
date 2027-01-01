@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Questa non è partita.</string>
     <string name="pd_pt_title">Prova il mio telefono</string>
     <string name="pd_pt_row">Guarda come gira il gioco qui</string>
-    <string name="pd_pt_intro">Il gioco gioca da solo in una piccola colonia di prova, senza le tue mod extra. I tuoi salvataggi restano chiusi. Tocca lo schermo per fermarlo. Non viene inviato nulla senza il tuo permesso.</string>
+    <string name="pd_pt_intro">Il tuo telefono fa girare una piccola colonia di prova dietro un\'immagine, senza le tue mod extra. Vedi il tempo che manca e puoi fermare tutto in ogni momento. I tuoi salvataggi restano chiusi. Non viene inviato nulla senza il tuo permesso.</string>
     <string name="pd_pt_quick">Prova rapida, circa 2 minuti più il caricamento</string>
     <string name="pd_pt_full">Prova completa, circa 6 minuti più il caricamento</string>
-    <string name="pd_pt_cover">Il gioco gioca da solo</string>
+    <string name="pd_pt_cover">Dietro questa immagine gira una piccola colonia di prova. I tuoi salvataggi restano chiusi.</string>
     <string name="pd_pt_battery" formatted="false">Prima carica il telefono. La prova richiede il 30% di batteria o un caricatore.</string>
     <string name="pd_pt_hot">Il telefono è troppo caldo. Lascialo raffreddare e riprova.</string>
     <string name="pd_pt_storage">Prima libera spazio. La prova richiede 1 GB.</string>
     <string name="pd_pt_enough">Oggi hai già fatto 3 prove. Puoi riprovare domani.</string>
-    <string name="pd_pt_chip">Prova del telefono, ancora %1$s. Tocca per fermare</string>
+    <string name="pd_pt_left">Ancora %1$s</string>
     <string name="pd_pt_done">Prova del telefono finita</string>
     <string name="pd_pt_stopped">Prova del telefono fermata</string>
     <string name="pd_pt_crashed">Il gioco si è chiuso per un errore nella prova</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">L\'ultima volta: %1$s</string>
     <string name="pd_pt_sent">Inviato. Grazie!</string>
     <string name="pd_pt_failed">Non inviato. Controlla la connessione e riprova.</string>
+    <string name="pd_pt_run">Prova del tuo telefono</string>
 </resources>

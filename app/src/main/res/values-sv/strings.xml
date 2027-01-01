@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Den gick inte att skicka.</string>
     <string name="pd_pt_title">Testa min telefon</string>
     <string name="pd_pt_row">Se hur bra spelet går här</string>
-    <string name="pd_pt_intro">Spelet spelar av sig självt i en liten testkoloni, utan dina extra moddar. Dina sparningar förblir stängda. Rör skärmen för att stoppa. Inget skickas utan ditt godkännande.</string>
+    <string name="pd_pt_intro">Din telefon kör en liten testkoloni bakom en bild, utan dina extra moddar. Du ser tiden som är kvar och kan stoppa när som helst. Dina sparningar förblir stängda. Inget skickas utan ditt godkännande.</string>
     <string name="pd_pt_quick">Snabbtest, cirka 2 minuter plus laddning</string>
     <string name="pd_pt_full">Helt test, cirka 6 minuter plus laddning</string>
-    <string name="pd_pt_cover">Spelet spelar av sig självt</string>
+    <string name="pd_pt_cover">En liten testkoloni körs bakom den här bilden. Dina sparningar förblir stängda.</string>
     <string name="pd_pt_battery" formatted="false">Ladda telefonen först. Testet kräver 30 % batteri eller en laddare.</string>
     <string name="pd_pt_hot">Telefonen är för varm just nu. Låt den svalna och testa igen.</string>
     <string name="pd_pt_storage">Frigör lagring först. Testet kräver 1 GB.</string>
     <string name="pd_pt_enough">Det var 3 tester i dag. Du kan testa igen i morgon.</string>
-    <string name="pd_pt_chip">Telefontest, %1$s kvar. Rör för att stoppa</string>
+    <string name="pd_pt_left">%1$s kvar</string>
     <string name="pd_pt_done">Telefontestet är klart</string>
     <string name="pd_pt_stopped">Telefontestet stoppades</string>
     <string name="pd_pt_crashed">Spelet kraschade i testet</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Förra gången: %1$s</string>
     <string name="pd_pt_sent">Skickat. Tack!</string>
     <string name="pd_pt_failed">Inte skickat. Kontrollera anslutningen och försök igen.</string>
+    <string name="pd_pt_run">Din telefon testas</string>
 </resources>

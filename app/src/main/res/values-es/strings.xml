@@ -651,15 +651,15 @@ En la nube: %2$s
     <string name="pd_wd_refused">Esa no se pudo enviar.</string>
     <string name="pd_pt_title">Probar mi teléfono</string>
     <string name="pd_pt_row">Mira qué tal va el juego aquí</string>
-    <string name="pd_pt_intro">El juego juega solo en una pequeña colonia de prueba, sin tus mods extra. Tus partidas siguen cerradas. Toca la pantalla para pararlo. No se envía nada sin tu permiso.</string>
+    <string name="pd_pt_intro">Tu teléfono ejecuta una pequeña colonia de prueba detrás de una imagen, sin tus mods extra. Ves el tiempo que queda y puedes parar cuando quieras. Tus partidas siguen cerradas. No se envía nada sin tu permiso.</string>
     <string name="pd_pt_quick">Prueba rápida, unos 2 minutos más la carga</string>
     <string name="pd_pt_full">Prueba completa, unos 6 minutos más la carga</string>
-    <string name="pd_pt_cover">El juego juega solo</string>
+    <string name="pd_pt_cover">Una pequeña colonia de prueba funciona detrás de esta imagen. Tus partidas siguen cerradas.</string>
     <string name="pd_pt_battery" formatted="false">Carga primero el teléfono. La prueba necesita un 30 % de batería o un cargador.</string>
     <string name="pd_pt_hot">Tu teléfono está demasiado caliente. Deja que se enfríe y prueba otra vez.</string>
     <string name="pd_pt_storage">Libera primero almacenamiento. La prueba necesita 1 GB.</string>
     <string name="pd_pt_enough">Ya van 3 pruebas hoy. Mañana puedes probar otra vez.</string>
-    <string name="pd_pt_chip">Prueba del teléfono, quedan %1$s. Toca para parar</string>
+    <string name="pd_pt_left">Quedan %1$s</string>
     <string name="pd_pt_done">Prueba del teléfono terminada</string>
     <string name="pd_pt_stopped">Prueba del teléfono parada</string>
     <string name="pd_pt_crashed">El juego se cerró por un fallo en la prueba</string>
@@ -685,4 +685,5 @@ En la nube: %2$s
     <string name="pd_pt_before">La última vez: %1$s</string>
     <string name="pd_pt_sent">Enviado. ¡Gracias!</string>
     <string name="pd_pt_failed">No se envió. Revisa tu conexión e inténtalo otra vez.</string>
+    <string name="pd_pt_run">Probando tu teléfono</string>
 </resources>

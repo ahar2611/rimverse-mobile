@@ -1928,15 +1928,15 @@
     <string name="pd_wd_refused">這則沒能傳送。</string>
     <string name="pd_pt_title">測試我的手機</string>
     <string name="pd_pt_row">看看遊戲在這裡執行得如何</string>
-    <string name="pd_pt_intro">遊戲會在一個小型測試殖民地裡自動進行，不載入你的其他模組。你的存檔不會被開啟。觸碰螢幕即可停止。沒有你的同意，不會傳送任何內容。</string>
+    <string name="pd_pt_intro">手機會在一張圖片後面執行一個小型測試殖民地，不載入你的其他模組。你可以看到剩餘時間，並隨時停止。你的存檔不會被開啟。沒有你的同意，不會傳送任何內容。</string>
     <string name="pd_pt_quick">快速測試，約 2 分鐘加上載入時間</string>
     <string name="pd_pt_full">完整測試，約 6 分鐘加上載入時間</string>
-    <string name="pd_pt_cover">遊戲正在自動進行</string>
+    <string name="pd_pt_cover">一個小型測試殖民地正在這張圖片後面執行。你的存檔不會被開啟。</string>
     <string name="pd_pt_battery" formatted="false">請先為手機充電。測試需要 30% 電量或連接充電器。</string>
     <string name="pd_pt_hot">手機現在太熱了。等它降溫後再測試。</string>
     <string name="pd_pt_storage">請先騰出儲存空間。測試需要 1 GB。</string>
     <string name="pd_pt_enough">今天已經測試了 3 次。明天可以再測。</string>
-    <string name="pd_pt_chip">手機測試，剩餘 %1$s。觸碰停止</string>
+    <string name="pd_pt_left">剩餘 %1$s</string>
     <string name="pd_pt_done">手機測試完成</string>
     <string name="pd_pt_stopped">手機測試已停止</string>
     <string name="pd_pt_crashed">遊戲在測試中當掉了</string>
@@ -1962,4 +1962,5 @@
     <string name="pd_pt_before">上次：%1$s</string>
     <string name="pd_pt_sent">已傳送，謝謝！</string>
     <string name="pd_pt_failed">未傳送。請檢查網路連線後再試一次。</string>
+    <string name="pd_pt_run">正在測試你的手機</string>
 </resources>

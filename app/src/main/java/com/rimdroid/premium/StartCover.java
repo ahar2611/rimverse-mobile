@@ -52,6 +52,8 @@ public final class StartCover implements Choreographer.FrameCallback {
         int bridge();
         /** Saves are still coming down: the picture waits for them. */
         default boolean savesComing(Context c) { return SavesGate.pending(c); }
+        /** The picture begins to fade. */
+        default void leaving() {}
     }
 
     private static final int FLAG_INIT = 1, FLAG_START_COVER = 1 << 8, FLAG_START_DONE = 1 << 10;
@@ -77,7 +79,7 @@ public final class StartCover implements Choreographer.FrameCallback {
     private static final long TAP_AWAY_MS = 8_000;
     /** At the last step the menu is a second or two away. Longer than this without a word, and no colony to open: it is there. */
     private static final long MENU_MAX_MS = 20_000;
-    private static final int CREAM = 0xFFF3EFE6;
+    static final int CREAM = 0xFFF3EFE6;
     /** What the card can say as its step. */
     private static final int[] STEP_TEXTS = {R.string.pd_start_step_game, R.string.pd_start_step_files,
             R.string.pd_start_step_mods, R.string.pd_start_step_last, R.string.pd_start_saves};
@@ -129,51 +131,12 @@ public final class StartCover implements Choreographer.FrameCallback {
         cover = new FrameLayout(a);
         cover.setBackgroundColor(0xFF000000);
         cover.setClickable(true);   // nothing reaches the game underneath
-        ImageView pic = new ImageView(a);
-        pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        String path = in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_START_IMAGE);
-        Bitmap bmp = path != null ? BitmapFactory.decodeFile(path) : null;
-        if (bmp != null) pic.setImageBitmap(bmp);
-        else pic.setImageResource(HomeBackground.art(a));
-        cover.addView(pic, new FrameLayout.LayoutParams(-1, -1));
-        View shade = new View(a);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{0xB8000000, 0x40000000, 0x00000000}));
-        cover.addView(shade, new FrameLayout.LayoutParams(-1, -1));
-
-        Typeface inter = null;
-        try { inter = a.getResources().getFont(R.font.inter); } catch (Throwable ignored) {}
-        if (inter == null) inter = Typeface.DEFAULT;
-
-        LinearLayout row = new LinearLayout(a);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.BOTTOM);
-        LinearLayout left = new LinearLayout(a);
-        left.setOrientation(LinearLayout.VERTICAL);
-        String title = in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_START_TITLE);
-        if (title != null) {
-            TextView t = text(inter, title, 30, 800, CREAM);
-            t.setLetterSpacing(-0.015f);
-            left.addView(t);
-        }
-        String meta = in.getStringExtra(EXTRA_META);
-        if (meta != null && !meta.isEmpty()) {
-            TextView m = text(inter, meta, 14, 400, 0xC7F3EFE6);
-            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
-            ml.topMargin = Math.round(6 * d);
-            left.addView(m, ml);
-        }
-        row.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
-
-        LinearLayout card = new LinearLayout(a);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(Math.round(CARD_SIDE_DP * d), Math.round(14 * d), Math.round(CARD_SIDE_DP * d), Math.round(16 * d));
-        card.setBackground(GlassLook.of(a, PdUi.BUTTON_RADIUS));
-        card.setClipToOutline(true);
+        Typeface inter = inter(a);
+        LinearLayout card = card(a);
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        stepText = text(inter, "", 15, 600, CREAM);
+        stepText = text(a, inter, "", 15, 600, CREAM);
         // Each dot has its own width before it, the first one too.
         fitSteps((CARD_DP - 2 * CARD_SIDE_DP - 2 * DOT_DP * dots.length) * d);
         head.addView(stepText, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -191,7 +154,7 @@ public final class StartCover implements Choreographer.FrameCallback {
             dots[i] = dot;
         }
         card.addView(head, new LinearLayout.LayoutParams(-1, -2));
-        timeText = text(inter, "", 13, 400, 0xC7F3EFE6);
+        timeText = text(a, inter, "", 13, 400, 0xC7F3EFE6);
         timeText.setSingleLine(false);
         timeText.setMaxLines(4);
         timeText.setVisibility(View.GONE);
@@ -203,16 +166,8 @@ public final class StartCover implements Choreographer.FrameCallback {
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, Math.max(2, Math.round(3 * d)));
         bl.topMargin = Math.round(12 * d);
         card.addView(bar, bl);
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(CARD_DP * d), -2);
-        cl.setMarginStart(Math.round(24 * d));
-        row.addView(card, cl);
-
-        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-        rl.leftMargin = Math.round(64 * d);
-        rl.rightMargin = Math.round(40 * d);
-        rl.bottomMargin = Math.round(32 * d);
-        cover.addView(row, rl);
-        GlassLook.scene(cover, pic, shade);
+        fill(a, cover, card, in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_START_IMAGE),
+                in.getStringExtra(com.rimdroid.ClrActivity.EXTRA_START_TITLE), in.getStringExtra(EXTRA_META), PhoneTest.asked(in) != null);
 
         // Home dipped to black before the game opened; the cover comes up out of that black once
         // the screen has turned, so the turn itself is never seen.
@@ -240,6 +195,68 @@ public final class StartCover implements Choreographer.FrameCallback {
             if (t != null) cover.post(() -> timesRead(t, strong));
         }, "rd-start-times").start();
         Choreographer.getInstance().postFrameCallback(this);
+    }
+
+    static Typeface inter(Context c) {
+        try { return c.getResources().getFont(R.font.inter); } catch (Throwable e) { return Typeface.DEFAULT; }
+    }
+
+    /** The glass card at the bottom right, still empty. */
+    static LinearLayout card(Context c) {
+        float d = c.getResources().getDisplayMetrics().density;
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Math.round(CARD_SIDE_DP * d), Math.round(14 * d), Math.round(CARD_SIDE_DP * d), Math.round(16 * d));
+        card.setBackground(GlassLook.of(c, PdUi.BUTTON_RADIUS));
+        card.setClipToOutline(true);
+        return card;
+    }
+
+    /** The picture, the title with its line at the bottom left and the card beside them. {@code sentences}: the line may take three rows. */
+    static void fill(Context c, FrameLayout cover, LinearLayout card, String path, String title, String meta, boolean sentences) {
+        float d = c.getResources().getDisplayMetrics().density;
+        ImageView pic = new ImageView(c);
+        pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        Bitmap bmp = path != null ? BitmapFactory.decodeFile(path) : null;
+        if (bmp != null) pic.setImageBitmap(bmp);
+        else pic.setImageResource(HomeBackground.art(c));
+        cover.addView(pic, new FrameLayout.LayoutParams(-1, -1));
+        View shade = new View(c);
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xB8000000, 0x40000000, 0x00000000}));
+        cover.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.BOTTOM);
+        LinearLayout left = new LinearLayout(c);
+        left.setOrientation(LinearLayout.VERTICAL);
+        if (title != null) {
+            TextView t = text(c, inter(c), title, 30, 800, CREAM);
+            t.setLetterSpacing(-0.015f);
+            left.addView(t);
+        }
+        if (meta != null && !meta.isEmpty()) {
+            TextView m = text(c, inter(c), meta, 14, 400, 0xC7F3EFE6);
+            if (sentences) {
+                m.setSingleLine(false);
+                m.setMaxLines(3);
+            }
+            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
+            ml.topMargin = Math.round(6 * d);
+            left.addView(m, ml);
+        }
+        row.addView(left, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Math.round(CARD_DP * d), -2);
+        cl.setMarginStart(Math.round(24 * d));
+        row.addView(card, cl);
+
+        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        rl.leftMargin = Math.round(64 * d);
+        rl.rightMargin = Math.round(40 * d);
+        rl.bottomMargin = Math.round(32 * d);
+        cover.addView(row, rl);
+        GlassLook.scene(cover, pic, shade);
     }
 
     /** Puts the cover up over the game screen, for a start from Play; null when it isn't one. */
@@ -333,8 +350,8 @@ public final class StartCover implements Choreographer.FrameCallback {
         return reports ? lastStepMs > TAP_AWAY_MS : shownMs > TAP_AWAY_MS;
     }
 
-    private TextView text(Typeface face, String s, float sp, int weight, int color) {
-        TextView t = new TextView(a);
+    static TextView text(Context c, Typeface face, String s, float sp, int weight, int color) {
+        TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
@@ -565,6 +582,7 @@ public final class StartCover implements Choreographer.FrameCallback {
 
     private void leave(boolean quick, boolean normal, long now) {
         leaving = true;
+        src.leaving();
         if (pauses.watch != null) pauses.watch.stop();   // the bar's pauses are not counted while the picture fades
         target = 1f;
         if (normal && modUpMs > 0) writeTimes(modUpMs - shownMs, now - shownMs);

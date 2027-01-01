@@ -1898,15 +1898,15 @@
     <string name="pd_wd_refused">送れませんでした。</string>
     <string name="pd_pt_title">スマホをテスト</string>
     <string name="pd_pt_row">ゲームがここでどれだけ快適に動くか確認</string>
-    <string name="pd_pt_intro">小さなテストコロニーで、追加の Mod なしでゲームが自動で動きます。セーブデータは開かれません。画面に触れると止まります。許可なしに送信されるものはありません。</string>
+    <string name="pd_pt_intro">追加の Mod なしで、小さなテストコロニーが画像の裏で動きます。残り時間が表示され、いつでも停止できます。セーブデータは開かれません。許可なしに送信されるものはありません。</string>
     <string name="pd_pt_quick">クイックテスト（約2分＋読み込み）</string>
     <string name="pd_pt_full">フルテスト（約6分＋読み込み）</string>
-    <string name="pd_pt_cover">ゲームが自動で動きます</string>
+    <string name="pd_pt_cover">この画像の裏で小さなテストコロニーが動いています。セーブデータは開かれません。</string>
     <string name="pd_pt_battery" formatted="false">先にスマホを充電してください。テストには電池残量30%か充電器が必要です。</string>
     <string name="pd_pt_hot">スマホが熱くなりすぎています。冷めてからもう一度試してください。</string>
     <string name="pd_pt_storage">先に空き容量を増やしてください。テストには1 GB必要です。</string>
     <string name="pd_pt_enough">今日は3回テストしました。明日また試せます。</string>
-    <string name="pd_pt_chip">スマホのテスト、残り %1$s。触れると停止</string>
+    <string name="pd_pt_left">残り %1$s</string>
     <string name="pd_pt_done">スマホのテストが終わりました</string>
     <string name="pd_pt_stopped">スマホのテストを停止しました</string>
     <string name="pd_pt_crashed">テスト中にゲームが落ちました</string>
@@ -1932,4 +1932,5 @@
     <string name="pd_pt_before">前回: %1$s</string>
     <string name="pd_pt_sent">送信しました。ありがとうございます！</string>
     <string name="pd_pt_failed">送信できませんでした。接続を確認して、もう一度試してください。</string>
+    <string name="pd_pt_run">スマホをテスト中</string>
 </resources>

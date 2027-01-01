@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Die kon niet worden verstuurd.</string>
     <string name="pd_pt_title">Mijn telefoon testen</string>
     <string name="pd_pt_row">Kijk hoe goed het spel hier draait</string>
-    <string name="pd_pt_intro">Het spel speelt vanzelf in een kleine testkolonie, zonder je extra mods. Je opgeslagen spellen blijven dicht. Raak het scherm aan om te stoppen. Er wordt niets verstuurd zonder jouw toestemming.</string>
+    <string name="pd_pt_intro">Je telefoon draait een kleine testkolonie achter een afbeelding, zonder je extra mods. Je ziet de resterende tijd en kunt altijd stoppen. Je opgeslagen spellen blijven dicht. Er wordt niets verstuurd zonder jouw toestemming.</string>
     <string name="pd_pt_quick">Korte test, ongeveer 2 minuten plus laden</string>
     <string name="pd_pt_full">Volledige test, ongeveer 6 minuten plus laden</string>
-    <string name="pd_pt_cover">Het spel speelt vanzelf</string>
+    <string name="pd_pt_cover">Achter deze afbeelding draait een kleine testkolonie. Je opgeslagen spellen blijven dicht.</string>
     <string name="pd_pt_battery" formatted="false">Laad eerst je telefoon op. De test heeft 30% batterij of een oplader nodig.</string>
     <string name="pd_pt_hot">Je telefoon is nu te warm. Laat hem afkoelen en test opnieuw.</string>
     <string name="pd_pt_storage">Maak eerst opslag vrij. De test heeft 1 GB nodig.</string>
     <string name="pd_pt_enough">Dat waren 3 tests vandaag. Morgen kun je weer testen.</string>
-    <string name="pd_pt_chip">Telefoontest, nog %1$s. Raak aan om te stoppen</string>
+    <string name="pd_pt_left">Nog %1$s</string>
     <string name="pd_pt_done">Telefoontest klaar</string>
     <string name="pd_pt_stopped">Telefoontest gestopt</string>
     <string name="pd_pt_crashed">Het spel crashte in de test</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Vorige keer: %1$s</string>
     <string name="pd_pt_sent">Verstuurd. Bedankt!</string>
     <string name="pd_pt_failed">Niet verstuurd. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="pd_pt_run">Je telefoon wordt getest</string>
 </resources>

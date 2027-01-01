@@ -1947,15 +1947,15 @@
     <string name="pd_wd_refused">Bu gönderilemedi.</string>
     <string name="pd_pt_title">Telefonumu test et</string>
     <string name="pd_pt_row">Oyunun burada nasıl çalıştığını gör</string>
-    <string name="pd_pt_intro">Oyun, ek modların olmadan küçük bir test kolonisinde kendi kendine oynar. Kayıtların kapalı kalır. Durdurmak için ekrana dokun. İznin olmadan hiçbir şey gönderilmez.</string>
+    <string name="pd_pt_intro">Telefonun, ek modların olmadan bir resmin arkasında küçük bir test kolonisi çalıştırır. Kalan süreyi görürsün ve istediğin an durdurabilirsin. Kayıtların kapalı kalır. İznin olmadan hiçbir şey gönderilmez.</string>
     <string name="pd_pt_quick">Hızlı test, yaklaşık 2 dakika ve yükleme</string>
     <string name="pd_pt_full">Tam test, yaklaşık 6 dakika ve yükleme</string>
-    <string name="pd_pt_cover">Oyun kendi kendine oynuyor</string>
+    <string name="pd_pt_cover">Bu resmin arkasında küçük bir test kolonisi çalışıyor. Kayıtların kapalı kalır.</string>
     <string name="pd_pt_battery" formatted="false">Önce telefonunu şarj et. Test için %30 pil veya şarj cihazı gerekir.</string>
     <string name="pd_pt_hot">Telefonun şu an çok sıcak. Soğumasını bekle, sonra yeniden dene.</string>
     <string name="pd_pt_storage">Önce yer aç. Test için 1 GB gerekir.</string>
     <string name="pd_pt_enough">Bugünlük 3 test oldu. Yarın yeniden test edebilirsin.</string>
-    <string name="pd_pt_chip">Telefon testi, %1$s kaldı. Durdurmak için dokun</string>
+    <string name="pd_pt_left">%1$s kaldı</string>
     <string name="pd_pt_done">Telefon testi bitti</string>
     <string name="pd_pt_stopped">Telefon testi durduruldu</string>
     <string name="pd_pt_crashed">Oyun testte çöktü</string>
@@ -1981,4 +1981,5 @@
     <string name="pd_pt_before">Geçen sefer: %1$s</string>
     <string name="pd_pt_sent">Gönderildi. Teşekkürler!</string>
     <string name="pd_pt_failed">Gönderilemedi. Bağlantını denetle ve yeniden dene.</string>
+    <string name="pd_pt_run">Telefonun test ediliyor</string>
 </resources>
