@@ -12,7 +12,7 @@ keep a value per thread, so every such read goes through `pthread_getspecific`. 
 per-thread data all the time: for every object it creates, every lock, every call into native code, every
 counter while code is still being tuned, and every `[ThreadStatic]` field of the game.
 
-The app needs Android 13, so it can use the fast way:
+The app needs Android 11, so it can use the fast way:
 
 - `patches/0001`: built for Android 10 and up, per-thread data uses the system's own ELF thread-local storage.
 - `patches/0002`: compiled C# on ARM64 reads `[ThreadStatic]` fields itself instead of calling the runtime.

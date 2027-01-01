@@ -30,7 +30,7 @@ the [Releases page](https://github.com/ahar2611/rimverse-mobile/releases).
 
 ## What you need
 
-- An Android 13 or newer phone with a 64-bit (ARM64) chip
+- An Android 11 or newer phone with a 64-bit (ARM64) chip
 - 4 GB of RAM or more (6 GB or more for many mods or big colonies)
 - About 5 to 10 GB of free space
 - RimWorld 1.7 on Steam or GOG (and any expansions you want to play)

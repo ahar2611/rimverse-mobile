@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
       only:
-        description: "One walk only (as in a job's name, like: actions). Sets no status"
+        description: "One walk only (as in a job's name, like: actions) or one phone (like: old). Sets no status"
         type: string
         default: ""
 
@@ -103,15 +103,17 @@ jobs:
             ($all | split(",")) as $known
             | {name:"big", api:35, size:"1080x2340", density:420} as $big
             | {name:"small", api:35, size:"720x1520", density:320} as $small
+            | {name:"old", api:30, size:"1080x2340", density:420} as $old
             | [ $big + {passes:"en:up:1.0,en:wide:1.0"}, $big + {passes:"de:up:1.3,de:wide:1.3"},
-                $big + {passes:"ja:up:1.3,actions"}, $small + {passes:"en:up:1.0,de:up:1.3,en:up:0.8"} ] as $always
+                $big + {passes:"ja:up:1.3,actions"}, $small + {passes:"en:up:1.0,de:up:1.3,en:up:0.8"},
+                $old + {passes:"en:up:1.0,ja:up:1.3"} ] as $always
             | [$extra | split(",")[] | select(. as $l | $known | index($l)) | select(. != "en") | . + ":up:1.0"] as $more
             | $always + [range(0; $more | length; 4) as $i | $big + {passes: ($more[$i:$i+4] | join(","))}]
             | to_entries | map(.value + {part: "\(.key + 1)-\(.value.name)", minutes: (15 + 8 * (.value.passes | split(",") | length))})' > devices.json
           if [ -n "$ONLY" ]; then
             NAME=partial
-            # Its usual phone. A walk that isn't in the list (or several at once) gets the big one.
-            jq -c --arg only "$ONLY" '[(map(select(.passes | split(",") | index($only)))[0] // .[0]) + {passes: $only}]' devices.json > some.json && mv some.json devices.json
+            # A phone's name: all its walks. Else the walk's usual phone; one that isn't in the list (or several at once) gets the big one.
+            jq -c --arg only "$ONLY" 'if any(.[]; .name == $only) then map(select(.name == $only)) else [(map(select(.passes | split(",") | index($only)))[0] // .[0]) + {passes: $only}] end' devices.json > some.json && mv some.json devices.json
           fi
           { echo "go=$GO"; echo "run=$RUN"; echo "sha=$SHA"; echo "name=$NAME"; echo "devices=$(cat devices.json)"; } | tee -a "$GITHUB_OUTPUT"
 
