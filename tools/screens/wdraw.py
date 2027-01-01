@@ -30,6 +30,7 @@ class Draw(Mods):
     def one(self, what, wid, tag):
         self.stop()
         self.sh("logcat -c", check=False)
+        self.start(wait=8)              # under them, so that Back from the mod's page leads to the list
         self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld", wait=35)
         self.shot(tag + "-front")
         self.start("com.rimdroid.premium.WorkshopBrowser", "--es instance RimWorld --el item %s" % wid, wait=25)
