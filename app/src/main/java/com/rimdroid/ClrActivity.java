@@ -838,6 +838,12 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         return java.util.Arrays.equals(NO_GAME, end.getProcessStateSummary());
     }
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(base);
+        android.content.res.Configuration language = com.rimdroid.game.AppLanguage.over(base);   // below Android 13 only
+        if (language != null) applyOverrideConfiguration(language);
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (!started && getIntent().getStringExtra(EXTRA_INSTANCE) == null) { endWithoutGame(); return; }
