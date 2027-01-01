@@ -17,10 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "a11-30", script: a11, run: "53089697529", steps: "taps;lang", api: "30" }
-          - { part: "a11-31", script: a11, run: "53089697529", steps: "taps;lang", api: "31" }
-          - { part: "a11-32", script: a11, run: "53089697529", steps: "lang", api: "32" }
-          - { part: "a11-30-before", script: a11, run: "53088451988", steps: "taps", api: "30" }
+          - { part: "keys-30", script: a11, run: "53089697529", steps: "typing", api: "30" }
+          - { part: "keys-30-before", script: a11, run: "53088451988", steps: "typing", api: "30" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

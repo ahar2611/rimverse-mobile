@@ -154,6 +154,33 @@ class Eleven(Plain):
                 f.write(self.sh("logcat -d", check=False))
             self.stop(); time.sleep(1)
 
+    def typing(self):
+        """The Workshop's search with the keyboard up: the field stands above the keys, and the page is whole again after it."""
+        self.new_phone()
+        self.sh("settings put secure show_ime_with_hard_keyboard 1")
+        self.stand_in()
+        self.prefs(pd_beta_welcome_shown=True, pd_share_device_results=False, pd_played_mods_told=True, pd_data_ask=False, pd_low_memory_try=True, pd_play_time_told=True)
+        for way, spot in (("up", (460, 2214)), ("wide", None)):
+            self.look("l", "en", way, "1.0")
+            self.sh("logcat -b all -c", check=False)
+            self.sh("am start -W -n %s/%s --es open WorkshopBrowser --es instance RimWorld" % (PKG, HOME), check=False); time.sleep(14)
+            self.picture("k-%s-1" % way)
+            there = [b for t, b in self.nodes() if t == "Search mods"]
+            self.fact("%s: field %s" % (way, there))
+            if there and there[-1] != "[0,0][0,0]":
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", there[-1])); spot = ((x1 + x2) // 2, (y1 + y2) // 2)
+            if not spot:
+                self.problem("typing", "no search field " + way); continue
+            self.sh("input tap %d %d" % spot); time.sleep(4); self.picture("k-%s-2-keys" % way)
+            self.fact("   keyboard: %s" % [l.strip() for l in self.sh("dumpsys input_method", check=False).split("\n") if "mInputShown" in l][:1])
+            self.fact("   field now: %s" % [b for t, b in self.nodes() if t == "Search mods"])
+            self.sh("input text lamp"); time.sleep(5); self.picture("k-%s-3-typed" % way)
+            self.fact("   typed: %s" % [(t, b) for t, b in self.nodes() if t][:10])
+            self.sh("input keyevent KEYCODE_ENTER"); time.sleep(5); self.picture("k-%s-4-found" % way)
+            self.sh("input keyevent KEYCODE_BACK"); time.sleep(3); self.picture("k-%s-5-back" % way)
+            self.fact("   after: %s %s" % (self.front(), [(t, b) for t, b in self.nodes() if t][:8]))
+            self.fact("   fatal: %s" % [l[-200:] for l in self.sh("logcat -d", check=False).split("\n") if "FATAL" in l][:3])
+
 
 ap = argparse.ArgumentParser()
 for k in ("apk", "out", "part", "steps"):
