@@ -134,11 +134,14 @@ final class PlanetMotion extends View {
         setVisibility(GONE);
     }
 
+    /** Android draws it with a shader of ours from version 13 on; before, the picture stands still. */
+    static boolean can() { return Build.VERSION.SDK_INT >= 33; }
+
     /** Home shows the world's art (not a page, not a colony's own picture): the planet may move. */
     void refresh(boolean onHome, boolean artShowing) {
         home = onHome && artShowing;
         // An ambient loop: off with motion off, and resting while easing off (low battery, hot).
-        boolean on = home && Build.VERSION.SDK_INT >= 33 && switchedOn() && Motion.on(getContext())
+        boolean on = home && can() && switchedOn() && Motion.on(getContext())
                 && !Motion.easedOff(getContext());
         setVisibility(on ? VISIBLE : GONE);
         if (on) invalidate();
