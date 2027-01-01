@@ -35,6 +35,12 @@ public class SmallFontTest {
         assertEquals(22, PdUi.floor(23, 23));   // the smallest font of a Galaxy A07: 15 sp is 23 pixels there, and so is 12 dp
     }
 
+    @Test public void aTextThatDoesNotFitNeverGrows() {
+        assertEquals(40f, PdUi.smaller(50f, 0.81f, 27f), 0);   // as much smaller as it has to be
+        assertEquals(27f, PdUi.smaller(50f, 0.3f, 27f), 0);    // but still readable
+        assertEquals(20f, PdUi.smaller(20f, 0.9f, 27f), 0);    // already under that: stays as it is
+    }
+
     @Test public void nothingElseAsksAndroidItself() throws IOException {
         List<String> bad = new ArrayList<>();
         for (Path p : files(new File("src/main/java"), ".java"))
