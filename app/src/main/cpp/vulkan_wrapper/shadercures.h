@@ -17,11 +17,11 @@
 // here: the base is at least 1e-10, and what comes out is far below anything a picture can show.
 //
 // Columns one number at a time, PowerVR GE8320: the game closed in the main menu, inside the
-// driver's shader compiler (libufwriter.so). Tried on a real Galaxy A03s with the 200 shaders a start makes: it
-// breaks on every one that reads a whole column out of a row-major matrix, when that matrix is not the first
-// member of its uniform block. The planet's stars are the first such shader. The same column is fine as the first
-// member, in column-major order, and number by number, as four other shaders read it. So here these shaders read
-// that member number by number; the calculation stays the same.
+// driver's shader compiler (libufwriter.so). Tried on a real Galaxy A03s with 253 shaders of the game: it breaks
+// on the three that read a whole column out of a row-major matrix when that matrix is not the first member of its
+// uniform block. The planet's stars are the first of them. The same column is fine as the first member, in
+// column-major order, and number by number, as four other shaders read it. So here these shaders read that
+// member number by number; the calculation stays the same.
 #ifndef RD_SHADERCURES_H
 #define RD_SHADERCURES_H
 
