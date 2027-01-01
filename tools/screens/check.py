@@ -43,6 +43,7 @@ PAGES = [
     ("storage", ["--es", "page", "storage"], "PremiumActivity", 4),
     ("thrumbo", ["--es", "open", "ThrumboActivity"], "ThrumboActivity", 1),
     ("report", ["--es", "open", "ReportActivity"], "ReportActivity", 1),
+    ("plain", ["--es", "open", "PlainActivity"], "PlainActivity", 1),   # after two failed openings
     # Our own Workshop, then what its buttons open: a page with "press" stays on the screen before it.
     ("workshop", ["--es", "open", "WorkshopBrowser", *GAME], "WorkshopBrowser", 1),
     ("workshop-filters", ["--es", "press", "pd_wb_filters"], "WorkshopBrowser", 5),
