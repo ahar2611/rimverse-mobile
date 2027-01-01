@@ -54,10 +54,15 @@ public final class DeviceClass {
 
     private DeviceClass() {}
 
+    /** Android tells the chip's model from version 12 on; "" before. */
+    public static String soc() {
+        return android.os.Build.VERSION.SDK_INT >= 31 ? android.os.Build.SOC_MODEL : "";
+    }
+
     public static synchronized int get(Context c) {
         if (cached >= 0) return cached;
         int ram = DeviceResults.ramGb(c);
-        String soc = android.os.Build.SOC_MODEL;
+        String soc = soc();
         String s = soc == null ? "" : soc.trim().toUpperCase(Locale.ROOT);
         int lowRam = 6, highRam = 8;
         int k = -1;
