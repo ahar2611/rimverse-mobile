@@ -17,7 +17,7 @@ import com.rimdroid.R;
  */
 @SuppressLint("ViewConstructor")
 public final class PhoneTestCover extends FrameLayout {
-    private final TextView part, time;
+    private final TextView part, time, stop;
     private final StartCover.Line line = new StartCover.Line();
     private boolean own;
 
@@ -39,7 +39,8 @@ public final class PhoneTestCover extends FrameLayout {
         card.addView(bar, bl);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, Math.round(44 * d));
         sl.topMargin = Math.round(14 * d);
-        card.addView(PdUi.ghostButton(c, c.getString(R.string.pd_ws_stop), v -> stop.run()), sl);
+        this.stop = PdUi.ghostButton(c, c.getString(R.string.pd_ws_stop), v -> stop.run());
+        card.addView(this.stop, sl);
         StartCover.fill(c, this, card, null, c.getString(R.string.pd_pt_run), c.getString(R.string.pd_pt_cover), true);
     }
 
@@ -50,6 +51,13 @@ public final class PhoneTestCover extends FrameLayout {
         part.setText(PhoneTest.place(getContext(), now));
         time.setText(getContext().getString(R.string.pd_pt_left, left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60));
         line.set(1f - left / (float) Math.max(1, of));
+    }
+
+    /** The middle of the Stop button in the window, for a test that presses it as a player would. */
+    public float[] stopAt() {
+        int[] at = new int[2];
+        stop.getLocationInWindow(at);
+        return new float[] { at[0] + stop.getWidth() / 2f, at[1] + stop.getHeight() / 2f };
     }
 
     /** The player's finger. The test's own fingers come the usual way and go through to the game. */

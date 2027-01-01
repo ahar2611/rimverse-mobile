@@ -657,7 +657,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 endTestRun();
                 return;
             }
-            if (testCover != null && testRun.inColony()) testCover.tell(testRun);
+            if (testCover != null && testRun.inColony()) {
+                testCover.tell(testRun);
+                if (testStopAt >= 0 && testRun.length() - testRun.left() >= testStopAt) pressStop();
+            }
             ui.postDelayed(this, 1000);
         }
     };
@@ -762,6 +765,22 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     private boolean testFinger;   // the touch that comes now is the test's own
     private com.rimdroid.premium.PhoneTestCover testCover;   // over the game during a phone test
+
+    private int testStopAt = -1;
+
+    /** Rimverse Test only: one tap on Stop, the way a player's finger comes. */
+    private void pressStop() {
+        testStopAt = -1;
+        float[] at = testCover.stopAt();
+        Log.i(TAG, "a finger on Stop at " + at[0] + ", " + at[1]);
+        long down = android.os.SystemClock.uptimeMillis();
+        for (int action : new int[] { android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP }) ui.postDelayed(() -> {
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, at[0], at[1], 0);
+            e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            dispatchTouchEvent(e);
+            e.recycle();
+        }, action == android.view.MotionEvent.ACTION_DOWN ? 0 : 80);
+    }
 
     /** Ends a phone test early and closes the game; its result says why. */
     private void stopPhoneTest(String why) {
@@ -1100,7 +1119,11 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (gi == null) { finish(); return; }
         sessionInstance = gi;
         testRun = com.rimdroid.premium.TestRun.of(this, getIntent());
-        if (testRun != null && testRun.byPlayer()) {
+        String lab = com.rimdroid.premium.TestRun.env(getIntent(), "");   // empty in players' builds
+        // RIMVERSE_TEST_COVER=0: the game in the open, to compare its speed. RIMVERSE_TEST_STOP=20: a finger on Stop after 20 seconds.
+        if (testRun != null && testRun.byPlayer() && !"0".equals(com.rimdroid.premium.TestRun.word(lab, "RIMVERSE_TEST_COVER"))) {
+            String stop = com.rimdroid.premium.TestRun.word(lab, "RIMVERSE_TEST_STOP");
+            testStopAt = stop == null ? -1 : Integer.parseInt(stop);
             testCover = new com.rimdroid.premium.PhoneTestCover(this, () -> stopPhoneTest(com.rimdroid.premium.PhoneTest.TOUCH));
             testCover.setVisibility(android.view.View.INVISIBLE);   // until the start picture fades
             root.addView(testCover, new android.widget.FrameLayout.LayoutParams(-1, -1));

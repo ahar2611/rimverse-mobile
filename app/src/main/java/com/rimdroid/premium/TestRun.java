@@ -176,7 +176,7 @@ public final class TestRun {
     static boolean opens(String env) { return has(env, "RIMVERSE_TEST_OPEN=1"); }
 
     /** What a word like NAME=85 says, the last one if there are more. Null without it. */
-    static String word(String env, String name) {
+    public static String word(String env, String name) {
         String found = null;
         if (env != null) for (String w : env.trim().split("\\s+")) if (w.startsWith(name + "=")) found = w.substring(name.length() + 1);
         return found;
