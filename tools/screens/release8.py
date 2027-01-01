@@ -9,6 +9,30 @@ ALL = "cd %s/files && find . -type f ! -name '*.log' ! -path './logs/*' -print0 
 
 
 class Release8(NextBeta):
+    BAR = {"Home": 163, "Colonies": 351, "Mods": 539, "Store": 727, "Settings": 916, "Start": 163, "Kolonien": 351, "Einstellungen": 916}
+    wide = False
+
+    def nodes(self):
+        """On Android 11 and 12 this tool gets 0,0 for our bar's buttons (see a11.py): they stay in the same place."""
+        out = []
+        for t, b in super().nodes():
+            if b == "[0,0][0,0]" and t in self.BAR and not self.wide:
+                x = self.BAR[t]; b = "[%d,2180][%d,2260]" % (x - 60, x + 60)
+            out.append((t, b))
+        return out
+
+    def turn(self, way):
+        self.wide = way == "wide"
+        if int(self.sh("getprop ro.build.version.sdk")) > 32:
+            return super().turn(way)
+        w, h = self.a.size.split("x")
+        self.sh("wm size " + (h + "x" + w if self.wide else w + "x" + h))
+        self.sh("wm user-rotation lock 0 || wm set-user-rotation lock 0", check=False)
+
+    def look(self, tag, lang, way, font):
+        if int(self.sh("getprop ro.build.version.sdk")) > 32:
+            return super().look(tag, lang, way, font)
+        self.stop(); self.sh("settings put system font_scale %s" % font); self.turn(way); time.sleep(1)
     def app(self, cmd, **kw):
         """A release file can't be entered with run-as: as root, and what was written belongs to the app again."""
         out = self.sh("cd %s && sh -c %s" % (D, shlex.quote(cmd)), **kw)
