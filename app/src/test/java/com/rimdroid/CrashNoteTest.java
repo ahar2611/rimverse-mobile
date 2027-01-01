@@ -66,4 +66,41 @@ public class CrashNoteTest {
         write("Crashes/crash-1.txt", "x".repeat(100_000), 1_000_000_000L);
         assertEquals(32 * 1024, CrashNote.error(user, log).length());
     }
+
+    private static final String BEFORE = "--------- beginning of main\n"
+            + "         999000.100  1700  1801 E DOTNET  : Fatal error.\n         999000.100  1700  1801 E DOTNET  : System.OldException\n         999000.101  1700  1801 F DOTNET  : Aborting process.\n";
+    private static final String CRASH = BEFORE
+            + "        1000020.717 19996 23308 E DOTNET  : Fatal error.\n"
+            + "        1000020.717 19996 23308 E DOTNET  : System.AccessViolationException: Attempted to read or write protected memory.\n"
+            + "        1000020.717 19996 23308 E DOTNET  :    at RimWorld.Planet.WorldGenStep_Rivers.GetCoastalWaterTiles(RimWorld.Planet.PlanetLayer)\n"
+            + "        1000020.718 19996 23308 E DOTNET  :    at RimWorld.Planet.WorldGenStep_Rivers.GenerateRivers(RimWorld.Planet.PlanetLayer)\n"
+            + "        1000020.722 19996 23308 F DOTNET  : Aborting process.\n";
+
+    @Test public void whyNetEndedTheLastGame() {
+        String words = CrashNote.lastWords(CRASH, log);   // 20 s after the log's last line
+        assertEquals("Fatal error.\nSystem.AccessViolationException: Attempted to read or write protected memory.\n"
+                + "   at RimWorld.Planet.WorldGenStep_Rivers.GetCoastalWaterTiles(RimWorld.Planet.PlanetLayer)\n"
+                + "   at RimWorld.Planet.WorldGenStep_Rivers.GenerateRivers(RimWorld.Planet.PlanetLayer)", words);
+        assertEquals("System.AccessViolationException: Attempted to read or write protected memory."
+                + " at RimWorld.Planet.WorldGenStep_Rivers.GetCoastalWaterTiles(RimWorld.Planet.PlanetLayer)", CrashNote.brief(words));
+    }
+
+    @Test public void aLaterGameDidNotEndThatWay() {
+        assertEquals("", CrashNote.lastWords(BEFORE, log));
+        log.setLastModified(1_000_060_000L);   // started again at once
+        assertEquals("", CrashNote.lastWords(CRASH, log));
+    }
+
+    @Test public void netSaidNothing() {
+        assertEquals("", CrashNote.lastWords("--------- beginning of main\n", log));
+        assertEquals("", CrashNote.lastWords("", log));
+        assertEquals("", CrashNote.brief(""));
+    }
+
+    @Test public void endlessWordsKeepTheirTop() {
+        StringBuilder s = new StringBuilder("1000020.717 1 2 E DOTNET  : Stack overflow.\n");
+        for (int i = 0; i < 50_000; i++) s.append("1000020.717 1 2 E DOTNET  :    at Some.Mod.Again()\n");
+        String words = CrashNote.lastWords(s.toString(), log);
+        assertTrue(words.startsWith("Stack overflow.\n") && words.length() < 33 * 1024);
+    }
 }

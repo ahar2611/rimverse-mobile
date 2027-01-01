@@ -181,7 +181,9 @@ public final class ReportSummary {
                             + " set texture compression to Low or Ultra low, fewer texture-heavy mods.");
                     break;
                 case ApplicationExitInfo.REASON_CRASH_NATIVE:
-                    findings.add("The last exit was a native crash (" + exitLine(last) + "): the game logs stop without an error.");
+                    String words = CrashNote.brief(CrashNote.lastWords(new File(gi.getUserDataDir(), "Logs/Player.log")));
+                    findings.add("The last exit was a native crash (" + exitLine(last) + "): "
+                            + (words.isEmpty() ? "the game logs stop without an error." : ".NET ended the game: " + words));
                     break;
                 case ApplicationExitInfo.REASON_ANR:
                     findings.add("The game hung and Android closed it (ANR): the stuck thread's stack is in exit_info.txt.");

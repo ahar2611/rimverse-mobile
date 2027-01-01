@@ -234,7 +234,7 @@ public final class LogExporter {
         for (int i = 0; i < traces.size(); i++) put(zos, r, names.get(i), traces.get(i));
     }
 
-    private static byte[] first(InputStream in, int max) throws java.io.IOException {
+    static byte[] first(InputStream in, int max) throws java.io.IOException {
         java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
         byte[] buf = new byte[16384];
         int n;
