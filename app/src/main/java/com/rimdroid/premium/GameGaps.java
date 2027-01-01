@@ -202,7 +202,7 @@ final class GameGaps {
         while (e >= 0 && end.getInt(e) != 0x06054b50) e--;
         if (e < 0) return null;
         long listSize = end.getInt(e + 12) & 0xFFFFFFFFL, listAt = end.getInt(e + 16) & 0xFFFFFFFFL;
-        if (listAt + listSize > size || listSize > 64 << 20) return null;   // also how a zip over 4 GB says "look elsewhere"
+        if (listAt == 0xFFFFFFFFL || listAt + listSize > size || listSize > 64 << 20) return null;   // the first: over 4 GB, it stands elsewhere
         where[0] = listAt;
         where[1] = listAt + listSize;
         ByteBuffer list = ByteBuffer.allocate((int) listSize).order(ByteOrder.LITTLE_ENDIAN);
