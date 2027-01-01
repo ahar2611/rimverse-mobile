@@ -843,6 +843,11 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 }
             }
         }
+        // Complete and still not usable: without an access token Steam can leave out the app's parts. RimWorld
+        // always has parts for its expansions, and a license always names an app.
+        if (dlcDepots.isEmpty() || (ownedAppIds.isEmpty() && !pkgReqs.isEmpty())) {
+            throw new java.io.IOException("Steam's answer left out the expansions");
+        }
         Log.i(TAG, "PICS: owned apps=" + ownedAppIds.size() + ", DLC depot map=" + dlcDepots
                 + ", manifests on " + branch + "=" + branchManifests);
     }
