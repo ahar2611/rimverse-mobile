@@ -31,8 +31,8 @@ android {
         // next multiple of 10 above them (410), so it installs over every beta (docs/RELEASING.md).
         versionCode 407
         versionName "0.4.0-beta.7"
-        // JavaSteam + protobuf + kotlin push us past the 64K method limit. minSdk 33 has
-        // native multidex, but the build still needs this flag to split the dex.
+        // JavaSteam + protobuf + kotlin push us past the 64K method limit. Android has
+        // native multidex since 5, but the build still needs this flag to split the dex.
         multiDexEnabled true
 
         if (testApp) applicationIdSuffix ".test"

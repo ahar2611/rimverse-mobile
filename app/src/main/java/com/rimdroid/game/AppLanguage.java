@@ -6,7 +6,9 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.Handler;
 import android.os.LocaleList;
+import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -48,7 +50,10 @@ public final class AppLanguage {
             return;
         }
         prefs(c).edit().putString(KEY, l.toLanguageTags()).commit();   // the game's process reads it from the file
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.wrap(l));
+        // AppCompat opens the screens again, which only the main thread may do; the sync with the game runs on another.
+        Runnable show = () -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.wrap(l));
+        if (Looper.myLooper() == Looper.getMainLooper()) show.run();
+        else new Handler(Looper.getMainLooper()).post(show);
     }
 
     /**
