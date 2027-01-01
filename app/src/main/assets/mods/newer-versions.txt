@@ -843,7 +843,6 @@ game	1.7
 2347633285	3574116665	Incident Disabler (Continued)
 2348148745	3659401908	Rim Flood (Continued)
 2352893469	3751288694	Primitive Tools (Continued)
-2354095271	3516169448	Vanometric Cell Combining
 2355912467	2947023388	Grab Your Tool! (Continued)
 2357236468	3764856165	QQ's Girls' frontline Apparel Pack (Continued)
 2357611837	3249560356	More Utility Packs (Continued)
@@ -1385,7 +1384,7 @@ game	1.7
 3266750678	3732057387	Off-Map Caravan Loading (Continued)
 3269779371	3858919053	RimThunder - Gruppa Krovi (Continued)
 3270803948	3545739596	Mass Graves 1.7
-3272131694	3843428466	Feeding Work Type Continued (Fork)
+3272131694	3843428466	[1.7] Feeding Work Type Continued (Fork)
 3277574613	3544724978	RimDead Redemption (Continued)
 3278176206	3528503211	Scattered Stones 1.7
 3278795774	3582426486	Medieval Extras (Continued)
@@ -1460,7 +1459,7 @@ game	1.7
 3453549086	3851167547	Work Tab (Continued)
 3456876394	3825063339	[1.7]DMS2 QuickEquipGizmo
 3465910372	3783311245	Insect Genes1.6（continued）
-3482045633	3844661687	Smart Pistol (1.7) Fork
+3482045633	3844661687	Smart Pistol (1.7)
 3491552121	3852896621	Who shot my leg off? (Updated for 1.7)
 3497264525	3829689122	Realistic Human Sounds (Continued)
 3497316713	3821001977	Star Wars Animal Collection (Continued)
@@ -1503,7 +1502,7 @@ game	1.7
 3534997556	3136210612	ATH's style Gothic and Bloody Gothic
 3535035343	3292048218	ATH's styles Norse
 3535224844	3839223635	Horrors (Continued)
-3535797656	3855055192	Kenshi Fauna (*Continued*)
+3535797656	3855055192	Kenshi Fauna (Continued)
 3536995307	3269174665	Spacer Shields
 3537224386	3697920307	CaravanOptions (Continued)
 3538005509	3852024139	Fisto - Fully Integrated Security Technotronic Officer Mod (Continued)
@@ -1529,7 +1528,6 @@ game	1.7
 3550744255	3860695260	GrimWorld 40,000 - Regiments of Renown [Unofficial Continuation]
 3560458000	3835635048	Simply More Bridges (Continued)
 3565675704	2981924439	ReGrowth: Boiling
-3575145343	3851146439	Relations Tab (Continued)
 3575480305	3821183602	Animal Tab — Unofficial Update
 3579415129	3052467818	Scenario Searchbars
 3581059164	3855961773	awc778's Rosmontis In Rimworld
