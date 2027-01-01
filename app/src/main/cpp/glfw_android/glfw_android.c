@@ -465,6 +465,18 @@ JNIEXPORT jlong JNICALL Java_com_rimdroid_ClrActivity_frameWork(JNIEnv* env, jcl
     return g < 0 || d < 0 ? -1 : g > d ? g : d;
 }
 
+// What the driver refused so far (rd_gpu_errors in vulkan_wrapper.c); false when that library isn't in use.
+JNIEXPORT jboolean JNICALL Java_com_rimdroid_ClrActivity_gpuErrors(JNIEnv* env, jclass c, jintArray out) {
+    (void)c;
+    void* vk = dlopen("libvulkan.so", RTLD_NOW | RTLD_NOLOAD);
+    void (*read)(int*) = vk ? (void (*)(int*))dlsym(vk, "rd_gpu_errors") : NULL;
+    jint v[5] = { 0 };
+    if (read) read((int*)v);
+    if (read && (*env)->GetArrayLength(env, out) >= 5) (*env)->SetIntArrayRegion(env, out, 0, 5, v);
+    if (vk) dlclose(vk);
+    return read != NULL;
+}
+
 static int bc_excluded(const char* name) {
     static const char* const skip[] = { "binder", "Binder", "hwui", "HeapTaskDaemon", "Rimverse", "Signal Catcher",
                                         "perfetto", "Profile Saver", "ReferenceQueue", "Finalizer" };

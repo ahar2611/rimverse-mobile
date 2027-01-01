@@ -37,12 +37,19 @@ public final class GpuInfo {
     @Nullable public final String renderer;
     /** Raw GL_VENDOR (e.g. "Qualcomm"); null if unavailable. */
     @Nullable public final String vendor;
+    /** Raw GL_VERSION, which names the driver's version (e.g. "OpenGL ES 3.2 V@0676.42"); null if unavailable. */
+    @Nullable public final String version;
     /** Parsed Adreno series number (6/7/8/…) or 0 if not an Adreno / unknown. */
     public final int adrenoSeries;
     /** Full Adreno model number (e.g. 644, 735, 830) or 0 if not an Adreno / unknown. */
     public final int adrenoModel;
 
     GpuInfo(@Nullable String renderer, @Nullable String vendor, int adrenoSeries, int adrenoModel) {
+        this(renderer, vendor, null, adrenoSeries, adrenoModel);
+    }
+
+    private GpuInfo(@Nullable String renderer, @Nullable String vendor, @Nullable String version, int adrenoSeries, int adrenoModel) {
+        this.version = version;
         this.renderer = renderer;
         this.vendor = vendor;
         this.adrenoSeries = adrenoSeries;
@@ -68,7 +75,7 @@ public final class GpuInfo {
 
     @NonNull
     private static GpuInfo queryUncached() {
-        String r = null, v = null;
+        String r = null, v = null, full = null;
         EGLDisplay dpy = EGL14.EGL_NO_DISPLAY;
         EGLContext ctx = EGL14.EGL_NO_CONTEXT;
         EGLSurface surf = EGL14.EGL_NO_SURFACE;
@@ -91,6 +98,7 @@ public final class GpuInfo {
                             && EGL14.eglMakeCurrent(dpy, surf, surf, ctx)) {
                         r = GLES20.glGetString(GLES20.GL_RENDERER);
                         v = GLES20.glGetString(GLES20.GL_VENDOR);
+                        full = GLES20.glGetString(GLES20.GL_VERSION);
                     }
                 }
             }
@@ -108,7 +116,7 @@ public final class GpuInfo {
         }
         int model = parseAdrenoModel(r);
         int series = model > 0 ? (model / (model >= 1000 ? 1000 : 100)) : 0;  // 644→6, 735→7, 830→8
-        return new GpuInfo(r, v, series, model);
+        return new GpuInfo(r, v, full, series, model);
     }
 
     /** Extract the full Adreno model number, e.g. "Adreno (TM) 830" → 830, "Adreno (TM) 644" → 644. */

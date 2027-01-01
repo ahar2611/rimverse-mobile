@@ -21,6 +21,9 @@ import java.util.Locale;
  * comes back for some seconds before it closes. With RIMVERSE_TEST_OPEN=1 in the start's environment it also
  * opens the world and Build, each a first and a second time, before it leaves; with RIMVERSE_TEST_FAR=1 it is
  * at 3x and zoomed all the way out from the beginning. Null in every other game.
+ *
+ * <p>The same run is the phone test a player starts ({@link PhoneTest}), in every build: in the test colony, without
+ * leaving the game, and it also looks at the picture, at what the graphics driver refused and at heat and battery.
  */
 public final class TestRun {
     private static final String TAG = "RimverseTest";
@@ -45,6 +48,12 @@ public final class TestRun {
         /** A finger on the map from its middle: so far sideways and up (parts of the screen's height) in so many ms, 0 and 0 = it rests there.
          *  landsAfter: so many ms after it lifted another one lands and rests for a moment, 0 = none. */
         default void slide(float right, float up, int ms, int landsAfter) { }
+        /** A small copy of the game's picture ({@link PictureCheck}), on any thread; nothing comes when it can't be had. */
+        default void look(java.util.function.Consumer<int[]> then) { }
+        /** What the graphics driver refused so far: submits, pictures, pipelines, memory, the first error's number. Null = not known. */
+        default int[] refused() { return null; }
+        /** What the busier of the game's and the drawing thread did since the last call, in ns of the fastest core; -1 = not known. */
+        default long work() { return -1; }
     }
 
     private static final int SETTLE = 10;            // seconds in the colony before the first part counts
@@ -63,6 +72,16 @@ public final class TestRun {
     private static final int WARMTH = 20;            // seconds between two lines about how warm the phone is
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
 
+    public static final int LOOK_WIDTH = PictureCheck.WIDTH, LOOK_HEIGHT = PictureCheck.HEIGHT;
+    private static final int LOOK = 10;              // seconds between two looks at the picture
+    static final String STOPPED = "# stopped: ", LOOKED = "# look: ", REFUSED = "# graphics: ";
+
+    /** A phone test: a player started it. */
+    private final boolean player;
+    private final PictureCheck picture = new PictureCheck();
+    private int lookAt;
+    private String refused = "";
+    private volatile boolean stopped;
     private final File out;
     private final PowerManager power;
     private final Context app;
@@ -83,8 +102,9 @@ public final class TestRun {
     private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
 
-    private TestRun(Context c, int seconds, int limit, int away, int awayMb, String env) {
+    private TestRun(Context c, int seconds, int limit, int away, int awayMb, String env, boolean player) {
         app = c;
+        this.player = player;
         opens = opens(env);
         far = far(env);
         pictures = has(env, "RIMVERSE_TEST_PICTURE=1");
@@ -98,9 +118,9 @@ public final class TestRun {
         power = c.getSystemService(PowerManager.class);
         File dir = out.getParentFile();
         if (dir != null) dir.mkdirs();
-        gone = closedWhileAway(read(out));
+        gone = !player && closedWhileAway(read(out));
         if (gone) { write(GONE + "# done\n", true); return; }   // the numbers so far stay
-        write("sec,part,fps,stutters,speed,memMb,swapMb,freeMb,heat\n", false);
+        write("sec,part,fps,stutters,speed,memMb,swapMb,freeMb,heat" + (player ? ",workUs" : "") + "\n", false);
         String samples = word(env, "RIMVERSE_SAMPLES");
         if (samples != null) try {   // in src/testapp, which players' builds don't have
             Class.forName("com.rimdroid.premium.StartSamples").getDeclaredMethod("begin", Context.class, String.class).invoke(null, c, samples);
@@ -113,9 +133,31 @@ public final class TestRun {
     static File file(Context c) { return new File(new File(c.getFilesDir(), "test-run"), "run.csv"); }
 
     public static TestRun of(Context c, Intent i) {
+        PhoneTest.Kind kind = PhoneTest.asked(i);
+        if (kind != null) return new TestRun(c.getApplicationContext(), kind.seconds, PhoneTest.LIMIT, 0, 0, kind.env, true);
         int s = BuildConfig.TEST_APP && i != null ? i.getIntExtra(EXTRA_SECONDS, 0) : 0;
         return s > 0 ? new TestRun(c.getApplicationContext(), s, i.getIntExtra(EXTRA_LIMIT, 900),
-                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), i.getStringExtra(EXTRA_ENV)) : null;
+                i.getIntExtra(EXTRA_AWAY, 0), i.getIntExtra(EXTRA_AWAY_MB, 0), i.getStringExtra(EXTRA_ENV), false) : null;
+    }
+
+    /** A phone test, which the player can stop with a touch. */
+    public boolean byPlayer() { return player; }
+
+    /** The colony is up, so the player has something to touch and the time left is known. */
+    public boolean inColony() { return colonyAt >= 0; }
+
+    /** Seconds until it is over, once the colony is up. */
+    public int left() {
+        int sec = (int) ((System.nanoTime() - began) / 1_000_000_000L);
+        return Math.max(0, colonyAt + SETTLE + seconds + (opens ? opensFor() : 0) + slides - sec);
+    }
+
+    /** Ends a phone test early; the first reason counts. The caller closes the game. */
+    public synchronized void stop(String why) {
+        if (stopped) return;
+        stopped = true;
+        write(STOPPED + why + "\n", true);
+        Log.i(TAG, "stopped: " + why);
     }
 
     /** The environment field with the lab's own part behind it, which wins. Rimverse Test only. */
@@ -166,7 +208,7 @@ public final class TestRun {
      * {@code frames}/{@code stutters}: the engine's counts so far, -1 when unknown.
      */
     public boolean tick(long frames, long stutters, boolean inColony, int speed, Hands hands) {
-        if (gone) return true;
+        if (gone || stopped) return true;
         long now = System.nanoTime();
         int sec = (int) ((now - began) / 1_000_000_000L);
         if (crashAt >= 0 && sec >= crashAt) {
@@ -217,8 +259,11 @@ public final class TestRun {
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
             line(sec, backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle",
-                    (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed);
+                    (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed,
+                    player ? workUs(hands.work(), frames - lastFrames) : -1);
         }
+        if (player) watch(sec, part >= 0 && speed > 0 && frames > lastFrames && lastFrames >= 0, hands);
+        if (stopped) return true;
         lastFrames = frames;
         lastStutters = stutters;
         lastNs = now;
@@ -303,16 +348,38 @@ public final class TestRun {
             while (backAt < 0) {
                 try { Thread.sleep(1000); } catch (InterruptedException e) { return; }
                 int sec = (int) ((System.nanoTime() - began) / 1_000_000_000L);
-                if (backAt < 0 && sec > from + 1) line(sec, "away", 0, 0, -1);
+                if (backAt < 0 && sec > from + 1) line(sec, "away", 0, 0, -1, -1);
             }
         }, "rd-test-away");
         t.setDaemon(true);
         t.start();
     }
 
-    private void line(int sec, String part, double fps, long stutters, int speed) {
+    /** One frame's work in microseconds, -1 when not known. */
+    static long workUs(long ns, long frames) { return ns < 0 || frames <= 0 ? -1 : ns / frames / 1000; }
+
+    /** What only a phone test looks at, and what ends it before the phone suffers. */
+    private void watch(int sec, boolean moves, Hands hands) {
+        int[] no = hands.refused();
+        if (no != null) {
+            String now = no[0] + " " + no[1] + " " + no[2] + " " + no[3] + " " + no[4];
+            if (!now.equals(refused)) write(REFUSED + (refused = now) + "\n", true);
+        }
+        if (colonyAt >= 0 && sec >= colonyAt + SETTLE / 2 && sec >= lookAt) {
+            lookAt = sec + LOOK;
+            hands.look(pixels -> {
+                String saw;
+                synchronized (picture) { saw = picture.look(pixels, moves); }
+                if (!stopped) write(LOOKED + saw + "\n", true);
+            });
+        }
+        if (heat() >= PowerManager.THERMAL_STATUS_SEVERE) stop(PhoneTest.HEAT);
+        else if (sec % 10 == 0 && PhoneTest.batteryLow(app, PhoneTest.BATTERY_STOP)) stop(PhoneTest.BATTERY);
+    }
+
+    private void line(int sec, String part, double fps, long stutters, int speed, long workUs) {
         long[] mem = memory();
-        String line = String.format(Locale.ROOT, "%d,%s,%.1f,%d,%d,%d,%d,%d,%d", sec, part, fps, stutters, speed, mem[0], mem[1], mem[2], heat());
+        String line = String.format(Locale.ROOT, "%d,%s,%.1f,%d,%d,%d,%d,%d,%d", sec, part, fps, stutters, speed, mem[0], mem[1], mem[2], heat()) + (player ? "," + workUs : "");
         write(line + "\n", true);
         Log.i(TAG, line);
     }

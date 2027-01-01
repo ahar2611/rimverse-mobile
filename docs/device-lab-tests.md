@@ -38,6 +38,9 @@ the second's.
 and before it leaves (66 seconds more). The seconds are named `world`, `colony`, `build`, `world 2`, `colony 2`, `build 2`;
 how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `hitch: ... longest N ms`, one line for each second with a long frame).
 
+`RIMVERSE_TEST_PHONE=quick` (or `full`) makes a start the same as "Test my phone" in the normal app: the small test colony instead of the
+package's own, and lines about the picture, the graphics driver's errors and each frame's work. The seconds in `test-play.txt` don't count then.
+
 `RIMVERSE_TEST_FAR=1` makes a start play at 3x and zoomed all the way out from its first second in the colony.
 
 `RIMVERSE_TEST_SIZE=85` draws the game at 85 percent of the screen (72 without the word) and `RIMVERSE_TEST_PRESET=smooth`

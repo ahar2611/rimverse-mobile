@@ -242,6 +242,7 @@ public final class TestLoopActivity extends Activity {
                 .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
         if (words != null) i.putExtra(TestRun.EXTRA_ENV, words);
         if (otherMods) i.putExtra(ClrActivity.EXTRA_LOAD_MODS_OK, true);
+        PhoneTest.asPlayer(i, TestRun.word(words, "RIMVERSE_TEST_PHONE"));
         covered = false;
         openedAt = SystemClock.elapsedRealtime();
         Files.deleteIfExists(TestRun.file(this).toPath());   // an earlier start's numbers must not pass for this one's

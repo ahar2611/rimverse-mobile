@@ -118,7 +118,12 @@ public final class CrashWatch {
         /** The same, with the smallest pictures (L19). */
         LIGHT,
         /** A test game of "Find the mod" (L17). */
-        SEARCH;
+        SEARCH,
+        /** "Test my phone": the game plays by itself in the test colony ({@link PhoneTest}). */
+        PHONE_TEST;
+
+        /** A throwaway colony: it has no saves and counts nowhere. */
+        boolean test() { return this == SEARCH || this == PHONE_TEST; }
 
         static Run named(String name) {
             for (Run r : values()) if (r.name().equals(name)) return r;
@@ -180,7 +185,7 @@ public final class CrashWatch {
                 .putString(KEY_RUN_APP, DeviceResults.appVersion())
                 .putBoolean(KEY_RUN_BIGGER, Sharpness.bigger(com.rimdroid.RimDroidApplication.APP, gi.settings()))
                 .putBoolean(KEY_RUN_FINER, Sharpness.finer(com.rimdroid.RimDroidApplication.APP, gi.settings()));
-        if (run != Run.SEARCH) {
+        if (!run.test()) {
             FailedStarts s = FailedStarts.read(p.getString(KEY_STARTS, ""));
             s.starting(copy(gi), ownRun(gi));
             e.putString(KEY_STARTS, s.write());
@@ -345,6 +350,7 @@ public final class CrashWatch {
         Run run = Run.named(p.getString(KEY_RUN, null));
         if (end == null) {   // no record: say nothing rather than guess
             if (run == Run.SEARCH) FindMod.ended(false, false);
+            if (run == Run.PHONE_TEST) PhoneTest.ended(c, gi, false, false, null);
             return null;
         }
         String loadError = StartMark.loadError(c);
@@ -361,6 +367,10 @@ public final class CrashWatch {
         if (crashed && !Cause.of(reason).memory()) KeptProfile.forget(c);
         if (run == Run.SEARCH) {
             FindMod.ended(crashed, Cause.of(reason).memory());
+            return null;
+        }
+        if (run == Run.PHONE_TEST) {
+            PhoneTest.ended(c, gi, crashed, Cause.of(reason).memory(), crashed ? loading ? reason : describe(end) : null);
             return null;
         }
         boolean light = run == Run.LIGHT, menu = !loading && StartMark.reached(c);

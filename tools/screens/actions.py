@@ -3,12 +3,29 @@
 Each step says ok or what was wrong; it never makes the check red, because a missed tap says little
 about the launcher. A step that opens a screen also photographs it.
 """
-import base64, re, time, zlib
+import base64, html, json, re, time, zlib
 import xml.etree.ElementTree as ET
 
 GAME = "files/instances/RimWorld/"
 USER = GAME + "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/"
 LIST = ["2009463077", "818773962", "~A mod that is only on this phone", "1874644848"]   # two on the Workshop for sure
+
+PHONE_MOD = "ahar2611.rimworldmobileui"
+
+
+def _result(end, parts, **more):
+    return {"session": 1767250000000, "appVersion": "0.4.0-beta.9 (409)", "modVersion": "0.4.27", "gameVersion": "1.7.5041", "preset": "balanced",
+            "phoneTest": dict(kind="quick", end=end, loadSec=74, seconds=210, memMaxMb=1410, freeMinMb=820, heatMax=1, pictures={"ok": 11},
+                              graphicsErrors=dict(submit=0, present=0, pipeline=0, memory=0, first=0),
+                              parts=[dict(part=p, sec=40, fps=f, low=f - 4, stutters=2, workUs=11800) for p, f in parts], **more)}
+
+
+# Made up, like everything here.
+PHONE_RESULTS = {
+    "crashed": _result("crash", [("1x", 30)], where="3x"),
+    "done": _result("done", [("1x", 58.4), ("3x", 47.1), ("3x far", 31.6)], before=dict(loadSec=92, parts=[
+        dict(part=p, sec=40, fps=f) for p, f in (("1x", 55), ("3x", 41), ("3x far", 26))])),
+}
 
 
 class Wrong(Exception):
@@ -227,8 +244,35 @@ class Actions:
         self.tap("Not now")
         self.want(not self.find("Core mods only"), "the card stays after Not now")
 
+    def phone_test(self):
+        c = self.c
+        # As after a first start: our mod is in the game's folder and on.
+        mod, mods = GAME + "Mods/RimWorldMobileUI/About", USER + "Config/ModsConfig.xml"
+        about = base64.b64encode(b"<ModMetaData><name>Mobile UI</name><packageId>%s</packageId><modVersion>9.9.9</modVersion></ModMetaData>" % PHONE_MOD.encode()).decode()
+        c.app('mkdir -p "%s"; echo %s | base64 -d > "%s/About.xml"; sed -i "s#</activeMods>#<li>%s</li></activeMods>#" "%s"' % (mod, about, mod, PHONE_MOD, mods))
+        try:
+            self.page("settings")
+            c.sh("am broadcast -a com.rimverse.TEXTFIT -p com.rimverse.mobile --es label go --es press pd_pt_title")
+            time.sleep(3)
+            self.need("Quick test", whole=False)
+            self.shot("phone-test-asks")
+            for name, r in PHONE_RESULTS.items():
+                c.prefs(pd_pt_result=html.escape(json.dumps(r)), pd_pt_due=True)
+                c.start(wait=8)
+                self.need("See what is sent")
+                self.shot("phone-test-" + name)
+            self.tap("See what is sent")
+            self.need("This is everything that is sent", whole=False)
+            self.shot("phone-test-sends")
+            self.tap("Close")
+            self.tap("Delete")
+            self.want(not self.find("See what is sent"), "the card stays after Delete")
+            self.want("pd_pt_result" not in c.app("cat shared_prefs/*.xml", check=False), "the result is still there after Delete")
+        finally:
+            c.app('rm -r "%sMods/RimWorldMobileUI"; sed -i "s#<li>%s</li></activeMods>#</activeMods>#" "%s"' % (GAME, PHONE_MOD, mods), check=False)
+
     def run(self):
-        for name, step in (("Battery, Balanced, Smooth", self.presets), ("Home suggests Balanced", self.suggests_balanced),
+        for name, step in (("Test my phone", self.phone_test), ("Battery, Balanced, Smooth", self.presets), ("Home suggests Balanced", self.suggests_balanced),
                            ("Storage clears caches and old backups", self.storage),
                            ("What's new shows once", self.whats_new), ("Icon shortcuts", self.shortcuts),
                            ("Shared mod list", lambda: self.shared_list("1.0")), ("Shared mod list, largest text", lambda: self.shared_list("2.0")),
