@@ -2,6 +2,7 @@ package com.rimdroid;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Rule;
@@ -93,6 +94,43 @@ public class SteamPartsTest {
         long big = Long.parseUnsignedLong("17000000000000000000");
         list(3, big, entry("x", bytes(10)));
         assertEquals(1, SteamParts.missing(dir.getRoot(), List.of(3, 4), List.of(big, 5L)));
+    }
+
+    @Test public void aPartWithoutAListIsNamed() throws Exception {
+        byte[] dlc = bytes(1500);
+        list(2, 20, entry("Data/Royalty/About/About.xml", dlc));
+        write("Data/Royalty/About/About.xml", dlc);
+        assertEquals(0, SteamParts.missing(dir.getRoot(), List.of(1, 2), List.of(10L, 20L)));
+        assertEquals(List.of(1), SteamParts.unlisted(dir.getRoot(), List.of(1, 2), List.of(10L, 20L)));
+        assertEquals(List.of(), SteamParts.unlisted(dir.getRoot(), List.of(2), List.of(20L)));
+    }
+
+    @Test public void aPartNobodyAsksForAnyMoreGoes() throws Exception {
+        list(1, 10, entry("RimWorldLinux", bytes(10)), entry("Data/Core/a", bytes(10)));
+        list(2, 20, folder("Data\\Royalty"), entry("Data\\Royalty\\a", bytes(1500)), entry("Data\\Royalty\\never", bytes(10)));
+        File game = write("RimWorldLinux", bytes(10)), half = write("Data/Royalty/a", new byte[1500]);
+        List<Integer> both = List.of(1, 2), one = List.of(1);
+        assertFalse(SteamParts.hasOthers(dir.getRoot(), both, List.of(10L, 20L)));
+        SteamParts.dropOthers(dir.getRoot(), both, List.of(10L, 20L));
+        assertTrue(half.isFile());
+
+        assertTrue(SteamParts.hasOthers(dir.getRoot(), one, List.of(10L)));
+        assertTrue("another build of it", SteamParts.hasOthers(dir.getRoot(), both, List.of(10L, 21L)));
+        write(".DepotDownloader/3_30.manifest", bytes(5));   // broke off while it was written
+        SteamParts.dropOthers(dir.getRoot(), one, List.of(10L));
+        assertFalse(half.exists());
+        assertTrue(game.isFile());
+        assertFalse(SteamParts.hasOthers(dir.getRoot(), one, List.of(10L)));
+        assertTrue(new File(dir.getRoot(), ".DepotDownloader/1_10.manifest").isFile());
+    }
+
+    @Test public void aStoppedLookEnds() throws Exception {
+        byte[] b = bytes(3000);
+        list(7, 70, entry("a", b));
+        write("a", b);
+        Thread.currentThread().interrupt();
+        assertThrows(java.io.InterruptedIOException.class, () -> SteamParts.missing(dir.getRoot()));
+        assertFalse(Thread.currentThread().isInterrupted());
     }
 
     @Test public void forgetsWhatTheLibraryTakesForInstalledAndKeepsTheLists() throws Exception {

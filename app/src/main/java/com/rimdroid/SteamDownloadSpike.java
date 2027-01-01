@@ -181,6 +181,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private volatile boolean running;
     private volatile Thread workerThread;          // the depot-download thread (interrupted on cancel)
     private volatile boolean cancelled;            // user requested cancel
+    private final Object handOverLock = new Object();
+    private boolean handedOver;                    // a cancelled game never goes in, and one that goes in isn't cancelled
     private volatile boolean doneEmitted;          // ensure exactly one terminal onDone
     private volatile boolean downloadStarted;     // a download attempt is queued/running this connection
     private volatile boolean downloadInProgress;   // a DepotDownloader is actively running
@@ -338,7 +340,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** {@link Cancellable}: stop the running download — break the blocking await + the CM loop. */
     @Override
     public void cancel() {
-        cancelled = true;
+        synchronized (handOverLock) {
+            if (handedOver) return;          // too late, the installer has it
+            cancelled = true;
+        }
         running = false;
         downloadCompleted = true;            // prevent the disconnect handler from reconnecting/retrying
         Thread w = workerThread;
@@ -741,14 +746,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                             /* downloadManifestOnly */ false);
                     dd.add(item);
                     dd.finishAdding();
-                    // Bounded wait: an unowned/odd DLC must never hang the whole flow (and lock the UI).
-                    // A real DLC is a few hundred MB → minutes; 20 min is a safe ceiling.
-                    dd.getCompletion().get(20, java.util.concurrent.TimeUnit.MINUTES);
+                    untilDone(dd, false);
                     dd.removeListener(this);
-                    got = lastError == null && containsAboutXml(work) && whole(work);
-                } catch (java.util.concurrent.TimeoutException te) {
-                    progress("✗ " + d.name + ": timed out (20 min) — skipping");
-                    lastError = te;
+                    got = lastError == null && !doneEmitted && containsAboutXml(work) && whole(work);
                 } catch (Throwable t) {
                     Log.e(TAG, "DLC " + d.appId + " download crashed", t);
                     lastError = t;
@@ -814,7 +814,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         List<PICSRequest> pkgReqs = new ArrayList<>();
         for (License l : licenseList) pkgReqs.add(new PICSRequest(l.getPackageID(), l.getAccessToken()));
 
-        for (PICSProductInfoCallback cb : queryAppInfo(pkgReqs)) {
+        AsyncJobMultiple.ResultSet<PICSProductInfoCallback> answer = queryAppInfo(pkgReqs);
+        // Half an answer would leave out an expansion the player owns.
+        if (!answer.getComplete()) throw new java.io.IOException("Steam's answer broke off");
+        for (PICSProductInfoCallback cb : answer.getResults()) {
             // (1) owned app ids — from each owned package's "appids" list.
             for (PICSProductInfo pkg : cb.getPackages().values()) {
                 for (KeyValue a : pkg.getKeyValues().get("appids").getChildren()) {
@@ -845,7 +848,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     }
 
     /** PICS product info of the base app (plus the given packages). Bounded so it can't hang. */
-    private List<PICSProductInfoCallback> queryAppInfo(List<PICSRequest> pkgReqs) throws Exception {
+    private AsyncJobMultiple.ResultSet<PICSProductInfoCallback> queryAppInfo(List<PICSRequest> pkgReqs) throws Exception {
         SteamApps apps = steamClient.getHandler(SteamApps.class);
 
         // Access token for the base app's product info (owned, but Steam usually wants the token).
@@ -859,9 +862,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         } catch (Throwable ignored) { /* try without a token */ }
 
         List<PICSRequest> appReqs = Collections.singletonList(new PICSRequest(RIMWORLD_APP_ID, appToken));
-        AsyncJobMultiple.ResultSet<PICSProductInfoCallback> rs =
-                apps.picsGetProductInfo(appReqs, pkgReqs).toFuture().get(60, TimeUnit.SECONDS);
-        return rs.getResults();
+        return apps.picsGetProductInfo(appReqs, pkgReqs).toFuture().get(60, TimeUnit.SECONDS);
     }
 
     /** The manifest a depot ("depots/&lt;id&gt;" of the app info) has on a branch, 0 if none. */
@@ -880,7 +881,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** {manifest, Steam build id} of the RimWorld Linux depot on {@link #branch} right now; 0 if unknown. */
     private long[] gameBuildOnBranch() {
         try {
-            for (PICSProductInfoCallback cb : queryAppInfo(Collections.<PICSRequest>emptyList())) {
+            for (PICSProductInfoCallback cb : queryAppInfo(Collections.<PICSRequest>emptyList()).getResults()) {
                 PICSProductInfo app = cb.getApps().get(RIMWORLD_APP_ID);
                 if (app == null) continue;
                 KeyValue depots = app.getKeyValues().get("depots");
@@ -931,12 +932,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                             /* downloadManifestOnly */ false);
                     dd.add(item);
                     dd.finishAdding();
-                    dd.getCompletion().get(20, TimeUnit.MINUTES);
+                    untilDone(dd, false);
                     dd.removeListener(this);
-                    got = lastError == null && containsAboutXml(work) && whole(work);
-                } catch (java.util.concurrent.TimeoutException te) {
-                    progress("✗ " + id + ": timed out (20 min) — skipping");
-                    lastError = te;
+                    got = lastError == null && !doneEmitted && containsAboutXml(work) && whole(work);
                 } catch (Throwable t) {
                     Log.e(TAG, "mod " + id + " download crashed", t);
                     lastError = t;
@@ -1057,7 +1055,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 download();
                 if (doneEmitted || downloadCompleted || !running) return;
                 String why = describe(lastError);
-                long pause = lastError instanceof Stuck ? 0 : tries.failed(why, pieces != before);
+                long pause = tries.failed(why, pieces != before);
                 if (pause < 0) {
                     done(FAILED + " after " + downloadAttempts + " attempt(s): " + why);
                     running = false;
@@ -1130,12 +1128,19 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             try {
                 addOwnedExpansions(depots, manifests);
             } catch (Throwable t) {
-                // The game alone still runs; expansions can be added later.
-                Log.w(TAG, "expansion lookup failed, downloading the game alone", t);
                 progress("Expansions could not be looked up: " + describe(t));
+                // Steam is asked again. The game alone still runs and expansions can be added later, but not
+                // beside one that is here in part.
+                if (++lookupsFailed < 3 || SteamParts.hasOthers(work, depots, manifests)) {
+                    lastError = t;
+                    return;
+                }
+                Log.w(TAG, "downloading the game alone", t);
             }
         }
+        if (doneEmitted) return;   // cancelled during the lookup
         try {
+            SteamParts.dropOthers(work, depots, manifests);
             SteamParts.lookAgain(work);
         } catch (java.io.IOException e) {
             lastError = e;
@@ -1168,12 +1173,19 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             // Blocks until the queue drains (or fails). Not awaitCompletion(): that is a join(), which
             // ignores the interrupt cancel() sends, so a cancelled download never reached close() below
             // and the library's own threads kept downloading (seen 2026-10-15).
-            untilDone(dd);
+            untilDone(dd, true);
             dd.removeListener(this);
 
-            if (lastError == null) {
+            if (lastError == null && !doneEmitted) {
                 stands.moves();   // nothing comes while we look
                 progress("Checking that every piece is there...");
+                List<Integer> unlisted = SteamParts.unlisted(work, depots, manifests);
+                // For an account without the game the library can end as if all were well, with an empty folder.
+                if (unlisted.contains(RIMWORLD_LINUX_DEPOT)) throw new java.io.IOException(gameOwned
+                        ? "Steam didn't hand out RimWorld's own part" : "RimWorld is not available from this account");
+                // An expansion is asked for once more. If Steam still keeps it, the rest plays without it.
+                if (!unlisted.isEmpty() && ++keptBack < 2) throw new java.io.IOException("Steam didn't hand out part " + unlisted);
+                if (!unlisted.isEmpty()) progress("Going on without part " + unlisted);
                 int missing = SteamParts.missing(work, depots, manifests);
                 if (missing > 0) throw new java.io.IOException(work.getUsableSpace() < 20_000_000
                         ? "No space left on device" : missing + " pieces are missing");
@@ -1194,31 +1206,14 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         return missing == 0;
     }
 
-    /** An attempt that nothing came of any more. It isn't held against Steam, the next one goes on from there. */
-    private static final class Stuck extends java.io.IOException {
-        Stuck(long ms) { super("nothing came for " + ms / 1000 + " s"); }
-    }
+    private int lookupsFailed, keptBack;
+    private boolean gameOwned = true;   // until Steam's list of what the account owns says no
+    private final DownloadWait waiting = new DownloadWait(android.os.SystemClock::elapsedRealtime);
 
-    private volatile long lastSign;               // when the library last did something, for the two below
-    private long stuckAfterMs = 120_000;
-
-    /**
-     * Waits until the library is through. It waits for a piece that it lost for ever (one it couldn't unpack),
-     * so an attempt without any sign of life ends here.
-     */
-    private void untilDone(DepotDownloader dd) throws Exception {
-        lastSign = android.os.SystemClock.elapsedRealtime();
-        while (true) {
-            try {
-                dd.getCompletion().get(5, TimeUnit.SECONDS);
-                return;
-            } catch (java.util.concurrent.TimeoutException e) {
-                long still = android.os.SystemClock.elapsedRealtime() - lastSign;
-                if (still < stuckAfterMs || !com.rimdroid.premium.CloudSync.online(RimDroidApplication.APP)) continue;
-                stuckAfterMs *= 2;   // a silent network isn't cured by asking more often
-                throw new Stuck(still);
-            }
-        }
+    /** Until the library is through, it failed ({@link #lastError}) or the player stopped it. */
+    private void untilDone(DepotDownloader dd, boolean patient) throws Exception {
+        waiting.until(dd.getCompletion(), () -> doneEmitted || lastError != null,
+                () -> !com.rimdroid.premium.CloudSync.online(RimDroidApplication.APP), patient, 1_000);
     }
 
     /**
@@ -1227,6 +1222,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
      * The work dir goes once the zip is complete.
      */
     private void pack(File work, File zip) {
+        if (cancelled) return;
         if (!new File(work, C.files.RIMWORLD_BIN).isFile() && !new File(work, "RimWorld.runtimeconfig.json").isFile()) {
             finish(null, "Download failed: no RimWorld game files in it.");
             return;
@@ -1259,6 +1255,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         if (ver != null) progress("Downloaded RimWorld " + ver + ".");
         downloadInProgress = false;
         downloadCompleted = true;
+        synchronized (handOverLock) {
+            if (doneEmitted || cancelled) return;
+            handedOver = true;
+        }
         if (listener != null) listener.onGameFolder(work);
         done("Downloaded: " + work.getAbsolutePath());
         running = false;
@@ -1277,6 +1277,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         Map<Integer, Long> branchManifests = new HashMap<>();
         progress("Looking up your expansions...");
         resolveDlcInfo(owned, dlcDepots, branchManifests);
+        gameOwned = owned.contains(RIMWORLD_APP_ID);
         List<String> names = new ArrayList<>();
         for (int i = 0; i < EXPANSION_APPS.length; i++) {
             int app = EXPANSION_APPS[i];
@@ -1322,19 +1323,19 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         progress("FAILED: " + describe(error));
     }
     @Override public void onStatusUpdate(@NonNull String message) {
-        lastSign = android.os.SystemClock.elapsedRealtime();
+        waiting.sign();
         progress(message);
     }
     @Override public void onFileCompleted(int depotId, @NonNull String fileName, float depotPercentComplete) {
         stands.moves();
-        lastSign = android.os.SystemClock.elapsedRealtime();
+        waiting.piece();
+        pieces++;   // the last piece of a file comes as this alone
         progress(String.format("depot %d: %.1f%%  (%s)", depotId, depotPercentComplete * 100f, fileName));
     }
     @Override public void onChunkCompleted(int depotId, float depotPercentComplete, long compressedBytes, long uncompressedBytes) {
         stands.moves();
-        lastSign = android.os.SystemClock.elapsedRealtime();
+        waiting.piece();
         pieces++;
-        stuckAfterMs = 120_000;
         progress(String.format("depot %d: %.1f%%  (%d MB)", depotId, depotPercentComplete * 100f,
                 uncompressedBytes / (1024 * 1024)));
         if (listener != null) {

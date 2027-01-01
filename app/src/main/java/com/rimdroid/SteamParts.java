@@ -2,6 +2,7 @@ package com.rimdroid;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -35,40 +36,89 @@ final class SteamParts {
         if (f.exists() && !f.delete()) throw new IOException("cannot delete " + f.getName());
     }
 
+    private static File list(File work, int depot, long manifest) {
+        return new File(new File(work, NOTES), depot + "_" + manifest + ".manifest");
+    }
+
+    private static List<File> lists(File work) {
+        File[] all = new File(work, NOTES).listFiles((d, n) -> n.endsWith(".manifest"));
+        return all == null ? List.of() : List.of(all);
+    }
+
+    private static List<File> lists(File work, List<Integer> depots, List<Long> manifests) {
+        List<File> out = new ArrayList<>();
+        for (int k = 0; k < depots.size(); k++) out.add(list(work, depots.get(k), manifests.get(k)));
+        return out;
+    }
+
+    /** Parts that an earlier attempt began and that aren't among these: nobody would fill their holes. */
+    static boolean hasOthers(File work, List<Integer> depots, List<Long> manifests) {
+        return !lists(work, depots, manifests).containsAll(lists(work));
+    }
+
+    /** Takes such parts out again: another account's expansions, or another build of one. */
+    static void dropOthers(File work, List<Integer> depots, List<Long> manifests) throws IOException {
+        List<File> ours = lists(work, depots, manifests);
+        for (File other : lists(work)) {
+            if (ours.contains(other)) continue;
+            for (FileData f : files(other)) {
+                if (f.getFlags().contains(EDepotFileFlag.Directory)) continue;
+                // One that a part of ours has too is fetched again.
+                File file = inside(work, f);
+                if (file.exists() && !file.delete()) throw new IOException("cannot delete " + file.getName());
+            }
+            if (!other.delete()) throw new IOException("cannot delete " + other.getName());
+        }
+    }
+
+    /** The parts without a list of pieces. The library leaves such a part out and still calls the download complete. */
+    static List<Integer> unlisted(File work, List<Integer> depots, List<Long> manifests) {
+        List<Integer> out = new ArrayList<>();
+        for (int k = 0; k < depots.size(); k++) if (!list(work, depots.get(k), manifests.get(k)).isFile()) out.add(depots.get(k));
+        return out;
+    }
+
+    /** None for a list that broke off while it was written: the library makes a part's files only after its list. */
+    private static List<FileData> files(File list) {
+        try {
+            DepotManifest m = DepotManifest.loadFromFile(list.getPath());
+            return m == null ? List.of() : m.getFiles();
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private static File inside(File work, FileData f) { return new File(work, f.getFileName().replace('\\', '/')); }
+
     /**
-     * How many pieces are missing or wrong.
+     * How many pieces are missing or wrong, in the parts that have a list.
      *
      * @param depots    the parts of the game; where two have the same file, the later one's counts, as in the library
      * @param manifests which build of each, side by side with depots
      */
     static int missing(File work, List<Integer> depots, List<Long> manifests) throws IOException {
-        List<File> lists = new ArrayList<>();
-        for (int k = 0; k < depots.size(); k++) lists.add(new File(new File(work, NOTES), depots.get(k) + "_" + manifests.get(k) + ".manifest"));
-        return missing(work, lists);
+        return missing(work, lists(work, depots, manifests));
     }
 
     /** The same for a folder that holds a single download: every list in it counts. */
-    static int missing(File work) throws IOException {
-        File[] lists = new File(work, NOTES).listFiles((d, n) -> n.endsWith(".manifest"));
-        return lists == null ? 0 : missing(work, List.of(lists));
-    }
+    static int missing(File work) throws IOException { return missing(work, lists(work)); }
 
     private static int missing(File work, List<File> lists) throws IOException {
         int missing = 0;
         Set<String> seen = new HashSet<>();
         byte[] piece = new byte[1 << 20];
         for (int k = lists.size() - 1; k >= 0; k--) {
-            // No list: the library left this part out (the account doesn't own it), and there is nothing to hold it to.
             if (!lists.get(k).isFile()) continue;
             DepotManifest list = DepotManifest.loadFromFile(lists.get(k).getPath());
             if (list == null) throw new IOException("cannot read " + lists.get(k).getName());
             for (FileData f : list.getFiles()) {
                 String name = f.getFileName().replace('\\', '/');
                 if (!seen.add(name) || f.getFlags().contains(EDepotFileFlag.Directory)) continue;
-                File file = new File(work, name);
+                File file = inside(work, f);
                 if (!file.isFile() || file.length() != f.getTotalSize()) { missing += Math.max(1, f.getChunks().size()); continue; }
                 try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
                     for (ChunkData c : f.getChunks()) {
+                        if (Thread.interrupted()) throw new InterruptedIOException("stopped");
                         int n = c.getUncompressedLength();
                         if (piece.length < n) piece = new byte[n];
                         in.seek(c.getOffset());

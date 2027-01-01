@@ -42,6 +42,8 @@ public class DownloadTriesTest {
 
     @Test public void onlySteamsNoMeansAnotherAccount() {
         assertTrue(DownloadTries.notOurs(SteamDownloadSpike.FAILED + " after 2 attempt(s): " + NOT_OURS));
+        assertTrue("our own words for it", DownloadTries.notOurs("IOException: RimWorld is not available from this account"));
+        assertFalse(DownloadTries.notOurs("IOException: Steam didn't hand out RimWorld's own part"));
         assertFalse(DownloadTries.notOurs(SteamDownloadSpike.FAILED + " after 3 attempt(s): " + TIMEOUT));
         assertFalse(DownloadTries.notOurs("Download cancelled."));
         assertFalse(DownloadTries.notOurs(null));
