@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One-off check: the first setup when Steam says no, falls silent, or the phone has no connection. The app under test signs
-its made-up account in as Steam's guest (branches check-guest-*), who owns nothing. --steps, ";" between: refused | silent"""
+its made-up account in as Steam's guest (branches check-guest-*), who owns nothing. --steps, ";" between: refused | silent | cut"""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "nextbeta.py"), encoding="utf-8").read().split("\nap = argparse")[0], "nextbeta.py", "exec"))
@@ -24,6 +24,8 @@ class Guest(NextBeta):
         self.start(wait=7)
         self.sh("am broadcast -a com.rimverse.TEXTFIT -p %s --es label x --es ask SIGNED" % PKG)
         self.t0 = time.time()
+        if self.says(25, "Not now"):   # Steam Cloud's question: the download only starts after the answer
+            self.any("Not now"); time.sleep(2)
 
     def see(self, tag):
         self.fact("%4d s: %s" % (time.time() - self.t0, [t for t in self.texts() if t][:16]))
@@ -53,6 +55,28 @@ class Guest(NextBeta):
             self.any("Use another account"); time.sleep(4); self.see("refused-other-account")
             self.stop(); self.online(True)
         self.lines()
+
+    def notes(self):
+        return self.sh("cat $(find /data/user/0/%s /data/media/0/Android/data/%s -name depot.config 2>/dev/null | head -1) 2>/dev/null < /dev/null" % (PKG, PKG), check=False)
+
+    def cut(self):
+        """The app is ended when the library has written the first part down as installed, then opened again."""
+        self.begin(OTHER + " 1006 4559160656493359681")
+        self.sh("adb root", check=False)
+        end = time.time() + 300
+        while time.time() < end and "4030636686672900410" not in self.notes():
+            time.sleep(1)
+        self.see("cut-1-before"); self.fact("the library's notes: " + re.sub(r"\s+", " ", self.notes()))
+        self.sh("kill -9 $(pidof %s)" % PKG, check=False); self.t0 = time.time(); time.sleep(3)
+        self.lines(); self.sh("logcat -c", check=False)
+        self.start(wait=7); self.see("cut-2-opened-again")
+        for word in ("Resume", "Continue", "Try again", "Download", "Continue with Steam"):
+            if self.says(1, word):
+                self.fact("tapped " + word); self.any(word); time.sleep(5); self.see("cut-3-" + word.replace(" ", "-")); break
+        end = time.time() + 420
+        while time.time() < end and "pieces missing" not in self.sh("logcat -d -s RimDroid/SteamDL", check=False):
+            time.sleep(5)
+        self.see("cut-4-end"); self.lines()
 
     def lines(self):
         keep = re.compile(r"attempt|DONE|FAILED|Logged on|Connection lost|Disconnected|setup failed|stands still|goes on|Steam:")
