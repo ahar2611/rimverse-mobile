@@ -360,7 +360,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
                 - 2 * getResources().getDimension(R.dimen.pd_edge)) - PdUi.dp(this, rest);
         float need = t.getPaint().measureText(t.getText().toString());
         if (need > room && room > 0) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
-                Math.max(PdUi.dp(this, 12), (float) Math.floor(t.getTextSize() * room / need)));
+                PdUi.smaller(t.getTextSize(), room / need, PdUi.dp(this, 12)));
     }
 
     /** The button to the QR code: upright on one line like the others, on its side beside "Back" on two. */
