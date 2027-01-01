@@ -71,7 +71,7 @@ public final class TestRun {
     private int warmthAt = -WARMTH;
     private final int seconds, limit, away, awayMb;
     private final boolean opens, far;
-    private final int slides;
+    private final int slides, crashAt;               // crashAt: -1 = not on purpose
     private int slowedAt = -10, slidesMade;
     private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
     private final boolean gone;                      // the phone closed the game while it was away, and this one came after it
@@ -89,6 +89,7 @@ public final class TestRun {
         far = far(env);
         pictures = has(env, "RIMVERSE_TEST_PICTURE=1");
         slides = slides(env);
+        crashAt = crashAt(env);
         this.seconds = seconds;
         this.limit = limit;
         this.away = away;
@@ -138,6 +139,12 @@ public final class TestRun {
         catch (NumberFormatException e) { return 0; }
     }
 
+    /** RIMVERSE_TEST_CRASH=20: the game goes away after 20 seconds unless the graphics are lowered, to try what the test does then. */
+    static int crashAt(String env) {
+        String at = word(env, "RIMVERSE_TEST_CRASH");
+        return at == null || "battery".equals(word(env, "RIMVERSE_TEST_PRESET")) ? -1 : Integer.parseInt(at);
+    }
+
     static boolean far(String env) { return has(env, "RIMVERSE_TEST_FAR=1"); }
 
     private static boolean has(String env, String word) { return env != null && (" " + env + " ").contains(" " + word + " "); }
@@ -162,6 +169,10 @@ public final class TestRun {
         if (gone) return true;
         long now = System.nanoTime();
         int sec = (int) ((now - began) / 1_000_000_000L);
+        if (crashAt >= 0 && sec >= crashAt) {
+            Log.i(TAG, "a crash on purpose");
+            android.os.Process.killProcess(android.os.Process.myPid());
+        }
         if (inColony && colonyAt < 0) {
             colonyAt = sec;
             Log.i(TAG, "colony up after " + sec + " s");

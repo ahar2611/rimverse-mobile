@@ -26,7 +26,7 @@ the result file: frame rate, stutters, speed, memory, swap, free memory, heat.
     gcloud firebase test android run --type game-loop --app Rimverse-Test-<version>.apk \
       --other-files /data/local/tmp/rimverse-game.zip=rimverse-game.zip \
       --directories-to-pull /sdcard/Android/data/com.rimverse.mobile.test/files \
-      --device model=<id>,version=<api>,orientation=landscape --timeout 25m
+      --device model=<id>,version=<api>,orientation=landscape --timeout 45m
 
 Each start ends with another app over the game (`TestAwayActivity`, 40 seconds, 400 MB in a process of its own) and
 20 seconds back in the game: does the phone keep it, and how much memory does it hold meanwhile ("away" and "back" in the
@@ -71,8 +71,34 @@ mods in the same order, otherwise the game asks about them and nobody is there t
 the folders in Mods.
 
 `test-play.txt` beside it says how many seconds each start plays, one number a line (180 and 60 without it). As many lines, as many
-starts, up to six: one for a check that only wants the first start's memory and time, five for comparing later starts in turns
+starts of its own, up to six: one for a check that only wants the first start's memory and time, five for comparing later starts in turns
 with other words in each line of `test-env.txt`. No start begins in the run's last 5 of 43 minutes.
+
+## The rest of the time
+
+Test Lab counts runs, not minutes, so after the last check's own starts the run goes on with more of them while they fit (`TestPlan`).
+What these are says `test-more.txt` at the top of any zip, the most important first, one start a line: its seconds and its words.
+
+    60 RIMVERSE_TEST_OPEN=1
+    60 RIMVERSE_TEST_FAR=1
+
+Without the file it goes on with the world and Build, far out, a sliding finger and the `smooth` preset, with an empty one it
+stops after its own starts. Each needs 5 minutes of the 43 left, and as much more as it plays longer than one. Not more than
+twelve starts in one check. Give every run `--timeout 45m`, with one check too.
+
+## After a crash
+
+A start whose game went away before the end is done again in the same run, one change at a time: with the same settings, then with
+lower graphics (`RIMVERSE_TEST_PRESET=battery RIMVERSE_TEST_SIZE=50`), then with less memory instead
+(`RIMVERSE_TEST_PICTURES=smallest`, left out on phones that have the smallest pictures anyway). It stops at the first one that goes
+through, and the result says so near its top: `CRASHES: start 1 crashed before the colony, again with the same settings, not with
+lower graphics`. One crash a check is looked into, and only in time that the checks after it don't need. The first start is done
+again as if the mods were new (`RIMVERSE_TEST_FRESH=1`). One start that goes through is a hint, not proof.
+
+`RIMVERSE_TEST_CRASH=20` closes the game after 20 seconds unless the graphics are lowered: for trying this on a virtual phone.
+
+Under that line stands the list of starts: `OWN` the check's own, `MORE` from `test-more.txt`, `SAME`, `GRAPHICS` and `MEMORY` after a
+crash, each with how it ended: `OK`, `CRASH` before the colony, `LATE` in it, `NEVER` = no colony in 12 minutes.
 
 For a video that shows its own numbers put a file `test-hud.txt` at the top of any zip: `fps` is the counter
 players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
@@ -82,7 +108,8 @@ players can switch on, `full` the whole performance bar (over the colonists at t
 A check takes 10 to 13 of the 45 minutes, and Test Lab counts runs, not minutes. So one run can do three: put more
 extra zips next to the first, `/data/local/tmp/rimverse-extra-2.zip` and `rimverse-extra-3.zip`, and give the run
 `--timeout 45m`. Each check has its two starts and begins like a new install: the app's files, caches and settings from
-before the first check come back (`FreshApp`), the game is unpacked again, and the phone rests 45 seconds, or up to 4
+before the first check come back (`FreshApp`), everything the check before added to the game's folder goes, files of the game it
+changed are unpacked again (the others stay, which saves up to half a minute), and the phone rests 45 seconds, or up to 4
 minutes while it says it is hot. A number that is missing below the highest one is a check of the game alone. All
 checks use the same app and the same phone.
 
