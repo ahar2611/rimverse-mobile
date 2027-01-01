@@ -6,6 +6,19 @@ exec(compile(open(os.path.join(HERE, "plain.py"), encoding="utf-8").read().split
 
 
 class Eleven(Plain):
+    BAR = {"Home": 163, "Colonies": 351, "Mods": 539, "Store": 727, "Settings": 916}
+    BAR.update({"Start": 163, "Kolonien": 351, "Einstellungen": 916})
+
+    def nodes(self):
+        """On Android 11 the phone's own bar is taken off the screen for this tool even while it is hidden: our
+        bar lies there, so its buttons come back as 0,0. Upright they are always in the same place."""
+        out = []
+        for t, b in super().nodes():
+            if b == "[0,0][0,0]" and t in self.BAR and not self.wide:
+                x = self.BAR[t]; b = "[%d,2180][%d,2260]" % (x - 60, x + 60)
+            out.append((t, b))
+        return out
+
     def turn(self, way):
         self.wide = way == "wide"
         w, h = self.a.size.split("x")
