@@ -13,6 +13,7 @@ import android.util.Log;
 
 import com.rimdroid.AppStorage;
 import com.rimdroid.DownloadKeepAliveService;
+import com.rimdroid.DownloadTries;
 import com.rimdroid.GogAuth;
 import com.rimdroid.GogInstall;
 import com.rimdroid.InstallerService;
@@ -235,7 +236,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
 
     /** The running (or last) setup is GOG's. */
     public boolean fromGog() { return SetupReport.GOG.equals(source); }
-    /** Signed in to GOG, but RimWorld isn't in that account. */
+    /** Signed in, but RimWorld isn't in that account. */
     public boolean noGame() { return noGame; }
     private volatile boolean noGame;
     /** The download stands still until there is a connection again, then goes on by itself. */
@@ -440,8 +441,12 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
             return;
         }
         if (app != null) DownloadKeepAliveService.stop(app);
+        noGame = DownloadTries.notOurs(message);
         fail(message);
     }
+
+    @Override
+    public void onWaiting(boolean now) { waiting = now; notifyView(); }
 
     // ---- install ----
 

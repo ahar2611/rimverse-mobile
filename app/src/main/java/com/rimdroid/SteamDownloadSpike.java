@@ -31,8 +31,6 @@ import in.dragonbra.javasteam.steam.steamclient.SteamClient;
 import in.dragonbra.javasteam.steam.steamclient.callbackmgr.CallbackManager;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
-import in.dragonbra.javasteam.util.log.DefaultLogListener;
-import in.dragonbra.javasteam.util.log.LogManager;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -60,7 +58,7 @@ import java.util.concurrent.TimeUnit;
  *
  * Resilience: the first on-device test failed because the CM websocket dropped (the app was briefly
  * backgrounded for the Steam Mobile approval) and we gave up on the first disconnect. Now we
- * reconnect + retry the download up to {@link #MAX_DOWNLOAD_ATTEMPTS} times. The download params
+ * reconnect + retry the download ({@link DownloadTries}). The download params
  * mirror the user's known-good DepotDownloader command exactly (explicit depot + manifest) to
  * remove the DLC-depot iteration and the manifest-version-resolution round trip.
  *
@@ -107,7 +105,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         DLC_DEPOT_1_6_MANIFEST.put(294116,  5172633558563476264L);   // Odyssey  (app 3022790)
     }
 
-    private static final int MAX_DOWNLOAD_ATTEMPTS = 3;
+    /** The game didn't come: starts the message for {@link Listener#onDone}, the reason follows in the library's words. */
+    public static final String FAILED = "download FAILED";
     /** Re-tries of the INITIAL sign-in if the CM connection drops mid-approval (Steam-Mobile excursion). */
     private static final int MAX_AUTH_ATTEMPTS = 3;
 
@@ -134,6 +133,8 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         default void onOwnedExpansions(Set<Integer> appIds) {}
         /** A new sign-in finished. With {@link #persistentSession} the token lasts for months. */
         default void onSignedIn(String accountName, String refreshToken) {}
+        /** The game's download stands still because Steam doesn't answer (true), or it moves again (false). It goes on by itself. */
+        default void onWaiting(boolean now) {}
         /** The stored session handed in by {@link #withSession} was refused: sign in again. */
         default void onSessionRejected() {}
         /** Terminal message (success or error). */
@@ -180,12 +181,16 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     private volatile boolean running;
     private volatile Thread workerThread;          // the depot-download thread (interrupted on cancel)
     private volatile boolean cancelled;            // user requested cancel
+    private final Object handOverLock = new Object();
+    private boolean handedOver;                    // a cancelled game never goes in, and one that goes in isn't cancelled
     private volatile boolean doneEmitted;          // ensure exactly one terminal onDone
     private volatile boolean downloadStarted;     // a download attempt is queued/running this connection
     private volatile boolean downloadInProgress;   // a DepotDownloader is actively running
     private volatile boolean downloadCompleted;    // succeeded — stop everything
+    private volatile boolean loggedOn;             // Steam knows us on the connection that stands now
     private volatile Throwable lastError;          // set by onDownloadFailed; checked once the download completes
     private int downloadAttempts;
+    private volatile int pieces;                   // chunks that came, over all attempts: more or none is all that counts
     private int authAttempts;                      // initial-sign-in attempts (drops during approval)
     /** The sign-in request waiting for approval: after a drop it is polled again, not sent again. */
     private CredentialsAuthSession pendingAuth;
@@ -335,7 +340,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** {@link Cancellable}: stop the running download — break the blocking await + the CM loop. */
     @Override
     public void cancel() {
-        cancelled = true;
+        synchronized (handOverLock) {
+            if (handedOver) return;          // too late, the installer has it
+            cancelled = true;
+        }
         running = false;
         downloadCompleted = true;            // prevent the disconnect handler from reconnecting/retrying
         Thread w = workerThread;
@@ -347,13 +355,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     @Override
     public void run() {
         try {
-            LogManager.addListener(new DefaultLogListener());
+            SteamLog.on();
 
             // Default client (same as the proven Milestone-0 auth spike). Depot CDN chunks are
             // downloaded by DepotDownloader's own ktor client, so no custom HTTP config is needed.
             running = true;
             if (cancelled) { running = false; return; }
             if (refreshToken == null) startSignInWatchdog();
+            SteamLog.whenUnanswered(unanswered);
+            startStandStillWatch();
             progress("Tip: stay on ONE network (Wi-Fi or mobile) until the download finishes — "
                     + "switching mid-download can drop the sign-in.");
             progress("Connecting to Steam...");
@@ -389,7 +399,31 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             // thread — which hard-crashes the whole app (not caught by any try/catch here, never
             // logged). Disconnecting here cancels those coroutines cleanly so nothing is left to die.
             try { if (steamClient != null) steamClient.disconnect(); } catch (Throwable ignored) {}
+            SteamLog.forget(unanswered);
         }
+    }
+
+    private final StandStill stands = new StandStill(android.os.SystemClock::elapsedRealtime);
+
+    private final java.util.function.Consumer<String> unanswered = why -> stands.trouble();
+
+    /** Tells the screen when the game's download stands still and when it goes on. */
+    private void startStandStillWatch() {
+        if (workshopIds != null || dlcs != null || signInOnly) return;
+        Thread w = new Thread(() -> {
+            boolean told = false;
+            while (running && !doneEmitted) {
+                boolean now = refreshToken != null && stands.now();
+                if (now != told) {
+                    told = now;
+                    Log.i(TAG, now ? "Steam doesn't answer, the download stands still" : "the download goes on");
+                    if (listener != null) listener.onWaiting(now);
+                }
+                try { Thread.sleep(1000L); } catch (InterruptedException e) { return; }
+            }
+        }, "SteamStandStill");
+        w.setDaemon(true);
+        w.start();
     }
 
     /** Ends a sign-in that has not got anywhere: no answer to the password within a minute
@@ -427,6 +461,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     }
 
     private void onConnected(ConnectedCallback cb) {
+        stands.answered();
         try {
             // Reconnect path: reuse the in-memory token, no second Steam Mobile approval.
             if (refreshToken != null) {
@@ -518,6 +553,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         pendingAuth = null;
         {
             accountName = poll.getAccountName();
+            stands.answered();                           // the player took their time, not Steam
             refreshToken = poll.getRefreshToken();       // kept here; stored only by a caller that asked
             // The account name stays out of the log: logs get shared in bug reports.
             Log.i(TAG, "AUTH OK: tokenLen=" + (refreshToken == null ? 0 : refreshToken.length()));
@@ -540,8 +576,12 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
 
     private void onDisconnected(DisconnectedCallback cb) {
         Log.i(TAG, "Disconnected (userInitiated=" + cb.isUserInitiated() + ")");
-        // Stop for good on a user-initiated disconnect, on success, or once retries are exhausted.
-        if (cb.isUserInitiated() || downloadCompleted || downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS
+        loggedOn = false;
+        stands.trouble();
+        // Stop for good on a user-initiated disconnect, on success, or once retries are exhausted. While the
+        // game's download is at work it decides itself when to give up (downloadUntilIn): its pieces come over
+        // connections of their own.
+        if (cb.isUserInitiated() || downloadCompleted || (downloadAttempts > 0 && !downloadInProgress)
                 || (refreshToken == null && authAttempts >= MAX_AUTH_ATTEMPTS && pendingAuth == null)
                 || (refreshToken == null && authResumes >= MAX_AUTH_RESUMES)
                 || (refreshToken == null && pendingAuth == null && ++connectFailures > MAX_CONNECT_FAILURES)) {
@@ -589,13 +629,15 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             return;
         }
         licenseList = cb.getLicenseList();
+        loggedOn = true;
+        stands.moves();
         progress("Got " + (licenseList == null ? 0 : licenseList.size()) + " licenses.");
 
         // Start exactly one download attempt per (re)connect; never while one is in flight or done.
         if (downloadStarted || downloadInProgress || downloadCompleted) return;
         downloadStarted = true;
         Runnable job = (workshopIds != null) ? this::downloadMods
-                : (dlcs != null) ? this::downloadDlcs : this::download;
+                : (dlcs != null) ? this::downloadDlcs : this::downloadUntilIn;
         Thread t = new Thread(job, "rd-depot-dl");
         workerThread = t;            // tracked so cancel() can interrupt the blocking download
         t.start();
@@ -704,14 +746,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                             /* downloadManifestOnly */ false);
                     dd.add(item);
                     dd.finishAdding();
-                    // Bounded wait: an unowned/odd DLC must never hang the whole flow (and lock the UI).
-                    // A real DLC is a few hundred MB → minutes; 20 min is a safe ceiling.
-                    dd.getCompletion().get(20, java.util.concurrent.TimeUnit.MINUTES);
+                    untilDone(dd, false);
                     dd.removeListener(this);
-                    got = lastError == null && containsAboutXml(work);
-                } catch (java.util.concurrent.TimeoutException te) {
-                    progress("✗ " + d.name + ": timed out (20 min) — skipping");
-                    lastError = te;
+                    got = lastError == null && !doneEmitted && containsAboutXml(work) && whole(work);
                 } catch (Throwable t) {
                     Log.e(TAG, "DLC " + d.appId + " download crashed", t);
                     lastError = t;
@@ -777,7 +814,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         List<PICSRequest> pkgReqs = new ArrayList<>();
         for (License l : licenseList) pkgReqs.add(new PICSRequest(l.getPackageID(), l.getAccessToken()));
 
-        for (PICSProductInfoCallback cb : queryAppInfo(pkgReqs)) {
+        AsyncJobMultiple.ResultSet<PICSProductInfoCallback> answer = queryAppInfo(pkgReqs);
+        // Half an answer would leave out an expansion the player owns.
+        if (!answer.getComplete()) throw new java.io.IOException("Steam's answer broke off");
+        for (PICSProductInfoCallback cb : answer.getResults()) {
             // (1) owned app ids — from each owned package's "appids" list.
             for (PICSProductInfo pkg : cb.getPackages().values()) {
                 for (KeyValue a : pkg.getKeyValues().get("appids").getChildren()) {
@@ -803,12 +843,17 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                 }
             }
         }
+        // Complete and still not usable: without an access token Steam can leave out the app's parts. RimWorld
+        // always has parts for its expansions, and a license always names an app.
+        if (dlcDepots.isEmpty() || (ownedAppIds.isEmpty() && !pkgReqs.isEmpty())) {
+            throw new java.io.IOException("Steam's answer left out the expansions");
+        }
         Log.i(TAG, "PICS: owned apps=" + ownedAppIds.size() + ", DLC depot map=" + dlcDepots
                 + ", manifests on " + branch + "=" + branchManifests);
     }
 
     /** PICS product info of the base app (plus the given packages). Bounded so it can't hang. */
-    private List<PICSProductInfoCallback> queryAppInfo(List<PICSRequest> pkgReqs) throws Exception {
+    private AsyncJobMultiple.ResultSet<PICSProductInfoCallback> queryAppInfo(List<PICSRequest> pkgReqs) throws Exception {
         SteamApps apps = steamClient.getHandler(SteamApps.class);
 
         // Access token for the base app's product info (owned, but Steam usually wants the token).
@@ -822,9 +867,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         } catch (Throwable ignored) { /* try without a token */ }
 
         List<PICSRequest> appReqs = Collections.singletonList(new PICSRequest(RIMWORLD_APP_ID, appToken));
-        AsyncJobMultiple.ResultSet<PICSProductInfoCallback> rs =
-                apps.picsGetProductInfo(appReqs, pkgReqs).toFuture().get(60, TimeUnit.SECONDS);
-        return rs.getResults();
+        return apps.picsGetProductInfo(appReqs, pkgReqs).toFuture().get(60, TimeUnit.SECONDS);
     }
 
     /** The manifest a depot ("depots/&lt;id&gt;" of the app info) has on a branch, 0 if none. */
@@ -843,7 +886,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
     /** {manifest, Steam build id} of the RimWorld Linux depot on {@link #branch} right now; 0 if unknown. */
     private long[] gameBuildOnBranch() {
         try {
-            for (PICSProductInfoCallback cb : queryAppInfo(Collections.<PICSRequest>emptyList())) {
+            for (PICSProductInfoCallback cb : queryAppInfo(Collections.<PICSRequest>emptyList()).getResults()) {
                 PICSProductInfo app = cb.getApps().get(RIMWORLD_APP_ID);
                 if (app == null) continue;
                 KeyValue depots = app.getKeyValues().get("depots");
@@ -894,12 +937,9 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
                             /* downloadManifestOnly */ false);
                     dd.add(item);
                     dd.finishAdding();
-                    dd.getCompletion().get(20, TimeUnit.MINUTES);
+                    untilDone(dd, false);
                     dd.removeListener(this);
-                    got = lastError == null && containsAboutXml(work);
-                } catch (java.util.concurrent.TimeoutException te) {
-                    progress("✗ " + id + ": timed out (20 min) — skipping");
-                    lastError = te;
+                    got = lastError == null && !doneEmitted && containsAboutXml(work) && whole(work);
                 } catch (Throwable t) {
                     Log.e(TAG, "mod " + id + " download crashed", t);
                     lastError = t;
@@ -1007,8 +1047,41 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         return r.isEmpty() ? "dlc" : r;
     }
 
-    private void download() {
+    /**
+     * The game, attempt after attempt. Most failures leave the connection standing (Steam says no, a list of servers
+     * doesn't come), and then nobody else would start the next attempt: up to beta 7 the screen stayed at 0% for good.
+     */
+    private void downloadUntilIn() {
         downloadInProgress = true;
+        try {
+            DownloadTries tries = new DownloadTries();
+            while (true) {
+                int before = pieces;
+                download();
+                if (doneEmitted || downloadCompleted || !running) return;
+                String why = describe(lastError);
+                long pause = tries.failed(why, pieces != before);
+                if (pause < 0) {
+                    done(FAILED + " after " + downloadAttempts + " attempt(s): " + why);
+                    running = false;
+                    try { steamUser.logOff(); } catch (Throwable ignored) {}
+                    return;
+                }
+                if (!DownloadTries.notOurs(why)) stands.trouble();
+                progress("attempt " + downloadAttempts + " failed, the next one in " + pause / 1000 + " s: " + why);
+                Thread.sleep(pause);
+                while (running && !loggedOn) Thread.sleep(500L);   // the connection went too: onDisconnected brings it back
+                if (!running) return;
+            }
+        } catch (InterruptedException e) {
+            Log.i(TAG, "stopped between two attempts");
+        } finally {
+            downloadInProgress = false;
+        }
+    }
+
+    /** One attempt. Why it failed stands in {@link #lastError}. */
+    private void download() {
         downloadAttempts++;
         lastError = null;
         // Which build, named before a byte is fetched: the zip it ends up in carries that name, so a
@@ -1043,11 +1116,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             finish(zip, "This build is already downloaded: " + zip.getAbsolutePath());
             return;
         }
-        // RESUME-FRIENDLY: we deliberately do NOT wipe the work dir's .DepotDownloader. DepotDownloader
-        // uses that cache + the partial files to skip already-downloaded chunks, so re-tapping
-        // "Download" for the SAME build CONTINUES a half-finished download instead of restarting from
-        // zero (start at home, finish later on another network). The work dir sits in the app's own
-        // storage: no permission, fast writes, and the player never sees a half-downloaded game.
+        // RESUME-FRIENDLY: the partial files stay, so re-tapping "Download" for the SAME build CONTINUES a
+        // half-finished download instead of restarting from zero (start at home, finish later on another
+        // network). Only what the library believes is installed goes, see SteamParts. The work dir sits in the
+        // app's own storage: no permission, fast writes, and the player never sees a half-downloaded game.
         File work = new File(new File(storage.getHomePath(), "game_download"), label);
         if (downloadAttempts == 1 && new File(work, ".DepotDownloader").exists())
             progress("Found partial download — resuming where it stopped…");
@@ -1061,10 +1133,23 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             try {
                 addOwnedExpansions(depots, manifests);
             } catch (Throwable t) {
-                // The game alone still runs; expansions can be added later.
-                Log.w(TAG, "expansion lookup failed, downloading the game alone", t);
                 progress("Expansions could not be looked up: " + describe(t));
+                // Steam is asked again. The game alone still runs and expansions can be added later, but not
+                // beside one that is here in part.
+                if (++lookupsFailed < 3 || SteamParts.hasOthers(work, depots, manifests)) {
+                    lastError = t;
+                    return;
+                }
+                Log.w(TAG, "downloading the game alone", t);
             }
+        }
+        if (doneEmitted) return;   // cancelled during the lookup
+        try {
+            SteamParts.dropOthers(work, depots, manifests);
+            SteamParts.lookAgain(work);
+        } catch (java.io.IOException e) {
+            lastError = e;
+            return;
         }
         try (DepotDownloader dd = new DepotDownloader(steamClient, licenseList, /* debug */ true,
                         /* useLanCache */ false, DL_MAX_DOWNLOADS, DL_MAX_DECOMPRESS)) {
@@ -1093,35 +1178,47 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
             // Blocks until the queue drains (or fails). Not awaitCompletion(): that is a join(), which
             // ignores the interrupt cancel() sends, so a cancelled download never reached close() below
             // and the library's own threads kept downloading (seen 2026-10-15).
-            dd.getCompletion().get();
+            untilDone(dd, true);
             dd.removeListener(this);
 
-            if (lastError == null) {
+            if (lastError == null && !doneEmitted) {
+                stands.moves();   // nothing comes while we look
+                progress("Checking that every piece is there...");
+                List<Integer> unlisted = SteamParts.unlisted(work, depots, manifests);
+                // For an account without the game the library can end as if all were well, with an empty folder.
+                if (unlisted.contains(RIMWORLD_LINUX_DEPOT)) throw new java.io.IOException(gameOwned
+                        ? "Steam didn't hand out RimWorld's own part" : "RimWorld is not available from this account");
+                // An expansion is asked for once more. If Steam still keeps it, the rest plays without it.
+                if (!unlisted.isEmpty() && ++keptBack < 2) throw new java.io.IOException("Steam didn't hand out part " + unlisted);
+                if (!unlisted.isEmpty()) progress("Going on without part " + unlisted);
+                int missing = SteamParts.missing(work, depots, manifests);
+                if (missing > 0) throw new java.io.IOException(work.getUsableSpace() < 20_000_000
+                        ? "No space left on device" : missing + " pieces are missing");
                 downloadCompleted = true;   // no reconnect-retry from here on
                 if (directInstall) handOver(work);
                 else pack(work, zip);
-            } else {
-                // Failed — most likely the CM dropped. onDisconnected will reconnect + retry (until
-                // MAX_DOWNLOAD_ATTEMPTS). If we're still connected (a non-disconnect error) and out
-                // of attempts, give up cleanly.
-                progress("attempt " + downloadAttempts + " failed: " + describe(lastError));
-                if (downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS) {
-                    done("download FAILED after " + downloadAttempts + " attempts: " + describe(lastError));
-                    running = false;
-                    try { steamUser.logOff(); } catch (Throwable ignored) {}
-                }
             }
         } catch (Throwable t) {
             Log.e(TAG, "Download attempt crashed", t);
             lastError = t;
-            if (downloadAttempts >= MAX_DOWNLOAD_ATTEMPTS) {
-                done("download error: " + describe(t));
-                running = false;
-                try { steamUser.logOff(); } catch (Throwable ignored) {}
-            }
-        } finally {
-            downloadInProgress = false;
         }
+    }
+
+    /** An expansion or a mod in a folder of its own: every piece is there. */
+    private boolean whole(File work) throws java.io.IOException {
+        int missing = SteamParts.missing(work);
+        if (missing > 0) lastError = new java.io.IOException(missing + " pieces are missing");
+        return missing == 0;
+    }
+
+    private int lookupsFailed, keptBack;
+    private boolean gameOwned = true;   // until Steam's list of what the account owns says no
+    private final DownloadWait waiting = new DownloadWait(android.os.SystemClock::elapsedRealtime);
+
+    /** Until the library is through, it failed ({@link #lastError}) or the player stopped it. */
+    private void untilDone(DepotDownloader dd, boolean patient) throws Exception {
+        waiting.until(dd.getCompletion(), () -> doneEmitted || lastError != null,
+                () -> !com.rimdroid.premium.CloudSync.online(RimDroidApplication.APP), patient, 1_000);
     }
 
     /**
@@ -1130,6 +1227,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
      * The work dir goes once the zip is complete.
      */
     private void pack(File work, File zip) {
+        if (cancelled) return;
         if (!new File(work, C.files.RIMWORLD_BIN).isFile() && !new File(work, "RimWorld.runtimeconfig.json").isFile()) {
             finish(null, "Download failed: no RimWorld game files in it.");
             return;
@@ -1162,6 +1260,10 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         if (ver != null) progress("Downloaded RimWorld " + ver + ".");
         downloadInProgress = false;
         downloadCompleted = true;
+        synchronized (handOverLock) {
+            if (doneEmitted || cancelled) return;
+            handedOver = true;
+        }
         if (listener != null) listener.onGameFolder(work);
         done("Downloaded: " + work.getAbsolutePath());
         running = false;
@@ -1180,6 +1282,7 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         Map<Integer, Long> branchManifests = new HashMap<>();
         progress("Looking up your expansions...");
         resolveDlcInfo(owned, dlcDepots, branchManifests);
+        gameOwned = owned.contains(RIMWORLD_APP_ID);
         List<String> names = new ArrayList<>();
         for (int i = 0; i < EXPANSION_APPS.length; i++) {
             int app = EXPANSION_APPS[i];
@@ -1224,11 +1327,20 @@ public class SteamDownloadSpike implements Runnable, IDownloadListener, Cancella
         lastError = error;
         progress("FAILED: " + describe(error));
     }
-    @Override public void onStatusUpdate(@NonNull String message) { progress(message); }
+    @Override public void onStatusUpdate(@NonNull String message) {
+        waiting.sign();
+        progress(message);
+    }
     @Override public void onFileCompleted(int depotId, @NonNull String fileName, float depotPercentComplete) {
+        stands.moves();
+        waiting.piece();
+        pieces++;   // the last piece of a file comes as this alone
         progress(String.format("depot %d: %.1f%%  (%s)", depotId, depotPercentComplete * 100f, fileName));
     }
     @Override public void onChunkCompleted(int depotId, float depotPercentComplete, long compressedBytes, long uncompressedBytes) {
+        stands.moves();
+        waiting.piece();
+        pieces++;
         progress(String.format("depot %d: %.1f%%  (%d MB)", depotId, depotPercentComplete * 100f,
                 uncompressedBytes / (1024 * 1024)));
         if (listener != null) {

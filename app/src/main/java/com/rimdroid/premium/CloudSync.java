@@ -89,7 +89,12 @@ public final class CloudSync {
 
     static boolean gog(Context c) { return GogAuth.isSignedIn() && gogSwitchedOn(); }
 
-    private static boolean online(Context c) {
+    /** Why a download stands still: the phone has no connection, or it has one and Steam doesn't answer. */
+    static int waitText(Context c, boolean gog) {
+        return gog || !online(c) ? com.rimdroid.R.string.pd_gog_wait : com.rimdroid.R.string.pd_w_steam_wait;
+    }
+
+    public static boolean online(Context c) {
         try {
             android.net.ConnectivityManager cm = c.getSystemService(android.net.ConnectivityManager.class);
             android.net.NetworkCapabilities nc = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());

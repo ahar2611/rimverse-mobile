@@ -54,6 +54,10 @@ public class SetupReportTest {
 
     @Test public void fixedWordsOnly() {
         assertEquals("cancelled", SetupReport.error("Download cancelled.", false, false));
+        assertEquals("a failure of the library, not the player", "other", SetupReport.error(
+                "download FAILED after 3 attempt(s): JobCancellationException: StandaloneCoroutine was cancelled", false, false));
+        assertEquals("no_game", SetupReport.error("download FAILED after 2 attempt(s): "
+                + "ContentDownloaderException: App 294100 (RimWorld) is not available from this account.", false, false));
         assertEquals("no_room", SetupReport.error("No room: 12345", false, false));
         assertEquals("no_room", SetupReport.error("write failed: ENOSPC (No space left on device)", true, false));
         assertEquals("signin_refused", SetupReport.error("auth error: [InvalidPassword] X", false, false));

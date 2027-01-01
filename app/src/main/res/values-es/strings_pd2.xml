@@ -225,6 +225,8 @@
     <string name="pd_s_background">Seguir en segundo plano</string>
     <string name="pd_s_failed_title">No funcionó</string>
     <string name="pd_s_failed_meta">Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="pd_w_steam_none">Esta cuenta de Steam no tiene RimWorld. Inicia sesión con la cuenta con la que lo compraste.</string>
+    <string name="pd_w_steam_wait">Steam aún no responde</string>
     <string name="pd_s_no_room_title">No hay espacio</string>
     <string name="pd_s_no_room_file">No hay espacio en este teléfono para este archivo y el juego que se extrae de él: hay %1$s libres. Libera espacio e inténtalo de nuevo.</string>
     <string name="pd_s_no_room">No hay espacio en este teléfono. RimWorld necesita al menos 1,3 GB, más con expansiones, y hay %1$s libres. Libera espacio e inténtalo de nuevo.</string>

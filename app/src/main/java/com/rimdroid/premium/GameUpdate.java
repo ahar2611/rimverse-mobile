@@ -20,6 +20,7 @@ import com.rimdroid.InstallerService;
 import com.rimdroid.InstanceShortcuts;
 import com.rimdroid.InstanceUpdater;
 import com.rimdroid.R;
+import com.rimdroid.DownloadTries;
 import com.rimdroid.SteamDownloadSpike;
 import com.rimdroid.Versions;
 import com.rimdroid.game.GameInstance;
@@ -186,6 +187,7 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         targetBuild = build.build;
         error = null;
         noRoom = -1;
+        noGame = false;
         waiting = false;
         percent = 0;
         etaMillis = -1;
@@ -232,6 +234,11 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
     /** The room there was when it stopped because that was too little, else -1. */
     public long noRoom() { return noRoom; }
     private volatile long noRoom = -1;
+    /** It stopped because RimWorld isn't among the games of the Steam account signed in here. */
+    public boolean noGame() { return noGame; }
+    private volatile boolean noGame;
+    /** The new version comes from GOG, not from Steam. */
+    public boolean gog() { return gog; }
     /** The download stands still until there is a connection again, then goes on by itself. */
     public boolean waiting() { return waiting && state == State.DOWNLOADING; }
     private volatile boolean waiting;
@@ -380,8 +387,12 @@ public final class GameUpdate implements SteamDownloadSpike.Listener {
         active = null;
         if (state == State.INSTALLING || state == State.READY) return;   // the installer reports the end
         if (app != null) DownloadKeepAliveService.stop(app);
+        noGame = DownloadTries.notOurs(message);
         fail(message);
     }
+
+    @Override
+    public void onWaiting(boolean now) { waiting = now; notifyWatchers(); }
 
     private BroadcastReceiver listenForInstall() {
         BroadcastReceiver r = new BroadcastReceiver() {

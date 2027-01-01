@@ -216,6 +216,8 @@
     <string name="pd_s_background">在后台继续</string>
     <string name="pd_s_failed_title">没有成功</string>
     <string name="pd_s_failed_meta">请检查网络后重试。</string>
+    <string name="pd_w_steam_none">这个 Steam 账号没有 RimWorld。请用购买时的账号登录。</string>
+    <string name="pd_w_steam_wait">Steam 暂未响应</string>
     <string name="pd_s_no_room_title">空间不足</string>
     <string name="pd_s_no_room_file">这台手机放不下这个文件和从中解压出的游戏：当前只剩 %1$s。请清理空间后重试。</string>
     <string name="pd_s_no_room">这台手机空间不足。RimWorld 至少需要 1.3 GB，含扩展包更多，当前只剩 %1$s。请清理空间后重试。</string>
