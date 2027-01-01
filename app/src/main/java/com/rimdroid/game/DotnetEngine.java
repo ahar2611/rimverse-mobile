@@ -416,6 +416,7 @@ public final class DotnetEngine {
      *   game's runtime allows (DotnetPatcher.laxMetadata; Harmony and MonoMod are left alone).</li>
      * <li>Concord, a patching library other mods need, gets the backend that works here
      *   ({@link #concordBackend}).</li>
+     * <li>RimUnity's lists of its files' sums are written again ({@link RimUnityFiles}).</li>
      * </ul>
      */
     static void patchMods(File game, CheckedFiles checked) {
@@ -454,6 +455,7 @@ public final class DotnetEngine {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+        RimUnityFiles.reseal(all, work, checked);
         Log.i(TAG, "mods: " + all.size() + " assemblies, " + work.size() + " new or changed");
     }
 
@@ -483,7 +485,7 @@ public final class DotnetEngine {
     /** Never folders, so not asked: one question to the disk less for each of thousands of files. */
     private static final Set<String> PLAIN_FILES = new HashSet<>(java.util.Arrays.asList("xml", "png", "dds", "jpg", "txt", "cs", "pdb", "ogg", "wav", "md"));
 
-    /** Every DLL under a folder. */
+    /** Every DLL under a folder, RimUnity's too. */
     static void assemblies(File dir, List<File> out) {
         java.util.ArrayDeque<File> dirs = new java.util.ArrayDeque<>();
         dirs.add(dir);
@@ -494,7 +496,7 @@ public final class DotnetEngine {
                 String n = f.getName().toLowerCase(Locale.ROOT);
                 if (NO_CODE.contains(n) || PLAIN_FILES.contains(n.substring(n.lastIndexOf('.') + 1)) && n.indexOf('.') > 0) continue;
                 if (f.isDirectory()) dirs.add(f);
-                else if (n.endsWith(".dll")) out.add(f);
+                else if (n.endsWith(".dll") || n.endsWith(RimUnityFiles.CODE)) out.add(f);
             }
         }
     }
