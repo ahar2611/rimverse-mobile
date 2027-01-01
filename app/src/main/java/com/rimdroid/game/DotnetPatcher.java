@@ -245,15 +245,21 @@ final class DotnetPatcher {
      * The engine's GPU texture encoder on or off. It writes BC blocks with compute shaders, which on a
      * GPU without BC (Mali, PowerVR) libvulkan.so cannot re-encode: the CPU never sees them (see
      * vulkan_wrapper.c, "BC on GPUs without it"). Off, TextureBlockEncoder.IsConfigured and
-     * CanEncodeBc7Fast answer false ({@code ldc.i4.0; ret} at the start of each getter), and every
+     * CanEncodeBc7Fast answer false ({@code ldc.i4.0; ret} is all that is left of each getter), and every
      * texture is encoded on the CPU, the way the engine already goes when a GPU batch fails. Its
      * EncodeLocked, the GPU encode behind Texture2D.CompressInPlace and the fast BC7 path, does not ask
      * those (13 textures still came from the GPU on a test, 2026-10-15): it answers null
      * ({@code ldnull; ret}), which its callers take as "not encoded" (the fast BC7 path then encodes on
-     * the CPU, an in-place compression leaves the texture uncompressed). On again, the first bytes come
-     * back from Waylith.dll.rdorig (the platform patches leave these methods alone, so the bytes there
+     * the CPU, an in-place compression leaves the texture uncompressed). On again, header and first bytes
+     * come back from Waylith.dll.rdorig (the platform patches leave these methods alone, so the bytes there
      * are the originals).
-     * Off with BC too unless the phone is a strong one, see {@link DotnetEngine#gpuCompresses}.
+     *
+     * The header has to say two bytes, too. .NET reads all of a method's code before it compiles it, also what comes
+     * after the {@code ret}, and the rest of an instruction cut in half can be anything. Until beta 7 only the two bytes
+     * were written: with 1.7.5028 and 1.7.5041 that happened to read as code, with 1.7.4990 it didn't. CanEncodeBc7Fast
+     * threw InvalidProgramException there, and the game made no picture sheets at all (players' logs, 2026-12-31).
+     * Off with BC too unless the phone is a strong one, and from 1.7.5041 on every Adreno, see
+     * {@link DotnetEngine#gpuCompresses}.
      */
     static boolean gpuTextureEncoder(File gameDir, boolean on) {
         File f = new File(gameDir, "Waylith.dll"), orig = original(f);
@@ -265,20 +271,22 @@ final class DotnetPatcher {
             int changed = 0;
             boolean all = true;
             for (int i = 0; i < ENCODER.length; i++) {
-                int code = m.methodCode("Waylith.Rendering", "TextureBlockEncoder", ENCODER[i]);
-                if (code < 0) { Log.w(TAG, "Waylith.dll: TextureBlockEncoder." + ENCODER[i] + " not found"); continue; }
-                if (starts(b, code, ENCODER_OFF[i]) != on) continue;   // as it should be
-                byte[] want = ENCODER_OFF[i];
-                if (on) {
-                    if (o == null || o.length != b.length || starts(o, code, want)) {
+                int body = m.methodBody("Waylith.Rendering", "TextureBlockEncoder", ENCODER[i]);
+                if (body < 0) { Log.w(TAG, "Waylith.dll: TextureBlockEncoder." + ENCODER[i] + " not found"); continue; }
+                int code = codeStart(b, body);
+                boolean off = starts(b, code, ENCODER_OFF[i]);
+                if (!on) {
+                    if (off && codeSize(b, body) == 2) continue;   // as it should be
+                    onlyThis(b, body, ENCODER_OFF[i]);
+                } else {
+                    if (!off) continue;
+                    if (o == null || o.length != b.length || starts(o, code, ENCODER_OFF[i])) {
                         Log.w(TAG, "Waylith.dll: no original to switch TextureBlockEncoder." + ENCODER[i] + " on again");
                         all = false;
                         continue;
                     }
-                    want = new byte[] { o[code], o[code + 1] };
+                    System.arraycopy(o, body, b, body, code + 2 - body);
                 }
-                b[code] = want[0];
-                b[code + 1] = want[1];
                 changed++;
             }
             if (changed == 0) return all;
@@ -296,12 +304,31 @@ final class DotnetPatcher {
 
     private static boolean starts(byte[] b, int at, byte[] with) { return b[at] == with[0] && b[at + 1] == with[1]; }
 
+    // A method's body: one byte (the code's length above 2 bits) or 12 (flags, stack, the code's length, locals), then the code.
+    private static boolean tiny(byte[] b, int body) { return (b[body] & 3) == 2; }
+    private static int codeStart(byte[] b, int body) { return tiny(b, body) ? body + 1 : body + ((b[body + 1] & 0xff) >> 4) * 4; }
+    private static int codeSize(byte[] b, int body) { return tiny(b, body) ? (b[body] & 0xff) >> 2 : le32(b, body + 4); }
+
+    /** These two bytes of code are the whole method from now on, without the try blocks that may have followed it. */
+    private static void onlyThis(byte[] b, int body, byte[] two) {
+        int code = codeStart(b, body);
+        if (tiny(b, body)) {
+            b[body] = 2 << 2 | 2;
+        } else {
+            b[body] &= ~0x08;                                            // "more sections": the try blocks
+            b[body + 4] = 2;
+            b[body + 5] = b[body + 6] = b[body + 7] = 0;
+        }
+        b[code] = two[0];
+        b[code + 1] = two[1];
+    }
+
     /** Whether the GPU's texture encoder is on in the file as it is now; null if it can't be told. */
     static Boolean gpuTextureEncoderOn(File gameDir) {
         try {
             byte[] b = Files.readAllBytes(new File(gameDir, "Waylith.dll").toPath());
-            int code = new Meta(b).methodCode("Waylith.Rendering", "TextureBlockEncoder", ENCODER[0]);
-            return code < 0 ? null : (Boolean) !starts(b, code, ENCODER_OFF[0]);
+            int body = new Meta(b).methodBody("Waylith.Rendering", "TextureBlockEncoder", ENCODER[0]);
+            return body < 0 ? null : (Boolean) !starts(b, codeStart(b, body), ENCODER_OFF[0]);
         } catch (IOException | RuntimeException e) {
             return null;
         }
@@ -508,7 +535,7 @@ final class DotnetPatcher {
      * Just enough of ECMA-335 metadata to name MemberRef rows and their parent TypeRefs, and to reach
      * the flags of Field rows.
      */
-    private static final class Meta {
+    static final class Meta {
         final byte[] b;
         int strings, tablesRow0;
         int si, gi, bi;
@@ -580,8 +607,8 @@ final class DotnetPatcher {
             memberRefs = rows[0x0a];
         }
 
-        /** File offset of the IL code of {@code ns.type::name} (the first such method), or -1. */
-        int methodCode(String ns, String type, String name) {
+        /** File offset of the body of {@code ns.type::name} (the first such method; its header, then the code), or -1. */
+        int methodBody(String ns, String type, String name) {
             int typeDefs = rows[0x02], methods = rows[0x06];
             for (int t = 1; t <= typeDefs; t++) {
                 int o = typeDefStart + (t - 1) * typeDefSize;
@@ -592,9 +619,7 @@ final class DotnetPatcher {
                 for (int mr = first; mr < last && mr <= methods; mr++) {
                     int mo = methodStart + (mr - 1) * methodSize;
                     if (!string(idx(mo + 8, si)).equals(name)) continue;
-                    int body = rva(u32(mo), pe, sections, optSize);
-                    int h = b[body] & 0xff;
-                    return (h & 3) == 2 ? body + 1 : body + ((b[body + 1] & 0xff) >> 4) * 4;   // tiny or fat header
+                    return rva(u32(mo), pe, sections, optSize);
                 }
             }
             return -1;

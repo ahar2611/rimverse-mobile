@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
 #include <errno.h>
 #include <dlfcn.h>
 #include <unistd.h>
@@ -30,8 +31,14 @@ static loader_android_create_namespace_t loader_android_create_namespace;
 static bool lib_loaded;
 
 
+static void resolve_linker_symbols();
+
 /* Public API */
+// The first call looks the linker's functions up (it was a library constructor, which ran at every load, needed or
+// not): ask this before anything else in here.
 bool linkernsbypass_load_status() {
+    static std::once_flag once;
+    std::call_once(once, resolve_linker_symbols);
     return lib_loaded;
 }
 
@@ -141,7 +148,15 @@ static void *align_ptr(void *ptr) {
 }
 
 /* Private */
-__attribute__((constructor)) static void resolve_linker_symbols() {
+// Makes the page readable (some devices map executables as --X) and takes its BTI mark away: what is called below is
+// no landing pad. PROT_WRITE isn't allowed everywhere, so the second try goes without it.
+static bool unguard_page(const void *addr) {
+    void *page{align_ptr(const_cast<void *>(addr))};
+    return mprotect(page, getpagesize(), PROT_WRITE | PROT_READ | PROT_EXEC) == 0 ||
+           mprotect(page, getpagesize(), PROT_READ | PROT_EXEC) == 0;
+}
+
+static void resolve_linker_symbols() {
     using loader_dlopen_t = void *(*)(const char *, int, const void *);
 
     if (android_get_device_api_level() < 28)
@@ -168,21 +183,23 @@ __attribute__((constructor)) static void resolve_linker_symbols() {
         };
         static_assert(sizeof(BranchLinked) == 4, "BranchLinked is wrong size");
 
-        // Some devices ship with --X mapping for exexecutables so work around that
-        mprotect(align_ptr(reinterpret_cast<void *>(&dlopen)), getpagesize(),
-                 PROT_WRITE | PROT_READ | PROT_EXEC);
+        if (!unguard_page(reinterpret_cast<const void *>(&dlopen)))
+            return static_cast<loader_dlopen_t>(nullptr);
 
         // dlopen is just a wrapper for __loader_dlopen that passes the return address as the third arg hence we can just walk it to find __loader_dlopen
+        // It is a handful of instructions long: further on is another function.
         auto blInstr{reinterpret_cast<BranchLinked *>(&dlopen)};
-        while (!blInstr->Verify())
-            blInstr++;
+        for (int i{}; !blInstr->Verify(); i++, blInstr++)
+            if (i == 32)
+                return static_cast<loader_dlopen_t>(nullptr);
 
         return reinterpret_cast<loader_dlopen_t>(blInstr + blInstr->offset);
     }()};
 
-    // Protect the loader_dlopen function to remove the BTI attribute (since this is an internal function that isn't intended to be jumped indirectly to)
-    mprotect(align_ptr(reinterpret_cast<void *>(&loader_dlopen)), getpagesize(),
-             PROT_WRITE | PROT_READ | PROT_EXEC);
+    // Its page can be another one than dlopen's (this used to be the page of the variable, on the stack: phones with
+    // BTI then ended the app here, SIGILL)
+    if (!loader_dlopen || !unguard_page(reinterpret_cast<const void *>(loader_dlopen)))
+        return;
 
     // Passing dlopen as a caller address tricks the linker into using the internal unrestricted namespace letting us access libraries that are normally forbidden in the classloader namespace imposed on apps
     auto ldHandle{loader_dlopen("ld-android.so", RTLD_LAZY, reinterpret_cast<void *>(&dlopen))};

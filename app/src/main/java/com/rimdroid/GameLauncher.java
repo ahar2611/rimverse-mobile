@@ -182,6 +182,7 @@ public class GameLauncher {
     }
 
     public static void launch(GameInstance gameInstance) throws ErrnoException {
+        com.rimdroid.game.OldEngine.load();
 
         // Reconcile immediately before every launch too: this covers a freshly downloaded 1.5
         // instance and repairs a controller mod/config removed after Application startup.
