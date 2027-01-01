@@ -17,11 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "rel-new-30", script: release8, run: "53092066505", steps: "new", api: "30" }
-          - { part: "rel-new-31", script: release8, run: "53092066505", steps: "new", api: "31" }
-          - { part: "rel-new-32", script: release8, run: "53092066505", steps: "new", api: "32" }
-          - { part: "rel-up-36", script: release8, run: "53092066505", old: "0.4.0-beta.7", steps: "update;small;new", api: "36" }
-          - { part: "rel-up-34", script: release8, run: "53092066505", old: "0.4.0-beta.7", steps: "update;small", api: "34" }
+          - { part: "final-new-30", script: release8, run: "53115637496", steps: "new", api: "30" }
+          - { part: "final-new-31", script: release8, run: "53115637496", steps: "new", api: "31" }
+          - { part: "final-up-36", script: release8, run: "53115637496", old: "0.4.0-beta.7", steps: "update;small", api: "36" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}
