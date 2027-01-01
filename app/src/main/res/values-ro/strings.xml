@@ -750,6 +750,8 @@
     <string name="pd_st_reinstall">Reinstalează</string>
     <string name="pd_st_reinstall_title">Reinstalezi RimWorld?</string>
     <string name="pd_st_reinstall_meta">Pune RimWorld %1$s înapoi peste jocul de aici. Salvările și modurile tale rămân. Câteva sute de MB de descărcat, mai mult cu extensiile.</string>
+    <string name="pd_gap_title">Lipsesc părți din RimWorld</string>
+    <string name="pd_gap_meta">Unele fișiere ale jocului de aici au goluri, așa că pot lipsi sunete sau imagini.</string>
     <string name="pd_set_show_fps">Arată numărul de cadre</string>
     <string name="pd_set_show_fps_meta">Un mic contor în colțul jocului</string>
     <string name="pd_st_backups_old">Șterge copiile vechi</string>

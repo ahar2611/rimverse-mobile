@@ -760,6 +760,8 @@
     <string name="pd_st_reinstall">Zainstaluj ponownie</string>
     <string name="pd_st_reinstall_title">Zainstalować RimWorld ponownie?</string>
     <string name="pd_st_reinstall_meta">Wgrywa RimWorld %1$s na obecną grę. Twoje zapisy i mody zostają. Kilkaset MB do pobrania, więcej z dodatkami.</string>
+    <string name="pd_gap_title">Brakuje części RimWorlda</string>
+    <string name="pd_gap_meta">Niektóre pliki gry tutaj mają luki, więc może brakować dźwięków lub obrazów.</string>
     <string name="pd_set_show_fps">Pokazuj liczbę klatek</string>
     <string name="pd_set_show_fps_meta">Mały licznik w rogu gry</string>
     <string name="pd_st_backups_old">Usuń stare kopie zapasowe</string>

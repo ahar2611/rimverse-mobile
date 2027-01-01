@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Geninstaller</string>
     <string name="pd_st_reinstall_title">Geninstaller RimWorld?</string>
     <string name="pd_st_reinstall_meta">Sætter RimWorld %1$s tilbage oven på spillet her. Dine gemte spil og mods bliver. Nogle hundrede MB at downloade, mere med udvidelser.</string>
+    <string name="pd_gap_title">Dele af RimWorld mangler</string>
+    <string name="pd_gap_meta">Nogle af spillets filer her har huller, så lyde eller billeder kan mangle.</string>
     <string name="pd_set_show_fps">Vis billedhastighed</string>
     <string name="pd_set_show_fps_meta">En lille tæller i spillets hjørne</string>
     <string name="pd_st_backups_old">Slet gamle sikkerhedskopier</string>

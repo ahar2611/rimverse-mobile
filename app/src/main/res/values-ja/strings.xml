@@ -730,6 +730,8 @@
     <string name="pd_st_reinstall">再インストール</string>
     <string name="pd_st_reinstall_title">RimWorld を再インストールしますか?</string>
     <string name="pd_st_reinstall_meta">ここにあるゲームに RimWorld %1$s を上書きします。セーブと Mod はそのままです。ダウンロードは数百 MB、拡張版があればさらに増えます。</string>
+    <string name="pd_gap_title">RimWorld の一部が欠けています</string>
+    <string name="pd_gap_meta">ここにあるゲームの一部のファイルが欠けているため、音や画像が出ないことがあります。</string>
     <string name="pd_set_show_fps">フレームレートを表示</string>
     <string name="pd_set_show_fps_meta">ゲームの隅に小さなカウンター</string>
     <string name="pd_st_backups_old">古いバックアップを削除</string>

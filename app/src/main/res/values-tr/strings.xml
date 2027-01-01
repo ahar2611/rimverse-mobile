@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Yeniden yükle</string>
     <string name="pd_st_reinstall_title">RimWorld yeniden yüklensin mi?</string>
     <string name="pd_st_reinstall_meta">RimWorld %1$s sürümünü buradaki oyunun üzerine geri koyar. Kayıtların ve modların kalır. Birkaç yüz MB indirme, genişletmelerle daha fazla.</string>
+    <string name="pd_gap_title">RimWorld\'ün bazı parçaları eksik</string>
+    <string name="pd_gap_meta">Buradaki oyunun bazı dosyalarında boşluklar var, bu yüzden sesler veya resimler eksik olabilir.</string>
     <string name="pd_set_show_fps">Kare hızını göster</string>
     <string name="pd_set_show_fps_meta">Oyunun köşesinde küçük bir sayaç</string>
     <string name="pd_st_backups_old">Eski yedekleri sil</string>

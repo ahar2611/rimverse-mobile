@@ -834,6 +834,8 @@ In the cloud: %2$s
     <string name="pd_st_reinstall">Reinstall</string>
     <string name="pd_st_reinstall_title">Reinstall RimWorld?</string>
     <string name="pd_st_reinstall_meta">Puts RimWorld %1$s back over the game here. Your saves and mods stay. A few hundred MB to download, more with expansions.</string>
+    <string name="pd_gap_title">Parts of RimWorld are missing</string>
+    <string name="pd_gap_meta">Some of the game\'s files here have gaps, so sounds or pictures can be missing.</string>
     <string name="pd_set_show_fps">Show frame rate</string>
     <string name="pd_set_show_fps_meta">A small counter in the game\'s corner</string>
     <string name="pd_st_backups_old">Delete old backups</string>

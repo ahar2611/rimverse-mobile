@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Installer på nytt</string>
     <string name="pd_st_reinstall_title">Installere RimWorld på nytt?</string>
     <string name="pd_st_reinstall_meta">Setter RimWorld %1$s tilbake over spillet her. De lagrede spillene og modene dine blir værende. Noen hundre MB å laste ned, mer med utvidelser.</string>
+    <string name="pd_gap_title">Deler av RimWorld mangler</string>
+    <string name="pd_gap_meta">Noen av spillets filer her har hull, så lyder eller bilder kan mangle.</string>
     <string name="pd_set_show_fps">Vis bildefrekvens</string>
     <string name="pd_set_show_fps_meta">En liten teller i hjørnet av spillet</string>
     <string name="pd_st_backups_old">Slett gamle sikkerhetskopier</string>

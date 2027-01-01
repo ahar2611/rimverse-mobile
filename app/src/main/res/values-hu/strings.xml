@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Újratelepítés</string>
     <string name="pd_st_reinstall_title">Újratelepíted a RimWorldöt?</string>
     <string name="pd_st_reinstall_meta">Visszateszi a RimWorld %1$s verziót az itteni játék fölé. A mentéseid és modjaid maradnak. Néhány száz MB letöltés, kiegészítőkkel több.</string>
+    <string name="pd_gap_title">A RimWorld egyes részei hiányoznak</string>
+    <string name="pd_gap_meta">Az itteni játék néhány fájlja hiányos, ezért hiányozhatnak hangok vagy képek.</string>
     <string name="pd_set_show_fps">Képkockasebesség mutatása</string>
     <string name="pd_set_show_fps_meta">Egy kis számláló a játék sarkában</string>
     <string name="pd_st_backups_old">Régi biztonsági mentések törlése</string>

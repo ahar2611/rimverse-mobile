@@ -760,6 +760,8 @@
     <string name="pd_st_reinstall">Preinštalovať</string>
     <string name="pd_st_reinstall_title">Preinštalovať RimWorld?</string>
     <string name="pd_st_reinstall_meta">Vráti RimWorld %1$s cez hru, ktorá tu je. Tvoje uložené hry a módy zostanú. Pár sto MB na stiahnutie, s rozšíreniami viac.</string>
+    <string name="pd_gap_title">Časti RimWorldu chýbajú</string>
+    <string name="pd_gap_meta">Niektoré súbory hry tu majú medzery, takže môžu chýbať zvuky alebo obrázky.</string>
     <string name="pd_set_show_fps">Zobraziť snímkovú frekvenciu</string>
     <string name="pd_set_show_fps_meta">Malé počítadlo v rohu hry</string>
     <string name="pd_st_backups_old">Zmazať staré zálohy</string>

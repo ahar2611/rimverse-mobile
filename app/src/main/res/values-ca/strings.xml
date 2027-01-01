@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Reinstal·la</string>
     <string name="pd_st_reinstall_title">Vols reinstal·lar RimWorld?</string>
     <string name="pd_st_reinstall_meta">Torna a posar RimWorld %1$s sobre el joc d\'aquí. Les teves partides i els mods es queden. Uns quants centenars de MB per baixar, més amb expansions.</string>
+    <string name="pd_gap_title">Falten parts de RimWorld</string>
+    <string name="pd_gap_meta">Alguns fitxers del joc d\'aquí tenen buits, i per això poden faltar sons o imatges.</string>
     <string name="pd_set_show_fps">Mostra els fotogrames per segon</string>
     <string name="pd_set_show_fps_meta">Un petit comptador a la cantonada del joc</string>
     <string name="pd_st_backups_old">Elimina les còpies antigues</string>

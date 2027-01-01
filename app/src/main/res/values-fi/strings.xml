@@ -740,6 +740,8 @@
     <string name="pd_st_reinstall">Asenna uudelleen</string>
     <string name="pd_st_reinstall_title">Asennetaanko RimWorld uudelleen?</string>
     <string name="pd_st_reinstall_meta">Asentaa RimWorld %1$s -version täällä olevan pelin päälle. Tallennuksesi ja modisi säilyvät. Muutama sata Mt ladattavaa, enemmän laajennusten kanssa.</string>
+    <string name="pd_gap_title">Osia RimWorldista puuttuu</string>
+    <string name="pd_gap_meta">Joissakin täällä olevan pelin tiedostoissa on aukkoja, joten ääniä tai kuvia voi puuttua.</string>
     <string name="pd_set_show_fps">Näytä ruudunpäivitysnopeus</string>
     <string name="pd_set_show_fps_meta">Pieni laskuri pelin kulmassa</string>
     <string name="pd_st_backups_old">Poista vanhat varmuuskopiot</string>
