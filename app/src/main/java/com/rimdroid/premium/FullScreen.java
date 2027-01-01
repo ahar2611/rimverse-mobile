@@ -2,6 +2,9 @@ package com.rimdroid.premium;
 
 import android.app.Activity;
 import android.content.Context;
+import android.os.Build;
+import android.view.View;
+import android.view.Window;
 
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -25,17 +28,31 @@ final class FullScreen {
 
     /** Full screen, as every page of the app is once the hint has been seen. */
     static void hide(Activity a) {
-        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView());
-        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        c.hide(WindowInsetsCompat.Type.systemBars());
+        hideBars(a.getWindow());
         if (!seen(a)) a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(SEEN, true).apply();
     }
+
+    /** Hides the bars of one window, a page's or a sheet's. Only a swipe brings them back for a moment. */
+    static void hideBars(Window w) {
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(WindowInsetsCompat.Type.systemBars());
+        // Android 11 forgets the behaviour above when a window's flags change, as where the screen stays on
+        // for a download: the next tap then only brings the bars back (seen in sheets). The old flags stay.
+        if (Build.VERSION.SDK_INT < 31) w.getDecorView().setSystemUiVisibility(w.getDecorView().getSystemUiVisibility() | OLD_FLAGS);
+    }
+
+    private static final int OLD_FLAGS = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
 
     /** The bars stay, drawn over the page's own dark art with light icons. */
     static void keepBars(Activity a) {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView());
         c.setAppearanceLightStatusBars(false);
         c.setAppearanceLightNavigationBars(false);
+        if (Build.VERSION.SDK_INT < 31) {
+            View v = a.getWindow().getDecorView();
+            v.setSystemUiVisibility(v.getSystemUiVisibility() & ~OLD_FLAGS);
+        }
         c.show(WindowInsetsCompat.Type.systemBars());
     }
 }

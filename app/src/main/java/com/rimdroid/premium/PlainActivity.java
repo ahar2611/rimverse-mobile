@@ -35,6 +35,12 @@ public final class PlainActivity extends Activity {
 
     private TextView why, send, sendNote;
 
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(base);
+        android.content.res.Configuration language = com.rimdroid.game.AppLanguage.over(base);   // below Android 13 only
+        if (language != null) applyOverrideConfiguration(language);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);

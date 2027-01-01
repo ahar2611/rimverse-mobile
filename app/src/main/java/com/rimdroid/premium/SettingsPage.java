@@ -231,11 +231,13 @@ final class SettingsPage {
         pr.setOnClickListener(v -> pet.toggle());
         PdUi.addRow(pg, pr);
         // Home's planet turns slowly, its clouds drift, the rings shimmer and the stars twinkle.
-        MaterialSwitch moving = PdUi.toggle(c, PlanetMotion.switchedOn());
-        moving.setOnCheckedChangeListener((b, on) -> PlanetMotion.setSwitchedOn(on));
-        LinearLayout mr = PdUi.row(c, c.getString(R.string.pd_set_moving), null, moving);
-        mr.setOnClickListener(v -> moving.toggle());
-        PdUi.addRow(pg, mr);
+        if (PlanetMotion.can()) {
+            MaterialSwitch moving = PdUi.toggle(c, PlanetMotion.switchedOn());
+            moving.setOnCheckedChangeListener((b, on) -> PlanetMotion.setSwitchedOn(on));
+            LinearLayout mr = PdUi.row(c, c.getString(R.string.pd_set_moving), null, moving);
+            mr.setOnClickListener(v -> moving.toggle());
+            PdUi.addRow(pg, mr);
+        }
         // The launcher's springs, page moves and the press bounce; off, everything switches at once
         // (like Android's Remove animations, for our screens only).
         MaterialSwitch anim = PdUi.toggle(c, Motion.switchedOn());

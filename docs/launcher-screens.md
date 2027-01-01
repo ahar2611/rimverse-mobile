@@ -18,14 +18,14 @@ with the report; the pictures are the run's artifact `launcher-screens-...` (30 
 The status comes some minutes after the build. The run itself always ends green, because GitHub sends
 an email for every red run. Changes that don't touch the launcher aren't walked through.
 
-GitHub gives us 20 machines at once for everything, so the walks share four emulators, and only the newest build
+GitHub gives us 20 machines at once for everything, so the walks share five emulators, and only the newest build
 of a branch is looked at. An older one says "A newer build is checked instead". On master the newest build
 covers every change since the last commit that was checked.
 
 ## What is looked at
 
-- A big phone and a small one, both with Android 15. The Android 13 emulator on these servers can't
-  run the launcher (it has no translation for phone apps), so Android 13 still needs the PC.
+- A big phone and a small one, both with Android 15, and one with Android 11, the oldest the app runs on. The Android 13
+  emulator on these servers can't run the launcher (it has no translation for phone apps), so Android 13 still needs the PC.
 - First start, beta welcome, Home, Colonies, Mods, Store, Settings, Storage, Thrumbo, Report,
   our own Workshop (the list, its filters, a mod's page, what Add asks), Steam's page behind "Open on Steam",
   Add a game copy, the card after a crash. Upright and wide. Wide only: the picture while the game starts,
