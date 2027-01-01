@@ -274,22 +274,30 @@ final class ReportSender {
         try (FileOutputStream out = new FileOutputStream(f)) { out.write(b); }
     }
 
+    private static File userDir(GameInstance gi) {
+        return new File(gi.getGamePath(), "unity3d/Ludeon Studios/RimWorld by Ludeon Studios");
+    }
+
     /** The game's newest log, whether or not it is there. */
     static File playerLog(GameInstance gi) {
-        File userDir = new File(gi.getGamePath(), "unity3d/Ludeon Studios/RimWorld by Ludeon Studios");
+        File userDir = userDir(gi);
         File log = new File(userDir, "Player.log");
         return log.isFile() ? log : new File(userDir, "Logs/Player.log");
     }
 
     /**
-     * The game's newest Player.log, last part only, then the end of the runtime's dotnet.log (why
-     * .NET aborted: "Aborting process." leaves only native frames in Android's tombstone, Dec 20),
-     * scrubbed and gzipped to at most 2 MB.
+     * The game's newest Player.log, last part only, then the error that closed it if the game wrote
+     * one down, why .NET aborted ("Aborting process." leaves only native frames in Android's tombstone;
+     * both CrashNote) and the end of the runtime's dotnet.log, scrubbed and gzipped to at most 2 MB.
      */
     private static byte[] gzLog(Context c, GameInstance gi) throws java.io.IOException {
         File log = playerLog(gi);
         File dotnet = new File(gi.getGamePath(), "dotnet.log");
-        String runtime = dotnet.isFile() ? "\n\n===== dotnet.log (last part) =====\n" + tail(dotnet, DOTNET_TAIL) : "";
+        String error = com.rimdroid.CrashNote.error(userDir(gi), log);
+        String runtime = error.isEmpty() ? "" : "\n\n===== the game's own crash note =====\n" + error;
+        String words = com.rimdroid.CrashNote.lastWords(log);
+        if (!words.isEmpty()) runtime += "\n\n===== why .NET ended the game =====\n" + words;
+        if (dotnet.isFile()) runtime += "\n\n===== dotnet.log (last part) =====\n" + tail(dotnet, DOTNET_TAIL);
         File memory = new File(gi.getGamePath(), com.rimdroid.ClrActivity.MEMORY_FILE);   // a game Android killed says nothing itself
         if (memory.isFile()) runtime += "\n\n===== memory.log (last part) =====\n" + tail(memory, MEMORY_TAIL);
         if (!log.isFile() && runtime.isEmpty()) return null;
