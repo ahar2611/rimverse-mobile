@@ -1878,7 +1878,8 @@ public class PremiumActivity extends AppCompatActivity {
         if (back == null || !PAGE_HOME.equals(page) || !quiet() || GameUpdate.get().running()) return;   // still due next time
         boolean[] taken = { false };
         new Sheet(this, getString(R.string.pd_gap_title)).icon(R.drawable.ic_pd_s_restore, Sheet.TINT_AMBER)
-                .message(getString(R.string.pd_gap_meta) + " " + getString(R.string.pd_st_reinstall_meta, GameBuildText.name(this, back)))
+                .message(getString(gi.isComplete() ? R.string.pd_gap_meta : R.string.pd_broken_meta) + " "
+                        + getString(R.string.pd_st_reinstall_meta, GameBuildText.name(this, back)))
                 .cancelLabel(getString(R.string.pd_crash_not_now))
                 .confirm(getString(R.string.pd_st_reinstall), false, () -> {
                     taken[0] = true;   // if it can't start, the question comes again
