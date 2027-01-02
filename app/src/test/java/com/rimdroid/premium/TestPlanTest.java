@@ -44,6 +44,12 @@ public class TestPlanTest {
         assertEquals("MORE 2", next(7, 0, "OWN 0 OK", "OWN 1 OK"));
     }
 
+    @Test public void howAMenuEnds() {
+        assertEquals(TestPlan.End.OK, TestPlan.end("sec\n60,menu,30.0\n# done\n"));
+        assertEquals(TestPlan.End.NEVER, TestPlan.end("sec\n60,start,30.0\n# no menu\n"));
+        assertEquals(TestPlan.End.CRASH, TestPlan.end("sec\n60,menu,30.0\n"));
+    }
+
     @Test public void aCrashIsDoneAgain() {
         assertEquals("SAME 0", next(40, 24, "OWN 0 CRASH"));
         assertEquals("OWN 1", next(36, 24, "OWN 0 CRASH", "SAME 0 OK"));

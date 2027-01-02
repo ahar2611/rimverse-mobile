@@ -32,6 +32,20 @@ public class TestRunTest {
         assertFalse(TestRun.far("RIMVERSE_TEST_OPEN=1"));
     }
 
+    @Test public void aWindowThatWaitsInTheMenu() {
+        assertFalse(TestRun.stands(-1, 700));   // still loading: only the limit ends it
+        assertFalse(TestRun.stands(90, 269));
+        assertTrue(TestRun.stands(90, 270));
+    }
+
+    @Test public void onlyTheMenu() {
+        assertTrue(TestRun.menu("RIMVERSE_X=2 RIMVERSE_TEST_MENU=1"));
+        assertFalse(TestRun.menu("RIMVERSE_TEST_OPEN=1"));
+        assertFalse(TestRun.menuSeen(-1, 700, 60));
+        assertFalse(TestRun.menuSeen(50, 119, 60));
+        assertTrue(TestRun.menuSeen(50, 120, 60));
+    }
+
     @Test public void wordsOfAStart() {
         assertEquals("85", TestRun.word("RIMVERSE_X=2 RIMVERSE_TEST_SIZE=85  RIMVERSE_TEST_PRESET=smooth", "RIMVERSE_TEST_SIZE"));
         assertEquals("smooth", TestRun.word(" RIMVERSE_TEST_SIZE=85 RIMVERSE_TEST_PRESET=smooth ", "RIMVERSE_TEST_PRESET"));
