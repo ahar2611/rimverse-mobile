@@ -50,6 +50,9 @@ public final class ReportSummary {
     private static final String CODE_OF_MISSING_MOD =
             "A mod's code could not be loaded (assembly load / missing method): most likely because of the missing mod above.";
 
+    static final String PATCH_FAILED = "HarmonyLib\\.(\\w+\\.)*\\w*Exception\\b(?!\\(|\\.\\w)"
+            + "|Harmony[^\\n]*[Pp]atch[^\\n]*(?<!\\b(0|no|without|without any) )(failed|[Ee]rror)|Exception from patch";
+
     /** Signatures in the logs and what each means. Add a rule whenever a report is worked out by hand. */
     private static final Rule[] LOG_RULES = {
             new Rule("No windowing backend could start",
@@ -59,7 +62,8 @@ public final class ReportSummary {
             new Rule("OutOfMemoryException|OutOfMemoryError|Out of memory",
                     "The game ran out of memory: fewer texture-heavy mods, texture compression Low or Ultra low."),
             new Rule("ReflectionTypeLoadException|Could not load file or assembly|TypeLoadException|MissingMethodException", WRONG_CODE),
-            new Rule("HarmonyLib[^\\n]*Exception|Harmony[^\\n]*[Pp]atch[^\\n]*(failed|error)|Exception from patch",
+            // Not "23 patch classes, 0 failed", and not one of Harmony's own methods in a stack: both stood in healthy logs.
+            new Rule(PATCH_FAILED,
                     "A mod's Harmony patch failed: the mod named next to it in Player.log is the first suspect."),
             new Rule("XML error|Error in Xml|XmlException",
                     "A mod has broken XML (defs or patches): Player.log names the file."),
