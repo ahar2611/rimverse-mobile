@@ -14,10 +14,15 @@
 // threw TypeLoadException and the items in its storage went invisible (2026-12-04). The patcher
 // points that TypeRef here too, and this forwarder sends it on to System.Runtime (Add, As, AsRef,
 // AddByteOffset, CopyBlock, InitBlockUnaligned have the same signatures as Mono's).
+//
+// A mod built against Harmony 2 may take DefaultInterpolatedStringHandler (C#'s $"..." texts) from it: that
+// Harmony had a copy of its own for old frameworks, the Harmony 3 of RimWorld 1.7 has none. With SpeakUp no
+// new colony could start (2027-01-02). The patcher points that TypeRef here as well, and it goes on to .NET's.
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 [assembly: TypeForwardedTo(typeof(Unsafe))]
+[assembly: TypeForwardedTo(typeof(DefaultInterpolatedStringHandler))]
 
 namespace System.Runtime.CompilerServices
 {
