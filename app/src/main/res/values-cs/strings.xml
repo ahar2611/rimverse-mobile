@@ -762,6 +762,8 @@
     <string name="pd_st_reinstall_meta">Vrátí RimWorld %1$s přes hru, která tu je. Tvoje uložené hry a módy zůstanou. Pár set MB ke stažení, s rozšířeními víc.</string>
     <string name="pd_gap_title">Části RimWorldu chybí</string>
     <string name="pd_gap_meta">Některé soubory hry tady mají mezery, takže můžou chybět zvuky nebo obrázky.</string>
+    <string name="pd_broken_meta">Některé soubory hry chybí nebo jsou poškozené, proto se nemůže spustit.</string>
+    <string name="pd_broken_get">Stáhni hru znovu přes Steam nebo GOG, nebo přidej jinou kopii hry.</string>
     <string name="pd_set_show_fps">Zobrazit snímkovou frekvenci</string>
     <string name="pd_set_show_fps_meta">Malé počítadlo v rohu hry</string>
     <string name="pd_st_backups_old">Smazat staré zálohy</string>
@@ -1210,7 +1212,7 @@
     <string name="pd_s_failed_file">%1$s. Vyber soubor RimWorldu znovu, nebo jiný.</string>
     <string name="pd_s_file_no_game">V tomto souboru není RimWorld pro Linux</string>
     <string name="pd_s_file_parts">Tato kopie hry není úplná</string>
-    <string name="pd_s_file_damaged">Tento soubor je poškozený nebo neúplný</string>
+    <string name="pd_s_file_cut_off">Tento soubor je poškozený nebo neúplný. Stáhni nebo zkopíruj ho znovu a pak ho tady vyber.</string>
     <string name="pd_s_file_other_system">Tento soubor je pro %1$s. Rimverse potřebuje RimWorld pro Linux: na gog.com před stažením zvol Linux. Se Steamem se přihlas tady a správná verze se stáhne sama.</string>
     <string name="pd_s_file_expansion">Tohle je jen rozšíření. Nejdřív přidej samotný RimWorld a potom rozšíření na stránce Obchod.</string>
     <string name="pd_s_file_mod">Tohle je mod, ne hra. Nejdřív přidej RimWorld a potom mod na stránce Módy.</string>

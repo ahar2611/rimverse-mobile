@@ -837,6 +837,8 @@ In the cloud: %2$s
     <string name="pd_st_reinstall_meta">Puts RimWorld %1$s back over the game here. Your saves and mods stay. A few hundred MB to download, more with expansions.</string>
     <string name="pd_gap_title">Parts of RimWorld are missing</string>
     <string name="pd_gap_meta">Some of the game\'s files here have gaps, so sounds or pictures can be missing.</string>
+    <string name="pd_broken_meta">Some of the game\'s files are missing or damaged, so it can\'t start.</string>
+    <string name="pd_broken_get">Download the game again with Steam or GOG, or add another game copy.</string>
     <string name="pd_set_show_fps">Show frame rate</string>
     <string name="pd_set_show_fps_meta">A small counter in the game\'s corner</string>
     <string name="pd_st_backups_old">Delete old backups</string>
@@ -1265,7 +1267,7 @@ In the cloud: %2$s
     <!-- What was wrong with the picked file: goes in front of ". Pick the RimWorld file again, or another one." -->
     <string name="pd_s_file_no_game">There\'s no RimWorld for Linux in this file</string>
     <string name="pd_s_file_parts">This copy of the game isn\'t complete</string>
-    <string name="pd_s_file_damaged">This file is damaged or was cut off</string>
+    <string name="pd_s_file_cut_off">This file is damaged or was cut off. Download or copy it again, then pick it here.</string>
     <string name="pd_s_file_other_system">This file is for %1$s. Rimverse needs RimWorld for Linux: on gog.com, choose Linux before you download. With Steam, sign in here and the right one downloads by itself.</string>
     <string name="pd_s_file_expansion">This is only an expansion. Add RimWorld itself first, then the expansion on the Store page.</string>
     <string name="pd_s_file_mod">This is a mod, not the game. Add RimWorld first, then the mod on the Mods page.</string>

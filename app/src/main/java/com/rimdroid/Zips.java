@@ -5,8 +5,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
 import java.util.Enumeration;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
 /**
@@ -43,15 +46,38 @@ public final class Zips {
         }
     }
 
-    /** Writes one file of an open zip to {@code out}, making its folders. */
+    /** Writes one file of an open zip to {@code out}, making its folders. Stops at one that came out wrong. */
     public static long save(ZipFile zf, ZipEntry e, File out) throws IOException {
         File parent = out.getParentFile();
         if (parent != null) parent.mkdirs();
         long written = 0;
+        CRC32 sum = new CRC32();
         try (InputStream in = zf.getInputStream(e); OutputStream os = new FileOutputStream(out)) {
             byte[] buf = new byte[1 << 16];
-            for (int n; (n = in.read(buf)) != -1; written += n) os.write(buf, 0, n);
+            for (int n; (n = in.read(buf)) != -1; written += n) {
+                os.write(buf, 0, n);
+                sum.update(buf, 0, n);
+            }
         }
+        check(e.getName(), e.getCrc(), sum);
         return written;
+    }
+
+    /** Neither Java's zip reader nor the one for GOG's installers compares a file with the checksum in the zip's list. */
+    static void check(String name, long listed, CRC32 got) throws ZipException {
+        if (listed > 0 && listed != got.getValue()) throw new ZipException(name + ": wrong CRC, this zip is damaged");
+    }
+
+    /** Whether the zip still has its end, where its list of files is. One that was cut off doesn't. */
+    public static boolean ends(File zip) {
+        try (RandomAccessFile f = new RandomAccessFile(zip, "r")) {
+            for (int room : new int[]{0, 0xFFFF}) {   // a comment may follow
+                byte[] b = new byte[(int) Math.min(f.length(), 22 + room)];
+                f.seek(f.length() - b.length);
+                f.readFully(b);
+                for (int i = b.length - 22; i >= 0; i--) if (b[i] == 'P' && b[i + 1] == 'K' && b[i + 2] == 5 && b[i + 3] == 6) return true;
+            }
+        } catch (IOException ignored) { }
+        return false;
     }
 }

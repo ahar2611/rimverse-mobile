@@ -220,11 +220,17 @@ public class InstallerService extends Service {
         }
     }
 
-    /** At launcher start: a copy left by an install of an older version (or a killed one). */
-    public static void deleteStaleCopy(Context ctx) {
-        if (busy) return;
-        File stale = new File(ctx.getCacheDir(), "instance.zip");
-        if (stale.isFile() && stale.delete()) Log.i(TAG, "removed a leftover cache/instance.zip");
+    /** Where an archive is unpacked, in the app's own storage. */
+    private static final String UNPACKING = "game_unpack";
+
+    /** When the app's own process starts: what an install that was closed halfway left behind. */
+    public static void deleteLeftovers(Context ctx) {
+        File zip = new File(ctx.getCacheDir(), "instance.zip");
+        if (zip.isFile() && zip.delete()) Log.i(TAG, "removed a leftover cache/instance.zip");
+        // Out of the way first, in no time: deleting thousands of files takes longer, and a new install may start now.
+        File half = new File(ctx.getFilesDir(), UNPACKING), old = new File(ctx.getFilesDir(), UNPACKING + ".old");
+        if (half.exists() && !old.exists() && !half.renameTo(old) || !old.exists()) return;
+        new Thread(() -> deleteDir(old), "rd-unpack-tidy").start();
     }
 
     // =========================================================================
@@ -266,7 +272,11 @@ public class InstallerService extends Service {
         //      installers. Extracted by GogInstallerExtractor (strips the data/noarch/game/ prefix,
         //      merges DLC into Data/), yielding RimWorldLinux at the instance root directly.
         //  (2) our normal RimWorld .zip: RimWorldLinux somewhere inside → extract + re-root.
+        // An archive is unpacked elsewhere and moved into place when all of it is out: an app that is closed
+        // halfway would else leave half a game that looks like a whole one.
         boolean gog = !folder && GogInstallerExtractor.looksLikeGogBundle(zipFile);
+        File dir = folder ? instanceDir : new File(storage.getHomePath(), UNPACKING);
+        if (!folder) deleteDir(dir);
         if (folder) {
             if (findFile(zipFile, C.files.RIMWORLD_BIN) == null && findFile(zipFile, WAYLITH_MARKER) == null) {
                 throw new Exception("No RimWorld game files in " + zipFile + ". Nothing was installed.");
@@ -286,10 +296,10 @@ public class InstallerService extends Service {
         } else if (gog) {
             broadcastProgress("Extracting GOG installer(s)...");
             try {
-                GogInstallerExtractor.extract(zipFile, instanceDir,
+                GogInstallerExtractor.extract(zipFile, dir,
                         new File(storage.getCachePath()), this::broadcastProgress);
             } catch (IOException e) {
-                deleteDir(instanceDir);   // half a game would only take the room the next try needs
+                deleteDir(dir);   // half a game would only take the room the next try needs
                 throw e;
             }
         } else {
@@ -301,12 +311,12 @@ public class InstallerService extends Service {
                 throw new Exception("RimWorldLinux not found in the archive — this doesn't look like a "
                         + "RimWorld Linux build (nor a GOG installer). Nothing was installed.");
             }
-            instanceDir.mkdirs();
+            dir.mkdirs();
             broadcastProgress("Extracting instance...");
             try {
-                extractZip(zipFile, instanceDir);
+                extractZip(zipFile, dir);
             } catch (IOException e) {
-                deleteDir(instanceDir);
+                deleteDir(dir);
                 throw e;
             }
         }
@@ -317,25 +327,25 @@ public class InstallerService extends Service {
         // extraction, delete the whole instance dir — never leave an orphaned, hidden instance.
         // (GOG extraction already lands RimWorldLinux at the root, so this is a no-op there.)
         // RimWorld 1.7 has no RimWorldLinux: its marker is RimWorld.runtimeconfig.json (Waylith on .NET).
-        String marker = findFile(instanceDir, C.files.RIMWORLD_BIN) == null
-                && findFile(instanceDir, WAYLITH_MARKER) != null ? WAYLITH_MARKER : C.files.RIMWORLD_BIN;
-        File bin = new File(instanceDir, marker);
+        String marker = findFile(dir, C.files.RIMWORLD_BIN) == null
+                && findFile(dir, WAYLITH_MARKER) != null ? WAYLITH_MARKER : C.files.RIMWORLD_BIN;
+        File bin = new File(dir, marker);
         if (!bin.exists()) {
-            File found = findFile(instanceDir, marker);
+            File found = findFile(dir, marker);
             if (found == null) {
                 // GOG's installers of the expansions, without the game's own.
-                String[] data = new File(instanceDir, "Data").list();
+                String[] data = new File(dir, "Data").list();
                 boolean expansions = gog && data != null && data.length > 0;
-                deleteDir(instanceDir);
+                deleteDir(dir);
                 throw new Exception("RimWorldLinux not found after extraction" + (expansions ? ", only an expansion" : "")
                         + " — nothing was installed.");
             }
             File gameRoot = found.getParentFile();
-            if (gameRoot != null && !gameRoot.equals(instanceDir)) {
+            if (gameRoot != null && !gameRoot.equals(dir)) {
                 broadcastProgress("Flattening directory structure...");
-                reRoot(gameRoot, instanceDir);
+                reRoot(gameRoot, dir);
             }
-            bin = new File(instanceDir, marker);
+            bin = new File(dir, marker);
         }
         if (marker.equals(C.files.RIMWORLD_BIN)) bin.setExecutable(true);
 
@@ -350,13 +360,23 @@ public class InstallerService extends Service {
                 try {
                     if (!dlc.isFile()) throw new IOException("file not found");
                     broadcastProgress("Adding " + dlc.getName() + "...");
-                    GogInstallerExtractor.extract(dlc, instanceDir,
+                    GogInstallerExtractor.extract(dlc, dir,
                             new File(storage.getCachePath()), this::broadcastProgress);
                 } catch (Exception e) {
-                    deleteDir(instanceDir);
+                    deleteDir(dir);
                     throw new Exception("Could not add " + dlc.getName() + ": " + e.getMessage()
                             + ". Nothing was installed.");
                 }
+            }
+        }
+
+        if (!folder) {
+            File parent = instanceDir.getParentFile();
+            if (parent != null) parent.mkdirs();
+            if (instanceDir.exists()) deleteDir(instanceDir);   // empty: checked above
+            if (!dir.renameTo(instanceDir)) {
+                deleteDir(dir);
+                throw new Exception("Could not move the game into place. Nothing was installed.");
             }
         }
 
@@ -555,7 +575,7 @@ public class InstallerService extends Service {
         return null;
     }
 
-    private void deleteDir(File dir) {
+    private static void deleteDir(File dir) {
         if (dir == null) return;
         File[] files = dir.listFiles();
         if (files != null) for (File f : files) {

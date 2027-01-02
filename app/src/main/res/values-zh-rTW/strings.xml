@@ -762,6 +762,8 @@
     <string name="pd_st_reinstall_meta">在這裡的遊戲上重新裝回 RimWorld %1$s。存檔和模組都會保留。需下載幾百 MB，含擴充包會更大。</string>
     <string name="pd_gap_title">RimWorld 缺少部分內容</string>
     <string name="pd_gap_meta">這裡的部分遊戲檔案有缺失，所以可能沒有某些聲音或圖片。</string>
+    <string name="pd_broken_meta">遊戲的部分檔案遺失或已損壞，因此無法啟動。</string>
+    <string name="pd_broken_get">請用 Steam 或 GOG 重新下載遊戲，或新增另一份遊戲副本。</string>
     <string name="pd_set_show_fps">顯示幀率</string>
     <string name="pd_set_show_fps_meta">遊戲角落的小計數器</string>
     <string name="pd_st_backups_old">刪除舊備份</string>
@@ -1168,7 +1170,7 @@
     <string name="pd_s_failed_file">%1$s。請重新選擇 RimWorld 檔案，或換一個。</string>
     <string name="pd_s_file_no_game">這個檔案裡沒有 Linux 版 RimWorld</string>
     <string name="pd_s_file_parts">這份遊戲副本不完整</string>
-    <string name="pd_s_file_damaged">這個檔案已損壞或不完整</string>
+    <string name="pd_s_file_cut_off">這個檔案已損壞或不完整。請重新下載或複製，然後在這裡選擇它。</string>
     <string name="pd_s_file_other_system">這個檔案是 %1$s 版的。Rimverse 需要 Linux 版 RimWorld：在 gog.com 下載前先選擇 Linux。如果你在 Steam 上有這款遊戲，在這裡登入，就會自動下載正確的版本。</string>
     <string name="pd_s_file_expansion">這只是一個擴充包。請先新增 RimWorld 本體，再到「商店」頁面新增擴充包。</string>
     <string name="pd_s_file_mod">這是模組，不是遊戲本體。請先新增 RimWorld，再到「模組」頁面新增模組。</string>

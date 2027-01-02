@@ -104,6 +104,9 @@ final class DotnetPatcher {
         }
     }
 
+    /** All there, or the next start can take it from its original again ({@link #mend}). */
+    static boolean usable(File f) { return whole(f) || whole(original(f)); }
+
     private static int le32(byte[] b, int o) {
         return (b[o] & 0xff) | (b[o + 1] & 0xff) << 8 | (b[o + 2] & 0xff) << 16 | (b[o + 3] & 0xff) << 24;
     }

@@ -186,6 +186,8 @@
     <string name="pd_st_reinstall_meta">在这里的游戏上重新装回 RimWorld %1$s。存档和模组都会保留。需下载几百 MB，含扩展包会更大。</string>
     <string name="pd_gap_title">RimWorld 缺少部分内容</string>
     <string name="pd_gap_meta">这里的部分游戏文件有缺失，所以可能没有某些声音或图片。</string>
+    <string name="pd_broken_meta">游戏的部分文件缺失或已损坏，因此无法启动。</string>
+    <string name="pd_broken_get">请用 Steam 或 GOG 重新下载游戏，或添加另一份游戏副本。</string>
     <string name="pd_set_show_fps">显示帧率</string>
     <string name="pd_set_show_fps_meta">游戏角落的小计数器</string>
     <string name="pd_st_backups_old">删除旧备份</string>

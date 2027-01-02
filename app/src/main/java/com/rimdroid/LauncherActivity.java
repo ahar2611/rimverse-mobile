@@ -136,7 +136,6 @@ public class LauncherActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        if (savedInstanceState == null) InstallerService.deleteStaleCopy(this);
         if (savedInstanceState == null)
             readLaunchRequest(getIntent());   // a fresh start from a shortcut, not a recreation
 

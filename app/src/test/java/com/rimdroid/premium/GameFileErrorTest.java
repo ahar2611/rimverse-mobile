@@ -23,6 +23,9 @@ public class GameFileErrorTest {
         is(GameFileError.DAMAGED, "Truncated ZIP file");
         is(GameFileError.DAMAGED, "Unexpected end of ZLIB input stream");
         is(GameFileError.DAMAGED, "archive is not a ZIP archive");
+        is(GameFileError.DAMAGED, "RimWorld/Assets.zip: wrong CRC, this zip is damaged");
+        is(GameFileError.DAMAGED, "Instance 'RimWorld2' is INCOMPLETE — this copy of the game is missing: RimWorld.dll"
+                + com.rimdroid.game.GameInstance.DAMAGED + ". Use a complete copy.");
     }
 
     @Test public void theRestKeepsItsMessage() {

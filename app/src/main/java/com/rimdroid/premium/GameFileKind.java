@@ -84,13 +84,15 @@ enum GameFileKind {
     private static final Pattern ABOUT = Pattern.compile("(?:^|/)About/About\\.xml$", Pattern.CASE_INSENSITIVE);
     private static final Pattern PACKAGE = Pattern.compile("<packageId>\\s*([^<\\s]+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern ARCHIVE = Pattern.compile(".*\\.(zip|rar|7z|tar|gz|tgz|xz|txz|bz2|zst)$");
+    /** Never empty in a whole game: packed again from a damaged zip, it can be (a player's phone, beta 8). */
+    private static final Pattern NEEDED = Pattern.compile("(?:^|/)(?:RimWorld\\.dll|Assembly-CSharp\\.dll|Data/[^/]+/About/About\\.xml)$");
     private static final Pattern WINDOWS_GAME = Pattern.compile(".*(^|/)(rimworldwin[^/]*|setup_[^/]*\\.exe|setup_[^/]*\\.bin|unityplayer\\.dll)(/.*)?$");
 
     private static GameFileKind inZip(File file) {
         if (GogInstallerExtractor.looksLikeGogBundle(file)) return GAME;
         if (locked(file)) return PASSWORD;
         try (ZipFile z = new ZipFile(file)) {
-            boolean windows = false, mac = false, program = false, core = false, ours = false, mod = false, save = false, app = false, archive = false;
+            boolean game = false, empty = false, windows = false, mac = false, program = false, core = false, ours = false, mod = false, save = false, app = false, archive = false;
             int files = 0;
             for (Enumeration<? extends ZipEntry> all = z.entries(); all.hasMoreElements(); ) {
                 ZipEntry e = all.nextElement();
@@ -98,7 +100,9 @@ enum GameFileKind {
                 String name = e.getName().replace('\\', '/');   // Windows PowerShell packs folders with these
                 String base = name.substring(name.lastIndexOf('/') + 1), low = name.toLowerCase(Locale.ROOT);
                 if (low.startsWith("__macosx/") || base.equals(".DS_Store")) continue;
-                if (base.equals("RimWorldLinux") || base.equals("RimWorld.runtimeconfig.json")) return GAME;
+                if (base.equals("RimWorldLinux") || base.equals("RimWorld.runtimeconfig.json")) game = true;
+                if (e.getSize() == 0 && NEEDED.matcher(name).find()) empty = true;
+                if (game) continue;
                 files++;
                 if (WINDOWS_GAME.matcher(low).matches()) windows = true;
                 else if (low.endsWith(".exe") || low.endsWith(".msi")) program = true;
@@ -113,6 +117,7 @@ enum GameFileKind {
                     else mod = true;
                 }
             }
+            if (game) return empty ? DAMAGED : GAME;
             if (files == 0) return OTHER;
             if (windows) return WINDOWS;
             if (mac) return MAC;

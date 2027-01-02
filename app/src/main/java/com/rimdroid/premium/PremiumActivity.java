@@ -1383,9 +1383,8 @@ public class PremiumActivity extends AppCompatActivity {
                     .show();
             return;
         }
-        boolean direct = DotnetEngine.isWaylith(gi) && DotnetEngine.isAvailable(this)
-                && gi.missingCoreFiles().isEmpty();
-        if (!direct) {
+        if (DotnetEngine.isWaylith(gi) && !gi.isComplete()) { brokenGame(gi); return; }
+        if (!DotnetEngine.isWaylith(gi) || !DotnetEngine.isAvailable(this)) {
             // Older engines keep their checks and prompts in the classic launcher for now.
             Intent i = new Intent(this, LauncherActivity.class)
                     .setAction(LauncherActivity.ACTION_LAUNCH_INSTANCE)
@@ -1879,7 +1878,8 @@ public class PremiumActivity extends AppCompatActivity {
         if (back == null || !PAGE_HOME.equals(page) || !quiet() || GameUpdate.get().running()) return;   // still due next time
         boolean[] taken = { false };
         new Sheet(this, getString(R.string.pd_gap_title)).icon(R.drawable.ic_pd_s_restore, Sheet.TINT_AMBER)
-                .message(getString(R.string.pd_gap_meta) + " " + getString(R.string.pd_st_reinstall_meta, GameBuildText.name(this, back)))
+                .message(getString(gi.isComplete() ? R.string.pd_gap_meta : R.string.pd_broken_meta) + " "
+                        + getString(R.string.pd_st_reinstall_meta, GameBuildText.name(this, back)))
                 .cancelLabel(getString(R.string.pd_crash_not_now))
                 .confirm(getString(R.string.pd_st_reinstall), false, () -> {
                     taken[0] = true;   // if it can't start, the question comes again
@@ -1887,6 +1887,21 @@ public class PremiumActivity extends AppCompatActivity {
                 })
                 .onClose(() -> { if (!taken[0]) GameGaps.answered(gi); })
                 .show();
+    }
+
+    /** Play, with files missing or damaged that the game can't start without: it would close after three seconds, every time. */
+    private void brokenGame(GameInstance gi) {
+        int not = AtWork.noGameNow();   // the files are being put in right now
+        if (not != 0) { say(getString(not), Haptics.WARNING); return; }
+        com.rimdroid.GameBuilds.Build back = GameUpdate.reinstalls(this, gi);
+        boolean here = back != null && (SteamAccount.isSignedIn(this) || GameUpdate.fromGog(this, gi) || GameUpdate.needsGog(this, gi));
+        Sheet s = new Sheet(this, getString(R.string.pd_gap_title)).icon(R.drawable.ic_pd_s_alert, Sheet.TINT_AMBER)
+                .message(getString(R.string.pd_broken_meta) + " " + (here ? getString(R.string.pd_st_reinstall_meta, GameBuildText.name(this, back))
+                        : getString(R.string.pd_broken_get)));
+        if (here) s.confirm(getString(R.string.pd_st_reinstall), false, this::repairGame);
+        else s.confirm(getString(R.string.pd_old_game_get), false, () ->
+                startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_ADD_COPY, true)));
+        s.show();
     }
 
     /** The last game on Battery was easy for this phone (AutoPreset.offerDue): one tap goes up to Balanced. */

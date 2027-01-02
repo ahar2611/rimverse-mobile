@@ -742,6 +742,8 @@
     <string name="pd_st_reinstall_meta">Visszateszi a RimWorld %1$s verziót az itteni játék fölé. A mentéseid és modjaid maradnak. Néhány száz MB letöltés, kiegészítőkkel több.</string>
     <string name="pd_gap_title">A RimWorld egyes részei hiányoznak</string>
     <string name="pd_gap_meta">Az itteni játék néhány fájlja hiányos, ezért hiányozhatnak hangok vagy képek.</string>
+    <string name="pd_broken_meta">A játék egyes fájljai hiányoznak vagy sérültek, ezért nem tud elindulni.</string>
+    <string name="pd_broken_get">Töltsd le újra a játékot a Steammel vagy a GOG-gal, vagy adj hozzá egy másik játékpéldányt.</string>
     <string name="pd_set_show_fps">Képkockasebesség mutatása</string>
     <string name="pd_set_show_fps_meta">Egy kis számláló a játék sarkában</string>
     <string name="pd_st_backups_old">Régi biztonsági mentések törlése</string>
@@ -1162,7 +1164,7 @@
     <string name="pd_s_failed_file">%1$s. Válaszd ki újra a RimWorld-fájlt, vagy egy másikat.</string>
     <string name="pd_s_file_no_game">Ebben a fájlban nincs linuxos RimWorld</string>
     <string name="pd_s_file_parts">Ez a játékmásolat nem teljes</string>
-    <string name="pd_s_file_damaged">Ez a fájl sérült vagy hiányos</string>
+    <string name="pd_s_file_cut_off">Ez a fájl sérült vagy hiányos. Töltsd le vagy másold át újra, és utána válaszd ki itt.</string>
     <string name="pd_s_file_other_system">Ez a fájl %1$s rendszerre való. A Rimverse-nek a linuxos RimWorld kell: a gog.com-on letöltés előtt válaszd a Linuxot. Steammel jelentkezz be itt, és a megfelelő magától letöltődik.</string>
     <string name="pd_s_file_expansion">Ez csak egy kiegészítő. Előbb magát a RimWorldöt add hozzá, utána a kiegészítőt a Bolt oldalon.</string>
     <string name="pd_s_file_mod">Ez egy mod, nem a játék. Előbb a RimWorldöt add hozzá, utána a modot a Modok oldalon.</string>

@@ -472,7 +472,7 @@ public final class PremiumSetup implements SteamDownloadSpike.Listener {
                                 app.getString(com.rimdroid.R.string.pd_dl_game_ready), app.getString(com.rimdroid.R.string.pd_dl_tap_to_play));
                     } else {
                         String why = i.getStringExtra(InstallerService.EXTRA_MESSAGE);
-                        if (!SetupReport.STEAM.equals(source) && GameFileError.of(why) == GameFileError.PARTS_MISSING) dropCopy(name, why);
+                        if (!SetupReport.STEAM.equals(source) && GameFileError.leftACopy(why)) dropCopy(name, why);
                         else fail(why);
                     }
                 }

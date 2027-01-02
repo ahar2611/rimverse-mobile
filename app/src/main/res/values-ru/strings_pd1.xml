@@ -216,6 +216,8 @@
     <string name="pd_st_reinstall_meta">Ставит RimWorld %1$s поверх игры здесь. Сохранения и моды остаются. Скачать нужно несколько сотен МБ, с дополнениями больше.</string>
     <string name="pd_gap_title">Не хватает частей RimWorld</string>
     <string name="pd_gap_meta">В некоторых файлах игры здесь есть пропуски, поэтому могут пропадать звуки или картинки.</string>
+    <string name="pd_broken_meta">Некоторых файлов игры не хватает, или они повреждены, поэтому она не может запуститься.</string>
+    <string name="pd_broken_get">Скачай игру ещё раз через Steam или GOG или добавь другую копию игры.</string>
     <string name="pd_set_show_fps">Показывать частоту кадров</string>
     <string name="pd_set_show_fps_meta">Маленький счётчик в углу игры</string>
     <string name="pd_st_backups_old">Удалить старые копии</string>

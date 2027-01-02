@@ -742,6 +742,8 @@
     <string name="pd_st_reinstall_meta">RimWorld %1$s sürümünü buradaki oyunun üzerine geri koyar. Kayıtların ve modların kalır. Birkaç yüz MB indirme, genişletmelerle daha fazla.</string>
     <string name="pd_gap_title">RimWorld\'ün bazı parçaları eksik</string>
     <string name="pd_gap_meta">Buradaki oyunun bazı dosyalarında boşluklar var, bu yüzden sesler veya resimler eksik olabilir.</string>
+    <string name="pd_broken_meta">Oyunun bazı dosyaları eksik ya da bozuk, bu yüzden başlayamıyor.</string>
+    <string name="pd_broken_get">Oyunu Steam ya da GOG ile yeniden indir ya da başka bir oyun kopyası ekle.</string>
     <string name="pd_set_show_fps">Kare hızını göster</string>
     <string name="pd_set_show_fps_meta">Oyunun köşesinde küçük bir sayaç</string>
     <string name="pd_st_backups_old">Eski yedekleri sil</string>
@@ -1162,7 +1164,7 @@
     <string name="pd_s_failed_file">%1$s. RimWorld dosyasını yeniden seç ya da başka birini.</string>
     <string name="pd_s_file_no_game">Bu dosyada Linux için RimWorld yok</string>
     <string name="pd_s_file_parts">Bu oyun kopyası eksik</string>
-    <string name="pd_s_file_damaged">Bu dosya bozuk ya da eksik</string>
+    <string name="pd_s_file_cut_off">Bu dosya bozuk ya da eksik. Yeniden indir ya da kopyala, sonra burada seç.</string>
     <string name="pd_s_file_other_system">Bu dosya %1$s için. Rimverse\'e Linux için RimWorld gerekiyor: gog.com\'da indirmeden önce Linux\'u seç. Steam\'de varsa burada giriş yap, doğru sürüm kendiliğinden iner.</string>
     <string name="pd_s_file_expansion">Bu yalnızca bir genişletme. Önce RimWorld\'ün kendisini, sonra Mağaza sayfasında genişletmeyi ekle.</string>
     <string name="pd_s_file_mod">Bu bir mod, oyunun kendisi değil. Önce RimWorld\'ü, sonra Modlar sayfasında modu ekle.</string>

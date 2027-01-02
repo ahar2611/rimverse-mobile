@@ -732,6 +732,8 @@
     <string name="pd_st_reinstall_meta">ここにあるゲームに RimWorld %1$s を上書きします。セーブと Mod はそのままです。ダウンロードは数百 MB、拡張版があればさらに増えます。</string>
     <string name="pd_gap_title">RimWorld の一部が欠けています</string>
     <string name="pd_gap_meta">ここにあるゲームの一部のファイルが欠けているため、音や画像が出ないことがあります。</string>
+    <string name="pd_broken_meta">ゲームの一部のファイルがないか壊れているため、起動できません。</string>
+    <string name="pd_broken_get">Steam か GOG でゲームをもう一度ダウンロードするか、別のゲームのコピーを追加してください。</string>
     <string name="pd_set_show_fps">フレームレートを表示</string>
     <string name="pd_set_show_fps_meta">ゲームの隅に小さなカウンター</string>
     <string name="pd_st_backups_old">古いバックアップを削除</string>
@@ -1138,7 +1140,7 @@
     <string name="pd_s_failed_file">%1$s。RimWorld のファイルをもう一度選ぶか、別のファイルを選んでください。</string>
     <string name="pd_s_file_no_game">このファイルに Linux 版 RimWorld が入っていません</string>
     <string name="pd_s_file_parts">このゲームのコピーには足りないファイルがあります</string>
-    <string name="pd_s_file_damaged">このファイルは壊れているか、途中で切れています</string>
+    <string name="pd_s_file_cut_off">このファイルは壊れているか、途中で切れています。もう一度ダウンロードまたはコピーしてから、ここで選んでください。</string>
     <string name="pd_s_file_other_system">このファイルは %1$s 用です。Rimverse には Linux 版の RimWorld が必要です。gog.com ではダウンロードの前に Linux を選んでください。Steam で持っている場合は、ここでサインインすると正しい版が自動でダウンロードされます。</string>
     <string name="pd_s_file_expansion">これは拡張版だけのファイルです。先に RimWorld 本体を追加してから、「ストア」ページで拡張版を追加してください。</string>
     <string name="pd_s_file_mod">これはゲーム本体ではなく Mod です。先に RimWorld を追加してから、「Mod」ページで追加してください。</string>
