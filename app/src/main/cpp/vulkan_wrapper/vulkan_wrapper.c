@@ -2889,7 +2889,7 @@ static VkResult VKAPI_CALL map_wrap(VkDevice d, VkDeviceMemory m, VkDeviceSize o
 // The driver checks the data itself; the header is checked here too, so a file from another GPU or driver
 // is never handed over. A driver that can't take its own data back would close the game at every start, so a
 // note (KpNote) tells the next start when one ended inside the driver: the file is dropped then, and after the
-// second time nothing is kept any more until the driver changes. Without a place for the note nothing is kept.
+// second time nothing is kept for 30 days or until the driver changes. Without a place for the note nothing is kept.
 // RIMVERSE_PIPECACHE=0 turns it off, =2 leaves the engine's own caches alone as before. RimDroid/pipecache.
 #define PCLOG(...) __android_log_print(ANDROID_LOG_INFO, "RimDroid/pipecache", __VA_ARGS__)
 #define PC_MAX_BYTES (48u << 20)   // a file larger than this is dropped, not saved or loaded
@@ -2966,6 +2966,7 @@ static void pc_lost(VkResult r) {
         pc_path(path, sizeof path, ".bin");
         unlink(path);
         if (g_pcLeft.points < KP_ENOUGH) g_pcLeft.points += KP_SLOW;
+        g_pcLeft.since = (int64_t)time(NULL);
         if (g_pcLeft.need < g_pcLeft.built) g_pcLeft.need = g_pcLeft.built;
         g_pcLeft.kept = 0;
         kp_note_write(g_pcNote, &g_pcLeft);
@@ -3087,9 +3088,8 @@ static void pc_save(int wait) {
 static void* pc_saver(void* arg) {
     (void)arg;
     for (;;) {
-        sleep(2);
+        for (int i = 0; i < 4; i++) { usleep(500000); pc_note_slow(mono_ns()); }
         long long now = mono_ns();
-        pc_note_slow(now);
         if (__atomic_load_n(&g_pcBuilt, __ATOMIC_RELAXED) == __atomic_load_n(&g_pcBuiltSaved, __ATOMIC_RELAXED) || now - __atomic_load_n(&g_pcLastBuildNs, __ATOMIC_RELAXED) < 4000000000LL) continue;
         if (g_pcLastSaveNs && now - g_pcLastSaveNs < PC_PAUSE_NS) continue;
         pthread_mutex_lock(&g_pcMu);

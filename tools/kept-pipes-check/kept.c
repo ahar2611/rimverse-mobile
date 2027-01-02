@@ -83,6 +83,10 @@ static uint32_t points(void) {
     KpNote n = { 0 }; FILE* f = fopen(p, "rb"); if (f) { if (fread(&n, sizeof n, 1, f) != 1) n.points = 99; fclose(f); }
     return n.points;
 }
+static void later(int days) {                 // as if the latest bad end was so long ago
+    char p[600]; pc_path(p, sizeof p, ".note"); KpNote n;
+    int fd = open(p, O_RDWR); if (pread(fd, &n, sizeof n, 0) != sizeof n) bad++; n.since -= days * 86400LL; kp_note_write(fd, &n); close(fd);
+}
 static void want(const char* what, uint32_t p) { int ok = points() == p; printf("%s    %s: %u points\n", ok ? "ok   " : "WRONG", what, points()); bad += !ok; }
 static void afresh(const char* what) {
     char p[600]; pc_path(p, sizeof p, ".bin"); unlink(p); pc_path(p, sizeof p, ".note"); unlink(p);
@@ -126,7 +130,8 @@ int main(void) {
     afresh("closes it when it gives the data"); dieGiving = 1;
     start("1", 1, 6, 0, 0, 1); start("2", 1, 6, 0, 0, 1);
     off = 1; for (int k = 0; k < 3; k++) start("twice is enough", 1, 6, 6, 0, 0);
-    off = dieGiving = 0;
+    later(29); start("29 days later", 1, 6, 6, 0, 0); later(2); off = dieGiving = 0;
+    start("31 days later", 1, 6, 6, 0, 0); start("and kept again", 1, 6, 0, 6, 0);
     afresh("one bad end, then good ones");
     start("1", 1, 6, 6, 0, 0); dieAt = 4; start("2", 1, 6, 0, 0, 1); dieAt = 0;
     start("3", 1, 6, 6, 0, 0); start("4, not as far as the bad one", 1, 2, 0, 2, 0); start("5", 1, 6, 0, 6, 0); want("still counted", 2);

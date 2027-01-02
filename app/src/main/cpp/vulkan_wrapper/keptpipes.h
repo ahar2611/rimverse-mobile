@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 // Behind the driver's data: a mark and a check number over the data. The driver only looks at its own
@@ -66,11 +67,13 @@ typedef struct {
     uint32_t built;       // pipelines built in this start
     uint32_t points;      // KP_FAST or KP_SLOW for each bad end
     uint32_t need;        // pipelines built at the latest bad end: a good start has to get further
+    int64_t since;        // when the latest bad end was counted, seconds
 } KpNote;
 #define KP_NOTE_MARK 0x4e565652u   // "RVVN"
 #define KP_FAST 2u        // the process died inside the driver
 #define KP_SLOW 1u        // it ended during a long build, or the graphics device was lost
-#define KP_ENOUGH 4u      // from here on nothing is kept any more for this driver
+#define KP_ENOUGH 4u      // from here on nothing is kept any more with this driver
+#define KP_AGAIN (30 * 86400)   // until so much later: it may have been bad luck, and a phone may never get another driver
 
 static int kp_note_write(int fd, const KpNote* n) { return pwrite(fd, n, sizeof *n, 0) == (ssize_t)sizeof *n; }
 
@@ -85,11 +88,14 @@ static int kp_note_open(const char* path, const uint8_t driver[24], KpNote* n, i
         n->mark = KP_NOTE_MARK;
         memcpy(n->driver, driver, 24);
     }
+    int64_t now = (int64_t)time(NULL);
     if (n->inside) {
         *ended = 1;
+        n->since = now;
         if (n->points < KP_ENOUGH) n->points += n->slow ? KP_SLOW : KP_FAST;
         if (n->need < n->built) n->need = n->built;
     } else if (n->kept && n->built > n->need && n->points < KP_ENOUGH) n->points = n->need = 0;   // kept data went well, further than last time
+    if (n->points >= KP_ENOUGH && (now - n->since > KP_AGAIN || now < n->since)) n->points = n->need = 0;
     n->inside = n->slow = n->kept = n->built = 0;
     if (!kp_note_write(fd, n)) { close(fd); unlink(path); return -1; }
     return fd;
