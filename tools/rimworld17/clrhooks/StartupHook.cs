@@ -68,6 +68,7 @@ internal static class StartupHook
         try { rd_set_placing_query(pollPlacingRef); } catch { }
         Log(4, "ready: " + redirects.Count + " assembly redirects");
         try { PerfProbe.Start(); } catch (Exception e) { Log(5, "perf probe not started: " + e.Message); }
+        try { StartCores.Start(); } catch (Exception e) { Log(5, "start cores not started: " + e.Message); }
         StartAndroidHost();   // 1.7.5013+ only; returns at once on older builds
     }
 
@@ -362,11 +363,13 @@ internal static class StartupHook
         if (name == "Assembly-CSharp")
         {
             try { PerfProbe.GameAssemblyLoaded(a); } catch { }
+            StartCores.Game = a;
             try { HeapTidy.Start(a); } catch { }
             try { LoadWatch.Start(a); } catch { }
             try { LateMenuPicture.Start(a); } catch { }
             try { EarlyHarmony.Start(a); } catch { }
         }
+        if (name == "RimWorldMobileUI") StartCores.ModsAreHere = true;
         if (name == "CameraPlus") { SkipCameraPlusRendering(a); return; }
         if (name == "com.rlabrecque.steamworks.net") { RouteSteam(a); return; }
         // "Concord.MonoMod" (3758333473, needed by Interstellar Framework) has MonoMod inside like 0Harmony. DotnetEngine puts it
