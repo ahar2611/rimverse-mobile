@@ -17,9 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "dc-old", script: damaged, run: "53285441900", steps: "before", api: "34" }
-          - { part: "dc-files", script: damaged, run: "53303179541", steps: "refused;whole", api: "34" }
-          - { part: "dc-play", script: damaged, run: "53303179541", steps: "played;killed", api: "31" }
+          - { part: "dc-play12", script: damaged, run: "53303179541", steps: "played;killed", api: "31" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

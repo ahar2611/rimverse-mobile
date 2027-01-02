@@ -48,6 +48,11 @@ FILES.update({
 
 
 class Damaged(Kinds):
+    def sh(self, cmd, **kw):
+        if cmd.startswith("cmd locale"):   # not there before Android 13
+            kw["check"] = False
+        return super().sh(cmd, **kw)
+
     def left(self):
         """What lies in the app's storage: copies of the game, a half one, the copied zip."""
         return self.app("ls %s 2>/dev/null; ls -d files/game_unpack* cache/instance.zip 2>/dev/null" % HOMEDIR, check=False).split()
