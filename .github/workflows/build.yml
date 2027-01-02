@@ -136,9 +136,11 @@ jobs:
         run: |
           tools=$(ls -d "$NDK_HOME"/shader-tools/linux-x86_64)
           "$tools/glslc" --target-env=vulkan1.1 -O0 app/src/test/native/shadercures.frag -o "$RUNNER_TEMP/own.spv"
+          "$tools/glslc" --target-env=vulkan1.1 -O0 app/src/test/native/shadercures_columns.vert -o "$RUNNER_TEMP/own2.spv"
           cc -std=gnu11 -g -Wall -Wextra -Werror -fsanitize=address,undefined app/src/test/native/shadercures_test.c -lm -o "$RUNNER_TEMP/shadercures_test"
-          "$RUNNER_TEMP/shadercures_test" "$RUNNER_TEMP/own.spv" "$RUNNER_TEMP/cured.spv"
+          "$RUNNER_TEMP/shadercures_test" "$RUNNER_TEMP/own.spv" "$RUNNER_TEMP/cured.spv" "$RUNNER_TEMP/own2.spv" "$RUNNER_TEMP/cured2.spv"
           "$tools/spirv-val" --target-env vulkan1.1 "$RUNNER_TEMP/cured.spv"
+          "$tools/spirv-val" --target-env vulkan1.1 "$RUNNER_TEMP/cured2.spv"
 
       # Native engine (experimental): built only when the repository variable NATIVE_ENGINE is "true".
       # Unity's Android player comes straight from Unity's download server; it is unpacked and patched
