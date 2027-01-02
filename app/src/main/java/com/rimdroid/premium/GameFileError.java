@@ -19,7 +19,7 @@ enum GameFileError {
     static GameFileError of(String message) {
         String m = message == null ? "" : message;
         String l = m.toLowerCase(java.util.Locale.ROOT);
-        if (m.contains("INCOMPLETE")) return PARTS_MISSING;
+        if (leftACopy(m)) return m.contains(com.rimdroid.game.GameInstance.DAMAGED) ? DAMAGED : PARTS_MISSING;
         if (m.contains("only an expansion")) return EXPANSION;
         // One expansion's installer out of several: the message names it, so it stays.
         if (m.startsWith("Could not add ")) return OTHER;
@@ -33,6 +33,9 @@ enum GameFileError {
                 || l.contains("crc")) return DAMAGED;
         return OTHER;
     }
+
+    /** The installer found it out at the end: the copy it made is still there. */
+    static boolean leftACopy(String message) { return message != null && message.contains("INCOMPLETE"); }
 
     /** What the picked file was, for the page's text: the look into it, or what the installer found out. */
     static GameFileKind kind(String message) {

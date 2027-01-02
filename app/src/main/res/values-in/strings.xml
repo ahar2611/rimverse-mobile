@@ -767,6 +767,8 @@
     <string name="pd_st_reinstall_meta">Memasang kembali RimWorld %1$s di atas game yang ada di sini. Simpanan dan modmu tetap ada. Unduhan beberapa ratus MB, lebih banyak dengan ekspansi.</string>
     <string name="pd_gap_title">Ada bagian RimWorld yang hilang</string>
     <string name="pd_gap_meta">Beberapa file game di sini tidak lengkap, jadi suara atau gambar bisa hilang.</string>
+    <string name="pd_broken_meta">Beberapa file game hilang atau rusak, jadi gamenya tidak bisa dimulai.</string>
+    <string name="pd_broken_get">Unduh lagi gamenya dengan Steam atau GOG, atau tambahkan salinan game lain.</string>
     <string name="pd_set_show_fps">Tampilkan frame rate</string>
     <string name="pd_set_show_fps_meta">Penghitung kecil di sudut game</string>
     <string name="pd_st_backups_old">Hapus cadangan lama</string>
@@ -1173,7 +1175,7 @@
     <string name="pd_s_failed_file">%1$s. Pilih lagi file RimWorld, atau file lain.</string>
     <string name="pd_s_file_no_game">Tidak ada RimWorld untuk Linux di file ini</string>
     <string name="pd_s_file_parts">Salinan game ini tidak lengkap</string>
-    <string name="pd_s_file_damaged">File ini rusak atau terpotong</string>
+    <string name="pd_s_file_cut_off">File ini rusak atau terpotong. Unduh atau salin lagi, lalu pilih di sini.</string>
     <string name="pd_s_file_other_system">File ini untuk %1$s. Rimverse butuh RimWorld untuk Linux: di gog.com, pilih Linux sebelum mengunduh. Kalau punya di Steam, masuk di sini dan versi yang benar terunduh sendiri.</string>
     <string name="pd_s_file_expansion">Ini hanya ekspansi. Tambahkan RimWorld dulu, lalu ekspansinya di halaman Toko.</string>
     <string name="pd_s_file_mod">Ini mod, bukan gamenya. Tambahkan RimWorld dulu, lalu modnya di halaman Mod.</string>

@@ -117,6 +117,20 @@ public class GameFileKindTest {
         is(GameFileKind.DAMAGED, Arrays.copyOf(whole, whole.length / 2));
     }
 
+    /** Unpacked from a damaged zip and packed again: files of the game are there, but empty. */
+    @Test public void packedAgainFromADamagedZip() throws IOException {
+        String[] game = {"RimWorld/RimWorld.runtimeconfig.json", "{}", "RimWorld/RimWorld.dll", "MZ", "RimWorld/Assembly-CSharp.dll", "MZ",
+                "RimWorld/Data/Core/About/About.xml", about("Ludeon.RimWorld"), "RimWorld/Data/Royalty/About/About.xml", about("Ludeon.RimWorld.Royalty"),
+                "RimWorld/Data/Core/Languages/nothing.txt", "", "RimWorld/Mods/Some/About/About.xml", ""};
+        is(GameFileKind.GAME, zip(game));
+        for (int i = 3; i < 10; i += 2) {
+            String[] bad = game.clone();
+            bad[i] = "";
+            is(GameFileKind.DAMAGED, zip(bad));
+        }
+        is(GameFileKind.DAMAGED, zip("RimWorld.dll", "", "RimWorld.runtimeconfig.json", "{}"));   // also before the file that says it's the game
+    }
+
     @Test public void withAPassword() throws IOException {
         byte[] z = zip("RimWorld/RimWorld.runtimeconfig.json", "{}");
         // The mark for "encrypted" in the file's own header and in the list at the end.
@@ -155,6 +169,8 @@ public class GameFileKindTest {
         assertEquals("windows", GameFileError.word("Wrong file: windows", "bad_file"));
         assertEquals("old", GameFileError.word("Old game: 1.6.4633", "bad_file"));
         assertEquals("parts", GameFileError.word("Instance 'RimWorld' is INCOMPLETE — this copy", "bad_file"));
+        assertEquals("damaged", GameFileError.word("Instance 'RimWorld' is INCOMPLETE — this copy of the game is missing: RimWorld.dll (incomplete or corrupted).", "bad_file"));
+        assertEquals("damaged", GameFileError.word("RimWorld/RimWorld.dll: wrong CRC, this zip is damaged", "bad_file"));
         assertEquals("expansion", GameFileError.word("RimWorldLinux not found after extraction, only an expansion — nothing was installed.", "bad_file"));
         assertEquals("damaged", GameFileError.word("Truncated ZIP file", "bad_file"));
         assertEquals("other", GameFileError.word("/storage/emulated/0/My name/game.zip: something", "bad_file"));

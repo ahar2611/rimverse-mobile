@@ -137,6 +137,9 @@ public final class DotnetEngine {
         return new File(root, "RimWorld.dll").isFile() && new File(root, "RimWorld.runtimeconfig.json").isFile();
     }
 
+    /** One of the game's programs is all there, or the next start makes it so. */
+    public static boolean usable(File dll) { return DotnetPatcher.usable(dll); }
+
     /** This APK carries the .NET runtime (built with dotnetEngine=true). */
     public static boolean isAvailable(Context context) {
         if (!new File(context.getApplicationInfo().nativeLibraryDir, "libcoreclr.so").isFile()) return false;

@@ -176,4 +176,44 @@ public class GogInstallerExtractorTest {
         } catch (IOException expected) { }
         assertFalse(new File(top, "outside.txt").exists());
     }
+
+    /** The checksum of the last file in the list at the zip's end, changed: what comes out isn't what went in. */
+    private static byte[] wrongSum(byte[] zip) {
+        byte[] b = zip.clone();
+        for (int i = b.length - 4; i >= 0; i--) if (b[i] == 'P' && b[i + 1] == 'K' && b[i + 2] == 1 && b[i + 3] == 2) { b[i + 16] ^= 1; return b; }
+        throw new AssertionError("no list");
+    }
+
+    @Test
+    public void aFileThatCameOutWrongStopsTheInstall() throws IOException {
+        List<Object[]> game = new ArrayList<>();
+        game.add(new Object[]{"RimWorld/RimWorld.runtimeconfig.json", bytes("{}")});
+        game.add(new Object[]{"RimWorld/nothing.txt", new byte[0]});
+        game.add(new Object[]{"RimWorld/RimWorld.dll", bytes("MZ and more")});
+        File zip = plain(game), sh = tmp.newFile("rimworld_1_7.sh");
+        Zips.unpack(zip, tmp.newFolder(), null);
+        Files.write(zip.toPath(), wrongSum(Files.readAllBytes(zip.toPath())));
+        IOException e = assertThrows(IOException.class, () -> Zips.unpack(zip, tmp.newFolder(), null));
+        assertTrue(e.getMessage(), e.getMessage().contains("RimWorld.dll: wrong CRC"));
+        Files.write(sh.toPath(), wrongSum(base()));
+        e = assertThrows(IOException.class, () -> install(sh));
+        assertTrue(e.getMessage(), e.getMessage().contains("wrong CRC"));
+    }
+
+    @Test
+    public void aZipThatWasCutOffHasNoEnd() throws IOException {
+        List<Object[]> game = new ArrayList<>();
+        game.add(new Object[]{"a", new byte[100_000]});
+        byte[] whole = Files.readAllBytes(plain(game).toPath());
+        File f = tmp.newFile();
+        Files.write(f.toPath(), whole);
+        assertTrue(Zips.ends(f));
+        Files.write(f.toPath(), Arrays.copyOf(whole, whole.length + 500));   // something behind it
+        assertTrue(Zips.ends(f));
+        for (int l : new int[]{whole.length - 1, whole.length / 2, 10, 0}) {
+            Files.write(f.toPath(), Arrays.copyOf(whole, l));
+            assertFalse(Zips.ends(f));
+        }
+        assertFalse(Zips.ends(new File(tmp.getRoot(), "not there")));
+    }
 }

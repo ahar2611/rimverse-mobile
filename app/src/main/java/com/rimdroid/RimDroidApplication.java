@@ -26,6 +26,7 @@ public class RimDroidApplication extends Application {
         boolean mainProcess = (proc == null) || proc.equals(getPackageName());
         if (mainProcess) com.rimdroid.premium.Openings.begin(this);
         AppStorage.init(this);
+        if (mainProcess) InstallerService.deleteLeftovers(this);
         com.rimdroid.premium.TextFitAudit.install(this);   // test builds only: the language tour's text check
         LauncherPreferences.init(this);
         if (mainProcess) com.rimdroid.game.AppLanguage.start(this);

@@ -742,6 +742,8 @@
     <string name="pd_st_reinstall_meta">Spielt RimWorld %1$s über das Spiel hier neu ein. Deine Spielstände und Mods bleiben. Einige hundert MB Download, mehr mit Erweiterungen.</string>
     <string name="pd_gap_title">Teile von RimWorld fehlen</string>
     <string name="pd_gap_meta">Einige Dateien des Spiels hier haben Lücken, deshalb können Töne oder Bilder fehlen.</string>
+    <string name="pd_broken_meta">Einige Dateien des Spiels fehlen oder sind beschädigt, deshalb kann es nicht starten.</string>
+    <string name="pd_broken_get">Lade das Spiel noch einmal mit Steam oder GOG herunter oder füge eine andere Spielkopie hinzu.</string>
     <string name="pd_set_show_fps">Bildrate anzeigen</string>
     <string name="pd_set_show_fps_meta">Ein kleiner Zähler in der Ecke des Spiels</string>
     <string name="pd_st_backups_old">Alte Sicherungen löschen</string>
@@ -1162,7 +1164,7 @@
     <string name="pd_s_failed_file">%1$s. Wähle die RimWorld-Datei noch einmal oder eine andere.</string>
     <string name="pd_s_file_no_game">In dieser Datei ist kein RimWorld für Linux</string>
     <string name="pd_s_file_parts">Diese Spielkopie ist nicht vollständig</string>
-    <string name="pd_s_file_damaged">Diese Datei ist beschädigt oder unvollständig</string>
+    <string name="pd_s_file_cut_off">Diese Datei ist beschädigt oder unvollständig. Lade oder kopiere sie noch einmal und wähle sie dann hier.</string>
     <string name="pd_s_file_other_system">Diese Datei ist für %1$s. Rimverse braucht RimWorld für Linux: Wähle auf gog.com vor dem Herunterladen Linux. Mit Steam meldest du dich hier an, dann lädt die richtige Version von selbst.</string>
     <string name="pd_s_file_expansion">Das ist nur eine Erweiterung. Füge zuerst RimWorld selbst hinzu, dann die Erweiterung auf der Seite „Store“.</string>
     <string name="pd_s_file_mod">Das ist eine Mod, nicht das Spiel. Füge zuerst RimWorld hinzu, dann die Mod auf der Seite „Mods“.</string>

@@ -233,7 +233,7 @@
     <string name="pd_s_failed_file">%1$s. Vuelve a elegir el archivo de RimWorld u otro.</string>
     <string name="pd_s_file_no_game">En este archivo no hay ningún RimWorld para Linux</string>
     <string name="pd_s_file_parts">Esta copia del juego no está completa</string>
-    <string name="pd_s_file_damaged">Este archivo está dañado o incompleto</string>
+    <string name="pd_s_file_cut_off">Este archivo está dañado o incompleto. Descárgalo o cópialo otra vez y elígelo aquí.</string>
     <string name="pd_s_file_other_system">Este archivo es para %1$s. Rimverse necesita RimWorld para Linux: en gog.com, elige Linux antes de descargarlo. Con Steam, inicia sesión aquí y la versión correcta se descarga sola.</string>
     <string name="pd_s_file_expansion">Esto es solo una expansión. Añade primero RimWorld y después la expansión en la página Tienda.</string>
     <string name="pd_s_file_mod">Esto es un mod, no el juego. Añade primero RimWorld y después el mod en la página Mods.</string>

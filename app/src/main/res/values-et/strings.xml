@@ -742,6 +742,8 @@
     <string name="pd_st_reinstall_meta">Paneb RimWorld %1$s siinse mängu peale tagasi. Su salvestused ja modid jäävad. Paarsada MB alla laadida, laiendustega rohkem.</string>
     <string name="pd_gap_title">Osa RimWorldist on puudu</string>
     <string name="pd_gap_meta">Mõnes siinse mängu failis on lünki, seetõttu võivad helid või pildid puududa.</string>
+    <string name="pd_broken_meta">Osa mängu failidest on puudu või rikutud, seega ei saa see käivituda.</string>
+    <string name="pd_broken_get">Laadi mäng Steami või GOG-iga uuesti alla või lisa mõni teine mängu koopia.</string>
     <string name="pd_set_show_fps">Näita kaadrisagedust</string>
     <string name="pd_set_show_fps_meta">Väike loendur mängu nurgas</string>
     <string name="pd_st_backups_old">Kustuta vanad varukoopiad</string>
@@ -1162,7 +1164,7 @@
     <string name="pd_s_failed_file">%1$s. Vali RimWorldi fail uuesti või mõni teine.</string>
     <string name="pd_s_file_no_game">Selles failis pole RimWorldi Linuxi versiooni</string>
     <string name="pd_s_file_parts">See mängu koopia pole täielik</string>
-    <string name="pd_s_file_damaged">See fail on rikutud või poolik</string>
+    <string name="pd_s_file_cut_off">See fail on rikutud või poolik. Laadi see uuesti alla või kopeeri uuesti ja vali siis siin.</string>
     <string name="pd_s_file_other_system">See fail on mõeldud süsteemile %1$s. Rimverse vajab RimWorldi Linuxi versiooni: vali gog.com-is enne allalaadimist Linux. Steamiga logi siin sisse ja õige versioon laaditakse ise alla.</string>
     <string name="pd_s_file_expansion">See on ainult laiendus. Lisa kõigepealt RimWorld ise ja siis laiendus lehel Pood.</string>
     <string name="pd_s_file_mod">See on mod, mitte mäng. Lisa kõigepealt RimWorld ja siis mod lehel Modid.</string>

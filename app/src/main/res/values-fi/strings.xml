@@ -742,6 +742,8 @@
     <string name="pd_st_reinstall_meta">Asentaa RimWorld %1$s -version täällä olevan pelin päälle. Tallennuksesi ja modisi säilyvät. Muutama sata Mt ladattavaa, enemmän laajennusten kanssa.</string>
     <string name="pd_gap_title">Osia RimWorldista puuttuu</string>
     <string name="pd_gap_meta">Joissakin täällä olevan pelin tiedostoissa on aukkoja, joten ääniä tai kuvia voi puuttua.</string>
+    <string name="pd_broken_meta">Osa pelin tiedostoista puuttuu tai on vioittunut, joten se ei voi käynnistyä.</string>
+    <string name="pd_broken_get">Lataa peli uudelleen Steamilla tai GOG:lla tai lisää toinen pelin kopio.</string>
     <string name="pd_set_show_fps">Näytä ruudunpäivitysnopeus</string>
     <string name="pd_set_show_fps_meta">Pieni laskuri pelin kulmassa</string>
     <string name="pd_st_backups_old">Poista vanhat varmuuskopiot</string>
@@ -1162,7 +1164,7 @@
     <string name="pd_s_failed_file">%1$s. Valitse RimWorld-tiedosto uudelleen tai jokin toinen.</string>
     <string name="pd_s_file_no_game">Tässä tiedostossa ei ole RimWorldin Linux-versiota</string>
     <string name="pd_s_file_parts">Tästä pelikopiosta puuttuu osia</string>
-    <string name="pd_s_file_damaged">Tämä tiedosto on vioittunut tai vajaa</string>
+    <string name="pd_s_file_cut_off">Tämä tiedosto on vioittunut tai vajaa. Lataa tai kopioi se uudelleen ja valitse se sitten täällä.</string>
     <string name="pd_s_file_other_system">Tämä tiedosto on järjestelmälle %1$s. Rimverse tarvitsee RimWorldin Linux-version: valitse gog.comissa Linux ennen lataamista. Jos sinulla on peli Steamissa, kirjaudu täällä, niin oikea versio latautuu itsestään.</string>
     <string name="pd_s_file_expansion">Tämä on pelkkä laajennus. Lisää ensin itse RimWorld ja sitten laajennus Kauppa-sivulla.</string>
     <string name="pd_s_file_mod">Tämä on modi, ei peli. Lisää ensin RimWorld ja sitten modi Modit-sivulla.</string>

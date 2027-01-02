@@ -36,6 +36,14 @@ public class GameGapsTest {
 
     private static byte[] empty(byte[] b, int from, int to) { Arrays.fill(b, from, to, (byte) 0); return b; }
 
+    /** As a program of the game: one part, up to the end of the file. */
+    private static byte[] program(byte[] b) {
+        ByteBuffer n = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
+        n.put(0, (byte) 'M').put(1, (byte) 'Z').putInt(0x3c, 0x80).putShort(0x86, (short) 1).putShort(0x94, (short) 0);
+        n.putInt(0x98 + 16, b.length - 512).putInt(0x98 + 20, 512);
+        return b;
+    }
+
     private void put(String name, byte[] b) throws IOException {
         File f = new File(game, name);
         f.getParentFile().mkdirs();
@@ -49,7 +57,7 @@ public class GameGapsTest {
     }
 
     @Test public void aWholeCopyHasNone() throws IOException {
-        put("RimWorld.dll", empty(noise(900_000), 100_000, 800_000));
+        put("RimWorld.dll", program(empty(noise(900_000), 100_000, 800_000)));
         put("Data/Core/Languages/English.tar", empty(noise(200_000), 189_000, 200_000));
         put("Data/Core/About/About.xml", noise(500));
         put("Data/Core/nothing.txt", new byte[0]);
@@ -68,6 +76,32 @@ public class GameGapsTest {
         put("Data/Odyssey/Sounds/b.ogg", noise(400_000));
         assertEquals(List.of("Data/Core/About/About.xml", "Data/Odyssey/Sounds/a.ogg", "Data/Odyssey/Sounds/end.ogg",
                 "RimWorld.dll", "libslang.so"), look());
+    }
+
+    /** From a zip that was damaged: its files are empty or end too early. */
+    @Test public void emptyAndCutOffFilesAreFound() throws IOException {
+        byte[] whole = program(noise(300_000)), zip = zip(new int[1][], noise(300_000));
+        put("RimWorld.dll", whole);
+        put("Assembly-CSharp.dll", whole);
+        put("Assets.zip", zip);
+        put("Data/Core/About/About.xml", noise(500));
+        for (int i = 1; i < GameGaps.EMPTY; i++) put("Data/Core/Defs/" + i + ".xml", new byte[0]);   // someone's own doing
+        assertEquals(List.of(), look());
+
+        put("RimWorld.dll", new byte[0]);
+        put("Assembly-CSharp.dll", Arrays.copyOf(whole, 200_000));
+        put("Assets.zip", Arrays.copyOf(zip, 250_000));
+        assertEquals(List.of("Assembly-CSharp.dll", "Assets.zip", "RimWorld.dll"), look());
+        put("Assembly-CSharp.dll.rdorig", whole);   // the next start takes it from there
+        assertEquals(List.of("Assets.zip", "RimWorld.dll"), look());
+
+        put("Data/Core/Defs/5.xml", new byte[0]);
+        assertEquals(2 + GameGaps.EMPTY, look().size());
+    }
+
+    @Test public void oneEmptyAboutFileIsEnough() throws IOException {
+        put("Data/Royalty/About/About.xml", new byte[0]);
+        assertEquals(List.of("Data/Royalty/About/About.xml"), look());
     }
 
     /** As the game's own: unpacked and packed files, each followed by empty room. {start and end of each content}. */

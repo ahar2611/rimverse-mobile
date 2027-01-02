@@ -6,6 +6,8 @@ import android.util.Log;
 
 import com.rimdroid.GameBuilds;
 import com.rimdroid.LauncherPreferences;
+import com.rimdroid.Zips;
+import com.rimdroid.game.DotnetEngine;
 import com.rimdroid.game.GameInstance;
 
 import java.io.File;
@@ -22,21 +24,26 @@ import java.util.zip.CRC32;
 /**
  * Finds pieces that a cut-off download never brought. Its files were made in their full size before any piece came
  * (see SteamParts), so a missing piece is a long stretch of zeros: the game starts, and its sounds or pictures are
- * silent, black or broken. Looked for once in every copy of the game, and Home offers to put RimWorld back.
+ * silent, black or broken. Looked for once in every copy of the game, and Home offers to put RimWorld back. A copy
+ * from a damaged zip has files that are empty or end too early instead.
  *
  * <p>A whole copy of 1.7.5028 with all expansions has no stretch of 16 KB in any file of the Data folder, and up to
- * 0.7 MB in the files beside it. Assets.zip has some of up to 1 MB, all between two of its files.
+ * 0.7 MB in the files beside it, and no empty file. Assets.zip has some of up to 1 MB, all between two of its files.
  */
 final class GameGaps {
     private static final String TAG = "RimDroid/GameGaps";
-    private static final String KEY = "pd_game_gaps_";
+    private static final String KEY = "pd_game_gaps2_";
 
     /** The shortest stretch that counts in the Data folder, and in the files beside it (one whole piece from Steam). */
     static final int LONG = 64 << 10, PIECE = 1 << 20;
+    /** So many empty files in the Data folder are no one's own doing. */
+    static final int EMPTY = 5;
     /** One page of each stretch of this length is read; only where that is empty, all of it. */
     private static final int STEP = LONG, PAGE = 4096;
 
     private final BooleanSupplier stop;
+    /** Empty files in the Data folder. */
+    private final List<String> empty = new ArrayList<>();
     private final ByteBuffer page = ByteBuffer.allocate(PAGE), block = ByteBuffer.allocate(LONG);
 
     private GameGaps(BooleanSupplier stop) { this.stop = stop; }
@@ -85,9 +92,12 @@ final class GameGaps {
         List<String> out = new ArrayList<>();
         File[] beside = game.listFiles(File::isFile);
         if (beside != null) for (File f : beside) {
-            if (f.getName().equals("Assets.zip") ? g.zipBroken(f) : needed(f.getName()) && g.broken(f, PIECE)) out.add(f.getName());
+            String n = f.getName();
+            if (n.equals("Assets.zip") ? !Zips.ends(f) || g.zipBroken(f)
+                    : needed(n) && (f.length() == 0 || n.endsWith(".dll") && !DotnetEngine.usable(f) || g.broken(f, PIECE))) out.add(n);
         }
         g.folder(new File(game, "Data"), "Data", out);
+        if (g.empty.size() >= EMPTY || g.empty.stream().anyMatch(n -> n.endsWith("/About/About.xml"))) out.addAll(g.empty);
         return out;
     }
 
@@ -102,6 +112,7 @@ final class GameGaps {
         for (File f : files) {
             String n = name + "/" + f.getName();
             if (f.isDirectory()) folder(f, n, out);
+            else if (f.length() == 0) empty.add(n);
             else if (broken(f, LONG)) out.add(n);
         }
     }

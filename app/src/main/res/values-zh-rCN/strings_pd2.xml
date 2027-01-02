@@ -224,7 +224,7 @@
     <string name="pd_s_failed_file">%1$s。请重新选择 RimWorld 文件，或换一个。</string>
     <string name="pd_s_file_no_game">这个文件里没有 Linux 版 RimWorld</string>
     <string name="pd_s_file_parts">这份游戏副本不完整</string>
-    <string name="pd_s_file_damaged">这个文件已损坏或不完整</string>
+    <string name="pd_s_file_cut_off">这个文件已损坏或不完整。请重新下载或复制，然后在这里选择它。</string>
     <string name="pd_s_file_other_system">这个文件是 %1$s 版的。Rimverse 需要 Linux 版 RimWorld：在 gog.com 下载前先选择 Linux。如果你在 Steam 上有这款游戏，在这里登录，就会自动下载正确的版本。</string>
     <string name="pd_s_file_expansion">这只是一个扩展包。请先添加 RimWorld 本体，再到“商店”页面添加扩展包。</string>
     <string name="pd_s_file_mod">这是模组，不是游戏本体。请先添加 RimWorld，再到“模组”页面添加模组。</string>

@@ -729,7 +729,7 @@ public class WelcomeActivity extends AppCompatActivity implements PremiumSetup.V
             case PAGE: return getString(R.string.pd_s_file_page);
             case PASSWORD: return getString(R.string.pd_s_file_password);
             case PARTS: return getString(R.string.pd_s_failed_file, getString(R.string.pd_s_file_parts));
-            case DAMAGED: return getString(R.string.pd_s_failed_file, getString(R.string.pd_s_file_damaged));
+            case DAMAGED: return getString(R.string.pd_s_file_cut_off);
             default:
                 boolean known = why.startsWith(PremiumSetup.WRONG_FILE) || GameFileError.of(why) == GameFileError.NO_GAME;
                 return getString(R.string.pd_s_failed_file, known ? getString(R.string.pd_s_file_no_game) : GameFileError.open(why));

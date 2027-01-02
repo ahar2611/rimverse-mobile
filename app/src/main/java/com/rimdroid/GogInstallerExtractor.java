@@ -14,6 +14,7 @@ import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 
 /**
@@ -165,16 +166,19 @@ public final class GogInstallerExtractor {
                 }
                 File parent = out.getParentFile();
                 if (parent != null && !parent.isDirectory()) parent.mkdirs();
+                CRC32 sum = new CRC32();
                 try (InputStream is = zf.getInputStream(e);
                      OutputStream os = new FileOutputStream(out)) {
                     int len;
                     while ((len = is.read(buf)) != -1) {
                         os.write(buf, 0, len);
+                        sum.update(buf, 0, len);
                         done += len;
                         long now = System.nanoTime() / 1_000_000;
                         if (now - told >= 200) { told = now; progress.bytes(done, all); }
                     }
                 }
+                Zips.check(name, e.getCrc(), sum);
             }
             progress.bytes(all, all);
         }

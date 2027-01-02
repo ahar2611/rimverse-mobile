@@ -752,6 +752,8 @@
     <string name="pd_st_reinstall_meta">Pune RimWorld %1$s înapoi peste jocul de aici. Salvările și modurile tale rămân. Câteva sute de MB de descărcat, mai mult cu extensiile.</string>
     <string name="pd_gap_title">Lipsesc părți din RimWorld</string>
     <string name="pd_gap_meta">Unele fișiere ale jocului de aici au goluri, așa că pot lipsi sunete sau imagini.</string>
+    <string name="pd_broken_meta">Unele fișiere ale jocului lipsesc sau sunt deteriorate, așa că nu poate porni.</string>
+    <string name="pd_broken_get">Descarcă din nou jocul cu Steam sau GOG, sau adaugă altă copie a jocului.</string>
     <string name="pd_set_show_fps">Arată numărul de cadre</string>
     <string name="pd_set_show_fps_meta">Un mic contor în colțul jocului</string>
     <string name="pd_st_backups_old">Șterge copiile vechi</string>
@@ -1186,7 +1188,7 @@
     <string name="pd_s_failed_file">%1$s. Alege din nou fișierul RimWorld sau altul.</string>
     <string name="pd_s_file_no_game">În acest fișier nu este RimWorld pentru Linux</string>
     <string name="pd_s_file_parts">Această copie a jocului nu este completă</string>
-    <string name="pd_s_file_damaged">Acest fișier este deteriorat sau incomplet</string>
+    <string name="pd_s_file_cut_off">Acest fișier este deteriorat sau incomplet. Descarcă-l sau copiază-l din nou, apoi alege-l aici.</string>
     <string name="pd_s_file_other_system">Acest fișier este pentru %1$s. Rimverse are nevoie de RimWorld pentru Linux: pe gog.com, alege Linux înainte de descărcare. Cu Steam, conectează-te aici și versiunea potrivită se descarcă singură.</string>
     <string name="pd_s_file_expansion">Aceasta este doar o extensie. Adaugă mai întâi RimWorld, apoi extensia pe pagina Magazin.</string>
     <string name="pd_s_file_mod">Acesta este un mod, nu jocul. Adaugă mai întâi RimWorld, apoi modul pe pagina Moduri.</string>

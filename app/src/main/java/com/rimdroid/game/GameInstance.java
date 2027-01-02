@@ -2,6 +2,7 @@ package com.rimdroid.game;
 
 import com.rimdroid.AppStorage;
 import com.rimdroid.C;
+import com.rimdroid.Zips;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -201,6 +202,9 @@ public class GameInstance {
         return new File(getGamePath(), C.files.RIMWORLD_BIN).exists() || DotnetEngine.isWaylith(this);
     }
 
+    /** Follows the name of a file that is there but not whole. */
+    public static final String DAMAGED = " (incomplete or corrupted)";
+
     /**
      * Completeness check, separate from {@link #isInstalled()}. isInstalled() stays lenient (just the
      * RimWorldLinux binary) so a working instance NEVER vanishes from the launcher over a layout quirk —
@@ -212,12 +216,7 @@ public class GameInstance {
      */
     public java.util.List<String> missingCoreFiles() {
         File root = new File(getGamePath());
-        if (DotnetEngine.isWaylith(this)) {   // RimWorld 1.7: no Unity, no x86 launcher
-            java.util.List<String> missing = new ArrayList<>();
-            for (String rel : new String[] { "RimWorld.dll", "Assembly-CSharp.dll", "Assets.zip", "Data/Core/About/About.xml" })
-                if (!new File(root, rel).isFile()) missing.add(rel);
-            return missing;
-        }
+        if (DotnetEngine.isWaylith(this)) return missing17(root);   // RimWorld 1.7: no Unity, no x86 launcher
         String[] required = {
             C.files.RIMWORLD_BIN,
             "RimWorldLinux_Data/Managed/Assembly-CSharp.dll",
@@ -232,7 +231,7 @@ public class GameInstance {
         // bug. Verify it really is an x86-64 ELF of plausible size, so the launcher can say
         // "incomplete, download again" instead.
         if (missing.isEmpty() && !isX86_64Elf(new File(root, C.files.RIMWORLD_BIN)))
-            missing.add(C.files.RIMWORLD_BIN + " (incomplete or corrupted)");
+            missing.add(C.files.RIMWORLD_BIN + DAMAGED);
         return missing;
     }
 
@@ -274,6 +273,18 @@ public class GameInstance {
         long v = 0;
         for (int i = 7; i >= 0; i--) v = (v << 8) | (b[off + i] & 0xffL);
         return v;
+    }
+
+    /** What RimWorld 1.7 can't start without and isn't in {@code root}, or isn't whole there. */
+    static java.util.List<String> missing17(File root) {
+        java.util.List<String> missing = new ArrayList<>();
+        for (String rel : new String[] { "RimWorld.dll", "Assembly-CSharp.dll", "Assets.zip", "Data/Core/About/About.xml" }) {
+            File f = new File(root, rel);
+            // There, but empty or cut off: the game would close after three seconds, at every start.
+            boolean whole = rel.endsWith(".dll") ? DotnetPatcher.usable(f) : rel.endsWith(".zip") ? Zips.ends(f) : f.length() > 0;
+            if (!whole) missing.add(f.isFile() ? rel + DAMAGED : rel);
+        }
+        return missing;
     }
 
     /** True if the base game content is present enough for RimWorld to load (see {@link #missingCoreFiles}). */
