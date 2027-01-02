@@ -38,6 +38,12 @@ The app needs Android 11, so it can use the fast way:
 - `patches/0007`: `rimverse_code_library` says which library the compiled code at an address belongs to. The game's "Which
   mod is slow" (`app/src/main/cpp/clrhost/clrwatch.c`) asks it after some seconds of watching. .NET's own list of all
   methods would have to be written from the start on, 15 MB with 63 mods.
+- `patches/0008`: memory pages of 2 MB instead of 4 KB for the heap and for compiled code (`DOTNET_BigPages=hc`). A processor
+  remembers the addresses of about a thousand pages; a big colony uses 500 MB all over. Android's kernels give big pages to a
+  program that asks, but only for 2 MB of one kind in one piece, which .NET's small steps never leave. On a Linux PC a step of a
+  colony with 63 mods took 8 to 10% less time (one game, switched to and fro between game hours), with no more memory. While the
+  phone runs short of memory only whole big pages go back to the system (`hcp`: the heap returns to small ones for that time).
+  Off without the setting; not switched on for players until a phone with 4 GB has shown the same.
 - Microsoft tunes the compiler with recorded profiles (PGO) on Windows and Linux, but not on Android. `build.sh`
   uses the Linux ARM64 profile for it.
 
