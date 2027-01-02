@@ -64,7 +64,7 @@ final class TestPlan {
     static End end(String run) {
         if (run == null) return End.CRASH;
         if (run.contains("\n# done")) return End.OK;   // also when the phone closed it behind another app
-        if (run.contains("\n# no colony")) return End.NEVER;
+        if (run.contains("\n# no colony") || run.contains("\n# no menu")) return End.NEVER;
         return run.contains(",1x,") || run.contains(",3x") ? End.LATE : End.CRASH;
     }
 

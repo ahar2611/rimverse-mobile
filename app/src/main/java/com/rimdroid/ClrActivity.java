@@ -645,6 +645,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             keepScreenTick(flags);
             // Kept on disk once a minute too: quitting from the game's menu ends the process at once.
             if (++sessionTicks % 60 == 0) saveSession();
+            if (testRun != null && (flags & MOD_FLAG_START_DONE) != 0) testRun.started();
             if (testRun != null && testRun.tick(frames, stutters, (flags & MOD_FLAG_IN_GAME) != 0, trailState[0], testHands)) {
                 endTestRun();
                 return;

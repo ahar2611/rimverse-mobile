@@ -40,6 +40,10 @@ how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `
 
 `RIMVERSE_TEST_FAR=1` makes a start play at 3x and zoomed all the way out from its first second in the colony.
 
+`RIMVERSE_TEST_MENU=1` opens no save: the start stays in the main menu for its seconds (the part is called `menu`) and closes, without
+another app over it. Starts that open a save go past the menu's planet and stars, whose shaders some graphics drivers break on.
+With `RIMVERSE_TEST_PICTURE=1` it keeps one picture, `menu`.
+
 `RIMVERSE_TEST_SIZE=85` draws the game at 85 percent of the screen (72 without the word) and `RIMVERSE_TEST_PRESET=smooth`
 plays on that preset (`battery`, `balanced`, `smooth`; the phone's own without the word), each for that start only.
 `RIMVERSE_TEST_SLIDES=60` lets a finger slide over the map for the last 60 seconds of a start, at 1x and half zoomed in, every other second:
@@ -98,7 +102,9 @@ again as if the mods were new (`RIMVERSE_TEST_FRESH=1`). One start that goes thr
 `RIMVERSE_TEST_CRASH=20` closes the game after 20 seconds unless the graphics are lowered: for trying this on a virtual phone.
 
 Under that line stands the list of starts: `OWN` the check's own, `MORE` from `test-more.txt`, `SAME`, `GRAPHICS` and `MEMORY` after a
-crash, each with how it ended: `OK`, `CRASH` before the colony, `LATE` in it, `NEVER` = no colony in 12 minutes.
+crash, each with how it ended: `OK`, `CRASH` before the colony (or in the menu), `LATE` in it, `NEVER` = no colony in 12 minutes, or none
+3 minutes after the game said its start was over: then a mod's own window waits in the menu. Every start of that package would meet it, so
+the check ends there and the next one begins. Such a package needs the mod's setting that says its news were read.
 
 For a video that shows its own numbers put a file `test-hud.txt` at the top of any zip: `fps` is the counter
 players can switch on, `full` the whole performance bar (over the colonists at the top). Leave it out for measuring.
