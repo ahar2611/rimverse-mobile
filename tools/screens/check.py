@@ -462,34 +462,19 @@ class Check:
             self.sh("am broadcast -a %s -p %s --es label go --es page %s" % (ACTION, PKG, page))
             time.sleep(4)
         self.look("film", "en", "up", "1.0")
-        for film in ("before", "after"):
+        for film in ("signed", "synced"):
             self.new_phone()
             self.wait_for_steam()
-            self.online(False); self.start(wait=8); shot(film + "-welcome"); self.stop(); self.online(True)
             os.environ["FILM"] = film
             self.stand_in()
             self.prefs(pd_beta_welcome_shown=True, pd_played_mods_told=True)
-            self.start(wait=8); shot(film + "-open"); self.back_home()
+            self.start(wait=8); self.back_home()
             go("home"); shot(film + "-home")
-            go("mods"); shot(film + "-mods")
-            if film == "after":
-                break
-            self.wait_for_steam()
-            try:
-                act.tap("Browse"); time.sleep(14); shot("workshop")
-                act.tap("Search mods", whole=False); time.sleep(1)
-                self.sh("input text 'vanilla%sfurniture'"); time.sleep(1); shot("typed")
-                self.sh("input keyevent KEYCODE_ENTER"); time.sleep(10); shot("found")
-                n = act.find("Add", whole=False)
-                if n:
-                    act.press(n); self.wait_for_sheet("en"); time.sleep(3); shot("plus")
-            except Exception as e:
-                self.say("FILM", e)
-            self.back_home()
-            self.sh("am broadcast -a %s -p %s --es label m --es open WorkshopBrowser --es instance RimWorld --el item %s" % (ACTION, PKG, MOD))
-            time.sleep(12); shot("mod")
-            self.sh("am broadcast -a %s -p %s --es label n --es press pd_wb_add" % (ACTION, PKG))
-            time.sleep(2); self.wait_for_sheet("en"); time.sleep(3); shot("add")
+            if film == "signed":
+                self.sh("am broadcast -a %s -p %s --es label s --es ask STEAM" % (ACTION, PKG))
+                time.sleep(2); self.wait_for_sheet("en"); time.sleep(3); shot("sync")
+            else:
+                go("colonies"); shot("synced-colonies")
 
     def write(self, broke=None):
         with open(os.path.join(self.a.out, "result-%s.json" % self.a.part), "w", encoding="utf-8") as f:
