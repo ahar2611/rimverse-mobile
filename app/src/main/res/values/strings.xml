@@ -822,6 +822,7 @@ In the cloud: %2$s
     <string name="pd_st_logs">Logs</string>
     <string name="pd_st_caches">Caches</string>
     <string name="pd_privacy_url" translatable="false">https://rimverse.app/privacy</string>
+    <string name="pd_plain_url" translatable="false">https://rimverse.app/install</string>
     <string name="pd_source_url" translatable="false">https://github.com/ahar2611/rimverse-mobile</string>
     <string name="pd_rp_privacy">How reports are handled: Privacy  ›</string>
     <string name="pd_st_app">Rimverse app</string>
@@ -834,6 +835,10 @@ In the cloud: %2$s
     <string name="pd_st_reinstall">Reinstall</string>
     <string name="pd_st_reinstall_title">Reinstall RimWorld?</string>
     <string name="pd_st_reinstall_meta">Puts RimWorld %1$s back over the game here. Your saves and mods stay. A few hundred MB to download, more with expansions.</string>
+    <string name="pd_gap_title">Parts of RimWorld are missing</string>
+    <string name="pd_gap_meta">Some of the game\'s files here have gaps, so sounds or pictures can be missing.</string>
+    <string name="pd_broken_meta">Some of the game\'s files are missing or damaged, so it can\'t start.</string>
+    <string name="pd_broken_get">Download the game again with Steam or GOG, or add another game copy.</string>
     <string name="pd_set_show_fps">Show frame rate</string>
     <string name="pd_set_show_fps_meta">A small counter in the game\'s corner</string>
     <string name="pd_st_backups_old">Delete old backups</string>
@@ -1253,6 +1258,8 @@ In the cloud: %2$s
     <string name="pd_s_background">Continue in background</string>
     <string name="pd_s_failed_title">That didn\'t work</string>
     <string name="pd_s_failed_meta">Check your connection and try again.</string>
+    <string name="pd_w_steam_none">This Steam account doesn\'t have RimWorld. Sign in with the one you bought it with.</string>
+    <string name="pd_w_steam_wait">No answer from Steam yet</string>
     <string name="pd_s_no_room_title">Not enough room</string>
     <string name="pd_s_no_room_file">Not enough room on this phone for this file and the game unpacked from it: %1$s is free. Free up space, then try again.</string>
     <string name="pd_s_no_room">Not enough room on this phone. RimWorld needs at least 1.3 GB, more with expansions, and %1$s is free. Free up space, then try again.</string>
@@ -1260,7 +1267,7 @@ In the cloud: %2$s
     <!-- What was wrong with the picked file: goes in front of ". Pick the RimWorld file again, or another one." -->
     <string name="pd_s_file_no_game">There\'s no RimWorld for Linux in this file</string>
     <string name="pd_s_file_parts">This copy of the game isn\'t complete</string>
-    <string name="pd_s_file_damaged">This file is damaged or was cut off</string>
+    <string name="pd_s_file_cut_off">This file is damaged or was cut off. Download or copy it again, then pick it here.</string>
     <string name="pd_s_file_other_system">This file is for %1$s. Rimverse needs RimWorld for Linux: on gog.com, choose Linux before you download. With Steam, sign in here and the right one downloads by itself.</string>
     <string name="pd_s_file_expansion">This is only an expansion. Add RimWorld itself first, then the expansion on the Store page.</string>
     <string name="pd_s_file_mod">This is a mod, not the game. Add RimWorld first, then the mod on the Mods page.</string>
@@ -1475,6 +1482,10 @@ In the cloud: %2$s
     <string name="pd_report_title">Send the report with</string>
     <string name="pd_report_subject">Rimverse Mobile problem report</string>
     <string name="pd_crash_title">Rimverse closed unexpectedly</string>
+    <string name="pd_plain_title">Rimverse closed twice while opening</string>
+    <string name="pd_plain_meta">This simple page still works. Sending what happened helps us find the cause.</string>
+    <string name="pd_plain_again">Open again</string>
+    <string name="pd_plain_newest">Get the newest version</string>
     <string name="pd_crash_meta">Pick up where your colony last saved, or start once with only the core mods.</string>
     <string name="pd_crash_meta_no_save">Start once with only the core mods to check whether a mod caused it.</string>
     <string name="pd_load_title">The game couldn\'t finish loading</string>

@@ -17,7 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "wd-new", script: wdraw, run: "53135201962", steps: "plus:0", api: "34" }
+          - { part: "dc-old", script: damaged, run: "53285441900", steps: "before", api: "34" }
+          - { part: "dc-files", script: damaged, run: "53300639085", steps: "refused;whole", api: "34" }
+          - { part: "dc-play", script: damaged, run: "53300639085", steps: "played", api: "34" }
+          - { part: "dc-kill", script: damaged, run: "53300639085", steps: "killed", api: "34" }
+          - { part: "dc-langs", script: damaged, run: "53300639085", steps: "langs", api: "34" }
     name: ${{ matrix.part }}
     env:
       RUN: ${{ matrix.run }}

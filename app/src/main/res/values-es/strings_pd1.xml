@@ -194,6 +194,10 @@
     <string name="pd_st_reinstall">Reinstalar</string>
     <string name="pd_st_reinstall_title">¿Reinstalar RimWorld?</string>
     <string name="pd_st_reinstall_meta">Vuelve a poner RimWorld %1$s sobre el juego de aquí. Tus partidas y mods se quedan. Unos cientos de MB de descarga, más con expansiones.</string>
+    <string name="pd_gap_title">Faltan partes de RimWorld</string>
+    <string name="pd_gap_meta">Algunos archivos del juego de aquí tienen huecos, así que pueden faltar sonidos o imágenes.</string>
+    <string name="pd_broken_meta">Faltan archivos del juego o están dañados, por eso no puede iniciarse.</string>
+    <string name="pd_broken_get">Descarga el juego otra vez con Steam o GOG, o añade otra copia del juego.</string>
     <string name="pd_set_show_fps">Mostrar FPS</string>
     <string name="pd_set_show_fps_meta">Un pequeño contador en la esquina del juego</string>
     <string name="pd_st_backups_old">Borrar copias antiguas</string>

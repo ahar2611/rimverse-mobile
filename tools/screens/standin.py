@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 """A made-up game folder, so the launcher shows its real pages without RimWorld.
 
-Every file is written here: a few empty files with the names the launcher looks for, our own
+Every file is written here: two programs and a zip with nothing in them that the launcher takes for whole, our own
 About.xml texts, two tiny saves and drawn pictures. Nothing of the game is in it, and it can't start.
 
     python3 tools/screens/standin.py standin.tar [the emulator's time in seconds]
 
 The tar holds files/instances/RimWorld/... , to unpack in the app's data folder (adb run-as).
 """
-import io, sys, tarfile, time
+import io, struct, sys, tarfile, time
 
 from PIL import Image, ImageDraw
 
 GAME = "files/instances/RimWorld/"
 USER = GAME + "unity3d/Ludeon Studios/RimWorld by Ludeon Studios/"
+
+
+PROGRAM = bytearray(4096)   # its one part ends where the file does
+PROGRAM[0:2] = b"MZ"
+struct.pack_into("<I", PROGRAM, 0x3c, 0x80)
+struct.pack_into("<H", PROGRAM, 0x86, 1)
+struct.pack_into("<II", PROGRAM, 0x98 + 16, 4096 - 512, 512)
+ZIP = b"PK\x05\x06" + bytes(18)
 
 
 def about(name, package, author="Launcher check", extra=""):
@@ -70,7 +78,7 @@ def main():
     now = int(sys.argv[2]) if len(sys.argv) > 2 else int(time.time())
     core = [("ludeon.rimworld", "Core"), ("brrainz.harmony", "Harmony")]
     files = {
-        "RimWorld.dll": b"", "RimWorld.runtimeconfig.json": b"{}", "Assembly-CSharp.dll": b"", "Assets.zip": b"",
+        "RimWorld.dll": bytes(PROGRAM), "RimWorld.runtimeconfig.json": b"{}", "Assembly-CSharp.dll": bytes(PROGRAM), "Assets.zip": ZIP,
         "Version.txt": "1.7.5041 rev1",
         "Data/Core/About/About.xml": about("Core", "ludeon.rimworld"),
         "Data/Royalty/About/About.xml": about("Royalty", "ludeon.rimworld.royalty"),
