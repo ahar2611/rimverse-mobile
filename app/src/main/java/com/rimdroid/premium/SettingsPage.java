@@ -671,6 +671,9 @@ final class SettingsPage {
             gameChanged.run();
         });
         PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_set_report), null, v -> host.openReportForm(null)));
+        if (PhoneTest.possible(host.instance()))
+            PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_pt_title), c.getString(R.string.pd_pt_row), null,
+                    v -> PhoneTest.open(host, host.instance())));
         // The reports sent from this phone in the last 60 days: their codes, where they stand and our answers.
         if (!ReportBook.entries(c).isEmpty())
             PdUi.addRow(g, PdUi.linkRow(c, c.getString(R.string.pd_rb_title), c.getString(R.string.pd_rb_meta), null,

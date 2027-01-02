@@ -38,6 +38,10 @@ the second's.
 and before it leaves (66 seconds more). The seconds are named `world`, `colony`, `build`, `world 2`, `colony 2`, `build 2`;
 how long a first opening holds the game is in the logcat (`RimDroid/clrhooks`: `hitch: ... longest N ms`, one line for each second with a long frame).
 
+`RIMVERSE_TEST_PHONE=quick` (or `full`) makes a start the same as "Test my phone" in the normal app: the small test colony instead of the
+package's own, and lines about the picture, the graphics driver's errors and each frame's work. The seconds in `test-play.txt` don't count then.
+`RIMVERSE_TEST_COVER=0` beside it leaves out the picture that covers the game, `RIMVERSE_TEST_STOP=20` taps its Stop button after 20 seconds in the colony.
+
 `RIMVERSE_TEST_FAR=1` makes a start play at 3x and zoomed all the way out from its first second in the colony.
 
 `RIMVERSE_TEST_MENU=1` opens no save: the start stays in the main menu for its seconds (the part is called `menu`) and closes, without

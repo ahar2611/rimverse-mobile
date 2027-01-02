@@ -44,7 +44,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     public static final String EXTRA_SAVES_GATE = "rimverse.saves_gate";
     /** One start with only the core mods and the smallest pictures (CrashWatch, L19). */
     public static final String EXTRA_LIGHT = "rimverse.light_start";
-    /** A test game of "Find the mod" (FindMod, L17): a small throwaway colony, and no result of it is kept. */
+    /** A test game of "Find the mod" (FindMod, L17) or a phone test (PhoneTest): a small throwaway colony, and no result of a played game is kept. */
     public static final String EXTRA_SEARCH = "rimverse.find_mod";
     private static final String TAG = "RimDroid/clr";
     private static boolean started;   // one runtime per process
@@ -281,6 +281,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     private void handleBackPress() {
+        if (testRun != null && testRun.byPlayer()) { stopPhoneTest(com.rimdroid.premium.PhoneTest.BACK); return; }
         if (startCoverUp()) return;
         long now = android.os.SystemClock.uptimeMillis();
         if (now - lastBackHandledMs < 80) return;
@@ -344,6 +345,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     }
 
     @Override protected void onStop() {
+        stopPhoneTest(com.rimdroid.premium.PhoneTest.LEFT);
         if (waylithCreated) leaving.call("stop", engineWait(), () -> nativeLifecycle(3));
         inBackground(true);
         super.onStop();
@@ -385,6 +387,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
         playedWith.touch(e);
+        if (testRun != null && testRun.byPlayer() && !testFinger) {   // the player's own finger: for the Stop button, never for the game
+            if (testCover != null && !startCoverUp()) testCover.touch(e);
+            return true;
+        }
         // A touch that gets here means the game is what the player looks at, whatever holds the focus.
         if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && front.touch()) {
             setCover(1, false);
@@ -585,6 +591,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
     static native void pacing(long[] out);
     /** The busier of the game's and the drawing thread since the last call, in ns of the fastest core at its highest clock; -1 not known. */
     static native long frameWork();
+    /** What the graphics driver refused so far (TestRun.Hands.refused); false when it can't be told. */
+    static native boolean gpuErrors(int[] out);
     /**
      * What the game is placing (RimDroidClrHooks, polled each frame): bits 0-1 the mode (0 none, 1 a single
      * building or item with a hover preview, 2 a line/box drag: walls, conduits, floors, zones, 3 nothing,
@@ -650,6 +658,10 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
                 endTestRun();
                 return;
             }
+            if (testCover != null && testRun.inColony()) {
+                testCover.tell(testRun);
+                if (testStopAt >= 0 && testRun.length() - testRun.left() >= testStopAt) pressStop();
+            }
             ui.postDelayed(this, 1000);
         }
     };
@@ -699,7 +711,8 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         private void touch(int action, long down, float x, float y) {
             android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, x, y, 0);
             e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
-            dispatchTouchEvent(e);
+            testFinger = true;
+            try { dispatchTouchEvent(e); } finally { testFinger = false; }
             e.recycle();
         }
         @Override public void scroll(float dy) {
@@ -709,6 +722,26 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         @Override public void leave(int seconds, int mb) {
             startActivity(new Intent().setClassName(ClrActivity.this, "com.rimdroid.premium.TestAwayActivity")
                     .putExtra("seconds", seconds).putExtra("mb", mb));
+        }
+        @Override public int[] refused() {
+            int[] no = new int[5];
+            try { return gpuErrors(no) ? no : null; } catch (UnsatisfiedLinkError e) { return null; }
+        }
+        @Override public long work() {
+            try { return frameWork(); } catch (UnsatisfiedLinkError e) { return -1; }
+        }
+        @Override public void look(java.util.function.Consumer<int[]> then) {
+            if (!surface.getHolder().getSurface().isValid()) return;
+            int w = com.rimdroid.premium.TestRun.LOOK_WIDTH, h = com.rimdroid.premium.TestRun.LOOK_HEIGHT;
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            android.view.PixelCopy.request(surface, b, result -> {
+                if (result == android.view.PixelCopy.SUCCESS) {
+                    int[] pixels = new int[w * h];
+                    b.getPixels(pixels, 0, w, 0, 0, w, h);
+                    then.accept(pixels);
+                } else Log.i(TAG, "no copy of the picture: " + result);
+                b.recycle();
+            }, ui);
         }
         @Override public void picture(java.io.File to) {
             if (bufferW <= 0 || bufferH <= 0 || !surface.getHolder().getSurface().isValid()) return;
@@ -731,11 +764,43 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         }
     };
 
+    private boolean testFinger;   // the touch that comes now is the test's own
+    private com.rimdroid.premium.PhoneTestCover testCover;   // over the game during a phone test
+
+    private int testStopAt = -1;
+
+    /** Rimverse Test only: one tap on Stop, the way a player's finger comes. */
+    private void pressStop() {
+        testStopAt = -1;
+        float[] at = testCover.stopAt();
+        Log.i(TAG, "a finger on Stop at " + at[0] + ", " + at[1]);
+        long down = android.os.SystemClock.uptimeMillis();
+        for (int action : new int[] { android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP }) ui.postDelayed(() -> {
+            android.view.MotionEvent e = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, at[0], at[1], 0);
+            e.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            dispatchTouchEvent(e);
+            e.recycle();
+        }, action == android.view.MotionEvent.ACTION_DOWN ? 0 : 80);
+    }
+
+    /** Ends a phone test early and closes the game; its result says why. */
+    private void stopPhoneTest(String why) {
+        if (testRun == null || !testRun.byPlayer() || testEnded) return;
+        testRun.stop(why);
+        endTestRun();
+    }
+
+    private boolean testEnded;
+
     private void endTestRun() {
+        if (testEnded) return;
+        testEnded = true;
+        ui.removeCallbacks(sessionTick);
+        boolean keep = !getIntent().getBooleanExtra(EXTRA_SEARCH, false);
         int[] info = colonyInfo();
         String input = playedWith.mostly();
         new Thread(() -> {
-            session.save(getApplicationContext(), sessionInstance, info, input);
+            if (keep) session.save(getApplicationContext(), sessionInstance, info, input);
             ui.post(() -> {
                 finish();
                 ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1500);
@@ -892,7 +957,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         perfBase = com.rimdroid.premium.PerfPreset.plan(perfPreset);
         Log.i(TAG, "phone class " + com.rimdroid.premium.DeviceClass.name(com.rimdroid.premium.DeviceClass.get(this))
                 + ", preset " + perfPreset + com.rimdroid.premium.PerfPreset.autoNote(this));
-        workWanted = com.rimdroid.premium.PerfPreset.measuresWork();
+        workWanted = com.rimdroid.premium.PerfPreset.measuresWork() && !getIntent().getBooleanExtra(EXTRA_SEARCH, false);
         perfLow = easeOffAtStart() != com.rimdroid.premium.PerfPreset.EASE_NONE;
         com.rimdroid.premium.PerfPreset.Plan startPlan = perfLow
                 ? com.rimdroid.premium.PerfPreset.plan(com.rimdroid.premium.PerfPreset.BATTERY) : perfBase;
@@ -1055,6 +1120,15 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         if (gi == null) { finish(); return; }
         sessionInstance = gi;
         testRun = com.rimdroid.premium.TestRun.of(this, getIntent());
+        String lab = com.rimdroid.premium.TestRun.env(getIntent(), "");   // empty in players' builds
+        // RIMVERSE_TEST_COVER=0: the game in the open, to compare its speed. RIMVERSE_TEST_STOP=20: a finger on Stop after 20 seconds.
+        if (testRun != null && testRun.byPlayer() && !"0".equals(com.rimdroid.premium.TestRun.word(lab, "RIMVERSE_TEST_COVER"))) {
+            String stop = com.rimdroid.premium.TestRun.word(lab, "RIMVERSE_TEST_STOP");
+            testStopAt = stop == null ? -1 : Integer.parseInt(stop);
+            testCover = new com.rimdroid.premium.PhoneTestCover(this, () -> stopPhoneTest(com.rimdroid.premium.PhoneTest.TOUCH));
+            testCover.setVisibility(android.view.View.INVISIBLE);   // until the start picture fades
+            root.addView(testCover, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        }
         logFile = new File(gi.getGamePath(), "dotnet.log");
         text.setText("RimWorld 1.7 on .NET (experimental)\n" + gi.getGamePath() + "\n\n");
         if (started) { tail(); return; }
@@ -1062,6 +1136,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         markProcess(null);
         new Thread(() -> run(gi), "rd-clr").start();   // first: the game starts loading while the picture is put together
         addStartCover(root);
+        if (testCover != null && startCover == null) testCover.setVisibility(android.view.View.VISIBLE);
         tail();
     }
 
@@ -1290,7 +1365,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
             if (e.getAction() == android.view.KeyEvent.ACTION_UP) handleBackPress();
             return true;
         }
-        if (startCoverUp()) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
+        if (startCoverUp() || testCover != null) return !e.isSystem() || super.dispatchKeyEvent(e);   // the volume keys still work
         // A controller's buttons and D-pad go to the gamepad first: the keyboard path would take its
         // D-pad for arrow keys. Everything else is the keyboard's first, as on 1.6.
         if (gamepad != null && e.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)
@@ -1866,7 +1941,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
 
     @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
         playedWith.motion(e);
-        return startCoverUp() || super.dispatchGenericMotionEvent(e);
+        return startCoverUp() || testCover != null || super.dispatchGenericMotionEvent(e);
     }
 
     private void addStartCover(android.widget.FrameLayout root) {
@@ -1874,6 +1949,7 @@ public class ClrActivity extends com.ludeon.waylith.WaylithActivity {
         startCover = com.rimdroid.premium.StartCover.show(this, root, new com.rimdroid.premium.StartCover.Source() {
             @Override public int flags() { return safeModFlags(); }
             @Override public int bridge() { return modBridgeVersion(); }
+            @Override public void leaving() { if (testCover != null) testCover.setVisibility(android.view.View.VISIBLE); }
         }, sessionInstance);
     }
 

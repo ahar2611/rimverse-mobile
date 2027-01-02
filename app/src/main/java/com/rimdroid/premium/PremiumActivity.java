@@ -1366,7 +1366,7 @@ public class PremiumActivity extends AppCompatActivity {
      * there), so the game doesn't ask about them again. Null: nothing was sorted out.
      */
     void play(String loadSave, CrashWatch.Run run, java.util.Set<String> without) {
-        boolean search = run == CrashWatch.Run.SEARCH;
+        boolean search = run.test();   // a colony of its own, which is thrown away
         if (launching) return;
         if (InstanceShortcuts.bringRunningGameToFront(this)) { fromGame = true; return; }
         GameInstance gi = model == null ? null : model.instance;
@@ -1439,9 +1439,10 @@ public class PremiumActivity extends AppCompatActivity {
             if (!search) MobileUiUpdate.beforeStart(app, ReportSender.playerLog(gi));
             StrayMods.bringHome(gameDir, () -> CommunityRules.load(app));   // before the next line: a Harmony may be among them
             BundledMobileUiMod.sync(app, gameDir);
-            if (search) FindMod.starting(gi);
+            if (run == CrashWatch.Run.SEARCH) FindMod.starting(gi);
             else if (run != CrashWatch.Run.OWN) CrashWatch.modsOffForOneRun(gi);
             CrashWatch.starting(gi, run);
+            if (run == CrashWatch.Run.PHONE_TEST) PhoneTest.starting(app);
             listWritten.countDown();
             LauncherPreferences.requireSingleton().setLastInstanceName(gi.getName());
             // On its own: reading a long mod list must not hold the start up.
@@ -1470,7 +1471,8 @@ public class PremiumActivity extends AppCompatActivity {
             if (search) game.putExtra(com.rimdroid.ClrActivity.EXTRA_SEARCH, true);
             game.putExtra(StartCover.EXTRA_PROGRESS, PlayMorph.HANDOFF);
             SeamlessStart.prepare(app, game, shown, other ? picked : null);
-            if (search) FindMod.cover(this, game);
+            if (run == CrashWatch.Run.SEARCH) FindMod.cover(this, game);
+            if (run == CrashWatch.Run.PHONE_TEST) PhoneTest.dress(this, game);
             boolean seamless = game.getBooleanExtra(com.rimdroid.ClrActivity.EXTRA_SEAMLESS, false);
             // The pill takes its place (260 ms), then the game takes over.
             long wait = Math.max(0, 300 - (android.os.SystemClock.uptimeMillis() - tapped));
@@ -1618,6 +1620,10 @@ public class PremiumActivity extends AppCompatActivity {
             CrashWatch.Crash crash = CrashWatch.check(app, gi);
             if (gi != null && FindMod.due(gi)) {   // a test game: nothing about it is counted or asked
                 onLiveScreen(a -> FindMod.openDue(a, gi));
+                return;
+            }
+            if (PhoneTest.due()) {   // the same for a phone test
+                onLiveScreen(PhoneTest::openDue);
                 return;
             }
             int next = DeviceResults.afterGame(app, gi);

@@ -756,7 +756,7 @@ public final class DeviceResults {
         }
         JsonObject body = payload(c, s);
         try {
-            int code = post(body);
+            int code = post(ENDPOINT, body);
             if (code >= 200 && code < 300) {
                 p.edit().putLong(KEY_LAST_SENT, now).putString(KEY_SENT_DAY, day + "," + (today + 1)).apply();
                 f.delete();
@@ -862,9 +862,9 @@ public final class DeviceResults {
         }
     }
 
-    private static int post(JsonObject body) throws java.io.IOException {
+    static int post(String to, JsonObject body) throws java.io.IOException {
         byte[] data = body.toString().getBytes(StandardCharsets.UTF_8);
-        HttpURLConnection h = (HttpURLConnection) new URL(ENDPOINT).openConnection();
+        HttpURLConnection h = (HttpURLConnection) new URL(to).openConnection();
         try {
             h.setConnectTimeout(15_000);
             h.setReadTimeout(20_000);

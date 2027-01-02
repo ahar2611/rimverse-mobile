@@ -10,6 +10,7 @@
 #include <android/log.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -93,6 +94,21 @@ static long long mono_ns(void) {
 // is the limit, so a lower render scale or an upscaler would help; low means the CPU is.
 static _Atomic long long g_gpuWaitNs;
 API long long rd_gpu_wait_ns(void) { return g_gpuWaitNs; }
+
+// What the driver refused since the start, for the phone test (PhoneTest.java): work handed over, pictures shown,
+// pipelines made, memory asked for, and the first error's own number. A surface that changes under the game is no error.
+enum { ERR_SUBMIT, ERR_PRESENT, ERR_PIPELINE, ERR_MEMORY, ERR_KINDS };
+static _Atomic int g_errors[ERR_KINDS], g_firstError;
+static void count_error(int kind, VkResult r) {
+    if (r >= 0 || r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_ERROR_SURFACE_LOST_KHR) return;
+    int none = 0;
+    atomic_compare_exchange_strong(&g_firstError, &none, (int)r);
+    atomic_fetch_add_explicit(&g_errors[kind], 1, memory_order_relaxed);
+}
+API void rd_gpu_errors(int out[ERR_KINDS + 1]) {
+    for (int k = 0; k < ERR_KINDS; k++) out[k] = g_errors[k];
+    out[ERR_KINDS] = g_firstError;
+}
 
 // How long the thread that records and presents has been on a core, in ns, counted from present to
 // present. Zoomed far out this thread, not the game's, takes longest on a phone; the mod's frame times
@@ -220,6 +236,7 @@ static VkResult VKAPI_CALL present_wrap(VkQueue q, const VkPresentInfoKHR* info)
     long long p0 = mono_ns();
     VkResult r = g_paceExt && g_refreshNs && info->swapchainCount == 1 && info->pSwapchains[0] == g_paceSc
             ? pace_present(q, info) : g_present(q, info);
+    count_error(ERR_PRESENT, r);
     long long p1 = mono_ns();
     g_gpuWaitNs += p1 - p0;
     if (rd_frame_work) g_lastPresentDoneNs = p1;
@@ -644,6 +661,7 @@ static void mem_summary(void) {   // g_mu held
 static VkResult VKAPI_CALL allocmem_wrap(VkDevice d, const VkMemoryAllocateInfo* info, const VkAllocationCallbacks* a, VkDeviceMemory* out) {
     VkResult r = g_allocMem(d, info, a, out);
     if (r != VK_SUCCESS) {
+        count_error(ERR_MEMORY, r);
         MLOG("vkAllocateMemory %u MB (type %u) failed: %d", mb(info->allocationSize), info->memoryTypeIndex, r);
         return r;
     }
@@ -2304,6 +2322,7 @@ static VkResult VKAPI_CALL submit_wrap(VkQueue q, uint32_t n, const VkSubmitInfo
     for (uint32_t i = 0; i < n; i++) bc_run(infos[i].pCommandBuffers, infos[i].commandBufferCount);
     VkResult r = g_submit(q, n, infos, fence);
     if (r != VK_SUCCESS) {
+        count_error(ERR_SUBMIT, r);
         uint32_t cbs = 0;
         for (uint32_t i = 0; i < n; i++) cbs += infos[i].commandBufferCount;
         char why[96];
@@ -2319,6 +2338,7 @@ static VkResult VKAPI_CALL submit2_wrap(VkQueue q, uint32_t n, const VkSubmitInf
         for (uint32_t k = 0; k < infos[i].commandBufferInfoCount; k++) bc_run(&infos[i].pCommandBufferInfos[k].commandBuffer, 1);
     VkResult r = g_submit2(q, n, infos, fence);
     if (r != VK_SUCCESS) {
+        count_error(ERR_SUBMIT, r);
         uint32_t cbs = 0;
         for (uint32_t i = 0; i < n; i++) cbs += infos[i].commandBufferInfoCount;
         char why[96];
@@ -3099,6 +3119,7 @@ static VkResult VKAPI_CALL gfxpipes_wrap(VkDevice d, VkPipelineCache c, uint32_t
     long long pcT0;
     VkPipelineCache pc = pc_begin(d, c, &pcT0);
     VkResult r = g_gfxPipes(d, pc, n, fixedInfos ? fixedInfos : i, a, p);
+    count_error(ERR_PIPELINE, r);
     pc_end(pc, c, n, pcT0);
     free(fixedInfos);
     free(fixedStages);
@@ -3169,6 +3190,7 @@ static VkResult VKAPI_CALL comppipes_wrap(VkDevice d, VkPipelineCache c, uint32_
     long long pcT0;
     VkPipelineCache pc = pc_begin(d, c, &pcT0);
     VkResult r = g_compPipes(d, pc, n, i, a, p);
+    count_error(ERR_PIPELINE, r);
     pc_end(pc, c, n, pcT0);
     return r;
 }
