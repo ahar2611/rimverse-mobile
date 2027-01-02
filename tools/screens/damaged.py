@@ -7,7 +7,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "kinds.py"), encoding="utf-8").read().split("\nap = argparse")[0], "kinds.py", "exec"))
 
 MADE = {n: open(os.path.join(HERE, "madeup", n), "rb").read() for n in ("RimWorld.dll", "Assembly-CSharp.dll")}
-NOISE = bytes(1 + (i * 7919 + i // 251) % 255 for i in range(400000))
+import random
+random.seed(7)
+NOISE = bytes(random.randrange(1, 256) for _ in range(400000))
 HOMEDIR = "files/instances"
 EMPTY = ("RimWorld/RimWorld.dll", "RimWorld/Data/Core/About/About.xml", "RimWorld/Data/Royalty/About/About.xml")
 TITLE, META, GET = "Parts of RimWorld are missing", "it can't start", "Get RimWorld 1.7"
@@ -39,7 +41,7 @@ FILES.update({
     "a-empty.zip": (game({n: b"" for n in EMPTY}), "cut_off", None),
     "b-wrong-sum.zip": (wrong_sum(game()), "cut_off", None),
     "c-cut-program.zip": (game({"RimWorld/RimWorld.dll": MADE["RimWorld.dll"][:5000]}), "cut_off", None),
-    "d-half.zip": (game()[:200000], "cut_off", None),
+    "d-half.zip": (game()[:500000], "cut_off", None),
     "e-whole.zip": (game(), "", None),
     "f-many.zip": (game(many=12000), "", None),
 })
@@ -71,7 +73,7 @@ class Damaged(Kinds):
 
     def play(self, tag):
         for _ in range(5):   # questions that come first
-            if not self.any_quiet("Not now", "Not Now", "No thanks", "Maybe later", "Got it", "OK"):
+            if not self.any_quiet("Not now", "Not Now", "No thanks", "Maybe later", "Got it", "OK", "Keep it on"):
                 break
             time.sleep(2)
         if not self.any("Play"):
