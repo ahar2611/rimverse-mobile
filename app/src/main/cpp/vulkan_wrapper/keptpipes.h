@@ -55,19 +55,42 @@ static int kp_write(const char* path, const unsigned char* d, size_t n) {
     return ok;
 }
 
-// How many pipelines are being built, in a file: what was written stays when the process dies, so the
-// next start sees that the last one ended inside the driver. Returns the file, -1 without one.
-static int kp_note_open(const char* path, int* diedInside) {
-    uint32_t v = 0;
-    *diedInside = 0;
+// What a start leaves for the next one, in a file of its own: written with pwrite, so it stays when the process
+// dies. It tells whether the last start ended inside the driver, and how often that happened with kept data.
+typedef struct {
+    uint32_t mark;
+    uint8_t driver[24];   // vendor, device and UUID: another driver starts from nothing
+    uint32_t inside;      // calls into the driver that have to do with the cache, right now
+    uint32_t slow;        // the one running takes long: whoever closes the game then may well be the player
+    uint32_t kept;        // this start uses kept data
+    uint32_t built;       // pipelines built in this start
+    uint32_t points;      // KP_FAST or KP_SLOW for each bad end
+    uint32_t need;        // pipelines built at the latest bad end: a good start has to get further
+} KpNote;
+#define KP_NOTE_MARK 0x4e565652u   // "RVVN"
+#define KP_FAST 2u        // the process died inside the driver
+#define KP_SLOW 1u        // it ended during a long build, or the graphics device was lost
+#define KP_ENOUGH 4u      // from here on nothing is kept any more for this driver
+
+static int kp_note_write(int fd, const KpNote* n) { return pwrite(fd, n, sizeof *n, 0) == (ssize_t)sizeof *n; }
+
+// Reads what the last start left, counts it, and begins this start's. Returns the file, -1 without one.
+// *ended: the last start ended inside the driver, so what it kept must go.
+static int kp_note_open(const char* path, const uint8_t driver[24], KpNote* n, int* ended) {
+    *ended = 0;
     int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
     if (fd < 0) return -1;
-    if (pread(fd, &v, sizeof v, 0) == (ssize_t)sizeof v && v) *diedInside = 1;
-    v = 0;
-    if (pwrite(fd, &v, sizeof v, 0) != (ssize_t)sizeof v) { close(fd); unlink(path); return -1; }
+    if (pread(fd, n, sizeof *n, 0) != (ssize_t)sizeof *n || n->mark != KP_NOTE_MARK || memcmp(n->driver, driver, 24)) {
+        memset(n, 0, sizeof *n);
+        n->mark = KP_NOTE_MARK;
+        memcpy(n->driver, driver, 24);
+    }
+    if (n->inside) {
+        *ended = 1;
+        if (n->points < KP_ENOUGH) n->points += n->slow ? KP_SLOW : KP_FAST;
+        if (n->need < n->built) n->need = n->built;
+    } else if (n->kept && n->built > n->need && n->points < KP_ENOUGH) n->points = n->need = 0;   // kept data went well, further than last time
+    n->inside = n->slow = n->kept = n->built = 0;
+    if (!kp_note_write(fd, n)) { close(fd); unlink(path); return -1; }
     return fd;
-}
-
-static void kp_note(int fd, uint32_t building) {
-    if (fd >= 0 && pwrite(fd, &building, sizeof building, 0) != (ssize_t)sizeof building) { /* only a note */ }
 }
