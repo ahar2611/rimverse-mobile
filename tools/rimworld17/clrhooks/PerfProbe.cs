@@ -15,6 +15,7 @@
 //
 // Switches, from the instance's environment field (ClrActivity passes RIMVERSE_* through):
 //  - RIMVERSE_PROBE=0 turns the probe off.
+//  - RIMVERSE_TURBO=0/30: turbo ticks off, or allowed down to 30 fps (Turbo.cs; default floor 60).
 //  - RIMVERSE_PREJIT=1 compiles the game's methods ahead of their first call on a low-priority thread,
 //    once the game has been drawing for a while, so opening a screen for the first time does not
 //    stall on the JIT. Off by default: it costs memory for code and a core for a minute; to be measured.
@@ -84,6 +85,7 @@ internal static class PerfProbe
     /// <summary>From StartupHook.OnAssemblyLoad when the game's own assembly arrives.</summary>
     public static void GameAssemblyLoaded(Assembly game)
     {
+        Turbo.SetGame(game);
         if (!Switch("RIMVERSE_PREJIT", false)) return;
         if (Interlocked.Exchange(ref prejitStarted, 1) != 0) return;
         var t = new Thread(() => Prejit(game)) { IsBackground = true, Name = "Rimverse prejit" };
@@ -209,6 +211,7 @@ internal static class PerfProbe
         while (true)
         {
             Thread.Sleep(1000);
+            try { Turbo.Tick(); } catch (Exception e) { Log("turbo stopped: " + e.GetType().Name + ": " + e.Message); }
             try
             {
                 Counters now = Counters.Now();
