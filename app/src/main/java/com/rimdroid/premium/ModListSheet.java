@@ -217,7 +217,7 @@ final class ModListSheet {
         for (WorkshopApi.Item it : items) byId.put(it.id, it);
         host.runOnUiThread(() -> {
             if (host.isFinishing()) return;
-            int px = PdUi.dp(c, 88);
+            int px = PdUi.dp(c, 44);
             boolean changed = false;
             for (Line l : lines) {
                 WorkshopApi.Item it = byId.get(l.entry.workshopId);
@@ -237,7 +237,7 @@ final class ModListSheet {
                     if (l.title != null) l.title.setText(it.title);
                     if (l.open != null) l.open.setContentDescription(c.getString(R.string.pd_mf_open_desc, it.title));
                 }
-                if (l.picture != null && it.preview != null) WorkshopImages.load(l.picture, it.preview, px);
+                if (l.picture != null && it.preview != null) WorkshopImages.load(l.picture, it.preview, px, px);
             }
             if (changed && sheet != null && sheet.messageView() != null) sheet.messageView().setText(meta(lines));
         });

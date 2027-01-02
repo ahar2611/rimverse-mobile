@@ -20,7 +20,8 @@ import java.util.Locale;
  * another app covers it for a while and takes memory, as a messenger with its keyboard does, and the game
  * comes back for some seconds before it closes. With RIMVERSE_TEST_OPEN=1 in the start's environment it also
  * opens the world and Build, each a first and a second time, before it leaves; with RIMVERSE_TEST_FAR=1 it is
- * at 3x and zoomed all the way out from the beginning. Null in every other game.
+ * at 3x and zoomed all the way out from the beginning. With RIMVERSE_TEST_MENU=1 no save opens: it stays in the main
+ * menu for its seconds and closes. Null in every other game.
  *
  * <p>The same run is the phone test a player starts ({@link PhoneTest}), in every build: in the test colony, without
  * leaving the game, and it also looks at the picture, at what the graphics driver refused and at heat and battery.
@@ -69,6 +70,7 @@ public final class TestRun {
     private static final float[][] SLIDES = { { -0.35f, 0f, 350, 0 }, { 0.35f, 0f, 350, 0 }, { 0f, 0.25f, 900, 0 }, { 0f, -0.25f, 900, 0 }, { 0f, 0f, 900, 0 },
             { -0.35f, 0.1f, 90, 0 }, { 0.35f, -0.1f, 90, 0 }, { -0.35f, 0.1f, 90, 250 }, { 0.35f, -0.1f, 90, 250 } };
     private static final int BACK = 20;              // seconds in the game again before the run is over
+    private static final int STANDS = 180;            // seconds without a colony after the start is over: a mod's own window waits for a tap
     private static final int WARMTH = 20;            // seconds between two lines about how warm the phone is
     static final String LEFT = "# left the game\n", GONE = "# the phone closed the game while another app was open\n";
 
@@ -90,7 +92,7 @@ public final class TestRun {
     private String pictured = "";
     private int warmthAt = -WARMTH;
     private final int seconds, limit, away, awayMb;
-    private final boolean opens, far;
+    private final boolean opens, far, menu;
     private final int slides, crashAt;               // crashAt: -1 = not on purpose
     private int slowedAt = -10, slidesMade;
     private int openAt = -1, opened;                 // when the last one was tapped, and how many so far
@@ -99,6 +101,7 @@ public final class TestRun {
     private int tapAt = -1, tapFrom, taps;           // after coming back: when a finger was on a speed, and what the speed was
     private boolean tapWorked;
     private final long began = System.nanoTime();
+    private int startedAt = -1;
     private int colonyAt = -1, lastPress = -10, pressedPart = -1, scrolls;
     private boolean slid;
     private long lastFrames = -1, lastStutters = -1, lastNs;
@@ -108,6 +111,7 @@ public final class TestRun {
         this.player = player;
         opens = opens(env);
         far = far(env);
+        menu = menu(env);
         pictures = has(env, "RIMVERSE_TEST_PICTURE=1");
         slides = slides(env);
         crashAt = crashAt(env);
@@ -196,6 +200,12 @@ public final class TestRun {
 
     static boolean far(String env) { return has(env, "RIMVERSE_TEST_FAR=1"); }
 
+    /** No colony at all: the main menu, where a phone's graphics driver meets the planet and the stars for the first time. */
+    static boolean menu(String env) { return has(env, "RIMVERSE_TEST_MENU=1"); }
+
+    /** The menu was there long enough. {@code startedAt}: -1 = the game still loads. */
+    static boolean menuSeen(int startedAt, int sec, int seconds) { return startedAt >= 0 && sec >= startedAt + SETTLE + seconds; }
+
     private static boolean has(String env, String word) { return env != null && (" " + env + " ").contains(" " + word + " "); }
 
     /** Seconds all of it takes. */
@@ -209,6 +219,14 @@ public final class TestRun {
     static boolean closedWhileAway(String written) {
         return written.contains(LEFT) && !written.contains("# back") && !written.contains(GONE);
     }
+
+    /** The game's own word that its start is over: the menu, a colony or a window that waits is on the screen. Before {@link #tick}. */
+    public void started() {
+        if (startedAt < 0) startedAt = (int) ((System.nanoTime() - began) / 1_000_000_000L);
+    }
+
+    /** Nobody here can close a mod's own window, and the save behind it never loads: the next start is worth more than the wait. */
+    static boolean stands(int startedAt, int sec) { return startedAt >= 0 && sec >= startedAt + STANDS; }
 
     /**
      * Call once a second; true when the run is over. {@code speed}: 0 paused, 1 to 4, below 0 not known.
@@ -265,7 +283,7 @@ public final class TestRun {
         if (sliding) slide(sec, speed, hands);
         double dt = (now - lastNs) / 1e9;
         if (lastFrames >= 0 && frames >= lastFrames && dt > 0) {
-            partNow = backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? "start" : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle";
+            partNow = backAt >= 0 ? "back" : leftAt >= 0 ? "leaving" : colonyAt < 0 ? (menu && startedAt >= 0 ? "menu" : "start") : part >= 0 ? PARTS[part] : sliding ? "slides" : opened > 0 ? OPENS[opened - 1] : "settle";
             line(sec, partNow, (frames - lastFrames) / dt, lastStutters < 0 ? 0 : Math.max(0, stutters - lastStutters), speed,
                     player ? workUs(hands.work(), frames - lastFrames) : -1);
         }
@@ -275,7 +293,15 @@ public final class TestRun {
         lastStutters = stutters;
         lastNs = now;
         if (pictures && colonyAt >= 0 && leftAt < 0) picture(sec, hands);
+        if (pictures && menu && pictured.isEmpty() && menuSeen(startedAt, sec, 0)) { pictured = "menu"; hands.picture(new File(pictureDir(app), "menu.png")); }
         warmth(sec);
+        if (menu) {
+            boolean seen = menuSeen(startedAt, sec, seconds);
+            if (!seen && sec < limit) return false;
+            write(seen ? "# done\n" : "# no menu\n", true);
+            Log.i(TAG, seen ? "done, the menu stood for " + (sec - startedAt) + " s" : "gave up: no menu after " + sec + " s");
+            return true;
+        }
         boolean played = colonyAt >= 0 && sec >= slidesAt + slides;
         if (played && away > 0 && leftAt < 0 && sec < limit) {
             leftAt = sec;
@@ -285,7 +311,9 @@ public final class TestRun {
             watchAway(sec);
             return false;
         }
-        boolean over = leftAt < 0 ? played || sec >= limit : sec >= (backAt < 0 ? leftAt + away + 60 : backAt + BACK);
+        boolean stands = !player && colonyAt < 0 && stands(startedAt, sec);   // a player's own test may still make its colony
+        if (stands) said("PROBLEM: no colony " + STANDS + " s after the start was over, a window may wait in the main menu");
+        boolean over = leftAt < 0 ? played || stands || sec >= limit : sec >= (backAt < 0 ? leftAt + away + 60 : backAt + BACK);
         if (over && tapAt >= 0 && !tapWorked) said("PROBLEM: " + taps + " taps after coming back did nothing, the speed is still " + speed);
         if (over) write(colonyAt >= 0 ? "# done\n" : "# no colony\n", true);
         if (over) Log.i(TAG, colonyAt >= 0 ? "done" : "gave up: no colony after " + sec + " s");

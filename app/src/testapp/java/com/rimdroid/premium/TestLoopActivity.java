@@ -228,18 +228,18 @@ public final class TestLoopActivity extends Activity {
 
     private void open(GameInstance gi, String save, TestPlan.Step step, int start, int check) throws IOException {
         TestPlan.Try what = tries(gi).get(step.index);
-        say("Start " + start + " (" + step + "): opening " + save);
+        say("Start " + start + " (" + step + "): " + (TestRun.menu(what.words) ? "only the main menu" : "opening " + save));
         String words = TestPlan.words(step, what);
         say(TestLook.set(words) + (words == null ? "" : ", with " + words));   // before the intent, which carries the size
         TestLook.forgetPictures(this);
         if ("1".equals(TestRun.word(words, "RIMVERSE_TEST_FRESH"))) forgetMods(gi);
         boolean otherMods = modList(new File(gi.getConfigDataDir(), "Config"), TestRun.word(words, "RIMVERSE_TEST_MODS"));
         Intent i = DotnetEngine.launchIntent(this, gi)
-                .putExtra(ClrActivity.EXTRA_LOAD_SAVE, save)
                 .putExtra(TestRun.EXTRA_SECONDS, what.seconds)
                 .putExtra(TestRun.EXTRA_LIMIT, what.limit(RUN_MS - gone(), LIMIT_SECONDS))
                 .putExtra(TestRun.EXTRA_AWAY, AWAY_SECONDS)
                 .putExtra(TestRun.EXTRA_AWAY_MB, AWAY_MB);
+        if (!TestRun.menu(words)) i.putExtra(ClrActivity.EXTRA_LOAD_SAVE, save);
         if (words != null) i.putExtra(TestRun.EXTRA_ENV, words);
         if (otherMods) i.putExtra(ClrActivity.EXTRA_LOAD_MODS_OK, true);
         PhoneTest.asPlayer(i, TestRun.word(words, "RIMVERSE_TEST_PHONE"));
@@ -255,7 +255,7 @@ public final class TestLoopActivity extends Activity {
     /** RIMVERSE_TEST_FRESH=1 in a start's line: it begins as if all mods had just been added. What earlier starts kept of them goes, their
      *  pictures, unpacked files, lists of code and the two notes in the cache folder. The game, the save and the chip's own programs stay. */
     private void forgetMods(GameInstance gi) throws IOException {
-        for (String kept : new String[] { "TextureCache", "BundleCache", "CodeLists" }) FreshApp.delete(new File(gi.getConfigDataDir(), kept));
+        for (String kept : new String[] { "TextureCache", "BundleCache", "CodeLists", "ShaderCache" }) FreshApp.delete(new File(gi.getConfigDataDir(), kept));
         File[] notes = getCacheDir().listFiles((dir, name) -> name.equals("small-methods.txt") || name.startsWith("early-harmony-"));
         if (notes != null) for (File f : notes) FreshApp.delete(f);
         say("As if the mods were new");
@@ -338,6 +338,7 @@ public final class TestLoopActivity extends Activity {
         try {
             String all = new String(Files.readAllBytes(TestRun.file(this).toPath()), StandardCharsets.UTF_8);
             if (all.contains(TestRun.GONE)) return "the phone closed the game while another app was open";
+            if (all.contains("\n# no menu")) return "no main menu in time, the game was still there";
             if (all.contains("\n# no colony")) return "no colony in time, the game was still there";
             return all.contains("\n# done") ? null : "the game went away before the run was over";
         } catch (IOException e) {

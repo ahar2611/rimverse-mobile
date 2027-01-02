@@ -582,6 +582,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         list.setLayoutManager(glm);
         adapter = new Adapter();
         list.setAdapter(adapter);
+        list.setItemAnimator(null);   // cards rise in by themselves (riseIn)
         list.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override public void getItemOffsets(@NonNull android.graphics.Rect out, @NonNull View v,
                                                  @NonNull RecyclerView parent, @NonNull RecyclerView.State s) {
@@ -845,9 +846,15 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 boolean same = page.nextCursor == null || page.nextCursor.isEmpty() || page.nextCursor.equals(cursor);
                 cursor = page.nextCursor;
                 if (page.items.isEmpty() || same) endReached = true;
-                loaded.addAll(page.items);
+                // A mod that moved down the ranking meanwhile comes again with the next page.
+                Set<Long> there = new HashSet<>();
+                for (WorkshopApi.Item it : loaded) there.add(it.id);
                 int before = shown.size();
-                for (WorkshopApi.Item it : page.items) if (passes(it)) shown.add(it);
+                for (WorkshopApi.Item it : page.items) {
+                    if (!there.add(it.id)) continue;
+                    loaded.add(it);
+                    if (passes(it)) shown.add(it);
+                }
                 int added = shown.size() - before;
                 if (!shown.isEmpty()) revealList();
                 adapter.notifyDataSetChanged();
@@ -1045,8 +1052,11 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** The round button on a card: +, a spinner while it downloads, a tick once it is in. */
     private void bindAddButton(FrameLayout holder, WorkshopApi.Item it) {
-        holder.removeAllViews();
         int st = state(it);
+        String shows = it.id + ":" + st;
+        if (shows.equals(holder.getTag())) return;   // a running download asks at every percent
+        holder.setTag(shows);
+        holder.removeAllViews();
         holder.setContentDescription(st == STATE_HAVE ? getString(R.string.pd_wb_have_it)
                 : st == STATE_BUSY ? getString(R.string.pd_wb_adding) : getString(R.string.pd_wb_add_short) + " " + it.title);
         if (st == STATE_BUSY) {
@@ -1079,6 +1089,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         final ImageView image;
         final TextView title, meta, phone;
         final FrameLayout addButton;
+        /** The mod on it now. */
+        WorkshopApi.Item item;
         Holder(View v, ImageView image, TextView title, TextView meta, TextView phone, FrameLayout addButton) {
             super(v);
             this.image = image; this.title = title; this.meta = meta; this.phone = phone; this.addButton = addButton;
@@ -1097,6 +1109,14 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     private final class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         static final int CARD = 0, FOOTER = 1, SHELF = 2;
 
+        // A card stays with its mod when the list is bound again, and so does its picture.
+        Adapter() { setHasStableIds(true); }
+
+        @Override public long getItemId(int position) {
+            int type = getItemViewType(position);
+            return type == CARD ? shown.get(position - off()).id : -1 - type;
+        }
+
         private int off() { return shelfShown() ? 1 : 0; }
 
         @Override public int getItemCount() { return off() + shown.size() + (footerShown() ? 1 : 0); }
@@ -1113,7 +1133,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
         @NonNull @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            if (type == SHELF) return new RecyclerView.ViewHolder(makeShelf()) {};
+            if (type == SHELF) return makeShelf();
             if (type == FOOTER) {
                 TextView t = PdUi.text(WorkshopBrowser.this, "", 14, 500, PdUi.MUTED);
                 t.setGravity(Gravity.CENTER);
@@ -1126,7 +1146,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
         @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder vh, int position) {
             riseIn(vh.itemView, position);
-            if (getItemViewType(position) == SHELF) { bindShelf((LinearLayout) vh.itemView); return; }
+            if (vh instanceof Shelf) { bindShelf((Shelf) vh); return; }
             if (!(vh instanceof Holder)) {
                 TextView t = (TextView) vh.itemView;
                 t.setText(loadFailed ? getString(R.string.pd_wb_load_failed) : getString(R.string.pd_wb_loading));
@@ -1135,12 +1155,31 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             }
             Holder h = (Holder) vh;
             WorkshopApi.Item it = shown.get(position - off());
+            h.item = it;
             h.title.setText(it.title);
             h.meta.setText(meta(it));
             bindPhone(h.phone, it);
-            WorkshopImages.load(h.image, it.preview, port ? dp(140) : dp(320));
+            WorkshopImages.load(h.image, it.preview, port ? dp(140) : Math.max(dp(320), list.getWidth() / listSpan));
             bindAddButton(h.addButton, it);
             h.itemView.setOnClickListener(v -> openDetail(it));
+        }
+
+        /** A card kept aside while it was off the screen missed what its button should say by now. */
+        @Override public void onViewAttachedToWindow(@NonNull RecyclerView.ViewHolder vh) { freshButton(vh); }
+    }
+
+    /** Only the + on the cards: a running download changes nothing else in the list. */
+    private void freshButtons() {
+        if (list == null) return;
+        for (int i = 0; i < list.getChildCount(); i++) freshButton(list.getChildViewHolder(list.getChildAt(i)));
+    }
+
+    private void freshButton(RecyclerView.ViewHolder vh) {
+        if (vh instanceof Holder) {
+            Holder h = (Holder) vh;
+            if (h.item != null) bindAddButton(h.addButton, h.item);
+        } else if (vh instanceof Shelf) {
+            for (Holder h : ((Shelf) vh).cards) bindAddButton(h.addButton, h.item);
         }
     }
 
@@ -1169,7 +1208,14 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     }
 
     /** L6: a title and a row of small cards that scrolls sideways. */
-    private LinearLayout makeShelf() {
+    private static final class Shelf extends RecyclerView.ViewHolder {
+        final LinearLayout row;
+        /** The cards in the row, in their order. */
+        final List<Holder> cards = new ArrayList<>();
+        Shelf(View v, LinearLayout row) { super(v); this.row = row; }
+    }
+
+    private Shelf makeShelf() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutParams(new RecyclerView.LayoutParams(-1, -2));
@@ -1182,21 +1228,30 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         sc.setClipToPadding(false);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setTag("shelf-row");
         sc.addView(row, new FrameLayout.LayoutParams(-2, -2));
         box.addView(sc, new LinearLayout.LayoutParams(-1, -2));
-        return box;
+        return new Shelf(box, row);
     }
 
-    private void bindShelf(LinearLayout box) {
-        LinearLayout row = box.findViewWithTag("shelf-row");
-        row.removeAllViews();
+    private void bindShelf(Shelf shelf) {
+        LinearLayout row = shelf.row;
+        List<Holder> cards = shelf.cards;
         // Wider with larger text, so a card holds as many words as before.
         int w = Math.round(dp(port ? 168 : 200) * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale)));
-        for (WorkshopApi.Item it : shelfItems) {
-            Holder h = makeCard(row);
-            h.itemView.setLayoutParams(new LinearLayout.LayoutParams(w, -1));   // all as tall as the tallest
-            ((LinearLayout.LayoutParams) h.itemView.getLayoutParams()).setMarginEnd(dp(10));
+        // The cards stay and only say what is new: forty built again with every change held the list up.
+        while (cards.size() > shelfItems.size()) row.removeView(cards.remove(cards.size() - 1).itemView);
+        for (int i = 0; i < shelfItems.size(); i++) {
+            WorkshopApi.Item it = shelfItems.get(i);
+            Holder h;
+            if (i < cards.size()) h = cards.get(i);
+            else {
+                h = makeCard(row);
+                h.itemView.setLayoutParams(new LinearLayout.LayoutParams(w, -1));   // all as tall as the tallest
+                ((LinearLayout.LayoutParams) h.itemView.getLayoutParams()).setMarginEnd(dp(10));
+                cards.add(h);
+                row.addView(h.itemView);
+            }
+            h.item = it;
             h.title.setText(it.title);
             ModNotes.Note note = ModNotes.load(this).find(String.valueOf(it.id), null);
             // No longer updated goes on the phone line (bindPhone), not twice.
@@ -1207,7 +1262,6 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             WorkshopImages.load(h.image, it.preview, w);
             bindAddButton(h.addButton, it);
             h.itemView.setOnClickListener(v -> openDetail(it));
-            row.addView(h.itemView);
         }
     }
 
@@ -1607,7 +1661,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
             WorkshopDownload.Result r = d.takeResult();
             if (r != null) showResult(r);
         }
-        if (adapter != null) adapter.notifyDataSetChanged();
+        freshButtons();
         if (detail != null && detailItem != null) bindDetailAction();
     }
 
@@ -1694,6 +1748,8 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
     /** Beside the better one's name on an old mod's page: whether it is in the mods by now. */
     private TextView detailBetter;
     private LinearLayout needsBox;
+    /** The mods listed in it, and which of them are there already. */
+    private List<Object> needsShown;
 
     private void openDetailById(long id) {
         work.execute(() -> {
@@ -1788,6 +1844,12 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         if (detail != null && detailItem != null && !detailItem.collection) bindDetailTag(detailItem);
     }
 
+    /** The large picture takes the whole width on an upright phone, else not quite half of it. */
+    private int heroWidth() {
+        int screen = dp(getResources().getConfiguration().screenWidthDp);
+        return port ? Math.max(dp(400), screen) : Math.max(dp(560), screen * 46 / 100);
+    }
+
     private View buildDetail(WorkshopApi.Item it) {
         FrameLayout page = new FrameLayout(this);
         page.setClickable(true);   // nothing under it takes touches
@@ -1829,7 +1891,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
         blp.setMargins(dp(10), dp(10), 0, 0);
         heroBox.addView(back, blp);
         pics.addView(heroBox, new LinearLayout.LayoutParams(-1, -2));
-        WorkshopImages.load(hero, it.preview, dp(port ? 400 : 560));
+        WorkshopImages.load(hero, it.preview, heroWidth());
         HorizontalScrollView ts = new HorizontalScrollView(this);
         ts.setHorizontalScrollBarEnabled(false);
         PdUi.fadeH(ts);
@@ -2087,7 +2149,7 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
                 iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 f.addView(iv, new FrameLayout.LayoutParams(-1, -1));
                 f.setClickable(true);
-                f.setOnClickListener(v -> WorkshopImages.load(hero, url, dp(port ? 400 : 560)));
+                f.setOnClickListener(v -> WorkshopImages.load(hero, url, heroWidth()));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(96), dp(60));
                 if (thumbs.getChildCount() > 0) lp.setMarginStart(dp(8));
                 thumbs.addView(f, lp);
@@ -2102,8 +2164,13 @@ public class WorkshopBrowser extends AppCompatActivity implements WorkshopDownlo
 
     /** NEEDS: each required mod, and whether it is there already or comes along. */
     private void fillNeeds(List<WorkshopApi.Item> needs) {
+        if (detailItem == null) return;
+        List<Object> shows = new ArrayList<>();
+        for (WorkshopApi.Item n : needs) { shows.add(n.id); shows.add(have(n)); }
+        if (shows.equals(needsShown) && needsBox.getChildCount() > 0) return;   // asked at every percent of a download
+        needsShown = shows;
         needsBox.removeAllViews();
-        if (needs.isEmpty() || detailItem == null) return;
+        if (needs.isEmpty()) return;
         TextView label = PdUi.section(this, getString(detailItem.collection ? R.string.pd_wb_in_collection : R.string.pd_wb_needs));
         label.setPadding(dp(2), dp(18), 0, dp(8));
         needsBox.addView(label);
